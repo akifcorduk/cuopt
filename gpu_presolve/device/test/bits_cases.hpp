@@ -38,6 +38,7 @@ enum case_t : int {
   prim_class,
   prim_grid,
   prim_convert,
+  prim_to_integer,
   // include/gprs/numerics.hpp
   num_two_sum,
   num_two_prod,
@@ -119,6 +120,13 @@ inline const case_info_t& info(int fn)
      false,
      false},
     {"prim_convert", "(double)uint32_t, (double)int32_t, (double)int64_t", 1, 3, 0x7, false, false},
+    {"prim_to_integer",
+     "(int64_t)x and (int64_t)std::fabs(std::round(x)) for |x| < 2^62 (rules_tightening.cpp:141)",
+     1,
+     2,
+     0x0,
+     false,
+     false},
     {"two_sum", "numerics.hpp two_sum", 2, 2, 0x3, true, false},
     {"two_prod", "numerics.hpp two_prod (explicit fused multiply-add)", 2, 2, 0x3, true, false},
     {"dd_value", "numerics.hpp dd_value", 2, 1, 0x1, true, false},
@@ -281,6 +289,15 @@ GPRS_HD inline void eval(int fn, const tolerances_t& tol, const double* in, uint
       out[0]     = to_bits((double)(uint32_t)u);
       out[1]     = to_bits((double)(int32_t)(uint32_t)u);
       out[2]     = to_bits((double)(int64_t)u);
+      break;
+    }
+    case prim_to_integer: {
+      // A conversion out of the range of the integer is undefined in the language and is no
+      // input of the engine: it gives 0 here.
+      double x    = in[0];
+      bool inside = std::fabs(x) < 0x1p+62;
+      out[0]      = inside ? (uint64_t)(int64_t)x : 0;
+      out[1]      = inside ? (uint64_t)(int64_t)std::fabs(std::round(x)) : 0;
       break;
     }
     case num_two_sum: {
