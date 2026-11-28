@@ -274,3 +274,85 @@ PART 6. Wrong engines
   sw_early 1 test (switches_singleton_cols_early), campaign silent; sw_stack_choices 1 test
   (switches_undo_choices_reach_the_stack), campaign silent. The two sw engines are caught by
   tests only, as the switches work reports.
+- All 159 through the tests, release build: 154 with a failing test in the output, 5 where the
+  test binary ends with signal 11 before a FAIL line (fs_fixed, fs_side, sp_edge_order,
+  sp_start_bound, sw_one_sided_off). Their table says the same. (My runner reads the output
+  through a pipe and lost the lines of 9 engines that crash after their failing tests; those 9
+  were run again into a file.) The campaign of the other 156 engines was not rerun by me.
+
+PART 5, continued: the exact frames of the reviews at larger size
+- Simple-probing review, sp_exact.py engine, 6,000 seeds from 700,000 (4,970 models with a
+  candidate, 18,328 postsolved and 18,328 crushed points, 8 option sets): merged 0 failures,
+  97e798e44 0 failures; assertion build of the merged engine, 3,000 seeds from 710,000: 0.
+- Switches review, engine_check2.py, generator b (the choices of the switches in 40 to 44
+  option sets), 2,000 seeds from 3,000,000: merged 1,318 models, 0 failures; d0b01d5e8 0;
+  assertion build, seeds from 3,010,000: 1,320 models, 0 failures. Generator a, 2,000 models
+  each: merged 0 failures, d0b01d5e8 0, assertion build of the merged engine 0.
+- Parallel-row attack, pfuzz.py family A (parallel rows alone), 20,000 models from seed
+  9,100,001, my build of ff6af6000: no removed row off, no wrong infeasible verdict (21 kept
+  rows off, the base's class of a side that takes up a fixed term). The merged engine: see
+  the end of this file.
+- tools/interplay.py, family both (singleton columns and parallel rows, 2,496 models,
+  assertion build): 3 models fail also with both later rules off, 4 have a point off also
+  with both off (largest 1.54e-3), 1 only in a measurement mode, 1 only in the set of the
+  four families alone (not traced; the like one of the gap family is the base's), and 1 fails
+  with the parallel rows off as well and not with simple probing off: seed 800068, below.
+  Family sing (singleton columns alone, 1,600 models, release build): 0 failures.
+- Not run: pfuzz.py families A and S on the merged engine, sp_exact.py perturb (the chain was
+  still running when the report was written).
+
+A SECOND MODEL OF SIMPLE PROBING ALONE (wrong result, open, not of the merge)
+- models/both_800068.txt (found by tools/interplay.py, family both, seed 800068): among its
+  rows 8 x1 >= 2.4e-6 and -4.5 x0 + 1.5 x1 + x4 = 0 with binaries x0, x1 and x4 in [2e-7, 3].
+  The base removes the first row with x1 >= 3e-7 rounded to 0 (its tolerance on the bound of
+  an integer column; 8 x1 >= 2.4e-6 alone, with a cost on x1, is reduced to x1 = 0 by
+  fa8430e24 and by the merged engine, the row off by 2.4e-6). In the model that is harmless,
+  because the equation has no exact point with x0 = 0 and x1 = 1 with x0 = 1. Simple probing
+  takes the equation with the gap of 2e-7 at x0 = 0 (x1 = x0, x4 = 2.9999998 x0 + 2e-7), and
+  the reduced point x0 = 0 stands for x1 = 0: the first row is off by 2.4e-6.
+  fa8430e24, d0b01d5e8, ff6af6000: no tested point fails. 97e798e44, the merged engine and
+  this branch: 2 of 2 tested points off by 2.4e-6. No parallel row is in it.
+- With stack_c it is one cause: simple probing takes a gap within the tolerance (a value of
+  the binary without an exact point stays), on top of a tolerance that a rule of the base
+  has taken elsewhere (the closing of two parallel rows; the rounding of an integer bound of
+  a singleton row). The guard of this branch closes the first path only. Taking no gap beyond
+  rounding in simple probing would close both; on the 240 and the 17 local dumps no taken row
+  has a gap (25,771 and 5,216 rows). That changes a convention of the design of simple
+  probing and several of its tests: the owner's decision, not built.
+
+PART 7. Check tool, clean build of this branch, time
+- gprs_check of the exported tree against my release library and the stock HiGHS library of
+  the audit, no solver (time limits 0). 17 local dumps, default and primal-only, 2 cost
+  variants, 4 pushed points: 34 results, 980 verdicts pass, 352 skipped, 0 fail. 240 local
+  dumps, both modes per dump: 240 results, exit code 0 on all, 5,040 pass, 4,320 skipped,
+  0 fail.
+- This branch from a git archive of its head: 560 tests, 0 failed, both builds; all 160 wrong
+  engines apply; stack_c right in both builds and both modes.
+- Time, tools/time_multi.py, 240 local dumps, release builds, one process, three alternating
+  passes, minimum per instance summed, load average 5.6 to 6.8 (other agents and one job of
+  mine): d0b01d5e8 8.067 s, the merged engine 8.255 s (+2.3%), this branch 8.258 s (+2.4%).
+  Simple probing 0.129 s; parallel rows +4.1% and +3.5%; doubleton +3.9%; parts that no work
+  touched between -1.1% and +1.1% (storage +4.0%). Work units of every family: this branch
+  equals the merged engine (parallel rows 599,236,821 against 592,354,408 before; simple
+  probing 116,688,390). One run; good to about one point.
+- pfuzz.py family A on the merged engine, the same 20,000 models: the five counts of
+  ff6af6000 (0 removed rows off, 0 wrong infeasible verdicts). With simple probing next to the
+  parallel rows, assertion build, 20,000 more models: 0 removed rows off, 0 wrong verdicts.
+
+WHAT I DID NOT DO
+- Nothing on the node, nothing with a solver, no testbed instances, no instance above 1e7
+  nonzeros, no CMake build, no sanitizer run.
+- The campaign of the wrong engines beyond the three in src/presolve.cpp. --probing-wide.
+- The identity tool with eight option variants on the dumps (tools/gprs_ident.cpp dump); the
+  dumps were compared through the tool's result in every field instead.
+- No reduced summaries of my runs are stored: they equal the stored ones of the merge commit.
+- No HISTORY.md and no ASSUMPTIONS.md entry (task rules). Not pushed. Not merged with
+  aa757b81f.
+- review-stage1c-m2-worth-2-doubleton (a072b69c5) is not in the merge and not in this branch.
+
+FOR THE NODE VERIFICATION
+- tools/node_campaign.sh is the file of the switches work: its kinds are plain, singletons and
+  columns. Simple probing gets its rows from --probing, which has to be passed as a gprs_fuzz
+  option in a call of its own (it then applies to all three kinds). Without it the campaign
+  on the node reaches simple probing on about 1 result in 20,000 (528 of 10,500,000 here;
+  114,841 with --probing).
