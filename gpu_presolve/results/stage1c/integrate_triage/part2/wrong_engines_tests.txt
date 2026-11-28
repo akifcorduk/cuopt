@@ -1,0 +1,75 @@
+The 33 wrong engines of check/make_mutants.py whose text lies in src/rules_parallel_rows.cpp,
+each built with -Werror and run through the 567 tests (tools/mutant_tests.sh, mutant_all.sh).
+Tree: dad2f664e, from a clean export. Columns: name | total line of the test binary |
+FAIL lines | exit code | the first failing tests. Exit 134 and 139: the test binary stopped
+before its total line.
+
+== assertion build
+a_sub_factor built | 567 tests, 49 failed | FAIL lines 49 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_end e2e_columns_structure_of_the_engine
+a_sub_half built | 567 tests, 38 failed | FAIL lines 38 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_columns_structure_of_the_engine e2e_near_parallel_rows_are_reached
+a_sub_inequality built | no total line | FAIL lines 23 | exit 134 | e2e_all_rules e2e_columns_structure_of_the_engine e2e_near_parallel_rows_are_reached e2e_only_parallel_rows
+a_sub_keep built | 567 tests, 51 failed | FAIL lines 51 | exit 1 | columns_probing_on_generated_rows columns_probing_review_cut_edge_with_every_family e2e_all_rules e2e_case_near_parallel_rows_end
+a_sub_record built | 567 tests, 32 failed | FAIL lines 32 | exit 1 | columns_events_follow_every_family columns_probing_on_generated_rows columns_probing_row_with_a_cut_edge_names_no_row e2e_case_near_parallel_rows_end
+a_sub_side built | 567 tests, 45 failed | FAIL lines 45 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_end e2e_columns_structure_of_the_engine
+a_sub_sign built | 567 tests, 45 failed | FAIL lines 45 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_end e2e_columns_structure_of_the_engine
+a_sub_single built | no total line | FAIL lines 22 | exit 134 | e2e_all_rules e2e_columns_structure_of_the_engine e2e_near_parallel_rows_are_reached e2e_only_parallel_rows
+a_sub_small built | 567 tests, 45 failed | FAIL lines 45 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_end e2e_columns_structure_of_the_engine
+a_sub_swap built | 567 tests, 20 failed | FAIL lines 20 | exit 1 | columns_probing_on_generated_rows columns_probing_row_with_a_cut_edge_names_no_row e2e_columns_structure_of_the_engine e2e_planted_points_survive
+a_sub_unit built | 567 tests, 45 failed | FAIL lines 45 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_end e2e_columns_structure_of_the_engine
+m_parallel_loose built | 567 tests, 74 failed | FAIL lines 74 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_scaled_target e2e_columns_structure_of_the_engine
+m_parallel_ratio built | 567 tests, 55 failed | FAIL lines 55 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_interval_undo_far_from_prefer e2e_near_parallel_rows_are_reached
+m_parallel_swap built | no total line | FAIL lines 0 | exit 134 |
+m_parallel_tight built | no total line | FAIL lines 0 | exit 134 |
+pq_closed_onto_side built | 567 tests, 4 failed | FAIL lines 4 | exit 1 | parallel_chain_of_crossings parallel_skewed_rows_keep_the_optimum parallel_skewed_rows_leave_the_kept_row_as_it_is parallel_unequal_rows_leave_the_kept_row_as_it_is
+pq_takes_sides built | 567 tests, 9 failed | FAIL lines 9 | exit 1 | near_random_sequences parallel_chain_of_crossings parallel_chain_through_an_exact_merge parallel_no_side_that_a_row_of_the_larger_size_crosses
+pr_chain_free built | 567 tests, 7 failed | FAIL lines 7 | exit 1 | parallel_chain_of_crossings parallel_chain_of_rows_of_one_size parallel_chain_through_an_exact_merge parallel_closing_leaves_the_rounding_of_the_sides_a_share
+pr_cross_kept built | 567 tests, 8 failed | FAIL lines 8 | exit 1 | parallel_chain_of_crossings parallel_chain_through_an_exact_merge parallel_closing_leaves_the_rounding_of_the_sides_a_share parallel_crossing_in_the_units_of_the_removed_row
+pr_equation_free built | 567 tests, 1 failed | FAIL lines 1 | exit 1 | parallel_equation_owes_what_its_target_owed
+pr_fixed_roles built | 567 tests, 32 failed | FAIL lines 32 | exit 1 | e2e_all_rules e2e_near_parallel_rows_are_reached e2e_near_parallel_rows_off e2e_only_parallel_rows
+pr_keep_index built | 567 tests, 29 failed | FAIL lines 29 | exit 1 | e2e_case_interval_undo_far_from_prefer near_random_sequences parallel_budget parallel_chain_of_crossings
+pr_keep_smaller built | 567 tests, 35 failed | FAIL lines 35 | exit 1 | e2e_case_interval_undo_far_from_prefer engine_no_fixed_point_with_a_bucket_scan_that_ended_on_the_limit near_random_sequences parallel_budget
+pr_no_drift built | 567 tests, 1 failed | FAIL lines 1 | exit 1 | parallel_rows_that_are_not_exact_multiples
+pr_owed_of_kept built | 567 tests, 8 failed | FAIL lines 8 | exit 1 | parallel_chain_of_crossings parallel_chain_of_rows_of_one_size parallel_chain_through_an_exact_merge parallel_closing_leaves_the_rounding_of_the_sides_a_share
+pr_share_one built | 567 tests, 3 failed | FAIL lines 3 | exit 1 | near_subtraction_from_a_row_that_owes parallel_chain_through_an_exact_merge parallel_closing_leaves_the_rounding_of_the_sides_a_share
+pr_side_blind built | 567 tests, 3 failed | FAIL lines 3 | exit 1 | parallel_infeasible_whatever_a_side_is_off parallel_no_side_from_a_smaller_row_that_is_no_exact_multiple parallel_no_side_that_is_rounded_in_the_units_of_the_kept_row
+pr_side_free built | 567 tests, 3 failed | FAIL lines 3 | exit 1 | parallel_no_side_from_a_smaller_row_that_is_no_exact_multiple parallel_no_side_that_is_rounded_in_the_units_of_the_kept_row parallel_side_error_goes_into_a_larger_row
+pr_sub_no_drift built | 567 tests, 1 failed | FAIL lines 1 | exit 1 | near_core_that_is_not_an_exact_multiple
+pr_target_free built | 567 tests, 1 failed | FAIL lines 1 | exit 1 | parallel_target_of_a_subtraction_takes_no_further_step
+pr_tie_index built | 567 tests, 32 failed | FAIL lines 32 | exit 1 | e2e_case_interval_undo_far_from_prefer engine_fixed_point_after_a_merge_made_an_equation engine_no_fixed_point_with_a_subtraction_left_to_a_changed_row engine_subtraction_after_the_bounds_became_explicit
+ps_takes_skewed built | 567 tests, 7 failed | FAIL lines 7 | exit 1 | parallel_infeasible_whatever_a_side_is_off parallel_random_sequences parallel_random_sequences_on_cores parallel_rows_that_differ_by_rounding_are_multiples
+r_parallel_fixed built | 567 tests, 34 failed | FAIL lines 34 | exit 1 | e2e_all_rules e2e_case_near_parallel_rows_scaled_target e2e_near_parallel_rows_are_reached e2e_near_parallel_rows_off
+
+== release build
+a_sub_factor built | 567 tests, 49 failed | FAIL lines 49 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_end e2e_columns_structure_of_the_engine
+a_sub_half built | 567 tests, 38 failed | FAIL lines 38 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_columns_structure_of_the_engine e2e_near_parallel_rows_are_reached
+a_sub_inequality built | no total line | FAIL lines 23 | exit 134 | e2e_all_rules e2e_columns_structure_of_the_engine e2e_near_parallel_rows_are_reached e2e_only_parallel_rows
+a_sub_keep built | 567 tests, 51 failed | FAIL lines 51 | exit 1 | columns_probing_on_generated_rows columns_probing_review_cut_edge_with_every_family e2e_all_rules e2e_case_near_parallel_rows_end
+a_sub_record built | 567 tests, 32 failed | FAIL lines 32 | exit 1 | columns_events_follow_every_family columns_probing_on_generated_rows columns_probing_row_with_a_cut_edge_names_no_row e2e_case_near_parallel_rows_end
+a_sub_side built | 567 tests, 45 failed | FAIL lines 45 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_end e2e_columns_structure_of_the_engine
+a_sub_sign built | 567 tests, 45 failed | FAIL lines 45 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_end e2e_columns_structure_of_the_engine
+a_sub_single built | no total line | FAIL lines 22 | exit 134 | e2e_all_rules e2e_columns_structure_of_the_engine e2e_near_parallel_rows_are_reached e2e_only_parallel_rows
+a_sub_small built | 567 tests, 45 failed | FAIL lines 45 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_end e2e_columns_structure_of_the_engine
+a_sub_swap built | 567 tests, 20 failed | FAIL lines 20 | exit 1 | columns_probing_on_generated_rows columns_probing_row_with_a_cut_edge_names_no_row e2e_columns_structure_of_the_engine e2e_planted_points_survive
+a_sub_unit built | 567 tests, 45 failed | FAIL lines 45 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_end e2e_columns_structure_of_the_engine
+m_parallel_loose built | 567 tests, 74 failed | FAIL lines 74 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_near_parallel_rows_scaled_target e2e_columns_structure_of_the_engine
+m_parallel_ratio built | 567 tests, 55 failed | FAIL lines 55 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_interval_undo_far_from_prefer e2e_near_parallel_rows_are_reached
+m_parallel_swap built | 567 tests, 44 failed | FAIL lines 44 | exit 1 | columns_probing_on_generated_rows e2e_all_rules e2e_case_all_rules_open_ends_60152816 e2e_near_parallel_rows_are_reached
+m_parallel_tight built | no total line | FAIL lines 9 | exit 139 | columns_probing_on_generated_rows columns_probing_review_fixed_model_10_through_the_engine e2e_all_rules e2e_case_all_rules_open_ends_60152816
+pq_closed_onto_side built | 567 tests, 4 failed | FAIL lines 4 | exit 1 | parallel_chain_of_crossings parallel_skewed_rows_keep_the_optimum parallel_skewed_rows_leave_the_kept_row_as_it_is parallel_unequal_rows_leave_the_kept_row_as_it_is
+pq_takes_sides built | 567 tests, 9 failed | FAIL lines 9 | exit 1 | near_random_sequences parallel_chain_of_crossings parallel_chain_through_an_exact_merge parallel_no_side_that_a_row_of_the_larger_size_crosses
+pr_chain_free built | 567 tests, 7 failed | FAIL lines 7 | exit 1 | parallel_chain_of_crossings parallel_chain_of_rows_of_one_size parallel_chain_through_an_exact_merge parallel_closing_leaves_the_rounding_of_the_sides_a_share
+pr_cross_kept built | 567 tests, 8 failed | FAIL lines 8 | exit 1 | parallel_chain_of_crossings parallel_chain_through_an_exact_merge parallel_closing_leaves_the_rounding_of_the_sides_a_share parallel_crossing_in_the_units_of_the_removed_row
+pr_equation_free built | 567 tests, 1 failed | FAIL lines 1 | exit 1 | parallel_equation_owes_what_its_target_owed
+pr_fixed_roles built | 567 tests, 32 failed | FAIL lines 32 | exit 1 | e2e_all_rules e2e_near_parallel_rows_are_reached e2e_near_parallel_rows_off e2e_only_parallel_rows
+pr_keep_index built | 567 tests, 29 failed | FAIL lines 29 | exit 1 | e2e_case_interval_undo_far_from_prefer near_random_sequences parallel_budget parallel_chain_of_crossings
+pr_keep_smaller built | 567 tests, 35 failed | FAIL lines 35 | exit 1 | e2e_case_interval_undo_far_from_prefer engine_no_fixed_point_with_a_bucket_scan_that_ended_on_the_limit near_random_sequences parallel_budget
+pr_no_drift built | 567 tests, 1 failed | FAIL lines 1 | exit 1 | parallel_rows_that_are_not_exact_multiples
+pr_owed_of_kept built | 567 tests, 8 failed | FAIL lines 8 | exit 1 | parallel_chain_of_crossings parallel_chain_of_rows_of_one_size parallel_chain_through_an_exact_merge parallel_closing_leaves_the_rounding_of_the_sides_a_share
+pr_share_one built | 567 tests, 3 failed | FAIL lines 3 | exit 1 | near_subtraction_from_a_row_that_owes parallel_chain_through_an_exact_merge parallel_closing_leaves_the_rounding_of_the_sides_a_share
+pr_side_blind built | 567 tests, 3 failed | FAIL lines 3 | exit 1 | parallel_infeasible_whatever_a_side_is_off parallel_no_side_from_a_smaller_row_that_is_no_exact_multiple parallel_no_side_that_is_rounded_in_the_units_of_the_kept_row
+pr_side_free built | 567 tests, 3 failed | FAIL lines 3 | exit 1 | parallel_no_side_from_a_smaller_row_that_is_no_exact_multiple parallel_no_side_that_is_rounded_in_the_units_of_the_kept_row parallel_side_error_goes_into_a_larger_row
+pr_sub_no_drift built | 567 tests, 1 failed | FAIL lines 1 | exit 1 | near_core_that_is_not_an_exact_multiple
+pr_target_free built | 567 tests, 1 failed | FAIL lines 1 | exit 1 | parallel_target_of_a_subtraction_takes_no_further_step
+pr_tie_index built | 567 tests, 32 failed | FAIL lines 32 | exit 1 | e2e_case_interval_undo_far_from_prefer engine_fixed_point_after_a_merge_made_an_equation engine_no_fixed_point_with_a_subtraction_left_to_a_changed_row engine_subtraction_after_the_bounds_became_explicit
+ps_takes_skewed built | 567 tests, 7 failed | FAIL lines 7 | exit 1 | parallel_infeasible_whatever_a_side_is_off parallel_random_sequences parallel_random_sequences_on_cores parallel_rows_that_differ_by_rounding_are_multiples
+r_parallel_fixed built | 567 tests, 34 failed | FAIL lines 34 | exit 1 | e2e_all_rules e2e_case_near_parallel_rows_scaled_target e2e_near_parallel_rows_are_reached e2e_near_parallel_rows_off

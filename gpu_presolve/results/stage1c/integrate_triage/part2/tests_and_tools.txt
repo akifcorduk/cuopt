@@ -1,0 +1,51 @@
+build_host_local.sh on a clean export of dad2f664e (JOBS=3), this machine:
+== assert: built build/assert/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident
+567 tests, 0 failed
+== release: built build/release/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident
+567 tests, 0 failed
+== both builds passed
+
+check/make_mutants.py <out dir>: exit 0, 160 wrong engines written (every replacement text
+found exactly once). Engines by the file of their text (one with text in two files counts
+in both): rules_rows.cpp 7, rules_dual_fixing.cpp 6, state_ops.cpp 4, rules_propagation.cpp 6,
+rules_tightening.cpp 4, rules_parallel_rows.cpp 33, presolve.cpp 3, alias_apply.hpp 13,
+alias_forest.cpp 2, state_storage.cpp 2, postsolve.cpp 9, forcing.hpp 3, implied.hpp 1,
+rules_singleton_cols.cpp 49, integral.hpp 2, rules_simple_probing.cpp 19.
+
+The fuzz tool without a skew option against the tool of the commit before (915d54a3a), same
+engine and oracle, release build, 15 profiles x 4,000 seeds from 31000000000 per set of
+options (tools/same_tool.sh); equal means byte for byte:
+set 1 []: equal, models 60000 mutated 0 reduced 31058 failures 0
+set 2 [--singletons]: equal, models 60000 mutated 35568 reduced 30800 failures 0
+set 3 [--columns]: equal, models 60000 mutated 0 reduced 32643 failures 0
+set 4 [--probing]: equal, models 60000 mutated 0 reduced 26421 failures 0
+set 5 [--switches]: equal, models 60000 mutated 0 reduced 31057 failures 0
+set 6 [--singletons --switches]: equal, models 60000 mutated 35568 reduced 30802 failures 0
+set 7 [--columns --switches]: equal, models 60000 mutated 0 reduced 32645 failures 0
+set 8 [--probing --switches]: equal, models 60000 mutated 0 reduced 26420 failures 0
+set 9 [--probing --columns]: equal, models 60000 mutated 0 reduced 27835 failures 0
+set 10 [--probing --singletons --switches]: equal, models 60000 mutated 39911 reduced 26305 failures 0
+
+The copies of the campaign's tables in tools/gprs_ident.cpp against tools/gprs_fuzz.cpp
+(tools/copies.py; the same output on 897d43eb0):
+profiles         100 lines in the campaign tool, 100 in the identity tool: DIFFERENT
+    ---
+    +++
+    @@ -97,2 +97,2 @@
+    -  list.push_back({scale_pair_profile, generator_options_t()});
+    -  list.push_back({scale_chain_profile, generator_options_t()});
+    +  list.push_back({gprs_tools::scale_pair_profile, generator_options_t()});
+    +  list.push_back({gprs_tools::scale_chain_profile, generator_options_t()});
+add_singletons    56 lines in the campaign tool,  56 in the identity tool: equal
+with_columns      10 lines in the campaign tool,  10 in the identity tool: equal
+with_probing       7 lines in the campaign tool,   7 in the identity tool: equal
+variant           57 lines in the campaign tool,  57 in the identity tool: DIFFERENT
+    ---
+    +++
+    @@ -53,3 +53,3 @@
+    -  if (probing == 0) { o.alias_scale_limit = 2.; }
+    -  if (probing == 1) { o.alias_scale_limit = 1e8; }
+    -  if (probing == 2) { o.probing_balance = 2.; }
+    +  if (probing == 0) { set_alias_scale_limit(o, 2., 0); }
+    +  if (probing == 1) { set_alias_scale_limit(o, 1e8, 0); }
+    +  if (probing == 2) { set_probing_balance(o, 2., 0); }
