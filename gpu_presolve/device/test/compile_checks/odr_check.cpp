@@ -10,8 +10,11 @@
 // the linker keeps one copy of it, from whichever object comes first. odr_check.sh compiles
 // this file twice, as the engine is compiled (ODR_ENGINE) and as cuOpt compiles a source of its
 // own, links the two objects in both orders and runs both programs.
+// The function is implied_tolerance: a product that is added once, which g++ fuses. (The
+// products of two_prod and dd_add_product are used twice, and g++ 14 and nvcc 12.9 leave them
+// alone.)
 
-#include <gprs/numerics.hpp>
+#include "../../../src/implied.hpp"
 
 #include <cinttypes>
 #include <cstdint>
@@ -23,21 +26,22 @@
 // A call that is not inlined: through a pointer the compiler cannot see through.
 int main()
 {
-  void (*volatile add_product)(gprs::dd_t&, double, double) = gprs::dd_add_product;
-  // The inputs of the self-test (src/arithmetic_self_test.hpp), with their stored result.
-  gprs::dd_t s{-0x1.bba58162199dbp+4, 0x1.5a2ce7e487a3ep-49};
-  add_product(s, 0x1.8d719f35e4606p+2, 0x1.a193b4bec0221p+3);
-  uint64_t hi;
-  std::memcpy(&hi, &s.hi, sizeof(hi));
-  bool stored = hi == 0x404aa78a48030b46ull;
+  double (*volatile tolerance)(const gprs::tolerances_t&, double) = gprs::implied_tolerance;
+  // Input 30 of the self-test (src/arithmetic_self_test.hpp), with its stored result 15.
+  gprs::tolerances_t tol;
+  volatile double bound = 0x1.1fb0b9ebd575dp+27;
+  double result         = tolerance(tol, bound);
+  uint64_t bits;
+  std::memcpy(&bits, &result, sizeof(bits));
+  bool stored = bits == 0x3e96697f1cbd0352ull;
   std::printf(
-    "\"engine_bits\": \"%016" PRIx64 "\", \"as_stored\": %s", hi, stored ? "true" : "false");
+    "\"engine_bits\": \"%016" PRIx64 "\", \"as_stored\": %s", bits, stored ? "true" : "false");
   return 0;
 }
 
 #else
 
 // A source of another library that includes the header and keeps a copy of the function.
-void (*volatile gprs_odr_other_copy)(gprs::dd_t&, double, double) = gprs::dd_add_product;
+double (*volatile gprs_odr_other_copy)(const gprs::tolerances_t&, double) = gprs::implied_tolerance;
 
 #endif

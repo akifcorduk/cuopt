@@ -89,13 +89,13 @@ add_test(NAME state_build_test COMMAND state_build_test)
 # the value functions of the engine's headers on the host and on the device and compares the
 # result bits. One executable per way of compiling the two sides:
 #   gprs_bits_test(<name> DEVICE <nvcc options> HOST <host options>
-#                  [STANDARD <c++ standard>] [GNU_EXTENSIONS])
+#                  [STANDARD <c++ standard>] [GNU_EXTENSIONS] [ARCHITECTURE <sm number>])
 # test/bits_device.cu is compiled with the nvcc options, test/bits_host.cpp and the test itself
 # with the host options. The names of the two sides in the output are the options.
 # GNU_EXTENSIONS: the GNU dialect of the standard, as cuOpt's build has it (it leaves
 # CMAKE_CXX_EXTENSIONS at CMake's default); in that dialect g++ contracts unless it is told not to.
 function(gprs_bits_test name)
-  cmake_parse_arguments(BITS "GNU_EXTENSIONS" "STANDARD" "DEVICE;HOST" ${ARGN})
+  cmake_parse_arguments(BITS "GNU_EXTENSIONS" "STANDARD;ARCHITECTURE" "DEVICE;HOST" ${ARGN})
   string(REPLACE ";" " " device_text "${BITS_DEVICE}")
   string(REPLACE ";" " " host_text "${BITS_HOST}")
   if(NOT device_text)
@@ -116,6 +116,9 @@ function(gprs_bits_test name)
                         CXX_STANDARD ${BITS_STANDARD} CUDA_STANDARD ${BITS_STANDARD}
                         CXX_EXTENSIONS ${BITS_GNU_EXTENSIONS}
                         CUDA_EXTENSIONS ${BITS_GNU_EXTENSIONS})
+  if(BITS_ARCHITECTURE)
+    set_target_properties(${name}_device PROPERTIES CUDA_ARCHITECTURES ${BITS_ARCHITECTURE})
+  endif()
 endfunction()
 
 # The options of the host engine (../CMakeLists.txt): -O2 from the build type.
@@ -146,6 +149,12 @@ gprs_bits_test(value_bits_test_fmad
 gprs_bits_test(value_bits_test_debug
                DEVICE -G --fmad=false -Xcompiler=-ffp-contract=off
                HOST ${GPRS_BITS_HOST_ENGINE})
+# The device side compiled for the oldest architecture that a RAPIDS build of CUDA 12 names
+# (sm_70), run on the GPU of the node: the code of another target, not another GPU.
+gprs_bits_test(value_bits_test_sm_70
+               DEVICE --fmad=false -Xcompiler=-ffp-contract=off
+               HOST ${GPRS_BITS_HOST_ENGINE}
+               ARCHITECTURE 70)
 # Both sides as cuOpt would compile them today (expected to fail: no --fmad=false), and with
 # the two options added that the engine needs.
 gprs_bits_test(value_bits_test_cuopt_today

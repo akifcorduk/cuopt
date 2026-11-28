@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Stage 1 GPU plan, milestone M0, task "bits": builds this source tree on the GPU node and runs
-# the bit test of the shared arithmetic in its five builds, the atomics checks and the library
-# reductions. Every step runs under the node lock and is skipped when it is done, so a second
+# the bit test of the shared arithmetic in its six builds, the atomics checks, the link-order
+# and contraction checks and the library reductions. Every step runs under the node lock and is skipped when it is done, so a second
 # start continues where the first stopped.
 #
 # The tree is the detached worktree $DEPS/src/m0_bits; results go to
@@ -27,8 +27,8 @@ OUT=$DEPS/results/gpu_s1_m0/$LABEL/${COMMIT:0:12}
 LOCK=(bash /home/scratch.acoerduek_sw/cuopt_dev/.wt/gpu-presolve/gpu_presolve/tools/with_node_lock.sh
   "$LABEL")
 RANDOM_INPUTS=${RANDOM_INPUTS:-10485760}
-VARIANTS=(value_bits_test value_bits_test_fmad value_bits_test_debug value_bits_test_cuopt_today
-  value_bits_test_cuopt_fmad_off)
+VARIANTS=(value_bits_test value_bits_test_fmad value_bits_test_debug value_bits_test_sm_70
+  value_bits_test_cuopt_today value_bits_test_cuopt_fmad_off)
 FAILED=""
 
 mkdir -p "$OUT" "$BUILD"
@@ -66,9 +66,15 @@ if step yes device_configure "cmake -S $G/device -B $BUILD/device -G Ninja \
   -DGPRS_HOST_LIBRARY=$BUILD/host/libgprs_host.a -DCMAKE_EXPORT_COMPILE_COMMANDS=ON" &&
   step yes device_build "cmake --build $BUILD/device -j 12 --target ${VARIANTS[*]}"; then
   for variant in "${VARIANTS[@]}"; do
+    # The cost of the self-test is taken in the build that must pass.
+    timing=""
+    if [ "$variant" = value_bits_test ]; then timing="--time-self-test"; fi
     step no "$variant" \
-      "$BUILD/device/$variant --random $RANDOM_INPUTS --json $OUT/$variant.json"
+      "$BUILD/device/$variant --random $RANDOM_INPUTS $timing --json $OUT/$variant.json"
   done
+  # The build that must pass once more, on other random inputs and other rows.
+  step no value_bits_test_seed2 "$BUILD/device/value_bits_test --random $RANDOM_INPUTS \
+    --seed 77003 --json $OUT/value_bits_test_seed2.json"
 fi
 
 CHECKS=$G/device/test/compile_checks

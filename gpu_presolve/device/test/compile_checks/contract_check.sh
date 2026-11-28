@@ -95,7 +95,12 @@ host "cuOpt options in the ISO dialect" -std=c++20 "${cuopt_cxx[@]}"
 cuda "engine device build" -std=c++17 -O3 --fmad=false -Xcompiler=-ffp-contract=off
 cuda "nvcc defaults" -std=c++17 -O3
 cuda "cuOpt, a CUDA source today" "${cuopt_cuda[@]}"
-cuda "cuOpt with the engine's per-source option as it is" "${cuopt_cuda[@]}" -ffp-contract=off
+cuda "cuOpt with the engine's per-source option, nvcc alone" "${cuopt_cuda[@]}" -ffp-contract=off
+# CMake calls nvcc with -forward-unknown-to-host-compiler: the option then reaches g++.
+cuda "cuOpt with the engine's per-source option, as CMake calls nvcc" \
+  -forward-unknown-to-host-compiler "${cuopt_cuda[@]}" -ffp-contract=off
+cuda "the same with --fmad=false" \
+  -forward-unknown-to-host-compiler "${cuopt_cuda[@]}" -ffp-contract=off --fmad=false
 cuda "cuOpt with --fmad=false" "${cuopt_cuda[@]}" --fmad=false
 cuda "cuOpt with --fmad=false and -Xcompiler=-ffp-contract=off" "${cuopt_cuda[@]}" --fmad=false \
   -Xcompiler=-ffp-contract=off

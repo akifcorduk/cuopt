@@ -9,6 +9,7 @@
 // same bits on the device as on the host.
 //
 //   value_bits_test [--random <inputs per case>] [--seed <n>] [--json <file>] [--skip-fold]
+//                   [--time-self-test]
 //
 // 1. The self-test of src/arithmetic_self_test.hpp on both sides.
 // 2. Every case of bits_cases.hpp on special inputs (signed zeros, subnormal numbers,
@@ -29,6 +30,7 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <chrono>
 #include <cinttypes>
 #include <cmath>
 #include <cstdarg>
@@ -354,7 +356,12 @@ struct tally_t {
   int64_t value_words  = 0;
   int64_t nan_words    = 0;
   int64_t host_nan_words = 0;  // result words that are NaN on the host
-  uint64_t host_checksum = 0xcbf29ce484222325ull;
+  // Checksums of all result words of a side, to compare two builds on the same inputs; in the
+  // second pair every NaN counts as one value.
+  uint64_t host_checksum       = 0xcbf29ce484222325ull;
+  uint64_t device_checksum     = 0xcbf29ce484222325ull;
+  uint64_t host_checksum_nan   = 0xcbf29ce484222325ull;
+  uint64_t device_checksum_nan = 0xcbf29ce484222325ull;
   std::vector<example_t> value_examples;
   std::vector<example_t> nan_examples;
 };
@@ -370,8 +377,15 @@ void compare(const case_info_t& c,
     int value = 0, nan = 0;
     for (int o = 0; o < c.n_out; ++o) {
       uint64_t h = host[i * c.n_out + o], d = device[i * c.n_out + o];
-      t.host_checksum = (t.host_checksum ^ h) * 0x100000001b3ull;
-      bool is_double  = (c.double_outputs >> o) & 1;
+      bool is_double       = (c.double_outputs >> o) & 1;
+      const uint64_t prime = 0x100000001b3ull;
+      const uint64_t one   = 0x7ff8000000000000ull;
+      t.host_checksum      = (t.host_checksum ^ h) * prime;
+      t.device_checksum    = (t.device_checksum ^ d) * prime;
+      t.host_checksum_nan =
+        (t.host_checksum_nan ^ (is_double && is_nan_image(h) ? one : h)) * prime;
+      t.device_checksum_nan =
+        (t.device_checksum_nan ^ (is_double && is_nan_image(d) ? one : d)) * prime;
       if (is_double && is_nan_image(h)) { ++t.host_nan_words; }
       if (h == d) { continue; }
       if (is_double && is_nan_image(h) && is_nan_image(d)) {
@@ -641,7 +655,7 @@ int main(int argc, char** argv)
   int64_t n_random = 10 * (1 << 20);
   uint64_t seed    = 20261128;
   std::string json;
-  bool skip_fold = false;
+  bool skip_fold = false, time_self_test = false;
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
     if (arg == "--random" && i + 1 < argc) {
@@ -652,10 +666,12 @@ int main(int argc, char** argv)
       json = argv[++i];
     } else if (arg == "--skip-fold") {
       skip_fold = true;
+    } else if (arg == "--time-self-test") {
+      time_self_test = true;
     } else {
       std::fprintf(stderr,
                    "usage: value_bits_test [--random <n>] [--seed <n>] [--json <file>] "
-                   "[--skip-fold]\n");
+                   "[--skip-fold] [--time-self-test]\n");
       return 2;
     }
   }
@@ -695,6 +711,62 @@ int main(int argc, char** argv)
       words);
     out += text;
     failed = failed || host_failed != 0 || device_failed != 0 || words != 0;
+  }
+
+  // What the self-test costs where it would run: one host call, and one device call with its
+  // three small allocations, three copies and one launch. Seconds of this machine under its
+  // load of the moment; the smallest and the median of the repeats.
+  if (time_self_test) {
+    using steady_t = std::chrono::steady_clock;
+    auto seconds   = [](steady_t::time_point a, steady_t::time_point b) {
+      return std::chrono::duration<double>(b - a).count();
+    };
+    const int batches = 7, calls = 100000, device_calls = 50;
+    std::vector<double> host_ns, device_us;
+    volatile uint32_t sink = 0;
+    for (int b = 0; b < batches; ++b) {
+      auto start = steady_t::now();
+      for (int i = 0; i < calls; ++i) {
+        sink = sink | run_arithmetic_self_test();
+      }
+      host_ns.push_back(1e9 * seconds(start, steady_t::now()) / calls);
+    }
+    std::vector<uint64_t> words(self_test_results);
+    for (int i = 0; i < device_calls; ++i) {
+      auto start = steady_t::now();
+      sink       = sink | device_self_test(words.data());
+      device_us.push_back(1e6 * seconds(start, steady_t::now()));
+    }
+    std::sort(host_ns.begin(), host_ns.end());
+    std::sort(device_us.begin(), device_us.end());
+    std::string text = fmt(
+      "  \"self_test_time\": {\"host_ns_per_call\": {\"smallest\": %.1f, \"median\": %.1f, "
+      "\"largest\": %.1f, \"batches\": %d, \"calls_per_batch\": %d},\n"
+      "    \"device_us_per_call\": {\"smallest\": %.1f, \"median\": %.1f, \"largest\": %.1f, "
+      "\"calls\": %d}, \"failed\": %u},\n",
+      host_ns.front(),
+      host_ns[batches / 2],
+      host_ns.back(),
+      batches,
+      calls,
+      device_us.front(),
+      device_us[device_calls / 2],
+      device_us.back(),
+      device_calls,
+      (uint32_t)sink);
+    out += text;
+    std::printf(
+      "self-test time: host %.1f ns per call (smallest of %d batches, median %.1f, "
+      "largest %.1f); device %.1f us per call (smallest of %d, median %.1f, largest "
+      "%.1f)\n",
+      host_ns.front(),
+      batches,
+      host_ns[batches / 2],
+      host_ns.back(),
+      device_us.front(),
+      device_calls,
+      device_us[device_calls / 2],
+      device_us.back());
   }
 
   // 2. The cases.
@@ -743,35 +815,35 @@ int main(int argc, char** argv)
     text = fmt(
       "    {\"case\": \"%s\", \"calls\": \"%s\", \"header_function\": %s, \"informative\": %s, "
       "\"n_in\": %d, "
-      "\"n_out\": %d,\n"
-      "     \"special\": {\"inputs\": %" PRId64 ", \"value_inputs\": %" PRId64
-      ", \"nan_inputs\": %" PRId64 ", \"value_words\": %" PRId64 ", \"nan_words\": %" PRId64
-      ", \"host_nan_words\": %" PRId64 ", \"host_checksum\": \"%016" PRIx64
-      "\"},\n"
-      "     \"random\": {\"inputs\": %" PRId64 ", \"value_inputs\": %" PRId64
-      ", \"nan_inputs\": %" PRId64 ", \"value_words\": %" PRId64 ", \"nan_words\": %" PRId64
-      ", \"host_nan_words\": %" PRId64 ", \"host_checksum\": \"%016" PRIx64 "\"},\n",
+      "\"n_out\": %d,\n",
       c.name,
       c.calls,
       c.header_function ? "true" : "false",
       c.informative ? "true" : "false",
       c.n_in,
-      c.n_out,
-      special_tally.inputs,
-      special_tally.value_inputs,
-      special_tally.nan_inputs,
-      special_tally.value_words,
-      special_tally.nan_words,
-      special_tally.host_nan_words,
-      special_tally.host_checksum,
-      random_tally.inputs,
-      random_tally.value_inputs,
-      random_tally.nan_inputs,
-      random_tally.value_words,
-      random_tally.nan_words,
-      random_tally.host_nan_words,
-      random_tally.host_checksum);
+      c.n_out);
     out += text;
+    for (int part = 0; part < 2; ++part) {
+      const tally_t& t = part == 0 ? special_tally : random_tally;
+      text =
+        fmt("     \"%s\": {\"inputs\": %" PRId64 ", \"value_inputs\": %" PRId64
+            ", \"nan_inputs\": %" PRId64 ", \"value_words\": %" PRId64 ", \"nan_words\": %" PRId64
+            ", \"host_nan_words\": %" PRId64 ", \"host_checksum\": \"%016" PRIx64
+            "\", \"device_checksum\": \"%016" PRIx64 "\", \"host_checksum_one_nan\": \"%016" PRIx64
+            "\", \"device_checksum_one_nan\": \"%016" PRIx64 "\"},\n",
+            part == 0 ? "special" : "random",
+            t.inputs,
+            t.value_inputs,
+            t.nan_inputs,
+            t.value_words,
+            t.nan_words,
+            t.host_nan_words,
+            t.host_checksum,
+            t.device_checksum,
+            t.host_checksum_nan,
+            t.device_checksum_nan);
+      out += text;
+    }
     std::vector<example_t> value_examples = special_tally.value_examples;
     value_examples.insert(
       value_examples.end(), random_tally.value_examples.begin(), random_tally.value_examples.end());
