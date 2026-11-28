@@ -41,6 +41,8 @@ LOCK=(bash /home/scratch.acoerduek_sw/cuopt_dev/.wt/gpu-presolve/gpu_presolve/to
 MODE=${MODE:-31}
 REPS=${REPS:-30}
 CHUNK_SECONDS=${CHUNK_SECONDS:-200}
+HANDOVER_REPS=${HANDOVER_REPS:-5}
+MOCK_REPS=${MOCK_REPS:-200}
 BENCH_ARGS=${BENCH_ARGS:-}
 half=$(($(nproc) / 2))
 BUILD_JOBS=${BUILD_JOBS:-$((half < 14 ? half : 14))}
@@ -168,14 +170,20 @@ pending_of() {
 # Under the lock: step files of the given instances until the budget of seconds is used. One
 # locked command stays short, and the lock is asked for once per chunk, not once per file.
 bench_chunk() {
-  local begin=$SECONDS name step base code
+  local begin=$SECONDS name step base code once
   for name in "$@"; do
     for step in $(pending_of "$name"); do
       base=$(basename "$step" .step)
       say "bench $base: start, $(node)"
+      # The hand-over of the state and the fixed-cost mocks once per instance.
+      once=""
+      if [ ! -f "$OUT/$name.once" ]; then
+        once="--handover $HANDOVER_REPS --mocks $MOCK_REPS"
+        touch "$OUT/$name.once"
+      fi
       # shellcheck disable=SC2086
-      "$BUILD/device/step_bench" "$step" --reps "$REPS" --json "$OUT/$base.json" $BENCH_ARGS \
-        > "$OUT/$base.log" 2>&1
+      "$BUILD/device/step_bench" "$step" --reps "$REPS" --json "$OUT/$base.json" $once \
+        $BENCH_ARGS > "$OUT/$base.log" 2>&1
       code=$?
       say "bench $base: end, exit $code, $(tail -1 "$OUT/$base.log")"
       echo "$code" > "$OUT/$base.exit"

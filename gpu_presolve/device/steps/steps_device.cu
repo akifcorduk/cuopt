@@ -217,7 +217,7 @@ struct array_t {
   void* live;      // the array of the state
   void* pristine;  // the copy that a repetition starts from (not for the stores)
   size_t bytes;
-  int kind;
+  int role;  // the last column of GPRS_STEP_ARRAYS
 };
 
 }  // namespace
@@ -371,7 +371,7 @@ struct cuda_exec_t {
 void restore(device_run_t* run, bool scratch_too)
 {
   for (const array_t& a : run->arrays) {
-    if (a.kind == 2 || (scratch_too && a.kind == 0)) {
+    if (a.role == 2 || (scratch_too && a.role == 0)) {
       check(cudaMemcpy(a.live, a.pristine, a.bytes, cudaMemcpyDeviceToDevice), "restore");
     }
   }
@@ -493,7 +493,7 @@ device_run_t* device_create(const image_t& im, double& seconds_upload)
     array_t a;                                                                    \
     a.label    = #name;                                                           \
     a.bytes    = im.name.size() * sizeof(type);                                   \
-    a.kind     = kind;                                                            \
+    a.role     = kind;                                                            \
     a.live     = device_alloc<type>(im.name.size());                              \
     a.pristine = kind != 1 ? (void*)device_alloc<type>(im.name.size()) : nullptr; \
     v.path     = (type*)a.live;                                                   \
@@ -710,7 +710,7 @@ void device_handover(device_run_t* run, int reps, handover_t& out)
   out.reps = reps;
   std::vector<const array_t*> state;
   for (const array_t& a : run->arrays) {
-    if (a.kind != 0) {
+    if (a.role != 0) {
       state.push_back(&a);
       out.bytes += a.bytes;
     }
