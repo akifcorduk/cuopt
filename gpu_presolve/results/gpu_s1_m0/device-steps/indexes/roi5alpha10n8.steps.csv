@@ -1,0 +1,5 @@
+family,call,step,batch_mode,listed,live,entries,work,findings,records,deleted,kept,candidates,touched,next_listed,outcome,seconds_find,seconds_apply,file
+rows,0,0,31,4665,4665,2370224,37320,0,0,0,0,0,0,0,0,0.000074965,0.000000481,roi5alpha10n8.rows.c0.s0.step
+prop,0,0,31,4665,4665,2370224,2408194,0,200,0,0,2370874,106150,0,0,0.111439173,0.005957798,roi5alpha10n8.prop.c0.s0.step
+rows,1,0,31,650,650,211250,5200,0,0,0,0,0,0,0,0,0.000009594,0.000000280,roi5alpha10n8.rows.c1.s0.step
+prop,1,0,31,650,650,211250,216450,0,0,0,0,59546,30098,0,0,0.001840688,0.001516926,roi5alpha10n8.prop.c1.s0.step

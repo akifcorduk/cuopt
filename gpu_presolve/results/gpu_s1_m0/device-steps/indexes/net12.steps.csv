@@ -1,0 +1,3 @@
+family,call,step,batch_mode,listed,live,entries,work,findings,records,deleted,kept,candidates,touched,next_listed,outcome,seconds_find,seconds_apply,file
+rows,0,0,31,14021,14021,80384,112168,0,0,0,0,0,0,0,0,0.000159749,0.000000267,net12.rows.c0.s0.step
+prop,0,0,31,14021,14021,80384,195680,0,25024,0,0,83512,14115,0,0,0.003596294,0.000339125,net12.prop.c0.s0.step

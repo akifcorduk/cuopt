@@ -1,0 +1,1 @@
+special: 79039 rows, 136025 columns, 231171 nonzeros; status 2; row-rule rounds 4 (kept 4, crossings cut 4), propagation rounds 3

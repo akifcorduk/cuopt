@@ -1,0 +1,5 @@
+family,call,step,batch_mode,listed,live,entries,work,findings,records,deleted,kept,candidates,touched,next_listed,outcome,seconds_find,seconds_apply,file
+rows,0,0,31,260602,260602,2228828,2084816,0,0,0,0,0,0,0,0,0.003429998,0.000000411,supportcase22.rows.c0.s0.step
+prop,0,0,31,260602,260602,2228828,4314924,0,0,0,0,2230108,7129,0,0,0.111190366,0.000105592,supportcase22.prop.c0.s0.step
+rows,1,0,31,234589,234589,2112204,1876712,0,0,0,0,0,0,0,0,0.002744976,0.000000195,supportcase22.rows.c1.s0.step
+prop,1,0,31,234589,234589,2112204,3988916,0,0,0,0,2112204,5684,0,0,0.036829175,0.000134209,supportcase22.prop.c1.s0.step

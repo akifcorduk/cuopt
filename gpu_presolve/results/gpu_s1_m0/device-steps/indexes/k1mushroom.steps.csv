@@ -1,0 +1,5 @@
+family,call,step,batch_mode,listed,live,entries,work,findings,records,deleted,kept,candidates,touched,next_listed,outcome,seconds_find,seconds_apply,file
+rows,0,0,31,16419,16419,1697946,131352,0,0,0,0,0,0,0,0,0.000234410,0.000000242,k1mushroom.rows.c0.s0.step
+prop,0,0,31,16419,16419,1697946,1837422,0,0,0,0,1706070,8210,0,0,0.065758466,0.000392363,k1mushroom.prop.c0.s0.step
+rows,1,0,31,8123,8123,562633,64984,0,0,0,0,0,0,0,0,0.000087558,0.000000309,k1mushroom.rows.c1.s0.step
+prop,1,0,31,8123,8123,562633,627617,0,0,0,0,562633,8209,0,0,0.007646458,0.000095320,k1mushroom.prop.c1.s0.step

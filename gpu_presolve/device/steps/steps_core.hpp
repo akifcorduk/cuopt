@@ -64,8 +64,10 @@ constexpr int serial_class   = 12;
 constexpr int serial_heavy   = 13;
 constexpr int n_row_classes  = 14;
 constexpr int group_threads  = 256;
-// Records that the blocks of a device kernel add their counts into (steps_device.cu).
-constexpr int status_stripes = 128;
+// Records that the blocks of a device kernel add their counts into (steps_device.cu). 128
+// records were tried: the read-back of a step went from 11 to 31 microseconds and no kernel
+// got faster, so it is one record.
+constexpr int status_stripes = 1;
 constexpr int32_t no_index   = 0x7fffffff;
 
 // What a step did to a column (col_step, low byte).
@@ -241,7 +243,19 @@ GPRS_HD inline void add_status(step_status_t* to, const step_status_t* from)
   }
 }
 
-// What one thread counted; added to the status record when the thread ends.
+// One per bit of `set`: indices that an event put on a list.
+GPRS_HD inline void count_new_bits(unsigned long long* counters, uint32_t set, int lists)
+{
+  for (int l = 0; l < lists; ++l) {
+    if ((set >> l) & 1) { atomic_add64(&counters[l], 1); }
+  }
+}
+
+// What one thread counted; added to the status record when the thread ends. It is 268 bytes
+// of the thread's own memory, cleared and then read again field by field: a thread that owns
+// a line (lane 0 of a row, the thread that applies a column) uses one, a thread that only walks
+// entries does not and adds the few things it finds to the record directly. With a tally in
+// every thread the marks of 27 million entries took 2.5 ms, most of it the tallies.
 struct tally_t {
 #define X(name) long long name;
   GPRS_STEP_COUNTERS(X)
@@ -762,17 +776,18 @@ struct prop_touch_f {
   GPRS_HD void gather(
     int32_t row, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t&, step_status_t* sink) const
   {
-    tally_t t;
-    t.clear();
     bool alive = s.row_alive[row];
     if (l == 0) {
       s.row_mask[row] &= ~p.list_bit;
       if (alive) {
+        tally_t t;
+        t.clear();
         s.row_step[row] = step_word(p.step, 1);
         ++t.live;
         t.listed_entries += s.csr.size[row];
         t.work += 8 + s.csr.size[row];
         t.work_today += prop_row_work_today(s, row);
+        t.flush(sink);
       }
     }
     if (alive) {
@@ -789,12 +804,11 @@ struct prop_touch_f {
         int32_t col = s.csr.index[begin + k];
         if (col == dead_index || s.col_status[col] != 0) { continue; }
         if (atomic_exch(&s.col_touch[col], p.step) != p.step) {
-          ++t.touched[line_class(s.csc.used[col])];
-          t.touched_entries += s.csc.used[col];
+          atomic_add64(&sink->touched_class[line_class(s.csc.used[col])], 1);
+          atomic_add64(&sink->touched_entries, s.csc.used[col]);
         }
       }
     }
-    t.flush(sink);
   }
 };
 
@@ -899,13 +913,11 @@ struct prop_clear_f {
     s.row_mask[row] = mask & ~p.list_bit;
     if (!s.row_alive[row]) { return; }
     s.row_step[row] = step_word(p.step, 1);
-    tally_t t;
-    t.clear();
-    ++t.live;
-    t.listed_entries += s.csr.size[row];
-    t.work += 8 + s.csr.size[row];
-    t.work_today += prop_row_work_today(s, (int32_t)row);
-    t.flush(sink);
+    // Four counts per row, added one by one: no tally in a thread per row of the model.
+    atomic_add64(&sink->live, 1);
+    atomic_add64(&sink->listed_entries, s.csr.size[row]);
+    atomic_add64(&sink->work, 8 + s.csr.size[row]);
+    atomic_add64(&sink->work_today, prop_row_work_today(s, (int32_t)row));
   }
 };
 
@@ -947,23 +959,21 @@ struct prop_row_cand_f {
                       acc_t&,
                       step_status_t* sink) const
   {
-    tally_t t;
-    t.clear();
     bool alive = s.row_alive[row];
     if (l == 0) {
       s.row_mask[row] &= ~p.list_bit;
       if (alive) {
+        tally_t t;
+        t.clear();
         ++t.live;
         t.listed_entries += s.csr.size[row];
         t.work += 8 + s.csr.size[row];
         t.work_today += prop_row_work_today(s, row);
+        t.flush(sink);
       }
     }
     // A dead row of the list has no candidate slot.
-    if (!alive) {
-      t.flush(sink);
-      return;
-    }
+    if (!alive) { return; }
     int64_t begin = s.csr.start[row];
     int64_t base  = offset[pos];
     for (int32_t k = l; k < n; k += lanes) {
@@ -989,9 +999,10 @@ struct prop_row_cand_f {
                              quotient,
                              guarded)) {
             out_key = 2u * (uint32_t)col + ((a > 0) == upper_side);
-            ++t.candidates;
           }
-          if (guarded && !(upper_side ? s.min_act : s.max_act).fresh[row]) { ++t.refresh; }
+          if (guarded && !(upper_side ? s.min_act : s.max_act).fresh[row]) {
+            atomic_add64(&sink->refresh, 1);
+          }
         }
         int64_t at = base + 2 * (int64_t)k + side_index;
         key[at]    = out_key;
@@ -1000,7 +1011,6 @@ struct prop_row_cand_f {
         if (raw) { raw[at] = quotient; }
       }
     }
-    t.flush(sink);
   }
 };
 
@@ -1554,8 +1564,7 @@ struct rows_unlink_f {
     int32_t row, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t&, step_status_t* sink) const
   {
     if (!active(row)) { return; }
-    tally_t t;
-    t.clear();
+    long long fixed      = 0;
     int32_t lower_finite = s.row_lower[row] > -inf;
     int32_t upper_finite = s.row_upper[row] < inf;
     int64_t begin        = s.csr.start[row];
@@ -1569,7 +1578,7 @@ struct rows_unlink_f {
       if (down != 0) { atomic_add(&s.down_locks[col], -down); }
       int32_t size = atomic_add(&s.csc.size[col], -1) - 1;
       if (s.col_status[col] == 1) {
-        --t.d_fixed_nnz;
+        ++fixed;
         continue;
       }
       uint32_t events = (uint32_t)col_event::locks;
@@ -1577,11 +1586,9 @@ struct rows_unlink_f {
         events |= (uint32_t)col_event::sparse;
       }
       uint32_t set = events & ~atomic_or(&s.col_mask[col], events);
-      for (int list_index = 0; list_index < col_list::count; ++list_index) {
-        t.col_new[list_index] += (set >> list_index) & 1;
-      }
+      if (set != 0) { count_new_bits(sink->col_list_new, set, col_list::count); }
     }
-    t.flush(sink);
+    if (fixed != 0) { atomic_add64(&sink->d_fixed_nnz, -fixed); }
   }
 };
 
@@ -1620,8 +1627,6 @@ struct rows_event_f {
     if (!active(row)) { return; }
     int32_t claim = 4 * p.step + phase;
     int64_t begin = s.csr.start[row];
-    tally_t t;
-    t.clear();
     for (int32_t k = l; k < n; k += lanes) {
       int32_t col = s.csr.index[begin + k];
       if (col == dead_index || s.col_status[col] != 0 || s.csc.size[col] != 1) { continue; }
@@ -1635,13 +1640,10 @@ struct rows_event_f {
         atomic_add(&s.row_singletons[other], 1);
         uint32_t event = (uint32_t)row_event::singleton;
         uint32_t set   = event & ~atomic_or(&s.row_mask[other], event);
-        for (int list_index = 0; list_index < row_list::count; ++list_index) {
-          t.row_new[list_index] += (set >> list_index) & 1;
-        }
+        if (set != 0) { count_new_bits(sink->row_list_new, set, row_list::count); }
         break;
       }
     }
-    t.flush(sink);
   }
 };
 

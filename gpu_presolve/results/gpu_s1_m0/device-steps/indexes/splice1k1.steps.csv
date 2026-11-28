@@ -1,0 +1,6 @@
+family,call,step,batch_mode,listed,live,entries,work,findings,records,deleted,kept,candidates,touched,next_listed,outcome,seconds_find,seconds_apply,file
+rows,0,0,31,6505,6505,1761016,52040,0,0,0,0,0,0,0,0,0.000089503,0.000000239,splice1k1.rows.c0.s0.step
+prop,0,0,31,6505,6505,1761016,1816062,2,0,0,0,1764020,3253,1,0,0.068333873,0.000102407,splice1k1.prop.c0.s0.step
+prop,0,1,31,1,1,3004,6016,0,0,0,0,6008,3004,0,0,0.000072815,0.000043604,
+rows,1,0,31,3193,3193,807699,25544,0,0,0,0,0,0,0,0,0.000037226,0.000000334,splice1k1.rows.c1.s0.step
+prop,1,0,31,3192,3192,804695,830231,0,0,0,0,804695,3252,0,0,0.010960204,0.000076716,splice1k1.prop.c1.s0.step

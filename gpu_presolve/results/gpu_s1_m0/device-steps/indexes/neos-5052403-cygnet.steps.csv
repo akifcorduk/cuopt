@@ -1,0 +1,5 @@
+family,call,step,batch_mode,listed,live,entries,work,findings,records,deleted,kept,candidates,touched,next_listed,outcome,seconds_find,seconds_apply,file
+rows,0,0,31,38268,38268,4898304,306144,0,0,0,0,0,0,0,0,0.000543262,0.000000357,neos-5052403-cygnet.rows.c0.s0.step
+prop,0,0,31,38268,38268,4898304,5204448,0,0,0,0,4898304,27642,0,0,0.236219340,0.001280996,neos-5052403-cygnet.prop.c0.s0.step
+rows,1,0,31,19134,19134,2449152,153072,0,0,0,0,0,0,0,0,0.000215870,0.000000389,neos-5052403-cygnet.rows.c1.s0.step
+prop,1,0,31,19134,19134,2449152,5051376,0,0,0,0,4898304,27642,0,0,0.067964693,0.001292578,neos-5052403-cygnet.prop.c1.s0.step
