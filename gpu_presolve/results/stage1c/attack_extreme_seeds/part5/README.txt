@@ -123,11 +123,13 @@ Fuzz tool: tools/gprs_fuzz.cpp of this branch. All runs on this machine, one pro
      20000447248, huge_parallel 20000217526, parallel_equations 20000158044, default
      20000514400, classified on the engine without a limit). 22 seeds fail with the engine
      and pass with the wrong engine, all of the generator class.
+     (The 437 seeds of --skew-singletons that fail only with the limit all fail with this
+     wrong engine too: they are the subtraction's.)
    ps_subtracts_skewed (the equation is subtracted from a skewed core):
      --skew             408 (419): 0 only with the wrong engine, 11 only with the engine
      --skew-singletons  4,054 (4,487): 4 only with the wrong engine (all of the generator
                         class), 437 only with the engine, 31 of them of the engine class
-     --skew-kept        see wrong_engines_of_the_limit.txt
+     --skew-kept        334 (342): 0 only with the wrong engine, 8 only with the engine
      It has no verdict of the engine class: no result of it is wrong in exact arithmetic
      where the engine is right, and 31 results of the engine are wrong where it is right.
      Under these options the wrong engine is the better one. A base model without the skew

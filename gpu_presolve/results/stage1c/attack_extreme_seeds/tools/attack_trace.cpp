@@ -193,7 +193,7 @@ int main(int argc, char** argv)
   const char* dump         = nullptr;
   const char* off          = nullptr;
   bool unequal = false, primal_only = false, have_skew = false;
-  bool knob = false, knob_singletons = false;
+  bool knob = false, knob_singletons = false, knob_kept = false;
   double skew = 0.;
   for (int i = 1; i < argc; ++i) {
     std::string a = argv[i];
@@ -218,6 +218,8 @@ int main(int argc, char** argv)
       knob = true;
     } else if (a == "--knob-singletons") {
       knob = knob_singletons = true;
+    } else if (a == "--knob-kept") {
+      knob = knob_kept = true;
     } else if (a == "--singletons") {
       singletons = true;
     } else if (a == "--columns") {
@@ -251,10 +253,11 @@ int main(int argc, char** argv)
       if (singletons) { c = add_singletons(c, seed, p.options); }
 #ifdef HAS_SKEW_KNOB
       skew_counts_t counts;
-      if (knob) { c = skew_rows(c, seed, p.options, knob_singletons, counts); }
+      if (knob) { c = skew_rows(c, seed, p.options, knob_singletons, knob_kept, counts); }
 #else
       (void)knob;
       (void)knob_singletons;
+      (void)knob_kept;
 #endif
     }
     if (!found) {

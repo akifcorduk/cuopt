@@ -57,12 +57,17 @@ from a git archive export, default options unless said; exact checks with ../too
        The cancellation test knows neither the range of the column nor who reads the row.
 
 2. The alias of simple probing from a bound that carries an outward move (engine of
-   97e798e44): see probe1_m2f.txt. models/probe1.txt is the case of the task text with a
-   binary p in place of x0:
+   97e798e44, trace build from an archive export): no loss found; probe_m2f.txt.
+   models/probe2.txt is the model of the test parallel_skewed_rows_keep_the_optimum (first
+   row times 3/2) with a binary in place of x0. The engine of 97e798e44 loses its optimum
+   (0 against -2), by the parallel rows at step 22, as ff6af6000 does: that tree has no
+   limit. Simple probing has no finding on it. 6cfddea0e keeps the optimum.
+   models/probe1.txt is a model made for the alias, with an equation that a binary p splits:
          E:  -3 p + 3 x1 + y = 9      R:  -2 p + 3 x1 - 2 x2 + 2 x3 = 7      -3 x1 + 2 w <= -9
          x1 continuous in [-3e19, 2e20], the rest binary, cost -2 on p.
    R gives x1 <= 11/3 + 1.85e-12, E is the equation that p splits, and R is the row in which
-   the coefficient of p would cancel. Argument from the code (src/rules_simple_probing.cpp):
+   the coefficient of p would cancel. The engine of 97e798e44 keeps the optimum -2; simple
+   probing has no finding. Why, from the code (src/rules_simple_probing.cpp):
    a bound that was moved outward gives the other entries of the equation MORE room, so the
    gap of the forcing test is positive by |a| times the move. forcing() takes a positive gap
    with a continuous column only up to the error bound of the activity plus 8 rounding units

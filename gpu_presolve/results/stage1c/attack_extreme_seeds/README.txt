@@ -5,6 +5,7 @@ node. The engine and the oracle are not changed. Changed: tools/gprs_fuzz.cpp (t
 --skew, --skew-singletons, --skew-kept, --parallel-skew-units and GPRS_FUZZ_LIST) and
 tools/run_campaign.sh (one more summary line).
 
+VERDICT.txt  the verdict and the findings in short
 part1/  clean build, 505 tests in both builds, the 22 seeds in both builds, the new tests
         failing against the parallel rows of the start commit, identity with the start
         commit on the 257 local dumps
@@ -20,3 +21,8 @@ part5/  the skew options of gprs_fuzz, the campaigns with them at 64 units and w
 tools/  the scripts and the trace tool of this work (none of the triage's)
 
 Each part has a README.txt with the figures, the instance set of each and what was not done.
+
+Not done in this work: nothing on a node and no campaign of the size of the node's; no CMake
+build, no device code, no adapter; no engine repair and no new test in the test suite (the
+models that fail are files under part2/, part3/ and part5/); no comparison of postsolve
+hashes on the dumps; no solve of a dump; no timing; the register and HISTORY are not edited.

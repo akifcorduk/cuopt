@@ -21,12 +21,14 @@ for src in "$root"/src/*.cpp; do
   [[ "$name" == presolve ]] && continue
   c++ "${flags[@]}" -c "$src" -o "$out/obj/src_$name.o" &
   pids+=("$!")
-  if ((${#pids[@]} >= 3)); then
+  if ((${#pids[@]} >= ${JOBS:-3})); then
     for p in "${pids[@]}"; do wait "$p"; done
     pids=()
   fi
 done
-for p in "${pids[@]}"; do wait "$p"; done
+if ((${#pids[@]} > 0)); then
+  for p in "${pids[@]}"; do wait "$p"; done
+fi
 c++ "${flags[@]}" "-I$root/src" -c "$out/presolve_hooked.cpp" -o "$out/obj/src_presolve.o"
 c++ "${flags[@]}" -c "$root/tests/oracle.cpp" -o "$out/obj/oracle.o"
 c++ "${flags[@]}" "-DFUZZ_SOURCE=\"$fuzz_root/tools/gprs_fuzz.cpp\"" "-I$fuzz_root/tools" "-I$fuzz_root" \
