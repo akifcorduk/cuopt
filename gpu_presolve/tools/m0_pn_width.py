@@ -4,8 +4,11 @@
 
 Milestone M0 of the Stage 1 GPU plan, task "prototype-node". Reads the tables
 of the instrumented engine (analysis/gpu_s1_measure/parse_traces.py:
-<prefix>calls.csv and <prefix>generations.csv) and prints, per instance and
-family, for the first call and for the later calls together:
+<prefix>calls.csv and <prefix>generations.csv). Prints first, for the whole
+set and per family, the share of the work and of the seconds in the first call
+and in the first list of that call, the share of the units at chain level 1
+and the longest chain. Then, per named instance and family, for the first call
+and for the later calls together:
 
     calls, calls with a finding, work and its share of the family
     units       visits that changed the model
@@ -42,6 +45,71 @@ FAMILIES = [
 ]
 
 
+def first_shares(calls, lists):
+    """Print, for the whole set, what the first call and its first list hold."""
+    print(
+        "All %d instances of the set: share of a family in its first call and in the first list "
+        "of that call (for the families that take their list once, the first list is the "
+        "first call), and the width and depth over all calls." % len(calls)
+    )
+    print(
+        "  %-15s %7s %15s %11s %11s %11s %11s %11s %9s %7s"
+        % (
+            "family",
+            "calls",
+            "work",
+            "first call",
+            "first list",
+            "sec. first",
+            "sec. list",
+            "units",
+            "level 1",
+            "chain",
+        )
+    )
+    for family in FAMILIES:
+        work = first = first_list = units = level1 = n = 0
+        seconds = first_seconds = list_seconds = 0.0
+        chain = 0
+        for name, rows in calls.items():
+            of = [r for r in rows if r["family"] == family]
+            n += len(of)
+            for r in of:
+                work += int(r["work"])
+                seconds += float(r["seconds"])
+                units += int(r["units"])
+                level1 += int(r["chain_level1_units"])
+                chain = max(chain, int(r["chain"]))
+            if of:
+                first += int(of[0]["work"])
+                first_seconds += float(of[0]["seconds"])
+                taken = lists.get((name, int(of[0]["call"])), [])
+                if taken:
+                    first_list += int(taken[0]["work"])
+                    list_seconds += float(taken[0]["seconds"])
+                else:
+                    first_list += int(of[0]["work"])
+                    list_seconds += float(of[0]["seconds"])
+        if not n:
+            continue
+        print(
+            "  %-15s %7d %15d %10.1f%% %10.1f%% %10.1f%% %10.1f%% %11d %8s %7d"
+            % (
+                family,
+                n,
+                work,
+                100.0 * first / max(work, 1),
+                100.0 * first_list / max(work, 1),
+                100.0 * first_seconds / seconds if seconds > 0 else 0.0,
+                100.0 * list_seconds / seconds if seconds > 0 else 0.0,
+                units,
+                "%.1f%%" % (100.0 * level1 / units) if units else "-",
+                chain,
+            )
+        )
+    print()
+
+
 def main():
     """Print the tables."""
     if len(sys.argv) < 3:
@@ -50,13 +118,12 @@ def main():
     calls = defaultdict(list)
     with open(prefix + "calls.csv", newline="") as f:
         for row in csv.DictReader(f):
-            if row["instance"] in names:
-                calls[row["instance"]].append(row)
+            calls[row["instance"]].append(row)
     lists = defaultdict(list)
     with open(prefix + "generations.csv", newline="") as f:
         for row in csv.DictReader(f):
-            if row["instance"] in names:
-                lists[(row["instance"], int(row["call"]))].append(row)
+            lists[(row["instance"], int(row["call"]))].append(row)
+    first_shares(calls, lists)
     for name in names:
         rows = calls[name]
         if not rows:
