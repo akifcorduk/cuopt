@@ -1238,6 +1238,25 @@ MUTANTS = {
         "forcing_rounding_units * rounding_unit * f.smallest_term);",
         "forcing_rounding_units * rounding_unit * (f.smallest_term + 4e7));",
     ),
+    # The wrong engine of the worth review of simple probing. The entries of
+    # a column are spent once per row of the batch that holds it, which grows
+    # with the square of the rows of one binary: no wrong reduction, a call
+    # that stops before it has served its list
+    # (columns_probing_shared_binary_is_spent_once,
+    # columns_probing_chain_moves_every_entry_once).
+    "sp_spend_row": [
+        (
+            "rules_simple_probing.cpp",
+            "  int64_t entries = forest.link[p.col] == -1 "
+            "? st.csc.size[p.col] : 0;\n",
+            "  int64_t entries = st.csc.size[p.col];\n",
+        ),
+        (
+            "rules_simple_probing.cpp",
+            "    if (forest.link[col] == -1) { entries += st.csc.size[col]; }\n",
+            "    entries += st.csc.size[col];\n",
+        ),
+    ],
 }
 
 
