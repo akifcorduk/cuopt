@@ -1,0 +1,218 @@
+{
+ "instances": 4,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [],
+ "hash_differs": [],
+ "with_model": 4,
+ "geomean_new_over_base": {
+  "rows": 1.0,
+  "cols": 1.0,
+  "nnz": 1.0
+ },
+ "above_1.005": [],
+ "larger": [],
+ "smaller": [],
+ "size_sums": {
+  "rows": [
+   19679885,
+   19679885
+  ],
+  "cols": [
+   220185,
+   220185
+  ],
+  "nnz": [
+   66218561,
+   66218561
+  ]
+ },
+ "rounds": [
+  9,
+  9
+ ],
+ "rounds_differ": 0,
+ "fixed_point": {
+  "both": 3,
+  "base_only": [],
+  "new_only": [],
+  "neither": 1
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    10,
+    10
+   ],
+   "work": [
+    157684868,
+    157684868
+   ],
+   "findings": [
+    14987,
+    14987
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    10,
+    10
+   ],
+   "work": [
+    223853427,
+    223853427
+   ],
+   "findings": [
+    100,
+    100
+   ],
+   "records": [
+    153,
+    153
+   ]
+  },
+  "tightening": {
+   "calls": [
+    8,
+    8
+   ],
+   "work": [
+    412376070,
+    412376070
+   ],
+   "findings": [
+    9112,
+    9112
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    6,
+    6
+   ],
+   "work": [
+    158224096,
+    158224096
+   ],
+   "findings": [
+    28,
+    28
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    6,
+    6
+   ],
+   "work": [
+    513810921,
+    290042346
+   ],
+   "findings": [
+    28,
+    28
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    9,
+    9
+   ],
+   "work": [
+    1859400,
+    1859400
+   ],
+   "findings": [
+    4512,
+    4512
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    5,
+    5
+   ],
+   "work": [
+    1905952,
+    1905952
+   ],
+   "findings": [
+    0,
+    0
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  1469714734,
+  1245946159
+ ],
+ "stopped": [
+  {
+   "stopped_tightening": 1
+  },
+  {
+   "stopped_tightening": 1
+  }
+ ],
+ "limited": [
+  {},
+  {}
+ ],
+ "merges": [
+  28,
+  28
+ ],
+ "subtractions": [
+  0,
+  0
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  10.678737,
+  10.740401
+ ],
+ "counters": [
+  {
+   "tightening_steps": 10,
+   "neighbour_comparisons": 60
+  },
+  {
+   "tightening_steps": 10,
+   "leaders_buckets": 44,
+   "leaders_rounds": 44,
+   "leaders_comparisons": 44,
+   "leaders_classes": 44,
+   "leaders_class_rows": 88,
+   "leaders_merge_classes": 28,
+   "leaders_merges": 28
+  }
+ ],
+ "differing": []
+}

@@ -1,0 +1,25 @@
+== p3_singleton (mode 4) against base, large9, default, node
+instances 9 (with a reduced model on both sides 9), errors 0, on one side only 0
+status differs: none
+hash differs on 0
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 10210028 -> 10210028, cols 10332257 -> 10332257, nnz 521462905 -> 521462905
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 31 -> 31 (0 instances differ)
+fixed point: both 7, neither 2, base only none, new only none
+work 9131992889 -> 9217393340 (1.0094)
+   row_rules       calls 42 -> 42, work 668346907 -> 668346907 (1.0000), findings 19323379 -> 19323379, records 0 -> 0
+   propagation     calls 40 -> 40, work 1032878431 -> 1032878431 (1.0000), findings 2474183 -> 2474183, records 11376659 -> 11376659
+   tightening      calls 35 -> 35, work 2080199028 -> 2080199028 (1.0000), findings 13267705 -> 13267705, records 0 -> 0
+   doubleton       calls 19 -> 19, work 370412421 -> 370412421 (1.0000), findings 7077830 -> 7077830, records 0 -> 0
+   parallel_rows   calls 22 -> 22, work 2618499557 -> 2618499557 (1.0000), findings 1404557 -> 1404557, records 0 -> 0
+   dual_fixing     calls 32 -> 32, work 963734815 -> 963734815 (1.0000), findings 39899589 -> 39899589, records 0 -> 0
+   singleton_cols  calls 19 -> 19, work 1397921730 -> 1483322181 (1.0611), findings 7500354 -> 7500354, records 0 -> 0
+stopped calls: base {'stopped_propagation': 2, 'stopped_tightening': 3}, new {'stopped_propagation': 2, 'stopped_tightening': 3}
+limited calls: base {'limited_singleton_cols': 2, 'limited_propagation': 1}, new {'limited_singleton_cols': 2, 'limited_propagation': 1}
+merges 1201146 -> 1201146, subtractions 203411 -> 203411
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 89.890 -> 95.460
+counters base: {'tightening_steps': 50, 'neighbour_comparisons': 1813696}
+counters new: {'tightening_steps': 50, 'neighbour_comparisons': 1813696, 'singleton_steps_a': 30, 'singleton_row_units': 20533261, 'singleton_steps_b': 30, 'singleton_cost_cells': 28363812, 'singleton_hidden': 282, 'singleton_cost_cells_multi': 282}

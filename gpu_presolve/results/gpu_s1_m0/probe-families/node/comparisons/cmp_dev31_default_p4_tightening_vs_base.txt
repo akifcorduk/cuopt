@@ -1,0 +1,25 @@
+== p4_tightening (mode 8) against base, dev31, default, node
+instances 31 (with a reduced model on both sides 31), errors 0, on one side only 0
+status differs: none
+hash differs on 0
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 2682465 -> 2682465, cols 3767566 -> 3767566, nnz 26206278 -> 26206278
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 100 -> 98 (2 instances differ)
+fixed point: both 30, neither 0, base only none, new only ['neos-5052403-cygnet']
+work 569723620 -> 580495503 (1.0189)
+   row_rules       calls 456 -> 459, work 50374351 -> 50374703 (1.0000), findings 1034492 -> 1034512, records 0 -> 0
+   propagation     calls 449 -> 451, work 85983906 -> 85983903 (1.0000), findings 1406062 -> 1406062, records 4430401 -> 4430401
+   tightening      calls 432 -> 434, work 157564498 -> 168602328 (1.0701), findings 233896 -> 233896, records 0 -> 0
+   doubleton       calls 57 -> 56, work 23872093 -> 23866525 (0.9998), findings 47920 -> 47920, records 0 -> 0
+   parallel_rows   calls 64 -> 64, work 168364852 -> 168126249 (0.9986), findings 116613 -> 116593, records 0 -> 0
+   dual_fixing     calls 432 -> 434, work 34054940 -> 34055399 (1.0000), findings 53832 -> 53832, records 0 -> 0
+   singleton_cols  calls 62 -> 60, work 49508980 -> 49486396 (0.9995), findings 42157 -> 42157, records 0 -> 0
+stopped calls: base {'stopped_tightening': 5}, new none
+limited calls: base none, new none
+merges 116049 -> 116029, subtractions 564 -> 564
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 5.236 -> 5.242
+counters base: {'tightening_steps': 461, 'neighbour_comparisons': 178453}
+counters new: {'tightening_steps': 464, 'tightening_deferred': 786, 'neighbour_comparisons': 178433}

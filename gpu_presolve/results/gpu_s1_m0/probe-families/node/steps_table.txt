@@ -1,0 +1,97 @@
+== dev31, default: 31 instances; fused = p5_fused
+class          n    today by family   fused  inside  f / bf  work bf/t work f/bf  instances with more waves than steps by family
+5e4 to 1e5     5       72       107      36     116   0.336     1.0085    1.0462  0
+1e5 to 2e5     6     1425      2388    1144    3989   0.479     1.0068    1.2507  0
+2e5 to 1e6    10      162       220      85     262   0.386     1.0013    1.0077  0
+1e6 to 1e7    10      110       151      69     209   0.457     1.0422    1.1482  0
+all           31     1769      2866    1334    4576   0.465     1.0340    1.1272  0
+
+The ten instances with the most waves: waves, steps by family, family calls today, most waves in one cascade
+   unitcal_7                      1116   2314   1368   1006
+   supportcase12                    30     43     17     26
+   var-smallemery-m6j6              19     42     41     16
+   neos-4306827-ravan               16     45     32      7
+   radiationm18-12-05               15     38     21     10
+   rd-rplusc-21                     13     36     26      5
+   supportcase7                     13     34     25      9
+   triptim1                         11     23      8     10
+   piperout-d27                     10     30     18      7
+   satellites2-60-fs                10     27     22      4
+
+== dev31, primal: 31 instances; fused = p5_fused
+class          n    today by family   fused  inside  f / bf  work bf/t work f/bf  instances with more waves than steps by family
+5e4 to 1e5     5       49        80      33      97   0.412     1.0073    1.1395  0
+1e5 to 2e5     6       50       243     198     594   0.815     1.0089    1.2702  0
+2e5 to 1e6    10       87       141      64     191   0.454     1.0009    1.0169  0
+1e6 to 1e7    10       71       108      56     167   0.519     1.0472    1.1418  0
+all           31      257       572     351    1049   0.614     1.0385    1.1271  0
+
+The ten instances with the most waves: waves, steps by family, family calls today, most waves in one cascade
+   unitcal_7                       177    191     14    170
+   supportcase12                    28     37     11     26
+   neos-4306827-ravan               14     29     18      5
+   radiationm18-12-05               13     27     12     10
+   triptim1                         13     21      6     12
+   piperout-d27                     10     26     14      7
+   rd-rplusc-21                     10     24     15      4
+   istanbul-no-cutoff                8     23     17      4
+   uccase9                           8     16     11      5
+   supportcase7                      8     15     10      4
+
+== status4, default: 4 instances; fused = p5_fused
+class          n    today by family   fused  inside  f / bf  work bf/t work f/bf  instances with more waves than steps by family
+below 5e4      2       21        28      10      33   0.357     1.0898    1.2279  0
+1e6 to 1e7     1        4         7       2       7   0.286     1.4460    1.0000  0
+from 1e7       1       12        12       4      12   0.333     1.0000    1.0000  0
+all            4       37        47      16      52   0.340     1.0208    1.0002  0
+
+The ten instances with the most waves: waves, steps by family, family calls today, most waves in one cascade
+   fhnw-binpack4-4                   5     14     11      5
+   bnatt500                          5     14     10      4
+   neos-3230511-yuna                 4     12     12      3
+   neos-2075418-temuka               2      7      4      2
+
+== status4, primal: 4 instances; fused = p5_fused
+class          n    today by family   fused  inside  f / bf  work bf/t work f/bf  instances with more waves than steps by family
+below 5e4      2       16        23       9      27   0.391     1.0940    1.2027  0
+1e6 to 1e7     1        3         6       2       6   0.333     1.4581    1.0000  0
+from 1e7       1        6         6       2       6   0.333     1.0000    1.0000  0
+all            4       25        35      13      39   0.371     1.0209    1.0001  0
+
+The ten instances with the most waves: waves, steps by family, family calls today, most waves in one cascade
+   bnatt500                          5     12      8      4
+   fhnw-binpack4-4                   4     11      8      4
+   neos-3230511-yuna                 2      6      6      1
+   neos-2075418-temuka               2      6      3      2
+
+== large9, default: 9 instances; fused = p5_fused
+class          n    today by family   fused  inside  f / bf  work bf/t work f/bf  instances with more waves than steps by family
+from 1e7       9      149      1093     960    2907   0.878     1.0340    1.1192  0
+all            9      149      1093     960    2907   0.878     1.0340    1.1192  0
+
+The ten instances with the most waves: waves, steps by family, family calls today, most waves in one cascade
+   neos-4535459-waipa              802    811     12    800
+   dlr2                             58     96     34     49
+   hawaiiv10-130                    58     86     29     49
+   t11nonreg                        15     28     13     12
+   neos-4332810-sesia               13     34     25      7
+   usafa                             4     13     12      3
+   a2864-99blp                       4      7      7      2
+   neos-3740487-motru                3     11     10      2
+   square47                          3      7      7      1
+
+== large9, primal: 9 instances; fused = p5_fused
+class          n    today by family   fused  inside  f / bf  work bf/t work f/bf  instances with more waves than steps by family
+from 1e7       9       88      1024     952    2856   0.930     1.0445    1.1602  0
+all            9       88      1024     952    2856   0.930     1.0445    1.1602  0
+
+The ten instances with the most waves: waves, steps by family, family calls today, most waves in one cascade
+   neos-4535459-waipa              801    806      7    800
+   hawaiiv10-130                    56     70     16     49
+   dlr2                             56     70     12     49
+   t11nonreg                        16     25     10     12
+   neos-4332810-sesia               11     24     16      5
+   usafa                             3      9      8      2
+   neos-3740487-motru                3      9      8      2
+   square47                          3      6      6      1
+   a2864-99blp                       3      5      5      2

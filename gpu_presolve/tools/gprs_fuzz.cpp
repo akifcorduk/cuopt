@@ -61,6 +61,8 @@
 #include "../check/structure_check.hpp"
 #include "../tests/oracle.hpp"
 
+#include <gprs/probe.hpp>
+
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -486,7 +488,14 @@ int main(int argc, char** argv)
   std::map<std::string, int64_t> parts;
   int64_t show_missed =
     std::getenv("GPRS_FUZZ_SHOW") ? std::atoll(std::getenv("GPRS_FUZZ_SHOW")) : 0;
-  int32_t off = -1;
+  // Probe (probe.hpp): GPRS_FUZZ_COMPARE=<mode> runs every model in that probe mode as well
+  // and counts where its reduced model differs from the one of the mode of GPRS_PROBE. It
+  // decides no verdict.
+  int compare_mode =
+    std::getenv("GPRS_FUZZ_COMPARE") ? std::atoi(std::getenv("GPRS_FUZZ_COMPARE")) : -1;
+  int64_t cmp_models = 0, cmp_status = 0, cmp_hash = 0, cmp_larger = 0, cmp_smaller = 0;
+  int64_t cmp_sizes[2][3] = {};
+  int32_t off             = -1;
   if (const char* name = std::getenv("GPRS_FUZZ_OFF")) {
     for (int32_t r = 0; r < rule::count; ++r) {
       if (!std::strcmp(name, rule_name(r))) { off = r; }
@@ -537,6 +546,50 @@ int main(int argc, char** argv)
         } else {
           for (int32_t k = 0; k < switch_count; ++k) {
             switch_combined[k] += drawn[k];
+          }
+        }
+      }
+      if (compare_mode >= 0) {
+        int mode = probe::mode();
+        probe::set_mode(compare_mode);
+        result_t other = presolve(c.model, options);
+        probe::set_mode(mode);
+        ++cmp_models;
+        if (result.status != other.status) {
+          if (++cmp_status <= 3) {
+            std::printf("COMPARE status profile %s seed %llu: %s against %s\n%s\n",
+                        profile.name,
+                        (unsigned long long)seed,
+                        status_name(result.status),
+                        status_name(other.status),
+                        cmp_status <= 1 ? oracle::to_code(c).c_str() : "");
+          }
+        } else if (gprs_check::carries_model(result.status)) {
+          const model_t& a = result.reduced;
+          const model_t& b = other.reduced;
+          int64_t sa[3]    = {a.nrows, a.ncols, a.nnz()};
+          int64_t sb[3]    = {b.nrows, b.ncols, b.nnz()};
+          bool larger = false, smaller = false;
+          for (int32_t k = 0; k < 3; ++k) {
+            cmp_sizes[0][k] += sa[k];
+            cmp_sizes[1][k] += sb[k];
+            larger  = larger || sb[k] > sa[k];
+            smaller = smaller || sb[k] < sa[k];
+          }
+          cmp_hash += result.hash != other.hash;
+          cmp_smaller += smaller;
+          if (larger && ++cmp_larger <= 4) {
+            std::printf(
+              "COMPARE larger profile %s seed %llu: %lld %lld %lld against %lld %lld %lld\n%s\n",
+              profile.name,
+              (unsigned long long)seed,
+              (long long)sa[0],
+              (long long)sa[1],
+              (long long)sa[2],
+              (long long)sb[0],
+              (long long)sb[1],
+              (long long)sb[2],
+              cmp_larger <= 2 ? oracle::to_code(c).c_str() : "");
           }
         }
       }
@@ -775,6 +828,24 @@ int main(int argc, char** argv)
     (long long)snapshot_tested,
     (long long)snapshot_untested,
     (long long)limited_results);
+  if (compare_mode >= 0) {
+    std::printf(
+      "compare modes %d %d models %lld status_differs %lld hash_differs %lld larger %lld "
+      "smaller %lld | rows %lld %lld cols %lld %lld nnz %lld %lld\n",
+      probe::mode(),
+      compare_mode,
+      (long long)cmp_models,
+      (long long)cmp_status,
+      (long long)cmp_hash,
+      (long long)cmp_larger,
+      (long long)cmp_smaller,
+      (long long)cmp_sizes[0][0],
+      (long long)cmp_sizes[1][0],
+      (long long)cmp_sizes[0][1],
+      (long long)cmp_sizes[1][1],
+      (long long)cmp_sizes[0][2],
+      (long long)cmp_sizes[1][2]);
+  }
   if (switches) {
     // Per other value: models with it alone, of them those whose result differs from the
     // result without it, and models with it among several drawn values.

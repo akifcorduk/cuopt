@@ -1,0 +1,32 @@
+== p5_fused_dual (mode 8440) against p5_c4, b240, primal
+instances 240 (with a reduced model on both sides 240), errors 0, on one side only 0
+status differs: none
+hash differs on 8
+geometric mean new / base: rows 1.000015, cols 1.000009, nnz 1.000007
+sums base -> new: rows 11188936 -> 11188997, cols 10147207 -> 10147229, nnz 104903093 -> 104903225
+above 1.005 in a measure: 0
+larger in a measure: 1, smaller in a measure: 0
+rounds 680 -> 693 (7 instances differ)
+fixed point: both 235, neither 5, base only none, new only none
+work 2082795065 -> 2287431425 (1.0983)
+   row_rules       calls 707 -> 1843, work 194243354 -> 209827529 (1.0802), findings 3033294 -> 3059837, records 0 -> 0
+   propagation     calls 643 -> 1829, work 387033984 -> 439149688 (1.1347), findings 2850888 -> 2822315, records 6912942 -> 8377814
+   tightening      calls 529 -> 1843, work 664367179 -> 795774140 (1.1978), findings 1468690 -> 1609473, records 0 -> 0
+   doubleton       calls 413 -> 420, work 111038158 -> 111252746 (1.0019), findings 485821 -> 485819, records 0 -> 0
+   parallel_rows   calls 453 -> 457, work 596211400 -> 598194404 (1.0033), findings 361009 -> 363163, records 0 -> 0
+   singleton_cols  calls 439 -> 453, work 129900990 -> 133232918 (1.0256), findings 13203 -> 13203, records 0 -> 0
+stopped calls: base {'stopped_propagation': 1, 'stopped_doubleton': 2}, new {'stopped_tightening': 19, 'stopped_row_rules': 4, 'stopped_doubleton': 2}
+limited calls: base {'limited_parallel_rows': 5, 'limited_propagation': 2}, new {'limited_parallel_rows': 5, 'limited_propagation': 60}
+merges 352085 -> 354239, subtractions 8924 -> 8924
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 13.650 -> 13.777
+counters base: {'rows_batch_rounds': 1198, 'rows_batch_visits': 19044113, 'propagation_batch_rounds': 1491, 'propagation_batch_visits': 16882752, 'tightening_steps': 698, 'neighbour_comparisons': 434381, 'tightening_deferred': 157191}
+counters new: {'fused_waves': 1844, 'fused_family_steps': 5515, 'fused_most_waves': 1316, 'fused_cascades': 693, 'fused_budgets': 1563, 'rows_batch_visits': 20980018, 'propagation_batch_visits': 17879091, 'tightening_steps': 1843, 'neighbour_comparisons': 436535, 'tightening_deferred': 157418, 'propagation_batch_changed_source': 337269}
+   differs: ex10 [62934, 15896, 1032200] -> [62934, 15896, 1032200], rounds [3, 3], fixed point [True, True], status ['reduced', 'reduced']
+   differs: ex9 [33681, 8480, 402712] -> [33681, 8480, 402712], rounds [3, 3], fixed point [True, True], status ['reduced', 'reduced']
+   differs: lectsched-5-obj [16437, 10743, 74474] -> [16498, 10765, 74606], rounds [3, 3], fixed point [False, False], status ['reduced', 'reduced']
+   differs: ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds [2, 3], fixed point [True, True], status ['reduced', 'reduced']
+   differs: physiciansched3-3 [75603, 19762, 390643] -> [75603, 19762, 390643], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: roll3000 [1561, 1046, 25716] -> [1561, 1046, 25716], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']
+   differs: wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds [2, 3], fixed point [True, True], status ['reduced', 'reduced']

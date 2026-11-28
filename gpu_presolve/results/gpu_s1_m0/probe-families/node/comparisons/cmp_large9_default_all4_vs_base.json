@@ -1,0 +1,328 @@
+{
+ "instances": 9,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [],
+ "hash_differs": [
+  "dlr2",
+  "hawaiiv10-130",
+  "neos-4332810-sesia"
+ ],
+ "with_model": 9,
+ "geomean_new_over_base": {
+  "rows": 1.0,
+  "cols": 1.0,
+  "nnz": 1.0
+ },
+ "above_1.005": [],
+ "larger": [],
+ "smaller": [],
+ "size_sums": {
+  "rows": [
+   10210028,
+   10210028
+  ],
+  "cols": [
+   10332257,
+   10332257
+  ],
+  "nnz": [
+   521462905,
+   521462905
+  ]
+ },
+ "rounds": [
+  31,
+  32
+ ],
+ "rounds_differ": 1,
+ "fixed_point": {
+  "both": 7,
+  "base_only": [],
+  "new_only": [
+   "a2864-99blp"
+  ],
+  "neither": 1
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    42,
+    44
+   ],
+   "work": [
+    668346907,
+    668346930
+   ],
+   "findings": [
+    19323379,
+    19323365
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    40,
+    42
+   ],
+   "work": [
+    1032878431,
+    1032883427
+   ],
+   "findings": [
+    2474183,
+    2474183
+   ],
+   "records": [
+    11376659,
+    11376659
+   ]
+  },
+  "tightening": {
+   "calls": [
+    35,
+    35
+   ],
+   "work": [
+    2080199028,
+    2198379485
+   ],
+   "findings": [
+    13267705,
+    13267707
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    19,
+    20
+   ],
+   "work": [
+    370412421,
+    370412078
+   ],
+   "findings": [
+    7077830,
+    7077827
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    22,
+    23
+   ],
+   "work": [
+    2618499557,
+    1702902965
+   ],
+   "findings": [
+    1404557,
+    1404558
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    32,
+    33
+   ],
+   "work": [
+    963734815,
+    963715927
+   ],
+   "findings": [
+    39899589,
+    39899589
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    19,
+    19
+   ],
+   "work": [
+    1397921730,
+    1483303092
+   ],
+   "findings": [
+    7500354,
+    7500354
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  9131992889,
+  8419943904
+ ],
+ "stopped": [
+  {
+   "stopped_propagation": 2,
+   "stopped_tightening": 3
+  },
+  {
+   "stopped_propagation": 2
+  }
+ ],
+ "limited": [
+  {
+   "limited_singleton_cols": 2,
+   "limited_propagation": 1
+  },
+  {
+   "limited_singleton_cols": 2,
+   "limited_propagation": 1
+  }
+ ],
+ "merges": [
+  1201146,
+  1201166
+ ],
+ "subtractions": [
+  203411,
+  203391
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  89.889836,
+  99.436848
+ ],
+ "counters": [
+  {
+   "tightening_steps": 50,
+   "neighbour_comparisons": 1813696
+  },
+  {
+   "tightening_steps": 52,
+   "leaders_buckets": 638966,
+   "leaders_rounds": 638966,
+   "leaders_comparisons": 1609193,
+   "leaders_classes": 638966,
+   "leaders_class_rows": 2248151,
+   "leaders_merge_classes": 231040,
+   "leaders_merges": 1201166,
+   "alias_batches": 20,
+   "singleton_steps_a": 30,
+   "singleton_row_units": 20533262,
+   "singleton_steps_b": 30,
+   "tightening_deferred": 76935,
+   "leaders_subtractions": 203391,
+   "alias_maps": 7077827,
+   "alias_cells": 7113243,
+   "alias_maps_substituted": 7077827,
+   "alias_cells_folded": 22,
+   "alias_shifts_folded": 21006,
+   "alias_rows_rewritten": 6744999,
+   "alias_rows_out_of_order": 32502,
+   "singleton_cost_cells": 28363812,
+   "singleton_hidden": 282,
+   "singleton_cost_cells_multi": 282,
+   "leaders_subtraction_losers": 45,
+   "leaders_merge_crossings": 2,
+   "leaders_merges_cut": 2,
+   "leaders_comparisons_extra": 8,
+   "alias_cells_cancelled": 4
+  }
+ ],
+ "differing": [
+  {
+   "n": "dlr2",
+   "base": [
+    3248731,
+    3235338,
+    10899543
+   ],
+   "new": [
+    3248731,
+    3235338,
+    10899543
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    false,
+    false
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "hawaiiv10-130",
+   "base": [
+    1234274,
+    665838,
+    180919548
+   ],
+   "new": [
+    1234274,
+    665838,
+    180919548
+   ],
+   "rounds": [
+    6,
+    7
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "neos-4332810-sesia",
+   "base": [
+    365798,
+    236973,
+    937449
+   ],
+   "new": [
+    365798,
+    236973,
+    937449
+   ],
+   "rounds": [
+    4,
+    4
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  }
+ ]
+}

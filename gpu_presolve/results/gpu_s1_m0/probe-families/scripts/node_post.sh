@@ -11,6 +11,9 @@
 #
 #   node_post.sh <results dir of node_runs.sh> <build dir>
 #
+# Environment: STRENGTH (0: the comparisons alone, which need no dumps and run anywhere on the
+# fetched runs).
+#
 # Writes <results dir>/post: the split runs, cmp_*.json and .txt, strength_*.jsonl.
 
 set -u -o pipefail
@@ -45,7 +48,7 @@ for pair in $pairs; do
         > "$post/cmp_${set}_${kind}_${label}_vs_${base}.txt"
       compared=1
     done
-    if ((compared == 0)); then continue; fi
+    if ((compared == 0)) || [[ "${STRENGTH:-1}" == 0 ]]; then continue; fi
     dumps="$DEPS/csr_dumps_dev"
     if [[ "$set" == large9 ]]; then dumps="$DEPS/csr_dumps"; fi
     python3 "$here/strength_notes.py" --tool "$build/gprs_strength" --runs "$post" \

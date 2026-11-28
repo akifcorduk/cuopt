@@ -1,0 +1,214 @@
+{
+ "instances": 4,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [],
+ "hash_differs": [],
+ "with_model": 4,
+ "geomean_new_over_base": {
+  "rows": 1.0,
+  "cols": 1.0,
+  "nnz": 1.0
+ },
+ "above_1.005": [],
+ "larger": [],
+ "smaller": [],
+ "size_sums": {
+  "rows": [
+   19684365,
+   19684365
+  ],
+  "cols": [
+   224697,
+   224697
+  ],
+  "nnz": [
+   66227521,
+   66227521
+  ]
+ },
+ "rounds": [
+  9,
+  9
+ ],
+ "rounds_differ": 0,
+ "fixed_point": {
+  "both": 3,
+  "base_only": [],
+  "new_only": [],
+  "neither": 1
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    9,
+    9
+   ],
+   "work": [
+    157650820,
+    157650820
+   ],
+   "findings": [
+    10507,
+    10507
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    9,
+    9
+   ],
+   "work": [
+    223855667,
+    223855667
+   ],
+   "findings": [
+    100,
+    100
+   ],
+   "records": [
+    153,
+    153
+   ]
+  },
+  "tightening": {
+   "calls": [
+    7,
+    7
+   ],
+   "work": [
+    412379654,
+    412379654
+   ],
+   "findings": [
+    9112,
+    9112
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    6,
+    6
+   ],
+   "work": [
+    158261952,
+    158261952
+   ],
+   "findings": [
+    28,
+    28
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    6,
+    6
+   ],
+   "work": [
+    513867369,
+    513867369
+   ],
+   "findings": [
+    28,
+    28
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    0,
+    0
+   ],
+   "work": [
+    0,
+    0
+   ],
+   "findings": [
+    0,
+    0
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    5,
+    5
+   ],
+   "work": [
+    1957280,
+    1957280
+   ],
+   "findings": [
+    0,
+    0
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  1467972742,
+  1467972742
+ ],
+ "stopped": [
+  {
+   "stopped_tightening": 1
+  },
+  {
+   "stopped_tightening": 1
+  }
+ ],
+ "limited": [
+  {},
+  {}
+ ],
+ "merges": [
+  28,
+  28
+ ],
+ "subtractions": [
+  0,
+  0
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  10.810332999999998,
+  10.787042999999999
+ ],
+ "counters": [
+  {
+   "tightening_steps": 9,
+   "neighbour_comparisons": 60
+  },
+  {
+   "tightening_steps": 9,
+   "neighbour_comparisons": 60,
+   "singleton_steps_a": 5,
+   "singleton_row_units": 15735
+  }
+ ],
+ "differing": []
+}

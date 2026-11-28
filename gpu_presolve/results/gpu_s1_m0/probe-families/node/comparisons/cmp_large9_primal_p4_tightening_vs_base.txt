@@ -1,0 +1,24 @@
+== p4_tightening (mode 8) against base, large9, primal, node
+instances 9 (with a reduced model on both sides 9), errors 0, on one side only 0
+status differs: none
+hash differs on 0
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 23812448 -> 23812448, cols 57034240 -> 57034240, nnz 549764018 -> 549764018
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 30 -> 30 (0 instances differ)
+fixed point: both 7, neither 1, base only none, new only ['a2864-99blp']
+work 8416701651 -> 8535047418 (1.0141)
+   row_rules       calls 33 -> 33, work 565932054 -> 565932054 (1.0000), findings 5697336 -> 5697336, records 0 -> 0
+   propagation     calls 31 -> 31, work 1003058938 -> 1003058938 (1.0000), findings 3059659 -> 3059659, records 11638059 -> 11638059
+   tightening      calls 24 -> 23, work 2054282261 -> 2172628028 (1.0576), findings 13261233 -> 13261233, records 0 -> 0
+   doubleton       calls 17 -> 17, work 423963326 -> 423963326 (1.0000), findings 7077848 -> 7077848, records 0 -> 0
+   parallel_rows   calls 20 -> 20, work 2871354677 -> 2871354677 (1.0000), findings 1201339 -> 1201339, records 0 -> 0
+   singleton_cols  calls 20 -> 20, work 1498110395 -> 1498110395 (1.0000), findings 696522 -> 696522, records 0 -> 0
+stopped calls: base {'stopped_propagation': 2, 'stopped_tightening': 3}, new {'stopped_propagation': 2}
+limited calls: base {'limited_singleton_cols': 2, 'limited_propagation': 1}, new {'limited_singleton_cols': 2, 'limited_propagation': 1}
+merges 1201146 -> 1201146, subtractions 193 -> 193
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 87.962 -> 88.086
+counters base: {'tightening_steps': 33, 'neighbour_comparisons': 1610305}
+counters new: {'tightening_steps': 33, 'neighbour_comparisons': 1610305, 'tightening_deferred': 76338}

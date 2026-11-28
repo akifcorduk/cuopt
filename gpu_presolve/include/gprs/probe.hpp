@@ -50,6 +50,10 @@ constexpr int fused_wide_budget = 2048;
 // tightening_step with the budget tested between two rows, as today: the deferred
 // strengthening alone.
 constexpr int tightening_row_budget = 4096;
+// fused_cascade: dual fixing reads the locks and bounds that the wave found, before the
+// deletions and the bounds of the other families of the wave are written. Without the bit it
+// reads them after those writes, as the wave of the device-native design does.
+constexpr int fused_dual_first = 8192;
 
 extern int g_mode;
 int init_mode();

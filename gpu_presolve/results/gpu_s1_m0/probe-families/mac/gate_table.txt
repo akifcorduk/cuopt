@@ -11,6 +11,8 @@ p3_singleton / base                 240     2  1.000000 1.000000 1.000000   1.00
 p4_tightening_rowbudget / base      240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   707>707  234 -0 +0    0.9988  passes
 p4_tightening / base                240     1  1.000000 1.000000 1.000000   1.00000      0     0     0   707>705  234 -0 +2    1.0479  passes
 p5_c4 / base                        240     7  0.999989 1.000000 0.999991   1.00000      0     0     2   707>703  234 -0 +2    1.0758  passes
+p5_fused_dual / p5_c4               240     8  1.000016 1.000010 1.000008   1.00391      0     1     0   703>711  236 -0 +0    1.0996  passes
+p5_fused_dual / p5_fused            240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   711>711  236 -0 +0    1.0029  passes
 p5_fused / base                     240    15  1.000005 1.000010 0.999999   1.00391      0     1     2   707>711  234 -0 +2    1.1795  passes
 p5_fused / p5_c4                    240     8  1.000016 1.000010 1.000008   1.00391      0     1     0   703>711  236 -0 +0    1.0964  passes
 p5_fused_wide / p5_c4               240     4  1.000016 1.000010 1.000008   1.00391      0     1     0   703>699  236 -0 +0    1.1581  passes
@@ -28,6 +30,8 @@ p3_singleton / base                 240     1  1.000000 1.000000 1.000000   1.00
 p4_tightening_rowbudget / base      240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +0    0.9988  passes
 p4_tightening / base                240     1  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +2    1.0516  passes
 p5_c4 / base                        240     7  0.999989 1.000000 0.999991   1.00000      0     0     1   682>680  233 -0 +2    1.0822  passes
+p5_fused_dual / p5_c4               240     8  1.000015 1.000009 1.000007   1.00371      0     1     0   680>693  235 -0 +0    1.0983  passes
+p5_fused_dual / p5_fused            240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   693>693  235 -0 +0    1.0000  passes
 p5_fused / base                     240    15  1.000004 1.000009 0.999999   1.00371      0     1     1   682>693  233 -0 +2    1.1886  passes
 p5_fused / p5_c4                    240     8  1.000015 1.000009 1.000007   1.00371      0     1     0   680>693  235 -0 +0    1.0983  passes
 p5_fused_wide / p5_c4               240     4  1.000015 1.000009 1.000007   1.00371      0     1     0   680>678  235 -0 +0    1.1631  passes
@@ -45,6 +49,8 @@ p3_singleton / base                  17     0  1.000000 1.000000 1.000000   1.00
 p4_tightening_rowbudget / base       17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0003  passes
 p4_tightening / base                 17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    0.9992  passes
 p5_c4 / base                         17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    0.9997  passes
+p5_fused_dual / p5_c4                17     3  1.000000 1.000000 1.000000   1.00000      0     0     0    56>56    17 -0 +0    1.0207  passes
+p5_fused_dual / p5_fused             17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    56>56    17 -0 +0    1.0018  passes
 p5_fused / base                      17     3  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    1.0186  passes
 p5_fused / p5_c4                     17     3  1.000000 1.000000 1.000000   1.00000      0     0     0    56>56    17 -0 +0    1.0189  passes
 p5_fused_wide / p5_c4                17     1  1.000000 1.000000 1.000000   1.00000      0     0     0    56>53    17 -0 +0    1.0200  passes
@@ -62,6 +68,8 @@ p3_singleton / base                  17     0  1.000000 1.000000 1.000000   1.00
 p4_tightening_rowbudget / base       17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0003  passes
 p4_tightening / base                 17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0005  passes
 p5_c4 / base                         17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0010  passes
+p5_fused_dual / p5_c4                17     3  1.000000 1.000000 1.000000   1.00000      0     0     0    52>54    17 -0 +0    1.0246  passes
+p5_fused_dual / p5_fused             17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    54>54    17 -0 +0    1.0000  passes
 p5_fused / base                      17     3  1.000000 1.000000 1.000000   1.00000      0     0     0    52>54    17 -0 +0    1.0256  passes
 p5_fused / p5_c4                     17     3  1.000000 1.000000 1.000000   1.00000      0     0     0    52>54    17 -0 +0    1.0246  passes
 p5_fused_wide / p5_c4                17     1  1.000000 1.000000 1.000000   1.00000      0     0     0    52>51    17 -0 +0    1.0234  passes
@@ -159,6 +167,18 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    satellites2-40 [20247, 34706, 281755] -> [20247, 34706, 281755], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
    satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
    supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 15 (largest 0.000194)
+-- b240, default: p5_fused_dual against p5_c4
+   stopped calls {'stopped_propagation': 1, 'stopped_doubleton': 2} -> {'stopped_tightening': 15, 'stopped_row_rules': 5, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 2} -> {'limited_parallel_rows': 4, 'limited_propagation': 51}
+   ex10 [62934, 15896, 1032200] -> [62934, 15896, 1032200], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 326; entries_only_a 336; entries_only_b 336
+   ex9 [33681, 8480, 402712] -> [33681, 8480, 402712], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 331; entries_only_a 344; entries_only_b 344
+   lectsched-5-obj [15585, 8874, 71848] -> [15646, 8896, 71980], rounds 3 -> 3. structure: cols_only_b 22; rows_only_b 61; rows_other_coefficients 401; rows_other_columns 388; coefficients_smaller_in_a 1054; entries_only_a 390; entries_only_b 390; row_lower base tighter 2, new tighter 0 (largest inf)
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   physiciansched3-3 [69768, 17870, 377879] -> [69768, 17870, 377879], rounds 5 -> 5. structure: rows_other_coefficients 1; coefficients_smaller_in_a 18
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   roll3000 [1556, 876, 24929] -> [1556, 876, 24929], rounds 3 -> 3. structure: rows_other_coefficients 18; coefficients_smaller_in_a 352; coefficients_smaller_in_b 36
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- b240, default: p5_fused_dual against p5_fused
+   stopped calls {'stopped_tightening': 15, 'stopped_row_rules': 5, 'stopped_doubleton': 2} -> {'stopped_tightening': 15, 'stopped_row_rules': 5, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 51} -> {'limited_parallel_rows': 4, 'limited_propagation': 51}
 -- b240, default: p5_fused against base
    status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
    stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 15, 'stopped_row_rules': 5, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 51}
@@ -283,6 +303,18 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    satellites2-40 [20247, 34738, 281788] -> [20247, 34738, 281788], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
    satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
    supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 11 (largest 0.000279)
+-- b240, primal: p5_fused_dual against p5_c4
+   stopped calls {'stopped_propagation': 1, 'stopped_doubleton': 2} -> {'stopped_tightening': 19, 'stopped_row_rules': 4, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 2} -> {'limited_parallel_rows': 5, 'limited_propagation': 60}
+   ex10 [62934, 15896, 1032200] -> [62934, 15896, 1032200], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 326; entries_only_a 336; entries_only_b 336
+   ex9 [33681, 8480, 402712] -> [33681, 8480, 402712], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 331; entries_only_a 344; entries_only_b 344
+   lectsched-5-obj [16437, 10743, 74474] -> [16498, 10765, 74606], rounds 3 -> 3. structure: cols_only_b 22; rows_only_b 61; rows_other_coefficients 405; rows_other_columns 388; coefficients_smaller_in_a 1066; entries_only_a 390; entries_only_b 390; row_lower base tighter 2, new tighter 0 (largest inf)
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   physiciansched3-3 [75603, 19762, 390643] -> [75603, 19762, 390643], rounds 5 -> 5. structure: rows_other_coefficients 1; coefficients_smaller_in_a 18
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   roll3000 [1561, 1046, 25716] -> [1561, 1046, 25716], rounds 4 -> 4. structure: rows_other_coefficients 18; coefficients_smaller_in_a 352; coefficients_smaller_in_b 36
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- b240, primal: p5_fused_dual against p5_fused
+   stopped calls {'stopped_tightening': 19, 'stopped_row_rules': 4, 'stopped_doubleton': 2} -> {'stopped_tightening': 19, 'stopped_row_rules': 4, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 60} -> {'limited_parallel_rows': 5, 'limited_propagation': 60}
 -- b240, primal: p5_fused against base
    status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
    stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 19, 'stopped_row_rules': 4, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 60}
@@ -340,6 +372,13 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
 -- l17, default: p5_c4 against base
    stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
+-- l17, default: p5_fused_dual against p5_c4
+   stopped calls none -> {'stopped_tightening': 4}; limited calls none -> none
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- l17, default: p5_fused_dual against p5_fused
+   stopped calls {'stopped_tightening': 4} -> {'stopped_tightening': 4}; limited calls none -> none
 -- l17, default: p5_fused against base
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 4}; limited calls none -> none
    ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
@@ -375,6 +414,13 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
 -- l17, primal: p5_c4 against base
    stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
+-- l17, primal: p5_fused_dual against p5_c4
+   stopped calls none -> {'stopped_tightening': 4}; limited calls none -> none
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- l17, primal: p5_fused_dual against p5_fused
+   stopped calls {'stopped_tightening': 4} -> {'stopped_tightening': 4}; limited calls none -> none
 -- l17, primal: p5_fused against base
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 4}; limited calls none -> none
    ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4

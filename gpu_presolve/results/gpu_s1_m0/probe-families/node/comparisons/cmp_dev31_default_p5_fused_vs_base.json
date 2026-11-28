@@ -1,0 +1,355 @@
+{
+ "instances": 31,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [],
+ "hash_differs": [
+  "ns1830653",
+  "rd-rplusc-21",
+  "satellites2-60-fs",
+  "supportcase12",
+  "wachplan"
+ ],
+ "with_model": 31,
+ "geomean_new_over_base": {
+  "rows": 1.0,
+  "cols": 1.0,
+  "nnz": 1.0
+ },
+ "above_1.005": [],
+ "larger": [],
+ "smaller": [],
+ "size_sums": {
+  "rows": [
+   2682465,
+   2682465
+  ],
+  "cols": [
+   3767566,
+   3767566
+  ],
+  "nnz": [
+   26206278,
+   26206278
+  ]
+ },
+ "rounds": [
+  100,
+  99
+ ],
+ "rounds_differ": 4,
+ "fixed_point": {
+  "both": 30,
+  "base_only": [],
+  "new_only": [
+   "neos-5052403-cygnet"
+  ],
+  "neither": 0
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    456,
+    1304
+   ],
+   "work": [
+    50374351,
+    50601097
+   ],
+   "findings": [
+    1034492,
+    1038246
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    449,
+    1304
+   ],
+   "work": [
+    85983906,
+    102075841
+   ],
+   "findings": [
+    1406062,
+    1390709
+   ],
+   "records": [
+    4430401,
+    4822895
+   ]
+  },
+  "tightening": {
+   "calls": [
+    432,
+    1304
+   ],
+   "work": [
+    157564498,
+    189605120
+   ],
+   "findings": [
+    233896,
+    235340
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    57,
+    56
+   ],
+   "work": [
+    23872093,
+    23857109
+   ],
+   "findings": [
+    47920,
+    47920
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    64,
+    62
+   ],
+   "work": [
+    168364852,
+    168421211
+   ],
+   "findings": [
+    116613,
+    116618
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    432,
+    664
+   ],
+   "work": [
+    34054940,
+    39988116
+   ],
+   "findings": [
+    53832,
+    53906
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    62,
+    61
+   ],
+   "work": [
+    49508980,
+    49502415
+   ],
+   "findings": [
+    42157,
+    42153
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  569723620,
+  624050909
+ ],
+ "stopped": [
+  {
+   "stopped_tightening": 5
+  },
+  {
+   "stopped_tightening": 4
+  }
+ ],
+ "limited": [
+  {},
+  {}
+ ],
+ "merges": [
+  116049,
+  116054
+ ],
+ "subtractions": [
+  564,
+  564
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  5.236496,
+  6.302679
+ ],
+ "counters": [
+  {
+   "tightening_steps": 461,
+   "neighbour_comparisons": 178453
+  },
+  {
+   "fused_waves": 1334,
+   "fused_family_steps": 4576,
+   "fused_most_waves": 1152,
+   "fused_cascades": 99,
+   "fused_budgets": 903,
+   "rows_batch_visits": 5479599,
+   "propagation_batch_visits": 4004601,
+   "tightening_steps": 1304,
+   "tightening_deferred": 800,
+   "neighbour_comparisons": 178458,
+   "propagation_batch_changed_source": 25959
+  }
+ ],
+ "differing": [
+  {
+   "n": "ns1830653",
+   "base": [
+    1570,
+    702,
+    34215
+   ],
+   "new": [
+    1570,
+    702,
+    34215
+   ],
+   "rounds": [
+    2,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "rd-rplusc-21",
+   "base": [
+    54169,
+    538,
+    352274
+   ],
+   "new": [
+    54169,
+    538,
+    352274
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "satellites2-60-fs",
+   "base": [
+    15847,
+    34706,
+    123135
+   ],
+   "new": [
+    15847,
+    34706,
+    123135
+   ],
+   "rounds": [
+    6,
+    6
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "supportcase12",
+   "base": [
+    27466,
+    138632,
+    338051
+   ],
+   "new": [
+    27466,
+    138632,
+    338051
+   ],
+   "rounds": [
+    4,
+    4
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "wachplan",
+   "base": [
+    696,
+    2302,
+    12698
+   ],
+   "new": [
+    696,
+    2302,
+    12698
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  }
+ ]
+}

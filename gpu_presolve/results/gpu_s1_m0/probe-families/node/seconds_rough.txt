@@ -1,0 +1,54 @@
+== dev31, default: engine seconds, one pass
+   all4                      31 instances      5.34 s, base      5.24 s, ratio 1.021; largest: uccase9 1.09, rd-rplusc-21 1.06, neos-5052403-cygnet 1.06
+   base                      31 instances      5.24 s, base      5.24 s, ratio 1.000
+   p1_leaders                31 instances      5.24 s, base      5.24 s, ratio 1.001; largest: var-smallemery-m6j6 1.07, supportcase7 1.04, bab6 1.04
+   p2_alias                  31 instances      5.23 s, base      5.24 s, ratio 0.998; largest: uccase9 1.10, neos-4306827-ravan 1.03, var-smallemery-m6j6 1.03
+   p3_singleton              31 instances      5.30 s, base      5.24 s, ratio 1.012; largest: neos-4306827-ravan 1.03, neos-5116085-kenana 1.03, supportcase12 1.03
+   p4_tightening             31 instances      5.24 s, base      5.24 s, ratio 1.001; largest: var-smallemery-m6j6 1.06, neos-5052403-cygnet 1.05, sorrell3 1.02
+   p5_c4                     31 instances      5.88 s, base      5.24 s, ratio 1.122; largest: supportcase19 1.28, neos-5116085-kenana 1.23, supportcase12 1.22
+   p5_fused                  31 instances      6.30 s, base      5.24 s, ratio 1.204; largest: supportcase12 2.19, supportcase19 1.33, supportcase7 1.28
+== dev31, primal: engine seconds, one pass
+   all4                      31 instances      5.36 s, base      5.20 s, ratio 1.031; largest: uccase9 1.07, neos-5052403-cygnet 1.07, neos-5114902-kasavu 1.07
+   base                      31 instances      5.20 s, base      5.20 s, ratio 1.000
+   p1_leaders                31 instances      5.25 s, base      5.20 s, ratio 1.009; largest: uccase9 1.09, rd-rplusc-21 1.04, sorrell3 1.03
+   p2_alias                  31 instances      5.22 s, base      5.20 s, ratio 1.004; largest: uccase9 1.06, bab6 1.03, supportcase6 1.02
+   p3_singleton              31 instances      5.31 s, base      5.20 s, ratio 1.020; largest: neos-5114902-kasavu 1.05, neos-5116085-kenana 1.04, neos-4306827-ravan 1.04
+   p4_tightening             31 instances      5.25 s, base      5.20 s, ratio 1.010; largest: neos-4647030-tutaki 1.05, neos-5052403-cygnet 1.05, supportcase7 1.04
+   p5_c4                     31 instances      5.85 s, base      5.20 s, ratio 1.125; largest: supportcase19 1.31, neos-5114902-kasavu 1.28, neos-5116085-kenana 1.22
+   p5_fused                  31 instances      6.26 s, base      5.20 s, ratio 1.204; largest: supportcase12 2.23, supportcase19 1.29, supportcase7 1.28
+== status4, default: engine seconds, one pass
+   all4                       4 instances     10.85 s, base     10.68 s, ratio 1.016; largest: neos-2075418-temuka 1.10, neos-3230511-yuna 1.01
+   base                       4 instances     10.68 s, base     10.68 s, ratio 1.000
+   p1_leaders                 4 instances     10.74 s, base     10.68 s, ratio 1.006; largest: neos-3230511-yuna 1.01, neos-2075418-temuka 1.00
+   p2_alias                   4 instances     10.75 s, base     10.68 s, ratio 1.007; largest: neos-3230511-yuna 1.01, neos-2075418-temuka 0.99
+   p3_singleton               4 instances     10.69 s, base     10.68 s, ratio 1.001; largest: neos-3230511-yuna 1.00, neos-2075418-temuka 0.99
+   p4_tightening              4 instances     10.71 s, base     10.68 s, ratio 1.003; largest: neos-2075418-temuka 1.11, neos-3230511-yuna 1.00
+   p5_c4                      4 instances     10.70 s, base     10.68 s, ratio 1.002; largest: neos-2075418-temuka 1.11, neos-3230511-yuna 0.99
+   p5_fused                   4 instances     10.81 s, base     10.68 s, ratio 1.012; largest: neos-2075418-temuka 1.10, neos-3230511-yuna 1.01
+== status4, primal: engine seconds, one pass
+   all4                       4 instances     10.99 s, base     10.81 s, ratio 1.017; largest: neos-2075418-temuka 1.11, neos-3230511-yuna 1.01
+   base                       4 instances     10.81 s, base     10.81 s, ratio 1.000
+   p1_leaders                 4 instances     10.79 s, base     10.81 s, ratio 0.998; largest: neos-2075418-temuka 1.03, neos-3230511-yuna 1.00
+   p2_alias                   4 instances     10.74 s, base     10.81 s, ratio 0.994; largest: neos-2075418-temuka 1.00, neos-3230511-yuna 0.99
+   p3_singleton               4 instances     10.79 s, base     10.81 s, ratio 0.998; largest: neos-2075418-temuka 1.01, neos-3230511-yuna 1.00
+   p4_tightening              4 instances     10.82 s, base     10.81 s, ratio 1.001; largest: neos-2075418-temuka 1.12, neos-3230511-yuna 0.99
+   p5_c4                      4 instances     10.78 s, base     10.81 s, ratio 0.998; largest: neos-2075418-temuka 1.11, neos-3230511-yuna 0.99
+   p5_fused                   4 instances     10.84 s, base     10.81 s, ratio 1.003; largest: neos-2075418-temuka 1.10, neos-3230511-yuna 1.00
+== large9, default: engine seconds, one pass
+   all4                       9 instances     99.44 s, base     89.89 s, ratio 1.106; largest: dlr2 1.23, neos-4332810-sesia 1.22, a2864-99blp 1.10
+   base                       9 instances     89.89 s, base     89.89 s, ratio 1.000
+   p1_leaders                 9 instances     90.15 s, base     89.89 s, ratio 1.003; largest: usafa 1.02, neos-3740487-motru 1.01, square47 1.01
+   p2_alias                   9 instances     92.93 s, base     89.89 s, ratio 1.034; largest: neos-4332810-sesia 1.12, neos-3740487-motru 1.03, hawaiiv10-130 1.02
+   p3_singleton               9 instances     95.46 s, base     89.89 s, ratio 1.062; largest: dlr2 1.20, neos-4332810-sesia 1.08, neos-4535459-waipa 1.01
+   p4_tightening              9 instances     90.47 s, base     89.89 s, ratio 1.007; largest: a2864-99blp 1.10, dlr2 1.03, square47 1.02
+   p5_c4                      9 instances    108.90 s, base     89.89 s, ratio 1.211; largest: neos-4332810-sesia 1.50, dlr2 1.42, t11nonreg 1.11
+   p5_fused                   9 instances    115.06 s, base     89.89 s, ratio 1.280; largest: a2864-99blp 1.75, square47 1.55, neos-4332810-sesia 1.55
+== large9, primal: engine seconds, one pass
+   all4                       9 instances     97.16 s, base     87.96 s, ratio 1.105; largest: dlr2 1.24, neos-4332810-sesia 1.21, a2864-99blp 1.09
+   base                       9 instances     87.96 s, base     87.96 s, ratio 1.000
+   p1_leaders                 9 instances     88.27 s, base     87.96 s, ratio 1.003; largest: usafa 1.01, neos-3740487-motru 1.01, neos-4332810-sesia 1.01
+   p2_alias                   9 instances     90.99 s, base     87.96 s, ratio 1.034; largest: neos-4332810-sesia 1.13, square47 1.03, neos-3740487-motru 1.02
+   p3_singleton               9 instances     93.33 s, base     87.96 s, ratio 1.061; largest: dlr2 1.23, neos-4332810-sesia 1.07, square47 1.01
+   p4_tightening              9 instances     88.09 s, base     87.96 s, ratio 1.001; largest: a2864-99blp 1.10, square47 1.04, neos-4535459-waipa 1.01
+   p5_c4                      9 instances    101.85 s, base     87.96 s, ratio 1.158; largest: dlr2 1.38, neos-4332810-sesia 1.34, a2864-99blp 1.11
+   p5_fused                   9 instances    107.36 s, base     87.96 s, ratio 1.221; largest: a2864-99blp 1.74, square47 1.58, dlr2 1.45

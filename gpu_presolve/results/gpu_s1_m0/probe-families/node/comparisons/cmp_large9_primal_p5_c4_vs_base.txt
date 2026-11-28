@@ -1,0 +1,25 @@
+== p5_c4 (mode 232) against base, large9, primal, node
+instances 9 (with a reduced model on both sides 9), errors 0, on one side only 0
+status differs: none
+hash differs on 1
+geometric mean new / base: rows 1.000000, cols 1.000002, nnz 1.000000
+sums base -> new: rows 23812448 -> 23812448, cols 57034240 -> 57034952, nnz 549764018 -> 549764018
+above 1.005 in a measure: 0
+larger in a measure: 1, smaller in a measure: 0
+rounds 30 -> 29 (1 instances differ)
+fixed point: both 7, neither 1, base only none, new only ['a2864-99blp']
+work 8416701651 -> 8577799745 (1.0191)
+   row_rules       calls 33 -> 33, work 565932054 -> 567149237 (1.0022), findings 5697336 -> 5697066, records 0 -> 0
+   propagation     calls 31 -> 29, work 1003058938 -> 1044703317 (1.0415), findings 3059659 -> 3038298, records 11638059 -> 11105894
+   tightening      calls 24 -> 22, work 2054282261 -> 2172513433 (1.0576), findings 13261233 -> 13261233, records 0 -> 0
+   doubleton       calls 17 -> 18, work 423963326 -> 423963326 (1.0000), findings 7077848 -> 7077848, records 0 -> 0
+   parallel_rows   calls 20 -> 20, work 2871354677 -> 2871354677 (1.0000), findings 1201339 -> 1201339, records 0 -> 0
+   singleton_cols  calls 20 -> 19, work 1498110395 -> 1498115755 (1.0000), findings 696522 -> 696522, records 0 -> 0
+stopped calls: base {'stopped_propagation': 2, 'stopped_tightening': 3}, new none
+limited calls: base {'limited_singleton_cols': 2, 'limited_propagation': 1}, new {'limited_singleton_cols': 2, 'limited_propagation': 1}
+merges 1201146 -> 1201146, subtractions 193 -> 193
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 87.962 -> 101.847
+counters base: {'tightening_steps': 33, 'neighbour_comparisons': 1610305}
+counters new: {'rows_batch_rounds': 50, 'rows_batch_visits': 62892739, 'propagation_batch_rounds': 942, 'propagation_batch_visits': 57423351, 'tightening_steps': 32, 'neighbour_comparisons': 1610305, 'tightening_deferred': 76338}
+   differs: dlr2 [3903835, 36027443, 12839267] -> [3903835, 36028155, 12839267], rounds [4, 4], fixed point [False, False], status ['reduced', 'reduced']

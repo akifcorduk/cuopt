@@ -1,0 +1,4 @@
+Switch off (GPRS_PROBE unset or 0), build of this branch on the node, against the stored hashes of the project branch:
+dev35_default_base.jsonl against results/stage1/host/s1c_m1sw/release_dev/summary.json: 31 compared, 0 differ
+dev35_default_base.jsonl against results/stage1/host/s1c_m1sw/assert_status/summary.json: 4 compared, 0 differ
+large9_default_base.jsonl against results/stage1/host/s1c_m1sw/release_large/summary.json: 9 compared, 0 differ

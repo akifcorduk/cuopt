@@ -381,7 +381,8 @@ struct engine_t {
   // cascade families together: the row rules and bound propagation read the state as the wave
   // found it; row tightening edits its rows on the bounds of that state, without the rows that
   // the row rules delete; then the deletions and the bounds of the row rules and the bounds of
-  // propagation are written; dual fixing runs last, on the locks and bounds that they leave.
+  // propagation are written; dual fixing runs last, on the locks and bounds that they leave
+  // (with fused_dual_first before those writes, on the locks and bounds that the wave found).
   // A family has one budget from the wave in which its list is first served to the wave that
   // finds it empty, tested between two waves. False when the presolve ends inside the cascade.
   bool cascade_fused()
@@ -473,6 +474,15 @@ struct engine_t {
         tightening.wave_step(st, budget[2], opt, r[2], wave_gone);
         if (!finish(2, before, begin)) { return false; }
       }
+      // Row tightening changes no lock, bound or cost: dual fixing reads here what the wave
+      // found.
+      bool dual_first = probe::on(probe::fused_dual_first);
+      if (listed[3] && dual_first) {
+        begin  = engine_clock_t::now();
+        before = sizes();
+        r[3]   = dual_fixing.run(st, budget[3], result.postsolve, opt);
+        if (!finish(3, before, begin)) { return false; }
+      }
       if (listed[0]) {
         begin  = engine_clock_t::now();
         before = sizes();
@@ -485,7 +495,7 @@ struct engine_t {
         propagation.wave_apply(st, budget[1], result.postsolve, opt, r[1]);
         if (!finish(1, before, begin)) { return false; }
       }
-      if (listed[3]) {
+      if (listed[3] && !dual_first) {
         begin  = engine_clock_t::now();
         before = sizes();
         r[3]   = dual_fixing.run(st, budget[3], result.postsolve, opt);

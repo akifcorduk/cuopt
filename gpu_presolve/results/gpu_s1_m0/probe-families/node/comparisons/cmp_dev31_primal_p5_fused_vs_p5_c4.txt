@@ -1,0 +1,27 @@
+== p5_fused (mode 248) against p5_c4, dev31, primal, node
+instances 31 (with a reduced model on both sides 31), errors 0, on one side only 0
+status differs: none
+hash differs on 3
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 2694139 -> 2694139, cols 3855212 -> 3855212, nnz 26664067 -> 26664067
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 92 -> 95 (3 instances differ)
+fixed point: both 31, neither 0, base only none, new only none
+work 540268652 -> 578599709 (1.0709)
+   row_rules       calls 99 -> 350, work 50258160 -> 50418321 (1.0032), findings 1019489 -> 1024957, records 0 -> 0
+   propagation     calls 89 -> 349, work 85525297 -> 101691807 (1.1890), findings 1427608 -> 1422091, records 3284799 -> 4699818
+   tightening      calls 71 -> 350, work 162038418 -> 183562828 (1.1328), findings 232380 -> 234224, records 0 -> 0
+   doubleton       calls 49 -> 51, work 23846236 -> 23863348 (1.0007), findings 47920 -> 47920, records 0 -> 0
+   parallel_rows   calls 60 -> 60, work 168747283 -> 169120604 (1.0022), findings 117237 -> 117262, records 0 -> 0
+   singleton_cols  calls 55 -> 58, work 49853258 -> 49942801 (1.0018), findings 8341 -> 8341, records 0 -> 0
+stopped calls: base none, new {'stopped_tightening': 4}
+limited calls: base none, new none
+merges 116673 -> 116698, subtractions 564 -> 564
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 5.849 -> 6.263
+counters base: {'rows_batch_rounds': 171, 'rows_batch_visits': 5438315, 'propagation_batch_rounds': 306, 'propagation_batch_visits': 3785331, 'tightening_steps': 95, 'tightening_deferred': 784, 'neighbour_comparisons': 178937}
+counters new: {'fused_waves': 351, 'fused_family_steps': 1049, 'fused_most_waves': 289, 'fused_cascades': 95, 'fused_budgets': 200, 'rows_batch_visits': 5455928, 'propagation_batch_visits': 3991035, 'tightening_steps': 350, 'tightening_deferred': 798, 'neighbour_comparisons': 178962, 'propagation_batch_changed_source': 23860}
+   differs: ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds [2, 3], fixed point [True, True], status ['reduced', 'reduced']
+   differs: rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds [2, 3], fixed point [True, True], status ['reduced', 'reduced']

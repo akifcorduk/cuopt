@@ -1,0 +1,245 @@
+== dev31, default
+probe against base                    n  hash  geomean rows cols nnz          largest >1.005  more  less  rounds    fixed point    work  gate
+all4 / base                          31     2  1.000000 1.000000 1.000000   1.00000      0     0     0   100>98    30 -0 +1    0.9310  passes
+p1_leaders / base                    31     0  1.000000 1.000000 1.000000   1.00000      0     0     0   100>100   30 -0 +0    0.9116  passes
+p2_alias / base                      31     0  1.000000 1.000000 1.000000   1.00000      0     0     0   100>100   30 -0 +0    1.0000  passes
+p3_singleton / base                  31     2  1.000000 1.000000 1.000000   1.00000      0     0     0   100>100   30 -0 +0    1.0003  passes
+p4_tightening / base                 31     0  1.000000 1.000000 1.000000   1.00000      0     0     0   100>98    30 -0 +1    1.0189  passes
+p5_c4 / base                         31     2  1.000000 1.000000 1.000000   1.00000      0     0     0   100>98    30 -0 +1    1.0191  passes
+p5_fused / base                      31     5  1.000000 1.000000 1.000000   1.00000      0     0     0   100>99    30 -0 +1    1.0954  passes
+p5_fused / p5_c4                     31     3  1.000000 1.000000 1.000000   1.00000      0     0     0    98>99    31 -0 +0    1.0748  passes
+
+== dev31, primal
+probe against base                    n  hash  geomean rows cols nnz          largest >1.005  more  less  rounds    fixed point    work  gate
+all4 / base                          31     1  1.000000 1.000000 1.000000   1.00000      0     0     0    92>92    30 -0 +1    0.9253  passes
+p1_leaders / base                    31     0  1.000000 1.000000 1.000000   1.00000      0     0     0    92>92    30 -0 +0    0.9047  passes
+p2_alias / base                      31     0  1.000000 1.000000 1.000000   1.00000      0     0     0    92>92    30 -0 +0    1.0000  passes
+p3_singleton / base                  31     1  1.000000 1.000000 1.000000   1.00000      0     0     0    92>92    30 -0 +0    1.0000  passes
+p4_tightening / base                 31     0  1.000000 1.000000 1.000000   1.00000      0     0     0    92>92    30 -0 +1    1.0206  passes
+p5_c4 / base                         31     2  1.000000 1.000000 1.000000   1.00000      0     0     0    92>92    30 -0 +1    1.0208  passes
+p5_fused / base                      31     5  1.000000 1.000000 1.000000   1.00000      0     0     0    92>95    30 -0 +1    1.0933  passes
+p5_fused / p5_c4                     31     3  1.000000 1.000000 1.000000   1.00000      0     0     0    92>95    31 -0 +0    1.0709  passes
+
+== status4, default
+probe against base                    n  hash  geomean rows cols nnz          largest >1.005  more  less  rounds    fixed point    work  gate
+all4 / base                           4     1  1.000000 1.000000 1.000000   1.00000      0     0     0     9>10     3 -0 +1    0.8597  passes
+p1_leaders / base                     4     0  1.000000 1.000000 1.000000   1.00000      0     0     0     9>9      3 -0 +0    0.8477  passes
+p2_alias / base                       4     0  1.000000 1.000000 1.000000   1.00000      0     0     0     9>9      3 -0 +0    1.0000  passes
+p3_singleton / base                   4     0  1.000000 1.000000 1.000000   1.00000      0     0     0     9>9      3 -0 +0    1.0000  passes
+p4_tightening / base                  4     1  1.000000 1.000000 1.000000   1.00000      0     0     0     9>10     3 -0 +1    1.0119  passes
+p5_c4 / base                          4     1  1.000000 1.000000 1.000000   1.00000      0     0     0     9>10     3 -0 +1    1.0119  passes
+p5_fused / base                       4     1  1.000000 1.000000 1.000000   1.00000      0     0     0     9>9      3 -0 +1    1.0120  passes
+p5_fused / p5_c4                      4     0  1.000000 1.000000 1.000000   1.00000      0     0     0    10>9      4 -0 +0    1.0001  passes
+
+== status4, primal
+probe against base                    n  hash  geomean rows cols nnz          largest >1.005  more  less  rounds    fixed point    work  gate
+all4 / base                           4     1  1.000000 1.000000 1.000000   1.00000      0     0     0     9>10     3 -0 +1    0.8595  passes
+p1_leaders / base                     4     0  1.000000 1.000000 1.000000   1.00000      0     0     0     9>9      3 -0 +0    0.8476  passes
+p2_alias / base                       4     0  1.000000 1.000000 1.000000   1.00000      0     0     0     9>9      3 -0 +0    1.0000  passes
+p3_singleton / base                   4     0  1.000000 1.000000 1.000000   1.00000      0     0     0     9>9      3 -0 +0    1.0000  passes
+p4_tightening / base                  4     1  1.000000 1.000000 1.000000   1.00000      0     0     0     9>10     3 -0 +1    1.0119  passes
+p5_c4 / base                          4     1  1.000000 1.000000 1.000000   1.00000      0     0     0     9>10     3 -0 +1    1.0119  passes
+p5_fused / base                       4     1  1.000000 1.000000 1.000000   1.00000      0     0     0     9>9      3 -0 +1    1.0120  passes
+p5_fused / p5_c4                      4     0  1.000000 1.000000 1.000000   1.00000      0     0     0    10>9      4 -0 +0    1.0001  passes
+
+== large9, default
+probe against base                    n  hash  geomean rows cols nnz          largest >1.005  more  less  rounds    fixed point    work  gate
+all4 / base                           9     3  1.000000 1.000000 1.000000   1.00000      0     0     0    31>32     7 -0 +1    0.9220  passes
+p1_leaders / base                     9     1  1.000000 1.000000 1.000000   1.00000      0     0     0    31>32     7 -0 +0    0.8997  passes
+p2_alias / base                       9     2  1.000000 1.000000 1.000000   1.00000      0     0     0    31>31     7 -0 +0    1.0000  passes
+p3_singleton / base                   9     0  1.000000 1.000000 1.000000   1.00000      0     0     0    31>31     7 -0 +0    1.0094  passes
+p4_tightening / base                  9     0  1.000000 1.000000 1.000000   1.00000      0     0     0    31>31     7 -0 +1    1.0129  passes
+p5_c4 / base                          9     1  1.000000 1.000000 1.000000   1.00000      0     0     0    31>30     7 -0 +1    1.0178  passes
+p5_fused / base                       9     1  1.000000 1.000000 1.000000   1.00000      0     0     0    31>32     7 -0 +1    1.0887  passes
+p5_fused / p5_c4                      9     0  1.000000 1.000000 1.000000   1.00000      0     0     0    30>32     8 -0 +0    1.0696  passes
+
+== large9, primal
+probe against base                    n  hash  geomean rows cols nnz          largest >1.005  more  less  rounds    fixed point    work  gate
+all4 / base                           9     2  1.000000 1.000000 1.000000   1.00000      0     0     0    30>29     7 -0 +1    0.8936  passes
+p1_leaders / base                     9     0  1.000000 1.000000 1.000000   1.00000      0     0     0    30>29     7 -0 +0    0.8764  passes
+p2_alias / base                       9     2  1.000000 1.000000 1.000000   1.00000      0     0     0    30>30     7 -0 +0    1.0000  passes
+p3_singleton / base                   9     0  1.000000 1.000000 1.000000   1.00000      0     0     0    30>30     7 -0 +0    1.0031  passes
+p4_tightening / base                  9     0  1.000000 1.000000 1.000000   1.00000      0     0     0    30>30     7 -0 +1    1.0141  passes
+p5_c4 / base                          9     1  1.000000 1.000002 1.000000   1.00002      0     1     0    30>29     7 -0 +1    1.0191  passes
+p5_fused / base                       9     1  1.000000 1.000000 1.000000   1.00000      0     0     1    30>31     7 -0 +1    1.0986  passes
+p5_fused / p5_c4                      9     1  1.000000 0.999998 1.000000   1.00000      0     0     1    29>31     8 -0 +0    1.0779  passes
+
+Columns: n instances; hash = reduced-model hashes that differ; largest = largest new / base of one instance in rows, columns or nonzeros; more / less = instances larger / smaller in a measure; rounds base>new; fixed point = both, -base only, +new only; work new / base. In a strength note 'base' is the first run of the comparison and 'new' the second.
+
+-- dev31, default: all4 against base
+   stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-5052403-cygnet']
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4.
+   supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699], rounds 5 -> 4.
+-- dev31, default: p1_leaders against base
+   stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
+-- dev31, default: p2_alias against base
+   stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
+-- dev31, default: p3_singleton against base
+   stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4.
+   supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699], rounds 5 -> 5.
+-- dev31, default: p4_tightening against base
+   stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-5052403-cygnet']
+-- dev31, default: p5_c4 against base
+   stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-5052403-cygnet']
+   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6.
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4.
+-- dev31, default: p5_fused against base
+   stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 4}; limited calls none -> none
+   fixed point: base only none, new only ['neos-5052403-cygnet']
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3.
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5.
+   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6.
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4.
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 3 -> 3.
+-- dev31, default: p5_fused against p5_c4
+   stopped calls none -> {'stopped_tightening': 4}; limited calls none -> none
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3.
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5.
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 2 -> 3.
+-- dev31, primal: all4 against base
+   stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-5052403-cygnet']
+   supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds 4 -> 4.
+-- dev31, primal: p1_leaders against base
+   stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
+-- dev31, primal: p2_alias against base
+   stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
+-- dev31, primal: p3_singleton against base
+   stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
+   supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds 4 -> 4.
+-- dev31, primal: p4_tightening against base
+   stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-5052403-cygnet']
+-- dev31, primal: p5_c4 against base
+   stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-5052403-cygnet']
+   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5.
+   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4.
+-- dev31, primal: p5_fused against base
+   stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 4}; limited calls none -> none
+   fixed point: base only none, new only ['neos-5052403-cygnet']
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3.
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5.
+   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5.
+   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4.
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3.
+-- dev31, primal: p5_fused against p5_c4
+   stopped calls none -> {'stopped_tightening': 4}; limited calls none -> none
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3.
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5.
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3.
+-- status4, default: all4 against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-2075418-temuka']
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+-- status4, default: p1_leaders against base
+   stopped calls {'stopped_tightening': 1} -> {'stopped_tightening': 1}; limited calls none -> none
+-- status4, default: p2_alias against base
+   stopped calls {'stopped_tightening': 1} -> {'stopped_tightening': 1}; limited calls none -> none
+-- status4, default: p3_singleton against base
+   stopped calls {'stopped_tightening': 1} -> {'stopped_tightening': 1}; limited calls none -> none
+-- status4, default: p4_tightening against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-2075418-temuka']
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+-- status4, default: p5_c4 against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-2075418-temuka']
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+-- status4, default: p5_fused against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-2075418-temuka']
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+-- status4, default: p5_fused against p5_c4
+   stopped calls none -> none; limited calls none -> none
+-- status4, primal: all4 against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-2075418-temuka']
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+-- status4, primal: p1_leaders against base
+   stopped calls {'stopped_tightening': 1} -> {'stopped_tightening': 1}; limited calls none -> none
+-- status4, primal: p2_alias against base
+   stopped calls {'stopped_tightening': 1} -> {'stopped_tightening': 1}; limited calls none -> none
+-- status4, primal: p3_singleton against base
+   stopped calls {'stopped_tightening': 1} -> {'stopped_tightening': 1}; limited calls none -> none
+-- status4, primal: p4_tightening against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-2075418-temuka']
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+-- status4, primal: p5_c4 against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-2075418-temuka']
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+-- status4, primal: p5_fused against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
+   fixed point: base only none, new only ['neos-2075418-temuka']
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+-- status4, primal: p5_fused against p5_c4
+   stopped calls none -> none; limited calls none -> none
+-- large9, default: all4 against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+   fixed point: base only none, new only ['a2864-99blp']
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5.
+   hawaiiv10-130 [1234274, 665838, 180919548] -> [1234274, 665838, 180919548], rounds 6 -> 7.
+   neos-4332810-sesia [365798, 236973, 937449] -> [365798, 236973, 937449], rounds 4 -> 4.
+-- large9, default: p1_leaders against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+   hawaiiv10-130 [1234274, 665838, 180919548] -> [1234274, 665838, 180919548], rounds 6 -> 7.
+-- large9, default: p2_alias against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5.
+   neos-4332810-sesia [365798, 236973, 937449] -> [365798, 236973, 937449], rounds 4 -> 4.
+-- large9, default: p3_singleton against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+-- large9, default: p4_tightening against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+   fixed point: base only none, new only ['a2864-99blp']
+-- large9, default: p5_c4 against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> none; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+   fixed point: base only none, new only ['a2864-99blp']
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5.
+-- large9, default: p5_fused against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_tightening': 4}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 2}
+   fixed point: base only none, new only ['a2864-99blp']
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5.
+-- large9, default: p5_fused against p5_c4
+   stopped calls none -> {'stopped_tightening': 4}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 2}
+-- large9, primal: all4 against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+   fixed point: base only none, new only ['a2864-99blp']
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027443, 12839267], rounds 4 -> 4.
+   neos-4332810-sesia [13306370, 14122633, 26818597] -> [13306370, 14122633, 26818597], rounds 4 -> 4.
+-- large9, primal: p1_leaders against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+-- large9, primal: p2_alias against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027443, 12839267], rounds 4 -> 4.
+   neos-4332810-sesia [13306370, 14122633, 26818597] -> [13306370, 14122633, 26818597], rounds 4 -> 4.
+-- large9, primal: p3_singleton against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+-- large9, primal: p4_tightening against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+   fixed point: base only none, new only ['a2864-99blp']
+-- large9, primal: p5_c4 against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> none; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
+   fixed point: base only none, new only ['a2864-99blp']
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36028155, 12839267], rounds 4 -> 4.
+-- large9, primal: p5_fused against base
+   stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_tightening': 4}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 2}
+   fixed point: base only none, new only ['a2864-99blp']
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027442, 12839267], rounds 4 -> 4.
+-- large9, primal: p5_fused against p5_c4
+   stopped calls none -> {'stopped_tightening': 4}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 2}
+   dlr2 [3903835, 36028155, 12839267] -> [3903835, 36027442, 12839267], rounds 4 -> 4.

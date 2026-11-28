@@ -1,0 +1,304 @@
+{
+ "instances": 31,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [],
+ "hash_differs": [
+  "ns1830653",
+  "rd-rplusc-21",
+  "wachplan"
+ ],
+ "with_model": 31,
+ "geomean_new_over_base": {
+  "rows": 1.0,
+  "cols": 1.0,
+  "nnz": 1.0
+ },
+ "above_1.005": [],
+ "larger": [],
+ "smaller": [],
+ "size_sums": {
+  "rows": [
+   2682465,
+   2682465
+  ],
+  "cols": [
+   3767566,
+   3767566
+  ],
+  "nnz": [
+   26206278,
+   26206278
+  ]
+ },
+ "rounds": [
+  98,
+  99
+ ],
+ "rounds_differ": 4,
+ "fixed_point": {
+  "both": 31,
+  "base_only": [],
+  "new_only": [],
+  "neither": 0
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    459,
+    1304
+   ],
+   "work": [
+    50487514,
+    50601097
+   ],
+   "findings": [
+    1034178,
+    1038246
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    451,
+    1304
+   ],
+   "work": [
+    85984585,
+    102075841
+   ],
+   "findings": [
+    1394936,
+    1390709
+   ],
+   "records": [
+    3406335,
+    4822895
+   ]
+  },
+  "tightening": {
+   "calls": [
+    434,
+    1304
+   ],
+   "work": [
+    168602328,
+    189605120
+   ],
+   "findings": [
+    233896,
+    235340
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    56,
+    56
+   ],
+   "work": [
+    23866525,
+    23857109
+   ],
+   "findings": [
+    47920,
+    47920
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    64,
+    62
+   ],
+   "work": [
+    168126249,
+    168421211
+   ],
+   "findings": [
+    116593,
+    116618
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    433,
+    664
+   ],
+   "work": [
+    34055399,
+    39988116
+   ],
+   "findings": [
+    53832,
+    53906
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    60,
+    61
+   ],
+   "work": [
+    49486432,
+    49502415
+   ],
+   "findings": [
+    42157,
+    42153
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  580609032,
+  624050909
+ ],
+ "stopped": [
+  {},
+  {
+   "stopped_tightening": 4
+  }
+ ],
+ "limited": [
+  {},
+  {}
+ ],
+ "merges": [
+  116029,
+  116054
+ ],
+ "subtractions": [
+  564,
+  564
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  5.876797,
+  6.302679
+ ],
+ "counters": [
+  {
+   "rows_batch_rounds": 1199,
+   "rows_batch_visits": 5464985,
+   "propagation_batch_rounds": 770,
+   "propagation_batch_visits": 3794482,
+   "tightening_steps": 464,
+   "tightening_deferred": 786,
+   "neighbour_comparisons": 178433
+  },
+  {
+   "fused_waves": 1334,
+   "fused_family_steps": 4576,
+   "fused_most_waves": 1152,
+   "fused_cascades": 99,
+   "fused_budgets": 903,
+   "rows_batch_visits": 5479599,
+   "propagation_batch_visits": 4004601,
+   "tightening_steps": 1304,
+   "tightening_deferred": 800,
+   "neighbour_comparisons": 178458,
+   "propagation_batch_changed_source": 25959
+  }
+ ],
+ "differing": [
+  {
+   "n": "ns1830653",
+   "base": [
+    1570,
+    702,
+    34215
+   ],
+   "new": [
+    1570,
+    702,
+    34215
+   ],
+   "rounds": [
+    2,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "rd-rplusc-21",
+   "base": [
+    54169,
+    538,
+    352274
+   ],
+   "new": [
+    54169,
+    538,
+    352274
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "wachplan",
+   "base": [
+    696,
+    2302,
+    12698
+   ],
+   "new": [
+    696,
+    2302,
+    12698
+   ],
+   "rounds": [
+    2,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  }
+ ]
+}

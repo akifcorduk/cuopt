@@ -238,6 +238,23 @@
    stopped_tightening                              15 on  12 instances; most: square47 2, square41 2, neos-1122047 2
    tightening_deferred                         157268 on  57 instances; most: neos-2075418-temuka 119658, irish-electricity 8584, mushroom-best 8124
    tightening_steps                              2971 on 240 instances; most: unitcal_7 1114, irish-electricity 192, snp-02-004-104 137
+== b240, default, p5_fused_dual (errors 0)
+   fused_budgets                                 3322 on 240 instances; most: unitcal_7 548, map16715-04 177, map10 177
+   fused_cascades                                 711 on 240 instances; most: neos-3555904-turama 13, neos-5093327-huahum 11, neos-1122047 11
+   fused_family_steps                           10746 on 240 instances; most: unitcal_7 3925, irish-electricity 761, snp-02-004-104 429
+   fused_most_waves                              2484 on 240 instances; most: unitcal_7 1007, irish-electricity 173, snp-02-004-104 105
+   fused_waves                                   3269 on 240 instances; most: unitcal_7 1117, irish-electricity 192, snp-02-004-104 137
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                             51 on   1 instances; most: neos-1122047 51
+   neighbour_comparisons                       435275 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   propagation_batch_changed_source            432033 on  73 instances; most: neos-787933 63708, radiationm40-10-02 54344, lectsched-5-obj 41330
+   propagation_batch_visits                  17796594 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1740306, neos-5114902-kasavu 1259482
+   rows_batch_visits                         21597732 on 240 instances; most: neos-3402454-bohle 2900212, neos-5114902-kasavu 1944558, neos-1122047 1803783
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_row_rules                                5 on   1 instances; most: neos-1122047 5
+   stopped_tightening                              15 on  12 instances; most: square47 2, square41 2, neos-1122047 2
+   tightening_deferred                         157275 on  57 instances; most: neos-2075418-temuka 119658, irish-electricity 8584, mushroom-best 8124
+   tightening_steps                              2977 on 240 instances; most: unitcal_7 1115, irish-electricity 192, snp-02-004-104 137
 == b240, default, p5_fused_wide (errors 0)
    fused_budgets                                 3494 on 240 instances; most: unitcal_7 568, map16715-04 177, map10 177
    fused_cascades                                 699 on 240 instances; most: neos-3555904-turama 13, neos-5093327-huahum 11, neos-5104907-jarama 10
@@ -487,6 +504,23 @@
    stopped_tightening                              19 on  12 instances; most: neos-1122047 6, square47 2, square41 2
    tightening_deferred                         157418 on  53 instances; most: neos-2075418-temuka 119658, irish-electricity 8584, mushroom-best 8124
    tightening_steps                              1843 on 240 instances; most: irish-electricity 192, unitcal_7 177, snp-02-004-104 137
+== b240, primal, p5_fused_dual (errors 0)
+   fused_budgets                                 1563 on 240 instances; most: neos-3555904-turama 36, neos-1122047 36, neos-5093327-huahum 27
+   fused_cascades                                 693 on 240 instances; most: neos-3555904-turama 13, neos-1122047 13, neos-5093327-huahum 11
+   fused_family_steps                            5515 on 240 instances; most: irish-electricity 576, unitcal_7 531, snp-02-004-104 411
+   fused_most_waves                              1316 on 240 instances; most: irish-electricity 173, unitcal_7 170, snp-02-004-104 105
+   fused_waves                                   1844 on 240 instances; most: irish-electricity 192, unitcal_7 177, snp-02-004-104 137
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                             60 on   1 instances; most: neos-1122047 60
+   neighbour_comparisons                       436535 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   propagation_batch_changed_source            337269 on  68 instances; most: radiationm40-10-02 53817, lectsched-5-obj 41874, s100 20320
+   propagation_batch_visits                  17879091 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1845218, neos-5114902-kasavu 1259482
+   rows_batch_visits                         20980018 on 240 instances; most: neos-3402454-bohle 2897968, neos-5114902-kasavu 1944558, neos-1122047 1914492
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_row_rules                                4 on   1 instances; most: neos-1122047 4
+   stopped_tightening                              19 on  12 instances; most: neos-1122047 6, square47 2, square41 2
+   tightening_deferred                         157418 on  53 instances; most: neos-2075418-temuka 119658, irish-electricity 8584, mushroom-best 8124
+   tightening_steps                              1843 on 240 instances; most: irish-electricity 192, unitcal_7 177, snp-02-004-104 137
 == b240, primal, p5_fused_wide (errors 0)
    fused_budgets                                 1512 on 240 instances; most: neos-3555904-turama 36, neos-5093327-huahum 27, neos-5104907-jarama 24
    fused_cascades                                 678 on 240 instances; most: neos-3555904-turama 13, neos-5093327-huahum 11, neos-5104907-jarama 10
@@ -653,6 +687,19 @@
    stopped_tightening                               4 on   4 instances; most: wachplan 1, triptim1 1, ns1830653 1
    tightening_deferred                           4569 on   4 instances; most: bnatt500 4558, neos-4306827-ravan 8, radiationm18-12-05 2
    tightening_steps                              1229 on  17 instances; most: unitcal_7 1114, neos-4306827-ravan 15, radiationm18-12-05 14
+== l17, default, p5_fused_dual (errors 0)
+   fused_budgets                                  731 on  17 instances; most: unitcal_7 548, var-smallemery-m6j6 37, neos-4306827-ravan 20
+   fused_cascades                                  56 on  17 instances; most: unitcal_7 5, rd-rplusc-21 5, neos-4306827-ravan 5
+   fused_family_steps                            4359 on  17 instances; most: unitcal_7 3925, neos-4306827-ravan 59, radiationm18-12-05 53
+   fused_most_waves                              1096 on  17 instances; most: unitcal_7 1007, var-smallemery-m6j6 16, triptim1 10
+   fused_waves                                   1251 on  17 instances; most: unitcal_7 1117, var-smallemery-m6j6 19, neos-4306827-ravan 17
+   neighbour_comparisons                        91528 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   propagation_batch_changed_source             27961 on   8 instances; most: radiationm18-12-05 12712, bnatt500 7859, uccase9 3339
+   propagation_batch_visits                   1985975 on  17 instances; most: neos-5116085-kenana 904778, rd-rplusc-21 277174, neos-4306827-ravan 276591
+   rows_batch_visits                          2602188 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 337776, rd-rplusc-21 280169
+   stopped_tightening                               4 on   4 instances; most: wachplan 1, triptim1 1, ns1830653 1
+   tightening_deferred                           4569 on   4 instances; most: bnatt500 4558, neos-4306827-ravan 8, radiationm18-12-05 2
+   tightening_steps                              1232 on  17 instances; most: unitcal_7 1115, neos-4306827-ravan 16, radiationm18-12-05 15
 == l17, default, p5_fused_wide (errors 0)
    fused_budgets                                  762 on  17 instances; most: unitcal_7 568, var-smallemery-m6j6 37, neos-4306827-ravan 21
    fused_cascades                                  53 on  17 instances; most: unitcal_7 5, rd-rplusc-21 5, neos-4306827-ravan 5
@@ -798,6 +845,19 @@
    tightening_deferred                           4567 on   3 instances; most: bnatt500 4558, neos-4306827-ravan 8, istanbul-no-cutoff 1
    tightening_steps                                64 on  17 instances; most: neos-4306827-ravan 9, istanbul-no-cutoff 7, unitcal_7 6
 == l17, primal, p5_fused (errors 0)
+   fused_budgets                                  114 on  17 instances; most: neos-4306827-ravan 12, istanbul-no-cutoff 10, unitcal_7 9
+   fused_cascades                                  54 on  17 instances; most: rd-rplusc-21 5, neos-4306827-ravan 5, istanbul-no-cutoff 5
+   fused_family_steps                             849 on  17 instances; most: unitcal_7 531, neos-4306827-ravan 42, triptim1 39
+   fused_most_waves                               241 on  17 instances; most: unitcal_7 170, triptim1 12, radiationm18-12-05 10
+   fused_waves                                    284 on  17 instances; most: unitcal_7 177, neos-4306827-ravan 14, triptim1 13
+   neighbour_comparisons                        91432 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   propagation_batch_changed_source             27056 on   8 instances; most: radiationm18-12-05 12620, bnatt500 7859, uccase9 3339
+   propagation_batch_visits                   1986342 on  17 instances; most: neos-5116085-kenana 904778, rd-rplusc-21 277187, neos-4306827-ravan 277123
+   rows_batch_visits                          2595347 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 337796, rd-rplusc-21 280177
+   stopped_tightening                               4 on   4 instances; most: wachplan 1, triptim1 1, ns1830653 1
+   tightening_deferred                           4567 on   3 instances; most: bnatt500 4558, neos-4306827-ravan 8, istanbul-no-cutoff 1
+   tightening_steps                               283 on  17 instances; most: unitcal_7 177, neos-4306827-ravan 14, triptim1 13
+== l17, primal, p5_fused_dual (errors 0)
    fused_budgets                                  114 on  17 instances; most: neos-4306827-ravan 12, istanbul-no-cutoff 10, unitcal_7 9
    fused_cascades                                  54 on  17 instances; most: rd-rplusc-21 5, neos-4306827-ravan 5, istanbul-no-cutoff 5
    fused_family_steps                             849 on  17 instances; most: unitcal_7 531, neos-4306827-ravan 42, triptim1 39
