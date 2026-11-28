@@ -25,8 +25,9 @@ namespace gprs {
 namespace dsteps {
 
 struct host_exec_t {
-  image_t* im     = nullptr;
-  bool interleave = false;
+  image_t* im         = nullptr;
+  bool interleave     = false;
+  int64_t small_lines = 0;  // a list of at most this many lines runs with one thread per line
 
   void reset_status() { std::memset(&im->status, 0, sizeof(step_status_t)); }
   void read_status(step_status_t& out) { out = im->status; }
@@ -78,7 +79,14 @@ struct host_exec_t {
   template <class F>
   void groups(const F& f, const int32_t* list, const int64_t* counts, int classes)
   {
-    int64_t first = 0;
+    int64_t first = 0, all = 0;
+    for (int c = 0; c < classes; ++c) {
+      all += counts[c];
+    }
+    if (!F::lane_order && all <= small_lines) {
+      run_class(f, list, 0, all, 1);
+      return;
+    }
     for (int c = 0; c < classes; ++c) {
       int lanes = c < heavy_class ? 1 << c : group_threads;
       run_class(f, list, first, counts[c], lanes);

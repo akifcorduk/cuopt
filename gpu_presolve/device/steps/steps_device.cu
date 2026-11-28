@@ -161,6 +161,25 @@ __global__ void fold_serial_kernel(fold_f f, const int32_t* list, int64_t first)
   }
 }
 
+// One thread per line: for a list of few lines, in one launch whatever their classes.
+template <class F>
+__global__ void line_kernel(F f, const int32_t* list, int64_t count)
+{
+  int64_t g = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
+  if (g >= count) { return; }
+  int32_t line = list[g];
+  int32_t n    = f.length(line);
+  typename F::acc_t acc;
+  f.init(acc);
+  f.gather(line, g, 0, 1, n, acc);
+  if (F::has_reduce) {
+    typename F::res_t res;
+    memset(&res, 0, sizeof(res));
+    f.finish(line, g, acc, res);
+    if (F::has_post) { f.post(line, g, 0, 1, n, res); }
+  }
+}
+
 template <class F>
 __global__ void thread_kernel(F f, int64_t n)
 {
@@ -237,6 +256,7 @@ struct device_run_t {
   int64_t cand_slots    = 0;
   int64_t slots         = 0;
   int32_t next_step     = 1;
+  int64_t small_lines   = 0;
 };
 
 namespace {
@@ -343,7 +363,17 @@ struct cuda_exec_t {
   template <class F>
   void groups(const F& f, const int32_t* list, const int64_t* counts, int classes)
   {
-    int64_t first = 0;
+    int64_t first = 0, all = 0;
+    for (int c = 0; c < classes; ++c) {
+      all += counts[c];
+    }
+    if (all == 0) { return; }
+    if (!F::lane_order && all <= run->small_lines) {
+      line_kernel<F>
+        <<<(unsigned)((all + group_threads - 1) / group_threads), group_threads>>>(f, list, all);
+      ++launches;
+      return;
+    }
     for (int c = 0; c < classes; ++c) {
       int64_t count = counts[c];
       if (count == 0) { continue; }
@@ -601,12 +631,14 @@ void device_destroy(device_run_t* run)
 
 void device_step(device_run_t* run,
                  form_t form,
+                 int64_t small_lines,
                  const step_params_t& p,
                  const step_input_t& in,
                  step_status_t& status,
                  image_t& after_step,
                  image_t& after_fold)
 {
+  run->small_lines = small_lines;
   if (form == form_t::prop_rows) { ensure_candidates(run); }
   restore(run, true);
   cuda_exec_t x(run);
@@ -649,12 +681,14 @@ void device_step(device_run_t* run,
 
 void device_time(device_run_t* run,
                  form_t form,
+                 int64_t small_lines,
                  const step_params_t& p0,
                  const step_input_t& in,
                  int reps,
                  int profile_reps,
                  device_times_t& times)
 {
+  run->small_lines = small_lines;
   if (form == form_t::prop_rows) { ensure_candidates(run); }
   step_status_t first;
   bool have_first = false;

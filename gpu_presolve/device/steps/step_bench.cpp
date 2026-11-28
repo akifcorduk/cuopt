@@ -9,6 +9,7 @@
 // Scratch tool of the milestone.
 //
 //   step_bench <file.step> [--reps <n>] [--host-reps <n>] [--profile-reps <n>]
+//              [--small-lines <n>]
 //              [--forms <form,...>] [--emulate] [--interleave] [--no-device] [--fresh]
 //              [--handover <reps>] [--mocks <reps>] [--json <file>]
 //
@@ -23,6 +24,9 @@
 // --emulate runs the device algorithm as a host loop as well (steps_host_exec.hpp); a build
 // without CUDA (GPRS_STEPS_NO_DEVICE) has only that. --interleave makes the host loop play the
 // phases of a group kernel over all groups.
+// --small-lines (default 4096, 0 for off): every form is run a second time, named
+// <form>/one, in which a list of at most that many lines takes one launch with one thread per
+// line instead of one launch per class of lines.
 // --fresh sums every activity of the dumped state from scratch before the step, as the plan's
 // state without history has it, and runs host and device on that state; the arrays of the step
 // file that record the host's intermediate results are then not compared.
@@ -644,6 +648,7 @@ int main(int argc, char** argv)
   if (argc < 2) { return usage(); }
   std::string path = argv[1];
   int reps = 30, host_reps = -1, profile_reps = 5, handover_reps = 0, mock_reps = 0;
+  int64_t small_lines = 4096;
   bool emulate = false, interleave = false, fresh = false;
 #ifdef GPRS_STEPS_NO_DEVICE
   bool device = false;
@@ -660,6 +665,8 @@ int main(int argc, char** argv)
       host_reps = std::atoi(value());
     } else if (arg == "--profile-reps") {
       profile_reps = std::atoi(value());
+    } else if (arg == "--small-lines") {
+      small_lines = std::atoll(value());
     } else if (arg == "--forms") {
       forms_arg = value();
     } else if (arg == "--json") {
@@ -833,15 +840,23 @@ int main(int argc, char** argv)
   std::vector<form_result_t> results;
   int64_t failures = replay_differs;
 
+  // Each form twice: one launch per class of lines, and (name + "/one") one launch with one
+  // thread per line for a list of at most small_lines lines.
+  std::vector<int64_t> variants = {0};
+  if (small_lines > 0) { variants.push_back(small_lines); }
+
   if (emulate) {
-    for (form_t form : forms) {
+    for (size_t k = 0; k < forms.size() * variants.size(); ++k) {
+      form_t form     = forms[k / variants.size()];
+      int64_t variant = variants[k % variants.size()];
       form_result_t r;
-      r.name     = form_name(form);
+      r.name     = std::string(form_name(form)) + (variant ? "/one" : "");
       r.emulated = true;
       image_t im = im0;
       host_exec_t x;
       x.im             = &im;
       x.interleave     = interleave;
+      x.small_lines    = variant;
       state_view_t s   = im.view();
       scratch_view_t w = im.scratch();
       switch (form) {
@@ -880,11 +895,13 @@ int main(int argc, char** argv)
                 device_text.c_str(),
                 im0.state_bytes() / 1048576.,
                 upload_seconds);
-    for (form_t form : forms) {
+    for (size_t k = 0; k < forms.size() * variants.size(); ++k) {
+      form_t form     = forms[k / variants.size()];
+      int64_t variant = variants[k % variants.size()];
       form_result_t r;
-      r.name             = form_name(form);
+      r.name             = std::string(form_name(form)) + (variant ? "/one" : "");
       image_t after_step = im0, after_fold;
-      device_step(run, form, p, in, r.status, after_step, after_fold);
+      device_step(run, form, variant, p, in, r.status, after_step, after_fold);
       compare_step(host, im0, after_step, r.status, p, r.checks);
       if (form == form_t::prop_rows) { compare_candidates(host, im0, after_step, p, r.checks); }
       if (host.result.outcome == rule_outcome_t::ok) {
@@ -893,7 +910,7 @@ int main(int argc, char** argv)
       print_checks(r);
       failures += r.checks.failures();
       if (reps > 0) {
-        device_time(run, form, p, in, reps, profile_reps, r.times);
+        device_time(run, form, variant, p, in, reps, profile_reps, r.times);
         r.timed   = true;
         pair_t ts = summary(r.times.step), tf = summary(r.times.fold);
         std::printf(
@@ -996,6 +1013,7 @@ int main(int argc, char** argv)
       st0.live_rows,
       st0.live_cols,
       (long long)im0.state_bytes());
+    std::fprintf(out, "\"small_lines\": %lld, ", (long long)small_lines);
     std::fprintf(
       out,
       "\"listed\": %lld, \"listed_live\": %lld, \"listed_entries\": %lld, \"listed_slots\": %lld, "

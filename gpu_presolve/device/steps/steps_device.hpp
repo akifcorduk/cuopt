@@ -78,9 +78,11 @@ std::string device_description();
 device_run_t* device_create(const image_t& im, double& seconds_upload);
 void device_destroy(device_run_t* run);
 // Restores the state, runs one step of the form, downloads the image after the step, runs the
-// fold and downloads again. cand_* get the candidate buffers of the row-driven form.
+// fold and downloads again. A list of at most small_lines lines runs in one launch with one
+// thread per line, instead of one launch per class (not the fold).
 void device_step(device_run_t* run,
                  form_t form,
+                 int64_t small_lines,
                  const step_params_t& p,
                  const step_input_t& in,
                  step_status_t& status,
@@ -90,6 +92,7 @@ void device_step(device_run_t* run,
 // restored before each one, outside the measured time.
 void device_time(device_run_t* run,
                  form_t form,
+                 int64_t small_lines,
                  const step_params_t& p,
                  const step_input_t& in,
                  int reps,

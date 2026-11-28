@@ -32,6 +32,8 @@ CLASSES = [
 ]
 PROP_FORMS = ["prop_cols", "prop_sweep", "prop_rows"]
 ROWS_FORMS = ["rows_cols", "rows_sweep"]
+# The same forms with one launch for a short list (step_bench --small-lines).
+ONE_FORMS = [f + "/one" for f in ROWS_FORMS + PROP_FORMS]
 
 
 def size_class(slots):
@@ -94,7 +96,7 @@ def table_equality(steps):
         "A. Bit comparison of the device step with the host step (arrays and values per step file)"
     )
     print(
-        "%-11s %6s %10s %10s %8s %s"
+        "%-14s %6s %10s %10s %8s %s"
         % (
             "form",
             "steps",
@@ -104,7 +106,7 @@ def table_equality(steps):
             "steps with a difference",
         )
     )
-    for form in ROWS_FORMS + PROP_FORMS:
+    for form in ROWS_FORMS + PROP_FORMS + ONE_FORMS:
         n = compared = differing = refresh = 0
         bad = []
         for d in steps:
@@ -119,7 +121,7 @@ def table_equality(steps):
                 names = [c["name"] for c in f["checks"] if c.get("differ")]
                 bad.append("%s (%s)" % (d["file"], "; ".join(names[:3])))
         print(
-            "%-11s %6d %10d %10d %8d %s"
+            "%-14s %6d %10d %10d %8d %s"
             % (form, n, compared, differing, refresh, ", ".join(bad[:6]))
         )
     replay = sum(d["replay_differs"] for d in steps)
@@ -276,7 +278,7 @@ def table_fixed(steps, small):
         % small
     )
     print(
-        "%-11s %-12s %5s %9s %9s %9s %9s | %9s %9s"
+        "%-14s %-12s %5s %9s %9s %9s %9s | %9s %9s"
         % (
             "form",
             "class",
@@ -308,7 +310,7 @@ def table_fixed(steps, small):
                 d["dev"][form]["seconds"]["fold"]["smallest"] for d in rows
             ]
             print(
-                "%-11s %-12s %5d %9s %9s %9s %9s | %9s %9s"
+                "%-14s %-12s %5d %9s %9s %9s %9s | %9s %9s"
                 % (
                     form,
                     name,
@@ -331,7 +333,7 @@ def table_unit(steps, large):
         % large
     )
     print(
-        "%-11s %-12s %5s | %9s %9s %9s | %9s %9s %9s | %9s"
+        "%-14s %-12s %5s | %9s %9s %9s | %9s %9s %9s | %9s"
         % (
             "form",
             "class",
@@ -371,7 +373,7 @@ def table_unit(steps, large):
             ratio = [h / v for h, v in zip(host, dev)]
             out[(form, name)] = (med(dev), med(host))
             print(
-                "%-11s %-12s %5d | %9.3f %9.3f %9.3f | %9.3f %9.3f %9.3f | %9.1f"
+                "%-14s %-12s %5d | %9.3f %9.3f %9.3f | %9.3f %9.3f %9.3f | %9.1f"
                 % (
                     form,
                     name,
@@ -418,7 +420,7 @@ def table_break_even(steps):
         "   through the others); host: h = median of host seconds per entry of the steps from 2,000 entries"
     )
     print(
-        "%-11s %-12s %5s %10s %12s %12s %14s"
+        "%-14s %-12s %5s %10s %12s %12s %14s"
         % (
             "form",
             "class",
@@ -474,7 +476,7 @@ def table_break_even(steps):
             if a is not None and b is not None and h is not None:
                 even = "%.0f" % (a / (h - b)) if h > b else "never"
             print(
-                "%-11s %-12s %5d %10s %12s %12s %14s"
+                "%-14s %-12s %5d %10s %12s %12s %14s"
                 % (
                     form,
                     name,
@@ -575,7 +577,7 @@ def table_parts(steps):
     )
     names = ["reset", "select", "find", "sort", "apply", "readback", "fold"]
     print(
-        "%-11s %-12s %5s " % ("form", "class", "steps")
+        "%-14s %-12s %5s " % ("form", "class", "steps")
         + " ".join("%9s" % n for n in names)
         + "  launches read-backs"
     )
@@ -602,7 +604,7 @@ def table_parts(steps):
                 {d["dev"][form]["seconds"]["readbacks"] for d in rows}
             )
             print(
-                "%-11s %-12s %5d " % (form, name, len(rows))
+                "%-14s %-12s %5d " % (form, name, len(rows))
                 + " ".join("%9s" % c for c in cells)
                 + "  %s %s"
                 % (

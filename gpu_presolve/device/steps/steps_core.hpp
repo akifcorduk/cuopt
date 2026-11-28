@@ -662,6 +662,8 @@ GPRS_HD inline void walk_changed_column(const state_view_t& s,
 //   merge(a, b)                           a = a (+) b, the tree lane[l] (+)= lane[l + off]
 //   finish(line, pos, acc, res)           by lane 0, with the merged accumulator
 //   post(line, pos, l, lanes, n, res)     every lane again, with the result of finish
+//   lane_order                            the result depends on the lanes (the fold): the
+//                                         functor cannot run with one thread per line
 // pos is the position of the line in the list that the kernel runs over. ----
 
 // Marks the columns that the listed rows of a propagation step can give a candidate (column-
@@ -677,6 +679,7 @@ struct prop_touch_f {
   };
   static constexpr bool has_reduce = false;
   static constexpr bool has_post   = false;
+  static constexpr bool lane_order = false;
 
   GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
   GPRS_HD void init(acc_t&) const {}
@@ -735,6 +738,7 @@ struct prop_col_f {
   };
   static constexpr bool has_reduce = true;
   static constexpr bool has_post   = true;
+  static constexpr bool lane_order = false;
 
   GPRS_HD int32_t length(int32_t col) const { return s.csc.used[col]; }
   GPRS_HD void init(acc_t& acc) const { best_init(acc); }
@@ -839,6 +843,7 @@ struct prop_row_cand_f {
   };
   static constexpr bool has_reduce = false;
   static constexpr bool has_post   = false;
+  static constexpr bool lane_order = false;
 
   GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
   GPRS_HD void init(acc_t&) const {}
@@ -982,6 +987,7 @@ struct fold_f {
   };
   static constexpr bool has_reduce = true;
   static constexpr bool has_post   = false;
+  static constexpr bool lane_order = true;
 
   GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
   // Lanes of the fold of a row with a dead slot (class 7).
@@ -1409,6 +1415,7 @@ struct rows_col_f {
   };
   static constexpr bool has_reduce = true;
   static constexpr bool has_post   = true;
+  static constexpr bool lane_order = false;
 
   GPRS_HD int32_t length(int32_t col) const { return s.csc.used[col]; }
   GPRS_HD void init(acc_t& acc) const
