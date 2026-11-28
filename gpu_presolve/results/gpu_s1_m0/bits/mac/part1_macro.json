@@ -1,0 +1,37 @@
+{
+ "what": "Part 1 on the Mac: the engine with GPRS_HD on its value functions; measured",
+ "machine": "Mac, 11 CPUs, Apple clang version 17.0.0 (clang-1700.6.3.2)",
+ "commit": "f6e60b122 (engine sources and headers are unchanged from there to the branch head)",
+ "build": "build_host_local.sh, JOBS=3: -std=c++17 -O2 -Wall -Wextra -Werror -ffp-contract=off, with and without -DGPRS_ASSERT=1",
+ "tests": {
+  "assert_build": "507 tests, 0 failed",
+  "release_build": "507 tests, 0 failed",
+  "of_them_new": [
+   "arithmetic_self_test_passes",
+   "arithmetic_self_test_sees_a_fused_product_and_sum",
+   "arithmetic_self_test_sees_a_multiply_add_that_is_not_fused",
+   "arithmetic_self_test_sees_flush_to_zero",
+   "arithmetic_self_test_sees_the_rounding_mode"
+  ],
+  "note": "502 tests of the project branch and 5 of tests/test_arithmetic_self_test.cpp"
+ },
+ "instance_set": "the 240 (local dumps; tools/run_engine.py --set all --reps 1 --jobs 3, release build)",
+ "run": "240 instances, 0 with a failure",
+ "compare": [
+  {
+   "stored_run": "results/bench240/s1c_m1_mac/default",
+   "exit": 0,
+   "output": [
+    "240 instances compared, 0 differ, 0 differences",
+    "in one run only, not compared: column_counts"
+   ]
+  },
+  {
+   "stored_run": "results/bench240/s1c_m1sw/release_all",
+   "exit": 0,
+   "output": [
+    "240 instances compared, 0 differ, 0 differences"
+   ]
+  }
+ ]
+}

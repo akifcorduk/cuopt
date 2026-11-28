@@ -1,0 +1,35 @@
+{
+ "first": {
+  "host": "mac clang -O2 -ffp-contract=off",
+  "file": "mac_host2_seed77003.json"
+ },
+ "second": {
+  "host": "-O2 -ffp-contract=off -mfma",
+  "file": "value_bits_test_seed2.json"
+ },
+ "seed": 77003,
+ "cases": 32,
+ "inputs": 358007989,
+ "cases_with_other_host_checksum": [
+  "prim_arith",
+  "prim_fma",
+  "prim_minmax_zeros",
+  "two_sum",
+  "two_prod",
+  "dd_value",
+  "dd_add_product",
+  "dd_sub_product",
+  "dd_add",
+  "dd_residual",
+  "activity_bound",
+  "activity_error",
+  "candidate_slack",
+  "integral_term",
+  "copy_candidate",
+  "copy_alias_edge",
+  "copy_alias_compose"
+ ],
+ "cases_with_other_host_checksum_one_nan": [
+  "prim_minmax_zeros"
+ ]
+}

@@ -1,0 +1,38 @@
+host: -O2 -ffp-contract=off -mfma
+device: nvcc -Xcompiler=-ffp-contract=off (NVIDIA H200, compute capability 9.0, CUDA runtime 12090, nvcc 12.9.86)
+self-test: host 0x0, device 0xe0, 3 of 23 result words differ
+prim_arith           special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+prim_fma             special    456533 value        0 nan        0 | random  10485760 value        0 nan        1  equal
+prim_round           special    263478 value        0 nan        3 | random  10485760 value        0 nan      169  equal
+prim_minmax          special     45929 value        0 nan        0 | random  10485760 value        0 nan        1  equal
+prim_minmax_zeros    special     45929 value     2964 nan        0 | random  10485760 value  5240589 nan        0  differs (informative)
+prim_class           special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+prim_grid            special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+prim_convert         special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+two_sum              special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+two_prod             special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+dd_value             special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+dd_add_product       special   2000000 value        0 nan     3071 | random  10485760 value        0 nan      903  equal
+dd_sub_product       special   2000000 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+dd_add               special   2000000 value        0 nan     2714 | random  10485760 value        0 nan      743  equal
+dd_residual          special    456533 value        0 nan     5929 | random  10485760 value        0 nan    10265  equal
+is_infinite_term     special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+activity_bound       special    456533 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+activity_error       special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+round_integer        special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+activity_lanes       special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+bound_rounding       special    263478 value        0 nan        3 | random  10485760 value        0 nan      182  equal
+implied_tolerance    special    263478 value      190 nan        3 | random  10485760 value  2025606 nan      204  DIFFERS
+side_readable        special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+candidate_slack      special   2000000 value       14 nan   153085 | random  10485760 value       14 nan    85063  DIFFERS
+integral_term        special   2000000 value   196749 nan        0 | random  10485760 value   791520 nan        0  DIFFERS
+integral_side        special     45929 value    10082 nan      448 | random  10485760 value  3521176 nan    67274  DIFFERS
+drift_within         special   2000000 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+copy_candidate       special   2000000 value     1031 nan   235000 | random  10485760 value      389 nan   193622  DIFFERS
+copy_alias_edge      special   2000000 value   525759 nan   169661 | random  10485760 value  3773432 nan    76246  DIFFERS
+copy_alias_compose   special   2000000 value    59871 nan       37 | random  10485760 value   753827 nan       10  DIFFERS
+copy_implied_step    special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+cases: 31, inputs 347258751, with a value difference 11659660 (in 7 cases, 4 of them header functions), NaN bits only 1004637; informative cases: 5243553 inputs differ in 1 cases
+fold: 3040 rows, 9820240 entries; engine fold agrees with its stored activities: yes; planted counts wrong: 0; most infinite terms on a side: 100000
+fold: rows that differ from the engine: host function 0, device one thread 0, device thread group 0
+result: DIFFERS

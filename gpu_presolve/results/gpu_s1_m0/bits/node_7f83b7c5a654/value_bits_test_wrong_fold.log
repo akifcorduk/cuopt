@@ -1,0 +1,66 @@
+host: -O2 -ffp-contract=off -mfma
+device: nvcc --fmad=false -Xcompiler=-ffp-contract=off (NVIDIA H200, compute capability 9.0, CUDA runtime 12090, nvcc 12.9.86)
+self-test: host 0x0, device 0x0, 0 of 23 result words differ
+prim_arith           special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+prim_fma             special    456533 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+prim_round           special    263478 value        0 nan        3 | random  10485760 value        0 nan      169  equal
+prim_minmax          special     45929 value        0 nan        0 | random  10485760 value        0 nan        1  equal
+prim_minmax_zeros    special     45929 value     2738 nan        0 | random  10485760 value  5208311 nan        0  differs (informative)
+prim_class           special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+prim_grid            special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+prim_convert         special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+prim_to_integer      special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+two_sum              special     45929 value        0 nan        0 | random  10485760 value        0 nan        1  equal
+two_prod             special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+dd_value             special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+dd_add_product       special   2000000 value        0 nan       46 | random  10485760 value        0 nan       11  equal
+dd_sub_product       special   2000000 value        0 nan     2996 | random  10485760 value        0 nan      890  equal
+dd_add               special   2000000 value        0 nan     2694 | random  10485760 value        0 nan      779  equal
+dd_residual          special    456533 value        0 nan     5929 | random  10485760 value        0 nan    10050  equal
+is_infinite_term     special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+activity_bound       special    456533 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+activity_error       special     45929 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+round_integer        special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+activity_lanes       special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+bound_rounding       special    263478 value        0 nan        3 | random  10485760 value        0 nan      204  equal
+implied_tolerance    special    263478 value        0 nan        3 | random  10485760 value        0 nan      166  equal
+side_readable        special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+candidate_slack      special   2000000 value        0 nan   153718 | random  10485760 value        0 nan    84876  equal
+integral_term        special   2000000 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+integral_side        special     45929 value        0 nan      448 | random  10485760 value        0 nan    67725  equal
+drift_within         special   2000000 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+copy_candidate       special   2000000 value        0 nan   234566 | random  10485760 value        0 nan   193515  equal
+copy_alias_edge      special   2000000 value        0 nan   174807 | random  10485760 value        0 nan    79054  equal
+copy_alias_compose   special   2000000 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+copy_implied_step    special    263478 value        0 nan        0 | random  10485760 value        0 nan        0  equal
+cases: 32, inputs 358007989, with a value difference 0 (in 0 cases, 0 of them header functions), NaN bits only 1012654; informative cases: 5211049 inputs differ in 1 cases
+fold: 3040 rows, 9820240 entries; engine fold agrees with its stored activities: yes; planted counts wrong: 0; most infinite terms on a side: 100000
+fold: rows that differ from the engine: host function 0, device one thread 1851, device thread group 1851
+fold: 5 entries: 120 rows, one thread differs 26, thread group differs 26
+fold: 8 entries: 120 rows, one thread differs 28, thread group differs 28
+fold: 9 entries: 120 rows, one thread differs 48, thread group differs 48
+fold: 16 entries: 120 rows, one thread differs 60, thread group differs 60
+fold: 17 entries: 120 rows, one thread differs 62, thread group differs 62
+fold: 32 entries: 120 rows, one thread differs 73, thread group differs 73
+fold: 33 entries: 120 rows, one thread differs 75, thread group differs 75
+fold: 63 entries: 120 rows, one thread differs 83, thread group differs 83
+fold: 64 entries: 120 rows, one thread differs 90, thread group differs 90
+fold: 65 entries: 120 rows, one thread differs 87, thread group differs 87
+fold: 66 entries: 120 rows, one thread differs 86, thread group differs 86
+fold: 127 entries: 120 rows, one thread differs 93, thread group differs 93
+fold: 128 entries: 120 rows, one thread differs 96, thread group differs 96
+fold: 255 entries: 120 rows, one thread differs 106, thread group differs 106
+fold: 256 entries: 120 rows, one thread differs 104, thread group differs 104
+fold: 257 entries: 120 rows, one thread differs 103, thread group differs 103
+fold: 511 entries: 120 rows, one thread differs 112, thread group differs 112
+fold: 512 entries: 120 rows, one thread differs 112, thread group differs 112
+fold: 513 entries: 120 rows, one thread differs 111, thread group differs 111
+fold: 1000 entries: 60 rows, one thread differs 55, thread group differs 55
+fold: 8191 entries: 60 rows, one thread differs 55, thread group differs 55
+fold: 8192 entries: 60 rows, one thread differs 54, thread group differs 54
+fold: 8193 entries: 60 rows, one thread differs 52, thread group differs 52
+fold: 65535 entries: 20 rows, one thread differs 15, thread group differs 15
+fold: 65536 entries: 20 rows, one thread differs 17, thread group differs 17
+fold: 65537 entries: 20 rows, one thread differs 15, thread group differs 15
+fold: 100000 entries: 40 rows, one thread differs 33, thread group differs 33
+result: DIFFERS

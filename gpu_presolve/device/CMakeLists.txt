@@ -84,3 +84,98 @@ target_link_libraries(state_build_test PRIVATE gprs_device CUDA::cudart)
 
 enable_testing()
 add_test(NAME state_build_test COMMAND state_build_test)
+
+# The bit test of the shared arithmetic (Stage 1 GPU plan, M0): test/value_bits_test.cpp runs
+# the value functions of the engine's headers on the host and on the device and compares the
+# result bits. One executable per way of compiling the two sides:
+#   gprs_bits_test(<name> DEVICE <nvcc options> HOST <host options>
+#                  [STANDARD <c++ standard>] [GNU_EXTENSIONS] [ARCHITECTURE <sm number>]
+#                  [DEVICE_DEFINITIONS <definitions of the device side>])
+# test/bits_device.cu is compiled with the nvcc options, test/bits_host.cpp and the test itself
+# with the host options. The names of the two sides in the output are the options.
+# GNU_EXTENSIONS: the GNU dialect of the standard, as cuOpt's build has it (it leaves
+# CMAKE_CXX_EXTENSIONS at CMake's default). g++ 14 fuses a product and a sum of C++ code in
+# either dialect unless it is told not to (compile_checks/contract_check.sh).
+function(gprs_bits_test name)
+  cmake_parse_arguments(BITS "GNU_EXTENSIONS" "STANDARD;ARCHITECTURE"
+                        "DEVICE;HOST;DEVICE_DEFINITIONS" ${ARGN})
+  string(REPLACE ";" " " device_text "${BITS_DEVICE}")
+  string(REPLACE ";" " " host_text "${BITS_HOST}")
+  if(NOT device_text)
+    set(device_text "no option: the defaults of nvcc")
+  endif()
+  if(NOT BITS_STANDARD)
+    set(BITS_STANDARD 17)
+  endif()
+  add_library(${name}_device STATIC test/bits_device.cu)
+  target_compile_options(${name}_device PRIVATE ${BITS_DEVICE})
+  target_compile_definitions(${name}_device PRIVATE "GPRS_BITS_DEVICE=\"nvcc ${device_text}\""
+                             ${BITS_DEVICE_DEFINITIONS})
+  target_link_libraries(${name}_device PUBLIC gprs_host PRIVATE CUDA::cudart)
+  add_executable(${name} test/value_bits_test.cpp test/bits_host.cpp)
+  target_compile_options(${name} PRIVATE -Wall -Wextra -Werror ${BITS_HOST})
+  target_compile_definitions(${name} PRIVATE "GPRS_BITS_HOST=\"${host_text}\"")
+  target_link_libraries(${name} PRIVATE ${name}_device gprs_host CUDA::cudart)
+  set_target_properties(${name} ${name}_device PROPERTIES
+                        CXX_STANDARD ${BITS_STANDARD} CUDA_STANDARD ${BITS_STANDARD}
+                        CXX_EXTENSIONS ${BITS_GNU_EXTENSIONS}
+                        CUDA_EXTENSIONS ${BITS_GNU_EXTENSIONS})
+  if(BITS_ARCHITECTURE)
+    set_target_properties(${name}_device PROPERTIES CUDA_ARCHITECTURES ${BITS_ARCHITECTURE})
+  endif()
+endfunction()
+
+# The options of the host engine (../CMakeLists.txt): -O2 from the build type.
+set(GPRS_BITS_HOST_ENGINE -O2 -ffp-contract=off)
+# What cpp/CMakeLists.txt of cuOpt gives an engine source in a release build without
+# assertions, as far as it can change arithmetic: -O3 from the build type, the x86-64 options,
+# and -ffp-contract=off per engine source. A CUDA source gets the first two lists and the two
+# --expt options; cuOpt has no --fmad=false.
+set(GPRS_BITS_HOST_CUOPT -O3 -fno-math-errno -fno-trapping-math -ffp-contract=off)
+set(GPRS_BITS_DEVICE_CUOPT --expt-relaxed-constexpr --expt-extended-lambda
+    -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+  list(APPEND GPRS_BITS_HOST_ENGINE -mfma)
+  list(APPEND GPRS_BITS_HOST_CUOPT -march=x86-64-v3)
+  list(APPEND GPRS_BITS_DEVICE_CUOPT -Xcompiler=-march=x86-64-v3)
+endif()
+
+# The test: both sides as the engine is built. It must pass.
+gprs_bits_test(value_bits_test
+               DEVICE --fmad=false -Xcompiler=-ffp-contract=off
+               HOST ${GPRS_BITS_HOST_ENGINE})
+# The device side with the contraction that nvcc has by default. It must fail: that shows that
+# the test sees a fused product and sum.
+gprs_bits_test(value_bits_test_fmad
+               DEVICE -Xcompiler=-ffp-contract=off
+               HOST ${GPRS_BITS_HOST_ENGINE})
+# The device side without optimisation (-G, as a debug build of cuOpt), contraction off.
+gprs_bits_test(value_bits_test_debug
+               DEVICE -G --fmad=false -Xcompiler=-ffp-contract=off
+               HOST ${GPRS_BITS_HOST_ENGINE})
+# The device side compiled for the oldest architecture that a RAPIDS build of CUDA 12 names
+# (sm_70), run on the GPU of the node: the code of another target, not another GPU.
+gprs_bits_test(value_bits_test_sm_70
+               DEVICE --fmad=false -Xcompiler=-ffp-contract=off
+               HOST ${GPRS_BITS_HOST_ENGINE}
+               ARCHITECTURE 70)
+# The test of the fold comparison: the device merges the lanes of a row one after the other,
+# not by the tree. It must fail, in the fold and nowhere else.
+gprs_bits_test(value_bits_test_wrong_fold
+               DEVICE --fmad=false -Xcompiler=-ffp-contract=off
+               HOST ${GPRS_BITS_HOST_ENGINE}
+               DEVICE_DEFINITIONS GPRS_BITS_WRONG_FOLD)
+# Both sides as cuOpt would compile them today (expected to fail: no --fmad=false), and with
+# the two options added that the engine needs.
+gprs_bits_test(value_bits_test_cuopt_today
+               DEVICE ${GPRS_BITS_DEVICE_CUOPT}
+               HOST ${GPRS_BITS_HOST_CUOPT}
+               STANDARD 20 GNU_EXTENSIONS)
+gprs_bits_test(value_bits_test_cuopt_fmad_off
+               DEVICE ${GPRS_BITS_DEVICE_CUOPT} --fmad=false -Xcompiler=-ffp-contract=off
+               HOST ${GPRS_BITS_HOST_CUOPT}
+               STANDARD 20 GNU_EXTENSIONS)
+
+add_test(NAME value_bits_test COMMAND value_bits_test)
+add_test(NAME value_bits_test_fmad COMMAND value_bits_test_fmad)
+set_tests_properties(value_bits_test_fmad PROPERTIES WILL_FAIL TRUE)

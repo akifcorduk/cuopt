@@ -1,0 +1,87 @@
+{"check": "atomic_compile", "arch": "sm_70", "type": "signed char", "op": "atomicAdd", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/signed_char_atomicAdd.cu(1): error: no instance of overloaded function atomicAdd matche"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "signed char", "op": "atomicSub", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/signed_char_atomicSub.cu(1): error: no instance of overloaded function atomicSub matche"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "signed char", "op": "atomicExch", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/signed_char_atomicExch.cu(1): error: no instance of overloaded function atomicExch matc"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "signed char", "op": "atomicMin", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/signed_char_atomicMin.cu(1): error: no instance of overloaded function atomicMin matche"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "signed char", "op": "atomicMax", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/signed_char_atomicMax.cu(1): error: no instance of overloaded function atomicMax matche"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "signed char", "op": "atomicAnd", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/signed_char_atomicAnd.cu(1): error: no instance of overloaded function atomicAnd matche"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "signed char", "op": "atomicOr", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/signed_char_atomicOr.cu(1): error: no instance of overloaded function atomicOr matches "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "signed char", "op": "atomicXor", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/signed_char_atomicXor.cu(1): error: no instance of overloaded function atomicXor matche"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "signed char", "op": "atomicCAS", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/signed_char_atomicCAS.cu(1): error: no instance of overloaded function atomicCAS matche"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned char", "op": "atomicAdd", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_char_atomicAdd.cu(1): error: no instance of overloaded function atomicAdd matc"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned char", "op": "atomicSub", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_char_atomicSub.cu(1): error: no instance of overloaded function atomicSub matc"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned char", "op": "atomicExch", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_char_atomicExch.cu(1): error: no instance of overloaded function atomicExch ma"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned char", "op": "atomicMin", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_char_atomicMin.cu(1): error: no instance of overloaded function atomicMin matc"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned char", "op": "atomicMax", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_char_atomicMax.cu(1): error: no instance of overloaded function atomicMax matc"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned char", "op": "atomicAnd", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_char_atomicAnd.cu(1): error: no instance of overloaded function atomicAnd matc"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned char", "op": "atomicOr", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_char_atomicOr.cu(1): error: no instance of overloaded function atomicOr matche"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned char", "op": "atomicXor", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_char_atomicXor.cu(1): error: no instance of overloaded function atomicXor matc"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned char", "op": "atomicCAS", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_char_atomicCAS.cu(1): error: no instance of overloaded function atomicCAS matc"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "short", "op": "atomicAdd", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/short_atomicAdd.cu(1): error: no instance of overloaded function atomicAdd matches the "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "short", "op": "atomicSub", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/short_atomicSub.cu(1): error: no instance of overloaded function atomicSub matches the "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "short", "op": "atomicExch", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/short_atomicExch.cu(1): error: no instance of overloaded function atomicExch matches th"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "short", "op": "atomicMin", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/short_atomicMin.cu(1): error: no instance of overloaded function atomicMin matches the "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "short", "op": "atomicMax", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/short_atomicMax.cu(1): error: no instance of overloaded function atomicMax matches the "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "short", "op": "atomicAnd", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/short_atomicAnd.cu(1): error: no instance of overloaded function atomicAnd matches the "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "short", "op": "atomicOr", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/short_atomicOr.cu(1): error: no instance of overloaded function atomicOr matches the ar"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "short", "op": "atomicXor", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/short_atomicXor.cu(1): error: no instance of overloaded function atomicXor matches the "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "short", "op": "atomicCAS", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/short_atomicCAS.cu(1): error: no instance of overloaded function atomicCAS matches the "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned short", "op": "atomicAdd", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_short_atomicAdd.cu(1): error: no instance of overloaded function atomicAdd mat"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned short", "op": "atomicSub", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_short_atomicSub.cu(1): error: no instance of overloaded function atomicSub mat"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned short", "op": "atomicExch", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_short_atomicExch.cu(1): error: no instance of overloaded function atomicExch m"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned short", "op": "atomicMin", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_short_atomicMin.cu(1): error: no instance of overloaded function atomicMin mat"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned short", "op": "atomicMax", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_short_atomicMax.cu(1): error: no instance of overloaded function atomicMax mat"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned short", "op": "atomicAnd", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_short_atomicAnd.cu(1): error: no instance of overloaded function atomicAnd mat"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned short", "op": "atomicOr", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_short_atomicOr.cu(1): error: no instance of overloaded function atomicOr match"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned short", "op": "atomicXor", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_short_atomicXor.cu(1): error: no instance of overloaded function atomicXor mat"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned short", "op": "atomicCAS", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "unsigned short", "op": "cas", "bits": 16, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "int", "op": "atomicAdd", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "int", "op": "add", "bits": 32, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "int", "op": "atomicSub", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "int", "op": "atomicExch", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "int", "op": "atomicMin", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "int", "op": "min", "bits": 32, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "int", "op": "atomicMax", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "int", "op": "atomicAnd", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "int", "op": "atomicOr", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "int", "op": "or", "bits": 32, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "int", "op": "atomicXor", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "int", "op": "atomicCAS", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "int", "op": "cas", "bits": 32, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned int", "op": "atomicAdd", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "unsigned int", "op": "add", "bits": 32, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned int", "op": "atomicSub", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned int", "op": "atomicExch", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned int", "op": "atomicMin", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "unsigned int", "op": "min", "bits": 32, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned int", "op": "atomicMax", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned int", "op": "atomicAnd", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned int", "op": "atomicOr", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "unsigned int", "op": "or", "bits": 32, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned int", "op": "atomicXor", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned int", "op": "atomicCAS", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "unsigned int", "op": "cas", "bits": 32, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "long long", "op": "atomicAdd", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/long_long_atomicAdd.cu(1): error: no instance of overloaded function atomicAdd matches "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "long long", "op": "atomicSub", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/long_long_atomicSub.cu(1): error: no instance of overloaded function atomicSub matches "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "long long", "op": "atomicExch", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/long_long_atomicExch.cu(1): error: no instance of overloaded function atomicExch matche"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "long long", "op": "atomicMin", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "long long", "op": "min", "bits": 64, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "long long", "op": "atomicMax", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "long long", "op": "atomicAnd", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "long long", "op": "atomicOr", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "long long", "op": "or", "bits": 64, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "long long", "op": "atomicXor", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "long long", "op": "atomicCAS", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/long_long_atomicCAS.cu(1): error: no instance of overloaded function atomicCAS matches "}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned long long", "op": "atomicAdd", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "unsigned long long", "op": "add", "bits": 64, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned long long", "op": "atomicSub", "compiles": false, "error": "/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_bits/atomics_sm_70/unsigned_long_long_atomicSub.cu(1): error: no instance of overloaded function atomicSub"}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned long long", "op": "atomicExch", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned long long", "op": "atomicMin", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "unsigned long long", "op": "min", "bits": 64, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned long long", "op": "atomicMax", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned long long", "op": "atomicAnd", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned long long", "op": "atomicOr", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "unsigned long long", "op": "or", "bits": 64, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned long long", "op": "atomicXor", "compiles": true, "error": ""}
+{"check": "atomic_compile", "arch": "sm_70", "type": "unsigned long long", "op": "atomicCAS", "compiles": true, "error": ""}
+{"check": "atomic_run", "type": "unsigned long long", "op": "cas", "bits": 64, "units": 10000000, "cells": 100000, "cuda_ok": true, "cells_that_differ": 0}

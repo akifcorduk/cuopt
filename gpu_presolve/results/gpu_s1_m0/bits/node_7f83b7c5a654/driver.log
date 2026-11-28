@@ -1,0 +1,61 @@
+2026-11-28 19:33:46 driver start: commit 7f83b7c5a65494d2a9624f9a85892dcc573018ee on 94f8d6209d22, results in /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/bits/7f83b7c5a654
+2026-11-28 19:33:46 group build: asks for the lock
+2026-11-28 19:33:46 host_build: start, load 7.76 7.85 6.36
+2026-11-28 19:33:49 host_build: end, exit 0
+2026-11-28 19:33:49 host_tests: start, load 7.86 7.87 6.38
+2026-11-28 19:34:04 host_tests: end, exit 0
+2026-11-28 19:34:04 device_configure: start, load 7.67 7.83 6.39
+2026-11-28 19:34:04 device_configure: end, exit 0
+2026-11-28 19:34:04 device_build: start, load 7.67 7.83 6.39
+2026-11-28 19:34:11 device_build: end, exit 0
+2026-11-28 19:34:11 reduce_build: start, load 8.02 7.90 6.42
+2026-11-28 19:34:24 reduce_build: end, exit 0
+2026-11-28 19:34:24 group build: end, exit 0
+2026-11-28 19:34:24 group bits_a: asks for the lock
+2026-11-28 19:34:24 value_bits_test: start, load 7.65 7.82 6.42
+2026-11-28 19:34:58 value_bits_test: end, exit 0
+2026-11-28 19:34:58 value_bits_test_fmad: start, load 7.45 7.76 6.45
+2026-11-28 19:35:31 value_bits_test_fmad: end, exit 1
+2026-11-28 19:35:31 value_bits_test_debug: start, load 7.37 7.70 6.47
+2026-11-28 19:36:06 value_bits_test_debug: end, exit 0
+2026-11-28 19:36:06 value_bits_test_sm_70: start, load 7.15 7.61 6.49
+2026-11-28 19:36:39 value_bits_test_sm_70: end, exit 0
+2026-11-28 19:36:39 group bits_a: end, exit 0
+2026-11-28 19:36:39 group bits_b: asks for the lock
+2026-11-28 19:36:39 value_bits_test_wrong_fold: start, load 7.10 7.54 6.51
+2026-11-28 19:37:12 value_bits_test_wrong_fold: end, exit 1
+2026-11-28 19:37:12 value_bits_test_cuopt_today: start, load 6.84 7.44 6.51
+2026-11-28 19:37:44 value_bits_test_cuopt_today: end, exit 1
+2026-11-28 19:37:44 value_bits_test_cuopt_fmad_off: start, load 6.40 7.26 6.48
+2026-11-28 19:38:16 value_bits_test_cuopt_fmad_off: end, exit 0
+2026-11-28 19:38:16 value_bits_test_seed2: start, load 5.04 6.86 6.38
+2026-11-28 19:38:49 value_bits_test_seed2: end, exit 0
+2026-11-28 19:38:49 group bits_b: end, exit 0
+2026-11-28 19:38:49 group atomics: asks for the lock
+2026-11-28 19:38:49 atomics_native: start, load 3.79 6.35 6.22
+--- continued on another node after the first was lost
+2026-11-28 20:02:18 driver start: commit 7f83b7c5a65494d2a9624f9a85892dcc573018ee on 60e1dd75aaed, results in /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/bits/7f83b7c5a654
+2026-11-28 20:02:18 group build: done before
+2026-11-28 20:02:18 group bits_a: done before
+2026-11-28 20:02:18 group bits_b: done before
+2026-11-28 20:02:18 group atomics: asks for the lock
+2026-11-28 20:03:18 atomics_native: start, load 41.95 27.68 20.77
+2026-11-28 20:04:41 atomics_native: end, exit 0
+2026-11-28 20:04:41 atomics_sm_70: start, load 44.55 32.11 22.94
+2026-11-28 20:05:32 atomics_sm_70: end, exit 0
+2026-11-28 20:05:32 group atomics: end, exit 0
+2026-11-28 20:05:32 group checks: asks for the lock
+2026-11-28 20:05:32 odr: start, load 43.67 33.82 24.01
+2026-11-28 20:05:33 odr: end, exit 0
+2026-11-28 20:05:33 contract: start, load 43.67 33.82 24.01
+2026-11-28 20:05:43 contract: end, exit 0
+2026-11-28 20:05:43 self_test_host: start, load 43.72 34.15 24.22
+2026-11-28 20:05:45 self_test_host: end, exit 0
+2026-11-28 20:05:45 cuopt_flags: start, load 43.74 34.32 24.33
+2026-11-28 20:05:54 cuopt_flags: end, exit 0
+2026-11-28 20:05:54 reduce_run_1: start, load 43.18 34.51 24.50
+2026-11-28 20:05:58 reduce_run_1: end, exit 0
+2026-11-28 20:05:58 reduce_run_2: start, load 43.18 34.51 24.50
+2026-11-28 20:06:03 reduce_run_2: end, exit 0
+2026-11-28 20:06:03 group checks: end, exit 0
+2026-11-28 20:06:03 driver end: failed groups: none

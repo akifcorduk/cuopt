@@ -1,0 +1,16 @@
+atomics_native 0
+atomics_sm_70 0
+contract 0
+device_build 0
+device_configure 0
+host_build 0
+host_tests 0
+odr 0
+reduce_build 0
+reduce_run_1 0
+reduce_run_2 0
+value_bits_test 0
+value_bits_test_cuopt_fmad_off 0
+value_bits_test_cuopt_today 1
+value_bits_test_debug 0
+value_bits_test_fmad 1

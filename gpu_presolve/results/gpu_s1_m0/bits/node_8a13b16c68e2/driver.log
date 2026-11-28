@@ -1,0 +1,54 @@
+2026-11-28 20:06:43 driver start: commit 8a13b16c68e2a39b6ec41ac2c7bf1374eea4175e on 60e1dd75aaed, results in /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/bits/8a13b16c68e2
+2026-11-28 20:06:43 group build: asks for the lock
+2026-11-28 20:39:43 host_build: start, load 46.51 49.02 46.15
+2026-11-28 20:39:44 host_build: end, exit 0
+2026-11-28 20:39:44 host_tests: start, load 46.51 49.02 46.15
+2026-11-28 20:39:57 host_tests: end, exit 0
+2026-11-28 20:39:57 device_configure: start, load 46.85 48.97 46.18
+2026-11-28 20:39:58 device_configure: end, exit 0
+2026-11-28 20:39:58 device_build: start, load 46.85 48.97 46.18
+2026-11-28 20:40:01 device_build: end, exit 0
+2026-11-28 20:40:01 reduce_build: start, load 47.10 48.99 46.20
+2026-11-28 20:40:12 reduce_build: end, exit 0
+2026-11-28 20:40:12 group build: end, exit 0
+2026-11-28 20:40:12 group bits_a: asks for the lock
+2026-11-28 20:40:12 value_bits_test: start, load 47.24 48.95 46.22
+2026-11-28 20:40:46 value_bits_test: end, exit 0
+2026-11-28 20:40:46 value_bits_test_fmad: start, load 47.34 48.79 46.27
+2026-11-28 20:41:18 value_bits_test_fmad: end, exit 1
+2026-11-28 20:41:18 value_bits_test_debug: start, load 47.26 48.63 46.30
+2026-11-28 20:41:52 value_bits_test_debug: end, exit 0
+2026-11-28 20:41:52 value_bits_test_sm_70: start, load 48.24 48.70 46.41
+2026-11-28 20:42:25 value_bits_test_sm_70: end, exit 0
+2026-11-28 20:42:25 group bits_a: end, exit 0
+2026-11-28 20:42:25 group bits_b: asks for the lock
+2026-11-28 20:42:25 value_bits_test_wrong_fold: start, load 48.30 48.67 46.49
+2026-11-28 20:42:58 value_bits_test_wrong_fold: end, exit 1
+2026-11-28 20:42:58 value_bits_test_cuopt_today: start, load 48.36 48.67 46.56
+2026-11-28 20:43:30 value_bits_test_cuopt_today: end, exit 1
+2026-11-28 20:43:30 value_bits_test_cuopt_fmad_off: start, load 48.41 48.66 46.63
+2026-11-28 20:44:03 value_bits_test_cuopt_fmad_off: end, exit 0
+2026-11-28 20:44:03 value_bits_test_seed2: start, load 48.60 48.69 46.71
+2026-11-28 20:44:35 value_bits_test_seed2: end, exit 0
+2026-11-28 20:44:35 group bits_b: end, exit 0
+2026-11-28 20:44:35 group atomics: asks for the lock
+2026-11-28 20:44:35 atomics_native: start, load 48.89 48.75 46.80
+2026-11-28 20:46:03 atomics_native: end, exit 0
+2026-11-28 20:46:03 atomics_sm_70: start, load 52.95 49.78 47.32
+2026-11-28 20:46:56 atomics_sm_70: end, exit 0
+2026-11-28 20:46:56 group atomics: end, exit 0
+2026-11-28 20:46:56 group checks: asks for the lock
+2026-11-28 20:46:56 odr: start, load 51.07 49.75 47.45
+2026-11-28 20:46:56 odr: end, exit 0
+2026-11-28 20:46:56 contract: start, load 51.07 49.75 47.45
+2026-11-28 20:47:06 contract: end, exit 0
+2026-11-28 20:47:06 self_test_host: start, load 50.35 49.64 47.44
+2026-11-28 20:47:08 self_test_host: end, exit 0
+2026-11-28 20:47:08 cuopt_flags: start, load 50.35 49.64 47.44
+2026-11-28 20:47:18 cuopt_flags: end, exit 0
+2026-11-28 20:47:18 reduce_run_1: start, load 50.44 49.69 47.48
+2026-11-28 20:47:22 reduce_run_1: end, exit 0
+2026-11-28 20:47:22 reduce_run_2: start, load 50.49 49.71 47.50
+2026-11-28 20:47:26 reduce_run_2: end, exit 0
+2026-11-28 20:47:27 group checks: end, exit 0
+2026-11-28 20:47:27 driver end: failed groups: none

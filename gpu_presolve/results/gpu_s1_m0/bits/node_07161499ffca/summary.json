@@ -1,0 +1,4033 @@
+{
+ "note": "Commit 07161499f, node ipp2-0047 (container 94f8d6209d22, 48 CPUs, AMD EPYC 7413, one H200). First complete run: 31 cases. Three parts of it are replaced by later runs. (1) The case prim_minmax_zeros chose its zeros by the sign bit; in the two cuOpt builds the host then gave the device's answers, and the host object has one call of fmax and one of fmin fewer there: g++ -O3 had folded the case, so those figures are not the library's. (2) The link-order check used dd_add_product, whose product g++ does not fuse. (3) The contraction check called nvcc without -forward-unknown-to-host-compiler.",
+ "info": [
+  "commit 07161499ffcad888bdff7af2551884bca3552c36",
+  "host 94f8d6209d22, 48 CPUs,  AMD EPYC 7413 24-Core Processor",
+  "load 3.62 3.64 2.85",
+  "NVIDIA H200, 143771 MiB, 0 MiB, 0 %, 615.71.10",
+  "Cuda compilation tools, release 12.9, V12.9.86",
+  "Build cuda_12.9.r12.9/compiler.36037853_0",
+  "g++ (conda-forge gcc 14.4.0-7) 14.4.0",
+  "ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39",
+  "cmake version 4.4.4",
+  "compile commands of the two sides:",
+  "/opt/conda/envs/cuopt_dev/bin/nvcc -forward-unknown-to-host-compiler -DGPRS_BITS_DEVICE=\\\"\\\\\\\"nvcc --fmad=false -Xcompiler=-ffp-contract=off\\\\\\\"\\\" -isystem /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/../include -isystem /opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O3 -DNDEBUG -std=c++17 -arch=native --fmad=false -Xcompiler=-ffp-contract=off -x cu -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/test/bits_device.cu -o CMakeFiles/value_bits_test_device.dir/test/bits_device.cu.o",
+  "/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -DGPRS_BITS_HOST=\\\"\\\\\\\"-O2 -ffp-contract=off -mfma\\\\\\\"\\\" -isystem /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/../include -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -O2 -ffp-contract=off -mfma -o CMakeFiles/value_bits_test.dir/test/bits_host.cpp.o -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/test/bits_host.cpp",
+  "/opt/conda/envs/cuopt_dev/bin/nvcc -forward-unknown-to-host-compiler -DGPRS_BITS_DEVICE=\\\"\\\\\\\"nvcc -Xcompiler=-ffp-contract=off\\\\\\\"\\\" -isystem /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/../include -isystem /opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O3 -DNDEBUG -std=c++17 -arch=native -Xcompiler=-ffp-contract=off -x cu -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/test/bits_device.cu -o CMakeFiles/value_bits_test_fmad_device.dir/test/bits_device.cu.o",
+  "/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -DGPRS_BITS_HOST=\\\"\\\\\\\"-O2 -ffp-contract=off -mfma\\\\\\\"\\\" -isystem /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/../include -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -O2 -ffp-contract=off -mfma -o CMakeFiles/value_bits_test_fmad.dir/test/bits_host.cpp.o -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/test/bits_host.cpp",
+  "/opt/conda/envs/cuopt_dev/bin/nvcc -forward-unknown-to-host-compiler -DGPRS_BITS_DEVICE=\\\"\\\\\\\"nvcc -G --fmad=false -Xcompiler=-ffp-contract=off\\\\\\\"\\\" -isystem /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/../include -isystem /opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O3 -DNDEBUG -std=c++17 -arch=native -G --fmad=false -Xcompiler=-ffp-contract=off -x cu -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/test/bits_device.cu -o CMakeFiles/value_bits_test_debug_device.dir/test/bits_device.cu.o",
+  "/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -DGPRS_BITS_HOST=\\\"\\\\\\\"-O2 -ffp-contract=off -mfma\\\\\\\"\\\" -isystem /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/../include -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -O2 -ffp-contract=off -mfma -o CMakeFiles/value_bits_test_debug.dir/test/bits_host.cpp.o -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/test/bits_host.cpp",
+  "/opt/conda/envs/cuopt_dev/bin/nvcc -forward-unknown-to-host-compiler -DGPRS_BITS_DEVICE=\\\"\\\\\\\"nvcc --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math -Xcompiler=-march=x86-64-v3\\\\\\\"\\\" -isystem /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/../include -isystem /opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O3 -DNDEBUG -std=c++20 -arch=native --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math -Xcompiler=-march=x86-64-v3 -x cu -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/test/bits_device.cu -o CMakeFiles/value_bits_test_cuopt_today_device.dir/test/bits_device.cu.o",
+  "/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -DGPRS_BITS_HOST=\\\"\\\\\\\"-O3 -fno-math-errno -fno-trapping-math -ffp-contract=off -march=x86-64-v3\\\\\\\"\\\" -isystem /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/../include -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=gnu++20 -Wall -Wextra -Werror -O3 -fno-math-errno -fno-trapping-math -ffp-contract=off -march=x86-64-v3 -o CMakeFiles/value_bits_test_cuopt_today.dir/test/bits_host.cpp.o -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/test/bits_host.cpp",
+  "/opt/conda/envs/cuopt_dev/bin/nvcc -forward-unknown-to-host-compiler -DGPRS_BITS_DEVICE=\\\"\\\\\\\"nvcc --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math -Xcompiler=-march=x86-64-v3 --fmad=false -Xcompiler=-ffp-contract=off\\\\\\\"\\\" -isystem /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/../include -isystem /opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O3 -DNDEBUG -std=c++20 -arch=native --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math -Xcompiler=-march=x86-64-v3 --fmad=false -Xcompiler=-ffp-contract=off -x cu -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/test/bits_device.cu -o CMakeFiles/value_bits_test_cuopt_fmad_off_device.dir/test/bits_device.cu.o",
+  "/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -DGPRS_BITS_HOST=\\\"\\\\\\\"-O3 -fno-math-errno -fno-trapping-math -ffp-contract=off -march=x86-64-v3\\\\\\\"\\\" -isystem /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/../include -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=gnu++20 -Wall -Wextra -Werror -O3 -fno-math-errno -fno-trapping-math -ffp-contract=off -march=x86-64-v3 -o CMakeFiles/value_bits_test_cuopt_fmad_off.dir/test/bits_host.cpp.o -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0_bits/gpu_presolve/device/test/bits_host.cpp"
+ ],
+ "bit_test": {
+  "value_bits_test": {
+   "host": "-O2 -ffp-contract=off -mfma",
+   "device": "nvcc --fmad=false -Xcompiler=-ffp-contract=off",
+   "gpu": "NVIDIA H200, compute capability 9.0, CUDA runtime 12090, nvcc 12.9.86",
+   "seed": 20261128,
+   "exit": 0,
+   "result": "equal",
+   "self_test": {
+    "host": 0,
+    "device": 0,
+    "words": 23,
+    "words_differ": 0
+   },
+   "self_test_time": null,
+   "cases": 31,
+   "inputs": 347258751,
+   "value_inputs": 0,
+   "cases_with_value": 0,
+   "header_cases_with_value": 0,
+   "nan_only_inputs": 1013578,
+   "informative_value_inputs": 5243553,
+   "cases_that_differ": [
+    {
+     "case": "prim_minmax_zeros",
+     "header_function": false,
+     "informative": true,
+     "special": 2964,
+     "random": 5240589
+    }
+   ],
+   "fold": {
+    "rows": 3040,
+    "entries": 9820240,
+    "engine_fold_equals_stored": true,
+    "planted_counts_wrong": 0,
+    "most_infinite_terms": 100000,
+    "host_function_differs": 0,
+    "device_one_thread_differs": 0,
+    "device_thread_group_differs": 0,
+    "device_sum_differs": 0,
+    "modes": [
+     "generic",
+     "mip",
+     "cancelling",
+     "wide_range",
+     "zeros"
+    ]
+   },
+   "fold_by_length": [
+    {
+     "entries": 0,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 1,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 2,
+     "rows": 90,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 3,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 4,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 5,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 9,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 16,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 17,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 32,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 33,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 63,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 64,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 66,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 127,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 128,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 255,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 256,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 257,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 511,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 512,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 513,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 1000,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8191,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8192,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8193,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65535,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65536,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65537,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 100000,
+     "rows": 40,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    }
+   ],
+   "fold_by_planted_infinite_terms": [
+    {
+     "infinite_terms": 0,
+     "rows": 800,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 1,
+     "rows": 770,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 2,
+     "rows": 740,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 3,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 4,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 5,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 9,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 16,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 17,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 32,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 33,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 63,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 64,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 66,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 127,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 128,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 255,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 256,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 257,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 511,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 512,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 513,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 1000,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8191,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8192,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8193,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65535,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65536,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65537,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 70000,
+     "rows": 5,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 100000,
+     "rows": 5,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    }
+   ]
+  },
+  "value_bits_test_fmad": {
+   "host": "-O2 -ffp-contract=off -mfma",
+   "device": "nvcc -Xcompiler=-ffp-contract=off",
+   "gpu": "NVIDIA H200, compute capability 9.0, CUDA runtime 12090, nvcc 12.9.86",
+   "seed": 20261128,
+   "exit": 1,
+   "result": "differs",
+   "self_test": {
+    "host": 0,
+    "device": 224,
+    "words": 23,
+    "words_differ": 3
+   },
+   "self_test_time": null,
+   "cases": 31,
+   "inputs": 347258751,
+   "value_inputs": 11659660,
+   "cases_with_value": 7,
+   "header_cases_with_value": 4,
+   "nan_only_inputs": 1004637,
+   "informative_value_inputs": 5243553,
+   "cases_that_differ": [
+    {
+     "case": "prim_minmax_zeros",
+     "header_function": false,
+     "informative": true,
+     "special": 2964,
+     "random": 5240589
+    },
+    {
+     "case": "implied_tolerance",
+     "header_function": true,
+     "informative": false,
+     "special": 190,
+     "random": 2025606
+    },
+    {
+     "case": "candidate_slack",
+     "header_function": true,
+     "informative": false,
+     "special": 14,
+     "random": 14
+    },
+    {
+     "case": "integral_term",
+     "header_function": true,
+     "informative": false,
+     "special": 196749,
+     "random": 791520
+    },
+    {
+     "case": "integral_side",
+     "header_function": true,
+     "informative": false,
+     "special": 10082,
+     "random": 3521176
+    },
+    {
+     "case": "copy_candidate",
+     "header_function": false,
+     "informative": false,
+     "special": 1031,
+     "random": 389
+    },
+    {
+     "case": "copy_alias_edge",
+     "header_function": false,
+     "informative": false,
+     "special": 525759,
+     "random": 3773432
+    },
+    {
+     "case": "copy_alias_compose",
+     "header_function": false,
+     "informative": false,
+     "special": 59871,
+     "random": 753827
+    }
+   ],
+   "fold": {
+    "rows": 3040,
+    "entries": 9820240,
+    "engine_fold_equals_stored": true,
+    "planted_counts_wrong": 0,
+    "most_infinite_terms": 100000,
+    "host_function_differs": 0,
+    "device_one_thread_differs": 0,
+    "device_thread_group_differs": 0,
+    "device_sum_differs": 0,
+    "modes": [
+     "generic",
+     "mip",
+     "cancelling",
+     "wide_range",
+     "zeros"
+    ]
+   },
+   "fold_by_length": [
+    {
+     "entries": 0,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 1,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 2,
+     "rows": 90,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 3,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 4,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 5,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 9,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 16,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 17,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 32,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 33,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 63,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 64,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 66,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 127,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 128,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 255,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 256,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 257,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 511,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 512,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 513,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 1000,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8191,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8192,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8193,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65535,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65536,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65537,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 100000,
+     "rows": 40,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    }
+   ],
+   "fold_by_planted_infinite_terms": [
+    {
+     "infinite_terms": 0,
+     "rows": 800,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 1,
+     "rows": 770,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 2,
+     "rows": 740,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 3,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 4,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 5,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 9,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 16,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 17,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 32,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 33,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 63,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 64,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 66,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 127,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 128,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 255,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 256,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 257,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 511,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 512,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 513,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 1000,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8191,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8192,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8193,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65535,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65536,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65537,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 70000,
+     "rows": 5,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 100000,
+     "rows": 5,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    }
+   ]
+  },
+  "value_bits_test_debug": {
+   "host": "-O2 -ffp-contract=off -mfma",
+   "device": "nvcc -G --fmad=false -Xcompiler=-ffp-contract=off",
+   "gpu": "NVIDIA H200, compute capability 9.0, CUDA runtime 12090, nvcc 12.9.86",
+   "seed": 20261128,
+   "exit": 0,
+   "result": "equal",
+   "self_test": {
+    "host": 0,
+    "device": 0,
+    "words": 23,
+    "words_differ": 0
+   },
+   "self_test_time": null,
+   "cases": 31,
+   "inputs": 347258751,
+   "value_inputs": 0,
+   "cases_with_value": 0,
+   "header_cases_with_value": 0,
+   "nan_only_inputs": 1017542,
+   "informative_value_inputs": 5243553,
+   "cases_that_differ": [
+    {
+     "case": "prim_minmax_zeros",
+     "header_function": false,
+     "informative": true,
+     "special": 2964,
+     "random": 5240589
+    }
+   ],
+   "fold": {
+    "rows": 3040,
+    "entries": 9820240,
+    "engine_fold_equals_stored": true,
+    "planted_counts_wrong": 0,
+    "most_infinite_terms": 100000,
+    "host_function_differs": 0,
+    "device_one_thread_differs": 0,
+    "device_thread_group_differs": 0,
+    "device_sum_differs": 0,
+    "modes": [
+     "generic",
+     "mip",
+     "cancelling",
+     "wide_range",
+     "zeros"
+    ]
+   },
+   "fold_by_length": [
+    {
+     "entries": 0,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 1,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 2,
+     "rows": 90,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 3,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 4,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 5,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 9,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 16,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 17,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 32,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 33,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 63,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 64,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 66,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 127,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 128,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 255,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 256,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 257,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 511,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 512,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 513,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 1000,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8191,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8192,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8193,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65535,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65536,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65537,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 100000,
+     "rows": 40,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    }
+   ],
+   "fold_by_planted_infinite_terms": [
+    {
+     "infinite_terms": 0,
+     "rows": 800,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 1,
+     "rows": 770,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 2,
+     "rows": 740,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 3,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 4,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 5,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 9,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 16,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 17,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 32,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 33,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 63,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 64,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 66,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 127,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 128,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 255,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 256,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 257,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 511,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 512,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 513,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 1000,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8191,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8192,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8193,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65535,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65536,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65537,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 70000,
+     "rows": 5,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 100000,
+     "rows": 5,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    }
+   ]
+  },
+  "value_bits_test_cuopt_today": {
+   "host": "-O3 -fno-math-errno -fno-trapping-math -ffp-contract=off -march=x86-64-v3",
+   "device": "nvcc --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math -Xcompiler=-march=x86-64-v3",
+   "gpu": "NVIDIA H200, compute capability 9.0, CUDA runtime 12090, nvcc 12.9.86",
+   "seed": 20261128,
+   "exit": 1,
+   "result": "differs",
+   "self_test": {
+    "host": 0,
+    "device": 224,
+    "words": 23,
+    "words_differ": 3
+   },
+   "self_test_time": null,
+   "cases": 31,
+   "inputs": 347258751,
+   "value_inputs": 11659660,
+   "cases_with_value": 7,
+   "header_cases_with_value": 4,
+   "nan_only_inputs": 988443,
+   "informative_value_inputs": 0,
+   "cases_that_differ": [
+    {
+     "case": "implied_tolerance",
+     "header_function": true,
+     "informative": false,
+     "special": 190,
+     "random": 2025606
+    },
+    {
+     "case": "candidate_slack",
+     "header_function": true,
+     "informative": false,
+     "special": 14,
+     "random": 14
+    },
+    {
+     "case": "integral_term",
+     "header_function": true,
+     "informative": false,
+     "special": 196749,
+     "random": 791520
+    },
+    {
+     "case": "integral_side",
+     "header_function": true,
+     "informative": false,
+     "special": 10082,
+     "random": 3521176
+    },
+    {
+     "case": "copy_candidate",
+     "header_function": false,
+     "informative": false,
+     "special": 1031,
+     "random": 389
+    },
+    {
+     "case": "copy_alias_edge",
+     "header_function": false,
+     "informative": false,
+     "special": 525759,
+     "random": 3773432
+    },
+    {
+     "case": "copy_alias_compose",
+     "header_function": false,
+     "informative": false,
+     "special": 59871,
+     "random": 753827
+    }
+   ],
+   "fold": {
+    "rows": 3040,
+    "entries": 9820240,
+    "engine_fold_equals_stored": true,
+    "planted_counts_wrong": 0,
+    "most_infinite_terms": 100000,
+    "host_function_differs": 0,
+    "device_one_thread_differs": 0,
+    "device_thread_group_differs": 0,
+    "device_sum_differs": 0,
+    "modes": [
+     "generic",
+     "mip",
+     "cancelling",
+     "wide_range",
+     "zeros"
+    ]
+   },
+   "fold_by_length": [
+    {
+     "entries": 0,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 1,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 2,
+     "rows": 90,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 3,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 4,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 5,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 9,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 16,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 17,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 32,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 33,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 63,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 64,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 66,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 127,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 128,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 255,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 256,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 257,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 511,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 512,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 513,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 1000,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8191,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8192,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8193,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65535,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65536,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65537,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 100000,
+     "rows": 40,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    }
+   ],
+   "fold_by_planted_infinite_terms": [
+    {
+     "infinite_terms": 0,
+     "rows": 800,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 1,
+     "rows": 770,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 2,
+     "rows": 740,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 3,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 4,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 5,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 9,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 16,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 17,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 32,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 33,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 63,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 64,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 66,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 127,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 128,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 255,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 256,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 257,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 511,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 512,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 513,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 1000,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8191,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8192,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8193,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65535,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65536,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65537,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 70000,
+     "rows": 5,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 100000,
+     "rows": 5,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    }
+   ]
+  },
+  "value_bits_test_cuopt_fmad_off": {
+   "host": "-O3 -fno-math-errno -fno-trapping-math -ffp-contract=off -march=x86-64-v3",
+   "device": "nvcc --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math -Xcompiler=-march=x86-64-v3 --fmad=false -Xcompiler=-ffp-contract=off",
+   "gpu": "NVIDIA H200, compute capability 9.0, CUDA runtime 12090, nvcc 12.9.86",
+   "seed": 20261128,
+   "exit": 0,
+   "result": "equal",
+   "self_test": {
+    "host": 0,
+    "device": 0,
+    "words": 23,
+    "words_differ": 0
+   },
+   "self_test_time": null,
+   "cases": 31,
+   "inputs": 347258751,
+   "value_inputs": 0,
+   "cases_with_value": 0,
+   "header_cases_with_value": 0,
+   "nan_only_inputs": 997384,
+   "informative_value_inputs": 0,
+   "cases_that_differ": [],
+   "fold": {
+    "rows": 3040,
+    "entries": 9820240,
+    "engine_fold_equals_stored": true,
+    "planted_counts_wrong": 0,
+    "most_infinite_terms": 100000,
+    "host_function_differs": 0,
+    "device_one_thread_differs": 0,
+    "device_thread_group_differs": 0,
+    "device_sum_differs": 0,
+    "modes": [
+     "generic",
+     "mip",
+     "cancelling",
+     "wide_range",
+     "zeros"
+    ]
+   },
+   "fold_by_length": [
+    {
+     "entries": 0,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 1,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 2,
+     "rows": 90,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 3,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 4,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 5,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 9,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 16,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 17,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 32,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 33,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 63,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 64,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 66,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 127,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 128,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 255,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 256,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 257,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 511,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 512,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 513,
+     "rows": 120,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 1000,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8191,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8192,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 8193,
+     "rows": 60,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65535,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65536,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 65537,
+     "rows": 20,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "entries": 100000,
+     "rows": 40,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    }
+   ],
+   "fold_by_planted_infinite_terms": [
+    {
+     "infinite_terms": 0,
+     "rows": 800,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 1,
+     "rows": 770,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 2,
+     "rows": 740,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 3,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 4,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 5,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 9,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 16,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 17,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 32,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 33,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 63,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 64,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 66,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 127,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 128,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 255,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 256,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 257,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 511,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 512,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 513,
+     "rows": 30,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 1000,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8191,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8192,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 8193,
+     "rows": 15,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65535,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65536,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 65537,
+     "rows": 10,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 70000,
+     "rows": 5,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    },
+    {
+     "infinite_terms": 100000,
+     "rows": 5,
+     "host_function_differs": 0,
+     "device_one_thread_differs": 0,
+     "device_thread_group_differs": 0,
+     "device_sum_differs": 0
+    }
+   ]
+  }
+ },
+ "checksums_against_value_bits_test": {
+  "value_bits_test_fmad": {
+   "host": "-O2 -ffp-contract=off -mfma",
+   "host_of_value_bits_test": "-O2 -ffp-contract=off -mfma",
+   "device": "nvcc -Xcompiler=-ffp-contract=off",
+   "device_of_value_bits_test": "nvcc --fmad=false -Xcompiler=-ffp-contract=off",
+   "cases_with_other_host_checksum": [],
+   "cases_with_other_host_checksum_one_nan": [],
+   "cases_with_other_device_checksum": [],
+   "cases_with_other_device_checksum_one_nan": []
+  },
+  "value_bits_test_debug": {
+   "host": "-O2 -ffp-contract=off -mfma",
+   "host_of_value_bits_test": "-O2 -ffp-contract=off -mfma",
+   "device": "nvcc -G --fmad=false -Xcompiler=-ffp-contract=off",
+   "device_of_value_bits_test": "nvcc --fmad=false -Xcompiler=-ffp-contract=off",
+   "cases_with_other_host_checksum": [],
+   "cases_with_other_host_checksum_one_nan": [],
+   "cases_with_other_device_checksum": [],
+   "cases_with_other_device_checksum_one_nan": []
+  },
+  "value_bits_test_cuopt_today": {
+   "host": "-O3 -fno-math-errno -fno-trapping-math -ffp-contract=off -march=x86-64-v3",
+   "host_of_value_bits_test": "-O2 -ffp-contract=off -mfma",
+   "device": "nvcc --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math -Xcompiler=-march=x86-64-v3",
+   "device_of_value_bits_test": "nvcc --fmad=false -Xcompiler=-ffp-contract=off",
+   "cases_with_other_host_checksum": [
+    "prim_minmax_zeros",
+    "dd_residual",
+    "copy_alias_edge"
+   ],
+   "cases_with_other_host_checksum_one_nan": [],
+   "cases_with_other_device_checksum": [],
+   "cases_with_other_device_checksum_one_nan": []
+  },
+  "value_bits_test_cuopt_fmad_off": {
+   "host": "-O3 -fno-math-errno -fno-trapping-math -ffp-contract=off -march=x86-64-v3",
+   "host_of_value_bits_test": "-O2 -ffp-contract=off -mfma",
+   "device": "nvcc --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math -Xcompiler=-march=x86-64-v3 --fmad=false -Xcompiler=-ffp-contract=off",
+   "device_of_value_bits_test": "nvcc --fmad=false -Xcompiler=-ffp-contract=off",
+   "cases_with_other_host_checksum": [
+    "prim_minmax_zeros",
+    "dd_residual",
+    "copy_alias_edge"
+   ],
+   "cases_with_other_host_checksum_one_nan": [],
+   "cases_with_other_device_checksum": [],
+   "cases_with_other_device_checksum_one_nan": []
+  }
+ },
+ "atomics": {
+  "atomics_native": {
+   "compiles": {
+    "signed char": [],
+    "unsigned char": [],
+    "short": [],
+    "unsigned short": [
+     "atomicCAS"
+    ],
+    "int": [
+     "atomicAdd",
+     "atomicSub",
+     "atomicExch",
+     "atomicMin",
+     "atomicMax",
+     "atomicAnd",
+     "atomicOr",
+     "atomicXor",
+     "atomicCAS"
+    ],
+    "unsigned int": [
+     "atomicAdd",
+     "atomicSub",
+     "atomicExch",
+     "atomicMin",
+     "atomicMax",
+     "atomicAnd",
+     "atomicOr",
+     "atomicXor",
+     "atomicCAS"
+    ],
+    "long long": [
+     "atomicMin",
+     "atomicMax",
+     "atomicAnd",
+     "atomicOr",
+     "atomicXor"
+    ],
+    "unsigned long long": [
+     "atomicAdd",
+     "atomicExch",
+     "atomicMin",
+     "atomicMax",
+     "atomicAnd",
+     "atomicOr",
+     "atomicXor",
+     "atomicCAS"
+    ]
+   },
+   "runs": 15,
+   "runs_equal_to_host": 15,
+   "runs_not_equal": []
+  },
+  "atomics_sm_70": {
+   "compiles": {
+    "signed char": [],
+    "unsigned char": [],
+    "short": [],
+    "unsigned short": [
+     "atomicCAS"
+    ],
+    "int": [
+     "atomicAdd",
+     "atomicSub",
+     "atomicExch",
+     "atomicMin",
+     "atomicMax",
+     "atomicAnd",
+     "atomicOr",
+     "atomicXor",
+     "atomicCAS"
+    ],
+    "unsigned int": [
+     "atomicAdd",
+     "atomicSub",
+     "atomicExch",
+     "atomicMin",
+     "atomicMax",
+     "atomicAnd",
+     "atomicOr",
+     "atomicXor",
+     "atomicCAS"
+    ],
+    "long long": [
+     "atomicMin",
+     "atomicMax",
+     "atomicAnd",
+     "atomicOr",
+     "atomicXor"
+    ],
+    "unsigned long long": [
+     "atomicAdd",
+     "atomicExch",
+     "atomicMin",
+     "atomicMax",
+     "atomicAnd",
+     "atomicOr",
+     "atomicXor",
+     "atomicCAS"
+    ]
+   },
+   "runs": 15,
+   "runs_equal_to_host": 15,
+   "runs_not_equal": []
+  }
+ },
+ "odr": [
+  {
+   "check": "odr",
+   "compiler": "x86_64-conda-linux-gnu-c++ (conda-forge gcc 14.4.0-7) 14.4.0",
+   "engine_options": "-std=c++17 -O2 -ffp-contract=off -mfma",
+   "other_options": "-std=gnu++20 -O3 -fno-math-errno -fno-trapping-math -march=x86-64-v3",
+   "link_order": "engine_first",
+   "engine_bits": "404aa78a48030b46",
+   "as_stored": true
+  },
+  {
+   "check": "odr",
+   "compiler": "x86_64-conda-linux-gnu-c++ (conda-forge gcc 14.4.0-7) 14.4.0",
+   "engine_options": "-std=c++17 -O2 -ffp-contract=off -mfma",
+   "other_options": "-std=gnu++20 -O3 -fno-math-errno -fno-trapping-math -march=x86-64-v3",
+   "link_order": "other_first",
+   "engine_bits": "404aa78a48030b46",
+   "as_stored": true
+  }
+ ],
+ "contract": [
+  {
+   "check": "contract",
+   "compiler": "g++",
+   "source": "C++",
+   "label": "engine build",
+   "options": "-std=c++17 -O2 -mfma -ffp-contract=off",
+   "accepted": true,
+   "host_fused_instructions": 0
+  },
+  {
+   "check": "contract",
+   "compiler": "g++",
+   "source": "C++",
+   "label": "engine build without its option",
+   "options": "-std=c++17 -O2 -mfma",
+   "accepted": true,
+   "host_fused_instructions": 1
+  },
+  {
+   "check": "contract",
+   "compiler": "g++",
+   "source": "C++",
+   "label": "cuOpt, a source of its own",
+   "options": "-std=gnu++20 -O3 -march=x86-64-v3 -fno-math-errno -fno-trapping-math",
+   "accepted": true,
+   "host_fused_instructions": 1
+  },
+  {
+   "check": "contract",
+   "compiler": "g++",
+   "source": "C++",
+   "label": "cuOpt, an engine source",
+   "options": "-std=gnu++20 -O3 -march=x86-64-v3 -fno-math-errno -fno-trapping-math -ffp-contract=off",
+   "accepted": true,
+   "host_fused_instructions": 0
+  },
+  {
+   "check": "contract",
+   "compiler": "g++",
+   "source": "C++",
+   "label": "cuOpt options in the ISO dialect",
+   "options": "-std=c++20 -O3 -march=x86-64-v3 -fno-math-errno -fno-trapping-math",
+   "accepted": true,
+   "host_fused_instructions": 1
+  },
+  {
+   "check": "contract",
+   "compiler": "nvcc",
+   "source": "CUDA",
+   "label": "engine device build",
+   "options": "-std=c++17 -O3 --fmad=false -Xcompiler=-ffp-contract=off",
+   "accepted": true,
+   "error": "",
+   "host_fused_instructions": 0,
+   "device_ptx": "add.rn.f64 1, mul.rn.f64 1"
+  },
+  {
+   "check": "contract",
+   "compiler": "nvcc",
+   "source": "CUDA",
+   "label": "nvcc defaults",
+   "options": "-std=c++17 -O3",
+   "accepted": true,
+   "error": "",
+   "host_fused_instructions": 0,
+   "device_ptx": "fma.rn.f64 1"
+  },
+  {
+   "check": "contract",
+   "compiler": "nvcc",
+   "source": "CUDA",
+   "label": "cuOpt, a CUDA source today",
+   "options": "-std=c++20 -O3 --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-march=x86-64-v3 -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math",
+   "accepted": true,
+   "error": "",
+   "host_fused_instructions": 1,
+   "device_ptx": "fma.rn.f64 1"
+  },
+  {
+   "check": "contract",
+   "compiler": "nvcc",
+   "source": "CUDA",
+   "label": "cuOpt with the engine's per-source option as it is",
+   "options": "-std=c++20 -O3 --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-march=x86-64-v3 -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math -ffp-contract=off",
+   "accepted": false,
+   "error": "nvcc fatal   : Unknown option '-ffp-contract=off'",
+   "host_fused_instructions": -1,
+   "device_ptx": ""
+  },
+  {
+   "check": "contract",
+   "compiler": "nvcc",
+   "source": "CUDA",
+   "label": "cuOpt with --fmad=false",
+   "options": "-std=c++20 -O3 --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-march=x86-64-v3 -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math --fmad=false",
+   "accepted": true,
+   "error": "",
+   "host_fused_instructions": 1,
+   "device_ptx": "add.rn.f64 1, mul.rn.f64 1"
+  },
+  {
+   "check": "contract",
+   "compiler": "nvcc",
+   "source": "CUDA",
+   "label": "cuOpt with --fmad=false and -Xcompiler=-ffp-contract=off",
+   "options": "-std=c++20 -O3 --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-march=x86-64-v3 -Xcompiler=-fno-math-errno -Xcompiler=-fno-trapping-math --fmad=false -Xcompiler=-ffp-contract=off",
+   "accepted": true,
+   "error": "",
+   "host_fused_instructions": 0,
+   "device_ptx": "add.rn.f64 1, mul.rn.f64 1"
+  },
+  {
+   "check": "contract",
+   "compiler": "nvcc",
+   "source": "CUDA",
+   "label": "cuOpt debug build (-G) today",
+   "options": "-std=c++20 -G -O0 --expt-relaxed-constexpr --expt-extended-lambda -Xcompiler=-march=x86-64-v3 -Xcompiler=-fno-math-errno",
+   "accepted": true,
+   "error": "",
+   "host_fused_instructions": 0,
+   "device_ptx": "add.f64 1, mul.f64 1"
+  }
+ ],
+ "self_test_host": [],
+ "cuopt_flags_compile": [],
+ "reduce": {
+  "reduce_run_1": [
+   {
+    "check": "reduce",
+    "thrust_version": 200802,
+    "cub_version": 200802
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce",
+    "n": 1000,
+    "host_loop": "c0bd223e8c52fd69",
+    "run_1": "c0bd223e8c52fd72",
+    "run_2": "c0bd223e8c52fd72",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceReduce::Sum",
+    "n": 1000,
+    "host_loop": "c0bd223e8c52fd69",
+    "run_1": "c0bd223e8c52fd72",
+    "run_2": "c0bd223e8c52fd72",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000,
+    "row_length": 7,
+    "rows": 143,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 0
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000,
+    "row_length": 7,
+    "rows": 143,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 56
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000,
+    "row_length": 100,
+    "rows": 10,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 10
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000,
+    "row_length": 100,
+    "rows": 10,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 9
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000,
+    "row_length": 1000,
+    "rows": 1,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 1
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000,
+    "row_length": 1000,
+    "rows": 1,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 1
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce",
+    "n": 100000,
+    "host_loop": "4117e645fa254369",
+    "run_1": "4117e645fa254324",
+    "run_2": "4117e645fa254324",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceReduce::Sum",
+    "n": 100000,
+    "host_loop": "4117e645fa254369",
+    "run_1": "4117e645fa254325",
+    "run_2": "4117e645fa254325",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000,
+    "row_length": 7,
+    "rows": 14286,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 0
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000,
+    "row_length": 7,
+    "rows": 14286,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 5831
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000,
+    "row_length": 100,
+    "rows": 1000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 816
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000,
+    "row_length": 100,
+    "rows": 1000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 847
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000,
+    "row_length": 1000,
+    "rows": 100,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 96
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000,
+    "row_length": 1000,
+    "rows": 100,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 93
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce",
+    "n": 1000000,
+    "host_loop": "4122de7750d8c708",
+    "run_1": "4122de7750d8c6bc",
+    "run_2": "4122de7750d8c6bc",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceReduce::Sum",
+    "n": 1000000,
+    "host_loop": "4122de7750d8c708",
+    "run_1": "4122de7750d8c6bc",
+    "run_2": "4122de7750d8c6bc",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000000,
+    "row_length": 7,
+    "rows": 142858,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 0
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000000,
+    "row_length": 7,
+    "rows": 142858,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 58032
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000000,
+    "row_length": 100,
+    "rows": 10000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 8105
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000000,
+    "row_length": 100,
+    "rows": 10000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 8500
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000000,
+    "row_length": 1000,
+    "rows": 1000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 933
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000000,
+    "row_length": 1000,
+    "rows": 1000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 940
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce",
+    "n": 10000000,
+    "host_loop": "c0d030cd7762a48c",
+    "run_1": "c0d030cd7762f1f0",
+    "run_2": "c0d030cd7762f1f0",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceReduce::Sum",
+    "n": 10000000,
+    "host_loop": "c0d030cd7762a48c",
+    "run_1": "c0d030cd7762f1b0",
+    "run_2": "c0d030cd7762f1b0",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 10000000,
+    "row_length": 7,
+    "rows": 1428572,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 0
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 10000000,
+    "row_length": 7,
+    "rows": 1428572,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 582176
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 10000000,
+    "row_length": 100,
+    "rows": 100000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 81562
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 10000000,
+    "row_length": 100,
+    "rows": 100000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 84695
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 10000000,
+    "row_length": 1000,
+    "rows": 10000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 9462
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 10000000,
+    "row_length": 1000,
+    "rows": 10000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 9444
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce",
+    "n": 100000000,
+    "host_loop": "c14271a9594b0d1a",
+    "run_1": "c14271a9594b0852",
+    "run_2": "c14271a9594b0852",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceReduce::Sum",
+    "n": 100000000,
+    "host_loop": "c14271a9594b0d1a",
+    "run_1": "c14271a9594b0854",
+    "run_2": "c14271a9594b0854",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000000,
+    "row_length": 7,
+    "rows": 14285715,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 0
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000000,
+    "row_length": 7,
+    "rows": 14285715,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 5815581
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000000,
+    "row_length": 100,
+    "rows": 1000000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 816115
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000000,
+    "row_length": 100,
+    "rows": 1000000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 846992
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000000,
+    "row_length": 1000,
+    "rows": 100000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 94408
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000000,
+    "row_length": 1000,
+    "rows": 100000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 94760
+   }
+  ],
+  "reduce_run_2": [
+   {
+    "check": "reduce",
+    "thrust_version": 200802,
+    "cub_version": 200802
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce",
+    "n": 1000,
+    "host_loop": "c0bd223e8c52fd69",
+    "run_1": "c0bd223e8c52fd72",
+    "run_2": "c0bd223e8c52fd72",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceReduce::Sum",
+    "n": 1000,
+    "host_loop": "c0bd223e8c52fd69",
+    "run_1": "c0bd223e8c52fd72",
+    "run_2": "c0bd223e8c52fd72",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000,
+    "row_length": 7,
+    "rows": 143,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 0
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000,
+    "row_length": 7,
+    "rows": 143,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 56
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000,
+    "row_length": 100,
+    "rows": 10,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 10
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000,
+    "row_length": 100,
+    "rows": 10,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 9
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000,
+    "row_length": 1000,
+    "rows": 1,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 1
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000,
+    "row_length": 1000,
+    "rows": 1,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 1
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce",
+    "n": 100000,
+    "host_loop": "4117e645fa254369",
+    "run_1": "4117e645fa254324",
+    "run_2": "4117e645fa254324",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceReduce::Sum",
+    "n": 100000,
+    "host_loop": "4117e645fa254369",
+    "run_1": "4117e645fa254325",
+    "run_2": "4117e645fa254325",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000,
+    "row_length": 7,
+    "rows": 14286,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 0
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000,
+    "row_length": 7,
+    "rows": 14286,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 5831
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000,
+    "row_length": 100,
+    "rows": 1000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 816
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000,
+    "row_length": 100,
+    "rows": 1000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 847
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000,
+    "row_length": 1000,
+    "rows": 100,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 96
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000,
+    "row_length": 1000,
+    "rows": 100,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 93
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce",
+    "n": 1000000,
+    "host_loop": "4122de7750d8c708",
+    "run_1": "4122de7750d8c6bc",
+    "run_2": "4122de7750d8c6bc",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceReduce::Sum",
+    "n": 1000000,
+    "host_loop": "4122de7750d8c708",
+    "run_1": "4122de7750d8c6bc",
+    "run_2": "4122de7750d8c6bc",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000000,
+    "row_length": 7,
+    "rows": 142858,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 0
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000000,
+    "row_length": 7,
+    "rows": 142858,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 58032
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000000,
+    "row_length": 100,
+    "rows": 10000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 8105
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000000,
+    "row_length": 100,
+    "rows": 10000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 8500
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 1000000,
+    "row_length": 1000,
+    "rows": 1000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 933
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 1000000,
+    "row_length": 1000,
+    "rows": 1000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 940
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce",
+    "n": 10000000,
+    "host_loop": "c0d030cd7762a48c",
+    "run_1": "c0d030cd7762f1f0",
+    "run_2": "c0d030cd7762f1f0",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceReduce::Sum",
+    "n": 10000000,
+    "host_loop": "c0d030cd7762a48c",
+    "run_1": "c0d030cd7762f1b0",
+    "run_2": "c0d030cd7762f1b0",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 10000000,
+    "row_length": 7,
+    "rows": 1428572,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 0
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 10000000,
+    "row_length": 7,
+    "rows": 1428572,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 582176
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 10000000,
+    "row_length": 100,
+    "rows": 100000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 81562
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 10000000,
+    "row_length": 100,
+    "rows": 100000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 84695
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 10000000,
+    "row_length": 1000,
+    "rows": 10000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 9462
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 10000000,
+    "row_length": 1000,
+    "rows": 10000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 9444
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce",
+    "n": 100000000,
+    "host_loop": "c14271a9594b0d1a",
+    "run_1": "c14271a9594b0852",
+    "run_2": "c14271a9594b0852",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceReduce::Sum",
+    "n": 100000000,
+    "host_loop": "c14271a9594b0d1a",
+    "run_1": "c14271a9594b0854",
+    "run_2": "c14271a9594b0854",
+    "runs_equal": true,
+    "equals_host_loop": false
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000000,
+    "row_length": 7,
+    "rows": 14285715,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 0
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000000,
+    "row_length": 7,
+    "rows": 14285715,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 5815581
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000000,
+    "row_length": 100,
+    "rows": 1000000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 816115
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000000,
+    "row_length": 100,
+    "rows": 1000000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 846992
+   },
+   {
+    "check": "reduce",
+    "call": "thrust::reduce_by_key",
+    "n": 100000000,
+    "row_length": 1000,
+    "rows": 100000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 94408
+   },
+   {
+    "check": "reduce",
+    "call": "cub::DeviceSegmentedReduce::Sum",
+    "n": 100000000,
+    "row_length": 1000,
+    "rows": 100000,
+    "rows_differ_between_runs": 0,
+    "rows_differ_from_host_loop": 94760
+   }
+  ]
+ }
+}
