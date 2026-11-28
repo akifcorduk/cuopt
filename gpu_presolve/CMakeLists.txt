@@ -69,5 +69,11 @@ add_executable(gprs_ident tools/gprs_ident.cpp tests/oracle.cpp)
 target_compile_options(gprs_ident PRIVATE ${GPRS_WARNINGS})
 target_link_libraries(gprs_ident PRIVATE gprs_host)
 
+# Scratch tool of milestone M0 of the Stage 1 GPU plan: reads, replays and times the step files
+# of the batch prototype (include/gprs/step_dump.hpp).
+add_executable(gprs_step tools/gprs_step.cpp)
+target_compile_options(gprs_step PRIVATE ${GPRS_WARNINGS})
+target_link_libraries(gprs_step PRIVATE gprs_host)
+
 enable_testing()
 add_test(NAME gprs_tests COMMAND gprs_tests)
