@@ -1,0 +1,118 @@
+wrong engine           build     models   oracle structure  second   sides accepted  tests
+a_exp_side             ok       1440000    11287         0      52       0        0  ended with a failed assertion or a crash
+a_exp_tight            ok       1440000     4302         0       0       0        0  505 tests, 33 failed
+a_sub_factor           ok       1440000     2996      1184       0       0        0  505 tests, 49 failed
+a_sub_half             ok       1440000     1231       811       0       0        0  505 tests, 36 failed
+a_sub_inequality       ok       1440000     3328      1824       0       0        0  505 tests, 41 failed
+a_sub_keep             ok       1440000     3510      2075       0       0        0  505 tests, 49 failed
+a_sub_record           ok       1440000        0      3267       0       0        0  505 tests, 30 failed
+a_sub_side             ok       1440000     3614      1686       0       0        0  505 tests, 44 failed
+a_sub_sign             ok       1440000     3875      1514       0       0        0  505 tests, 45 failed
+a_sub_single           ok       1440000     2040      1138       0       0        0  505 tests, 36 failed
+a_sub_small            ok       1440000     2275       521       0       0        0  505 tests, 45 failed
+a_sub_swap             ok       1440000        0      3267       0       0        0  505 tests, 17 failed
+a_sub_unit             ok       1440000     2915      1574       0       0        0  505 tests, 45 failed
+cr_clip                ok       1440000    88818         0   20529       0        0  ended with a failed assertion or a crash
+cr_crush_swap          ok       1440000   136833         0       0       0    44844  505 tests, 88 failed
+cr_uncounted           ok       1440000   289009         0       0       0        0  505 tests, 29 failed
+ev_rows                ok       1440000        0         0     313       0        0  505 tests, 8 failed
+ev_scale               ok       1440000        0         0       0       0        0  505 tests, 5 failed
+ev_sides               ok       1440000        0         0       0       0        0  505 tests, 2 failed
+ev_stamp               ok       1440000        0         0     930       0        0  505 tests, 4 failed
+ev_unread              ok       1440000        0         0       2       0        0  505 tests, 9 failed
+fc_bound               ok       1440000     1367      9331       0       0        0  505 tests, 42 failed
+fc_cost                ok       1440000     4564      5062       0       0        0  505 tests, 29 failed
+fc_first_row           ok       1440000     1261      1264       0       0        0  505 tests, 25 failed
+fc_guard               ok       1440000        0         0       0       0        0  505 tests, 3 failed
+fc_lock                ok       1440000     2719      4837       0       0        0  505 tests, 32 failed
+fc_round               ok       1440000     8171      8276       0       0        0  505 tests, 25 failed
+fc_shift               ok       1440000        4         8       0       0        0  505 tests, 3 failed
+fc_stored              ok       1440000      627       688       0       0        0  505 tests, 10 failed
+fs_ahead               ok       1440000      733       831       0       0        0  505 tests, 25 failed
+fs_any_side            ok       1440000     1096         0       0       0        0  505 tests, 18 failed
+fs_band                ok       1440000       15        15       0       0        0  505 tests, 3 failed
+fs_cost                ok       1440000    28770     27098       0       0        0  505 tests, 40 failed
+fs_drift               ok       1440000        0         0       0       0        0  505 tests, 2 failed
+fs_ends                ok       1440000    27606     28441       0       0        0  505 tests, 36 failed
+fs_fixed               ok       1440000       98       102     221       0        0  ended with a failed assertion or a crash
+fs_guard               ok       1440000        0         0       0       0        0  505 tests, 2 failed
+fs_implied             ok       1440000    10359      9520       0       0        0  505 tests, 30 failed
+fs_int                 ok       1440000     3739      8105       0       0        0  505 tests, 27 failed
+fs_int_side            ok       1440000       69        74       0       0        0  505 tests, 4 failed
+fs_limited             ok       1440000        0         0       0       0        0  505 tests, 1 failed
+fs_not_dual            ok       1440000     1026         0       0       0        0  505 tests, 26 failed
+fs_offset              ok       1440000    29240     29824       0       0        0  505 tests, 39 failed
+fs_primal              ok       1440000     4201      4264       0       0        0  505 tests, 8 failed
+fs_shared              ok       1440000        0         0       0       0        0  505 tests, 3 failed
+fs_side                ok       1440000     4593         0       0       0        0  ended with a failed assertion or a crash
+fs_stored              ok       1440000     2903      1981       0       0        0  505 tests, 24 failed
+m_bound_sparse         ok       1440000    35797         0    1989       0        0  505 tests, 42 failed
+m_coef                 ok       1440000    39440         0       0       0        0  ended with a failed assertion or a crash
+m_dualcost             ok       1440000   273997         0       0       0        0  ended with a failed assertion or a crash
+m_duallock             ok       1440000    98494         0     453       0        0  ended with a failed assertion or a crash
+m_infeasible           ok       1440000    52353         0       0       0        0  505 tests, 36 failed
+m_offset               ok       1440000   346452    376759       0       0        0  505 tests, 76 failed
+m_parallel_loose       ok       1440000    11570     72429       0  102048        0  505 tests, 72 failed
+m_parallel_ratio       ok       1440000     1436      1129       0   12924   103248  505 tests, 55 failed
+m_parallel_swap        ok       1440000     7566         0       0       0    29826  505 tests, 44 failed
+m_parallel_tight       ok       1440000     9134         0       0       0    86490  ended with a failed assertion or a crash
+m_primal               ok       1440000    61195     67783       0       0        0  505 tests, 16 failed
+m_propcut              ok       1440000   128096         0       0       0        0  ended with a failed assertion or a crash
+m_redundant            ok       1440000    25483    110210       0    8385        0  ended with a failed assertion or a crash
+obj_alias_abs          ok       1440000    10202     30740       0       0        0  505 tests, 32 failed
+obj_cancel_wide        ok       1440000     4358     18602       0       0        0  505 tests, 32 failed
+obj_fix_bound          ok       1440000   242712    257684       0       0        0  505 tests, 59 failed
+obj_offset_scale       ok       1440000    15954     41441       0       0        0  505 tests, 33 failed
+pq_closed_onto_side    ok       1440000        0         0       0       0     1422  505 tests, 4 failed
+pq_takes_sides         ok       1440000        0         0       0       0     6429  505 tests, 9 failed
+pr_chain_free          ok       1440000        0         0       0    5694        0  505 tests, 7 failed
+pr_cross_kept          ok       1440000        0         0       0       0    83061  505 tests, 8 failed
+pr_equation_free       ok       1440000        0         0       0       0        0  505 tests, 1 failed
+pr_fixed_roles         ok       1440000      718       239       0       0        0  505 tests, 33 failed
+pr_keep_index          ok       1440000        0         0       0    5124    32637  505 tests, 29 failed
+pr_keep_smaller        ok       1440000        0         0       0   10950    60435  505 tests, 35 failed
+pr_no_drift            ok       1440000        0         0       0       0        0  505 tests, 1 failed
+pr_owed_of_kept        ok       1440000        0         0       0    1401        0  505 tests, 8 failed
+pr_share_one           ok       1440000        0         0       0       0        0  505 tests, 3 failed
+pr_side_blind          ok       1440000        0         0       0       0        0  505 tests, 3 failed
+pr_side_free           ok       1440000        0         0       0       0     3759  505 tests, 3 failed
+pr_sub_no_drift        ok       1440000        0         0       0       0        0  505 tests, 1 failed
+pr_target_free         ok       1440000        0         0       0       0        0  505 tests, 1 failed
+pr_tie_index           ok       1440000        0         0       0       0        0  505 tests, 32 failed
+ps_subtracts_skewed    ok       1440000        0         0       0       0        0  505 tests, 2 failed
+ps_takes_skewed        ok       1440000        0         0       0       0        0  505 tests, 7 failed
+r_alias_dir            ok       1440000     1166     12152       0       0        0  505 tests, 24 failed
+r_alias_drift          ok       1440000        0         0       0       0        0  505 tests, 1 failed
+r_alias_offset         ok       1440000    42016     82878       0       0        0  505 tests, 43 failed
+r_coltype              ok       1440000    20239    103840   10034       0        0  505 tests, 56 failed
+r_dbl_bounds           werror   1440000     1560     39508       0       0        0  505 tests, 30 failed
+r_dbl_cost             ok       1440000    14824     39122       0       0        0  505 tests, 35 failed
+r_dbl_objoff           ok       1440000    20035     47404       0       0        0  505 tests, 34 failed
+r_dbl_scale            ok       1440000     3992      2002       0       0        0  505 tests, 34 failed
+r_dbl_side             ok       1440000     8478      3713       0       0        0  505 tests, 38 failed
+r_dual_eq              ok       1440000    46472         0      11       0        0  505 tests, 40 failed
+r_dual_inf             ok       1440000    13419         0      42       0        0  505 tests, 26 failed
+r_explicit             ok       1440000    19607         0       0       0        0  505 tests, 41 failed
+r_forcing              ok       1440000    21419     12036     380       0        0  ended with a failed assertion or a crash
+r_forcing_end          ok       1440000    70392     55777    3404       0        0  505 tests, 34 failed
+r_gcd                  ok       1440000    11214     12639       0       0        0  ended with a failed assertion or a crash
+r_gcd_side             ok       1440000      723       815       0       0        0  505 tests, 27 failed
+r_order                ok       1440000    52806     86622       0       0        0  505 tests, 41 failed
+r_parallel_fixed       ok       1440000     1032       498       3       0        0  505 tests, 34 failed
+r_prop_inf             ok       1440000    51145         0     490       0        0  505 tests, 36 failed
+r_rebuild              ok       1440000      365       166       0       0        0  505 tests, 13 failed
+r_rowdrop              ok       1440000   137632    180242   11594       0        0  ended with a failed assertion or a crash
+r_singleton            ok       1440000    30474     28114       0       0        0  505 tests, 33 failed
+r_singleton_round      ok       1440000    44830     45409       0       0        0  505 tests, 29 failed
+r_strengthen_side      ok       1440000     9522      6405       0       0        0  505 tests, 34 failed
+zs_cost                ok       1440000     3808      4094       0       0        0  505 tests, 30 failed
+zs_fixed               ok       1440000       62        27       1       0        0  505 tests, 3 failed
+zs_guard               ok       1440000        0         0       0       0        0  505 tests, 2 failed
+zs_infinite            ok       1440000      368         0       0       0        0  505 tests, 3 failed
+zs_int                 ok       1440000    13047     30738       0       0        0  505 tests, 30 failed
+zs_one_side            ok       1440000     1423       262       0       0        0  505 tests, 9 failed
+zs_room                ok       1440000      622     20369       0    4134        0  505 tests, 15 failed
+zs_side                ok       1440000     1535      1010       0       0        0  505 tests, 29 failed
+zs_stored              ok       1440000      147       207       0       0        0  505 tests, 5 failed
+zs_undo                ok       1440000     3711     23383       0   19527        0  505 tests, 37 failed
+zs_wide                ok       1440000      428      3958       0   16392        0  505 tests, 25 failed
