@@ -23,7 +23,9 @@
 #   trace     tools/m0_pn_trace.sh: the instrumented engine on the 31 and the nine
 #   steps     tools/m0_pn_steps.sh: the step index of the batch run on the 240, the 31 and the nine
 #   strength  tools/m0_pn_strength.sh: the strength notes of the instances whose hash differs
-#   asserts   tools/m0_pn_asserts.sh: the assertion build with the switch off on all sets
+#   asserts   tools/m0_pn_asserts.sh: the assertion build with the switch off on the 240, the 31
+#             and the four status instances
+#   asserts9  the same on the nine, without the lock at the lowest priority
 # Everything that is timed, builds or runs longer than a few seconds goes through the node
 # lock (tools/with_node_lock.sh of the synced project tree), one short hold at a time with 20 s
 # between two holds. No GPU is used.
@@ -89,6 +91,7 @@ for name in "$@"; do
     steps) stage steps bash "$TOOLS/m0_pn_steps.sh" ;;
     strength) stage strength bash "$TOOLS/m0_pn_strength.sh" ;;
     asserts) stage asserts bash "$TOOLS/m0_pn_asserts.sh" ;;
+    asserts9) stage asserts9 bash "$TOOLS/m0_pn_asserts.sh" nine ;;
     *)
       say "unknown stage $name"
       false
