@@ -1,0 +1,255 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+// The postsolve part of the structure check (check/structure_check.hpp) on an integer forcing
+// column whose value hangs on the rounding of its row: the undo rounds the value that the
+// saved row leaves the column, the check rounds the value that the composed row leaves it,
+// and the two sums are not one sum.
+//
+// Where the sums come apart. Row tightening divides an integer row by the common factor of
+// its free coefficients while the row still holds the entries of fixed columns:
+// 3 k - 3 a - z - 2 w <= -1 with z = w = 1 fixed becomes k - a - fl(1/3) z - fl(2/3) w <= -1.
+// The free part is k - a <= 0, and what the stored numbers say is k - a <= -2^-54: the terms
+// of the fixed columns are -(1 - 2^-54) as they are stored. The forcing column k leaves with
+// the saved row "-a <= -2^-54". Read as it is, that row leaves k the value -1 at a = 0; the
+// band of the undo is 8 rounding units of the side and the term of a, which are 2^-54 and 0.
+// A record that follows can give `a` a constant: a = -3 b - 3. The check composes the saved
+// row with it into 3 b + k <= -3, in which the 2^-54 is lost, and at b = -1 that row leaves k
+// the value 0. Both values are right: k is free to go down and costs nothing.
+// The models are those of two results of a campaign with singleton_cols_early (seeds
+// 2000296343710 and 2000233967891), shrunk, and two that reach the same at the defaults.
+
+#include "test_columns_support.hpp"
+
+#include <cmath>
+#include <vector>
+
+using namespace gprs;
+using columns_test::binary;
+using columns_test::call_t;
+using columns_test::silent;
+using rule_test::col_t;
+using rule_test::row_t;
+
+namespace {
+
+const col_t free_integer{-inf, inf, true};
+const col_t to_three{0., 3., true};
+
+struct forcing_t {
+  const col_from_rows_record_t* record = nullptr;
+  size_t position                      = 0;
+};
+
+// The one forcing record of the stack and its place in the order.
+forcing_t forcing_record(const postsolve_t& ps)
+{
+  forcing_t found;
+  size_t from_rows = 0;
+  int32_t count    = 0;
+  for (size_t k = 0; k < ps.order.size(); ++k) {
+    if (ps.order[k] != record_kind_t::col_from_rows) { continue; }
+    const col_from_rows_record_t& r = ps.col_from_rows[from_rows++];
+    if (r.kind == col_from_rows_kind_t::forcing) {
+      found = forcing_t{&r, k};
+      ++count;
+    }
+  }
+  GPRS_CHECK_EQ(count, 1);
+  return found;
+}
+
+// An alias record follows the position.
+bool alias_after(const postsolve_t& ps, size_t position)
+{
+  for (size_t k = position + 1; k < ps.order.size(); ++k) {
+    if (ps.order[k] == record_kind_t::alias) { return true; }
+  }
+  return false;
+}
+
+// The point of the model that the stack gives for the reduced point with the given values of
+// the columns that are left, named by their original index; 0 for the others.
+std::vector<double> postsolved(const result_t& r,
+                               const std::vector<std::pair<int32_t, double>>& left)
+{
+  std::vector<double> reduced(r.reduced.ncols, 0.), x;
+  for (const auto& value : left) {
+    bool found = false;
+    for (int32_t k = 0; k < r.reduced.ncols; ++k) {
+      if (r.postsolve.col_origin[k] == value.first) {
+        reduced[k] = value.second;
+        found      = true;
+      }
+    }
+    GPRS_CHECK(found);
+  }
+  r.postsolve.postsolve(reduced, x);
+  return x;
+}
+
+bool feasible(const model_t& m, const std::vector<double>& x)
+{
+  return point_feasible(check_point(m, x), tolerances_t());
+}
+
+// The result has one forcing record, of column `col`, with one saved row whose side is the
+// residue, and an alias record after it.
+void check_residue(const result_t& r, int32_t col, double residue)
+{
+  const postsolve_t& ps = r.postsolve;
+  forcing_t f           = forcing_record(ps);
+  GPRS_REQUIRE(f.record != nullptr);
+  GPRS_CHECK_EQ(ps.record_cols[f.record->cols_begin].col, col);
+  GPRS_CHECK_EQ(f.record->rows_end - f.record->rows_begin, 1);
+  GPRS_CHECK_EQ(ps.saved_rows[f.record->rows_begin].upper, residue);
+  GPRS_CHECK(alias_after(ps, f.position));
+}
+
+}  // namespace
+
+// Seed 2000296343710 of the campaign, shrunk. With the singleton columns as the first phase
+// the forcing column k leaves before the doubleton equation a + 3 b = -3 is substituted. At
+// b = -1 (a = 0) the undo gives k = -1 and the composed row 0; both points are feasible.
+GPRS_TEST(e2e_forcing_side_residue_before_an_alias_early_phase)
+{
+  constexpr int32_t k = 0, a = 1, c = 2, b = 5;
+  model_t m =
+    rule_test::make_model({free_integer, to_three, free_integer, binary, binary, free_integer},
+                          {{{{a, 1.}, {c, 1.}}, 0., 1.},
+                           {{{k, 3.}, {a, -3.}, {3, -1.}, {4, -2.}}, -inf, -1.},
+                           {{{a, 1.}, {b, 3.}}, -3., -3.}});
+  options_t o;
+  o.singleton_cols_early = true;
+  result_t r             = presolve(m, o);
+  GPRS_REQUIRE(r.status == status_t::reduced);
+  check_residue(r, k, -0x1p-54);
+  std::vector<double> x = postsolved(r, {{c, 1.}, {b, -1.}});
+  GPRS_CHECK_EQ(x[a], 0.);
+  GPRS_CHECK_EQ(x[k], -1.);
+  GPRS_CHECK(feasible(m, x));
+  x[k] = 0.;
+  GPRS_CHECK(feasible(m, x));
+  GPRS_CHECK(silent(gprs_check::structure_check(m, r, o)));
+  // At the defaults the equation is substituted first, and the saved row holds the constant.
+  result_t late = presolve(m, options_t());
+  GPRS_CHECK_EQ(postsolved(late, {{c, 1.}, {b, -1.}})[k], 0.);
+  GPRS_CHECK(silent(gprs_check::structure_check(m, late, options_t())));
+}
+
+// Seed 2000233967891, shrunk. The column that the saved row names becomes a constant (an alias
+// whose rep is fixed in the next round), so the composed row keeps the side -2^-53 and the two
+// computations differ in their bands alone: that of the check counts the 24 that the constant
+// 2 * 6 - 12 is made of.
+GPRS_TEST(e2e_forcing_side_residue_before_a_constant_early_phase)
+{
+  constexpr int32_t a = 2, k = 3;
+  model_t m = rule_test::make_model({free_integer, to_three, {0., 2., true}, free_integer},
+                                    {{{{0, -2.}, {a, 1.}}, -12., inf},
+                                     {{{0, -2.}, {a, 1.}}, -inf, -12.},
+                                     {{{1, -2.}, {a, -3.}, {k, 3.}}, -inf, -4.}});
+  options_t o;
+  o.singleton_cols_early = true;
+  result_t r             = presolve(m, o);
+  GPRS_REQUIRE(r.status == status_t::reduced_to_empty);
+  check_residue(r, k, -0x1p-53);
+  std::vector<double> x = postsolved(r, {});
+  GPRS_CHECK_EQ(x[a], 0.);
+  GPRS_CHECK_EQ(x[k], -1.);
+  GPRS_CHECK(feasible(m, x));
+  x[k] = 0.;
+  GPRS_CHECK(feasible(m, x));
+  GPRS_CHECK(silent(gprs_check::structure_check(m, r, o)));
+}
+
+// The same at the defaults. The rows a + 3 b - t >= -3 and a + 3 b <= -3 are no equation
+// while t is free; t is held down by the row of k alone, so it is fixed at 0 in the round
+// after k left, the two rows are merged into an equation, and `a` is substituted after the
+// forcing record.
+GPRS_TEST(e2e_forcing_side_residue_before_an_alias_at_the_defaults)
+{
+  constexpr int32_t k = 0, a = 1, c = 2, b = 5, t = 6;
+  model_t m = rule_test::make_model(
+    {free_integer, to_three, free_integer, binary, binary, free_integer, binary},
+    {{{{a, 1.}, {c, 1.}}, 0., 1.},
+     {{{k, 3.}, {a, -3.}, {3, -1.}, {4, -2.}, {t, -3.}}, -inf, -1.},
+     {{{a, 1.}, {b, 3.}, {t, -1.}}, -3., inf},
+     {{{a, 1.}, {b, 3.}}, -inf, -3.}});
+  m.cost[t] = 1.;
+  options_t o;
+  result_t r = presolve(m, o);
+  GPRS_REQUIRE(r.status == status_t::reduced);
+  check_residue(r, k, -0x1p-54);
+  std::vector<double> x = postsolved(r, {{c, 1.}, {b, -1.}});
+  GPRS_CHECK_EQ(x[a], 0.);
+  GPRS_CHECK_EQ(x[t], 0.);
+  GPRS_CHECK_EQ(x[k], -1.);
+  GPRS_CHECK(feasible(m, x));
+  x[k] = 0.;
+  GPRS_CHECK(feasible(m, x));
+  GPRS_CHECK(silent(gprs_check::structure_check(m, r, o)));
+}
+
+// The other way round, at the defaults: the saved row "-a + d <= -2^-54" and then d = a. At
+// a = d = 1 the undo sums two terms of size 1, its band takes the value as 0, and k = 0. The
+// composed row has no entry left, its band is that of the side alone, and it leaves k the
+// value -1. The band of the undo is the wider one here.
+GPRS_TEST(e2e_forcing_band_of_the_undo_is_the_wider_one)
+{
+  constexpr int32_t k = 0, a = 1, d = 2, c = 5, t = 6;
+  model_t m =
+    rule_test::make_model({free_integer, to_three, to_three, binary, binary, free_integer, binary},
+                          {{{{k, 3.}, {a, -3.}, {d, 3.}, {3, -1.}, {4, -2.}, {t, -3.}}, -inf, -1.},
+                           {{{a, 1.}, {d, -1.}, {t, -1.}}, 0., inf},
+                           {{{a, 1.}, {d, -1.}}, -inf, 0.},
+                           {{{a, 1.}, {d, 1.}, {c, 1.}}, 0., 2.}});
+  m.cost[t] = 1.;
+  for (bool early : {false, true}) {
+    options_t o;
+    o.singleton_cols_early = early;
+    result_t r             = presolve(m, o);
+    GPRS_REQUIRE(r.status == status_t::reduced);
+    check_residue(r, k, -0x1p-54);
+    std::vector<double> x = postsolved(r, {{a, 1.}, {c, 0.}});
+    GPRS_CHECK_EQ(x[d], 1.);
+    GPRS_CHECK_EQ(x[k], 0.);
+    GPRS_CHECK(feasible(m, x));
+    x[k] = -1.;
+    GPRS_CHECK(feasible(m, x));
+    GPRS_CHECK(silent(gprs_check::structure_check(m, r, o)));
+  }
+}
+
+// What the check must still see: a value that is past its row by more than the rounding of
+// the two computations. k + y <= 1e8 and the upper bound 49999999.00000105 of y, which is one
+// of the points of the check: the row leaves k the value 50000000.99999895, 63 rounding units
+// of its terms below 50000001, and k = 50000000. An undo that takes 64 units where the stack
+// says 8 (the wrong engine fc_band_wide) gives 50000001, misses the row by 1.05e-6 and fails
+// here. A stack that names a band above 8 is no stack of the engine.
+GPRS_TEST(e2e_forcing_value_past_the_rounding_of_its_row_fails)
+{
+  double y                = 49999999.00000105;
+  std::vector<row_t> rows = {{{{0, 1.}, {1, 1.}}, -inf, 1e8}, {{{1, 1.}, {2, 1.}}, 3., inf}};
+  call_t c({{-inf, 1e9, true}, {0., y, false}, binary}, rows, {0., 1., 1.});
+  c.opt.sub_enabled[sub_rule::free_singleton]      = false;
+  c.opt.sub_enabled[sub_rule::free_singleton_dual] = false;
+  c.opt.sub_enabled[sub_rule::zero_cost_singleton] = false;
+  c.run();
+  GPRS_CHECK_EQ(c.result.sub_findings[sub_rule::forcing_column], 1);
+  GPRS_CHECK_EQ(c.postsolved({{1, y}, {2, 1.}})[0], 50000000.);
+  gprs_check::structure_report_t s = c.structure();
+  GPRS_CHECK(silent(s));
+  GPRS_CHECK_EQ(s.postsolve_failures, 0);
+  for (double units : {0., 4.}) {
+    c.ps.forcing_rounding_units = units;
+    GPRS_CHECK(silent(c.structure()));
+  }
+  for (double units : {-1., 8.5, 64., inf, std::nan("")}) {
+    c.ps.forcing_rounding_units = units;
+    GPRS_CHECK(!c.structure().stack_error.empty());
+  }
+}
