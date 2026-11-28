@@ -1,0 +1,84 @@
+--- gpu_presolve/src/state_build.cpp (commit 4f51bfbec)
++++ gpu_presolve/src/state_build.cpp (probe)
+@@ -9,6 +9,7 @@
+ #include <gprs/state.hpp>
+ 
+ #include <cmath>
++#include <cstdlib>
+ 
+ namespace gprs {
+ 
+@@ -173,8 +174,73 @@
+ }
+ 
+ // fold_row_activity for every other row: the walk in storage order over the lanes of the state.
++// PROBE (M0 device kernels), behind the environment variable GPRS_PROBE_LONG_ROW_CHUNKS: a row
++// of more than 8,192 live entries is folded in chunks of 8,192 entries. Entry k still goes to
++// lane k mod 256, but the lanes are merged by the tree at the end of every chunk, and the
++// results of the chunks are folded the same way (chunk j to lane j mod 256, the tree). It is
++// the order of fold_chunk_kernel and fold_chunk_merge_kernel in device/bench/m0_kernels.cu.
++constexpr int32_t probe_chunk = 8192;
++
++bool probe_long_row_chunks()
++{
++  static const bool on = std::getenv("GPRS_PROBE_LONG_ROW_CHUNKS") != nullptr;
++  return on;
++}
++
++void fold_long_row_chunks(state_t& st, int32_t row, side_sum_t& min_side, side_sum_t& max_side)
++{
++  const line_store_t& csr = st.csr;
++  dd_t* lane_min          = st.lane_scratch.data();
++  dd_t* lane_max          = lane_min + max_activity_lanes;
++  dd_t chunk_min[max_activity_lanes], chunk_max[max_activity_lanes];
++  for (int32_t l = 0; l < max_activity_lanes; ++l) {
++    chunk_min[l] = chunk_max[l] = dd_t{0., 0.};
++  }
++  side_sum_t min_sum, max_sum;
++  int32_t k = 0, chunk = 0;
++  auto close_chunk = [&] {
++    for (int32_t off = max_activity_lanes / 2; off > 0; off /= 2) {
++      for (int32_t l = 0; l < off; ++l) {
++        lane_min[l] = dd_add(lane_min[l], lane_min[l + off]);
++        lane_max[l] = dd_add(lane_max[l], lane_max[l + off]);
++      }
++    }
++    int32_t lane    = chunk & (max_activity_lanes - 1);
++    chunk_min[lane] = dd_add(chunk_min[lane], lane_min[0]);
++    chunk_max[lane] = dd_add(chunk_max[lane], lane_max[0]);
++    ++chunk;
++  };
++  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
++    if (!csr.live(e)) { continue; }
++    if (k % probe_chunk == 0) {
++      if (k > 0) { close_chunk(); }
++      for (int32_t l = 0; l < max_activity_lanes; ++l) {
++        lane_min[l] = lane_max[l] = dd_t{0., 0.};
++      }
++    }
++    int32_t lane = k & (max_activity_lanes - 1);
++    ++k;
++    add_entry(st, e, min_sum, lane_min[lane], max_sum, lane_max[lane], false);
++  }
++  close_chunk();
++  for (int32_t off = max_activity_lanes / 2; off > 0; off /= 2) {
++    for (int32_t l = 0; l < off; ++l) {
++      chunk_min[l] = dd_add(chunk_min[l], chunk_min[l + off]);
++      chunk_max[l] = dd_add(chunk_max[l], chunk_max[l + off]);
++    }
++  }
++  min_sum.sum = chunk_min[0];
++  max_sum.sum = chunk_max[0];
++  min_side    = min_sum;
++  max_side    = max_sum;
++}
++
+ void fold_heavy_row(state_t& st, int32_t row, side_sum_t& min_side, side_sum_t& max_side)
+ {
++  if (st.csr.size[row] > probe_chunk && probe_long_row_chunks()) {
++    fold_long_row_chunks(st, row, min_side, max_side);
++    return;
++  }
+   const line_store_t& csr = st.csr;
+   int32_t n               = csr.size[row];
+   int32_t lanes           = activity_lanes(n);

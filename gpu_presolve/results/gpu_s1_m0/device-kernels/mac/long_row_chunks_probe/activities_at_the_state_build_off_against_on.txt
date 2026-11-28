@@ -1,0 +1,23 @@
+bab2                   long rows     8  activity words differ     8  hi + lo differ     0
+bab6                   long rows     8  activity words differ     7  hi + lo differ     0
+blp-ar98               long rows     1  activity words differ     0  hi + lo differ     0
+blp-ic98               long rows     1  activity words differ     0  hi + lo differ     0
+co-100                 long rows    33  activity words differ     0  hi + lo differ     0
+eilA101-2              long rows    47  activity words differ     0  hi + lo differ     0
+germanrr               long rows     1  activity words differ     1  hi + lo differ     0
+leo2                   long rows     1  activity words differ     1  hi + lo differ     0
+n3div36                long rows    12  activity words differ     0  hi + lo differ     0
+neos-2746589-doon      long rows     3  activity words differ     1  hi + lo differ     0
+ns1644855              long rows    21  activity words differ     0  hi + lo differ     0
+ns1952667              long rows    24  activity words differ     0  hi + lo differ     0
+nw04                   long rows    27  activity words differ     0  hi + lo differ     0
+rail507                long rows     1  activity words differ     0  hi + lo differ     0
+roi5alpha10n8          long rows   161  activity words differ    63  hi + lo differ     0
+s100                   long rows    45  activity words differ     0  hi + lo differ     0
+s250r10                long rows     9  activity words differ     0  hi + lo differ     0
+square41               long rows   762  activity words differ     0  hi + lo differ     0
+square47               long rows  1360  activity words differ     0  hi + lo differ     0
+supportcase19          long rows    12  activity words differ     0  hi + lo differ     0
+supportcase6           long rows    15  activity words differ     0  hi + lo differ     0
+supportcase7           long rows    37  activity words differ     0  hi + lo differ     0
+{'instances': 22, 'rows': 2589, 'bits_differ': 81, 'value_differ': 0}
