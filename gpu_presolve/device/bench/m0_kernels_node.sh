@@ -154,12 +154,15 @@ locked() {
 }
 
 say "driver start: commit $COMMIT on $(hostname), $(nproc) CPUs, results in $OUT"
-locked build || {
-  say "driver end: the build failed"
-  exit 1
-}
-locked special_small
-locked special
+# A group that is done asks for no lock.
+if [ ! -f "$OUT/device_build.done" ]; then
+  locked build || {
+    say "driver end: the build failed"
+    exit 1
+  }
+fi
+[ -f "$OUT/special_small.done" ] || locked special_small
+[ -f "$OUT/special.done" ] || locked special
 
 # Batches: an instance of 1e7 nonzeros or more alone, the others up to eight together and up
 # to 1.2e7 nonzeros in a batch.

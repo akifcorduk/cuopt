@@ -411,6 +411,12 @@ struct dkey_t {
     first_value.resize(n);
   }
   key_out_t out() { return key_out_t{hash.p, length.p, first_value.p}; }
+  void fill(int byte)
+  {
+    hash.fill(byte);
+    length.fill(byte);
+    first_value.fill(byte);
+  }
   void download(key_arrays_t& a, size_t n) const
   {
     hash.download(a.hash, n);
@@ -722,6 +728,61 @@ __global__ void fold_chunk_merge_kernel(fold_op_t op,
   if (l == 0) { op.finish(0, row, op.v.row_start[row], op.v.row_size[row], lanes[0], ctx); }
 }
 
+// One phase of the key of the parallel rows over the chunks of the long rows, and over the
+// partial results of a row. Phase 1 reads what phase 0 stored.
+__global__ void key_chunk_kernel(
+  key_op_t op, int phase, const int32_t* chunk_row, const int32_t* chunk_number, key_acc_t* partial)
+{
+  __shared__ double lane_storage[max_activity_lanes * (sizeof(key_acc_t) / 8)];
+  key_acc_t* lanes = (key_acc_t*)lane_storage;
+  int32_t row      = chunk_row[blockIdx.x];
+  int32_t first    = chunk_number[blockIdx.x] * max_block_row;
+  int32_t l        = threadIdx.x;
+  int64_t begin    = op.v.row_start[row];
+  int32_t n        = op.v.row_size[row];
+  int32_t end      = first + max_block_row < n ? first + max_block_row : n;
+  key_ctx_t ctx;
+  memset(&ctx, 0, sizeof(ctx));
+  if (phase == 1) { ctx = op.stored_ctx(row); }
+  key_acc_t acc = key_op_t::zero(phase);
+  if (key_op_t::runs(phase, ctx)) {
+    for (int32_t k = first + l; k < end; k += max_activity_lanes) {
+      op.entry(phase, ctx, acc, row, begin + k, k);
+    }
+  }
+  lanes[l] = acc;
+  for (int32_t off = max_activity_lanes >> 1; off > 0; off >>= 1) {
+    __syncthreads();
+    if (l < off) { key_op_t::merge(phase, lanes[l], lanes[l + off]); }
+  }
+  if (l == 0) { partial[blockIdx.x] = lanes[0]; }
+}
+
+__global__ void key_chunk_merge_kernel(
+  key_op_t op, int phase, const int32_t* rows, const int32_t* chunk_begin, const key_acc_t* partial)
+{
+  __shared__ double lane_storage[max_activity_lanes * (sizeof(key_acc_t) / 8)];
+  key_acc_t* lanes = (key_acc_t*)lane_storage;
+  int32_t row      = rows[blockIdx.x];
+  int32_t l        = threadIdx.x;
+  key_acc_t acc    = key_op_t::zero(phase);
+  for (int32_t j = chunk_begin[blockIdx.x] + l; j < chunk_begin[blockIdx.x + 1];
+       j += max_activity_lanes) {
+    key_op_t::merge(phase, acc, partial[j]);
+  }
+  lanes[l] = acc;
+  for (int32_t off = max_activity_lanes >> 1; off > 0; off >>= 1) {
+    __syncthreads();
+    if (l < off) { key_op_t::merge(phase, lanes[l], lanes[l + off]); }
+  }
+  if (l == 0) {
+    key_ctx_t ctx;
+    memset(&ctx, 0, sizeof(ctx));
+    if (phase == 1) { ctx = op.stored_ctx(row); }
+    op.finish(phase, row, op.v.row_start[row], op.v.row_size[row], lanes[0], ctx);
+  }
+}
+
 template <typename Op>
 void launch_light_groups(
   const Op& op, const sched_t& s, const uint8_t* mask, int first = 0, int last = light_classes)
@@ -924,6 +985,59 @@ __global__ void status_kernel(int32_t n,
     if (block_findings != 0) { atomicAdd(&record[32], block_findings); }
     if (block_first != 0xffffffffu) { atomicMin(&record[33], (unsigned long long)block_first); }
   }
+}
+
+// The same reductions without atomics inside a block: a warp reduces its sums by shuffles and
+// its first thread adds them to the record.
+__global__ void status_warp_kernel(int32_t n,
+                                   int32_t lists,
+                                   const uint32_t* mask,
+                                   const int32_t* size,
+                                   const int32_t* findings,
+                                   const uint8_t* outcome,
+                                   unsigned long long* record)
+{
+  int64_t begin = ((int64_t)blockIdx.x * block_dim + threadIdx.x) * status_chunk;
+  unsigned int count[16];
+  unsigned long long work[16];
+  for (int l = 0; l < lists; ++l) {
+    count[l] = 0;
+    work[l]  = 0;
+  }
+  unsigned long long found = 0;
+  unsigned int first       = 0xffffffffu;
+  if (begin < n) {
+    int64_t end = begin + status_chunk < n ? begin + status_chunk : n;
+    for (int64_t i = begin; i < end; ++i) {
+      uint32_t bits = mask[i];
+      while (bits != 0) {
+        int l = __ffs(bits) - 1;
+        bits &= bits - 1;
+        ++count[l];
+        work[l] += 8 + size[i];
+      }
+      found += findings[i];
+      if (outcome[i] != 0 && (unsigned int)i < first) { first = (unsigned int)i; }
+    }
+  }
+  for (int off = 16; off > 0; off >>= 1) {
+    for (int l = 0; l < lists; ++l) {
+      count[l] += __shfl_down_sync(0xffffffffu, count[l], off);
+      work[l] += __shfl_down_sync(0xffffffffu, work[l], off);
+    }
+    found += __shfl_down_sync(0xffffffffu, found, off);
+    unsigned int other = __shfl_down_sync(0xffffffffu, first, off);
+    first              = other < first ? other : first;
+  }
+  if ((threadIdx.x & 31) != 0) { return; }
+  for (int l = 0; l < lists; ++l) {
+    if (count[l] != 0) {
+      atomicAdd(&record[l], (unsigned long long)count[l]);
+      atomicAdd(&record[16 + l], work[l]);
+    }
+  }
+  if (found != 0) { atomicAdd(&record[32], found); }
+  if (first != 0xffffffffu) { atomicMin(&record[33], (unsigned long long)first); }
 }
 
 // ---- Parallel rows ----
@@ -1676,7 +1790,8 @@ void part_fold(run_t& r)
               diff.differ,
               diff.first,
               false,
-              "largest difference over the largest term " + std::to_string(largest));
+              "largest difference over the largest term of the row " +
+                json_number("is", largest).substr(6));
     mismatch_t bits = compare_fold_with_engine(r.h, result, &list);
     add_check("fold of long rows by chunks: bits against the engine (another order)",
               bits.compared,
@@ -1839,11 +1954,20 @@ void part_scan(run_t& r)
               "flags " + std::to_string(m.flags) + ", sides " + std::to_string(m.sides) +
                 ", sums " + std::to_string(m.sums));
   };
+  // The outputs are overwritten before each variant, so that a variant that writes nothing is
+  // seen.
+  auto poison = [&] {
+    out.scale.fill(0x5a);
+    out.divisor.fill(0x5a);
+    out.flags.fill(0x5a);
+  };
+  poison();
   measure(part, "all_rows", "groups+block", "nnz", nnz, [&] {
     launch_light_groups(op, r.rows, nullptr);
     launch_block(op, r.rows, nullptr);
   });
   verify("groups+block");
+  poison();
   measure(part, "all_rows", "threads+block", "nnz", nnz, [&] {
     launch_light_threads(op, r.rows, nullptr);
     launch_block(op, r.rows, nullptr);
@@ -2006,9 +2130,59 @@ void part_parallel(run_t& r)
     parallel = both[0] + both[1];
   };
 
+  keys.fill(0x5a);
   measure(part, "keys", "threads+block", "nnz", nnz, [&] { step_keys(false); });
   keys.download(device_key, nrows);
   add_check("keys threads+block against the host map", compare_keys(device_key, host_key));
+
+  // Rows above 8,192 entries in chunks: every reduction of the key is an integer one, so a
+  // chunk of 8,192 entries can be reduced by its own block and the chunks of a row by one
+  // more, with the bits of the lane form.
+  int32_t long_rows = r.rows.class_begin[n_classes] - r.rows.class_begin[long_class];
+  if (long_rows > 0) {
+    std::vector<int32_t> list(r.h.row_list.begin() + r.rows.class_begin[long_class],
+                              r.h.row_list.end());
+    std::vector<int32_t> chunk_row, chunk_number, chunk_begin(1, 0);
+    for (int32_t row : list) {
+      int32_t chunks = (r.h.row_size[row] + max_block_row - 1) / max_block_row;
+      for (int32_t j = 0; j < chunks; ++j) {
+        chunk_row.push_back(row);
+        chunk_number.push_back(j);
+      }
+      chunk_begin.push_back(chunk_row.size());
+    }
+    dvec_t<int32_t> d_list, d_chunk_row, d_chunk_number, d_chunk_begin;
+    d_list.upload(list);
+    d_chunk_row.upload(chunk_row);
+    d_chunk_number.upload(chunk_number);
+    d_chunk_begin.upload(chunk_begin);
+    dvec_t<key_acc_t> partial(chunk_row.size());
+    auto long_keys = [&] {
+      for (int phase = 0; phase < 2; ++phase) {
+        key_chunk_kernel<<<(unsigned)chunk_row.size(), max_activity_lanes>>>(
+          op, phase, d_chunk_row.p, d_chunk_number.p, partial.p);
+        key_chunk_merge_kernel<<<(unsigned)list.size(), max_activity_lanes>>>(
+          op, phase, d_list.p, d_chunk_begin.p, partial.p);
+      }
+    };
+    keys.fill(0x5a);
+    measure(part, "keys", "groups+block+chunks", "nnz", nnz, [&] {
+      launch_light_groups(op, r.rows, nullptr);
+      launch_block(op, r.rows, nullptr, block_class, long_class);
+      long_keys();
+    });
+    keys.download(device_key, nrows);
+    add_check("keys groups+block+chunks against the host map", compare_keys(device_key, host_key));
+    std::string extra =
+      json_number("rows", long_rows) + ", " + json_number("chunks", (double)chunk_row.size());
+    double long_nnz = (double)r.h.row_class_nnz[long_class];
+    measure(part, "keys_class_7", "block", "nnz", long_nnz, [&] {
+      launch_block(op, r.rows, nullptr, long_class, n_classes);
+    }).extra        = extra;
+    measure(part, "keys_class_7", "chunks", "nnz", long_nnz, long_keys).extra = extra;
+  }
+
+  keys.fill(0x5a);
   measure(part, "keys", "groups+block", "nnz", nnz, [&] { step_keys(true); });
   keys.download(device_key, nrows);
   add_check("keys groups+block against the host map", compare_keys(device_key, host_key));
@@ -2161,31 +2335,47 @@ void part_model(run_t& r)
     d_row_outcome.upload(row_outcome);
     d_col_outcome.upload(col_outcome);
     unsigned long long device_record[2 * status_words];
-    measure(part, "status_record", "device", "lines", (double)nrows + ncols, [&] {
-      status_init_kernel<<<1, 64>>>(record.p, nrows);
-      status_init_kernel<<<1, 64>>>(record.p + status_words, ncols);
-      status_kernel<<<blocks_for(nrows, block_dim * status_chunk), block_dim>>>(
-        nrows, 11, d_row_mask.p, d.row_size.p, d_row_findings.p, d_row_outcome.p, record.p);
-      status_kernel<<<blocks_for(ncols, block_dim * status_chunk), block_dim>>>(
-        ncols,
-        5,
-        d_col_mask.p,
-        d.col_size.p,
-        d_col_findings.p,
-        d_col_outcome.p,
-        record.p + status_words);
-      CUDA_CHECK(
-        cudaMemcpy(device_record, record.p, sizeof(device_record), cudaMemcpyDeviceToHost));
-    });
     status_record_t host_rows, host_cols;
     measure_host(part, "status_record", "lines", (double)nrows + ncols, [&] {
       host_status(row_mask, r.h.row_size, row_findings, row_outcome, host_rows);
       host_status(col_mask, r.h.col_size, col_findings, col_outcome, host_cols);
     });
-    add_check("status record against the host",
-              2 * status_words,
-              (memcmp(device_record, &host_rows, sizeof(host_rows)) != 0) +
-                (memcmp(device_record + status_words, &host_cols, sizeof(host_cols)) != 0));
+    unsigned row_blocks = blocks_for(nrows, block_dim * status_chunk);
+    unsigned col_blocks = blocks_for(ncols, block_dim * status_chunk);
+    for (int variant = 0; variant < 2; ++variant) {
+      const char* name = variant == 0 ? "block_atomics" : "warp_shuffles";
+      measure(part, "status_record", name, "lines", (double)nrows + ncols, [&] {
+        status_init_kernel<<<1, 64>>>(record.p, nrows);
+        status_init_kernel<<<1, 64>>>(record.p + status_words, ncols);
+        if (variant == 0) {
+          status_kernel<<<row_blocks, block_dim>>>(
+            nrows, 11, d_row_mask.p, d.row_size.p, d_row_findings.p, d_row_outcome.p, record.p);
+          status_kernel<<<col_blocks, block_dim>>>(ncols,
+                                                   5,
+                                                   d_col_mask.p,
+                                                   d.col_size.p,
+                                                   d_col_findings.p,
+                                                   d_col_outcome.p,
+                                                   record.p + status_words);
+        } else {
+          status_warp_kernel<<<row_blocks, block_dim>>>(
+            nrows, 11, d_row_mask.p, d.row_size.p, d_row_findings.p, d_row_outcome.p, record.p);
+          status_warp_kernel<<<col_blocks, block_dim>>>(ncols,
+                                                        5,
+                                                        d_col_mask.p,
+                                                        d.col_size.p,
+                                                        d_col_findings.p,
+                                                        d_col_outcome.p,
+                                                        record.p + status_words);
+        }
+        CUDA_CHECK(
+          cudaMemcpy(device_record, record.p, sizeof(device_record), cudaMemcpyDeviceToHost));
+      });
+      add_check(std::string("status record ") + name + " against the host",
+                2 * status_words,
+                (memcmp(device_record, &host_rows, sizeof(host_rows)) != 0) +
+                  (memcmp(device_record + status_words, &host_cols, sizeof(host_cols)) != 0));
+    }
   }
 
   // (c) The partition of the lines by length class.

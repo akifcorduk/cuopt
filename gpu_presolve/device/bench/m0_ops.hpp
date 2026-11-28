@@ -509,6 +509,15 @@ struct key_op_t {
     return a;
   }
   GPRS_HD static bool runs(int phase, const ctx_t& ctx) { return phase == 0 || ctx.keyed != 0; }
+  // What phase 0 handed to phase 1, read back from the outputs of phase 0.
+  GPRS_HD ctx_t stored_ctx(int32_t row) const
+  {
+    ctx_t ctx;
+    ctx.first_value = out.first_value[row];
+    ctx.keyed       = out.length[row] != 0;
+    ctx.unused      = 0;
+    return ctx;
+  }
   GPRS_HD void entry(
     int phase, const ctx_t& ctx, acc_t& acc, int32_t, int64_t slot, int32_t rank) const
   {
