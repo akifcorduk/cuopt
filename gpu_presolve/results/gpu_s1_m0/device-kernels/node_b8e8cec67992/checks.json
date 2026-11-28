@@ -1,0 +1,361 @@
+{
+ "istanbul-no-cutoff": {
+  "comparisons": 152,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "ns1208400": {
+  "comparisons": 144,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "wachplan": {
+  "comparisons": 132,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "trento1": {
+  "comparisons": 132,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "radiationm18-12-05": {
+  "comparisons": 164,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "ns1830653": {
+  "comparisons": 144,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "momentum1": {
+  "comparisons": 80,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "supportcase40": {
+  "comparisons": 160,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "neos-827175": {
+  "comparisons": 74,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "rmatr200-p5": {
+  "comparisons": 164,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "satellites2-60-fs": {
+  "comparisons": 148,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "unitcal_7": {
+  "comparisons": 164,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "brazil3": {
+  "comparisons": 148,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "neos-1122047": {
+  "comparisons": 80,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "piperout-d27": {
+  "comparisons": 144,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "atlanta-ip": {
+  "comparisons": 82,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "uccase9": {
+  "comparisons": 164,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "sorrell3": {
+  "comparisons": 160,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "sp98ar": {
+  "comparisons": 132,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "supportcase42": {
+  "comparisons": 144,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "snp-02-004-104": {
+  "comparisons": 82,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "triptim1": {
+  "comparisons": 148,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "irish-electricity": {
+  "comparisons": 82,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "neos-2987310-joes": {
+  "comparisons": 82,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "supportcase6": {
+  "comparisons": 142,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "neos-4306827-ravan": {
+  "comparisons": 176,
+  "failed": 0,
+  "runs": 2,
+  "with_a_difference": []
+ },
+ "neos-5093327-huahum": {
+  "comparisons": 82,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "neos-3555904-turama": {
+  "comparisons": 82,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "var-smallemery-m6j6": {
+  "comparisons": 76,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "rd-rplusc-21": {
+  "comparisons": 84,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "eilA101-2": {
+  "comparisons": 69,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "bab6": {
+  "comparisons": 89,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": [
+   {
+    "name": "fold of long rows by chunks: bits against the engine (another order)",
+    "compared": 8,
+    "differ": 7,
+    "first": 29352,
+    "required": false,
+    "note": "",
+    "passes": [
+     1
+    ]
+   }
+  ]
+ },
+ "splice1k1": {
+  "comparisons": 76,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "savsched1": {
+  "comparisons": 92,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "supportcase12": {
+  "comparisons": 86,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "supportcase7": {
+  "comparisons": 81,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "neos-5116085-kenana": {
+  "comparisons": 92,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "neos-4647030-tutaki": {
+  "comparisons": 76,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "neos-5114902-kasavu": {
+  "comparisons": 92,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "supportcase19": {
+  "comparisons": 81,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "neos-5052403-cygnet": {
+  "comparisons": 86,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "usafa": {
+  "comparisons": 99,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "a2864-99blp": {
+  "comparisons": 93,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "neos-3740487-motru": {
+  "comparisons": 104,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "square47": {
+  "comparisons": 93,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "t11nonreg": {
+  "comparisons": 95,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "neos-4332810-sesia": {
+  "comparisons": 109,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "dlr2": {
+  "comparisons": 109,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "hawaiiv10-130": {
+  "comparisons": 96,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "neos-4535459-waipa": {
+  "comparisons": 90,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": []
+ },
+ "special_small": {
+  "comparisons": 81,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": [
+   {
+    "name": "fold of long rows by chunks: bits against the engine (another order)",
+    "compared": 79,
+    "differ": 32,
+    "first": 624,
+    "required": false,
+    "note": "",
+    "passes": [
+     0
+    ]
+   }
+  ]
+ },
+ "special": {
+  "comparisons": 95,
+  "failed": 0,
+  "runs": 1,
+  "with_a_difference": [
+   {
+    "name": "fold of long rows by chunks: hi + lo against the engine (another order)",
+    "compared": 312,
+    "differ": 3,
+    "first": 696,
+    "required": false,
+    "note": "largest difference over the largest term of the row 1.5777218104420236e-30",
+    "passes": [
+     0
+    ]
+   },
+   {
+    "name": "fold of long rows by chunks: bits against the engine (another order)",
+    "compared": 312,
+    "differ": 190,
+    "first": 632,
+    "required": false,
+    "note": "",
+    "passes": [
+     0
+    ]
+   }
+  ]
+ }
+}

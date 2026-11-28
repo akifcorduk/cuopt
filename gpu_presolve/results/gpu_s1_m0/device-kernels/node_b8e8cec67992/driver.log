@@ -1,0 +1,165 @@
+2026-11-28 22:08:37 driver start: commit 108c47b1076b70866f115e3bc76693af848cb7d6 on 60e1dd75aaed, 28 CPUs, results in /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/device-kernels/b8e8cec67992
+2026-11-28 22:08:37 asks for the lock: special
+2026-11-28 22:13:38 special: start, load 30.39 24.48 24.29
+2026-11-28 22:14:15 special: end, exit 0
+2026-11-28 22:14:15 locked command ended, exit 0: special
+2026-11-28 22:14:35 pass 1: start on 60e1dd75aaed, load 29.29 25.19 24.54
+2026-11-28 22:14:35 asks for the lock: run 1 istanbul-no-cutoff ns1208400 wachplan trento1 radiationm18-12-05 ns1830653 supportcase40 rmatr200-p5 satellites2-60-fs unitcal_7 brazil3 piperout-d27 uccase9 sorrell3 sp98ar supportcase42 triptim1 supportcase6 neos-4306827-ravan
+2026-11-28 22:18:35 pass 1 istanbul-no-cutoff: start on 60e1dd75aaed, 28 CPUs, load 27.39 26.76 25.39
+2026-11-28 22:18:36 pass 1 istanbul-no-cutoff: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:36 pass 1 ns1208400: start on 60e1dd75aaed, 28 CPUs, load 27.39 26.76 25.39
+2026-11-28 22:18:37 pass 1 ns1208400: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:37 pass 1 wachplan: start on 60e1dd75aaed, 28 CPUs, load 27.39 26.76 25.39
+2026-11-28 22:18:38 pass 1 wachplan: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:38 pass 1 trento1: start on 60e1dd75aaed, 28 CPUs, load 27.39 26.76 25.39
+2026-11-28 22:18:39 pass 1 trento1: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:39 pass 1 radiationm18-12-05: start on 60e1dd75aaed, 28 CPUs, load 27.39 26.76 25.39
+2026-11-28 22:18:40 pass 1 radiationm18-12-05: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:40 pass 1 ns1830653: start on 60e1dd75aaed, 28 CPUs, load 27.39 26.76 25.39
+2026-11-28 22:18:41 pass 1 ns1830653: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:41 pass 1 supportcase40: start on 60e1dd75aaed, 28 CPUs, load 27.60 26.82 25.41
+2026-11-28 22:18:41 pass 1 supportcase40: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:41 pass 1 rmatr200-p5: start on 60e1dd75aaed, 28 CPUs, load 27.60 26.82 25.41
+2026-11-28 22:18:42 pass 1 rmatr200-p5: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:42 pass 1 satellites2-60-fs: start on 60e1dd75aaed, 28 CPUs, load 27.60 26.82 25.41
+2026-11-28 22:18:43 pass 1 satellites2-60-fs: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:43 pass 1 unitcal_7: start on 60e1dd75aaed, 28 CPUs, load 27.60 26.82 25.41
+2026-11-28 22:18:44 pass 1 unitcal_7: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:44 pass 1 brazil3: start on 60e1dd75aaed, 28 CPUs, load 27.60 26.82 25.41
+2026-11-28 22:18:45 pass 1 brazil3: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:45 pass 1 piperout-d27: start on 60e1dd75aaed, 28 CPUs, load 27.60 26.82 25.41
+2026-11-28 22:18:46 pass 1 piperout-d27: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:46 pass 1 uccase9: start on 60e1dd75aaed, 28 CPUs, load 27.55 26.82 25.42
+2026-11-28 22:18:47 pass 1 uccase9: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:47 pass 1 sorrell3: start on 60e1dd75aaed, 28 CPUs, load 27.55 26.82 25.42
+2026-11-28 22:18:48 pass 1 sorrell3: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:48 pass 1 sp98ar: start on 60e1dd75aaed, 28 CPUs, load 27.55 26.82 25.42
+2026-11-28 22:18:49 pass 1 sp98ar: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:49 pass 1 supportcase42: start on 60e1dd75aaed, 28 CPUs, load 27.55 26.82 25.42
+2026-11-28 22:18:50 pass 1 supportcase42: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:50 pass 1 triptim1: start on 60e1dd75aaed, 28 CPUs, load 27.58 26.84 25.43
+2026-11-28 22:18:51 pass 1 triptim1: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:51 pass 1 supportcase6: start on 60e1dd75aaed, 28 CPUs, load 27.58 26.84 25.43
+2026-11-28 22:18:53 pass 1 supportcase6: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:53 pass 1 neos-4306827-ravan: start on 60e1dd75aaed, 28 CPUs, load 27.58 26.84 25.43
+2026-11-28 22:18:54 pass 1 neos-4306827-ravan: end, engine exit 0, benchmark exit 0
+2026-11-28 22:18:54 locked command ended, exit 0: run 1 istanbul-no-cutoff ns1208400 wachplan trento1 radiationm18-12-05 ns1830653 supportcase40 rmatr200-p5 satellites2-60-fs unitcal_7 brazil3 piperout-d27 uccase9 sorrell3 sp98ar supportcase42 triptim1 supportcase6 neos-4306827-ravan
+2026-11-28 22:19:14 asks for the lock: run 1 var-smallemery-m6j6 rd-rplusc-21 bab6 splice1k1 savsched1 supportcase12 supportcase7 neos-5116085-kenana neos-4647030-tutaki neos-5114902-kasavu supportcase19 neos-5052403-cygnet usafa
+2026-11-28 22:26:44 pass 1 var-smallemery-m6j6: start on 60e1dd75aaed, 28 CPUs, load 30.08 26.81 25.80
+2026-11-28 22:26:46 pass 1 var-smallemery-m6j6: end, engine exit 0, benchmark exit 0
+2026-11-28 22:26:46 pass 1 rd-rplusc-21: start on 60e1dd75aaed, 28 CPUs, load 30.15 26.88 25.83
+2026-11-28 22:26:48 pass 1 rd-rplusc-21: end, engine exit 0, benchmark exit 0
+2026-11-28 22:26:48 pass 1 bab6: start on 60e1dd75aaed, 28 CPUs, load 30.15 26.88 25.83
+2026-11-28 22:26:50 pass 1 bab6: end, engine exit 0, benchmark exit 0
+2026-11-28 22:26:50 pass 1 splice1k1: start on 60e1dd75aaed, 28 CPUs, load 30.15 26.88 25.83
+2026-11-28 22:26:52 pass 1 splice1k1: end, engine exit 0, benchmark exit 0
+2026-11-28 22:26:52 pass 1 savsched1: start on 60e1dd75aaed, 28 CPUs, load 29.66 26.83 25.82
+2026-11-28 22:26:54 pass 1 savsched1: end, engine exit 0, benchmark exit 0
+2026-11-28 22:26:54 pass 1 supportcase12: start on 60e1dd75aaed, 28 CPUs, load 29.66 26.83 25.82
+2026-11-28 22:26:57 pass 1 supportcase12: end, engine exit 0, benchmark exit 0
+2026-11-28 22:26:57 pass 1 supportcase7: start on 60e1dd75aaed, 28 CPUs, load 30.09 26.97 25.87
+2026-11-28 22:26:59 pass 1 supportcase7: end, engine exit 0, benchmark exit 0
+2026-11-28 22:26:59 pass 1 neos-5116085-kenana: start on 60e1dd75aaed, 28 CPUs, load 30.09 26.97 25.87
+2026-11-28 22:27:02 pass 1 neos-5116085-kenana: end, engine exit 0, benchmark exit 0
+2026-11-28 22:27:02 pass 1 neos-4647030-tutaki: start on 60e1dd75aaed, 28 CPUs, load 29.68 26.93 25.87
+2026-11-28 22:27:05 pass 1 neos-4647030-tutaki: end, engine exit 0, benchmark exit 0
+2026-11-28 22:27:05 pass 1 neos-5114902-kasavu: start on 60e1dd75aaed, 28 CPUs, load 29.55 26.95 25.88
+2026-11-28 22:27:10 pass 1 neos-5114902-kasavu: end, engine exit 0, benchmark exit 0
+2026-11-28 22:27:10 pass 1 supportcase19: start on 60e1dd75aaed, 28 CPUs, load 29.55 26.95 25.88
+2026-11-28 22:27:14 pass 1 supportcase19: end, engine exit 0, benchmark exit 0
+2026-11-28 22:27:14 pass 1 neos-5052403-cygnet: start on 60e1dd75aaed, 28 CPUs, load 30.14 27.12 25.94
+2026-11-28 22:27:19 pass 1 neos-5052403-cygnet: end, engine exit 0, benchmark exit 0
+2026-11-28 22:27:19 pass 1 usafa: start on 60e1dd75aaed, 28 CPUs, load 30.13 27.17 25.96
+2026-11-28 22:27:33 pass 1 usafa: end, engine exit 0, benchmark exit 0
+2026-11-28 22:27:33 locked command ended, exit 0: run 1 var-smallemery-m6j6 rd-rplusc-21 bab6 splice1k1 savsched1 supportcase12 supportcase7 neos-5116085-kenana neos-4647030-tutaki neos-5114902-kasavu supportcase19 neos-5052403-cygnet usafa
+2026-11-28 22:27:53 asks for the lock: run 1 a2864-99blp neos-3740487-motru square47 t11nonreg
+2026-11-28 22:32:53 pass 1 a2864-99blp: start on 60e1dd75aaed, 28 CPUs, load 28.14 28.17 26.78
+2026-11-28 22:33:09 pass 1 a2864-99blp: end, engine exit 0, benchmark exit 0
+2026-11-28 22:33:09 pass 1 neos-3740487-motru: start on 60e1dd75aaed, 28 CPUs, load 28.35 28.21 26.82
+2026-11-28 22:33:37 pass 1 neos-3740487-motru: end, engine exit 0, benchmark exit 0
+2026-11-28 22:33:37 pass 1 square47: start on 60e1dd75aaed, 28 CPUs, load 26.55 27.81 26.72
+2026-11-28 22:33:57 pass 1 square47: end, engine exit 0, benchmark exit 0
+2026-11-28 22:33:57 pass 1 t11nonreg: start on 60e1dd75aaed, 28 CPUs, load 25.70 27.53 26.66
+2026-11-28 22:34:34 pass 1 t11nonreg: end, engine exit 0, benchmark exit 0
+2026-11-28 22:34:34 locked command ended, exit 0: run 1 a2864-99blp neos-3740487-motru square47 t11nonreg
+2026-11-28 22:34:54 asks for the lock: run 1 neos-4332810-sesia
+2026-11-28 22:34:54 pass 1 neos-4332810-sesia: start on 60e1dd75aaed, 28 CPUs, load 24.92 26.97 26.51
+2026-11-28 22:35:59 pass 1 neos-4332810-sesia: end, engine exit 0, benchmark exit 0
+2026-11-28 22:35:59 locked command ended, exit 0: run 1 neos-4332810-sesia
+2026-11-28 22:36:19 asks for the lock: run 1 dlr2
+2026-11-28 22:37:49 pass 1 dlr2: start on 60e1dd75aaed, 28 CPUs, load 28.91 27.84 26.92
+2026-11-28 22:38:53 pass 1 dlr2: end, engine exit 0, benchmark exit 0
+2026-11-28 22:38:53 locked command ended, exit 0: run 1 dlr2
+2026-11-28 22:39:13 asks for the lock: run 1 hawaiiv10-130
+2026-11-28 22:40:13 pass 1 hawaiiv10-130: start on 60e1dd75aaed, 28 CPUs, load 33.40 29.58 27.68
+2026-11-28 22:41:51 pass 1 hawaiiv10-130: end, engine exit 0, benchmark exit 0
+2026-11-28 22:41:51 locked command ended, exit 0: run 1 hawaiiv10-130
+2026-11-28 22:42:11 asks for the lock: run 1 neos-4535459-waipa
+2026-11-28 22:42:12 pass 1 neos-4535459-waipa: start on 60e1dd75aaed, 28 CPUs, load 38.08 32.90 29.15
+2026-11-28 22:44:16 pass 1 neos-4535459-waipa: end, engine exit 0, benchmark exit 0
+2026-11-28 22:44:16 locked command ended, exit 0: run 1 neos-4535459-waipa
+2026-11-28 22:44:36 asks for the lock: run 1 momentum1 neos-827175 neos-1122047 atlanta-ip snp-02-004-104 irish-electricity neos-2987310-joes neos-5093327-huahum neos-3555904-turama eilA101-2
+2026-11-28 22:48:07 pass 1 momentum1: start on 60e1dd75aaed, 28 CPUs, load 24.33 28.11 28.26
+2026-11-28 22:48:08 pass 1 momentum1: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:08 pass 1 neos-827175: start on 60e1dd75aaed, 28 CPUs, load 24.33 28.11 28.26
+2026-11-28 22:48:08 pass 1 neos-827175: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:08 pass 1 neos-1122047: start on 60e1dd75aaed, 28 CPUs, load 24.33 28.11 28.26
+2026-11-28 22:48:09 pass 1 neos-1122047: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:09 pass 1 atlanta-ip: start on 60e1dd75aaed, 28 CPUs, load 24.33 28.11 28.26
+2026-11-28 22:48:10 pass 1 atlanta-ip: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:10 pass 1 snp-02-004-104: start on 60e1dd75aaed, 28 CPUs, load 24.33 28.11 28.26
+2026-11-28 22:48:11 pass 1 snp-02-004-104: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:11 pass 1 irish-electricity: start on 60e1dd75aaed, 28 CPUs, load 24.62 28.10 28.26
+2026-11-28 22:48:13 pass 1 irish-electricity: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:13 pass 1 neos-2987310-joes: start on 60e1dd75aaed, 28 CPUs, load 24.62 28.10 28.26
+2026-11-28 22:48:14 pass 1 neos-2987310-joes: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:14 pass 1 neos-5093327-huahum: start on 60e1dd75aaed, 28 CPUs, load 24.62 28.10 28.26
+2026-11-28 22:48:15 pass 1 neos-5093327-huahum: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:15 pass 1 neos-3555904-turama: start on 60e1dd75aaed, 28 CPUs, load 24.62 28.10 28.26
+2026-11-28 22:48:16 pass 1 neos-3555904-turama: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:16 pass 1 eilA101-2: start on 60e1dd75aaed, 28 CPUs, load 24.73 28.07 28.25
+2026-11-28 22:48:18 pass 1 eilA101-2: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:18 locked command ended, exit 0: run 1 momentum1 neos-827175 neos-1122047 atlanta-ip snp-02-004-104 irish-electricity neos-2987310-joes neos-5093327-huahum neos-3555904-turama eilA101-2
+2026-11-28 22:48:38 pass 1: end
+2026-11-28 22:48:38 pass 2: start on 60e1dd75aaed, load 24.36 27.77 28.15
+2026-11-28 22:48:38 asks for the lock: run 2 istanbul-no-cutoff ns1208400 wachplan trento1 radiationm18-12-05 ns1830653 supportcase40 rmatr200-p5 satellites2-60-fs unitcal_7 brazil3 piperout-d27 uccase9 sorrell3 sp98ar supportcase42 triptim1 supportcase6 neos-4306827-ravan
+2026-11-28 22:48:38 pass 2 istanbul-no-cutoff: start on 60e1dd75aaed, 28 CPUs, load 24.36 27.77 28.15
+2026-11-28 22:48:39 pass 2 istanbul-no-cutoff: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:39 pass 2 ns1208400: start on 60e1dd75aaed, 28 CPUs, load 24.36 27.77 28.15
+2026-11-28 22:48:39 pass 2 ns1208400: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:39 pass 2 wachplan: start on 60e1dd75aaed, 28 CPUs, load 24.36 27.77 28.15
+2026-11-28 22:48:40 pass 2 wachplan: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:40 pass 2 trento1: start on 60e1dd75aaed, 28 CPUs, load 24.36 27.77 28.15
+2026-11-28 22:48:41 pass 2 trento1: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:41 pass 2 radiationm18-12-05: start on 60e1dd75aaed, 28 CPUs, load 24.65 27.78 28.15
+2026-11-28 22:48:42 pass 2 radiationm18-12-05: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:42 pass 2 ns1830653: start on 60e1dd75aaed, 28 CPUs, load 24.65 27.78 28.15
+2026-11-28 22:48:42 pass 2 ns1830653: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:42 pass 2 supportcase40: start on 60e1dd75aaed, 28 CPUs, load 24.65 27.78 28.15
+2026-11-28 22:48:43 pass 2 supportcase40: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:43 pass 2 rmatr200-p5: start on 60e1dd75aaed, 28 CPUs, load 24.65 27.78 28.15
+2026-11-28 22:48:44 pass 2 rmatr200-p5: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:44 pass 2 satellites2-60-fs: start on 60e1dd75aaed, 28 CPUs, load 24.65 27.78 28.15
+2026-11-28 22:48:45 pass 2 satellites2-60-fs: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:45 pass 2 unitcal_7: start on 60e1dd75aaed, 28 CPUs, load 24.65 27.78 28.15
+2026-11-28 22:48:46 pass 2 unitcal_7: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:46 pass 2 brazil3: start on 60e1dd75aaed, 28 CPUs, load 24.84 27.76 28.14
+2026-11-28 22:48:46 pass 2 brazil3: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:46 pass 2 piperout-d27: start on 60e1dd75aaed, 28 CPUs, load 24.84 27.76 28.14
+2026-11-28 22:48:47 pass 2 piperout-d27: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:47 pass 2 uccase9: start on 60e1dd75aaed, 28 CPUs, load 24.84 27.76 28.14
+2026-11-28 22:48:48 pass 2 uccase9: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:48 pass 2 sorrell3: start on 60e1dd75aaed, 28 CPUs, load 24.84 27.76 28.14
+2026-11-28 22:48:49 pass 2 sorrell3: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:49 pass 2 sp98ar: start on 60e1dd75aaed, 28 CPUs, load 24.84 27.76 28.14
+2026-11-28 22:48:50 pass 2 sp98ar: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:50 pass 2 supportcase42: start on 60e1dd75aaed, 28 CPUs, load 24.84 27.76 28.14
+2026-11-28 22:48:51 pass 2 supportcase42: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:51 pass 2 triptim1: start on 60e1dd75aaed, 28 CPUs, load 25.01 27.75 28.13
+2026-11-28 22:48:52 pass 2 triptim1: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:52 pass 2 supportcase6: start on 60e1dd75aaed, 28 CPUs, load 25.01 27.75 28.13
+2026-11-28 22:48:53 pass 2 supportcase6: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:53 pass 2 neos-4306827-ravan: start on 60e1dd75aaed, 28 CPUs, load 25.01 27.75 28.13
+2026-11-28 22:48:55 pass 2 neos-4306827-ravan: end, engine exit 0, benchmark exit 0
+2026-11-28 22:48:55 locked command ended, exit 0: run 2 istanbul-no-cutoff ns1208400 wachplan trento1 radiationm18-12-05 ns1830653 supportcase40 rmatr200-p5 satellites2-60-fs unitcal_7 brazil3 piperout-d27 uccase9 sorrell3 sp98ar supportcase42 triptim1 supportcase6 neos-4306827-ravan
+2026-11-28 22:49:15 asks for the lock: run 2 var-smallemery-m6j6 rd-rplusc-21 bab6 splice1k1 savsched1 supportcase12 supportcase7 neos-5116085-kenana neos-4647030-tutaki neos-5114902-kasavu supportcase19 neos-5052403-cygnet usafa

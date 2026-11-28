@@ -1,0 +1,18 @@
+2026-11-28 21:41:09 driver start: commit 38647fe2464c0432458c39fd07cf12bf6ae0f0b8 on 60e1dd75aaed, 28 CPUs, results in /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/device-kernels/38647fe2464c
+2026-11-28 21:41:09 asks for the lock: build
+2026-11-28 21:41:09 host_build: start, load 25.56 27.72 30.64
+2026-11-28 21:41:12 host_build: end, exit 0
+2026-11-28 21:41:12 device_configure: start, load 26.16 27.81 30.66
+2026-11-28 21:41:12 device_configure: end, exit 0
+2026-11-28 21:41:12 device_build: start, load 26.16 27.81 30.66
+2026-11-28 21:41:15 device_build: end, exit 0
+2026-11-28 21:41:15 locked command ended, exit 0: build
+2026-11-28 21:41:35 asks for the lock: special_small
+2026-11-28 21:41:35 special_small: start, load 25.81 27.60 30.51
+2026-11-28 21:41:38 special_small: end, exit 0
+2026-11-28 21:41:38 locked command ended, exit 0: special_small
+2026-11-28 21:41:58 asks for the lock: special
+2026-11-28 21:45:58 special: start, load 20.83 23.95 28.33
+2026-11-28 21:46:35 special: end, exit 0
+2026-11-28 21:46:35 locked command ended, exit 0: special
+2026-11-28 21:46:55 driver end

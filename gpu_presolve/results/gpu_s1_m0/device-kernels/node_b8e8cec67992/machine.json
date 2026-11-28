@@ -1,0 +1,2165 @@
+{
+ "istanbul-no-cutoff": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 33301112,
+   "state_build": {
+    "host_state_seconds": 0.003275,
+    "device_alloc_seconds": 0.000244,
+    "device_upload_seconds": 0.000176,
+    "device_seconds": 0.002025,
+    "device_download_seconds": 0.001164
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.36 27.77 28.15"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.36 27.77 28.15"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 33301112,
+   "state_build": {
+    "host_state_seconds": 0.003258,
+    "device_alloc_seconds": 0.000243,
+    "device_upload_seconds": 0.000154,
+    "device_seconds": 0.002048,
+    "device_download_seconds": 0.001195
+   }
+  }
+ ],
+ "ns1208400": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 34898622,
+   "state_build": {
+    "host_state_seconds": 0.002561,
+    "device_alloc_seconds": 0.000247,
+    "device_upload_seconds": 0.000166,
+    "device_seconds": 0.002151,
+    "device_download_seconds": 0.00128
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.36 27.77 28.15"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.36 27.77 28.15"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 34898622,
+   "state_build": {
+    "host_state_seconds": 0.002171,
+    "device_alloc_seconds": 0.000243,
+    "device_upload_seconds": 0.000122,
+    "device_seconds": 0.00197,
+    "device_download_seconds": 0.001287
+   }
+  }
+ ],
+ "wachplan": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 36114126,
+   "state_build": {
+    "host_state_seconds": 0.002898,
+    "device_alloc_seconds": 0.000323,
+    "device_upload_seconds": 0.000165,
+    "device_seconds": 0.002161,
+    "device_download_seconds": 0.001428
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.36 27.77 28.15"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.36 27.77 28.15"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 36114126,
+   "state_build": {
+    "host_state_seconds": 0.002811,
+    "device_alloc_seconds": 0.00031,
+    "device_upload_seconds": 0.000147,
+    "device_seconds": 0.001976,
+    "device_download_seconds": 0.001367
+   }
+  }
+ ],
+ "trento1": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 37173846,
+   "state_build": {
+    "host_state_seconds": 0.003606,
+    "device_alloc_seconds": 0.000318,
+    "device_upload_seconds": 0.000168,
+    "device_seconds": 0.00211,
+    "device_download_seconds": 0.001535
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.36 27.77 28.15"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 37173846,
+   "state_build": {
+    "host_state_seconds": 0.003153,
+    "device_alloc_seconds": 0.000314,
+    "device_upload_seconds": 0.000131,
+    "device_seconds": 0.002073,
+    "device_download_seconds": 0.001523
+   }
+  }
+ ],
+ "radiationm18-12-05": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 41881034,
+   "state_build": {
+    "host_state_seconds": 0.007436,
+    "device_alloc_seconds": 0.000396,
+    "device_upload_seconds": 0.000317,
+    "device_seconds": 0.00259,
+    "device_download_seconds": 0.00223
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 41881034,
+   "state_build": {
+    "host_state_seconds": 0.006654,
+    "device_alloc_seconds": 0.000313,
+    "device_upload_seconds": 0.000229,
+    "device_seconds": 0.001923,
+    "device_download_seconds": 0.001727
+   }
+  }
+ ],
+ "ns1830653": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.39 26.76 25.39"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 37965136,
+   "state_build": {
+    "host_state_seconds": 0.003597,
+    "device_alloc_seconds": 0.000318,
+    "device_upload_seconds": 0.000185,
+    "device_seconds": 0.00212,
+    "device_download_seconds": 0.001515
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 37965136,
+   "state_build": {
+    "host_state_seconds": 0.003415,
+    "device_alloc_seconds": 0.000312,
+    "device_upload_seconds": 0.000155,
+    "device_seconds": 0.002047,
+    "device_download_seconds": 0.001514
+   }
+  }
+ ],
+ "momentum1": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.33 28.11 28.26"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.33 28.11 28.26"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 40152684,
+   "state_build": {
+    "host_state_seconds": 0.005979,
+    "device_alloc_seconds": 0.00032,
+    "device_upload_seconds": 0.000227,
+    "device_seconds": 0.002105,
+    "device_download_seconds": 0.001682
+   }
+  }
+ ],
+ "supportcase40": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 41134956,
+   "state_build": {
+    "host_state_seconds": 0.006155,
+    "device_alloc_seconds": 0.000315,
+    "device_upload_seconds": 0.000262,
+    "device_seconds": 0.002068,
+    "device_download_seconds": 0.001629
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 41134956,
+   "state_build": {
+    "host_state_seconds": 0.005918,
+    "device_alloc_seconds": 0.000331,
+    "device_upload_seconds": 0.000221,
+    "device_seconds": 0.002173,
+    "device_download_seconds": 0.001721
+   }
+  }
+ ],
+ "neos-827175": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.33 28.11 28.26"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.33 28.11 28.26"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 42642302,
+   "state_build": {
+    "host_state_seconds": 0.005551,
+    "device_alloc_seconds": 0.000315,
+    "device_upload_seconds": 0.000185,
+    "device_seconds": 0.002049,
+    "device_download_seconds": 0.001761
+   }
+  }
+ ],
+ "rmatr200-p5": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 44358194,
+   "state_build": {
+    "host_state_seconds": 0.006215,
+    "device_alloc_seconds": 0.00039,
+    "device_upload_seconds": 0.000277,
+    "device_seconds": 0.002008,
+    "device_download_seconds": 0.001938
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 44358194,
+   "state_build": {
+    "host_state_seconds": 0.006665,
+    "device_alloc_seconds": 0.000384,
+    "device_upload_seconds": 0.000191,
+    "device_seconds": 0.001966,
+    "device_download_seconds": 0.001991
+   }
+  }
+ ],
+ "satellites2-60-fs": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 45367564,
+   "state_build": {
+    "host_state_seconds": 0.006195,
+    "device_alloc_seconds": 0.000323,
+    "device_upload_seconds": 0.000246,
+    "device_seconds": 0.002265,
+    "device_download_seconds": 0.002179
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 45367564,
+   "state_build": {
+    "host_state_seconds": 0.006261,
+    "device_alloc_seconds": 0.000314,
+    "device_upload_seconds": 0.000228,
+    "device_seconds": 0.002132,
+    "device_download_seconds": 0.002101
+   }
+  }
+ ],
+ "unitcal_7": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 46219202,
+   "state_build": {
+    "host_state_seconds": 0.007951,
+    "device_alloc_seconds": 0.000393,
+    "device_upload_seconds": 0.000315,
+    "device_seconds": 0.002008,
+    "device_download_seconds": 0.002178
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.65 27.78 28.15"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 46219202,
+   "state_build": {
+    "host_state_seconds": 0.008183,
+    "device_alloc_seconds": 0.000393,
+    "device_upload_seconds": 0.000271,
+    "device_seconds": 0.002095,
+    "device_download_seconds": 0.002166
+   }
+  }
+ ],
+ "brazil3": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.60 26.82 25.41"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 45704912,
+   "state_build": {
+    "host_state_seconds": 0.005813,
+    "device_alloc_seconds": 0.000389,
+    "device_upload_seconds": 0.000261,
+    "device_seconds": 0.002149,
+    "device_download_seconds": 0.00214
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 45704912,
+   "state_build": {
+    "host_state_seconds": 0.00574,
+    "device_alloc_seconds": 0.000403,
+    "device_upload_seconds": 0.000216,
+    "device_seconds": 0.00207,
+    "device_download_seconds": 0.002041
+   }
+  }
+ ],
+ "neos-1122047": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.33 28.11 28.26"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.33 28.11 28.26"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 50876118,
+   "state_build": {
+    "host_state_seconds": 0.008407,
+    "device_alloc_seconds": 0.000459,
+    "device_upload_seconds": 0.000293,
+    "device_seconds": 0.001992,
+    "device_download_seconds": 0.00221
+   }
+  }
+ ],
+ "piperout-d27": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.55 26.82 25.42"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.55 26.82 25.42"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 60233512,
+   "state_build": {
+    "host_state_seconds": 0.008202,
+    "device_alloc_seconds": 0.00046,
+    "device_upload_seconds": 0.000375,
+    "device_seconds": 0.002354,
+    "device_download_seconds": 0.003241
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 60233512,
+   "state_build": {
+    "host_state_seconds": 0.007388,
+    "device_alloc_seconds": 0.000453,
+    "device_upload_seconds": 0.000257,
+    "device_seconds": 0.002344,
+    "device_download_seconds": 0.003332
+   }
+  }
+ ],
+ "atlanta-ip": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.33 28.11 28.26"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.33 28.11 28.26"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 68945324,
+   "state_build": {
+    "host_state_seconds": 0.012863,
+    "device_alloc_seconds": 0.000532,
+    "device_upload_seconds": 0.000333,
+    "device_seconds": 0.002384,
+    "device_download_seconds": 0.004053
+   }
+  }
+ ],
+ "uccase9": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.55 26.82 25.42"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.55 26.82 25.42"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 81265026,
+   "state_build": {
+    "host_state_seconds": 0.014503,
+    "device_alloc_seconds": 0.000605,
+    "device_upload_seconds": 0.00059,
+    "device_seconds": 0.002551,
+    "device_download_seconds": 0.004697
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 81265026,
+   "state_build": {
+    "host_state_seconds": 0.013379,
+    "device_alloc_seconds": 0.000616,
+    "device_upload_seconds": 0.00042,
+    "device_seconds": 0.002598,
+    "device_download_seconds": 0.004951
+   }
+  }
+ ],
+ "sorrell3": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.55 26.82 25.42"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.55 26.82 25.42"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 84112744,
+   "state_build": {
+    "host_state_seconds": 0.02357,
+    "device_alloc_seconds": 0.000746,
+    "device_upload_seconds": 0.000888,
+    "device_seconds": 0.002563,
+    "device_download_seconds": 0.004429
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 84112744,
+   "state_build": {
+    "host_state_seconds": 0.022538,
+    "device_alloc_seconds": 0.000747,
+    "device_upload_seconds": 0.000659,
+    "device_seconds": 0.002658,
+    "device_download_seconds": 0.004825
+   }
+  }
+ ],
+ "sp98ar": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.55 26.82 25.42"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.55 26.82 25.42"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 93674674,
+   "state_build": {
+    "host_state_seconds": 0.017023,
+    "device_alloc_seconds": 0.000536,
+    "device_upload_seconds": 0.000595,
+    "device_seconds": 0.002693,
+    "device_download_seconds": 0.005769
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 93674674,
+   "state_build": {
+    "host_state_seconds": 0.018402,
+    "device_alloc_seconds": 0.000533,
+    "device_upload_seconds": 0.000429,
+    "device_seconds": 0.002677,
+    "device_download_seconds": 0.006016
+   }
+  }
+ ],
+ "supportcase42": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.55 26.82 25.42"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.55 26.82 25.42"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 96285670,
+   "state_build": {
+    "host_state_seconds": 0.018075,
+    "device_alloc_seconds": 0.000605,
+    "device_upload_seconds": 0.000642,
+    "device_seconds": 0.002624,
+    "device_download_seconds": 0.005842
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.84 27.76 28.14"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "25.01 27.75 28.13"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 96285670,
+   "state_build": {
+    "host_state_seconds": 0.017775,
+    "device_alloc_seconds": 0.000606,
+    "device_upload_seconds": 0.000483,
+    "device_seconds": 0.002592,
+    "device_download_seconds": 0.006134
+   }
+  }
+ ],
+ "snp-02-004-104": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.33 28.11 28.26"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.62 28.10 28.26"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 122691084,
+   "state_build": {
+    "host_state_seconds": 0.033335,
+    "device_alloc_seconds": 0.000828,
+    "device_upload_seconds": 0.000837,
+    "device_seconds": 0.002689,
+    "device_download_seconds": 0.008725
+   }
+  }
+ ],
+ "triptim1": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.58 26.84 25.43"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.58 26.84 25.43"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 110474836,
+   "state_build": {
+    "host_state_seconds": 0.019492,
+    "device_alloc_seconds": 0.000611,
+    "device_upload_seconds": 0.00072,
+    "device_seconds": 0.002707,
+    "device_download_seconds": 0.007353
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "25.01 27.75 28.13"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "25.01 27.75 28.13"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 110474836,
+   "state_build": {
+    "host_state_seconds": 0.018195,
+    "device_alloc_seconds": 0.000608,
+    "device_upload_seconds": 0.000526,
+    "device_seconds": 0.002655,
+    "device_download_seconds": 0.007226
+   }
+  }
+ ],
+ "irish-electricity": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.62 28.10 28.26"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.62 28.10 28.26"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 117814310,
+   "state_build": {
+    "host_state_seconds": 0.029213,
+    "device_alloc_seconds": 0.000674,
+    "device_upload_seconds": 0.000718,
+    "device_seconds": 0.002582,
+    "device_download_seconds": 0.007531
+   }
+  }
+ ],
+ "neos-2987310-joes": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.62 28.10 28.26"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.62 28.10 28.26"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 121689906,
+   "state_build": {
+    "host_state_seconds": 0.02052,
+    "device_alloc_seconds": 0.000607,
+    "device_upload_seconds": 0.000626,
+    "device_seconds": 0.002642,
+    "device_download_seconds": 0.007995
+   }
+  }
+ ],
+ "supportcase6": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.58 26.84 25.43"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.58 26.84 25.43"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 129989774,
+   "state_build": {
+    "host_state_seconds": 0.029833,
+    "device_alloc_seconds": 0.000674,
+    "device_upload_seconds": 0.000784,
+    "device_seconds": 0.002631,
+    "device_download_seconds": 0.008894
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "25.01 27.75 28.13"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "25.01 27.75 28.13"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 129989774,
+   "state_build": {
+    "host_state_seconds": 0.029104,
+    "device_alloc_seconds": 0.00067,
+    "device_upload_seconds": 0.000592,
+    "device_seconds": 0.002646,
+    "device_download_seconds": 0.009046
+   }
+  }
+ ],
+ "neos-4306827-ravan": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.58 26.84 25.43"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "27.58 26.84 25.43"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 151775542,
+   "state_build": {
+    "host_state_seconds": 0.041248,
+    "device_alloc_seconds": 0.000884,
+    "device_upload_seconds": 0.00149,
+    "device_seconds": 0.002603,
+    "device_download_seconds": 0.009555
+   }
+  },
+  {
+   "pass": 2,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "25.01 27.75 28.13"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "25.01 27.75 28.13"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 151775542,
+   "state_build": {
+    "host_state_seconds": 0.041875,
+    "device_alloc_seconds": 0.000892,
+    "device_upload_seconds": 0.001248,
+    "device_seconds": 0.002752,
+    "device_download_seconds": 0.010068
+   }
+  }
+ ],
+ "neos-5093327-huahum": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.62 28.10 28.26"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.62 28.10 28.26"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 157984844,
+   "state_build": {
+    "host_state_seconds": 0.039985,
+    "device_alloc_seconds": 0.003231,
+    "device_upload_seconds": 0.000972,
+    "device_seconds": 0.04244,
+    "device_download_seconds": 0.010816
+   }
+  }
+ ],
+ "neos-3555904-turama": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.62 28.10 28.26"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.73 28.07 28.25"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 162799238,
+   "state_build": {
+    "host_state_seconds": 0.035122,
+    "device_alloc_seconds": 0.00075,
+    "device_upload_seconds": 0.001156,
+    "device_seconds": 0.002644,
+    "device_download_seconds": 0.01062
+   }
+  }
+ ],
+ "var-smallemery-m6j6": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.08 26.81 25.80"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.15 26.88 25.83"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 167485392,
+   "state_build": {
+    "host_state_seconds": 0.033017,
+    "device_alloc_seconds": 0.000612,
+    "device_upload_seconds": 0.001144,
+    "device_seconds": 0.002595,
+    "device_download_seconds": 0.010894
+   }
+  }
+ ],
+ "rd-rplusc-21": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.15 26.88 25.83"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.15 26.88 25.83"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 175637062,
+   "state_build": {
+    "host_state_seconds": 0.031143,
+    "device_alloc_seconds": 0.000672,
+    "device_upload_seconds": 0.001457,
+    "device_seconds": 0.002772,
+    "device_download_seconds": 0.011657
+   }
+  }
+ ],
+ "eilA101-2": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.73 28.07 28.25"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.73 28.07 28.25"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 194308492,
+   "state_build": {
+    "host_state_seconds": 0.050715,
+    "device_alloc_seconds": 0.000609,
+    "device_upload_seconds": 0.001099,
+    "device_seconds": 0.002589,
+    "device_download_seconds": 0.012045
+   }
+  }
+ ],
+ "bab6": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.15 26.88 25.83"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.15 26.88 25.83"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 253907060,
+   "state_build": {
+    "host_state_seconds": 0.065616,
+    "device_alloc_seconds": 0.000692,
+    "device_upload_seconds": 0.001686,
+    "device_seconds": 0.002683,
+    "device_download_seconds": 0.017453
+   }
+  }
+ ],
+ "splice1k1": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.15 26.88 25.83"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.66 26.83 25.82"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 323971270,
+   "state_build": {
+    "host_state_seconds": 0.06592,
+    "device_alloc_seconds": 0.000606,
+    "device_upload_seconds": 0.002261,
+    "device_seconds": 0.002712,
+    "device_download_seconds": 0.022455
+   }
+  }
+ ],
+ "savsched1": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.66 26.83 25.82"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.66 26.83 25.82"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 363893198,
+   "state_build": {
+    "host_state_seconds": 0.099244,
+    "device_alloc_seconds": 0.001041,
+    "device_upload_seconds": 0.003146,
+    "device_seconds": 0.002814,
+    "device_download_seconds": 0.026673
+   }
+  }
+ ],
+ "supportcase12": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.66 26.83 25.82"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.09 26.97 25.87"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 493290978,
+   "state_build": {
+    "host_state_seconds": 0.136995,
+    "device_alloc_seconds": 0.001045,
+    "device_upload_seconds": 0.003344,
+    "device_seconds": 0.002976,
+    "device_download_seconds": 0.037965
+   }
+  }
+ ],
+ "supportcase7": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.09 26.97 25.87"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.09 26.97 25.87"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 517562812,
+   "state_build": {
+    "host_state_seconds": 0.12416,
+    "device_alloc_seconds": 0.000688,
+    "device_upload_seconds": 0.003588,
+    "device_seconds": 0.002709,
+    "device_download_seconds": 0.036633
+   }
+  }
+ ],
+ "neos-5116085-kenana": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.09 26.97 25.87"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.68 26.93 25.87"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 606114216,
+   "state_build": {
+    "host_state_seconds": 0.157802,
+    "device_alloc_seconds": 0.001041,
+    "device_upload_seconds": 0.00551,
+    "device_seconds": 0.002857,
+    "device_download_seconds": 0.042104
+   }
+  }
+ ],
+ "neos-4647030-tutaki": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.68 26.93 25.87"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.68 26.93 25.87"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 693146240,
+   "state_build": {
+    "host_state_seconds": 0.136669,
+    "device_alloc_seconds": 0.000612,
+    "device_upload_seconds": 0.004979,
+    "device_seconds": 0.002834,
+    "device_download_seconds": 0.049294
+   }
+  }
+ ],
+ "neos-5114902-kasavu": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.55 26.95 25.88"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.55 26.95 25.88"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 836161544,
+   "state_build": {
+    "host_state_seconds": 0.240767,
+    "device_alloc_seconds": 0.001041,
+    "device_upload_seconds": 0.007663,
+    "device_seconds": 0.003056,
+    "device_download_seconds": 0.057792
+   }
+  }
+ ],
+ "supportcase19": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.14 27.12 25.94"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.14 27.12 25.94"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 868283258,
+   "state_build": {
+    "host_state_seconds": 0.255254,
+    "device_alloc_seconds": 0.000933,
+    "device_upload_seconds": 0.00541,
+    "device_seconds": 0.003629,
+    "device_download_seconds": 0.066819
+   }
+  }
+ ],
+ "neos-5052403-cygnet": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.14 27.12 25.94"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.13 27.17 25.96"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 854730308,
+   "state_build": {
+    "host_state_seconds": 0.244671,
+    "device_alloc_seconds": 0.00062,
+    "device_upload_seconds": 0.006152,
+    "device_seconds": 0.002909,
+    "device_download_seconds": 0.060314
+   }
+  }
+ ],
+ "usafa": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.12 27.22 25.98"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.42 27.37 26.05"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 3,
+    "max_reps": 10,
+    "budget_seconds": 0.2
+   },
+   "device_bytes_peak": 2937051026,
+   "state_build": {
+    "host_state_seconds": 0.645682,
+    "device_alloc_seconds": 0.001001,
+    "device_upload_seconds": 0.023613,
+    "device_seconds": 0.004358,
+    "device_download_seconds": 0.199479
+   }
+  }
+ ],
+ "a2864-99blp": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "28.14 28.17 26.78"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "28.35 28.21 26.82"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 3,
+    "max_reps": 10,
+    "budget_seconds": 0.2
+   },
+   "device_bytes_peak": 3486931150,
+   "state_build": {
+    "host_state_seconds": 1.149618,
+    "device_alloc_seconds": 0.000794,
+    "device_upload_seconds": 0.02413,
+    "device_seconds": 0.005045,
+    "device_download_seconds": 0.261206
+   }
+  }
+ ],
+ "neos-3740487-motru": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "28.32 28.21 26.82"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "26.55 27.81 26.72"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 3,
+    "max_reps": 10,
+    "budget_seconds": 0.2
+   },
+   "device_bytes_peak": 4866333316,
+   "state_build": {
+    "host_state_seconds": 2.208395,
+    "device_alloc_seconds": 0.001095,
+    "device_upload_seconds": 0.043379,
+    "device_seconds": 0.006746,
+    "device_download_seconds": 0.336467
+   }
+  }
+ ],
+ "square47": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "26.55 27.81 26.72"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "25.70 27.53 26.66"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 3,
+    "max_reps": 10,
+    "budget_seconds": 0.2
+   },
+   "device_bytes_peak": 4697738926,
+   "state_build": {
+    "host_state_seconds": 1.390927,
+    "device_alloc_seconds": 0.000742,
+    "device_upload_seconds": 0.032676,
+    "device_seconds": 0.005801,
+    "device_download_seconds": 0.341665
+   }
+  }
+ ],
+ "t11nonreg": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "25.49 27.45 26.64"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "24.85 27.11 26.55"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 3,
+    "max_reps": 10,
+    "budget_seconds": 0.2
+   },
+   "device_bytes_peak": 8352541826,
+   "state_build": {
+    "host_state_seconds": 2.881439,
+    "device_alloc_seconds": 0.001041,
+    "device_upload_seconds": 0.056749,
+    "device_seconds": 0.008394,
+    "device_download_seconds": 0.607887
+   }
+  }
+ ],
+ "neos-4332810-sesia": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "25.28 26.92 26.51"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "26.86 27.07 26.57"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 3,
+    "max_reps": 10,
+    "budget_seconds": 0.2
+   },
+   "device_bytes_peak": 10572177802,
+   "state_build": {
+    "host_state_seconds": 3.926585,
+    "device_alloc_seconds": 0.001189,
+    "device_upload_seconds": 0.1054,
+    "device_seconds": 0.012604,
+    "device_download_seconds": 0.817364
+   }
+  }
+ ],
+ "dlr2": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.10 27.96 26.98"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.24 28.41 27.18"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 3,
+    "max_reps": 10,
+    "budget_seconds": 0.2
+   },
+   "device_bytes_peak": 16751359268,
+   "state_build": {
+    "host_state_seconds": 4.840543,
+    "device_alloc_seconds": 0.001177,
+    "device_upload_seconds": 0.113245,
+    "device_seconds": 0.01713,
+    "device_download_seconds": 1.259893
+   }
+  }
+ ],
+ "hawaiiv10-130": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "35.34 30.29 27.95"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "38.65 32.64 28.99"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 3,
+    "max_reps": 10,
+    "budget_seconds": 0.2
+   },
+   "device_bytes_peak": 30994491284,
+   "state_build": {
+    "host_state_seconds": 7.393616,
+    "device_alloc_seconds": 0.00131,
+    "device_upload_seconds": 0.223992,
+    "device_seconds": 0.025411,
+    "device_download_seconds": 2.190488
+   }
+  }
+ ],
+ "neos-4535459-waipa": [
+  {
+   "pass": 1,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "36.71 32.85 29.19"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.61 31.40 29.05"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 3,
+    "max_reps": 10,
+    "budget_seconds": 0.2
+   },
+   "device_bytes_peak": 43352803398,
+   "state_build": {
+    "host_state_seconds": 9.772994,
+    "device_alloc_seconds": 0.001357,
+    "device_upload_seconds": 0.309484,
+    "device_seconds": 0.049473,
+    "device_download_seconds": 3.047485
+   }
+  }
+ ],
+ "special_small": [
+  {
+   "pass": 0,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.86 26.79 25.89"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "29.86 26.79 25.89"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 491122622,
+   "state_build": {
+    "host_state_seconds": 0.146222,
+    "device_alloc_seconds": 0.000691,
+    "device_upload_seconds": 0.003404,
+    "device_seconds": 0.00858,
+    "device_download_seconds": 0.036369
+   }
+  }
+ ],
+ "special": [
+  {
+   "pass": 0,
+   "begin": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.39 24.48 24.29"
+   },
+   "end": {
+    "hostname": "60e1dd75aaed",
+    "cpus": 224,
+    "cpu": "Intel(R) Xeon(R) Platinum 8480CL",
+    "load": "30.05 25.02 24.47"
+   },
+   "gpu": "NVIDIA H200, 143200 MiB, nvcc 12.9.86, CUB 200802",
+   "harness": {
+    "min_reps": 5,
+    "max_reps": 40,
+    "budget_seconds": 0.05
+   },
+   "device_bytes_peak": 8758314418,
+   "state_build": {
+    "host_state_seconds": 3.814749,
+    "device_alloc_seconds": 0.001059,
+    "device_upload_seconds": 0.061202,
+    "device_seconds": 0.008604,
+    "device_download_seconds": 0.62364
+   }
+  }
+ ]
+}
