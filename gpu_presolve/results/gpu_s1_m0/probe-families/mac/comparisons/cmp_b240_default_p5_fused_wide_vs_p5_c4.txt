@@ -20,7 +20,7 @@ stopped calls: base {'stopped_propagation': 1, 'stopped_doubleton': 2}, new {'st
 limited calls: base {'limited_parallel_rows': 4, 'limited_propagation': 2}, new {'limited_parallel_rows': 4, 'limited_propagation': 51}
 merges 351013 -> 350974, subtractions 8916 -> 8916
 saved_row_refused 0 -> 0
-engine seconds (one run, shared machine) 15.072 -> 16.899
+engine seconds (one run, shared machine) 12.015 -> 14.820
 counters base: {'rows_batch_rounds': 2426, 'rows_batch_visits': 19763060, 'propagation_batch_rounds': 2147, 'propagation_batch_visits': 16786207, 'tightening_steps': 1292, 'neighbour_comparisons': 433064, 'tightening_deferred': 157106}
 counters new: {'fused_waves': 3256, 'fused_family_steps': 10481, 'fused_most_waves': 2533, 'fused_cascades': 699, 'fused_budgets': 3494, 'rows_batch_visits': 21592740, 'propagation_batch_visits': 17789356, 'tightening_steps': 2981, 'neighbour_comparisons': 433025, 'tightening_deferred': 157268, 'propagation_batch_changed_source': 438326}
    differs: lectsched-5-obj [15585, 8874, 71848] -> [15646, 8896, 71980], rounds [3, 3], fixed point [True, True], status ['reduced', 'reduced']

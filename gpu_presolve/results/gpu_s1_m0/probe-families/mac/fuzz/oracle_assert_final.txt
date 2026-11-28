@@ -1,0 +1,35 @@
+== base (mode 0), seeds 3000000 + 30000 per profile: exit codes 0 0 0
+   plain: models 360000 mutated 0 reduced 164766 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 734889 propagation 168766 tightening 61817 doubleton 16251 parallel_rows 13038 dual_fixing 300218 simple_probing 0 singleton_cols 10650 dual_cols 0 parallel_cols 0
+   plain: crush results 172551 with_dual 98904 points 4251972 skipped 0 dual_findings 304349 second 40370 changed 0
+   singletons: models 360000 mutated 248387 reduced 164400 failures 0 reduced-outside-class 4 base-outside-class 52 | findings row_rules 614511 propagation 231946 tightening 83474 doubleton 19115 parallel_rows 11248 dual_fixing 394299 simple_probing 0 singleton_cols 21993 dual_cols 0 parallel_cols 0
+   singletons: crush results 172565 with_dual 111316 points 6136105 skipped 0 dual_findings 401341 second 39958 changed 0
+   columns: models 360000 mutated 0 reduced 175706 failures 0 reduced-outside-class 0 base-outside-class 6 | findings row_rules 653924 propagation 269669 tightening 93135 doubleton 20096 parallel_rows 10550 dual_fixing 459273 simple_probing 0 singleton_cols 40456 dual_cols 0 parallel_cols 0
+   columns: crush results 183618 with_dual 119325 points 6768253 skipped 0 dual_findings 468209 second 42199 changed 0
+== p1_leaders (mode 1), seeds 3000000 + 30000 per profile: exit codes 0 0 0
+   plain: models 360000 mutated 0 reduced 164736 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 734775 propagation 168697 tightening 61762 doubleton 16237 parallel_rows 12258 dual_fixing 300311 simple_probing 0 singleton_cols 10692 dual_cols 0 parallel_cols 0
+   plain: crush results 172549 with_dual 98929 points 4251852 skipped 0 dual_findings 304456 second 40367 changed 0
+   singletons: models 360000 mutated 248387 reduced 164370 failures 0 reduced-outside-class 4 base-outside-class 52 | findings row_rules 614388 propagation 231802 tightening 83428 doubleton 19100 parallel_rows 11019 dual_fixing 394352 simple_probing 0 singleton_cols 22062 dual_cols 0 parallel_cols 0
+   singletons: crush results 172563 with_dual 111333 points 6136073 skipped 0 dual_findings 401401 second 39965 changed 0
+   columns: models 360000 mutated 0 reduced 175675 failures 0 reduced-outside-class 0 base-outside-class 6 | findings row_rules 653910 propagation 269563 tightening 93126 doubleton 20088 parallel_rows 10114 dual_fixing 459330 simple_probing 0 singleton_cols 40490 dual_cols 0 parallel_cols 0
+   columns: crush results 183615 with_dual 119341 points 6768101 skipped 0 dual_findings 468266 second 42220 changed 0
+== p1_keep_larger (mode 16385), seeds 3000000 + 30000 per profile: exit codes 0 0 0
+   plain: models 360000 mutated 0 reduced 164739 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 734777 propagation 168700 tightening 61798 doubleton 16237 parallel_rows 12258 dual_fixing 300315 simple_probing 0 singleton_cols 10692 dual_cols 0 parallel_cols 0
+   plain: crush results 172549 with_dual 98931 points 4251852 skipped 0 dual_findings 304460 second 40367 changed 0
+   singletons: models 360000 mutated 248387 reduced 164367 failures 0 reduced-outside-class 4 base-outside-class 52 | findings row_rules 614402 propagation 231779 tightening 83456 doubleton 19100 parallel_rows 11064 dual_fixing 394359 simple_probing 0 singleton_cols 22074 dual_cols 0 parallel_cols 0
+   singletons: crush results 172563 with_dual 111333 points 6136073 skipped 0 dual_findings 401408 second 39963 changed 0
+   columns: models 360000 mutated 0 reduced 175671 failures 0 reduced-outside-class 0 base-outside-class 6 | findings row_rules 653936 propagation 269549 tightening 93142 doubleton 20090 parallel_rows 10154 dual_fixing 459347 simple_probing 0 singleton_cols 40492 dual_cols 0 parallel_cols 0
+   columns: crush results 183615 with_dual 119341 points 6768101 skipped 0 dual_findings 468284 second 42220 changed 0
+== all4 (mode 15), seeds 3000000 + 30000 per profile: exit codes 0 0 0
+   plain: models 360000 mutated 0 reduced 164696 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 733573 propagation 167464 tightening 68854 doubleton 16738 parallel_rows 12229 dual_fixing 300062 simple_probing 0 singleton_cols 10684 dual_cols 0 parallel_cols 0
+   plain: crush results 172548 with_dual 98940 points 4251814 skipped 0 dual_findings 304243 second 40105 changed 0
+   singletons: models 360000 mutated 248387 reduced 164375 failures 0 reduced-outside-class 4 base-outside-class 52 | findings row_rules 612801 propagation 230105 tightening 91278 doubleton 19658 parallel_rows 10982 dual_fixing 393674 simple_probing 0 singleton_cols 22460 dual_cols 0 parallel_cols 0
+   singletons: crush results 172559 with_dual 111365 points 6135803 skipped 0 dual_findings 400922 second 39767 changed 0
+   columns: models 360000 mutated 0 reduced 175677 failures 0 reduced-outside-class 0 base-outside-class 6 | findings row_rules 651715 propagation 267339 tightening 100230 doubleton 20600 parallel_rows 10076 dual_fixing 458674 simple_probing 0 singleton_cols 42238 dual_cols 0 parallel_cols 0
+   columns: crush results 183616 with_dual 119389 points 6768349 skipped 0 dual_findings 467830 second 42095 changed 0
+== all_batch (mode 239), seeds 3000000 + 30000 per profile: exit codes 0 0 0
+   plain: models 360000 mutated 0 reduced 163841 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 551419 propagation 133500 tightening 60083 doubleton 15794 parallel_rows 12195 dual_fixing 296047 simple_probing 0 singleton_cols 10533 dual_cols 0 parallel_cols 0
+   plain: crush results 172555 with_dual 98896 points 4252388 skipped 0 dual_findings 300217 second 39506 changed 0
+   singletons: models 360000 mutated 248387 reduced 164074 failures 0 reduced-outside-class 4 base-outside-class 52 | findings row_rules 487335 propagation 188603 tightening 82056 doubleton 18645 parallel_rows 10934 dual_fixing 388789 simple_probing 0 singleton_cols 21932 dual_cols 0 parallel_cols 0
+   singletons: crush results 172568 with_dual 111321 points 6136201 skipped 0 dual_findings 395898 second 39516 changed 0
+   columns: models 360000 mutated 0 reduced 175329 failures 0 reduced-outside-class 0 base-outside-class 6 | findings row_rules 527133 propagation 227292 tightening 91967 doubleton 19638 parallel_rows 10033 dual_fixing 452685 simple_probing 0 singleton_cols 40988 dual_cols 0 parallel_cols 0
+   columns: crush results 183652 with_dual 119328 points 6770913 skipped 0 dual_findings 461695 second 41725 changed 0

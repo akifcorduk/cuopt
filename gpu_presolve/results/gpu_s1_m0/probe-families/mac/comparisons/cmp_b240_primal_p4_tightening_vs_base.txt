@@ -19,7 +19,7 @@ stopped calls: base {'stopped_tightening': 16, 'stopped_propagation': 2, 'stoppe
 limited calls: base {'limited_parallel_rows': 5, 'limited_propagation': 1}, new {'limited_parallel_rows': 5, 'limited_propagation': 1}
 merges 352085 -> 352085, subtractions 8924 -> 8924
 saved_row_refused 0 -> 0
-engine seconds (one run, shared machine) 13.830 -> 13.866
+engine seconds (one run, shared machine) 11.780 -> 12.495
 counters base: {'tightening_steps': 688, 'neighbour_comparisons': 434381}
 counters new: {'tightening_steps': 699, 'neighbour_comparisons': 434381, 'tightening_deferred': 157191}
    differs: neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds [1, 2], fixed point [False, True], status ['unchanged', 'reduced']

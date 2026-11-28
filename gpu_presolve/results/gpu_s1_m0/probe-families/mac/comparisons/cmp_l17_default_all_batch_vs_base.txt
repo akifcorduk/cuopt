@@ -20,6 +20,6 @@ stopped calls: base {'stopped_tightening': 2}, new none
 limited calls: base none, new none
 merges 90757 -> 90737, subtractions 564 -> 564
 saved_row_refused 0 -> 0
-engine seconds (one run, shared machine) 0.804 -> 1.094
+engine seconds (one run, shared machine) 0.767 -> 0.808
 counters base: {'tightening_steps': 419, 'neighbour_comparisons': 91523}
 counters new: {'rows_batch_rounds': 1122, 'rows_batch_visits': 2584812, 'propagation_batch_rounds': 722, 'propagation_batch_visits': 1969779, 'tightening_steps': 422, 'tightening_deferred': 4569, 'leaders_buckets': 67613, 'leaders_rounds': 67613, 'leaders_comparisons': 91410, 'leaders_classes': 67613, 'leaders_class_rows': 159023, 'leaders_merge_classes': 66949, 'leaders_merges': 90737, 'alias_batches': 36, 'alias_maps': 46350, 'alias_cells': 102509, 'alias_maps_substituted': 46350, 'alias_rows_rewritten': 27637, 'alias_rows_out_of_order': 3837, 'singleton_steps_a': 46, 'singleton_row_units': 909821, 'singleton_steps_b': 46, 'leaders_subtractions': 564, 'singleton_cost_cells': 11315, 'alias_cells_folded': 59, 'alias_cells_cancelled': 7, 'alias_shifts_folded': 52, 'singleton_forcing_candidates': 4}

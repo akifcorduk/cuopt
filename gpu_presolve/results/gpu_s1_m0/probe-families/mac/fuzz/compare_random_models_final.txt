@@ -1,0 +1,12 @@
+== p1_leaders: mode 0 (a) against mode 1 (b), seeds 1000000 + 100000 per profile
+   plain: compare modes 0 1 models 1200000 status_differs 310 hash_differs 200 larger 7 smaller 180 | rows 138924 138691 cols 380661 380639 nnz 272651 271848
+   singletons: compare modes 0 1 models 1200000 status_differs 305 hash_differs 404 larger 33 smaller 342 | rows 204988 204635 cols 613977 613901 nnz 549885 548661
+   columns: compare modes 0 1 models 1200000 status_differs 194 hash_differs 335 larger 27 smaller 278 | rows 234781 234479 cols 742005 741930 nnz 669045 668027
+== p1_keep_larger: mode 0 (a) against mode 16385 (b), seeds 1000000 + 100000 per profile
+   plain: compare modes 0 16385 models 1200000 status_differs 319 hash_differs 975 larger 10 smaller 180 | rows 138916 138685 cols 380640 380618 nnz 272624 271830
+   singletons: compare modes 0 16385 models 1200000 status_differs 335 hash_differs 912 larger 33 smaller 357 | rows 204932 204563 cols 613882 613797 nnz 549714 548409
+   columns: compare modes 0 16385 models 1200000 status_differs 210 hash_differs 874 larger 28 smaller 293 | rows 234744 234426 cols 741909 741810 nnz 668872 667759
+== all4: mode 0 (a) against mode 15 (b), seeds 1000000 + 100000 per profile
+   plain: compare modes 0 15 models 1200000 status_differs 939 hash_differs 662 larger 54 smaller 236 | rows 137264 137018 cols 379112 379048 nnz 268570 267719
+   singletons: compare modes 0 15 models 1200000 status_differs 1036 hash_differs 1266 larger 189 smaller 580 | rows 203336 202847 cols 611512 611339 nnz 545149 543577
+   columns: compare modes 0 15 models 1200000 status_differs 1221 hash_differs 1559 larger 276 smaller 858 | rows 233125 232369 cols 738636 738170 nnz 664144 661704

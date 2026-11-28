@@ -1,0 +1,25 @@
+== p2_alias (mode 2) against p2_alias_keeporder, l17, default
+instances 17 (with a reduced model on both sides 17), errors 0, on one side only 0
+status differs: none
+hash differs on 0
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 1270218 -> 1270218, cols 772093 -> 772093, nnz 6394602 -> 6394602
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 57 -> 57 (0 instances differ)
+fixed point: both 17, neither 0, base only none, new only none
+work 180354523 -> 180354063 (1.0000)
+   row_rules       calls 411 -> 411, work 20983483 -> 20983483 (1.0000), findings 127148 -> 127148, records 0 -> 0
+   propagation     calls 408 -> 408, work 24611919 -> 24611812 (1.0000), findings 548797 -> 548797, records 1541590 -> 1541590
+   tightening      calls 395 -> 395, work 49799557 -> 49799360 (1.0000), findings 232852 -> 232852, records 0 -> 0
+   doubleton       calls 36 -> 36, work 12316484 -> 12316484 (1.0000), findings 46350 -> 46350, records 0 -> 0
+   parallel_rows   calls 39 -> 39, work 49736018 -> 49735862 (1.0000), findings 91321 -> 91321, records 0 -> 0
+   dual_fixing     calls 398 -> 398, work 8142831 -> 8142831 (1.0000), findings 21067 -> 21067, records 0 -> 0
+   singleton_cols  calls 35 -> 35, work 14764231 -> 14764231 (1.0000), findings 493 -> 493, records 0 -> 0
+stopped calls: base {'stopped_tightening': 2}, new {'stopped_tightening': 2}
+limited calls: base none, new none
+merges 90757 -> 90757, subtractions 564 -> 564
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 0.781 -> 0.789
+counters base: {'tightening_steps': 419, 'neighbour_comparisons': 91523, 'alias_batches': 36, 'alias_maps': 46350, 'alias_cells': 102509, 'alias_maps_substituted': 46350, 'alias_cells_folded': 59, 'alias_cells_cancelled': 7, 'alias_shifts_folded': 52}
+counters new: {'tightening_steps': 419, 'neighbour_comparisons': 91523, 'alias_batches': 36, 'alias_maps': 46350, 'alias_cells': 102509, 'alias_maps_substituted': 46350, 'alias_rows_rewritten': 27637, 'alias_rows_out_of_order': 3837, 'alias_cells_folded': 59, 'alias_cells_cancelled': 7, 'alias_shifts_folded': 52}

@@ -1,0 +1,6 @@
+Random models of tools/gprs_fuzz.cpp, Mac. Every file names its seeds and probe modes.
+oracle_release.txt, oracle_assert.txt, compare_random_models.txt: the first pass, built from
+  the sources of commit 9e2c503f3 (oracle_assert.txt and the comparison: 77ee5e608).
+oracle_release_final.txt, oracle_assert_final.txt, compare_random_models_final.txt: the modes
+  whose code changed afterwards (the kept row of a class in the leader form of the parallel
+  rows, the switch leaders_keep_larger), built from the final sources.

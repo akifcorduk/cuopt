@@ -1,0 +1,24 @@
+== p2_alias (mode 2) against p2_alias_keeporder, l17, primal
+instances 17 (with a reduced model on both sides 17), errors 0, on one side only 0
+status differs: none
+hash differs on 0
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 1279311 -> 1279311, cols 793585 -> 793585, nnz 6806272 -> 6806272
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 52 -> 52 (0 instances differ)
+fixed point: both 17, neither 0, base only none, new only none
+work 167219156 -> 167218696 (1.0000)
+   row_rules       calls 61 -> 61, work 20898665 -> 20898665 (1.0000), findings 115289 -> 115289, records 0 -> 0
+   propagation     calls 58 -> 58, work 24629629 -> 24629522 (1.0000), findings 553160 -> 553160, records 1543210 -> 1543210
+   tightening      calls 43 -> 43, work 43591420 -> 43591223 (1.0000), findings 231398 -> 231398, records 0 -> 0
+   doubleton       calls 32 -> 32, work 12394771 -> 12394771 (1.0000), findings 46350 -> 46350, records 0 -> 0
+   parallel_rows   calls 36 -> 36, work 50830029 -> 50829873 (1.0000), findings 91345 -> 91345, records 0 -> 0
+   singleton_cols  calls 31 -> 31, work 14874642 -> 14874642 (1.0000), findings 66 -> 66, records 0 -> 0
+stopped calls: base {'stopped_tightening': 2}, new {'stopped_tightening': 2}
+limited calls: base none, new none
+merges 90781 -> 90781, subtractions 564 -> 564
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 0.763 -> 0.747
+counters base: {'tightening_steps': 62, 'neighbour_comparisons': 91407, 'alias_batches': 32, 'alias_maps': 46350, 'alias_cells': 103049, 'alias_maps_substituted': 46350, 'alias_cells_folded': 59, 'alias_cells_cancelled': 7, 'alias_shifts_folded': 52}
+counters new: {'tightening_steps': 62, 'neighbour_comparisons': 91407, 'alias_batches': 32, 'alias_maps': 46350, 'alias_cells': 103049, 'alias_maps_substituted': 46350, 'alias_rows_rewritten': 28177, 'alias_rows_out_of_order': 3837, 'alias_cells_folded': 59, 'alias_cells_cancelled': 7, 'alias_shifts_folded': 52}

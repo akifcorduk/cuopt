@@ -19,6 +19,6 @@ stopped calls: base {'stopped_tightening': 4}, new {'stopped_tightening': 4}
 limited calls: base none, new none
 merges 90806 -> 90806, subtractions 564 -> 564
 saved_row_refused 0 -> 0
-engine seconds (one run, shared machine) 0.900 -> 0.896
+engine seconds (one run, shared machine) 0.914 -> 0.815
 counters base: {'fused_waves': 284, 'fused_family_steps': 849, 'fused_most_waves': 241, 'fused_cascades': 54, 'fused_budgets': 114, 'rows_batch_visits': 2595347, 'propagation_batch_visits': 1986342, 'tightening_steps': 283, 'tightening_deferred': 4567, 'propagation_batch_changed_source': 27056, 'neighbour_comparisons': 91432}
 counters new: {'fused_waves': 284, 'fused_family_steps': 849, 'fused_most_waves': 241, 'fused_cascades': 54, 'fused_budgets': 114, 'rows_batch_visits': 2595347, 'propagation_batch_visits': 1986342, 'tightening_steps': 283, 'tightening_deferred': 4567, 'propagation_batch_changed_source': 27056, 'neighbour_comparisons': 91432}

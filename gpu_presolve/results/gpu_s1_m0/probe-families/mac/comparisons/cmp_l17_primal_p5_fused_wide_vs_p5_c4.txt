@@ -19,7 +19,7 @@ stopped calls: base none, new none
 limited calls: base none, new none
 merges 90781 -> 90781, subtractions 564 -> 564
 saved_row_refused 0 -> 0
-engine seconds (one run, shared machine) 1.057 -> 1.011
+engine seconds (one run, shared machine) 0.804 -> 1.007
 counters base: {'rows_batch_rounds': 104, 'rows_batch_visits': 2576428, 'propagation_batch_rounds': 269, 'propagation_batch_visits': 1976010, 'tightening_steps': 64, 'tightening_deferred': 4567, 'neighbour_comparisons': 91407}
 counters new: {'fused_waves': 290, 'fused_family_steps': 867, 'fused_most_waves': 248, 'fused_cascades': 51, 'fused_budgets': 114, 'rows_batch_visits': 2595685, 'propagation_batch_visits': 1986655, 'tightening_steps': 289, 'tightening_deferred': 4567, 'propagation_batch_changed_source': 27056, 'neighbour_comparisons': 91407}
    differs: rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']

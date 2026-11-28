@@ -20,6 +20,6 @@ stopped calls: base {'stopped_tightening': 2}, new {'stopped_tightening': 2}
 limited calls: base none, new none
 merges 90757 -> 90757, subtractions 564 -> 564
 saved_row_refused 0 -> 0
-engine seconds (one run, shared machine) 0.804 -> 1.081
+engine seconds (one run, shared machine) 0.767 -> 0.828
 counters base: {'tightening_steps': 419, 'neighbour_comparisons': 91523}
 counters new: {'rows_batch_rounds': 1120, 'rows_batch_visits': 2584768, 'propagation_batch_rounds': 721, 'propagation_batch_visits': 1969779, 'tightening_steps': 419, 'neighbour_comparisons': 91523}

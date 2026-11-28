@@ -61,6 +61,7 @@
 #include "../check/structure_check.hpp"
 #include "../tests/oracle.hpp"
 
+#include <gprs/io.hpp>
 #include <gprs/probe.hpp>
 
 #include <cmath>
@@ -514,6 +515,15 @@ int main(int argc, char** argv)
         case_t d = add_singletons(c, seed, profile.options);
         mutated += d.model.ncols != c.model.ncols;
         c = d;
+      }
+      // Probe (probe.hpp): GPRS_FUZZ_DUMP=<directory> writes the model of every seed as a dump
+      // (<profile>_<seed>.csr), for gprs_presolve and gprs_strength.
+      if (const char* directory = std::getenv("GPRS_FUZZ_DUMP")) {
+        std::string error;
+        std::string name = std::string(profile.name) + "_" + std::to_string(seed) + ".csr";
+        if (!write_csr_dump(std::string(directory) + "/" + name, c.model, error)) {
+          std::fprintf(stderr, "%s\n", error.c_str());
+        }
       }
       options_t options = variant(seed);
       if (off >= 0) { options.enabled[off] = false; }

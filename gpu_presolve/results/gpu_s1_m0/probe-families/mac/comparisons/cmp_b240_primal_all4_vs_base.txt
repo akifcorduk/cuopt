@@ -19,7 +19,7 @@ stopped calls: base {'stopped_tightening': 16, 'stopped_propagation': 2, 'stoppe
 limited calls: base {'limited_parallel_rows': 5, 'limited_propagation': 1}, new {'limited_propagation': 1}
 merges 352085 -> 352084, subtractions 8924 -> 8907
 saved_row_refused 0 -> 0
-engine seconds (one run, shared machine) 13.830 -> 13.835
+engine seconds (one run, shared machine) 11.780 -> 9.937
 counters base: {'tightening_steps': 688, 'neighbour_comparisons': 434381}
 counters new: {'tightening_steps': 698, 'alias_batches': 409, 'singleton_steps_a': 534, 'singleton_row_units': 4142693, 'leaders_buckets': 361753, 'leaders_rounds': 361753, 'leaders_comparisons': 398819, 'leaders_classes': 361753, 'leaders_class_rows': 760559, 'leaders_merge_classes': 315909, 'leaders_merges': 352084, 'alias_maps': 485805, 'alias_cells': 1645094, 'alias_maps_substituted': 485805, 'alias_rows_rewritten': 644567, 'alias_rows_out_of_order': 182426, 'tightening_deferred': 157192, 'alias_shifts_folded': 9187, 'leaders_subtractions': 8907, 'alias_cells_folded': 70759, 'alias_costs_folded': 5355, 'alias_cells_cancelled': 58140, 'singleton_cost_cells': 164838, 'leaders_subtraction_losers': 447, 'singleton_hidden': 5554, 'singleton_cost_cells_multi': 5821, 'leaders_comparisons_extra': 13, 'leaders_merge_crossings': 2, 'leaders_merges_cut': 2, 'leaders_keeper_other_by_repair': 1235, 'leaders_keeper_other_by_repair_rows': 2493, 'leaders_keeper_by_repair_not_leader': 1235, 'leaders_keeper_not_leader': 4, 'singleton_cost_fold_differs': 1176}
    differs: atlanta-ip [19699, 47029, 241055] -> [19699, 47029, 241055], rounds [6, 6], fixed point [True, True], status ['reduced', 'reduced']

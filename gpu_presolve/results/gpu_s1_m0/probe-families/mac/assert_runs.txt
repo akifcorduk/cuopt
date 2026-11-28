@@ -1,33 +1,43 @@
-Build with assertions (GPRS_ASSERT), every probe mode on the 240 and the 17 local dumps, default and primal-only (Mac): one line per run.
-b240_default_p2_alias.jsonl: 240 instances, 0 errors
-b240_primal_p2_alias.jsonl: 240 instances, 0 errors
-l17_default_p2_alias.jsonl: 17 instances, 0 errors
-l17_primal_p2_alias.jsonl: 17 instances, 0 errors
-b240_default_all4.jsonl: 240 instances, 0 errors
-b240_primal_all4.jsonl: 240 instances, 0 errors
-l17_default_all4.jsonl: 17 instances, 0 errors
-l17_primal_all4.jsonl: 17 instances, 0 errors
-b240_default_all_batch.jsonl: 240 instances, 0 errors
-b240_primal_all_batch.jsonl: 240 instances, 0 errors
-l17_default_all_batch.jsonl: 17 instances, 0 errors
-l17_primal_all_batch.jsonl: 17 instances, 0 errors
-b240_default_p1_leaders.jsonl: 240 instances, 0 errors
-b240_primal_p1_leaders.jsonl: 240 instances, 0 errors
-l17_default_p1_leaders.jsonl: 17 instances, 0 errors
-l17_primal_p1_leaders.jsonl: 17 instances, 0 errors
-b240_default_p5_fused.jsonl: 240 instances, 0 errors
-b240_primal_p5_fused.jsonl: 240 instances, 0 errors
-l17_default_p5_fused.jsonl: 17 instances, 0 errors
-l17_primal_p5_fused.jsonl: 17 instances, 0 errors
-b240_default_p3_singleton.jsonl: 240 instances, 0 errors
-b240_primal_p3_singleton.jsonl: 240 instances, 0 errors
-l17_default_p3_singleton.jsonl: 17 instances, 0 errors
-l17_primal_p3_singleton.jsonl: 17 instances, 0 errors
-b240_default_p5_c4.jsonl: 240 instances, 0 errors
-b240_primal_p5_c4.jsonl: 240 instances, 0 errors
-l17_default_p5_c4.jsonl: 17 instances, 0 errors
-l17_primal_p5_c4.jsonl: 17 instances, 0 errors
-b240_default_p4_tightening.jsonl: 240 instances, 0 errors
-b240_primal_p4_tightening.jsonl: 240 instances, 0 errors
-l17_default_p4_tightening.jsonl: 17 instances, 0 errors
-l17_primal_p4_tightening.jsonl: 17 instances, 0 errors
+Build with assertions (GPRS_ASSERT) on the 240 and the 17 local dumps, default and primal-only (Mac): one line per run.
+Final sources:
+  b240_default_all4.jsonl: 240 instances, 0 errors
+  b240_primal_all4.jsonl: 240 instances, 0 errors
+  l17_default_all4.jsonl: 17 instances, 0 errors
+  l17_primal_all4.jsonl: 17 instances, 0 errors
+  b240_default_all_batch.jsonl: 240 instances, 0 errors
+  b240_primal_all_batch.jsonl: 240 instances, 0 errors
+  l17_default_all_batch.jsonl: 17 instances, 0 errors
+  l17_primal_all_batch.jsonl: 17 instances, 0 errors
+  b240_default_p1_keep_larger.jsonl: 240 instances, 0 errors
+  b240_primal_p1_keep_larger.jsonl: 240 instances, 0 errors
+  l17_default_p1_keep_larger.jsonl: 17 instances, 0 errors
+  l17_primal_p1_keep_larger.jsonl: 17 instances, 0 errors
+  b240_default_p1_leaders.jsonl: 240 instances, 0 errors
+  b240_primal_p1_leaders.jsonl: 240 instances, 0 errors
+  l17_default_p1_leaders.jsonl: 17 instances, 0 errors
+  l17_primal_p1_leaders.jsonl: 17 instances, 0 errors
+  b240_default_p5_fused_dual.jsonl: 240 instances, 0 errors
+  b240_primal_p5_fused_dual.jsonl: 240 instances, 0 errors
+  l17_default_p5_fused_dual.jsonl: 17 instances, 0 errors
+  l17_primal_p5_fused_dual.jsonl: 17 instances, 0 errors
+Sources of commit 9e2c503f3 (the code of these modes did not change afterwards):
+  b240_default_p2_alias.jsonl: 240 instances, 0 errors
+  b240_primal_p2_alias.jsonl: 240 instances, 0 errors
+  l17_default_p2_alias.jsonl: 17 instances, 0 errors
+  l17_primal_p2_alias.jsonl: 17 instances, 0 errors
+  b240_default_p3_singleton.jsonl: 240 instances, 0 errors
+  b240_primal_p3_singleton.jsonl: 240 instances, 0 errors
+  l17_default_p3_singleton.jsonl: 17 instances, 0 errors
+  l17_primal_p3_singleton.jsonl: 17 instances, 0 errors
+  b240_default_p4_tightening.jsonl: 240 instances, 0 errors
+  b240_primal_p4_tightening.jsonl: 240 instances, 0 errors
+  l17_default_p4_tightening.jsonl: 17 instances, 0 errors
+  l17_primal_p4_tightening.jsonl: 17 instances, 0 errors
+  b240_default_p5_c4.jsonl: 240 instances, 0 errors
+  b240_primal_p5_c4.jsonl: 240 instances, 0 errors
+  l17_default_p5_c4.jsonl: 17 instances, 0 errors
+  l17_primal_p5_c4.jsonl: 17 instances, 0 errors
+  b240_default_p5_fused.jsonl: 240 instances, 0 errors
+  b240_primal_p5_fused.jsonl: 240 instances, 0 errors
+  l17_default_p5_fused.jsonl: 17 instances, 0 errors
+  l17_primal_p5_fused.jsonl: 17 instances, 0 errors

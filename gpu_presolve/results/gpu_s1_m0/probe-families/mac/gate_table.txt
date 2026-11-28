@@ -3,10 +3,12 @@ probe against base                    n  hash  geomean rows cols nnz          la
 all4 / base                         240    11  1.000000 1.000000 1.000000   1.00000      0     0     0   707>704  234 -0 +5    0.9461  passes
 all_batch / base                    240    16  0.999989 1.000000 0.999991   1.00000      0     0     2   707>702  234 -0 +5    0.9741  passes
 batch_rp / base                     240     6  0.999989 1.000000 0.999991   1.00000      0     0     2   707>705  234 -0 +0    1.0279  passes
+p1_keep_larger / base               240     2  1.000000 1.000000 1.000000   1.00000      0     0     0   707>706  234 -0 +3    0.8983  passes
 p1_leaders_rewrite / base           240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   707>706  234 -0 +3    0.8983  passes
 p1_leaders / base                   240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   707>706  234 -0 +3    0.8983  passes
 p2_alias_keeporder / base           240     8  1.000000 1.000000 1.000000   1.00000      0     0     0   707>707  234 -0 +0    0.9998  passes
 p2_alias / base                     240     8  1.000000 1.000000 1.000000   1.00000      0     0     0   707>707  234 -0 +0    0.9996  passes
+p2_alias / p2_alias_keeporder       240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   707>707  234 -0 +0    0.9998  passes
 p3_singleton / base                 240     2  1.000000 1.000000 1.000000   1.00000      0     0     0   707>707  234 -0 +0    1.0000  passes
 p4_tightening_rowbudget / base      240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   707>707  234 -0 +0    0.9988  passes
 p4_tightening / base                240     1  1.000000 1.000000 1.000000   1.00000      0     0     0   707>705  234 -0 +2    1.0479  passes
@@ -22,10 +24,12 @@ probe against base                    n  hash  geomean rows cols nnz          la
 all4 / base                         240    10  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +6    0.9424  passes
 all_batch / base                    240    16  0.999989 1.000000 0.999991   1.00000      0     0     1   682>680  233 -0 +6    0.9732  passes
 batch_rp / base                     240     6  0.999989 1.000000 0.999991   1.00000      0     0     1   682>680  233 -0 +0    1.0308  passes
+p1_keep_larger / base               240     2  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +4    0.8912  passes
 p1_leaders_rewrite / base           240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +4    0.8912  passes
 p1_leaders / base                   240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +4    0.8912  passes
 p2_alias_keeporder / base           240     8  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +0    0.9999  passes
 p2_alias / base                     240     8  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +0    0.9997  passes
+p2_alias / p2_alias_keeporder       240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +0    0.9998  passes
 p3_singleton / base                 240     1  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +0    0.9999  passes
 p4_tightening_rowbudget / base      240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +0    0.9988  passes
 p4_tightening / base                240     1  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +2    1.0516  passes
@@ -41,10 +45,12 @@ probe against base                    n  hash  geomean rows cols nnz          la
 all4 / base                          17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    0.8986  passes
 all_batch / base                     17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    0.8991  passes
 batch_rp / base                      17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0005  passes
+p1_keep_larger / base                17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    0.8989  passes
 p1_leaders_rewrite / base            17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    0.8989  passes
 p1_leaders / base                    17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    0.8989  passes
 p2_alias_keeporder / base            17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0000  passes
 p2_alias / base                      17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0000  passes
+p2_alias / p2_alias_keeporder        17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0000  passes
 p3_singleton / base                  17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0000  passes
 p4_tightening_rowbudget / base       17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0003  passes
 p4_tightening / base                 17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    0.9992  passes
@@ -60,10 +66,12 @@ probe against base                    n  hash  geomean rows cols nnz          la
 all4 / base                          17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    0.8891  passes
 all_batch / base                     17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    0.8897  passes
 batch_rp / base                      17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0005  passes
+p1_keep_larger / base                17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    0.8886  passes
 p1_leaders_rewrite / base            17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    0.8886  passes
 p1_leaders / base                    17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    0.8886  passes
 p2_alias_keeporder / base            17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0000  passes
 p2_alias / base                      17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0000  passes
+p2_alias / p2_alias_keeporder        17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0000  passes
 p3_singleton / base                  17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0000  passes
 p4_tightening_rowbudget / base       17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0003  passes
 p4_tightening / base                 17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0005  passes
@@ -119,6 +127,11 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    satellites2-40 [20247, 34706, 281755] -> [20247, 34706, 281755], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
    satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
    supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 15 (largest 0.000194)
+-- b240, default: p1_keep_larger against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_propagation': 1}
+   fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension']
+   momentum1 [24254, 3597, 62041] -> [24254, 3597, 62041], rounds 5 -> 5. structure: rows_only_a 1220; rows_only_b 1220
+   rocII-5-11 [12860, 5282, 134280] -> [12860, 5282, 134280], rounds 8 -> 8. structure: rows_only_a 6; rows_only_b 6
 -- b240, default: p1_leaders_rewrite against base
    stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_propagation': 1}
    fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension']
@@ -145,6 +158,8 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds 3 -> 3. rounding: cost rounding 205 (largest 1.9e-16)
    rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds 3 -> 3. rounding: cost rounding 448 (largest 1.8e-16)
    rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds 5 -> 5. scaled: rows_scaled 9; row_lower rounding 4 (largest 1.5e-16); scaled_row_lower rounding 9 (largest 4.4e-16)
+-- b240, default: p2_alias against p2_alias_keeporder
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 1}
 -- b240, default: p3_singleton against base
    stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 1}
    supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. mixed: col_upper base tighter 2, new tighter 6 (largest 0.000279)
@@ -256,6 +271,11 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    satellites2-40 [20247, 34738, 281788] -> [20247, 34738, 281788], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
    satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
    supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 11 (largest 0.000279)
+-- b240, primal: p1_keep_larger against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_propagation': 1}
+   fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension', 'lectsched-5-obj']
+   momentum1 [24277, 3620, 62087] -> [24277, 3620, 62087], rounds 5 -> 5. structure: rows_only_a 1220; rows_only_b 1220
+   rocII-5-11 [12936, 5326, 134432] -> [12936, 5326, 134432], rounds 8 -> 8. structure: rows_only_a 6; rows_only_b 6
 -- b240, primal: p1_leaders_rewrite against base
    stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_propagation': 1}
    fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension', 'lectsched-5-obj']
@@ -282,6 +302,8 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds 3 -> 3. rounding: cost rounding 205 (largest 1.9e-16)
    rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds 3 -> 3. rounding: cost rounding 448 (largest 1.8e-16)
    rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds 5 -> 5. scaled: rows_scaled 9; row_lower rounding 4 (largest 1.5e-16); scaled_row_lower rounding 9 (largest 4.4e-16)
+-- b240, primal: p2_alias against p2_alias_keeporder
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 1}
 -- b240, primal: p3_singleton against base
    stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 1}
    supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds 4 -> 4. rounding: cost rounding 1176 (largest 4.4e-16)
@@ -356,6 +378,8 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
 -- l17, default: batch_rp against base
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, default: p1_keep_larger against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
 -- l17, default: p1_leaders_rewrite against base
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
 -- l17, default: p1_leaders against base
@@ -363,6 +387,8 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
 -- l17, default: p2_alias_keeporder against base
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
 -- l17, default: p2_alias against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, default: p2_alias against p2_alias_keeporder
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
 -- l17, default: p3_singleton against base
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
@@ -398,6 +424,8 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
 -- l17, primal: batch_rp against base
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, primal: p1_keep_larger against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
 -- l17, primal: p1_leaders_rewrite against base
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
 -- l17, primal: p1_leaders against base
@@ -405,6 +433,8 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
 -- l17, primal: p2_alias_keeporder against base
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
 -- l17, primal: p2_alias against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, primal: p2_alias against p2_alias_keeporder
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
 -- l17, primal: p3_singleton against base
    stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none

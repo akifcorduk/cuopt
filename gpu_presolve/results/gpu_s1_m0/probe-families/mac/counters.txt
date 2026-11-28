@@ -100,6 +100,28 @@
    stopped_propagation                              1 on   1 instances; most: neos-1122047 1
    stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
    tightening_steps                              1280 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, p1_keep_larger (errors 0)
+   leaders_buckets                             361094 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_class_rows                          758924 on 116 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
+   leaders_classes                             361094 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_comparisons                         399104 on 116 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, savsched1 30819
+   leaders_comparisons_extra                     1274 on   4 instances; most: momentum1 1223, rocII-5-11 39, icir97_tension 9
+   leaders_keeper_by_repair_not_leader           1237 on   2 instances; most: momentum1 1223, rocII-5-11 14
+   leaders_keeper_not_leader                     1242 on   3 instances; most: momentum1 1223, rocII-5-11 16, co-100 3
+   leaders_keeper_other_by_repair                1237 on   2 instances; most: momentum1 1223, rocII-5-11 14
+   leaders_keeper_other_by_repair_rows           2497 on   2 instances; most: momentum1 2446, rocII-5-11 51
+   leaders_merge_classes                       315123 on 104 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, neos-5093327-huahum 24706
+   leaders_merge_crossings                          2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_merges                              351050 on 104 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, neos-5093327-huahum 24706
+   leaders_merges_cut                               2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_rounds                              361094 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_subtraction_losers                     445 on   3 instances; most: cryptanalysiskb128n5obj16 204, cryptanalysiskb128n5obj14 204, icir97_tension 37
+   leaders_subtractions                          8897 on  16 instances; most: highschool1-aigio 7344, brazil3 550, cryptanalysiskb128n5obj16 408
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                              1276 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
 == b240, default, p1_leaders (errors 0)
    leaders_buckets                             361094 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
    leaders_class_rows                          758924 on 116 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
@@ -368,6 +390,28 @@
    stopped_propagation                              1 on   1 instances; most: neos-1122047 1
    stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
    tightening_steps                               689 on 240 instances; most: beasleyC3 14, snp-02-004-104 13, neos-3656078-kumeu 13
+== b240, primal, p1_keep_larger (errors 0)
+   leaders_buckets                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_class_rows                          760559 on 115 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
+   leaders_classes                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_comparisons                         400077 on 115 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, savsched1 30819
+   leaders_comparisons_extra                     1271 on   3 instances; most: momentum1 1223, rocII-5-11 39, icir97_tension 9
+   leaders_keeper_by_repair_not_leader           1237 on   2 instances; most: momentum1 1223, rocII-5-11 14
+   leaders_keeper_not_leader                     1239 on   2 instances; most: momentum1 1223, rocII-5-11 16
+   leaders_keeper_other_by_repair                1237 on   2 instances; most: momentum1 1223, rocII-5-11 14
+   leaders_keeper_other_by_repair_rows           2497 on   2 instances; most: momentum1 2446, rocII-5-11 51
+   leaders_merge_classes                       315909 on 102 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, neos-5093327-huahum 24706
+   leaders_merge_crossings                          2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_merges                              352084 on 102 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, neos-5093327-huahum 24706
+   leaders_merges_cut                               2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_rounds                              361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_subtraction_losers                     447 on   3 instances; most: cryptanalysiskb128n5obj16 204, cryptanalysiskb128n5obj14 204, icir97_tension 39
+   leaders_subtractions                          8907 on  16 instances; most: highschool1-aigio 7344, brazil3 550, cryptanalysiskb128n5obj16 408
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                               687 on 240 instances; most: beasleyC3 14, snp-02-004-104 13, neos-3656078-kumeu 13
 == b240, primal, p1_leaders (errors 0)
    leaders_buckets                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
    leaders_class_rows                          760559 on 115 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
@@ -602,6 +646,17 @@
    rows_batch_visits                          2584768 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 336918, rd-rplusc-21 279697
    stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
    tightening_steps                               419 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 13, var-smallemery-m6j6 11
+== l17, default, p1_keep_larger (errors 0)
+   leaders_buckets                              67633 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_class_rows                          159063 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20720, unitcal_7 5698
+   leaders_classes                              67633 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_comparisons                          91430 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10362, unitcal_7 2849
+   leaders_merge_classes                        66969 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10268, unitcal_7 2849
+   leaders_merges                               90757 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10272, unitcal_7 2849
+   leaders_rounds                               67633 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_subtractions                           564 on   2 instances; most: brazil3 550, piperout-d27 14
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                               419 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 13, var-smallemery-m6j6 11
 == l17, default, p1_leaders (errors 0)
    leaders_buckets                              67633 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
    leaders_class_rows                          159063 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20720, unitcal_7 5698
@@ -772,6 +827,17 @@
    propagation_batch_visits                   1976010 on  17 instances; most: neos-5116085-kenana 904778, neos-4306827-ravan 277433, rd-rplusc-21 276993
    rows_batch_rounds                              102 on  17 instances; most: neos-4306827-ravan 11, unitcal_7 10, radiationm18-12-05 10
    rows_batch_visits                          2576414 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 336546, rd-rplusc-21 279705
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                                62 on  17 instances; most: neos-4306827-ravan 8, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, p1_keep_larger (errors 0)
+   leaders_buckets                              67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_class_rows                          158971 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20180, unitcal_7 5698
+   leaders_classes                              67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_comparisons                          91384 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   leaders_merge_classes                        66993 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_merges                               90781 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   leaders_rounds                               67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_subtractions                           564 on   2 instances; most: brazil3 550, piperout-d27 14
    stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
    tightening_steps                                62 on  17 instances; most: neos-4306827-ravan 8, istanbul-no-cutoff 7, unitcal_7 6
 == l17, primal, p1_leaders (errors 0)

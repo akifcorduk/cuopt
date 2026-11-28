@@ -19,6 +19,6 @@ stopped calls: base {'stopped_tightening': 16, 'stopped_propagation': 2, 'stoppe
 limited calls: base {'limited_parallel_rows': 5, 'limited_propagation': 1}, new {'limited_propagation': 1}
 merges 352085 -> 352084, subtractions 8924 -> 8907
 saved_row_refused 0 -> 0
-engine seconds (one run, shared machine) 13.830 -> 14.265
+engine seconds (one run, shared machine) 11.780 -> 11.678
 counters base: {'tightening_steps': 688, 'neighbour_comparisons': 434381}
 counters new: {'tightening_steps': 688, 'leaders_buckets': 361753, 'leaders_rounds': 361753, 'leaders_comparisons': 398819, 'leaders_classes': 361753, 'leaders_class_rows': 760559, 'leaders_merge_classes': 315909, 'leaders_merges': 352084, 'leaders_subtractions': 8907, 'leaders_subtraction_losers': 447, 'leaders_comparisons_extra': 13, 'leaders_merge_crossings': 2, 'leaders_merges_cut': 2, 'leaders_keeper_other_by_repair': 1235, 'leaders_keeper_other_by_repair_rows': 2493, 'leaders_keeper_by_repair_not_leader': 1235, 'leaders_keeper_not_leader': 4}

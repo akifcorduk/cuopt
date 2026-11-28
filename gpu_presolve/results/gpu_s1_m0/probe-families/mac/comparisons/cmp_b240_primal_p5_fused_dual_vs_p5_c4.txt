@@ -19,7 +19,7 @@ stopped calls: base {'stopped_propagation': 1, 'stopped_doubleton': 2}, new {'st
 limited calls: base {'limited_parallel_rows': 5, 'limited_propagation': 2}, new {'limited_parallel_rows': 5, 'limited_propagation': 60}
 merges 352085 -> 354239, subtractions 8924 -> 8924
 saved_row_refused 0 -> 0
-engine seconds (one run, shared machine) 13.650 -> 13.777
+engine seconds (one run, shared machine) 11.477 -> 14.288
 counters base: {'rows_batch_rounds': 1198, 'rows_batch_visits': 19044113, 'propagation_batch_rounds': 1491, 'propagation_batch_visits': 16882752, 'tightening_steps': 698, 'neighbour_comparisons': 434381, 'tightening_deferred': 157191}
 counters new: {'fused_waves': 1844, 'fused_family_steps': 5515, 'fused_most_waves': 1316, 'fused_cascades': 693, 'fused_budgets': 1563, 'rows_batch_visits': 20980018, 'propagation_batch_visits': 17879091, 'tightening_steps': 1843, 'neighbour_comparisons': 436535, 'tightening_deferred': 157418, 'propagation_batch_changed_source': 337269}
    differs: ex10 [62934, 15896, 1032200] -> [62934, 15896, 1032200], rounds [3, 3], fixed point [True, True], status ['reduced', 'reduced']
