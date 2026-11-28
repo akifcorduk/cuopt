@@ -74,3 +74,80 @@ It also merges the works file by file with git merge-file and compares.
   forcing test of the row rules and of simple probing). No source reads one for the other.
 - What the tools accept and choices_in_range does not test: any double, nan and negative
   numbers included, for the 6 numeric options of sp and pr.
+
+PART 3. The identity matrix, with my builds and my scripts (done)
+Dumps: tools/run_dumps.sh (tools/run_engine.py of the exported tree, one process), compared by
+tools/dump_matrix.py and tools/cmp_runs.py in every field that both summaries report, times
+left out. Random models: tools/ident_matrix.sh (the tree's tools/gprs_ident.cpp built against
+the headers and my library of each engine), every pair of lines compared and classed by
+tools/ident_stream.py; totals by tools/ident_total.py. Seeds 137e9 (release), 139e9
+(assertion); theirs were 91e9.
+- My builds of the parents give the stored runs in every field on all 240: d0b01d5e8 =
+  s1c_m1_mac (130 fields), 97e798e44 = s1c_m2_mac (144), ff6af6000 = s1c_prow2_mac default and
+  unequal (130).
+- Merged at the defaults, 240, default and primal-only: equal to their stored s1c_m2_merged
+  runs. Against simple probing alone (stored s1c_m2_mac and my run): 2 of 240 differ, momentum1
+  and rocII-5-11 (rocII-5-11 12,863 rows and 134,295 nonzeros against 12,860 and 134,280, 86
+  merges against 95). Against the parallel-row repair alone: 8 differ in the model
+  (academictimetablesmall, bab2, bab6, brazil3, cryptanalysiskb128n5obj14 and obj16,
+  highschool1-aigio, neos-1445765). 17: 0 differ from simple probing alone, brazil3 from the
+  repair alone. The assertion build equals the release build in all 216 fields of the tool's
+  result (240 default, 17 both modes and the four settings).
+- Merged with simple probing off against ff6af6000 with it off: 0 of 240 and 0 of 17 differ in
+  any field, both modes.
+- The setting they call the base's behaviour (--off simple_probing --parallel-keep-smaller-index
+  --parallel-drift-share inf --parallel-tolerance-share inf --parallel-side-share inf
+  --parallel-unequal-sides) against stored s1c_m1_mac, 240, both modes: status, hash, sizes,
+  flag, rounds, rebuilds and every count equal on all 240. Not equal, as they report: the
+  calls of the switched-off family on all 240 (0 against the calls of the empty family), the
+  work of the parallel rows on momentum1 and rocII-5-11 and its first work on rocII-5-11.
+  Against my run of d0b01d5e8 with the family switched off there as well: only those work
+  figures. 17: no field differs. So the statement holds for every field but work units.
+- Random models, 15 profiles x 35,000 seeds x 4 kinds x 2 modes = 4,200,000 lines per
+  comparison and build:
+    e1 merged and 97e798e44, both with the parallel rows off:      0 differ (release), 0 (assertion)
+    e2 merged and ff6af6000, both with simple probing off:         0, 0
+    e6 merged and d0b01d5e8, both families off:                    0, 0
+    e3 merged at the base setting and d0b01d5e8 (family off):      535,978 release, 534,032 assertion
+       release: work of the parallel rows only 329,365; status 134,997; record stack 53,262;
+       reduced model 18,353; calls 1. Beyond work units by profile: scale_chain 191,440,
+       scale_pair 15,096, parallel_scale 56, the twelve older profiles 20 of 3,360,000 (9 with
+       --columns, 6 without a profile option, 4 with --probing, 1 with --singletons, all in
+       default mode; their 14 were all in --columns). In the ones I read the merged engine
+       leaves a pair that the base merges; one ends with another status that carries a model.
+    e5 merged with the five limits at the base values and 97e798e44: the same counts beyond work.
+    e4a merged and 97e798e44 at the defaults: 536,846 (reduced model 230,513, status 110,482,
+       record stack 60,666, work only 135,184, calls 1).
+    e4b merged and ff6af6000 at the defaults: 1,274,798 (work only 1,190,722, calls 72,083,
+       status 8,015, reduced model 3,085, record stack 865, flags 21, findings 7).
+  Their counts (other seeds) are of the same size in every class.
+- First run of e3 compared merged with the family off against d0b01d5e8 with it on: the option
+  mask of the line differs then. Rerun with the family off on both sides; the first run is in
+  ident/release_first_e3 and is not used.
+
+PART 4. The known models (done)
+Each review's own frame, built against my library of the merged engine and of that review's
+final engine (tools/cc.sh), outputs compared byte by byte.
+- Parallel-row attack: its probe.cpp on the 15 model files of s1c_prow_attack/models and on
+  s1c_m2_merge/probe/side_no_multiple.txt (the same file), 6 option sets (parallel rows alone,
+  alone with unequal sides, all rules, primal-only, all rules without simple probing, alone at
+  the base values), both builds: 192 pairs of outputs, 0 differ from ff6af6000. As its report
+  says: side_no_multiple, decimal3 (both orders), exact3 reduced to one row; chain3 infeasible;
+  edge_5475757 and side_off_5923523 with the pair left; dbl_3461_two and dbl_35265 infeasible
+  with all rules (not repaired, the doubleton substitution); kept_off_A_40 and _958 as there.
+  Seen and shared with ff6af6000: edge_5475757 with all rules on has 4 of 4 tested points off
+  by 1.000000e-06 (the doubleton substitution takes the pair that the parallel rows left).
+- Simple-probing validity review: bigterm.py, errterm.py (the two models), bigterm_row.py,
+  errterm_row.py, both builds: equal to 97e798e44; simple probing does not fire, optimum 0
+  and -1. slack_probe.py, the family of 1,500: equal to 97e798e44 in both builds; simple
+  probing fires on 252, an exact point is lost on 0 with the rows read with 1e-6 and on 20
+  with 1e-9 (the review's 284 was one commit before its forcing-row repair; not rechecked).
+  forcing_row_slack.cpp: base, d0b01d5e8 and ff6af6000 report infeasible; 97e798e44 and the
+  merged engine return a model (reduced_to_empty with the defaults, unchanged with the row
+  rules alone).
+- Switches review: its probe.cpp on its 7 model files, 16 option sets, both builds: 224 pairs,
+  0 differ from d0b01d5e8. forcing_units with only the forcing column: k = 50000000 at 8 units
+  and the point is feasible; --forcing-rounding-units 64 and 9 and --side-guard-scale 0.0001
+  and 12 are refused (exit 2). band_chain5: y stays, row violation 9.5e-7, feasible.
+  band_chain (the base behaviour that review left to the owner): x = 500, 1.5e-4 above its
+  bound, as in d0b01d5e8.
