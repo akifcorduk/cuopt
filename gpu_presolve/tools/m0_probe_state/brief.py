@@ -125,7 +125,15 @@ def main():
     for label, low, high in CLASSES:
         line(label, [n for n in names if low <= base[n]["nnz"] < high])
     line("all", names)
-    for which, pick in (("lowest pass", min), ("highest pass", max)):
+    # A file of the first form of compare.py holds the seconds of an instance in ascending
+    # order: the two lines are then over the fastest and the slowest run of every instance.
+    in_order = "pass order" in data["columns"][9]
+    for which, pick in (
+        ("lowest pass", min) if in_order else ("fastest runs", lambda r: r[0]),
+        ("highest pass", max)
+        if in_order
+        else ("slowest runs", lambda r: r[-1]),
+    ):
         cells = ""
         for m in modes:
             ratios = [
