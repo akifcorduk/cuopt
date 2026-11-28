@@ -176,6 +176,30 @@ gprs_bits_test(value_bits_test_cuopt_fmad_off
                HOST ${GPRS_BITS_HOST_CUOPT}
                STANDARD 20 GNU_EXTENSIONS)
 
+# The kernel benchmark of the Stage 1 GPU plan, M0 (amendment AM-33 (b) and (e)): bench/
+# m0_kernels.cu runs one real kernel per family kind and the parts whose cost grows with the
+# model, and compares every result with the host. Its host side (bench/m0_host.cpp) is compiled
+# as the host engine is. m0_host_check is that host side without a device; it also compares the
+# copies of engine functions in bench/m0_ops.hpp with the engine's own.
+add_library(m0_host STATIC bench/m0_host.cpp)
+target_compile_options(m0_host PRIVATE -Wall -Wextra -ffp-contract=off)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+  target_compile_options(m0_host PRIVATE -mfma)
+endif()
+target_link_libraries(m0_host PUBLIC gprs_host)
+
+add_executable(m0_kernels bench/m0_kernels.cu)
+target_compile_options(m0_kernels PRIVATE --fmad=false -Xcompiler=-ffp-contract=off)
+target_link_libraries(m0_kernels PRIVATE m0_host gprs_device CCCL::CCCL CUDA::cudart)
+
+add_executable(m0_host_check bench/m0_host_check.cpp bench/m0_engine_copy_rows.cpp
+               bench/m0_engine_copy_tight.cpp)
+target_compile_options(m0_host_check PRIVATE -Wall -Wextra -ffp-contract=off)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+  target_compile_options(m0_host_check PRIVATE -mfma)
+endif()
+target_link_libraries(m0_host_check PRIVATE m0_host)
+
 add_test(NAME value_bits_test COMMAND value_bits_test)
 add_test(NAME value_bits_test_fmad COMMAND value_bits_test_fmad)
 set_tests_properties(value_bits_test_fmad PROPERTIES WILL_FAIL TRUE)
