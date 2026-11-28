@@ -24,7 +24,7 @@ namespace gprs {
 // units of its size in all.
 constexpr double candidate_rounding_units = 4.;
 
-inline double bound_rounding(double bound)
+GPRS_HD inline double bound_rounding(double bound)
 {
   return candidate_rounding_units * rounding_unit * std::fabs(bound);
 }
@@ -34,7 +34,7 @@ inline double bound_rounding(double bound)
 // tolerance and which is another one in every presolve. A bound of a column counts as implied
 // by a row when the candidate of the row is within this of it, so that the test gives one
 // answer before and after the candidate has become the explicit bound.
-inline double implied_tolerance(const tolerances_t& tol, double bound)
+GPRS_HD inline double implied_tolerance(const tolerances_t& tol, double bound)
 {
   return 2. * (bound_rounding(bound) + tol.activity_error_share * tol.feasibility);
 }
@@ -64,7 +64,7 @@ struct candidate_t {
 // A side that a bound is derived from: finite, and of a size whose rounding stays below the
 // feasibility tolerance (tolerances_t::side_error). A side beyond it holds little or nothing of
 // a small term: 3 next to the term of a column that was fixed at 1e20 and absorbed.
-inline bool side_readable(const tolerances_t& tol, double side)
+GPRS_HD inline bool side_readable(const tolerances_t& tol, double side)
 {
   return !std::isinf(side) && std::fabs(side) * tol.side_error <= tol.feasibility;
 }
@@ -166,7 +166,7 @@ inline bool row_rest(const state_t& st, int32_t row, int64_t e, bool minimum, ro
 // is the candidate moved outward by it, so that the bound holds for every point of the row: a
 // bound that is a rounding step too tight cuts a point off, and a row with a large coefficient
 // of the column carries that on, multiplied (131072 twice turns one step into 4e-6).
-inline double candidate_slack(const candidate_t& k)
+GPRS_HD inline double candidate_slack(const candidate_t& k)
 {
   // dd_residual(k.side, k.rest), with what its two additions round away.
   double carry, tail_rounding, residual_rounding;
