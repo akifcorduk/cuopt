@@ -1,0 +1,49 @@
+M0 probes of the state without history (PLAN.md of stage1_gpu_design, AM-33 (d)).
+Engine: branch m0/probe-state-2 (pushed as m0/probe-state), probes of commit af7877759 on
+aa757b81f. Switches: include/gprs/probe.hpp. Tools: tools/m0_probe_state.
+
+Modes (columns of the tables)
+  base         the probe build, no switch (GPRS_PROBE_REPORT=1 adds the counters to the report)
+  unpatched    the stored binary of the project branch (build/s1c_m1sw/release), node only
+  act_lazy     GPRS_PROBE_ACT=lazy      activities as values, a mark per side
+  act_lazyrow  GPRS_PROBE_ACT=lazyrow   the same with one mark per row
+  lists_scan   GPRS_PROBE_LISTS=scan    work lists served in ascending index by a scan of the mask
+  lists_sort   GPRS_PROBE_LISTS=sort    the same order by a sort of the list
+  rowsums      GPRS_PROBE_ROWSUMS=lanes every other sum along a row as a lane fold
+  storage      GPRS_PROBE_STORAGE=sorted rows sorted without dead entries, columns merged in order
+  all          act_lazy + lists_scan + rowsums + storage
+  allrow       act_lazyrow + lists_scan + rowsums + storage (Mac only)
+
+Files. <set>.txt is the output of compare.py (every mode against the base: hashes, the
+instances that differ, seconds per size class and per family, counters), <set>.brief.txt the
+modes side by side (brief.py), <set>.reduced.json one line per instance and mode.
+Seconds are the smallest of the passes per instance, summed. Seconds of two machines are
+never to be compared.
+
+  mac240.*, mac17.*            the 240 and the 17 local dumps, Mac (M3 Pro, 11 CPUs), measured, three
+                               interleaved passes, one process at a time, load average 22 to
+                               50 from other agents: hashes and counts are results, the
+                               seconds are not for decisions
+  node_ipp2-0047_bench240.*    the 240, node ipp2-0047 (EPYC 7413, 48 CPUs, H200), measured,
+  node_ipp2-0047_dev31.*       three alternating passes, load 3.3 to 4.2; the 31 the same
+  node_ipp2-0047_nine.*        the nine, same node, one pass per mode (the base twice: 1.010
+                               between its two passes), load 3.6 to 7.0
+  node_ipp2-0043_bench240.*    the 240 and the 31 on the node of the first reservation
+  node_ipp2-0043_dev31.*       (ipp2-0043, same CPU type), the first agent's run, three
+                               alternating passes, load 3.5 to 5.4; with lists_sort, without
+                               act_lazyrow
+  node_*_driver.log            the logs of node_driver.sh (machine, load per run)
+  folds_*.txt                  slots read by folds per input nonzero, per instance (counts)
+  column_store_*.txt           largest column store over the input nonzeros (counts)
+  differ_lists_scan.txt        neos-1122047 and supportcase12 under ascending lists: the
+                               reduced models array by array, the family calls that differ
+  row_sums_list.txt            every floating-point sum along a row that is not an activity
+  bit_tests.txt                probe_bits.cpp, 24 runs (four settings, six seeds)
+  unit_tests_under_switches.txt  the 502 unit tests under every switch (tests that assert
+                               the incremental update or the order of a list fail by design)
+  oracle_under_switches.txt    gprs_fuzz, 1.2 million models per profile and switch, Mac
+  random_models.txt            gprs_ident on 720,000 results of random models per switch
+  assert_build_mac.txt         the assertion build under every switch on the 240 and the 17
+
+No timed run was made on viking-cr-194 (the node from 2026-11-28 20:55 CET, shared, 28 CPUs,
+load 20 to 45): only tables were built there, and the difference job of dlr2.

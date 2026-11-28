@@ -1,0 +1,46 @@
+Floating-point sums along a row that are not an activity, engine at aa757b81f.
+Lines are those of that commit. "dd" is a compensated sum (dd_add_product), "plain" a sum of
+doubles. All run over the entries of one row in storage order unless noted. The switch
+GPRS_PROBE_ROWSUMS=lanes (include/gprs/probe.hpp) turns every one of the 22 accumulators below
+into a lane fold by slot position (rank of the entry among the live entries of its row, lane =
+rank mod activity_lanes(live entries), merge tree of numerics.hpp).
+
+Inside the presolve call: 16 loops, 22 accumulators.
+
+ 1 src/state_storage.cpp:128-140  absorb_row                 fixed terms (dd :132), their size (plain :133)
+ 2 src/state_storage.cpp:159-180  fixed_terms_absorbable     fixed terms (dd :164), their size (plain :165),
+                                                             minimum and maximum of the free part (dd :173, :178)
+ 3 src/state_storage.cpp:284-295  rebuild                    fixed terms (dd :288), their size (plain :289)
+ 4 src/state_storage.cpp:464-479  reduced_model              fixed terms (dd :468)
+ 5 src/rules_rows.cpp:60-63       empty_row                  the constant of a row without a free entry (dd :62)
+ 6 src/rules_rows.cpp:80-88       singleton_row              fixed terms (dd :86)
+ 7 src/rules_rows.cpp:160-174     forcing_row                size of the terms at the forcing bounds (plain :172)
+ 8 src/rules_tightening.cpp:93-104   scan_row                fixed terms (dd :101), their size (plain :102)
+ 9 src/rules_tightening.cpp:127-142  integral_factor         drift of the rounded coefficients (plain :139)
+10 src/rules_tightening.cpp:285-294  strengthen_row          the new side: side - a * bound + magnitude * bound per
+                                                             strengthened entry (dd :291-292, starts at the side)
+11 src/rules_singleton_cols.cpp:126-145  scan                fixed terms (dd :131)
+12 src/rules_singleton_cols.cpp:447-479  zero_cost           largest and smallest sum of the terms of the taken
+                                                             singleton columns (dd :469, :474); the order is the
+                                                             ascending column index of those columns, not storage
+13 src/saved_row.hpp:32-40        scan_row                   fixed terms (dd :38); callers: read_edge
+                                                             (rules_doubleton.cpp:47) and save_row for every saved row
+                                                             (rules_singleton_cols.cpp:268, :521, :714)
+14 src/rules_parallel_rows.cpp:246-255  scatter              fixed terms of the listed row (dd, core_entry :221)
+15 src/rules_parallel_rows.cpp:280-290  compare              fixed terms of the other row (dd, core_entry :221)
+16 src/integral.hpp:99-107        integral_for               drift of the ratios (plain, integral_term :52)
+
+Outside the presolve call (the undo and the point check; not switched by the probe):
+
+17 src/postsolve.cpp:224-228      rest_of                    saved entries of a row at a point (dd :226), their size (plain :227)
+18 src/postsolve.cpp:246-250, 255-273  undo_interval         the activity over the columns of an interval record
+                                                             (dd :249, :264, :267); sequential by its definition
+19 src/postsolve.cpp:487-489      check_point                row activity at a point (dd :488); :502 is the objective,
+                                                             a sum over columns
+
+Order-dependent and not a floating-point sum along a row (named so that they are not missed):
+- src/rules_tightening.cpp:115-122  integral_factor: the integer scale is a running product of
+  continued-fraction denominators in storage order (the least-common-multiple switch of the plan).
+- src/rules_doubleton.cpp:135 and :148, src/rules_singleton_cols.cpp:288: one sum per cell (a
+  coefficient of a root, a cost), in the order of the maps or of the saved entries (rule K2).
+- src/state_ops.cpp:339  the objective offset, one running dd sum in the order of the events.

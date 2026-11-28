@@ -1,0 +1,40 @@
+the 240, Mac: 240 instances, 3 passes, base mode base, load average 22.0 to 50.0
+                  n    base s    act_lazy act_lazyrow  lists_scan  lists_sort     rowsums     storage         all      allrow
+below 5e4        93     0.210       0.868       0.837       1.131       1.082       0.999       1.035       1.040       1.085
+5e4 to 1e5       21     0.137       1.066       0.950       1.094       1.122       1.294       1.071       1.300       1.211
+1e5 to 2e5       29     0.561       0.968       0.962       0.991       0.967       0.935       0.960       1.001       1.114
+2e5 to 1e6       67     3.103       0.982       1.798       1.049       1.030       1.002       0.991       1.114       1.855
+1e6 to 1e7       28     6.662       0.980       1.495       1.039       1.025       1.012       0.997       1.092       1.635
+from 1e7          2     2.033       0.999       1.005       1.012       1.008       0.998       0.988       0.970       0.978
+all             240    12.705       0.982       1.450       1.037       1.023       1.007       0.994       1.075       1.547
+lowest pass                         0.971       1.417       1.034       1.030       1.004       0.971       1.058       1.495
+highest pass                        1.022       1.493       1.073       1.043       1.052       1.020       1.082       1.525
+per family and part, all classes:
+row_rules               1.093       1.412       1.231       1.131       1.015       0.982       0.996       1.460       1.396
+propagation             3.194       0.961       2.797       0.978       0.944       0.949       0.960       0.985       2.855
+tightening              1.091       0.983       1.049       1.064       1.025       1.337       1.064       1.399       1.394
+dual_fixing             0.091       0.743       0.901       1.772       1.667       0.987       0.985       1.413       1.515
+parallel_rows           1.361       0.884       0.990       0.998       0.990       1.016       0.991       1.026       1.014
+doubleton               0.439       0.808       0.801       1.066       1.135       0.888       0.977       0.943       0.902
+singleton_cols          0.193       1.023       0.925       1.270       1.598       0.903       0.987       1.412       1.391
+state                   2.821       0.987       1.000       1.003       0.968       0.961       1.003       0.947       0.991
+start                   0.035       1.078       1.130       1.121       1.110       1.049       1.032       1.118       1.154
+storage                 0.721       0.717       0.768       0.982       0.979       1.047       1.046       0.930       0.858
+finish                  0.331       0.914       0.982       1.061       1.006       1.058       0.933       0.957       0.992
+hash                    1.285       1.000       0.979       0.986       0.987       0.997       0.997       0.984       0.996
+var-smallemery         0.0502       1.340       1.546       0.794       0.875       0.786       0.810       1.505       1.623
+ns1644855              0.1429       1.120       3.249       0.941       1.023       1.166       1.052       1.100       3.489
+supportcase12          0.2510       1.247       1.030       1.185       0.900       0.949       1.007       1.106       1.194
+square41               0.5891       1.138       1.117       1.196       1.045       1.052       1.135       1.105       1.055
+square47               1.4441       0.942       0.958       0.937       0.992       0.976       0.927       0.915       0.947
+neos-1122047           0.1475       0.882       0.899       0.533       0.737       0.781       0.985       0.554       0.731
+counters over all instances (input nonzeros 151266949):
+  base        fold slots / nnz 0.142, term updates / nnz 0.784, mask words scanned / nnz 0.00, largest column store 2.051 of the input (neos-950242)
+  act_lazy    fold slots / nnz 0.798, term updates / nnz 0.000, mask words scanned / nnz 0.00, largest column store 2.051 of the input (neos-950242)
+  act_lazyrow fold slots / nnz 8.040, term updates / nnz 0.000, mask words scanned / nnz 0.00, largest column store 2.051 of the input (neos-950242)
+  lists_scan  fold slots / nnz 0.142, term updates / nnz 0.788, mask words scanned / nnz 5.33, largest column store 2.051 of the input (neos-950242)
+  lists_sort  fold slots / nnz 0.142, term updates / nnz 0.788, mask words scanned / nnz 0.00, largest column store 2.051 of the input (neos-950242)
+  rowsums     fold slots / nnz 0.142, term updates / nnz 0.784, mask words scanned / nnz 0.00, largest column store 2.051 of the input (neos-950242)
+  storage     fold slots / nnz 0.160, term updates / nnz 0.784, mask words scanned / nnz 0.00, largest column store 2.051 of the input (neos-950242)
+  all         fold slots / nnz 0.791, term updates / nnz 0.000, mask words scanned / nnz 5.32, largest column store 2.051 of the input (neos-950242)
+  allrow      fold slots / nnz 8.028, term updates / nnz 0.000, mask words scanned / nnz 5.32, largest column store 2.051 of the input (neos-950242)

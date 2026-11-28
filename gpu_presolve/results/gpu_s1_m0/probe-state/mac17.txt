@@ -1,0 +1,411 @@
+base mode base: 17 instances, 0 without a report, 3 passes
+base against the stored run gpu_presolve/results/stage1/host/s1c_m1sw/release_dev/summary.json: 15 common, 15 hashes equal, differ: []
+  status, sizes, rounds, rebuilds, fixed point, calls, work, findings and records of every family equal on 15 of 15, differ: []
+
+mode act_lazy: 17 reports, 0 without (none); hash equal on 17 of 17; hash not the same in every pass: none
+  equal hash but other calls, findings, records, rounds or fixed point: 0 []
+  rounds 57 -> 57; fixed point 17 -> 17; work 180354523 -> 180354523 (1.0000)
+  work per family: row_rules 1.0000, propagation 1.0000, tightening 1.0000, dual_fixing 1.0000, parallel_rows 1.0000, doubleton 1.0000, singleton_cols 1.0000
+  seconds, smallest of the passes per instance, base -> act_lazy (ratio)
+  class          n      base  act_lazy  ratio  largest-pass ratio
+  below 5e4      2     0.003     0.004  1.117   1.109
+  5e4 to 1e5     3     0.036     0.034  0.929   0.830
+  1e5 to 2e5     3     0.043     0.048  1.096   1.062
+  2e5 to 1e6     8     0.334     0.364  1.089   1.016
+  1e6 to 1e7     1     0.421     0.429  1.019   1.058
+  all           17     0.838     0.878  1.048
+  ratio of the sums pass by pass (lowest, median, highest):
+    below 5e4    0.521  0.971  2.629
+    5e4 to 1e5   0.813  0.865  0.865
+    1e5 to 2e5   0.905  1.237  1.241
+    2e5 to 1e6   0.920  1.137  1.143
+    1e6 to 1e7   0.979  1.034  1.102
+    all          0.990  1.050  1.084
+  per family and part, all classes, seconds of the fastest pass of each instance:
+    row_rules           0.069 ->     0.145 (2.114)
+    propagation         0.224 ->     0.203 (0.906)
+    tightening          0.092 ->     0.090 (0.972)
+    dual_fixing         0.005 ->     0.004 (0.642)
+    parallel_rows       0.108 ->     0.101 (0.938)
+    doubleton           0.030 ->     0.021 (0.695)
+    singleton_cols      0.014 ->     0.020 (1.427)
+    state               0.130 ->     0.153 (1.174)
+    start               0.002 ->     0.003 (1.061)
+    storage             0.030 ->     0.015 (0.501)
+    finish              0.031 ->     0.030 (0.963)
+    hash                0.098 ->     0.091 (0.927)
+  per family and class, ratio act_lazy over base:
+    class       row_rules propagati tightenin dual_fixi parallel_ doubleton singleton   storage
+    below 5e4       1.234     1.305     1.092     1.150     1.032     1.024     1.154     0.810
+    5e4 to 1e5      1.795     1.349     1.021     0.916     1.034     0.342     1.010     0.413
+    1e5 to 2e5      2.137     0.810     0.883     1.123     0.870     0.818     0.696     1.217
+    2e5 to 1e6      2.284     0.870     1.152     0.708     1.016     0.843     1.169     0.459
+    1e6 to 1e7      2.024     0.907     0.786     0.404     0.836     1.887     1.979     0.556
+  largest increase in seconds (base -> mode, ratio):
+    var-smallemery-m6j6          nnz    850621    0.0458 ->   0.0568 (1.24)
+    neos-5116085-kenana          nnz   3032792    0.4207 ->   0.4289 (1.02)
+    neos-4306827-ravan           nnz    639474    0.0987 ->   0.1061 (1.08)
+    brazil3                      nnz    133184    0.0095 ->   0.0154 (1.63)
+    sorrell3                     nnz    338324    0.0293 ->   0.0350 (1.20)
+    supportcase42                nnz    435653    0.0133 ->   0.0189 (1.43)
+    rd-rplusc-21                 nnz    852384    0.0608 ->   0.0660 (1.09)
+    wachplan                     nnz     89361    0.0033 ->   0.0067 (2.05)
+  probe counters, summed: folds 1112937, fold_slots 12877253, lazy_folds 1112937, lazy_fold_slots 12877253, marks 1353621, term_updates 0, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+  base counters, summed:  folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7915544, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+
+mode act_lazyrow: 17 reports, 0 without (none); hash equal on 17 of 17; hash not the same in every pass: none
+  equal hash but other calls, findings, records, rounds or fixed point: 0 []
+  rounds 57 -> 57; fixed point 17 -> 17; work 180354523 -> 180354523 (1.0000)
+  work per family: row_rules 1.0000, propagation 1.0000, tightening 1.0000, dual_fixing 1.0000, parallel_rows 1.0000, doubleton 1.0000, singleton_cols 1.0000
+  seconds, smallest of the passes per instance, base -> act_lazyrow (ratio)
+  class          n      base act_lazyr  ratio  largest-pass ratio
+  below 5e4      2     0.003     0.008  2.372   1.016
+  5e4 to 1e5     3     0.036     0.035  0.976   1.211
+  1e5 to 2e5     3     0.043     0.037  0.844   0.968
+  2e5 to 1e6     8     0.334     0.367  1.096   1.042
+  1e6 to 1e7     1     0.421     0.383  0.910   1.074
+  all           17     0.838     0.829  0.989
+  ratio of the sums pass by pass (lowest, median, highest):
+    below 5e4    0.986  1.038  2.372
+    5e4 to 1e5   0.851  1.074  1.328
+    1e5 to 2e5   0.751  0.902  1.153
+    2e5 to 1e6   0.989  1.095  1.113
+    1e6 to 1e7   0.910  0.983  1.074
+    all          0.933  1.067  1.073
+  per family and part, all classes, seconds of the fastest pass of each instance:
+    row_rules           0.069 ->     0.130 (1.894)
+    propagation         0.224 ->     0.188 (0.839)
+    tightening          0.092 ->     0.086 (0.928)
+    dual_fixing         0.005 ->     0.004 (0.702)
+    parallel_rows       0.108 ->     0.106 (0.988)
+    doubleton           0.030 ->     0.020 (0.667)
+    singleton_cols      0.014 ->     0.015 (1.040)
+    state               0.130 ->     0.138 (1.061)
+    start               0.002 ->     0.003 (1.051)
+    storage             0.030 ->     0.020 (0.665)
+    finish              0.031 ->     0.028 (0.898)
+    hash                0.098 ->     0.089 (0.910)
+  per family and class, ratio act_lazyrow over base:
+    class       row_rules propagati tightenin dual_fixi parallel_ doubleton singleton   storage
+    below 5e4       3.362     3.213     2.377     1.750     2.078     1.917     2.019     1.876
+    5e4 to 1e5      2.080     1.436     0.994     0.810     1.022     0.347     1.027     0.405
+    1e5 to 2e5      1.439     0.753     0.711     0.745     0.716     0.670     0.449     0.676
+    2e5 to 1e6      2.292     0.962     0.986     0.852     1.088     0.919     1.620     0.685
+    1e6 to 1e7      1.658     0.775     0.852     0.404     0.882     0.945     0.753     0.389
+  largest increase in seconds (base -> mode, ratio):
+    var-smallemery-m6j6          nnz    850621    0.0458 ->   0.0714 (1.56)
+    rd-rplusc-21                 nnz    852384    0.0608 ->   0.0718 (1.18)
+    bnatt500                     nnz     27203    0.0030 ->   0.0070 (2.37)
+    supportcase42                nnz    435653    0.0133 ->   0.0163 (1.23)
+    istanbul-no-cutoff           nnz     71477    0.0054 ->   0.0079 (1.47)
+    sorrell3                     nnz    338324    0.0293 ->   0.0307 (1.05)
+    brazil3                      nnz    133184    0.0095 ->   0.0107 (1.13)
+    ns1830653                    nnz    100933    0.0036 ->   0.0047 (1.29)
+  probe counters, summed: folds 1126469, fold_slots 13096617, lazy_folds 1126469, lazy_fold_slots 13096617, marks 1142145, term_updates 0, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+  base counters, summed:  folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7915544, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+
+mode all: 17 reports, 0 without (none); hash equal on 17 of 17; hash not the same in every pass: none
+  equal hash but other calls, findings, records, rounds or fixed point: 7 ['istanbul-no-cutoff', 'neos-5116085-kenana', 'radiationm18-12-05', 'rd-rplusc-21', 'triptim1', 'uccase9', 'unitcal_7']
+  rounds 57 -> 57; fixed point 17 -> 17; work 180354523 -> 180334483 (0.9999)
+  work per family: row_rules 0.9999, propagation 0.9992, tightening 1.0000, dual_fixing 1.0000, parallel_rows 1.0000, doubleton 1.0000, singleton_cols 1.0000
+  seconds, smallest of the passes per instance, base -> all (ratio)
+  class          n      base       all  ratio  largest-pass ratio
+  below 5e4      2     0.003     0.005  1.423   1.097
+  5e4 to 1e5     3     0.036     0.040  1.093   1.084
+  1e5 to 2e5     3     0.043     0.092  2.108   1.669
+  2e5 to 1e6     8     0.334     0.406  1.215   1.105
+  1e6 to 1e7     1     0.421     0.463  1.101   1.073
+  all           17     0.838     1.005  1.200
+  ratio of the sums pass by pass (lowest, median, highest):
+    below 5e4    0.648  1.101  2.383
+    5e4 to 1e5   0.979  1.117  1.255
+    1e5 to 2e5   1.521  2.080  2.235
+    2e5 to 1e6   1.091  1.187  1.221
+    1e6 to 1e7   1.072  1.073  1.104
+    all          1.126  1.178  1.194
+  per family and part, all classes, seconds of the fastest pass of each instance:
+    row_rules           0.069 ->     0.157 (2.284)
+    propagation         0.224 ->     0.237 (1.058)
+    tightening          0.092 ->     0.137 (1.483)
+    dual_fixing         0.005 ->     0.012 (2.189)
+    parallel_rows       0.108 ->     0.108 (1.004)
+    doubleton           0.030 ->     0.029 (0.971)
+    singleton_cols      0.014 ->     0.019 (1.308)
+    state               0.130 ->     0.141 (1.088)
+    start               0.002 ->     0.003 (1.418)
+    storage             0.030 ->     0.028 (0.921)
+    finish              0.031 ->     0.018 (0.595)
+    hash                0.098 ->     0.093 (0.947)
+  per family and class, ratio all over base:
+    class       row_rules propagati tightenin dual_fixi parallel_ doubleton singleton   storage
+    below 5e4       1.286     1.125     1.260     2.100     1.029     1.238     1.673     0.964
+    5e4 to 1e5      2.151     1.380     1.906     2.024     1.516     0.350     1.900     0.715
+    1e5 to 2e5      4.997     1.862     2.979    17.341     0.785     1.298     0.638     2.667
+    2e5 to 1e6      2.390     1.098     1.459     1.590     1.028     1.431     1.367     0.823
+    1e6 to 1e7      1.820     0.961     1.337     1.384     0.964     1.711     1.494     0.722
+  largest increase in seconds (base -> mode, ratio):
+    neos-5116085-kenana          nnz   3032792    0.4207 ->   0.4633 (1.10)
+    unitcal_7                    nnz    127595    0.0304 ->   0.0704 (2.32)
+    var-smallemery-m6j6          nnz    850621    0.0458 ->   0.0743 (1.62)
+    rd-rplusc-21                 nnz    852384    0.0608 ->   0.0890 (1.46)
+    uccase9                      nnz    332316    0.0351 ->   0.0427 (1.22)
+    brazil3                      nnz    133184    0.0095 ->   0.0156 (1.65)
+    sorrell3                     nnz    338324    0.0293 ->   0.0343 (1.17)
+    triptim1                     nnz    515436    0.0360 ->   0.0390 (1.08)
+  probe counters, summed: folds 1112710, fold_slots 12856935, lazy_folds 1112710, lazy_fold_slots 12856935, marks 1353230, term_updates 0, peak_csc_slots 8189223, moved_columns 22013, scanned_words 159771729, normalize_calls 14, rows_compacted 791, rows_sorted 4337, cols_sorted 10874, normalize_slots 390042, final_rows_unsorted 0, final_rows_dead 0
+  base counters, summed:  folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7915544, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+
+mode allrow: 17 reports, 0 without (none); hash equal on 17 of 17; hash not the same in every pass: none
+  equal hash but other calls, findings, records, rounds or fixed point: 7 ['istanbul-no-cutoff', 'neos-5116085-kenana', 'radiationm18-12-05', 'rd-rplusc-21', 'triptim1', 'uccase9', 'unitcal_7']
+  rounds 57 -> 57; fixed point 17 -> 17; work 180354523 -> 180334483 (0.9999)
+  work per family: row_rules 0.9999, propagation 0.9992, tightening 1.0000, dual_fixing 1.0000, parallel_rows 1.0000, doubleton 1.0000, singleton_cols 1.0000
+  seconds, smallest of the passes per instance, base -> allrow (ratio)
+  class          n      base    allrow  ratio  largest-pass ratio
+  below 5e4      2     0.003     0.006  1.753   1.063
+  5e4 to 1e5     3     0.036     0.050  1.379   1.065
+  1e5 to 2e5     3     0.043     0.098  2.264   1.763
+  2e5 to 1e6     8     0.334     0.415  1.241   1.164
+  1e6 to 1e7     1     0.421     0.457  1.087   1.063
+  all           17     0.838     1.026  1.225
+  ratio of the sums pass by pass (lowest, median, highest):
+    below 5e4    0.735  0.876  2.642
+    5e4 to 1e5   0.955  1.287  1.390
+    1e5 to 2e5   1.783  2.158  2.210
+    2e5 to 1e6   1.027  1.218  1.351
+    1e6 to 1e7   1.044  1.078  1.089
+    all          1.096  1.185  1.268
+  per family and part, all classes, seconds of the fastest pass of each instance:
+    row_rules           0.069 ->     0.171 (2.492)
+    propagation         0.224 ->     0.223 (0.996)
+    tightening          0.092 ->     0.115 (1.240)
+    dual_fixing         0.005 ->     0.010 (1.877)
+    parallel_rows       0.108 ->     0.117 (1.085)
+    doubleton           0.030 ->     0.029 (0.991)
+    singleton_cols      0.014 ->     0.026 (1.847)
+    state               0.130 ->     0.172 (1.326)
+    start               0.002 ->     0.003 (1.248)
+    storage             0.030 ->     0.023 (0.760)
+    finish              0.031 ->     0.025 (0.810)
+    hash                0.098 ->     0.089 (0.907)
+  per family and class, ratio allrow over base:
+    class       row_rules propagati tightenin dual_fixi parallel_ doubleton singleton   storage
+    below 5e4       4.555     1.419     1.299     2.300     1.156     1.333     1.846     1.022
+    5e4 to 1e5      2.771     1.704     1.402     1.612     1.037     0.582     3.696     1.176
+    1e5 to 2e5      5.330     2.055     2.734    15.850     0.838     2.164     0.633     2.769
+    2e5 to 1e6      2.634     0.837     1.289     0.950     1.325     1.228     1.708     0.580
+    1e6 to 1e7      1.926     0.928     1.029     1.803     0.799     1.709     2.375     1.222
+  largest increase in seconds (base -> mode, ratio):
+    unitcal_7                    nnz    127595    0.0304 ->   0.0762 (2.51)
+    neos-5116085-kenana          nnz   3032792    0.4207 ->   0.4572 (1.09)
+    var-smallemery-m6j6          nnz    850621    0.0458 ->   0.0746 (1.63)
+    rd-rplusc-21                 nnz    852384    0.0608 ->   0.0852 (1.40)
+    sorrell3                     nnz    338324    0.0293 ->   0.0410 (1.40)
+    neos-4306827-ravan           nnz    639474    0.0987 ->   0.1094 (1.11)
+    brazil3                      nnz    133184    0.0095 ->   0.0171 (1.81)
+    piperout-d27                 nnz    224457    0.0155 ->   0.0211 (1.36)
+  probe counters, summed: folds 1126150, fold_slots 13088130, lazy_folds 1126150, lazy_fold_slots 13088130, marks 1141858, term_updates 0, peak_csc_slots 8189223, moved_columns 22013, scanned_words 159771729, normalize_calls 14, rows_compacted 791, rows_sorted 4337, cols_sorted 10874, normalize_slots 390042, final_rows_unsorted 0, final_rows_dead 0
+  base counters, summed:  folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7915544, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+
+mode lists_scan: 17 reports, 0 without (none); hash equal on 17 of 17; hash not the same in every pass: none
+  equal hash but other calls, findings, records, rounds or fixed point: 7 ['istanbul-no-cutoff', 'neos-5116085-kenana', 'radiationm18-12-05', 'rd-rplusc-21', 'triptim1', 'uccase9', 'unitcal_7']
+  rounds 57 -> 57; fixed point 17 -> 17; work 180354523 -> 180334705 (0.9999)
+  work per family: row_rules 0.9999, propagation 0.9992, tightening 1.0000, dual_fixing 1.0000, parallel_rows 1.0000, doubleton 1.0000, singleton_cols 1.0000
+  seconds, smallest of the passes per instance, base -> lists_scan (ratio)
+  class          n      base lists_sca  ratio  largest-pass ratio
+  below 5e4      2     0.003     0.006  2.015   1.067
+  5e4 to 1e5     3     0.036     0.039  1.087   0.995
+  1e5 to 2e5     3     0.043     0.082  1.882   1.517
+  2e5 to 1e6     8     0.334     0.389  1.162   1.042
+  1e6 to 1e7     1     0.421     0.397  0.943   1.542
+  all           17     0.838     0.913  1.089
+  ratio of the sums pass by pass (lowest, median, highest):
+    below 5e4    0.817  1.019  2.642
+    5e4 to 1e5   0.709  1.056  1.332
+    1e5 to 2e5   1.546  1.716  1.945
+    2e5 to 1e6   0.901  1.163  1.260
+    1e6 to 1e7   0.918  0.946  1.606
+    all          1.096  1.123  1.227
+  per family and part, all classes, seconds of the fastest pass of each instance:
+    row_rules           0.069 ->     0.080 (1.164)
+    propagation         0.224 ->     0.231 (1.032)
+    tightening          0.092 ->     0.110 (1.195)
+    dual_fixing         0.005 ->     0.014 (2.601)
+    parallel_rows       0.108 ->     0.118 (1.099)
+    doubleton           0.030 ->     0.030 (1.010)
+    singleton_cols      0.014 ->     0.024 (1.703)
+    state               0.130 ->     0.142 (1.094)
+    start               0.002 ->     0.002 (1.021)
+    storage             0.030 ->     0.028 (0.914)
+    finish              0.031 ->     0.024 (0.797)
+    hash                0.098 ->     0.084 (0.852)
+  per family and class, ratio lists_scan over base:
+    class       row_rules propagati tightenin dual_fixi parallel_ doubleton singleton   storage
+    below 5e4       1.352     1.671     2.777     4.750     2.208     2.274     3.000     2.022
+    5e4 to 1e5      1.665     1.617     1.273     1.951     1.236     0.396     2.127     0.915
+    1e5 to 2e5      4.256     1.896     2.238    15.682     0.821     1.234     0.559     1.915
+    2e5 to 1e6      1.116     1.071     1.388     2.605     1.229     1.475     1.630     0.841
+    1e6 to 1e7      0.690     0.919     0.851     1.085     0.946     1.656     2.202     0.500
+  largest increase in seconds (base -> mode, ratio):
+    unitcal_7                    nnz    127595    0.0304 ->   0.0660 (2.18)
+    rd-rplusc-21                 nnz    852384    0.0608 ->   0.0782 (1.29)
+    sorrell3                     nnz    338324    0.0293 ->   0.0439 (1.50)
+    neos-4306827-ravan           nnz    639474    0.0987 ->   0.1076 (1.09)
+    wachplan                     nnz     89361    0.0033 ->   0.0089 (2.71)
+    istanbul-no-cutoff           nnz     71477    0.0054 ->   0.0108 (2.00)
+    var-smallemery-m6j6          nnz    850621    0.0458 ->   0.0501 (1.09)
+    uccase9                      nnz    332316    0.0351 ->   0.0389 (1.11)
+  probe counters, summed: folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7914172, peak_csc_slots 8189223, moved_columns 22013, scanned_words 159771729, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+  base counters, summed:  folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7915544, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+
+mode lists_sort: 17 reports, 0 without (none); hash equal on 17 of 17; hash not the same in every pass: none
+  equal hash but other calls, findings, records, rounds or fixed point: 7 ['istanbul-no-cutoff', 'neos-5116085-kenana', 'radiationm18-12-05', 'rd-rplusc-21', 'triptim1', 'uccase9', 'unitcal_7']
+  rounds 57 -> 57; fixed point 17 -> 17; work 180354523 -> 180334705 (0.9999)
+  work per family: row_rules 0.9999, propagation 0.9992, tightening 1.0000, dual_fixing 1.0000, parallel_rows 1.0000, doubleton 1.0000, singleton_cols 1.0000
+  seconds, smallest of the passes per instance, base -> lists_sort (ratio)
+  class          n      base lists_sor  ratio  largest-pass ratio
+  below 5e4      2     0.003     0.007  2.238   1.019
+  5e4 to 1e5     3     0.036     0.043  1.189   0.916
+  1e5 to 2e5     3     0.043     0.048  1.113   1.360
+  2e5 to 1e6     8     0.334     0.372  1.112   0.981
+  1e6 to 1e7     1     0.421     0.482  1.145   1.215
+  all           17     0.838     0.952  1.136
+  ratio of the sums pass by pass (lowest, median, highest):
+    below 5e4    0.924  1.043  2.453
+    5e4 to 1e5   0.945  0.993  1.185
+    1e5 to 2e5   1.037  1.398  1.435
+    2e5 to 1e6   0.897  1.123  1.180
+    1e6 to 1e7   1.115  1.180  1.215
+    all          1.028  1.155  1.187
+  per family and part, all classes, seconds of the fastest pass of each instance:
+    row_rules           0.069 ->     0.088 (1.283)
+    propagation         0.224 ->     0.216 (0.965)
+    tightening          0.092 ->     0.107 (1.155)
+    dual_fixing         0.005 ->     0.009 (1.565)
+    parallel_rows       0.108 ->     0.116 (1.078)
+    doubleton           0.030 ->     0.031 (1.028)
+    singleton_cols      0.014 ->     0.040 (2.800)
+    state               0.130 ->     0.157 (1.209)
+    start               0.002 ->     0.003 (1.104)
+    storage             0.030 ->     0.025 (0.820)
+    finish              0.031 ->     0.023 (0.760)
+    hash                0.098 ->     0.088 (0.900)
+  per family and class, ratio lists_sort over base:
+    class       row_rules propagati tightenin dual_fixi parallel_ doubleton singleton   storage
+    below 5e4       3.141     1.864     2.219     2.050     2.289     2.179     3.635     2.168
+    5e4 to 1e5      1.609     1.542     1.452     2.957     2.099     0.469     4.077     0.930
+    1e5 to 2e5      1.543     0.961     0.920     3.127     0.893     1.004     0.861     1.063
+    2e5 to 1e6      0.926     0.864     1.270     1.794     1.142     1.419     2.226     0.785
+    1e6 to 1e7      1.452     0.974     1.014     0.681     0.932     1.888     4.034     0.722
+  largest increase in seconds (base -> mode, ratio):
+    neos-5116085-kenana          nnz   3032792    0.4207 ->   0.4818 (1.15)
+    rd-rplusc-21                 nnz    852384    0.0608 ->   0.0829 (1.36)
+    neos-4306827-ravan           nnz    639474    0.0987 ->   0.1091 (1.11)
+    uccase9                      nnz    332316    0.0351 ->   0.0410 (1.17)
+    istanbul-no-cutoff           nnz     71477    0.0054 ->   0.0105 (1.94)
+    ns1830653                    nnz    100933    0.0036 ->   0.0079 (2.17)
+    supportcase42                nnz    435653    0.0133 ->   0.0171 (1.29)
+    bnatt500                     nnz     27203    0.0030 ->   0.0066 (2.22)
+  probe counters, summed: folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7914172, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+  base counters, summed:  folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7915544, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+
+mode rowsums: 17 reports, 0 without (none); hash equal on 17 of 17; hash not the same in every pass: none
+  equal hash but other calls, findings, records, rounds or fixed point: 0 []
+  rounds 57 -> 57; fixed point 17 -> 17; work 180354523 -> 180354523 (1.0000)
+  work per family: row_rules 1.0000, propagation 1.0000, tightening 1.0000, dual_fixing 1.0000, parallel_rows 1.0000, doubleton 1.0000, singleton_cols 1.0000
+  seconds, smallest of the passes per instance, base -> rowsums (ratio)
+  class          n      base   rowsums  ratio  largest-pass ratio
+  below 5e4      2     0.003     0.006  1.771   1.051
+  5e4 to 1e5     3     0.036     0.037  1.016   1.096
+  1e5 to 2e5     3     0.043     0.044  1.002   0.895
+  2e5 to 1e6     8     0.334     0.371  1.109   1.046
+  1e6 to 1e7     1     0.421     0.408  0.970   0.938
+  all           17     0.838     0.865  1.032
+  ratio of the sums pass by pass (lowest, median, highest):
+    below 5e4    0.718  1.048  2.507
+    5e4 to 1e5   0.794  1.151  1.299
+    1e5 to 2e5   0.703  0.997  1.309
+    2e5 to 1e6   0.931  1.141  1.167
+    1e6 to 1e7   0.938  0.944  0.971
+    all          0.924  1.052  1.060
+  per family and part, all classes, seconds of the fastest pass of each instance:
+    row_rules           0.069 ->     0.057 (0.837)
+    propagation         0.224 ->     0.210 (0.937)
+    tightening          0.092 ->     0.144 (1.559)
+    dual_fixing         0.005 ->     0.005 (0.922)
+    parallel_rows       0.108 ->     0.116 (1.082)
+    doubleton           0.030 ->     0.033 (1.111)
+    singleton_cols      0.014 ->     0.019 (1.367)
+    state               0.130 ->     0.136 (1.048)
+    start               0.002 ->     0.002 (1.026)
+    storage             0.030 ->     0.031 (1.033)
+    finish              0.031 ->     0.023 (0.734)
+    hash                0.098 ->     0.083 (0.846)
+  per family and class, ratio rowsums over base:
+    class       row_rules propagati tightenin dual_fixi parallel_ doubleton singleton   storage
+    below 5e4       3.038     2.118     1.838     1.050     0.987     1.202     1.058     1.124
+    5e4 to 1e5      1.762     1.173     1.674     1.518     1.552     0.435     1.495     0.998
+    1e5 to 2e5      1.085     0.759     1.127     0.791     0.727     0.611     0.465     2.456
+    2e5 to 1e6      0.885     0.722     1.407     1.017     1.323     1.775     2.075     0.940
+    1e6 to 1e7      0.675     1.013     1.745     0.648     0.775     1.013     1.095     0.611
+  largest increase in seconds (base -> mode, ratio):
+    rd-rplusc-21                 nnz    852384    0.0608 ->   0.0779 (1.28)
+    sorrell3                     nnz    338324    0.0293 ->   0.0391 (1.34)
+    ns1830653                    nnz    100933    0.0036 ->   0.0109 (3.01)
+    neos-4306827-ravan           nnz    639474    0.0987 ->   0.1058 (1.07)
+    supportcase42                nnz    435653    0.0133 ->   0.0182 (1.38)
+    bnatt500                     nnz     27203    0.0030 ->   0.0054 (1.83)
+    wachplan                     nnz     89361    0.0033 ->   0.0051 (1.57)
+    uccase9                      nnz    332316    0.0351 ->   0.0365 (1.04)
+  probe counters, summed: folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7915544, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+  base counters, summed:  folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7915544, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51
+
+mode storage: 17 reports, 0 without (none); hash equal on 17 of 17; hash not the same in every pass: none
+  equal hash but other calls, findings, records, rounds or fixed point: 0 []
+  rounds 57 -> 57; fixed point 17 -> 17; work 180354523 -> 180354301 (1.0000)
+  work per family: row_rules 1.0000, propagation 1.0000, tightening 1.0000, dual_fixing 1.0000, parallel_rows 1.0000, doubleton 1.0000, singleton_cols 1.0000
+  seconds, smallest of the passes per instance, base -> storage (ratio)
+  class          n      base   storage  ratio  largest-pass ratio
+  below 5e4      2     0.003     0.008  2.377   1.065
+  5e4 to 1e5     3     0.036     0.045  1.243   0.953
+  1e5 to 2e5     3     0.043     0.038  0.867   0.941
+  2e5 to 1e6     8     0.334     0.348  1.040   0.959
+  1e6 to 1e7     1     0.421     0.395  0.939   1.054
+  all           17     0.838     0.833  0.994
+  ratio of the sums pass by pass (lowest, median, highest):
+    below 5e4    0.964  1.107  2.477
+    5e4 to 1e5   0.848  1.099  1.169
+    1e5 to 2e5   0.871  0.921  1.080
+    2e5 to 1e6   0.901  1.044  1.064
+    1e6 to 1e7   0.914  0.992  1.054
+    all          0.938  1.003  1.043
+  per family and part, all classes, seconds of the fastest pass of each instance:
+    row_rules           0.069 ->     0.067 (0.981)
+    propagation         0.224 ->     0.217 (0.969)
+    tightening          0.092 ->     0.096 (1.036)
+    dual_fixing         0.005 ->     0.006 (1.042)
+    parallel_rows       0.108 ->     0.119 (1.108)
+    doubleton           0.030 ->     0.030 (1.022)
+    singleton_cols      0.014 ->     0.015 (1.082)
+    state               0.130 ->     0.141 (1.083)
+    start               0.002 ->     0.003 (1.173)
+    storage             0.030 ->     0.025 (0.832)
+    finish              0.031 ->     0.025 (0.813)
+    hash                0.098 ->     0.085 (0.867)
+  per family and class, ratio storage over base:
+    class       row_rules propagati tightenin dual_fixi parallel_ doubleton singleton   storage
+    below 5e4       3.566     2.871     2.474     1.650     2.185     2.000     2.038     2.285
+    5e4 to 1e5      2.132     1.317     2.055     1.561     1.208     0.755     1.565     0.799
+    1e5 to 2e5      0.871     0.787     0.687     0.759     0.738     0.777     0.439     1.052
+    2e5 to 1e6      0.856     0.844     1.239     1.362     1.164     1.033     1.275     0.812
+    1e6 to 1e7      0.973     1.008     0.755     0.410     1.070     2.652     1.139     1.333
+  largest increase in seconds (base -> mode, ratio):
+    sorrell3                     nnz    338324    0.0293 ->   0.0363 (1.24)
+    rd-rplusc-21                 nnz    852384    0.0608 ->   0.0676 (1.11)
+    wachplan                     nnz     89361    0.0033 ->   0.0089 (2.71)
+    bnatt500                     nnz     27203    0.0030 ->   0.0074 (2.49)
+    var-smallemery-m6j6          nnz    850621    0.0458 ->   0.0500 (1.09)
+    neos-4306827-ravan           nnz    639474    0.0987 ->   0.1020 (1.03)
+    piperout-d27                 nnz    224457    0.0155 ->   0.0187 (1.21)
+    radiationm18-12-05           nnz     96149    0.0276 ->   0.0308 (1.11)
+  probe counters, summed: folds 233436, fold_slots 727607, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7915544, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 14, rows_compacted 791, rows_sorted 4337, cols_sorted 10874, normalize_slots 390042, final_rows_unsorted 0, final_rows_dead 0
+  base counters, summed:  folds 228810, fold_slots 693151, lazy_folds 0, lazy_fold_slots 0, marks 0, term_updates 7915544, peak_csc_slots 8189223, moved_columns 22013, scanned_words 0, normalize_calls 0, rows_compacted 0, rows_sorted 0, cols_sorted 0, normalize_slots 0, final_rows_unsorted 2662, final_rows_dead 51

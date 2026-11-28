@@ -1,0 +1,101 @@
+2026-11-28T17:19:26Z start, pid 19957, commit 4a4d234326c02976b7d0d352fb7740bbeb949237, load 3.04 2.97 2.99, passes 3, sets bench240 dev31 nine
+2026-11-28T17:19:26Z build
+2026-11-28T17:19:30Z tool /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_probe-state/release/gprs_presolve e67ace77bea96776, stored 50c6b86ee5e7f26f
+2026-11-28 17:19:56 pass 0 mode base: 240 instances, 0 skipped, 0 failed [], 26.2 s, load 3.62 3.13 3.05
+done, 0 failures
+2026-11-28 17:20:22 pass 0 mode unpatched: 240 instances, 0 skipped, 0 failed [], 25.5 s, load 3.77 3.20 3.07
+done, 0 failures
+2026-11-28 17:20:48 pass 0 mode act_lazy: 240 instances, 0 skipped, 0 failed [], 26.2 s, load 3.77 3.25 3.09
+done, 0 failures
+2026-11-28 17:21:15 pass 0 mode lists_scan: 240 instances, 0 skipped, 0 failed [], 26.6 s, load 3.92 3.33 3.13
+done, 0 failures
+2026-11-28 17:21:42 pass 0 mode lists_sort: 240 instances, 0 skipped, 0 failed [], 27.7 s, load 4.01 3.41 3.16
+done, 0 failures
+2026-11-28 17:22:09 pass 0 mode rowsums: 240 instances, 0 skipped, 0 failed [], 26.2 s, load 4.07 3.47 3.19
+done, 0 failures
+2026-11-28 17:22:35 pass 0 mode storage: 240 instances, 0 skipped, 0 failed [], 26.0 s, load 4.12 3.54 3.22
+done, 0 failures
+2026-11-28 17:23:02 pass 0 mode all: 240 instances, 0 skipped, 0 failed [], 27.4 s, load 3.94 3.54 3.23
+done, 0 failures
+2026-11-28 17:23:09 pass 0 mode base: 31 instances, 0 skipped, 0 failed [], 6.2 s, load 3.94 3.55 3.23
+done, 0 failures
+2026-11-28 17:23:15 pass 0 mode unpatched: 31 instances, 0 skipped, 0 failed [], 6.1 s, load 3.88 3.55 3.24
+done, 0 failures
+2026-11-28 17:23:22 pass 0 mode act_lazy: 31 instances, 0 skipped, 0 failed [], 6.4 s, load 3.89 3.56 3.24
+done, 0 failures
+2026-11-28 17:23:28 pass 0 mode lists_scan: 31 instances, 0 skipped, 0 failed [], 6.4 s, load 3.90 3.57 3.25
+done, 0 failures
+2026-11-28 17:23:35 pass 0 mode lists_sort: 31 instances, 0 skipped, 0 failed [], 6.8 s, load 3.92 3.58 3.25
+done, 0 failures
+2026-11-28 17:23:41 pass 0 mode rowsums: 31 instances, 0 skipped, 0 failed [], 6.3 s, load 3.85 3.57 3.25
+done, 0 failures
+2026-11-28 17:23:48 pass 0 mode storage: 31 instances, 0 skipped, 0 failed [], 6.2 s, load 3.86 3.58 3.26
+done, 0 failures
+2026-11-28 17:23:54 pass 0 mode all: 31 instances, 0 skipped, 0 failed [], 6.7 s, load 3.79 3.57 3.26
+done, 0 failures
+2026-11-28 17:24:21 pass 1 mode base: 240 instances, 0 skipped, 0 failed [], 26.1 s, load 3.93 3.63 3.29
+done, 0 failures
+2026-11-28 17:24:47 pass 1 mode unpatched: 240 instances, 0 skipped, 0 failed [], 25.8 s, load 3.89 3.64 3.30
+done, 0 failures
+2026-11-28 17:25:13 pass 1 mode act_lazy: 240 instances, 0 skipped, 0 failed [], 26.3 s, load 3.98 3.69 3.32
+done, 0 failures
+2026-11-28 17:25:40 pass 1 mode lists_scan: 240 instances, 0 skipped, 0 failed [], 26.8 s, load 4.45 3.82 3.38
+done, 0 failures
+2026-11-28 17:26:08 pass 1 mode lists_sort: 240 instances, 0 skipped, 0 failed [], 28.5 s, load 5.13 4.03 3.46
+done, 0 failures
+2026-11-28 17:26:35 pass 1 mode rowsums: 240 instances, 0 skipped, 0 failed [], 26.7 s, load 5.39 4.20 3.54
+done, 0 failures
+2026-11-28 17:27:02 pass 1 mode storage: 240 instances, 0 skipped, 0 failed [], 26.3 s, load 5.40 4.30 3.59
+done, 0 failures
+2026-11-28 17:27:29 pass 1 mode all: 240 instances, 0 skipped, 0 failed [], 27.6 s, load 5.21 4.34 3.62
+done, 0 failures
+2026-11-28 17:27:36 pass 1 mode base: 31 instances, 0 skipped, 0 failed [], 6.3 s, load 5.18 4.36 3.64
+done, 0 failures
+2026-11-28 17:27:42 pass 1 mode unpatched: 31 instances, 0 skipped, 0 failed [], 6.1 s, load 5.17 4.37 3.64
+done, 0 failures
+2026-11-28 17:27:49 pass 1 mode act_lazy: 31 instances, 0 skipped, 0 failed [], 6.4 s, load 5.15 4.38 3.65
+done, 0 failures
+2026-11-28 17:27:55 pass 1 mode lists_scan: 31 instances, 0 skipped, 0 failed [], 6.4 s, load 5.30 4.44 3.68
+done, 0 failures
+2026-11-28 17:28:02 pass 1 mode lists_sort: 31 instances, 0 skipped, 0 failed [], 6.8 s, load 5.19 4.43 3.68
+done, 0 failures
+2026-11-28 17:28:08 pass 1 mode rowsums: 31 instances, 0 skipped, 0 failed [], 6.3 s, load 5.02 4.40 3.67
+done, 0 failures
+2026-11-28 17:28:15 pass 1 mode storage: 31 instances, 0 skipped, 0 failed [], 6.2 s, load 5.01 4.41 3.68
+done, 0 failures
+2026-11-28 17:28:22 pass 1 mode all: 31 instances, 0 skipped, 0 failed [], 6.7 s, load 4.86 4.40 3.69
+done, 0 failures
+2026-11-28 17:28:48 pass 2 mode base: 240 instances, 0 skipped, 0 failed [], 26.2 s, load 4.76 4.42 3.71
+done, 0 failures
+2026-11-28 17:29:14 pass 2 mode unpatched: 240 instances, 0 skipped, 0 failed [], 25.7 s, load 4.91 4.48 3.75
+done, 0 failures
+2026-11-28 17:29:40 pass 2 mode act_lazy: 240 instances, 0 skipped, 0 failed [], 26.3 s, load 4.49 4.42 3.76
+done, 0 failures
+2026-11-28 17:30:07 pass 2 mode lists_scan: 240 instances, 0 skipped, 0 failed [], 26.8 s, load 4.65 4.46 3.79
+done, 0 failures
+2026-11-28 17:30:35 pass 2 mode lists_sort: 240 instances, 0 skipped, 0 failed [], 28.0 s, load 4.63 4.48 3.82
+done, 0 failures
+2026-11-28 17:31:01 pass 2 mode rowsums: 240 instances, 0 skipped, 0 failed [], 26.3 s, load 4.46 4.46 3.83
+done, 0 failures
+2026-11-28 17:31:28 pass 2 mode storage: 240 instances, 0 skipped, 0 failed [], 26.2 s, load 4.24 4.40 3.83
+done, 0 failures
+2026-11-28 17:31:55 pass 2 mode all: 240 instances, 0 skipped, 0 failed [], 27.4 s, load 4.13 4.36 3.83
+done, 0 failures
+2026-11-28 17:32:02 pass 2 mode base: 31 instances, 0 skipped, 0 failed [], 6.2 s, load 4.04 4.34 3.83
+done, 0 failures
+2026-11-28 17:32:08 pass 2 mode unpatched: 31 instances, 0 skipped, 0 failed [], 6.1 s, load 4.03 4.33 3.83
+done, 0 failures
+2026-11-28 17:32:14 pass 2 mode act_lazy: 31 instances, 0 skipped, 0 failed [], 6.5 s, load 4.03 4.33 3.83
+done, 0 failures
+2026-11-28 17:32:21 pass 2 mode lists_scan: 31 instances, 0 skipped, 0 failed [], 6.5 s, load 3.95 4.30 3.83
+done, 0 failures
+2026-11-28 17:32:28 pass 2 mode lists_sort: 31 instances, 0 skipped, 0 failed [], 6.8 s, load 3.95 4.29 3.83
+done, 0 failures
+2026-11-28 17:32:34 pass 2 mode rowsums: 31 instances, 0 skipped, 0 failed [], 6.3 s, load 3.95 4.29 3.83
+done, 0 failures
+2026-11-28 17:32:41 pass 2 mode storage: 31 instances, 0 skipped, 0 failed [], 6.2 s, load 3.96 4.28 3.83
+done, 0 failures
+2026-11-28 17:32:48 pass 2 mode all: 31 instances, 0 skipped, 0 failed [], 6.7 s, load 3.97 4.27 3.83
+done, 0 failures
+2026-11-28 17:34:29 pass 0 mode base: 9 instances, 0 skipped, 0 failed [], 101.0 s, load 3.74 4.11 3.82
+done, 0 failures

@@ -1,0 +1,35 @@
+base: 502 tests, 0 failed; failed: 0
+act_lazy: 502 tests, 26 failed; failed: 26
+act_lazyrow: 502 tests, 26 failed; failed: 26
+lists_scan: 502 tests, 1 failed; failed: 1
+lists_sort: 502 tests, 1 failed; failed: 1
+rowsums: 502 tests, 0 failed; failed: 0
+storage: 502 tests, 0 failed; failed: 0
+all: 502 tests, 27 failed; failed: 27
+FAIL bounds_crossing_within_tolerance
+FAIL bounds_fix_column
+FAIL bounds_infinite_to_finite
+FAIL bounds_integer_at_opposite_bound
+FAIL bounds_integer_rounding
+FAIL bounds_random_against_reference
+FAIL bounds_refresh_activity
+FAIL bounds_tighter_continuous
+FAIL bounds_tolerance_boundary
+FAIL columns_candidate
+FAIL columns_candidate_agrees_with_row_rest
+FAIL columns_row_rest
+FAIL propagation_error_guard_after_a_huge_term_left
+FAIL propagation_infinite_terms
+FAIL rows_forcing_row_after_a_huge_term_left
+FAIL state_build_lists
+FAIL state_ops_bound_change_is_two_terms
+FAIL state_ops_col_bounds
+FAIL state_ops_delete_entry
+FAIL state_ops_fix_col
+FAIL state_ops_move_entry
+FAIL state_ops_resummation_rule
+FAIL state_ops_scale_row
+FAIL state_ops_set_coefficient
+FAIL state_storage_compaction
+FAIL state_storage_rebuild_shifts_inf_slot
+FAIL tightening_strengthening_after_a_huge_term_left

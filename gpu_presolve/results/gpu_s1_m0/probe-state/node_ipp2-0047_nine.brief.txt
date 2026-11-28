@@ -1,0 +1,29 @@
+the base has passes that the other modes lack; their seconds over those of its first 1: 1.010 (the same binary twice)
+the nine, node ipp2-0047: 9 instances, 1 passes, base mode base, load average 3.6 to 7.0
+                  n    base s    act_lazy act_lazyrow  lists_scan     rowsums     storage         all
+from 1e7          9    89.514       1.028       1.017       1.034       1.010       1.002       1.072
+all               9    89.514       1.028       1.017       1.034       1.010       1.002       1.072
+lowest pass                         1.028       1.017       1.034       1.010       1.002       1.072
+highest pass                        1.028       1.017       1.034       1.010       1.002       1.072
+per family and part, all classes:
+row_rules               3.147       1.586       1.536       1.027       1.000       0.990       1.567
+propagation             8.931       1.166       1.089       1.070       1.004       0.999       1.133
+tightening              9.425       1.017       1.023       1.019       1.079       0.990       1.125
+dual_fixing             2.418       0.877       0.878       1.088       0.993       0.994       1.033
+parallel_rows          12.154       1.001       0.998       0.983       1.004       1.002       0.990
+doubleton               5.202       0.997       0.996       1.025       1.001       1.009       1.034
+singleton_cols          5.579       0.996       0.991       1.059       1.012       1.000       1.072
+state                  30.450       1.001       0.997       0.998       0.999       0.998       1.006
+start                   0.181       1.003       1.009       1.000       1.006       1.000       1.012
+storage                 3.701       0.824       0.813       1.125       1.014       1.112       1.087
+finish                  3.582       0.993       1.002       0.988       0.996       0.976       0.975
+hash                    4.384       1.000       1.002       1.000       1.002       1.002       1.002
+square47               2.1310       0.972       0.980       0.972       0.957       0.968       0.949
+counters over all instances (input nonzeros 702999665):
+  base        fold slots / nnz 0.060, term updates / nnz 0.359, mask words scanned / nnz 0.00, largest column store 1.555 of the input (neos-4332810-sesia)
+  act_lazy    fold slots / nnz 0.614, term updates / nnz 0.000, mask words scanned / nnz 0.00, largest column store 1.555 of the input (neos-4332810-sesia)
+  act_lazyrow fold slots / nnz 0.643, term updates / nnz 0.000, mask words scanned / nnz 0.00, largest column store 1.555 of the input (neos-4332810-sesia)
+  lists_scan  fold slots / nnz 0.060, term updates / nnz 0.359, mask words scanned / nnz 5.46, largest column store 1.555 of the input (neos-4332810-sesia)
+  rowsums     fold slots / nnz 0.060, term updates / nnz 0.359, mask words scanned / nnz 0.00, largest column store 1.555 of the input (neos-4332810-sesia)
+  storage     fold slots / nnz 0.087, term updates / nnz 0.359, mask words scanned / nnz 0.00, largest column store 1.555 of the input (neos-4332810-sesia)
+  all         fold slots / nnz 0.583, term updates / nnz 0.000, mask words scanned / nnz 5.46, largest column store 1.555 of the input (neos-4332810-sesia)

@@ -1,0 +1,17 @@
+dlr2 (the nine, 78,091,589 nonzeros) with GPRS_PROBE_LISTS=scan against the base: the family calls that differ (GPRS_PROBE_TRACE).
+Run on viking-cr-194 at low priority; no time is read from it.
+  call 2: base 1 propagation findings 266680 records 4156075 work 56894450 stopped 0 limited 0 rows 5176637 cols 37256707 nnz 75812804
+  call 2: mode 1 propagation findings 266680 records 4156081 work 56894450 stopped 0 limited 0 rows 5176637 cols 37256707 nnz 75812804
+  call 6: base 1 propagation findings 0 records 18720 work 637544 stopped 0 limited 0 rows 4719109 cols 37013752 nnz 74635809
+  call 6: mode 1 propagation findings 0 records 19440 work 637544 stopped 0 limited 0 rows 4719109 cols 37013752 nnz 74635809
+  call 22: base 1 singleton_cols findings 7268148 records 0 work 942771956 stopped 0 limited 1 rows 3469716 cols 29177727 nnz 11348444
+  call 22: mode 1 singleton_cols findings 7268148 records 0 work 943565924 stopped 0 limited 1 rows 3469716 cols 29177727 nnz 11348444
+  call 43: base 4 propagation findings 1047154 records 3156823 work 45302515 stopped 0 limited 1 rows 3258075 cols 3237513 nnz 10909608
+  call 43: mode 4 propagation findings 1047154 records 3097794 work 45063807 stopped 0 limited 1 rows 3258075 cols 3238224 nnz 10911030
+  call 44: base 4 tightening findings 0 records 0 work 34735664 stopped 0 limited 0 rows 3258075 cols 3237513 nnz 10909608
+  call 44: mode 4 tightening findings 0 records 0 work 34735664 stopped 0 limited 0 rows 3258075 cols 3238224 nnz 10911030
+  call 45: base 4 row_rules findings 9344 records 0 work 13458873 stopped 0 limited 0 rows 3248731 cols 3237513 nnz 10899563
+  call 45: mode 4 row_rules findings 9344 records 0 work 13453896 stopped 0 limited 0 rows 3248731 cols 3238224 nnz 10899563
+  call 46: base 4 dual_fixing findings 2175 records 0 work 82548 stopped 0 limited 0 rows 3248731 cols 3235338 nnz 10899543
+  call 46: mode 4 dual_fixing findings 2886 records 0 work 89658 stopped 0 limited 0 rows 3248731 cols 3235338 nnz 10899543
+  family calls that differ: 7 of 55

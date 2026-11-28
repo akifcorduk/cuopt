@@ -1,0 +1,18 @@
+17 instances; column store grew on 8; above 1.1 on 2, above 1.25 on 2, above 1.5 on 1
+uccase9                      nnz     332316 peak slots      535160 ratio 1.610 moved columns 10950
+radiationm18-12-05           nnz      96149 peak slots      136323 ratio 1.418 moved columns 9545
+neos-4306827-ravan           nnz     639474 peak slots      700342 ratio 1.095 moved columns 496
+istanbul-no-cutoff           nnz      71477 peak slots       74935 ratio 1.048 moved columns 91
+piperout-d27                 nnz     224457 peak slots      233961 ratio 1.042 moved columns 166
+bnatt500                     nnz      27203 peak slots       27655 ratio 1.017 moved columns 11
+brazil3                      nnz     133184 peak slots      135384 ratio 1.017 moved columns 742
+triptim1                     nnz     515436 peak slots      515468 ratio 1.000 moved columns 6
+wachplan                     nnz      89361 peak slots       89361 ratio 1.000 moved columns 0
+var-smallemery-m6j6          nnz     850621 peak slots      850621 ratio 1.000 moved columns 0
+unitcal_7                    nnz     127595 peak slots      127595 ratio 1.000 moved columns 0
+supportcase42                nnz     435653 peak slots      435653 ratio 1.000 moved columns 0
+sorrell3                     nnz     338324 peak slots      338324 ratio 1.000 moved columns 0
+rd-rplusc-21                 nnz     852384 peak slots      852384 ratio 1.000 moved columns 6
+ns1830653                    nnz     100933 peak slots      100933 ratio 1.000 moved columns 0
+neos-5116085-kenana          nnz    3032792 peak slots     3032792 ratio 1.000 moved columns 0
+fhnw-binpack4-4              nnz       2332 peak slots        2332 ratio 1.000 moved columns 0

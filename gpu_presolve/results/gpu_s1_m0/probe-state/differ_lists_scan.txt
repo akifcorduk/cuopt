@@ -1,0 +1,75 @@
+neos-1122047 with {'GPRS_PROBE_LISTS': 'scan'}: rows 57609 -> 57607, cols 5082 -> 5082, nnz 163116 -> 163112
+  row_start        lengths 57610 and 57608
+  col_index        lengths 163116 and 163112
+  value            lengths 163116 and 163112
+  row_lower        lengths 57609 and 57607
+  row_upper        lengths 57609 and 57607
+  col_lower        equal in bits (5082)
+  col_upper        4804 of 5082 differ in bits (4804 in value), largest difference 1.42e+05, relative 0.955; first: [0] 10069.923660000219 | 10008.174240000217, [1] 10128.36655000026 | 9916.087680000264, [2] 7250.388120000868 | 9958.192890000257, [3] 10108.032010000255 | 9967.748590000252
+  cost             equal in bits (5082)
+  col_type         equal in bits (5082)
+  objective_offset equal in bits (1)
+neos-1122047: 61 calls in the base, 61 with {'GPRS_PROBE_LISTS': 'scan'}
+  first call that differs: number 17
+    base 1 dual_fixing findings 2 records 0 work 146 stopped 0 limited 0 rows 57779 cols 5092 nnz 163552
+    mode 1 dual_fixing findings 2 records 0 work 146 stopped 0 limited 0 rows 57779 cols 5092 nnz 163552
+    base 1 row_rules findings 8 records 0 work 744 stopped 0 limited 0 rows 57775 cols 5092 nnz 163548
+    mode 1 row_rules findings 8 records 0 work 744 stopped 0 limited 0 rows 57775 cols 5092 nnz 163548
+  * base 1 propagation findings 0 records 27 work 777 stopped 0 limited 0 rows 57775 cols 5092 nnz 163548
+  * mode 1 propagation findings 0 records 25 work 777 stopped 0 limited 0 rows 57775 cols 5092 nnz 163548
+    base 1 tightening findings 22 records 0 work 985 stopped 0 limited 0 rows 57775 cols 5092 nnz 163548
+    mode 1 tightening findings 22 records 0 work 985 stopped 0 limited 0 rows 57775 cols 5092 nnz 163548
+    base 1 dual_fixing findings 2 records 0 work 146 stopped 0 limited 0 rows 57775 cols 5090 nnz 163524
+    mode 1 dual_fixing findings 2 records 0 work 146 stopped 0 limited 0 rows 57775 cols 5090 nnz 163524
+  call 18: base 1 propagation findings 0 records 27 work 777 stopped 0 limited 0 rows 57775 cols 5092 nnz 163548
+  call 18: mode 1 propagation findings 0 records 25 work 777 stopped 0 limited 0 rows 57775 cols 5092 nnz 163548
+  call 50: base 3 propagation findings 67333 records 71260 work 8383250 stopped 0 limited 1 rows 57746 cols 5082 nnz 163390
+  call 50: mode 3 propagation findings 83899 records 100970 work 7968625 stopped 0 limited 1 rows 57746 cols 5082 nnz 163390
+  call 51: base 3 tightening findings 71818 records 0 work 1398884 stopped 0 limited 0 rows 57746 cols 5082 nnz 163390
+  call 51: mode 3 tightening findings 13916 records 0 work 906711 stopped 0 limited 0 rows 57746 cols 5082 nnz 163390
+  call 53: base 3 row_rules findings 137 records 0 work 461960 stopped 0 limited 0 rows 57609 cols 5082 nnz 163116
+  call 53: mode 3 row_rules findings 139 records 0 work 461960 stopped 0 limited 0 rows 57607 cols 5082 nnz 163112
+  call 54: base 3 propagation findings 0 records 10 work 394999 stopped 0 limited 0 rows 57609 cols 5082 nnz 163116
+  call 54: mode 3 propagation findings 0 records 10 work 76538 stopped 0 limited 0 rows 57607 cols 5082 nnz 163112
+  call 55: base 3 dual_fixing findings 0 records 0 work 1752 stopped 0 limited 0 rows 57609 cols 5082 nnz 163116
+  call 55: mode 3 dual_fixing findings 0 records 0 work 1768 stopped 0 limited 0 rows 57607 cols 5082 nnz 163112
+  call 56: base 3 parallel_rows findings 0 records 0 work 897725 stopped 0 limited 0 rows 57609 cols 5082 nnz 163116
+  call 56: mode 3 parallel_rows findings 0 records 0 work 173950 stopped 0 limited 0 rows 57607 cols 5082 nnz 163112
+  call 57: base 3 doubleton findings 0 records 0 work 287272 stopped 0 limited 0 rows 57609 cols 5082 nnz 163116
+  call 57: mode 3 doubleton findings 0 records 0 work 55664 stopped 0 limited 0 rows 57607 cols 5082 nnz 163112
+  call 58: base 3 simple_probing findings 0 records 0 work 0 stopped 0 limited 0 rows 57609 cols 5082 nnz 163116
+  call 58: mode 3 simple_probing findings 0 records 0 work 0 stopped 0 limited 0 rows 57607 cols 5082 nnz 163112
+  call 59: base 3 singleton_cols findings 0 records 0 work 462832 stopped 0 limited 0 rows 57609 cols 5082 nnz 163116
+  call 59: mode 3 singleton_cols findings 0 records 0 work 462832 stopped 0 limited 0 rows 57607 cols 5082 nnz 163112
+  call 60: base 3 dual_cols findings 0 records 0 work 0 stopped 0 limited 0 rows 57609 cols 5082 nnz 163116
+  call 60: mode 3 dual_cols findings 0 records 0 work 0 stopped 0 limited 0 rows 57607 cols 5082 nnz 163112
+  call 61: base 3 parallel_cols findings 0 records 0 work 0 stopped 0 limited 0 rows 57609 cols 5082 nnz 163116
+  call 61: mode 3 parallel_cols findings 0 records 0 work 0 stopped 0 limited 0 rows 57607 cols 5082 nnz 163112
+  family calls that differ: 12 of 61
+
+supportcase12 with {'GPRS_PROBE_LISTS': 'scan'}: rows 27466 -> 27466, cols 138632 -> 138632, nnz 338051 -> 338051
+  row_start        equal in bits (27467)
+  col_index        equal in bits (338051)
+  value            equal in bits (338051)
+  row_lower        equal in bits (27466)
+  row_upper        equal in bits (27466)
+  col_lower        equal in bits (138632)
+  col_upper        8 of 138632 differ in bits (8 in value), largest difference 0.000787, relative 0.000279; first: [41444] 8.058480250566769 | 8.058089969560033, [53314] 2.81966697461498 | 2.820453762007492, [63968] 2.022937128620094 | 2.0225448222912306, [64816] 3.897374866537942 | 3.8968155310980763
+  cost             equal in bits (138632)
+  col_type         equal in bits (138632)
+  objective_offset equal in bits (1)
+supportcase12: 33 calls in the base, 33 with {'GPRS_PROBE_LISTS': 'scan'}
+  first call that differs: number 0
+  * base 1 row_rules findings 751522 records 0 work 6307819 stopped 0 limited 0 rows 29794 cols 185081 nnz 381180
+  * mode 1 row_rules findings 751522 records 0 work 6307881 stopped 0 limited 0 rows 29794 cols 185081 nnz 381180
+    base 1 propagation findings 0 records 446779 work 1407486 stopped 0 limited 0 rows 29794 cols 185081 nnz 381180
+    mode 1 propagation findings 0 records 446779 work 1407486 stopped 0 limited 0 rows 29794 cols 185081 nnz 381180
+    base 1 tightening findings 4 records 0 work 1296289 stopped 0 limited 0 rows 29794 cols 185081 nnz 381180
+    mode 1 tightening findings 4 records 0 work 1296289 stopped 0 limited 0 rows 29794 cols 185081 nnz 381180
+  call 1: base 1 row_rules findings 751522 records 0 work 6307819 stopped 0 limited 0 rows 29794 cols 185081 nnz 381180
+  call 1: mode 1 row_rules findings 751522 records 0 work 6307881 stopped 0 limited 0 rows 29794 cols 185081 nnz 381180
+  call 14: base 2 propagation findings 0 records 184107 work 492752 stopped 0 limited 0 rows 28266 cols 138832 nnz 339651
+  call 14: mode 2 propagation findings 0 records 184231 work 492752 stopped 0 limited 0 rows 28266 cols 138832 nnz 339651
+  call 28: base 4 propagation findings 0 records 177860 work 755828 stopped 0 limited 0 rows 27466 cols 138632 nnz 338051
+  call 28: mode 4 propagation findings 0 records 178989 work 755828 stopped 0 limited 0 rows 27466 cols 138632 nnz 338051
+  family calls that differ: 3 of 33
