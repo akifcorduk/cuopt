@@ -56,13 +56,14 @@ struct context_t {
 rule_outcome_t empty_row(context_t& c, int32_t row)
 {
   state_t& st = c.st;
-  dd_t constant;
+  row_dd_sum_t constant(st.csr.size[row]);
+  int32_t rank = -1;
   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
     if (!st.csr.live(e)) { continue; }
-    dd_add_product(constant, st.csr.value[e], st.col_lower[st.csr.index[e]]);
+    constant.add_product(++rank, st.csr.value[e], st.col_lower[st.csr.index[e]]);
   }
   c.budget.spend(st.csr.used[row]);
-  double value = dd_value(constant);
+  double value = dd_value(constant.sum());
   if (value > st.row_upper[row] + c.tol.feasibility ||
       value < st.row_lower[row] - c.tol.feasibility) {
     return rule_outcome_t::infeasible;
@@ -75,17 +76,20 @@ rule_outcome_t empty_row(context_t& c, int32_t row)
 rule_outcome_t singleton_row(context_t& c, int32_t row)
 {
   state_t& st = c.st;
-  dd_t fixed_terms;
+  row_dd_sum_t fixed_sum(st.csr.size[row]);
   int64_t free_slot = -1;
+  int32_t rank      = -1;
   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
     if (!st.csr.live(e)) { continue; }
+    ++rank;
     int32_t j = st.csr.index[e];
     if (st.is_live(j)) {
       free_slot = e;
     } else {
-      dd_add_product(fixed_terms, st.csr.value[e], st.col_lower[j]);
+      fixed_sum.add_product(rank, st.csr.value[e], st.col_lower[j]);
     }
   }
+  dd_t fixed_terms = fixed_sum.sum();
   c.budget.spend(st.csr.used[row]);
   gprs_assert(free_slot >= 0);
   int32_t col = st.csr.index[free_slot];
@@ -153,12 +157,15 @@ bool forcing_row(context_t& c, int32_t row, double gap, double error, bool at_mi
 {
   state_t& st = c.st;
   if (!(std::fabs(gap) + error <= c.tol.feasibility)) { return false; }
-  double smallest = inf, largest = 0., size = 0.;
+  double smallest = inf, largest = 0.;
+  row_plain_sum_t size_sum(st.csr.size[row]);
   bool continuous = false;
   c.work.cols.clear();
   c.work.values.clear();
+  int32_t rank = -1;
   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
     if (!st.csr.live(e)) { continue; }
+    ++rank;
     int32_t col = st.csr.index[e];
     if (!st.is_live(col)) { continue; }
     double a         = st.csr.value[e];
@@ -169,9 +176,10 @@ bool forcing_row(context_t& c, int32_t row, double gap, double error, bool at_mi
     c.work.values.push_back(at_minimum
                               ? min_activity_bound(a, st.col_lower[col], st.col_upper[col])
                               : max_activity_bound(a, st.col_lower[col], st.col_upper[col]));
-    size += std::fabs(a * c.work.values.back());
+    size_sum.add(rank, std::fabs(a * c.work.values.back()));
     continuous = continuous || !st.is_integer(col);
   }
+  double size = size_sum.sum();
   c.budget.spend(st.csr.used[row]);
   double tolerance = c.tol.feasibility * smallest / (largest > 1. ? largest : 1.);
   if (!(std::fabs(gap) + error <= tolerance)) { return false; }

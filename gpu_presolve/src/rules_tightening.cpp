@@ -90,18 +90,24 @@ struct row_scan_t {
 row_scan_t scan_row(const state_t& st, int32_t row)
 {
   row_scan_t scan;
+  row_dd_sum_t fixed_terms(st.csr.size[row]);
+  row_plain_sum_t fixed_size(st.csr.size[row]);
+  int32_t rank = -1;
   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
     if (!st.csr.live(e)) { continue; }
+    ++rank;
     int32_t col = st.csr.index[e];
     if (st.is_live(col)) {
       ++scan.free_entries;
       if (!st.is_integer(col)) { scan.all_integer = false; }
     } else {
       scan.has_fixed = true;
-      dd_add_product(scan.fixed_terms, st.csr.value[e], st.col_lower[col]);
-      scan.fixed_size += std::fabs(st.csr.value[e] * st.col_lower[col]);
+      fixed_terms.add_product(rank, st.csr.value[e], st.col_lower[col]);
+      fixed_size.add(rank, std::fabs(st.csr.value[e] * st.col_lower[col]));
     }
   }
+  scan.fixed_terms = fixed_terms.sum();
+  scan.fixed_size  = fixed_size.sum();
   return scan;
 }
 
@@ -120,12 +126,14 @@ bool integral_factor(
     if (q == 0 || product * q > max_integral_scale) { return false; }
     product *= q;
   }
-  scale        = product;
-  divisor      = 0;
-  rounding     = false;
-  double drift = 0.;
+  scale    = product;
+  divisor  = 0;
+  rounding = false;
+  row_plain_sum_t drift(st.csr.size[row]);
+  int32_t rank = -1;
   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
     if (!st.csr.live(e)) { continue; }
+    ++rank;
     int32_t col = st.csr.index[e];
     if (!st.is_live(col)) { continue; }
     double scaled  = st.csr.value[e] * scale;
@@ -136,13 +144,14 @@ bool integral_factor(
     }
     if (delta != 0.) {
       rounding = true;
-      drift += delta * std::fmax(std::fabs(st.col_lower[col]), std::fabs(st.col_upper[col]));
+      drift.add(rank,
+                delta * std::fmax(std::fabs(st.col_lower[col]), std::fabs(st.col_upper[col])));
     }
     divisor = std::gcd(divisor, (int64_t)std::fabs(nearest));
   }
   gprs_assert(divisor >= 1);
   // Infinite when a rounded coefficient belongs to a column without a finite bound.
-  return drift <= coefficient_rounding_share * c.tol.feasibility;
+  return drift.sum() <= coefficient_rounding_share * c.tol.feasibility;
 }
 
 // One side of the free part of an integer row: scaled to integral coefficients, rounded within
@@ -281,18 +290,30 @@ void strengthen_row(context_t& c, int32_t row)
   };
   dd_t new_side{side, 0.};
   bool changed = false;
+  // M0 probe (probe.hpp, GPRS_PROBE_ROWSUMS): the terms that the side moves by as a lane fold,
+  // added to the side at the end.
+  bool lanes_form = probe().row_sums != 0;
+  row_dd_sum_t moved(st.csr.size[row]);
+  int32_t rank = -1;
   c.budget.spend(st.csr.used[row]);
   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
+    rank += st.csr.live(e);
     if (!strengthened(e)) { continue; }
     int32_t col  = st.csr.index[e];
     double a     = st.csr.value[e];
     double bound = upper_side ? max_activity_bound(a, st.col_lower[col], st.col_upper[col])
                               : min_activity_bound(a, st.col_lower[col], st.col_upper[col]);
-    dd_sub_product(new_side, a, bound);
-    dd_add_product(new_side, a > 0 ? magnitude : -magnitude, bound);
+    if (lanes_form) {
+      moved.sub_product(rank, a, bound);
+      moved.add_product(rank, a > 0 ? magnitude : -magnitude, bound);
+    } else {
+      dd_sub_product(new_side, a, bound);
+      dd_add_product(new_side, a > 0 ? magnitude : -magnitude, bound);
+    }
     changed = true;
   }
   if (!changed) { return; }
+  if (lanes_form) { new_side = dd_add(new_side, moved.sum()); }
   double value = dd_value(new_side);
   if (!holds_tolerance(std::fabs(value), c.tol)) { return; }
 

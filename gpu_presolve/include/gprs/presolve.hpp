@@ -423,6 +423,8 @@ struct result_t {
   // Not one of the parts above: the seconds from the switch to explicit bounds to the end of the
   // last round, the calls of the families in them included.
   double seconds_explicit = 0.;
+  // M0 probes (probe.hpp): counters of the state at the end of the presolve.
+  probe_counters_t probe;
 };
 
 // Runs the Stage 1 host engine on a well_formed model.

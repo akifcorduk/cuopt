@@ -214,11 +214,14 @@ struct scattered_row_t {
 
 // One live entry of a row: a constant term, an entry of a singleton column, or a core entry
 // (true).
-inline bool core_entry(const state_t& st, int64_t e, bool near, near_row_t& of)
+// The term of a fixed column goes into `fixed_terms` with the rank of the entry among the live
+// entries of its row; the caller stores the sum in of.fixed_terms (M0 probe, probe.hpp).
+inline bool core_entry(
+  const state_t& st, int64_t e, bool near, near_row_t& of, row_dd_sum_t& fixed_terms, int32_t rank)
 {
   int32_t col = st.csr.index[e];
   if (!st.is_live(col)) {
-    dd_add_product(of.fixed_terms, st.csr.value[e], st.col_lower[col]);
+    fixed_terms.add_product(rank, st.csr.value[e], st.col_lower[col]);
     return false;
   }
   if (!in_core(st, col, near)) {
@@ -243,8 +246,12 @@ scattered_row_t scatter(const state_t& st,
   s.self.row = row;
   s.first    = st.ncols;
   cols.clear();
+  row_dd_sum_t fixed_terms(csr.size[row]);
+  int32_t rank = -1;
   for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
-    if (!csr.live(e) || !core_entry(st, e, near, s.self)) { continue; }
+    if (!csr.live(e)) { continue; }
+    ++rank;
+    if (!core_entry(st, e, near, s.self, fixed_terms, rank)) { continue; }
     int32_t col      = csr.index[e];
     coefficient[col] = csr.value[e];
     cols.push_back(col);
@@ -253,7 +260,8 @@ scattered_row_t scatter(const state_t& st,
       s.self.first = csr.value[e];
     }
   }
-  s.length = cols.size();
+  s.self.fixed_terms = fixed_terms.sum();
+  s.length           = cols.size();
   return s;
 }
 
@@ -277,17 +285,21 @@ comparison_t compare(const state_t& st,
   comparison_t result;
   result.other.row = other;
   int32_t length   = 0;
+  row_dd_sum_t fixed_terms(csr.size[other]);
+  int32_t rank = -1;
   for (int64_t e = csr.begin(other); e < csr.end(other); ++e) {
     if (!csr.live(e)) { continue; }
+    ++rank;
     int32_t col = csr.index[e];
     // A column of the scattered core that `other` holds as well is live and has two entries.
     if (coefficient[col] == 0.) {
-      if (core_entry(st, e, near, result.other)) { return result; }
+      if (core_entry(st, e, near, result.other, fixed_terms, rank)) { return result; }
       continue;
     }
     ++length;
     if (col == s.first) { result.other.first = csr.value[e]; }
   }
+  result.other.fixed_terms = fixed_terms.sum();
   // Every core column of `other` is one of the scattered row, so equal lengths are equal sets.
   if (length != s.length) { return result; }
   bool scattered_is_smaller = s.self.row < other;

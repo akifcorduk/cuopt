@@ -28,17 +28,19 @@ template <typename entry_t>
 inline dd_t scan_row(const state_t& st, int32_t row, entry_t&& entry)
 {
   const line_store_t& csr = st.csr;
-  dd_t fixed_terms;
+  row_dd_sum_t fixed_terms(csr.size[row]);
+  int32_t rank = -1;
   for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
     if (!csr.live(e)) { continue; }
+    ++rank;
     int32_t col = csr.index[e];
     if (st.is_live(col)) {
       entry(col, csr.value[e]);
     } else {
-      dd_add_product(fixed_terms, csr.value[e], st.col_lower[col]);
+      fixed_terms.add_product(rank, csr.value[e], st.col_lower[col]);
     }
   }
-  return fixed_terms;
+  return fixed_terms.sum();
 }
 
 // A side of a row less the terms of its fixed columns, the arithmetic of rebuild(); an infinite

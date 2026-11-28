@@ -66,6 +66,8 @@ bool activity_fresh(const state_t& st, const activity_t& act, int32_t row)
 bool refresh_activity(state_t& st, int32_t row)
 {
   gprs_assert(st.row_alive[row]);
+  // M0 probe (probe.hpp, GPRS_PROBE_ACT): a marked row is folded here and is fresh afterwards.
+  st.ensure_activity(row);
   double limit = st.tol.zero * st.tol.feasibility;
   bool stale   = (st.min_activity_error(row) > limit && !activity_fresh(st, st.min_act, row)) ||
                (st.max_activity_error(row) > limit && !activity_fresh(st, st.max_act, row));

@@ -88,7 +88,10 @@ inline bool candidate_of_finite_rest(const state_t& st,
                                      bool& guarded)
 {
   const activity_t& act = upper_side ? st.min_act : st.max_act;
-  int32_t infinite      = act.inf_count[row];
+  // M0 probe (probe.hpp, GPRS_PROBE_ACT): the caller has folded a marked side.
+  gprs_assert(!st.lazy_activities ||
+              !(st.act_marks[row] & (upper_side ? state_t::mark_min : state_t::mark_max)));
+  int32_t infinite = act.inf_count[row];
   gprs_assert(st.csr.live(e));
   gprs_assert(infinite == 0 || (infinite == 1 && act.inf_slot[row] == e));
   int32_t col = st.csr.index[e];
@@ -144,6 +147,8 @@ struct row_rest_t {
 inline bool row_rest(const state_t& st, int32_t row, int64_t e, bool minimum, row_rest_t& rest)
 {
   const activity_t& act = minimum ? st.min_act : st.max_act;
+  gprs_assert(!st.lazy_activities ||
+              !(st.act_marks[row] & (minimum ? state_t::mark_min : state_t::mark_max)));
   if (!rest_finite(act, row, e)) { return false; }
   rest.sum         = dd_t{act.hi[row], act.lo[row]};
   uint32_t updates = act.updates[row];

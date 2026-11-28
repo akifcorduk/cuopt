@@ -338,6 +338,22 @@ state_t::state_t(const model_t& model, const tolerances_t& tolerances)
 
   row_frontier.init(row_list::count, nrows, row_event::construction);
   col_frontier.init(col_list::count, ncols, col_event::locks);
+
+  // M0 probes (probe.hpp).
+  const probe_t& p = probe();
+  if (p.activities != 0) {
+    lazy_activities = true;
+    lazy_all        = p.activities == 2 ? mark_both : 0;
+    act_marks.assign(nrows, 0);
+  }
+  row_frontier.order = p.lists;
+  col_frontier.order = p.lists;
+  if (p.storage != 0) {
+    sorted_storage = true;
+    row_touched.assign(nrows, 0);
+    col_touched.assign(ncols, 0);
+  }
+  probe_count.peak_csc_slots = csc.slots();
 }
 
 void state_t::fold_row_activity(int32_t row, side_sum_t& min_side, side_sum_t& max_side)
@@ -349,6 +365,28 @@ void state_t::fold_row_activity(int32_t row, side_sum_t& min_side, side_sum_t& m
   }
 }
 
-void state_t::recompute_row_activity(int32_t row) { store_row_activity(*this, row); }
+void state_t::recompute_row_activity(int32_t row)
+{
+  ++probe_count.folds;
+  probe_count.fold_slots += csr.used[row];
+  store_row_activity(*this, row);
+}
+
+void state_t::fold_marked_row(int32_t row)
+{
+  gprs_assert(lazy_activities && row_alive[row]);
+  ++probe_count.lazy_folds;
+  probe_count.lazy_fold_slots += csr.used[row];
+  recompute_row_activity(row);
+  act_marks[row] = 0;
+}
+
+void state_t::fold_marked_rows()
+{
+  if (!lazy_activities) { return; }
+  for (int32_t row = 0; row < nrows; ++row) {
+    if (act_marks[row] != 0) { fold_marked_row(row); }
+  }
+}
 
 }  // namespace gprs

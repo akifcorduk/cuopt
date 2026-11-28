@@ -159,10 +159,15 @@ rule_outcome_t propagate_side(context_t& c, int32_t row, bool upper_side)
     return rule_outcome_t::ok;
   }
   const activity_t& act = upper_side ? st.min_act : st.max_act;
+  // M0 probe (probe.hpp, GPRS_PROBE_ACT): the side that is read is folded when it is marked,
+  // here and before every entry, since a bound that an entry tightens can mark it again.
+  bool lazy          = st.lazy_activities;
+  uint8_t read_marks = upper_side ? state_t::mark_min : state_t::mark_max;
   // A second time when the error guard dropped a candidate and the activity was not fresh: its
   // error bound then counted a term that the sum no longer holds.
   for (int32_t attempt = 0; attempt < 2; ++attempt) {
     c.guarded = false;
+    if (lazy) { st.ensure_activity(row, read_marks); }
     if (act.inf_count[row] > 1) { return rule_outcome_t::ok; }
     if (act.inf_count[row] == 1) {
       int64_t e = act.inf_slot[row];
@@ -175,10 +180,12 @@ rule_outcome_t propagate_side(context_t& c, int32_t row, bool upper_side)
       c.budget.spend(st.csr.used[row]);
       for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
         if (!st.csr.live(e) || !st.is_live(st.csr.index[e])) { continue; }
+        if (lazy) { st.ensure_activity(row, read_marks); }
         rule_outcome_t outcome = propagate_entry(c, row, e, upper_side);
         if (outcome != rule_outcome_t::ok) { return outcome; }
       }
     }
+    if (lazy) { st.ensure_activity(row, read_marks); }
     if (!c.guarded || activity_fresh(st, act, row)) { break; }
     c.budget.spend(st.csr.used[row]);
     st.recompute_row_activity(row);

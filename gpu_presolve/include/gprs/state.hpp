@@ -8,7 +8,9 @@
 #pragma once
 
 #include <gprs/numerics.hpp>
+#include <gprs/probe.hpp>
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -143,14 +145,37 @@ struct frontier_set_t {
   void take(int32_t l, std::vector<int32_t>& out)
   {
     out.clear();
-    out.swap(list[l]);
     list_mask_t keep = ~(1 << l);
+    if (order == 1) {
+      // M0 probe (probe.hpp): the list is the set of the mask, served in ascending index by a
+      // scan over all indices. The list of first events only says whether the set is empty.
+      if (!list[l].empty()) {
+        list_mask_t bit = 1 << l;
+        int32_t n       = pending.size();
+        for (int32_t i = 0; i < n; ++i) {
+          if (pending[i] & bit) {
+            out.push_back(i);
+            pending[i] &= keep;
+          }
+        }
+        scanned_words += n;
+        list[l].clear();
+      }
+      return;
+    }
+    out.swap(list[l]);
+    if (order == 2) { std::sort(out.begin(), out.end()); }
     for (int32_t i : out) {
       pending[i] &= keep;
     }
   }
 
   bool empty(int32_t l) const { return list[l].empty(); }
+
+  // M0 probe (probe.hpp, GPRS_PROBE_LISTS): 0 the order of the first events, 1 ascending by a
+  // scan of the mask, 2 ascending by a sort of the list.
+  int32_t order         = 0;
+  int64_t scanned_words = 0;
 };
 
 constexpr list_mask_t list_bit(int32_t list) { return 1 << list; }
@@ -322,6 +347,69 @@ struct state_t {
 
   // Lanes of fold_row_activity, 2 * max_activity_lanes.
   std::vector<dd_t> lane_scratch;
+
+  // ---- M0 probes (probe.hpp); all off and empty without a switch ----
+  // GPRS_PROBE_ACT. The stored activity of a marked side is not the fold of the row: a reader
+  // calls ensure_activity first. Bit 0: the minimum activity, bit 1: the maximum activity.
+  bool lazy_activities = false;
+  uint8_t lazy_all     = 0;  // 3 with lazyrow: a mark of one side marks both
+  std::vector<uint8_t> act_marks;
+  static constexpr uint8_t mark_min  = 1;
+  static constexpr uint8_t mark_max  = 2;
+  static constexpr uint8_t mark_both = 3;
+  // GPRS_PROBE_STORAGE. Rows that lost or renamed an entry and columns that got a new entry
+  // since the last normalize_storage.
+  bool sorted_storage = false;
+  std::vector<uint8_t> row_touched;
+  std::vector<uint8_t> col_touched;
+  std::vector<int32_t> touched_rows;
+  std::vector<int32_t> touched_cols;
+  mutable probe_counters_t probe_count;
+
+  void mark_activity(int32_t row, uint8_t sides)
+  {
+    uint8_t marks = act_marks[row] | sides | lazy_all;
+    probe_count.marks += marks != act_marks[row];
+    act_marks[row] = marks;
+  }
+  // Folds the row when one of the sides is marked. A reader of a stored activity calls it first.
+  void ensure_activity(int32_t row, uint8_t sides = mark_both)
+  {
+    if (lazy_activities && (act_marks[row] & sides)) { fold_marked_row(row); }
+  }
+  void fold_marked_row(int32_t row);
+  // Every marked row folded: before something reads all activities (hash, consistency).
+  void fold_marked_rows();
+  // recompute_row_activity, or a mark of both sides with GPRS_PROBE_ACT: for the operations that
+  // change the slots or all terms of a row.
+  void refold_row(int32_t row)
+  {
+    if (lazy_activities) {
+      mark_activity(row, mark_both);
+    } else {
+      recompute_row_activity(row);
+    }
+  }
+  void touch_row(int32_t row)
+  {
+    if (sorted_storage && !row_touched[row]) {
+      row_touched[row] = 1;
+      touched_rows.push_back(row);
+    }
+  }
+  void touch_col(int32_t col)
+  {
+    if (sorted_storage && !col_touched[col]) {
+      col_touched[col] = 1;
+      touched_cols.push_back(col);
+    }
+  }
+  // GPRS_PROBE_STORAGE: every touched live row is compacted and put in ascending column index,
+  // every touched column gets its live entries in ascending row index (in the slots they hold;
+  // its dead entries stay). The activities of a row whose slots changed are folded again
+  // (refold_row). Slots of those lines change. O(entries of the touched lines, times a log for
+  // a line that is out of order).
+  void normalize_storage();
 
   bool is_integer(int32_t col) const { return col_type[col] == col_type_t::integer; }
   bool is_live(int32_t col) const { return col_status[col] == col_status_t::live; }

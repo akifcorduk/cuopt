@@ -96,6 +96,27 @@ inline integral_form_t integral_for(
   double a                = csr.value[e];
   integral_form_t f;
   integral_side(tol, a, side, f);
+  if (probe().row_sums != 0) {
+    // M0 probe (probe.hpp, GPRS_PROBE_ROWSUMS): the drift as a lane fold by slot position.
+    row_plain_sum_t drift(csr.size[row]);
+    int32_t rank = -1;
+    for (int64_t s = csr.begin(row); s < csr.end(row) && f.integral; ++s) {
+      if (!csr.live(s)) { continue; }
+      ++rank;
+      int32_t col = csr.index[s];
+      if (s == e || !st.is_live(col)) { continue; }
+      if (!st.is_integer(col)) {
+        f.integral = false;
+      } else {
+        integral_form_t term;
+        integral_term(tol, a, csr.value[s], st.col_lower[col], st.col_upper[col], term);
+        f.integral = term.integral;
+        drift.add(rank, term.drift);
+      }
+    }
+    f.drift = drift.sum();
+    return f;
+  }
   for (int64_t s = csr.begin(row); s < csr.end(row) && f.integral; ++s) {
     int32_t col = csr.index[s];
     if (s == e || !csr.live(s) || !st.is_live(col)) { continue; }

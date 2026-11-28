@@ -194,10 +194,34 @@ void move_column_to_end(state_t& st, int32_t col)
   csc.start[col]    = target;
   csc.used[col]     = csc.size[col];
   csc.capacity[col] = capacity;
+  ++st.probe_count.moved_columns;
+  if (csc.slots() > st.probe_count.peak_csc_slots) { st.probe_count.peak_csc_slots = csc.slots(); }
+}
+
+// set_col_bound with GPRS_PROBE_ACT: the rows of the column are marked on the side that holds
+// the bound, and listed as in set_col_bound.
+void mark_col_bound(state_t& st, int32_t col, bool is_lower)
+{
+  const line_store_t& csc = st.csc;
+  for (int64_t p = csc.begin(col); p < csc.end(col); ++p) {
+    if (!csc.live(p)) { continue; }
+    int32_t row = csc.index[p];
+    bool in_min = (csc.value[p] > 0) == is_lower;
+    st.mark_activity(row, in_min ? state_t::mark_min : state_t::mark_max);
+    bool propagates = in_min ? st.row_upper[row] < inf : st.row_lower[row] > -inf;
+    st.row_frontier.push(propagates ? row_event::activity : row_event::activity_unread, row);
+  }
+  st.slot_visits += csc.used[col];
+  ++st.bound_changes;
 }
 
 void set_col_bound(state_t& st, int32_t col, double old_bound, double new_bound, bool is_lower)
 {
+  if (st.lazy_activities) {
+    mark_col_bound(st, col, is_lower);
+    return;
+  }
+  st.probe_count.term_updates += 2 * (int64_t)st.csc.size[col];
   const line_store_t& csc = st.csc;
   for (int64_t p = csc.begin(col); p < csc.end(col); ++p) {
     if (!csc.live(p)) { continue; }
@@ -288,6 +312,7 @@ void state_t::fix_col(int32_t col, double value)
   col_lower[col]  = value;
   col_upper[col]  = value;
   col_status[col] = col_status_t::fixed;
+  bool lazy       = lazy_activities;
   for (int64_t p = csc.begin(col); p < csc.end(col); ++p) {
     if (!csc.live(p)) { continue; }
     int32_t row     = csc.index[p];
@@ -295,13 +320,20 @@ void state_t::fix_col(int32_t col, double value)
     double a        = csc.value[p];
     double min_side = min_activity_bound(a, lower, upper);
     double max_side = max_activity_bound(a, lower, upper);
-    if (min_side != value) {
-      remove_term(min_act, row, slot, a, min_side, tol);
-      add_term(min_act, row, slot, a, value, tol);
-    }
-    if (max_side != value) {
-      remove_term(max_act, row, slot, a, max_side, tol);
-      add_term(max_act, row, slot, a, value, tol);
+    if (lazy) {
+      if (min_side != value) { mark_activity(row, mark_min); }
+      if (max_side != value) { mark_activity(row, mark_max); }
+    } else {
+      if (min_side != value) {
+        remove_term(min_act, row, slot, a, min_side, tol);
+        add_term(min_act, row, slot, a, value, tol);
+        probe_count.term_updates += 2;
+      }
+      if (max_side != value) {
+        remove_term(max_act, row, slot, a, max_side, tol);
+        add_term(max_act, row, slot, a, value, tol);
+        probe_count.term_updates += 2;
+      }
     }
     --row_free_size[row];
     if (csc.size[col] == 1) {
@@ -309,7 +341,7 @@ void state_t::fix_col(int32_t col, double value)
       --row_singletons[row];
     }
     row_frontier.push(row_event::entries, row);
-    refresh_stale_activity(*this, row);
+    if (!lazy) { refresh_stale_activity(*this, row); }
   }
   slot_visits += csc.used[col];
   --live_cols;
@@ -388,6 +420,7 @@ void state_t::delete_row(int32_t row)
     act->max_term[row]  = 0.;
     act->updates[row]   = 0;
   }
+  if (lazy_activities) { act_marks[row] = 0; }
 }
 
 void state_t::set_row_lower(int32_t row, double lower)
@@ -462,7 +495,7 @@ void state_t::scale_row(int32_t row, double factor, bool integral)
   }
   coefficient_changes += csr.size[row];
   slot_visits += 2 * (int64_t)csr.used[row];
-  recompute_row_activity(row);
+  refold_row(row);
   ++row_version[row];
   row_frontier.push(row_event::entries, row);
 }
@@ -475,18 +508,24 @@ void state_t::set_coefficient(int64_t row_slot, double value)
   int32_t row = row_of(*this, row_slot);
   gprs_assert(is_live(col));
   double old = csr.value[row_slot];
-  remove_entry_terms(*this, row, row_slot, old, col_lower[col], col_upper[col]);
+  bool lazy  = lazy_activities;
+  if (!lazy) { remove_entry_terms(*this, row, row_slot, old, col_lower[col], col_upper[col]); }
   change_locks(*this, row, col, old, -1);
   csr.value[row_slot]           = value;
   csc.value[csr.twin[row_slot]] = value;
-  add_entry_terms(*this, row, row_slot, value, col_lower[col], col_upper[col]);
+  if (lazy) {
+    mark_activity(row, mark_both);
+  } else {
+    add_entry_terms(*this, row, row_slot, value, col_lower[col], col_upper[col]);
+    probe_count.term_updates += 4;
+  }
   change_locks(*this, row, col, value, 1);
   ++slot_visits;
   ++coefficient_changes;
   ++row_version[row];
   row_frontier.push(row_event::entries, row);
   col_frontier.push(col_event::locks, col);
-  refresh_stale_activity(*this, row);
+  if (!lazy) { refresh_stale_activity(*this, row); }
 }
 
 void state_t::delete_entry(int64_t row_slot)
@@ -495,8 +534,14 @@ void state_t::delete_entry(int64_t row_slot)
   int32_t col = csr.index[row_slot];
   int32_t row = row_of(*this, row_slot);
   gprs_assert(is_live(col));
-  double a = csr.value[row_slot];
-  remove_entry_terms(*this, row, row_slot, a, col_lower[col], col_upper[col]);
+  double a  = csr.value[row_slot];
+  bool lazy = lazy_activities;
+  if (lazy) {
+    mark_activity(row, mark_both);
+  } else {
+    remove_entry_terms(*this, row, row_slot, a, col_lower[col], col_upper[col]);
+    probe_count.term_updates += 2;
+  }
   change_locks(*this, row, col, a, -1);
   csc.index[csr.twin[row_slot]] = dead_index;
   csr.index[row_slot]           = dead_index;
@@ -516,7 +561,8 @@ void state_t::delete_entry(int64_t row_slot)
   note_row_tombstone(*this, row);
   note_col_tombstone(*this, col);
   note_singleton(*this, col, 1);
-  refresh_stale_activity(*this, row);
+  touch_row(row);
+  if (!lazy) { refresh_stale_activity(*this, row); }
 }
 
 void state_t::move_entry(int64_t row_slot, int32_t col, double value)
@@ -529,7 +575,13 @@ void state_t::move_entry(int64_t row_slot, int32_t col, double value)
   int64_t uncounted = 0;
   gprs_assert(locate_entry(*this, row, col, uncounted) < 0);
   double old = csr.value[row_slot];
-  remove_entry_terms(*this, row, row_slot, old, col_lower[from], col_upper[from]);
+  bool lazy  = lazy_activities;
+  if (lazy) {
+    mark_activity(row, mark_both);
+  } else {
+    remove_entry_terms(*this, row, row_slot, old, col_lower[from], col_upper[from]);
+    probe_count.term_updates += 4;
+  }
   change_locks(*this, row, from, old, -1);
   csc.index[csr.twin[row_slot]] = dead_index;
   --csc.size[from];
@@ -553,7 +605,7 @@ void state_t::move_entry(int64_t row_slot, int32_t col, double value)
   csr.index[row_slot] = col;
   csr.value[row_slot] = value;
   csr.twin[row_slot]  = p;
-  add_entry_terms(*this, row, row_slot, value, col_lower[col], col_upper[col]);
+  if (!lazy) { add_entry_terms(*this, row, row_slot, value, col_lower[col], col_upper[col]); }
   change_locks(*this, row, col, value, 1);
   col_frontier.push(col_event::locks, col);
 
@@ -561,7 +613,9 @@ void state_t::move_entry(int64_t row_slot, int32_t col, double value)
   ++coefficient_changes;
   ++row_version[row];
   row_frontier.push(row_event::entries, row);
-  refresh_stale_activity(*this, row);
+  touch_row(row);
+  touch_col(col);
+  if (!lazy) { refresh_stale_activity(*this, row); }
 }
 
 }  // namespace gprs

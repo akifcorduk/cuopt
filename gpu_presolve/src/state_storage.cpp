@@ -68,13 +68,86 @@ void state_t::compact_sparse_lines()
   for (int32_t row : lines) {
     slot_visits += 2 * (int64_t)csr.used[row];
     compact_line(csr, csc, row);
-    recompute_row_activity(row);
+    if (row_alive[row] || !lazy_activities) { refold_row(row); }
   }
   col_frontier.take(col_list::compaction, lines);
   for (int32_t col : lines) {
     slot_visits += csc.used[col];
     compact_line(csc, csr, col);
   }
+}
+
+// M0 probe (probe.hpp, GPRS_PROBE_STORAGE).
+void state_t::normalize_storage()
+{
+  if (!sorted_storage || (touched_rows.empty() && touched_cols.empty())) { return; }
+  ++probe_count.normalize_calls;
+  struct entry_t {
+    int32_t index;
+    double value;
+    int64_t twin;
+  };
+  auto by_index = [](const entry_t& a, const entry_t& b) { return a.index < b.index; };
+  std::vector<entry_t> line;
+  for (int32_t row : touched_rows) {
+    row_touched[row] = 0;
+    if (!row_alive[row]) { continue; }
+    probe_count.normalize_slots += csr.used[row];
+    bool changed = csr.used[row] != csr.size[row];
+    if (changed) {
+      compact_line(csr, csc, row);
+      ++probe_count.rows_compacted;
+    }
+    int64_t begin = csr.begin(row), end = csr.end(row);
+    bool sorted = true;
+    for (int64_t e = begin + 1; e < end; ++e) {
+      sorted = sorted && csr.index[e - 1] < csr.index[e];
+    }
+    if (!sorted) {
+      line.clear();
+      for (int64_t e = begin; e < end; ++e) {
+        line.push_back(entry_t{csr.index[e], csr.value[e], csr.twin[e]});
+      }
+      std::sort(line.begin(), line.end(), by_index);
+      for (int64_t e = begin; e < end; ++e) {
+        const entry_t& entry = line[e - begin];
+        csr.index[e]         = entry.index;
+        csr.value[e]         = entry.value;
+        csr.twin[e]          = entry.twin;
+        csc.twin[entry.twin] = e;
+      }
+      ++probe_count.rows_sorted;
+      changed = true;
+    }
+    if (changed) { refold_row(row); }
+  }
+  touched_rows.clear();
+  for (int32_t col : touched_cols) {
+    col_touched[col] = 0;
+    probe_count.normalize_slots += csc.used[col];
+    line.clear();
+    bool sorted  = true;
+    int32_t last = -1;
+    for (int64_t p = csc.begin(col); p < csc.end(col); ++p) {
+      if (!csc.live(p)) { continue; }
+      sorted = sorted && csc.index[p] > last;
+      last   = csc.index[p];
+      line.push_back(entry_t{csc.index[p], csc.value[p], csc.twin[p]});
+    }
+    if (sorted) { continue; }
+    std::sort(line.begin(), line.end(), by_index);
+    size_t k = 0;
+    for (int64_t p = csc.begin(col); p < csc.end(col); ++p) {
+      if (!csc.live(p)) { continue; }
+      const entry_t& entry = line[k++];
+      csc.index[p]         = entry.index;
+      csc.value[p]         = entry.value;
+      csc.twin[p]          = entry.twin;
+      csr.twin[entry.twin] = p;
+    }
+    ++probe_count.cols_sorted;
+  }
+  touched_cols.clear();
 }
 
 namespace {
@@ -123,14 +196,18 @@ void absorb_row(state_t& st, int32_t row)
 {
   line_store_t& csr = st.csr;
   line_store_t& csc = st.csc;
-  dd_t fixed_terms;
-  double fixed_size = 0.;
+  // move_fixed_terms reads the largest term of both activities.
+  st.ensure_activity(row);
+  row_dd_sum_t fixed_terms(csr.size[row]);
+  row_plain_sum_t fixed_size(csr.size[row]);
+  int32_t rank = -1;
   for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
     if (!csr.live(e)) { continue; }
+    ++rank;
     int32_t col = csr.index[e];
     if (st.col_status[col] != col_status_t::fixed) { continue; }
-    dd_add_product(fixed_terms, csr.value[e], st.col_lower[col]);
-    fixed_size += std::fabs(csr.value[e] * st.col_lower[col]);
+    fixed_terms.add_product(rank, csr.value[e], st.col_lower[col]);
+    fixed_size.add(rank, std::fabs(csr.value[e] * st.col_lower[col]));
     csc.index[csr.twin[e]] = dead_index;
     csr.index[e]           = dead_index;
     --csc.size[col];
@@ -138,10 +215,10 @@ void absorb_row(state_t& st, int32_t row)
     --st.live_nnz;
     --st.fixed_nnz;
   }
-  bool listed = move_fixed_terms(st, row, fixed_terms, fixed_size);
+  bool listed = move_fixed_terms(st, row, fixed_terms.sum(), fixed_size.sum());
   st.slot_visits += 3 * (int64_t)csr.used[row];
   compact_line(csr, csc, row);
-  st.recompute_row_activity(row);
+  st.refold_row(row);
   if (listed) { st.row_frontier.push(row_event::entries, row); }
 }
 
@@ -153,16 +230,18 @@ bool state_t::fixed_terms_absorbable() const
   slot_visits += nrows;
   for (int32_t row = 0; row < nrows; ++row) {
     if (!row_alive[row] || csr.size[row] == row_free_size[row]) { continue; }
-    dd_t fixed_terms, free_min, free_max;
-    double fixed_size = 0.;
+    row_dd_sum_t fixed_sum(csr.size[row]), min_sum(csr.size[row]), max_sum(csr.size[row]);
+    row_plain_sum_t size_sum(csr.size[row]);
     bool min_finite = true, max_finite = true;
+    int32_t rank = -1;
     for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
       if (!csr.live(e)) { continue; }
+      ++rank;
       int32_t col = csr.index[e];
       double a    = csr.value[e];
       if (col_status[col] == col_status_t::fixed) {
-        dd_add_product(fixed_terms, a, col_lower[col]);
-        fixed_size += std::fabs(a * col_lower[col]);
+        fixed_sum.add_product(rank, a, col_lower[col]);
+        size_sum.add(rank, std::fabs(a * col_lower[col]));
         continue;
       }
       double low  = min_activity_bound(a, col_lower[col], col_upper[col]);
@@ -170,14 +249,16 @@ bool state_t::fixed_terms_absorbable() const
       if (is_infinite_term(a, low, tol)) {
         min_finite = false;
       } else {
-        dd_add_product(free_min, a, low);
+        min_sum.add_product(rank, a, low);
       }
       if (is_infinite_term(a, high, tol)) {
         max_finite = false;
       } else {
-        dd_add_product(free_max, a, high);
+        max_sum.add_product(rank, a, high);
       }
     }
+    dd_t fixed_terms = fixed_sum.sum(), free_min = min_sum.sum(), free_max = max_sum.sum();
+    double fixed_size = size_sum.sum();
     slot_visits += csr.used[row];
     for (double side : {row_lower[row], row_upper[row]}) {
       if (std::isinf(side) || (std::fabs(side) <= limit && fixed_size <= limit)) { continue; }
@@ -278,15 +359,19 @@ void state_t::rebuild()
       set_line(csr, i, start, w);
       continue;
     }
-    dd_t fixed_terms;
-    double fixed_size = 0.;
-    bool has_fixed    = false;
+    // move_fixed_terms reads the largest term of both activities of a row with a fixed term.
+    if (lazy_activities && csr.size[i] != row_free_size[i]) { ensure_activity(i); }
+    row_dd_sum_t fixed_terms(csr.size[i]);
+    row_plain_sum_t fixed_size(csr.size[i]);
+    bool has_fixed = false;
+    int32_t rank   = -1;
     for (int64_t e = begin; e < end; ++e) {
       if (!csr.live(e)) { continue; }
+      ++rank;
       int32_t col = csr.index[e];
       if (col_status[col] == col_status_t::fixed) {
-        dd_add_product(fixed_terms, csr.value[e], col_lower[col]);
-        fixed_size += std::fabs(csr.value[e] * col_lower[col]);
+        fixed_terms.add_product(rank, csr.value[e], col_lower[col]);
+        fixed_size.add(rank, std::fabs(csr.value[e] * col_lower[col]));
         has_fixed = true;
         continue;
       }
@@ -295,10 +380,10 @@ void state_t::rebuild()
     }
     set_line(csr, i, start, w);
     gprs_assert(csr.size[i] == row_free_size[i]);
-    if (has_fixed && move_fixed_terms(*this, i, fixed_terms, fixed_size)) {
+    if (has_fixed && move_fixed_terms(*this, i, fixed_terms.sum(), fixed_size.sum())) {
       row_frontier.push(row_event::entries, i);
     }
-    recompute_row_activity(i);
+    if (row_alive[i] || !lazy_activities) { refold_row(i); }
   }
   gprs_assert(w == kept);
   truncate(csr, kept);
@@ -459,13 +544,15 @@ model_t reduced_model(const state_t& st,
     } else {
       // As in rebuild(): the terms of the fixed columns, one compensated sum in storage order,
       // leave the finite sides.
-      dd_t fixed_terms;
+      row_dd_sum_t fixed_sum(csr.size[i]);
       bool has_fixed = false;
+      int32_t rank   = -1;
       for (int64_t e = csr.begin(i); e < csr.end(i); ++e) {
         if (!csr.live(e)) { continue; }
+        ++rank;
         int32_t j = csr.index[e];
         if (st.col_status[j] == col_status_t::fixed) {
-          dd_add_product(fixed_terms, csr.value[e], st.col_lower[j]);
+          fixed_sum.add_product(rank, csr.value[e], st.col_lower[j]);
           has_fixed = true;
           continue;
         }
@@ -477,6 +564,8 @@ model_t reduced_model(const state_t& st,
         model.value[w]     = csr.value[e];
         ++w;
       }
+      dd_t fixed_terms = fixed_sum.sum();
+      st.probe_count.final_rows_dead += csr.used[i] != csr.size[i];
       if (has_fixed) {
         if (lower > -inf) { lower = dd_residual(lower, fixed_terms); }
         if (upper < inf) { upper = dd_residual(upper, fixed_terms); }
@@ -486,6 +575,7 @@ model_t reduced_model(const state_t& st,
       }
     }
     gprs_assert(w - start == st.row_free_size[i]);
+    st.probe_count.final_rows_unsorted += !sorted;
     if (!sorted) {
       // A row holds a column at most once, so the order is unique.
       unsorted.clear();
@@ -796,6 +886,13 @@ std::string state_t::consistency_error()
   if (error.empty()) { error = check_frontier(row_frontier, row_list::count, nrows, "rows"); }
   if (error.empty()) { error = check_frontier(col_frontier, col_list::count, ncols, "columns"); }
   if (!error.empty()) { return error; }
+  // M0 probe: the stored activity of a marked row is not compared; the row is folded first.
+  GPRS_STATE_INVARIANT(act_marks.size() == (lazy_activities ? rows : 0),
+                       "act_marks does not have one element per row");
+  for (int32_t i = 0; lazy_activities && i < nrows; ++i) {
+    GPRS_STATE_INVARIANT(act_marks[i] == 0 || row_alive[i], "deleted row %d is marked", i);
+  }
+  fold_marked_rows();
 
   // Columns: flags, bounds and records.
   int32_t count_live_cols = 0;

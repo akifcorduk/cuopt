@@ -186,6 +186,39 @@ void write_report(FILE* out,
                "  \"objective_nnz\": {\"original\": %lld, \"reduced\": %lld},\n",
                (long long)cost_nnz,
                (long long)reduced_cost_nnz);
+  // M0 probes (probe.hpp): only with a switch on or GPRS_PROBE_REPORT=1.
+  const gprs::probe_t& probe = gprs::probe();
+  if (probe.any() || probe.report) {
+    const gprs::probe_counters_t& p = result.probe;
+    std::fprintf(out,
+                 "  \"probe\": {\"activities\": %d, \"lists\": %d, \"row_sums\": %d, "
+                 "\"storage\": %d, \"folds\": %lld, \"fold_slots\": %lld, \"lazy_folds\": %lld, "
+                 "\"lazy_fold_slots\": %lld, \"marks\": %lld, \"term_updates\": %lld, "
+                 "\"peak_csc_slots\": %lld, \"moved_columns\": %lld, \"scanned_words\": %lld, "
+                 "\"normalize_calls\": %lld, \"rows_compacted\": %lld, \"rows_sorted\": %lld, "
+                 "\"cols_sorted\": %lld, \"normalize_slots\": %lld, \"final_rows_unsorted\": %lld, "
+                 "\"final_rows_dead\": %lld},\n",
+                 probe.activities,
+                 probe.lists,
+                 probe.row_sums,
+                 probe.storage,
+                 (long long)p.folds,
+                 (long long)p.fold_slots,
+                 (long long)p.lazy_folds,
+                 (long long)p.lazy_fold_slots,
+                 (long long)p.marks,
+                 (long long)p.term_updates,
+                 (long long)p.peak_csc_slots,
+                 (long long)p.moved_columns,
+                 (long long)p.scanned_words,
+                 (long long)p.normalize_calls,
+                 (long long)p.rows_compacted,
+                 (long long)p.rows_sorted,
+                 (long long)p.cols_sorted,
+                 (long long)p.normalize_slots,
+                 (long long)p.final_rows_unsorted,
+                 (long long)p.final_rows_dead);
+  }
   std::fprintf(out, "  \"start\": ");
   write_stats(out, result.start);
   std::fprintf(out, ",\n  \"rules\": {\n");

@@ -9,6 +9,8 @@
 #include <gprs/presolve.hpp>
 
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 
 namespace gprs {
 
@@ -218,6 +220,8 @@ struct engine_t {
   bool explicit_bounds = false;
   // A call left a reduction undone that no list holds (rule_result_t::limited).
   bool limited = false;
+  // M0 probe (probe.hpp, GPRS_PROBE_TRACE): one line per family call.
+  FILE* trace = nullptr;
 
   engine_t(const options_t& options,
            state_t& state,
@@ -308,6 +312,27 @@ struct engine_t {
     ++result.stats[rule].calls;
     result.stats[rule].work += budget.used;
     if (!book(rule, r, before, begin)) { return false; }
+    // M0 probes (probe.hpp).
+    if (st.sorted_storage) {
+      engine_clock_t::time_point storage_begin = engine_clock_t::now();
+      st.normalize_storage();
+      result.seconds_storage += seconds_since(storage_begin);
+    }
+    if (trace != nullptr) {
+      std::fprintf(trace,
+                   "%d %s findings %lld records %lld work %lld stopped %d limited %d rows %d "
+                   "cols %d nnz %lld\n",
+                   result.rounds,
+                   rule_name(rule),
+                   (long long)r.findings,
+                   (long long)r.records,
+                   (long long)budget.used,
+                   (int)r.stopped,
+                   (int)r.limited,
+                   st.live_rows,
+                   st.live_cols,
+                   (long long)st.free_nnz());
+    }
     round_findings += r.findings;
     pass_stopped  = pass_stopped || r.stopped;
     round_stopped = round_stopped || r.stopped;
@@ -366,6 +391,7 @@ struct engine_t {
   {
     gprs_assert(st.consistency_error().empty());
     if (!opt.phase_hashes) { return; }
+    st.fold_marked_rows();
     uint64_t a = state_hash(st);
     uint64_t b = postsolve_hash(result.postsolve);
     result.phase_hash.push_back(a ^ (b + 0x9e3779b97f4a7c15 + (a << 6) + (a >> 2)));
@@ -565,7 +591,14 @@ result_t presolve(const model_t& model, const options_t& options)
   state_t st(model, options.tol);
   result.seconds_state = seconds_since(start);
   engine_t engine(options, st, result, start);
-  result.status                         = engine.run(model);
+  const char* trace_path = std::getenv("GPRS_PROBE_TRACE");
+  if (trace_path != nullptr && trace_path[0] != '\0') {
+    engine.trace = std::fopen(trace_path, "w");
+  }
+  result.status = engine.run(model);
+  if (engine.trace != nullptr) { std::fclose(engine.trace); }
+  result.probe               = st.probe_count;
+  result.probe.scanned_words = st.row_frontier.scanned_words + st.col_frontier.scanned_words;
   engine_clock_t::time_point hash_begin = engine_clock_t::now();
   result.hash                           = model_hash(result.reduced);
   result.seconds_hash                   = seconds_since(hash_begin);

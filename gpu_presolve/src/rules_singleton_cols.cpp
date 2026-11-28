@@ -26,6 +26,8 @@ struct single_t {
   int32_t col;
   int64_t slot;
   double a;
+  // Rank of the entry among the live entries of the row, in storage order (M0 probe).
+  int32_t rank;
 };
 
 // Sizes that two counters compare a cost with (column_count::); they decide no reduction.
@@ -123,12 +125,15 @@ row_scan_t scan(context_t& c, int32_t row)
   const line_store_t& csr = st.csr;
   row_scan_t s;
   c.w.singles.clear();
+  row_dd_sum_t fixed_terms(csr.size[row]);
+  int32_t rank = -1;
   for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
     if (!csr.live(e)) { continue; }
+    ++rank;
     int32_t col = csr.index[e];
     double a    = csr.value[e];
     if (!st.is_live(col)) {
-      dd_add_product(s.fixed_terms, a, st.col_lower[col]);
+      fixed_terms.add_product(rank, a, st.col_lower[col]);
       continue;
     }
     ++s.free_entries;
@@ -141,8 +146,9 @@ row_scan_t scan(context_t& c, int32_t row)
       s.second = size;
     }
     if (size < s.smallest) { s.smallest = size; }
-    if (st.csc.size[col] == 1) { c.w.singles.push_back(single_t{col, e, a}); }
+    if (st.csc.size[col] == 1) { c.w.singles.push_back(single_t{col, e, a, rank}); }
   }
+  s.fixed_terms = fixed_terms.sum();
   if (c.w.singles.size() > 1) {
     std::sort(c.w.singles.begin(), c.w.singles.end(), [](const single_t& a, const single_t& b) {
       return a.col < b.col;
@@ -436,7 +442,7 @@ bool zero_cost(context_t& c, int32_t row, const row_scan_t& scanned)
   state_t& st  = c.st;
   double lower = st.row_lower[row], upper = st.row_upper[row];
   // The largest and the smallest sum of the terms of the taken columns.
-  dd_t most, least;
+  row_dd_sum_t most_sum(st.csr.size[row]), least_sum(st.csr.size[row]);
   bool most_infinite = lower == -inf, least_infinite = upper == inf;
   std::vector<record_col_t>& cols = c.w.record_cols;
   std::vector<double>& values     = c.w.coefficients;
@@ -466,17 +472,18 @@ bool zero_cost(context_t& c, int32_t row, const row_scan_t& scanned)
     if (std::isinf(at_most)) {
       most_infinite = true;
     } else {
-      dd_add_product(most, s.a, at_most);
+      most_sum.add_product(s.rank, s.a, at_most);
     }
     if (std::isinf(at_least)) {
       least_infinite = true;
     } else {
-      dd_add_product(least, s.a, at_least);
+      least_sum.add_product(s.rank, s.a, at_least);
     }
     cols.push_back(record_col_t{s.col, low, high, start_value(c.opt.interval_start, low, high)});
     values.push_back(s.a);
     c.w.slots.push_back(s.slot);
   }
+  dd_t most = most_sum.sum(), least = least_sum.sum();
   if (integers > 0) {
     c.count(column_count::zero_cost_integer, integers);
     c.count(column_count::zero_cost_integer_integral, integral_singletons(c, row, scanned));
