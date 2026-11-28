@@ -668,6 +668,10 @@ def main():
             for what in ("select_keyed", "sort", "buckets", "leader_round")
         ]
         keys = rec(name, "4_parallel_rows", "keys", "groups+block")
+        chunk_keys = rec(
+            name, "4_parallel_rows", "keys", "groups+block+chunks"
+        )
+        thread_keys = rec(name, "4_parallel_rows", "keys", "threads+block")
         host = sum(
             rec(name, "4_parallel_rows", what, "host")["best_s"]
             for what in ("keys", "sort", "buckets", "leader_round")
@@ -687,6 +691,8 @@ def main():
                 int(total["pairs"]),
                 int(total["parallel_pairs"]),
                 us(keys["best_s"]),
+                us(chunk_keys["best_s"]) if chunk_keys else "-",
+                us(thread_keys["best_s"]),
             ]
             + [us(p["best_s"]) for p in parts]
             + [
@@ -711,6 +717,8 @@ def main():
                 "pairs",
                 "parallel",
                 "keys",
+                "keys, long rows by chunks",
+                "keys, threads",
                 "select",
                 "sort",
                 "buckets",
@@ -722,6 +730,50 @@ def main():
                 "family spread",
                 "calls",
                 "family/step",
+            ],
+            rows,
+        )
+    )
+
+    rows = []
+    for name in names:
+        b = rec(name, "4_parallel_rows", "keys_class_7", "block")
+        c = rec(name, "4_parallel_rows", "keys_class_7", "chunks")
+        fb = rec(name, "1_fold", "class_7", "block")
+        fc = rec(name, "1_fold", "class_7", "chunks_of_8192")
+        sb = rec(name, "3_tightening_scan", "class_7", "block")
+        if not (b and c and fb and fc):
+            continue
+        rows.append(
+            [
+                name,
+                int(b["rows"]),
+                int(b["units"]),
+                us(fb["best_s"]),
+                us(fc["best_s"]),
+                "%.1f" % (fb["best_s"] / fc["best_s"]),
+                us(b["best_s"]),
+                us(c["best_s"]),
+                "%.1f" % (b["best_s"] / c["best_s"]),
+                us(sb["best_s"]) if sb else "-",
+            ]
+        )
+    out.append(
+        table(
+            "4b. Rows above 8,192 entries (class 7), microseconds: one block of 256 threads "
+            "per row against one block per chunk of 8,192 entries. For the fold the chunks are "
+            "another order (other bits); for the keys they give the same bits",
+            [
+                "instance",
+                "long rows",
+                "their nnz",
+                "fold block",
+                "fold chunks",
+                "block/chunks",
+                "keys block",
+                "keys chunks",
+                "block/chunks",
+                "scan block",
             ],
             rows,
         )
