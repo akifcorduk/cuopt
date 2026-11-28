@@ -3993,3 +3993,72 @@ None since Entry 60.
 - M2 merge: the merge agent returned commit `2f4e9b408`; the attack on the merge is running.
 - M0: the three node measurement agents are running.
 - The triage of the early phase is running.
+
+## Entry 65 — 2026-11-28 — Simple probing and the parallel-row repair are merged onto the project branch; their node chain, the integration of the triage and the design round for the numerical repair are running
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### The merge (workflow `wf_07e41900-973`: a merge agent that took over four commits after the cut, then an attacker; reports `stage1c_reports/m2/merge_onto_switches.json`, `attack_merge.json`)
+
+- Merge commit of the agents: `2f4e9b408` (branch `stage1c-m2-merged` on the fork): the
+  switches, simple probing with both reviews' repairs (among them the forcing-row repair),
+  the parallel-row repair with its attack. 558 tests in both builds, 159 wrong engines apply.
+- The attacker found no lost or doubled line of engine code, reproduced the identity matrix
+  with its own builds (the merged engine is simple probing alone with the parallel rows off,
+  the parallel-row repair alone with simple probing off, and the engine before with both off:
+  0 differing lines on 4.2 million random models per build and on the 240 and the 17 local
+  dumps), and every known model behaves as its review's final engine.
+- On the 240 local dumps (Mac): 1.0021 / 1.0023 / 1.0023 of the HiGHS reference m2_a (237
+  instances); against the engine before, smaller on 8 instances and larger on 1 (rocII-5-11,
+  3 rows and 15 nonzeros, the price of the parallel-row repair); fixed-point flags 234 of
+  240 as before; time +2.2% to +2.7% (loaded Mac).
+- What the attacker found beyond the merge: two models on which simple probing leaves a
+  point outside the tolerance, by taking a gap within the tolerance on top of a tolerance
+  that a rule of the base took (stack_c: 1.75e-6; both_800068: 2.4e-6); the base engine has
+  the same class without simple probing (stack_a). It repaired the first path on its own
+  branch (`fe29e2b87`, option probing_kept_row_gaps; branch `review-stage1c-m2-merged` on
+  the fork). One more campaign seed of the base engine (a doubleton alias leaves a side of
+  -1.78e-9 in a row of scale 1,000,003: "infeasible" for an optimal model).
+
+### Decided under A14
+
+- The merge goes onto the project branch as the three works: done, `487a1351a` (merge commit
+  on `694a644bb`), then `897d43eb0` (the chain script takes its lock from `GPRS_LOCK`);
+  pushed. My own check before the push: 558 tests in both builds from a clean export; the
+  240 local dumps equal the merge agent's stored runs in default and primal-only mode, 240
+  of 240.
+- Simple probing stays on by default with the two models open. Reason: the points are 1.75
+  and 2.4 tolerances off on constructed models, the base engine has the same class, and on
+  the 240 and the 17 local dumps no row taken by simple probing has a gap. Reversal: the
+  family's switch.
+- The attacker's guard `fe29e2b87` is not taken now. Reason: it closes one of the two
+  models, loses the fixed-point flag where it fires, and has no attack of its own; the
+  repair of the whole class decides the rule for a gap (its option (b): no gap beyond
+  rounding in simple probing, which also costs nothing on the 257 instances). It stays on
+  its branch as input.
+
+### Started
+
+- Node chain of the merged engine on slot b: tag `s1c_m2`, commit `897d43eb0`, base
+  `s1c_m1sw`, simple probing off for the off runs, its own lock (slot a's lock is used by
+  the measurement agents of M0; the two slots are two CPU sets of one machine,
+  viking-cr-194, so the chain's times carry that machine's load).
+- Integration of the accepted triage commits onto the project branch (workflow
+  `wf_6b42f600-a56`, task `w2cv78fhr`): `3b535f870`, `d11c511b2`, the skew options of the
+  campaign tool; not `de07247da`. Verified by identity with the engine of the project branch.
+- The catalogue of the numerical defects (`numeric_defects/CATALOGUE.md`, with the model
+  files that existed only in the scratch directory copied to `numeric_defects/models/`), and
+  the design round for their repair (workflow `wf_bec50fd1-609`, task `w6lkh9qd1`,
+  read-only): an inventory of every place where the engine takes a tolerance, rounds, drops
+  or reads exactly; every catalogued model reproduced with an exact judge, counts on the
+  240 of how often real instances are near the class, and what HiGHS does; three designs
+  (an account of what each row owes; no gap beyond rounding; the smallest change); three
+  critics (validity, cost, fit with the GPU plan); one synthesis.
+
+### Running at 23:30
+
+- M0 of the GPU plan: three node measurement agents (slot a).
+- The triage of the two structure-only failures of the early singleton-column phase.
+- The node chain `s1c_m2` (slot b), the integration of the triage, the design round above.

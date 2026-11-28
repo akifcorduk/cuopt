@@ -1,0 +1,70 @@
+# Numerical defects of the Stage 1 engine: catalogue (2026-11-28, 23:20 CET)
+
+Every model on which a review, a campaign or a check of 2026-11-27/28 showed that the engine
+returns a result outside its tolerance (feasibility tolerance 1e-6), or loses an optimum or a
+feasible value, or reports a wrong status. It is the input of the repair work for this class.
+"Engine" below is the project branch `feat/gpu-presolve` at `897d43eb0` (the switches, simple
+probing, the repaired parallel rows) unless an entry says otherwise. Nothing here was found on
+a real instance: the 240 benchmark instances and the testbed pass the structure and crush check
+with their stored points.
+
+Model files: `models/` beside this file (copies of scratch files), or a path inside a commit.
+Reports: `../stage1c_reports/`. History: `../HISTORY.md`, Entries 52, 54, 55, 58, 62, 64.
+
+## The contract the repair is designed to (decided under amendment A14 of DESIGN.md)
+
+The engine answers for the model within its tolerances, not for the last bit of each double.
+A result is wrong when no reading of the model within the feasibility tolerance gives it.
+"Infeasible" means beyond the tolerance (rules.hpp (a)). A coefficient that is only rounding of
+what entered it is zero, and nothing may be fixed, bounded or implied on it. A postsolved point
+of a feasible point of the reduced model violates no row and no bound of the model by more than
+the tolerance, measured in the units of that row or bound.
+
+## A. What a substitution leaves (the cause behind the lost optimum of the node campaign)
+
+| Id | Model | What happens | Where it is |
+|---|---|---|---|
+| A1 | two_stage_b: x0 - 49 x1 = 0; x0 - x2 = 0; (-1 - 2^-17) x0 + 49 x1 + 2^-17 x2 - 2 x3 + 2 x4 = -2; x0, x2 integer in [-3, 0], cost 1 on x0 | The coefficients of x0 cancel in the model; the second substitution leaves -2^-53; the cancellation test compares with the last two terms only; a forcing row fixes x0 = 0. Optimum -3, engine 0. Default options, all engines since M1. | commit `28f44bbc6`: `gpu_presolve/results/stage1c/attack_extreme_seeds/part3/models/two_stage_b.txt` |
+| A2 | decimal_c: x0 - x1 = 0; x0 - x2 = 0; -1.00001 x0 + x1 + 0.00001 x2 - 2 x3 + 2 x4 = -2 | As doubles the coefficients of x0 sum to -6.55e-17, as written to 0. Optimum -3 as written, engine 0. | same directory, `decimal_c.txt` |
+| A3 | a_sub68: x0 + x1 = 3; x0 + (1 + 68 * 2^-53) x1 + 0.002 t <= 3.39999996; x1 integer in [-1e7, 1e7], t integer in [0, 300] | The coefficient -7.5e-15 is dropped as cancelled (rules_doubleton.cpp, tol.cancellation); over the range of the column it is 3.8e-5 in the units of t: t <= 199 where the model allows 200. | `.../attack_extreme_seeds/part2/models/a_sub68.txt` |
+| A4 | reg1: 3 x0 - 2 x1 = -1; -3 x0 + 2 (1 + 2^-38) x1 + 2^-8 x2 = 1; x1 binary, x2 integer in [-1, 0] | The substitution leaves 7.28e-12 x1 + 2^-8 x2 = 5.55e-17; bound propagation makes x1 >= 7.6e-6 into x1 >= 1. Optimum -1, engine 4 only with the subtraction limit of commit `de07247da` (not merged); it is the reduced form of campaign seed 20000211590. | `.../attack_extreme_seeds/part5/models/reg1.txt` |
+| A5 | campaign with skewed rows (generator options --skew, --skew-singletons of commit `28f44bbc6`) | 328 of 43.2 million results are wrong in exact arithmetic for the model the presolve got: 204 "infeasible" for a model with a point, 32 lost optima, all but one with the doubleton equations as the first wrong step; 82 at default options. Seeds 20000361780, 9000001738 with exact traces. | `.../attack_extreme_seeds/part5/` |
+| A6 | the lost optimum of the node campaign: profile huge_parallel, seed 1000213883241, --columns | A bound moved outward by the error bound of an activity that holds a term of 9e19; a strengthened coefficient 4/3 + 3.7e-12; two rows parallel within tol.zero merged into an equation; a kept coefficient 5.55e-12; a forcing row. Optimum -10, engine -8. The path is closed by `3b535f870` (limit parallel_skew_units = 64; being integrated); the cause is A1 to A4. | `models/triage/`, report `m2/triage_extreme_seeds.json` |
+| A7 | a_side60, a_sub60 | A pair of parallel rows skewed by 60 units, below the limit: an integer bound of 402,653,184 becomes 402,653,183 (a_side60); a subtraction leaves t <= 199 for 200 (a_sub60). The exposure is units * 2^-53 * an integer bound above 1e-6 next to a small coefficient. | `.../attack_extreme_seeds/part2/models/` |
+
+## B. A tolerance taken in the wrong units, or twice
+
+| Id | Model | What happens | Where it is |
+|---|---|---|---|
+| B1 | alias bound transfer: r in [-1, 1], c1 in [5e-3, 1], c2 in [-1, 0]; 1e4 r - c1 = 0; r - c2 = 0 (infeasible in exact terms by 5e-7) | The transfer of bounds to the root tests a crossing in the units of the root; with the large row second the result is reduced_to_empty with a row violation of 0.005. | `models/plan_check/t_alias.cpp` |
+| B2 | integer singleton row: 1e4 x >= 20000.004, x integer in [0, 10] | The bound 2.0000004 is rounded to 2 (tolerance in column units) and the row is deleted: row violation 0.004; the exact answer is 3. | `models/plan_check/t_int.cpp` |
+| B3 | parallel rows: x + y <= 5; 1e6 x + 1e6 y >= 5e6 + 0.4 | The crossing is tested in the units of the kept row: reduced_to_empty with a row violation of 0.4. Repaired by the parallel-row repair (`ff6af6000`, in the engine): the larger row is kept, a merge takes at most 0.9 of the tolerance. Kept here as the pattern. | `models/plan_check/t_alias.cpp` |
+| B4 | chain model of the switches review: x + 1000 y + w = 500; y + 0.5 z + 0.5 v = 1; y in [1.5e-7, 1], x in [-501, 499.99985] | The band of the implied-bound test (about 2e-7) times the growth limit of the free singleton column (1000): the only reduced point postsolves to x = 500, 1.5e-4 above its bound. No check sees it. | `models/switches_review/band_chain.txt`, register AS-353 |
+| B5 | doubleton substitution into a row with sides of 5e10 and 9e10 | With the larger parallel row kept, a pair that the parallel rows now leave is taken by the doubleton substitution, which reports two models infeasible that have a point within half the tolerance. | report `m2/attack_parallel_rows.json`, wrong_results item 8; `models/parallel_rows/dbl_*.txt` |
+| B6 | stack_c: 2 p + x1 + x2 = 2 and 2 p + x1 + x2 >= 2 + 8e-7; x1 in [0, 1 - 9.5e-7] | The parallel rows close the pair (8e-7), simple probing takes the kept row with its gap (9.5e-7): a point 1.75e-6 off. A guard for this path alone is on branch `review-stage1c-m2-merged` (`fe29e2b87`, option probing_kept_row_gaps), not merged. | commit `fcf572dae`: `gpu_presolve/results/bench240/s1c_m2_merged_attack/models/stack_c.txt` |
+| B7 | stack_a: the same without costs on x1, x2 | Every engine since M1 is off by 1.75e-6: the closing of two parallel rows plus the tolerance a later rule (tightening of the side, the zero-cost singleton column) takes on the kept row. | same directory |
+| B8 | both_800068: 8 x1 >= 2.4e-6; -4.5 x0 + 1.5 x1 + x4 = 0; x0, x1 binary, x4 in [2e-7, 3] | The rounding of an integer bound of a singleton row plus the gap of simple probing: a row 2.4e-6 off. New with simple probing. | same directory |
+| B9 | edge_5475757 and five tiny models of the merge attack's exact judge | Points off by 1.0e-6 to 2.55e-6 with all rules on; one traced to the base engine without simple probing. | `models/parallel_rows/edge_5475757.txt`; report `m2/attack_merge.json` |
+| B10 | campaign seed 163040003575 (profile parallel_scale, --switches --probing --singletons, variant 5) | A doubleton alias with the offset -26/3 leaves a side of -1.78e-9 in a row of scale 1,000,003 while the row rules are off: "infeasible" for an optimal model. | report `m2/attack_merge.json` |
+
+## C. The engine inside its rule, the checker finer than the rule (repaired in the oracle by `d11c511b2`, being integrated; engine remedies named)
+
+| Id | What | Engine remedy that would make the allowance unnecessary |
+|---|---|---|
+| C1 | An optimum off by 1.1e-9 to 2.2e-9: a bound moved outward by the error bound of an activity that counts the column's own huge term (1e19 to 1e22), times a cost. 8 seeds of the first node campaign, 5 of the second. | Sum the rest of the row again when the column's own term is the largest of the activity (taken 0 times on the 257 dump files; makes the seeds exact; removes the source of A6's 25,000 units). |
+| C2 | A reduced objective offset next to 1e19 to 1e22 that one double cannot hold: a crushed point has a higher objective. 11 seeds of the first campaign, 6 of the second. | Return the low part of the state's compensated offset with the result. |
+
+## D. Under triage, not classified
+
+| Id | What |
+|---|---|
+| D1 | Two results of the option campaign that only the structure check failed, both with singleton_cols_early (default off): seeds 2000233967891 (profile parallel) and 2000296343710 (profile open_ends), --columns. An integer column in one row with the coefficient 3 comes out of the undo off by 1 and by 1/3 at a test point. |
+
+## What is known about cost
+
+- The limit of 64 units on skewed pairs (A6), the guard of B6 and the strict slack of simple
+  probing change no instance of the 240 benchmark dumps and the 17 local dumps.
+- On the 240 and the 17 local dumps no row taken by simple probing has a gap (25,771 and 5,216
+  rows), and the guards of the singleton-column rules refuse nothing.
+- The parallel-row repair costs 9 merges on rocII-5-11 (3 rows, 15 nonzeros).
+- No dump file has a finite bound of 1e15 or more; two have one of 1e12 or more (mas74, mas76).
