@@ -7,6 +7,7 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
+#include <gprs/probe.hpp>
 #include <gprs/rules.hpp>
 
 #include <algorithm>
@@ -405,7 +406,8 @@ subtraction_t subtract(state_t& st,
                        work_budget_t& budget,
                        const near_row_t& equation,
                        const near_row_t& target,
-                       std::vector<int64_t>& slots)
+                       std::vector<int64_t>& slots,
+                       bool dry = false)
 {
   constexpr subtraction_t left = subtraction_t::left;
   gprs_assert(may_subtract(st, equation, target));
@@ -477,6 +479,8 @@ subtraction_t subtract(state_t& st,
   // The target keeps an entry: the rows do not both lack a singleton column.
   gprs_assert(new_max > 0.);
   if (new_max / new_min > std::fmax(old_max / old_min, max_dynamism)) { return left; }
+  // Probe (probe.hpp, parallel_leaders): the tests alone.
+  if (dry) { return subtraction_t::made; }
 
   size_t k = 0;
   if (equation.singles == 1) {
@@ -539,6 +543,12 @@ struct parallel_rows_t::work_t {
   std::vector<int32_t> rows;
   // The core slots of the target of an addition.
   std::vector<int64_t> slots;
+  // Probe (probe.hpp, parallel_leaders): the call that last served the bucket of a row, the
+  // rows of the bucket being served, and which of them have a class.
+  std::vector<uint32_t> seen;
+  uint32_t call = 0;
+  std::vector<int32_t> bucket;
+  std::vector<uint8_t> classed;
 
   bool has_key(int32_t row) const { return record[row].length != 0; }
 
@@ -702,6 +712,342 @@ struct parallel_rows_t::work_t {
   }
 };
 
+namespace {
+
+// ---- Probe (probe.hpp, parallel_leaders): leader rounds per bucket, a merge step and a
+// subtraction step per class.
+
+// A row of a class: what the comparison with the leader read of it, and ratio with
+// row = ratio * leader on the core (1 for the leader).
+struct class_row_t {
+  near_row_t self;
+  double ratio = 1.;
+};
+
+struct leaders_t {
+  state_t& st;
+  work_budget_t& budget;
+  postsolve_t& ps;
+  const options_t& opt;
+  parallel_rows_t::work_t& w;
+  rule_result_t& result;
+  bool near;
+  std::vector<class_row_t> rows;
+  // By class row: the pivot it chose, as an index of rows, or -1.
+  std::vector<int32_t> choice;
+  std::vector<int32_t> order;
+  std::vector<int32_t> served;
+  std::vector<int32_t> losers;
+
+  bool core_changed(int32_t row) const
+  {
+    return near && (st.row_frontier.pending[row] & list_bit(row_list::singletons)) != 0;
+  }
+
+  void clear_scatter()
+  {
+    for (int32_t col : w.cols) {
+      w.coefficient[col] = 0.;
+    }
+    w.cols.clear();
+  }
+
+  scattered_row_t scatter_row(int32_t row)
+  {
+    clear_scatter();
+    budget.spend(line_visit_work + st.csr.used[row]);
+    return scatter(st, row, near, w.coefficient, w.cols);
+  }
+
+  comparison_t compare_row(const scattered_row_t& s, int32_t other)
+  {
+    budget.spend(line_visit_work + 2 * (int64_t)st.csr.used[other]);
+    probe::count("leaders_comparisons");
+    return compare(st, opt.tol, s, w.coefficient, other, near);
+  }
+
+  void finding()
+  {
+    ++result.findings;
+    budget.found();
+  }
+
+  // The rows of the class without a singleton column become one row: the one with the
+  // smallest index is kept, its sides are the tightest of its own and of the images of the
+  // sides of the others, and the others are deleted. A row whose image a crossing cut stays.
+  void merge_step()
+  {
+    const tolerances_t& tol = opt.tol;
+    int32_t kept = -1, others = 0;
+    for (size_t k = 0; k < rows.size(); ++k) {
+      if (rows[k].self.singles != 0) { continue; }
+      if (kept < 0) {
+        kept = k;
+      } else {
+        ++others;
+      }
+    }
+    if (others == 0) { return; }
+    near_row_t keeper = rows[kept].self;
+    if (!keeps_sides(keeper.fixed_terms, tol)) {
+      probe::count("leaders_merges_left", others);
+      return;
+    }
+    // Rows that the leader rounds found parallel to the leader are compared with the kept row
+    // when that is another one.
+    scattered_row_t s;
+    if (kept != 0) {
+      s      = scatter_row(keeper.row);
+      keeper = s.self;
+    }
+    struct image_t {
+      int32_t at;
+      double ratio;
+      double lower;
+      double upper;
+    };
+    std::vector<image_t> images;
+    double best_lower = -inf, best_upper = inf;
+    for (size_t k = kept + 1; k < rows.size(); ++k) {
+      if (rows[k].self.singles != 0) { continue; }
+      double ratio       = rows[k].ratio;
+      near_row_t removed = rows[k].self;
+      if (kept != 0) {
+        probe::count("leaders_comparisons_extra");
+        comparison_t c = compare_row(s, removed.row);
+        if (!c.parallel || c.other.singles != 0) {
+          probe::count("leaders_merges_not_parallel");
+          continue;
+        }
+        ratio   = c.ratio;
+        removed = c.other;
+      }
+      auto image = [&](double side) {
+        double free_side = std::isfinite(side) ? dd_residual(side, removed.fixed_terms) : side;
+        return free_side / ratio + dd_value(keeper.fixed_terms);
+      };
+      double lower = image(st.row_lower[removed.row]), upper = image(st.row_upper[removed.row]);
+      if (ratio < 0) { std::swap(lower, upper); }
+      images.push_back({(int32_t)k, ratio, lower, upper});
+      if (lower > best_lower) { best_lower = lower; }
+      if (upper < best_upper) { best_upper = upper; }
+    }
+    if (images.empty()) { return; }
+    double kept_lower = st.row_lower[keeper.row], kept_upper = st.row_upper[keeper.row];
+    double new_lower = best_lower > kept_lower ? best_lower : kept_lower;
+    double new_upper = best_upper < kept_upper ? best_upper : kept_upper;
+    if (new_lower - new_upper > tol.feasibility) {
+      result.outcome = infeasible;
+      return;
+    }
+    if (new_lower > new_upper) {
+      // Sides that cross within the tolerance: the upper one, inside the sides the row had.
+      double value = new_upper >= kept_lower ? new_upper : kept_lower;
+      new_lower    = value;
+      new_upper    = value;
+      probe::count("leaders_merge_crossings");
+    }
+    bool changed = false;
+    if (new_lower != kept_lower) {
+      st.set_row_lower(keeper.row, new_lower);
+      changed = true;
+    }
+    if (new_upper != kept_upper) {
+      st.set_row_upper(keeper.row, new_upper);
+      changed = true;
+    }
+    int32_t deleted = 0;
+    for (const image_t& image : images) {
+      int32_t removed = rows[image.at].self.row;
+      if (image.lower > new_lower || image.upper < new_upper) {
+        probe::count("leaders_merges_cut");
+        continue;
+      }
+      st.delete_row(removed);
+      ps.push_parallel_row(removed, keeper.row, image.ratio);
+      w.drop(removed);
+      probe::count("leaders_merges");
+      finding();
+      ++deleted;
+    }
+    if (changed && deleted == 0) { finding(); }
+    // A column that only the merged rows held is a singleton column of the kept row now.
+    if (core_changed(keeper.row)) { w.drop(keeper.row); }
+  }
+
+  // The class row is in the state as the comparison read it.
+  bool usable(const class_row_t& r) const
+  {
+    return st.row_alive[r.self.row] && w.has_key(r.self.row) && !core_changed(r.self.row);
+  }
+
+  // On the state after the merge step: every row that an equation of its class may be
+  // subtracted from chooses one, the one with the fewest singleton columns and then the
+  // smallest index among those whose subtraction passes its tests. An equation with a
+  // singleton column serves the smallest row that chose it; the other rows that chose it stay
+  // on the list. An equation without one serves every row.
+  void subtraction_step()
+  {
+    const tolerances_t& tol = opt.tol;
+    bool any                = false;
+    for (const class_row_t& r : rows) {
+      any = any || r.self.singles != 0;
+    }
+    if (!any) { return; }
+    order.clear();
+    for (size_t k = 0; k < rows.size(); ++k) {
+      if (usable(rows[k])) { order.push_back(k); }
+    }
+    if (order.size() < 2) { return; }
+    std::stable_sort(order.begin(), order.end(), [this](int32_t a, int32_t b) {
+      return rows[a].self.singles < rows[b].self.singles;
+    });
+    choice.assign(rows.size(), -1);
+    served.assign(rows.size(), -1);
+    bool chosen = false;
+    for (size_t t = 0; t < rows.size(); ++t) {
+      if (!usable(rows[t])) { continue; }
+      const near_row_t& target = rows[t].self;
+      for (int32_t e : order) {
+        const near_row_t& equation = rows[e].self;
+        if ((size_t)e == t || !may_subtract(st, equation, target)) { continue; }
+        if (equation.singles == 0 && target.singles == 0) { continue; }
+        // Of two equations that qualify the one with fewer singleton columns is subtracted,
+        // then the one with the smaller index: here the target would be.
+        if (may_subtract(st, target, equation) &&
+            (target.singles < equation.singles ||
+             (target.singles == equation.singles && target.row < equation.row))) {
+          continue;
+        }
+        subtraction_t step = subtract(st, ps, tol, budget, equation, target, w.slots, true);
+        if (step == subtraction_t::left_to_a_changed_row) { result.limited = true; }
+        if (step != subtraction_t::made) { continue; }
+        choice[t] = e;
+        chosen    = true;
+        break;
+      }
+    }
+    if (!chosen) { return; }
+    losers.clear();
+    // Rows in ascending index: the first row that chose an equation is the smallest.
+    for (size_t t = 0; t < rows.size(); ++t) {
+      int32_t e = choice[t];
+      if (e < 0) { continue; }
+      if (rows[e].self.singles != 0) {
+        if (served[e] >= 0) {
+          probe::count("leaders_subtraction_losers");
+          losers.push_back(rows[t].self.row);
+          continue;
+        }
+        served[e] = t;
+      }
+      near_row_t equation = rows[e].self, target = rows[t].self;
+      if (e != 0 && t != 0) {
+        // Neither is the leader: the two were compared with the leader only.
+        probe::count("leaders_comparisons_extra");
+        scattered_row_t s = scatter_row(equation.row);
+        comparison_t c    = compare_row(s, target.row);
+        if (!c.parallel) {
+          probe::count("leaders_subtractions_not_parallel");
+          continue;
+        }
+        equation = s.self;
+        target   = c.other;
+      }
+      subtraction_t step = subtract(st, ps, tol, budget, equation, target, w.slots, false);
+      if (step != subtraction_t::made) {
+        probe::count("leaders_subtractions_lost");
+        continue;
+      }
+      w.drop(target.row);
+      probe::count("leaders_subtractions");
+      finding();
+      if (probe::on(probe::rewrite_rows)) { st.rewrite_row_sorted(target.row); }
+    }
+    for (size_t e = 0; e < rows.size(); ++e) {
+      int32_t row = rows[e].self.row;
+      if (st.row_alive[row] && w.has_key(row) && core_changed(row)) { w.drop(row); }
+    }
+    for (int32_t row : losers) {
+      st.row_frontier.push(list_bit(row_list::parallel_rows), row);
+    }
+  }
+
+  // The live rows of one bucket, in index order.
+  void serve_bucket(const std::vector<int32_t>& bucket)
+  {
+    probe::count("leaders_buckets");
+    std::vector<uint8_t>& classed = w.classed;
+    classed.assign(bucket.size(), 0);
+    size_t remaining = bucket.size();
+    for (int32_t round = 0; round < opt.parallel_bucket_limit && remaining >= 2; ++round) {
+      size_t lead = 0;
+      while (classed[lead]) {
+        ++lead;
+      }
+      probe::count("leaders_rounds");
+      scattered_row_t s = scatter_row(bucket[lead]);
+      rows.clear();
+      rows.push_back({s.self, 1.});
+      classed[lead] = 1;
+      --remaining;
+      for (size_t k = lead + 1; k < bucket.size(); ++k) {
+        if (classed[k]) { continue; }
+        comparison_t c = compare_row(s, bucket[k]);
+        if (!c.parallel) { continue; }
+        rows.push_back({c.other, c.ratio});
+        classed[k] = 1;
+        --remaining;
+      }
+      if (rows.size() >= 2) {
+        probe::count("leaders_classes");
+        probe::count("leaders_class_rows", rows.size());
+        merge_step();
+        if (result.outcome != ok) { break; }
+        subtraction_step();
+      }
+    }
+    clear_scatter();
+    if (remaining >= 2) {
+      // These rows were compared with the leaders and not with each other.
+      probe::count("leaders_buckets_limited");
+      probe::count("leaders_rows_unclassed", remaining);
+      result.limited = true;
+    }
+  }
+
+  void run()
+  {
+    ++w.call;
+    if (w.seen.size() != (size_t)st.nrows) { w.seen.assign(st.nrows, 0); }
+    std::vector<int32_t>& bucket = w.bucket;
+    for (size_t k = 0; k < w.rows.size() && result.outcome == ok; ++k) {
+      int32_t row = w.rows[k];
+      if (!w.has_key(row) || w.seen[row] == w.call) { continue; }
+      gprs_assert(st.row_alive[row]);
+      int32_t first = row;
+      while (w.below[first] != no_row) {
+        first = w.below[first];
+      }
+      bucket.clear();
+      for (int32_t r = first; r != no_row;) {
+        int32_t next = w.above[r];
+        if (!st.row_alive[r]) {
+          w.drop(r);
+        } else {
+          gprs_assert(!core_changed(r) && w.key_is_current(st, r));
+          w.seen[r] = w.call;
+          bucket.push_back(r);
+        }
+        r = next;
+      }
+      if (bucket.size() >= 2) { serve_bucket(bucket); }
+    }
+  }
+};
+
+}  // namespace
+
 parallel_rows_t::parallel_rows_t() : work(new work_t) {}
 
 parallel_rows_t::~parallel_rows_t() = default;
@@ -768,6 +1114,12 @@ rule_result_t parallel_rows_t::run(state_t& st,
   }
   if (out_of_budget) {
     give_back(0);
+    return result;
+  }
+
+  if (probe::on(probe::parallel_leaders)) {
+    leaders_t leaders{st, budget, ps, opt, w, result, near, {}, {}, {}, {}, {}};
+    leaders.run();
     return result;
   }
 
@@ -840,6 +1192,7 @@ rule_result_t parallel_rows_t::run(state_t& st,
       }
       gprs_assert(!core_changed(other) && w.key_is_current(st, other));
       budget.spend(line_visit_work + 2 * (int64_t)st.csr.used[other]);
+      probe::count("neighbour_comparisons");
       comparison_t c = compare(st, tol, s, w.coefficient, other, near);
       if (!c.parallel || !reduce(c)) {
         ++unlike;
@@ -871,6 +1224,7 @@ rule_result_t parallel_rows_t::run(state_t& st,
       }
       gprs_assert(!core_changed(other) && w.key_is_current(st, other));
       budget.spend(line_visit_work + 2 * (int64_t)st.csr.used[other]);
+      probe::count("neighbour_comparisons");
       comparison_t c = compare(st, tol, s, w.coefficient, other, near);
       if (!c.parallel || !reduce(c)) {
         ++unlike;

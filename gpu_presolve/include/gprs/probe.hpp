@@ -46,10 +46,6 @@ constexpr int alias_keep_order = 256;
 // parallel_leaders and singleton_steps: a row that loses or renames an entry is rewritten in
 // column order.
 constexpr int rewrite_rows = 512;
-// parallel_leaders: every row of a touched bucket is compared, also in buckets whose listed
-// rows are the only ones that changed. Without it a leader round compares only pairs with a
-// listed row in them.
-constexpr int leaders_all_pairs = 1024;
 // fused_cascade: budgets of a cascade 100 times those of a call.
 constexpr int fused_wide_budget = 2048;
 // tightening_step with the budget tested between two rows, as today: the deferred
