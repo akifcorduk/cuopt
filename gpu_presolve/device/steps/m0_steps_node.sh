@@ -36,7 +36,10 @@ DEPS=/home/scratch.acoerduek_sw/gpu_presolve_deps
 SRC=$DEPS/src/m0_$LABEL
 G=$SRC/gpu_presolve
 BUILD=$DEPS/build/m0_$LABEL
-OUT=$DEPS/results/gpu_s1_m0/$LABEL
+# PASS=<n> (from 2) repeats the bench of a set into the directory pass<n> of the results: the
+# steps of a pass are timed host, device, host, device, ... file by file, and the passes show
+# how far the smallest time of a step moves on a shared machine.
+OUT=$DEPS/results/gpu_s1_m0/$LABEL${PASS:+/pass$PASS}
 STEPS=${STEPS:-/tmp/gpu_s1_m0_$LABEL}
 LOCK=(bash /home/scratch.acoerduek_sw/cuopt_dev/.wt/gpu-presolve/gpu_presolve/tools/with_node_lock.sh
   "$LABEL")

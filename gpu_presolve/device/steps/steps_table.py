@@ -461,34 +461,9 @@ def table_rows_per_row(steps, large):
     print()
 
 
-def table_break_even(steps):
-    """Per form and class: fixed cost, cost per unit, host cost per unit, break-even work."""
-    print(
-        "E. Fixed cost, cost per work unit and break-even work, per family form and size class"
-    )
-    print(
-        "   device: t = a + b * work; a = median of the steps of the class with at most 2,000 units"
-    )
-    print(
-        "   (of all classes when the class has none, marked *); b = median over the steps above"
-    )
-    print(
-        "   20,000 units of (t - a) / work, b.max the largest; host: h = median of host seconds per"
-    )
-    print("   unit of the same steps; break-even work = a / (h - b)")
-    print(
-        "%-14s %-12s %5s %10s %12s %12s %12s %14s"
-        % (
-            "form",
-            "class",
-            "steps",
-            "a (us)",
-            "b (ns/unit)",
-            "b.max",
-            "h (ns/unit)",
-            "break-even",
-        )
-    )
+def break_even_values(steps):
+    """Per (form, class): steps, a, mark, b, b.max, h of the line t = a + b * work."""
+    out = {}
     for form in ROWS_FORMS + PROP_FORMS + ONE_FORMS:
         every = [
             step_seconds(d["dev"][form])[0]
@@ -534,20 +509,136 @@ def table_break_even(steps):
                 for d in big
             ]
             h = med(host) if host else None
-            even = "-"
-            if a is not None and b is not None and h is not None:
-                even = "%.0f" % (a / (h - b)) if h > b else "never"
+            out[(form, name)] = (len(rows), a, mark, b, b_max, h)
+    return out
+
+
+def table_break_even(steps):
+    """Per form and class: fixed cost, cost per unit, host cost per unit, break-even work."""
+    print(
+        "E. Fixed cost, cost per work unit and break-even work, per family form and size class"
+    )
+    print(
+        "   device: t = a + b * work; a = median of the steps of the class with at most 2,000 units"
+    )
+    print(
+        "   (of all classes when the class has none, marked *); b = median over the steps above"
+    )
+    print(
+        "   20,000 units of (t - a) / work, b.max the largest; host: h = median of host seconds per"
+    )
+    print("   unit of the same steps; break-even work = a / (h - b)")
+    print(
+        "%-14s %-12s %5s %10s %12s %12s %12s %14s"
+        % (
+            "form",
+            "class",
+            "steps",
+            "a (us)",
+            "b (ns/unit)",
+            "b.max",
+            "h (ns/unit)",
+            "break-even",
+        )
+    )
+    for (form, name), (n, a, mark, b, b_max, h) in break_even_values(
+        steps
+    ).items():
+        even = "-"
+        if a is not None and b is not None and h is not None:
+            even = "%.0f" % (a / (h - b)) if h > b else "never"
+        print(
+            "%-14s %-12s %5d %10s %12s %12s %12s %14s"
+            % (
+                form,
+                name,
+                n,
+                (us(a) + mark) if a is not None else "-",
+                "%.3f" % (1e9 * b) if b is not None else "-",
+                "%.3f" % (1e9 * b_max) if b_max is not None else "-",
+                "%.3f" % (1e9 * h) if h is not None else "-",
+                even,
+            )
+        )
+    print()
+
+
+def table_passes(passes):
+    """The values of table E in every pass: how far they move on a shared machine."""
+    print(
+        "K. Passes: the fixed cost a (us), the device cost b and the host cost h (ns per unit) of"
+    )
+    print(
+        "   table E in each of %d passes over the same step files (smallest .. largest over the"
+        % len(passes)
+    )
+    print(
+        "   passes; a pass times the steps host, device, host, device, ... file by file)"
+    )
+    print(
+        "%-14s %-12s %5s %19s %21s %21s"
+        % ("form", "class", "steps", "a (us)", "b (ns/unit)", "h (ns/unit)")
+    )
+    values = [break_even_values(steps) for steps in passes]
+    for key in values[0]:
+        cells = []
+        for index, scale, fmt in (
+            (1, 1e6, "%.1f"),
+            (3, 1e9, "%.3f"),
+            (5, 1e9, "%.3f"),
+        ):
+            got = [
+                v[key][index]
+                for v in values
+                if key in v and v[key][index] is not None
+            ]
+            if got:
+                cells.append(
+                    (fmt + " .. " + fmt) % (scale * min(got), scale * max(got))
+                )
+            else:
+                cells.append("-")
+        print(
+            "%-14s %-12s %5d %19s %21s %21s"
+            % (key[0], key[1], values[0][key][0], *cells)
+        )
+    picks = (
+        ("host", lambda d: d["host_seconds"]["find_apply"]["smallest"]),
+        (
+            "device, prop_sweep",
+            lambda d: step_seconds(d["dev"]["prop_sweep"])[0]
+            if "prop_sweep" in d["dev"]
+            else None,
+        ),
+        (
+            "device, rows_cols",
+            lambda d: step_seconds(d["dev"]["rows_cols"])[0]
+            if "rows_cols" in d["dev"]
+            else None,
+        ),
+    )
+    for label, pick in picks:
+        by_file = {}
+        for steps in passes:
+            for d in steps:
+                t = pick(d)
+                if t:
+                    by_file.setdefault(d["file"], []).append(t)
+        spread = sorted(
+            max(times) / min(times) - 1
+            for times in by_file.values()
+            if len(times) == len(passes)
+        )
+        if spread:
             print(
-                "%-14s %-12s %5d %10s %12s %12s %12s %14s"
+                "smallest time of a step over the passes, largest over smallest less 1, %s: median %.1f%%, "
+                "nine tenths of the steps within %.1f%%, largest %.1f%% (%d steps)"
                 % (
-                    form,
-                    name,
-                    len(rows),
-                    (us(a) + mark) if a is not None else "-",
-                    "%.3f" % (1e9 * b) if b is not None else "-",
-                    "%.3f" % (1e9 * b_max) if b_max is not None else "-",
-                    "%.3f" % (1e9 * h) if h is not None else "-",
-                    even,
+                    label,
+                    100 * med(spread),
+                    100 * spread[int(0.9 * (len(spread) - 1))],
+                    100 * spread[-1],
+                    len(spread),
                 )
             )
     print()
@@ -875,6 +966,9 @@ def main():
         help="directory for the result files without the equal checks",
     )
     parser.add_argument("--small", type=int, default=2000)
+    parser.add_argument(
+        "--passes", nargs="*", default=[], help="directories of further passes"
+    )
     parser.add_argument("--large", type=int, default=100000)
     args = parser.parse_args()
     if args.reduce:
@@ -903,6 +997,16 @@ def main():
     table_fold(steps)
     table_handover(steps)
     table_mocks(steps)
+    if args.passes:
+        passes = [steps]
+        names = {d["file"] for d in steps}
+        for directory in args.passes:
+            passes.append(
+                [d for d in load(directory) if d["instance"] != "special"]
+            )
+            names &= {d["file"] for d in passes[-1]}
+        # Only the step files that every pass holds.
+        table_passes([[d for d in p if d["file"] in names] for p in passes])
 
 
 if __name__ == "__main__":
