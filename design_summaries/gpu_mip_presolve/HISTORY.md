@@ -3677,3 +3677,92 @@ None since Entry 60.
   continuous: 1.3333333314 against 1.3333333333). None is a new class; none is traced.
 - Restarted on slot b with 44 processes: the release run with `--columns`, then the three
   runs of the assertion build, with the seeds they would have had.
+
+### Addition to Entry 61 (20:30 CET)
+
+- 20:24: my node watcher reported "reservation ended" for both slots. It was a false alarm:
+  the two launcher sessions on the Mac had lost their connection to the cluster's head node
+  ("Timeout, server ... not responding", exit code 255), and the status showed no job for a
+  moment. Both jobs (6537147, 6537148) are still allocated, both nodes answer, the campaign
+  on slot b and the measurement agents on slot a were running through it. I reserved
+  nothing. Whether a job outlives its launcher session for the whole reservation is not
+  known; the watcher now reports only a terminated job, or a slot that shows no allocation
+  in three polls and does not answer.
+- Campaign `sw1` at that time: the release run with `--columns` and the assertion run
+  without a profile option had ended (the latter with 599,999,664 models and no failure).
+
+## Entry 62 — 2026-11-28 — The triage of the campaign seeds: the lost optimum is a defect of the parallel rows and is repaired; the other 21 seeds are the oracle; nodes lost and reserved a third time
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### The triage (agent, outside a workflow; cut twice, resumed twice; report `stage1c_reports/m2/triage_extreme_seeds.json`)
+
+- 22 seeds: 4 known ones, the 9 of its task text, the 9 I sent later. Commit `6cfddea0e` on
+  branch `stage1-extreme-seeds` (four commits on `ff6af6000`, the engine with the reviewed
+  parallel-row repair), pushed to the fork.
+- The lost optimum (seed 1000213883241) is a rule defect. Its trace in exact arithmetic:
+  1. dual fixing fixes x4;
+  2. bound propagation gives x1 <= 11/3 moved outward by 1.85e-12, the error bound of an
+     activity that holds the term 3 * (-3e19) of the column's own bound;
+  3. coefficient strengthening reads that bound and writes 4/3 + 3.7e-12 (valid);
+  4. the parallel rows find the row parallel to another one within tol.zero, although it is
+     no multiple of it, and merge the pair into an equation: the first step after which the
+     stored model has another optimum (-8);
+  5. the doubleton substitution leaves a coefficient 5.55e-12 that should cancel;
+  6. a forcing row reads it exactly and fixes the integer column at 4.
+  It needs the bound -3e19 only because the outward move of step 2 must exceed what the
+  cancellation test of step 5 hides.
+- Repair: two rows that are parallel within tol.zero and differ from multiples of each other
+  by more than `parallel_skew_units` (64) rounding units are merged only where the kept row
+  stays as it is; an equation is not subtracted from a row with a skewed core (shown on a
+  hand-made model: optimum -200.057, engine before -199.057). No instance of the 240 and the
+  17 local dumps changes at 0, 64 or without a limit.
+- The other seeds: 8 are an optimum off by 1.1e-9 to 2.2e-9 (a bound moved outward within
+  the engine's rule, times a cost), 11 are a reduced offset that one double cannot hold next
+  to 1e19 to 1e22, 1 is the oracle's own compensated sum, 1 old seed no longer draws its
+  model. The triage calls these the oracle's and added three allowances to it, each with a
+  test.
+- 505 tests in both builds, 281 million campaign models clean, 117 wrong engines caught, on
+  the Mac. Nothing on the node.
+
+### Decided under A14
+
+- The value 64 for `parallel_skew_units` stays the default for now. Reason: it changes no
+  instance of the 240 and the 17, and it is the strict choice; the triage shows that up to
+  about 4,000 units is defensible. Reversal: the option (inf restores the engine before).
+- The triage commit is not merged before it is attacked. A loosened oracle is a risk of its
+  own: every later campaign is judged by it.
+
+### What I did
+
+- Saved the report; pushed the branch.
+- Started the attack (workflow `wf_11ce9937-352`, task `whv58wwos`): the trace redone
+  independently; other paths to the same loss (the alias of simple probing from a moved
+  bound, a kept coefficient read by a forcing row); the tightness of the three allowances
+  with wrong engines just outside them; the campaign verdicts of all wrong engines before and
+  after; a generator knob for skewed rows, without which no campaign reaches the new guards.
+
+### Nodes, a third time
+
+- 20:24: the launcher sessions on the Mac lost the cluster's head node; the jobs kept
+  running for about 25 minutes and were then gone (20:50). Reserved again at 20:55: both
+  slots are now on viking-cr-194, a shared machine (28 CPUs and one H200 per slot, load
+  about 20 from other users).
+- Consequence for the measurements of M0: seconds of this machine cannot be compared with
+  the stored seconds of ipp2-0043 (engine or HiGHS). The four running agents were told (the
+  notes reached them in place; verified in their transcripts): comparisons only between
+  runs on the same machine, five alternating passes, hostname and load with every figure.
+- Campaign `sw1`: all runs but the last had ended before the loss (release: 4, 1 and 5
+  failures in 1.2 billion models each; assertion: 0 and 1 in 0.6 billion each). The last
+  run (assertion build, `--columns`) is restarted with 12 processes at low priority, because
+  both slots now share one machine.
+
+### Lessons
+
+- The oracle failures that looked like one class ("extreme values") were three things: a
+  real rule defect that needed the extreme value only to get past a cancellation test, the
+  engine working inside its own tolerance rule, and the checker's own arithmetic.
+- A reservation dies about 25 minutes after its launcher session on the Mac loses the head
+  node. The Mac's network is the weakest part of the setup tonight (08:19, 17:17, 20:24).
