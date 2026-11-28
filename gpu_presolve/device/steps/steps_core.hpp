@@ -57,11 +57,12 @@ namespace gprs {
 namespace dsteps {
 
 constexpr uint32_t dirty_bit = 0x80000000u;
-constexpr int n_row_classes  = 9;
-constexpr int n_col_classes  = 7;
-constexpr int heavy_class    = 6;
-constexpr int serial_class   = 7;
-constexpr int serial_heavy   = 8;
+constexpr int heavy_class    = 6;  // the first class of long lines
+constexpr int n_long_classes = 6;
+constexpr int n_col_classes  = 12;
+constexpr int serial_class   = 12;
+constexpr int serial_heavy   = 13;
+constexpr int n_row_classes  = 14;
 constexpr int group_threads  = 256;
 constexpr int32_t no_index   = 0x7fffffff;
 
@@ -75,19 +76,33 @@ constexpr uint32_t ch_touched = 0x80;
 constexpr uint32_t cls_deleted = 0x40;
 constexpr uint32_t cls_mask    = 0x3f;
 
-// Classes 0 to 5: a line of at most 2 << c slots is served by 1 << c lanes of a warp. Class 6:
-// one block of 256 threads. Rows only, classes 7 and 8: the row has a dead slot, so the rank of
-// an entry is not its slot position and the fold walks it with one thread; for every other
-// kernel a row of class 7 (at most 64 slots) gets one thread and a row of class 8 a block.
+// Scheduling classes of a line by its slots. Classes 0 to 5: at most 2 << c slots, served by
+// 1 << c lanes of a warp. Classes 6 to 11, long lines: at most 1,024, 4,096, 16,384, 65,536 and
+// 262,144 slots, and more. A kernel with a reduction over the line gives a long line one block
+// of 256 threads; a kernel without one splits it over long_split(c) blocks, so that a thread
+// has about four slots whatever the length. Rows only, classes 12 and 13: the row has a dead
+// slot, so the rank of an entry is not its slot position and the fold walks it with one
+// thread; for every other kernel a row of class 12 (at most 64 slots) gets one thread and a
+// row of class 13 a block.
 GPRS_HD inline int line_class(int32_t used)
 {
-  if (used > max_light_row) { return heavy_class; }
-  int c = 0;
-  while ((2 << c) < used) {
+  if (used <= max_light_row) {
+    int c = 0;
+    while ((2 << c) < used) {
+      ++c;
+    }
+    return c;
+  }
+  int c         = heavy_class;
+  int64_t limit = 1024;
+  while (c < heavy_class + n_long_classes - 1 && used > limit) {
     ++c;
+    limit *= 4;
   }
   return c;
 }
+
+GPRS_HD inline int long_split(int c) { return 1 << (2 * (c - heavy_class)); }
 
 GPRS_HD inline int row_class(int32_t used, int32_t size)
 {
@@ -161,6 +176,7 @@ GPRS_HD inline int32_t atomic_exch(int32_t* p, int32_t v)
   X(kept)                     \
   X(deleted)                  \
   X(candidates)               \
+  X(givers)                   \
   X(live)                     \
   X(listed_entries)           \
   X(touched_entries)          \
@@ -710,6 +726,8 @@ GPRS_HD inline void walk_changed_column(const state_view_t& s,
 //   post(line, pos, l, lanes, n, res)     every lane again, with the result of finish
 //   lane_order                            the result depends on the lanes (the fold): the
 //                                         functor cannot run with one thread per line
+//   active(line)                          false when the functor has nothing to do for the line
+//                                         (a block of a long line then ends at once)
 // Every call gets `sink`, the status record that its counts go to: the record of the step on
 // the host, a record of the block on the device, which the block adds to the record of the step
 // once at its end. Otherwise every thread would add to the same few words of device memory.
@@ -731,6 +749,7 @@ struct prop_touch_f {
   static constexpr bool lane_order = false;
 
   GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
+  GPRS_HD bool active(int32_t) const { return true; }
   GPRS_HD void init(acc_t&) const {}
   GPRS_HD static void merge(acc_t&, const acc_t&) {}
   GPRS_HD void finish(int32_t, int64_t, const acc_t&, res_t&, step_status_t*) const {}
@@ -793,6 +812,7 @@ struct prop_col_f {
   static constexpr bool lane_order = false;
 
   GPRS_HD int32_t length(int32_t col) const { return s.csc.used[col]; }
+  GPRS_HD bool active(int32_t) const { return true; }
   GPRS_HD void init(acc_t& acc) const { best_init(acc); }
   GPRS_HD static void merge(acc_t& a, const acc_t& b) { best_merge(a, b); }
 
@@ -909,6 +929,7 @@ struct prop_row_cand_f {
   static constexpr bool lane_order = false;
 
   GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
+  GPRS_HD bool active(int32_t) const { return true; }
   GPRS_HD void init(acc_t&) const {}
   GPRS_HD static void merge(acc_t&, const acc_t&) {}
   GPRS_HD void finish(int32_t, int64_t, const acc_t&, res_t&, step_status_t*) const {}
@@ -935,6 +956,11 @@ struct prop_row_cand_f {
         t.work += 8 + s.csr.size[row];
         t.work_today += prop_row_work_today(s, row);
       }
+    }
+    // A dead row of the list has no candidate slot.
+    if (!alive) {
+      t.flush(sink);
+      return;
     }
     int64_t begin = s.csr.start[row];
     int64_t base  = offset[pos];
@@ -1034,6 +1060,11 @@ struct prop_walk_f {
   static constexpr bool lane_order = false;
 
   GPRS_HD int32_t length(int32_t col) const { return s.csc.used[col]; }
+  GPRS_HD bool active(int32_t col) const
+  {
+    uint32_t word = s.col_step[col];
+    return (word >> 8) == (uint32_t)p.step && (word & (ch_lower | ch_upper | ch_fixed)) != 0;
+  }
   GPRS_HD void init(acc_t&) const {}
   GPRS_HD static void merge(acc_t&, const acc_t&) {}
   GPRS_HD void finish(int32_t, int64_t, const acc_t&, res_t&, step_status_t*) const {}
@@ -1105,6 +1136,7 @@ struct fold_f {
   static constexpr bool lane_order = true;
 
   GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
+  GPRS_HD bool active(int32_t) const { return true; }
   // Lanes of the fold of a row with a dead slot (class 7).
   GPRS_HD int32_t serial_lanes(int32_t row) const { return activity_lanes(s.csr.size[row]); }
 
@@ -1201,6 +1233,33 @@ GPRS_HD inline void touch_column(const state_view_t& s, int32_t step, int32_t co
     ++t.touched[line_class(s.csc.used[col])];
     t.touched_entries += s.csc.used[col];
   }
+}
+
+// A row of the step is deleted: its flag, its sizes and activities and what the step counts
+// (delete_row of state_ops.cpp for the row itself). Its columns follow in rows_unlink_f.
+GPRS_HD inline void delete_row_itself(
+  const state_view_t& s, const step_params_t& p, int32_t row, uint32_t kind, tally_t& t)
+{
+  t.d_live_nnz -= s.csr.size[row];
+  t.d_live_rows -= 1;
+  ++t.findings;
+  ++t.work;
+  ++t.deleted;
+  s.csr.size[row]       = 0;
+  s.row_free_size[row]  = 0;
+  s.row_singletons[row] = 0;
+  s.row_alive[row]      = 0;
+  for (int side = 0; side < 2; ++side) {
+    const act_view_t& act = side == 0 ? s.min_act : s.max_act;
+    act.hi[row]           = 0.;
+    act.lo[row]           = 0.;
+    act.max_term[row]     = 0.;
+    act.inf_count[row]    = 0;
+    act.inf_rank[row]     = -1;
+    act.updates[row]      = 0;
+    act.fresh[row]        = 1;
+  }
+  s.row_step[row] = step_word(p.step, kind | cls_deleted);
 }
 
 // FIND of the row rules: one thread per listed row gives the row its class with the tests of
@@ -1349,41 +1408,81 @@ struct rows_classify_f {
     ++t.live;
     t.listed_entries += s.csr.size[row];
     t.work += 8 + s.csr.size[row];
-    uint32_t kind   = decide(row, t);
-    s.row_step[row] = step_word(p.step, kind);
+    uint32_t kind = decide(row, t);
+    if (kind == class_empty || kind == class_redundant) {
+      // Phase 1 of APPLY for the row itself: nothing of this kernel reads another row.
+      delete_row_itself(s, p, row, kind, t);
+    } else {
+      s.row_step[row] = step_word(p.step, kind);
+      if (kind >= class_singleton && kind <= class_forcing_max) { ++t.givers; }
+    }
     if (kind == class_infeasible) { atomic_max(&s.status->infeasible_row_key, no_index - row); }
     t.flush(sink);
   }
 };
 
-// APPLY of the row rules, the deletions: one thread per listed row. Phase 1 deletes the empty
-// and the redundant rows. Phase 3, after the bounds are written, deletes a row that gave a
-// bound when the bounds of its columns are at least as tight as its rounded candidates, and
-// lists it again otherwise. A deletion is the flag of the row and integer changes of the
-// locks and sizes of its columns (delete_row of state_ops.cpp without the tombstones).
-struct rows_delete_f {
+// APPLY of the row rules, the deletions. Phase 1 deletes the empty and the redundant rows:
+// rows_classify_f has deleted the row itself, rows_unlink_f takes it out of its columns. Phase
+// 3, after the bounds are written: rows_decide_f deletes a row that gave a bound when the
+// bounds of its columns are at least as tight as its rounded candidates and lists it again
+// otherwise; rows_unlink_f follows. A deletion is the flag of the row and integer changes of
+// the locks and sizes of its columns (delete_row of state_ops.cpp without the tombstones).
+
+GPRS_HD inline bool deleted_in_phase(uint32_t word, int32_t step, int32_t phase)
+{
+  if ((word >> 8) != (uint32_t)step || !(word & cls_deleted)) { return false; }
+  uint32_t kind = word & cls_mask;
+  return (phase == 1) == (kind == class_empty || kind == class_redundant);
+}
+
+// Phase 3: the test of a row that gave a bound, over the thread group of the row.
+struct rows_decide_f {
   state_view_t s;
   step_params_t p;
-  const int32_t* list;
-  int32_t phase;
+  struct acc_t {
+    int32_t ok;
+  };
+  struct res_t {
+    int32_t unused;
+  };
+  static constexpr bool has_reduce = true;
+  static constexpr bool has_post   = false;
+  static constexpr bool lane_order = false;
 
-  GPRS_HD bool honoured(int32_t row, uint32_t kind) const
+  GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
+  GPRS_HD bool active(int32_t row) const
   {
+    uint32_t word = s.row_step[row];
+    uint32_t kind = word & 0xff;
+    return (word >> 8) == (uint32_t)p.step && kind >= class_singleton && kind <= class_forcing_max;
+  }
+  GPRS_HD void init(acc_t& acc) const { acc.ok = 1; }
+  GPRS_HD static void merge(acc_t& a, const acc_t& b) { a.ok = a.ok & b.ok; }
+  GPRS_HD void post(int32_t, int64_t, int32_t, int32_t, int32_t, const res_t&, step_status_t*) const
+  {
+  }
+
+  GPRS_HD void gather(
+    int32_t row, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t& acc, step_status_t*) const
+  {
+    if (!active(row)) { return; }
     const tolerances_t& tol = s.tol;
+    uint32_t kind           = s.row_step[row] & 0xff;
     if (kind == class_singleton) {
+      if (l != 0) { return; }
       int32_t col = s.single_col[row];
       double lo = s.single_lo[row], up = s.single_up[row];
       if (s.col_type[col] == 1) {
         lo = round_lower_integer(lo, tol);
         up = round_upper_integer(up, tol);
       }
-      return lo <= s.col_lower[col] && up >= s.col_upper[col];
+      acc.ok = lo <= s.col_lower[col] && up >= s.col_upper[col];
+      return;
     }
     bool at_minimum = kind == class_forcing_min;
     int64_t begin   = s.csr.start[row];
-    int32_t used    = s.csr.used[row];
     bool all        = true;
-    for (int32_t k = 0; k < used; ++k) {
+    for (int32_t k = l; k < n; k += lanes) {
       int32_t col = s.csr.index[begin + k];
       if (col == dead_index) { continue; }
       // The columns that were live when the row was tested, with their bounds of then.
@@ -1401,38 +1500,64 @@ struct rows_delete_f {
       }
       all = all && lo <= s.col_lower[col] && up >= s.col_upper[col];
     }
-    return all;
+    acc.ok = all;
   }
 
-  GPRS_HD void operator()(int64_t i, step_status_t* sink) const
+  GPRS_HD void finish(int32_t row, int64_t, const acc_t& acc, res_t&, step_status_t* sink) const
   {
-    int32_t row   = list[i];
-    uint32_t word = s.row_step[row];
-    if ((word >> 8) != (uint32_t)p.step) { return; }
-    uint32_t kind = word & 0xff;
+    if (!active(row)) { return; }
     tally_t t;
     t.clear();
-    if (phase == 1) {
-      if (kind != class_empty && kind != class_redundant) { return; }
+    if (acc.ok) {
+      delete_row_itself(s, p, row, s.row_step[row] & 0xff, t);
     } else {
-      if (kind != class_singleton && kind != class_forcing_min && kind != class_forcing_max) {
-        return;
-      }
-      if (!honoured(row, kind)) {
-        ++t.kept;
-        uint32_t set = p.list_bit & ~atomic_or(&s.row_mask[row], p.list_bit);
-        for (int list_index = 0; list_index < row_list::count; ++list_index) {
-          t.row_new[list_index] += (set >> list_index) & 1;
-        }
-        t.flush(sink);
-        return;
+      ++t.kept;
+      uint32_t set = p.list_bit & ~atomic_or(&s.row_mask[row], p.list_bit);
+      for (int list_index = 0; list_index < row_list::count; ++list_index) {
+        t.row_new[list_index] += (set >> list_index) & 1;
       }
     }
+    t.flush(sink);
+  }
+};
+
+// The entries of the rows that a phase deleted leave their columns: locks, sizes, list masks.
+struct rows_unlink_f {
+  state_view_t s;
+  step_params_t p;
+  int32_t phase;
+  struct acc_t {
+    int32_t unused;
+  };
+  struct res_t {
+    int32_t unused;
+  };
+  static constexpr bool has_reduce = false;
+  static constexpr bool has_post   = false;
+  static constexpr bool lane_order = false;
+
+  GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
+  GPRS_HD bool active(int32_t row) const
+  {
+    return deleted_in_phase(s.row_step[row], p.step, phase);
+  }
+  GPRS_HD void init(acc_t&) const {}
+  GPRS_HD static void merge(acc_t&, const acc_t&) {}
+  GPRS_HD void finish(int32_t, int64_t, const acc_t&, res_t&, step_status_t*) const {}
+  GPRS_HD void post(int32_t, int64_t, int32_t, int32_t, int32_t, const res_t&, step_status_t*) const
+  {
+  }
+
+  GPRS_HD void gather(
+    int32_t row, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t&, step_status_t* sink) const
+  {
+    if (!active(row)) { return; }
+    tally_t t;
+    t.clear();
     int32_t lower_finite = s.row_lower[row] > -inf;
     int32_t upper_finite = s.row_upper[row] < inf;
     int64_t begin        = s.csr.start[row];
-    int32_t used         = s.csr.used[row];
-    for (int32_t k = 0; k < used; ++k) {
+    for (int32_t k = l; k < n; k += lanes) {
       int32_t col = s.csr.index[begin + k];
       if (col == dead_index) { continue; }
       bool positive = s.csr.value[begin + k] > 0;
@@ -1454,52 +1579,48 @@ struct rows_delete_f {
         t.col_new[list_index] += (set >> list_index) & 1;
       }
     }
-    t.d_live_nnz -= s.csr.size[row];
-    t.d_live_rows -= 1;
-    ++t.findings;
-    ++t.work;
-    ++t.deleted;
-    s.csr.size[row]       = 0;
-    s.row_free_size[row]  = 0;
-    s.row_singletons[row] = 0;
-    s.row_alive[row]      = 0;
-    for (int side = 0; side < 2; ++side) {
-      const act_view_t& act = side == 0 ? s.min_act : s.max_act;
-      act.hi[row]           = 0.;
-      act.lo[row]           = 0.;
-      act.max_term[row]     = 0.;
-      act.inf_count[row]    = 0;
-      act.inf_rank[row]     = -1;
-      act.updates[row]      = 0;
-      act.fresh[row]        = 1;
-    }
-    s.row_step[row] = step_word(p.step, kind | cls_deleted);
     t.flush(sink);
   }
 };
 
 // After a deletion phase: a live column that is left with one live entry is a singleton column
-// of the row of that entry (note_singleton of state_ops.cpp). One thread per listed row walks
-// the rows that the phase deleted; one of the threads that see a column takes it.
+// of the row of that entry (note_singleton of state_ops.cpp). The thread groups of the rows
+// that the phase deleted look at their columns; one of the threads that see a column takes it.
 struct rows_event_f {
   state_view_t s;
   step_params_t p;
-  const int32_t* list;
   int32_t phase;
+  struct acc_t {
+    int32_t unused;
+  };
+  struct res_t {
+    int32_t unused;
+  };
+  static constexpr bool has_reduce = false;
+  static constexpr bool has_post   = false;
+  static constexpr bool lane_order = false;
 
-  GPRS_HD void operator()(int64_t i, step_status_t* sink) const
+  GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
+  GPRS_HD bool active(int32_t row) const
   {
-    int32_t row   = list[i];
-    uint32_t word = s.row_step[row];
-    if ((word >> 8) != (uint32_t)p.step || !(word & cls_deleted)) { return; }
-    uint32_t kind = word & cls_mask;
-    if ((phase == 1) != (kind == class_empty || kind == class_redundant)) { return; }
+    return deleted_in_phase(s.row_step[row], p.step, phase);
+  }
+  GPRS_HD void init(acc_t&) const {}
+  GPRS_HD static void merge(acc_t&, const acc_t&) {}
+  GPRS_HD void finish(int32_t, int64_t, const acc_t&, res_t&, step_status_t*) const {}
+  GPRS_HD void post(int32_t, int64_t, int32_t, int32_t, int32_t, const res_t&, step_status_t*) const
+  {
+  }
+
+  GPRS_HD void gather(
+    int32_t row, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t&, step_status_t* sink) const
+  {
+    if (!active(row)) { return; }
     int32_t claim = 4 * p.step + phase;
     int64_t begin = s.csr.start[row];
-    int32_t used  = s.csr.used[row];
     tally_t t;
     t.clear();
-    for (int32_t k = 0; k < used; ++k) {
+    for (int32_t k = l; k < n; k += lanes) {
       int32_t col = s.csr.index[begin + k];
       if (col == dead_index || s.col_status[col] != 0 || s.csc.size[col] != 1) { continue; }
       if (GPRS_STEPS_WRONG == 5) { continue; }
@@ -1537,6 +1658,7 @@ struct rows_col_f {
   static constexpr bool lane_order = false;
 
   GPRS_HD int32_t length(int32_t col) const { return s.csc.used[col]; }
+  GPRS_HD bool active(int32_t col) const { return s.col_touch[col] == p.step; }
   GPRS_HD void init(acc_t& acc) const
   {
     acc.lo     = -inf;

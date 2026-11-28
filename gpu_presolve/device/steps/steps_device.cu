@@ -117,12 +117,34 @@ __global__ void light_kernel(F f, const int32_t* list, int64_t first, int64_t co
   GPRS_BLOCK_RECORD_END(f.s.status)
 }
 
+// A long line of a kernel without a reduction: `split` blocks of 256 threads per line, thread
+// l of block part is lane part * 256 + l of split * 256 lanes.
+template <class F>
+__global__ void split_kernel(F f, const int32_t* list, int64_t first, int split)
+{
+  int64_t g    = blockIdx.x / split;
+  int part     = blockIdx.x % split;
+  int32_t line = list[first + g];
+  if (!f.active(line)) { return; }
+  GPRS_BLOCK_RECORD_BEGIN()
+  int32_t n = f.length(line);
+  int lanes = split * group_threads;
+  int l     = part * group_threads + threadIdx.x;
+  if (l < n) {
+    typename F::acc_t acc;
+    f.init(acc);
+    f.gather(line, first + g, l, lanes, n, acc, &block_record);
+  }
+  GPRS_BLOCK_RECORD_END(f.s.status)
+}
+
 // One block of 256 threads per line.
 template <class F>
 __global__ void heavy_kernel(F f, const int32_t* list, int64_t first)
 {
   __shared__ typename F::acc_t lane[group_threads];
   __shared__ typename F::res_t shared_res;
+  if (!f.active(list[first + blockIdx.x])) { return; }
   GPRS_BLOCK_RECORD_BEGIN()
   int64_t g    = blockIdx.x;
   int l        = threadIdx.x;
@@ -220,7 +242,11 @@ struct touch_pred_t {
 
 struct twice_used_t {
   const int32_t* used;
-  __host__ __device__ int64_t operator()(int32_t row) const { return 2 * (int64_t)used[row]; }
+  const uint8_t* alive;
+  __host__ __device__ int64_t operator()(int32_t row) const
+  {
+    return alive[row] ? 2 * (int64_t)used[row] : 0;
+  }
 };
 
 __global__ void mock_kernel(int* cell, int value)
@@ -357,7 +383,8 @@ struct cuda_exec_t {
   {
     if (n == 0) { return; }
     size_t bytes = run->temp_bytes;
-    auto in      = thrust::make_transform_iterator(list, twice_used_t{run->view.csr.used});
+    auto in =
+      thrust::make_transform_iterator(list, twice_used_t{run->view.csr.used, run->view.row_alive});
     check(cub::DeviceScan::ExclusiveSum(run->temp, bytes, in, out, (int)n), "scan of the offsets");
     ++launches;
   }
@@ -388,8 +415,10 @@ struct cuda_exec_t {
     }
     if (all == 0) { return; }
     // One thread per line for a short list without a long line.
-    bool long_line = (classes > heavy_class && counts[heavy_class] > 0) ||
-                     (classes > serial_heavy && counts[serial_heavy] > 0);
+    bool long_line = false;
+    for (int c = heavy_class; c < classes; ++c) {
+      long_line = long_line || (c != serial_class && counts[c] > 0);
+    }
     if (!F::lane_order && all <= run->small_lines && !long_line) {
       line_kernel<F>
         <<<(unsigned)((all + group_threads - 1) / group_threads), group_threads>>>(f, list, 0, all);
@@ -406,6 +435,10 @@ struct cuda_exec_t {
       } else if (c == serial_class) {
         line_kernel<F><<<(unsigned)((count + group_threads - 1) / group_threads), group_threads>>>(
           f, list, first, count);
+      } else if (c < serial_class && !F::has_reduce && !F::lane_order) {
+        // A long line of a kernel without a reduction is split over blocks.
+        int split = long_split(c);
+        split_kernel<F><<<(unsigned)(count * split), group_threads>>>(f, list, first, split);
       } else {
         heavy_kernel<F><<<(unsigned)count, group_threads>>>(f, list, first);
       }
@@ -594,8 +627,9 @@ device_run_t* device_create(const image_t& im, double& seconds_upload)
                               (int)im.ncols,
                               touch_pred_t{v.col_touch, 1}),
         "size of the selection");
-  most    = std::max(most, need);
-  auto in = thrust::make_transform_iterator(run->scratch.row_list, twice_used_t{v.csr.used});
+  most = std::max(most, need);
+  auto in =
+    thrust::make_transform_iterator(run->scratch.row_list, twice_used_t{v.csr.used, v.row_alive});
   check(cub::DeviceScan::ExclusiveSum(nullptr, need, in, run->scratch.offset, (int)im.nrows),
         "size of the scan");
   most            = std::max(most, need);

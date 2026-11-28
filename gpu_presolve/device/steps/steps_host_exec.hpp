@@ -54,7 +54,7 @@ struct host_exec_t {
     int64_t sum = 0;
     for (int64_t i = 0; i < n; ++i) {
       out[i] = sum;
-      sum += 2 * (int64_t)im->csr_used[list[i]];
+      sum += im->row_alive[list[i]] ? 2 * (int64_t)im->csr_used[list[i]] : 0;
     }
     out[n] = sum;
   }
@@ -84,14 +84,24 @@ struct host_exec_t {
       all += counts[c];
     }
     // One thread per line for a short list without a long line.
-    bool long_line = (classes > heavy_class && counts[heavy_class] > 0) ||
-                     (classes > serial_heavy && counts[serial_heavy] > 0);
+    bool long_line = false;
+    for (int c = heavy_class; c < classes; ++c) {
+      long_line = long_line || (c != serial_class && counts[c] > 0);
+    }
     if (!F::lane_order && all <= small_lines && !long_line) {
       run_class(f, list, 0, all, 1);
       return;
     }
     for (int c = 0; c < classes; ++c) {
-      int lanes = c < heavy_class ? 1 << c : c == serial_class ? 1 : group_threads;
+      int lanes = group_threads;
+      if (c < heavy_class) {
+        lanes = 1 << c;
+      } else if (c == serial_class) {
+        lanes = 1;
+      } else if (c < serial_class && !F::has_reduce && !F::lane_order) {
+        // A long line of a kernel without a reduction is split over blocks.
+        lanes = long_split(c) * group_threads;
+      }
       run_class(f, list, first, counts[c], lanes);
       first += counts[c];
     }

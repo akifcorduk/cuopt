@@ -183,7 +183,7 @@ struct image_t {
 struct step_input_t {
   int64_t listed                      = 0;  // rows on the list, dead ones included
   int64_t listed_class[n_row_classes] = {0};
-  int64_t listed_slots                = 0;  // their used slots
+  int64_t listed_slots                = 0;  // the used slots of its live rows
 };
 
 // The image of a host state. `list` goes onto the list `own_list` of the rows; pending and
@@ -321,7 +321,7 @@ inline void make_image(const state_t& st,
     im.row_mask[row] |= 1u << own_list;
     ++in.listed;
     ++in.listed_class[row_cls[row]];
-    in.listed_slots += st.csr.used[row];
+    in.listed_slots += st.row_alive[row] ? st.csr.used[row] : 0;
   }
 }
 

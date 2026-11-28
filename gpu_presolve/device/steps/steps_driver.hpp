@@ -14,8 +14,8 @@
 //   mask select_cols(step, out)                      columns of sched_cols with col_touch == step
 //   scan_offsets(list, n, out)                  exclusive sums of 2 * used over a row list
 //   sort(key, n, bits, skey, perm)              stable sort by the low `bits` bits of the key
-//   groups(f, list, counts, classes)            f over thread groups, the lines by class (class 7:
-//                                               one thread per line)
+//   groups(f, list, counts, classes)            f over thread groups, the lines by class
+//                                               (line_class and row_class of steps_core.hpp)
 //   fold_serial(f, list, first, n)              the fold of rows with a dead slot
 //   threads(f, n)                               f(i) for i < n, one thread each
 //   read_status(out)                            waits for the kernels and reads the record back
@@ -145,7 +145,9 @@ void prop_step_rows(X& x,
   for (int c = 0; c < heavy_class; ++c) {
     before_heavy += col_class_count[c];
   }
-  heavy[heavy_class] = col_class_count[heavy_class];
+  for (int c = heavy_class; c < n_col_classes; ++c) {
+    heavy[c] = col_class_count[c];
+  }
   x.groups(prop_walk_f{s, p}, w.sched_cols + before_heavy, heavy, n_col_classes);
   x.part(part_apply);
   x.read_status(out);
@@ -153,9 +155,9 @@ void prop_step_rows(X& x,
 }
 
 // One row-rule step: classes, the deletions without a bound, the columns with a candidate, the
-// deletions of the rows that gave a bound. With `sweep` the column kernel runs over all
-// columns and the step has one read-back; without, the marked columns are listed after a
-// read-back of their number.
+// deletions of the rows that gave a bound. With `sweep` every kernel is launched, the column
+// kernel over all columns, and the step has one read-back. Without, the record is read back
+// after FIND: the marked columns are listed, and a phase without a row is left out.
 template <class X>
 void rows_step(X& x,
                const state_view_t& s,
@@ -172,24 +174,35 @@ void rows_step(X& x,
   x.part(part_select);
   x.threads(rows_classify_f{s, p, w.row_list}, in.listed);
   x.part(part_find);
-  x.threads(rows_delete_f{s, p, w.row_list, 1}, in.listed);
-  x.threads(rows_event_f{s, p, w.row_list, 1}, in.listed);
-  x.part(part_apply);
-  if (sweep) {
-    x.groups(rows_col_f{s, p}, w.sched_cols, col_class_count, n_col_classes);
-  } else {
-    step_status_t mid;
+  // With the read-back after FIND the driver knows whether a phase has anything to do.
+  bool phase_1 = true, phase_3 = true;
+  step_status_t mid{};
+  if (!sweep) {
     x.read_status(mid);
     x.part(part_readback);
-    int64_t touched[n_col_classes];
-    class_counts(mid.touched_class, n_col_classes, touched);
-    x.select_cols(p.step, w.col_list);
-    x.part(part_select);
-    x.groups(rows_col_f{s, p}, w.col_list, touched, n_col_classes);
+    phase_1 = mid.deleted > 0;
+    phase_3 = mid.givers > 0;
   }
-  x.threads(rows_delete_f{s, p, w.row_list, 3}, in.listed);
-  x.threads(rows_event_f{s, p, w.row_list, 3}, in.listed);
-  x.part(part_apply);
+  if (phase_1) {
+    x.groups(rows_unlink_f{s, p, 1}, w.row_list, in.listed_class, n_row_classes);
+    x.groups(rows_event_f{s, p, 1}, w.row_list, in.listed_class, n_row_classes);
+    x.part(part_apply);
+  }
+  if (phase_3) {
+    if (sweep) {
+      x.groups(rows_col_f{s, p}, w.sched_cols, col_class_count, n_col_classes);
+    } else {
+      int64_t touched[n_col_classes];
+      class_counts(mid.touched_class, n_col_classes, touched);
+      x.select_cols(p.step, w.col_list);
+      x.part(part_select);
+      x.groups(rows_col_f{s, p}, w.col_list, touched, n_col_classes);
+    }
+    x.groups(rows_decide_f{s, p}, w.row_list, in.listed_class, n_row_classes);
+    x.groups(rows_unlink_f{s, p, 3}, w.row_list, in.listed_class, n_row_classes);
+    x.groups(rows_event_f{s, p, 3}, w.row_list, in.listed_class, n_row_classes);
+    x.part(part_apply);
+  }
   x.read_status(out);
   x.part(part_readback);
 }

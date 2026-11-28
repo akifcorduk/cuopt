@@ -428,6 +428,7 @@ void compare_candidates(
   int64_t next = 0;
   for (int32_t row : before.sched_rows) {
     if (!(before.row_mask[row] & p.list_bit)) { continue; }
+    if (!before.row_alive[row]) { continue; }
     base[row] = next;
     next += 2 * (int64_t)before.csr_used[row];
   }
