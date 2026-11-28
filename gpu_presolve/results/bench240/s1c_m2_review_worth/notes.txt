@@ -227,3 +227,48 @@ the family off and on, 240 local dumps, default and primal-only mode (the same i
           substituted columns add up on the binary)
   The two cryptanalysis instances: mean log10 of the row ratios 0.2236 to 0.2244, the
   largest ratio stays 8. Largest side and largest bound unchanged on all 240.
+
+PART 8. Repair (commit e37a3fec0 on this branch)
+Defect, found by reading the work charge against the design's cost paragraph and shown on a
+model: a row that enters the batch spent the live entries of all its columns, the binary's
+included, although a column is substituted, or read as a root, once in a call. One binary in
+k probing rows was charged k times its k entries. Findings are booked when the batch is
+applied, so the stall limit (floor 100,000 + 2 passes) ends the collection.
+Model: rows 2 p - x[i] - y[i] = 0 over binaries that share p (scratch tools/make_hub.py),
+release build of edd147a7e:
+    600 rows   3 calls of the family, 5 rounds, reduced to nothing
+  2,000 rows  14 calls, 16 rounds, reduced to nothing
+  5,000 rows  20 calls, max_rounds, 3,467 of 5,000 rows left, no fixed-point flag
+ 20,000 rows  20 calls, max_rounds, 18,825 of 20,000 rows left, no fixed-point flag
+The true work is 20 units per row. HiGHS has no budget there.
+Repair: a column is spent when it enters the batch (src/rules_simple_probing.cpp, take()). No
+condition of the rule is touched. After it: 1 call of the family and 3 rounds for 600, 5,000,
+20,000 and 200,000 rows (0.09 s for 200,000), each reduced to nothing.
+Tests first: columns_probing_shared_binary_is_spent_once (the call on the engine's budget;
+the engine on 5,000 rows) and the work of the chain model as an equality (1,600 units; the
+commit spent 1,658). Both fail on edd147a7e. 496 tests pass in both builds, built clean from
+the committed tree.
+On the 240 local dumps (results in default, primal and off of this directory, release build
+of e37a3fec0) and on the 17 local dumps: reduced-model hash, sizes, rounds, flags and the
+statistics of every other family are those of edd147a7e in default and primal-only mode; the
+work of the family is lower on highschool1-aigio (3,466,948 to 3,425,072) and on the two
+cryptanalysis instances (692,060 to 677,704). The off run is identical with edd147a7e's and
+with the engine before (s1c_m1_mac/default) in every family but simple_probing.
+Wrong engines: check/make_mutants.py applies all 110 on the committed tree. The eleven of
+simple probing on 1.2 million release models each (seeds from 7.7e9) and the unit tests:
+sp_row oracle 1,803 and structure 2,315; sp_dir 2,759 and 2,547; sp_gap 11 and 13; sp_range
+520 and 473; sp_unit 1,052 and 286; sp_cut 1 and 1 and four unit tests; sp_cont two unit
+tests; sp_named two; sp_size, sp_narrow and sp_limited one each. As before the repair.
+
+The same charge in the doubleton equations (base code, src/rules_doubleton.cpp: "spending for
+an edge the live entries of its two columns", which is its contract): one column in k doubleton
+equations x[i] - p = 0, every x[i] in one more row (scratch tools/make_hub2.py), base binary
+and this branch alike:
+  2,000 equations  12 calls of the family, 14 rounds, reduced to nothing
+  5,000 equations  20 calls, max_rounds, 2,975 of 5,001 rows left, no fixed-point flag
+ 20,000 equations  20 calls, max_rounds, 18,364 of 20,001 rows left
+On the 240 local dumps it already stops the doubleton family once on traininstance2 and
+traininstance6 (first call 1,175,188 and 942,248 units, against 185,300 and 145,392 with a
+column spent once; one call more of most families, same reduced model). Not repaired on this branch: it is
+Stage 1 code, and the repair changes the work of the doubleton family on 52 of the 240
+instances, so the off run would no longer equal the engine before in that statistic.
