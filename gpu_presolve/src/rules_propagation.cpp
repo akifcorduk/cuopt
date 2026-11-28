@@ -11,6 +11,9 @@
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
 
+#include <gprs/probe.hpp>
+
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -28,6 +31,13 @@ struct bound_propagation_t::work_t {
   // After make_explicit: how often run() tightened the lower (2 * col) and the upper
   // (2 * col + 1) bound of a continuous column.
   std::vector<uint8_t> steps;
+  // Probe (probe.hpp, propagation_batch): the tightest candidate of a round per column and
+  // side, with the row that gave it and the version that row had.
+  std::vector<double> best_lower, best_upper;
+  std::vector<int32_t> best_lower_row, best_upper_row;
+  std::vector<uint32_t> best_lower_version, best_upper_version;
+  std::vector<uint8_t> seen;
+  std::vector<int32_t> touched;
 };
 
 bound_propagation_t::bound_propagation_t() : work(new work_t) {}
@@ -186,7 +196,242 @@ rule_outcome_t propagate_side(context_t& c, int32_t row, bool upper_side)
   return rule_outcome_t::ok;
 }
 
+
+// ---- Probe (probe.hpp, propagation_batch and fused_cascade): the batch form of the prototype
+// of the design round (batch_prototype.patch). The candidates of all listed rows on the state
+// as the round found it, the tightest per column and side, applied in ascending column index.
+
+void collect_entry(context_t& c, int32_t row, int64_t e, bool upper_side)
+{
+  state_t& st = c.st;
+  candidate_t k;
+  if (!candidate_of_finite_rest(st, c.tol, row, e, upper_side, k, c.guarded)) { return; }
+  int32_t col   = st.csr.index[e];
+  bool is_upper = (st.csr.value[e] > 0) == upper_side;
+  double bound  = k.bound;
+  if (st.is_integer(col)) {
+    double rounding = bound_rounding(bound);
+    bound           = is_upper ? bound + rounding : bound - rounding;
+  } else {
+    double slack = candidate_slack(k);
+    bound        = is_upper ? bound + slack : bound - slack;
+  }
+  bound_propagation_t::work_t& w = c.work;
+  if (!w.seen[col]) {
+    w.seen[col]           = 1;
+    w.best_lower_row[col] = -1;
+    w.best_upper_row[col] = -1;
+    w.touched.push_back(col);
+  }
+  if (is_upper) {
+    if (w.best_upper_row[col] < 0 || bound < w.best_upper[col]) {
+      w.best_upper[col]         = bound;
+      w.best_upper_row[col]     = row;
+      w.best_upper_version[col] = st.row_version[row];
+    }
+  } else {
+    if (w.best_lower_row[col] < 0 || bound > w.best_lower[col]) {
+      w.best_lower[col]         = bound;
+      w.best_lower_row[col]     = row;
+      w.best_lower_version[col] = st.row_version[row];
+    }
+  }
+}
+
+void collect_side(context_t& c, int32_t row, bool upper_side)
+{
+  state_t& st = c.st;
+  double side = upper_side ? st.row_upper[row] : st.row_lower[row];
+  if (std::isinf(side) || std::fabs(side) * c.tol.side_error > c.tol.feasibility) { return; }
+  const activity_t& act = upper_side ? st.min_act : st.max_act;
+  for (int32_t attempt = 0; attempt < 2; ++attempt) {
+    c.guarded = false;
+    if (act.inf_count[row] > 1) { return; }
+    if (act.inf_count[row] == 1) {
+      int64_t e = act.inf_slot[row];
+      c.budget.spend(1);
+      if (!st.is_live(st.csr.index[e])) { return; }
+      collect_entry(c, row, e, upper_side);
+    } else {
+      c.budget.spend(st.csr.used[row]);
+      for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
+        if (!st.csr.live(e) || !st.is_live(st.csr.index[e])) { continue; }
+        collect_entry(c, row, e, upper_side);
+      }
+    }
+    if (!c.guarded || activity_fresh(st, act, row)) { break; }
+    c.budget.spend(st.csr.used[row]);
+    st.recompute_row_activity(row);
+  }
+}
+
+// `version` is the version the row had when it gave the candidate: a row that another family
+// of a fused wave has changed since gives no record.
+rule_outcome_t apply_best(
+  context_t& c, int32_t col, bool is_upper, double bound, int32_t row, uint32_t version)
+{
+  state_t& st  = c.st;
+  bool pending = false;
+  bool same    = st.row_alive[row] && st.row_version[row] == version;
+  if (!same) { probe::count("propagation_batch_changed_source"); }
+  if (st.is_integer(col)) {
+    pending = true;
+  } else {
+    double step = improvement_step(c.tol, bound);
+    bool lost   = false;
+    if (is_upper) {
+      bool valid    = st.implied_upper_valid(col);
+      double record = valid ? st.implied_upper[col] : inf;
+      lost          = !valid && st.implied_upper_row[col] >= 0;
+      if (same && bound < record - step) {
+        st.record_implied_upper(col, bound, row);
+        c.record();
+      }
+      pending = bound < st.col_upper[col] - step;
+    } else {
+      bool valid    = st.implied_lower_valid(col);
+      double record = valid ? st.implied_lower[col] : -inf;
+      lost          = !valid && st.implied_lower_row[col] >= 0;
+      if (same && bound > record + step) {
+        st.record_implied_lower(col, bound, row);
+        c.record();
+      }
+      pending = bound > st.col_lower[col] + step;
+    }
+    if (!c.work.explicit_bounds) {
+      if (pending || lost) {
+        if (c.work.pending.empty()) { c.work.pending.assign(st.ncols, 0); }
+        uint8_t marks = 0;
+        if (pending) { marks |= is_upper ? upper_pending : lower_pending; }
+        if (lost) { marks |= is_upper ? upper_stale : lower_stale; }
+        c.work.pending[col] |= marks;
+      }
+      pending = false;
+    } else if (pending) {
+      int64_t at     = col;
+      uint8_t& steps = c.work.steps[2 * at + is_upper];
+      if (steps == max_explicit_steps) {
+        c.result.limited = true;
+        pending          = false;
+      } else {
+        ++steps;
+      }
+    }
+  }
+  if (!pending) { return rule_outcome_t::ok; }
+  bound_change_t change =
+    is_upper ? tighten_upper(st, c.ps, col, bound) : tighten_lower(st, c.ps, col, bound);
+  if (change.changed) {
+    c.budget.spend(st.csc.used[col]);
+    c.finding();
+  }
+  return change.outcome;
+}
+
+// The rows of w.rows in ascending index; a row with a mark in `gone` is left out.
+void batch_find(context_t& c, const std::vector<uint8_t>* gone)
+{
+  state_t& st                    = c.st;
+  bound_propagation_t::work_t& w = c.work;
+  std::vector<int32_t>& rows     = w.rows;
+  if (w.seen.empty()) {
+    w.seen.assign(st.ncols, 0);
+    w.best_lower.assign(st.ncols, -inf);
+    w.best_upper.assign(st.ncols, inf);
+    w.best_lower_row.assign(st.ncols, -1);
+    w.best_upper_row.assign(st.ncols, -1);
+    w.best_lower_version.assign(st.ncols, 0);
+    w.best_upper_version.assign(st.ncols, 0);
+  }
+  if (!std::is_sorted(rows.begin(), rows.end())) { std::sort(rows.begin(), rows.end()); }
+  static int64_t& visits = probe::counter("propagation_batch_visits");
+  w.touched.clear();
+  for (int32_t row : rows) {
+    if (!st.row_alive[row] || (gone && (*gone)[row])) { continue; }
+    ++visits;
+    c.budget.spend(line_visit_work);
+    collect_side(c, row, true);
+    collect_side(c, row, false);
+  }
+  std::sort(w.touched.begin(), w.touched.end());
+  for (int32_t col : w.touched) {
+    w.seen[col] = 0;
+  }
+}
+
+rule_outcome_t batch_apply(context_t& c)
+{
+  state_t& st                    = c.st;
+  bound_propagation_t::work_t& w = c.work;
+  for (int32_t col : w.touched) {
+    // Both candidates hold for every feasible point: when they cross, no point is feasible.
+    if (w.best_lower_row[col] >= 0 && w.best_upper_row[col] >= 0 && st.is_live(col) &&
+        (st.is_integer(col) || w.explicit_bounds)) {
+      double lo = w.best_lower[col];
+      double up = w.best_upper[col];
+      if (st.is_integer(col)) {
+        lo = round_lower_integer(lo, c.tol);
+        up = round_upper_integer(up, c.tol);
+      }
+      if (lo - up > c.tol.feasibility) { return rule_outcome_t::infeasible; }
+    }
+    if (w.best_lower_row[col] >= 0 && st.is_live(col)) {
+      rule_outcome_t outcome = apply_best(
+        c, col, false, w.best_lower[col], w.best_lower_row[col], w.best_lower_version[col]);
+      if (outcome != rule_outcome_t::ok) { return outcome; }
+    }
+    if (w.best_upper_row[col] >= 0 && st.is_live(col)) {
+      rule_outcome_t outcome = apply_best(
+        c, col, true, w.best_upper[col], w.best_upper_row[col], w.best_upper_version[col]);
+      if (outcome != rule_outcome_t::ok) { return outcome; }
+    }
+  }
+  w.touched.clear();
+  return rule_outcome_t::ok;
+}
+
+rule_result_t run_batch(context_t& c)
+{
+  state_t& st            = c.st;
+  rule_result_t& result  = c.result;
+  static int64_t& rounds = probe::counter("propagation_batch_rounds");
+  while (!st.row_frontier.empty(row_list::propagation)) {
+    if (c.budget.stop()) {
+      result.stopped = true;
+      break;
+    }
+    st.row_frontier.take(row_list::propagation, c.work.rows);
+    ++rounds;
+    batch_find(c, nullptr);
+    result.outcome = batch_apply(c);
+    if (result.outcome != rule_outcome_t::ok) { return result; }
+  }
+  return result;
+}
+
 }  // namespace
+
+void bound_propagation_t::wave_find(state_t& st,
+                                    work_budget_t& budget,
+                                    postsolve_t& ps,
+                                    const options_t& opt,
+                                    rule_result_t& result,
+                                    const std::vector<uint8_t>& gone)
+{
+  context_t c{st, budget, ps, opt.tol, *work, result};
+  st.row_frontier.take(row_list::propagation, work->rows);
+  batch_find(c, &gone);
+}
+
+void bound_propagation_t::wave_apply(state_t& st,
+                                     work_budget_t& budget,
+                                     postsolve_t& ps,
+                                     const options_t& opt,
+                                     rule_result_t& result)
+{
+  context_t c{st, budget, ps, opt.tol, *work, result};
+  result.outcome = batch_apply(c);
+}
 
 rule_result_t bound_propagation_t::run(state_t& st,
                                        work_budget_t& budget,
@@ -195,6 +440,9 @@ rule_result_t bound_propagation_t::run(state_t& st,
 {
   rule_result_t result;
   context_t c{st, budget, ps, opt.tol, *work, result};
+  if (probe::on(probe::propagation_batch) || probe::on(probe::fused_cascade)) {
+    return run_batch(c);
+  }
   std::vector<int32_t>& rows = work->rows;
   // A tightened bound puts the rows of its column on the list again: the call runs until the
   // list stays empty or the budget stops it.

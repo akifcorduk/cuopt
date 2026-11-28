@@ -279,6 +279,22 @@ struct row_rules_t {
   // limit stopped before the list was served; a reduced model then still has no row without
   // entries. O(rows + entries of the rows without a free entry).
   rule_result_t remove_empty_rows(state_t& st, postsolve_t& ps, const options_t& opt);
+  // Probe (probe.hpp, fused_cascade): the two halves of one batch round. wave_find takes the
+  // list and tests its rows on the state as it is; `gone` gets a mark for every row that the
+  // round deletes or that gave a bound. wave_apply deletes the rows, writes the bounds and
+  // clears the marks.
+  void wave_find(state_t& st,
+                 work_budget_t& budget,
+                 postsolve_t& ps,
+                 const options_t& opt,
+                 rule_result_t& result,
+                 std::vector<uint8_t>& gone);
+  void wave_apply(state_t& st,
+                  work_budget_t& budget,
+                  postsolve_t& ps,
+                  const options_t& opt,
+                  rule_result_t& result,
+                  std::vector<uint8_t>& gone);
   std::unique_ptr<work_t> work;
 };
 
@@ -331,6 +347,20 @@ struct bound_propagation_t {
   // the explicit ones have nothing left to do: in Stage 1 after the rounds, before probing from
   // Stage 2 on. O(columns + entries of the marked columns).
   rule_result_t make_explicit(state_t& st, postsolve_t& ps, const options_t& opt);
+  // Probe (probe.hpp, fused_cascade): the two halves of one batch round. wave_find takes the
+  // list and collects the candidates of its rows on the state as it is, without the rows that
+  // have a mark in `gone`; wave_apply writes the tightest per column and side.
+  void wave_find(state_t& st,
+                 work_budget_t& budget,
+                 postsolve_t& ps,
+                 const options_t& opt,
+                 rule_result_t& result,
+                 const std::vector<uint8_t>& gone);
+  void wave_apply(state_t& st,
+                  work_budget_t& budget,
+                  postsolve_t& ps,
+                  const options_t& opt,
+                  rule_result_t& result);
   std::unique_ptr<work_t> work;
 };
 
@@ -349,6 +379,13 @@ struct row_tightening_t {
   row_tightening_t();
   ~row_tightening_t();
   rule_result_t run(state_t& st, work_budget_t& budget, postsolve_t& ps, const options_t& opt);
+  // Probe (probe.hpp, fused_cascade): one step. Takes the list and edits its rows, without the
+  // rows that have a mark in `gone`.
+  void wave_step(state_t& st,
+                 work_budget_t& budget,
+                 const options_t& opt,
+                 rule_result_t& result,
+                 const std::vector<uint8_t>& gone);
   std::unique_ptr<work_t> work;
 };
 

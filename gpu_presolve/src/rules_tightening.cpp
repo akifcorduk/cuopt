@@ -10,6 +10,7 @@
 #include <gprs/probe.hpp>
 #include <gprs/rules.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <numeric>
 #include <vector>
@@ -312,7 +313,47 @@ void strengthen_row(context_t& c, int32_t row)
   c.finding();
 }
 
+// Probe (probe.hpp, fused_cascade): the rows of one step. A row that the step scales or whose
+// sides it rounds is strengthened in the next step.
+void step_rows(context_t& c, const std::vector<int32_t>& rows, const std::vector<uint8_t>& gone)
+{
+  state_t& st              = c.st;
+  static int64_t& deferred = probe::counter("tightening_deferred");
+  for (int32_t row : rows) {
+    if (!st.row_alive[row] || gone[row]) { continue; }
+    c.budget.spend(line_visit_work + st.csr.used[row]);
+    row_scan_t scan = scan_row(st, row);
+    if (scan.free_entries == 0) { continue; }
+    if (scan.all_integer) {
+      int64_t before   = c.result.findings;
+      c.result.outcome = integer_row(c, row, scan);
+      if (c.result.outcome != rule_outcome_t::ok) { return; }
+      if (c.result.findings != before) {
+        ++deferred;
+        continue;
+      }
+    }
+    strengthen_row(c, row);
+  }
+}
+
 }  // namespace
+
+void row_tightening_t::wave_step(state_t& st,
+                                 work_budget_t& budget,
+                                 const options_t& opt,
+                                 rule_result_t& result,
+                                 const std::vector<uint8_t>& gone)
+{
+  context_t c{st, budget, opt.tol, result};
+  static int64_t& steps = probe::counter("tightening_steps");
+  st.row_frontier.take(row_list::tightening, work->rows);
+  if (!std::is_sorted(work->rows.begin(), work->rows.end())) {
+    std::sort(work->rows.begin(), work->rows.end());
+  }
+  ++steps;
+  step_rows(c, work->rows, gone);
+}
 
 rule_result_t row_tightening_t::run(state_t& st,
                                     work_budget_t& budget,
@@ -327,7 +368,7 @@ rule_result_t row_tightening_t::run(state_t& st,
   // Probe (probe.hpp, tightening_step): the list of the moment is one step. The budget is
   // tested between two steps, and a row that the step scales or whose sides it rounds is
   // strengthened in the next step, which its own edit lists it for.
-  bool step                = probe::on(probe::tightening_step);
+  bool step = probe::on(probe::tightening_step) || probe::on(probe::fused_cascade);
   bool step_budget         = step && !probe::on(probe::tightening_row_budget);
   static int64_t& steps    = probe::counter("tightening_steps");
   static int64_t& deferred = probe::counter("tightening_deferred");

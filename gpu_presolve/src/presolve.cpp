@@ -219,6 +219,9 @@ struct engine_t {
   bool explicit_bounds = false;
   // A call left a reduction undone that no list holds (rule_result_t::limited).
   bool limited = false;
+  // Probe (probe.hpp, fused_cascade): by row, the row rules of the wave delete the row or took
+  // a bound from it. All 0 between waves.
+  std::vector<uint8_t> wave_gone;
 
   engine_t(const options_t& options,
            state_t& state,
@@ -374,10 +377,132 @@ struct engine_t {
     return false;
   }
 
+  // Probe (probe.hpp, fused_cascade): the cascade as waves. A wave serves the lists of the four
+  // cascade families together: the row rules and bound propagation read the state as the wave
+  // found it; row tightening edits its rows on the bounds of that state, without the rows that
+  // the row rules delete; then the deletions and the bounds of the row rules and the bounds of
+  // propagation are written; dual fixing runs last, on the locks and bounds that they leave.
+  // A family has one budget from the wave in which its list is first served to the wave that
+  // finds it empty, tested between two waves. False when the presolve ends inside the cascade.
+  bool cascade_fused()
+  {
+    constexpr int32_t families[4] = {
+      rule::row_rules, rule::propagation, rule::tightening, rule::dual_fixing};
+    work_budget_t budget[4];
+    bool fresh[4]         = {true, true, true, true};
+    static int64_t& waves = probe::counter("fused_waves");
+    static int64_t& steps = probe::counter("fused_family_steps");
+    static int64_t& most  = probe::counter("fused_most_waves");
+    if (wave_gone.size() != (size_t)st.nrows) { wave_gone.assign(st.nrows, 0); }
+    int64_t cap = 100 * (int64_t)opt.max_cascade_passes, in_cascade = 0;
+    probe::count("fused_cascades");
+    constexpr rule_outcome_t ok = rule_outcome_t::ok;
+    while (cascade_pending()) {
+      if (seconds_since(start) >= opt.time_limit) {
+        out_of_time = true;
+        return false;
+      }
+      if (in_cascade == cap) {
+        probe::count("fused_cascades_capped");
+        break;
+      }
+      bool listed[4];
+      bool stop = false;
+      for (int32_t k = 0; k < 4; ++k) {
+        int32_t rule = families[k];
+        listed[k]    = active(rule) && pending(rule);
+        if (!listed[k]) {
+          fresh[k] = true;
+          continue;
+        }
+        if (fresh[k]) {
+          budget[k] = make_budget(opt.budget[rule], st);
+          if (probe::on(probe::fused_wide_budget)) {
+            budget[k].limit *= 100;
+            budget[k].stall_limit *= 100;
+          }
+          fresh[k] = false;
+          probe::count("fused_budgets");
+        }
+        if (budget[k].stop()) {
+          rule_result_t stopped;
+          stopped.stopped = true;
+          count_call(rule, stopped);
+          stop = true;
+        }
+      }
+      if (stop) {
+        pass_stopped  = true;
+        round_stopped = true;
+        break;
+      }
+      ++waves;
+      ++in_cascade;
+      if (in_cascade > most) { most = in_cascade; }
+      rule_result_t r[4];
+      int64_t used[4];
+      for (int32_t k = 0; k < 4; ++k) {
+        used[k] = budget[k].used;
+        steps += listed[k];
+      }
+      // Books one family of the wave. False when its outcome ends the presolve.
+      auto finish = [&](int32_t k, const sizes_t& before, engine_clock_t::time_point begin) {
+        int32_t rule = families[k];
+        if (result.stats[rule].calls == 0) {
+          result.stats[rule].first_work = budget[k].used - used[k];
+        }
+        ++result.stats[rule].calls;
+        result.stats[rule].work += budget[k].used - used[k];
+        used[k] = budget[k].used;
+        if (!book(rule, r[k], before, begin)) { return false; }
+        count_call(rule, r[k]);
+        round_findings += r[k].findings;
+        limited = limited || r[k].limited;
+        return true;
+      };
+      engine_clock_t::time_point begin = engine_clock_t::now();
+      sizes_t before                   = sizes();
+      if (listed[0]) {
+        row_rules.wave_find(st, budget[0], result.postsolve, opt, r[0], wave_gone);
+        if (r[0].outcome != ok) { return finish(0, before, begin); }
+      }
+      if (listed[1]) {
+        propagation.wave_find(st, budget[1], result.postsolve, opt, r[1], wave_gone);
+      }
+      if (listed[2]) {
+        tightening.wave_step(st, budget[2], opt, r[2], wave_gone);
+        if (!finish(2, before, begin)) { return false; }
+      }
+      if (listed[0]) {
+        begin  = engine_clock_t::now();
+        before = sizes();
+        row_rules.wave_apply(st, budget[0], result.postsolve, opt, r[0], wave_gone);
+        if (!finish(0, before, begin)) { return false; }
+      }
+      if (listed[1]) {
+        begin  = engine_clock_t::now();
+        before = sizes();
+        propagation.wave_apply(st, budget[1], result.postsolve, opt, r[1]);
+        if (!finish(1, before, begin)) { return false; }
+      }
+      if (listed[3]) {
+        begin  = engine_clock_t::now();
+        before = sizes();
+        r[3]   = dual_fixing.run(st, budget[3], result.postsolve, opt);
+        if (!finish(3, before, begin)) { return false; }
+      }
+      begin = engine_clock_t::now();
+      st.compact_sparse_lines();
+      result.seconds_storage += seconds_since(begin);
+    }
+    return true;
+  }
+
   // False when the presolve ends inside the cascade. Lines are compacted between passes; the
   // state is rebuilt between phases only, a rebuild being O(rows + columns) of the input.
   bool cascade()
   {
+    if (probe::on(probe::fused_cascade)) { return cascade_fused(); }
     for (int32_t pass = 0; pass < opt.max_cascade_passes; ++pass) {
       pass_stopped = false;
       if (!call(rule::row_rules, row_rules) || !call(rule::propagation, propagation) ||
