@@ -3578,3 +3578,74 @@ rules?"; the owner did not press a button.)
 
 - The owner's decisions of this entry and of Entry 58, my two readings above, Entry 55 and
   the node chain of the switches. They enter with the next register update, after the merge.
+
+## Entry 60 — 2026-11-28 — Both node reservations ended and the session's login expired: six agents cut; the owner sets the line at 1e6 nonzeros and delegates decisions while away; everything restarted
+
+### The owner's messages (verbatim)
+
+> 1e6 nonzeros
+
+(The answer to the question in the next-step box: "Where is the line between small and large
+instances for the HiGHS time gate?")
+
+> i am afk, make the decisions yourself. you can re-reserve slot a and slot b if they disconnect
+
+### What happened between 18:34 and 19:24 CET
+
+- 18:34: both node reservations ended ("The job was terminated (this normally happens when
+  the time limit is reached)"). The sync sessions of slot a and slot b lost their far side.
+  The campaign `sw1` on slot b was cut after about two of its three hours.
+- 18:41: the login of the session expired ("401 OAuth access token has expired"). The four
+  first agents of milestone M0, the merge agent of the M2 work and the triage agent stopped.
+  The session was restarted by the owner.
+- The old scratch directory of the session survived; the new session has another scratch
+  path and I keep using the old one for the project's files.
+
+### What the two messages decide
+
+- The line between small and large instances for the HiGHS time gate is 1e6 nonzeros
+  (A13 is updated; "provisional" is removed).
+- Amendment A14: while the owner is away I decide the open points myself. Each such decision
+  is recorded as "decided under A14" with its reason, gets a register entry with the switch
+  that reverses it, and is listed for the owner at the return. Not covered: cluster runs,
+  pushes outside the fork, the remote setup beyond reserving the two slots again.
+
+### Decided under A14 in this entry
+
+- D3, the order: the GPU plan goes first, with the remaining cheap column rules written
+  beside it from M1 on. Reason: the owner's directive, the owner's decisions of A13 which
+  all concern the GPU plan, and one form per rule instead of two. Reversal: stop the GPU
+  milestones after M0 and build rules R6 to R9 on the host first; M0's node figures would
+  then be taken again.
+- The repair of the forcing row (Stage 1 code, commit `458a03aef`) goes in with simple
+  probing. Reason: the engine before reports a feasible constructed model infeasible, and
+  the repair changes nothing on the 240 and the 17 local dumps. Reversal: its option.
+- The budget repair of the doubleton rule (`a072b69c5`) stays out of this merge and is taken
+  up with the repairs of the tolerance units. Reason: it changes Stage 1 statistics, and the
+  identity "rules off equals the engine before" is the strongest check of a three-way merge.
+
+### What I did
+
+- Reserved both slots again (`cuopt nodes up a b --gpu h200`), as the owner allowed.
+- Only the triage agent could be resumed by a message (it had been resumed once before and
+  has its transcript in the session). The five workflow agents could not ("No transcript
+  found"). For each of them: uncommitted work saved as a work-in-progress commit where there
+  was any (the two probe agents), a digest of its tool calls, a takeover note in the task.
+- M2 merge: restarted as workflow `wf_07e41900-973` (task `wp271ypg7`); the merge agent
+  takes over four commits (both merges done, tools, reduced summaries; head `12dc3a3d2`),
+  then the attack.
+- Milestone M0: restarted as workflow `wf_1b0da8f9-132` (task `wkpax710s`); the four first
+  agents take over the branches `m0/probe-state` (`c6e3ab8b3`), `m0/probe-families`
+  (`8b42ee97a`), `m0/bits` (`f6e60b122`), `m0/prototype` (`268744f87`, which says parts 1 to
+  5 are done). Agents now retry the node for two hours before they give up.
+- The triage agent runs again (two commits of its own on the parallel-row branch and
+  uncommitted work at the cut).
+
+### Lessons
+
+- A reservation lasts about nine hours and a login about as long; both ended within seven
+  minutes of each other. Long work needs commits after every part, restartable node
+  drivers, and a watcher for the nodes.
+- Workflow agents cannot be resumed by a message after the process that ran them has ended;
+  only agents that were once resumed in the session can. After a cut the takeover note with
+  a digest is the way; the work-in-progress commits made it cheap.
