@@ -1,0 +1,30 @@
+== batch_rp (mode 224) against base, b240, primal
+instances 240 (with a reduced model on both sides 240), errors 0, on one side only 0
+status differs: none
+hash differs on 6
+geometric mean new / base: rows 0.999989, cols 1.000000, nnz 0.999991
+sums base -> new: rows 11189001 -> 11188936, cols 10147207 -> 10147207, nnz 104903223 -> 104903093
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 1
+rounds 682 -> 680 (4 instances differ)
+fixed point: both 233, neither 7, base only none, new only none
+work 1924515734 -> 1983710939 (1.0308)
+   row_rules       calls 703 -> 703, work 191047227 -> 193283938 (1.0117), findings 3033254 -> 3033294, records 0 -> 0
+   propagation     calls 642 -> 641, work 327656539 -> 385240144 (1.1757), findings 2759220 -> 2850888, records 8660510 -> 6912942
+   tightening      calls 534 -> 535, work 568942668 -> 568993525 (1.0001), findings 1417377 -> 1349032, records 0 -> 0
+   doubleton       calls 410 -> 413, work 111311550 -> 111038174 (0.9975), findings 485821 -> 485821, records 0 -> 0
+   parallel_rows   calls 453 -> 453, work 597065700 -> 596211400 (0.9986), findings 361009 -> 361009, records 0 -> 0
+   singleton_cols  calls 441 -> 440, work 128492050 -> 128943758 (1.0035), findings 13203 -> 13203, records 0 -> 0
+stopped calls: base {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}, new {'stopped_tightening': 16, 'stopped_propagation': 1, 'stopped_doubleton': 2}
+limited calls: base {'limited_parallel_rows': 5, 'limited_propagation': 1}, new {'limited_parallel_rows': 5, 'limited_propagation': 2}
+merges 352085 -> 352085, subtractions 8924 -> 8924
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 13.830 -> 14.403
+counters base: {'tightening_steps': 688, 'neighbour_comparisons': 434381}
+counters new: {'rows_batch_rounds': 1194, 'rows_batch_visits': 18924186, 'propagation_batch_rounds': 1489, 'propagation_batch_visits': 16762839, 'tightening_steps': 689, 'neighbour_comparisons': 434381}
+   differs: app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']
+   differs: momentum1 [24277, 3620, 62087] -> [24212, 3620, 61957], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: neos-1122047 [57791, 5100, 163640] -> [57791, 5100, 163640], rounds [3, 4], fixed point [False, False], status ['reduced', 'reduced']
+   differs: satellites2-40 [20247, 34738, 281788] -> [20247, 34738, 281788], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']

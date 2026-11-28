@@ -1,0 +1,390 @@
+== b240, default
+probe against base                    n  hash  geomean rows cols nnz          largest >1.005  more  less  rounds    fixed point    work  gate
+all4 / base                         240    11  1.000000 1.000000 1.000000   1.00000      0     0     0   707>704  234 -0 +5    0.9461  passes
+all_batch / base                    240    16  0.999989 1.000000 0.999991   1.00000      0     0     2   707>702  234 -0 +5    0.9741  passes
+batch_rp / base                     240     6  0.999989 1.000000 0.999991   1.00000      0     0     2   707>705  234 -0 +0    1.0279  passes
+p1_leaders_rewrite / base           240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   707>706  234 -0 +3    0.8983  passes
+p1_leaders / base                   240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   707>706  234 -0 +3    0.8983  passes
+p2_alias_keeporder / base           240     8  1.000000 1.000000 1.000000   1.00000      0     0     0   707>707  234 -0 +0    0.9998  passes
+p2_alias / base                     240     8  1.000000 1.000000 1.000000   1.00000      0     0     0   707>707  234 -0 +0    0.9996  passes
+p3_singleton / base                 240     2  1.000000 1.000000 1.000000   1.00000      0     0     0   707>707  234 -0 +0    1.0000  passes
+p4_tightening_rowbudget / base      240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   707>707  234 -0 +0    0.9988  passes
+p4_tightening / base                240     1  1.000000 1.000000 1.000000   1.00000      0     0     0   707>705  234 -0 +2    1.0479  passes
+p5_c4 / base                        240     7  0.999989 1.000000 0.999991   1.00000      0     0     2   707>703  234 -0 +2    1.0758  passes
+p5_fused / base                     240    15  1.000005 1.000010 0.999999   1.00391      0     1     2   707>711  234 -0 +2    1.1795  passes
+p5_fused / p5_c4                    240     8  1.000016 1.000010 1.000008   1.00391      0     1     0   703>711  236 -0 +0    1.0964  passes
+p5_fused_wide / p5_c4               240     4  1.000016 1.000010 1.000008   1.00391      0     1     0   703>699  236 -0 +0    1.1581  passes
+
+== b240, primal
+probe against base                    n  hash  geomean rows cols nnz          largest >1.005  more  less  rounds    fixed point    work  gate
+all4 / base                         240    10  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +6    0.9424  passes
+all_batch / base                    240    16  0.999989 1.000000 0.999991   1.00000      0     0     1   682>680  233 -0 +6    0.9732  passes
+batch_rp / base                     240     6  0.999989 1.000000 0.999991   1.00000      0     0     1   682>680  233 -0 +0    1.0308  passes
+p1_leaders_rewrite / base           240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +4    0.8912  passes
+p1_leaders / base                   240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +4    0.8912  passes
+p2_alias_keeporder / base           240     8  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +0    0.9999  passes
+p2_alias / base                     240     8  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +0    0.9997  passes
+p3_singleton / base                 240     1  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +0    0.9999  passes
+p4_tightening_rowbudget / base      240     0  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +0    0.9988  passes
+p4_tightening / base                240     1  1.000000 1.000000 1.000000   1.00000      0     0     0   682>682  233 -0 +2    1.0516  passes
+p5_c4 / base                        240     7  0.999989 1.000000 0.999991   1.00000      0     0     1   682>680  233 -0 +2    1.0822  passes
+p5_fused / base                     240    15  1.000004 1.000009 0.999999   1.00371      0     1     1   682>693  233 -0 +2    1.1886  passes
+p5_fused / p5_c4                    240     8  1.000015 1.000009 1.000007   1.00371      0     1     0   680>693  235 -0 +0    1.0983  passes
+p5_fused_wide / p5_c4               240     4  1.000015 1.000009 1.000007   1.00371      0     1     0   680>678  235 -0 +0    1.1631  passes
+
+== l17, default
+probe against base                    n  hash  geomean rows cols nnz          largest >1.005  more  less  rounds    fixed point    work  gate
+all4 / base                          17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    0.8986  passes
+all_batch / base                     17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    0.8991  passes
+batch_rp / base                      17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0005  passes
+p1_leaders_rewrite / base            17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    0.8989  passes
+p1_leaders / base                    17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    0.8989  passes
+p2_alias_keeporder / base            17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0000  passes
+p2_alias / base                      17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0000  passes
+p3_singleton / base                  17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0000  passes
+p4_tightening_rowbudget / base       17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>57    17 -0 +0    1.0003  passes
+p4_tightening / base                 17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    0.9992  passes
+p5_c4 / base                         17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    0.9997  passes
+p5_fused / base                      17     3  1.000000 1.000000 1.000000   1.00000      0     0     0    57>56    17 -0 +0    1.0186  passes
+p5_fused / p5_c4                     17     3  1.000000 1.000000 1.000000   1.00000      0     0     0    56>56    17 -0 +0    1.0189  passes
+p5_fused_wide / p5_c4                17     1  1.000000 1.000000 1.000000   1.00000      0     0     0    56>53    17 -0 +0    1.0200  passes
+
+== l17, primal
+probe against base                    n  hash  geomean rows cols nnz          largest >1.005  more  less  rounds    fixed point    work  gate
+all4 / base                          17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    0.8891  passes
+all_batch / base                     17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    0.8897  passes
+batch_rp / base                      17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0005  passes
+p1_leaders_rewrite / base            17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    0.8886  passes
+p1_leaders / base                    17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    0.8886  passes
+p2_alias_keeporder / base            17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0000  passes
+p2_alias / base                      17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0000  passes
+p3_singleton / base                  17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0000  passes
+p4_tightening_rowbudget / base       17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0003  passes
+p4_tightening / base                 17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0005  passes
+p5_c4 / base                         17     0  1.000000 1.000000 1.000000   1.00000      0     0     0    52>52    17 -0 +0    1.0010  passes
+p5_fused / base                      17     3  1.000000 1.000000 1.000000   1.00000      0     0     0    52>54    17 -0 +0    1.0256  passes
+p5_fused / p5_c4                     17     3  1.000000 1.000000 1.000000   1.00000      0     0     0    52>54    17 -0 +0    1.0246  passes
+p5_fused_wide / p5_c4                17     1  1.000000 1.000000 1.000000   1.00000      0     0     0    52>51    17 -0 +0    1.0234  passes
+
+Columns: n instances; hash = reduced-model hashes that differ; largest = largest new / base of one instance in rows, columns or nonzeros; more / less = instances larger / smaller in a measure; rounds base>new; fixed point = both, -base only, +new only; work new / base. In a strength note 'base' is the first run of the comparison and 'new' the second.
+
+-- b240, default: all4 against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_propagation': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_propagation': 1}
+   fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension', 'neos-2075418-temuka', 'neos-5052403-cygnet']
+   atlanta-ip [19694, 17440, 181543] -> [19694, 17440, 181543], rounds 5 -> 5. rounding: cost rounding 6 (largest 2.7e-20); row_upper rounding 312 (largest 3e-16)
+   binkar10_1 [826, 2098, 4096] -> [826, 2098, 4096], rounds 4 -> 4. rounding: cost rounding 2 (largest 1.6e-16)
+   cbs-cta [9974, 8224, 31112] -> [9974, 8224, 31112], rounds 2 -> 2. rounding: row_lower rounding 2 (largest 1.4e-16); row_upper rounding 2 (largest 1.4e-16)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
+   neos-2657525-crna [256, 436, 1474] -> [256, 436, 1474], rounds 3 -> 3. rounding: row_upper rounding 1 (largest 1.6e-16)
+   neos-4722843-widden [113004, 75741, 310363] -> [113004, 75741, 310363], rounds 4 -> 4. rounding: row_upper rounding 2 (largest 2e-16)
+   rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds 3 -> 3. rounding: cost rounding 205 (largest 1.9e-16)
+   rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds 3 -> 3. rounding: cost rounding 448 (largest 1.8e-16)
+   rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds 5 -> 5. scaled: rows_scaled 9; row_lower rounding 4 (largest 1.5e-16); scaled_row_lower rounding 9 (largest 4.4e-16)
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. mixed: col_upper base tighter 2, new tighter 6 (largest 0.000279)
+   supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699], rounds 5 -> 4. rounding: cost rounding 1176 (largest 4.4e-16)
+-- b240, default: all_batch against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_propagation': 1}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_propagation': 2}
+   fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension', 'neos-2075418-temuka', 'neos-5052403-cygnet']
+   app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 20 (largest 0.00098)
+   atlanta-ip [19694, 17440, 181543] -> [19694, 17440, 181543], rounds 5 -> 5. rounding: cost rounding 6 (largest 2.7e-20); row_upper rounding 312 (largest 3e-16)
+   binkar10_1 [826, 2098, 4096] -> [826, 2098, 4096], rounds 4 -> 4. rounding: cost rounding 2 (largest 1.6e-16)
+   cbs-cta [9974, 8224, 31112] -> [9974, 8224, 31112], rounds 2 -> 2. rounding: row_lower rounding 2 (largest 1.4e-16); row_upper rounding 2 (largest 1.4e-16)
+   momentum1 [24254, 3597, 62041] -> [24189, 3597, 61911], rounds 5 -> 5. structure: rows_only_a 65; rows_other_coefficients 164; coefficients_smaller_in_a 5; coefficients_smaller_in_b 159; col_upper base tighter 1, new tighter 21 (largest 0.000822)
+   neos-1122047 [57609, 5082, 163116] -> [57607, 5082, 163112], rounds 4 -> 5. structure: rows_only_a 2; rows_other_coefficients 35948; coefficients_smaller_in_a 35704; coefficients_smaller_in_b 244; col_lower base tighter 4822, new tighter 0 (largest 0.975); col_upper base tighter 4372, new tighter 405 (largest 0.961)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
+   neos-2657525-crna [256, 436, 1474] -> [256, 436, 1474], rounds 3 -> 3. rounding: row_upper rounding 1 (largest 1.6e-16)
+   neos-4722843-widden [113004, 75741, 310363] -> [113004, 75741, 310363], rounds 4 -> 4. rounding: row_upper rounding 2 (largest 2e-16)
+   rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds 3 -> 3. rounding: cost rounding 205 (largest 1.9e-16)
+   rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds 3 -> 3. rounding: cost rounding 448 (largest 1.8e-16)
+   rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds 5 -> 5. scaled: rows_scaled 9; row_lower rounding 4 (largest 1.5e-16); scaled_row_lower rounding 9 (largest 4.4e-16)
+   satellites2-40 [20247, 34706, 281755] -> [20247, 34706, 281755], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
+   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 15 (largest 0.000194)
+   supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699], rounds 5 -> 4. rounding: cost rounding 1176 (largest 4.4e-16)
+-- b240, default: batch_rp against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 1, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 2}
+   app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 20 (largest 0.00098)
+   momentum1 [24254, 3597, 62041] -> [24189, 3597, 61911], rounds 5 -> 5. structure: rows_only_a 65; rows_other_coefficients 164; coefficients_smaller_in_a 5; coefficients_smaller_in_b 159; col_upper base tighter 1, new tighter 21 (largest 0.000822)
+   neos-1122047 [57609, 5082, 163116] -> [57607, 5082, 163112], rounds 4 -> 5. structure: rows_only_a 2; rows_other_coefficients 35948; coefficients_smaller_in_a 35704; coefficients_smaller_in_b 244; col_lower base tighter 4822, new tighter 0 (largest 0.975); col_upper base tighter 4372, new tighter 405 (largest 0.961)
+   satellites2-40 [20247, 34706, 281755] -> [20247, 34706, 281755], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
+   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 15 (largest 0.000194)
+-- b240, default: p1_leaders_rewrite against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_propagation': 1}
+   fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension']
+-- b240, default: p1_leaders against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_propagation': 1}
+   fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension']
+-- b240, default: p2_alias_keeporder against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 1}
+   atlanta-ip [19694, 17440, 181543] -> [19694, 17440, 181543], rounds 5 -> 5. rounding: cost rounding 6 (largest 2.7e-20); row_upper rounding 312 (largest 3e-16)
+   binkar10_1 [826, 2098, 4096] -> [826, 2098, 4096], rounds 4 -> 4. rounding: cost rounding 2 (largest 1.6e-16)
+   cbs-cta [9974, 8224, 31112] -> [9974, 8224, 31112], rounds 2 -> 2. rounding: row_lower rounding 2 (largest 1.4e-16); row_upper rounding 2 (largest 1.4e-16)
+   neos-2657525-crna [256, 436, 1474] -> [256, 436, 1474], rounds 3 -> 3. rounding: row_upper rounding 1 (largest 1.6e-16)
+   neos-4722843-widden [113004, 75741, 310363] -> [113004, 75741, 310363], rounds 4 -> 4. rounding: row_upper rounding 2 (largest 2e-16)
+   rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds 3 -> 3. rounding: cost rounding 205 (largest 1.9e-16)
+   rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds 3 -> 3. rounding: cost rounding 448 (largest 1.8e-16)
+   rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds 5 -> 5. scaled: rows_scaled 9; row_lower rounding 4 (largest 1.5e-16); scaled_row_lower rounding 9 (largest 4.4e-16)
+-- b240, default: p2_alias against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 1}
+   atlanta-ip [19694, 17440, 181543] -> [19694, 17440, 181543], rounds 5 -> 5. rounding: cost rounding 6 (largest 2.7e-20); row_upper rounding 312 (largest 3e-16)
+   binkar10_1 [826, 2098, 4096] -> [826, 2098, 4096], rounds 4 -> 4. rounding: cost rounding 2 (largest 1.6e-16)
+   cbs-cta [9974, 8224, 31112] -> [9974, 8224, 31112], rounds 2 -> 2. rounding: row_lower rounding 2 (largest 1.4e-16); row_upper rounding 2 (largest 1.4e-16)
+   neos-2657525-crna [256, 436, 1474] -> [256, 436, 1474], rounds 3 -> 3. rounding: row_upper rounding 1 (largest 1.6e-16)
+   neos-4722843-widden [113004, 75741, 310363] -> [113004, 75741, 310363], rounds 4 -> 4. rounding: row_upper rounding 2 (largest 2e-16)
+   rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds 3 -> 3. rounding: cost rounding 205 (largest 1.9e-16)
+   rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds 3 -> 3. rounding: cost rounding 448 (largest 1.8e-16)
+   rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds 5 -> 5. scaled: rows_scaled 9; row_lower rounding 4 (largest 1.5e-16); scaled_row_lower rounding 9 (largest 4.4e-16)
+-- b240, default: p3_singleton against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 1}
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. mixed: col_upper base tighter 2, new tighter 6 (largest 0.000279)
+   supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699], rounds 5 -> 5. rounding: cost rounding 1176 (largest 4.4e-16)
+-- b240, default: p4_tightening_rowbudget against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 1}
+-- b240, default: p4_tightening against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 1}
+   fixed point: base only none, new only ['neos-2075418-temuka', 'neos-5052403-cygnet']
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
+-- b240, default: p5_c4 against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_propagation': 1, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 2}
+   fixed point: base only none, new only ['neos-2075418-temuka', 'neos-5052403-cygnet']
+   app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 20 (largest 0.00098)
+   momentum1 [24254, 3597, 62041] -> [24189, 3597, 61911], rounds 5 -> 5. structure: rows_only_a 65; rows_other_coefficients 164; coefficients_smaller_in_a 5; coefficients_smaller_in_b 159; col_upper base tighter 1, new tighter 21 (largest 0.000822)
+   neos-1122047 [57609, 5082, 163116] -> [57607, 5082, 163112], rounds 4 -> 5. structure: rows_only_a 2; rows_other_coefficients 35948; coefficients_smaller_in_a 35704; coefficients_smaller_in_b 244; col_lower base tighter 4822, new tighter 0 (largest 0.975); col_upper base tighter 4372, new tighter 405 (largest 0.961)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
+   satellites2-40 [20247, 34706, 281755] -> [20247, 34706, 281755], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
+   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 15 (largest 0.000194)
+-- b240, default: p5_fused against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 15, 'stopped_row_rules': 5, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 1} -> {'limited_parallel_rows': 4, 'limited_propagation': 51}
+   fixed point: base only none, new only ['neos-2075418-temuka', 'neos-5052403-cygnet']
+   app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 20 (largest 0.00098)
+   ex10 [62934, 15896, 1032200] -> [62934, 15896, 1032200], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 326; entries_only_a 336; entries_only_b 336
+   ex9 [33681, 8480, 402712] -> [33681, 8480, 402712], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 331; entries_only_a 344; entries_only_b 344
+   lectsched-5-obj [15585, 8874, 71848] -> [15646, 8896, 71980], rounds 3 -> 3. structure: cols_only_b 22; rows_only_b 61; rows_other_coefficients 401; rows_other_columns 388; coefficients_smaller_in_a 1054; entries_only_a 390; entries_only_b 390; row_lower base tighter 2, new tighter 0 (largest inf)
+   momentum1 [24254, 3597, 62041] -> [24189, 3597, 61911], rounds 5 -> 5. structure: rows_only_a 65; rows_other_coefficients 164; coefficients_smaller_in_a 5; coefficients_smaller_in_b 159; col_upper base tighter 1, new tighter 21 (largest 0.000822)
+   neos-1122047 [57609, 5082, 163116] -> [57607, 5082, 163112], rounds 4 -> 11. structure: rows_only_a 2; rows_other_coefficients 35948; coefficients_smaller_in_a 35704; coefficients_smaller_in_b 244; col_lower base tighter 4822, new tighter 0 (largest 0.975); col_upper base tighter 4372, new tighter 405 (largest 0.961)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   physiciansched3-3 [69768, 17870, 377879] -> [69768, 17870, 377879], rounds 5 -> 5. structure: rows_other_coefficients 1; coefficients_smaller_in_a 18
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   roll3000 [1556, 876, 24929] -> [1556, 876, 24929], rounds 3 -> 3. structure: rows_other_coefficients 18; coefficients_smaller_in_a 352; coefficients_smaller_in_b 36
+   satellites2-40 [20247, 34706, 281755] -> [20247, 34706, 281755], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
+   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 15 (largest 0.000194)
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 3 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- b240, default: p5_fused against p5_c4
+   stopped calls {'stopped_propagation': 1, 'stopped_doubleton': 2} -> {'stopped_tightening': 15, 'stopped_row_rules': 5, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 2} -> {'limited_parallel_rows': 4, 'limited_propagation': 51}
+   ex10 [62934, 15896, 1032200] -> [62934, 15896, 1032200], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 326; entries_only_a 336; entries_only_b 336
+   ex9 [33681, 8480, 402712] -> [33681, 8480, 402712], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 331; entries_only_a 344; entries_only_b 344
+   lectsched-5-obj [15585, 8874, 71848] -> [15646, 8896, 71980], rounds 3 -> 3. structure: cols_only_b 22; rows_only_b 61; rows_other_coefficients 401; rows_other_columns 388; coefficients_smaller_in_a 1054; entries_only_a 390; entries_only_b 390; row_lower base tighter 2, new tighter 0 (largest inf)
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   physiciansched3-3 [69768, 17870, 377879] -> [69768, 17870, 377879], rounds 5 -> 5. structure: rows_other_coefficients 1; coefficients_smaller_in_a 18
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   roll3000 [1556, 876, 24929] -> [1556, 876, 24929], rounds 3 -> 3. structure: rows_other_coefficients 18; coefficients_smaller_in_a 352; coefficients_smaller_in_b 36
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- b240, default: p5_fused_wide against p5_c4
+   stopped calls {'stopped_propagation': 1, 'stopped_doubleton': 2} -> {'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 4, 'limited_propagation': 2} -> {'limited_parallel_rows': 4, 'limited_propagation': 51}
+   lectsched-5-obj [15585, 8874, 71848] -> [15646, 8896, 71980], rounds 3 -> 3. structure: cols_only_b 22; rows_only_b 61; rows_other_coefficients 401; rows_other_columns 388; coefficients_smaller_in_a 1054; entries_only_a 390; entries_only_b 390; row_lower base tighter 2, new tighter 0 (largest inf)
+   physiciansched3-3 [69768, 17870, 377879] -> [69768, 17870, 377879], rounds 5 -> 5. structure: rows_other_coefficients 1; coefficients_smaller_in_a 18
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   roll3000 [1556, 876, 24929] -> [1556, 876, 24929], rounds 3 -> 3. structure: rows_other_coefficients 18; coefficients_smaller_in_a 352; coefficients_smaller_in_b 36
+-- b240, primal: all4 against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_propagation': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_propagation': 1}
+   fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension', 'lectsched-5-obj', 'neos-2075418-temuka', 'neos-5052403-cygnet']
+   atlanta-ip [19699, 47029, 241055] -> [19699, 47029, 241055], rounds 6 -> 6. rounding: cost rounding 6 (largest 2.7e-20); row_upper rounding 318 (largest 3e-16)
+   binkar10_1 [826, 2098, 4096] -> [826, 2098, 4096], rounds 4 -> 4. rounding: cost rounding 2 (largest 1.6e-16)
+   cbs-cta [9974, 8224, 31112] -> [9974, 8224, 31112], rounds 2 -> 2. rounding: row_lower rounding 2 (largest 1.4e-16); row_upper rounding 2 (largest 1.4e-16)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
+   neos-2657525-crna [256, 440, 1476] -> [256, 440, 1476], rounds 3 -> 3. rounding: row_upper rounding 1 (largest 1.6e-16)
+   neos-4722843-widden [113004, 77401, 310363] -> [113004, 77401, 310363], rounds 4 -> 4. rounding: row_upper rounding 2 (largest 2e-16)
+   rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds 3 -> 3. rounding: cost rounding 205 (largest 1.9e-16)
+   rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds 3 -> 3. rounding: cost rounding 448 (largest 1.8e-16)
+   rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds 5 -> 5. scaled: rows_scaled 9; row_lower rounding 4 (largest 1.5e-16); scaled_row_lower rounding 9 (largest 4.4e-16)
+   supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds 4 -> 4. rounding: cost rounding 1176 (largest 4.4e-16)
+-- b240, primal: all_batch against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_propagation': 1}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_propagation': 2}
+   fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension', 'lectsched-5-obj', 'neos-2075418-temuka', 'neos-5052403-cygnet']
+   app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 20 (largest 0.00098)
+   atlanta-ip [19699, 47029, 241055] -> [19699, 47029, 241055], rounds 6 -> 6. rounding: cost rounding 6 (largest 2.7e-20); row_upper rounding 318 (largest 3e-16)
+   binkar10_1 [826, 2098, 4096] -> [826, 2098, 4096], rounds 4 -> 4. rounding: cost rounding 2 (largest 1.6e-16)
+   cbs-cta [9974, 8224, 31112] -> [9974, 8224, 31112], rounds 2 -> 2. rounding: row_lower rounding 2 (largest 1.4e-16); row_upper rounding 2 (largest 1.4e-16)
+   momentum1 [24277, 3620, 62087] -> [24212, 3620, 61957], rounds 5 -> 5. structure: rows_only_a 65; rows_other_coefficients 164; coefficients_smaller_in_a 5; coefficients_smaller_in_b 159; col_upper base tighter 1, new tighter 21 (largest 0.000822)
+   neos-1122047 [57791, 5100, 163640] -> [57791, 5100, 163640], rounds 3 -> 4. structure: rows_other_coefficients 38032; coefficients_smaller_in_a 37951; coefficients_smaller_in_b 81; col_lower base tighter 4865, new tighter 0 (largest 0.975); col_upper base tighter 4641, new tighter 186 (largest 0.971)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
+   neos-2657525-crna [256, 440, 1476] -> [256, 440, 1476], rounds 3 -> 3. rounding: row_upper rounding 1 (largest 1.6e-16)
+   neos-4722843-widden [113004, 77401, 310363] -> [113004, 77401, 310363], rounds 4 -> 4. rounding: row_upper rounding 2 (largest 2e-16)
+   rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds 3 -> 3. rounding: cost rounding 205 (largest 1.9e-16)
+   rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds 3 -> 3. rounding: cost rounding 448 (largest 1.8e-16)
+   rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds 5 -> 5. scaled: rows_scaled 9; row_lower rounding 4 (largest 1.5e-16); scaled_row_lower rounding 9 (largest 4.4e-16)
+   satellites2-40 [20247, 34738, 281788] -> [20247, 34738, 281788], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
+   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 11 (largest 0.000279)
+   supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds 4 -> 4. rounding: cost rounding 1176 (largest 4.4e-16)
+-- b240, primal: batch_rp against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 1, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 2}
+   app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 20 (largest 0.00098)
+   momentum1 [24277, 3620, 62087] -> [24212, 3620, 61957], rounds 5 -> 5. structure: rows_only_a 65; rows_other_coefficients 164; coefficients_smaller_in_a 5; coefficients_smaller_in_b 159; col_upper base tighter 1, new tighter 21 (largest 0.000822)
+   neos-1122047 [57791, 5100, 163640] -> [57791, 5100, 163640], rounds 3 -> 4. structure: rows_other_coefficients 38032; coefficients_smaller_in_a 37951; coefficients_smaller_in_b 81; col_lower base tighter 4865, new tighter 0 (largest 0.975); col_upper base tighter 4641, new tighter 186 (largest 0.971)
+   satellites2-40 [20247, 34738, 281788] -> [20247, 34738, 281788], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
+   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 11 (largest 0.000279)
+-- b240, primal: p1_leaders_rewrite against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_propagation': 1}
+   fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension', 'lectsched-5-obj']
+-- b240, primal: p1_leaders against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_propagation': 1}
+   fixed point: base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension', 'lectsched-5-obj']
+-- b240, primal: p2_alias_keeporder against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 1}
+   atlanta-ip [19699, 47029, 241055] -> [19699, 47029, 241055], rounds 6 -> 6. rounding: cost rounding 6 (largest 2.7e-20); row_upper rounding 318 (largest 3e-16)
+   binkar10_1 [826, 2098, 4096] -> [826, 2098, 4096], rounds 4 -> 4. rounding: cost rounding 2 (largest 1.6e-16)
+   cbs-cta [9974, 8224, 31112] -> [9974, 8224, 31112], rounds 2 -> 2. rounding: row_lower rounding 2 (largest 1.4e-16); row_upper rounding 2 (largest 1.4e-16)
+   neos-2657525-crna [256, 440, 1476] -> [256, 440, 1476], rounds 3 -> 3. rounding: row_upper rounding 1 (largest 1.6e-16)
+   neos-4722843-widden [113004, 77401, 310363] -> [113004, 77401, 310363], rounds 4 -> 4. rounding: row_upper rounding 2 (largest 2e-16)
+   rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds 3 -> 3. rounding: cost rounding 205 (largest 1.9e-16)
+   rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds 3 -> 3. rounding: cost rounding 448 (largest 1.8e-16)
+   rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds 5 -> 5. scaled: rows_scaled 9; row_lower rounding 4 (largest 1.5e-16); scaled_row_lower rounding 9 (largest 4.4e-16)
+-- b240, primal: p2_alias against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 1}
+   atlanta-ip [19699, 47029, 241055] -> [19699, 47029, 241055], rounds 6 -> 6. rounding: cost rounding 6 (largest 2.7e-20); row_upper rounding 318 (largest 3e-16)
+   binkar10_1 [826, 2098, 4096] -> [826, 2098, 4096], rounds 4 -> 4. rounding: cost rounding 2 (largest 1.6e-16)
+   cbs-cta [9974, 8224, 31112] -> [9974, 8224, 31112], rounds 2 -> 2. rounding: row_lower rounding 2 (largest 1.4e-16); row_upper rounding 2 (largest 1.4e-16)
+   neos-2657525-crna [256, 440, 1476] -> [256, 440, 1476], rounds 3 -> 3. rounding: row_upper rounding 1 (largest 1.6e-16)
+   neos-4722843-widden [113004, 77401, 310363] -> [113004, 77401, 310363], rounds 4 -> 4. rounding: row_upper rounding 2 (largest 2e-16)
+   rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds 3 -> 3. rounding: cost rounding 205 (largest 1.9e-16)
+   rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds 3 -> 3. rounding: cost rounding 448 (largest 1.8e-16)
+   rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds 5 -> 5. scaled: rows_scaled 9; row_lower rounding 4 (largest 1.5e-16); scaled_row_lower rounding 9 (largest 4.4e-16)
+-- b240, primal: p3_singleton against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 1}
+   supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds 4 -> 4. rounding: cost rounding 1176 (largest 4.4e-16)
+-- b240, primal: p4_tightening_rowbudget against base
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 1}
+-- b240, primal: p4_tightening against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_propagation': 2, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 1}
+   fixed point: base only none, new only ['neos-2075418-temuka', 'neos-5052403-cygnet']
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
+-- b240, primal: p5_c4 against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_propagation': 1, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 2}
+   fixed point: base only none, new only ['neos-2075418-temuka', 'neos-5052403-cygnet']
+   app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 20 (largest 0.00098)
+   momentum1 [24277, 3620, 62087] -> [24212, 3620, 61957], rounds 5 -> 5. structure: rows_only_a 65; rows_other_coefficients 164; coefficients_smaller_in_a 5; coefficients_smaller_in_b 159; col_upper base tighter 1, new tighter 21 (largest 0.000822)
+   neos-1122047 [57791, 5100, 163640] -> [57791, 5100, 163640], rounds 3 -> 4. structure: rows_other_coefficients 38032; coefficients_smaller_in_a 37951; coefficients_smaller_in_b 81; col_lower base tighter 4865, new tighter 0 (largest 0.975); col_upper base tighter 4641, new tighter 186 (largest 0.971)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
+   satellites2-40 [20247, 34738, 281788] -> [20247, 34738, 281788], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
+   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 11 (largest 0.000279)
+-- b240, primal: p5_fused against base
+   status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+   stopped calls {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2} -> {'stopped_tightening': 19, 'stopped_row_rules': 4, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 1} -> {'limited_parallel_rows': 5, 'limited_propagation': 60}
+   fixed point: base only none, new only ['neos-2075418-temuka', 'neos-5052403-cygnet']
+   app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 20 (largest 0.00098)
+   ex10 [62934, 15896, 1032200] -> [62934, 15896, 1032200], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 326; entries_only_a 336; entries_only_b 336
+   ex9 [33681, 8480, 402712] -> [33681, 8480, 402712], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 331; entries_only_a 344; entries_only_b 344
+   lectsched-5-obj [16437, 10743, 74474] -> [16498, 10765, 74606], rounds 3 -> 3. structure: cols_only_b 22; rows_only_b 61; rows_other_coefficients 405; rows_other_columns 388; coefficients_smaller_in_a 1066; entries_only_a 390; entries_only_b 390; row_lower base tighter 2, new tighter 0 (largest inf)
+   momentum1 [24277, 3620, 62087] -> [24212, 3620, 61957], rounds 5 -> 5. structure: rows_only_a 65; rows_other_coefficients 164; coefficients_smaller_in_a 5; coefficients_smaller_in_b 159; col_upper base tighter 1, new tighter 21 (largest 0.000822)
+   neos-1122047 [57791, 5100, 163640] -> [57791, 5100, 163640], rounds 3 -> 13. structure: rows_other_coefficients 38032; coefficients_smaller_in_a 37951; coefficients_smaller_in_b 81; col_lower base tighter 4865, new tighter 0 (largest 0.975); col_upper base tighter 4641, new tighter 186 (largest 0.971)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   physiciansched3-3 [75603, 19762, 390643] -> [75603, 19762, 390643], rounds 5 -> 5. structure: rows_other_coefficients 1; coefficients_smaller_in_a 18
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   roll3000 [1561, 1046, 25716] -> [1561, 1046, 25716], rounds 4 -> 4. structure: rows_other_coefficients 18; coefficients_smaller_in_a 352; coefficients_smaller_in_b 36
+   satellites2-40 [20247, 34738, 281788] -> [20247, 34738, 281788], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
+   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 11 (largest 0.000279)
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- b240, primal: p5_fused against p5_c4
+   stopped calls {'stopped_propagation': 1, 'stopped_doubleton': 2} -> {'stopped_tightening': 19, 'stopped_row_rules': 4, 'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 2} -> {'limited_parallel_rows': 5, 'limited_propagation': 60}
+   ex10 [62934, 15896, 1032200] -> [62934, 15896, 1032200], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 326; entries_only_a 336; entries_only_b 336
+   ex9 [33681, 8480, 402712] -> [33681, 8480, 402712], rounds 3 -> 3. structure: cols_only_a 8; cols_only_b 8; rows_other_columns 331; entries_only_a 344; entries_only_b 344
+   lectsched-5-obj [16437, 10743, 74474] -> [16498, 10765, 74606], rounds 3 -> 3. structure: cols_only_b 22; rows_only_b 61; rows_other_coefficients 405; rows_other_columns 388; coefficients_smaller_in_a 1066; entries_only_a 390; entries_only_b 390; row_lower base tighter 2, new tighter 0 (largest inf)
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   physiciansched3-3 [75603, 19762, 390643] -> [75603, 19762, 390643], rounds 5 -> 5. structure: rows_other_coefficients 1; coefficients_smaller_in_a 18
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   roll3000 [1561, 1046, 25716] -> [1561, 1046, 25716], rounds 4 -> 4. structure: rows_other_coefficients 18; coefficients_smaller_in_a 352; coefficients_smaller_in_b 36
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- b240, primal: p5_fused_wide against p5_c4
+   stopped calls {'stopped_propagation': 1, 'stopped_doubleton': 2} -> {'stopped_doubleton': 2}; limited calls {'limited_parallel_rows': 5, 'limited_propagation': 2} -> {'limited_parallel_rows': 5, 'limited_propagation': 60}
+   lectsched-5-obj [16437, 10743, 74474] -> [16498, 10765, 74606], rounds 3 -> 3. structure: cols_only_b 22; rows_only_b 61; rows_other_coefficients 405; rows_other_columns 388; coefficients_smaller_in_a 1066; entries_only_a 390; entries_only_b 390; row_lower base tighter 2, new tighter 0 (largest inf)
+   physiciansched3-3 [75603, 19762, 390643] -> [75603, 19762, 390643], rounds 5 -> 5. structure: rows_other_coefficients 1; coefficients_smaller_in_a 18
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   roll3000 [1561, 1046, 25716] -> [1561, 1046, 25716], rounds 4 -> 4. structure: rows_other_coefficients 18; coefficients_smaller_in_a 352; coefficients_smaller_in_b 36
+-- l17, default: all4 against base
+   stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
+-- l17, default: all_batch against base
+   stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
+-- l17, default: batch_rp against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, default: p1_leaders_rewrite against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, default: p1_leaders against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, default: p2_alias_keeporder against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, default: p2_alias against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, default: p3_singleton against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, default: p4_tightening_rowbudget against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, default: p4_tightening against base
+   stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
+-- l17, default: p5_c4 against base
+   stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
+-- l17, default: p5_fused against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 4}; limited calls none -> none
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 3 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- l17, default: p5_fused against p5_c4
+   stopped calls none -> {'stopped_tightening': 4}; limited calls none -> none
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- l17, default: p5_fused_wide against p5_c4
+   stopped calls none -> none; limited calls none -> none
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+-- l17, primal: all4 against base
+   stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
+-- l17, primal: all_batch against base
+   stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
+-- l17, primal: batch_rp against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, primal: p1_leaders_rewrite against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, primal: p1_leaders against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, primal: p2_alias_keeporder against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, primal: p2_alias against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, primal: p3_singleton against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, primal: p4_tightening_rowbudget against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 2}; limited calls none -> none
+-- l17, primal: p4_tightening against base
+   stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
+-- l17, primal: p5_c4 against base
+   stopped calls {'stopped_tightening': 2} -> none; limited calls none -> none
+-- l17, primal: p5_fused against base
+   stopped calls {'stopped_tightening': 2} -> {'stopped_tightening': 4}; limited calls none -> none
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- l17, primal: p5_fused against p5_c4
+   stopped calls none -> {'stopped_tightening': 4}; limited calls none -> none
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
+-- l17, primal: p5_fused_wide against p5_c4
+   stopped calls none -> none; limited calls none -> none
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)

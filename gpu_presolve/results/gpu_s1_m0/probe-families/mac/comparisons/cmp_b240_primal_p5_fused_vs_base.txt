@@ -1,0 +1,39 @@
+== p5_fused (mode 248) against base, b240, primal
+instances 240 (with a reduced model on both sides 240), errors 0, on one side only 0
+status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+hash differs on 15
+geometric mean new / base: rows 1.000004, cols 1.000009, nnz 0.999999
+sums base -> new: rows 11189001 -> 11188997, cols 10147207 -> 10147229, nnz 104903223 -> 104903225
+above 1.005 in a measure: 0
+larger in a measure: 1, smaller in a measure: 1
+rounds 682 -> 693 (8 instances differ)
+fixed point: both 233, neither 5, base only none, new only ['neos-2075418-temuka', 'neos-5052403-cygnet']
+work 1924515734 -> 2287431425 (1.1886)
+   row_rules       calls 703 -> 1843, work 191047227 -> 209827529 (1.0983), findings 3033254 -> 3059837, records 0 -> 0
+   propagation     calls 642 -> 1829, work 327656539 -> 439149688 (1.3403), findings 2759220 -> 2822315, records 8660510 -> 8377814
+   tightening      calls 534 -> 1843, work 568942668 -> 795774140 (1.3987), findings 1417377 -> 1609473, records 0 -> 0
+   doubleton       calls 410 -> 420, work 111311550 -> 111252746 (0.9995), findings 485821 -> 485819, records 0 -> 0
+   parallel_rows   calls 453 -> 457, work 597065700 -> 598194404 (1.0019), findings 361009 -> 363163, records 0 -> 0
+   singleton_cols  calls 441 -> 453, work 128492050 -> 133232918 (1.0369), findings 13203 -> 13203, records 0 -> 0
+stopped calls: base {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}, new {'stopped_tightening': 19, 'stopped_row_rules': 4, 'stopped_doubleton': 2}
+limited calls: base {'limited_parallel_rows': 5, 'limited_propagation': 1}, new {'limited_parallel_rows': 5, 'limited_propagation': 60}
+merges 352085 -> 354239, subtractions 8924 -> 8924
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 13.830 -> 17.158
+counters base: {'tightening_steps': 688, 'neighbour_comparisons': 434381}
+counters new: {'fused_waves': 1844, 'fused_family_steps': 5515, 'fused_most_waves': 1316, 'fused_cascades': 693, 'fused_budgets': 1563, 'rows_batch_visits': 20980018, 'propagation_batch_visits': 17879091, 'tightening_steps': 1843, 'neighbour_comparisons': 436535, 'tightening_deferred': 157418, 'propagation_batch_changed_source': 337269}
+   differs: app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']
+   differs: ex10 [62934, 15896, 1032200] -> [62934, 15896, 1032200], rounds [3, 3], fixed point [True, True], status ['reduced', 'reduced']
+   differs: ex9 [33681, 8480, 402712] -> [33681, 8480, 402712], rounds [3, 3], fixed point [True, True], status ['reduced', 'reduced']
+   differs: lectsched-5-obj [16437, 10743, 74474] -> [16498, 10765, 74606], rounds [3, 3], fixed point [False, False], status ['reduced', 'reduced']
+   differs: momentum1 [24277, 3620, 62087] -> [24212, 3620, 61957], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: neos-1122047 [57791, 5100, 163640] -> [57791, 5100, 163640], rounds [3, 13], fixed point [False, False], status ['reduced', 'reduced']
+   differs: neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds [1, 2], fixed point [False, True], status ['unchanged', 'reduced']
+   differs: ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds [2, 3], fixed point [True, True], status ['reduced', 'reduced']
+   differs: physiciansched3-3 [75603, 19762, 390643] -> [75603, 19762, 390643], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: roll3000 [1561, 1046, 25716] -> [1561, 1046, 25716], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']
+   differs: satellites2-40 [20247, 34738, 281788] -> [20247, 34738, 281788], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']
+   differs: wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds [2, 3], fixed point [True, True], status ['reduced', 'reduced']

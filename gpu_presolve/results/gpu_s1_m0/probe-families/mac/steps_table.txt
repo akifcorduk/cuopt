@@ -1,0 +1,85 @@
+== b240, default: 240 instances; fused = p5_fused
+class          n    today by family   fused  inside  f / bf  work bf/t work f/bf  instances with more waves than steps by family
+below 5e4     93      946      1358     609    1937   0.448     1.0107    1.0970  0
+5e4 to 1e5    21      262       373     143     474   0.383     1.0018    1.0336  0
+1e5 to 2e5    29     1694      2786    1321    4571   0.474     1.1794    1.4850  0
+2e5 to 1e6    67     1353      1898     944    2767   0.497     1.0051    1.0935  0
+1e6 to 1e7    28      391       537     220     678   0.410     1.0425    1.1036  0
+from 1e7       2       14        14       6      20   0.429     1.9585    1.2738  0
+all          240     4660      6966    3243   10447   0.466     1.1289    1.1508  0
+
+The ten instances with the most waves: waves, steps by family, family calls today, most waves in one cascade
+   unitcal_7                      1116   2314   1368   1006
+   irish-electricity               192    226     34    173
+   snp-02-004-104                  137    179     42    105
+   map16715-04                      88    177    176     87
+   map10                            88    177    176     87
+   neos-1122047                     86    136     49     19
+   lotsize                          81     87      8     80
+   neos-2987310-joes                53    108    108     53
+   milo-v12-6-r2-40-1               46     58     16     42
+   neos-3656078-kumeu               42     96     56     15
+
+== b240, primal: 240 instances; fused = p5_fused
+class          n    today by family   fused  inside  f / bf  work bf/t work f/bf  instances with more waves than steps by family
+below 5e4     93      666      1086     557    1662   0.513     1.0131    1.1087  0
+5e4 to 1e5    21      177       281     131     390   0.466     1.0013    1.0665  0
+1e5 to 2e5    29      217       530     352    1055   0.664     1.2487    1.5603  0
+2e5 to 1e6    67      578      1112     632    1895   0.568     1.0060    1.1050  0
+1e6 to 1e7    28      229       366     166     495   0.454     1.0460    1.1010  0
+from 1e7       2       12        12       6      18   0.500     1.9624    1.2744  0
+all          240     1879      3387    1844    5515   0.544     1.1453    1.1598  0
+
+The ten instances with the most waves: waves, steps by family, family calls today, most waves in one cascade
+   irish-electricity               192    213     21    173
+   unitcal_7                       177    191     14    170
+   snp-02-004-104                  137    170     32    105
+   lotsize                          81     86      7     80
+   neos-1122047                     77     86      8     20
+   milo-v12-6-r2-40-1               46     55     13     42
+   neos-3656078-kumeu               40     70     32     15
+   tr12-30                          34     46     14     30
+   supportcase12                    28     37     11     26
+   neos-3555904-turama              23     47     36      2
+
+== l17, default: 17 instances; fused = p5_fused
+class          n    today by family   fused  inside  f / bf  work bf/t work f/bf  instances with more waves than steps by family
+below 5e4      2       21        28      10      33   0.357     1.0898    1.2279  0
+5e4 to 1e5     3       49        81      27      87   0.333     1.0167    1.0609  0
+1e5 to 2e5     3     1387      2344    1127    3938   0.481     1.0024    1.3415  0
+2e5 to 1e6     8      146       202      79     243   0.391     1.0022    1.0087  0
+1e6 to 1e7     1        9        10       4      11   0.400     0.9994    1.0100  0
+all           17     1612      2665    1247    4312   0.468     1.0020    1.0299  0
+
+The ten instances with the most waves: waves, steps by family, family calls today, most waves in one cascade
+   unitcal_7                      1116   2314   1368   1006
+   var-smallemery-m6j6              19     42     41     16
+   neos-4306827-ravan               16     45     32      7
+   radiationm18-12-05               15     38     21     10
+   rd-rplusc-21                     13     36     26      5
+   triptim1                         11     23      8     10
+   piperout-d27                     10     30     18      7
+   istanbul-no-cutoff                8     26     20      4
+   uccase9                           8     18     13      5
+   brazil3                           6     16      9      5
+
+== l17, primal: 17 instances; fused = p5_fused
+class          n    today by family   fused  inside  f / bf  work bf/t work f/bf  instances with more waves than steps by family
+below 5e4      2       16        23       9      27   0.391     1.0940    1.2027  0
+5e4 to 1e5     3       35        62      26      76   0.419     1.0162    1.1869  0
+1e5 to 2e5     3       29       217     187     561   0.862     1.0043    1.3493  0
+2e5 to 1e6     8       75       127      59     176   0.465     1.0019    1.0192  0
+1e6 to 1e7     1        7         8       3       9   0.375     0.9993    1.0110  0
+all           17      162       437     284     849   0.650     1.0019    1.0407  0
+
+The ten instances with the most waves: waves, steps by family, family calls today, most waves in one cascade
+   unitcal_7                       177    191     14    170
+   neos-4306827-ravan               14     29     18      5
+   radiationm18-12-05               13     27     12     10
+   triptim1                         13     21      6     12
+   piperout-d27                     10     26     14      7
+   rd-rplusc-21                     10     24     15      4
+   istanbul-no-cutoff                8     23     17      4
+   uccase9                           8     16     11      5
+   brazil3                           6     14      7      5
+   bnatt500                          5     12      8      4

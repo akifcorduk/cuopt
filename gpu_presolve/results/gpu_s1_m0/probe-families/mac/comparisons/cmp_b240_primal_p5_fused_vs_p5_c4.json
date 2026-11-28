@@ -1,0 +1,459 @@
+{
+ "instances": 240,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [],
+ "hash_differs": [
+  "ex10",
+  "ex9",
+  "lectsched-5-obj",
+  "ns1830653",
+  "physiciansched3-3",
+  "rd-rplusc-21",
+  "roll3000",
+  "wachplan"
+ ],
+ "with_model": 240,
+ "geomean_new_over_base": {
+  "rows": 1.0000154345783374,
+  "cols": 1.0000085239993788,
+  "nnz": 1.0000073786178274
+ },
+ "above_1.005": [],
+ "larger": [
+  [
+   "lectsched-5-obj",
+   [
+    16437,
+    10743,
+    74474
+   ],
+   [
+    16498,
+    10765,
+    74606
+   ]
+  ]
+ ],
+ "smaller": [],
+ "size_sums": {
+  "rows": [
+   11188936,
+   11188997
+  ],
+  "cols": [
+   10147207,
+   10147229
+  ],
+  "nnz": [
+   104903093,
+   104903225
+  ]
+ },
+ "rounds": [
+  680,
+  693
+ ],
+ "rounds_differ": 7,
+ "fixed_point": {
+  "both": 235,
+  "base_only": [],
+  "new_only": [],
+  "neither": 5
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    707,
+    1843
+   ],
+   "work": [
+    194243354,
+    209827529
+   ],
+   "findings": [
+    3033294,
+    3059837
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    643,
+    1829
+   ],
+   "work": [
+    387033984,
+    439149688
+   ],
+   "findings": [
+    2850888,
+    2822315
+   ],
+   "records": [
+    6912942,
+    8377814
+   ]
+  },
+  "tightening": {
+   "calls": [
+    529,
+    1843
+   ],
+   "work": [
+    664367179,
+    795774140
+   ],
+   "findings": [
+    1468690,
+    1609473
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    413,
+    420
+   ],
+   "work": [
+    111038158,
+    111252746
+   ],
+   "findings": [
+    485821,
+    485819
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    453,
+    457
+   ],
+   "work": [
+    596211400,
+    598194404
+   ],
+   "findings": [
+    361009,
+    363163
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    0,
+    0
+   ],
+   "work": [
+    0,
+    0
+   ],
+   "findings": [
+    0,
+    0
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    439,
+    453
+   ],
+   "work": [
+    129900990,
+    133232918
+   ],
+   "findings": [
+    13203,
+    13203
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  2082795065,
+  2287431425
+ ],
+ "stopped": [
+  {
+   "stopped_propagation": 1,
+   "stopped_doubleton": 2
+  },
+  {
+   "stopped_tightening": 19,
+   "stopped_row_rules": 4,
+   "stopped_doubleton": 2
+  }
+ ],
+ "limited": [
+  {
+   "limited_parallel_rows": 5,
+   "limited_propagation": 2
+  },
+  {
+   "limited_parallel_rows": 5,
+   "limited_propagation": 60
+  }
+ ],
+ "merges": [
+  352085,
+  354239
+ ],
+ "subtractions": [
+  8924,
+  8924
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  14.688582,
+  17.158446
+ ],
+ "counters": [
+  {
+   "rows_batch_rounds": 1198,
+   "rows_batch_visits": 19044113,
+   "propagation_batch_rounds": 1491,
+   "propagation_batch_visits": 16882752,
+   "tightening_steps": 698,
+   "neighbour_comparisons": 434381,
+   "tightening_deferred": 157191
+  },
+  {
+   "fused_waves": 1844,
+   "fused_family_steps": 5515,
+   "fused_most_waves": 1316,
+   "fused_cascades": 693,
+   "fused_budgets": 1563,
+   "rows_batch_visits": 20980018,
+   "propagation_batch_visits": 17879091,
+   "tightening_steps": 1843,
+   "neighbour_comparisons": 436535,
+   "tightening_deferred": 157418,
+   "propagation_batch_changed_source": 337269
+  }
+ ],
+ "differing": [
+  {
+   "n": "ex10",
+   "base": [
+    62934,
+    15896,
+    1032200
+   ],
+   "new": [
+    62934,
+    15896,
+    1032200
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "ex9",
+   "base": [
+    33681,
+    8480,
+    402712
+   ],
+   "new": [
+    33681,
+    8480,
+    402712
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "lectsched-5-obj",
+   "base": [
+    16437,
+    10743,
+    74474
+   ],
+   "new": [
+    16498,
+    10765,
+    74606
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    false,
+    false
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "ns1830653",
+   "base": [
+    1570,
+    734,
+    34215
+   ],
+   "new": [
+    1570,
+    734,
+    34215
+   ],
+   "rounds": [
+    2,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "physiciansched3-3",
+   "base": [
+    75603,
+    19762,
+    390643
+   ],
+   "new": [
+    75603,
+    19762,
+    390643
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "rd-rplusc-21",
+   "base": [
+    54180,
+    545,
+    352311
+   ],
+   "new": [
+    54180,
+    545,
+    352311
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "roll3000",
+   "base": [
+    1561,
+    1046,
+    25716
+   ],
+   "new": [
+    1561,
+    1046,
+    25716
+   ],
+   "rounds": [
+    4,
+    4
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "wachplan",
+   "base": [
+    1398,
+    3004,
+    71532
+   ],
+   "new": [
+    1398,
+    3004,
+    71532
+   ],
+   "rounds": [
+    2,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+== p1_leaders_rewrite (mode 513) against base, b240, primal
+instances 240 (with a reduced model on both sides 240), errors 0, on one side only 0
+status differs: none
+hash differs on 0
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 11189001 -> 11189001, cols 10147207 -> 10147207, nnz 104903223 -> 104903223
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 682 -> 682 (2 instances differ)
+fixed point: both 233, neither 3, base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension', 'lectsched-5-obj']
+work 1924515734 -> 1715049046 (0.8912)
+   row_rules       calls 703 -> 703, work 191047227 -> 191047193 (1.0000), findings 3033254 -> 3033255, records 0 -> 0
+   propagation     calls 642 -> 642, work 327656539 -> 327656429 (1.0000), findings 2759220 -> 2759220, records 8660510 -> 8660510
+   tightening      calls 534 -> 534, work 568942668 -> 568942593 (1.0000), findings 1417377 -> 1417377, records 0 -> 0
+   doubleton       calls 410 -> 411, work 111311550 -> 111310565 (1.0000), findings 485821 -> 485805, records 0 -> 0
+   parallel_rows   calls 453 -> 453, work 597065700 -> 387599944 (0.6492), findings 361009 -> 360992, records 0 -> 0
+   singleton_cols  calls 441 -> 441, work 128492050 -> 128492322 (1.0000), findings 13203 -> 13219, records 0 -> 0
+stopped calls: base {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}, new {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}
+limited calls: base {'limited_parallel_rows': 5, 'limited_propagation': 1}, new {'limited_propagation': 1}
+merges 352085 -> 352084, subtractions 8924 -> 8907
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 13.830 -> 14.265
+counters base: {'tightening_steps': 688, 'neighbour_comparisons': 434381}
+counters new: {'tightening_steps': 688, 'leaders_buckets': 361753, 'leaders_rounds': 361753, 'leaders_comparisons': 398819, 'leaders_classes': 361753, 'leaders_class_rows': 760559, 'leaders_merge_classes': 315909, 'leaders_merges': 352084, 'leaders_subtractions': 8907, 'leaders_subtraction_losers': 447, 'leaders_comparisons_extra': 13, 'leaders_merge_crossings': 2, 'leaders_merges_cut': 2, 'leaders_keeper_other_by_repair': 1235, 'leaders_keeper_other_by_repair_rows': 2493, 'leaders_keeper_by_repair_not_leader': 1235, 'leaders_keeper_not_leader': 4}

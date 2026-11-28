@@ -1,0 +1,259 @@
+{
+ "instances": 240,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [
+  [
+   "neos-2075418-temuka",
+   "unchanged",
+   "reduced"
+  ]
+ ],
+ "hash_differs": [
+  "neos-2075418-temuka"
+ ],
+ "with_model": 240,
+ "geomean_new_over_base": {
+  "rows": 1.0,
+  "cols": 1.0,
+  "nnz": 1.0
+ },
+ "above_1.005": [],
+ "larger": [],
+ "smaller": [],
+ "size_sums": {
+  "rows": [
+   10472693,
+   10472693
+  ],
+  "cols": [
+   9674821,
+   9674821
+  ],
+  "nnz": [
+   101227465,
+   101227465
+  ]
+ },
+ "rounds": [
+  707,
+  705
+ ],
+ "rounds_differ": 4,
+ "fixed_point": {
+  "both": 234,
+  "base_only": [],
+  "new_only": [
+   "neos-2075418-temuka",
+   "neos-5052403-cygnet"
+  ],
+  "neither": 4
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    1252,
+    1258
+   ],
+   "work": [
+    196858371,
+    197818155
+   ],
+   "findings": [
+    3748242,
+    3748278
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    1205,
+    1210
+   ],
+   "work": [
+    330819511,
+    332613348
+   ],
+   "findings": [
+    2734526,
+    2734526
+   ],
+   "records": [
+    8829728,
+    8829728
+   ]
+  },
+  "tightening": {
+   "calls": [
+    1103,
+    1102
+   ],
+   "work": [
+    581960422,
+    677929806
+   ],
+   "findings": [
+    1469986,
+    1589644
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    439,
+    438
+   ],
+   "work": [
+    110210196,
+    110202356
+   ],
+   "findings": [
+    485837,
+    485837
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    471,
+    471
+   ],
+   "work": [
+    592354408,
+    590863241
+   ],
+   "findings": [
+    359965,
+    359929
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    1100,
+    1103
+   ],
+   "work": [
+    102157469,
+    102172344
+   ],
+   "findings": [
+    433143,
+    433143
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    457,
+    454
+   ],
+   "work": [
+    126751280,
+    127318216
+   ],
+   "findings": [
+    52435,
+    52435
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  2041111657,
+  2138917466
+ ],
+ "stopped": [
+  {
+   "stopped_tightening": 16,
+   "stopped_propagation": 2,
+   "stopped_doubleton": 2
+  },
+  {
+   "stopped_propagation": 2,
+   "stopped_doubleton": 2
+  }
+ ],
+ "limited": [
+  {
+   "limited_parallel_rows": 4,
+   "limited_propagation": 1
+  },
+  {
+   "limited_parallel_rows": 4,
+   "limited_propagation": 1
+  }
+ ],
+ "merges": [
+  351049,
+  351013
+ ],
+ "subtractions": [
+  8916,
+  8916
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  15.260634,
+  13.835096
+ ],
+ "counters": [
+  {
+   "tightening_steps": 1278,
+   "neighbour_comparisons": 433141
+  },
+  {
+   "tightening_steps": 1292,
+   "neighbour_comparisons": 433064,
+   "tightening_deferred": 157106
+  }
+ ],
+ "differing": [
+  {
+   "n": "neos-2075418-temuka",
+   "base": [
+    349602,
+    122304,
+    7610261
+   ],
+   "new": [
+    349602,
+    122304,
+    7610261
+   ],
+   "rounds": [
+    1,
+    2
+   ],
+   "fixed_point": [
+    false,
+    true
+   ],
+   "status": [
+    "unchanged",
+    "reduced"
+   ]
+  }
+ ]
+}

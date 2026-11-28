@@ -1,0 +1,439 @@
+{
+ "instances": 240,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [],
+ "hash_differs": [
+  "atlanta-ip",
+  "binkar10_1",
+  "cbs-cta",
+  "neos-2657525-crna",
+  "neos-4722843-widden",
+  "rail01",
+  "rail02",
+  "rocI-4-11"
+ ],
+ "with_model": 240,
+ "geomean_new_over_base": {
+  "rows": 1.0,
+  "cols": 1.0,
+  "nnz": 1.0
+ },
+ "above_1.005": [],
+ "larger": [],
+ "smaller": [],
+ "size_sums": {
+  "rows": [
+   11189001,
+   11189001
+  ],
+  "cols": [
+   10147207,
+   10147207
+  ],
+  "nnz": [
+   104903223,
+   104903223
+  ]
+ },
+ "rounds": [
+  682,
+  682
+ ],
+ "rounds_differ": 0,
+ "fixed_point": {
+  "both": 233,
+  "base_only": [],
+  "new_only": [],
+  "neither": 7
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    703,
+    702
+   ],
+   "work": [
+    191047227,
+    191024465
+   ],
+   "findings": [
+    3033254,
+    3033254
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    642,
+    641
+   ],
+   "work": [
+    327656539,
+    327625068
+   ],
+   "findings": [
+    2759220,
+    2759220
+   ],
+   "records": [
+    8660510,
+    8659609
+   ]
+  },
+  "tightening": {
+   "calls": [
+    534,
+    533
+   ],
+   "work": [
+    568942668,
+    568885796
+   ],
+   "findings": [
+    1417377,
+    1418809
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    410,
+    408
+   ],
+   "work": [
+    111311550,
+    111244662
+   ],
+   "findings": [
+    485821,
+    485821
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    453,
+    452
+   ],
+   "work": [
+    597065700,
+    597085384
+   ],
+   "findings": [
+    361009,
+    361009
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    0,
+    0
+   ],
+   "work": [
+    0,
+    0
+   ],
+   "findings": [
+    0,
+    0
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    441,
+    441
+   ],
+   "work": [
+    128492050,
+    128454810
+   ],
+   "findings": [
+    13203,
+    13203
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  1924515734,
+  1924320185
+ ],
+ "stopped": [
+  {
+   "stopped_tightening": 16,
+   "stopped_propagation": 2,
+   "stopped_doubleton": 2
+  },
+  {
+   "stopped_tightening": 16,
+   "stopped_propagation": 2
+  }
+ ],
+ "limited": [
+  {
+   "limited_parallel_rows": 5,
+   "limited_propagation": 1
+  },
+  {
+   "limited_parallel_rows": 5,
+   "limited_propagation": 1
+  }
+ ],
+ "merges": [
+  352085,
+  352085
+ ],
+ "subtractions": [
+  8924,
+  8924
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  13.830167,
+  12.96513
+ ],
+ "counters": [
+  {
+   "tightening_steps": 688,
+   "neighbour_comparisons": 434381
+  },
+  {
+   "tightening_steps": 687,
+   "alias_batches": 408,
+   "neighbour_comparisons": 434381,
+   "alias_maps": 485821,
+   "alias_cells": 1645092,
+   "alias_maps_substituted": 485821,
+   "alias_shifts_folded": 9187,
+   "alias_cells_folded": 70757,
+   "alias_costs_folded": 5355,
+   "alias_cells_cancelled": 58138
+  }
+ ],
+ "differing": [
+  {
+   "n": "atlanta-ip",
+   "base": [
+    19699,
+    47029,
+    241055
+   ],
+   "new": [
+    19699,
+    47029,
+    241055
+   ],
+   "rounds": [
+    6,
+    6
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "binkar10_1",
+   "base": [
+    826,
+    2098,
+    4096
+   ],
+   "new": [
+    826,
+    2098,
+    4096
+   ],
+   "rounds": [
+    4,
+    4
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "cbs-cta",
+   "base": [
+    9974,
+    8224,
+    31112
+   ],
+   "new": [
+    9974,
+    8224,
+    31112
+   ],
+   "rounds": [
+    2,
+    2
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "neos-2657525-crna",
+   "base": [
+    256,
+    440,
+    1476
+   ],
+   "new": [
+    256,
+    440,
+    1476
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "neos-4722843-widden",
+   "base": [
+    113004,
+    77401,
+    310363
+   ],
+   "new": [
+    113004,
+    77401,
+    310363
+   ],
+   "rounds": [
+    4,
+    4
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "rail01",
+   "base": [
+    25946,
+    96734,
+    336670
+   ],
+   "new": [
+    25946,
+    96734,
+    336670
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "rail02",
+   "base": [
+    56554,
+    231779,
+    668641
+   ],
+   "new": [
+    56554,
+    231779,
+    668641
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "rocI-4-11",
+   "base": [
+    4267,
+    2354,
+    11658
+   ],
+   "new": [
+    4267,
+    2354,
+    11658
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  }
+ ]
+}

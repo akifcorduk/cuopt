@@ -1,0 +1,40 @@
+== all_batch (mode 239) against base, b240, primal
+instances 240 (with a reduced model on both sides 240), errors 0, on one side only 0
+status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
+hash differs on 16
+geometric mean new / base: rows 0.999989, cols 1.000000, nnz 0.999991
+sums base -> new: rows 11189001 -> 11188936, cols 10147207 -> 10147207, nnz 104903223 -> 104903093
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 1
+rounds 682 -> 680 (8 instances differ)
+fixed point: both 233, neither 1, base only none, new only ['co-100', 'comp21-2idx', 'icir97_tension', 'lectsched-5-obj', 'neos-2075418-temuka', 'neos-5052403-cygnet']
+work 1924515734 -> 1873021053 (0.9732)
+   row_rules       calls 703 -> 706, work 191047227 -> 194219920 (1.0166), findings 3033254 -> 3033295, records 0 -> 0
+   propagation     calls 642 -> 642, work 327656539 -> 386973429 (1.1810), findings 2759220 -> 2850888, records 8660510 -> 6912942
+   tightening      calls 534 -> 528, work 568942668 -> 664212484 (1.1675), findings 1417377 -> 1470122, records 0 -> 0
+   doubleton       calls 410 -> 412, work 111311550 -> 110941682 (0.9967), findings 485821 -> 485805, records 0 -> 0
+   parallel_rows   calls 453 -> 452, work 597065700 -> 386986963 (0.6481), findings 361009 -> 360992, records 0 -> 0
+   singleton_cols  calls 441 -> 439, work 128492050 -> 129686575 (1.0093), findings 13203 -> 13219, records 0 -> 0
+stopped calls: base {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}, new {'stopped_propagation': 1}
+limited calls: base {'limited_parallel_rows': 5, 'limited_propagation': 1}, new {'limited_propagation': 2}
+merges 352085 -> 352084, subtractions 8924 -> 8907
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 13.830 -> 14.309
+counters base: {'tightening_steps': 688, 'neighbour_comparisons': 434381}
+counters new: {'rows_batch_rounds': 1197, 'rows_batch_visits': 19041250, 'propagation_batch_rounds': 1490, 'propagation_batch_visits': 16879888, 'tightening_steps': 697, 'alias_batches': 412, 'singleton_steps_a': 533, 'singleton_row_units': 4198978, 'leaders_buckets': 361753, 'leaders_rounds': 361753, 'leaders_comparisons': 398819, 'leaders_classes': 361753, 'leaders_class_rows': 760559, 'leaders_merge_classes': 315909, 'leaders_merges': 352084, 'alias_maps': 485805, 'alias_cells': 1645094, 'alias_maps_substituted': 485805, 'alias_rows_rewritten': 644567, 'alias_rows_out_of_order': 182426, 'tightening_deferred': 157192, 'alias_shifts_folded': 9187, 'leaders_subtractions': 8907, 'alias_cells_folded': 70759, 'alias_costs_folded': 5355, 'alias_cells_cancelled': 58140, 'singleton_cost_cells': 164838, 'leaders_subtraction_losers': 447, 'singleton_hidden': 5554, 'singleton_cost_cells_multi': 5821, 'leaders_comparisons_extra': 13, 'leaders_merge_crossings': 2, 'leaders_merges_cut': 2, 'leaders_keeper_other_by_repair': 1235, 'leaders_keeper_other_by_repair_rows': 2493, 'leaders_keeper_by_repair_not_leader': 1235, 'leaders_keeper_not_leader': 4, 'singleton_cost_fold_differs': 1176}
+   differs: app1-2 [53143, 26853, 197645] -> [53143, 26853, 197645], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']
+   differs: atlanta-ip [19699, 47029, 241055] -> [19699, 47029, 241055], rounds [6, 6], fixed point [True, True], status ['reduced', 'reduced']
+   differs: binkar10_1 [826, 2098, 4096] -> [826, 2098, 4096], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']
+   differs: cbs-cta [9974, 8224, 31112] -> [9974, 8224, 31112], rounds [2, 2], fixed point [True, True], status ['reduced', 'reduced']
+   differs: momentum1 [24277, 3620, 62087] -> [24212, 3620, 61957], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: neos-1122047 [57791, 5100, 163640] -> [57791, 5100, 163640], rounds [3, 4], fixed point [False, False], status ['reduced', 'reduced']
+   differs: neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds [1, 2], fixed point [False, True], status ['unchanged', 'reduced']
+   differs: neos-2657525-crna [256, 440, 1476] -> [256, 440, 1476], rounds [3, 3], fixed point [True, True], status ['reduced', 'reduced']
+   differs: neos-4722843-widden [113004, 77401, 310363] -> [113004, 77401, 310363], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']
+   differs: rail01 [25946, 96734, 336670] -> [25946, 96734, 336670], rounds [3, 3], fixed point [True, True], status ['reduced', 'reduced']
+   differs: rail02 [56554, 231779, 668641] -> [56554, 231779, 668641], rounds [3, 3], fixed point [True, True], status ['reduced', 'reduced']
+   differs: rocI-4-11 [4267, 2354, 11658] -> [4267, 2354, 11658], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: satellites2-40 [20247, 34738, 281788] -> [20247, 34738, 281788], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
+   differs: supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']
+   differs: supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']

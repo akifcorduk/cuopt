@@ -1,0 +1,25 @@
+== p5_fused_wide (mode 2296) against p5_c4, l17, primal
+instances 17 (with a reduced model on both sides 17), errors 0, on one side only 0
+status differs: none
+hash differs on 1
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 1279311 -> 1279311, cols 793585 -> 793585, nnz 6806272 -> 6806272
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 52 -> 51 (1 instances differ)
+fixed point: both 17, neither 0, base only none, new only none
+work 167392455 -> 171308820 (1.0234)
+   row_rules       calls 63 -> 289, work 20944092 -> 21117760 (1.0083), findings 115287 -> 120780, records 0 -> 0
+   propagation     calls 58 -> 289, work 24674783 -> 25281639 (1.0246), findings 547444 -> 541952, records 1180203 -> 1179007
+   tightening      calls 43 -> 289, work 43674138 -> 46809978 (1.0718), findings 231398 -> 233232, records 0 -> 0
+   doubleton       calls 32 -> 32, work 12394771 -> 12394771 (1.0000), findings 46350 -> 46350, records 0 -> 0
+   parallel_rows   calls 36 -> 36, work 50830029 -> 50830029 (1.0000), findings 91345 -> 91345, records 0 -> 0
+   singleton_cols  calls 31 -> 31, work 14874642 -> 14874643 (1.0000), findings 66 -> 66, records 0 -> 0
+stopped calls: base none, new none
+limited calls: base none, new none
+merges 90781 -> 90781, subtractions 564 -> 564
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 1.057 -> 1.011
+counters base: {'rows_batch_rounds': 104, 'rows_batch_visits': 2576428, 'propagation_batch_rounds': 269, 'propagation_batch_visits': 1976010, 'tightening_steps': 64, 'tightening_deferred': 4567, 'neighbour_comparisons': 91407}
+counters new: {'fused_waves': 290, 'fused_family_steps': 867, 'fused_most_waves': 248, 'fused_cascades': 51, 'fused_budgets': 114, 'rows_batch_visits': 2595685, 'propagation_batch_visits': 1986655, 'tightening_steps': 289, 'tightening_deferred': 4567, 'propagation_batch_changed_source': 27056, 'neighbour_comparisons': 91407}
+   differs: rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']

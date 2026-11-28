@@ -1,0 +1,673 @@
+{
+ "instances": 240,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [
+  [
+   "neos-2075418-temuka",
+   "unchanged",
+   "reduced"
+  ]
+ ],
+ "hash_differs": [
+  "app1-2",
+  "ex10",
+  "ex9",
+  "lectsched-5-obj",
+  "momentum1",
+  "neos-1122047",
+  "neos-2075418-temuka",
+  "ns1830653",
+  "physiciansched3-3",
+  "rd-rplusc-21",
+  "roll3000",
+  "satellites2-40",
+  "satellites2-60-fs",
+  "supportcase12",
+  "wachplan"
+ ],
+ "with_model": 240,
+ "geomean_new_over_base": {
+  "rows": 1.0000049504071682,
+  "cols": 1.0000103170721852,
+  "nnz": 0.9999988059033142
+ },
+ "above_1.005": [],
+ "larger": [
+  [
+   "lectsched-5-obj",
+   [
+    15585,
+    8874,
+    71848
+   ],
+   [
+    15646,
+    8896,
+    71980
+   ]
+  ]
+ ],
+ "smaller": [
+  [
+   "momentum1",
+   [
+    24254,
+    3597,
+    62041
+   ],
+   [
+    24189,
+    3597,
+    61911
+   ]
+  ],
+  [
+   "neos-1122047",
+   [
+    57609,
+    5082,
+    163116
+   ],
+   [
+    57607,
+    5082,
+    163112
+   ]
+  ]
+ ],
+ "size_sums": {
+  "rows": [
+   10472693,
+   10472687
+  ],
+  "cols": [
+   9674821,
+   9674843
+  ],
+  "nnz": [
+   101227465,
+   101227463
+  ]
+ },
+ "rounds": [
+  707,
+  711
+ ],
+ "rounds_differ": 9,
+ "fixed_point": {
+  "both": 234,
+  "base_only": [],
+  "new_only": [
+   "neos-2075418-temuka",
+   "neos-5052403-cygnet"
+  ],
+  "neither": 4
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    1252,
+    2971
+   ],
+   "work": [
+    196858371,
+    214734313
+   ],
+   "findings": [
+    3748242,
+    3772946
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    1205,
+    2965
+   ],
+   "work": [
+    330819511,
+    439835486
+   ],
+   "findings": [
+    2734526,
+    2787134
+   ],
+   "records": [
+    8829728,
+    8504830
+   ]
+  },
+  "tightening": {
+   "calls": [
+    1103,
+    2971
+   ],
+   "work": [
+    581960422,
+    806406798
+   ],
+   "findings": [
+    1469986,
+    1666453
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    439,
+    447
+   ],
+   "work": [
+    110210196,
+    110135008
+   ],
+   "findings": [
+    485837,
+    485835
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    471,
+    474
+   ],
+   "work": [
+    592354408,
+    593215107
+   ],
+   "findings": [
+    359965,
+    362099
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    1100,
+    1540
+   ],
+   "work": [
+    102157469,
+    113278568
+   ],
+   "findings": [
+    433143,
+    433386
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    457,
+    462
+   ],
+   "work": [
+    126751280,
+    129896246
+   ],
+   "findings": [
+    52435,
+    52431
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  2041111657,
+  2407501526
+ ],
+ "stopped": [
+  {
+   "stopped_tightening": 16,
+   "stopped_propagation": 2,
+   "stopped_doubleton": 2
+  },
+  {
+   "stopped_tightening": 15,
+   "stopped_row_rules": 5,
+   "stopped_doubleton": 2
+  }
+ ],
+ "limited": [
+  {
+   "limited_parallel_rows": 4,
+   "limited_propagation": 1
+  },
+  {
+   "limited_parallel_rows": 4,
+   "limited_propagation": 51
+  }
+ ],
+ "merges": [
+  351049,
+  353183
+ ],
+ "subtractions": [
+  8916,
+  8916
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  15.260634,
+  16.970417
+ ],
+ "counters": [
+  {
+   "tightening_steps": 1278,
+   "neighbour_comparisons": 433141
+  },
+  {
+   "fused_waves": 3243,
+   "fused_family_steps": 10447,
+   "fused_most_waves": 2466,
+   "fused_cascades": 711,
+   "fused_budgets": 3535,
+   "rows_batch_visits": 21590331,
+   "propagation_batch_visits": 17789199,
+   "tightening_steps": 2971,
+   "neighbour_comparisons": 435275,
+   "tightening_deferred": 157268,
+   "propagation_batch_changed_source": 438326
+  }
+ ],
+ "differing": [
+  {
+   "n": "app1-2",
+   "base": [
+    53143,
+    26853,
+    197645
+   ],
+   "new": [
+    53143,
+    26853,
+    197645
+   ],
+   "rounds": [
+    4,
+    4
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "ex10",
+   "base": [
+    62934,
+    15896,
+    1032200
+   ],
+   "new": [
+    62934,
+    15896,
+    1032200
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "ex9",
+   "base": [
+    33681,
+    8480,
+    402712
+   ],
+   "new": [
+    33681,
+    8480,
+    402712
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "lectsched-5-obj",
+   "base": [
+    15585,
+    8874,
+    71848
+   ],
+   "new": [
+    15646,
+    8896,
+    71980
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "momentum1",
+   "base": [
+    24254,
+    3597,
+    62041
+   ],
+   "new": [
+    24189,
+    3597,
+    61911
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "neos-1122047",
+   "base": [
+    57609,
+    5082,
+    163116
+   ],
+   "new": [
+    57607,
+    5082,
+    163112
+   ],
+   "rounds": [
+    4,
+    11
+   ],
+   "fixed_point": [
+    false,
+    false
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "neos-2075418-temuka",
+   "base": [
+    349602,
+    122304,
+    7610261
+   ],
+   "new": [
+    349602,
+    122304,
+    7610261
+   ],
+   "rounds": [
+    1,
+    2
+   ],
+   "fixed_point": [
+    false,
+    true
+   ],
+   "status": [
+    "unchanged",
+    "reduced"
+   ]
+  },
+  {
+   "n": "ns1830653",
+   "base": [
+    1570,
+    702,
+    34215
+   ],
+   "new": [
+    1570,
+    702,
+    34215
+   ],
+   "rounds": [
+    2,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "physiciansched3-3",
+   "base": [
+    69768,
+    17870,
+    377879
+   ],
+   "new": [
+    69768,
+    17870,
+    377879
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "rd-rplusc-21",
+   "base": [
+    54169,
+    538,
+    352274
+   ],
+   "new": [
+    54169,
+    538,
+    352274
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "roll3000",
+   "base": [
+    1556,
+    876,
+    24929
+   ],
+   "new": [
+    1556,
+    876,
+    24929
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "satellites2-40",
+   "base": [
+    20247,
+    34706,
+    281755
+   ],
+   "new": [
+    20247,
+    34706,
+    281755
+   ],
+   "rounds": [
+    6,
+    6
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "satellites2-60-fs",
+   "base": [
+    15847,
+    34706,
+    123135
+   ],
+   "new": [
+    15847,
+    34706,
+    123135
+   ],
+   "rounds": [
+    6,
+    6
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "supportcase12",
+   "base": [
+    27466,
+    138632,
+    338051
+   ],
+   "new": [
+    27466,
+    138632,
+    338051
+   ],
+   "rounds": [
+    4,
+    4
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "wachplan",
+   "base": [
+    696,
+    2302,
+    12698
+   ],
+   "new": [
+    696,
+    2302,
+    12698
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  }
+ ]
+}

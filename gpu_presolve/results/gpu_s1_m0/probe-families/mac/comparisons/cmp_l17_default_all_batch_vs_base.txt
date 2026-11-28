@@ -1,0 +1,25 @@
+== all_batch (mode 239) against base, l17, default
+instances 17 (with a reduced model on both sides 17), errors 0, on one side only 0
+status differs: none
+hash differs on 0
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 1270218 -> 1270218, cols 772093 -> 772093, nnz 6394602 -> 6394602
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 57 -> 56 (1 instances differ)
+fixed point: both 17, neither 0, base only none, new only none
+work 180354523 -> 162152775 (0.8991)
+   row_rules       calls 411 -> 413, work 20983483 -> 21027158 (1.0021), findings 127148 -> 126834, records 0 -> 0
+   propagation     calls 408 -> 409, work 24611919 -> 24652239 (1.0016), findings 548797 -> 543528, records 1541590 -> 1179027
+   tightening      calls 395 -> 396, work 49799557 -> 49921604 (1.0025), findings 232852 -> 232852, records 0 -> 0
+   doubleton       calls 36 -> 36, work 12316484 -> 12311028 (0.9996), findings 46350 -> 46350, records 0 -> 0
+   parallel_rows   calls 39 -> 39, work 49736018 -> 31353261 (0.6304), findings 91321 -> 91301, records 0 -> 0
+   dual_fixing     calls 398 -> 399, work 8142831 -> 8142831 (1.0000), findings 21067 -> 21067, records 0 -> 0
+   singleton_cols  calls 35 -> 34, work 14764231 -> 14744654 (0.9987), findings 493 -> 493, records 0 -> 0
+stopped calls: base {'stopped_tightening': 2}, new none
+limited calls: base none, new none
+merges 90757 -> 90737, subtractions 564 -> 564
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 0.804 -> 1.094
+counters base: {'tightening_steps': 419, 'neighbour_comparisons': 91523}
+counters new: {'rows_batch_rounds': 1122, 'rows_batch_visits': 2584812, 'propagation_batch_rounds': 722, 'propagation_batch_visits': 1969779, 'tightening_steps': 422, 'tightening_deferred': 4569, 'leaders_buckets': 67613, 'leaders_rounds': 67613, 'leaders_comparisons': 91410, 'leaders_classes': 67613, 'leaders_class_rows': 159023, 'leaders_merge_classes': 66949, 'leaders_merges': 90737, 'alias_batches': 36, 'alias_maps': 46350, 'alias_cells': 102509, 'alias_maps_substituted': 46350, 'alias_rows_rewritten': 27637, 'alias_rows_out_of_order': 3837, 'singleton_steps_a': 46, 'singleton_row_units': 909821, 'singleton_steps_b': 46, 'leaders_subtractions': 564, 'singleton_cost_cells': 11315, 'alias_cells_folded': 59, 'alias_cells_cancelled': 7, 'alias_shifts_folded': 52, 'singleton_forcing_candidates': 4}

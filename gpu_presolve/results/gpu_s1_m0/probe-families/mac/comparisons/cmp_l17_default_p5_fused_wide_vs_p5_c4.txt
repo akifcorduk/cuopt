@@ -1,0 +1,26 @@
+== p5_fused_wide (mode 2296) against p5_c4, l17, default
+instances 17 (with a reduced model on both sides 17), errors 0, on one side only 0
+status differs: none
+hash differs on 1
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 1270218 -> 1270218, cols 772093 -> 772093, nnz 6394602 -> 6394602
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 56 -> 53 (2 instances differ)
+fixed point: both 17, neither 0, base only none, new only none
+work 180296946 -> 183897491 (1.0200)
+   row_rules       calls 413 -> 1237, work 21027158 -> 21154959 (1.0061), findings 126834 -> 130927, records 0 -> 0
+   propagation     calls 409 -> 1237, work 24652346 -> 25318648 (1.0270), findings 543528 -> 539372, records 1179027 -> 1179372
+   tightening      calls 396 -> 1237, work 49921801 -> 52739597 (1.0564), findings 232852 -> 234286, records 0 -> 0
+   doubleton       calls 36 -> 34, work 12311028 -> 12284500 (0.9978), findings 46350 -> 46350, records 0 -> 0
+   parallel_rows   calls 39 -> 37, work 49499059 -> 49420665 (0.9984), findings 91301 -> 91301, records 0 -> 0
+   dual_fixing     calls 399 -> 626, work 8142831 -> 8256712 (1.0140), findings 21067 -> 21141, records 0 -> 0
+   singleton_cols  calls 34 -> 32, work 14742723 -> 14722410 (0.9986), findings 493 -> 489, records 0 -> 0
+stopped calls: base none, new none
+limited calls: base none, new none
+merges 90737 -> 90737, subtractions 564 -> 564
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 1.068 -> 0.970
+counters base: {'rows_batch_rounds': 1122, 'rows_batch_visits': 2584812, 'propagation_batch_rounds': 722, 'propagation_batch_visits': 1969779, 'tightening_steps': 422, 'tightening_deferred': 4569, 'neighbour_comparisons': 91503}
+counters new: {'fused_waves': 1254, 'fused_family_steps': 4337, 'fused_most_waves': 1102, 'fused_cascades': 53, 'fused_budgets': 762, 'rows_batch_visits': 2601163, 'propagation_batch_visits': 1984909, 'tightening_steps': 1237, 'tightening_deferred': 4569, 'propagation_batch_changed_source': 29124, 'neighbour_comparisons': 91503}
+   differs: rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']

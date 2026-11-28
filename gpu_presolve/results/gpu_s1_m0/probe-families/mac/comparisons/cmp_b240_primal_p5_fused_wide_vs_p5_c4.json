@@ -1,0 +1,353 @@
+{
+ "instances": 240,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [],
+ "hash_differs": [
+  "lectsched-5-obj",
+  "physiciansched3-3",
+  "rd-rplusc-21",
+  "roll3000"
+ ],
+ "with_model": 240,
+ "geomean_new_over_base": {
+  "rows": 1.0000154345783374,
+  "cols": 1.0000085239993788,
+  "nnz": 1.0000073786178274
+ },
+ "above_1.005": [],
+ "larger": [
+  [
+   "lectsched-5-obj",
+   [
+    16437,
+    10743,
+    74474
+   ],
+   [
+    16498,
+    10765,
+    74606
+   ]
+  ]
+ ],
+ "smaller": [],
+ "size_sums": {
+  "rows": [
+   11188936,
+   11188997
+  ],
+  "cols": [
+   10147207,
+   10147229
+  ],
+  "nnz": [
+   104903093,
+   104903225
+  ]
+ },
+ "rounds": [
+  680,
+  678
+ ],
+ "rounds_differ": 2,
+ "fixed_point": {
+  "both": 235,
+  "base_only": [],
+  "new_only": [],
+  "neither": 5
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    707,
+    1851
+   ],
+   "work": [
+    194243354,
+    209846436
+   ],
+   "findings": [
+    3033294,
+    3062070
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    643,
+    1837
+   ],
+   "work": [
+    387033984,
+    495578470
+   ],
+   "findings": [
+    2850888,
+    2822340
+   ],
+   "records": [
+    6912942,
+    8377820
+   ]
+  },
+  "tightening": {
+   "calls": [
+    529,
+    1851
+   ],
+   "work": [
+    664367179,
+    880452905
+   ],
+   "findings": [
+    1468690,
+    1609477
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    413,
+    413
+   ],
+   "work": [
+    111038158,
+    111030754
+   ],
+   "findings": [
+    485821,
+    485799
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    453,
+    452
+   ],
+   "work": [
+    596211400,
+    596200551
+   ],
+   "findings": [
+    361009,
+    360970
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    0,
+    0
+   ],
+   "work": [
+    0,
+    0
+   ],
+   "findings": [
+    0,
+    0
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    439,
+    438
+   ],
+   "work": [
+    129900990,
+    129449208
+   ],
+   "findings": [
+    13203,
+    13203
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  2082795065,
+  2422558324
+ ],
+ "stopped": [
+  {
+   "stopped_propagation": 1,
+   "stopped_doubleton": 2
+  },
+  {
+   "stopped_doubleton": 2
+  }
+ ],
+ "limited": [
+  {
+   "limited_parallel_rows": 5,
+   "limited_propagation": 2
+  },
+  {
+   "limited_parallel_rows": 5,
+   "limited_propagation": 60
+  }
+ ],
+ "merges": [
+  352085,
+  352046
+ ],
+ "subtractions": [
+  8924,
+  8924
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  14.688582,
+  16.427703
+ ],
+ "counters": [
+  {
+   "rows_batch_rounds": 1198,
+   "rows_batch_visits": 19044113,
+   "propagation_batch_rounds": 1491,
+   "propagation_batch_visits": 16882752,
+   "tightening_steps": 698,
+   "neighbour_comparisons": 434381,
+   "tightening_deferred": 157191
+  },
+  {
+   "fused_waves": 1852,
+   "fused_family_steps": 5539,
+   "fused_most_waves": 1387,
+   "fused_cascades": 678,
+   "fused_budgets": 1512,
+   "rows_batch_visits": 20982319,
+   "propagation_batch_visits": 17879179,
+   "tightening_steps": 1851,
+   "neighbour_comparisons": 434342,
+   "tightening_deferred": 157418,
+   "propagation_batch_changed_source": 337269
+  }
+ ],
+ "differing": [
+  {
+   "n": "lectsched-5-obj",
+   "base": [
+    16437,
+    10743,
+    74474
+   ],
+   "new": [
+    16498,
+    10765,
+    74606
+   ],
+   "rounds": [
+    3,
+    3
+   ],
+   "fixed_point": [
+    false,
+    false
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "physiciansched3-3",
+   "base": [
+    75603,
+    19762,
+    390643
+   ],
+   "new": [
+    75603,
+    19762,
+    390643
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "rd-rplusc-21",
+   "base": [
+    54180,
+    545,
+    352311
+   ],
+   "new": [
+    54180,
+    545,
+    352311
+   ],
+   "rounds": [
+    5,
+    5
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  },
+  {
+   "n": "roll3000",
+   "base": [
+    1561,
+    1046,
+    25716
+   ],
+   "new": [
+    1561,
+    1046,
+    25716
+   ],
+   "rounds": [
+    4,
+    4
+   ],
+   "fixed_point": [
+    true,
+    true
+   ],
+   "status": [
+    "reduced",
+    "reduced"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+Switch off (GPRS_PROBE unset or 0), build of this branch on the mac, against the stored hashes of the project branch:
+b240_default_base.jsonl against results/bench240/s1c_m1_mac/default/summary.json: 240 compared, 0 differ
+b240_primal_base.jsonl against results/bench240/s1c_m1_mac/primal/summary.json: 240 compared, 0 differ
+b240_default_base.jsonl against results/bench240/s1c_m1sw/release_all/summary.json: 240 compared, 0 differ
+l17_default_base.jsonl against results/stage1/host/s1c_m1sw/release_dev/summary.json: 15 compared, 0 differ
+l17_default_base.jsonl against results/stage1/host/s1c_m1sw/assert_status/summary.json: 2 compared, 0 differ

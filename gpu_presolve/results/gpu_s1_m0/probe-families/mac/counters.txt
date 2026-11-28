@@ -1,0 +1,824 @@
+== b240, default, all4 (errors 0)
+   alias_batches                                  436 on 240 instances; most: neos-3555904-turama 12, neos-5104907-jarama 8, neos-5093327-huahum 8
+   alias_cells                                1644282 on  87 instances; most: neos-5093327-huahum 352104, neos-5104907-jarama 266220, uccase12 123303
+   alias_cells_cancelled                        58140 on  29 instances; most: neos-5104907-jarama 53360, neos-5093327-huahum 2816, nu25-pr12 515
+   alias_cells_folded                           70759 on  43 instances; most: neos-5104907-jarama 54520, neos-2746589-doon 8288, neos-5093327-huahum 2816
+   alias_costs_folded                            5355 on  10 instances; most: rail02 3467, rail01 1570, neos-5093327-huahum 196
+   alias_maps                                  485819 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_maps_substituted                      485819 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_rows_out_of_order                     182415 on  65 instances; most: neos-3555904-turama 37230, rail02 19526, neos-950242 15192
+   alias_rows_rewritten                        643761 on  87 instances; most: neos-5104907-jarama 104029, supportcase10 85310, neos-3555904-turama 53928
+   alias_shifts_folded                           9187 on  27 instances; most: cryptanalysiskb128n5obj16 2447, cryptanalysiskb128n5obj14 2411, physiciansched6-2 1384
+   leaders_buckets                             361047 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_class_rows                          758823 on 116 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
+   leaders_classes                             361047 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_comparisons                         397789 on 116 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, savsched1 30819
+   leaders_comparisons_extra                       13 on   2 instances; most: icir97_tension 9, rocII-5-11 4
+   leaders_keeper_by_repair_not_leader           1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_not_leader                        4 on   1 instances; most: rocII-5-11 4
+   leaders_keeper_other_by_repair                1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_other_by_repair_rows           2493 on   2 instances; most: momentum1 2446, rocII-5-11 47
+   leaders_merge_classes                       315088 on 103 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, neos-5093327-huahum 24706
+   leaders_merge_crossings                          2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_merges                              351014 on 103 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, neos-5093327-huahum 24706
+   leaders_merges_cut                               2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_rounds                              361047 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_subtraction_losers                     445 on   3 instances; most: cryptanalysiskb128n5obj16 204, cryptanalysiskb128n5obj14 204, icir97_tension 37
+   leaders_subtractions                          8897 on  16 instances; most: highschool1-aigio 7344, brazil3 550, cryptanalysiskb128n5obj16 408
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   singleton_cost_cells                        174366 on  48 instances; most: supportcase7 21268, blp-ar98 15806, savsched1 13730
+   singleton_cost_cells_multi                    6028 on  10 instances; most: supportcase7 5314, highschool1-aigio 498, savsched1 170
+   singleton_cost_fold_differs                   1176 on   1 instances; most: supportcase7 1176
+   singleton_forcing_candidates                   117 on   3 instances; most: neos-2746589-doon 112, triptim1 4, neos-3656078-kumeu 1
+   singleton_hidden                              5629 on  11 instances; most: savsched1 4740, snp-02-004-104 762, sct2 67
+   singleton_row_units                        4123107 on 214 instances; most: neos-5114902-kasavu 944776, neos-5104907-jarama 426741, neos-5049753-cuanza 314112
+   singleton_steps_a                              600 on 240 instances; most: snp-02-004-104 38, neos-3555904-turama 12, neos-3656078-kumeu 11
+   singleton_steps_b                              600 on 240 instances; most: snp-02-004-104 38, neos-3555904-turama 12, neos-3656078-kumeu 11
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   tightening_deferred                         157107 on  56 instances; most: neos-2075418-temuka 119658, irish-electricity 8219, mushroom-best 8124
+   tightening_steps                              1290 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, all_batch (errors 0)
+   alias_batches                                  440 on 240 instances; most: neos-3555904-turama 12, neos-5104907-jarama 8, neos-5093327-huahum 8
+   alias_cells                                1644282 on  87 instances; most: neos-5093327-huahum 352104, neos-5104907-jarama 266220, uccase12 123303
+   alias_cells_cancelled                        58140 on  29 instances; most: neos-5104907-jarama 53360, neos-5093327-huahum 2816, nu25-pr12 515
+   alias_cells_folded                           70759 on  43 instances; most: neos-5104907-jarama 54520, neos-2746589-doon 8288, neos-5093327-huahum 2816
+   alias_costs_folded                            5355 on  10 instances; most: rail02 3467, rail01 1570, neos-5093327-huahum 196
+   alias_maps                                  485819 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_maps_substituted                      485819 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_rows_out_of_order                     182415 on  65 instances; most: neos-3555904-turama 37230, rail02 19526, neos-950242 15192
+   alias_rows_rewritten                        643761 on  87 instances; most: neos-5104907-jarama 104029, supportcase10 85310, neos-3555904-turama 53928
+   alias_shifts_folded                           9187 on  27 instances; most: cryptanalysiskb128n5obj16 2447, cryptanalysiskb128n5obj14 2411, physiciansched6-2 1384
+   leaders_buckets                             361047 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_class_rows                          758823 on 116 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
+   leaders_classes                             361047 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_comparisons                         397789 on 116 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, savsched1 30819
+   leaders_comparisons_extra                       13 on   2 instances; most: icir97_tension 9, rocII-5-11 4
+   leaders_keeper_by_repair_not_leader           1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_not_leader                        4 on   1 instances; most: rocII-5-11 4
+   leaders_keeper_other_by_repair                1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_other_by_repair_rows           2493 on   2 instances; most: momentum1 2446, rocII-5-11 47
+   leaders_merge_classes                       315088 on 103 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, neos-5093327-huahum 24706
+   leaders_merge_crossings                          2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_merges                              351014 on 103 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, neos-5093327-huahum 24706
+   leaders_merges_cut                               2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_rounds                              361047 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_subtraction_losers                     445 on   3 instances; most: cryptanalysiskb128n5obj16 204, cryptanalysiskb128n5obj14 204, icir97_tension 37
+   leaders_subtractions                          8897 on  16 instances; most: highschool1-aigio 7344, brazil3 550, cryptanalysiskb128n5obj16 408
+   limited_propagation                              2 on   1 instances; most: neos-1122047 2
+   propagation_batch_rounds                      2145 on 240 instances; most: unitcal_7 614, snp-02-004-104 124, lotsize 81
+   propagation_batch_visits                  16783280 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1741015, neos-5114902-kasavu 1259482
+   rows_batch_rounds                             2425 on 240 instances; most: unitcal_7 1014, irish-electricity 181, map16715-04 45
+   rows_batch_visits                         19760135 on 240 instances; most: neos-3402454-bohle 2900212, neos-5114902-kasavu 1944558, neos-3402294-bobin 1135900
+   singleton_cost_cells                        174366 on  48 instances; most: supportcase7 21268, blp-ar98 15806, savsched1 13730
+   singleton_cost_cells_multi                    6028 on  10 instances; most: supportcase7 5314, highschool1-aigio 498, savsched1 170
+   singleton_cost_fold_differs                   1176 on   1 instances; most: supportcase7 1176
+   singleton_forcing_candidates                   117 on   3 instances; most: neos-2746589-doon 112, triptim1 4, neos-3656078-kumeu 1
+   singleton_hidden                              5629 on  11 instances; most: savsched1 4740, snp-02-004-104 762, sct2 67
+   singleton_row_units                        4176813 on 214 instances; most: neos-5114902-kasavu 944776, neos-5104907-jarama 426741, neos-5049753-cuanza 314112
+   singleton_steps_a                              599 on 240 instances; most: snp-02-004-104 38, neos-3555904-turama 12, neos-3656078-kumeu 11
+   singleton_steps_b                              599 on 240 instances; most: snp-02-004-104 38, neos-3555904-turama 12, neos-3656078-kumeu 11
+   stopped_propagation                              1 on   1 instances; most: neos-1122047 1
+   tightening_deferred                         157107 on  56 instances; most: neos-2075418-temuka 119658, irish-electricity 8219, mushroom-best 8124
+   tightening_steps                              1290 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, base (errors 0)
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       433141 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                              1278 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, batch_rp (errors 0)
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                              2 on   1 instances; most: neos-1122047 2
+   neighbour_comparisons                       433141 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   propagation_batch_rounds                      2142 on 240 instances; most: unitcal_7 614, snp-02-004-104 124, lotsize 81
+   propagation_batch_visits                  16666294 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1741015, neos-5114902-kasavu 1259482
+   rows_batch_rounds                             2420 on 240 instances; most: unitcal_7 1014, irish-electricity 181, map16715-04 45
+   rows_batch_visits                         19643087 on 240 instances; most: neos-3402454-bohle 2900212, neos-5114902-kasavu 1944558, neos-3402294-bobin 1135900
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              1 on   1 instances; most: neos-1122047 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                              1280 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, p1_leaders (errors 0)
+   leaders_buckets                             361094 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_class_rows                          758924 on 116 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
+   leaders_classes                             361094 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_comparisons                         397846 on 116 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, savsched1 30819
+   leaders_comparisons_extra                       16 on   3 instances; most: icir97_tension 9, rocII-5-11 4, co-100 3
+   leaders_keeper_by_repair_not_leader           1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_not_leader                        7 on   2 instances; most: rocII-5-11 4, co-100 3
+   leaders_keeper_other_by_repair                1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_other_by_repair_rows           2493 on   2 instances; most: momentum1 2446, rocII-5-11 47
+   leaders_merge_classes                       315123 on 104 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, neos-5093327-huahum 24706
+   leaders_merge_crossings                          2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_merges                              351050 on 104 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, neos-5093327-huahum 24706
+   leaders_merges_cut                               2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_rounds                              361094 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_subtraction_losers                     445 on   3 instances; most: cryptanalysiskb128n5obj16 204, cryptanalysiskb128n5obj14 204, icir97_tension 37
+   leaders_subtractions                          8897 on  16 instances; most: highschool1-aigio 7344, brazil3 550, cryptanalysiskb128n5obj16 408
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                              1277 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, p1_leaders_rewrite (errors 0)
+   leaders_buckets                             361094 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_class_rows                          758924 on 116 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
+   leaders_classes                             361094 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_comparisons                         397846 on 116 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, savsched1 30819
+   leaders_comparisons_extra                       16 on   3 instances; most: icir97_tension 9, rocII-5-11 4, co-100 3
+   leaders_keeper_by_repair_not_leader           1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_not_leader                        7 on   2 instances; most: rocII-5-11 4, co-100 3
+   leaders_keeper_other_by_repair                1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_other_by_repair_rows           2493 on   2 instances; most: momentum1 2446, rocII-5-11 47
+   leaders_merge_classes                       315123 on 104 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, neos-5093327-huahum 24706
+   leaders_merge_crossings                          2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_merges                              351050 on 104 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, neos-5093327-huahum 24706
+   leaders_merges_cut                               2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_rounds                              361094 on 116 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_subtraction_losers                     445 on   3 instances; most: cryptanalysiskb128n5obj16 204, cryptanalysiskb128n5obj14 204, icir97_tension 37
+   leaders_subtractions                          8897 on  16 instances; most: highschool1-aigio 7344, brazil3 550, cryptanalysiskb128n5obj16 408
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                              1277 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, p2_alias (errors 0)
+   alias_batches                                  437 on 240 instances; most: neos-3555904-turama 12, neos-5104907-jarama 8, neos-5093327-huahum 8
+   alias_cells                                1644280 on  87 instances; most: neos-5093327-huahum 352104, neos-5104907-jarama 266220, uccase12 123303
+   alias_cells_cancelled                        58138 on  29 instances; most: neos-5104907-jarama 53360, neos-5093327-huahum 2816, nu25-pr12 515
+   alias_cells_folded                           70757 on  43 instances; most: neos-5104907-jarama 54520, neos-2746589-doon 8288, neos-5093327-huahum 2816
+   alias_costs_folded                            5355 on  10 instances; most: rail02 3467, rail01 1570, neos-5093327-huahum 196
+   alias_maps                                  485837 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_maps_substituted                      485837 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_rows_out_of_order                     182415 on  65 instances; most: neos-3555904-turama 37230, rail02 19526, neos-950242 15192
+   alias_rows_rewritten                        643759 on  87 instances; most: neos-5104907-jarama 104029, supportcase10 85310, neos-3555904-turama 53928
+   alias_shifts_folded                           9187 on  27 instances; most: cryptanalysiskb128n5obj16 2447, cryptanalysiskb128n5obj14 2411, physiciansched6-2 1384
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       433141 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                              1277 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, p2_alias_keeporder (errors 0)
+   alias_batches                                  437 on 240 instances; most: neos-3555904-turama 12, neos-5104907-jarama 8, neos-5093327-huahum 8
+   alias_cells                                1644280 on  87 instances; most: neos-5093327-huahum 352104, neos-5104907-jarama 266220, uccase12 123303
+   alias_cells_cancelled                        58138 on  29 instances; most: neos-5104907-jarama 53360, neos-5093327-huahum 2816, nu25-pr12 515
+   alias_cells_folded                           70757 on  43 instances; most: neos-5104907-jarama 54520, neos-2746589-doon 8288, neos-5093327-huahum 2816
+   alias_costs_folded                            5355 on  10 instances; most: rail02 3467, rail01 1570, neos-5093327-huahum 196
+   alias_maps                                  485837 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_maps_substituted                      485837 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_shifts_folded                           9187 on  27 instances; most: cryptanalysiskb128n5obj16 2447, cryptanalysiskb128n5obj14 2411, physiciansched6-2 1384
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       433141 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                              1277 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, p3_singleton (errors 0)
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       433141 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   singleton_cost_cells                        174366 on  48 instances; most: supportcase7 21268, blp-ar98 15806, savsched1 13730
+   singleton_cost_cells_multi                    6028 on  10 instances; most: supportcase7 5314, highschool1-aigio 498, savsched1 170
+   singleton_cost_fold_differs                   1176 on   1 instances; most: supportcase7 1176
+   singleton_forcing_candidates                   117 on   3 instances; most: neos-2746589-doon 112, triptim1 4, neos-3656078-kumeu 1
+   singleton_hidden                              5629 on  11 instances; most: savsched1 4740, snp-02-004-104 762, sct2 67
+   singleton_row_units                        4006775 on 213 instances; most: neos-5114902-kasavu 944776, neos-5104907-jarama 426741, neos-5049753-cuanza 314112
+   singleton_steps_a                              604 on 240 instances; most: snp-02-004-104 38, neos-3555904-turama 12, neos-3656078-kumeu 11
+   singleton_steps_b                              604 on 240 instances; most: snp-02-004-104 38, neos-3555904-turama 12, neos-3656078-kumeu 11
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                              1278 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, p4_tightening (errors 0)
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       433064 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   tightening_deferred                         157106 on  56 instances; most: neos-2075418-temuka 119658, irish-electricity 8219, mushroom-best 8124
+   tightening_steps                              1292 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, p4_tightening_rowbudget (errors 0)
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       433141 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_deferred                          37448 on  55 instances; most: irish-electricity 8219, mushroom-best 8124, lectsched-5-obj 6515
+   tightening_steps                              1292 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, p5_c4 (errors 0)
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                              2 on   1 instances; most: neos-1122047 2
+   neighbour_comparisons                       433064 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   propagation_batch_rounds                      2147 on 240 instances; most: unitcal_7 614, snp-02-004-104 124, lotsize 81
+   propagation_batch_visits                  16786207 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1741015, neos-5114902-kasavu 1259482
+   rows_batch_rounds                             2426 on 240 instances; most: unitcal_7 1014, irish-electricity 181, map16715-04 45
+   rows_batch_visits                         19763060 on 240 instances; most: neos-3402454-bohle 2900212, neos-5114902-kasavu 1944558, neos-3402294-bobin 1135900
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              1 on   1 instances; most: neos-1122047 1
+   tightening_deferred                         157106 on  56 instances; most: neos-2075418-temuka 119658, irish-electricity 8219, mushroom-best 8124
+   tightening_steps                              1292 on 240 instances; most: unitcal_7 343, map16715-04 44, map10 44
+== b240, default, p5_fused (errors 0)
+   fused_budgets                                 3535 on 240 instances; most: unitcal_7 568, map16715-04 177, map10 177
+   fused_cascades                                 711 on 240 instances; most: neos-3555904-turama 13, neos-5093327-huahum 11, neos-1122047 11
+   fused_family_steps                           10447 on 240 instances; most: unitcal_7 3901, irish-electricity 671, snp-02-004-104 425
+   fused_most_waves                              2466 on 240 instances; most: unitcal_7 1006, irish-electricity 173, snp-02-004-104 105
+   fused_waves                                   3243 on 240 instances; most: unitcal_7 1116, irish-electricity 192, snp-02-004-104 137
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                             51 on   1 instances; most: neos-1122047 51
+   neighbour_comparisons                       435275 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   propagation_batch_changed_source            438326 on  73 instances; most: neos-787933 63708, radiationm40-10-02 59323, lectsched-5-obj 41452
+   propagation_batch_visits                  17789199 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1740306, neos-5114902-kasavu 1259482
+   rows_batch_visits                         21590331 on 240 instances; most: neos-3402454-bohle 2900212, neos-5114902-kasavu 1944558, neos-1122047 1803783
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_row_rules                                5 on   1 instances; most: neos-1122047 5
+   stopped_tightening                              15 on  12 instances; most: square47 2, square41 2, neos-1122047 2
+   tightening_deferred                         157268 on  57 instances; most: neos-2075418-temuka 119658, irish-electricity 8584, mushroom-best 8124
+   tightening_steps                              2971 on 240 instances; most: unitcal_7 1114, irish-electricity 192, snp-02-004-104 137
+== b240, default, p5_fused_wide (errors 0)
+   fused_budgets                                 3494 on 240 instances; most: unitcal_7 568, map16715-04 177, map10 177
+   fused_cascades                                 699 on 240 instances; most: neos-3555904-turama 13, neos-5093327-huahum 11, neos-5104907-jarama 10
+   fused_family_steps                           10481 on 240 instances; most: unitcal_7 3901, irish-electricity 671, snp-02-004-104 425
+   fused_most_waves                              2533 on 240 instances; most: unitcal_7 1006, irish-electricity 173, snp-02-004-104 105
+   fused_waves                                   3256 on 240 instances; most: unitcal_7 1116, irish-electricity 192, snp-02-004-104 137
+   limited_parallel_rows                            4 on   3 instances; most: icir97_tension 2, comp21-2idx 1, co-100 1
+   limited_propagation                             51 on   1 instances; most: neos-1122047 51
+   neighbour_comparisons                       433025 on 116 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   propagation_batch_changed_source            438326 on  73 instances; most: neos-787933 63708, radiationm40-10-02 59323, lectsched-5-obj 41452
+   propagation_batch_visits                  17789356 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1740306, neos-5114902-kasavu 1259482
+   rows_batch_visits                         21592740 on 240 instances; most: neos-3402454-bohle 2900212, neos-5114902-kasavu 1944558, neos-1122047 1803783
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   tightening_deferred                         157268 on  57 instances; most: neos-2075418-temuka 119658, irish-electricity 8584, mushroom-best 8124
+   tightening_steps                              2981 on 240 instances; most: unitcal_7 1114, irish-electricity 192, snp-02-004-104 137
+== b240, primal, all4 (errors 0)
+   alias_batches                                  409 on 240 instances; most: neos-3555904-turama 12, neos-5104907-jarama 8, neos-5093327-huahum 8
+   alias_cells                                1645094 on  87 instances; most: neos-5093327-huahum 352104, neos-5104907-jarama 266220, uccase12 123303
+   alias_cells_cancelled                        58140 on  29 instances; most: neos-5104907-jarama 53360, neos-5093327-huahum 2816, nu25-pr12 515
+   alias_cells_folded                           70759 on  43 instances; most: neos-5104907-jarama 54520, neos-2746589-doon 8288, neos-5093327-huahum 2816
+   alias_costs_folded                            5355 on  10 instances; most: rail02 3467, rail01 1570, neos-5093327-huahum 196
+   alias_maps                                  485805 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_maps_substituted                      485805 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_rows_out_of_order                     182426 on  65 instances; most: neos-3555904-turama 37230, rail02 19526, neos-950242 15192
+   alias_rows_rewritten                        644567 on  87 instances; most: neos-5104907-jarama 104029, supportcase10 86035, neos-3555904-turama 53928
+   alias_shifts_folded                           9187 on  27 instances; most: cryptanalysiskb128n5obj16 2447, cryptanalysiskb128n5obj14 2411, physiciansched6-2 1384
+   leaders_buckets                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_class_rows                          760559 on 115 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
+   leaders_classes                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_comparisons                         398819 on 115 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, savsched1 30819
+   leaders_comparisons_extra                       13 on   2 instances; most: icir97_tension 9, rocII-5-11 4
+   leaders_keeper_by_repair_not_leader           1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_not_leader                        4 on   1 instances; most: rocII-5-11 4
+   leaders_keeper_other_by_repair                1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_other_by_repair_rows           2493 on   2 instances; most: momentum1 2446, rocII-5-11 47
+   leaders_merge_classes                       315909 on 102 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, neos-5093327-huahum 24706
+   leaders_merge_crossings                          2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_merges                              352084 on 102 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, neos-5093327-huahum 24706
+   leaders_merges_cut                               2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_rounds                              361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_subtraction_losers                     447 on   3 instances; most: cryptanalysiskb128n5obj16 204, cryptanalysiskb128n5obj14 204, icir97_tension 39
+   leaders_subtractions                          8907 on  16 instances; most: highschool1-aigio 7344, brazil3 550, cryptanalysiskb128n5obj16 408
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   singleton_cost_cells                        164838 on  33 instances; most: supportcase7 21268, blp-ar98 15806, savsched1 13714
+   singleton_cost_cells_multi                    5821 on   3 instances; most: supportcase7 5314, highschool1-aigio 498, snp-02-004-104 9
+   singleton_cost_fold_differs                   1176 on   1 instances; most: supportcase7 1176
+   singleton_hidden                              5554 on   8 instances; most: savsched1 4740, snp-02-004-104 757, highschool1-aigio 41
+   singleton_row_units                        4142693 on 214 instances; most: neos-5114902-kasavu 944776, neos-5104907-jarama 427833, neos-5049753-cuanza 314112
+   singleton_steps_a                              534 on 240 instances; most: snp-02-004-104 35, neos-3555904-turama 12, neos-3656078-kumeu 10
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   tightening_deferred                         157192 on  52 instances; most: neos-2075418-temuka 119658, irish-electricity 8219, mushroom-best 8124
+   tightening_steps                               698 on 240 instances; most: neos-3656078-kumeu 14, beasleyC3 14, snp-02-004-104 13
+== b240, primal, all_batch (errors 0)
+   alias_batches                                  412 on 240 instances; most: neos-3555904-turama 12, neos-5104907-jarama 8, neos-5093327-huahum 8
+   alias_cells                                1645094 on  87 instances; most: neos-5093327-huahum 352104, neos-5104907-jarama 266220, uccase12 123303
+   alias_cells_cancelled                        58140 on  29 instances; most: neos-5104907-jarama 53360, neos-5093327-huahum 2816, nu25-pr12 515
+   alias_cells_folded                           70759 on  43 instances; most: neos-5104907-jarama 54520, neos-2746589-doon 8288, neos-5093327-huahum 2816
+   alias_costs_folded                            5355 on  10 instances; most: rail02 3467, rail01 1570, neos-5093327-huahum 196
+   alias_maps                                  485805 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_maps_substituted                      485805 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_rows_out_of_order                     182426 on  65 instances; most: neos-3555904-turama 37230, rail02 19526, neos-950242 15192
+   alias_rows_rewritten                        644567 on  87 instances; most: neos-5104907-jarama 104029, supportcase10 86035, neos-3555904-turama 53928
+   alias_shifts_folded                           9187 on  27 instances; most: cryptanalysiskb128n5obj16 2447, cryptanalysiskb128n5obj14 2411, physiciansched6-2 1384
+   leaders_buckets                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_class_rows                          760559 on 115 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
+   leaders_classes                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_comparisons                         398819 on 115 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, savsched1 30819
+   leaders_comparisons_extra                       13 on   2 instances; most: icir97_tension 9, rocII-5-11 4
+   leaders_keeper_by_repair_not_leader           1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_not_leader                        4 on   1 instances; most: rocII-5-11 4
+   leaders_keeper_other_by_repair                1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_other_by_repair_rows           2493 on   2 instances; most: momentum1 2446, rocII-5-11 47
+   leaders_merge_classes                       315909 on 102 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, neos-5093327-huahum 24706
+   leaders_merge_crossings                          2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_merges                              352084 on 102 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, neos-5093327-huahum 24706
+   leaders_merges_cut                               2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_rounds                              361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_subtraction_losers                     447 on   3 instances; most: cryptanalysiskb128n5obj16 204, cryptanalysiskb128n5obj14 204, icir97_tension 39
+   leaders_subtractions                          8907 on  16 instances; most: highschool1-aigio 7344, brazil3 550, cryptanalysiskb128n5obj16 408
+   limited_propagation                              2 on   1 instances; most: neos-1122047 2
+   propagation_batch_rounds                      1490 on 240 instances; most: unitcal_7 175, snp-02-004-104 124, lotsize 81
+   propagation_batch_visits                  16879888 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1845218, neos-5114902-kasavu 1259482
+   rows_batch_rounds                             1197 on 240 instances; most: irish-electricity 180, snp-02-004-104 33, supportcase12 29
+   rows_batch_visits                         19041250 on 240 instances; most: neos-3402454-bohle 2897968, neos-5114902-kasavu 1944558, neos-5104907-jarama 1050305
+   singleton_cost_cells                        164838 on  33 instances; most: supportcase7 21268, blp-ar98 15806, savsched1 13714
+   singleton_cost_cells_multi                    5821 on   3 instances; most: supportcase7 5314, highschool1-aigio 498, snp-02-004-104 9
+   singleton_cost_fold_differs                   1176 on   1 instances; most: supportcase7 1176
+   singleton_hidden                              5554 on   8 instances; most: savsched1 4740, snp-02-004-104 757, highschool1-aigio 41
+   singleton_row_units                        4198978 on 214 instances; most: neos-5114902-kasavu 944776, neos-5104907-jarama 427833, neos-5049753-cuanza 314112
+   singleton_steps_a                              533 on 240 instances; most: snp-02-004-104 35, neos-3555904-turama 12, neos-3656078-kumeu 10
+   stopped_propagation                              1 on   1 instances; most: neos-1122047 1
+   tightening_deferred                         157192 on  52 instances; most: neos-2075418-temuka 119658, irish-electricity 8219, mushroom-best 8124
+   tightening_steps                               697 on 240 instances; most: neos-3656078-kumeu 14, beasleyC3 14, snp-02-004-104 13
+== b240, primal, base (errors 0)
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       434381 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                               688 on 240 instances; most: beasleyC3 14, snp-02-004-104 13, neos-3656078-kumeu 13
+== b240, primal, batch_rp (errors 0)
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                              2 on   1 instances; most: neos-1122047 2
+   neighbour_comparisons                       434381 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   propagation_batch_rounds                      1489 on 240 instances; most: unitcal_7 175, snp-02-004-104 124, lotsize 81
+   propagation_batch_visits                  16762839 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1845218, neos-5114902-kasavu 1259482
+   rows_batch_rounds                             1194 on 240 instances; most: irish-electricity 180, snp-02-004-104 33, supportcase12 29
+   rows_batch_visits                         18924186 on 240 instances; most: neos-3402454-bohle 2897968, neos-5114902-kasavu 1944558, neos-5104907-jarama 1050305
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              1 on   1 instances; most: neos-1122047 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                               689 on 240 instances; most: beasleyC3 14, snp-02-004-104 13, neos-3656078-kumeu 13
+== b240, primal, p1_leaders (errors 0)
+   leaders_buckets                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_class_rows                          760559 on 115 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
+   leaders_classes                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_comparisons                         398819 on 115 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, savsched1 30819
+   leaders_comparisons_extra                       13 on   2 instances; most: icir97_tension 9, rocII-5-11 4
+   leaders_keeper_by_repair_not_leader           1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_not_leader                        4 on   1 instances; most: rocII-5-11 4
+   leaders_keeper_other_by_repair                1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_other_by_repair_rows           2493 on   2 instances; most: momentum1 2446, rocII-5-11 47
+   leaders_merge_classes                       315909 on 102 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, neos-5093327-huahum 24706
+   leaders_merge_crossings                          2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_merges                              352084 on 102 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, neos-5093327-huahum 24706
+   leaders_merges_cut                               2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_rounds                              361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_subtraction_losers                     447 on   3 instances; most: cryptanalysiskb128n5obj16 204, cryptanalysiskb128n5obj14 204, icir97_tension 39
+   leaders_subtractions                          8907 on  16 instances; most: highschool1-aigio 7344, brazil3 550, cryptanalysiskb128n5obj16 408
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                               688 on 240 instances; most: beasleyC3 14, snp-02-004-104 13, neos-3656078-kumeu 13
+== b240, primal, p1_leaders_rewrite (errors 0)
+   leaders_buckets                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_class_rows                          760559 on 115 instances; most: rd-rplusc-21 118842, neos-3555904-turama 95123, savsched1 61638
+   leaders_classes                             361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_comparisons                         398819 on 115 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, savsched1 30819
+   leaders_comparisons_extra                       13 on   2 instances; most: icir97_tension 9, rocII-5-11 4
+   leaders_keeper_by_repair_not_leader           1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_not_leader                        4 on   1 instances; most: rocII-5-11 4
+   leaders_keeper_other_by_repair                1235 on   2 instances; most: momentum1 1223, rocII-5-11 12
+   leaders_keeper_other_by_repair_rows           2493 on   2 instances; most: momentum1 2446, rocII-5-11 47
+   leaders_merge_classes                       315909 on 102 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, neos-5093327-huahum 24706
+   leaders_merge_crossings                          2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_merges                              352084 on 102 instances; most: rd-rplusc-21 71301, neos-3555904-turama 51531, neos-5093327-huahum 24706
+   leaders_merges_cut                               2 on   2 instances; most: rocII-5-11 1, lectsched-5-obj 1
+   leaders_rounds                              361753 on 115 instances; most: rd-rplusc-21 47541, neos-3555904-turama 43592, savsched1 30819
+   leaders_subtraction_losers                     447 on   3 instances; most: cryptanalysiskb128n5obj16 204, cryptanalysiskb128n5obj14 204, icir97_tension 39
+   leaders_subtractions                          8907 on  16 instances; most: highschool1-aigio 7344, brazil3 550, cryptanalysiskb128n5obj16 408
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                               688 on 240 instances; most: beasleyC3 14, snp-02-004-104 13, neos-3656078-kumeu 13
+== b240, primal, p2_alias (errors 0)
+   alias_batches                                  408 on 240 instances; most: neos-3555904-turama 12, neos-5104907-jarama 8, neos-5093327-huahum 8
+   alias_cells                                1645092 on  87 instances; most: neos-5093327-huahum 352104, neos-5104907-jarama 266220, uccase12 123303
+   alias_cells_cancelled                        58138 on  29 instances; most: neos-5104907-jarama 53360, neos-5093327-huahum 2816, nu25-pr12 515
+   alias_cells_folded                           70757 on  43 instances; most: neos-5104907-jarama 54520, neos-2746589-doon 8288, neos-5093327-huahum 2816
+   alias_costs_folded                            5355 on  10 instances; most: rail02 3467, rail01 1570, neos-5093327-huahum 196
+   alias_maps                                  485821 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_maps_substituted                      485821 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_rows_out_of_order                     182426 on  65 instances; most: neos-3555904-turama 37230, rail02 19526, neos-950242 15192
+   alias_rows_rewritten                        644565 on  87 instances; most: neos-5104907-jarama 104029, supportcase10 86035, neos-3555904-turama 53928
+   alias_shifts_folded                           9187 on  27 instances; most: cryptanalysiskb128n5obj16 2447, cryptanalysiskb128n5obj14 2411, physiciansched6-2 1384
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       434381 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                               687 on 240 instances; most: beasleyC3 14, snp-02-004-104 13, neos-3656078-kumeu 13
+== b240, primal, p2_alias_keeporder (errors 0)
+   alias_batches                                  408 on 240 instances; most: neos-3555904-turama 12, neos-5104907-jarama 8, neos-5093327-huahum 8
+   alias_cells                                1645092 on  87 instances; most: neos-5093327-huahum 352104, neos-5104907-jarama 266220, uccase12 123303
+   alias_cells_cancelled                        58138 on  29 instances; most: neos-5104907-jarama 53360, neos-5093327-huahum 2816, nu25-pr12 515
+   alias_cells_folded                           70757 on  43 instances; most: neos-5104907-jarama 54520, neos-2746589-doon 8288, neos-5093327-huahum 2816
+   alias_costs_folded                            5355 on  10 instances; most: rail02 3467, rail01 1570, neos-5093327-huahum 196
+   alias_maps                                  485821 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_maps_substituted                      485821 on  95 instances; most: radiationm40-10-02 110137, neos-5104907-jarama 53360, rail02 39088
+   alias_shifts_folded                           9187 on  27 instances; most: cryptanalysiskb128n5obj16 2447, cryptanalysiskb128n5obj14 2411, physiciansched6-2 1384
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       434381 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                               687 on 240 instances; most: beasleyC3 14, snp-02-004-104 13, neos-3656078-kumeu 13
+== b240, primal, p3_singleton (errors 0)
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       434381 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   singleton_cost_cells                        164838 on  33 instances; most: supportcase7 21268, blp-ar98 15806, savsched1 13714
+   singleton_cost_cells_multi                    5821 on   3 instances; most: supportcase7 5314, highschool1-aigio 498, snp-02-004-104 9
+   singleton_cost_fold_differs                   1176 on   1 instances; most: supportcase7 1176
+   singleton_hidden                              5554 on   8 instances; most: savsched1 4740, snp-02-004-104 757, highschool1-aigio 41
+   singleton_row_units                        4025340 on 213 instances; most: neos-5114902-kasavu 944776, neos-5104907-jarama 427833, neos-5049753-cuanza 314112
+   singleton_steps_a                              535 on 240 instances; most: snp-02-004-104 35, neos-3555904-turama 12, neos-3656078-kumeu 10
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_steps                               688 on 240 instances; most: beasleyC3 14, snp-02-004-104 13, neos-3656078-kumeu 13
+== b240, primal, p4_tightening (errors 0)
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       434381 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   tightening_deferred                         157191 on  52 instances; most: neos-2075418-temuka 119658, irish-electricity 8219, mushroom-best 8124
+   tightening_steps                               699 on 240 instances; most: neos-3656078-kumeu 14, beasleyC3 14, snp-02-004-104 13
+== b240, primal, p4_tightening_rowbudget (errors 0)
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                              1 on   1 instances; most: neos-1122047 1
+   neighbour_comparisons                       434381 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              2 on   2 instances; most: square47 1, square41 1
+   stopped_tightening                              16 on  15 instances; most: neos-5052403-cygnet 2, wachplan 1, triptim1 1
+   tightening_deferred                          37533 on  51 instances; most: irish-electricity 8219, mushroom-best 8124, lectsched-5-obj 6653
+   tightening_steps                               702 on 240 instances; most: neos-3656078-kumeu 14, beasleyC3 14, snp-02-004-104 13
+== b240, primal, p5_c4 (errors 0)
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                              2 on   1 instances; most: neos-1122047 2
+   neighbour_comparisons                       434381 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   propagation_batch_rounds                      1491 on 240 instances; most: unitcal_7 175, snp-02-004-104 124, lotsize 81
+   propagation_batch_visits                  16882752 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1845218, neos-5114902-kasavu 1259482
+   rows_batch_rounds                             1198 on 240 instances; most: irish-electricity 180, snp-02-004-104 33, supportcase12 29
+   rows_batch_visits                         19044113 on 240 instances; most: neos-3402454-bohle 2897968, neos-5114902-kasavu 1944558, neos-5104907-jarama 1050305
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_propagation                              1 on   1 instances; most: neos-1122047 1
+   tightening_deferred                         157191 on  52 instances; most: neos-2075418-temuka 119658, irish-electricity 8219, mushroom-best 8124
+   tightening_steps                               698 on 240 instances; most: neos-3656078-kumeu 14, beasleyC3 14, snp-02-004-104 13
+== b240, primal, p5_fused (errors 0)
+   fused_budgets                                 1563 on 240 instances; most: neos-3555904-turama 36, neos-1122047 36, neos-5093327-huahum 27
+   fused_cascades                                 693 on 240 instances; most: neos-3555904-turama 13, neos-1122047 13, neos-5093327-huahum 11
+   fused_family_steps                            5515 on 240 instances; most: irish-electricity 576, unitcal_7 531, snp-02-004-104 411
+   fused_most_waves                              1316 on 240 instances; most: irish-electricity 173, unitcal_7 170, snp-02-004-104 105
+   fused_waves                                   1844 on 240 instances; most: irish-electricity 192, unitcal_7 177, snp-02-004-104 137
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                             60 on   1 instances; most: neos-1122047 60
+   neighbour_comparisons                       436535 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   propagation_batch_changed_source            337269 on  68 instances; most: radiationm40-10-02 53817, lectsched-5-obj 41874, s100 20320
+   propagation_batch_visits                  17879091 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1845218, neos-5114902-kasavu 1259482
+   rows_batch_visits                         20980018 on 240 instances; most: neos-3402454-bohle 2897968, neos-5114902-kasavu 1944558, neos-1122047 1914492
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   stopped_row_rules                                4 on   1 instances; most: neos-1122047 4
+   stopped_tightening                              19 on  12 instances; most: neos-1122047 6, square47 2, square41 2
+   tightening_deferred                         157418 on  53 instances; most: neos-2075418-temuka 119658, irish-electricity 8584, mushroom-best 8124
+   tightening_steps                              1843 on 240 instances; most: irish-electricity 192, unitcal_7 177, snp-02-004-104 137
+== b240, primal, p5_fused_wide (errors 0)
+   fused_budgets                                 1512 on 240 instances; most: neos-3555904-turama 36, neos-5093327-huahum 27, neos-5104907-jarama 24
+   fused_cascades                                 678 on 240 instances; most: neos-3555904-turama 13, neos-5093327-huahum 11, neos-5104907-jarama 10
+   fused_family_steps                            5539 on 240 instances; most: irish-electricity 576, unitcal_7 531, snp-02-004-104 411
+   fused_most_waves                              1387 on 240 instances; most: irish-electricity 173, unitcal_7 170, snp-02-004-104 105
+   fused_waves                                   1852 on 240 instances; most: irish-electricity 192, unitcal_7 177, snp-02-004-104 137
+   limited_parallel_rows                            5 on   4 instances; most: lectsched-5-obj 2, icir97_tension 1, comp21-2idx 1
+   limited_propagation                             60 on   1 instances; most: neos-1122047 60
+   neighbour_comparisons                       434342 on 115 instances; most: rd-rplusc-21 71301, savsched1 61638, neos-3555904-turama 51531
+   propagation_batch_changed_source            337269 on  68 instances; most: radiationm40-10-02 53817, lectsched-5-obj 41874, s100 20320
+   propagation_batch_visits                  17879179 on 240 instances; most: neos-3402454-bohle 2897968, neos-1122047 1845218, neos-5114902-kasavu 1259482
+   rows_batch_visits                         20982319 on 240 instances; most: neos-3402454-bohle 2897968, neos-5114902-kasavu 1944558, neos-1122047 1914492
+   stopped_doubleton                                2 on   2 instances; most: traininstance6 1, traininstance2 1
+   tightening_deferred                         157418 on  53 instances; most: neos-2075418-temuka 119658, irish-electricity 8584, mushroom-best 8124
+   tightening_steps                              1851 on 240 instances; most: irish-electricity 192, unitcal_7 177, snp-02-004-104 137
+== l17, default, all4 (errors 0)
+   alias_batches                                   36 on  17 instances; most: unitcal_7 5, neos-4306827-ravan 4, rd-rplusc-21 3
+   alias_cells                                 102509 on   9 instances; most: uccase9 71542, radiationm18-12-05 22231, neos-4306827-ravan 6963
+   alias_cells_cancelled                            7 on   3 instances; most: neos-4306827-ravan 4, piperout-d27 2, rd-rplusc-21 1
+   alias_cells_folded                              59 on   4 instances; most: istanbul-no-cutoff 50, neos-4306827-ravan 6, piperout-d27 2
+   alias_maps                                   46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_maps_substituted                       46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_rows_out_of_order                       3837 on   9 instances; most: uccase9 1739, radiationm18-12-05 1167, piperout-d27 440
+   alias_rows_rewritten                         27637 on   9 instances; most: radiationm18-12-05 9876, uccase9 9438, neos-4306827-ravan 6702
+   alias_shifts_folded                             52 on   2 instances; most: radiationm18-12-05 42, neos-4306827-ravan 10
+   leaders_buckets                              67613 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_class_rows                          159023 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20720, unitcal_7 5698
+   leaders_classes                              67613 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_comparisons                          91410 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10362, unitcal_7 2849
+   leaders_merge_classes                        66949 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10268, unitcal_7 2849
+   leaders_merges                               90737 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10272, unitcal_7 2849
+   leaders_rounds                               67613 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_subtractions                           564 on   2 instances; most: brazil3 550, piperout-d27 14
+   singleton_cost_cells                         11315 on   5 instances; most: triptim1 10903, brazil3 360, piperout-d27 42
+   singleton_forcing_candidates                     4 on   1 instances; most: triptim1 4
+   singleton_row_units                         909821 on  16 instances; most: neos-5116085-kenana 677544, rd-rplusc-21 104761, unitcal_7 41708
+   singleton_steps_a                               46 on  17 instances; most: unitcal_7 6, brazil3 5, uccase9 4
+   singleton_steps_b                               46 on  17 instances; most: unitcal_7 6, brazil3 5, uccase9 4
+   tightening_deferred                           4569 on   4 instances; most: bnatt500 4558, neos-4306827-ravan 8, radiationm18-12-05 2
+   tightening_steps                               422 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 14, var-smallemery-m6j6 11
+== l17, default, all_batch (errors 0)
+   alias_batches                                   36 on  17 instances; most: unitcal_7 5, neos-4306827-ravan 4, rd-rplusc-21 3
+   alias_cells                                 102509 on   9 instances; most: uccase9 71542, radiationm18-12-05 22231, neos-4306827-ravan 6963
+   alias_cells_cancelled                            7 on   3 instances; most: neos-4306827-ravan 4, piperout-d27 2, rd-rplusc-21 1
+   alias_cells_folded                              59 on   4 instances; most: istanbul-no-cutoff 50, neos-4306827-ravan 6, piperout-d27 2
+   alias_maps                                   46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_maps_substituted                       46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_rows_out_of_order                       3837 on   9 instances; most: uccase9 1739, radiationm18-12-05 1167, piperout-d27 440
+   alias_rows_rewritten                         27637 on   9 instances; most: radiationm18-12-05 9876, uccase9 9438, neos-4306827-ravan 6702
+   alias_shifts_folded                             52 on   2 instances; most: radiationm18-12-05 42, neos-4306827-ravan 10
+   leaders_buckets                              67613 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_class_rows                          159023 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20720, unitcal_7 5698
+   leaders_classes                              67613 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_comparisons                          91410 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10362, unitcal_7 2849
+   leaders_merge_classes                        66949 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10268, unitcal_7 2849
+   leaders_merges                               90737 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10272, unitcal_7 2849
+   leaders_rounds                               67613 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_subtractions                           564 on   2 instances; most: brazil3 550, piperout-d27 14
+   propagation_batch_rounds                       722 on  17 instances; most: unitcal_7 614, triptim1 15, radiationm18-12-05 14
+   propagation_batch_visits                   1969779 on  17 instances; most: neos-5116085-kenana 904778, rd-rplusc-21 276980, neos-4306827-ravan 276897
+   rows_batch_rounds                             1122 on  17 instances; most: unitcal_7 1014, neos-4306827-ravan 13, var-smallemery-m6j6 11
+   rows_batch_visits                          2584812 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 336918, rd-rplusc-21 279697
+   singleton_cost_cells                         11315 on   5 instances; most: triptim1 10903, brazil3 360, piperout-d27 42
+   singleton_forcing_candidates                     4 on   1 instances; most: triptim1 4
+   singleton_row_units                         909821 on  16 instances; most: neos-5116085-kenana 677544, rd-rplusc-21 104761, unitcal_7 41708
+   singleton_steps_a                               46 on  17 instances; most: unitcal_7 6, brazil3 5, uccase9 4
+   singleton_steps_b                               46 on  17 instances; most: unitcal_7 6, brazil3 5, uccase9 4
+   tightening_deferred                           4569 on   4 instances; most: bnatt500 4558, neos-4306827-ravan 8, radiationm18-12-05 2
+   tightening_steps                               422 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 14, var-smallemery-m6j6 11
+== l17, default, base (errors 0)
+   neighbour_comparisons                        91523 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                               419 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 13, var-smallemery-m6j6 11
+== l17, default, batch_rp (errors 0)
+   neighbour_comparisons                        91523 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   propagation_batch_rounds                       721 on  17 instances; most: unitcal_7 614, triptim1 15, radiationm18-12-05 14
+   propagation_batch_visits                   1969779 on  17 instances; most: neos-5116085-kenana 904778, rd-rplusc-21 276980, neos-4306827-ravan 276897
+   rows_batch_rounds                             1120 on  17 instances; most: unitcal_7 1014, neos-4306827-ravan 13, var-smallemery-m6j6 11
+   rows_batch_visits                          2584768 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 336918, rd-rplusc-21 279697
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                               419 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 13, var-smallemery-m6j6 11
+== l17, default, p1_leaders (errors 0)
+   leaders_buckets                              67633 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_class_rows                          159063 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20720, unitcal_7 5698
+   leaders_classes                              67633 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_comparisons                          91430 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10362, unitcal_7 2849
+   leaders_merge_classes                        66969 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10268, unitcal_7 2849
+   leaders_merges                               90757 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10272, unitcal_7 2849
+   leaders_rounds                               67633 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_subtractions                           564 on   2 instances; most: brazil3 550, piperout-d27 14
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                               419 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 13, var-smallemery-m6j6 11
+== l17, default, p1_leaders_rewrite (errors 0)
+   leaders_buckets                              67633 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_class_rows                          159063 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20720, unitcal_7 5698
+   leaders_classes                              67633 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_comparisons                          91430 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10362, unitcal_7 2849
+   leaders_merge_classes                        66969 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10268, unitcal_7 2849
+   leaders_merges                               90757 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10272, unitcal_7 2849
+   leaders_rounds                               67633 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10358, unitcal_7 2849
+   leaders_subtractions                           564 on   2 instances; most: brazil3 550, piperout-d27 14
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                               419 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 13, var-smallemery-m6j6 11
+== l17, default, p2_alias (errors 0)
+   alias_batches                                   36 on  17 instances; most: unitcal_7 5, neos-4306827-ravan 4, rd-rplusc-21 3
+   alias_cells                                 102509 on   9 instances; most: uccase9 71542, radiationm18-12-05 22231, neos-4306827-ravan 6963
+   alias_cells_cancelled                            7 on   3 instances; most: neos-4306827-ravan 4, piperout-d27 2, rd-rplusc-21 1
+   alias_cells_folded                              59 on   4 instances; most: istanbul-no-cutoff 50, neos-4306827-ravan 6, piperout-d27 2
+   alias_maps                                   46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_maps_substituted                       46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_rows_out_of_order                       3837 on   9 instances; most: uccase9 1739, radiationm18-12-05 1167, piperout-d27 440
+   alias_rows_rewritten                         27637 on   9 instances; most: radiationm18-12-05 9876, uccase9 9438, neos-4306827-ravan 6702
+   alias_shifts_folded                             52 on   2 instances; most: radiationm18-12-05 42, neos-4306827-ravan 10
+   neighbour_comparisons                        91523 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                               419 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 13, var-smallemery-m6j6 11
+== l17, default, p2_alias_keeporder (errors 0)
+   alias_batches                                   36 on  17 instances; most: unitcal_7 5, neos-4306827-ravan 4, rd-rplusc-21 3
+   alias_cells                                 102509 on   9 instances; most: uccase9 71542, radiationm18-12-05 22231, neos-4306827-ravan 6963
+   alias_cells_cancelled                            7 on   3 instances; most: neos-4306827-ravan 4, piperout-d27 2, rd-rplusc-21 1
+   alias_cells_folded                              59 on   4 instances; most: istanbul-no-cutoff 50, neos-4306827-ravan 6, piperout-d27 2
+   alias_maps                                   46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_maps_substituted                       46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_shifts_folded                             52 on   2 instances; most: radiationm18-12-05 42, neos-4306827-ravan 10
+   neighbour_comparisons                        91523 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                               419 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 13, var-smallemery-m6j6 11
+== l17, default, p3_singleton (errors 0)
+   neighbour_comparisons                        91523 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   singleton_cost_cells                         11315 on   5 instances; most: triptim1 10903, brazil3 360, piperout-d27 42
+   singleton_forcing_candidates                     4 on   1 instances; most: triptim1 4
+   singleton_row_units                         910503 on  16 instances; most: neos-5116085-kenana 677544, rd-rplusc-21 104761, unitcal_7 41708
+   singleton_steps_a                               47 on  17 instances; most: unitcal_7 6, brazil3 5, uccase9 4
+   singleton_steps_b                               47 on  17 instances; most: unitcal_7 6, brazil3 5, uccase9 4
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                               419 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 13, var-smallemery-m6j6 11
+== l17, default, p4_tightening (errors 0)
+   neighbour_comparisons                        91503 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   tightening_deferred                           4569 on   4 instances; most: bnatt500 4558, neos-4306827-ravan 8, radiationm18-12-05 2
+   tightening_steps                               422 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 14, var-smallemery-m6j6 11
+== l17, default, p4_tightening_rowbudget (errors 0)
+   neighbour_comparisons                        91523 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_deferred                           4569 on   4 instances; most: bnatt500 4558, neos-4306827-ravan 8, radiationm18-12-05 2
+   tightening_steps                               421 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 14, var-smallemery-m6j6 11
+== l17, default, p5_c4 (errors 0)
+   neighbour_comparisons                        91503 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   propagation_batch_rounds                       722 on  17 instances; most: unitcal_7 614, triptim1 15, radiationm18-12-05 14
+   propagation_batch_visits                   1969779 on  17 instances; most: neos-5116085-kenana 904778, rd-rplusc-21 276980, neos-4306827-ravan 276897
+   rows_batch_rounds                             1122 on  17 instances; most: unitcal_7 1014, neos-4306827-ravan 13, var-smallemery-m6j6 11
+   rows_batch_visits                          2584812 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 336918, rd-rplusc-21 279697
+   tightening_deferred                           4569 on   4 instances; most: bnatt500 4558, neos-4306827-ravan 8, radiationm18-12-05 2
+   tightening_steps                               422 on  17 instances; most: unitcal_7 343, neos-4306827-ravan 14, var-smallemery-m6j6 11
+== l17, default, p5_fused (errors 0)
+   fused_budgets                                  762 on  17 instances; most: unitcal_7 568, var-smallemery-m6j6 37, neos-4306827-ravan 21
+   fused_cascades                                  56 on  17 instances; most: unitcal_7 5, rd-rplusc-21 5, neos-4306827-ravan 5
+   fused_family_steps                            4312 on  17 instances; most: unitcal_7 3901, neos-4306827-ravan 54, radiationm18-12-05 47
+   fused_most_waves                              1094 on  17 instances; most: unitcal_7 1006, var-smallemery-m6j6 16, triptim1 10
+   fused_waves                                   1247 on  17 instances; most: unitcal_7 1116, var-smallemery-m6j6 19, neos-4306827-ravan 16
+   neighbour_comparisons                        91528 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   propagation_batch_changed_source             29124 on   8 instances; most: radiationm18-12-05 13870, bnatt500 7859, uccase9 3339
+   propagation_batch_visits                   1984527 on  17 instances; most: neos-5116085-kenana 904778, rd-rplusc-21 277174, neos-4306827-ravan 276591
+   rows_batch_visits                          2600733 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 337776, rd-rplusc-21 280169
+   stopped_tightening                               4 on   4 instances; most: wachplan 1, triptim1 1, ns1830653 1
+   tightening_deferred                           4569 on   4 instances; most: bnatt500 4558, neos-4306827-ravan 8, radiationm18-12-05 2
+   tightening_steps                              1229 on  17 instances; most: unitcal_7 1114, neos-4306827-ravan 15, radiationm18-12-05 14
+== l17, default, p5_fused_wide (errors 0)
+   fused_budgets                                  762 on  17 instances; most: unitcal_7 568, var-smallemery-m6j6 37, neos-4306827-ravan 21
+   fused_cascades                                  53 on  17 instances; most: unitcal_7 5, rd-rplusc-21 5, neos-4306827-ravan 5
+   fused_family_steps                            4337 on  17 instances; most: unitcal_7 3901, neos-4306827-ravan 54, triptim1 47
+   fused_most_waves                              1102 on  17 instances; most: unitcal_7 1006, var-smallemery-m6j6 16, triptim1 14
+   fused_waves                                   1254 on  17 instances; most: unitcal_7 1116, var-smallemery-m6j6 19, neos-4306827-ravan 16
+   neighbour_comparisons                        91503 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10452, unitcal_7 2849
+   propagation_batch_changed_source             29124 on   8 instances; most: radiationm18-12-05 13870, bnatt500 7859, uccase9 3339
+   propagation_batch_visits                   1984909 on  17 instances; most: neos-5116085-kenana 904778, rd-rplusc-21 277174, neos-4306827-ravan 276591
+   rows_batch_visits                          2601163 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 337776, rd-rplusc-21 280169
+   tightening_deferred                           4569 on   4 instances; most: bnatt500 4558, neos-4306827-ravan 8, radiationm18-12-05 2
+   tightening_steps                              1237 on  17 instances; most: unitcal_7 1114, triptim1 15, neos-4306827-ravan 15
+== l17, primal, all4 (errors 0)
+   alias_batches                                   32 on  17 instances; most: neos-4306827-ravan 4, rd-rplusc-21 3, piperout-d27 3
+   alias_cells                                 103049 on   9 instances; most: uccase9 71542, radiationm18-12-05 22231, neos-4306827-ravan 7503
+   alias_cells_cancelled                            7 on   3 instances; most: neos-4306827-ravan 4, piperout-d27 2, rd-rplusc-21 1
+   alias_cells_folded                              59 on   4 instances; most: istanbul-no-cutoff 50, neos-4306827-ravan 6, piperout-d27 2
+   alias_maps                                   46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_maps_substituted                       46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_rows_out_of_order                       3837 on   9 instances; most: uccase9 1739, radiationm18-12-05 1167, piperout-d27 440
+   alias_rows_rewritten                         28177 on   9 instances; most: radiationm18-12-05 9876, uccase9 9438, neos-4306827-ravan 7242
+   alias_shifts_folded                             52 on   2 instances; most: radiationm18-12-05 42, neos-4306827-ravan 10
+   leaders_buckets                              67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_class_rows                          158971 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20180, unitcal_7 5698
+   leaders_classes                              67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_comparisons                          91384 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   leaders_merge_classes                        66993 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_merges                               90781 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   leaders_rounds                               67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_subtractions                           564 on   2 instances; most: brazil3 550, piperout-d27 14
+   singleton_cost_cells                         11030 on   4 instances; most: triptim1 10893, brazil3 93, piperout-d27 42
+   singleton_row_units                         914450 on  16 instances; most: neos-5116085-kenana 677544, rd-rplusc-21 104781, unitcal_7 40928
+   singleton_steps_a                               41 on  17 instances; most: triptim1 4, rd-rplusc-21 4, piperout-d27 4
+   tightening_deferred                           4567 on   3 instances; most: bnatt500 4558, neos-4306827-ravan 8, istanbul-no-cutoff 1
+   tightening_steps                                64 on  17 instances; most: neos-4306827-ravan 9, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, all_batch (errors 0)
+   alias_batches                                   32 on  17 instances; most: neos-4306827-ravan 4, rd-rplusc-21 3, piperout-d27 3
+   alias_cells                                 103049 on   9 instances; most: uccase9 71542, radiationm18-12-05 22231, neos-4306827-ravan 7503
+   alias_cells_cancelled                            7 on   3 instances; most: neos-4306827-ravan 4, piperout-d27 2, rd-rplusc-21 1
+   alias_cells_folded                              59 on   4 instances; most: istanbul-no-cutoff 50, neos-4306827-ravan 6, piperout-d27 2
+   alias_maps                                   46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_maps_substituted                       46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_rows_out_of_order                       3837 on   9 instances; most: uccase9 1739, radiationm18-12-05 1167, piperout-d27 440
+   alias_rows_rewritten                         28177 on   9 instances; most: radiationm18-12-05 9876, uccase9 9438, neos-4306827-ravan 7242
+   alias_shifts_folded                             52 on   2 instances; most: radiationm18-12-05 42, neos-4306827-ravan 10
+   leaders_buckets                              67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_class_rows                          158971 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20180, unitcal_7 5698
+   leaders_classes                              67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_comparisons                          91384 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   leaders_merge_classes                        66993 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_merges                               90781 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   leaders_rounds                               67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_subtractions                           564 on   2 instances; most: brazil3 550, piperout-d27 14
+   propagation_batch_rounds                       269 on  17 instances; most: unitcal_7 175, triptim1 15, radiationm18-12-05 13
+   propagation_batch_visits                   1976010 on  17 instances; most: neos-5116085-kenana 904778, neos-4306827-ravan 277433, rd-rplusc-21 276993
+   rows_batch_rounds                              104 on  17 instances; most: neos-4306827-ravan 11, unitcal_7 10, radiationm18-12-05 10
+   rows_batch_visits                          2576428 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 336546, rd-rplusc-21 279705
+   singleton_cost_cells                         11030 on   4 instances; most: triptim1 10893, brazil3 93, piperout-d27 42
+   singleton_row_units                         914450 on  16 instances; most: neos-5116085-kenana 677544, rd-rplusc-21 104781, unitcal_7 40928
+   singleton_steps_a                               41 on  17 instances; most: triptim1 4, rd-rplusc-21 4, piperout-d27 4
+   tightening_deferred                           4567 on   3 instances; most: bnatt500 4558, neos-4306827-ravan 8, istanbul-no-cutoff 1
+   tightening_steps                                64 on  17 instances; most: neos-4306827-ravan 9, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, base (errors 0)
+   neighbour_comparisons                        91407 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                                62 on  17 instances; most: neos-4306827-ravan 8, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, batch_rp (errors 0)
+   neighbour_comparisons                        91407 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   propagation_batch_rounds                       269 on  17 instances; most: unitcal_7 175, triptim1 15, radiationm18-12-05 13
+   propagation_batch_visits                   1976010 on  17 instances; most: neos-5116085-kenana 904778, neos-4306827-ravan 277433, rd-rplusc-21 276993
+   rows_batch_rounds                              102 on  17 instances; most: neos-4306827-ravan 11, unitcal_7 10, radiationm18-12-05 10
+   rows_batch_visits                          2576414 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 336546, rd-rplusc-21 279705
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                                62 on  17 instances; most: neos-4306827-ravan 8, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, p1_leaders (errors 0)
+   leaders_buckets                              67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_class_rows                          158971 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20180, unitcal_7 5698
+   leaders_classes                              67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_comparisons                          91384 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   leaders_merge_classes                        66993 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_merges                               90781 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   leaders_rounds                               67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_subtractions                           564 on   2 instances; most: brazil3 550, piperout-d27 14
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                                62 on  17 instances; most: neos-4306827-ravan 8, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, p1_leaders_rewrite (errors 0)
+   leaders_buckets                              67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_class_rows                          158971 on  12 instances; most: rd-rplusc-21 118842, neos-4306827-ravan 20180, unitcal_7 5698
+   leaders_classes                              67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_comparisons                          91384 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   leaders_merge_classes                        66993 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_merges                               90781 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   leaders_rounds                               67587 on  12 instances; most: rd-rplusc-21 47541, neos-4306827-ravan 10088, unitcal_7 2849
+   leaders_subtractions                           564 on   2 instances; most: brazil3 550, piperout-d27 14
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                                62 on  17 instances; most: neos-4306827-ravan 8, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, p2_alias (errors 0)
+   alias_batches                                   32 on  17 instances; most: neos-4306827-ravan 4, rd-rplusc-21 3, piperout-d27 3
+   alias_cells                                 103049 on   9 instances; most: uccase9 71542, radiationm18-12-05 22231, neos-4306827-ravan 7503
+   alias_cells_cancelled                            7 on   3 instances; most: neos-4306827-ravan 4, piperout-d27 2, rd-rplusc-21 1
+   alias_cells_folded                              59 on   4 instances; most: istanbul-no-cutoff 50, neos-4306827-ravan 6, piperout-d27 2
+   alias_maps                                   46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_maps_substituted                       46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_rows_out_of_order                       3837 on   9 instances; most: uccase9 1739, radiationm18-12-05 1167, piperout-d27 440
+   alias_rows_rewritten                         28177 on   9 instances; most: radiationm18-12-05 9876, uccase9 9438, neos-4306827-ravan 7242
+   alias_shifts_folded                             52 on   2 instances; most: radiationm18-12-05 42, neos-4306827-ravan 10
+   neighbour_comparisons                        91407 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                                62 on  17 instances; most: neos-4306827-ravan 8, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, p2_alias_keeporder (errors 0)
+   alias_batches                                   32 on  17 instances; most: neos-4306827-ravan 4, rd-rplusc-21 3, piperout-d27 3
+   alias_cells                                 103049 on   9 instances; most: uccase9 71542, radiationm18-12-05 22231, neos-4306827-ravan 7503
+   alias_cells_cancelled                            7 on   3 instances; most: neos-4306827-ravan 4, piperout-d27 2, rd-rplusc-21 1
+   alias_cells_folded                              59 on   4 instances; most: istanbul-no-cutoff 50, neos-4306827-ravan 6, piperout-d27 2
+   alias_maps                                   46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_maps_substituted                       46350 on   9 instances; most: radiationm18-12-05 25870, neos-4306827-ravan 10901, uccase9 8222
+   alias_shifts_folded                             52 on   2 instances; most: radiationm18-12-05 42, neos-4306827-ravan 10
+   neighbour_comparisons                        91407 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                                62 on  17 instances; most: neos-4306827-ravan 8, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, p3_singleton (errors 0)
+   neighbour_comparisons                        91407 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   singleton_cost_cells                         11030 on   4 instances; most: triptim1 10893, brazil3 93, piperout-d27 42
+   singleton_row_units                         914450 on  16 instances; most: neos-5116085-kenana 677544, rd-rplusc-21 104781, unitcal_7 40928
+   singleton_steps_a                               41 on  17 instances; most: triptim1 4, rd-rplusc-21 4, piperout-d27 4
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_steps                                62 on  17 instances; most: neos-4306827-ravan 8, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, p4_tightening (errors 0)
+   neighbour_comparisons                        91407 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   tightening_deferred                           4567 on   3 instances; most: bnatt500 4558, neos-4306827-ravan 8, istanbul-no-cutoff 1
+   tightening_steps                                64 on  17 instances; most: neos-4306827-ravan 9, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, p4_tightening_rowbudget (errors 0)
+   neighbour_comparisons                        91407 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   stopped_tightening                               2 on   2 instances; most: wachplan 1, triptim1 1
+   tightening_deferred                           4567 on   3 instances; most: bnatt500 4558, neos-4306827-ravan 8, istanbul-no-cutoff 1
+   tightening_steps                                64 on  17 instances; most: neos-4306827-ravan 9, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, p5_c4 (errors 0)
+   neighbour_comparisons                        91407 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   propagation_batch_rounds                       269 on  17 instances; most: unitcal_7 175, triptim1 15, radiationm18-12-05 13
+   propagation_batch_visits                   1976010 on  17 instances; most: neos-5116085-kenana 904778, neos-4306827-ravan 277433, rd-rplusc-21 276993
+   rows_batch_rounds                              104 on  17 instances; most: neos-4306827-ravan 11, unitcal_7 10, radiationm18-12-05 10
+   rows_batch_visits                          2576428 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 336546, rd-rplusc-21 279705
+   tightening_deferred                           4567 on   3 instances; most: bnatt500 4558, neos-4306827-ravan 8, istanbul-no-cutoff 1
+   tightening_steps                                64 on  17 instances; most: neos-4306827-ravan 9, istanbul-no-cutoff 7, unitcal_7 6
+== l17, primal, p5_fused (errors 0)
+   fused_budgets                                  114 on  17 instances; most: neos-4306827-ravan 12, istanbul-no-cutoff 10, unitcal_7 9
+   fused_cascades                                  54 on  17 instances; most: rd-rplusc-21 5, neos-4306827-ravan 5, istanbul-no-cutoff 5
+   fused_family_steps                             849 on  17 instances; most: unitcal_7 531, neos-4306827-ravan 42, triptim1 39
+   fused_most_waves                               241 on  17 instances; most: unitcal_7 170, triptim1 12, radiationm18-12-05 10
+   fused_waves                                    284 on  17 instances; most: unitcal_7 177, neos-4306827-ravan 14, triptim1 13
+   neighbour_comparisons                        91432 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   propagation_batch_changed_source             27056 on   8 instances; most: radiationm18-12-05 12620, bnatt500 7859, uccase9 3339
+   propagation_batch_visits                   1986342 on  17 instances; most: neos-5116085-kenana 904778, rd-rplusc-21 277187, neos-4306827-ravan 277123
+   rows_batch_visits                          2595347 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 337796, rd-rplusc-21 280177
+   stopped_tightening                               4 on   4 instances; most: wachplan 1, triptim1 1, ns1830653 1
+   tightening_deferred                           4567 on   3 instances; most: bnatt500 4558, neos-4306827-ravan 8, istanbul-no-cutoff 1
+   tightening_steps                               283 on  17 instances; most: unitcal_7 177, neos-4306827-ravan 14, triptim1 13
+== l17, primal, p5_fused_wide (errors 0)
+   fused_budgets                                  114 on  17 instances; most: neos-4306827-ravan 12, istanbul-no-cutoff 10, unitcal_7 9
+   fused_cascades                                  51 on  17 instances; most: rd-rplusc-21 5, neos-4306827-ravan 5, istanbul-no-cutoff 5
+   fused_family_steps                             867 on  17 instances; most: unitcal_7 531, triptim1 45, neos-4306827-ravan 42
+   fused_most_waves                               248 on  17 instances; most: unitcal_7 170, triptim1 14, radiationm18-12-05 10
+   fused_waves                                    290 on  17 instances; most: unitcal_7 177, triptim1 15, neos-4306827-ravan 14
+   neighbour_comparisons                        91407 on  12 instances; most: rd-rplusc-21 71301, neos-4306827-ravan 10092, unitcal_7 2849
+   propagation_batch_changed_source             27056 on   8 instances; most: radiationm18-12-05 12620, bnatt500 7859, uccase9 3339
+   propagation_batch_visits                   1986655 on  17 instances; most: neos-5116085-kenana 904778, rd-rplusc-21 277187, neos-4306827-ravan 277123
+   rows_batch_visits                          2595685 on  17 instances; most: neos-5116085-kenana 1396094, neos-4306827-ravan 337796, rd-rplusc-21 280177
+   tightening_deferred                           4567 on   3 instances; most: bnatt500 4558, neos-4306827-ravan 8, istanbul-no-cutoff 1
+   tightening_steps                               289 on  17 instances; most: unitcal_7 177, triptim1 15, neos-4306827-ravan 14

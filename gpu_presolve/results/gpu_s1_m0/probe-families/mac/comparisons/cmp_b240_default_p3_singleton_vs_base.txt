@@ -1,0 +1,27 @@
+== p3_singleton (mode 4) against base, b240, default
+instances 240 (with a reduced model on both sides 240), errors 0, on one side only 0
+status differs: none
+hash differs on 2
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 10472693 -> 10472693, cols 9674821 -> 9674821, nnz 101227465 -> 101227465
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 707 -> 707 (0 instances differ)
+fixed point: both 234, neither 6, base only none, new only none
+work 2041111657 -> 2041123478 (1.0000)
+   row_rules       calls 1252 -> 1252, work 196858371 -> 196858382 (1.0000), findings 3748242 -> 3748244, records 0 -> 0
+   propagation     calls 1205 -> 1205, work 330819511 -> 330819511 (1.0000), findings 2734526 -> 2734526, records 8829728 -> 8829889
+   tightening      calls 1103 -> 1103, work 581960422 -> 581960422 (1.0000), findings 1469986 -> 1469986, records 0 -> 0
+   doubleton       calls 439 -> 439, work 110210196 -> 110210196 (1.0000), findings 485837 -> 485837, records 0 -> 0
+   parallel_rows   calls 471 -> 471, work 592354408 -> 592354408 (1.0000), findings 359965 -> 359965, records 0 -> 0
+   dual_fixing     calls 1100 -> 1100, work 102157469 -> 102149543 (0.9999), findings 433143 -> 432152, records 0 -> 0
+   singleton_cols  calls 457 -> 457, work 126751280 -> 126771016 (1.0002), findings 52435 -> 53426, records 0 -> 0
+stopped calls: base {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}, new {'stopped_tightening': 16, 'stopped_propagation': 2, 'stopped_doubleton': 2}
+limited calls: base {'limited_parallel_rows': 4, 'limited_propagation': 1}, new {'limited_parallel_rows': 4, 'limited_propagation': 1}
+merges 351049 -> 351049, subtractions 8916 -> 8916
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 15.261 -> 13.661
+counters base: {'tightening_steps': 1278, 'neighbour_comparisons': 433141}
+counters new: {'tightening_steps': 1278, 'singleton_steps_a': 604, 'singleton_row_units': 4006775, 'singleton_steps_b': 604, 'neighbour_comparisons': 433141, 'singleton_cost_cells': 174366, 'singleton_hidden': 5629, 'singleton_cost_cells_multi': 6028, 'singleton_forcing_candidates': 117, 'singleton_cost_fold_differs': 1176}
+   differs: supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds [4, 4], fixed point [True, True], status ['reduced', 'reduced']
+   differs: supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699], rounds [5, 5], fixed point [True, True], status ['reduced', 'reduced']
