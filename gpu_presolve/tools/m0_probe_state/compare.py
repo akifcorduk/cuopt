@@ -459,13 +459,14 @@ def compact(reduced):
             "reduced nnz",
             "rounds",
         ]
-        + ["rebuilds", "fixed_point", "seconds of every pass, ascending"]
+        + ["rebuilds", "fixed_point", "seconds of every pass, in pass order"]
         + ["seconds outside the rules: " + ", ".join(OUTSIDE)]
         + [
             "per family (%s): calls, work, findings, records, seconds"
             % ", ".join(FAMILIES)
         ]
         + ["probe counters: " + ", ".join(PROBE_KEYS)]
+        + ["load average (1 minute) after the run of every pass"]
     )
     lines = []
     for mode, rows in reduced["modes"].items():
@@ -482,7 +483,7 @@ def compact(reduced):
                 r["rounds"],
                 r["rebuilds"],
                 int(r["fixed_point"]),
-                [round(s, 6) for s in r["seconds"]],
+                [round(s, 6) for s in r["by_pass"]],
                 [round(r["outside"][k], 6) for k in OUTSIDE],
                 [
                     [
@@ -495,6 +496,7 @@ def compact(reduced):
                     for f in FAMILIES
                 ],
                 [r["probe"][k] for k in PROBE_KEYS] if "probe" in r else [],
+                [round(x, 2) for x in r["load"]],
             ]
             inner.append(
                 "  %s: %s"
