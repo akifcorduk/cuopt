@@ -70,11 +70,22 @@ __device__ __forceinline__ void shfl_from_pod(T& out, const T& in, int lane)
   memcpy(&out, b, sizeof(T));
 }
 
+// The record that the threads of a block count into, and its end: thread 0 adds it to the
+// record of the step.
+#define GPRS_BLOCK_RECORD_BEGIN()                                           \
+  __shared__ step_status_t block_record;                                    \
+  if (threadIdx.x == 0) { memset(&block_record, 0, sizeof(block_record)); } \
+  __syncthreads();
+#define GPRS_BLOCK_RECORD_END(status) \
+  __syncthreads();                    \
+  if (threadIdx.x == 0) { add_status(status, &block_record); }
+
 // Lines of class c: thread t is lane t mod 2^c of line t / 2^c. A block holds whole warps and a
 // warp whole groups, so a group never crosses a warp.
 template <class F>
 __global__ void light_kernel(F f, const int32_t* list, int64_t first, int64_t count, int c)
 {
+  GPRS_BLOCK_RECORD_BEGIN()
   const int lanes = 1 << c;
   int64_t t       = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
   int64_t g       = t >> c;
@@ -86,7 +97,7 @@ __global__ void light_kernel(F f, const int32_t* list, int64_t first, int64_t co
   f.init(acc);
   if (valid) {
     n = f.length(line);
-    f.gather(line, first + g, l, lanes, n, acc);
+    f.gather(line, first + g, l, lanes, n, acc, &block_record);
   }
   if (F::has_reduce) {
     for (int off = lanes >> 1; off > 0; off >>= 1) {
@@ -96,13 +107,14 @@ __global__ void light_kernel(F f, const int32_t* list, int64_t first, int64_t co
     }
     typename F::res_t res;
     memset(&res, 0, sizeof(res));
-    if (valid && l == 0) { f.finish(line, first + g, acc, res); }
+    if (valid && l == 0) { f.finish(line, first + g, acc, res, &block_record); }
     if (F::has_post) {
       typename F::res_t all;
       shfl_from_pod(all, res, (int)(threadIdx.x & 31) - l);
-      if (valid) { f.post(line, first + g, l, lanes, n, all); }
+      if (valid) { f.post(line, first + g, l, lanes, n, all, &block_record); }
     }
   }
+  GPRS_BLOCK_RECORD_END(f.s.status)
 }
 
 // One block of 256 threads per line.
@@ -111,13 +123,14 @@ __global__ void heavy_kernel(F f, const int32_t* list, int64_t first)
 {
   __shared__ typename F::acc_t lane[group_threads];
   __shared__ typename F::res_t shared_res;
+  GPRS_BLOCK_RECORD_BEGIN()
   int64_t g    = blockIdx.x;
   int l        = threadIdx.x;
   int32_t line = list[first + g];
   int32_t n    = f.length(line);
   typename F::acc_t acc;
   f.init(acc);
-  f.gather(line, first + g, l, group_threads, n, acc);
+  f.gather(line, first + g, l, group_threads, n, acc, &block_record);
   if (F::has_reduce) {
     lane[l] = acc;
     for (int off = group_threads >> 1; off > 0; off >>= 1) {
@@ -128,15 +141,16 @@ __global__ void heavy_kernel(F f, const int32_t* list, int64_t first)
     if (l == 0) {
       typename F::res_t res;
       memset(&res, 0, sizeof(res));
-      f.finish(line, first + g, lane[0], res);
+      f.finish(line, first + g, lane[0], res, &block_record);
       shared_res = res;
     }
     if (F::has_post) {
       __syncthreads();
       typename F::res_t res = shared_res;
-      f.post(line, first + g, l, group_threads, n, res);
+      f.post(line, first + g, l, group_threads, n, res, &block_record);
     }
   }
+  GPRS_BLOCK_RECORD_END(f.s.status)
 }
 
 // The fold of a row with a dead slot: thread 0 walks the row and deals its live entries to the
@@ -157,7 +171,7 @@ __global__ void fold_serial_kernel(fold_f f, const int32_t* list, int64_t first)
   __syncthreads();
   if (l == 0) {
     fold_f::res_t res;
-    f.finish(row, first + blockIdx.x, lane[0], res);
+    f.finish(row, first + blockIdx.x, lane[0], res, f.s.status);
   }
 }
 
@@ -165,26 +179,31 @@ __global__ void fold_serial_kernel(fold_f f, const int32_t* list, int64_t first)
 template <class F>
 __global__ void line_kernel(F f, const int32_t* list, int64_t count)
 {
+  GPRS_BLOCK_RECORD_BEGIN()
   int64_t g = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
-  if (g >= count) { return; }
-  int32_t line = list[g];
-  int32_t n    = f.length(line);
-  typename F::acc_t acc;
-  f.init(acc);
-  f.gather(line, g, 0, 1, n, acc);
-  if (F::has_reduce) {
-    typename F::res_t res;
-    memset(&res, 0, sizeof(res));
-    f.finish(line, g, acc, res);
-    if (F::has_post) { f.post(line, g, 0, 1, n, res); }
+  if (g < count) {
+    int32_t line = list[g];
+    int32_t n    = f.length(line);
+    typename F::acc_t acc;
+    f.init(acc);
+    f.gather(line, g, 0, 1, n, acc, &block_record);
+    if (F::has_reduce) {
+      typename F::res_t res;
+      memset(&res, 0, sizeof(res));
+      f.finish(line, g, acc, res, &block_record);
+      if (F::has_post) { f.post(line, g, 0, 1, n, res, &block_record); }
+    }
   }
+  GPRS_BLOCK_RECORD_END(f.s.status)
 }
 
 template <class F>
 __global__ void thread_kernel(F f, int64_t n)
 {
+  GPRS_BLOCK_RECORD_BEGIN()
   int64_t i = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
-  if (i < n) { f(i); }
+  if (i < n) { f(i, &block_record); }
+  GPRS_BLOCK_RECORD_END(f.s.status)
 }
 
 struct mask_pred_t {

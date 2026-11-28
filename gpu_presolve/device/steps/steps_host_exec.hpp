@@ -72,7 +72,7 @@ struct host_exec_t {
   void threads(const F& f, int64_t n)
   {
     for (int64_t i = 0; i < n; ++i) {
-      f(i);
+      f(i, &im->status);
     }
   }
 
@@ -106,7 +106,7 @@ struct host_exec_t {
       int32_t n    = f.length(line);
       for (int l = 0; l < lanes; ++l) {
         f.init(a[l]);
-        f.gather(line, first + g, l, lanes, n, a[l]);
+        f.gather(line, first + g, l, lanes, n, a[l], &im->status);
       }
       for (int off = lanes >> 1; off > 0; off >>= 1) {
         for (int l = 0; l < off; ++l) {
@@ -118,14 +118,14 @@ struct host_exec_t {
       int32_t line = list[first + g];
       int32_t n    = f.length(line);
       for (int l = 0; l < lanes; ++l) {
-        f.post(line, first + g, l, lanes, n, r);
+        f.post(line, first + g, l, lanes, n, r, &im->status);
       }
     };
     if (!interleave) {
       for (int64_t g = 0; g < count; ++g) {
         gather(g, acc.data());
         std::memset((void*)&res[0], 0, sizeof(res_t));
-        f.finish(list[first + g], first + g, acc[0], res[0]);
+        f.finish(list[first + g], first + g, acc[0], res[0], &im->status);
         if (F::has_post) { post(g, res[0]); }
       }
       return;
@@ -135,7 +135,7 @@ struct host_exec_t {
     }
     for (int64_t g = 0; g < count; ++g) {
       std::memset((void*)&res[g], 0, sizeof(res_t));
-      f.finish(list[first + g], first + g, acc[g * lanes], res[g]);
+      f.finish(list[first + g], first + g, acc[g * lanes], res[g], &im->status);
     }
     if (F::has_post) {
       for (int64_t g = 0; g < count; ++g) {
@@ -162,7 +162,7 @@ struct host_exec_t {
         }
       }
       typename F::res_t res;
-      f.finish(row, first + g, lane[0], res);
+      f.finish(row, first + g, lane[0], res, &im->status);
     }
   }
 };

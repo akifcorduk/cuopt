@@ -181,6 +181,35 @@ struct step_status_t {
   unsigned long long touched_class[n_col_classes];
 };
 
+// The counts of a block of threads into the record of the step.
+GPRS_HD inline void add_status(step_status_t* to, const step_status_t* from)
+{
+#define X(name) \
+  if (from->name != 0) { atomic_add64(&to->name, (long long)from->name); }
+  GPRS_STEP_COUNTERS(X)
+#undef X
+  for (int l = 0; l < row_list::count; ++l) {
+    if (from->row_list_new[l] != 0) {
+      atomic_add64(&to->row_list_new[l], (long long)from->row_list_new[l]);
+    }
+  }
+  for (int l = 0; l < col_list::count; ++l) {
+    if (from->col_list_new[l] != 0) {
+      atomic_add64(&to->col_list_new[l], (long long)from->col_list_new[l]);
+    }
+  }
+  for (int c = 0; c < n_row_classes; ++c) {
+    if (from->dirty_class[c] != 0) {
+      atomic_add64(&to->dirty_class[c], (long long)from->dirty_class[c]);
+    }
+  }
+  for (int c = 0; c < n_col_classes; ++c) {
+    if (from->touched_class[c] != 0) {
+      atomic_add64(&to->touched_class[c], (long long)from->touched_class[c]);
+    }
+  }
+}
+
 // What one thread counted; added to the status record when the thread ends.
 struct tally_t {
 #define X(name) long long name;
@@ -664,6 +693,9 @@ GPRS_HD inline void walk_changed_column(const state_view_t& s,
 //   post(line, pos, l, lanes, n, res)     every lane again, with the result of finish
 //   lane_order                            the result depends on the lanes (the fold): the
 //                                         functor cannot run with one thread per line
+// Every call gets `sink`, the status record that its counts go to: the record of the step on
+// the host, a record of the block on the device, which the block adds to the record of the step
+// once at its end. Otherwise every thread would add to the same few words of device memory.
 // pos is the position of the line in the list that the kernel runs over. ----
 
 // Marks the columns that the listed rows of a propagation step can give a candidate (column-
@@ -684,10 +716,13 @@ struct prop_touch_f {
   GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
   GPRS_HD void init(acc_t&) const {}
   GPRS_HD static void merge(acc_t&, const acc_t&) {}
-  GPRS_HD void finish(int32_t, int64_t, const acc_t&, res_t&) const {}
-  GPRS_HD void post(int32_t, int64_t, int32_t, int32_t, int32_t, const res_t&) const {}
+  GPRS_HD void finish(int32_t, int64_t, const acc_t&, res_t&, step_status_t*) const {}
+  GPRS_HD void post(int32_t, int64_t, int32_t, int32_t, int32_t, const res_t&, step_status_t*) const
+  {
+  }
 
-  GPRS_HD void gather(int32_t row, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t&) const
+  GPRS_HD void gather(
+    int32_t row, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t&, step_status_t* sink) const
   {
     tally_t t;
     t.clear();
@@ -721,7 +756,7 @@ struct prop_touch_f {
         }
       }
     }
-    t.flush(s.status);
+    t.flush(sink);
   }
 };
 
@@ -748,7 +783,13 @@ struct prop_col_f {
   // column.
   GPRS_HD bool row_in_step(int32_t row) const { return s.row_step[row] == step_word(p.step, 1); }
 
-  GPRS_HD void gather(int32_t col, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t& acc) const
+  GPRS_HD void gather(int32_t col,
+                      int64_t,
+                      int32_t l,
+                      int32_t lanes,
+                      int32_t n,
+                      acc_t& acc,
+                      step_status_t* sink) const
   {
     if (s.col_status[col] != 0 || (!sweep && s.col_touch[col] != p.step)) { return; }
     double lower  = s.col_lower[col];
@@ -777,27 +818,32 @@ struct prop_col_f {
         if (guarded && !(upper_side ? s.min_act : s.max_act).fresh[row]) { ++stale; }
       }
     }
-    if (stale != 0) { atomic_add64(&s.status->refresh, stale); }
+    if (stale != 0) { atomic_add64(&sink->refresh, stale); }
   }
 
-  GPRS_HD void finish(int32_t col, int64_t, const acc_t& acc, res_t& res) const
+  GPRS_HD void finish(int32_t col, int64_t, const acc_t& acc, res_t& res, step_status_t* sink) const
   {
     res.flags = 0;
     if (acc.lo_row < 0 && acc.up_row < 0) { return; }
     tally_t t;
     t.clear();
     res.flags = prop_apply(s, p, col, acc, t) & (ch_lower | ch_upper | ch_fixed);
-    t.flush(s.status);
+    t.flush(sink);
   }
 
-  GPRS_HD void post(
-    int32_t col, int64_t, int32_t l, int32_t lanes, int32_t n, const res_t& res) const
+  GPRS_HD void post(int32_t col,
+                    int64_t,
+                    int32_t l,
+                    int32_t lanes,
+                    int32_t n,
+                    const res_t& res,
+                    step_status_t* sink) const
   {
     if (res.flags == 0) { return; }
     tally_t t;
     t.clear();
     walk_changed_column(s, col, res.flags, l, lanes, n, t);
-    t.flush(s.status);
+    t.flush(sink);
   }
 };
 
@@ -807,7 +853,7 @@ struct prop_clear_f {
   state_view_t s;
   step_params_t p;
 
-  GPRS_HD void operator()(int64_t row) const
+  GPRS_HD void operator()(int64_t row, step_status_t* sink) const
   {
     uint32_t mask = s.row_mask[row];
     if (!(mask & p.list_bit)) { return; }
@@ -820,7 +866,7 @@ struct prop_clear_f {
     t.listed_entries += s.csr.size[row];
     t.work += 8 + s.csr.size[row];
     t.work_today += prop_row_work_today(s, (int32_t)row);
-    t.flush(s.status);
+    t.flush(sink);
   }
 };
 
@@ -848,10 +894,18 @@ struct prop_row_cand_f {
   GPRS_HD int32_t length(int32_t row) const { return s.csr.used[row]; }
   GPRS_HD void init(acc_t&) const {}
   GPRS_HD static void merge(acc_t&, const acc_t&) {}
-  GPRS_HD void finish(int32_t, int64_t, const acc_t&, res_t&) const {}
-  GPRS_HD void post(int32_t, int64_t, int32_t, int32_t, int32_t, const res_t&) const {}
+  GPRS_HD void finish(int32_t, int64_t, const acc_t&, res_t&, step_status_t*) const {}
+  GPRS_HD void post(int32_t, int64_t, int32_t, int32_t, int32_t, const res_t&, step_status_t*) const
+  {
+  }
 
-  GPRS_HD void gather(int32_t row, int64_t pos, int32_t l, int32_t lanes, int32_t n, acc_t&) const
+  GPRS_HD void gather(int32_t row,
+                      int64_t pos,
+                      int32_t l,
+                      int32_t lanes,
+                      int32_t n,
+                      acc_t&,
+                      step_status_t* sink) const
   {
     tally_t t;
     t.clear();
@@ -901,7 +955,7 @@ struct prop_row_cand_f {
         if (raw) { raw[at] = quotient; }
       }
     }
-    t.flush(s.status);
+    t.flush(sink);
   }
 };
 
@@ -918,7 +972,7 @@ struct prop_head_f {
   int64_t n;
   uint32_t invalid;
 
-  GPRS_HD void operator()(int64_t i) const
+  GPRS_HD void operator()(int64_t i, step_status_t* sink) const
   {
     uint32_t first = skey[i];
     if (first >= invalid) { return; }
@@ -940,7 +994,7 @@ struct prop_head_f {
     t.clear();
     uint32_t flags = prop_apply(s, p, (int32_t)col, acc, t) & (ch_lower | ch_upper | ch_fixed);
     if (flags != 0) { walk_changed_column(s, (int32_t)col, flags, 0, 1, s.csc.used[col], t); }
-    t.flush(s.status);
+    t.flush(sink);
   }
 };
 
@@ -1006,7 +1060,8 @@ struct fold_f {
   }
 
   // Without a dead slot the rank of an entry is its slot position.
-  GPRS_HD void gather(int32_t row, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t& acc) const
+  GPRS_HD void gather(
+    int32_t row, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t& acc, step_status_t*) const
   {
     if (!s.row_alive[row]) { return; }
     int64_t begin = s.csr.start[row];
@@ -1049,7 +1104,7 @@ struct fold_f {
     }
   }
 
-  GPRS_HD void finish(int32_t row, int64_t, const acc_t& acc, res_t&) const
+  GPRS_HD void finish(int32_t row, int64_t, const acc_t& acc, res_t&, step_status_t*) const
   {
     s.row_mask[row] &= ~dirty_bit;
     if (!s.row_alive[row]) { return; }
@@ -1064,7 +1119,9 @@ struct fold_f {
       act.fresh[row]        = 1;
     }
   }
-  GPRS_HD void post(int32_t, int64_t, int32_t, int32_t, int32_t, const res_t&) const {}
+  GPRS_HD void post(int32_t, int64_t, int32_t, int32_t, int32_t, const res_t&, step_status_t*) const
+  {
+  }
 };
 
 // ---- The row-rule step ----
@@ -1221,7 +1278,7 @@ struct rows_classify_f {
     return class_none;
   }
 
-  GPRS_HD void operator()(int64_t i) const
+  GPRS_HD void operator()(int64_t i, step_status_t* sink) const
   {
     int32_t row = list[i];
     s.row_mask[row] &= ~p.list_bit;
@@ -1234,7 +1291,7 @@ struct rows_classify_f {
     uint32_t kind   = decide(row, t);
     s.row_step[row] = step_word(p.step, kind);
     if (kind == class_infeasible) { atomic_max(&s.status->infeasible_row_key, no_index - row); }
-    t.flush(s.status);
+    t.flush(sink);
   }
 };
 
@@ -1286,7 +1343,7 @@ struct rows_delete_f {
     return all;
   }
 
-  GPRS_HD void operator()(int64_t i) const
+  GPRS_HD void operator()(int64_t i, step_status_t* sink) const
   {
     int32_t row   = list[i];
     uint32_t word = s.row_step[row];
@@ -1306,7 +1363,7 @@ struct rows_delete_f {
         for (int list_index = 0; list_index < row_list::count; ++list_index) {
           t.row_new[list_index] += (set >> list_index) & 1;
         }
-        t.flush(s.status);
+        t.flush(sink);
         return;
       }
     }
@@ -1356,7 +1413,7 @@ struct rows_delete_f {
       act.fresh[row]        = 1;
     }
     s.row_step[row] = step_word(p.step, kind | cls_deleted);
-    t.flush(s.status);
+    t.flush(sink);
   }
 };
 
@@ -1369,7 +1426,7 @@ struct rows_event_f {
   const int32_t* list;
   int32_t phase;
 
-  GPRS_HD void operator()(int64_t i) const
+  GPRS_HD void operator()(int64_t i, step_status_t* sink) const
   {
     int32_t row   = list[i];
     uint32_t word = s.row_step[row];
@@ -1399,7 +1456,7 @@ struct rows_event_f {
         break;
       }
     }
-    t.flush(s.status);
+    t.flush(sink);
   }
 };
 
@@ -1438,7 +1495,8 @@ struct rows_col_f {
     }
   }
 
-  GPRS_HD void gather(int32_t col, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t& acc) const
+  GPRS_HD void gather(
+    int32_t col, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t& acc, step_status_t*) const
   {
     if (s.col_status[col] != 0 || s.col_touch[col] != p.step) { return; }
     double lower  = s.col_lower[col];
@@ -1474,7 +1532,7 @@ struct rows_col_f {
     }
   }
 
-  GPRS_HD void finish(int32_t col, int64_t, const acc_t& acc, res_t& res) const
+  GPRS_HD void finish(int32_t col, int64_t, const acc_t& acc, res_t& res, step_status_t* sink) const
   {
     res.flags = 0;
     if (acc.lo_row == no_index) { return; }
@@ -1504,17 +1562,22 @@ struct rows_col_f {
     if (feasible && up < inf && w.live) { feasible = tighten(s, col, true, up, w, t); }
     if (!feasible) { atomic_max(&s.status->infeasible_col_key, no_index - col); }
     res.flags = col_end(s, p, col, w) & (ch_lower | ch_upper | ch_fixed);
-    t.flush(s.status);
+    t.flush(sink);
   }
 
-  GPRS_HD void post(
-    int32_t col, int64_t, int32_t l, int32_t lanes, int32_t n, const res_t& res) const
+  GPRS_HD void post(int32_t col,
+                    int64_t,
+                    int32_t l,
+                    int32_t lanes,
+                    int32_t n,
+                    const res_t& res,
+                    step_status_t* sink) const
   {
     if (res.flags == 0) { return; }
     tally_t t;
     t.clear();
     walk_changed_column(s, col, res.flags, l, lanes, n, t);
-    t.flush(s.status);
+    t.flush(sink);
   }
 };
 
