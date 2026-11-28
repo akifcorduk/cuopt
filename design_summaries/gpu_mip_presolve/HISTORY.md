@@ -3895,3 +3895,101 @@ None since Entry 60.
 - Started: a triage with exact arithmetic and then an attack on its verdict (workflow
   `wf_a7f6f373-e37`, task `wu0vfja4c`). The default engine is not affected as far as known;
   the triage has to say whether the same can happen at the defaults through another order.
+
+## Entry 64 — 2026-11-28 — The attack on the triage: the merge guard and the checker changes hold, the subtraction guard does not, and the cause behind both is open and reaches clean models at default options
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### The attack (workflow `wf_11ce9937-352`, one agent, 1.9 hours; report `stage1c_reports/m2/attack_triage.json`; branch `review-stage1-extreme-seeds`, `28f44bbc6`, on the fork)
+
+- The trace of the lost optimum stands: redone in rational arithmetic with other tools, the
+  merge of the two skewed rows is the first step after which the stored model has another
+  optimum. The outward move of the bound and the strengthened coefficient are inside the
+  engine's rules.
+- `3b535f870` (a skewed pair of parallel rows leaves the kept row as it is) may be merged.
+  Where the kept row stays as it is, no point is lost (shown from the code). The limit of 64
+  units costs nothing on the 257 dump files and on 9 million random models; 4,000 units,
+  which the triage called defensible, loses an optimum on a model with an integer bound of
+  1.26e7. A pair skewed by 60 units, below the limit, still loses an optimum when an
+  integer bound is above 1.4e8 next to a small coefficient (model a_side60).
+- `d11c511b2` (the three allowances of the oracle) may be merged. Each is justified on its
+  seeds. No wrong engine loses a campaign verdict (99 of 117 have one with both oracles).
+  Two are loose: the offset allowance accepts an offset that is one double too low; the
+  slack allowance is 2.7 to 4 times the loss it covers. Both have a remedy in the engine
+  that makes the allowance unnecessary: sum the rest of a row again when the column's own
+  term is the largest of its activity (taken 0 times on the 257 dumps, makes the 8 seeds
+  exact, and removes the source of the lost optimum's 25,000 units); return the low part of
+  the state's offset with the result.
+- `de07247da` (an equation is not subtracted from a row with a skewed core) should not be
+  merged. On a two-row model (reg1) it makes the engine lose an optimum that the three
+  earlier engines keep, and in a campaign with skewed rows it turns 46 passing results
+  wrong and prevents none. Its own test model is the mirror image.
+- The cause that neither guard touches: a coefficient that should cancel stays after a
+  doubleton substitution, or is dropped as cancelled, and a forcing row, bound propagation
+  or a singleton row then reads the row as exact. Models at default options, on all engines
+  since milestone M1 at least:
+  - two_stage_b: clean data (coefficients 49, 1, 2^-17, 2), no skew, no huge bound, no
+    parallel rows. Optimum -3, the engine returns 0. The cancellation test compares a new
+    coefficient with the last two terms only; 49 * fl(1/49) is 1 - 2^-53.
+  - decimal_c: coefficients -1.00001, 1, 0.00001. As doubles they do not cancel; as written
+    they do. Optimum -3 as written, the engine returns 0.
+  - a_sub68: a coefficient of 7.5e-15 dropped as cancelled on a column with a range of 1e7:
+    an integer bound of 199 where the model allows 200.
+  - With the new generator options for skewed rows: 328 of 43.2 million results are wrong in
+    exact arithmetic for the model that the presolve got (204 "infeasible" for a model with
+    a point, 32 lost optima), all but one with the doubleton equations as the first wrong
+    step; 82 of them at default options.
+- The alias of simple probing from a moved bound: no loss found (two models and an
+  argument); the two-step cancellation is open there too, the code is shared.
+
+### Decided under A14
+
+- Merged with the M2 work, when its merge has passed its attack: `3b535f870` and
+  `d11c511b2`, and the attacker's tool commits (skew options of the campaign tool). Held:
+  `de07247da`. Reason: the attacker's evidence; a guard that loses an optimum which the
+  engine before kept is not merged. Reversal: the commit stays on its branch.
+- The value 64 stays.
+- The contract question (does the engine answer for the doubles, or for the model within
+  the tolerance): the engine answers for the model within its tolerances. A result is wrong
+  when no reading of the model within the feasibility tolerance gives it; "infeasible" means
+  beyond the tolerance (rules.hpp (a) says so already). A coefficient that is rounding of
+  what entered it is zero, and nothing may be fixed on it. Reason: it is the contract the
+  rules already state, it is what the owner's goal (solution quality in cuOpt, with scaling
+  off and absolute tolerances) needs, and the other reading makes the engine depend on the
+  last bit of a decimal input. Reversal: none in code; it is the rule the repair below is
+  designed to.
+- One repair work for the whole class, after the M2 merge, as a design round first and with
+  an attack before it is merged: what a substitution leaves (the cancellation test against
+  everything that entered a coefficient; the range of the column in it), who may read a
+  small coefficient next to a rounded side, the rest of a row summed again for class (a),
+  the low part of the offset for class (b), and the three models of Entry 55 (tolerances in
+  the units of the row that is deleted) with the two of Entries 54 and 58.
+
+### Open defects of the base engine, the list of Entry 55 updated (23:00)
+
+1. Lost optimum at a bound of -3e19: the seed's path is closed by `3b535f870` (not merged
+   yet); the cause is item 10.
+2. The other campaign failures (big1: 17; sw1: 11): the oracle, repaired in `d11c511b2`
+   (not merged yet); engine remedies named above.
+3. Forcing row reports a feasible constructed model infeasible: repaired in `458a03aef`,
+   inside the M2 merge.
+4. Implied-bound band times the growth limit, 1.5e-4 outside a bound: open.
+5. Alias bound transfer in root units: open.
+6. Integer rounding of a singleton row's bound in column units: open.
+7. Parallel-row merge in kept-row units: repaired (`ff6af6000`), inside the M2 merge.
+8. Budget charge of the doubleton rule on star-shaped equalities: repaired on its own
+   branch (`a072b69c5`), not merged.
+9. Doubleton substitution into rows with sides of 5e10 and more: open.
+10. New: what a doubleton substitution leaves of a coefficient that should cancel, read as
+    exact by a forcing row, bound propagation or a singleton row (two_stage_b, decimal_c,
+    a_sub68, reg1, a_side60, a_sub60): open. Reaches clean small models at default options.
+11. New: two results of the option campaign that only the structure check failed, with
+    `singleton_cols_early` (default off): under triage.
+
+### State of the running work (23:00)
+
+- M2 merge: the merge agent returned commit `2f4e9b408`; the attack on the merge is running.
+- M0: the three node measurement agents are running.
+- The triage of the early phase is running.
