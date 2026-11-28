@@ -47,10 +47,11 @@ namespace gprs {
 namespace dsteps {
 
 constexpr uint32_t dirty_bit = 0x80000000u;
-constexpr int n_row_classes  = 8;
+constexpr int n_row_classes  = 9;
 constexpr int n_col_classes  = 7;
 constexpr int heavy_class    = 6;
 constexpr int serial_class   = 7;
+constexpr int serial_heavy   = 8;
 constexpr int group_threads  = 256;
 constexpr int32_t no_index   = 0x7fffffff;
 
@@ -65,8 +66,9 @@ constexpr uint32_t cls_deleted = 0x40;
 constexpr uint32_t cls_mask    = 0x3f;
 
 // Classes 0 to 5: a line of at most 2 << c slots is served by 1 << c lanes of a warp. Class 6:
-// one block of 256 threads. Rows only, class 7: the row has a dead slot, so the rank of an entry
-// is not its slot position and the fold walks it with one thread.
+// one block of 256 threads. Rows only, classes 7 and 8: the row has a dead slot, so the rank of
+// an entry is not its slot position and the fold walks it with one thread; for every other
+// kernel a row of class 7 (at most 64 slots) gets one thread and a row of class 8 a block.
 GPRS_HD inline int line_class(int32_t used)
 {
   if (used > max_light_row) { return heavy_class; }
@@ -79,7 +81,8 @@ GPRS_HD inline int line_class(int32_t used)
 
 GPRS_HD inline int row_class(int32_t used, int32_t size)
 {
-  return used != size ? serial_class : line_class(used);
+  if (used == size) { return line_class(used); }
+  return used > max_light_row ? serial_heavy : serial_class;
 }
 
 // ---- Atomics: integer only ----
@@ -993,7 +996,47 @@ struct prop_head_f {
     tally_t t;
     t.clear();
     uint32_t flags = prop_apply(s, p, (int32_t)col, acc, t) & (ch_lower | ch_upper | ch_fixed);
-    if (flags != 0) { walk_changed_column(s, (int32_t)col, flags, 0, 1, s.csc.used[col], t); }
+    // A long column is walked by its block afterwards (prop_walk_f).
+    if (flags != 0 && s.csc.used[col] <= max_light_row) {
+      walk_changed_column(s, (int32_t)col, flags, 0, 1, s.csc.used[col], t);
+    }
+    t.flush(sink);
+  }
+};
+
+// Row-driven form: the rows of the columns of more than 64 slots whose bounds prop_head_f
+// changed, by one block per such column of the model.
+struct prop_walk_f {
+  state_view_t s;
+  step_params_t p;
+  struct acc_t {
+    int32_t unused;
+  };
+  struct res_t {
+    int32_t unused;
+  };
+  static constexpr bool has_reduce = false;
+  static constexpr bool has_post   = false;
+  static constexpr bool lane_order = false;
+
+  GPRS_HD int32_t length(int32_t col) const { return s.csc.used[col]; }
+  GPRS_HD void init(acc_t&) const {}
+  GPRS_HD static void merge(acc_t&, const acc_t&) {}
+  GPRS_HD void finish(int32_t, int64_t, const acc_t&, res_t&, step_status_t*) const {}
+  GPRS_HD void post(int32_t, int64_t, int32_t, int32_t, int32_t, const res_t&, step_status_t*) const
+  {
+  }
+
+  GPRS_HD void gather(
+    int32_t col, int64_t, int32_t l, int32_t lanes, int32_t n, acc_t&, step_status_t* sink) const
+  {
+    uint32_t word = s.col_step[col];
+    if ((word >> 8) != (uint32_t)p.step || (word & (ch_lower | ch_upper | ch_fixed)) == 0) {
+      return;
+    }
+    tally_t t;
+    t.clear();
+    walk_changed_column(s, col, word & (ch_lower | ch_upper | ch_fixed), l, lanes, n, t);
     t.flush(sink);
   }
 };

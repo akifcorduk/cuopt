@@ -288,7 +288,8 @@ inline void make_image(const state_t& st,
     im.col_class_count[c] = 0;
   }
   for (int32_t i = 0; i < nrows; ++i) {
-    row_cls[i] = row_class(st.csr.used[i], st.csr.size[i]);
+    // A dead row is on no list for long; it gets the cheapest class.
+    row_cls[i] = st.row_alive[i] ? row_class(st.csr.used[i], st.csr.size[i]) : 0;
     ++im.row_class_count[row_cls[i]];
   }
   for (int32_t j = 0; j < ncols; ++j) {

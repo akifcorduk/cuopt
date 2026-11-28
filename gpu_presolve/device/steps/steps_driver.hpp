@@ -14,7 +14,8 @@
 //   mask select_cols(step, out)                      columns of sched_cols with col_touch == step
 //   scan_offsets(list, n, out)                  exclusive sums of 2 * used over a row list
 //   sort(key, n, bits, skey, perm)              stable sort by the low `bits` bits of the key
-//   groups(f, list, counts, classes)            f over thread groups, the lines by class
+//   groups(f, list, counts, classes)            f over thread groups, the lines by class (class 7:
+//                                               one thread per line)
 //   fold_serial(f, list, first, n)              the fold of rows with a dead slot
 //   threads(f, n)                               f(i) for i < n, one thread each
 //   read_status(out)                            waits for the kernels and reads the record back
@@ -118,6 +119,7 @@ void prop_step_rows(X& x,
                     const scratch_view_t& w,
                     const step_params_t& p,
                     const step_input_t& in,
+                    const int64_t* col_class_count,
                     bool keep_raw,
                     step_status_t& out)
 {
@@ -138,6 +140,13 @@ void prop_step_rows(X& x,
   x.sort(w.key, slots, key_bits(invalid), w.skey, w.perm);
   x.part(part_sort);
   x.threads(prop_head_f{s, p, w.skey, w.perm, w.val, w.src, slots, invalid}, slots);
+  // The long columns of the model: their blocks walk the ones that changed.
+  int64_t before_heavy = 0, heavy[n_col_classes] = {0};
+  for (int c = 0; c < heavy_class; ++c) {
+    before_heavy += col_class_count[c];
+  }
+  heavy[heavy_class] = col_class_count[heavy_class];
+  x.groups(prop_walk_f{s, p}, w.sched_cols + before_heavy, heavy, n_col_classes);
   x.part(part_apply);
   x.read_status(out);
   x.part(part_readback);
@@ -201,7 +210,8 @@ void fold_step(X& x,
   x.select_rows(dirty_bit, w.dirty_list);
   x.part(part_select);
   x.groups(fold_f{s}, w.dirty_list, counts, serial_class);
-  x.fold_serial(fold_f{s}, w.dirty_list, before_serial, counts[serial_class]);
+  x.fold_serial(
+    fold_f{s}, w.dirty_list, before_serial, counts[serial_class] + counts[serial_heavy]);
   x.part(part_fold);
 }
 

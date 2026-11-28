@@ -83,12 +83,15 @@ struct host_exec_t {
     for (int c = 0; c < classes; ++c) {
       all += counts[c];
     }
-    if (!F::lane_order && all <= small_lines) {
+    // One thread per line for a short list without a long line.
+    bool long_line = (classes > heavy_class && counts[heavy_class] > 0) ||
+                     (classes > serial_heavy && counts[serial_heavy] > 0);
+    if (!F::lane_order && all <= small_lines && !long_line) {
       run_class(f, list, 0, all, 1);
       return;
     }
     for (int c = 0; c < classes; ++c) {
-      int lanes = c < heavy_class ? 1 << c : group_threads;
+      int lanes = c < heavy_class ? 1 << c : c == serial_class ? 1 : group_threads;
       run_class(f, list, first, counts[c], lanes);
       first += counts[c];
     }

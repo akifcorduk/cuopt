@@ -277,7 +277,7 @@ void compare_step(const host_ref_t& h,
   int64_t marked = 0, marked_class[n_row_classes] = {0};
   for (int32_t i = 0; i < nrows; ++i) {
     bool mark = (d.row_mask[i] & dirty_bit) != 0;
-    if (mark) { ++marked_class[row_class(b0.csr.used[i], b0.csr.size[i])]; }
+    if (mark) { ++marked_class[b0.row_alive[i] ? row_class(b0.csr.used[i], b0.csr.size[i]) : 0]; }
     if (!a.row_alive[i]) { continue; }
     marked += dirty[i];
     bad += mark != (dirty[i] != 0);
@@ -862,7 +862,9 @@ int main(int argc, char** argv)
       switch (form) {
         case form_t::prop_cols: prop_step_cols(x, s, w, p, in, r.status); break;
         case form_t::prop_sweep: prop_step_sweep(x, s, w, p, im.col_class_count, r.status); break;
-        case form_t::prop_rows: prop_step_rows(x, s, w, p, in, true, r.status); break;
+        case form_t::prop_rows:
+          prop_step_rows(x, s, w, p, in, im.col_class_count, true, r.status);
+          break;
         case form_t::rows_cols:
           rows_step(x, s, w, p, in, false, im.col_class_count, r.status);
           break;

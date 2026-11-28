@@ -177,21 +177,21 @@ __global__ void fold_serial_kernel(fold_f f, const int32_t* list, int64_t first)
 
 // One thread per line: for a list of few lines, in one launch whatever their classes.
 template <class F>
-__global__ void line_kernel(F f, const int32_t* list, int64_t count)
+__global__ void line_kernel(F f, const int32_t* list, int64_t first, int64_t count)
 {
   GPRS_BLOCK_RECORD_BEGIN()
   int64_t g = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
   if (g < count) {
-    int32_t line = list[g];
+    int32_t line = list[first + g];
     int32_t n    = f.length(line);
     typename F::acc_t acc;
     f.init(acc);
-    f.gather(line, g, 0, 1, n, acc, &block_record);
+    f.gather(line, first + g, 0, 1, n, acc, &block_record);
     if (F::has_reduce) {
       typename F::res_t res;
       memset(&res, 0, sizeof(res));
-      f.finish(line, g, acc, res, &block_record);
-      if (F::has_post) { f.post(line, g, 0, 1, n, res, &block_record); }
+      f.finish(line, first + g, acc, res, &block_record);
+      if (F::has_post) { f.post(line, first + g, 0, 1, n, res, &block_record); }
     }
   }
   GPRS_BLOCK_RECORD_END(f.s.status)
@@ -387,9 +387,12 @@ struct cuda_exec_t {
       all += counts[c];
     }
     if (all == 0) { return; }
-    if (!F::lane_order && all <= run->small_lines) {
+    // One thread per line for a short list without a long line.
+    bool long_line = (classes > heavy_class && counts[heavy_class] > 0) ||
+                     (classes > serial_heavy && counts[serial_heavy] > 0);
+    if (!F::lane_order && all <= run->small_lines && !long_line) {
       line_kernel<F>
-        <<<(unsigned)((all + group_threads - 1) / group_threads), group_threads>>>(f, list, all);
+        <<<(unsigned)((all + group_threads - 1) / group_threads), group_threads>>>(f, list, 0, all);
       ++launches;
       return;
     }
@@ -400,6 +403,9 @@ struct cuda_exec_t {
         int64_t all = count << c;
         light_kernel<F><<<(unsigned)((all + group_threads - 1) / group_threads), group_threads>>>(
           f, list, first, count, c);
+      } else if (c == serial_class) {
+        line_kernel<F><<<(unsigned)((count + group_threads - 1) / group_threads), group_threads>>>(
+          f, list, first, count);
       } else {
         heavy_kernel<F><<<(unsigned)count, group_threads>>>(f, list, first);
       }
@@ -469,7 +475,9 @@ void run_form(cuda_exec_t& x,
   switch (form) {
     case form_t::prop_cols: prop_step_cols(x, s, w, p, in, status); break;
     case form_t::prop_sweep: prop_step_sweep(x, s, w, p, run->im->col_class_count, status); break;
-    case form_t::prop_rows: prop_step_rows(x, s, w, p, in, keep_raw, status); break;
+    case form_t::prop_rows:
+      prop_step_rows(x, s, w, p, in, run->im->col_class_count, keep_raw, status);
+      break;
     case form_t::rows_cols:
       rows_step(x, s, w, p, in, false, run->im->col_class_count, status);
       break;
