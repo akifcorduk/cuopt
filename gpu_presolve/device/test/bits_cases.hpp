@@ -99,7 +99,7 @@ inline const case_info_t& info(int fn)
      false,
      false},
     {"prim_minmax_zeros",
-     "std::fmax and std::fmin of two zeros with the signs of a and b",
+     "std::fmax and std::fmin of two zeros with the signs of a and b, for finite a and b",
      2,
      2,
      0x3,
@@ -244,10 +244,15 @@ GPRS_HD inline void eval(int fn, const tolerances_t& tol, const double* in, uint
       break;
     }
     case prim_minmax_zeros: {
-      double a = (to_bits(in[0]) >> 63) ? -0. : 0.;
-      double b = (to_bits(in[1]) >> 63) ? -0. : 0.;
-      out[0]   = to_bits(std::fmax(a, b));
-      out[1]   = to_bits(std::fmin(a, b));
+      // The zeros are made at run time (x * 0 has the sign of a finite x): a compiler that
+      // sees two constants folds the call, and its folding is not the library's answer
+      // (g++ -O3 folded this case when the zeros were chosen by a test of the sign bit).
+      if (std::isfinite(in[0]) && std::isfinite(in[1])) {
+        double a = in[0] * 0.;
+        double b = in[1] * 0.;
+        out[0]   = to_bits(std::fmax(a, b));
+        out[1]   = to_bits(std::fmin(a, b));
+      }
       break;
     }
     case prim_class: {
