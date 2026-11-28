@@ -1,0 +1,68 @@
+Crush and postsolve of one point next to the presolve (tools/gprs_undo_time, GPRS_BATCH unset). Seconds: the smallest over the passes and the five calls of a run. The first call of a run also pays for the pages of its output vector.
+====================================================================================================
+the 240 (240 instances), node, measured: host 60e1dd75aaed, 28 CPUs, load average (1 min) 31.3 to 32.7, 2026-11-28T21:30:30Z to 2026-11-28T21:31:43Z
+class           n   presolve       crush   postsolve   crush sol postsol sol      records  saved entries     stack MB
+below 5e4      93     0.2209    0.000095    0.000662    0.000078    0.000579        70532          49186         2.65
+5e4 to 1e5     21     0.1890    0.000058    0.000392    0.000054    0.000380        62605            981         1.79
+1e5 to 2e5     29     0.6260    0.000163    0.001536    0.000103    0.001172        85289         368310         6.22
+2e5 to 1e6     67     4.1535    0.001461    0.008899    0.000666    0.004255      1390990         298560        35.50
+1e6 to 1e7     28     9.2675    0.002982    0.011862    0.000647    0.003374      1300682         232920        30.48
+above 1e7       2     3.4444    0.000020    0.000228    0.000000    0.000000        97703              0         1.66
+all           240    17.9014    0.004779    0.023579    0.001548    0.009760      3007801         949957        78.31
+instances with a point: 240 synthetic, 173 with a solution file (crush sol and postsol sol are sums over those)
+crush + postsolve of the synthetic point over the presolve seconds: median 0.0024, largest 0.0129 (germanrr)
+solutions: largest row violation of the postsolved point 1.54e-08 (of the point as read 9.99e-10)
+the ten instances with the largest postsolve seconds (synthetic point):
+  instance                           nnz   presolve       crush   postsolve   crush sol postsol sol    records  saved entr.
+  supportcase19                  4287094     0.5318    0.000824    0.003493           -           -          1            0
+  supportcase12                  2334437     0.3253    0.000101    0.001468    0.000104    0.001519     643633       152261
+  s100                           1777917     0.2695    0.000209    0.000843           -           -      29710            0
+  highschool1-aigio              1562168     0.2537    0.000175    0.000752           -           -      29731         7669
+  savsched1                      1770507     0.2254    0.000182    0.000749    0.000183    0.000921      18829        13900
+  rail02                          756228     0.1529    0.000139    0.000700           -           -      39234            0
+  s250r10                        1318607     0.1885    0.000155    0.000638           -           -       3028            0
+  neos-5114902-kasavu            4240376     0.6986    0.000408    0.000632           -           -       3724            0
+  neos-848589                    1101078     0.2022    0.000331    0.000490    0.000332    0.000491          0            0
+  neos-4413714-turia              761756     0.0737    0.000109    0.000439           -           -          0            0
+====================================================================================================
+the 31 (31 instances), node, measured: host 60e1dd75aaed, 28 CPUs, load average (1 min) 31.3 to 31.8, 2026-11-28T21:31:43Z to 2026-11-28T21:32:01Z
+class           n   presolve       crush   postsolve   crush sol postsol sol      records  saved entries     stack MB
+5e4 to 1e5      5     0.0600    0.000008    0.000093    0.000007    0.000097        35557              2         1.23
+1e5 to 2e5      6     0.0898    0.000038    0.000199    0.000022    0.000078        25297           8878         0.59
+2e5 to 1e6     10     0.5653    0.000160    0.000908    0.000149    0.000926       146134          21232         3.23
+1e6 to 1e7     10     3.7056    0.001968    0.007707    0.000357    0.003126       813677         205460        19.31
+all            31     4.4207    0.002175    0.008907    0.000535    0.004227      1020665         235572        24.35
+instances with a point: 31 synthetic, 24 with a solution file (crush sol and postsol sol are sums over those)
+crush + postsolve of the synthetic point over the presolve seconds: median 0.0014, largest 0.0088 (supportcase19)
+solutions: largest row violation of the postsolved point 1.51e-10 (of the point as read 4.86e-11)
+the ten instances with the largest postsolve seconds (synthetic point):
+  instance                           nnz   presolve       crush   postsolve   crush sol postsol sol    records  saved entr.
+  supportcase19                  4287094     0.5264    0.000869    0.003759           -           -          1            0
+  supportcase12                  2334437     0.3158    0.000103    0.001482    0.000105    0.001532     643633       152261
+  savsched1                      1770507     0.2253    0.000191    0.000756    0.000191    0.001080      18829        13900
+  neos-5114902-kasavu            4240376     0.6893    0.000429    0.000657           -           -       3724            0
+  neos-5116085-kenana            3032792     0.4831    0.000308    0.000473           -           -       2660            0
+  neos-4306827-ravan              639474     0.1385    0.000064    0.000333    0.000057    0.000340      52571            0
+  supportcase6                    584976     0.0596    0.000065    0.000296    0.000061    0.000297          1          715
+  bab6                           1283181     0.1553    0.000047    0.000258    0.000048    0.000267        462            0
+  supportcase7                   2845545     0.1965    0.000008    0.000200    0.000008    0.000200     117218        29296
+  triptim1                        515436     0.0460    0.000008    0.000098    0.000008    0.000098       4395        20465
+====================================================================================================
+the nine (9 instances), node, measured: host 60e1dd75aaed, 28 CPUs, load average (1 min) 25.4 to 31.5, 2026-11-28T21:32:02Z to 2026-11-28T21:40:18Z
+class           n   presolve       crush   postsolve   crush sol postsol sol      records  saved entries     stack MB
+above 1e7       9    84.5594    0.007744    0.406638    0.000414    0.090744     52636450       71027977      2276.20
+all             9    84.5594    0.007744    0.406638    0.000414    0.090744     52636450       71027977      2276.20
+instances with a point: 9 synthetic, 3 with a solution file (crush sol and postsol sol are sums over those)
+crush + postsolve of the synthetic point over the presolve seconds: median 0.0005, largest 0.0173 (dlr2)
+solutions: largest row violation of the postsolved point 4.89e-12 (of the point as read 8.41e-11)
+the ten instances with the largest postsolve seconds (synthetic point):
+  instance                           nnz   presolve       crush   postsolve   crush sol postsol sol    records  saved entr.
+  dlr2                          78091589    15.9441    0.002547    0.274068           -           -   29423095     55386532
+  neos-4332810-sesia            47513027    18.0263    0.000275    0.093305    0.000276    0.088792   20455465      7464960
+  t11nonreg                     46841437     7.3250    0.002844    0.028937           -           -    1327975      6518975
+  neos-4535459-waipa           256963402    15.1852    0.000563    0.005070           -           -        998      1599190
+  hawaiiv10-130                183263061    16.9513    0.000387    0.001739           -           -      21154        55262
+  neos-3740487-motru            26433474     5.3889    0.000974    0.001552           -           -        124            0
+  usafa                         16485102     1.6754    0.000136    0.001386    0.000132    0.001513    1161155         3058
+  a2864-99blp                   20078717     1.7296    0.000006    0.000442    0.000006    0.000439     187187            0
+  square47                      27329856     2.3337    0.000012    0.000142           -           -      59297            0

@@ -1,0 +1,15 @@
+2026-11-28T21:30:00Z stage undo: start on 60e1dd75aaed, 28 CPUs, load 34.36 36.77 34.65
+2026-11-28T21:34:21Z undo chunk: 827 runs in 231 s, 4 left
+2026-11-28T21:40:38Z undo chunk: 4 runs in 87 s, 0 left
+2026-11-28T21:40:38Z undo drive: done
+2026-11-28T21:40:38Z stage undo: exit code 0, load 26.47 28.08 30.85
+2026-11-28T21:40:38Z stage trace: start on 60e1dd75aaed, 28 CPUs, load 26.47 28.08 30.85
+2026-11-28T21:40:59Z dev31 level 1: exit code 0, 31 instances, 0 with a failure
+2026-11-28T21:41:28Z dev31 level 2: exit code 0, 31 instances, 0 with a failure
+2026-11-28T21:44:05Z driver stopped by hand: the trace stage is started again with one instance of the nine per hold
+2026-11-28T21:44:05Z stage trace: start on 60e1dd75aaed, 28 CPUs, load 18.75 24.99 29.17
+2026-11-28T21:46:56Z dev31 level 1 : exit code 0, 31 instances, 0 with a failure
+2026-11-28T21:55:25Z dev31 level 2 : exit code 0, 31 instances, 0 with a failure
+2026-11-28T21:55:48Z large9 level 1 usafa: exit code 0, 1 instances, 0 with a failure
+2026-11-28T21:56:12Z large9 level 2 usafa: exit code 0, 1 instances, 0 with a failure
+2026-11-28T22:05:38Z driver stopped by hand: two drivers made each other wait for the lock; the rest follows the first driver

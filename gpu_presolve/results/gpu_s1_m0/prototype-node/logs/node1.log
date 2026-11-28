@@ -1,0 +1,27 @@
+2026-11-28T21:23:21Z stage build: start on 60e1dd75aaed, 28 CPUs, load 74.81 37.36 33.36
+2026-11-28T21:23:21Z start: c4856705d2029ef2167303d4269c9e15742dd387 on 60e1dd75aaed, 28 CPUs, load 74.81 37.36 33.36, 14 build jobs
+2026-11-28T21:23:58Z release: 508 tests, 0 failed
+2026-11-28T21:25:01Z assert: 508 tests, 0 failed
+2026-11-28T21:25:59Z trace: 508 tests, 0 failed
+2026-11-28T21:26:19Z end, failed 0
+2026-11-28T21:26:19Z stage build: exit code 0, load 41.78 37.97 34.26
+2026-11-28T21:26:19Z stage split: start on 60e1dd75aaed, 28 CPUs, load 41.78 37.97 34.26
+2026-11-28T21:26:20Z split: 7b06605042ad6658c5de2b3c3e32980057b089c2 f56404189a18d18183d73dbb727c626cbb906eec4e24491147f6e19cefebeef9
+2026-11-28T21:26:20Z stage split: exit code 0, load 41.78 37.97 34.26
+2026-11-28T21:26:20Z stage time240: start on 60e1dd75aaed, 28 CPUs, load 41.78 37.97 34.26
+2026-11-28T21:26:20Z drive bench240 on 60e1dd75aaed, 224 CPUs, load 41.48 37.98 34.28
+2026-11-28T21:30:14Z chunk: 1279 runs in 234 s, more is left
+2026-11-28T21:38:24Z chunk: 288 runs in 230 s, more is left
+2026-11-28T21:45:38Z chunk: 136 runs in 234 s, more is left
+2026-11-28T21:50:52Z chunk: 120 runs in 234 s, more is left
+2026-11-28T21:55:00Z chunk: 40 runs in 198 s, more is left
+2026-11-28T22:00:20Z chunk: 1447 runs in 240 s, more is left
+2026-11-28T22:04:57Z chunk: 385 runs in 226 s, more is left
+2026-11-28T22:09:16Z chunk: 1396 runs in 239 s, more is left
+2026-11-28T22:13:28Z chunk: 439 runs in 232 s, more is left
+2026-11-28T22:18:17Z chunk: 1448 runs in 239 s, more is left
+2026-11-28T22:22:05Z chunk: 1494 runs in 178 s, 0 left
+2026-11-28T22:22:05Z drive bench240: done
+2026-11-28T22:22:05Z stage time240: exit code 0, load 25.60 26.48 25.58
+2026-11-28T22:22:06Z stage time31: start on 60e1dd75aaed, 28 CPUs, load 25.60 26.48 25.58
+2026-11-28T22:22:06Z drive dev31 on 60e1dd75aaed, 28 CPUs, load 25.60 26.48 25.58
