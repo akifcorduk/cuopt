@@ -3878,3 +3878,20 @@ None since Entry 60.
 - Open: the structure check failed alone on two results of the release run with
   `--columns`. The run does not print their seeds; the two seed ranges are being rerun with
   the printing on.
+
+### Addition to Entry 63 (22:25 CET): the two results that only the structure check failed
+
+- Recovered by rerunning the two seed ranges with the printing on: profile parallel, seed
+  2000233967891 (six options drawn, "post 1 col 9"), and profile open_ends, seed
+  2000296343710 (one option drawn: singleton_cols_early, "post 0.333333 col 0"), both with
+  `--columns`. Both reproduce on the Mac in both builds. The second fails with that one
+  option pinned; with default options neither fails. The column named is in both an integer
+  column in one row with the coefficient 3.
+- So the option `singleton_cols_early` (the singleton-column phase before the parallel
+  rows; default off; AS-114) is the suspect: either its undo is wrong for some point, or
+  the structure check asks for something this order does not promise. The oracle passed
+  both results. The review of the switches had run 5 million models with this option
+  pinned without a failure; the campaign saw 2 in 1.2 billion with the options drawn.
+- Started: a triage with exact arithmetic and then an attack on its verdict (workflow
+  `wf_a7f6f373-e37`, task `wu0vfja4c`). The default engine is not affected as far as known;
+  the triage has to say whether the same can happen at the defaults through another order.
