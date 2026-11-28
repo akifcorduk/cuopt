@@ -1665,6 +1665,17 @@ MUTANTS = {
         "    double least = scale * (crossing - error) - drift;\n"
         "    (void)ahead;",
     ),
+    # Simple probing takes the kept row of a parallel-row record with a gap
+    # that the forcing test passed: the row that left for it is off by its
+    # share of the tolerance and by the gap
+    # (columns_probing_merged_gap_on_a_kept_row). The generator draws no
+    # probing row with a gap of that size.
+    "sp_kept_gap": (
+        "rules_simple_probing.cpp",
+        "  if (gap && !c.opt.probing_kept_row_gaps && stands_for_rows(c, row)) {",
+        "  if (gap && !c.opt.probing_kept_row_gaps && stands_for_rows(c, row) "
+        "&& row < 0) {",
+    ),
 }
 
 

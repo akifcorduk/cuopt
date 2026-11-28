@@ -25,6 +25,7 @@
 //   --alias-scale-limit <x>             alias_scale_limit
 //   --probing-balance <x>               probing_balance
 //   --probing-slack <x>                 probing_slack
+//   --probing-kept-row-gaps             probing_kept_row_gaps on
 //   --parallel-keep-smaller-index       parallel_keep_larger off
 //   --parallel-drift-share <x>          parallel_drift_share
 //   --parallel-tolerance-share <x>      parallel_tolerance_share
@@ -48,7 +49,8 @@ constexpr const char* switch_usage =
   "[--interval-start <lower|upper|nearest-zero|middle>] [--interval-order <ascending|descending>] "
   "[--forcing-rounding-units <x>] [--side-guard-scale <x>] "
   "[--singleton-cols-early] [--alias-scale-limit <x>] [--probing-balance <x>] "
-  "[--probing-slack <x>] [--parallel-keep-smaller-index] [--parallel-drift-share <x>] "
+  "[--probing-slack <x>] [--probing-kept-row-gaps] [--parallel-keep-smaller-index] "
+  "[--parallel-drift-share <x>] "
   "[--parallel-tolerance-share <x>] [--parallel-side-share <x>] [--parallel-unequal-sides]";
 
 constexpr const char* growth_ratio_names[]    = {"all", "continuous", "integer-exempt"};
@@ -92,6 +94,10 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
   }
   if (flag("--singleton-cols-early")) {
     o.singleton_cols_early = true;
+    return 1;
+  }
+  if (flag("--probing-kept-row-gaps")) {
+    o.probing_kept_row_gaps = true;
     return 1;
   }
   if (flag("--parallel-keep-smaller-index")) {
@@ -199,6 +205,7 @@ inline void write_options(FILE* out, const gprs::options_t& o)
   number("alias_scale_limit", o.alias_scale_limit);
   number("probing_balance", o.probing_balance);
   number("probing_slack", o.probing_slack);
+  flag("probing_kept_row_gaps", o.probing_kept_row_gaps);
   flag("parallel_keep_larger", o.parallel_keep_larger);
   number("parallel_drift_share", o.parallel_drift_share);
   number("parallel_tolerance_share", o.parallel_tolerance_share);

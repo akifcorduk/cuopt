@@ -205,6 +205,10 @@ struct column_stats_t {
   int64_t probing_narrow_refused = 0;
   int64_t probing_size_refused   = 0;
   int64_t probing_slack_refused  = 0;
+  // Visits of a row that passed every test above and was left because it is the kept row of a
+  // parallel-row record and has a gap beyond rounding (opt.probing_kept_row_gaps; the call
+  // reports limited).
+  int64_t probing_kept_refused = 0;
   // Calls whose alias depth is above 1.
   int64_t probing_deep_batches = 0;
   // Changes of entries (state_t::coefficient_changes) by the substitutions: one for an entry
@@ -675,6 +679,14 @@ struct dual_fixing_t {
 //   * tol.zero * tol.feasibility), the rounding of the term of j in the other row plus an
 //   absolute part. It reads r as the size of an offset does, with the same consequence: a row
 //   that is left for it makes the call report limited.
+//   The row stands for no other row, or takes nothing of the tolerance. A row that is the kept
+//   row of a parallel-row record (e) has rows behind it that are off it by up to
+//   opt.parallel_tolerance_share of the tolerance. A gap of the row that the forcing test
+//   passes within the tolerance would come on top of that for them, so such a row is taken
+//   only when both gaps are zero within their error bounds and forcing_rounding_units rounding
+//   units of the step of the binary (opt.probing_kept_row_gaps takes it with any gap). A row
+//   that is left for it makes the call report limited: the reduced model does not hold what
+//   the row stands for, and a presolve of it would take the row.
 // The aliases of a row that passes are edges x[j] - scale * x[p] = offset of the batch of the
 // call (alias_batch_t, src/alias_apply.hpp, the code of the doubleton equations), unless edges
 // of the batch connect two of its free columns already: such a row goes back on the list for

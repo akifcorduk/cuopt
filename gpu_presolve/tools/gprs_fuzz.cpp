@@ -35,8 +35,9 @@
 //   was left because two of its columns were connected, for a column with bounds one apart
 //   that are not 0 and 1, for the limit on the scale, for a continuous column whose range is
 //   rounding, or for the size of an offset; the calls with an alias depth above 1, and the
-//   largest depth; last, the visits of a row that was left for the slack of a continuous
-//   column.
+//   largest depth; the visits of a row that was left for the slack of a continuous column;
+//   last, those of a row that was left because other rows left for it and it has a gap
+//   (kept_refused).
 // With the engine as it is, all three must be silent. A structure failure that the oracle does
 // not share is a false alarm of the structure check (or a relaxation without effect on the
 // optimum); an oracle failure that the structure check does not share is, on a result with a
@@ -730,6 +731,7 @@ int main(int argc, char** argv)
       probing_sum.probing_narrow_refused += result.columns.probing_narrow_refused;
       probing_sum.probing_size_refused += result.columns.probing_size_refused;
       probing_sum.probing_slack_refused += result.columns.probing_slack_refused;
+      probing_sum.probing_kept_refused += result.columns.probing_kept_refused;
       probing_sum.probing_deep_batches += result.columns.probing_deep_batches;
       if (result.columns.alias_depth > probing_depth) {
         probing_depth = result.columns.alias_depth;
@@ -1044,7 +1046,8 @@ int main(int argc, char** argv)
   std::printf(
     "probing results %lld aliases %lld without_row %lld | rows %lld deleted %lld cut %lld | "
     "connected %lld unit_refused %lld scale_refused %lld narrow_refused %lld "
-    "size_refused %lld | deep_batches %lld depth %lld | slack_refused %lld\n",
+    "size_refused %lld | deep_batches %lld depth %lld | slack_refused %lld | "
+    "kept_refused %lld\n",
     (long long)probing_results,
     (long long)probing_aliases,
     (long long)probing_no_row,
@@ -1058,7 +1061,8 @@ int main(int argc, char** argv)
     (long long)probing_sum.probing_size_refused,
     (long long)probing_sum.probing_deep_batches,
     (long long)probing_depth,
-    (long long)probing_sum.probing_slack_refused);
+    (long long)probing_sum.probing_slack_refused,
+    (long long)probing_sum.probing_kept_refused);
   if (switches) {
     // Per other value: models with it alone, of them those whose result differs from the
     // result without it, and models with it among several drawn values.

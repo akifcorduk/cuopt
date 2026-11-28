@@ -213,6 +213,16 @@ struct options_t {
   // puts it on. 0 allows the rounding of the term alone; inf is no test.
   double probing_slack = 1.;
 
+  // Simple probing takes an equation that is the kept row of a parallel-row record, with a gap
+  // that the forcing test passes within the tolerance, as it takes any other row. Off: such a
+  // row is taken only when its two gaps are zero up to rounding. The rows that left for it are
+  // off it by up to parallel_tolerance_share of the tolerance already (rules.hpp (e)), and the
+  // gap of the row comes on top of that for them: 2 p + x1 + x2 = 2 with x1 in [0, 1 - 9.5e-7],
+  // binary p and x2, and the same row with the side >= 2 + 8e-7. The second row leaves for the
+  // first, 8e-7 off; with the first taken for the gap, p = 0 has x1 = 1 - 9.5e-7, x2 = 1, and
+  // the second row is off by 1.75e-6. On for measurements.
+  bool probing_kept_row_gaps = false;
+
   // Rounds of cascade, parallel rows, doubleton equations and column rules, counted over the
   // whole presolve.
   int32_t max_rounds = 20;

@@ -57,6 +57,10 @@ struct simple_probing_t::work_t {
   std::vector<uint32_t> scanned;
   std::vector<double> reach;
   uint32_t call = 0;
+  // By row: a parallel-row record names it as its kept row. Follows the records as they come:
+  // the first `kept_seen` of them are marked.
+  std::vector<uint8_t> kept;
+  size_t kept_seen = 0;
 };
 
 namespace {
@@ -70,6 +74,7 @@ struct context_t {
   const tolerances_t& tol;
   simple_probing_t::work_t& w;
   rule_result_t& result;
+  const postsolve_t& ps;
 };
 
 // The two rows that an equation becomes with the term of its binary at its larger and at its
@@ -158,6 +163,24 @@ bool slack_fits(context_t& c, const loose_t& x, double slack, double bound)
   return slack * r <= x.a * (forcing_rounding_units * rounding_unit * bound * r + floor);
 }
 
+// Other rows of the model left for this one: a parallel-row record names it as its kept row.
+// They are off it by up to opt.parallel_tolerance_share of the tolerance. A record is read
+// once per presolve.
+bool stands_for_rows(context_t& c, int32_t row)
+{
+  simple_probing_t::work_t& w                       = c.w;
+  const std::vector<parallel_row_record_t>& records = c.ps.parallel_rows;
+  if (w.kept.size() != (size_t)c.st.nrows) {
+    w.kept.assign(c.st.nrows, 0);
+    w.kept_seen = 0;
+  }
+  c.budget.spend((int64_t)(records.size() - w.kept_seen));
+  for (; w.kept_seen < records.size(); ++w.kept_seen) {
+    w.kept[records[w.kept_seen].kept_row] = 1;
+  }
+  return w.kept[row] != 0;
+}
+
 enum class probe_t : uint8_t {
   no,
   unit_refused,
@@ -165,6 +188,7 @@ enum class probe_t : uint8_t {
   narrow_refused,
   size_refused,
   slack_refused,
+  kept_refused,
   yes
 };
 
@@ -247,6 +271,14 @@ probe_t probe(context_t& c, int32_t row, double side, const binary_t& p)
     if (!slack_fits(c, x, low_slack, x.at_min) || !slack_fits(c, x, high_slack, x.at_max)) {
       return probe_t::slack_refused;
     }
+  }
+  // A gap that the forcing test passed within the tolerance is taken from the row. A row that
+  // stands for others has none to give: they are off it by a share of the tolerance already.
+  double rounding = forcing_rounding_units * rounding_unit * p.step;
+  bool gap =
+    std::fabs(g.low) > g.low_error + rounding || std::fabs(g.high) > g.high_error + rounding;
+  if (gap && !c.opt.probing_kept_row_gaps && stands_for_rows(c, row)) {
+    return probe_t::kept_refused;
   }
   return probe_t::yes;
 }
@@ -337,7 +369,7 @@ void collect(context_t& c, int32_t row)
   // What the row was left for, when a binary splits it into two forcing rows and none is taken:
   // the first of these that a binary met.
   bool unit_refused = false, scale_refused = false, narrow_refused = false;
-  bool size_refused = false, slack_refused = false;
+  bool size_refused = false, slack_refused = false, kept_refused = false;
   for (const binary_t& p : binaries) {
     probe_t found = probe(c, row, side, p);
     if (found == probe_t::yes) {
@@ -349,6 +381,7 @@ void collect(context_t& c, int32_t row)
     narrow_refused = narrow_refused || found == probe_t::narrow_refused;
     size_refused   = size_refused || found == probe_t::size_refused;
     slack_refused  = slack_refused || found == probe_t::slack_refused;
+    kept_refused   = kept_refused || found == probe_t::kept_refused;
   }
   column_stats_t& stats = c.result.columns;
   if (unit_refused) {
@@ -362,6 +395,11 @@ void collect(context_t& c, int32_t row)
     // Both tests read the other rows of the columns, which change without an event of this
     // row: no list brings the row back when they do.
     c.result.limited = true;
+  } else if (kept_refused) {
+    ++stats.probing_kept_refused;
+    // The reduced model does not hold what the row stands for: a presolve of it would take
+    // the row, so the result is no fixed point.
+    c.result.limited = kept_refused;
   }
 }
 
@@ -378,7 +416,7 @@ rule_result_t simple_probing_t::run(state_t& st,
 {
   work_t& w = *work;
   rule_result_t result;
-  context_t c{st, budget, opt, opt.tol, w, result};
+  context_t c{st, budget, opt, opt.tol, w, result, ps};
   column_stats_t& stats = result.columns;
 
   st.row_frontier.take(row_list::simple_probing, w.rows);

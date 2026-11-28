@@ -290,6 +290,7 @@ struct engine_t {
     columns.probing_narrow_refused += r.columns.probing_narrow_refused;
     columns.probing_size_refused += r.columns.probing_size_refused;
     columns.probing_slack_refused += r.columns.probing_slack_refused;
+    columns.probing_kept_refused += r.columns.probing_kept_refused;
     columns.probing_deep_batches += r.columns.probing_deep_batches;
     columns.probing_entry_changes += r.columns.probing_entry_changes;
     if (r.columns.probing_max_scale > columns.probing_max_scale) {
