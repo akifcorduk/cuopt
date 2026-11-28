@@ -1108,6 +1108,126 @@ MUTANTS = {
         "    c.result.limited = true;\n",
         "",
     ),
+    # The wrong engines of the validity review of simple probing. The sign
+    # of the coefficient of the binary is not read: with a negative one
+    # every column goes to the wrong bound. The rows part of the structure
+    # check; the oracle.
+    "sp_neg_binary": (
+        "rules_simple_probing.cpp",
+        "    bool falls   = (p.a > 0) == (a > 0);",
+        "    bool falls   = a > 0;",
+    ),
+    # Only the gap at the minimum activity is tested: a row whose side
+    # sits one step of the binary above its minimum activity is taken
+    # although the binary does not carry half of its range, and at the
+    # other value of the binary the columns are put on bounds that the row
+    # does not ask for. The rows part of the structure check; the oracle.
+    "sp_unbalanced": [
+        (
+            "rules_simple_probing.cpp",
+            "<= c.opt.probing_balance * c.tol.feasibility)) { return; }",
+            "<= inf)) { return; }",
+        ),
+        (
+            "rules_simple_probing.cpp",
+            "  g.high       = -dd_residual(side, high);",
+            "  g.high       = g.low;",
+        ),
+    ],
+    # The alias of a column behind the binary, in index order, gets an
+    # offset that is off by one. The rows part of the structure check; the
+    # oracle. (Not the bounds part: the bounds of the column are
+    # transferred to the binary, which is fixed where the column fits.)
+    "sp_edge_order": (
+        "rules_simple_probing.cpp",
+        ": alias_edge_t{row, p.col, col, -scale, 1., start});",
+        ": alias_edge_t{row, p.col, col, -scale, 1., start + 1.});",
+    ),
+    # The offset is the bound that belongs to the other value of the
+    # binary, with the scale as it is: at one value of the binary the
+    # column is outside its bounds, and the transferred bounds fix the
+    # binary at the other one. The rows part of the structure check; the
+    # oracle.
+    "sp_start_bound": (
+        "rules_simple_probing.cpp",
+        "    double start = falls ? upper : lower;",
+        "    double start = falls ? lower : upper;",
+    ),
+    # A row is taken although the batch connects two of its columns
+    # already: the edge that closes the cycle is dropped and the row is
+    # deleted with the other ones, a relaxation where the row and the
+    # batch disagree. The rows part of the structure check; the oracle.
+    "sp_cycle": (
+        "rules_simple_probing.cpp",
+        "  if (connected) {\n    ++c.result.columns.probing_connected;",
+        "  if (connected && c.opt.max_rounds < 0) {\n"
+        "    ++c.result.columns.probing_connected;",
+    ),
+    # A continuous column with the bounds 0 and 1 is taken as the binary:
+    # the aliases hold at its two bounds only, a restriction, which the
+    # structure check cannot see. The oracle, on 2 of 4.8 million models:
+    # the generator draws no such column as the binary of a probing row.
+    # columns_probing_rows_that_are_left.
+    "sp_int_binary": [
+        (
+            "rules_simple_probing.cpp",
+            "    if (!st.is_integer(col) || range != 1.) { continue; }",
+            "    if (range != 1.) { continue; }",
+        ),
+        (
+            "rules_simple_probing.cpp",
+            "  return st.is_integer(col) && st.col_lower[col] == 0. && "
+            "st.col_upper[col] == 1.;",
+            "  return st.col_lower[col] == 0. && st.col_upper[col] == 1.;",
+        ),
+    ],
+    # A row that waits because two of its columns are connected is not put
+    # back on the list: when the batch leaves it without an event, the
+    # presolve ends with the row as it is and a second presolve takes it.
+    # No campaign check in 4.8 million models (the second presolve would
+    # see it; the generator does not draw the three rows it needs):
+    # columns_probing_connected_row_without_an_event_is_listed.
+    "sp_wait_lost": (
+        "rules_simple_probing.cpp",
+        "    st.row_frontier.push(list_bit(row_list::simple_probing), row);\n"
+        "    return;",
+        "    return;",
+    ),
+    # The test of the slack of a continuous column is dropped: the two
+    # models of tests/test_columns_probing_review.cpp, which the campaign
+    # generator cannot draw (columns_probing_review_slack_next_to_a_large_
+    # term, columns_probing_review_error_bound_next_to_huge_fixed_terms).
+    "sp_slack": (
+        "rules_simple_probing.cpp",
+        "  return slack * r <= x.a * (forcing_rounding_units * rounding_unit "
+        "* bound * r + floor);",
+        "  return slack * r <= inf || x.a * bound * floor > 0.;",
+    ),
+    # A row that is left for the slack of a continuous column does not
+    # report limited (columns_probing_review_slack_next_to_a_large_term).
+    "sp_slack_limited": (
+        "rules_simple_probing.cpp",
+        "    c.result.limited = true;\n",
+        "    c.result.limited = size_refused;\n",
+    ),
+    # The shared batch (alias_apply.hpp), so the doubleton equations as
+    # well. The bounds of a column reach its root unswapped where the scale
+    # is negative: the root gets crossing bounds or the wrong ones. The
+    # oracle (a feasible model reported infeasible, a status without a
+    # reduced model for the structure check).
+    "ap_transfer_swap": (
+        "alias_apply.hpp",
+        "  if (map.scale < 0) { std::swap(lower, upper); }\n",
+        "",
+    ),
+    # A column whose root was fixed by a transferred bound is fixed at the
+    # offset of its map, without the scale times the value of the root.
+    # The rows part of the structure check; the oracle.
+    "ap_fixed_image": (
+        "alias_apply.hpp",
+        "        double value = map.scale * st.col_lower[root] + map.offset;",
+        "        double value = map.offset;",
+    ),
 }
 
 
