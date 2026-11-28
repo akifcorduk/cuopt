@@ -54,10 +54,16 @@ def med(values):
     return statistics.median(values) if values else float("nan")
 
 
-def load(directory):
-    """All step results of a directory, sorted by size and step."""
+def load(directory, fresh=False):
+    """Step results of a directory, sorted by size and step.
+
+    With fresh, the runs on states whose activities were summed from scratch
+    (step_bench --fresh, files *.fresh.json); without, the others.
+    """
     steps = []
     for path in sorted(glob.glob(os.path.join(directory, "*.json"))):
+        if path.endswith(".fresh.json") != fresh:
+            continue
         try:
             with open(path) as f:
                 d = json.load(f)
@@ -783,6 +789,12 @@ def main():
         print("no step results in %s" % args.directory)
         return
     table_equality(steps)
+    fresh = load(args.directory, fresh=True)
+    if fresh:
+        print(
+            "The steps in which today's engine sums a row again, on states with fresh activities:"
+        )
+        table_equality(fresh)
     table_steps(steps, args.csv)
     table_fixed(steps, args.small)
     table_unit(steps, args.large)

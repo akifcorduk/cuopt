@@ -11,6 +11,8 @@
 #   m0_steps_node.sh bench <set>      device steps on the step files of a set (lock per file)
 #   m0_steps_node.sh all <set>        dump and bench, instance by instance; step files of the
 #                                     sets large and nine are removed after their bench
+#   m0_steps_node.sh go <set>         dump, then build and bench with the first chunk of the
+#                                     bench under the lock of the build
 # Sets: special (the model of the special cases, step_special.cpp), named (the ten instances
 # that AM-33 names), mid (five instances between 5e4 and 1e5 nonzeros), large (the 30 of the
 # 240 from 1e6 nonzeros), nine (three of the nine), env (the instance names in the environment
@@ -126,6 +128,7 @@ dump_one() {
   fi
   if [ "$name" = special ]; then
     # The model of the special cases (step_special.cpp): every step gets a file.
+    [ -x "$BUILD/device/step_special" ] || return 1
     rm -f "$STEPS/$name".*.step "$STEPS/$name.steps.csv"
     "$BUILD/device/step_special" "$STEPS" "$MODE" special > "$OUT/special.model.txt" || return 1
     cp "$STEPS/$name.steps.csv" "$OUT/$name.steps.csv"
@@ -187,6 +190,14 @@ bench_chunk() {
       code=$?
       say "bench $base: end, exit $code, $(tail -1 "$OUT/$base.log")"
       echo "$code" > "$OUT/$base.exit"
+      # Today's engine summed a row again inside this step, which the device step does not do:
+      # the same step once more on the state with every activity summed from scratch.
+      if grep -q '"refresh": [1-9]' "$OUT/$base.json" 2> /dev/null; then
+        # shellcheck disable=SC2086
+        "$BUILD/device/step_bench" "$step" --fresh --reps "$REPS" --json "$OUT/$base.fresh.json" \
+          $BENCH_ARGS > "$OUT/$base.fresh.log" 2>&1
+        say "bench $base, fresh activities: exit $?, $(tail -1 "$OUT/$base.fresh.log")"
+      fi
       touch "$OUT/$base.done"
       if ((SECONDS - begin > CHUNK_SECONDS)); then return 0; fi
     done
@@ -220,6 +231,21 @@ case $command in
   bench_chunk)
     shift
     bench_chunk "$@"
+    ;;
+  go)
+    # Build and the first chunk of the bench under one lock, then the rest of the set.
+    names=$(instances_of "$set_name")
+    for name in $names; do
+      dump_one "$name" "$(kind_of "$set_name")"
+    done
+    # shellcheck disable=SC2086
+    "${LOCK[@]}" bash "$0" go_locked $names
+    sleep 20
+    bash "$0" bench "$set_name"
+    ;;
+  go_locked)
+    shift
+    build_all && bench_chunk "$@"
     ;;
   dump)
     for name in $(instances_of "$set_name"); do
