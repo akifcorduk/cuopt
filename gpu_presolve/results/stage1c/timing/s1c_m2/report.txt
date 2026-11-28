@@ -1,0 +1,24 @@
+the 240 benchmark instances: 240 instances in every side, passes base 3, new 3, off 3
+  base    17.876 s   +0.00%   rules    7.250 s, outside   10.605 s, work of the shared families 2041111657
+  new     18.417 s   +3.02%   rules    7.640 s, outside   10.757 s, work of the shared families 2172085777
+       largest changes: simple_probing +0.232 s, state +0.124 s, parallel_rows +0.098 s, storage +0.043 s, propagation +0.023 s, doubleton +0.020 s
+       above +3% among the 128 instances of at least 10 ms: 48 (highschool1-aigio +78.5%, brazil3 +29.2%, cryptanalysiskb128n5obj16 +12.9%, bab6 +12.1%, cryptanalysiskb128n5obj14 +9.8%, supportcase42 +9.2%, bab2 +7.8%, neos-827175 +7.6%)
+  off     17.889 s   +0.07%   rules    7.246 s, outside   10.623 s, work of the shared families 2041095196
+       largest changes: parallel_rows +0.045 s, state +0.031 s, row_rules -0.018 s, propagation -0.015 s, storage -0.011 s, simple_probing -0.009 s
+       above +3% among the 128 instances of at least 10 ms: 18 (supportcase40 +12.0%, mushroom-best +10.0%, mzzv42z +7.7%, fiball +7.3%, ns1116954 +7.0%, neos-2746589-doon +6.9%, blp-ic98 +6.2%, neos-960392 +5.9%)
+testbed below 1e7 nonzeros: 31 instances in every side, passes base 3, new 3, off 3
+  base     4.462 s   +0.00%   rules    1.935 s, outside    2.525 s, work of the shared families 569723620
+  new      4.550 s   +1.96%   rules    2.026 s, outside    2.522 s, work of the shared families 613039439
+       largest changes: simple_probing +0.037 s, parallel_rows +0.020 s, propagation +0.018 s, state -0.007 s, tightening +0.007 s, row_rules +0.005 s
+       above +3% among the 27 instances of at least 10 ms: 9 (brazil3 +33.3%, rmatr200-p5 +6.9%, piperout-d27 +6.3%, bab6 +6.1%, neos-5114902-kasavu +5.2%, supportcase19 +3.8%, satellites2-60-fs +3.7%, sorrell3 +3.6%)
+  off      4.514 s   +1.17%   rules    1.974 s, outside    2.539 s, work of the shared families 569723620
+       largest changes: parallel_rows +0.018 s, state +0.011 s, propagation +0.009 s, row_rules +0.007 s, doubleton +0.004 s, tightening +0.004 s
+       above +3% among the 27 instances of at least 10 ms: 4 (piperout-d27 +5.0%, rmatr200-p5 +4.6%, satellites2-60-fs +3.7%, sorrell3 +3.2%)
+testbed above 1e7 nonzeros: 9 instances in every side, passes base 3, new 3, off 3
+  base    82.822 s   +0.00%   rules   36.079 s, outside   46.493 s, work of the shared families 9131992889
+  new     83.064 s   +0.29%   rules   36.494 s, outside   46.322 s, work of the shared families 9352973876
+       largest changes: parallel_rows +0.189 s, state -0.182 s, doubleton +0.121 s, simple_probing +0.109 s, tightening -0.036 s, propagation +0.036 s
+       above +3% among the 9 instances of at least 10 ms: 1 (usafa +3.3%)
+  off     82.680 s   -0.17%   rules   36.133 s, outside   46.299 s, work of the shared families 9131992889
+       largest changes: state -0.201 s, parallel_rows +0.138 s, doubleton +0.100 s, propagation -0.053 s, singleton_cols -0.046 s, simple_probing -0.029 s
+       above +3% among the 9 instances of at least 10 ms: 1 (usafa +3.3%)

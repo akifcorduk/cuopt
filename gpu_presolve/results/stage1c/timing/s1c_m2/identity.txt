@@ -1,0 +1,24 @@
+Node chain s1c_m2: engine 897d43eb0 (simple probing, repaired parallel rows, switches) against s1c_m1sw (5611b07df),
+node viking-cr-194 (shared machine, slot b), 2026-11-28. Off run: simple_probing switched off.
+
+1. Off run against the engine before, sizes, hash and fixed-point flag (stage1c_identity.py s1c_m2_off s1c_m1sw --sizes-only):
+   the 240 benchmark instances: 240 compared, 238 equal, 2 differ, 0 only in one version
+       momentum1                    hash
+       rocII-5-11                   reduced, hash
+   testbed below 1e7 nonzeros: 31 compared, 31 equal, 0 differ, 0 only in one version
+   testbed above 1e7 nonzeros: 9 compared, 9 equal, 0 differ, 0 only in one version
+   s1c_m2_off against s1c_m1sw, sizes, hash and fixed-point flag: DIFFERENT
+   The two differences are those of the parallel-row repair (the larger row is kept): momentum1 same sizes,
+   rocII-5-11 3 rows and 15 nonzeros more.
+
+2. Engine at its defaults against the engine before (stage1c_identity.py s1c_m2 s1c_m1sw): every instance differs in
+   simple_probing.work, as it must. Reduced sizes differ on 9 of the 240 (8 smaller, 1 larger), 2 of the 31, 0 of the 9:
+     academictimetablesmall 244587 -> 242779 nnz, bab2 1819630 -> 1819242, bab6 1157469 -> 1157029,
+     brazil3 74644 -> 40080, cryptanalysiskb128n5obj14 and obj16 215728 -> 214148, highschool1-aigio 1153577 -> 379495,
+     neos-1445765 40180 -> 20583, rocII-5-11 134280 -> 134295 (larger).
+   Sum of reduced nonzeros on the 240: 101,227,465 -> 100,393,441.
+
+3. Node release run against the run of the same commit on the Mac (tools/compare_runs.py, 240 instances, default mode): 0 differ.
+4. Node assertion build against node release build, 240 instances: 0 differ.
+5. Checks: structure and crush clean on the 240, the 31, the 3 status instances and 8 of the 9 large ones;
+   hawaiiv10-130 fails solution_points (no usable stored point), as in every chain. Check with a solver clean on the 31.
