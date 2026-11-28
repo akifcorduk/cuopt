@@ -3766,3 +3766,47 @@ None since Entry 60.
   engine working inside its own tolerance rule, and the checker's own arithmetic.
 - A reservation dies about 25 minutes after its launcher session on the Mac loses the head
   node. The Mac's network is the weakest part of the setup tonight (08:19, 17:17, 20:24).
+
+### Addition to Entry 62 (21:30 CET): a mistake of mine with messages to running agents
+
+- At 21:01 I sent the four running agents of milestone M0 a note about the changed machine.
+  A message to a running workflow agent does not reach it: it starts a second copy from the
+  agent's transcript, in the same worktree. For 25 minutes two writers worked in each of
+  four worktrees. One copy finished and reported "a second writer worked in my worktree";
+  that is how I noticed. I stopped the other three copies at 21:26. The originals went on:
+  `prepare:prototype` returned commit `a384aa272` and `probe:state` commit `5a1d65328` to
+  the workflow; `prepare:bits` and `probe:families` are running.
+- The same had happened with the triage agent at 17:14; I had stopped that copy and then
+  wrongly concluded that I had stopped the original. Entry 58's "lesson" on this point is
+  wrong and the memory note is corrected: never message a running workflow agent.
+- Not known: whether a copy left a half-written file or an extra commit that an original
+  then built on. The originals rebuild and rerun their tests before they report; the audit
+  of the measurements and my own check at the end have to cover it.
+- Still to do for the machine change: the node measurement agents of M0 are not started yet
+  and their task text does not forbid comparing seconds of the new shared machine with
+  stored seconds of the earlier nodes (HiGHS in particular). When they start I stop the run
+  and resume it with that rule added, if no other unfinished agent would be lost by it;
+  else I correct the figures after the run.
+
+### First result of M0: the host probes of the state without history (agent `probe:state`, commit `5a1d65328`, branch `m0/probe-state` on the fork)
+
+- Off, every hash equals the stored run (240 of 240 on the Mac and on node ipp2-0047).
+- Hash effect on the 240 / the 17 / the 31 / the nine: activities as values with a lazy fold
+  0 / 0 / 0 / 0 differences; row sums as lane folds 0 / 0 / 0 / 0; sorted storage
+  0 / 0 / 0 / 0; work lists in ascending index 2 of 240 (neos-1122047, supportcase12), 0 of
+  17, dlr2 of the nine.
+- Host time on a quiet node (ipp2-0047, EPYC 7413, three alternating passes, the 240 in the
+  sum, against the probe build with all switches off): lazy fold 1.015; lists by a scan of
+  the mask 1.032; row sums 1.015; sorted storage 1.005; all four 1.069 (the 31: 1.102; the
+  nine, one pass: 1.072). Largest class: 1.129 for 1e5 to 2e5 nonzeros on the 240.
+  unitcal_7 is 2.9 times slower with lists by a mask scan (1,398 small calls, each scans
+  all rows).
+- Two things the plan did not know: a mark per row instead of per side costs 1.27 on the
+  240 (four instances 7 to 15 times slower: a long row is folded once per entry), so marks
+  must be per side; and the column store grows to 2.05 times the input nonzeros on the 240
+  (neos-950242), not 1.61 as amendment AM-29 says, and to 1.56 on neos-4332810-sesia of
+  the nine.
+- 26 unit tests assert the incremental update and fail under the lazy switch; they have to
+  be rewritten in milestone M3.
+- The lock for timed node runs is not fair: this agent's first chain held it for 28 minutes
+  while other works waited. Its driver now sleeps between locked commands.
