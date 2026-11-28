@@ -44,6 +44,11 @@ def size_class(slots):
     return "?"
 
 
+def work(d):
+    """Work units of a step: 8 per visited row plus its live entries (section 4 of the plan)."""
+    return 8 * d["listed_live"] + d["listed_entries"]
+
+
 def us(seconds):
     """Seconds as microseconds with one decimal."""
     return "%.1f" % (1e6 * seconds)
@@ -333,10 +338,13 @@ def table_fixed(steps, small):
 
 
 def table_unit(steps, large):
-    """Cost per listed entry: steps with much work."""
+    """Cost per work unit: steps with much work."""
     print(
-        "D. Cost per listed entry: steps with at least %d listed entries (nanoseconds per entry)"
+        "D. Cost per work unit (8 per visited row + its live entries): steps with at least %d units"
         % large
+    )
+    print(
+        "   (nanoseconds per unit; the whole step with its fixed cost divided by its work)"
     )
     print(
         "%-14s %-12s %5s | %9s %9s %9s | %9s %9s %9s | %9s"
@@ -353,7 +361,6 @@ def table_unit(steps, large):
             "host/dev",
         )
     )
-    out = {}
     for form in ROWS_FORMS + PROP_FORMS:
         for _, _, name in CLASSES:
             rows = [
@@ -361,23 +368,19 @@ def table_unit(steps, large):
                 for d in steps
                 if size_class(d["slots"]) == name
                 and form in d["dev"]
-                and d["listed_entries"] >= large
+                and work(d) >= large
                 and d["dev"][form].get("seconds")
             ]
             if not rows:
                 continue
             dev = [
-                1e9 * step_seconds(d["dev"][form])[0] / d["listed_entries"]
-                for d in rows
+                1e9 * step_seconds(d["dev"][form])[0] / work(d) for d in rows
             ]
             host = [
-                1e9
-                * d["host_seconds"]["find_apply"]["smallest"]
-                / d["listed_entries"]
+                1e9 * d["host_seconds"]["find_apply"]["smallest"] / work(d)
                 for d in rows
             ]
             ratio = [h / v for h, v in zip(host, dev)]
-            out[(form, name)] = (med(dev), med(host))
             print(
                 "%-14s %-12s %5d | %9.3f %9.3f %9.3f | %9.3f %9.3f %9.3f | %9.1f"
                 % (
@@ -394,37 +397,23 @@ def table_unit(steps, large):
                 )
             )
     print()
-    return out
-
-
-def fit(points):
-    """Least squares t = a + b * w over (w, t)."""
-    n = len(points)
-    if n < 2:
-        return None
-    sw = sum(w for w, _ in points)
-    st = sum(t for _, t in points)
-    sww = sum(w * w for w, _ in points)
-    swt = sum(w * t for w, t in points)
-    den = n * sww - sw * sw
-    if den == 0:
-        return None
-    b = (n * swt - sw * st) / den
-    a = (st - b * sw) / n
-    return a, b
 
 
 def table_break_even(steps):
-    """Per form and class: fixed cost, slope, host slope, break-even entries."""
+    """Per form and class: fixed cost, slope, host slope, break-even work."""
     print(
-        "E. Fixed cost and cost per entry by a line through the steps of a class, and the break-even work"
+        "E. Fixed cost, cost per work unit and break-even work, per family form and size class"
     )
     print(
-        "   device: t = a + b * entries (a: median of the steps with at most 2,000 entries; b: least squares"
+        "   device: t = a + b * work; a = median of the steps of the class with at most 2,000 units"
     )
     print(
-        "   through the others); host: h = median of host seconds per entry of the steps from 2,000 entries"
+        "   (of all classes when the class has none, marked *), b = least squares through the other"
     )
+    print(
+        "   steps with a fixed; host: h = median of host seconds per unit of the steps above 2,000 units;"
+    )
+    print("   break-even work = a / (h - b)")
     print(
         "%-14s %-12s %5s %10s %12s %12s %14s"
         % (
@@ -432,12 +421,19 @@ def table_break_even(steps):
             "class",
             "steps",
             "a (us)",
-            "b (ns/entry)",
-            "h (ns/entry)",
+            "b (ns/unit)",
+            "h (ns/unit)",
             "break-even",
         )
     )
-    for form in ROWS_FORMS + PROP_FORMS:
+    for form in ROWS_FORMS + PROP_FORMS + ONE_FORMS:
+        every = [
+            step_seconds(d["dev"][form])[0]
+            for d in steps
+            if form in d["dev"]
+            and d["dev"][form].get("seconds")
+            and work(d) <= 2000
+        ]
         for _, _, name in CLASSES:
             rows = [
                 d
@@ -451,30 +447,27 @@ def table_break_even(steps):
             small = [
                 step_seconds(d["dev"][form])[0]
                 for d in rows
-                if d["listed_entries"] <= 2000
+                if work(d) <= 2000
             ]
-            big = [d for d in rows if d["listed_entries"] > 2000]
-            a = med(small) if small else None
+            big = [d for d in rows if work(d) > 2000]
+            mark = ""
+            if small:
+                a = med(small)
+            elif every:
+                a = med(every)
+                mark = "*"
+            else:
+                a = None
             b = None
             if a is not None and big:
                 num = sum(
-                    (step_seconds(d["dev"][form])[0] - a) * d["listed_entries"]
+                    (step_seconds(d["dev"][form])[0] - a) * work(d)
                     for d in big
                 )
-                den = sum(d["listed_entries"] ** 2 for d in big)
+                den = sum(work(d) ** 2 for d in big)
                 b = num / den
-            elif len(big) >= 2:
-                line = fit(
-                    [
-                        (d["listed_entries"], step_seconds(d["dev"][form])[0])
-                        for d in big
-                    ]
-                )
-                if line:
-                    a, b = line
             host = [
-                d["host_seconds"]["find_apply"]["smallest"]
-                / d["listed_entries"]
+                d["host_seconds"]["find_apply"]["smallest"] / work(d)
                 for d in big
             ]
             h = med(host) if host else None
@@ -487,7 +480,7 @@ def table_break_even(steps):
                     form,
                     name,
                     len(rows),
-                    us(a) if a is not None else "-",
+                    (us(a) + mark) if a is not None else "-",
                     "%.3f" % (1e9 * b) if b is not None else "-",
                     "%.3f" % (1e9 * h) if h is not None else "-",
                     even,
