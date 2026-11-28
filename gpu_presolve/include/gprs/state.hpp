@@ -7,7 +7,10 @@
 
 #pragma once
 
+#include <gprs/batch_proto.hpp>
 #include <gprs/numerics.hpp>
+
+#include <algorithm>
 
 #include <cstdint>
 #include <string>
@@ -144,6 +147,7 @@ struct frontier_set_t {
   {
     out.clear();
     out.swap(list[l]);
+    if (proto::mode() & proto::ascending_lists) { std::sort(out.begin(), out.end()); }
     list_mask_t keep = ~(1 << l);
     for (int32_t i : out) {
       pending[i] &= keep;

@@ -30,8 +30,10 @@
 
 #include "option_flags.hpp"
 
+#include <gprs/batch_proto.hpp>
 #include <gprs/io.hpp>
 #include <gprs/presolve.hpp>
+#include <gprs/step_dump.hpp>
 
 #include <cstdio>
 #include <cstdlib>
@@ -186,6 +188,32 @@ void write_report(FILE* out,
                "  \"objective_nnz\": {\"original\": %lld, \"reduced\": %lld},\n",
                (long long)cost_nnz,
                (long long)reduced_cost_nnz);
+  // Scratch (gprs/batch_proto.hpp): only with GPRS_BATCH in the environment.
+  if (gprs::proto::reported()) {
+    const gprs::proto::counters_t& pc = gprs::proto::counters();
+    std::fprintf(out,
+                 "  \"proto\": {\"mode\": %d, \"kept_givers\": %lld, \"crossings_cut\": %lld",
+                 gprs::proto::mode(),
+                 (long long)pc.kept_givers,
+                 (long long)pc.crossings_cut);
+    const char* names[2] = {"row_rules", "propagation"};
+    for (int f = 0; f < 2; ++f) {
+      std::fprintf(out,
+                   ", \"%s\": {\"calls\": %lld, \"rounds\": %lld, \"max_rounds\": %lld, "
+                   "\"visits\": %lld, \"rounds_small\": %lld, \"hist\": [",
+                   names[f],
+                   (long long)pc.calls[f],
+                   (long long)pc.rounds[f],
+                   (long long)pc.max_rounds[f],
+                   (long long)pc.visits[f],
+                   (long long)pc.rounds_small[f]);
+      for (int b = 0; b < 8; ++b) {
+        std::fprintf(out, "%s%lld", b ? ", " : "", (long long)pc.hist[f][b]);
+      }
+      std::fprintf(out, "]}");
+    }
+    std::fprintf(out, "},\n");
+  }
   std::fprintf(out, "  \"start\": ");
   write_stats(out, result.start);
   std::fprintf(out, ",\n  \"rules\": {\n");
@@ -267,6 +295,15 @@ int main(int argc, char** argv)
     return 1;
   }
 
+  // Scratch (gprs/step_dump.hpp): the step files carry the name of the dump.
+  if (gprs::step_dump::active()) {
+    size_t slash     = path.find_last_of('/');
+    std::string name = path.substr(slash == std::string::npos ? 0 : slash + 1);
+    if (name.size() > 4 && name.compare(name.size() - 4, 4, ".csr") == 0) {
+      name.resize(name.size() - 4);
+    }
+    gprs::step_dump::set_instance(name);
+  }
   gprs::result_t result = gprs::presolve(model, options);
   gprs::result_t again;
   left = left &&
