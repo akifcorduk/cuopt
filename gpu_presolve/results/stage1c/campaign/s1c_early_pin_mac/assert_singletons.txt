@@ -1,0 +1,24 @@
+models 6719976 reduced 3064584 oracle failures 0 reduced outside the oracle class 19 base outside 731
+structure check: results with a reduced model 3264261 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 2.95827e-11
+rows: left the model 4856707 kept 1711232 kept and not tested 29650 | results with a subtraction 38121 rows made of equations 42994 tested with an equation 33045 not tested 72 largest multiplier of an equation 32768
+crush test: results 3215145 of them with a dual finding 2066505 points crushed 114535628 points left out 0 dual findings 7467670 | second presolves of a fixed point 748184 changed 0
+singleton columns, results and findings: free_singleton 314821 335270 free_singleton_dual 123735 129455 zero_cost_singleton 31180 31464 forcing_column 82167 84266
+results with a record: defined 314821 defined by a dual rule 123735 interval 31180 forcing 82167 | boxes tested 621601 snapshots tested 29902 not tested 107 results with limited 2043
+switches: models 6719976 with a result that the drawn values changed 213224
+  no_dual_integer_pivots: alone 0 changed 0 among several 0
+  primal_projections: alone 0 changed 0 among several 0
+  growth_ratio_continuous: alone 0 changed 0 among several 0
+  growth_ratio_integer_exempt: alone 0 changed 0 among several 0
+  zero_cost_one_sided: alone 0 changed 0 among several 0
+  zero_cost_whole_row: alone 0 changed 0 among several 0
+  order_largest_pivot: alone 0 changed 0 among several 0
+  order_zero_cost_first: alone 0 changed 0 among several 0
+  order_single_pass: alone 0 changed 0 among several 0
+  interval_start_upper: alone 0 changed 0 among several 0
+  interval_start_nearest_zero: alone 0 changed 0 among several 0
+  interval_start_middle: alone 0 changed 0 among several 0
+  interval_order_descending: alone 0 changed 0 among several 0
+  forcing_rounding_units_0: alone 0 changed 0 among several 0
+  side_guard_scale_0.01: alone 0 changed 0 among several 0
+  side_guard_scale_8: alone 0 changed 0 among several 0
+  singleton_cols_early: alone 6719976 changed 213224 among several 0

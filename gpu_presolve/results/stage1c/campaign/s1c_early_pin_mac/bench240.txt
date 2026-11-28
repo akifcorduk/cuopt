@@ -1,0 +1,25 @@
+default: stored 240, run 240, same status, sizes and hash 240
+early: stored 240, run 240, same status, sizes and hash 240
+default against early: 10 different hashes: binkar10_1, cryptanalysiskb128n5obj14, cryptanalysiskb128n5obj16, gfd-schedulen180f7d50m30k18, highschool1-aigio, icir97_tension, momentum1, rocI-4-11, rocII-5-11, snp-02-004-104
+failures of the default run: 0 | source commit ef55a93e8ffab86b906236739c4bd115f132c123 dirty []
+struct_default: 240 results with a reduced model, 0 lines without one
+   structure check fails: old 0, new 0
+   results with a forcing record 3, forcing records 117, of integer columns 112
+   postsolve worst: old 8.35933e-17 new 8.35933e-17
+   seconds of the check: old 3.6 new 3.5
+   hash equal to that of the run: 240 of 240
+struct_early: 240 results with a reduced model, 0 lines without one
+   structure check fails: old 0, new 0
+   results with a forcing record 3, forcing records 117, of integer columns 112
+   postsolve worst: old 8.35933e-17 new 8.35933e-17
+   seconds of the check: old 3.6 new 3.5
+   hash equal to that of the run: 240 of 240
+struct_early_primal: 240 results with a reduced model, 0 lines without one
+   structure check fails: old 0, new 0
+   results with a forcing record 0, forcing records 0, of integer columns 0
+   postsolve worst: old 0 new 0
+   seconds of the check: old 3.5 new 3.5
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: col_from_rows.defined, col_from_rows.defined_dual, col_from_rows.forcing, col_from_rows.forcing_rows, col_from_rows.interval, col_from_rows.interval_columns, column_counts.calls_limited, column_counts.calls_stopped, colum

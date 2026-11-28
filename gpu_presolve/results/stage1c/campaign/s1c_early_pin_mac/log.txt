@@ -1,0 +1,6 @@
+2026-11-28 23:08:02 release_plain: exit 0 in 103 s, first seed 3100000000000, seeds per profile 1680000
+2026-11-28 23:10:37 release_singletons: exit 0 in 155 s, first seed 3101000000000, seeds per profile 1680000
+2026-11-28 23:13:21 release_columns: exit 0 in 164 s, first seed 3102000000000, seeds per profile 1680000
+2026-11-28 23:14:07 assert_plain: exit 0 in 46 s, first seed 3103000000000, seeds per profile 560000
+2026-11-28 23:15:14 assert_singletons: exit 0 in 67 s, first seed 3104000000000, seeds per profile 560000
+2026-11-28 23:16:25 assert_columns: exit 0 in 71 s, first seed 3105000000000, seeds per profile 560000

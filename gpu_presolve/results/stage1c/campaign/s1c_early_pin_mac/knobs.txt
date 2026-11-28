@@ -1,0 +1,40 @@
+# gprs_fuzz models with --columns --pin singleton_cols_early, release build, the Mac.
+# Per run: the structure check of 694a644bb (old) and of the tree (new) on every result;
+# residue: results with a forcing record of an integer column whose saved row has a side
+# below 1e-9 that is not zero; followed: of those, a later record removes a column of that
+# row; by_offset: an alias with an offset other than zero does (not counted in the three
+# runs that have no such field). Knobs are generator_options_t fields set on top of the
+# profile and of --columns (scratch driver tools/both.cpp, variable GEN).
+base                         models   6000000 oracle failures 0 structure old 0 new 0 residue   227 followed   138 by_offset   0 | no knob | all profiles, seeds 61000000 + 500000 per profile
+cf                           models   6000000 oracle failures 0 structure old 0 new 0 residue   135 followed    87 by_offset   0 | p_common_factor=1
+int                          models   6000000 oracle failures 0 structure old 0 new 0 residue   515 followed   305 by_offset   1 | p_continuous=0
+dbl                          models   6000000 oracle failures 0 structure old 0 new 0 residue   138 followed    82 by_offset   0 | p_doubleton_equation=0.45
+fc                           models   6000000 oracle failures 0 structure old 0 new 0 residue   444 followed   274 by_offset   0 | p_forcing_col=1,max_forcing_cols=3
+fix                          models   6000000 oracle failures 0 structure old 0 new 0 residue   260 followed   157 by_offset   0 | p_fixed_col=0.3
+int_dbl                      models   6000000 oracle failures 0 structure old 0 new 0 residue   337 followed   186 by_offset   0 | p_continuous=0,p_doubleton_equation=0.45
+int_fc                       models   6000000 oracle failures 0 structure old 1 new 0 residue   929 followed   526 by_offset   2 | p_continuous=0,p_forcing_col=1,max_forcing_cols=3
+int_dbl_fc                   models   6000000 oracle failures 0 structure old 0 new 0 residue   642 followed   318 by_offset   0 | p_continuous=0,p_doubleton_equation=0.45,p_forcing_col=1,max_forcing_cols=3
+cf_int                       models   6000000 oracle failures 0 structure old 0 new 0 residue   288 followed   167 by_offset   - | p_common_factor=1,p_continuous=0
+cf_int_dbl                   models   6000000 oracle failures 0 structure old 0 new 0 residue   222 followed   109 by_offset   - | p_common_factor=1,p_continuous=0,p_doubleton_equation=0.45
+all                          models   6000000 oracle failures 0 structure old 0 new 0 residue   388 followed   185 by_offset   - | p_common_factor=1,p_continuous=0,p_doubleton_equation=0.45,p_forcing_col=1,max_forcing_cols=3
+big_int_fc_0                 models  20160000 oracle failures 0 structure old 2 new 0 residue  3149 followed  1876 by_offset  11 | p_continuous=0,p_forcing_col=1,max_forcing_cols=3 | seeds 81000000 + 1680000 per profile
+big_int_fc_1                 models  20160000 oracle failures 0 structure old 1 new 0 residue  3244 followed  1879 by_offset   7 | p_continuous=0,p_forcing_col=1,max_forcing_cols=3 | seeds 83000000 + 1680000 per profile
+big_int_fc_2                 models  20160000 oracle failures 0 structure old 1 new 0 residue  3141 followed  1749 by_offset   6 | p_continuous=0,p_forcing_col=1,max_forcing_cols=3 | seeds 85000000 + 1680000 per profile
+profile_default              models   2000000 oracle failures 0 structure old 0 new 0 residue   106 followed    67 by_offset   1 | no knob | profile default, seeds 71000000 + 2000000
+profile_integer              models   2000000 oracle failures 0 structure old 0 new 0 residue   192 followed   126 by_offset   0 | no knob | profile integer, seeds 71000000 + 2000000
+profile_equations            models   2000000 oracle failures 0 structure old 0 new 0 residue    58 followed    27 by_offset   1 | no knob | profile equations, seeds 71000000 + 2000000
+profile_parallel             models   2000000 oracle failures 0 structure old 0 new 0 residue    70 followed    40 by_offset   0 | no knob | profile parallel, seeds 71000000 + 2000000
+profile_scaled               models   2000000 oracle failures 0 structure old 0 new 0 residue   101 followed    64 by_offset   1 | no knob | profile scaled, seeds 71000000 + 2000000
+profile_open_ends            models   2000000 oracle failures 0 structure old 0 new 0 residue   126 followed    89 by_offset   1 | no knob | profile open_ends, seeds 71000000 + 2000000
+profile_dense                models   2000000 oracle failures 0 structure old 0 new 0 residue    69 followed    37 by_offset   0 | no knob | profile dense, seeds 71000000 + 2000000
+profile_binary               models   2000000 oracle failures 0 structure old 0 new 0 residue    89 followed    71 by_offset   0 | no knob | profile binary, seeds 71000000 + 2000000
+profile_parallel_equations   models   2000000 oracle failures 0 structure old 0 new 0 residue    74 followed    34 by_offset   0 | no knob | profile parallel_equations, seeds 71000000 + 2000000
+profile_bounded_continuous   models   2000000 oracle failures 0 structure old 0 new 0 residue     0 followed     0 by_offset   0 | no knob | profile bounded_continuous, seeds 71000000 + 2000000
+profile_huge_parallel        models   2000000 oracle failures 0 structure old 0 new 0 residue    81 followed    47 by_offset   1 | no knob | profile huge_parallel, seeds 71000000 + 2000000
+profile_huge_equations       models   2000000 oracle failures 0 structure old 0 new 0 residue    43 followed    23 by_offset   0 | no knob | profile huge_equations, seeds 71000000 + 2000000
+sum: models 156480000 structure old 5 new 0
+big_int_fc_0: DIFFER profile integer seed 81774294 oracle ok old ' postsolve' (post 1 col 10) new '' (post 0 col -1 )
+big_int_fc_0: DIFFER profile huge_equations seed 81819097 oracle ok old ' postsolve' (post 0.0833333 col 8) new '' (post 0 col -1 )
+big_int_fc_1: DIFFER profile parallel_equations seed 83689581 oracle ok old ' postsolve' (post 1 col 5) new '' (post 0 col -1 )
+big_int_fc_2: DIFFER profile huge_parallel seed 86077679 oracle ok old ' postsolve' (post 0.333333 col 7) new '' (post 0 col -1 )
+int_fc: DIFFER profile huge_parallel seed 61113926 oracle ok old ' postsolve' (post 0.0833333 col 8) new '' (post 0 col -1 )
