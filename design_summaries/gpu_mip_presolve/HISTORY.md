@@ -3649,3 +3649,31 @@ instances for the HiGHS time gate?")
 - Workflow agents cannot be resumed by a message after the process that ran them has ended;
   only agents that were once resumed in the session can. After a cut the takeover note with
   a digest is the way; the work-in-progress commits made it cheap.
+
+## Entry 61 — 2026-11-28 — New nodes on both slots; the option campaign's first two runs and its restart
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### Nodes
+
+- `cuopt nodes up a b --gpu h200` gave slot a the node ipp2-0047 and slot b the node
+  ipp2-0076 (each 48 CPUs and one H200 with 143 GB; slot b is no longer a shared node). The
+  command re-pointed the sync sessions of the worktrees itself. The scratch and its builds
+  are as before. The first command on slot a took over three minutes (first sync).
+- Two watchers run: one ends when a reservation ends, so that I reserve again; one ends when
+  the campaign's last run has ended.
+
+### Campaign `sw1` (engine with the switches, option values drawn at random), before the cut
+
+- Release build, no profile option: 1,199,999,808 models, 4 oracle failures. Release build,
+  `--singletons`: 1,199,999,808 models, 1 failure. The run with `--columns` was cut; the
+  assertion build had not started.
+- The five failures, by my reading of the lines: three crush failures at points with
+  entries of 4e19 and more (drawn options primal_projections, and a set of five options),
+  and two objective differences near 1e-9 (seed 2000046240541 with interval_order
+  descending: -1.5e-9 against 0; seed 2000143400775, profile binary, with growth_ratio
+  continuous: 1.3333333314 against 1.3333333333). None is a new class; none is traced.
+- Restarted on slot b with 44 processes: the release run with `--columns`, then the three
+  runs of the assertion build, with the seeds they would have had.
