@@ -10,8 +10,9 @@
 #   m0_pn_strength.sh [light]   (inside the container; called by m0_pn_node.sh)
 #
 # One JSON file per instance and pair in $OUT/strength/<set>/<instance>.<a>_<b>.json; an
-# instance whose file exists is skipped. Nothing is timed; the runs still go through the node
-# lock, a few minutes per hold, because each is two presolves of the instance.
+# instance whose file exists is skipped. Nothing is timed. The runs of the 31 and the 240 go
+# through the node lock (or, with "light", run without it at the lowest priority); those of the
+# nine run without the lock at the lowest priority.
 
 set -u -o pipefail
 
@@ -80,7 +81,10 @@ if [[ "${1:-}" == light ]]; then
 fi
 pair dev31 "$DEPS/csr_dumps_dev" 0 7 31 "${dev31[@]}"
 pair dev31 "$DEPS/csr_dumps_dev" 7 31 31 "${dev31[@]}"
-# The nine: both pairs of one instance in one hold of the lock.
+# The nine: nothing is timed, so these runs do not take the lock: one process at a time at
+# the lowest priority.
+HELD=("${LOCK[@]}")
+LOCK=(nice -n 19)
 mkdir -p "$OUT/large9"
 for name in "${large9[@]}"; do
   script=""
@@ -97,5 +101,6 @@ for name in "${large9[@]}"; do
   fi
 done
 say "large9: $(find "$OUT/large9" -name "*.json" | wc -l) of $((2 * ${#large9[@]})) files"
+LOCK=("${HELD[@]}")
 pair bench240 "$DEPS/csr_dumps_bench" 0 7 120 "${all240[@]}"
 exit 0
