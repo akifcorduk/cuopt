@@ -1547,9 +1547,10 @@ MUTANTS = {
     # accepted of the campaign profile scale_chain).
     "pq_takes_sides": (
         "rules_parallel_rows.cpp",
-        "  if (changes && !unequal_sides && std::fabs(scale - 1.) > tol.zero) {",
-        "  if (changes && !unequal_sides && false && "
-        "std::fabs(scale - 1.) > tol.zero) {",
+        "  if (changes && (skewed || (!unequal_sides && "
+        "std::fabs(scale - 1.) > tol.zero))) {",
+        "  if (changes && (skewed || (!unequal_sides && false && "
+        "std::fabs(scale - 1.) > tol.zero))) {",
     ),
     # ... and only a side that the kept row takes is refused: it is still
     # closed onto its own side for a smaller row
@@ -1664,6 +1665,24 @@ MUTANTS = {
         "behind.side_off - drift;",
         "    double least = scale * (crossing - error) - drift;\n"
         "    (void)ahead;",
+    ),
+    # A kept row takes the sides of a row that is parallel to it within
+    # tol.zero and no multiple of it, and is closed onto its own side for
+    # it, as before the two were told apart: the wedge that the two rows
+    # describe becomes a line, the alias of that equation leaves what the
+    # rows differ by as a coefficient where the true one cancels, and a
+    # forcing row fixes an integer column on it
+    # (parallel_skewed_rows_keep_the_optimum,
+    # parallel_skewed_rows_leave_the_kept_row_as_it_is). The generated rows
+    # are exact multiples: a campaign reaches it only through a
+    # strengthened coefficient next to a huge bound, once in a billion
+    # models (seed 1000213883241 with --columns, profile huge_parallel).
+    "ps_takes_skewed": (
+        "rules_parallel_rows.cpp",
+        "  if (changes && (skewed || (!unequal_sides && "
+        "std::fabs(scale - 1.) > tol.zero))) {",
+        "  if (changes && ((false && skewed) || (!unequal_sides && "
+        "std::fabs(scale - 1.) > tol.zero))) {",
     ),
 }
 

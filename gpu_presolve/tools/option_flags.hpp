@@ -30,6 +30,7 @@
 //   --parallel-tolerance-share <x>      parallel_tolerance_share
 //   --parallel-side-share <x>           parallel_side_share
 //   --parallel-unequal-sides            parallel_unequal_sides on
+//   --parallel-skew-units <x>           parallel_skew_units
 // A value <x> is read by std::atof: inf switches a limit off.
 
 #include <gprs/presolve.hpp>
@@ -49,7 +50,8 @@ constexpr const char* switch_usage =
   "[--forcing-rounding-units <x>] [--side-guard-scale <x>] "
   "[--singleton-cols-early] [--alias-scale-limit <x>] [--probing-balance <x>] "
   "[--probing-slack <x>] [--parallel-keep-smaller-index] [--parallel-drift-share <x>] "
-  "[--parallel-tolerance-share <x>] [--parallel-side-share <x>] [--parallel-unequal-sides]";
+  "[--parallel-tolerance-share <x>] [--parallel-side-share <x>] [--parallel-unequal-sides] "
+  "[--parallel-skew-units <x>]";
 
 constexpr const char* growth_ratio_names[]    = {"all", "continuous", "integer-exempt"};
 constexpr const char* singleton_order_names[] = {
@@ -107,7 +109,8 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
   bool number = flag("--forcing-rounding-units") || flag("--side-guard-scale") ||
                 flag("--alias-scale-limit") || flag("--probing-balance") ||
                 flag("--probing-slack") || flag("--parallel-drift-share") ||
-                flag("--parallel-tolerance-share") || flag("--parallel-side-share");
+                flag("--parallel-tolerance-share") || flag("--parallel-side-share") ||
+                flag("--parallel-skew-units");
   if (!named && !number) { return 0; }
   if (i + 1 >= argc) { return -1; }
   const char* value = argv[++i];
@@ -141,8 +144,10 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
     o.parallel_drift_share = std::atof(value);
   } else if (flag("--parallel-tolerance-share")) {
     o.parallel_tolerance_share = std::atof(value);
-  } else {
+  } else if (flag("--parallel-side-share")) {
     o.parallel_side_share = std::atof(value);
+  } else {
+    o.parallel_skew_units = std::atof(value);
   }
   return gprs::choices_in_range(o) ? 1 : -1;
 }
@@ -204,6 +209,7 @@ inline void write_options(FILE* out, const gprs::options_t& o)
   number("parallel_tolerance_share", o.parallel_tolerance_share);
   number("parallel_side_share", o.parallel_side_share);
   flag("parallel_unequal_sides", o.parallel_unequal_sides);
+  number("parallel_skew_units", o.parallel_skew_units);
   std::fprintf(out, "}");
 }
 

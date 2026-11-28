@@ -82,7 +82,8 @@
 // with the parallel rows alone, since every other rule that takes a side of such a row as
 // exact (a doubleton substitution, a bound) may report them infeasible, which most of them are
 // in exact arithmetic: one with default options and, for the kinds that the limits of that
-// mode are made for, one with options_t::parallel_unequal_sides. The verdicts are sides,
+// mode are made for, one with options_t::parallel_unequal_sides and without the limit
+// options_t::parallel_skew_units. The verdicts are sides,
 // second (on every such result that is a fixed point) and, where the generator knows a point
 // that the model accepts, with the larger rows exact,
 //   accepted   A model with a point that satisfies every row within the feasibility tolerance
@@ -817,6 +818,7 @@ int main(int argc, char** argv)
         judge(presolve(c.model, alone), alone, ", parallel rows alone", true);
         if (taken != taken_t::no) {
           alone.parallel_unequal_sides = true;
+          alone.parallel_skew_units    = inf;
           judge(presolve(c.model, alone),
                 alone,
                 ", parallel rows alone with unequal sides",

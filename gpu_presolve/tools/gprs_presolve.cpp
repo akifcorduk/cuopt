@@ -18,11 +18,11 @@
 // --pivot-growth-limit, --saved-row-factor: the two limits of the singleton-column rules
 // (options_t). --integral-drift-share: tolerances_t::integral_drift_share.
 // The choices of the singleton-column rules, the three settings of simple probing
-// (--alias-scale-limit, --probing-balance, --probing-slack) and the five limits of the parallel
+// (--alias-scale-limit, --probing-balance, --probing-slack) and the six limits of the parallel
 // rows (--parallel-keep-smaller-index, --parallel-drift-share, --parallel-tolerance-share,
-// --parallel-side-share, --parallel-unequal-sides) have the flags of option_flags.hpp. The report
-// holds the options of the run ("options") and the counters of the singleton-column rules
-// ("column_counts", column_count:: in rules.hpp).
+// --parallel-side-share, --parallel-unequal-sides, --parallel-skew-units) have the flags of
+// option_flags.hpp. The report holds the options of the run ("options") and the counters of the
+// singleton-column rules ("column_counts", column_count:: in rules.hpp).
 // --left: what the singleton-column rules leave. The reduced model is presolved once more with
 // the same options and one round, in which the family is called once and serves every column:
 // "left" holds the counters of that call, so its refusals are the singleton columns of the
