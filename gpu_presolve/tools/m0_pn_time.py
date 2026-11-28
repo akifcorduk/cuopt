@@ -46,7 +46,10 @@ another machine are never used for a ratio):
             takes longer than the limit
 h1 runs in the first three passes. hs runs in the first pass and again in
 passes two and three where its first run took less than 2 s. On the nine
-instances above 1e7 nonzeros both run once, after the engine passes.
+instances above 1e7 nonzeros both run once, after the engine passes; hs is
+left out on three of them (SETS, hs_skip). The limit of HiGHS also ends its
+reading of the MPS file, so an instance whose file takes longer than the
+limit has a longer one (SETS, hs_limit).
 
 A record holds the host name, the CPUs and the load average at the start of
 the run. A file that holds records of another host is set aside
@@ -116,6 +119,8 @@ SETS = {
         "dumps": "csr_dumps_bench",
         "passes": 5,
         "highs": {"h1": (3, 900.0, None), "hs": (3, 10.0, 2.0)},
+        # Reading square47.mps takes longer than 10 s, and the limit ends the reading too.
+        "hs_limit": {"square47": 60.0},
         "highs_last": False,
         "stored": ["results/bench240/s1c_m1sw/release_all/summary.json"],
         "stored_highs": {
@@ -167,6 +172,12 @@ SETS = {
         "dumps": "csr_dumps",
         "passes": 2,
         "highs": {"h1": (1, 3600.0, None), "hs": (1, 60.0, None)},
+        # The limit of HiGHS also ends its reading of the MPS file, which takes up to two
+        # minutes here: a longer limit where the file needs it, and no stock run on the three
+        # instances whose file alone takes more than 100 s (one hold of the lock would be
+        # six minutes for a run that can only say "longer than the limit").
+        "hs_limit": {"neos-4332810-sesia": 200.0, "t11nonreg": 100.0},
+        "hs_skip": ("dlr2", "hawaiiv10-130", "neos-4535459-waipa"),
         "highs_last": True,
         "stored": ["results/stage1/host/s1c_m1sw/release_large/summary.json"],
         "stored_highs": {
@@ -251,12 +262,19 @@ def stored_seconds(spec):
     return expected
 
 
+def highs_limit(spec, side, instance):
+    """Return the time limit of a HiGHS run."""
+    if side == "hs" and instance in spec.get("hs_limit", {}):
+        return spec["hs_limit"][instance]
+    return spec["highs"][side][1]
+
+
 def expected_seconds(spec, expected, entry):
     """Return the seconds a run is expected to take."""
     _, instance, side = entry
     if side in HIGHS_SIDES:
         presolve, read = expected.get((side, instance), (60.0, 30.0))
-        limit = spec["highs"][side][1]
+        limit = highs_limit(spec, side, instance)
         return 1.4 * read + min(presolve, limit) * 1.3 + 0.2
     factor = 1.0 if side in ("base", "off", "s0", "b4") else 1.4
     return expected.get(("engine", instance), 1.0) * 1.3 * factor + 0.05
@@ -283,8 +301,12 @@ def build_plan(spec, names, sides):
     return plan
 
 
-def read_done(path):
-    """Return the records of the file by (pass, instance, side)."""
+def read_done(path, retry_errors=False):
+    """Return the records of the file by (pass, instance, side).
+
+    With retry_errors a run that ended with an error counts as not done, unless a
+    later record of the same run has none.
+    """
     done = {}
     if path.is_file():
         with open(path) as f:
@@ -293,13 +315,18 @@ def read_done(path):
                     r = json.loads(line)
                 except ValueError:
                     continue
-                done[(r["pass"], r["instance"], r["side"])] = r
+                key = (r["pass"], r["instance"], r["side"])
+                if retry_errors and "error" in r:
+                    continue
+                done[key] = r
     return done
 
 
 def wanted(spec, done, entry):
     """False for a HiGHS repetition that the rule of its side leaves out."""
     p, instance, side = entry
+    if side == "hs" and instance in spec.get("hs_skip", ()):
+        return False
     if side not in HIGHS_SIDES or p == 1:
         return True
     below = spec["highs"][side][2]
@@ -441,7 +468,7 @@ def chunk(args):
     """Run what fits into the budget. Return 0 when nothing is left, 3 otherwise."""
     spec, names, dirs, sides, path = setup(args)
     host = socket.gethostname()
-    done = read_done(path)
+    done = read_done(path, args.retry_errors)
     others = {r.get("host") for r in done.values()} - {host}
     if others:
         aside = path.with_name(
@@ -490,7 +517,9 @@ def chunk(args):
                     record["error"] = "no MPS file"
                 else:
                     record.update(
-                        run_highs(tmp, side, spec["highs"][side][1], mps)
+                        run_highs(
+                            tmp, side, highs_limit(spec, side, instance), mps
+                        )
                     )
             else:
                 binary, env = binaries[side]
@@ -512,7 +541,7 @@ def chunk(args):
 def show_plan(args):
     """Print the runs that are left and their expected seconds."""
     spec, names, _, sides, path = setup(args)
-    done = read_done(path)
+    done = read_done(path, args.retry_errors)
     plan = build_plan(spec, names, sides)
     expected = stored_seconds(spec)
     left = [e for e in plan if e not in done and wanted(spec, done, e)]
@@ -549,6 +578,8 @@ def drive(args):
             command += [flag, value]
     if args.no_highs:
         command.append("--no-highs")
+    if args.retry_errors:
+        command.append("--retry-errors")
     if args.passes:
         command += ["--passes", str(args.passes)]
     if not args.no_lock:
@@ -581,6 +612,11 @@ def main():
         "--passes", type=int, help="passes of the engine sides"
     )
     parser.add_argument("--no-highs", action="store_true")
+    parser.add_argument(
+        "--retry-errors",
+        action="store_true",
+        help="run again what ended with an error",
+    )
     parser.add_argument("--no-lock", action="store_true")
     args = parser.parse_args()
     return {"drive": drive, "chunk": chunk, "plan": show_plan}[args.mode](args)
