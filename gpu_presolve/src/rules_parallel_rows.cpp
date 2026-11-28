@@ -477,6 +477,26 @@ enum class merge_t : uint8_t {
   left_for_now
 };
 
+// What a row carries for the rows of the model that it stands for: those that merges removed
+// into it, and the row itself as it was before subtractions (work_t::carried).
+struct carried_t {
+  // What those rows can be off by, in their own units, when the row holds as it is now: the
+  // crossings that were closed for them, the rounding of the images and the drifts on their
+  // way. A removed row is no larger than the row it went into (opt.parallel_keep_larger), so
+  // what a later step leaves the row off by reaches them no larger, on top.
+  double owed = 0.;
+  // What a side of the row can be off the side of such a row that it stands for, either way
+  // and in the units of the row: the rounding of the images and the drifts, each divided by
+  // the ratios of the merges that followed. A closed crossing is not in it: it moves a side
+  // one way, towards a model with more points.
+  double side_off = 0.;
+};
+
+// A crossing is computed from two sides and a ratio with three roundings.
+constexpr double crossing_error_units = 4.;
+
+inline bool is_zero(dd_t value) { return value.hi == 0. && value.lo == 0.; }
+
 // removed = ratio * kept on the free entries, up to `drift` (core_drift): the sides of
 // `removed` become sides of `kept`. The caller has tested keeps_sides(kept.fixed_terms).
 // Where two sides cross, the removed row is off by the crossing times |ratio|, in its own
@@ -484,12 +504,27 @@ enum class merge_t : uint8_t {
 // infeasible when it is above the tolerance whatever the rounding of the image and the drift
 // do, a merge with the new side at the opposite side of the kept row when it is within the
 // tolerance whatever they do, and no merge between the two.
+// `behind` is what the removed row carries. The rows behind it are off by behind.owed plus
+// what this merge leaves the removed row off by (the crossing, the rounding of an image, the
+// drift): beyond limit.owed there is no merge. The sides that the kept row takes are off the
+// sides they stand for, in the units of the kept row, by behind.side_off, the rounding of the
+// images and the drift, the first and the last divided by |ratio|: beyond limit.side_off there
+// is no merge, since the kept row is compared in its own units from then on, with other rows
+// and by the rules that read its sides. `after` gets the two for the kept row.
+// Without `unequal_sides`, two rows of unequal size are merged only where the kept row stays
+// as it is: a side that it took from the removed row, or its own side onto which it was closed
+// for that row, would be held to the tolerance of the kept row from then on, which is the
+// tolerance of the removed row times |ratio|.
 merge_t merge(state_t& st,
               postsolve_t& ps,
               const tolerances_t& tol,
               const near_row_t& kept,
               const near_row_t& removed,
-              double drift)
+              double drift,
+              carried_t behind,
+              const carried_t& limit,
+              bool unequal_sides,
+              carried_t& after)
 {
   gprs_assert(keeps_sides(kept.fixed_terms, tol));
   double ratio = removed.first / kept.first;
@@ -507,11 +542,15 @@ merge_t merge(state_t& st,
   }
   gprs_assert(lower.value <= upper.value);
   double kept_lower = st.row_lower[kept.row], kept_upper = st.row_upper[kept.row];
+  // Without a crossing the removed row is off by the rounding of its images and the drift.
+  double used = scale * std::fmax(lower.error, upper.error) + drift;
   // What is done with two sides that cross by `crossing`, in the units of the kept row.
   auto closes = [&](double crossing, double error) {
     if (scale * (crossing - error) - drift > tol.feasibility) { return merge_t::infeasible; }
-    if (scale * (crossing + error) + drift <= tol.feasibility) { return merge_t::made; }
-    return merge_t::left_for_now;
+    double off = (scale * (crossing + error) + drift) * (1. + crossing_error_units * rounding_unit);
+    if (!(off <= tol.feasibility)) { return merge_t::left_for_now; }
+    used = std::fmax(used, off);
+    return merge_t::made;
   };
   double new_lower = kept_lower, new_upper = kept_upper;
   if (lower.value > kept_lower) {
@@ -528,6 +567,31 @@ merge_t merge(state_t& st,
       merge_t step = closes(new_lower - upper.value, upper.error);
       if (step != merge_t::made) { return step; }
       new_upper = new_lower;
+    }
+  }
+  bool changes = new_lower != kept_lower || new_upper != kept_upper;
+  if (changes && !unequal_sides && std::fabs(kept.first) != std::fabs(removed.first)) {
+    // A side that the kept row lacks is taken whatever the values are. Any other comparison of
+    // an image with a side reads the fixed terms of the two rows, which can leave a row
+    // without an event of the pair.
+    bool lacks = (new_lower != kept_lower && kept_lower == -inf) ||
+                 (new_upper != kept_upper && kept_upper == inf);
+    bool for_now = !lacks && (!is_zero(kept.fixed_terms) || !is_zero(removed.fixed_terms));
+    return for_now ? merge_t::left_for_now : merge_t::left;
+  }
+  if (behind.owed > 0. && !(behind.owed + used <= limit.owed)) { return merge_t::left_for_now; }
+  after.owed = behind.owed + used;
+  // The images that the kept row takes as its sides; a closed crossing leaves it its own.
+  bool takes_lower = new_lower != kept_lower && new_lower == lower.value;
+  bool takes_upper = new_upper != kept_upper && new_upper == upper.value;
+  if (takes_lower || takes_upper) {
+    double rounding = std::fmax(takes_lower ? lower.error : 0., takes_upper ? upper.error : 0.);
+    after.side_off  = (behind.side_off + drift) / scale + rounding;
+    if (!(after.side_off <= limit.side_off)) {
+      bool for_now = behind.side_off > 0. || drift > 0. ||
+                     (takes_lower && lower.rounded_by_fixed_terms) ||
+                     (takes_upper && upper.rounded_by_fixed_terms);
+      return for_now ? merge_t::left_for_now : merge_t::left;
     }
   }
   if (new_lower != kept_lower) { st.set_row_lower(kept.row, new_lower); }
@@ -570,7 +634,8 @@ enum class subtraction_t : uint8_t {
   // step would multiply: a presolve that is given these rows as its model makes the step.
   left_to_a_changed_row,
   // Nothing changed, because the two cores are no exact multiples and differ by too much over
-  // the bounds of their columns, which can move without an event of the two rows.
+  // the bounds of their columns, which can move without an event of the two rows, or by too
+  // much on top of what the target owes, which a presolve of the reduced model does not know.
   left_to_the_bounds
 };
 
@@ -591,7 +656,9 @@ struct cores_t {
 // takes it, or the step would multiply the error of a row by more than max_growth or that of a
 // row that the presolve has changed, or the two cores are no exact multiples and the target
 // differs from factor times the equation by more than drift_limit over the bounds of the core
-// columns (core_drift).
+// columns (core_drift), or when that difference, on top of what the target carries (`behind`),
+// passes a limit: the target as it was and the rows that went into it are off by it, and so
+// are the sides of the target. `used` gets that difference.
 subtraction_t subtract(state_t& st,
                        postsolve_t& ps,
                        const tolerances_t& tol,
@@ -601,7 +668,10 @@ subtraction_t subtract(state_t& st,
                        std::vector<int64_t>& slots,
                        const cores_t& cores,
                        bool equation_is_scattered,
-                       double drift_limit)
+                       double drift_limit,
+                       carried_t behind,
+                       const carried_t& limit,
+                       double& used)
 {
   constexpr subtraction_t left = subtraction_t::left;
   gprs_assert(may_subtract(st, equation, target));
@@ -650,6 +720,11 @@ subtraction_t subtract(state_t& st,
     double drift = core_drift(
       st, cores.scattered, cores.other, equation_is_scattered, equation.first, target.first);
     if (!(drift <= drift_limit)) { return subtraction_t::left_to_the_bounds; }
+    if ((behind.owed > 0. && !(behind.owed + drift <= limit.owed)) ||
+        (behind.side_off > 0. && !(behind.side_off + drift <= limit.side_off))) {
+      return subtraction_t::left_to_the_bounds;
+    }
+    used = drift;
   }
   // An error of unknown size must not grow: the row has to be as the model gave it. The one
   // test that reads what the presolve has done and not the rows as they are; it comes after
@@ -744,6 +819,8 @@ struct parallel_rows_t::work_t {
   std::vector<int32_t> rows;
   // The core slots of the target of an addition.
   std::vector<int64_t> slots;
+  // By row; zeros for almost every row.
+  std::vector<carried_t> carried;
 
   bool has_key(int32_t row) const { return record[row].length != 0; }
 
@@ -923,6 +1000,7 @@ rule_result_t parallel_rows_t::run(state_t& st,
     w.near = near;
     w.above.assign(st.nrows, no_row);
     w.below.assign(st.nrows, no_row);
+    w.carried.assign(st.nrows, carried_t());
     w.base.clear();
     w.recent.clear();
     w.skip_up.clear();
@@ -931,7 +1009,9 @@ rule_result_t parallel_rows_t::run(state_t& st,
   // The keys of the earlier calls are keys of the same kind.
   gprs_assert(w.near == near);
   if (w.coefficient.size() != (size_t)st.ncols) { w.coefficient.assign(st.ncols, 0.); }
-  const tolerances_t& tol          = opt.tol;
+  const tolerances_t& tol = opt.tol;
+  const carried_t limit{opt.parallel_chain_share * tol.feasibility,
+                        opt.parallel_side_share * tol.feasibility};
   const list_mask_t own_list       = list_bit(row_list::parallel_rows);
   const list_mask_t singleton_list = list_bit(row_list::singletons);
   rule_result_t result;
@@ -1011,7 +1091,17 @@ rule_result_t parallel_rows_t::run(state_t& st,
             return false;
           }
         }
-        merge_t step = merge(st, ps, tol, kept, removed, drift);
+        carried_t after;
+        merge_t step = merge(st,
+                             ps,
+                             tol,
+                             kept,
+                             removed,
+                             drift,
+                             w.carried[removed.row],
+                             limit,
+                             opt.parallel_unequal_sides,
+                             after);
         if (step == merge_t::infeasible) {
           result.outcome = infeasible;
           return true;
@@ -1020,6 +1110,9 @@ rule_result_t parallel_rows_t::run(state_t& st,
           result.limited = result.limited || step == merge_t::left_for_now;
           return false;
         }
+        carried_t& stays = w.carried[kept.row];
+        stays.owed       = std::fmax(stays.owed, after.owed);
+        stays.side_off   = std::fmax(stays.side_off, after.side_off);
         w.drop(removed.row);
         // A column that only the two rows held is a singleton column of the kept row now.
         if (core_changed(kept.row)) { w.drop(kept.row); }
@@ -1035,6 +1128,7 @@ rule_result_t parallel_rows_t::run(state_t& st,
                                            (s.self.singles == other.singles && row < other.row));
       const near_row_t& equation = mine_is_equation ? s.self : other;
       const near_row_t& target   = mine_is_equation ? other : s.self;
+      double used                = 0.;
       subtraction_t step         = subtract(st,
                                     ps,
                                     tol,
@@ -1044,11 +1138,22 @@ rule_result_t parallel_rows_t::run(state_t& st,
                                     w.slots,
                                     cores_t{w.coefficient, other.row, c.identical},
                                     mine_is_equation,
-                                    opt.parallel_drift_share * tol.feasibility);
+                                    opt.parallel_drift_share * tol.feasibility,
+                                    w.carried[target.row],
+                                    limit,
+                                    used);
       if (step != subtraction_t::made) {
         result.limited = result.limited || step != subtraction_t::left;
         return false;
       }
+      // The target row of the model, and the rows that went into it, are held by the new target
+      // and the equation together from here on. The equation takes over what they owe, and
+      // the new target, which keeps no core, is given no further share.
+      carried_t& of_target   = w.carried[target.row];
+      carried_t& of_equation = w.carried[equation.row];
+      of_equation.owed       = std::fmax(of_equation.owed, of_target.owed + used);
+      of_target.owed         = std::fmax(of_target.owed + used, limit.owed);
+      of_target.side_off += used;
       w.drop(target.row);
       // The singleton column of the equation has a second entry, and a column that only the
       // two rows held is a singleton column of the equation now.

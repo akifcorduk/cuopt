@@ -64,6 +64,9 @@ model_t make_model(const std::vector<dense_t>& rows,
 }
 
 // The state after the start step of presolve(): columns with lower == upper are fixed.
+// The tests of the arithmetic of a merge use rows of unequal size whose sides the kept row
+// takes: the fixture sets options_t::parallel_unequal_sides, and a test of the rule without it
+// says so.
 struct fixture_t {
   model_t model;
   state_t st;
@@ -71,8 +74,9 @@ struct fixture_t {
   options_t opt;
   parallel_rows_t rule;
 
-  explicit fixture_t(const model_t& m) : model(m), st(m, tolerances_t())
+  explicit fixture_t(const model_t& m, bool unequal_sides = true) : model(m), st(m, tolerances_t())
   {
+    opt.parallel_unequal_sides = unequal_sides;
     GPRS_CHECK(well_formed(m));
     ps.init(m);
     for (int32_t j = 0; j < m.ncols; ++j) {
@@ -1213,6 +1217,8 @@ struct reference_t {
   };
 
   bool near = true;
+  // options_t::parallel_unequal_sides.
+  bool unequal_sides = false;
   std::vector<row_t> rows;
   std::map<key_t, std::set<int32_t>> buckets;
 
@@ -1417,6 +1423,16 @@ struct reference_t {
           double low  = (lower[gone] - gone_view.fixed) * kept_first / gone_first + kept_view.fixed;
           double high = (upper[gone] - gone_view.fixed) * kept_first / gone_first + kept_view.fixed;
           if (ratio < 0) { std::swap(low, high); }
+          // Two rows of unequal size are merged only where the kept row stays as it is. The
+          // pair is left for good when the kept row lacks the side, and to the fixed terms of
+          // the two rows otherwise.
+          if ((low > lower[kept] || high < upper[kept]) && my_size != their_size &&
+              !unequal_sides) {
+            bool lacks = (low > lower[kept] && lower[kept] == -inf) ||
+                         (high < upper[kept] && upper[kept] == inf);
+            if (!lacks && (kept_view.fixed != 0. || gone_view.fixed != 0.)) { call.limited = true; }
+            return false;
+          }
           // A side that changes lists the kept row.
           if (low > lower[kept] || high < upper[kept]) {
             touched[kept] = 1;
@@ -1648,10 +1664,14 @@ model_t near_model(rng_t& rng, int32_t nrows, int32_t shared)
   return make_model(rows, row_lower, row_upper, col_lower, col_upper);
 }
 
-// One call of the rule on the lists as they are, checked against the reference.
+// One call of the rule on the lists as they are, checked against the reference. The reference
+// takes every image of a side as exact and measures what two rows differ by in the units of
+// the row that goes only: the limit in the units of the kept row is off.
 reference_t::call_t checked_call(fixture_t& f, reference_t& reference, work_budget_t budget)
 {
+  f.opt.parallel_side_share    = inf;
   reference.near               = f.opt.near_parallel_rows;
+  reference.unequal_sides      = f.opt.parallel_unequal_sides;
   reference_t::call_t expected = reference.run(f.st,
                                                f.st.row_frontier.list[row_list::parallel_rows],
                                                f.st.row_frontier.list[row_list::singletons],
@@ -1717,7 +1737,9 @@ sequence_counts_t run_sequences(bool singleton_columns, bool near, uint64_t seed
     fixture_t f(singleton_columns ? near_model(rng, nrows, shared)
                                   : bucket_model(rng, nrows, shared));
     f.opt.near_parallel_rows = near;
-    int32_t ncols            = f.st.ncols;
+    // Every other model with the sides of rows of unequal size taken.
+    f.opt.parallel_unequal_sides = seed % 2 == 0;
+    int32_t ncols                = f.st.ncols;
     reference_t reference;
     static const int32_t limits[] = {1, 2, 4, 4, 8};
     f.opt.parallel_bucket_limit   = limits[rng.in(0, 4)];
@@ -1790,7 +1812,7 @@ GPRS_TEST(parallel_random_sequences)
 // lists the rows that hold them. No row is an equation, so every reduction is still a merge.
 GPRS_TEST(parallel_random_sequences_on_cores)
 {
-  sequence_counts_t counts = run_sequences(false, true, 250);
+  sequence_counts_t counts = run_sequences(false, true, 500);
   GPRS_CHECK(counts.calls > 1500);
   GPRS_CHECK(counts.merges > 15000);
   GPRS_CHECK_EQ(counts.additions, 0);
@@ -2928,8 +2950,8 @@ GPRS_TEST(parallel_larger_row_is_kept_before_a_singleton_column_leaves)
 
 // Sides that cross are measured in the units of the row that goes, which is the one that the
 // new side leaves off: x0 + x1 <= 5 and 2^20 (x0 + x1) >= 2^20 (5 + crossing). Within the
-// tolerance the larger row becomes an equation at its own side; in its own units the two
-// sides are half a unit apart.
+// tolerance the larger row becomes an equation at its own side, where the sides of rows of
+// unequal size are taken; in its own units the two sides are half a unit apart.
 GPRS_TEST(parallel_crossing_in_the_units_of_the_removed_row)
 {
   const double factor = 1048576.;
@@ -2953,7 +2975,9 @@ GPRS_TEST(parallel_crossing_in_the_units_of_the_removed_row)
       GPRS_CHECK(alive_rows(f.st) == (list_t{kept}));
       GPRS_CHECK_EQ(f.st.row_lower[kept], from);
       GPRS_CHECK_EQ(f.st.row_upper[kept], from);
-      result_t whole = presolve(m, only({rule::parallel_rows}));
+      options_t options              = only({rule::parallel_rows});
+      options.parallel_unequal_sides = true;
+      result_t whole                 = presolve(m, options);
       GPRS_CHECK(check_side_points(m, whole) >= 2);
     }
   }
@@ -3023,9 +3047,10 @@ GPRS_TEST(parallel_rows_that_are_not_exact_multiples)
     result_t whole = presolve(m, only({rule::parallel_rows}));
     GPRS_CHECK_EQ(whole.fixed_point, merged);
     GPRS_CHECK(check_side_points(m, whole) >= 2);
-    // Without the limit the rows are merged whatever the bounds are.
+    // Without the limits the rows are merged whatever the bounds are.
     fixture_t loose(m);
     loose.opt.parallel_drift_share = inf;
+    loose.opt.parallel_side_share  = inf;
     GPRS_CHECK_EQ(loose.run().findings, 1);
   }
   // Exact multiples are merged over any bounds, columns without a bound included; rows that
@@ -3188,4 +3213,503 @@ GPRS_TEST(parallel_scale_generated_models)
   GPRS_CHECK(others > 300);
   GPRS_CHECK(kept_larger_index > 100);
   GPRS_CHECK(far_ratios > 100);
+}
+
+namespace {
+
+// A model of rows a (x0 + x1) with x0, x1 in [-64, 64] continuous.
+model_t multiples_of_one_row(const dense_t& a, const dense_t& lower, const dense_t& upper)
+{
+  std::vector<dense_t> rows;
+  for (double value : a) {
+    rows.push_back({value, value});
+  }
+  return continuous(make_model(rows, lower, upper, {-64., -64.}, {64., 64.}));
+}
+
+// The largest violation of a row of m at the postsolved point of the reduced point with the one
+// row of the reduced model at its upper side and x1 = 0; -1 when the reduced model has another
+// shape or that point violates it.
+double violation_at_the_one_row(const model_t& m, const result_t& result)
+{
+  const model_t& q = result.reduced;
+  if (q.nrows != 1 || q.ncols != 2 || q.nnz() != 2) { return -1.; }
+  dense_t x             = {q.row_upper[0] / q.value[0], 0.}, back;
+  point_check_t reduced = check_point(q, x);
+  if (reduced.row_violation != 0. || reduced.bound_violation != 0.) { return -1.; }
+  result.postsolve.postsolve(x, back);
+  return check_point(m, back).row_violation;
+}
+
+// The parallel rows alone, with the sides of rows of unequal size taken.
+options_t taking_sides()
+{
+  options_t options              = only({rule::parallel_rows});
+  options.parallel_unequal_sides = true;
+  return options;
+}
+
+}  // namespace
+
+// Two rows of unequal size are merged where the smaller one is implied by the larger one as
+// it is, and left where the larger one would take a side.
+GPRS_TEST(parallel_unequal_rows_leave_the_kept_row_as_it_is)
+{
+  {
+    // x0 + x1 <= 4 next to 2 x0 + 2 x1 <= 6: implied, in either sign of the smaller row.
+    for (double sign : {1., -1.}) {
+      model_t m = make_model({{sign, sign}, {2., 2.}},
+                             {sign > 0 ? -inf : -4., -inf},
+                             {sign > 0 ? 4. : inf, 6.},
+                             {0., 0.},
+                             {9., 9.});
+      fixture_t f(m, false);
+      rule_result_t result = f.run();
+      GPRS_CHECK_EQ(result.findings, 1);
+      GPRS_CHECK(!result.limited);
+      GPRS_CHECK(alive_rows(f.st) == (list_t{1}));
+      GPRS_CHECK_EQ(f.st.row_lower[1], -inf);
+      GPRS_CHECK_EQ(f.st.row_upper[1], 6.);
+      check_record(f.ps, 0, 0, 1, sign * 0.5);
+      model_t reduced = f.reduced();
+      GPRS_CHECK(check_same_feasible_set(m, reduced, f.ps) > 0);
+    }
+  }
+  {
+    // x0 + x1 <= 2 next to 2 x0 + 2 x1 <= 6: the larger row would take the side 4. Left for
+    // good: the same two rows are left by any presolve.
+    model_t m = make_model({{1., 1.}, {2., 2.}}, {-inf, -inf}, {2., 6.}, {0., 0.}, {9., 9.});
+    fixture_t f(m, false);
+    rule_result_t result = f.run();
+    GPRS_CHECK_EQ(result.outcome, ok);
+    GPRS_CHECK_EQ(result.findings, 0);
+    GPRS_CHECK(!result.limited);
+    GPRS_CHECK(alive_rows(f.st) == (list_t{0, 1}));
+    GPRS_CHECK_EQ(f.st.row_upper[1], 6.);
+    GPRS_CHECK(f.ps.parallel_rows.empty());
+    fixture_t taking(m);
+    GPRS_CHECK_EQ(taking.run().findings, 1);
+    GPRS_CHECK_EQ(taking.st.row_upper[1], 4.);
+  }
+  {
+    // An equation next to an inequality of twice its size that it meets at its side: the
+    // larger row would take the upper side that it lacks.
+    model_t m = make_model({{1., -1.}, {2., -2.}}, {3., 6.}, {3., inf}, {0., 0.}, {9., 9.});
+    fixture_t f(m, false);
+    rule_result_t result = f.run();
+    GPRS_CHECK_EQ(result.findings, 0);
+    GPRS_CHECK(!result.limited);
+    GPRS_CHECK(alive_rows(f.st) == (list_t{0, 1}));
+    // The other way round the equation is the larger row and stays as it is.
+    model_t n = make_model({{2., -2.}, {1., -1.}}, {6., 3.}, {6., inf}, {0., 0.}, {9., 9.});
+    fixture_t g(n, false);
+    GPRS_CHECK_EQ(g.run().findings, 1);
+    GPRS_CHECK(alive_rows(g.st) == (list_t{0}));
+    GPRS_CHECK_EQ(g.st.row_lower[0], 6.);
+    GPRS_CHECK_EQ(g.st.row_upper[0], 6.);
+  }
+  {
+    // The image is read from the fixed terms: x0 + x1 + x2 <= 4 with x2 fixed at 1 next to
+    // 2 x0 + 2 x1 <= 8 is left to them, and the call reports limited. Next to
+    // 2 x0 + 2 x1 >= -8, a row without the side, it is left for good.
+    for (bool lacks : {false, true}) {
+      model_t m = make_model({{1., 1., 1.}, {2., 2., 0.}},
+                             {-inf, lacks ? -8. : -inf},
+                             {4., lacks ? inf : 8.},
+                             {0., 0., 1.},
+                             {9., 9., 1.});
+      fixture_t f(m, false);
+      rule_result_t result = f.run();
+      GPRS_CHECK_EQ(result.findings, 0);
+      GPRS_CHECK_EQ(result.limited, !lacks);
+      GPRS_CHECK(alive_rows(f.st) == (list_t{0, 1}));
+    }
+  }
+  {
+    // A smaller row that crosses the larger one within its own tolerance: x0 + x1 <= 5 next to
+    // 2^20 (x0 + x1) with the lower side 2^20 (5 + 5e-7). An equation at that side stays as it
+    // is and the smaller row goes into it; a row with that lower side alone would be closed
+    // onto it, and the pair is left. Beyond the tolerance both are infeasible.
+    const double large = 1048576.;
+    for (bool equation : {true, false}) {
+      for (double crossing : {5e-7, 2e-6}) {
+        double from = large * (5. + crossing);
+        model_t m   = continuous(make_model({{1., 1.}, {large, large}},
+                                            {-inf, from},
+                                            {5., equation ? from : inf},
+                                            {0., 0.},
+                                            {9., 9.}));
+        fixture_t f(m, false);
+        rule_result_t result = f.run();
+        GPRS_CHECK_EQ(result.outcome, crossing < 1e-6 ? ok : infeasible);
+        if (result.outcome != ok) { continue; }
+        GPRS_CHECK_EQ(result.findings, equation ? 1 : 0);
+        GPRS_CHECK(!result.limited);
+        GPRS_CHECK(alive_rows(f.st) == (equation ? list_t{1} : list_t{0, 1}));
+        GPRS_CHECK_EQ(f.st.row_lower[1], from);
+        GPRS_CHECK_EQ(f.st.row_upper[1], equation ? from : inf);
+      }
+    }
+  }
+  {
+    // Rows of one size take sides as before: the copy with the smaller index stays.
+    model_t m = make_model({{2., 2.}, {-2., -2.}}, {-inf, -inf}, {6., 2.}, {0., 0.}, {9., 9.});
+    fixture_t f(m, false);
+    GPRS_CHECK_EQ(f.run().findings, 1);
+    GPRS_CHECK(alive_rows(f.st) == (list_t{0}));
+    GPRS_CHECK_EQ(f.st.row_lower[0], -2.);
+    GPRS_CHECK_EQ(f.st.row_upper[0], 6.);
+  }
+}
+
+// Rows of rising size that each cross the next within the tolerance of the smaller one:
+//   x0 + x1 >= a,   2 (x0 + x1) <= 2 (a - d1),   4 (x0 + x1) <= 4 (a - d1 - d2 / 2).
+// With d1 = d2 = 9e-7 the first and the third row cross by 1.35e-6 in the units of the first:
+// the model has no point within the tolerance and is reported infeasible in every order of
+// the rows. With d1 = d2 = 4e-7 the second row goes into the third, which implies it, and the
+// first row stays.
+// With the sides of rows of unequal size taken, the second row becomes an equation at its
+// side, with the first row off by d1, and then goes into the third, which leaves it off by d2
+// and the first row off by d1 + d2 / 2: 1.35e-6 for the larger steps. The second merge is left
+// to opt.parallel_chain_share and the call reports limited; without that limit the rows are
+// merged and the first one is off by more than the tolerance.
+GPRS_TEST(parallel_chain_of_crossings)
+{
+  const dense_t size = {1., 2., 4.};
+  tolerances_t tol;
+  for (bool beyond : {true, false}) {
+    // The sides in the units of x0 + x1.
+    double a = 1.75e-6, b = beyond ? 0.85e-6 : 1.35e-6, c = beyond ? 0.4e-6 : 1.15e-6;
+    list_t order = {0, 1, 2};
+    do {
+      dense_t factor(3), lower(3), upper(3);
+      for (int32_t k = 0; k < 3; ++k) {
+        int32_t which = order[k];
+        factor[k]     = size[which];
+        lower[k]      = which == 0 ? a : -inf;
+        upper[k]      = which == 0 ? inf : size[which] * (which == 1 ? b : c);
+      }
+      model_t m       = multiples_of_one_row(factor, lower, upper);
+      result_t result = presolve(m, only({rule::parallel_rows}));
+      if (beyond) {
+        GPRS_CHECK(result.status == status_t::infeasible);
+      } else {
+        GPRS_CHECK(result.status == status_t::reduced);
+        GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 1u);
+        GPRS_CHECK_EQ(result.reduced.nrows, 2);
+        GPRS_CHECK(result.fixed_point);
+        GPRS_CHECK(std::fabs(result.postsolve.parallel_rows[0].ratio) == 0.5);
+      }
+      result_t taking = presolve(m, taking_sides());
+      // The smallest row goes into the middle one before either meets the largest.
+      bool chain = order[2] == 2;
+      if (!beyond) {
+        GPRS_CHECK(taking.status == status_t::reduced);
+        GPRS_CHECK_EQ(taking.postsolve.parallel_rows.size(), 2u);
+        double violation = violation_at_the_one_row(m, taking);
+        GPRS_CHECK(violation >= 0. && violation <= tol.feasibility);
+        GPRS_CHECK(violation > 5e-7);
+      } else if (chain) {
+        GPRS_CHECK(taking.status == status_t::reduced);
+        GPRS_CHECK_EQ(taking.postsolve.parallel_rows.size(), 1u);
+        GPRS_CHECK_EQ(taking.reduced.nrows, 2);
+        GPRS_CHECK(!taking.fixed_point);
+        options_t options            = taking_sides();
+        options.parallel_chain_share = inf;
+        result_t free                = presolve(m, options);
+        GPRS_CHECK_EQ(free.postsolve.parallel_rows.size(), 2u);
+        GPRS_CHECK(violation_at_the_one_row(m, free) > 1.3e-6);
+      } else {
+        GPRS_CHECK(taking.status == status_t::infeasible);
+      }
+    } while (std::next_permutation(order.begin(), order.end()));
+  }
+}
+
+// What a row owes goes with it through a merge that takes nothing: sizes 1, 2, 4, 8, with the
+// sides of rows of unequal size taken. The first row crosses the second by 9e-7, the second
+// goes into the third without a crossing, and the third crosses the fourth by 8e-7 in its own
+// units, which would leave the first row off by 1.1e-6. Without those sides the first and the
+// fourth row meet as they are and cross by 1.1e-6 in the units of the first: infeasible.
+GPRS_TEST(parallel_chain_through_an_exact_merge)
+{
+  double a = 1.75e-6, b = 0.85e-6, d = 0.65e-6;
+  model_t m =
+    multiples_of_one_row({1., 2., 4., 8.}, {a, -inf, -5., -inf}, {inf, 2. * b, 5., 8. * d});
+  result_t result = presolve(m, taking_sides());
+  GPRS_CHECK(result.status == status_t::reduced);
+  GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 2u);
+  GPRS_CHECK_EQ(result.reduced.nrows, 2);
+  GPRS_CHECK(!result.fixed_point);
+  options_t options            = taking_sides();
+  options.parallel_chain_share = inf;
+  result_t free                = presolve(m, options);
+  GPRS_CHECK_EQ(free.postsolve.parallel_rows.size(), 3u);
+  GPRS_CHECK(violation_at_the_one_row(m, free) > 1.05e-6);
+  GPRS_CHECK(presolve(m, only({rule::parallel_rows})).status == status_t::infeasible);
+}
+
+// Rows of one size, where a kept row takes sides and is closed as before. Row 1:
+// x0 + x1 <= 2; row 2: x0 + x1 >= 2 + d, which closes row 1 to the equation x0 + x1 = 2 and
+// is off by d. Row 0: x0 + x1 + x2 <= 2 - d is parallel to them once x2 is fixed at 0, and
+// has the smaller index: row 1 would go into it at the side 2 - d, which leaves it off by d
+// and row 2 off by 2 d. With d = 9e-7 the merge is left and the call reports limited; with
+// d = 4e-7 it is made. Row 3 keeps x2 a column of two rows.
+GPRS_TEST(parallel_chain_of_rows_of_one_size)
+{
+  tolerances_t tol;
+  for (double d : {9e-7, 4e-7}) {
+    bool beyond = 2. * d > tol.feasibility;
+    model_t m   = continuous(make_model({{1., 1., 1.}, {1., 1., 0.}, {1., 1., 0.}, {1., 0., 1.}},
+                                        {-inf, -inf, 2. + d, -inf},
+                                        {2. - d, 2., inf, 100.},
+                                        {-64., -64., 0.},
+                                        {64., 64., 1.}));
+    for (bool limit : {true, false}) {
+      fixture_t f(m, false);
+      if (!limit) { f.opt.parallel_chain_share = inf; }
+      GPRS_CHECK_EQ(f.run().findings, 1);
+      GPRS_CHECK(alive_rows(f.st) == (list_t{0, 1, 3}));
+      GPRS_CHECK_EQ(f.st.row_lower[1], 2.);
+      GPRS_CHECK_EQ(f.st.row_upper[1], 2.);
+      fix_column(f.st, f.ps, 2, 0.);
+      rule_result_t result = f.run();
+      bool made            = !beyond || !limit;
+      GPRS_CHECK_EQ(result.outcome, ok);
+      GPRS_CHECK_EQ(result.findings, made ? 1 : 0);
+      GPRS_CHECK_EQ(result.limited, !made);
+      GPRS_CHECK_EQ(f.st.row_alive[1], !made);
+      if (!made) { continue; }
+      GPRS_CHECK_EQ(f.st.row_lower[0], 2. - d);
+      GPRS_CHECK_EQ(f.st.row_upper[0], 2. - d);
+      // The point of the kept row with x1 = 0.
+      dense_t point = {2. - d, 0., 0.};
+      GPRS_CHECK_EQ(feasible(m, point), !beyond);
+      GPRS_CHECK(check_point(m, point).row_violation > 1.9 * d);
+    }
+  }
+}
+
+// The subtraction of an equation whose core is no exact multiple takes its difference from the
+// target and from the rows that went into it. Row 0: x0 + x1 + t <= 2; row 1:
+// x0 + x1 + t >= 2 + d, which closes row 0 to an equation, is off by d and leaves t a singleton
+// column of row 0; row 2: x0 + (1 + 2^-30) x1 = 1, which differs from the core of row 0 by
+// 2^-24 over the bounds of x1. Subtracted from row 0, it leaves t = 1 and x0 + x1 + t at
+// 2 - 2^-24 for x1 = 64, with row 1 off by d + 2^-24: left for d = 9.5e-7, made for d = 5e-7.
+GPRS_TEST(near_subtraction_from_a_row_that_owes)
+{
+  const double off = 0x1p-24;
+  tolerances_t tol;
+  for (double d : {9.5e-7, 5e-7}) {
+    bool beyond = d + off > tol.feasibility;
+    model_t m   = continuous(make_model({{1., 1., 1.}, {1., 1., 1.}, {1., 1. + 0x1p-30, 0.}},
+                                        {-inf, 2. + d, 1.},
+                                        {2., inf, 1.},
+                                        {-64., -64., -1000.},
+                                        {64., 64., 1000.}));
+    for (bool limit : {true, false}) {
+      options_t options = only({rule::parallel_rows});
+      if (!limit) { options.parallel_chain_share = inf; }
+      result_t result = presolve(m, options);
+      bool made       = !beyond || !limit;
+      GPRS_REQUIRE(result.status == status_t::reduced);
+      GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 1u);
+      GPRS_CHECK_EQ(result.postsolve.row_additions.size(), made ? 1u : 0u);
+      GPRS_CHECK_EQ(result.fixed_point, made);
+      if (!made) { continue; }
+      // t = 1, x1 = 64 and x0 from the equation: a point of the reduced model.
+      GPRS_REQUIRE(result.reduced.ncols == 3);
+      dense_t x             = {1. - 64. - off, 64., 1.}, back;
+      point_check_t reduced = check_point(result.reduced, x);
+      GPRS_CHECK_EQ(reduced.row_violation, 0.);
+      GPRS_CHECK_EQ(reduced.bound_violation, 0.);
+      result.postsolve.postsolve(x, back);
+      GPRS_CHECK_EQ(point_feasible(check_point(m, back), tol), !beyond);
+    }
+  }
+}
+
+// After a subtraction the target row of the model is the new target plus the equation: what
+// the target owed, the equation owes. Row 1: x0 + x1 + t <= 2; row 2: x0 + x1 + t >= 2 + d,
+// which closes row 1 to an equation, is off by d and leaves t a singleton column of row 1;
+// row 3: x0 + x1 = 3 is subtracted from row 1, which leaves t = -1. Row 0:
+// x0 + x1 + v <= 3 - d is parallel to row 3 once v is fixed at 0, and has the smaller index:
+// row 3 would go into it at the side 3 - d, which leaves it off by d, row 1 as it was off by
+// d and row 2 off by 2 d. Row 4 keeps v a column of two rows.
+GPRS_TEST(parallel_equation_owes_what_its_target_owed)
+{
+  tolerances_t tol;
+  for (double d : {9e-7, 4e-7}) {
+    bool beyond = 2. * d > tol.feasibility;
+    model_t m   = continuous(make_model(
+      {{1., 1., 0., 1.}, {1., 1., 1., 0.}, {1., 1., 1., 0.}, {1., 1., 0., 0.}, {1., 0., 0., 1.}},
+      {-inf, -inf, 2. + d, 3., -inf},
+      {3. - d, 2., inf, 3., 100.},
+      {-64., -64., -1000., 0.},
+      {64., 64., 1000., 1.}));
+    for (bool limit : {true, false}) {
+      fixture_t f(m, false);
+      if (!limit) { f.opt.parallel_chain_share = inf; }
+      // The merge of rows 1 and 2, and in the next call the subtraction.
+      GPRS_CHECK_EQ(f.run().findings, 1);
+      GPRS_CHECK(alive_rows(f.st) == (list_t{0, 1, 3, 4}));
+      GPRS_CHECK_EQ(f.run().findings, 1);
+      GPRS_CHECK_EQ(f.ps.row_additions.size(), 1u);
+      GPRS_CHECK(row_entries(f.st, 1) == (entries_t{{2, 1.}}));
+      GPRS_CHECK_EQ(f.st.row_lower[1], -1.);
+      GPRS_CHECK_EQ(f.st.row_upper[1], -1.);
+      fix_column(f.st, f.ps, 3, 0.);
+      rule_result_t result = f.run();
+      bool made            = !beyond || !limit;
+      GPRS_CHECK_EQ(result.outcome, ok);
+      GPRS_CHECK_EQ(result.findings, made ? 1 : 0);
+      GPRS_CHECK_EQ(result.limited, !made);
+      GPRS_CHECK_EQ(f.st.row_alive[3], !made);
+      if (!made) { continue; }
+      GPRS_CHECK_EQ(f.st.row_lower[0], 3. - d);
+      GPRS_CHECK_EQ(f.st.row_upper[0], 3. - d);
+      // The point of the rows that are left with x1 = 0: x0 = 3 - d, t = -1.
+      dense_t point = {3. - d, 0., -1., 0.};
+      GPRS_CHECK_EQ(feasible(m, point), !beyond);
+      GPRS_CHECK(check_point(m, point).row_violation > 1.9 * d);
+    }
+  }
+}
+
+// A side that a kept row takes is held to the tolerance of that row from then on. Row 0:
+// x0 + (1 + 2^-31) x1 = 1, which differs from 2^-20 of row 1 by 2^-25 over the bounds of x1,
+// within the tolerance in its own units and 2^-5 in those of row 1; row 1:
+// 2^20 (x0 + x1) <= 2^21; row 2: 2^20 (x0 + x1) = 2^20 - 2^-6. The model has the point
+// x1 = 32, x0 = -31 - 2^-26. With the side of row 0 taken into row 1 as 2^20, rows 1 and 2
+// cross by 2^-6 and the model is reported infeasible. Row 1 would take that side and row 0 is
+// left with it; row 2 is an equation that row 0 meets within 2^-25 + 2^-26 and that stays as
+// it is: row 0 goes into row 2, and row 2 into row 1.
+GPRS_TEST(parallel_no_side_from_a_smaller_row_that_is_no_exact_multiple)
+{
+  const double large = 1048576.;
+  model_t m          = continuous(make_model({{1., 1. + 0x1p-31}, {large, large}, {large, large}},
+                                             {1., -inf, large - 0x1p-6},
+                                             {1., 2. * large, large - 0x1p-6},
+                                             {-64., -64.},
+                                             {64., 64.}));
+  dense_t point      = {-31. - 0x1p-26, 32.};
+  GPRS_REQUIRE(feasible(m, point));
+  GPRS_CHECK_EQ(check_point(m, point).row_violation, 0.);
+  result_t result = presolve(m, only({rule::parallel_rows}));
+  GPRS_REQUIRE(result.status == status_t::reduced);
+  GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 2u);
+  check_record(result.postsolve, 0, 0, 2, 1. / large);
+  check_record(result.postsolve, 1, 2, 1, 1.);
+  GPRS_REQUIRE(result.reduced.nrows == 1);
+  GPRS_CHECK_EQ(result.reduced.row_lower[0], large - 0x1p-6);
+  GPRS_CHECK_EQ(result.reduced.row_upper[0], large - 0x1p-6);
+  GPRS_CHECK_EQ(violation_at_the_one_row(m, result), 0x1p-26);
+  GPRS_CHECK(result.fixed_point);
+  dense_t crushed;
+  result.postsolve.crush(point, crushed);
+  GPRS_CHECK_EQ(check_point(result.reduced, crushed).row_violation, 0.);
+  GPRS_CHECK(presolve(result.reduced, only({rule::parallel_rows})).status == status_t::unchanged);
+  // With the sides of rows of unequal size taken, only the limit in the units of the kept row
+  // keeps the side of row 0 out of row 1.
+  result_t taking = presolve(m, taking_sides());
+  GPRS_CHECK(taking.status == status_t::reduced);
+  options_t options           = taking_sides();
+  options.parallel_side_share = inf;
+  GPRS_CHECK(presolve(m, options).status == status_t::infeasible);
+}
+
+// The same for the rounding of an image. Row 0: x0 + x1 = 10000.1; row 1:
+// 1000003 (x0 + x1) <= 3e10; row 2: 1000003 (x0 + x1) = 10000130000.3, the nearest double of
+// the product. The image of the side of row 0 in row 1 is one double further, 1.9e-6 in the
+// units of rows 1 and 2 and 1.9e-12 in those of row 0: taken into row 1, it makes rows 1 and 2
+// infeasible, in this order of the rows and not with row 0 last. Row 1 does not take it: row 0
+// goes into row 2 at the side of that row, in either order.
+GPRS_TEST(parallel_no_side_that_is_rounded_in_the_units_of_the_kept_row)
+{
+  const double factor = 1000003.;
+  dense_t small = {1., 1.}, large = {factor, factor};
+  for (bool small_first : {true, false}) {
+    std::vector<dense_t> rows = {large, large};
+    dense_t lower = {-inf, 10000130000.3}, upper = {3e10, 10000130000.3};
+    rows.insert(small_first ? rows.begin() : rows.end(), small);
+    lower.insert(small_first ? lower.begin() : lower.end(), 10000.1);
+    upper.insert(small_first ? upper.begin() : upper.end(), 10000.1);
+    model_t m       = continuous(make_model(rows, lower, upper, {0., 0.}, {20000., 20000.}));
+    result_t result = presolve(m, only({rule::parallel_rows}));
+    GPRS_REQUIRE(result.status == status_t::reduced);
+    GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 2u);
+    GPRS_REQUIRE(result.reduced.nrows == 1);
+    GPRS_CHECK_EQ(result.reduced.row_lower[0], 10000130000.3);
+    GPRS_CHECK_EQ(result.reduced.row_upper[0], 10000130000.3);
+    GPRS_CHECK(result.fixed_point);
+    // The point of the larger rows is accepted by the model.
+    GPRS_CHECK(feasible(m, {10000130000.3 / factor, 0.}));
+    options_t options           = taking_sides();
+    options.parallel_side_share = inf;
+    GPRS_CHECK_EQ(presolve(m, options).status == status_t::infeasible, small_first);
+    // With the limit in the units of the kept row, the rounded image is not taken either.
+    GPRS_CHECK(presolve(m, taking_sides()).status == status_t::reduced);
+  }
+}
+
+// And for a side whose image is exact. Row 0: x0 + x1 = 10000.5; row 1:
+// 2^20 (x0 + x1) <= 3e10; row 2: 2^20 (x0 + x1) = 2^20 * 10000.5 + 2^-7, which row 0 meets
+// within 2^-27 in its own units. Taken into row 1, the side of row 0 is exact and no limit
+// keeps it out; rows 1 and 2 then cross by 2^-7 in their units and the model, which accepts
+// the point of row 2, is reported infeasible in this order of the rows. Row 1 does not take
+// it: row 0 goes into row 2 at the side of that row, in either order.
+GPRS_TEST(parallel_no_side_that_a_row_of_the_larger_size_crosses)
+{
+  const double large = 1048576., side = large * 10000.5 + 0x1p-7;
+  dense_t small = {1., 1.}, wide = {large, large};
+  for (bool small_first : {true, false}) {
+    std::vector<dense_t> rows = {wide, wide};
+    dense_t lower = {-inf, side}, upper = {3e10, side};
+    rows.insert(small_first ? rows.begin() : rows.end(), small);
+    lower.insert(small_first ? lower.begin() : lower.end(), 10000.5);
+    upper.insert(small_first ? upper.begin() : upper.end(), 10000.5);
+    model_t m     = continuous(make_model(rows, lower, upper, {0., 0.}, {20000., 20000.}));
+    dense_t point = {10000.5 + 0x1p-27, 0.};
+    GPRS_REQUIRE(feasible(m, point));
+    GPRS_CHECK_EQ(check_point(m, point).row_violation, 0x1p-27);
+    result_t result = presolve(m, only({rule::parallel_rows}));
+    GPRS_REQUIRE(result.status == status_t::reduced);
+    GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 2u);
+    GPRS_REQUIRE(result.reduced.nrows == 1);
+    GPRS_CHECK_EQ(result.reduced.row_lower[0], side);
+    GPRS_CHECK_EQ(result.reduced.row_upper[0], side);
+    GPRS_CHECK(result.fixed_point);
+    GPRS_CHECK_EQ(violation_at_the_one_row(m, result), 0x1p-27);
+    result_t taking = presolve(m, taking_sides());
+    GPRS_CHECK_EQ(taking.status == status_t::infeasible, small_first);
+    if (!small_first) { GPRS_CHECK_EQ(violation_at_the_one_row(m, taking), 0x1p-27); }
+  }
+}
+
+// What the side of a row is off by goes with it into a larger row, divided by the ratio, when
+// the sides of rows of unequal size are taken. Row 1: x0 + x1 <= 5 goes into row 0,
+// x0 + (1 + 2^-31) x1 >= 1, of the same size, which stands for it within 2^-25 (the limit is
+// 1e-7). Row 0 is 2^-20 of row 2 within that: its sides would be sides of row 2 that are off
+// by 2^-5 in the units of that row.
+GPRS_TEST(parallel_side_error_goes_into_a_larger_row)
+{
+  const double large = 1048576.;
+  model_t m          = continuous(make_model({{1., 1. + 0x1p-31}, {1., 1.}, {large, large}},
+                                             {1., -inf, -inf},
+                                             {inf, 5., 6. * large},
+                                             {-64., -64.},
+                                             {64., 64.}));
+  result_t result    = presolve(m, taking_sides());
+  GPRS_REQUIRE(result.status == status_t::reduced);
+  GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 1u);
+  check_record(result.postsolve, 0, 1, 0, 1.);
+  GPRS_CHECK_EQ(result.reduced.nrows, 2);
+  GPRS_CHECK(!result.fixed_point);
+  options_t options           = taking_sides();
+  options.parallel_side_share = inf;
+  GPRS_CHECK_EQ(presolve(m, options).postsolve.parallel_rows.size(), 2u);
+  // Without those sides row 2 lacks the lower side that it would take: left for good.
+  result_t plain = presolve(m, only({rule::parallel_rows}));
+  GPRS_CHECK_EQ(plain.postsolve.parallel_rows.size(), 1u);
+  GPRS_CHECK(plain.fixed_point);
 }

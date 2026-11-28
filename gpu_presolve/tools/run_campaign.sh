@@ -79,7 +79,10 @@ grep -h "^columns " "$out"/part.*.txt |
                   "not tested", o, "results with limited", p}'
 grep -h "^sides " "$out"/part.*.txt |
   awk '{r += $3; p += $5; f += $7; if ($9 + 0 > w) w = $9 + 0}
-       END {print "side points (profile scale_pair): results", r, "points", p,
+       END {print "side points (profiles scale_pair, scale_chain): results", r, "points", p,
                   "results with a point that failed", f, "largest violation", w + 0}'
-grep -h "^FAIL\|^STRUCTURE-ONLY\|^MISSED\|^SECOND\|^SIDES" "$out"/part.*.txt | cut -c1-200 | head -20
+grep -h "^accepted " "$out"/part.*.txt |
+  awk '{m += $3; i += $5}
+       END {print "accepted points (profile scale_chain): models", m, "reported infeasible", i}'
+grep -h "^FAIL\|^STRUCTURE-ONLY\|^MISSED\|^SECOND\|^SIDES\|^ACCEPTED" "$out"/part.*.txt | cut -c1-200 | head -20
 exit $bad

@@ -113,8 +113,9 @@ struct rule_result_t {
   // when a bound of a continuous column has had its steps (see (b)); the parallel rows, when
   // they leave a pair alone only because the presolve has changed one of its rows, end the
   // comparisons of a row on opt.parallel_bucket_limit with rows of its bucket left, or leave a
-  // merge or a subtraction to the bounds of the columns, or a merge to a fixed term of the kept
-  // row (see (e));
+  // merge or a subtraction to the bounds of the columns, a merge to a fixed term of the kept
+  // row, or a merge or a subtraction to what earlier ones took of the tolerance of a row (see
+  // (e));
   // the singleton columns, when only the growth factor of earlier substitutions keeps a free
   // singleton column in the model or opt.saved_row_factor the zero-cost singleton columns of a
   // row (see (h)).
@@ -314,6 +315,21 @@ struct doubleton_t {
 // Sides that cross leave the removed row off by the crossing times |r|, in its own units, when
 // the kept row holds at its side: infeasible when that is above the feasibility tolerance,
 // else the new side is set to the opposite side of the kept row.
+// A kept row stands for the rows that went into it, and work_t keeps for it what they can be
+// off by, in their own units, when it holds: the crossings that were closed for them, the
+// rounding of their images and their differences from an exact multiple. When the kept row is
+// removed in turn, into a larger row or one of its size with a smaller index, those rows are
+// off by that much plus what the new merge leaves the removed row off by, since none of them
+// is larger than it; the sum goes to the new kept row.
+// Two rows of unequal size, |r| < 1, are merged only where the kept row stays as it is: the
+// images of the removed row's sides lie at or outside its sides, or the kept row is an
+// equation that the removed row meets within its own tolerance. A side that the kept row
+// took from the removed row, or its own side onto which it was closed for that row, would be
+// held to the tolerance of the kept row from then on, which is |r| times that of the removed
+// row: a third row of the kept row's size that crosses such a side within the tolerance of
+// the removed row would be reported infeasible in one order of the rows and merged in
+// another. With opt.parallel_unequal_sides the kept row takes such sides and is closed
+// (for measurements).
 // The pair is left alone, and counts as not parallel towards the limit,
 // - when the kept row has fixed terms f with |f| * tol.side_error > tol.feasibility: a side of
 //   that row is stored with f in it, as one double, and would lose more than the tolerance (a
@@ -330,11 +346,25 @@ struct doubleton_t {
 //   removed row, with the differences read without rounding (infinite when one belongs to a
 //   column without a finite bound; zero for rows that are multiples of each other as stored);
 // - when two sides cross and the crossing times |r|, with that difference and the rounding of
-//   the image added and taken off, lies on both sides of the tolerance.
-// The last two read the bounds of the columns, and the third reads the fixed terms of the kept
-// row when theirs is the only rounding; both can change without an event of the two rows (a
-// fixed term can leave its row plainly, state_t::absorb_fixed_terms). The call then reports
-// limited (rule_result_t::limited), and the presolve does not end at a fixed point.
+//   the image added and taken off, lies on both sides of the tolerance;
+// - when the two rows are of unequal size and the kept row would not stay as it is
+//   (opt.parallel_unequal_sides off);
+// - when the rows that went into the removed row are off by something already and, with what
+//   the merge leaves the removed row off by on top, would be off by more than
+//   opt.parallel_chain_share of the feasibility tolerance: a row that was closed onto a kept
+//   row by 0.9 of the tolerance is off by 1.8 of it when that row is closed onto a third by
+//   as much;
+// - when a side that the kept row takes would be off the side it stands for by more than
+//   opt.parallel_side_share of the feasibility tolerance in the units of the kept row: the
+//   rounding of the image, the difference from an exact multiple, and what the side was off
+//   by in the removed row.
+// The fourth and the fifth read the bounds of the columns, and the third reads the fixed terms
+// of the kept row when theirs is the only rounding; both can change without an event of the two
+// rows (a fixed term can leave its row plainly, state_t::absorb_fixed_terms). The sixth reads
+// the fixed terms of both rows unless the kept row lacks the side it would take. The last two
+// read what earlier merges did, which a presolve of the reduced model does not know, or the
+// bounds and the fixed terms. The call then reports limited (rule_result_t::limited), and the
+// presolve does not end at a fixed point.
 // Two parallel rows with a singleton column in one of them at least: an equation of the pair is
 // subtracted from the other row, the target. The equation qualifies when it has no singleton
 // column, or one while the target has at most one; of two equations that qualify, the one with
@@ -374,7 +404,12 @@ struct doubleton_t {
 // not exactly and the target differs from f times the equation by more than
 // opt.parallel_drift_share of the feasibility tolerance over the explicit bounds of the core
 // columns, measured as for a merge (above), which the call reports as limited, since a bound
-// can move without an event of the two rows; or when max |a| / min |a| over the free entries
+// can move without an event of the two rows; when that difference, which the target as it was
+// and the rows that went into it are then off by, comes on top of what they are off by already
+// and the sum is above opt.parallel_chain_share of the feasibility tolerance (limited as
+// well: after the step those rows are held by the new target and the equation together, so
+// the equation takes over what they are off by, and the new target, which keeps no core, is
+// given no further share of the tolerance); or when max |a| / min |a| over the free entries
 // of the target would end above 1e6 and above its value before. That last test and the step
 // read the target once more and spend its used slots.
 // Every test but the one on row_version reads the two rows as they are, so the pair is tested

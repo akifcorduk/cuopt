@@ -491,24 +491,24 @@ options_t only_rules(std::initializer_list<int32_t> rules)
 
 }  // namespace
 
-// Row 0 is an equation and row 1 is 1.5 times row 0: the larger row 1 is kept and takes the
-// sides of row 0, which makes it the equation 3 x0 - 1.5 x1 = 1.5. Row 2 is parallel to row 1
-// up to the singleton column y, but the subtraction would multiply the error of row 1 by
-// |f| / |c| = 4 / 3, and the presolve has changed row 1: the pair is left alone (rules.hpp,
+// Row 1 is an equation and a copy of row 0 up to the sides: row 0 is kept and takes the upper
+// side of row 1, which makes it the equation 3 x0 - 1.5 x1 = 1.5. Row 2 is parallel to row 0
+// up to the singleton column y, but the subtraction would multiply the error of row 0 by
+// |f| / |c| = 4 / 3, and the presolve has changed row 0: the pair is left alone (rules.hpp,
 // (e)). A presolve of the reduced model finds that row as a model gave it and subtracts it, so
 // the first one does not end at a fixed point.
 GPRS_TEST(engine_no_fixed_point_with_a_subtraction_left_to_a_changed_row)
 {
   std::vector<col_t> cols = {{0., 1., true}, {0., 1., true}, {-inf, 11., false}};
-  std::vector<row_t> rows = {{{{0, 2.}, {1, -1.}}, 1., 1.},
-                             {{{0, 3.}, {1, -1.5}}, 1.5, inf},
+  std::vector<row_t> rows = {{{{0, 3.}, {1, -1.5}}, 1.5, inf},
+                             {{{0, 3.}, {1, -1.5}}, 1.5, 1.5},
                              {{{0, -0.5}, {1, 0.25}, {2, -0.125}}, -1.75, inf}};
   model_t m               = make_model(cols, rows);
   options_t options       = only_rules({rule::parallel_rows});
   result_t result         = presolve(m, options);
   GPRS_REQUIRE(result.status == status_t::reduced);
   GPRS_CHECK_EQ(result.reduced.nrows, 2);
-  GPRS_CHECK(result.postsolve.row_origin == std::vector<int32_t>({1, 2}));
+  GPRS_CHECK(result.postsolve.row_origin == std::vector<int32_t>({0, 2}));
   GPRS_CHECK_EQ(result.reduced.row_lower[0], 1.5);
   GPRS_CHECK_EQ(result.reduced.row_upper[0], 1.5);
   GPRS_CHECK_EQ(result.reduced.nnz(), 5);
@@ -520,8 +520,8 @@ GPRS_TEST(engine_no_fixed_point_with_a_subtraction_left_to_a_changed_row)
   GPRS_CHECK_EQ(again.reduced.nnz(), 3);
   check_fixed_point(again, options);
 
-  // Without row 1 the equation is as the model gave it, and the subtraction is made at once.
-  rows.erase(rows.begin() + 1);
+  // Without row 0 the equation is as the model gave it, and the subtraction is made at once.
+  rows.erase(rows.begin());
   result = presolve(make_model(cols, rows), options);
   GPRS_CHECK_EQ(result.postsolve.row_additions.size(), 1u);
   GPRS_CHECK_EQ(result.reduced.nnz(), 3);

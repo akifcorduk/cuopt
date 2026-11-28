@@ -176,6 +176,28 @@ struct options_t {
   // not exactly (rules.hpp (e)). inf for no limit.
   double parallel_drift_share = 0.1;
 
+  // Share of the feasibility tolerance that the merges and subtractions of parallel rows may
+  // take, one after the other, from one row of the model: a row that was closed onto a kept
+  // row within the tolerance is off by more when that row is in turn closed onto a third
+  // (rules.hpp (e)). inf for no limit: each step then takes up to the tolerance by itself.
+  double parallel_chain_share = 1.;
+
+  // Share of the feasibility tolerance by which a side that a kept row takes from a removed
+  // one may be off the side it stands for, in the units of the kept row: the rounding of the
+  // image and the difference of two rows that are no exact multiples, divided by the ratio of
+  // the two rows. Beyond it the pair is left: the kept row is compared in its own units from
+  // then on, and a model with a point could be taken for one without (rules.hpp (e)). inf for
+  // no limit.
+  double parallel_side_share = 0.1;
+
+  // A kept row takes a side from a removed row of another size, or is closed onto its own side
+  // for it (rules.hpp (e)). Off: two parallel rows of unequal size are merged only where the
+  // kept row stays as it is, the removed row being implied by it. On, such a side is held to
+  // the tolerance of the kept row from then on, the tolerance of the removed row times the
+  // ratio of the two: a third row that crosses it within the tolerance of the removed row is
+  // reported infeasible, in one order of the rows and not in another. For measurements.
+  bool parallel_unequal_sides = false;
+
   // Record a hash of state and postsolve stack after every phase in result_t::phase_hash.
   bool phase_hashes = false;
 };
@@ -247,7 +269,8 @@ struct result_t {
   // (rule_result_t::limited: a bound of a continuous column that has had its steps, a
   // subtraction of parallel rows left to a row that the presolve has changed, rows of a bucket
   // of parallel rows that were not compared, a merge or a subtraction of parallel rows left to
-  // the bounds of their columns or to a fixed term, a free singleton column that only the growth
+  // the bounds of their columns, to a fixed term or to what earlier merges took of the tolerance
+  // of a row or left a side off by, a free singleton column that only the growth
   // factor of earlier substitutions kept in the model, zero-cost singleton columns left for
   // saved_row_factor), no column family is left with a list, no row
   // holds a term of a fixed column that a family could read, and no limit (max_rounds,
@@ -336,9 +359,10 @@ struct result_t {
 // have, and every two rows of a bucket of parallel rows were compared (the parallel rows
 // report limited otherwise: a subtraction left to a row that the presolve has changed,
 // comparisons of a row that ended on opt.parallel_bucket_limit with rows of its bucket left,
-// which a second presolve reaches once the rows between have gone, and a merge or a
+// which a second presolve reaches once the rows between have gone, a merge or a
 // subtraction left to the bounds of the columns or to a fixed term of the kept row, which
-// change without an event of the pair; rules.hpp, (e)); an
+// change without an event of the pair, and one left to what earlier merges took of the
+// tolerance of a row, which a second presolve does not know; rules.hpp, (e)); an
 // activity whose error bound could decide a test was summed from scratch before the test
 // (refresh_activity). What it does not cover: a stored activity differs from the sum that the
 // second presolve starts with by its rounding, so a test that the last bits of an activity
