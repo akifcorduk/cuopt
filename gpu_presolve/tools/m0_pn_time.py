@@ -32,6 +32,8 @@ Sides of the engine (--set decides the passes):
             scratch), with GPRS_BATCH unset and 7: the position off of the
             build above is slower than the project branch in propagation, and
             these two sides show the batch rounds without that
+The set bench240x takes the batch position apart on the 240: base, b4 (GPRS_BATCH=4,
+the ascending lists alone), b3 (the batch rounds without them) and b7.
 In every pass each instance is run by every side before the next instance;
 the order of the sides turns by one with every pass.
 
@@ -86,6 +88,12 @@ ENGINE_SIDES = [
         {"GPRS_BATCH": "7"},
     ),
 ]
+# Sides of the sets that take the batch position apart (bench240x): the ascending lists alone
+# (bit 4) and the batch rounds without them (bits 1 and 2).
+EXTRA_SIDES = [
+    ("b4", "build/m0_%s/release/gprs_presolve" % LABEL, {"GPRS_BATCH": "4"}),
+    ("b3", "build/m0_%s/release/gprs_presolve" % LABEL, {"GPRS_BATCH": "3"}),
+]
 HIGHS_SIDES = {
     "h1": {
         "tool": "build/baseline_diag2/baseline_tool",
@@ -128,6 +136,18 @@ SETS = {
             "h1": "results/stage1/refs/stage1c",
             "hs": "results/stage0/stock",
         },
+    },
+    "bench240x": {
+        "testbed": "benchmark240.json",
+        "groups": ("main", "status"),
+        "where": None,
+        "dumps": "csr_dumps_bench",
+        "passes": 5,
+        "sides": ("base", "b4", "b3", "b7"),
+        "highs": {},
+        "highs_last": False,
+        "stored": ["results/bench240/s1c_m1sw/release_all/summary.json"],
+        "stored_highs": {},
     },
     "status4": {
         "testbed": "testbed.json",
@@ -238,7 +258,7 @@ def expected_seconds(spec, expected, entry):
         presolve, read = expected.get((side, instance), (60.0, 30.0))
         limit = spec["highs"][side][1]
         return 1.4 * read + min(presolve, limit) * 1.3 + 0.2
-    factor = 1.0 if side in ("base", "off", "s0") else 1.4
+    factor = 1.0 if side in ("base", "off", "s0", "b4") else 1.4
     return expected.get(("engine", instance), 1.0) * 1.3 * factor + 0.05
 
 
@@ -397,10 +417,12 @@ def setup(args):
     if args.only:
         only = set(args.only.split(","))
         names = [n for n in names if n in only]
+    default = [s[0] for s in ENGINE_SIDES]
     sides = [
         s
-        for s in ENGINE_SIDES
-        if not args.sides or s[0] in args.sides.split(",")
+        for s in ENGINE_SIDES + EXTRA_SIDES
+        if s[0] in spec.get("sides", default)
+        and (not args.sides or s[0] in args.sides.split(","))
     ]
     if args.no_highs:
         spec = dict(spec, highs={})

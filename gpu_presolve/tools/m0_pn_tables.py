@@ -36,20 +36,22 @@ from collections import defaultdict
 from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-SETS = ["bench240", "dev31", "status4", "large9"]
+SETS = ["bench240", "bench240x", "dev31", "status4", "large9"]
 SET_NAME = {
     "bench240": "the 240",
+    "bench240x": "the 240, second series (the batch position taken apart)",
     "dev31": "the 31",
     "status4": "the four status instances",
     "large9": "the nine",
 }
 STORED = {
     "bench240": ["results/bench240/s1c_m1sw/release_all/summary.json"],
+    "bench240x": ["results/bench240/s1c_m1sw/release_all/summary.json"],
     "dev31": ["results/stage1/host/s1c_m1sw/release_dev/summary.json"],
     "status4": ["results/stage1/host/s1c_m1sw/assert_status/summary.json"],
     "large9": ["results/stage1/host/s1c_m1sw/release_large/summary.json"],
 }
-ENGINE = ["base", "off", "b7", "b31", "s0", "s7"]
+ENGINE = ["base", "off", "b4", "b3", "b7", "b31", "s0", "s7"]
 OUTSIDE = ["state", "start", "storage", "finish", "hash"]
 FAMILIES = [
     "row_rules",
@@ -442,7 +444,7 @@ def time_tables(set_name, runs, table, out_dir):
                 )
             )
     # Instances.
-    batch = [s for s in ("b7", "b31", "s7") if s in sides]
+    batch = [s for s in ("b4", "b3", "b7", "b31", "s7") if s in sides]
     with open(
         os.path.join(out_dir, "time_%s_instances.csv" % set_name),
         "w",
@@ -712,6 +714,10 @@ def hash_check(set_name, runs, table):
         ("b7", "off"),
         ("b31", "b7"),
         ("s7", "b7"),
+        ("b4", "base"),
+        ("b3", "base"),
+        ("b7", "base"),
+        ("b7", "b3"),
     ]
     for a, b in pairs:
         ra, rb = first.get(a, {}), first.get(b, {})

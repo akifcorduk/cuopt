@@ -15,6 +15,8 @@
 #             engine sides, HiGHS in the first three
 #   time31    the same on the 31 testbed instances below 1e7 nonzeros, and one pass of the
 #             engine sides on the four status instances
+#   time240x  five alternating passes on the 240 that take the batch position apart: base,
+#             GPRS_BATCH=4 (ascending lists alone), 3 (batch rounds without them) and 7
 #   time9     two alternating passes of the engine sides on the nine instances above 1e7
 #   highs9    HiGHS on the nine, once (Stage 1 reference, then stock with a limit of 60 s)
 #   undo      tools/m0_pn_undo.py: seconds of crush and postsolve on the 240, the 31 and the nine
@@ -79,6 +81,7 @@ for name in "$@"; do
       stage time31 python3 "$TOOLS/m0_pn_time.py" drive --set dev31 &&
         stage time_status4 python3 "$TOOLS/m0_pn_time.py" drive --set status4
       ;;
+    time240x) stage time240x python3 "$TOOLS/m0_pn_time.py" drive --set bench240x ;;
     time9) stage time9 python3 "$TOOLS/m0_pn_time.py" drive --set large9 --no-highs ;;
     highs9) stage highs9 python3 "$TOOLS/m0_pn_time.py" drive --set large9 ;;
     undo) stage undo python3 "$TOOLS/m0_pn_undo.py" drive ;;
