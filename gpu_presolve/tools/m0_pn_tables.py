@@ -270,6 +270,10 @@ def engine_minima(runs):
                     best[part] = min(best.get(part, 1e30), value)
             best["passes"] = len(records)
             best["all"] = [r["report"]["seconds"] for r in records]
+            best["work"] = {
+                rule: stats["work"]
+                for rule, stats in records[0]["report"]["rules"].items()
+            }
             slot[side] = best
         minima[instance] = slot
     return minima
@@ -495,6 +499,32 @@ def time_tables(set_name, runs, table, out_dir):
                     "%9s" % ratio(sums[s], sums["base"]) for s in sides[1:]
                 )
             )
+    table.add("")
+    table.add(
+        "T4b. Host nanoseconds per work unit of a family (sum of the smallest seconds over the "
+        "sum of the work units of the first pass), all instances and those from 1e6 nonzeros."
+    )
+    for label, group in (
+        ("all", full),
+        ("from 1e6 nonzeros", [n for n in full if nnz[n] >= 1e6]),
+    ):
+        if not group:
+            continue
+        table.add("  %s (%d instances)" % (label, len(group)))
+        table.add(
+            "  %-16s" % "family"
+            + "".join("%18s %8s" % (s + " work", "ns") for s in sides)
+        )
+        for family in FAMILIES:
+            line = "  %-16s" % family
+            for s in sides:
+                work = sum(minima[n][s]["work"].get(family, 0) for n in group)
+                seconds = sum(minima[n][s].get(family, 0.0) for n in group)
+                line += "%18d %8s" % (
+                    work,
+                    "%.2f" % (1e9 * seconds / work) if work > 0 else "-",
+                )
+            table.add(line)
     # Instances.
     batch = [s for s in ("b4", "b3", "b7", "b31", "s7") if s in sides]
     with open(
