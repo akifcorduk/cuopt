@@ -25,6 +25,10 @@
 #              must give the results of the milestone before it.
 #   GPRS_SKIP  step groups to leave out, separated by spaces: assert, check, check_solver,
 #              timing, large.
+#   GPRS_LOCK  the lock directory (default $DEPS/results/stage1c/engine_runs/lock). Two chains,
+#              or a chain and other timed work, never run at once under one lock. Give a
+#              chain on a second node its own lock only when the two nodes are two machines
+#              or two CPU sets, and say so with its times.
 #
 # Steps and where their results go (below gpu_presolve/results in the synced tree):
 #   source, build, build_check
@@ -93,7 +97,7 @@ skip() {
   return 1
 }
 
-LOCK=$DEPS/results/stage1c/engine_runs/lock
+LOCK=${GPRS_LOCK:-$DEPS/results/stage1c/engine_runs/lock}
 if ! mkdir "$LOCK" 2> /dev/null; then
   age=$(($(date +%s) - $(stat -c %Y "$LOCK/heartbeat" 2> /dev/null || echo 0)))
   if [ "$age" -lt 300 ]; then
