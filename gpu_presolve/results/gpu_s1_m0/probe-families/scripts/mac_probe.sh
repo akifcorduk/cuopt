@@ -18,9 +18,11 @@ label="$2"
 mode="$3"
 base_label="${4:-base}"
 base_mode="${5:-0}"
+against=""
+if [[ "$base_label" != base ]]; then against="_vs_${base_label}"; fi
 bash "$here/mac_runs.sh" "$scratch/build" "$scratch/runs" "$label" "$mode" "$base_label" \
   "$base_mode" | grep -v "instances, 0 errors" || true
 python3 "$here/strength_notes.py" --tool "$scratch/build/gprs_strength" --runs "$scratch/runs" \
   --label "$label" --mode "$mode" --bench "$BENCH" --local "$LOCAL" --base-label "$base_label" \
-  --base-mode "$base_mode" --jobs "${JOBS:-3}" | tee "$scratch/runs/strength_${label}.txt"
+  --base-mode "$base_mode" --jobs "${JOBS:-3}" | tee "$scratch/runs/strength_${label}${against}.txt"
 grep -h "counters new\|^== " "$scratch"/runs/cmp_*_"${label}"_vs_"${base_label}".txt

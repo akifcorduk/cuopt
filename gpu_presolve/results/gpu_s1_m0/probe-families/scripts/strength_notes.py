@@ -9,8 +9,9 @@ Usage: strength_notes.py --tool GPRS_STRENGTH --runs DIR --label L --mode N
 Reads the comparisons that mac_runs.sh wrote (cmp_<set>_<kind>_<L>_vs_<B>.json),
 runs gprs_strength on every instance whose hash differs, in default and in
 primal-only mode, writes one line of JSON per instance to
-strength_<set>_<kind>_<L>.jsonl and prints one short line per instance: the
-sizes of both reduced models, the verdict of the tool and what differs.
+strength_<set>_<kind>_<L>.jsonl (strength_<set>_<kind>_<L>_vs_<B>.jsonl for a
+base other than "base") and prints one short line per instance: the sizes of
+both reduced models, the verdict of the tool and what differs.
 """
 
 import argparse
@@ -128,7 +129,12 @@ def main():
                         differing,
                     )
                 )
-            out = runs / ("strength_%s_%s_%s.jsonl" % (name, kind, args.label))
+            against = (
+                "" if args.base_label == "base" else "_vs_" + args.base_label
+            )
+            out = runs / (
+                "strength_%s_%s_%s%s.jsonl" % (name, kind, args.label, against)
+            )
             with open(out, "w") as f:
                 for note in notes:
                     f.write(json.dumps(note, separators=(",", ":")) + "\n")

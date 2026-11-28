@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstring>
 #include <iterator>
+#include <limits>
 #include <numeric>
 #include <set>
 #include <utility>
@@ -733,7 +734,8 @@ struct leaders_t {
   rule_result_t& result;
   bool near;
   std::vector<class_row_t> rows;
-  // By class row: the pivot it chose, as an index of rows, or -1.
+  // By class row: the pivot it chose, as an index of rows, or -1; and the smallest key of a
+  // unit that writes the row.
   std::vector<int32_t> choice;
   std::vector<int32_t> order;
   std::vector<int32_t> served;
@@ -788,6 +790,25 @@ struct leaders_t {
       }
     }
     if (others == 0) { return; }
+    // What the repair in review would keep (commit 5b87457a5): the row with the largest
+    // coefficient in the smallest core column of the leader, the smallest index among equals.
+    // Counted only.
+    {
+      size_t larger = kept;
+      for (size_t k = kept + 1; k < rows.size(); ++k) {
+        if (rows[k].self.singles == 0 &&
+            std::fabs(rows[k].self.first) > std::fabs(rows[larger].self.first)) {
+          larger = k;
+        }
+      }
+      probe::count("leaders_merge_classes");
+      if (larger != (size_t)kept) {
+        probe::count("leaders_keeper_other_by_repair");
+        probe::count("leaders_keeper_other_by_repair_rows", others + 1);
+        if (larger != 0) { probe::count("leaders_keeper_by_repair_not_leader"); }
+      }
+      if (kept != 0) { probe::count("leaders_keeper_not_leader"); }
+    }
     near_row_t keeper = rows[kept].self;
     if (!keeps_sides(keeper.fixed_terms, tol)) {
       probe::count("leaders_merges_left", others);
@@ -884,8 +905,8 @@ struct leaders_t {
   // On the state after the merge step: every row that an equation of its class may be
   // subtracted from chooses one, the one with the fewest singleton columns and then the
   // smallest index among those whose subtraction passes its tests. An equation with a
-  // singleton column serves the smallest row that chose it; the other rows that chose it stay
-  // on the list. An equation without one serves every row.
+  // singleton column serves the smallest row that chose it; an equation without one serves
+  // every row that chose it. A row that the step does not serve stays on the list.
   void subtraction_step()
   {
     const tolerances_t& tol = opt.tol;
@@ -903,7 +924,6 @@ struct leaders_t {
       return rows[a].self.singles < rows[b].self.singles;
     });
     choice.assign(rows.size(), -1);
-    served.assign(rows.size(), -1);
     bool chosen = false;
     for (size_t t = 0; t < rows.size(); ++t) {
       if (!usable(rows[t])) { continue; }
@@ -928,19 +948,36 @@ struct leaders_t {
       }
     }
     if (!chosen) { return; }
-    losers.clear();
-    // Rows in ascending index: the first row that chose an equation is the smallest.
+    // Reservation. A unit writes its target and, when its equation has a singleton column,
+    // the equation (that column gets a second entry); otherwise it reads its equation. The key
+    // of a unit is the position of its target: the rows are in ascending index. A unit is
+    // applied when it holds what it writes and no unit with a smaller key writes what it reads;
+    // the claims of the units that are not applied count as well (AM-6). So the rows of an
+    // applied unit are as the choice read them.
+    constexpr int32_t unclaimed = std::numeric_limits<int32_t>::max();
+    served.assign(rows.size(), unclaimed);
     for (size_t t = 0; t < rows.size(); ++t) {
       int32_t e = choice[t];
       if (e < 0) { continue; }
-      if (rows[e].self.singles != 0) {
-        if (served[e] >= 0) {
-          probe::count("leaders_subtraction_losers");
-          losers.push_back(rows[t].self.row);
-          continue;
-        }
-        served[e] = t;
+      if ((int32_t)t < served[t]) { served[t] = t; }
+      if (rows[e].self.singles != 0 && (int32_t)t < served[e]) { served[e] = t; }
+    }
+    losers.clear();
+    for (size_t t = 0; t < rows.size(); ++t) {
+      int32_t e = choice[t];
+      if (e < 0) { continue; }
+      bool writes_equation = rows[e].self.singles != 0;
+      bool holds           = served[t] == (int32_t)t &&
+                   (writes_equation ? served[e] == (int32_t)t : served[e] > (int32_t)t);
+      if (!holds) {
+        // The plan's case is an equation with a singleton column that a smaller target took;
+        // the others are chains (the equation is a target itself, or the target serves).
+        bool taken = served[t] == (int32_t)t && writes_equation && choice[served[e]] == e;
+        probe::count(taken ? "leaders_subtraction_losers" : "leaders_subtraction_chained");
+        losers.push_back(rows[t].self.row);
+        continue;
       }
+      gprs_assert(usable(rows[e]) && usable(rows[t]));
       near_row_t equation = rows[e].self, target = rows[t].self;
       if (e != 0 && t != 0) {
         // Neither is the leader: the two were compared with the leader only.

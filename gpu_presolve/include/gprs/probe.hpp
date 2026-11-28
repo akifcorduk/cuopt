@@ -43,8 +43,7 @@ constexpr int propagation_batch = 64;
 constexpr int ascending_lists   = 128;
 // alias_batch without the rewrite of the touched rows.
 constexpr int alias_keep_order = 256;
-// parallel_leaders and singleton_steps: a row that loses or renames an entry is rewritten in
-// column order.
+// parallel_leaders: the target of a subtraction is rewritten in column order.
 constexpr int rewrite_rows = 512;
 // fused_cascade: budgets of a cascade 100 times those of a call.
 constexpr int fused_wide_budget = 2048;
