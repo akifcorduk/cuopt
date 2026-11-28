@@ -19,7 +19,10 @@
 # .done file exists, are skipped.
 # Environment: STEP_INSTANCES (default "unitcal_7 momentum1"; a dump is looked for in
 # csr_dumps_dev, then in csr_dumps_bench), KEEP_STEPS=0 removes the step files after their
-# replay (default 1: they stay for the device task), BUILD_JOBS (default 16).
+# replay (default 1: they stay for the device task), BUILD_JOBS (default: half the CPUs of the
+# container, at most 16; 14 on a node with 28 CPUs).
+# Nothing here is a timing. The host seconds that the replays print are of the machine and the
+# load of the run (small/node.txt names both) and are not compared with another machine's.
 
 set -u -o pipefail
 
@@ -30,7 +33,9 @@ LOCK=(bash /home/scratch.acoerduek_sw/cuopt_dev/.wt/gpu-presolve/gpu_presolve/to
   prototype)
 instances="${STEP_INSTANCES:-unitcal_7 momentum1}"
 keep_steps="${KEEP_STEPS:-1}"
-build_jobs="${BUILD_JOBS:-16}"
+half=$(($(nproc) / 2))
+build_jobs="${BUILD_JOBS:-$((half < 16 ? half : 16))}"
+run_jobs=$((half < 8 ? half : 8))
 
 say() { echo "$(date -u +%FT%TZ) $*"; }
 
@@ -82,7 +87,7 @@ check() {
     say "$label: done before"
     return
   fi
-  "${LOCK[@]}" env JOBS=8 WORK="$OUT/reports" bash "$SRC/gpu_presolve/tools/m0_proto_check.sh" \
+  "${LOCK[@]}" env JOBS="$run_jobs" WORK="$OUT/reports" bash "$SRC/gpu_presolve/tools/m0_proto_check.sh" \
     "$BUILD/release/gprs_presolve" "$dumps" "$OUT" "$label" "$@" > "$OUT/$label.log" 2>&1
   local code=$?
   say "$label: exit code $code"
