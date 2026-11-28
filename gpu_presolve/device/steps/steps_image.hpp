@@ -21,18 +21,19 @@
 namespace gprs {
 namespace dsteps {
 
-// X(element type, name in image_t, member of state_view_t, 1 for the stores of the state, 2 for
-// its other arrays, 0 for scratch of a step)
+// X(element type, name in image_t, member of state_view_t, 1 for the arrays of the stores that no
+// step of these two families writes, 2 for the other arrays of the state, 0 for scratch of a
+// step)
 #define GPRS_STEP_ARRAYS(X)                                    \
   X(int64_t, csr_start, csr.start, 1)                          \
   X(int32_t, csr_used, csr.used, 1)                            \
-  X(int32_t, csr_size, csr.size, 1)                            \
+  X(int32_t, csr_size, csr.size, 2)                            \
   X(int32_t, csr_index, csr.index, 1)                          \
   X(double, csr_value, csr.value, 1)                           \
   X(int64_t, csr_twin, csr.twin, 1)                            \
   X(int64_t, csc_start, csc.start, 1)                          \
   X(int32_t, csc_used, csc.used, 1)                            \
-  X(int32_t, csc_size, csc.size, 1)                            \
+  X(int32_t, csc_size, csc.size, 2)                            \
   X(int32_t, csc_index, csc.index, 1)                          \
   X(double, csc_value, csc.value, 1)                           \
   X(int64_t, csc_twin, csc.twin, 1)                            \

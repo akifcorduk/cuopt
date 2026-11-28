@@ -899,8 +899,9 @@ int main(int argc, char** argv)
       form_t form     = forms[k / variants.size()];
       int64_t variant = variants[k % variants.size()];
       form_result_t r;
-      r.name             = std::string(form_name(form)) + (variant ? "/one" : "");
-      image_t after_step = im0, after_fold;
+      r.name = std::string(form_name(form)) + (variant ? "/one" : "");
+      // Only the arrays that a step can write come back from the device.
+      image_t after_step, after_fold;
       device_step(run, form, variant, p, in, r.status, after_step, after_fold);
       compare_step(host, im0, after_step, r.status, p, r.checks);
       if (form == form_t::prop_rows) { compare_candidates(host, im0, after_step, p, r.checks); }
