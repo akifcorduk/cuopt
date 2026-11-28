@@ -1,0 +1,104 @@
+The campaign with skewed rows on the integrated engine (clean export of dad2f664e), release
+build, without --switches, 2 processes: 15 profiles x 700,000 seeds from 20000000000, the
+seeds of the attack's release campaign, 10,500,000 models per run. These runs show the open
+defect of the substitution; nothing was repaired. The base model of the oracle has no skew,
+so a failure is the engine's only if the result is wrong for the model that the presolve
+got (see ../../attack_extreme_seeds/part5/README.txt).
+
+== the six runs (tools/camp_table.py)
+skew.64: processes finished 2 of 2, models 10500000, oracle failures 409 (listed 409), structure check failed 0 (alone 0), oracle failures that the structure check missed 188 with a reduced model and 221 without, second presolves 2183103 changed 0, side results 1762654 failed 0, accepted presolves 947426 infeasible 0 rejected 0, not judged: reduced model outside the class 0, base model outside 1400000, skew: models 1628339 rows 2585547 singleton columns 0
+skew-singletons.64: processes finished 2 of 2, models 10500000, oracle failures 4064 (listed 4064), structure check failed 0 (alone 0), oracle failures that the structure check missed 1771 with a reduced model and 2293 without, second presolves 2173053 changed 0, side results 1762654 failed 0, accepted presolves 947426 infeasible 0 rejected 0, not judged: reduced model outside the class 3, base model outside 1400043, skew: models 1628339 rows 2585547 singleton columns 2585547
+skew-kept.64: processes finished 2 of 2, models 10500000, oracle failures 335 (listed 335), structure check failed 0 (alone 0), oracle failures that the structure check missed 167 with a reduced model and 168 without, second presolves 2183122 changed 0, side results 1762654 failed 0, accepted presolves 947426 infeasible 0 rejected 0, not judged: reduced model outside the class 0, base model outside 1400000, skew: models 1628339 rows 2585547 singleton columns 0
+skew.inf: processes finished 2 of 2, models 10500000, oracle failures 395 (listed 395), structure check failed 0 (alone 0), oracle failures that the structure check missed 181 with a reduced model and 214 without, second presolves 2183212 changed 0, side results 1762654 failed 0, accepted presolves 947426 infeasible 0 rejected 0, not judged: reduced model outside the class 0, base model outside 1400000, skew: models 1628339 rows 2585547 singleton columns 0
+skew-singletons.inf: processes finished 2 of 2, models 10500000, oracle failures 4068 (listed 4068), structure check failed 0 (alone 0), oracle failures that the structure check missed 1773 with a reduced model and 2295 without, second presolves 2173340 changed 0, side results 1762654 failed 0, accepted presolves 947426 infeasible 0 rejected 0, not judged: reduced model outside the class 3, base model outside 1400043, skew: models 1628339 rows 2585547 singleton columns 2585547
+skew-kept.inf: processes finished 2 of 2, models 10500000, oracle failures 328 (listed 328), structure check failed 0 (alone 0), oracle failures that the structure check missed 164 with a reduced model and 164 without, second presolves 2183235 changed 0, side results 1762654 failed 0, accepted presolves 947426 infeasible 0 rejected 0, not judged: reduced model outside the class 0, base model outside 1400000, skew: models 1628339 rows 2585547 singleton columns 0
+total of 6 runs: models 63000000, oracle failures 9599, structure failures 0, second presolves 13079065 changed 0, side results failed 0, accepted infeasible 0 rejected 0, processes finished 12
+00:09:10 skew.64: 82 s, release build, first seed 20000000000, 700000 seeds per profile, 2 processes, options: --skew
+00:10:52 skew-singletons.64: 102 s, release build, first seed 20000000000, 700000 seeds per profile, 2 processes, options: --skew-singletons
+00:12:17 skew-kept.64: 85 s, release build, first seed 20000000000, 700000 seeds per profile, 2 processes, options: --skew-kept
+00:12:17 part skew finished
+00:13:40 skew.inf: 83 s, release build, first seed 20000000000, 700000 seeds per profile, 2 processes, options: --skew --parallel-skew-units inf
+00:15:15 skew-singletons.inf: 95 s, release build, first seed 20000000000, 700000 seeds per profile, 2 processes, options: --skew-singletons --parallel-skew-units inf
+00:16:35 skew-kept.inf: 80 s, release build, first seed 20000000000, 700000 seeds per profile, 2 processes, options: --skew-kept --parallel-skew-units inf
+00:16:35 part skewinf finished
+
+== oracle failures next to the attack's (release build, the same seeds)
+                      integrated engine      attack: ps_subtracts_skewed   attack: engine 6cfddea0e
+                      limit 64   no limit    limit 64                      limit 64   no limit
+  --skew                   409        395    408                                419        394
+  --skew-singletons      4,064      4,068    4,054                            4,487      4,058
+  --skew-kept              335        328    334                                342        327
+ps_subtracts_skewed is the attack's wrong engine without the limit of the subtraction: the
+parallel rows of the integrated engine, before the merge with the switches and simple
+probing. 6cfddea0e has the limit of the merge and of the subtraction; without a limit it has
+neither.
+
+== the same seeds, set against each other (tools/skew_compare.py)
+--skew, limit at 64: integrated engine | attack's ps_subtracts_skewed: models 10500000 | 10500000, failures 409 | 408, in both 408, only the integrated engine 1, only the attack's 0
+--skew, limit at 64: integrated engine | attack's engine 6cfddea0e: models 10500000 | 10500000, failures 409 | 419, in both 408, only the integrated engine 1, only the attack's 11
+--skew, no limit:    integrated engine | attack's engine 6cfddea0e: models 10500000 | 10500000, failures 395 | 394, in both 394, only the integrated engine 1, only the attack's 0
+--skew-singletons, limit at 64: integrated engine | attack's ps_subtracts_skewed: models 10500000 | 10500000, failures 4064 | 4054, in both 4054, only the integrated engine 10, only the attack's 0
+--skew-singletons, limit at 64: integrated engine | attack's engine 6cfddea0e: models 10500000 | 10500000, failures 4064 | 4487, in both 4050, only the integrated engine 14, only the attack's 437
+--skew-singletons, no limit:    integrated engine | attack's engine 6cfddea0e: models 10500000 | 10500000, failures 4068 | 4058, in both 4058, only the integrated engine 10, only the attack's 0
+--skew-kept, limit at 64: integrated engine | attack's ps_subtracts_skewed: models 10500000 | 10500000, failures 335 | 334, in both 334, only the integrated engine 1, only the attack's 0
+--skew-kept, limit at 64: integrated engine | attack's engine 6cfddea0e: models 10500000 | 10500000, failures 335 | 342, in both 334, only the integrated engine 1, only the attack's 8
+--skew-kept, no limit:    integrated engine | attack's engine 6cfddea0e: models 10500000 | 10500000, failures 328 | 327, in both 327, only the integrated engine 1, only the attack's 0
+
+== the failures that only the integrated engine has, limit at 64 (tools/skew_only.py)
+--skew | LIST parallel_equations 20000549918 8: feasible point {1., 1., 1.} of the model has objective -2., its crushed point -3. | without a limit: fails
+--skew: integrated engine, fail only without a limit 0, only with the limit 14
+--skew-singletons | LIST integer 20000692533 3: feasible point {0., 0., 1., 1., -2., 0., 0.} of the model crushes to {-2., 0.}, infeasible for the reduced model: row vi | without a limit: fails
+--skew-singletons | LIST parallel_equations 20000109168 8: feasible point {1., 0., 1., 0.} of the model has objective 13., its crushed point 8. | without a limit: fails
+--skew-singletons | LIST parallel_equations 20000117610 0: the reduced optimum is 4., the base optimum 3. | without a limit: fails
+--skew-singletons | LIST parallel_equations 20000182263 3: feasible point {0., 1., 1., 0.} of the model has objective 0., its crushed point -2. | without a limit: fails
+--skew-singletons | LIST parallel_equations 20000357383 3: feasible point {0., 0., -3., 1., 0.} of the model has objective 6., its crushed point 2. | without a limit: fails
+--skew-singletons | LIST parallel_equations 20000435373 3: the reduced optimum is 8., the base optimum 3. | without a limit: fails
+--skew-singletons | LIST parallel_equations 20000469024 4: feasible point {1., 1., 0., 1., 0.} of the model has objective 2., its crushed point 0. | without a limit: fails
+--skew-singletons | LIST parallel_equations 20000480568 8: the reduced optimum is 11., the base optimum 10. | without a limit: fails
+--skew-singletons | LIST parallel_equations 20000483420 0: the reduced optimum is 2., the base optimum 1. | without a limit: fails
+--skew-singletons | LIST parallel_equations 20000685117 7: feasible point {1., 0., 1., 0., 0.} of the model has objective 2., its crushed point -4. | without a limit: fails
+--skew-singletons: integrated engine, fail only without a limit 4, only with the limit 0
+--skew-kept | LIST parallel_equations 20000549918 8: feasible point {1., 1., 1.} of the model has objective -2., its crushed point -3. | without a limit: fails
+--skew-kept: integrated engine, fail only without a limit 1, only with the limit 8
+
+== exact triage of every failure at the limit of 64 (tools/skew_triage.sh, the attack's
+classify.py on the trace build of the integrated tree; tools/triage_table.py). engine: the
+result is wrong for the model that the presolve got, read exactly. generator: the result is
+right for that model, which the skew made another one than the base model.
+skew.64.triage.txt: 409 failures classified: generator 384, engine 25
+    engine class:   15  kind=wrong_infeasible first=doubleton
+    engine class:    3  kind=relaxed first=tightening
+    engine class:    3  kind=relaxed first=row_rules
+    engine class:    3  kind=lost first=doubleton
+    engine class:    1  kind=relaxed first=doubleton
+    seed parallel_equations 20000549918 | class=generator kind=point_off_model first=- status=reduced_to_empty last=- model=optimal(-3) final=optimal(-3) oracle=feasible point {1., 1., 1.} of the model has objective -2., its crushe
+skew-singletons.64.triage.txt: 4064 failures classified: generator 3905, engine 159
+    engine class:   90  kind=wrong_infeasible first=doubleton
+    engine class:   31  kind=relaxed first=row_rules
+    engine class:   16  kind=lost first=doubleton
+    engine class:    9  kind=relaxed first=doubleton
+    engine class:    8  kind=relaxed first=singleton_cols
+    engine class:    2  kind=relaxed first=tightening
+    engine class:    2  kind=relaxed first=parallel_rows
+    engine class:    1  kind=point_lost first=-
+    seed parallel_equations 20000109168 | class=generator kind=point_off_model first=- status=reduced_to_empty last=- model=optimal(8) final=optimal(8) oracle=feasible point {1., 0., 1., 0.} of the model has objective 13., its cr
+    seed parallel_equations 20000117610 | class=generator kind=- first=- status=reduced_to_empty last=- model=optimal(4) final=optimal(4) oracle=the reduced optimum is 4., the base optimum 3.
+    seed parallel_equations 20000182263 | class=generator kind=point_off_model first=- status=reduced_to_empty last=- model=optimal(-2) final=optimal(-2) oracle=feasible point {0., 1., 1., 0.} of the model has objective 0., its cru
+    seed integer 20000692533 | class=generator kind=point_off_model first=- status=reduced last=- model=optimal(9) final=optimal(9) oracle=feasible point {0., 0., 1., 1., -2., 0., 0.} of the model crushes to {
+    seed parallel_equations 20000357383 | class=generator kind=point_off_model first=- status=reduced_to_empty last=- model=optimal(2) final=optimal(2) oracle=feasible point {0., 0., -3., 1., 0.} of the model has objective 6., it
+    seed parallel_equations 20000435373 | class=generator kind=- first=- status=reduced_to_empty last=- model=optimal(8) final=optimal(8) oracle=the reduced optimum is 8., the base optimum 3.
+    seed parallel_equations 20000469024 | class=generator kind=point_off_model first=- status=reduced_to_empty last=- model=optimal(0) final=optimal(0) oracle=feasible point {1., 1., 0., 1., 0.} of the model has objective 2., its
+    seed parallel_equations 20000480568 | class=generator kind=- first=- status=reduced_to_empty last=- model=optimal(11) final=optimal(11) oracle=the reduced optimum is 11., the base optimum 10.
+    seed parallel_equations 20000483420 | class=generator kind=- first=- status=reduced_to_empty last=- model=optimal(2) final=optimal(2) oracle=the reduced optimum is 2., the base optimum 1.
+    seed parallel_equations 20000685117 | class=generator kind=point_off_model first=- status=reduced_to_empty last=- model=optimal(-4) final=optimal(-4) oracle=feasible point {1., 0., 1., 0., 0.} of the model has objective 2., its
+skew-kept.64.triage.txt: 335 failures classified: generator 312, engine 23
+    engine class:   12  kind=wrong_infeasible first=doubleton
+    engine class:    4  kind=relaxed first=row_rules
+    engine class:    4  kind=lost first=doubleton
+    engine class:    2  kind=relaxed first=doubleton
+    engine class:    1  kind=relaxed first=tightening
+    seed parallel_equations 20000549918 | class=generator kind=point_off_model first=- status=reduced_to_empty last=- model=optimal(-3) final=optimal(-3) oracle=feasible point {1., 1., 1.} of the model has objective -2., its crushe
+
+The attack's triage of its engine 6cfddea0e, release build, limit at 64: --skew 419 = 25
+engine + 394 generator, --skew-singletons 4,487 = 188 + 4,299, --skew-kept 342 = 23 + 319;
+without a limit 394 = 25 + 369, 4,058 = 161 + 3,897, 327 = 23 + 304.

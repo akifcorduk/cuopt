@@ -1,0 +1,20 @@
+Two seeds of the merge of milestone M2 (reports merge_onto_switches and attack_merge), on
+the engine of the project branch (build_base) and on the integrated engine (build):
+== build_base release
+FAIL profile huge_parallel seed 82001192258 variant 8 switches growth_ratio_integer_exempt: feasible point {-1e+22, 0., 0., 3., 1e+22, -3.} of the model has objective -6., its crushed point the higher
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 1 simple_probing 0 single
+FAIL profile parallel_scale seed 163040003575 variant 5 switches growth_ratio_integer_exempt: the reduced model is infeasible, the base model is optimal
+models 1 mutated 1 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 single
+== build_base assert
+FAIL profile huge_parallel seed 82001192258 variant 8 switches growth_ratio_integer_exempt: feasible point {-1e+22, 0., 0., 3., 1e+22, -3.} of the model has objective -6., its crushed point the higher
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 1 simple_probing 0 single
+FAIL profile parallel_scale seed 163040003575 variant 5 switches growth_ratio_integer_exempt: the reduced model is infeasible, the base model is optimal
+models 1 mutated 1 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 single
+== build release
+models 1 mutated 0 reduced 1 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 1 simple_probing 0 single
+FAIL profile parallel_scale seed 163040003575 variant 5 switches growth_ratio_integer_exempt: the reduced model is infeasible, the base model is optimal
+models 1 mutated 1 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 single
+== build assert
+models 1 mutated 0 reduced 1 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 1 simple_probing 0 single
+FAIL profile parallel_scale seed 163040003575 variant 5 switches growth_ratio_integer_exempt: the reduced model is infeasible, the base model is optimal
+models 1 mutated 1 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 single

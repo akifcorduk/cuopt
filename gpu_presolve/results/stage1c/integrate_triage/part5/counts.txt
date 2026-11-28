@@ -1,0 +1,15 @@
+What the skew limit stops, counted with the counting engine of the integrated tree
+(../../attack_extreme_seeds/tools/patch_count.py, tools/build_count.sh, count_dumps.sh,
+count_random.sh; release flags, one process). Columns: merge_identical merge_near
+merge_drift m_le4 m_le64 m_le4000 m_above merge_made merge_made_near merge_skew_stop
+sub_near s_le4 s_le64 s_le4000 s_above sub_skew_stop sub_made sub_made_near.
+dumps: the 240 benchmark dumps and the 17 local dumps, default options, the limit at 64
+units, at 0 and off. random: first seed 12000000000, 200,000 seeds per profile, 15 profiles,
+no profile option, --singletons, --columns, --probing, the limit at 64.
+dumps limit=64 files=257 attack_counts 450650 1258 0 1258 0 0 0 451883 0 0 0 0 0 0 0 0 16586 0
+dumps limit=0 files=257 attack_counts 450650 1258 0 1258 0 0 0 451883 0 0 0 0 0 0 0 0 16586 0
+dumps limit=inf files=257 attack_counts 450650 1258 0 1258 0 0 0 451883 0 0 0 0 0 0 0 0 16586 0
+random limit=64 options=plain models 3000000 failures 0 attack_counts 345592 1689128 1 1580198 18 0 108912 984418 81634 0 102 101 1 0 0 0 670 100
+random limit=64 options=sing models 3000000 failures 0 attack_counts 292208 1669396 0 1560479 5 0 108912 931819 81618 0 3399 3398 1 0 0 0 39850 3357
+random limit=64 options=cols models 3000000 failures 0 attack_counts 298290 1672526 11 1563604 10 0 108912 938295 81620 0 3631 3627 4 0 0 0 29696 3466
+random limit=64 options=prob models 3000000 failures 0 attack_counts 341481 1693217 4 1584291 14 0 108912 986754 81632 0 100 99 1 0 0 0 810 97

@@ -1,0 +1,47 @@
+The campaigns on the integrated engine (clean export of dad2f664e, own builds, this machine),
+tools/run_campaign.sh with 3 processes, --switches, 15 profiles (tools/campaign.sh,
+campaign_extra.sh). The verdict of each run is taken from the outputs of its processes
+(tools/camp_table.py): the driver's log line of the first chain took the exit code of another
+command, so that field is left out below; the extra runs have the exit code of
+tools/run_campaign.sh.
+
+== what part 5 asks for: release build, 15 profiles x 1,000,002 seeds per kind
+rel_plain: processes finished 3 of 3, models 15000030, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 3128721 changed 0, side results 2518751 failed 0, accepted presolves 1352681 infeasible 0 rejected 0, not judged: reduced model outside the class 0, base model outside 2000004
+rel_singletons: processes finished 3 of 3, models 15000030, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 3109860 changed 0, side results 2517607 failed 0, accepted presolves 1351827 infeasible 0 rejected 0, not judged: reduced model outside the class 48, base model outside 2001385
+rel_columns: processes finished 3 of 3, models 15000030, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 3200216 changed 0, side results 2519234 failed 0, accepted presolves 1354302 infeasible 0 rejected 0, not judged: reduced model outside the class 74, base model outside 2000122
+rel_probing: processes finished 3 of 3, models 15000030, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 2826687 changed 0, side results 2518903 failed 0, accepted presolves 1352910 infeasible 0 rejected 0, not judged: reduced model outside the class 0, base model outside 2000004
+total of 4 runs: models 60000120, oracle failures 0, structure failures 0, second presolves 12265484 changed 0, side results failed 0, accepted infeasible 0 rejected 0, processes finished 12
+
+== assertion build, 15 profiles x 500,001 seeds per kind
+as_plain: processes finished 3 of 3, models 7500015, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 1563353 changed 0, side results 1259158 failed 0, accepted presolves 676472 infeasible 0 rejected 0, not judged: reduced model outside the class 0, base model outside 1000002
+as_singletons: processes finished 3 of 3, models 7500015, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 1552413 changed 0, side results 1258648 failed 0, accepted presolves 676078 infeasible 0 rejected 0, not judged: reduced model outside the class 26, base model outside 1000664
+as_columns: processes finished 3 of 3, models 7500015, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 1598970 changed 0, side results 1258703 failed 0, accepted presolves 676448 infeasible 0 rejected 0, not judged: reduced model outside the class 24, base model outside 1000052
+as_probing: processes finished 3 of 3, models 7500015, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 1413207 changed 0, side results 1258604 failed 0, accepted presolves 675776 infeasible 0 rejected 0, not judged: reduced model outside the class 0, base model outside 1000002
+total of 4 runs: models 30000060, oracle failures 0, structure failures 0, second presolves 6127943 changed 0, side results failed 0, accepted infeasible 0 rejected 0, processes finished 12
+
+== beyond it: simple probing next to the singleton columns, release build
+rel_probing_columns: processes finished 3 of 3, models 15000030, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 2894039 changed 0, side results 2518928 failed 0, accepted presolves 1353423 infeasible 0 rejected 0, not judged: reduced model outside the class 46, base model outside 2000110
+rel_probing_singletons: processes finished 3 of 3, models 15000030, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 2821611 changed 0, side results 2517474 failed 0, accepted presolves 1351557 infeasible 0 rejected 0, not judged: reduced model outside the class 42, base model outside 2001855
+total of 2 runs: models 30000060, oracle failures 0, structure failures 0, second presolves 5715650 changed 0, side results failed 0, accepted infeasible 0 rejected 0, processes finished 6
+
+== the same, assertion build
+as_probing_columns: processes finished 3 of 3, models 7500015, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 1445360 changed 0, side results 1258840 failed 0, accepted presolves 676394 infeasible 0 rejected 0, not judged: reduced model outside the class 30, base model outside 1000053
+as_probing_singletons: processes finished 3 of 3, models 7500015, oracle failures 0 (listed 0), structure check failed 0 (alone 0), oracle failures that the structure check missed 0 with a reduced model and 0 without, second presolves 1412426 changed 0, side results 1259287 failed 0, accepted presolves 676442 infeasible 0 rejected 0, not judged: reduced model outside the class 20, base model outside 1000893
+total of 2 runs: models 15000030, oracle failures 0, structure failures 0, second presolves 2857786 changed 0, side results failed 0, accepted infeasible 0 rejected 0, processes finished 6
+
+== the runs
+23:56:09 rel_plain: 91 s, release build, first seed 191000000000, 1000002 seeds per profile, 3 processes, options: --switches
+23:58:19 rel_singletons: 130 s, release build, first seed 192000000000, 1000002 seeds per profile, 3 processes, options: --switches --singletons
+00:00:37 rel_columns: 138 s, release build, first seed 193000000000, 1000002 seeds per profile, 3 processes, options: --switches --columns
+00:02:08 rel_probing: 91 s, release build, first seed 194000000000, 1000002 seeds per profile, 3 processes, options: --switches --probing
+00:02:08 part release finished
+00:03:17 as_plain: 69 s, assert build, first seed 195000000000, 500001 seeds per profile, 3 processes, options: --switches
+00:04:54 as_singletons: 96 s, assert build, first seed 196000000000, 500001 seeds per profile, 3 processes, options: --switches --singletons
+00:06:36 as_columns: 102 s, assert build, first seed 197000000000, 500001 seeds per profile, 3 processes, options: --switches --columns
+00:07:48 as_probing: 72 s, assert build, first seed 198000000000, 500001 seeds per profile, 3 processes, options: --switches --probing
+00:07:48 part assert finished
+00:23:52 rel_probing_columns: exit 0, 151 s, release build, first seed 201000000000, 1000002 seeds per profile, 3 processes, options: --switches --probing --columns
+00:26:23 rel_probing_singletons: exit 0, 151 s, release build, first seed 202000000000, 1000002 seeds per profile, 3 processes, options: --switches --probing --singletons
+00:28:01 as_probing_columns: exit 0, 98 s, assert build, first seed 203000000000, 500001 seeds per profile, 3 processes, options: --switches --probing --columns
+00:30:06 as_probing_singletons: exit 0, 125 s, assert build, first seed 204000000000, 500001 seeds per profile, 3 processes, options: --switches --probing --singletons
+00:30:06 finished
