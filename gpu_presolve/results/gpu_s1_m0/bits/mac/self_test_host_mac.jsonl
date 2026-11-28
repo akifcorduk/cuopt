@@ -1,0 +1,5 @@
+{"check": "self_test_host", "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)", "label": "engine build", "options": "-std=c++17 -O2 -O2 -ffp-contract=off", "built": true, "failed": 0}
+{"check": "self_test_host", "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)", "label": "engine build without its option", "options": "-std=c++17 -O2 -O2", "built": true, "failed": 224}
+{"check": "self_test_host", "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)", "label": "cuOpt, an engine source", "options": "-std=gnu++20 -O3 -O3 -fno-math-errno -fno-trapping-math -ffp-contract=off", "built": true, "failed": 0}
+{"check": "self_test_host", "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)", "label": "cuOpt, an engine source without the option", "options": "-std=gnu++20 -O3 -O3 -fno-math-errno -fno-trapping-math", "built": true, "failed": 224}
+{"check": "self_test_host", "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)", "label": "cuOpt options with -ffast-math", "options": "-std=gnu++20 -O3 -O3 -ffast-math", "built": true, "failed": 382}

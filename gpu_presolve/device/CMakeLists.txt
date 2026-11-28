@@ -94,7 +94,8 @@ add_test(NAME state_build_test COMMAND state_build_test)
 # test/bits_device.cu is compiled with the nvcc options, test/bits_host.cpp and the test itself
 # with the host options. The names of the two sides in the output are the options.
 # GNU_EXTENSIONS: the GNU dialect of the standard, as cuOpt's build has it (it leaves
-# CMAKE_CXX_EXTENSIONS at CMake's default); in that dialect g++ contracts unless it is told not to.
+# CMAKE_CXX_EXTENSIONS at CMake's default). g++ 14 fuses a product and a sum of C++ code in
+# either dialect unless it is told not to (compile_checks/contract_check.sh).
 function(gprs_bits_test name)
   cmake_parse_arguments(BITS "GNU_EXTENSIONS" "STANDARD;ARCHITECTURE"
                         "DEVICE;HOST;DEVICE_DEFINITIONS" ${ARGN})
