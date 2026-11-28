@@ -32,7 +32,14 @@ never to be compared.
   node_ipp2-0043_dev31.*       (ipp2-0043, same CPU type), the first agent's run, three
                                alternating passes, load 3.5 to 5.4; with lists_sort, without
                                act_lazyrow
-  node_*_driver.log            the logs of node_driver.sh (machine, load per run)
+  node_*_driver.log            the logs of node_driver.sh (machine, load per run); the CPU
+                               model of ipp2-0043 was not logged, the same type is read
+                               from the base seconds (19.840 against 19.929 on the 240)
+  node_ipp2-0047_*.instances.txt  one line per instance of the nine and of the 31
+                               (instances.py): base seconds per pass, ratio per mode, largest
+                               column store, the modes whose hash differs
+  node_differ_lists_scan_dlr2.trace.txt  dlr2 (the nine) under ascending lists: the family
+                               calls that differ; its reduced models were not compared
   folds_*.txt                  slots read by folds per input nonzero, per instance (counts)
   column_store_*.txt           largest column store over the input nonzeros (counts)
   differ_lists_scan.txt        neos-1122047 and supportcase12 under ascending lists: the

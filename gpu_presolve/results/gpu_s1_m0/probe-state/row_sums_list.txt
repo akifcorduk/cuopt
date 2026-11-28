@@ -44,3 +44,14 @@ Order-dependent and not a floating-point sum along a row (named so that they are
 - src/rules_doubleton.cpp:135 and :148, src/rules_singleton_cols.cpp:288: one sum per cell (a
   coefficient of a root, a cost), in the order of the maps or of the saved entries (rule K2).
 - src/state_ops.cpp:339  the objective offset, one running dd sum in the order of the events.
+
+Checked again at the takeover (2026-11-28) with a grep of dd_add_product, dd_sub_product,
+dd_add and of every "+=" on a double in src/ of aa757b81f: no further loop. Loops 14 and 15
+share the accumulator of core_entry (rules_parallel_rows.cpp:221), so 16 loops hold 22
+accumulators.
+One deviation of the probe from "lane fold by slot position": in loop 12 (zero_cost) the
+lane of a term is the rank of its entry in the row, but the terms of one lane are added in
+ascending column index of the taken singleton columns, as the loop runs. That is the slot
+order when the row is in column order (always with GPRS_PROBE_STORAGE=sorted, so in the
+mode "all"); with GPRS_PROBE_ROWSUMS=lanes alone a row out of column order can add two terms
+of one lane in the other order.
