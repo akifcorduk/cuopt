@@ -9,7 +9,8 @@
 #   m0_pn_steps.sh              (inside the container; called by m0_pn_node.sh)
 #
 # Two runs of the trace build per set, one process at a time, each one hold of the node lock
-# (a hold that was cut continues): trace level 1 for the seconds and level 2 for the live sizes
+# (the nine: one instance per hold; a hold that was cut continues): trace level 1 for the
+# seconds and level 2 for the live sizes
 # of the lists. Both also write the index of the batch steps of the row rules and of propagation
 # (GPRS_STEP_DUMP with GPRS_STEP_SELECT=none: no step file, the index only).
 # Output: $OUT/steps/steps_<bench240|dev31|large9>.csv and steps_<set>_summary.txt.
@@ -28,17 +29,17 @@ mkdir -p "$OUT/work"
 
 say() { echo "$(date -u +%FT%TZ) $*"; }
 
-# run <label> <testbed> <set> <dumps> <level>
+# run <label> <testbed> <set> <dumps> <level> [only]
 run() {
-  local label=$1 testbed=$2 set_name=$3 dumps=$4 level=$5
+  local label=$1 testbed=$2 set_name=$3 dumps=$4 level=$5 only=${6:-}
   mkdir -p "$OUT/work/$label/index$level"
   "${LOCK[@]}" env GPRS_BATCH="$MODE" GPRS_TRACE="$level" \
     GPRS_STEP_DUMP="$OUT/work/$label/index$level" GPRS_STEP_SELECT=none \
     python3 "$TOOLS/run_engine.py" --tool "$TRACE" --jobs 1 --dumps "$dumps" \
     --testbed "$SRC/gpu_presolve/testbed/$testbed" --set "$set_name" --reps 1 --skip-done \
-    --out "$OUT/work/$label/l$level" >> "$OUT/work/$label.l$level.log" 2>&1
+    ${only:+--only "$only"} --out "$OUT/work/$label/l$level" >> "$OUT/work/$label.l$level.log" 2>&1
   local code=$?
-  say "$label level $level: exit code $code, $(tail -1 "$OUT/work/$label.l$level.log")"
+  say "$label level $level $only: exit code $code, $(tail -1 "$OUT/work/$label.l$level.log")"
   sleep 20
   return "$code"
 }
@@ -48,6 +49,14 @@ host="$(hostname), $(nproc) CPUs, load $(cut -d' ' -f1-3 /proc/loadavg)"
 for spec in "bench240 benchmark240.json all csr_dumps_bench" "dev31 testbed.json dev csr_dumps_dev" \
   "large9 testbed.json large csr_dumps"; do
   read -r label testbed set_name dumps <<< "$spec"
+  if [[ "$label" == large9 ]]; then
+    # One instance per hold of the lock; the two calls below then only write the summaries.
+    for name in usafa a2864-99blp neos-3740487-motru square47 t11nonreg neos-4332810-sesia dlr2 \
+      hawaiiv10-130 neos-4535459-waipa; do
+      run "$label" "$testbed" "$set_name" "$DEPS/$dumps" 1 "$name" || failed=1
+      run "$label" "$testbed" "$set_name" "$DEPS/$dumps" 2 "$name" || failed=1
+    done
+  fi
   run "$label" "$testbed" "$set_name" "$DEPS/$dumps" 1 || failed=1
   run "$label" "$testbed" "$set_name" "$DEPS/$dumps" 2 || failed=1
   python3 "$TOOLS/m0_pn_steps.py" "$OUT/work/$label" "$OUT/steps_$label.csv" \
