@@ -1191,6 +1191,9 @@ MUTANTS = {
         "rules_simple_probing.cpp",
         "    st.row_frontier.push(list_bit(row_list::simple_probing), row);\n"
         "    return;",
+        "    if (row < 0) {\n"
+        "      st.row_frontier.push(list_bit(row_list::simple_probing), row);\n"
+        "    }\n"
         "    return;",
     ),
     # The test of the slack of a continuous column is dropped: the two
