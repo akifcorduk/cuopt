@@ -158,8 +158,8 @@ gprs_bits_test(value_bits_test_sm_70
                DEVICE --fmad=false -Xcompiler=-ffp-contract=off
                HOST ${GPRS_BITS_HOST_ENGINE}
                ARCHITECTURE 70)
-# The test of the fold comparison: the device deals the entries of a row to other lanes than
-# the host. It must fail, in the fold and nowhere else.
+# The test of the fold comparison: the device merges the lanes of a row one after the other,
+# not by the tree. It must fail, in the fold and nowhere else.
 gprs_bits_test(value_bits_test_wrong_fold
                DEVICE --fmad=false -Xcompiler=-ffp-contract=off
                HOST ${GPRS_BITS_HOST_ENGINE}

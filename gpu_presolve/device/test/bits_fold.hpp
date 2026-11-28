@@ -19,13 +19,11 @@
 #include <cstdint>
 #include <cstring>
 
-// A wrong fold, for the test of the test (CMake target value_bits_test_wrong_fold, which defines
-// the macro for the device side only): entry k goes to the lane after its own.
-#ifdef GPRS_BITS_WRONG_FOLD
-#define GPRS_BITS_LANE_SHIFT 1
-#else
-#define GPRS_BITS_LANE_SHIFT 0
-#endif
+// GPRS_BITS_WRONG_FOLD gives a wrong fold, for the test of the test (CMake target
+// value_bits_test_wrong_fold, which defines the macro for the device side only): the lanes are
+// merged one after the other, not by the tree. (A wrong fold that deals entry k to lane k + 1
+// is none: the tree groups lanes by their index modulo powers of two and dd_add is
+// commutative, so a rotation of the lanes gives the same bits. Measured on the Mac.)
 
 namespace gprs {
 namespace bits {
@@ -98,17 +96,24 @@ GPRS_HD inline void fold_row_one_thread(const int32_t* index,
     lane_max[l] = dd_t{0., 0.};
   }
   for (int32_t k = 0; k < n; ++k) {
-    int32_t l = (k + GPRS_BITS_LANE_SHIFT) & (count - 1);
+    int32_t l = k & (count - 1);
     int32_t j = index[k];
     fold_entry(
       min_side, lane_min[l], max_side, lane_max[l], value[k], col_lower[j], col_upper[j], k, tol);
   }
+#ifdef GPRS_BITS_WRONG_FOLD
+  for (int32_t l = 1; l < count; ++l) {
+    lane_min[0] = dd_add(lane_min[0], lane_min[l]);
+    lane_max[0] = dd_add(lane_max[0], lane_max[l]);
+  }
+#else
   for (int32_t off = count / 2; off > 0; off /= 2) {
     for (int32_t l = 0; l < off; ++l) {
       lane_min[l] = dd_add(lane_min[l], lane_min[l + off]);
       lane_max[l] = dd_add(lane_max[l], lane_max[l + off]);
     }
   }
+#endif
   min_side.sum = lane_min[0];
   max_side.sum = lane_max[0];
 }

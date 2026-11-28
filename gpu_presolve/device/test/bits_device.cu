@@ -117,6 +117,25 @@ __global__ void fold_one_thread_kernel(tolerances_t tol,
   max_out[row] = fold_out(max_side);
 }
 
+// Lane `from` into lane `to` of one side of a row.
+__device__ inline void merge_lane(double* hi,
+                                  double* lo,
+                                  double* max_term,
+                                  int64_t* inf_rank,
+                                  int32_t* inf_count,
+                                  uint32_t* terms,
+                                  int32_t to,
+                                  int32_t from)
+{
+  dd_t merged   = dd_add(dd_t{hi[to], lo[to]}, dd_t{hi[from], lo[from]});
+  hi[to]        = merged.hi;
+  lo[to]        = merged.lo;
+  max_term[to]  = max_term[from] > max_term[to] ? max_term[from] : max_term[to];
+  inf_rank[to]  = inf_rank[to] + inf_rank[from];
+  inf_count[to] = inf_count[to] + inf_count[from];
+  terms[to]     = terms[to] + terms[from];
+}
+
 // One block of max_activity_lanes threads per row. Thread l adds the terms of lane l; the tree
 // of numerics.hpp is walked by the block, one level between two barriers. The lanes are kept as
 // plain doubles: a shared array of dd_t is refused (its members have initialisers).
@@ -144,7 +163,7 @@ __global__ void fold_thread_group_kernel(tolerances_t tol,
 
   fold_side_t side[2];
   if (l < lanes) {
-    for (int32_t k = (l + lanes - GPRS_BITS_LANE_SHIFT) % lanes; k < n; k += lanes) {
+    for (int32_t k = l; k < n; k += lanes) {
       int32_t j = index[begin + k];
       fold_entry(side[0],
                  side[0].sum,
@@ -165,21 +184,26 @@ __global__ void fold_thread_group_kernel(tolerances_t tol,
     inf_count[s][l] = side[s].inf_count;
     terms[s][l]     = side[s].terms;
   }
+#ifdef GPRS_BITS_WRONG_FOLD
+  // The wrong fold (bits_fold.hpp): thread 0 merges the lanes one after the other.
+  __syncthreads();
+  if (l == 0) {
+    for (int32_t from = 1; from < lanes; ++from) {
+      for (int32_t s = 0; s < 2; ++s) {
+        merge_lane(hi[s], lo[s], max_term[s], inf_rank[s], inf_count[s], terms[s], 0, from);
+      }
+    }
+  }
+#else
   for (int32_t off = lanes / 2; off > 0; off /= 2) {
     __syncthreads();
     if (l < off) {
       for (int32_t s = 0; s < 2; ++s) {
-        dd_t merged = dd_add(dd_t{hi[s][l], lo[s][l]}, dd_t{hi[s][l + off], lo[s][l + off]});
-        hi[s][l]    = merged.hi;
-        lo[s][l]    = merged.lo;
-        max_term[s][l] =
-          max_term[s][l + off] > max_term[s][l] ? max_term[s][l + off] : max_term[s][l];
-        inf_rank[s][l] += inf_rank[s][l + off];
-        inf_count[s][l] += inf_count[s][l + off];
-        terms[s][l] += terms[s][l + off];
+        merge_lane(hi[s], lo[s], max_term[s], inf_rank[s], inf_count[s], terms[s], l, l + off);
       }
     }
   }
+#endif
   if (l == 0) {
     for (int32_t s = 0; s < 2; ++s) {
       fold_side_t total;
