@@ -157,6 +157,14 @@ SETS = {
 }
 
 
+def cpus():
+    """Return the CPUs this process may run on (nproc), not those of the host."""
+    try:
+        return len(os.sched_getaffinity(0))
+    except AttributeError:
+        return os.cpu_count()
+
+
 def say(text):
     """Print a line with the time."""
     print("%s %s" % (time.strftime("%FT%TZ", time.gmtime()), text), flush=True)
@@ -450,7 +458,7 @@ def chunk(args):
                 "instance": instance,
                 "side": side,
                 "host": host,
-                "cpus": os.cpu_count(),
+                "cpus": cpus(),
                 "load": list(os.getloadavg()),
                 "start": time.strftime("%FT%TZ", time.gmtime()),
             }
@@ -500,7 +508,7 @@ def drive(args):
     """Call chunk under the node lock until nothing is left."""
     say(
         "drive %s on %s, %d CPUs, load %.2f %.2f %.2f"
-        % ((args.set, socket.gethostname(), os.cpu_count()) + os.getloadavg())
+        % ((args.set, socket.gethostname(), cpus()) + os.getloadavg())
     )
     command = [
         sys.executable,
