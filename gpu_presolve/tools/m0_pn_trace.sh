@@ -11,7 +11,7 @@
 #
 # Level 1 gives the seconds (three repetitions on the 31, one on the nine; one process at a
 # time), level 2 the footprints of the findings. Each run of the 31 at one level is one hold of
-# the node lock, each run of one of the nine is one; a hold that was cut continues
+# the node lock, both runs of one of the nine are one; a hold that was cut continues
 # (run_engine.py --skip-done).
 # Output: $OUT/trace/<dev31|large9>_{calls,generations,parts,instances}.csv, _tables.txt,
 # _extra_tables.txt and _compare.txt (the level 2 run against the stored run of the project
@@ -69,12 +69,19 @@ run dev31 dev "$DEPS/csr_dumps_dev" 1 3 || failed=1
 run dev31 dev "$DEPS/csr_dumps_dev" 2 1 || failed=1
 tables dev31 "$SRC/gpu_presolve/results/stage1/host/s1c_m1sw/release_dev/summary.json" \
   "the 31 testbed instances below 1e7 nonzeros, node $host" 3 || failed=1
-# The nine: one instance per hold of the lock, then one call per level that only writes the
-# summary of all nine (every run is stored by then).
+# The nine: both levels of one instance in one hold of the lock, then one call per level that
+# only writes the summary of all nine (every run is stored by then).
 for name in usafa a2864-99blp neos-3740487-motru square47 t11nonreg neos-4332810-sesia dlr2 \
   hawaiiv10-130 neos-4535459-waipa; do
-  run large9 large "$DEPS/csr_dumps" 1 1 "$name" || failed=1
-  run large9 large "$DEPS/csr_dumps" 2 1 "$name" || failed=1
+  script=""
+  for level in 1 2; do
+    script+="GPRS_TRACE=$level python3 $TOOLS/run_engine.py --tool $TRACE --jobs 1 \
+--dumps $DEPS/csr_dumps --testbed $TESTBED --set large --reps 1 --skip-done --only $name \
+--out $OUT/work/large9/l$level >> $OUT/work/large9.l$level.log 2>&1; "
+  done
+  "${LOCK[@]}" env -u GPRS_BATCH bash -c "$script"
+  say "large9 $name: $(tail -1 "$OUT/work/large9.l1.log"); $(tail -1 "$OUT/work/large9.l2.log")"
+  sleep 20
 done
 run large9 large "$DEPS/csr_dumps" 1 1 || failed=1
 run large9 large "$DEPS/csr_dumps" 2 1 || failed=1

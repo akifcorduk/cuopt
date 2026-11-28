@@ -19,6 +19,8 @@
 #             GPRS_BATCH=4 (ascending lists alone), 3 (batch rounds without them) and 7
 #   time9     two alternating passes of the engine sides on the nine instances above 1e7
 #   highs9    HiGHS on the nine, once (Stage 1 reference, then stock with a limit of 60 s)
+#   wait_time9  waits until the stage time9 of another driver has ended (two drivers that take
+#             the lock in turn make each other wait)
 #   undo      tools/m0_pn_undo.py: seconds of crush and postsolve on the 240, the 31 and the nine
 #   trace     tools/m0_pn_trace.sh: the instrumented engine on the 31 and the nine
 #   steps     tools/m0_pn_steps.sh: the step index of the batch run on the 240, the 31 and the nine
@@ -86,6 +88,10 @@ for name in "$@"; do
     time240x) stage time240x python3 "$TOOLS/m0_pn_time.py" drive --set bench240x ;;
     time9) stage time9 python3 "$TOOLS/m0_pn_time.py" drive --set large9 --no-highs ;;
     highs9) stage highs9 python3 "$TOOLS/m0_pn_time.py" drive --set large9 ;;
+    wait_time9)
+      # A second driver that is to follow the first one: waits for the stage time9.
+      until [[ -f "$OUT/done/time9" ]]; do sleep 30; done
+      ;;
     undo) stage undo python3 "$TOOLS/m0_pn_undo.py" drive ;;
     trace) stage trace bash "$TOOLS/m0_pn_trace.sh" ;;
     steps) stage steps bash "$TOOLS/m0_pn_steps.sh" ;;

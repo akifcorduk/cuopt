@@ -70,8 +70,23 @@ read -r -a all240 <<< "$(names benchmark240.json all)"
 read -r -a dev31 <<< "$(names testbed.json dev)"
 read -r -a large9 <<< "$(names testbed.json large)"
 pair dev31 "$DEPS/csr_dumps_dev" 0 7 31 "${dev31[@]}"
-pair large9 "$DEPS/csr_dumps" 0 7 1 "${large9[@]}"
-pair bench240 "$DEPS/csr_dumps_bench" 0 7 120 "${all240[@]}"
 pair dev31 "$DEPS/csr_dumps_dev" 7 31 31 "${dev31[@]}"
-pair large9 "$DEPS/csr_dumps" 7 31 1 "${large9[@]}"
+# The nine: both pairs of one instance in one hold of the lock.
+mkdir -p "$OUT/large9"
+for name in "${large9[@]}"; do
+  script=""
+  for ab in "0 7" "7 31"; do
+    read -r a b <<< "$ab"
+    if [[ ! -f "$OUT/large9/$name.${a}_$b.json" ]]; then
+      script+="$TOOL $DEPS/csr_dumps/$name.csr --a $a --b $b \
+--json $OUT/large9/$name.${a}_$b.json > /dev/null; "
+    fi
+  done
+  if [[ -n "$script" ]]; then
+    "${LOCK[@]}" env -u GPRS_BATCH bash -c "$script"
+    sleep 20
+  fi
+done
+say "large9: $(find "$OUT/large9" -name "*.json" | wc -l) of $((2 * ${#large9[@]})) files"
+pair bench240 "$DEPS/csr_dumps_bench" 0 7 120 "${all240[@]}"
 exit 0
