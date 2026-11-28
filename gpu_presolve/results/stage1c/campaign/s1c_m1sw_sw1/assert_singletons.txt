@@ -1,0 +1,25 @@
+models 599999664 reduced 273780684 oracle failures 1 reduced outside the oracle class 2188 base outside 64546
+structure check: results with a reduced model 291661849 failed 0 failed alone 0 missed with a reduced model 1 of them relaxed 0 missed without one 0 largest passing violation 1.84889e-09
+rows: left the model 446519315 kept 139449593 kept and not tested 2669419 | results with a subtraction 3709190 rows made of equations 4185041 tested with an equation 3182594 not tested 5770 largest multiplier of an equation 1048580
+crush test: results 287268554 of them with a dual finding 184502311 points crushed 10235012227 points left out 0 dual findings 666132952 | second presolves of a fixed point 66965793 changed 0
+singleton columns, results and findings: free_singleton 15400474 16028970 free_singleton_dual 10469805 10928492 zero_cost_singleton 3637671 3689724 forcing_column 7163610 7341084
+results with a record: defined 15400474 defined by a dual rule 10469805 interval 3637671 forcing 7163610 | boxes tested 33821246 snapshots tested 3468750 not tested 7661 results with limited 161339
+switches: models 599999664 with a result that the drawn values changed 4596859
+  no_dual_integer_pivots: alone 21371004 changed 187246 among several 53838156
+  primal_projections: alone 21329280 changed 83558 among several 53824284
+  growth_ratio_continuous: alone 21330876 changed 19353 among several 53873304
+  growth_ratio_integer_exempt: alone 21338844 changed 5935 among several 53798628
+  zero_cost_one_sided: alone 21340020 changed 124743 among several 53795556
+  zero_cost_whole_row: alone 21348324 changed 18312 among several 53829612
+  order_largest_pivot: alone 21365856 changed 4 among several 53827644
+  order_zero_cost_first: alone 21357804 changed 96340 among several 53831712
+  order_single_pass: alone 21371400 changed 2508 among several 53809152
+  interval_start_upper: alone 21342972 changed 50850 among several 53836692
+  interval_start_nearest_zero: alone 21377004 changed 52695 among several 53802804
+  interval_start_middle: alone 21384204 changed 50706 among several 53826168
+  interval_order_descending: alone 21361104 changed 0 among several 53824116
+  forcing_rounding_units_0: alone 21358032 changed 135 among several 53823048
+  side_guard_scale_0.01: alone 21358908 changed 1421 among several 53821272
+  side_guard_scale_8: alone 21358284 changed 127 among several 53815476
+  singleton_cols_early: alone 21349464 changed 674972 among several 53806392
+FAIL profile huge_equations seed 2000441508493 variant 3 switches interval_order_descending: feasible point {1.0230000000000001e+25, -3., 1., 0., -3., 1.0230000000000001e+25,

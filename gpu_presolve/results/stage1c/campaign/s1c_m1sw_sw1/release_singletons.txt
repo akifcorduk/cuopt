@@ -1,0 +1,25 @@
+models 1199999808 reduced 547540828 oracle failures 1 reduced outside the oracle class 4278 base outside 129553
+structure check: results with a reduced model 583307487 failed 0 failed alone 0 missed with a reduced model 1 of them relaxed 0 missed without one 0 largest passing violation 1.84889e-09
+rows: left the model 892998805 kept 278813305 kept and not tested 5348180 | results with a subtraction 7411202 rows made of equations 8363329 tested with an equation 6358334 not tested 11235 largest multiplier of an equation 1048580
+crush test: results 574515613 of them with a dual finding 369016080 points crushed 20467117054 points left out 0 dual findings 1332437879 | second presolves of a fixed point 133928453 changed 0
+singleton columns, results and findings: free_singleton 30786843 32045157 free_singleton_dual 20929753 21848450 zero_cost_singleton 7279015 7382995 forcing_column 14315953 14670653
+results with a record: defined 30786843 defined by a dual rule 20929753 interval 7279015 forcing 14315953 | boxes tested 67619001 snapshots tested 6940644 not tested 15514 results with limited 324101
+switches: models 1199999808 with a result that the drawn values changed 9190733
+  no_dual_integer_pivots: alone 42717012 changed 373011 among several 107658120
+  primal_projections: alone 42722544 changed 167333 among several 107616336
+  growth_ratio_continuous: alone 42738528 changed 38478 among several 107628648
+  growth_ratio_integer_exempt: alone 42752544 changed 11928 among several 107615880
+  zero_cost_one_sided: alone 42749484 changed 250464 among several 107668824
+  zero_cost_whole_row: alone 42736092 changed 36508 among several 107660736
+  order_largest_pivot: alone 42705048 changed 9 among several 107596884
+  order_zero_cost_first: alone 42671496 changed 192180 among several 107693184
+  order_single_pass: alone 42689688 changed 5019 among several 107677380
+  interval_start_upper: alone 42718632 changed 102035 among several 107646936
+  interval_start_nearest_zero: alone 42720060 changed 104784 among several 107661264
+  interval_start_middle: alone 42736656 changed 102343 among several 107626728
+  interval_order_descending: alone 42694572 changed 0 among several 107642160
+  forcing_rounding_units_0: alone 42698832 changed 267 among several 107687292
+  side_guard_scale_0.01: alone 42707916 changed 2791 among several 107626260
+  side_guard_scale_8: alone 42713052 changed 241 among several 107616384
+  singleton_cols_early: alone 42684672 changed 1351358 among several 107655516
+FAIL profile binary seed 2000143400775 variant 5 switches growth_ratio_continuous: the reduced optimum is 1.3333333313611804, the base optimum 1.3333333333333333

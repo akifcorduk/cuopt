@@ -1,0 +1,5 @@
+FAIL profile binary seed 2000288957215 variant 5 switches no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01: the reduced optimum is -1.0000000014791146, the base optimum -1.
+FAIL profile huge_equations seed 2000221017098 variant 8: feasible point {-4., 2e+20, 0., -6., 0., 2e+20, -2., 0., 0.} of the model has objective -1., its crushed point the higher 0.
+FAIL profile huge_equations seed 2000282741238 variant 8 switches order_zero_cost_first: feasible point {2., 2e+20, -1., 2e+20, 0., -2., 0.} of the model has objective 1., its crushed point the higher 5.
+FAIL profile huge_parallel seed 2000219054768 variant 8: the reduced optimum is 0.99999999815110674, the base optimum 1.
+FAIL profile huge_parallel seed 2000290657558 variant 8 switches growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early: the reduced optimum is -1.109336178473086e-09, the base optimum 0.

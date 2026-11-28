@@ -1,0 +1,25 @@
+FAIL profile binary seed 2000143400775 variant 5 switches growth_ratio_continuous: the reduced optimum is 1.3333333313611804, the base optimum 1.3333333333333333
+  model_t base;
+  base.nrows = 2;
+  base.ncols = 4;
+  base.row_start = {0, 3, 6};
+  base.col_index = {0, 2, 3, 0, 1, 2};
+  base.value = {4., 3., -4., 2., 4., 4.};
+  base.row_lower = {-1., 0.};
+  base.row_upper = {-1., inf};
+  base.col_lower = {0., 0., -1e+22, -1.};
+  base.col_upper = {1., 1., inf, 0.};
+  base.cost = {4., 0., -4., -1.};
+  base.col_type = {1, 1, 0, 1};
+  base.objective_offset = 0.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {0.001953125, 0.0625},
+    {1., 1., 0.125, 1.});
+
+models 49999992 mutated 34472578 reduced 22815274 failures 1 reduced-outside-class 183 base-outside-class 5406 | findings row_rules 85044937 propagation 32041246 tightening 11582679 doubleton 2471165 parallel_rows 1549898 dual_fixing 54620448 simple_probing 0 singleton_cols 3163013 dual_cols 0 parallel_cols 0
+structure carried 24299753 failed 0 alone 0 missed 1 missed_no_model 0 worst 4.62224e-10 both 0 undecided 0 rows 37204254 kept 11622735 parallel 410535 untested 222866 subtracted 308225 added 347897 added_tested 264354 added_untested 471 multiplier 1.04858e+06 missed_relaxed 0
+crush results 23932887 with_dual 15378305 points 853089835 skipped 0 dual_findings 55530736 second 5577830 changed 0
+columns free_singleton 1282880 1335083 free_singleton_dual 871782 910288 zero_cost_singleton 302529 306703 forcing_column 596312 610939 | records defined 1282880 defined_dual 871782 interval 302529 forcing 596312 | box_tested 2815657 snapshot_tested 288244 snapshot_untested 708 limited 13424
+switches models 49999992 differ 382905 | no_dual_integer_pivots 1779516 15627 4485312 primal_projections 1781472 6931 4483260 growth_ratio_continuous 1789644 1601 4481100 growth_ratio_integer_exempt 1781064 479 4484412 zero_cost_one_sided 1781148 10573 4481940 zero_cost_whole_row 1777608 1469 4482048 order_largest_pivot 1773804 0 4476300 order_zero_cost_first 1782204 8086 4484244 order_single_pass 1784352 214 4490124 interval_start_upper 1777884 4262 4480464 interval_start_nearest_zero 1785096 4264 4481880 interval_start_middle 1778940 4270 4483680 interval_order_descending 1781388 0 4482216 forcing_rounding_units_0 1779408 16 4475664 side_guard_scale_0.01 1777356 111 4483320 side_guard_scale_8 1783104 8 4475244 singleton_cols_early 1774896 56180 4485864
+  1 x the reduced optimum is 1.3333333313611804, the b

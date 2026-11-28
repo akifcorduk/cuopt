@@ -1,0 +1,44 @@
+FAIL profile huge_parallel seed 2000054779158 variant 8 switches primal_projections: feasible point {4e+19, 0., -3., -2e+20, 7., -0., -4e+19} of the model has objective -4., its crushed point the higher -3.
+  model_t base;
+  base.nrows = 1;
+  base.ncols = 7;
+  base.row_start = {0, 5};
+  base.col_index = {1, 2, 3, 4, 5};
+  base.value = {2., 3., -3., 1., 1.};
+  base.row_lower = {1.};
+  base.row_upper = {inf};
+  base.col_lower = {-3e+19, 0., -3., -2e+20, 7., -0.5, -4e+19};
+  base.col_upper = {4e+19, 3., -1., 10000000., 10., 2., inf};
+  base.cost = {-1., 0., 1., 0., 0., -1., -1.};
+  base.col_type = {1, 1, 1, 1, 1, 1, 0};
+  base.objective_offset = -1.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1.},
+    {1., 1., 1., 1., 1., 1., 1.});
+
+FAIL profile huge_equations seed 2000054779158 variant 8 switches primal_projections: feasible point {4e+19, 0., -3., -2e+20, 7., -0., -4e+19} of the model has objective -4., its crushed point the higher -3.
+  model_t base;
+  base.nrows = 1;
+  base.ncols = 7;
+  base.row_start = {0, 5};
+  base.col_index = {1, 2, 3, 4, 5};
+  base.value = {2., 3., -3., 1., 1.};
+  base.row_lower = {1.};
+  base.row_upper = {inf};
+  base.col_lower = {-3e+19, 0., -3., -2e+20, 7., -0.5, -4e+19};
+  base.col_upper = {4e+19, 3., -1., 10000000., 10., 2., inf};
+  base.cost = {-1., 0., 1., 0., 0., -1., -1.};
+  base.col_type = {1, 1, 1, 1, 1, 1, 0};
+  base.objective_offset = -1.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1.},
+    {1., 1., 1., 1., 1., 1., 1.});
+
+models 49999992 mutated 0 reduced 22885690 failures 2 reduced-outside-class 0 base-outside-class 0 | findings row_rules 101696514 propagation 23278053 tightening 8557909 doubleton 2122674 parallel_rows 1789428 dual_fixing 41578859 simple_probing 0 singleton_cols 1572477 dual_cols 0 parallel_cols 0
+structure carried 24323895 failed 0 alone 0 missed 2 missed_no_model 0 worst 1.38667e-10 both 0 undecided 0 rows 40795310 kept 7841048 parallel 912672 untested 397534 subtracted 9962 added 10552 added_tested 4872 added_untested 6 multiplier 4096 missed_relaxed 0
+crush results 23960648 with_dual 13678021 points 589861400 skipped 0 dual_findings 42116550 second 5639150 changed 0
+columns free_singleton 572693 585313 free_singleton_dual 521884 537691 zero_cost_singleton 120901 121552 forcing_column 321436 327921 | records defined 572693 defined_dual 521884 interval 120901 forcing 321436 | box_tested 1478346 snapshot_tested 116330 snapshot_untested 123 limited 3458
+switches models 49999992 differ 226425 | no_dual_integer_pivots 1776780 10317 4493148 primal_projections 1776804 3804 4496808 growth_ratio_continuous 1783560 709 4491468 growth_ratio_integer_exempt 1772772 218 4487196 zero_cost_one_sided 1783308 4118 4494444 zero_cost_whole_row 1785336 594 4490952 order_largest_pivot 1777008 0 4494180 order_zero_cost_first 1776648 2130 4496808 order_single_pass 1784424 83 4494300 interval_start_upper 1776792 1753 4496736 interval_start_nearest_zero 1769556 1820 4496256 interval_start_middle 1782252 1802 4489740 interval_order_descending 1785264 0 4497576 forcing_rounding_units_0 1778676 6 4499568 side_guard_scale_0.01 1770564 73 4500480 side_guard_scale_8 1782060 10 4492080 singleton_cols_early 1775484 38657 4494468
+  2 x feasible point {4e+19, 0., -3., -2e+20, 7., -0.,

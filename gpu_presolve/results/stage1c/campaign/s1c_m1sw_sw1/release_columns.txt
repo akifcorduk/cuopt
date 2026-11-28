@@ -1,0 +1,29 @@
+models 1199999856 reduced 587177884 oracle failures 5 reduced outside the oracle class 5643 base outside 11356
+structure check: results with a reduced model 622258671 failed 2 failed alone 2 missed with a reduced model 5 of them relaxed 0 missed without one 0 largest passing violation 1.47911e-09
+rows: left the model 943016351 kept 375332803 kept and not tested 5280074 | results with a subtraction 5720439 rows made of equations 6438782 tested with an equation 4343968 not tested 6425 largest multiplier of an equation 1048580
+crush test: results 613590290 of them with a dual finding 397750669 points crushed 22615752031 points left out 0 dual findings 1558495932 | second presolves of a fixed point 142301681 changed 0
+singleton columns, results and findings: free_singleton 44488229 47060604 free_singleton_dual 26989271 28298121 zero_cost_singleton 10871434 11237018 forcing_column 47420848 53579707
+results with a record: defined 44488229 defined by a dual rule 26989271 interval 10871434 forcing 47420848 | boxes tested 88234869 snapshots tested 10666670 not tested 13963 results with limited 336854
+switches: models 1199999856 with a result that the drawn values changed 13180896
+  no_dual_integer_pivots: alone 42696336 changed 448984 among several 107663664
+  primal_projections: alone 42688176 changed 463909 among several 107655312
+  growth_ratio_continuous: alone 42726432 changed 61527 among several 107653740
+  growth_ratio_integer_exempt: alone 42759684 changed 21662 among several 107621004
+  zero_cost_one_sided: alone 42698928 changed 745502 among several 107587224
+  zero_cost_whole_row: alone 42689016 changed 25276 among several 107609724
+  order_largest_pivot: alone 42712236 changed 13 among several 107655924
+  order_zero_cost_first: alone 42730392 changed 279620 among several 107604864
+  order_single_pass: alone 42681012 changed 8413 among several 107651520
+  interval_start_upper: alone 42714984 changed 112009 among several 107647128
+  interval_start_nearest_zero: alone 42707520 changed 125852 among several 107616120
+  interval_start_middle: alone 42722856 changed 112344 among several 107661948
+  interval_order_descending: alone 42700512 changed 0 among several 107682696
+  forcing_rounding_units_0: alone 42740208 changed 1180 among several 107647560
+  side_guard_scale_0.01: alone 42714036 changed 5396 among several 107652384
+  side_guard_scale_8: alone 42713628 changed 466 among several 107634972
+  singleton_cols_early: alone 42693816 changed 1521626 among several 107634804
+FAIL profile huge_equations seed 2000282741238 variant 8 switches order_zero_cost_first: feasible point {2., 2e+20, -1., 2e+20, 0., -2., 0.} of the model has objective 1., its crushed point the higher
+FAIL profile binary seed 2000288957215 variant 5 switches no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_orde
+FAIL profile huge_parallel seed 2000290657558 variant 8 switches growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early: the reduced op
+FAIL profile huge_parallel seed 2000219054768 variant 8: the reduced optimum is 0.99999999815110674, the base optimum 1.
+FAIL profile huge_equations seed 2000221017098 variant 8: feasible point {-4., 2e+20, 0., -6., 0., 2e+20, -2., 0., 0.} of the model has objective -1., its crushed point the higher 0.

@@ -1,0 +1,4 @@
+FAIL profile huge_equations seed 2000046240541 variant 1 switches interval_order_descending: the reduced optimum is -1.4791152747051228e-09, the base optimum 0.
+FAIL profile huge_equations seed 2000054779158 variant 8 switches primal_projections: feasible point {4e+19, 0., -3., -2e+20, 7., -0., -4e+19} of the model has objective -4., its crushed point the higher -3.
+FAIL profile huge_parallel seed 2000054779158 variant 8 switches primal_projections: feasible point {4e+19, 0., -3., -2e+20, 7., -0., -4e+19} of the model has objective -4., its crushed point the higher -3.
+FAIL profile huge_parallel seed 2000078578158 variant 8 switches no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8: feasible point {1e+21, 0., -6., 3., 0., 0., 1e+21} of the model has objective 1., its crushed point the higher 6.

@@ -1,0 +1,45 @@
+FAIL profile binary seed 2000288957215 variant 5 switches no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01: the reduced optimum is -1.0000000014791146, the base optimum -1.
+  model_t base;
+  base.nrows = 3;
+  base.ncols = 5;
+  base.row_start = {0, 4, 7, 9};
+  base.col_index = {0, 1, 2, 3, 0, 1, 4, 0, 1};
+  base.value = {1., -3., 2., -3., -4., 3., -4., 4., -3.};
+  base.row_lower = {3., -1., 1.};
+  base.row_upper = {3., -1., 3.};
+  base.col_lower = {0., -1000000000000000., 0., 0., 0.};
+  base.col_upper = {1., 1e+22, 1., 1., 1.};
+  base.cost = {-3., 3., 0., 4., 0.};
+  base.col_type = {1, 0, 1, 1, 1};
+  base.objective_offset = 0.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {0.015625, 0.0009765625, 1024.},
+    {1., 0.5, 1., 1., 1.});
+
+FAIL profile huge_parallel seed 2000290657558 variant 8 switches growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early: the reduced optimum is -1.109336178473086e-09, the base optimum 0.
+  model_t base;
+  base.nrows = 4;
+  base.ncols = 6;
+  base.row_start = {0, 2, 5, 7, 10};
+  base.col_index = {0, 1, 0, 1, 4, 0, 1, 0, 3, 5};
+  base.value = {2., -2., 3., -3., -2., 3., -3., -3., -1., -3.};
+  base.row_lower = {-4., -3., -inf, 2.};
+  base.row_upper = {inf, inf, -1., inf};
+  base.col_lower = {0., -1e+21, -1e+22, -3., -1., 0.};
+  base.col_upper = {1., 1e+22, 2e+20, -3., 0., 1.};
+  base.cost = {0., 3., 0., 0., 1., -2.};
+  base.col_type = {1, 0, 1, 0, 1, 1};
+  base.objective_offset = 0.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {128., 0.5, 0.0009765625, 256.},
+    {1., 0.0078125, 1., 2., 1., 1.});
+
+models 27272724 mutated 0 reduced 13340406 failures 2 reduced-outside-class 150 base-outside-class 259 | findings row_rules 49349176 propagation 20146420 tightening 6981151 doubleton 1416789 parallel_rows 802620 dual_fixing 34754576 simple_probing 0 singleton_cols 3181782 dual_cols 0 parallel_cols 0
+structure carried 14138339 failed 0 alone 0 missed 2 missed_no_model 0 worst 5.54668e-10 both 0 undecided 0 rows 21419733 kept 8521865 parallel 259072 untested 119156 subtracted 129555 added 145904 added_tested 98261 added_untested 139 multiplier 1.04858e+06 missed_relaxed 0
+crush results 13941378 with_dual 9035998 points 513903679 skipped 0 dual_findings 35398319 second 3234186 changed 0
+columns free_singleton 1009506 1067876 free_singleton_dual 613684 643743 zero_cost_singleton 245883 254146 forcing_column 1076209 1216017 | records defined 1009506 defined_dual 613684 interval 245883 forcing 1076209 | box_tested 2001946 snapshot_tested 241026 snapshot_untested 306 limited 7585
+switches models 27272724 differ 299374 | no_dual_integer_pivots 958584 10362 2446260 primal_projections 970356 10295 2453292 growth_ratio_continuous 973272 1466 2449152 growth_ratio_integer_exempt 970152 475 2444952 zero_cost_one_sided 974232 16724 2443536 zero_cost_whole_row 974232 577 2446080 order_largest_pivot 967080 0 2454588 order_zero_cost_first 968208 6345 2448276 order_single_pass 968568 197 2445360 interval_start_upper 970620 2451 2449716 interval_start_nearest_zero 975372 2767 2446116 interval_start_middle 967104 2574 2450124 interval_order_descending 973152 0 2453496 forcing_rounding_units_0 971256 25 2449500 side_guard_scale_0.01 971556 121 2440524 side_guard_scale_8 967776 9 2444460 singleton_cols_early 966840 34351 2459568
+  1 x the reduced optimum is -1.0000000014791146, the 
+  1 x the reduced optimum is -1.109336178473086e-09, t

@@ -1,0 +1,25 @@
+FAIL profile huge_parallel seed 2000078578158 variant 8 switches no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8: feasible point {1e+21, 0., -6., 3., 0., 0., 1e+21} of the model has objective 1., its crushed point the higher 6.
+  model_t base;
+  base.nrows = 2;
+  base.ncols = 7;
+  base.row_start = {0, 5, 10};
+  base.col_index = {1, 2, 3, 4, 5, 1, 2, 3, 4, 5};
+  base.value = {3., -2., -3., -1., -2., 3., -2., -3., -1., -2.};
+  base.row_lower = {-2., 2.};
+  base.row_upper = {inf, 3.};
+  base.col_lower = {-1000000000000000., 0., -1e+22, 3., 0., 0., -inf};
+  base.col_upper = {1e+21, 1., 10000000000., 4., 3., 1., 1e+21};
+  base.cost = {-2., 0., -1., 0., 2., 0., 2.};
+  base.col_type = {0, 1, 1, 1, 1, 1, 0};
+  base.objective_offset = -5.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1., 1.},
+    {1., 1., 1., 1., 1., 1., 1.});
+
+models 49999992 mutated 0 reduced 22884401 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 101691661 propagation 23302040 tightening 8557505 doubleton 2122141 parallel_rows 1785897 dual_fixing 41555903 simple_probing 0 singleton_cols 1573260 dual_cols 0 parallel_cols 0
+structure carried 24323517 failed 0 alone 0 missed 1 missed_no_model 0 worst 1.47912e-10 both 0 undecided 0 rows 40805240 kept 7848553 parallel 909849 untested 400311 subtracted 9992 added 10482 added_tested 4624 added_untested 9 multiplier 3072 missed_relaxed 0
+crush results 23959184 with_dual 13676175 points 589269339 skipped 0 dual_findings 42095177 second 5637347 changed 0
+columns free_singleton 572114 584265 free_singleton_dual 523582 539274 zero_cost_singleton 120724 121411 forcing_column 322089 328310 | records defined 572114 defined_dual 523582 interval 120724 forcing 322089 | box_tested 1479885 snapshot_tested 116109 snapshot_untested 156 limited 3435
+switches models 49999992 differ 226215 | no_dual_integer_pivots 1773360 10511 4495344 primal_projections 1779264 3675 4486968 growth_ratio_continuous 1778208 759 4497156 growth_ratio_integer_exempt 1777836 215 4485180 zero_cost_one_sided 1778088 4149 4489824 zero_cost_whole_row 1790736 630 4480128 order_largest_pivot 1780404 0 4484928 order_zero_cost_first 1782192 2204 4488996 order_single_pass 1788456 55 4490976 interval_start_upper 1776924 1753 4490340 interval_start_nearest_zero 1777968 1776 4491084 interval_start_middle 1786728 1778 4482336 interval_order_descending 1777560 0 4492644 forcing_rounding_units_0 1773144 7 4489992 side_guard_scale_0.01 1783320 99 4487508 side_guard_scale_8 1777656 10 4482732 singleton_cols_early 1777824 38760 4488384
+  1 x feasible point {1e+21, 0., -6., 3., 0., 0., 1e+2
