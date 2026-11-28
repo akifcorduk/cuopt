@@ -11,11 +11,13 @@
 #                dumps <dump dir> [mode]...
 #
 # mode: default, primal, off (see gprs_ident.cpp); without one, default and primal.
-# random runs the models of the campaign without a profile option, with --singletons and with
-# --columns, in chunks of 1000 seeds per profile; dumps runs every *.csr of the directory in
-# eight option variants. Environment: CXX (default c++), CXXFLAGS_EXTRA (for example
-# -DGPRS_ASSERT=1 when the libraries are assertion builds), JOBS (default 2: the two builds
-# run side by side).
+# random runs the models of the campaign without a profile option, with --singletons, with
+# --columns and with --probing, in chunks of 1000 seeds per profile; dumps runs every *.csr of
+# the directory in eight option variants. Environment: CXX (default c++), CXXFLAGS_EXTRA (for
+# example -DGPRS_ASSERT=1 when the libraries are assertion builds), JOBS (default 2: the two
+# builds run side by side), IDENT_ARGS_A and IDENT_ARGS_B (--off and --set of gprs_ident.cpp for
+# one side: a later rule switched off and its options at the values of the behaviour before,
+# to compare an engine with the one before it).
 # A tree that is older than this file needs only the headers that gprs_ident.cpp names: the
 # generator is this tree's tests/oracle.cpp for both.
 # Prints, per mode and model set, the number of lines and of lines that differ, and exits with
@@ -38,6 +40,8 @@ shift 6
 cxx="${CXX:-c++}"
 jobs="${JOBS:-2}"
 read -r -a extra <<< "${CXXFLAGS_EXTRA:-}"
+read -r -a args_a <<< "${IDENT_ARGS_A:-}"
+read -r -a args_b <<< "${IDENT_ARGS_B:-}"
 flags=(-std=c++17 -O2 -Wall -Wextra -Werror -ffp-contract=off ${extra[@]+"${extra[@]}"})
 mkdir -p "$out"
 
@@ -55,15 +59,15 @@ bad=0
 both() {
   local tag="$1"
   shift
-  "$out/ident_a" "$@" > "$out/a_$tag.txt" 2> "$out/a_$tag.err" &
+  "$out/ident_a" "$@" ${args_a[@]+"${args_a[@]}"} > "$out/a_$tag.txt" 2> "$out/a_$tag.err" &
   local pid_a=$!
   if ((jobs < 2)); then wait "$pid_a"; fi
-  "$out/ident_b" "$@" > "$out/b_$tag.txt" 2> "$out/b_$tag.err"
+  "$out/ident_b" "$@" ${args_b[@]+"${args_b[@]}"} > "$out/b_$tag.txt" 2> "$out/b_$tag.err"
   if ((jobs >= 2)); then wait "$pid_a"; fi
   local lines differ
   lines=$(wc -l < "$out/a_$tag.txt")
   differ=$(diff "$out/a_$tag.txt" "$out/b_$tag.txt" | grep -c '^[<>]')
-  echo "$tag: lines $lines, differing $differ, a: $(cat "$out/a_$tag.err"), b: $(cat "$out/b_$tag.err")"
+  echo "$tag: lines $lines, differing $differ, a: $(tr '\n' ' ' < "$out/a_$tag.err"), b: $(tr '\n' ' ' < "$out/b_$tag.err")"
   if ((differ != 0 || lines == 0)); then bad=1; fi
 }
 
@@ -76,6 +80,7 @@ if [[ "$kind" == random ]]; then
       both "random_${m}_plain" random "$first" "$count" "$m"
       both "random_${m}_singletons" random "$first" "$count" "$m" --singletons
       both "random_${m}_columns" random "$first" "$count" "$m" --columns
+      both "random_${m}_probing" random "$first" "$count" "$m" --probing
     done
   done
 elif [[ "$kind" == dumps ]]; then
@@ -86,10 +91,12 @@ elif [[ "$kind" == dumps ]]; then
       : > "$out/a_dumps_$m.txt"
       : > "$out/b_dumps_$m.txt"
       for dump in "$dir"/*.csr; do
-        "$out/ident_a" dump "$dump" "$m" >> "$out/a_dumps_$m.txt" &
+        "$out/ident_a" dump "$dump" "$m" ${args_a[@]+"${args_a[@]}"} \
+          >> "$out/a_dumps_$m.txt" 2> "$out/a_dumps_$m.err" &
         pid_a=$!
         if ((jobs < 2)); then wait "$pid_a"; fi
-        "$out/ident_b" dump "$dump" "$m" >> "$out/b_dumps_$m.txt"
+        "$out/ident_b" dump "$dump" "$m" ${args_b[@]+"${args_b[@]}"} \
+          >> "$out/b_dumps_$m.txt" 2> "$out/b_dumps_$m.err"
         if ((jobs >= 2)); then wait "$pid_a"; fi
       done
       lines=$(wc -l < "$out/a_dumps_$m.txt")

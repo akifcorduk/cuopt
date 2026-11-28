@@ -22,6 +22,8 @@ namespace gprs {
 // A bound of a continuous column lies up to 4 rounding units of its size outside the value that
 // its row gives (bound propagation), so a column of a row that is forcing in exact terms sits
 // up to that many units of its bound off it; twice that is allowed.
+// Not options_t::forcing_rounding_units, which is the band of the undo of a forcing column
+// (postsolve.hpp) and does not reach this test: the forcing test has no option.
 constexpr double forcing_rounding_units = 8.;
 
 // What the test reads of the entries: the smallest and the largest magnitude of their

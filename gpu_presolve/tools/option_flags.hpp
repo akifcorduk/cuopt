@@ -8,8 +8,9 @@
 #pragma once
 
 // The command line flags of the choices of the singleton-column rules (options_t, from
-// dual_integer_pivots on), shared by the tools that run the engine: gprs_presolve, gprs_quality
-// and check/gprs_check.
+// dual_integer_pivots on), of the settings of simple probing and of the limits of the parallel
+// rows, shared by the tools that run the engine: gprs_presolve, gprs_quality and
+// check/gprs_check.
 //   --no-dual-integer-pivots            dual_integer_pivots off
 //   --primal-projections                primal_projections on
 //   --growth-ratio <all|continuous|integer-exempt>
@@ -21,6 +22,15 @@
 //   --forcing-rounding-units <x>
 //   --side-guard-scale <x>
 //   --singleton-cols-early              singleton_cols_early on
+//   --alias-scale-limit <x>             alias_scale_limit
+//   --probing-balance <x>               probing_balance
+//   --probing-slack <x>                 probing_slack
+//   --parallel-keep-smaller-index       parallel_keep_larger off
+//   --parallel-drift-share <x>          parallel_drift_share
+//   --parallel-tolerance-share <x>      parallel_tolerance_share
+//   --parallel-side-share <x>           parallel_side_share
+//   --parallel-unequal-sides            parallel_unequal_sides on
+// A value <x> is read by std::atof: inf switches a limit off.
 
 #include <gprs/presolve.hpp>
 
@@ -37,7 +47,9 @@ constexpr const char* switch_usage =
   "[--zero-cost-whole-row] [--singleton-order <index|largest-pivot|zero-cost-first|single-pass>] "
   "[--interval-start <lower|upper|nearest-zero|middle>] [--interval-order <ascending|descending>] "
   "[--forcing-rounding-units <x>] [--side-guard-scale <x>] "
-  "[--singleton-cols-early]";
+  "[--singleton-cols-early] [--alias-scale-limit <x>] [--probing-balance <x>] "
+  "[--probing-slack <x>] [--parallel-keep-smaller-index] [--parallel-drift-share <x>] "
+  "[--parallel-tolerance-share <x>] [--parallel-side-share <x>] [--parallel-unequal-sides]";
 
 constexpr const char* growth_ratio_names[]    = {"all", "continuous", "integer-exempt"};
 constexpr const char* singleton_order_names[] = {
@@ -82,9 +94,20 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
     o.singleton_cols_early = true;
     return 1;
   }
+  if (flag("--parallel-keep-smaller-index")) {
+    o.parallel_keep_larger = false;
+    return 1;
+  }
+  if (flag("--parallel-unequal-sides")) {
+    o.parallel_unequal_sides = true;
+    return 1;
+  }
   bool named = flag("--growth-ratio") || flag("--singleton-order") || flag("--interval-start") ||
                flag("--interval-order");
-  bool number = flag("--forcing-rounding-units") || flag("--side-guard-scale");
+  bool number = flag("--forcing-rounding-units") || flag("--side-guard-scale") ||
+                flag("--alias-scale-limit") || flag("--probing-balance") ||
+                flag("--probing-slack") || flag("--parallel-drift-share") ||
+                flag("--parallel-tolerance-share") || flag("--parallel-side-share");
   if (!named && !number) { return 0; }
   if (i + 1 >= argc) { return -1; }
   const char* value = argv[++i];
@@ -106,15 +129,27 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
     o.interval_order = (gprs::interval_order_t)k;
   } else if (flag("--forcing-rounding-units")) {
     o.forcing_rounding_units = std::atof(value);
-  } else {
+  } else if (flag("--side-guard-scale")) {
     o.side_guard_scale = std::atof(value);
+  } else if (flag("--alias-scale-limit")) {
+    o.alias_scale_limit = std::atof(value);
+  } else if (flag("--probing-balance")) {
+    o.probing_balance = std::atof(value);
+  } else if (flag("--probing-slack")) {
+    o.probing_slack = std::atof(value);
+  } else if (flag("--parallel-drift-share")) {
+    o.parallel_drift_share = std::atof(value);
+  } else if (flag("--parallel-tolerance-share")) {
+    o.parallel_tolerance_share = std::atof(value);
+  } else {
+    o.parallel_side_share = std::atof(value);
   }
   return gprs::choices_in_range(o) ? 1 : -1;
 }
 
 // The options that decide a result, as one JSON object: the mode, the families and reductions
 // that are switched off, the limits that have a flag, the choices of the singleton-column
-// rules and, behind them, the settings of simple probing.
+// rules and, behind them, the settings of simple probing and the limits of the parallel rows.
 inline void write_options(FILE* out, const gprs::options_t& o)
 {
   std::fprintf(out, "{\"primal_only\": %s, \"off\": [", o.primal_only ? "true" : "false");
@@ -164,6 +199,11 @@ inline void write_options(FILE* out, const gprs::options_t& o)
   number("alias_scale_limit", o.alias_scale_limit);
   number("probing_balance", o.probing_balance);
   number("probing_slack", o.probing_slack);
+  flag("parallel_keep_larger", o.parallel_keep_larger);
+  number("parallel_drift_share", o.parallel_drift_share);
+  number("parallel_tolerance_share", o.parallel_tolerance_share);
+  number("parallel_side_share", o.parallel_side_share);
+  flag("parallel_unequal_sides", o.parallel_unequal_sides);
   std::fprintf(out, "}");
 }
 

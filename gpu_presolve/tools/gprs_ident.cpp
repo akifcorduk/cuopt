@@ -5,10 +5,17 @@
  */
 /* clang-format on */
 
-// gprs_ident dump <file.csr> [mode]
+// gprs_ident dump <file.csr> [mode] [--off <family>]... [--set <option>=<value>]...
 // gprs_ident random <first seed> <seeds per profile> [mode] [--singletons] [--columns]
 //                   [--probing] [--probing-wide] [--verbose] [--chunk <n>]
+//                   [--off <family>]... [--set <option>=<value>]...
 // mode: default | primal | off   (primal-only mode; the family singleton_cols switched off)
+// --off switches a rule family off for every result (rule_name). --set gives every result that
+// value of an option that a later engine added (later_options below: the settings of simple
+// probing and the limits of the parallel rows; inf is a value, 0 and 1 are those of a flag).
+// Built against a tree that has no such option, the tool says so once and leaves it out: an
+// engine with a later rule switched off and its options at the values of the behaviour before
+// can so be compared with the engine before.
 //
 // The identity tool: what a presolve result holds, printed so that two builds of the engine can
 // be compared model by model. One line per result: the hash of the input model, the options,
@@ -28,8 +35,11 @@
 // has had since the singleton-column rules (options_t::pivot_growth_limit), so that it
 // compiles against an older tree: the new tree's tests/oracle.cpp gives both the generator.
 // An option that a later engine added is set through a function that does nothing where the
-// tree has no such option (set_alias_scale_limit and the like).
+// tree has no such option (set_alias_scale_limit and the like). The models of the profiles
+// scale_pair and scale_chain are those of tools/scale_cases.hpp.
 // Exit code 0 when it ran, 1 when a dump cannot be read, 2 on a usage error.
+
+#include "scale_cases.hpp"
 
 #include "../tests/oracle.hpp"
 
@@ -41,6 +51,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace gprs;
@@ -326,6 +337,18 @@ std::vector<profile_t> profiles()
   o.p_zero_cost          = 0.6;
   o.max_rows             = 6;
   list.push_back({"huge_equations", o});
+
+  o                  = generator_options_t();
+  o.p_parallel_row   = 0.5;
+  o.p_parallel_scale = 0.8;
+  o.p_scaled         = 0.;
+  o.p_equation       = 0.3;
+  o.p_ranged_row     = 0.3;
+  o.max_rows         = 7;
+  list.push_back({"parallel_scale", o});
+
+  list.push_back({gprs_tools::scale_pair_profile, generator_options_t()});
+  list.push_back({gprs_tools::scale_chain_profile, generator_options_t()});
   return list;
 }
 
@@ -350,24 +373,99 @@ generator_options_t with_probing(generator_options_t o, bool wide)
   return o;
 }
 
-// The options that a later engine added: set where the tree has the option, nothing otherwise.
-template <typename options_type>
-auto set_alias_scale_limit(options_type& o, double v, int) -> decltype(o.alias_scale_limit, void())
+// An option that a later engine added: set_<option>(o, v, 0) sets it and returns true where
+// the tree has the option, and returns false otherwise.
+#define GPRS_IDENT_LATER_OPTION(option)                                         \
+  template <typename options_type>                                              \
+  auto set_##option(options_type& o, double v, int) -> decltype(o.option, true) \
+  {                                                                             \
+    o.option = (decltype(o.option))v;                                           \
+    return true;                                                                \
+  }                                                                             \
+  template <typename options_type>                                              \
+  bool set_##option(options_type&, double, long)                                \
+  {                                                                             \
+    return false;                                                               \
+  }
+GPRS_IDENT_LATER_OPTION(alias_scale_limit)
+GPRS_IDENT_LATER_OPTION(probing_balance)
+GPRS_IDENT_LATER_OPTION(probing_slack)
+GPRS_IDENT_LATER_OPTION(parallel_keep_larger)
+GPRS_IDENT_LATER_OPTION(parallel_drift_share)
+GPRS_IDENT_LATER_OPTION(parallel_tolerance_share)
+GPRS_IDENT_LATER_OPTION(parallel_side_share)
+GPRS_IDENT_LATER_OPTION(parallel_unequal_sides)
+#undef GPRS_IDENT_LATER_OPTION
+
+// The options of --set.
+struct later_option_t {
+  const char* name;
+  bool (*set)(options_t&, double);
+};
+
+const later_option_t later_options[] = {
+  {"alias_scale_limit", [](options_t& o, double v) { return set_alias_scale_limit(o, v, 0); }},
+  {"probing_balance", [](options_t& o, double v) { return set_probing_balance(o, v, 0); }},
+  {"probing_slack", [](options_t& o, double v) { return set_probing_slack(o, v, 0); }},
+  {"parallel_keep_larger",
+   [](options_t& o, double v) { return set_parallel_keep_larger(o, v, 0); }},
+  {"parallel_drift_share",
+   [](options_t& o, double v) { return set_parallel_drift_share(o, v, 0); }},
+  {"parallel_tolerance_share",
+   [](options_t& o, double v) { return set_parallel_tolerance_share(o, v, 0); }},
+  {"parallel_side_share", [](options_t& o, double v) { return set_parallel_side_share(o, v, 0); }},
+  {"parallel_unequal_sides",
+   [](options_t& o, double v) { return set_parallel_unequal_sides(o, v, 0); }},
+};
+constexpr int32_t later_option_count = sizeof(later_options) / sizeof(later_options[0]);
+
+// --off and --set of the command line, applied behind the options of a seed or of a variant.
+struct settings_t {
+  std::vector<int32_t> off;
+  std::vector<std::pair<int32_t, double>> set;
+};
+
+// Reads --off or --set at argv[i]. Returns 1 when it took the flag (i is then at its value),
+// 0 when argv[i] is neither, and -1 for a name that is no family or no option of --set.
+int take_setting(int argc, char** argv, int& i, settings_t& s)
 {
-  o.alias_scale_limit = v;
+  bool off = !std::strcmp(argv[i], "--off"), set = !std::strcmp(argv[i], "--set");
+  if (!off && !set) { return 0; }
+  if (i + 1 >= argc) { return -1; }
+  const char* value = argv[++i];
+  if (off) {
+    for (int32_t r = 0; r < rule::count; ++r) {
+      if (!std::strcmp(rule_name(r), value)) {
+        s.off.push_back(r);
+        return 1;
+      }
+    }
+    return -1;
+  }
+  const char* equals = std::strchr(value, '=');
+  if (!equals) { return -1; }
+  std::string name(value, equals - value);
+  for (int32_t k = 0; k < later_option_count; ++k) {
+    if (name == later_options[k].name) {
+      s.set.push_back({k, std::atof(equals + 1)});
+      options_t probe;
+      if (!later_options[k].set(probe, 0.)) {
+        std::fprintf(stderr, "gprs_ident: this engine has no option %s\n", name.c_str());
+      }
+      return 1;
+    }
+  }
+  return -1;
 }
-template <typename options_type>
-void set_alias_scale_limit(options_type&, double, long)
+
+void apply_settings(options_t& o, const settings_t& s)
 {
-}
-template <typename options_type>
-auto set_probing_balance(options_type& o, double v, int) -> decltype(o.probing_balance, void())
-{
-  o.probing_balance = v;
-}
-template <typename options_type>
-void set_probing_balance(options_type&, double, long)
-{
+  for (int32_t r : s.off) {
+    o.enabled[r] = false;
+  }
+  for (const std::pair<int32_t, double>& p : s.set) {
+    later_options[p.first].set(o, p.second);
+  }
 }
 
 // add_singletons of tools/gprs_fuzz.cpp.
@@ -502,7 +600,7 @@ void apply_mode(options_t& o, int mode)
   if (mode == 2) { o.enabled[rule::singleton_cols] = false; }
 }
 
-int run_dump(const char* path, int mode)
+int run_dump(const char* path, int mode, const settings_t& settings)
 {
   model_t model;
   std::string error;
@@ -545,6 +643,7 @@ int run_dump(const char* path, int mode)
       name                           = "doubleton_dual_only";
     }
     apply_mode(o, mode);
+    apply_settings(o, settings);
     result_t r = presolve(model, o);
     std::printf("%s %s %s\n", base, name, result_line(model, o, r).c_str());
   }
@@ -554,10 +653,11 @@ int run_dump(const char* path, int mode)
 int usage()
 {
   std::fprintf(stderr,
-               "usage: gprs_ident dump <file.csr> [default|primal|off]\n"
+               "usage: gprs_ident dump <file.csr> [default|primal|off] [--off <family>]... "
+               "[--set <option>=<value>]...\n"
                "       gprs_ident random <first seed> <seeds per profile> [default|primal|off] "
                "[--singletons] [--columns] [--probing] [--probing-wide] [--verbose] "
-               "[--chunk <n>]\n");
+               "[--chunk <n>] [--off <family>]... [--set <option>=<value>]...\n");
   return 2;
 }
 
@@ -565,9 +665,16 @@ int usage()
 
 int main(int argc, char** argv)
 {
+  settings_t settings;
   if (argc >= 3 && !std::strcmp(argv[1], "dump")) {
-    int mode = argc >= 4 ? parse_mode(argv[3]) : 0;
-    return mode < 0 || argc > 4 ? usage() : run_dump(argv[2], mode);
+    int mode = 0;
+    for (int i = 3; i < argc; ++i) {
+      int taken = take_setting(argc, argv, i, settings);
+      if (taken < 0 || (taken == 0 && (i != 3 || (mode = parse_mode(argv[i])) < 0))) {
+        return usage();
+      }
+    }
+    return run_dump(argv[2], mode, settings);
   }
   if (argc < 4 || std::strcmp(argv[1], "random")) { return usage(); }
   uint64_t first  = std::strtoull(argv[2], nullptr, 10);
@@ -576,7 +683,10 @@ int main(int argc, char** argv)
   bool singletons = false, columns = false, probing = false, wide = false, verbose = false;
   uint64_t chunk = 1000;
   for (int i = 4; i < argc; ++i) {
-    if (!std::strcmp(argv[i], "--singletons")) {
+    int taken = take_setting(argc, argv, i, settings);
+    if (taken != 0) {
+      if (taken < 0) { return usage(); }
+    } else if (!std::strcmp(argv[i], "--singletons")) {
       singletons = true;
     } else if (!std::strcmp(argv[i], "--columns")) {
       columns = true;
@@ -597,15 +707,22 @@ int main(int argc, char** argv)
   if (chunk == 0) { return usage(); }
   int64_t models = 0;
   int32_t p      = 0;
+  std::vector<double> accepted;
+  gprs_tools::taken_t taken = gprs_tools::taken_t::no;
   for (const profile_t& profile : profiles()) {
     fnv_t h;
     generator_options_t generator = columns ? with_columns(profile.options) : profile.options;
     if (probing) { generator = with_probing(generator, wide); }
+    bool pairs  = !std::strcmp(profile.name, gprs_tools::scale_pair_profile);
+    bool chains = !std::strcmp(profile.name, gprs_tools::scale_chain_profile);
     for (uint64_t seed = first; seed < first + count; ++seed) {
-      case_t c = oracle::generate(seed, generator);
-      if (singletons) { c = add_singletons(c, seed, profile.options); }
+      case_t c = pairs    ? gprs_tools::scale_pair_case(seed)
+                 : chains ? gprs_tools::scale_chain_case(seed, accepted, taken)
+                          : oracle::generate(seed, generator);
+      if (singletons && !pairs && !chains) { c = add_singletons(c, seed, profile.options); }
       options_t o = variant(seed);
       apply_mode(o, mode);
+      apply_settings(o, settings);
       result_t r       = presolve(c.model, o);
       std::string line = result_line(c.model, o, r);
       ++models;
