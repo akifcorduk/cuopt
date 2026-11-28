@@ -18,7 +18,8 @@
 #
 # Environment: M0_PASSES (default 3), M0_SETS (default "bench240 dev31 nine"),
 # M0_MODES / M0_NINE_MODES (names of the table below), M0_RUNS (default runs: the directory
-# of the reports under the result directory).
+# of the reports under the result directory), M0_YIELD (default 20: seconds without the lock
+# after every locked command).
 
 set -u -o pipefail
 
@@ -106,6 +107,9 @@ run() {
     say "run failed: $set pass $pass mode $mode"
     failed=1
   fi
+  # The lock goes to whoever asks first after a release, and the waiting works poll: without a
+  # pause this driver takes it again at once and the others wait for the whole chain.
+  sleep "${M0_YIELD:-20}"
 }
 
 for ((pass = 0; pass < PASSES; ++pass)); do
