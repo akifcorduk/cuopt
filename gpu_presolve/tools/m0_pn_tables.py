@@ -6,7 +6,8 @@ Reads the result directory of tools/m0_pn_node.sh (time/<set>.runs.jsonl of
 m0_pn_time.py, undo/<set>.undo.jsonl of m0_pn_undo.py, strength/<set>/*.json
 of gprs_strength) and writes into the output directory:
 
-    time_<set>_runs.csv        one line per timed run (every pass)
+    time_<set>_runs.csv        one line per timed run (every pass): the total
+                               seconds, and on the testbed sets every part
     time_<set>_instances.csv   one line per instance: the smallest seconds of
                                every side, per part, HiGHS beside them
     time_tables.txt            the hash check against the stored runs, seconds
@@ -331,13 +332,13 @@ def nnz_of(runs):
     return out
 
 
-def write_runs_csv(path, runs):
-    """Write one line per run."""
+def write_runs_csv(path, runs, parts):
+    """Write one line per run: the seconds of the given parts, and those of HiGHS."""
     with open(path, "w", newline="") as f:
         out = csv.writer(f, lineterminator="\n")
         out.writerow(
             ["instance", "pass", "side", "start", "load1"]
-            + PARTS
+            + parts
             + [
                 "highs_presolve",
                 "highs_core",
@@ -358,14 +359,14 @@ def write_runs_csv(path, runs):
                     ]
                     if "report" in r:
                         values = parts_of(r["report"])
-                        row += ["%.6f" % values.get(p, 0.0) for p in PARTS] + [
+                        row += ["%.6f" % values.get(p, 0.0) for p in parts] + [
                             "",
                             "",
                             "",
                             "",
                         ]
                     else:
-                        row += [""] * len(PARTS)
+                        row += [""] * len(parts)
                         row += [
                             "" if r.get(k) is None else "%.6f" % r[k]
                             for k in (
@@ -1503,8 +1504,12 @@ def main():
         )
         if not runs:
             continue
+        # Every part per run on the small sets; on the 240 the total only (the smallest
+        # seconds of every part are in the instance file).
         write_runs_csv(
-            os.path.join(out_dir, "time_%s_runs.csv" % set_name), runs
+            os.path.join(out_dir, "time_%s_runs.csv" % set_name),
+            runs,
+            PARTS[:1] if set_name.startswith("bench240") else PARTS,
         )
         first = hash_check(set_name, runs, checks)
         time_tables(set_name, runs, times, out_dir)
