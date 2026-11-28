@@ -1,0 +1,34 @@
+240 instances; exit not 0: []
+rows 13650131 nnz 151266949
+fold map against engine: rows 13650131 differ 0
+scan: integer rows 8771418 factor today 8762773 factor map 8762773 factor differs 0 sides differ 0
+  instances with a differing factor: []
+  instances with differing sides: []
+keys: keyed rows 12935425 buckets 12503950 pairs 431475 parallel 431475
+copies: row keys differ 0 denominators 302533898 differ 0 sides 15757842 differ 0
+fixed cols 64520
+rows per class [5841802, 5625550, 1140404, 494800, 199003, 130354, 215629, 2589]
+nnz per class [11177817, 17630682, 7229985, 5781347, 4538757, 6206330, 57211774, 41490257]
+22 instances with rows above 8192 entries:
+   ('s100', 45, 851879, 102320)
+   ('bab2', 8, 813248, 101656)
+   ('bab6', 8, 500128, 62516)
+   ('rail507', 1, 59416, 59416)
+   ('nw04', 27, 597899, 42032)
+   ('s250r10', 9, 254048, 40927)
+   ('supportcase6', 15, 234406, 30603)
+   ('square47', 1360, 23958160, 27434)
+   ('eilA101-2', 47, 653953, 25353)
+   ('supportcase7', 37, 522372, 24039)
+   ('neos-2746589-doon', 3, 48723, 23745)
+   ('co-100', 33, 383750, 19068)
+   ('square41', 762, 9995554, 17575)
+   ('blp-ar98', 1, 15807, 15807)
+   ('roi5alpha10n8', 161, 1888237, 14791)
+   ('blp-ic98', 1, 13551, 13551)
+   ('ns1952667', 24, 264470, 13174)
+   ('leo2', 1, 11100, 11100)
+   ('n3div36', 12, 112420, 10890)
+   ('germanrr', 1, 10575, 10575)
+   ('ns1644855', 21, 194880, 10300)
+   ('supportcase19', 12, 105681, 9847)

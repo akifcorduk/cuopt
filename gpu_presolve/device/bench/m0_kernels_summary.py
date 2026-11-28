@@ -995,6 +995,71 @@ def main():
         )
     )
 
+    # Against the prices of the plan's time model (critique_performance/model.py): a cascade
+    # step 200 us + 0.25 ns per work unit, parallel rows 1.5 ms + 0.30 ns per work unit, a
+    # rebuild 0.8 ms + 0.6 ns per nonzero. The work of a row map over all rows is taken as
+    # W = nonzeros + 8 * rows (PLAN.md section 4); the work of the parallel rows is the
+    # engine's first_work of the family in the same pass.
+    rows = []
+    for name in real:
+        info = instances[name]
+        work = info["nnz"] + 8 * info["rows"]
+        fold = rec(name, "1_fold", "all_rows", "groups+block")
+        scan = rec(name, "3_tightening_scan", "all_rows", "groups+block")
+        keys = rec(name, "4_parallel_rows", "keys", "groups+block")
+        step = rec(name, "4_parallel_rows", "step_total", "device")
+        rebuild = rec(name, "5_model_size", "rebuild_total", "device")
+        if not (fold and scan and step and rebuild):
+            continue
+        family = [e["rules"]["parallel_rows"] for e in engines.get(name, [])]
+        first_work = family[0]["first_work"] if family else 0
+        cascade_price = 200e-6 + 0.25e-9 * work
+        parallel_price = 1.5e-3 + 0.30e-9 * first_work
+        rebuild_price = 0.8e-3 + 0.6e-9 * info["nnz"]
+        rows.append(
+            [
+                name,
+                info["nnz"],
+                work,
+                "%.4f" % (fold["best_s"] * 1e9 / work),
+                "%.4f" % (scan["best_s"] * 1e9 / work),
+                "%.4f" % (keys["best_s"] * 1e9 / work),
+                us(cascade_price),
+                "%.2f" % ((fold["best_s"] + scan["best_s"]) / cascade_price),
+                first_work,
+                us(parallel_price) if family else "-",
+                "%.2f" % (step["best_s"] / parallel_price) if family else "-",
+                us(rebuild_price),
+                "%.2f" % (rebuild["best_s"] / rebuild_price),
+            ]
+        )
+    out.append(
+        table(
+            "9. Against the prices of the plan's time model. W = nonzeros + 8 * rows. "
+            "'fold+scan / price' is the measured fold of all rows plus the measured scan over "
+            "the price of one cascade step of work W (200 us + 0.25 ns * W); 'step / price' is "
+            "the measured parallel-rows step (no application) over 1.5 ms + 0.30 ns * the "
+            "engine's first_work of the family; 'rebuild / price' is the measured rebuild "
+            "over 0.8 ms + 0.6 ns * nnz",
+            [
+                "instance",
+                "nnz",
+                "W",
+                "fold ns/W",
+                "scan ns/W",
+                "keys ns/W",
+                "cascade price us",
+                "fold+scan / price",
+                "parallel first_work",
+                "parallel price us",
+                "step / price",
+                "rebuild price us",
+                "rebuild / price",
+            ],
+            rows,
+        )
+    )
+
     # Checks with a difference.
     rows = []
     for name in names:
