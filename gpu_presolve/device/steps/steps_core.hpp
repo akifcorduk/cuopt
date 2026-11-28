@@ -635,14 +635,14 @@ GPRS_HD inline void walk_changed_column(const state_view_t& s,
     uint32_t mask = dirty_bit;
     if (flags & ch_lower) {
       bool propagates = a > 0 ? s.row_upper[row] < inf : s.row_lower[row] > -inf;
-      mask |= propagates ? row_event::activity : row_event::activity_unread;
+      mask |= propagates ? (uint32_t)row_event::activity : (uint32_t)row_event::activity_unread;
     }
     if (flags & ch_upper) {
       bool propagates = a > 0 ? s.row_lower[row] > -inf : s.row_upper[row] < inf;
-      mask |= propagates ? row_event::activity : row_event::activity_unread;
+      mask |= propagates ? (uint32_t)row_event::activity : (uint32_t)row_event::activity_unread;
     }
     if (flags & ch_fixed) {
-      mask |= row_event::entries;
+      mask |= (uint32_t)row_event::entries;
       atomic_add(&s.row_free_size[row], -1);
       if (size_one) { atomic_add(&s.row_singletons[row], -1); }
     }
@@ -1321,8 +1321,10 @@ struct rows_delete_f {
         --t.d_fixed_nnz;
         continue;
       }
-      uint32_t events = col_event::locks;
-      if (s.col_status[col] == 0 && s.csc.used[col] - size > size) { events |= col_event::sparse; }
+      uint32_t events = (uint32_t)col_event::locks;
+      if (s.col_status[col] == 0 && s.csc.used[col] - size > size) {
+        events |= (uint32_t)col_event::sparse;
+      }
       uint32_t set = events & ~atomic_or(&s.col_mask[col], events);
       for (int list_index = 0; list_index < col_list::count; ++list_index) {
         t.col_new[list_index] += (set >> list_index) & 1;
@@ -1383,7 +1385,8 @@ struct rows_event_f {
         int32_t other = s.csc.index[col_begin + q];
         if (other == dead_index || !s.row_alive[other]) { continue; }
         atomic_add(&s.row_singletons[other], 1);
-        uint32_t set = row_event::singleton & ~atomic_or(&s.row_mask[other], row_event::singleton);
+        uint32_t event = (uint32_t)row_event::singleton;
+        uint32_t set   = event & ~atomic_or(&s.row_mask[other], event);
         for (int list_index = 0; list_index < row_list::count; ++list_index) {
           t.row_new[list_index] += (set >> list_index) & 1;
         }

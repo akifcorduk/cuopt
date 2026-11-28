@@ -11,9 +11,10 @@
 #   m0_steps_node.sh bench <set>      device steps on the step files of a set (lock per file)
 #   m0_steps_node.sh all <set>        dump and bench, instance by instance; step files of the
 #                                     sets large and nine are removed after their bench
-# Sets: named (the ten instances that AM-33 names), mid (five instances between 5e4 and 1e5
-# nonzeros), large (the 30 of the 240 from 1e6 nonzeros), nine (three of the nine), or a list
-# of instance names in the environment variable INSTANCES.
+# Sets: special (the model of the special cases, step_special.cpp), named (the ten instances
+# that AM-33 names), mid (five instances between 5e4 and 1e5 nonzeros), large (the 30 of the
+# 240 from 1e6 nonzeros), nine (three of the nine), env (the instance names in the environment
+# variable INSTANCES), or one instance name.
 #
 # Source tree: $DEPS/src/m0_device-steps (a detached worktree). Builds: $DEPS/build/
 # m0_device-steps/<release|device>. Results: $DEPS/results/gpu_s1_m0/device-steps. Step files
@@ -22,8 +23,9 @@
 # written again when the node changes.
 # Restartable: every part leaves a .done file and is skipped when it exists.
 # Environment: MODE (GPRS_BATCH of the dumps, default 31), REPS (timed repetitions, default
-# 30), BENCH_ARGS (more arguments of step_bench), BUILD_JOBS (default: half the CPUs, at most
-# 14).
+# 30), BENCH_ARGS (more arguments of step_bench), CHUNK_SECONDS (a locked command of the bench
+# starts no new step file after this many seconds, default 200), BUILD_JOBS (default: half the
+# CPUs, at most 14).
 
 set -u -o pipefail
 
@@ -38,6 +40,7 @@ LOCK=(bash /home/scratch.acoerduek_sw/cuopt_dev/.wt/gpu-presolve/gpu_presolve/to
   "$LABEL")
 MODE=${MODE:-31}
 REPS=${REPS:-30}
+CHUNK_SECONDS=${CHUNK_SECONDS:-200}
 BENCH_ARGS=${BENCH_ARGS:-}
 half=$(($(nproc) / 2))
 BUILD_JOBS=${BUILD_JOBS:-$((half < 14 ? half : 14))}
@@ -91,7 +94,7 @@ build_all() {
   if [ -f "$G/device/steps/step_bench.cpp" ]; then
     cmake -S "$G/device" -B "$BUILD/device" -G Ninja \
       -DGPRS_HOST_LIBRARY="$BUILD/release/libgprs_host.a" > "$BUILD/device.configure.log" 2>&1 &&
-      cmake --build "$BUILD/device" -j "$BUILD_JOBS" --target step_bench \
+      cmake --build "$BUILD/device" -j "$BUILD_JOBS" --target step_bench step_special \
         > "$BUILD/device.build.log" 2>&1 || {
       say "build: device FAILED, see $BUILD/device.build.log"
       return 1
@@ -119,6 +122,15 @@ dump_one() {
     say "dump $name: done before"
     return 0
   fi
+  if [ "$name" = special ]; then
+    # The model of the special cases (step_special.cpp): every step gets a file.
+    rm -f "$STEPS/$name".*.step "$STEPS/$name.steps.csv"
+    "$BUILD/device/step_special" "$STEPS" "$MODE" special > "$OUT/special.model.txt" || return 1
+    cp "$STEPS/$name.steps.csv" "$OUT/$name.steps.csv"
+    touch "$STEPS/$name.done"
+    say "dump $name: $(ls "$STEPS/$name".*.step 2> /dev/null | wc -l) files"
+    return 0
+  fi
   dump=$(dump_of "$name") || {
     say "dump $name: no dump file"
     return 1
@@ -144,23 +156,39 @@ dump_one() {
     "$(du -shc "$STEPS/$name".*.step 2> /dev/null | tail -1 | cut -f1)"
 }
 
-bench_one() {
-  local name=$1 step base
+# The step files of one instance that have no result yet.
+pending_of() {
+  local name=$1 step
   for step in "$STEPS/$name".*.step; do
     [ -f "$step" ] || continue
-    base=$(basename "$step" .step)
-    if [ -f "$OUT/$base.done" ]; then
-      say "bench $base: done before"
-      continue
-    fi
-    say "bench $base: start, $(node)"
-    # shellcheck disable=SC2086
-    "${LOCK[@]}" "$BUILD/device/step_bench" "$step" --reps "$REPS" --json "$OUT/$base.json" \
-      $BENCH_ARGS > "$OUT/$base.log" 2>&1
-    code=$?
-    say "bench $base: end, exit $code"
-    echo "$code" > "$OUT/$base.exit"
-    [ "$code" -le 1 ] && touch "$OUT/$base.done"
+    [ -f "$OUT/$(basename "$step" .step).done" ] || echo "$step"
+  done
+}
+
+# Under the lock: step files of the given instances until the budget of seconds is used. One
+# locked command stays short, and the lock is asked for once per chunk, not once per file.
+bench_chunk() {
+  local begin=$SECONDS name step base code
+  for name in "$@"; do
+    for step in $(pending_of "$name"); do
+      base=$(basename "$step" .step)
+      say "bench $base: start, $(node)"
+      # shellcheck disable=SC2086
+      "$BUILD/device/step_bench" "$step" --reps "$REPS" --json "$OUT/$base.json" $BENCH_ARGS \
+        > "$OUT/$base.log" 2>&1
+      code=$?
+      say "bench $base: end, exit $code, $(tail -1 "$OUT/$base.log")"
+      echo "$code" > "$OUT/$base.exit"
+      touch "$OUT/$base.done"
+      if ((SECONDS - begin > CHUNK_SECONDS)); then return 0; fi
+    done
+  done
+}
+
+bench_one() {
+  local name=$1
+  while [ -n "$(pending_of "$name")" ]; do
+    "${LOCK[@]}" bash "$0" bench_chunk "$name"
     sleep 20
   done
 }
@@ -181,6 +209,10 @@ case $command in
   build_locked)
     build_all
     ;;
+  bench_chunk)
+    shift
+    bench_chunk "$@"
+    ;;
   dump)
     for name in $(instances_of "$set_name"); do
       dump_one "$name" "$(kind_of "$set_name")"
@@ -188,14 +220,23 @@ case $command in
     say "dump $set_name: end"
     ;;
   bench)
-    for name in $(instances_of "$set_name"); do
-      bench_one "$name"
+    # Chunks over the whole set: a chunk goes on with the next instance.
+    names=$(instances_of "$set_name")
+    while true; do
+      left=""
+      for name in $names; do
+        [ -n "$(pending_of "$name")" ] && left="$left $name"
+      done
+      [ -n "$left" ] || break
+      # shellcheck disable=SC2086
+      "${LOCK[@]}" bash "$0" bench_chunk $left
+      sleep 20
     done
     say "bench $set_name: end"
     ;;
   all)
     for name in $(instances_of "$set_name"); do
-      if ls "$OUT/$name".*.done > /dev/null 2>&1 && [ -f "$OUT/$name.all.done" ]; then
+      if [ -f "$OUT/$name.all.done" ]; then
         say "all $name: done before"
         continue
       fi

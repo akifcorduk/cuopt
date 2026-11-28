@@ -171,18 +171,18 @@ __global__ void thread_kernel(F f, int64_t n)
 struct mask_pred_t {
   const uint32_t* mask;
   uint32_t bits;
-  __device__ bool operator()(int32_t row) const { return (mask[row] & bits) != 0; }
+  __host__ __device__ bool operator()(int32_t row) const { return (mask[row] & bits) != 0; }
 };
 
 struct touch_pred_t {
   const int32_t* touch;
   int32_t step;
-  __device__ bool operator()(int32_t col) const { return touch[col] == step; }
+  __host__ __device__ bool operator()(int32_t col) const { return touch[col] == step; }
 };
 
 struct twice_used_t {
   const int32_t* used;
-  __device__ int64_t operator()(int32_t row) const { return 2 * (int64_t)used[row]; }
+  __host__ __device__ int64_t operator()(int32_t row) const { return 2 * (int64_t)used[row]; }
 };
 
 __global__ void mock_kernel(int* cell, int value)
@@ -213,7 +213,7 @@ T* device_alloc(size_t n)
 }
 
 struct array_t {
-  const char* name;
+  const char* label;
   void* live;      // the array of the state
   void* pristine;  // the copy that a repetition starts from (not for the stores)
   size_t bytes;
@@ -491,7 +491,7 @@ device_run_t* device_create(const image_t& im, double& seconds_upload)
 #define X(type, name, path, kind)                                                 \
   {                                                                               \
     array_t a;                                                                    \
-    a.name     = #name;                                                           \
+    a.label    = #name;                                                           \
     a.bytes    = im.name.size() * sizeof(type);                                   \
     a.kind     = kind;                                                            \
     a.live     = device_alloc<type>(im.name.size());                              \

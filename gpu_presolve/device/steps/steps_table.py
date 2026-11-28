@@ -1,0 +1,796 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+"""Tables of the device steps (Stage 1 GPU plan, milestone M0, AM-33 (a)).
+
+Reads the JSON files that step_bench wrote for the step files of one node
+and prints: the bit comparison per form; one line per step with the host
+and device times; the fixed cost of a step per form and size class (steps
+with little work); the cost per listed entry on the host and on the device
+(steps with much work) and the break-even work; which form of a propagation
+step is the fastest against the integer comparison of rule H6; the parts of
+a step; the fold; the hand-over per size class; the fixed-cost mocks.
+
+Seconds are the smallest of the repetitions of a step unless a column says
+median. All seconds of one table are of the node named in its files.
+
+    steps_table.py <dir with *.json> [--csv <file>] [--small 2000] [--large 100000]
+"""
+
+import argparse
+import glob
+import json
+import os
+import statistics
+
+CLASSES = [
+    (0, 5e4, "below 5e4"),
+    (5e4, 1e5, "5e4 to 1e5"),
+    (1e5, 2e5, "1e5 to 2e5"),
+    (2e5, 1e6, "2e5 to 1e6"),
+    (1e6, 1e7, "1e6 to 1e7"),
+    (1e7, 1e30, "from 1e7"),
+]
+PROP_FORMS = ["prop_cols", "prop_sweep", "prop_rows"]
+ROWS_FORMS = ["rows_cols", "rows_sweep"]
+
+
+def size_class(slots):
+    """Name of the size class of an instance with that many nonzeros."""
+    for low, high, name in CLASSES:
+        if low <= slots < high:
+            return name
+    return "?"
+
+
+def us(seconds):
+    """Seconds as microseconds with one decimal."""
+    return "%.1f" % (1e6 * seconds)
+
+
+def med(values):
+    """Median, or nan for no values."""
+    return statistics.median(values) if values else float("nan")
+
+
+def load(directory):
+    """All step results of a directory, sorted by size and step."""
+    steps = []
+    for path in sorted(glob.glob(os.path.join(directory, "*.json"))):
+        try:
+            with open(path) as f:
+                d = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if "forms" not in d:
+            continue
+        d["file"] = os.path.basename(path)[: -len(".json")]
+        d["dev"] = {
+            f["form"]: f for f in d["forms"] if f["executor"] == "device"
+        }
+        steps.append(d)
+    steps.sort(
+        key=lambda d: (
+            d["slots"],
+            d["instance"],
+            d["family"],
+            d["call"],
+            d["step"],
+        )
+    )
+    return steps
+
+
+def step_seconds(form):
+    """Smallest and median seconds of the device step of a form."""
+    s = form.get("seconds")
+    if not s:
+        return None, None
+    return s["step"]["smallest"], s["step"]["median"]
+
+
+def table_equality(steps):
+    """Bit comparison per form."""
+    print(
+        "A. Bit comparison of the device step with the host step (arrays and values per step file)"
+    )
+    print(
+        "%-11s %6s %10s %10s %8s %s"
+        % (
+            "form",
+            "steps",
+            "compared",
+            "differing",
+            "refresh",
+            "steps with a difference",
+        )
+    )
+    for form in ROWS_FORMS + PROP_FORMS:
+        n = compared = differing = refresh = 0
+        bad = []
+        for d in steps:
+            f = d["dev"].get(form)
+            if not f:
+                continue
+            n += 1
+            compared += f["compared"]
+            differing += f["differing"]
+            refresh += f["status"]["refresh"] > 0
+            if f["differing"]:
+                names = [c["name"] for c in f["checks"] if c.get("differ")]
+                bad.append("%s (%s)" % (d["file"], "; ".join(names[:3])))
+        print(
+            "%-11s %6d %10d %10d %8d %s"
+            % (form, n, compared, differing, refresh, ", ".join(bad[:6]))
+        )
+    replay = sum(d["replay_differs"] for d in steps)
+    dead = 0
+    for d in steps:
+        for f in d["dev"].values():
+            for c in f["checks"]:
+                if c["name"].startswith(
+                    "row list masks that differ on dead rows"
+                ):
+                    dead = max(dead, c["value"])
+    print(
+        "replay of the host step against its step file: %d values differ over %d files"
+        % (replay, len(steps))
+    )
+    print(
+        "largest number of dead rows whose list mask differs from the host's in one step: %d"
+        % dead
+    )
+    nodes = sorted(
+        {"%s (%s)" % (d["host"], d["device"].split(",")[0]) for d in steps}
+    )
+    loads = [float(d["load"].split()[0]) for d in steps if d["load"]]
+    print(
+        "node: %s; load during the runs %.1f to %.1f"
+        % ("; ".join(nodes), min(loads), max(loads))
+    )
+    print()
+
+
+def table_steps(steps, csv_path):
+    """One line per step."""
+    header = (
+        "instance,family,call,step,nonzeros,class,rows,cols,listed,live,entries,touched_entries,"
+        "candidates,findings,marked_rows,host_us,host_median_us,host_call_us,"
+        + ",".join(
+            "%s_us,%s_median_us" % (f, f) for f in ROWS_FORMS + PROP_FORMS
+        )
+        + ",fold_us,launches,differing"
+    )
+    lines = [header]
+    print(
+        "B. Steps (microseconds, smallest of the repetitions; host = FIND + APPLY of the batch prototype)"
+    )
+    print(
+        "%-28s %-4s %9s %9s %10s %8s %9s | %9s %9s %9s %9s %9s | %8s"
+        % (
+            "step",
+            "fam",
+            "nonzeros",
+            "listed",
+            "entries",
+            "findings",
+            "host",
+            "cols",
+            "sweep",
+            "rows",
+            "r_cols",
+            "r_sweep",
+            "fold",
+        )
+    )
+    for d in steps:
+        dev = d["dev"]
+        any_form = next(iter(dev.values())) if dev else None
+        st = any_form["status"] if any_form else {}
+        cols = dev.get("prop_cols") or dev.get("rows_cols")
+        touched = cols["status"]["touched_entries"] if cols else 0
+        marked = sum(st.get("dirty_class", []))
+        host = d["host_seconds"]["find_apply"]
+        cells = []
+        csv_cells = []
+        for form in ROWS_FORMS + PROP_FORMS:
+            s, m = step_seconds(dev[form]) if form in dev else (None, None)
+            cells.append(us(s) if s is not None else "-")
+            csv_cells += [
+                "%.3f" % (1e6 * s) if s is not None else "",
+                "%.3f" % (1e6 * m) if m is not None else "",
+            ]
+        fold = min(
+            [
+                f["seconds"]["fold"]["smallest"]
+                for f in dev.values()
+                if f.get("seconds")
+            ]
+            or [float("nan")]
+        )
+        launches = "/".join(
+            str(f["seconds"]["launches"])
+            for f in dev.values()
+            if f.get("seconds")
+        )
+        differing = sum(f["differing"] for f in dev.values())
+        name = "%s.%s.c%d.s%d" % (
+            d["instance"][:16],
+            d["family"],
+            d["call"],
+            d["step"],
+        )
+        print(
+            "%-28s %-4s %9d %9d %10d %8d %9s | %9s %9s %9s %9s %9s | %8s"
+            % (
+                name,
+                d["family"],
+                d["slots"],
+                d["listed"],
+                d["listed_entries"],
+                d["host_result"]["findings"],
+                us(host["smallest"]),
+                cells[2],
+                cells[3],
+                cells[4],
+                cells[0],
+                cells[1],
+                us(fold),
+            )
+        )
+        lines.append(
+            ",".join(
+                [
+                    d["instance"],
+                    d["family"],
+                    str(d["call"]),
+                    str(d["step"]),
+                    str(d["slots"]),
+                    size_class(d["slots"]),
+                    str(d["nrows"]),
+                    str(d["ncols"]),
+                    str(d["listed"]),
+                    str(d["listed_live"]),
+                    str(d["listed_entries"]),
+                    str(touched),
+                    str(st.get("candidates", 0)),
+                    str(d["host_result"]["findings"]),
+                    str(marked),
+                    "%.3f" % (1e6 * host["smallest"]),
+                    "%.3f" % (1e6 * host["median"]),
+                    "%.3f" % (1e6 * d["host_seconds"]["call"]["smallest"]),
+                ]
+                + csv_cells
+                + ["%.3f" % (1e6 * fold), launches, str(differing)]
+            )
+        )
+    print()
+    if csv_path:
+        with open(csv_path, "w") as f:
+            f.write("\n".join(lines) + "\n")
+
+
+def table_fixed(steps, small):
+    """Fixed cost: steps with little work, per form and size class."""
+    print(
+        "C. Fixed cost of a device step: steps with at most %d listed entries (microseconds)"
+        % small
+    )
+    print(
+        "%-11s %-12s %5s %9s %9s %9s %9s | %9s %9s"
+        % (
+            "form",
+            "class",
+            "steps",
+            "smallest",
+            "median",
+            "largest",
+            "med.of.med",
+            "host.med",
+            "fold.med",
+        )
+    )
+    for form in ROWS_FORMS + PROP_FORMS:
+        for _, _, name in CLASSES:
+            rows = [
+                d
+                for d in steps
+                if size_class(d["slots"]) == name
+                and form in d["dev"]
+                and d["listed_entries"] <= small
+                and d["dev"][form].get("seconds")
+            ]
+            if not rows:
+                continue
+            t = [step_seconds(d["dev"][form])[0] for d in rows]
+            tm = [step_seconds(d["dev"][form])[1] for d in rows]
+            host = [d["host_seconds"]["find_apply"]["smallest"] for d in rows]
+            fold = [
+                d["dev"][form]["seconds"]["fold"]["smallest"] for d in rows
+            ]
+            print(
+                "%-11s %-12s %5d %9s %9s %9s %9s | %9s %9s"
+                % (
+                    form,
+                    name,
+                    len(rows),
+                    us(min(t)),
+                    us(med(t)),
+                    us(max(t)),
+                    us(med(tm)),
+                    us(med(host)),
+                    us(med(fold)),
+                )
+            )
+    print()
+
+
+def table_unit(steps, large):
+    """Cost per listed entry: steps with much work."""
+    print(
+        "D. Cost per listed entry: steps with at least %d listed entries (nanoseconds per entry)"
+        % large
+    )
+    print(
+        "%-11s %-12s %5s | %9s %9s %9s | %9s %9s %9s | %9s"
+        % (
+            "form",
+            "class",
+            "steps",
+            "dev.min",
+            "dev.med",
+            "dev.max",
+            "host.min",
+            "host.med",
+            "host.max",
+            "host/dev",
+        )
+    )
+    out = {}
+    for form in ROWS_FORMS + PROP_FORMS:
+        for _, _, name in CLASSES:
+            rows = [
+                d
+                for d in steps
+                if size_class(d["slots"]) == name
+                and form in d["dev"]
+                and d["listed_entries"] >= large
+                and d["dev"][form].get("seconds")
+            ]
+            if not rows:
+                continue
+            dev = [
+                1e9 * step_seconds(d["dev"][form])[0] / d["listed_entries"]
+                for d in rows
+            ]
+            host = [
+                1e9
+                * d["host_seconds"]["find_apply"]["smallest"]
+                / d["listed_entries"]
+                for d in rows
+            ]
+            ratio = [h / v for h, v in zip(host, dev)]
+            out[(form, name)] = (med(dev), med(host))
+            print(
+                "%-11s %-12s %5d | %9.3f %9.3f %9.3f | %9.3f %9.3f %9.3f | %9.1f"
+                % (
+                    form,
+                    name,
+                    len(rows),
+                    min(dev),
+                    med(dev),
+                    max(dev),
+                    min(host),
+                    med(host),
+                    max(host),
+                    med(ratio),
+                )
+            )
+    print()
+    return out
+
+
+def fit(points):
+    """Least squares t = a + b * w over (w, t)."""
+    n = len(points)
+    if n < 2:
+        return None
+    sw = sum(w for w, _ in points)
+    st = sum(t for _, t in points)
+    sww = sum(w * w for w, _ in points)
+    swt = sum(w * t for w, t in points)
+    den = n * sww - sw * sw
+    if den == 0:
+        return None
+    b = (n * swt - sw * st) / den
+    a = (st - b * sw) / n
+    return a, b
+
+
+def table_break_even(steps):
+    """Per form and class: fixed cost, slope, host slope, break-even entries."""
+    print(
+        "E. Fixed cost and cost per entry by a line through the steps of a class, and the break-even work"
+    )
+    print(
+        "   device: t = a + b * entries (a: median of the steps with at most 2,000 entries; b: least squares"
+    )
+    print(
+        "   through the others); host: h = median of host seconds per entry of the steps from 2,000 entries"
+    )
+    print(
+        "%-11s %-12s %5s %10s %12s %12s %14s"
+        % (
+            "form",
+            "class",
+            "steps",
+            "a (us)",
+            "b (ns/entry)",
+            "h (ns/entry)",
+            "break-even",
+        )
+    )
+    for form in ROWS_FORMS + PROP_FORMS:
+        for _, _, name in CLASSES:
+            rows = [
+                d
+                for d in steps
+                if size_class(d["slots"]) == name
+                and form in d["dev"]
+                and d["dev"][form].get("seconds")
+            ]
+            if len(rows) < 2:
+                continue
+            small = [
+                step_seconds(d["dev"][form])[0]
+                for d in rows
+                if d["listed_entries"] <= 2000
+            ]
+            big = [d for d in rows if d["listed_entries"] > 2000]
+            a = med(small) if small else None
+            b = None
+            if a is not None and big:
+                num = sum(
+                    (step_seconds(d["dev"][form])[0] - a) * d["listed_entries"]
+                    for d in big
+                )
+                den = sum(d["listed_entries"] ** 2 for d in big)
+                b = num / den
+            elif len(big) >= 2:
+                line = fit(
+                    [
+                        (d["listed_entries"], step_seconds(d["dev"][form])[0])
+                        for d in big
+                    ]
+                )
+                if line:
+                    a, b = line
+            host = [
+                d["host_seconds"]["find_apply"]["smallest"]
+                / d["listed_entries"]
+                for d in big
+            ]
+            h = med(host) if host else None
+            even = "-"
+            if a is not None and b is not None and h is not None:
+                even = "%.0f" % (a / (h - b)) if h > b else "never"
+            print(
+                "%-11s %-12s %5d %10s %12s %12s %14s"
+                % (
+                    form,
+                    name,
+                    len(rows),
+                    us(a) if a is not None else "-",
+                    "%.3f" % (1e9 * b) if b is not None else "-",
+                    "%.3f" % (1e9 * h) if h is not None else "-",
+                    even,
+                )
+            )
+    print()
+
+
+def table_h6(steps):
+    """Which propagation form is the fastest, against the integer comparison of H6."""
+    print(
+        "F. Form of a propagation step (rule H6): the fastest form against the entries of the columns"
+    )
+    print(
+        "   that the listed rows reach (touched) over the entries of the listed rows (listed)"
+    )
+    print(
+        "%-28s %10s %10s %8s %9s %9s %9s  %s"
+        % (
+            "step",
+            "listed",
+            "touched",
+            "t/l",
+            "cols",
+            "sweep",
+            "rows",
+            "fastest",
+        )
+    )
+    wins = {}
+    points = []
+    for d in steps:
+        if d["family"] != "prop":
+            continue
+        dev = d["dev"]
+        if not all(f in dev and dev[f].get("seconds") for f in PROP_FORMS):
+            continue
+        t = {f: step_seconds(dev[f])[0] for f in PROP_FORMS}
+        best = min(t, key=t.get)
+        listed = d["listed_entries"]
+        touched = dev["prop_cols"]["status"]["touched_entries"]
+        ratio = touched / listed if listed else float("inf")
+        wins[best] = wins.get(best, 0) + 1
+        points.append(
+            (
+                ratio,
+                t["prop_rows"] < t["prop_cols"],
+                listed,
+                touched,
+                d["slots"],
+            )
+        )
+        name = "%s.c%d.s%d" % (d["instance"][:18], d["call"], d["step"])
+        print(
+            "%-28s %10d %10d %8.2f %9s %9s %9s  %s"
+            % (
+                name,
+                listed,
+                touched,
+                ratio,
+                us(t["prop_cols"]),
+                us(t["prop_sweep"]),
+                us(t["prop_rows"]),
+                best,
+            )
+        )
+    print(
+        "fastest form, steps: %s"
+        % ", ".join("%s %d" % kv for kv in sorted(wins.items()))
+    )
+    # The factor k of the rule 'row-driven when touched > k * listed' with the fewest wrong steps.
+    best_k, best_wrong = None, None
+    for k in sorted({p[0] for p in points} | {0.5, 1, 2, 4, 8, 16, 32, 64}):
+        wrong = sum((p[0] > k) != p[1] for p in points)
+        if best_wrong is None or wrong < best_wrong:
+            best_k, best_wrong = k, wrong
+    if points:
+        print(
+            "rows faster than cols on %d of %d steps; the rule 'row-driven when touched > k * listed' "
+            "is wrong on the fewest steps (%d) for k = %.2f"
+            % (sum(p[1] for p in points), len(points), best_wrong, best_k)
+        )
+    print()
+
+
+def table_parts(steps):
+    """Parts of a step, mean of the profile repetitions, median over steps, by class."""
+    print(
+        "G. Parts of a device step (microseconds; repetitions that wait for the device after each part;"
+    )
+    print(
+        "   median over the steps of a class) and the number of launches and read-backs"
+    )
+    names = ["reset", "select", "find", "sort", "apply", "readback", "fold"]
+    print(
+        "%-11s %-12s %5s " % ("form", "class", "steps")
+        + " ".join("%9s" % n for n in names)
+        + "  launches read-backs"
+    )
+    for form in ROWS_FORMS + PROP_FORMS:
+        for _, _, name in CLASSES:
+            rows = [
+                d
+                for d in steps
+                if size_class(d["slots"]) == name
+                and form in d["dev"]
+                and d["dev"][form].get("seconds")
+                and d["dev"][form]["seconds"]["profile_reps"] > 0
+            ]
+            if not rows:
+                continue
+            cells = [
+                us(med([d["dev"][form]["seconds"]["parts"][n] for d in rows]))
+                for n in names
+            ]
+            launches = sorted(
+                {d["dev"][form]["seconds"]["launches"] for d in rows}
+            )
+            reads = sorted(
+                {d["dev"][form]["seconds"]["readbacks"] for d in rows}
+            )
+            print(
+                "%-11s %-12s %5d " % (form, name, len(rows))
+                + " ".join("%9s" % c for c in cells)
+                + "  %s %s"
+                % (
+                    "-".join(map(str, (launches[0], launches[-1]))),
+                    "-".join(map(str, (reads[0], reads[-1]))),
+                )
+            )
+    print()
+
+
+def table_fold(steps):
+    """The fold after a step."""
+    print(
+        "H. Fold of the marked rows after a step (device; microseconds; per class of the instance)"
+    )
+    print(
+        "%-12s %5s %12s %12s %12s %14s"
+        % (
+            "class",
+            "steps",
+            "rows.median",
+            "us.smallest",
+            "us.median",
+            "ns/entry (big)",
+        )
+    )
+    for _, _, name in CLASSES:
+        rows = []
+        for d in steps:
+            if size_class(d["slots"]) != name:
+                continue
+            for f in d["dev"].values():
+                if not f.get("seconds"):
+                    continue
+                marked = sum(f["status"]["dirty_class"])
+                entries = 0
+                for c in f["checks"]:
+                    if c["name"].startswith(
+                        "fold: entries of the marked rows"
+                    ):
+                        entries = c["value"]
+                rows.append(
+                    (marked, entries, f["seconds"]["fold"]["smallest"])
+                )
+                break
+        if not rows:
+            continue
+        t = [r[2] for r in rows]
+        big = [1e9 * r[2] / r[1] for r in rows if r[1] >= 100000]
+        print(
+            "%-12s %5d %12d %12s %12s %14s"
+            % (
+                name,
+                len(rows),
+                med([r[0] for r in rows]),
+                us(min(t)),
+                us(med(t)),
+                "%.3f" % med(big) if big else "-",
+            )
+        )
+    print()
+
+
+def table_handover(steps):
+    """Hand-over of the whole state per size class."""
+    rows = [d for d in steps if "handover" in d]
+    if not rows:
+        return
+    print(
+        "I. Hand-over of the whole state (stores and row and column arrays; milliseconds, smallest)"
+    )
+    print(
+        "%-12s %-22s %9s | %9s %9s | %9s %9s | %11s %11s | %7s"
+        % (
+            "class",
+            "instance",
+            "MiB",
+            "down.page",
+            "up.page",
+            "down.pin",
+            "up.pin",
+            "down.page+",
+            "down.pin+",
+            "GB/s",
+        )
+    )
+    seen = set()
+    for d in rows:
+        if d["instance"] in seen:
+            continue
+        seen.add(d["instance"])
+        h = d["handover"]
+        rate = (
+            h["bytes"] / h["down_pageable"][0] / 1e9
+            if h["down_pageable"][0] > 0
+            else 0
+        )
+        print(
+            "%-12s %-22s %9.1f | %9.3f %9.3f | %9.3f %9.3f | %11.3f %11.3f | %7.1f"
+            % (
+                size_class(d["slots"]),
+                d["instance"][:22],
+                h["bytes"] / 1048576.0,
+                1e3 * h["down_pageable"][0],
+                1e3 * h["up_pageable"][0],
+                1e3 * h["down_pinned"][0],
+                1e3 * h["up_pinned"][0],
+                1e3 * h["down_pageable_create"][0],
+                1e3 * h["down_pinned_create"][0],
+                rate,
+            )
+        )
+    print(
+        "   down: device to host; up: host to device; +: the host memory is created inside the time"
+    )
+    print(
+        "   (pageable: malloc and first touch; pinned: cudaHostAlloc); GB/s: down into pageable memory"
+    )
+    print()
+
+
+def table_mocks(steps):
+    """Fixed costs of the device."""
+    rows = [d["mocks"] for d in steps if "mocks" in d]
+    if not rows:
+        return
+    print(
+        "J. Fixed costs of the device (microseconds; median over %d runs of the smallest, and of the median)"
+        % len(rows)
+    )
+    keys = [
+        ("launch_sync", "one empty kernel and a wait"),
+        ("launch_readback", "one empty kernel and a read-back of the record"),
+        (
+            "step_launches",
+            "%d empty kernels and one read-back" % rows[0]["kernels"],
+        ),
+        ("step_graph", "the same as one launch of a CUDA graph"),
+        ("step_graph_params", "the graph with new parameters for every node"),
+        ("graph_instantiate", "building and instantiating the graph"),
+        (
+            "persistent_round_trip",
+            "a command to a resident kernel and its answer",
+        ),
+    ]
+    for key, text in keys:
+        vals = [
+            m[key]
+            for m in rows
+            if key != "persistent_round_trip" or m["persistent_ok"]
+        ]
+        if not vals:
+            print("%-52s not run" % text)
+            continue
+        print(
+            "%-52s %9s %9s"
+            % (
+                text,
+                us(med([v[0] for v in vals])),
+                us(med([v[1] for v in vals])),
+            )
+        )
+    print()
+
+
+def main():
+    """Print the tables."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory")
+    parser.add_argument("--csv")
+    parser.add_argument("--small", type=int, default=2000)
+    parser.add_argument("--large", type=int, default=100000)
+    args = parser.parse_args()
+    steps = load(args.directory)
+    if not steps:
+        print("no step results in %s" % args.directory)
+        return
+    table_equality(steps)
+    table_steps(steps, args.csv)
+    table_fixed(steps, args.small)
+    table_unit(steps, args.large)
+    table_break_even(steps)
+    table_h6(steps)
+    table_parts(steps)
+    table_fold(steps)
+    table_handover(steps)
+    table_mocks(steps)
+
+
+if __name__ == "__main__":
+    main()
