@@ -1426,8 +1426,8 @@ struct reference_t {
           // Two rows of unequal size are merged only where the kept row stays as it is. The
           // pair is left for good when the kept row lacks the side, and to the fixed terms of
           // the two rows otherwise.
-          if ((low > lower[kept] || high < upper[kept]) && my_size != their_size &&
-              !unequal_sides) {
+          if ((low > lower[kept] || high < upper[kept]) && !unequal_sides &&
+              std::fabs(std::fabs(ratio) - 1.) > tolerances_t().zero) {
             bool lacks = (low > lower[kept] && lower[kept] == -inf) ||
                          (high < upper[kept] && upper[kept] == inf);
             if (!lacks && (kept_view.fixed != 0. || gone_view.fixed != 0.)) { call.limited = true; }
@@ -3360,6 +3360,15 @@ GPRS_TEST(parallel_unequal_rows_leave_the_kept_row_as_it_is)
         GPRS_CHECK_EQ(f.st.row_upper[1], equation ? from : inf);
       }
     }
+  }
+  {
+    // Sizes that agree within tol.zero are one size: the larger row takes the side.
+    const double next = 1. + 0x1p-52;
+    model_t m = make_model({{1., 1.}, {next, next}}, {-inf, -inf}, {2., 6.}, {0., 0.}, {9., 9.});
+    fixture_t f(m, false);
+    GPRS_CHECK_EQ(f.run().findings, 1);
+    GPRS_CHECK(alive_rows(f.st) == (list_t{1}));
+    GPRS_CHECK_EQ(f.st.row_upper[1], 2. * next);
   }
   {
     // Rows of one size take sides as before: the copy with the smaller index stays.

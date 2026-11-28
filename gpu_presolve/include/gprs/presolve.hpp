@@ -194,8 +194,9 @@ struct options_t {
   double parallel_side_share = 0.1;
 
   // A kept row takes a side from a removed row of another size, or is closed onto its own side
-  // for it (rules.hpp (e)). Off: two parallel rows of unequal size are merged only where the
-  // kept row stays as it is, the removed row being implied by it. On, such a side is held to
+  // for it (rules.hpp (e)). Off: two parallel rows of unequal size, sizes that differ by more
+  // than tol.zero, are merged only where the kept row stays as it is, the removed row being
+  // implied by it. On, such a side is held to
   // the tolerance of the kept row from then on, the tolerance of the removed row times the
   // ratio of the two: a third row that crosses it within the tolerance of the removed row is
   // reported infeasible, in one order of the rows and not in another. For measurements.

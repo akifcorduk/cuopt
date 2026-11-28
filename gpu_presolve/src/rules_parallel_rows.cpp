@@ -516,7 +516,8 @@ inline bool is_zero(dd_t value) { return value.hi == 0. && value.lo == 0.; }
 // Without `unequal_sides`, two rows of unequal size are merged only where the kept row stays
 // as it is: a side that it took from the removed row, or its own side onto which it was closed
 // for that row, would be held to the tolerance of the kept row from then on, which is the
-// tolerance of the removed row times |ratio|.
+// tolerance of the removed row times |ratio|. Sizes that agree within tol.zero, as the entries
+// of two parallel rows do, are of one size.
 merge_t merge(state_t& st,
               postsolve_t& ps,
               const tolerances_t& tol,
@@ -575,7 +576,7 @@ merge_t merge(state_t& st,
     }
   }
   bool changes = new_lower != kept_lower || new_upper != kept_upper;
-  if (changes && !unequal_sides && std::fabs(kept.first) != std::fabs(removed.first)) {
+  if (changes && !unequal_sides && std::fabs(scale - 1.) > tol.zero) {
     // A side that the kept row lacks is taken whatever the values are. Any other comparison of
     // an image with a side reads the fixed terms of the two rows, which can leave a row
     // without an event of the pair.

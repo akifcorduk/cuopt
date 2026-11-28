@@ -325,16 +325,15 @@ struct doubleton_t {
 // removed in turn, into a larger row or one of its size with a smaller index, those rows are
 // off by that much plus what the new merge leaves the removed row off by, since none of them
 // is larger than it; the sum goes to the new kept row.
-// Two rows of unequal size, |r| < 1, are merged only where the kept row stays as it is: the
-// images of the removed row's sides lie at or outside its sides, or the kept row is an
-// equation that the removed row meets within its own tolerance. A side that the kept row
-// took from the removed row, or its own side onto which it was closed for that row, would be
-// held to the tolerance of the kept row from then on, which is |r| times that of the removed
-// row: a third row of the kept row's size that crosses such a side within the tolerance of
-// the removed row would be reported infeasible in one order of the rows and merged in
-// another. With opt.parallel_unequal_sides the kept row takes such sides and is closed
-// (for measurements).
-// The pair is left alone, and counts as not parallel towards the limit,
+// Two rows of unequal size, |r| < 1 - tol.zero, are merged only where the kept row stays as it is:
+// the images of the removed row's sides lie at or outside its sides, or the kept row is an equation
+// that the removed row meets within its own tolerance. A side that the kept row took from the
+// removed row, or its own side onto which it was closed for that row, would be held to the
+// tolerance of the kept row from then on, which is |r| times that of the removed row: a third row
+// of the kept row's size that crosses such a side within the tolerance of the removed row would be
+// reported infeasible in one order of the rows and merged in another. With
+// opt.parallel_unequal_sides the kept row takes such sides and is closed (for measurements). The
+// pair is left alone, and counts as not parallel towards the limit,
 // - when the kept row has fixed terms f with |f| * tol.side_error > tol.feasibility: a side of
 //   that row is stored with f in it, as one double, and would lose more than the tolerance (a
 //   column fixed at a huge bound);

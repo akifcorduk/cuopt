@@ -1039,10 +1039,9 @@ MUTANTS = {
     # accepted of the campaign profile scale_chain).
     "pq_takes_sides": (
         "rules_parallel_rows.cpp",
-        "  if (changes && !unequal_sides && "
-        "std::fabs(kept.first) != std::fabs(removed.first)) {",
-        "  if (changes && !unequal_sides && false &&\n"
-        "      std::fabs(kept.first) != std::fabs(removed.first)) {",
+        "  if (changes && !unequal_sides && std::fabs(scale - 1.) > tol.zero) {",
+        "  if (changes && !unequal_sides && false && "
+        "std::fabs(scale - 1.) > tol.zero) {",
     ),
     # ... and only a side that the kept row takes is refused: it is still
     # closed onto its own side for a smaller row
