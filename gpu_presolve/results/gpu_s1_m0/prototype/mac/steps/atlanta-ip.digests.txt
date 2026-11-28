@@ -1,0 +1,6 @@
+2add19b3d7782b2c 178 atlanta-ip.prop.c0.s0.step
+f4d69e96cb92dabf 178 atlanta-ip.prop.c1.s0.step
+8dc448828e9585b4 178 atlanta-ip.prop.c7.s0.step
+7b9be7e7426423a6 174 atlanta-ip.rows.c0.s0.step
+7c743b1f4235b9bc 174 atlanta-ip.rows.c4.s0.step
+299c479cfc1c8bac 174 atlanta-ip.rows.c7.s0.step

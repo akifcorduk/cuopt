@@ -1,0 +1,15 @@
+neos-3555904-turama.prop.c0.s0.step: neos-3555904-turama, propagation, call 0 step 0, GPRS_BATCH 7, 146493 listed rows
+replay: 178 arrays compared with replay/neos-3555904-turama.c0.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 8474.5 us, median 8514.3 us, largest 8630.3 us over 3 runs; work 1839665, findings 0
+neos-3555904-turama.prop.c4.s0.step: neos-3555904-turama, propagation, call 4 step 0, GPRS_BATCH 7, 100 listed rows
+replay: 178 arrays compared with replay/neos-3555904-turama.c4.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 480.0 us, median 503.1 us, largest 522.8 us over 3 runs; work 32067, findings 0
+neos-3555904-turama.rows.c0.s0.step: neos-3555904-turama, row rules, call 0 step 0, GPRS_BATCH 7, 146493 listed rows
+replay: 174 arrays compared with replay/neos-3555904-turama.c0.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 2202.6 us, median 2207.8 us, largest 2502.3 us over 3 runs; work 1171944, findings 13055
+neos-3555904-turama.rows.c2.s1.step: neos-3555904-turama, row rules, call 2 step 1, GPRS_BATCH 7, 8939 listed rows
+replay: 174 arrays compared with replay/neos-3555904-turama.c2.s1.replay.rows.c0.s0.step, 0 differ
+host step: smallest 295.3 us, median 299.8 us, largest 353.3 us over 3 runs; work 71460, findings 1636
+neos-3555904-turama.rows.c5.s1.step: neos-3555904-turama, row rules, call 5 step 1, GPRS_BATCH 7, 105 listed rows
+replay: 174 arrays compared with replay/neos-3555904-turama.c5.s1.replay.rows.c0.s0.step, 0 differ
+host step: smallest 17.1 us, median 19.6 us, largest 29.0 us over 3 runs; work 784, findings 24

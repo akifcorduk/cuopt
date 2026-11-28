@@ -1,0 +1,24 @@
+snp-02-004-104.prop.c0.s0.step: snp-02-004-104, propagation, call 0 step 0, GPRS_BATCH 7, 126512 listed rows
+replay: 178 arrays compared with replay/snp-02-004-104.c0.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 8130.1 us, median 9364.4 us, largest 14280.4 us over 3 runs; work 1114926, findings 4
+snp-02-004-104.prop.c2.s0.step: snp-02-004-104, propagation, call 2 step 0, GPRS_BATCH 7, 20932 listed rows
+replay: 178 arrays compared with replay/snp-02-004-104.c2.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 2890.9 us, median 2933.6 us, largest 2999.3 us over 3 runs; work 261679, findings 2
+snp-02-004-104.prop.c7.s102.step: snp-02-004-104, propagation, call 7 step 102, GPRS_BATCH 7, 123 listed rows
+replay: 178 arrays compared with replay/snp-02-004-104.c7.s102.replay.prop.c0.s0.step, 0 differ
+host step: smallest 149.8 us, median 179.9 us, largest 194.0 us over 3 runs; work 2354, findings 83
+snp-02-004-104.prop.c7.s97.step: snp-02-004-104, propagation, call 7 step 97, GPRS_BATCH 7, 987 listed rows
+replay: 178 arrays compared with replay/snp-02-004-104.c7.s97.replay.prop.c0.s0.step, 0 differ
+host step: smallest 988.3 us, median 999.4 us, largest 2091.5 us over 3 runs; work 18957, findings 1164
+snp-02-004-104.rows.c0.s0.step: snp-02-004-104, row rules, call 0 step 0, GPRS_BATCH 7, 126512 listed rows
+replay: 174 arrays compared with replay/snp-02-004-104.c0.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 5279.5 us, median 5335.7 us, largest 5686.8 us over 3 runs; work 1081534, findings 45227
+snp-02-004-104.rows.c0.s7.step: snp-02-004-104, row rules, call 0 step 7, GPRS_BATCH 7, 780 listed rows
+replay: 174 arrays compared with replay/snp-02-004-104.c0.s7.replay.rows.c0.s0.step, 0 differ
+host step: smallest 111.6 us, median 137.0 us, largest 797.3 us over 3 runs; work 3846, findings 202
+snp-02-004-104.rows.c0.s8.step: snp-02-004-104, row rules, call 0 step 8, GPRS_BATCH 7, 101 listed rows
+replay: 174 arrays compared with replay/snp-02-004-104.c0.s8.replay.rows.c0.s0.step, 0 differ
+host step: smallest 37.9 us, median 39.2 us, largest 40.2 us over 3 runs; work 0, findings 0
+snp-02-004-104.rows.c7.s0.step: snp-02-004-104, row rules, call 7 step 0, GPRS_BATCH 7, 11651 listed rows
+replay: 174 arrays compared with replay/snp-02-004-104.c7.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 303.5 us, median 313.0 us, largest 387.1 us over 3 runs; work 93208, findings 0

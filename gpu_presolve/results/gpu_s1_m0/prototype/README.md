@@ -73,9 +73,16 @@ the one of the project branch):
   four CSV files of the measurement step is reproduced but the seconds, 10 of its 19 tables are
   equal as text, and three rows of three tables are printed from both runs.
 
-## `node/` (ipp2-0047, container 94f8d6209d22, 48 CPUs, AMD EPYC 7413, GCC 14.4.0, CMake 4.4.4 with Ninja; host only, no GPU used)
+## `node/` (host only, no GPU used)
 
-Written by `tools/m0_proto_node.sh` at `369727fc9` (`node.txt` has the host and the load).
+Two machines had slot a during this work, and their seconds are kept apart. Builds, tests,
+checks and step files: ipp2-0047 (container 94f8d6209d22, 48 CPUs, AMD EPYC 7413, one H200
+with 143 GB, GCC 14.4.0, CMake 4.4.4 with Ninja), written by `tools/m0_proto_node.sh` at
+`369727fc9` (`node.txt` has the host and the load, 4.2 to 5.5). The host seconds in
+`steps/*.replay.txt` are of that machine. The timing (`time240*`): viking-cr-194 (container
+60e1dd75aaed, 28 CPUs of a shared machine, Intel Xeon Platinum 8480CL, one H200 with 143 GB),
+with the binaries that were built on ipp2-0047. Seconds of one machine are never compared
+with seconds of the other or with stored seconds of the engine or of HiGHS.
 
 - `tests.txt`: 508 tests pass in the release, assertion and trace builds.
 - `bench240_*`: as on the Mac. The position off equals the stored node run on 240 of 240;
@@ -88,9 +95,15 @@ Written by `tools/m0_proto_node.sh` at `369727fc9` (`node.txt` has the host and 
   GCC build are the same in every array. The step files stay on the scratch for the device
   task: `/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/prototype/369727fc9bd7/steps`
   (387 MB).
-- Not here: the timing of the switch-off position against the project branch's stored build
-  (`tools/m0_proto_node_time.sh`: the 240, three alternating passes, one process at a time,
-  with `GPRS_BATCH=7` as a third column). It was started on the node at 19:30 UTC and was
-  waiting for the node lock when the node dropped at about 19:35 UTC (`cuopt exec`: "unable to
-  flush session"). The driver is restartable: start it again and it writes `time240.txt` and
-  `time240_instances.txt` into the result directory of the build.
+- `time240_369727fc9.txt`, `time240_369727fc9_instances.txt` (`tools/m0_proto_node_time.sh`,
+  viking-cr-194, load average 43 on 28 CPUs, the 240, five alternating passes, one process at
+  a time, minimum per instance, summed): the stored build of the project branch 16.943 s, the
+  build of `369727fc9` with `GPRS_BATCH` unset 17.372 s (+2.5%), with `GPRS_BATCH=7` 20.886 s
+  (+23.3%). Per pass the sums are 17.23 to 17.46 s, 17.67 to 17.84 s and 21.25 to 21.38 s.
+  The switch-off position was slower in bound propagation by 20.2% (2.151 to 2.585 s) and in
+  the row rules by 1.2%; every other part is within 1.1%. Cause (read from the symbols of the
+  two object files): with the batch rounds in the same source file GCC no longer inlines
+  `candidate_of_finite_rest` into `propagate_entry` and `singleton_row` into the row loop. In
+  the position 7 the families that the prototype does not touch are slower too (dual fixing
+  0.085 to 0.234 s, the three stub families 0.009 to 0.19 to 0.27 s each): bit 4 sorts every
+  list that is taken.

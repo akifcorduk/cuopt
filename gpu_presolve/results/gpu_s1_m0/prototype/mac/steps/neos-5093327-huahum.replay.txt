@@ -1,0 +1,24 @@
+neos-5093327-huahum.prop.c0.s0.step: neos-5093327-huahum, propagation, call 0 step 0, GPRS_BATCH 7, 51840 listed rows
+replay: 178 arrays compared with replay/neos-5093327-huahum.c0.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 3042.9 us, median 3066.9 us, largest 3073.8 us over 3 runs; work 525512, findings 0
+neos-5093327-huahum.prop.c1.s0.step: neos-5093327-huahum, propagation, call 1 step 0, GPRS_BATCH 7, 12572 listed rows
+replay: 178 arrays compared with replay/neos-5093327-huahum.c1.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 532.0 us, median 569.8 us, largest 617.0 us over 3 runs; work 111836, findings 0
+neos-5093327-huahum.prop.c15.s1.step: neos-5093327-huahum, propagation, call 15 step 1, GPRS_BATCH 7, 994 listed rows
+replay: 178 arrays compared with replay/neos-5093327-huahum.c15.s1.replay.prop.c0.s0.step, 0 differ
+host step: smallest 561.2 us, median 578.0 us, largest 612.5 us over 3 runs; work 51792, findings 0
+neos-5093327-huahum.prop.c5.s0.step: neos-5093327-huahum, propagation, call 5 step 0, GPRS_BATCH 7, 80 listed rows
+replay: 178 arrays compared with replay/neos-5093327-huahum.c5.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 12.7 us, median 14.5 us, largest 18.8 us over 3 runs; work 696, findings 0
+neos-5093327-huahum.rows.c0.s0.step: neos-5093327-huahum, row rules, call 0 step 0, GPRS_BATCH 7, 51840 listed rows
+replay: 174 arrays compared with replay/neos-5093327-huahum.c0.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 636.8 us, median 638.8 us, largest 643.3 us over 3 runs; work 414720, findings 0
+neos-5093327-huahum.rows.c1.s0.step: neos-5093327-huahum, row rules, call 1 step 0, GPRS_BATCH 7, 12572 listed rows
+replay: 174 arrays compared with replay/neos-5093327-huahum.c1.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 184.2 us, median 190.3 us, largest 208.5 us over 3 runs; work 100576, findings 708
+neos-5093327-huahum.rows.c2.s0.step: neos-5093327-huahum, row rules, call 2 step 0, GPRS_BATCH 7, 784 listed rows
+replay: 174 arrays compared with replay/neos-5093327-huahum.c2.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 16.8 us, median 17.2 us, largest 20.1 us over 3 runs; work 6272, findings 0
+neos-5093327-huahum.rows.c5.s0.step: neos-5093327-huahum, row rules, call 5 step 0, GPRS_BATCH 7, 80 listed rows
+replay: 174 arrays compared with replay/neos-5093327-huahum.c5.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 9.5 us, median 9.5 us, largest 12.4 us over 3 runs; work 640, findings 0

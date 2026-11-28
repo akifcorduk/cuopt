@@ -1,0 +1,8 @@
+3ff8f13f34e7df16 178 snp-02-004-104.prop.c0.s0.step
+db2660adea87f43b 178 snp-02-004-104.prop.c2.s0.step
+aace98cc2e50e6da 178 snp-02-004-104.prop.c7.s102.step
+4cff3763e738159f 178 snp-02-004-104.prop.c7.s97.step
+c1e7d856e99ac39e 174 snp-02-004-104.rows.c0.s0.step
+02ed6ac20a52418f 174 snp-02-004-104.rows.c0.s7.step
+b6d212a34f4ce9fe 174 snp-02-004-104.rows.c0.s8.step
+144a8d72af83f997 174 snp-02-004-104.rows.c7.s0.step
