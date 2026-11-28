@@ -400,7 +400,7 @@ def table_unit(steps, large):
 
 
 def table_break_even(steps):
-    """Per form and class: fixed cost, slope, host slope, break-even work."""
+    """Per form and class: fixed cost, cost per unit, host cost per unit, break-even work."""
     print(
         "E. Fixed cost, cost per work unit and break-even work, per family form and size class"
     )
@@ -408,20 +408,21 @@ def table_break_even(steps):
         "   device: t = a + b * work; a = median of the steps of the class with at most 2,000 units"
     )
     print(
-        "   (of all classes when the class has none, marked *), b = least squares through the other"
+        "   (of all classes when the class has none, marked *); b = median over the steps above"
     )
     print(
-        "   steps with a fixed; host: h = median of host seconds per unit of the steps above 2,000 units;"
+        "   20,000 units of (t - a) / work, b.max the largest; host: h = median of host seconds per"
     )
-    print("   break-even work = a / (h - b)")
+    print("   unit of the same steps; break-even work = a / (h - b)")
     print(
-        "%-14s %-12s %5s %10s %12s %12s %14s"
+        "%-14s %-12s %5s %10s %12s %12s %12s %14s"
         % (
             "form",
             "class",
             "steps",
             "a (us)",
             "b (ns/unit)",
+            "b.max",
             "h (ns/unit)",
             "break-even",
         )
@@ -449,7 +450,7 @@ def table_break_even(steps):
                 for d in rows
                 if work(d) <= 2000
             ]
-            big = [d for d in rows if work(d) > 2000]
+            big = [d for d in rows if work(d) > 20000]
             mark = ""
             if small:
                 a = med(small)
@@ -458,14 +459,14 @@ def table_break_even(steps):
                 mark = "*"
             else:
                 a = None
-            b = None
+            b = b_max = None
             if a is not None and big:
-                num = sum(
-                    (step_seconds(d["dev"][form])[0] - a) * work(d)
+                slopes = [
+                    (step_seconds(d["dev"][form])[0] - a) / work(d)
                     for d in big
-                )
-                den = sum(work(d) ** 2 for d in big)
-                b = num / den
+                ]
+                b = med(slopes)
+                b_max = max(slopes)
             host = [
                 d["host_seconds"]["find_apply"]["smallest"] / work(d)
                 for d in big
@@ -475,13 +476,14 @@ def table_break_even(steps):
             if a is not None and b is not None and h is not None:
                 even = "%.0f" % (a / (h - b)) if h > b else "never"
             print(
-                "%-14s %-12s %5d %10s %12s %12s %14s"
+                "%-14s %-12s %5d %10s %12s %12s %12s %14s"
                 % (
                     form,
                     name,
                     len(rows),
                     (us(a) + mark) if a is not None else "-",
                     "%.3f" % (1e9 * b) if b is not None else "-",
+                    "%.3f" % (1e9 * b_max) if b_max is not None else "-",
                     "%.3f" % (1e9 * h) if h is not None else "-",
                     even,
                 )
@@ -769,26 +771,57 @@ def table_mocks(steps):
     print()
 
 
+def reduce_results(directory, out):
+    """Write the result files without the checks that agree.
+
+    Of every compared array a full file names its length; the reduced file keeps the
+    number of compared arrays, the arrays that differ and the notes.
+    """
+    os.makedirs(out, exist_ok=True)
+    for path in sorted(glob.glob(os.path.join(directory, "*.json"))):
+        try:
+            with open(path) as f:
+                d = json.load(f)
+        except (OSError, ValueError):
+            continue
+        for form in d.get("forms", []):
+            form["checks"] = [
+                c for c in form["checks"] if "value" in c or c.get("differ")
+            ]
+        with open(os.path.join(out, os.path.basename(path)), "w") as f:
+            json.dump(d, f, separators=(",", ":"))
+            f.write("\n")
+
+
 def main():
     """Print the tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory")
     parser.add_argument("--csv")
+    parser.add_argument(
+        "--reduce",
+        help="directory for the result files without the equal checks",
+    )
     parser.add_argument("--small", type=int, default=2000)
     parser.add_argument("--large", type=int, default=100000)
     args = parser.parse_args()
+    if args.reduce:
+        reduce_results(args.directory, args.reduce)
     steps = load(args.directory)
     if not steps:
         print("no step results in %s" % args.directory)
         return
     table_equality(steps)
+    table_steps(steps, args.csv)
+    # The model of the special cases is built to be awkward (one column in 70,000 rows, a row
+    # of 65,600 entries): it is in the comparison and in the list of steps, not in the timings.
+    steps = [d for d in steps if d["instance"] != "special"]
     fresh = load(args.directory, fresh=True)
     if fresh:
         print(
             "The steps in which today's engine sums a row again, on states with fresh activities:"
         )
         table_equality(fresh)
-    table_steps(steps, args.csv)
     table_fixed(steps, args.small)
     table_unit(steps, args.large)
     table_break_even(steps)
