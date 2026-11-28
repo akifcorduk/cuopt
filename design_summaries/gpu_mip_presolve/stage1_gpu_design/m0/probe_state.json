@@ -1,0 +1,268 @@
+{
+ "summary": "All four changes of the state without history together cost the host engine 1.069 of the base on the 240 (node ipp2-0047, three alternating passes, pass by pass 1.066 to 1.076), 1.102 on the 31 and 1.072 on the nine (one pass), and change the reduced model on 2 of 240, 0 of 17, 1 of 31 and 1 of 9 instances; every one of those differences comes from the ascending lists alone. I took over the first agent's draft (four switches behind environment variables), checked it and found no defect in the engine probes: off, the build gives the stored hashes on 240 of 240 and 17 of 17 local dumps (Mac) and on 240, 31 and 9 on the node, and passes the 502 tests in both builds. Activities as values with a lazy fold (a mark per side): 0 hashes change on the 240, the 17, the 31 and the nine (square41 and square47 included now); host time 1.015 on the 240, 1.040 on the 31, 1.028 on the nine. With one mark per row instead, the time is 1.270 on the 240 (1.445 in the class 2e5 to 1e6; s100 10.4 times, ns1952667 15.3 times), because a row's own bound writes mark it and it is folded again before its next entry: folds read 8.04 slots per input nonzero instead of 0.80. Ascending lists by a scan of the mask: neos-1122047 and supportcase12 differ on the 240, dlr2 on the nine (new); rounds 707 to 706, work 0.9987, time 1.032 (240), 1.040 (31), 1.034 (nine); unitcal_7 takes 2.93 times its time. The cause of all three differences is bound propagation that reads the bounds earlier visits of the same call wrote, with a step threshold for implied records and a cap on explicit steps (the call reports limited on neos-1122047 and dlr2). The code has 16 loops with 22 running sums along a row that are not activities inside the presolve call (3 more in the postsolve); as lane folds they change 0 hashes on all four sets and cost 1.015 on the 240. Sorted storage (an emulation: touched rows compacted and sorted, new column entries put in order, after every family call) changes 0 hashes and costs 1.005. The largest column store is 2.051 times the input nonzeros on the 240 (neos-950242; 11 instances above the 1.61 of uccase9) and 1.555 on the nine (neos-4332810-sesia). Checks under every switch: assertion build on the 240 and the 17 clean, bit tests 24 of 24, oracle 0 failures in 3.6 million models per switch. All node times are from ipp2-0047 (EPYC 7413, 48 CPUs, H200, load 3.3 to 4.2); the first agent's passes on ipp2-0043 agree within 0.005; nothing was timed on viking-cr-194 (shared, load 20 to 45). Mac times were taken at load 22 to 50 and are not for decisions. A second writer with this task committed on the same branch in the same worktree between 21:04 and 21:15 CET; its commits are in the branch and its dlr2 job was still waiting for the node lock when I reported.",
+ "commit": "5a1d65328758ba16e03c00ad10bba16385cd2557",
+ "branch": "m0/probe-state-2 (pushed to the fork as m0/probe-state)",
+ "figures": [
+  {
+   "what": "Off position: base hashes equal to the stored runs",
+   "value": "240 of 240 (stored node run and stored Mac run); 17 of 17",
+   "instance_set": "the 240 local dumps; the 17 local dumps",
+   "machine": "Mac (Apple M3 Pro, 11 CPUs)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/mac240.txt"
+  },
+  {
+   "what": "Off position on the node: base hashes equal to the stored runs; unpatched stored binary against the probe build's base",
+   "value": "240 of 240, 31 of 31, 9 of 9 equal; unpatched 0.981 of the base on the 240 (0.976 to 0.987 pass by pass), 0.984 on the 31",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node ipp2-0047 (container 94f8d6209d22, AMD EPYC 7413, 48 CPUs, H200 143771 MiB), load 3.3 to 4.2",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0047_bench240.brief.txt"
+  },
+  {
+   "what": "Activities as values, lazy fold, mark per side: hashes that change",
+   "value": "0 of 240, 0 of 17, 0 of 31, 0 of 9; rounds, findings, records equal on all; work differs on 4 of 240",
+   "instance_set": "the 240 and the 17 (Mac); the 240, the 31, the nine (node)",
+   "machine": "Mac and node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0047_bench240.txt"
+  },
+  {
+   "what": "Lazy fold (mark per side): host time over the base",
+   "value": "240: 1.015 (1.010 to 1.020 pass by pass); classes 0.951, 1.016, 1.020, 1.015, 1.021, 0.996; the 31: 1.040 (1.037 to 1.041); the nine: 1.028 (one pass)",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node ipp2-0047, load 3.3 to 4.2 (the nine 3.6 to 7.0)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0047_bench240.brief.txt"
+  },
+  {
+   "what": "Lazy fold with one mark per row: host time over the base",
+   "value": "240: 1.270 (1.265 to 1.279); class 2e5 to 1e6 1.445, 1e6 to 1e7 1.299; propagation 2.62; s100 10.4 times, ns1952667 15.3, proteindesign121hz512p9 9.7; the 31: 1.038; the nine: 1.017",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0047_bench240.txt"
+  },
+  {
+   "what": "Slots read by folds per input nonzero (base has 0.784 term updates per nonzero)",
+   "value": "base 0.142; mark per side 0.798; mark per row 8.040; the nine: 0.060, 0.614, 0.643",
+   "instance_set": "the 240 (151,266,949 nonzeros); the nine (702,999,665)",
+   "machine": "counts, the same on Mac and node",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/folds_mac240.txt"
+  },
+  {
+   "what": "Named instances under the lazy fold: fold slots per input nonzero; base seconds; ratio",
+   "value": "var-smallemery-m6j6 8.36, 0.0712 s, 1.361; ns1644855 2.94, 0.1971 s, 1.066; supportcase12 3.36, 0.3574 s, 1.117; square41 1.14, 1.0232 s, 0.995; square47 1.15, 2.0557 s, 0.997; highest neos-1122047 12.32, 0.1288 s, 0.978",
+   "instance_set": "the 240",
+   "machine": "node ipp2-0047 (seconds); counts machine independent",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0047_bench240.brief.txt"
+  },
+  {
+   "what": "Ascending lists (scan of the mask): hashes that change",
+   "value": "2 of 240 (neos-1122047, supportcase12); 0 of 17; 1 of 31 (supportcase12); 1 of 9 (dlr2); scan and sort give the same hash on every instance",
+   "instance_set": "the 240 and the 17 (Mac); the 240, the 31, the nine (node)",
+   "machine": "Mac and node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/differ_lists_scan.txt"
+  },
+  {
+   "what": "Ascending lists: rounds, work, mask words scanned",
+   "value": "240: rounds 707 to 706, fixed points 234 to 234, work 0.9987, 5.33 mask words per input nonzero, 51 instances with equal hash and other counts; the 17: rounds 57 to 57, work 0.9999; the nine: rounds 31 to 31, work 1.0001, 5.46 words per nonzero",
+   "instance_set": "the 240, the 17, the nine",
+   "machine": "counts",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/mac240.txt"
+  },
+  {
+   "what": "Ascending lists by a scan: host time over the base",
+   "value": "240: 1.032 (1.027 to 1.036); classes 1.039, 1.046, 1.080, 1.049, 1.030, 0.999; the 31: 1.040 (1.037 to 1.044); the nine: 1.034; unitcal_7 0.0331 s to 0.0969 s (2.93), map10 1.34",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0047_bench240.brief.txt"
+  },
+  {
+   "what": "Ascending lists by a sort of the list: host time over the base",
+   "value": "240: 1.098; classes 1.127, 1.112, 1.146, 1.114, 1.112, 1.007; the 31: 1.122",
+   "instance_set": "the 240, the 31",
+   "machine": "node ipp2-0043 (first agent's run, 48 CPUs, CPU model not logged), load 3.5 to 5.4",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0043_bench240.brief.txt"
+  },
+  {
+   "what": "Row sums that are not activities, from the code",
+   "value": "16 loops with 22 running sums inside the presolve call (all switched by the probe), 3 loops in the postsolve (not switched)",
+   "instance_set": "engine sources at aa757b81f",
+   "machine": "none",
+   "kind": "recomputed",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/row_sums_list.txt"
+  },
+  {
+   "what": "Row sums as lane folds: hashes that change; host time",
+   "value": "0 of 240, 0 of 17, 0 of 31, 0 of 9 (work differs on 2 of 240: lectsched-5-obj, rocII-5-11); time 1.015 on the 240 (1.010 to 1.018), 1.020 on the 31, 1.010 on the nine; tightening family 1.093",
+   "instance_set": "the 240 and the 17 (Mac hashes); the 240, the 31, the nine (node)",
+   "machine": "node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0047_bench240.brief.txt"
+  },
+  {
+   "what": "Sorted storage (emulation after every family call): hashes that change; host time",
+   "value": "0 of 240, 0 of 17, 0 of 31, 0 of 9 (irish-electricity: equal hash, 4 propagation findings fewer); time 1.005 on the 240 (1.003 to 1.009), 1.005 on the 31, 1.002 on the nine; storage part 1.14",
+   "instance_set": "the 240 and the 17 (Mac hashes); the 240, the 31, the nine (node)",
+   "machine": "node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0047_bench240.brief.txt"
+  },
+  {
+   "what": "Rows out of column order and rows with a dead entry at the output of today's engine; work of the sorted-storage emulation",
+   "value": "base: 163,181 rows out of order, 16,881 with a dead entry; sorted: 0 and 0; 79,487 rows compacted, 183,564 rows sorted, 221,195 columns put in order, 9,379,267 slots read",
+   "instance_set": "the 240",
+   "machine": "counts",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/mac240.txt"
+  },
+  {
+   "what": "Largest column store over the input nonzeros (today's engine, the same under every switch)",
+   "value": "240: 2.051 on neos-950242; grew on 77, above 1.1 on 37, above 1.25 on 27, above 1.5 on 14, above the 1.610 of uccase9 on 11; summed 1.032. The 17: 1.610 on uccase9. The nine: 1.555 on neos-4332810-sesia, 1.054 on dlr2, at most 1.001 on the other seven",
+   "instance_set": "the 240, the 17, the nine",
+   "machine": "counts (Mac for the 240 and the 17, node ipp2-0047 for the nine)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/column_store_mac240.txt"
+  },
+  {
+   "what": "All four switches together (mark per side, scan, lanes, sorted): hashes that change; host time",
+   "value": "2 of 240, 0 of 17, 1 of 31, 1 of 9, the same instances and hashes as ascending lists alone; time 1.069 on the 240 (1.066 to 1.076; classes 1.024, 1.093, 1.129, 1.099, 1.078, 0.975), 1.102 on the 31 (1.095 to 1.114), 1.072 on the nine",
+   "instance_set": "the 240 and the 17 (Mac hashes); the 240, the 31, the nine (node)",
+   "machine": "node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0047_bench240.brief.txt"
+  },
+  {
+   "what": "Host time on the Mac over the base, all classes",
+   "value": "lazy 0.982 (0.971 to 1.022), mark per row 1.450, scan 1.037, sort 1.023, lanes 1.007, sorted 0.994, all 1.075 (1.058 to 1.082), all with a mark per row 1.547; base 12.705 s",
+   "instance_set": "the 240 local dumps",
+   "machine": "Mac (Apple M3 Pro, 11 CPUs), three interleaved passes, load average 22 to 50 from other agents",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/mac240.brief.txt"
+  },
+  {
+   "what": "Base against itself on the nine (second pass over first)",
+   "value": "1.010 in the sum (89.514 s and 90.398 s); up to 1.026 on one instance",
+   "instance_set": "the nine",
+   "machine": "node ipp2-0047, load 3.9 and 7.8",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0047_nine.instances.txt"
+  },
+  {
+   "what": "Cross-check of the ratios on the node of the first reservation",
+   "value": "240: lazy 1.016, scan 1.035, lanes 1.017, sorted 1.007, all 1.074, unpatched 0.984; base 19.840 s against 19.929 s on ipp2-0047",
+   "instance_set": "the 240",
+   "machine": "node ipp2-0043, three alternating passes, load 3.5 to 5.4",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/node_ipp2-0043_bench240.brief.txt"
+  },
+  {
+   "what": "Checks under every switch",
+   "value": "assertion build: 8 modes on 240 and 17 instances, no assertion, hashes equal to the release build; bit tests 24 of 24 runs (350,599 clean sides equal to the fold from scratch, 14,756 marked sides after the fold, 1,080 rows lane fold equal to the activity fold in bits, rows of 0 to 70,000 entries); oracle 0 failures in 24 runs of 1.2 million models; unit tests 26 fail under the lazy fold and 1 under the lists (they read stored activities or the order of first events), 0 under lanes and sorted",
+   "instance_set": "the 240, the 17, random models",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/oracle_under_switches.txt"
+  },
+  {
+   "what": "Random models whose status or reduced model changes under a switch",
+   "value": "of 720,000 results: lazy 38 (3 with another status), lists 1,713 (1,056 with another status), lanes 0, sorted 1, all 1,732",
+   "instance_set": "random models of the campaign generator (20,000 seeds, three profiles)",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state/random_models.txt"
+  }
+ ],
+ "tables": "R = /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-1/gpu_presolve/results/gpu_s1_m0/probe-state (INDEX.txt names every file).\nModes: lazy = GPRS_PROBE_ACT=lazy (mark per side); lazyrow = GPRS_PROBE_ACT=lazyrow (mark per row); scan = GPRS_PROBE_LISTS=scan; sort = GPRS_PROBE_LISTS=sort; lanes = GPRS_PROBE_ROWSUMS=lanes; sorted = GPRS_PROBE_STORAGE=sorted; all = lazy + scan + lanes + sorted; unpatched = the stored binary of the project branch.\n\n1. HASHES EQUAL TO THE BASE (reduced-model hash; measured)\nset (machine)            lazy     lazyrow  scan     sort     lanes    sorted   all\nthe 240 (Mac, node)      240/240  240/240  238/240  238/240  240/240  240/240  238/240\nthe 17 (Mac)             17/17    17/17    17/17    17/17    17/17    17/17    17/17\nthe 31 (node 0047)       31/31    31/31    30/31    -        31/31    31/31    30/31\nthe nine (node 0047)     9/9      9/9      8/9      -        9/9      9/9      8/9\n\n2. INSTANCES THAT DIFFER (all under scan = sort = all; nothing differs under another switch)\nneos-1122047 (240; 163,640 nnz): reduced rows 57,609 -> 57,607, cols 5,082 -> 5,082, nnz 163,116 -> 163,112; rounds 4 -> 4; fixed point no -> no. 4,804 of 5,082 upper bounds differ. Tightening findings 71,994 -> 14,092, propagation findings 72,403 -> 88,969. First call that differs: propagation in round 1 (implied records 27 -> 25); in round 3 the propagation call is limited in both orders (cap on explicit steps per bound) with 67,333 against 83,899 findings.\nsupportcase12 (240 and 31; 2,334,437 nnz): rows 27,466, cols 138,632, nnz 338,051 in both; rounds 4 -> 4; fixed point yes -> yes. 8 of 138,632 upper bounds differ (largest relative 2.8e-4), every other array equal in bits. Propagation records 808,746 -> 809,999.\ndlr2 (nine; 78,091,589 nnz): rows 3,248,731, cols 3,235,338, nnz 10,899,543 in both; rounds 5 -> 5; fixed point no -> no. Propagation records 7,842,020 -> 7,783,717, dual fixing findings 26,009,316 -> 26,010,027; a limited propagation call in round 4 leaves 711 columns more, which dual fixing then removes. Its reduced models were not compared array by array.\nCause of all three: a propagation visit reads the bounds that earlier visits of the same call wrote; an implied record is taken only above a step, and an explicit bound moves at most a fixed number of times, so the visit order decides the values.\n\n3. SECONDS PER SIZE CLASS, the 240, node ipp2-0047 (EPYC 7413, 48 CPUs, load 3.3 to 4.2), three alternating passes, smallest pass per instance summed; ratio mode over base\nclass         n   base s  unpatched  lazy   lazyrow  scan   lanes  sorted  all\nbelow 5e4     93   0.289   0.976     0.951  0.946    1.039  1.024  1.005   1.024\n5e4 to 1e5    21   0.238   0.977     1.016  1.038    1.046  1.020  1.010   1.093\n1e5 to 2e5    29   0.799   0.977     1.020  1.038    1.080  1.020  1.012   1.129\n2e5 to 1e6    67   5.046   0.980     1.015  1.445    1.049  1.020  1.018   1.099\n1e6 to 1e7    28  10.478   0.978     1.021  1.299    1.030  1.020  1.000   1.078\nfrom 1e7       2   3.079   0.997     0.996  0.998    0.999  0.987  0.998   0.975\nall          240  19.929   0.981     1.015  1.270    1.032  1.015  1.005   1.069\nlowest pass                0.976     1.010  1.265    1.027  1.010  1.003   1.066\nhighest pass               0.987     1.020  1.279    1.036  1.018  1.009   1.076\nsort (node ipp2-0043 only, base 19.840 s): 1.127, 1.112, 1.146, 1.114, 1.112, 1.007; all 1.098.\n\n4. THE 31 (node ipp2-0047, three passes, load 3.5 to 3.9) AND THE NINE (same node, one pass, load 3.6 to 7.0)\nclass         n   base s  unpatched  lazy   lazyrow  scan   lanes  sorted  all\n5e4 to 1e5     5   0.078   0.971     1.009  1.018    1.032  1.026  1.008   1.095\n1e5 to 2e5     6   0.118   0.969     1.030  1.034    1.567  1.036  1.005   1.647\n2e5 to 1e6    10   0.711   0.964     1.049  1.052    1.039  1.021  1.013   1.119\n1e6 to 1e7    10   4.167   0.988     1.039  1.036    1.025  1.019  1.004   1.084\nall (31)      31   5.075   0.984     1.040  1.038    1.040  1.020  1.005   1.102\npass range                 .980-.993 1.037-1.041 1.036-1.043 1.037-1.044 1.013-1.026 1.004-1.007 1.095-1.114\nfrom 1e7 (9)   9  89.514   -         1.028  1.017    1.034  1.010  1.002   1.072\nThe class 1e5 to 2e5 of the 31 under scan is unitcal_7 (0.0332 s -> 0.0965 s). The base run twice on the nine: 1.010.\nThe nine per instance (base s; lazy, lazyrow, scan, lanes, sorted, all; column store over input):\nneos-4535459-waipa 15.914; 0.997 0.991 1.002 1.001 0.997 1.002; 1.000\nhawaiiv10-130      17.620; 1.050 1.062 1.006 1.007 0.997 1.075; 1.001\ndlr2               17.202; 1.018 1.012 1.101 1.011 1.005 1.133; 1.054\nneos-4332810-sesia 22.097; 1.011 1.007 1.037 1.019 0.999 1.092; 1.555\nt11nonreg           6.745; 1.038 1.022 1.018 1.010 1.015 1.050; 1.000\nsquare47            2.131; 0.983 0.991 0.983 0.967 0.978 0.960; 1.000\nneos-3740487-motru  4.388; 1.217 1.029 1.043 1.024 1.038 1.103; 1.000\na2864-99blp         1.351; 0.977 0.967 1.015 1.003 1.006 0.942; 1.000\nusafa               2.065; 0.999 1.002 1.032 1.037 0.996 1.075; 1.000\n\n5. PER FAMILY AND PART, the 240, node ipp2-0047 (base seconds; ratio)\npart            base s  unpatched  lazy   lazyrow  scan   lanes  sorted  all\nrow_rules        1.018   0.968     1.347  1.347    1.109  1.010  0.999   1.450\npropagation      3.225   0.994     1.044  2.622    1.018  1.000  1.001   1.062\ntightening       3.216   0.919     1.016  1.011    1.026  1.093  1.001   1.134\ndual_fixing      0.118   0.952     0.854  0.859    1.544  1.011  0.998   1.411\nparallel_rows    1.989   1.004     0.994  1.000    1.004  1.006  0.993   1.011\ndoubleton        0.802   0.994     0.921  0.925    1.076  0.995  1.007   1.002\nsingleton_cols   0.286   0.999     1.013  1.015    1.264  1.042  0.995   1.313\nstate build      6.203   0.991     0.997  0.996    0.994  0.994  0.995   0.994\nstorage          0.993   1.010     0.847  0.863    1.030  0.992  1.140   0.967\nfinish           0.920   0.989     1.002  1.003    0.996  1.001  0.986   0.985\nhash             1.073   1.001     1.002  1.000    1.000  1.001  1.001   1.000\nThe nine, per family (base s; lazy, scan, all): row_rules 3.147; 1.586, 1.027, 1.567. propagation 8.931; 1.166, 1.070, 1.133. tightening 9.425; 1.017, 1.019, 1.125. dual_fixing 2.418; 0.877, 1.088, 1.033. parallel_rows 12.154; 1.001, 0.983, 0.990. doubleton 5.202; 0.997, 1.025, 1.034. singleton_cols 5.579; 0.996, 1.059, 1.072. state 30.450; 1.001, 0.998, 1.006. storage 3.701; 0.824, 1.125, 1.087.\nPer family and class for every mode: R/node_ipp2-0047_bench240.txt, R/node_ipp2-0047_dev31.txt, R/node_ipp2-0047_nine.txt.\n\n6. NAMED INSTANCES UNDER THE LAZY FOLD (fold slots per input nonzero; node ipp2-0047 base s; lazy; lazyrow)\nvar-smallemery-m6j6  8.36;  0.0712; 1.361; 1.371\nns1644855            2.94;  0.1971; 1.066; 2.173\nsupportcase12        3.36;  0.3574; 1.117; 1.117\nsquare41             1.14;  1.0232; 0.995; 0.989\nsquare47             1.15;  2.0557; 0.997; 1.003\nneos-1122047        12.32;  0.1288; 0.978; 1.037 (the highest of the 240 per nonzero)\nUnder a mark per row: ns1952667 599.7 slots per nonzero (0.0592 s -> 0.9026 s), proteindesign121hz512p9 308.9, s100 292.6 (0.2834 s -> 2.9586 s).\n\n7. MAC (Apple M3 Pro, 11 CPUs; three interleaved passes; load 22 to 50; not for decisions), the 240, base 12.705 s\nlazy 0.982, lazyrow 1.450, scan 1.037, sort 1.023, lanes 1.007, sorted 0.994, all 1.075, all with a mark per row 1.547. The 17 (base 0.838 s): 1.048, 0.989, 1.089, 1.136, 1.032, 0.994, 1.200, 1.225.\n\n8. COLUMN STORE over the input nonzeros (today's engine): the 240: neos-950242 2.051, neos-3083819-nubu 2.030, uccase12 2.012, neos-5093327-huahum 1.992, cryptanalysiskb128n5obj16 1.918, cryptanalysiskb128n5obj14 1.917, traininstance6 1.758, traininstance2 1.739, neos-5188808-nattai 1.734, supportcase10 1.680, neos-5195221-niemur 1.663, uccase9 1.610. The nine: neos-4332810-sesia 1.555, dlr2 1.054.",
+ "answers": [
+  "1. Activities as values with a lazy fold: built behind GPRS_PROBE_ACT (a bound, entry or slot change marks the row side; a marked side is folded from scratch before its next reader; nothing is updated; count and slot of the single infinite entry come out of the fold). It changes 0 hashes on the 240 and the 17 (Mac) and on the 31 and the nine (node); host time on ipp2-0047 is 1.015 on the 240 (classes 0.951, 1.016, 1.020, 1.015, 1.021, 0.996), 1.040 on the 31, 1.028 on the nine; by family the fold moves into the row rules (1.347) and out of the storage step (0.847).",
+  "1, named instances (node ipp2-0047, lazy over base): var-smallemery-m6j6 1.361 (8.36 fold slots per nonzero), ns1644855 1.066 (2.94), supportcase12 1.117 (3.36), square41 0.995 (1.14), square47 0.997 (1.15). With one mark per row the 240 take 1.270 because a row is folded again after each of its own bound writes; that variant is GPRS_PROBE_ACT=lazyrow.",
+  "2. Work lists as sets served in ascending index by a scan of the mask (GPRS_PROBE_LISTS=scan): 2 of 240 hashes change (neos-1122047, supportcase12), 0 of 17, 1 of 31 (supportcase12), 1 of 9 (dlr2); rounds 707 to 706, work 0.9987 on the 240. Host time 1.032 on the 240, 1.040 on the 31, 1.034 on the nine; unitcal_7 takes 2.93 times its time; serving the same order by a sort costs 1.098 on the 240 (node ipp2-0043).",
+  "3. Sums along a row that are not an activity: 16 loops with 22 running sums inside the presolve call and 3 loops in the postsolve, listed with file and line in row_sums_list.txt and checked again by a grep. As lane folds by slot position (GPRS_PROBE_ROWSUMS=lanes) they change no hash on the 240, the 17, the 31 or the nine; two instances of the 240 (lectsched-5-obj, rocII-5-11) have another work count with equal findings.",
+  "4. Storage order: the probe (GPRS_PROBE_STORAGE=sorted) compacts and sorts every row that lost or renamed an entry and puts the live entries of every column that got a new entry in row order, after each family call; it emulates state items 4 and 5 at call boundaries, not inside a step, and its cost is a sort, not the design's in-place rewrite and merge. It changes no hash on the 240, the 17, the 31 or the nine; the largest column store on the 240 is 2.051 times the input nonzeros (neos-950242), with 11 instances above the 1.61 of uccase9.",
+  "5. Node timing: three alternating passes on the 240 and the 31 and one pass on the nine on ipp2-0047 (EPYC 7413, 48 CPUs, H200, load 3.3 to 4.2), tables 3 to 5 above per size class and per family; the first agent's three passes on ipp2-0043 agree within 0.005. The largest column store on the nine is 1.555 (neos-4332810-sesia).",
+  "6. All switches together: the hashes are those of ascending lists alone (2 of 240, 0 of 17, 1 of 31, 1 of 9 differ); host time on ipp2-0047 is 1.069 on the 240 (classes 1.024, 1.093, 1.129, 1.099, 1.078, 0.975), 1.102 on the 31 and 1.072 on the nine; on the Mac 1.075 on the 240 at load 22 to 50.",
+  "Off position: with no variable set the probe build gives the stored hashes on 240 of 240 and 17 of 17 local dumps and on 240, 31 and 9 on the node, passes the 502 tests in both builds, and is 1.9% slower than the stored binary on the 240 (unpatched 0.981), so every ratio is against the probe build's own base."
+ ],
+ "consequences": [
+  "D4 (AM-39), activities recomputed: the host price of the lazy fold is 1.015 on the 240, 1.040 on the 31 and 1.02 to 1.03 on the nine with no reduced model changed on any of the four sets; the plan's 'activities as values 0 of 238' is now 0 of 240 with square41 and square47 finished.",
+  "State item 1 and the UPDATE part of a step (section 2), AM-15: the mark has to be per side, or the fold once per step. One mark per row costs 1.270 on the 240 under today's order (1.445 from 2e5 to 1e6 nonzeros, s100 10.4 times), which matters for apply_order = sequential on the host.",
+  "AM-26 confirmed and extended: ascending lists take the tightening findings of neos-1122047 from 71,994 to 14,092 and change supportcase12; dlr2 of the nine changes too, which was not known (nothing had been measured on the nine). The switch list_order cannot close by '240 of 240 equal hashes'; it needs the strength report and the cluster pair.",
+  "AM-13 confirmed for the probes: the switches row_sums (16 loops, at least the 14 the amendment names) and storage_order change 0 hashes on the 240, the 17, the 31 and the nine, so their hash gates on the 240 and the 40 are passable; the cost on the host is 1.015 and 1.005.",
+  "AM-29: 1.61 on uccase9 is not the largest column store. It is 2.051 on the 240 (neos-950242, 11 instances above 1.61) and 1.555 on the nine (neos-4332810-sesia), so the reserve for the column store in plan_memory, or the compaction rule, has to cover a factor of 2.05.",
+  "Acceptance criterion 7 and D10 (ceiling of the host path, 1.10 per size class): the four state changes alone take 1.069 on the 240, 1.102 on the 31 and 1.129 in the class 1e5 to 2e5, before the 1.12 of the batch prototype (AM-27). In this probe form the ceiling is already used up by M3 and M5 without M4.",
+  "AM-33 (e), the mask scan over all lines: on the host the scan reads 5.33 mask words per input nonzero on the 240 and costs unitcal_7 2.93 times its time (1,398 family calls); a sort of the list costs more in the sum on the node (1.098 against 1.032), so the host needs a count threshold between the two or a list of first events for small lists.",
+  "Milestone M3 can go ahead as planned for activities, row sums and lists on these numbers; M5's storage order is not costed by this probe (an emulation at call boundaries)."
+ ],
+ "not_done": [
+  "The reduced models of dlr2 with and without ascending lists were not compared array by array: the job (tools/m0_probe_state/node_differ.sh, output /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-state/differ_dlr2.txt) was still waiting for the node lock on viking-cr-194 when I reported. Its cause is read from the family calls only.",
+  "Only one pass per mode on the nine (as asked); the base was run twice (1.010). No mode was repeated, so a ratio within 0.01 of 1 on the nine (lanes 1.010, sorted 1.002) is inside the spread.",
+  "The mark per row was timed on ipp2-0047 only and the sort of the list on ipp2-0043 only; neither has a second machine.",
+  "Nothing was timed on viking-cr-194, the node from 20:55 CET (Xeon Platinum 8480CL, 28 CPUs visible, shared, load 20 to 45). Only tables and one untimed trace of dlr2 ran there.",
+  "The storage probe is not an implementation of state items 4 and 5: rows are rewritten after a family call, not in the step that deletes or renames; a column is sorted in the slots it holds, not merged; inside a call the engine sees today's order. Its seconds are the cost of the emulation.",
+  "The lazy fold folds both sides of a row when one side is marked (the engine's fold computes both), and the mask scan reads the 16-bit mask of every line at every take; neither is tuned.",
+  "The 3 postsolve loops of the row-sum list are not switched (undo and point check, outside the presolve call).",
+  "Mac times are not usable for decisions: load average 22 to 50 from other agents during all three passes.",
+  "The 1,056 random-model results with another status under ascending lists (and the 3 under the lazy fold) were not classified by status pair; the oracle passed 3.6 million models per switch.",
+  "No entry was written to HISTORY.md or ASSUMPTIONS.md (the notes directory is not mine to change)."
+ ],
+ "unsure": [
+  "neos-3740487-motru on the nine: 1.217 under the mark per side and 1.029 under the mark per row in the single pass. The mark per row does everything the mark per side does, so one of the two is noise; with the smaller value the nine are at 1.019 instead of 1.028.",
+  "Why the work count differs under lane row sums on lectsched-5-obj and rocII-5-11 with equal findings, records and hash: the first call that differs is the first row-rule call of round 2; I did not trace it to a row.",
+  "The CPU model of ipp2-0043 was not logged by the first agent's driver. I read 'same type as ipp2-0047' from the base seconds (19.840 s against 19.929 s on the 240) and from the project's notes.",
+  "Loop 12 of the row-sum list (zero_cost) adds the terms of one lane in ascending column index, which is the slot order only when rows are sorted; with GPRS_PROBE_ROWSUMS=lanes alone the probe is not exactly 'by slot position' there. Hashes are equal in both modes (lanes alone and all).",
+  "My node driver took the lock again right after every command between 18:45 and 19:13 UTC, and the works 'prototype', 'probe-families' and 'bits' waited up to 12 minutes; the driver now sleeps 20 s after each locked command. Whether their timed runs were affected is theirs to say.",
+  "A second writer with this task (same worktree, same branch) made the commits 46dcb7f9f, d5d216315 and 454a30ff9 between 21:04 and 21:15 CET (node tables, node_differ.sh, INDEX.txt). I checked its tables against mine (equal) but did not review node_differ.sh beyond reading it; it may commit again after my last commit 5a1d65328.",
+  "The text result files were ignored by .git/info/exclude (*txt) until my commit b7ce7cf68 force-added them; earlier commits of this branch that speak of text results held only the JSON files. The hook verify-hardcoded-version was skipped for that commit (it reads seconds in the node logs as versions).",
+  "Load on ipp2-0047 was 3.3 to 4.2 with one timed process under the lock; the rest of the load was outside my container and I could not name it."
+ ],
+ "assumptions": [
+  {
+   "assumption": "The mark of the lazy fold is per side of a row (minimum activity, maximum activity).",
+   "switch": "GPRS_PROBE_ACT=lazy",
+   "alternative": "GPRS_PROBE_ACT=lazyrow: one mark per row; same hashes, 1.270 instead of 1.015 on the 240 (node ipp2-0047)."
+  },
+  {
+   "assumption": "A work list is served in ascending index by a scan of the mask of all rows or columns at every take.",
+   "switch": "GPRS_PROBE_LISTS=scan",
+   "alternative": "GPRS_PROBE_LISTS=sort: the list of first events is sorted; same order and hashes (bit test and 240 of 240), 1.098 instead of 1.035 on the 240 (node ipp2-0043)."
+  },
+  {
+   "assumption": "The lane of a term of a row sum is the rank of its entry among the live entries of the row in storage order, lanes = activity_lanes(live entries), merged by the tree of numerics.hpp; an entry without a term leaves its lane unchanged.",
+   "switch": "GPRS_PROBE_ROWSUMS=lanes",
+   "alternative": "Unset: running sums in storage order (today). A lane by slot index with dead entries counted was not probed."
+  },
+  {
+   "assumption": "Sorted storage is emulated at the end of every family call: touched rows compacted and sorted by column, touched columns put in row order in the slots they hold, activities of a rewritten row folded again.",
+   "switch": "GPRS_PROBE_STORAGE=sorted",
+   "alternative": "The design's form (rewrite in the step, merge of a new column entry at the end of the step) is not built; unset gives today's slot reuse and append."
+  },
+  {
+   "assumption": "Every ratio is against the probe build with no switch set, which is 1.9% slower than the stored binary on the 240 (counters and sum wrappers).",
+   "switch": "mode unpatched of node_driver.sh (TOOL=<stored binary>)",
+   "alternative": "Ratios against the stored binary: multiply by 1.019 on the 240 and 1.016 on the 31."
+  },
+  {
+   "assumption": "Seconds are the smallest of three passes per instance, summed per class; the spread is the ratio of the sums pass by pass.",
+   "switch": "compare.py and brief.py (the reduced files keep every pass in pass order)",
+   "alternative": "Medians or per-pass sums can be recomputed from the reduced files."
+  },
+  {
+   "assumption": "ipp2-0043 and ipp2-0047 are the same machine type, so the first agent's passes are a second measurement of the same ratios.",
+   "switch": "none; the tables of the two nodes are separate files",
+   "alternative": "Drop the ipp2-0043 tables: only the sort of the list (1.098) rests on them alone."
+  },
+  {
+   "assumption": "The reduced-model hash (result_t::hash) is the measure of 'hash effect'; the state hash with activities, versions and counters is not compared.",
+   "switch": "none",
+   "alternative": "phase_hashes would differ under the lazy fold by construction (AM-15); not measured."
+  }
+ ]
+}

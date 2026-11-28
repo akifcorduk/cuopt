@@ -1,0 +1,260 @@
+{
+ "summary": "With GPRS_BATCH unset the branch gives the stored result of the project branch on 240 of 240 benchmark dumps (Mac and node), 17 of 17 local dumps (Mac), 35 of 35 testbed dumps (node) and on 540,000 random models: status, hash, sizes and every count. The first agent's claim \"parts 1 to 5 done\" held for the Mac; I rebuilt everything, checked each part, and did the node part it never reached. With bits 7 the result of the design round is reproduced: 234 of 240 hashes equal, no instance larger, momentum1 65 rows and neos-1122047 2 rows smaller. AM-1 (bit 8) and AM-2 (bit 16) change no hash, size or count on the 240, the 17 and the 35; these sets hold no crossing (both counters are 0), so only hand-made and random models exercise them. The four models of t_clamp2 behave as AM-1 says (infeasible with 7, reduced_to_empty with a row violation of at most 5e-7 with 15 and 31, as today); the four of t_cross are infeasible with the repair. On 120,000 random models AM-2 changes nothing and AM-1 changes 7,600 results, all infeasible ones, 44 of them to \"unbounded or infeasible\"; the exact oracle has no failure in 480,000 models per position. The step dump tool works: 27 step files of four instances on the Mac and 16 of two on the node replay without a differing array, and the 16 digests of Mac (arm64, clang) and node (x86-64, GCC) are equal. I added a unit test with the special cases (rows of 0, 1, 64, 65, 8,192, 8,193 and 65,600 entries, signed zeros, subnormals, infinities, 2^52, cancellation, 65,600 infinite terms). The instrumentation reproduces every count of the measurement step (four CSV files, 0 cells differ). 508 tests pass in the assertion, release and trace builds on both machines. One finding is open: on viking-cr-194 the switch-off position is 2.5% slower than the project branch's build (propagation +20%), so a timing has to take the project branch's build as its base. Slot a dropped at about 19:35 UTC and came back as viking-cr-194 (28 CPUs, shared). From about 21:00 CET a second instance of this task worked in the same worktree: commit a384aa272 and the timing run are its work, not mine.",
+ "commit": "a384aa272b4f2c15d94123ec56002c7cb80e32e4",
+ "branch": "m0/prototype-2 (local, worktree /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-4), pushed to the fork as m0/prototype. My last own commit is c9422f47215494c1f9e598551a9fe587f94b297c; a384aa272 on top of it (two node scripts) was made by the second instance. The C++ sources are final at 369727fc9bd79281e1014f8d2e4f764c4f2fa320.",
+ "figures": [
+  {
+   "what": "Switch off against the stored run of the project branch: instances equal in status, hash, sizes and every count; report values compared one by one",
+   "value": "240 of 240; 44,640 values, 0 differ",
+   "instance_set": "the 240",
+   "machine": "Mac (also node ipp2-0047: 240 of 240)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/bench240_compare.txt, node/bench240_compare.txt"
+  },
+  {
+   "what": "Switch off against the stored runs of the project branch",
+   "value": "17 of 17 (Mac); 35 of 35 (node: the 31 and 4 status instances)",
+   "instance_set": "the 17; the 31 plus 4 status instances",
+   "machine": "Mac; node ipp2-0047",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/local17_compare.txt, node/dev31_compare.txt"
+  },
+  {
+   "what": "Library of the project branch against this branch with the switch off: result lines that differ (status, reduced hash, record stack hash, statistics)",
+   "value": "0 of 540,000 models",
+   "instance_set": "random models of the campaign generator, seeds 1 to 5000, 3 modes, 3 model kinds",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/random_models.txt"
+  },
+  {
+   "what": "GPRS_BATCH=7 against 0: hashes equal; instances larger; rows of momentum1 and neos-1122047",
+   "value": "234 of 240; 0 larger; 24,254 to 24,189 (65 fewer); 57,609 to 57,607 (2 fewer)",
+   "instance_set": "the 240",
+   "machine": "Mac and node ipp2-0047 (equal in every position)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/bench240_compare.txt"
+  },
+  {
+   "what": "GPRS_BATCH=7 against 0 on the other sets: hashes equal, sizes that differ",
+   "value": "17 of 17, 0 sizes (the 17); 33 of 35, 0 sizes (satellites2-60-fs and supportcase12 differ)",
+   "instance_set": "the 17; the 31 plus 4 status instances",
+   "machine": "Mac; node ipp2-0047",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/local17_compare.txt, node/dev31_compare.txt"
+  },
+  {
+   "what": "Positions 15 (AM-1), 23 (AM-2), 31 (both) against 7: hashes, sizes or counts that differ; instances with a kept row or a cut crossing",
+   "value": "0; 0",
+   "instance_set": "the 240, the 17, the 31 plus 4 status instances",
+   "machine": "Mac (240, 17), node ipp2-0047 (240, 35)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/bench240_compare.txt, local17_compare.txt, node/dev31_compare.txt"
+  },
+  {
+   "what": "Rule work with bits 7 against 0; row-rule rounds; propagation rounds",
+   "value": "2,041,111,657 to 2,098,138,167 (+2.8%); 2,263 to 2,420; 2,122 to 2,142",
+   "instance_set": "the 240",
+   "machine": "Mac (counts, the same on the node)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/bench240_compare.txt"
+  },
+  {
+   "what": "Four models of t_clamp2: status per position",
+   "value": "unset: reduced_to_empty, row violation 5e-7, 5e-7, 2e-7, 1e-7; 7, 23, 39: infeasible on all four; 15, 31: as unset",
+   "instance_set": "hand-made models",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "gpu_presolve/tests/test_batch_proto.cpp (proto_am1_clamp_models)"
+  },
+  {
+   "what": "Four models of t_cross: status per position",
+   "value": "39: reduced_to_empty with row violation 5e-3, 5e-3, 3.91e-3, 3.91e-3; 7, 15, 23, 31: infeasible on all four; unset: 2 infeasible, 2 within 5e-7",
+   "instance_set": "hand-made models",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "gpu_presolve/tests/test_batch_proto.cpp (proto_cross_models)"
+  },
+  {
+   "what": "Random models, positions against each other: results that differ",
+   "value": "23 against 7: 0 of 120,000; 15 against 7: 7,600 (all infeasible with 7; 44 become unbounded_or_infeasible; 0 reduced hashes); 7 against 0: status 504, reduced hash 460, 32 larger and 47 smaller among results reduced in both",
+   "instance_set": "random models, seeds 1 to 5000, plain and --columns",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/random_models.txt"
+  },
+  {
+   "what": "Exact oracle, second presolve and structure check: failures per position (unset, 0, 7, 15, 23, 31, 39)",
+   "value": "0 in 480,000 models per position",
+   "instance_set": "random models, seeds 1 to 20000, plain and --columns",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/random_models.txt"
+  },
+  {
+   "what": "Unit tests with every switch off",
+   "value": "508 pass, 0 fail, in the assertion, release and trace builds",
+   "instance_set": "unit tests (502 of the project branch, 6 new)",
+   "machine": "Mac (clang, build_host_local.sh) and node ipp2-0047 (GCC 14.4.0, CMake and Ninja)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/node/tests.txt, README.md"
+  },
+  {
+   "what": "Unit tests that fail with GPRS_BATCH set to 7, 31 or 39",
+   "value": "7 of 508",
+   "instance_set": "unit tests",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/README.md"
+  },
+  {
+   "what": "Step files: replays without a differing array (174 arrays per row-rule file, 178 per propagation file)",
+   "value": "27 of 27 (Mac, four instances); 16 of 16 (node, two instances)",
+   "instance_set": "unitcal_7, rd-rplusc-21, neos-5116085-kenana (three of the 17), momentum1; node: unitcal_7, momentum1",
+   "machine": "Mac; node ipp2-0047",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/steps/*.replay.txt, node/steps/*.replay.txt"
+  },
+  {
+   "what": "Digests of the step files of the Mac build against the node build",
+   "value": "16 of 16 equal",
+   "instance_set": "unitcal_7 and momentum1, 8 step files each",
+   "machine": "Mac (arm64, clang) against node ipp2-0047 (x86-64, GCC 14.4.0)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/steps/*.digests.txt, node/steps/*.digests.txt"
+  },
+  {
+   "what": "Listed rows of the dumped steps; size of a step file",
+   "value": "102 to 690,242 rows; 18 to 33 MB (unitcal_7, momentum1), 61 to 87 MB (rd-rplusc-21), 469 to 580 MB (neos-5116085-kenana)",
+   "instance_set": "the four instances of the Mac step files",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/steps/file_sizes.txt, *.steps.csv"
+  },
+  {
+   "what": "Instrumented engine against the CSV files of the measurement step: cells that differ, seconds left out",
+   "value": "0 (calls 7,385 rows x 85 columns, generations 6,247 x 13, parts 8,400 x 9, instances 240 x 104); 10 of 19 tables equal as text",
+   "instance_set": "the 240",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/trace_bench240_reproduction.txt"
+  },
+  {
+   "what": "Trace build, level 2 run, against the stored run of the project branch",
+   "value": "240 of 240 equal in status, hash, sizes and every count",
+   "instance_set": "the 240",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype/mac/trace_bench240_reproduction.txt"
+  },
+  {
+   "what": "Engine seconds, sum over the instances of the minimum over 5 alternating passes: project branch's stored build, this branch with the switch off, GPRS_BATCH=7",
+   "value": "16.943 s; 17.372 s (+2.5%); 20.886 s (+23.3%). Per pass: 17.23 to 17.46; 17.67 to 17.84; 21.25 to 21.38",
+   "instance_set": "the 240",
+   "machine": "node viking-cr-194 (container 60e1dd75aaed, 28 CPUs of a shared Intel Xeon Platinum 8480CL), load average 43; binaries built on ipp2-0047; run by the second instance, read by me",
+   "kind": "measured",
+   "where": "/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/prototype/369727fc9bd7/time240.txt (not in the branch at a384aa272)"
+  },
+  {
+   "what": "Propagation seconds in the same run: project branch, switch off, GPRS_BATCH=7; row rules the same",
+   "value": "propagation 2.151 s, 2.585 s (+20.2%), 3.971 s (+84.6%); row rules 0.686 s, 0.694 s (+1.2%), 1.249 s (+82.1%)",
+   "instance_set": "the 240",
+   "machine": "node viking-cr-194, load average 43",
+   "kind": "measured",
+   "where": "/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/prototype/369727fc9bd7/time240.txt"
+  },
+  {
+   "what": "Free space on the node scratch",
+   "value": "18 GB of 200 GB (92% used); /home/scratch.acoerduek_sw_1 is not visible inside the container",
+   "instance_set": "none",
+   "machine": "node ipp2-0047",
+   "kind": "measured",
+   "where": "not stored (df in the container, 19:20 UTC)"
+  }
+ ],
+ "tables": "A. Positions of GPRS_BATCH against each other (instances equal in status / hash / sizes / every count)\nset, machine                     off=stored   off=0   7 vs 0             15 vs 7   23 vs 7   31 vs 7   39 vs 7\nthe 240, Mac                     240 (2 runs) 240     240/234/238/102    all 240   all 240   all 240   240/240/240/234\nthe 240, node ipp2-0047          240          240     240/234/238/102    all 240   all 240   all 240   240/240/240/234\nthe 17, Mac                      17 (15+2)    17      17/17/17/3         all 17    all 17    all 17    all 17\nthe 31 + 4 status, node          35 (31+4)    35      35/33/35/13        all 35    all 35    all 35    35/35/35/34\n7 vs 0 on the 240: rows 10,472,693 -> 10,472,626; hashes differ on app1-2, momentum1 (24,254 -> 24,189 rows), neos-1122047 (57,609 -> 57,607), satellites2-40, satellites2-60-fs, supportcase12; no instance larger.\nMine 7 = the critic's runs_fix7 and mine 39 = the designer's runs/m7 on 240 of 240 in every hash, size and count. Node and Mac agree in every position.\n\nB. Work on the 240 (bits 7 against 0; counts)\nrow_rules 196,858,371 -> 199,072,194 (1.011)   propagation 330,819,511 -> 386,182,491 (1.167)\ntightening 581,960,422 -> 582,042,508          all rule work 2,041,111,657 -> 2,098,138,167 (1.028)\nrow-rule rounds 2,263 -> 2,420; propagation rounds 2,122 -> 2,142; kept_givers 0 and crossings_cut 0 on 240 instances.\n\nC. Crossing models (Mac)\nmodel set          unset                      39 (no repair)                 7 and 23       15 and 31\nt_clamp2 (4)       empty, viol <= 5e-7        infeasible x4                  infeasible x4  empty, viol 5e-7, 5e-7, 2e-7, 1e-7\nt_cross (4)        2 infeasible, 2 <= 5e-7    empty, viol 5e-3 / 3.9e-3      infeasible x4  infeasible x4\nt_zero (2)         bits of the bound of x and the hash equal in unset, 7 and 31\n1e4 x >= 20000.004, x integer: x = 2 in every position (the defect AM-2 names).\n\nD. Random models (Mac)\nproject branch library vs this branch, switch off: 540,000 models, 0 lines differ\n120,000 models: off vs 0: 0 | 0 vs 7: 48,282 lines (status 504, reduced hash 460) | 7 vs 23: 0 | 7 vs 15: 7,600 (infeasible -> infeasible 7,556, -> unbounded_or_infeasible 44) | 7 vs 39: 9,276 (counts only) | 15 vs 31: 0\noracle: 480,000 models per position, failures 0 in unset, 0, 7, 15, 23, 31, 39\n\nE. Step files (GPRS_BATCH=7)\ninstance              machine   steps in index   files   listed rows of the files                         replays equal\nunitcal_7             Mac/node  1,628            8       102, 103, 847, 3,030, 15,429, 22,715, 48,939 x2  8 of 8 / 8 of 8\nmomentum1             Mac/node  30               8       109 x2, 1,111, 1,146, 5,984, 9,743, 42,680 x2    8 of 8 / 8 of 8\nrd-rplusc-21          Mac       21               6       103, 106, 3,602 x2, 125,899 x2                   6 of 6\nneos-5116085-kenana   Mac       6                5       28,168, 28,308, 186,368, 690,242 x2              5 of 5\nDigests Mac = node for the 16 files of unitcal_7 and momentum1.\n\nF. Instrumentation, TABLE 3b of the measurement step (all 240), this run = measurement step\nfamily           units      level 1   2       3      4      5      6      7      8+\nrow_rules        2,321,794  62.7%     22.5%   5.5%   2.0%   1.0%   0.9%   0.8%   4.5%\npropagation      290,120    37.9%     11.0%   1.1%   0.8%   0.8%   0.7%   0.6%   47.1%\nsingleton_cols   33,920     94.2%     1.5%    1.6%   0.6%   0.4%   0.3%   0.2%   1.1%\n\nG. Node seconds on the 240, viking-cr-194, load 43, 5 passes, sum of the minimum per instance\npart            project branch   switch off        GPRS_BATCH=7\ntotal           16.943           17.372 (+2.5%)    20.886 (+23.3%)\nstate            7.135            7.104 (-0.4%)     7.100 (-0.5%)\nrow_rules        0.686            0.694 (+1.2%)     1.249 (+82.1%)\npropagation      2.151            2.585 (+20.2%)    3.971 (+84.6%)\ntightening       1.303            1.305 (+0.2%)     1.501 (+15.2%)\ndoubleton        0.599            0.601 (+0.4%)     0.735 (+22.8%)\nparallel_rows    1.775            1.783 (+0.5%)     1.891 (+6.6%)\ndual_fixing      0.085            0.086             0.234\nsingleton_cols   0.211            0.213             0.478\nsimple_probing, dual_cols, parallel_cols: 0.008 to 0.009 each -> 0.19, 0.27, 0.27 with bits 7 (they have no work; the time is the sorted lists of bit 4)\nper pass: 17.23-17.46 | 17.67-17.84 | 21.25-21.38",
+ "answers": [
+  "Takeover check, 'parts 1 to 5 are done': true for the Mac at 268744f87 (I rebuilt and reran every part and got the same results); nothing had run on the node, and the step tool had no test on the special cases; both are done now.",
+  "Part 1 (prototype on the branch): the patch with the repair of the crossing rule is applied; GPRS_BATCH keeps its bits (1 propagation rounds, 2 row-rule rounds with the repair, 4 ascending lists) and has 8 for AM-1, 16 for AM-2 and 32 for the round without the repair; the bits are documented at the top of include/gprs/batch_proto.hpp and src/batch_proto.cpp.",
+  "Part 2, switch unset: every hash, size and count equals the stored runs on 240 of 240 and 17 of 17 on the Mac (and 240 of 240 and 35 of 35 on the node), and 540,000 random models give the lines of the project branch's library.",
+  "Part 2, bits of the round: reproduced with 7: 234 of 240 hashes equal, no instance larger, momentum1 65 rows and neos-1122047 2 rows smaller; 7 equals the critic's repaired run and 39 the designer's run in every count.",
+  "Part 2, AM-1 and AM-2 on: nothing changes on the 240, the 17 and the 35, because no round there has a crossing; on random models AM-2 changes nothing and AM-1 changes only how an infeasible model is recognised (44 of 120,000 end 'unbounded or infeasible').",
+  "Part 2, crossing models: the four of t_clamp2 are infeasible with 7 and reduced_to_empty with a row violation of at most 5e-7 with AM-1, as today's engine; the four of t_cross are infeasible with the repair in every position and violated by 5e-3 or 3.9e-3 without it.",
+  "Part 3 (step dump): GPRS_STEP_DUMP writes the state before a step, the candidates in the order of the reduction, the reduced and applied bounds, deletions, the state after and the status record; gprs_step reads, replays, compares and digests; tested on unitcal_7, rd-rplusc-21 and neos-5116085-kenana (and momentum1) with lists of 102 to 690,242 rows, every replay equal in every array.",
+  "Part 4 (instrumentation): behind the compile flag GPRS_TRACE; without the flag the sources are those of the project branch token for token (unifdef), and with it every count of the four CSV files of the measurement step is reproduced on the Mac, so more than three rows of bench240_tables.txt agree.",
+  "Part 5 (tests, push): 508 tests pass in the assertion and release builds (and the trace build) with every switch off on the Mac and on the node; the branch is pushed as m0/prototype.",
+  "Build on the node: D=/home/scratch.acoerduek_sw/gpu_presolve_deps; git -C $D/src/v4 fetch -q origin <hash>; git -C $D/src/v4 worktree add -q --detach $D/src/m0_<label> <hash>; then through with_node_lock.sh: cmake -S $D/src/m0_<label>/gpu_presolve -B $D/build/m0_<label>/release -G Ninja && cmake --build $D/build/m0_<label>/release -j 14 (add -DGPRS_ASSERT=ON for the assertion build in .../assert, -DGPRS_TRACE=ON for the trace build in .../trace), and $D/build/m0_<label>/<kind>/gprs_tests must end '508 tests, 0 failed'.",
+  "Builds that exist: $D/build/m0_prototype/release, assert and trace hold gprs_presolve, gprs_step, gprs_tests, gprs_fuzz, gprs_ident, gprs_quality and libgprs_host.a of 369727fc9 (built on ipp2-0047, they run on viking-cr-194); on the Mac: GPRS_BUILD_DIR=<dir> JOBS=3 GPRS_TRACE_BUILD=1 gpu_presolve/build_host_local.sh.",
+  "Switch GPRS_BATCH (environment, sum of bits, read at load): unset or 0 the project branch's engine; 1 propagation as batch rounds; 2 row rules as batch rounds with the repair; 4 every list ascending; 8 AM-1; 16 AM-2; 32 row rules without the repair; 7 the measured form, 31 with both amendments.",
+  "Switches of the step dump (environment): GPRS_STEP_DUMP=<dir> writes <instance>.steps.csv and one file per chosen step; GPRS_STEP_SELECT = none, all, auto (default) or rows:C:S,prop:C:S; GPRS_STEP_AFTER_STORES=1 adds both stores to the part after/; GPRS_STEP_INSTANCE names the files; tools/m0_step_dump.sh <build dir> <out dir> <dump.csr>... does index, selection, dump, replay and digest.",
+  "Switch GPRS_TRACE: a compile flag (CMake -DGPRS_TRACE=ON, or GPRS_TRACE_BUILD=1 for build_host_local.sh); in such a build the environment variable GPRS_TRACE=1 or 2 of gprs_presolve writes <json file>.trace; tools/m0_trace_check.sh runs both levels, writes the tables and compares them with stored ones."
+ ],
+ "consequences": [
+  "AM-33 (c): a timing of the batch prototype has to take the project branch's build (build/s1c_m1sw/release) as its base, not this binary with the switch off: the off position is 2.5% slower in the sum and 20% slower in propagation on viking-cr-194.",
+  "AM-27 and D10: first node figure for the host path of the batch prototype: 1.23 times the project branch on the 240 (1.20 times the switch-off position), against 1.12 on the Mac; one loaded shared machine, sum over the instances, not per size class.",
+  "AM-1 is confirmed on the four models of t_clamp2. On the 240, the 17 and the 31 it is neutral only because no crossing occurs, the same limit that AM-26 states for the repair.",
+  "AM-2 has no effect in the two families of the prototype (0 of 120,000 random models, the 240, the 17, the 35): both round with one function for every source. Its cases belong to the bound transfer, so the M1 precondition cannot be tested on this prototype.",
+  "Section 5 and REDUCTIONS_LOST: 'no instance larger' holds on the 240 and on the 35 testbed dumps, not in general: 32 of 120,000 random models end larger with bits 7.",
+  "Section 5, 'not measured: 14 of the 31': the batch rounds are now run on all 31 and the 4 status instances: 2 hashes differ, no size.",
+  "Section 7 item 1 confirmed on the project branch: 7 unit tests fail with the batch rounds on; one of them because the batch round proves 21 of 1,000 models infeasible that today's loop does not, each without a feasible point on the test's grid.",
+  "AM-33 (a): step files of unitcal_7 and momentum1 are on the scratch for the device task and are bit-equal between arm64 and x86-64. A step file takes 18 MB to 580 MB on these instances, the scratch has 18 GB free and the large scratch is not mounted in the container, so the nine cannot be dumped as it is.",
+  "Gates with seconds: slot a is now viking-cr-194 with 28 CPUs of a shared machine at load 43. Seconds of ipp2-0047, of viking-cr-194 and stored node seconds are three different machines' seconds; build with at most 14 jobs there."
+ ],
+ "not_done": [
+  "The cost of the switch-off position is not removed. It was measured at the very end. The likely repair is to move the batch rounds into their own translation units; I did not try it.",
+  "No timing per size class, per family and per instance with the HiGHS allowance (AM-33 c); only the sum on the 240 on one loaded machine.",
+  "No step file of a list above 690,242 rows: such lists exist only in the nine, which I did not dump for lack of scratch space.",
+  "No step file with a kept row or a cut crossing was replayed: the real instances and the special-case model have none; the crossing models are tested as whole presolves.",
+  "The instrumented engine was not run on the 31 or the nine on the node; the trace build only passed its 508 tests there.",
+  "The timing files (time240.txt, time240_instances.txt) and the step indexes of eight more named instances are not in the branch at a384aa272. The second instance had them as uncommitted work in the worktree when I stopped; I did not verify or commit them.",
+  "No entry in HISTORY.md or ASSUMPTIONS.md: the task forbids changing the notes.",
+  "I did not reserve a node again when slot a dropped; I waited and retried as the task says, and the slot came back as viking-cr-194 after about 20 minutes."
+ ],
+ "unsure": [
+  "Two instances of this task were active in my worktree and scratch directory from about 21:00 CET. The other one committed and pushed a384aa272 (two node scripts; I read the diff and both scripts pass a syntax check), restarted the timing with 5 passes and was dumping more step files. I stopped changing anything when I saw it. Which instance the workflow tracks I do not know; the branch on the fork may have moved past a384aa272.",
+  "The timing table was produced by the other instance's run; I only read the file on the node. My own 3-pass run on viking-cr-194 was terminated after one pass (exit code 143); I do not know by whom.",
+  "Why propagation is 20% slower with the switch off is not investigated. My guess is inlining in rules_propagation.cpp, which now holds the batch functions too; the counters in the loops are too cheap to explain it. It is one machine under load, but the per-pass ranges of the two builds do not overlap.",
+  "That AM-2 cannot change a result in these two families rests on reading the code and on runs without a difference, not on a proof.",
+  "I did not trace which family gives 'unbounded or infeasible' in the 44 random models where AM-1 removes the row-rule verdict.",
+  "The instrumentation merge was checked by its results (sources equal without the flag, every count of the measurement step reproduced), not line by line.",
+  "Mac seconds in the stored tables are of passes under a load average of 40 to 60 and are not timings.",
+  "The node's stored build s1c_m1sw is the engine of the project branch by its hashes; I did not rebuild aa757b81f on the node."
+ ],
+ "assumptions": [
+  {
+   "assumption": "A crossing between two row-rule candidates of one round gives no verdict: the column takes the upper candidate and the row of the cut candidate stays for its next visit (AM-1).",
+   "switch": "GPRS_BATCH bit 8",
+   "alternative": "Bit off: a crossing above the tolerance in column units is infeasible, the form the design round measured."
+  },
+  {
+   "assumption": "Integer candidates are rounded with round_lower_integer / round_upper_integer before the reduction; among equal values the first candidate in row order wins (AM-2).",
+   "switch": "GPRS_BATCH bit 16",
+   "alternative": "Bit off: the reduction runs on unrounded values and its result is rounded."
+  },
+  {
+   "assumption": "A row that gave a bound is deleted in its round only when the written bounds are at least as tight as its rounded candidates (the repair of the validity critique).",
+   "switch": "GPRS_BATCH bit 32 switches the repair off",
+   "alternative": "The designer's form: the row is always deleted; it leaves row violations of 5e-3 on the t_cross models."
+  },
+  {
+   "assumption": "Every work list is served in ascending index in the batch form.",
+   "switch": "GPRS_BATCH bit 4",
+   "alternative": "Bit off: lists in the order of insertion, as today."
+  },
+  {
+   "assumption": "A step file holds the stored activities, which today's engine updates and does not recompute; an executor that is compared with the file starts from before/min_act and before/max_act.",
+   "switch": "none (file content; documented in include/gprs/step_dump.hpp)",
+   "alternative": "Activities recomputed by a fold (decision D4): candidates can then differ in bits from the file."
+  },
+  {
+   "assumption": "Steps are chosen by the number of listed rows: the first step of the first call and the steps closest to 1e2, 1e3, 1e4, 1e5 and 1e6 within a factor of 3.17, per family.",
+   "switch": "GPRS_STEP_SELECT, or --within and --sizes of tools/step_select.py",
+   "alternative": "Selection by the entries of the listed rows (column 'entries' of the index)."
+  },
+  {
+   "assumption": "The base of a timing is the stored build of the project branch on the node (build/s1c_m1sw/release).",
+   "switch": "BASE in tools/m0_proto_node_time.sh",
+   "alternative": "This branch's binary with GPRS_BATCH unset, which is 2.5% slower on viking-cr-194."
+  }
+ ]
+}

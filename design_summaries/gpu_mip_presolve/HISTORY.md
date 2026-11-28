@@ -3810,3 +3810,71 @@ None since Entry 60.
   be rewritten in milestone M3.
 - The lock for timed node runs is not fair: this agent's first chain held it for 28 minutes
   while other works waited. Its driver now sleeps between locked commands.
+
+## Entry 63 — 2026-11-28 — Milestone M0: the bit test passes, the batch forms keep every size; the option campaign ended and all its failures are the checker's kinds
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### M0, the four first tasks (reports saved under `stage1_gpu_design/m0/`)
+
+- **Bit test (`m0/bits`, commit `4f51bfbec`).** With contraction off (nvcc `--fmad=false`,
+  host `-ffp-contract=off`) the device returned the host's bits on all 3,580,079,890
+  generated inputs of ten runs (two nodes, one H200 each; 21 header functions made callable
+  on the device by a macro that changes nothing on the host). With nvcc's default
+  contraction the same test fails, as it must: 11,646,216 of 358,007,989 inputs differ.
+  The lane fold is bit-equal to the engine on 3,040 rows, as one thread per row and as a
+  group of 256 threads. Two things are not the host's bits by nature and are excluded by a
+  rule: the bits of a NaN, and fmax/fmin of two zeros of opposite sign. Atomics of CUDA
+  12.9: none for 8 bits, only compare-and-swap for 16 bits, all for 32 bits, minimum for 64
+  bits. A library reduction of doubles is repeatable but never gives the host loop's bits.
+  Inside cuOpt's build a device source of the engine would get no `--fmad=false` today and
+  would fail the test; with the flag added it passes. Not done: a second GPU type, a build
+  inside cuOpt.
+- **Batch prototype (`m0/prototype`, commit `a384aa272`).** On the project branch with the
+  switches; off, it gives the stored results on the 240, the 17, the 35 testbed dumps and
+  540,000 random models; with the round's bits it reproduces the round (234 of 240 hashes
+  equal, none larger). AM-1 and AM-2 change nothing on real instances (no crossing occurs
+  there). The step dump tool replays 43 step files without a differing array, with equal
+  digests on the Mac (arm64, clang) and the node (x86-64, GCC). Open: the switch-off
+  position is 2.5% slower than the project branch's own build, so timings take that build
+  as the base.
+- **State without history (`m0/probe-state`, commit `5a1d65328`).** See the addition to
+  Entry 62.
+- **Batch forms of the other families (`m0/probe-families`, commit `6c685e571`).** Parallel
+  rows by leaders, the alias batch, the singleton family in two steps and tightening as a
+  step change no size on the 240, the 17, the 31 and the nine, in default and primal-only
+  mode: the plan's gate (1.001) is met with 1.000000. Hashes that differ on the 240: leaders
+  0, alias batch 8 (rounding of at most 4.4e-16), singleton steps 2, tightening step 0 (1
+  with the budget between steps). The fused cascade wave needs 0.47 of the steps on the 240
+  but 0.88 on the nine, costs 12 to 15% more cascade work, changes 8 hashes and is weaker on
+  four instances: the plan's choice against it holds. Side finding: the batch form of row
+  rules and propagation is weaker on neos-1122047 (today's engine is tighter on 9,194 column
+  bounds and 35,704 coefficients) and leaves 712 more columns on dlr2 in primal-only mode.
+  The rare rules (a cut alias map, the saved-entry prefix, a lost claim, a second leader
+  round) never occur on the instance sets; only unit tests and random models cover them.
+
+### The run was stopped and resumed once more
+
+- When the three node measurement tasks started (22:00) I stopped the workflow, added a note
+  to those tasks and to the model, the audits and the report (the shared machine, no ratio
+  between seconds of two machines, HiGHS timed on the same machine, five alternating
+  passes, a fair use of the lock, the two-instances mistake), and resumed it (task
+  `w5th9igp1`). The four finished results came from the cache.
+
+### The option campaign `sw1` ended (results in `gpu_presolve/results/stage1c/campaign/s1c_m1sw_sw1`, commit `694a644bb`)
+
+- 5,399,998,704 models, 11 oracle failures (release 4, 1, 5; assertion 0, 1, 0); no
+  assertion; 617 million second presolves unchanged.
+- All 11 seeds pass with the triage's repaired oracle on the same engine (my build: the
+  engine of the project branch plus the oracle change of `d11c511b2`, 508 tests in both
+  builds) and fail without it. So they are the triage's kinds (an optimum off by 1e-9 next
+  to a huge finite bound; a crushed point next to an offset that one double cannot hold).
+  The two failures on profile binary do not depend on the drawn option: they fail the same
+  way with default options, and their model has a continuous column with a bound of -1e22.
+- No option value is implicated by this campaign. That rests on the repaired oracle, which
+  is under attack.
+- Open: the structure check failed alone on two results of the release run with
+  `--columns`. The run does not print their seeds; the two seed ranges are being rerun with
+  the printing on.

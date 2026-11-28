@@ -1,0 +1,241 @@
+{
+ "summary": "With contraction off (nvcc --fmad=false, host -ffp-contract=off) the device returned the host's bits on all 3,580,079,890 generated inputs of ten runs (five builds or seeds on each of two nodes, one H200 each; 32 cases, of which 19 call the 21 header functions; special inputs and 10,485,760 random inputs per case), results that are NaN apart. With nvcc's default contraction the same test fails as required: 11,646,216 of 358,007,989 inputs (13,707,582 result words) differ, in implied_tolerance, candidate_slack, integral_term, integral_side and three copies of state arithmetic, and the device self-test returns mask 0xe0. Two things are not the host's bits by nature: the bits of a NaN (about 1.01 million inputs per run; they also differ between -G and optimised device code and between x86-64 and aarch64 hosts), and std::fmax/std::fmin of two zeros of opposite sign (device and Apple's libm give +0 and -0, x86-64 glibc gives its second argument; 5,211,049 of 10,531,689 inputs). No shared value function passes such a pair today, so no fallback is needed; the rule 'compare and select, never fmax/fmin on zeros of unknown sign, never store a NaN' costs nothing. The lane fold is bit-equal to the engine on 3,040 rows (0 to 100,000 entries, 0 to 100,000 infinite terms) as one device thread per row and as a 256-thread group; a deliberately wrong merge order is seen on 1,851 rows. Part 1: GPRS_HD on 21 functions changes nothing: Mac 507 tests (502 + 5 new) pass in both builds, 240 of 240 hashes equal the stored runs, and a host build sees token-identical headers. Atomics (nvcc 12.9.86): none for 8 bits, only atomicCAS on unsigned short for 16 bits, all nine for 32 bits, atomicMin for both 64-bit types; 15 run checks equal a host loop. Library reductions of doubles (CCCL 2.8.2) gave the same bits in two uploads, two program runs and on two H200s, but never the host loop's bits for a whole array (0 of 5 sizes). The self-test (48 inputs, 23 stored words, 11 groups) passes on host and device, returns 96 in a g++ host build without the option and 224 on a device with fused arithmetic, and costs 95 to 133 ns per host call and 181 to 228 microseconds per device call. In cuOpt a device source of the engine would get no --fmad=false today and fails with the same 11,646,216 inputs; with --fmad=false and -Xcompiler=-ffp-contract=off added it passes, and the host results under cuOpt's host options are those of the engine's options in every bit. Unexpected: nvcc 12.9 and g++ 14 do not fuse the products of two_prod and dd_add_product (they are used twice), so the fold and the compensated sums come out equal even with contraction on; AM-17's list for the self-test has to name the plain a*b+c forms. The first node was lost during the second run and the lock helper starved this work for 34 and 33 minutes; the final run is complete on the second node. Not done: a second GPU type, a run inside cuOpt's own build, the device time cost of --fmad=false.",
+ "commit": "4f51bfbec9bb9d7018e3c3c6e5bf6d343c746aa4",
+ "branch": "m0/bits-2 (local, worktree /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-3); pushed to the fork as origin refs/heads/m0/bits",
+ "figures": [
+  {
+   "what": "Inputs on which a device result word differs from the host's, contraction off (NaN results counted apart): engine build, -G build, sm_70 build, cuOpt options plus --fmad=false, second seed",
+   "value": "0 of 358,007,989 inputs (808,867,907 result words) in each of the 5 runs, on each of 2 nodes: 0 of 3,580,079,890; 0 of 213,735,470 header-function inputs per run",
+   "instance_set": "no instance set: generated inputs, 32 cases, special values plus 10,485,760 random inputs per case, seeds 20261128 and 77003",
+   "machine": "node ipp2-0047 (48 CPUs EPYC 7413, one H200, nvcc 12.9.86, g++ 14.4.0, load 7 to 8) and node viking-cr-194 (28 CPUs Xeon 8480CL, one H200, same tools, load 47 to 50)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/bits/node_7f83b7c5a654/summary.json and node_8a13b16c68e2/summary.json (value_bits_test*.json beside them)"
+  },
+  {
+   "what": "Inputs that differ with nvcc's default contraction (the build that must fail)",
+   "value": "11,646,216 of 358,007,989 inputs, 13,707,582 result words, 7 cases; 6,538,802 of them in 4 header functions (implied_tolerance 2,022,097; candidate_slack 41; integral_term 988,184; integral_side 3,528,480); copies: candidate 1,353, alias edge 4,292,701, alias compose 813,360; device self-test mask 0xe0, 3 of 23 words; fold 0 of 3,040 rows",
+   "instance_set": "no instance set: generated inputs, seed 20261128",
+   "machine": "both nodes, same counts",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/bits/node_8a13b16c68e2/value_bits_test_fmad.json"
+  },
+  {
+   "what": "Inputs whose only difference is the bits of a NaN on both sides",
+   "value": "1,012,654 inputs (1,054,766 of 5,482,051 host NaN words) in the engine build; 1,016,620 in the -G build; 1,011,900 on the second seed",
+   "instance_set": "no instance set: generated inputs",
+   "machine": "both nodes, same counts",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/bits/node_8a13b16c68e2/value_bits_test.json"
+  },
+  {
+   "what": "std::fmax and std::fmin of two zeros of opposite sign made at run time: inputs where device and x86-64 host differ",
+   "value": "5,211,049 of 10,531,689 inputs (every pair with opposite signs). Device: fmax +0, fmin -0 in both orders. glibc 2.39 x86-64: the second argument. Mac libm: as the device",
+   "instance_set": "no instance set: generated inputs",
+   "machine": "both nodes; Mac (11 CPUs, Apple clang 17, aarch64) for the Mac row",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/value_bits_test.json (case prim_minmax_zeros, value_examples); mac/fmax_fmin_zeros_mac.json"
+  },
+  {
+   "what": "Lane fold on the device against the engine's stored activities",
+   "value": "0 of 3,040 rows (9,820,240 entries) differ as one thread per row and as a thread group of 256; rows of 0, 1, 64, 65, 8,192, 8,193, 65,535, 65,536, 65,537 and 100,000 entries with 0, 1, 2, 65,535 to 65,537, 70,000 and 100,000 infinite terms; host function 0 differ",
+   "instance_set": "no instance set: generated rows, 32 lengths, 5 kinds of rows",
+   "machine": "both nodes",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/value_bits_test.json (fold, by_length, by_planted_infinite_terms)"
+  },
+  {
+   "what": "Wrong fold (lanes merged one after the other on the device)",
+   "value": "1,851 of 3,040 rows differ in both device forms; the 32 cases stay equal. A rotation of the lanes (entry k to lane k + 1) gives 0 of 3,040",
+   "instance_set": "no instance set: generated rows",
+   "machine": "both nodes for the chain; Mac (device source over a CUDA stand-in) for the rotation",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/value_bits_test_wrong_fold.json; rotation: commit message of 7f83b7c5a"
+  },
+  {
+   "what": "Part 1: tests and hashes with GPRS_HD on the value functions",
+   "value": "507 tests pass in the assertion and the release build (502 of the project branch + 5 of the self-test); 240 of 240 instances equal in status, reduced sizes, hash and statistics to results/bench240/s1c_m1_mac/default and to results/bench240/s1c_m1sw/release_all; preprocessed headers token-identical to aa757b81f (171,459 tokens)",
+   "instance_set": "the 240 (local dumps)",
+   "machine": "Mac (11 CPUs, Apple clang 17)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/bits/mac/part1_macro.json"
+  },
+  {
+   "what": "Host tests of the engine with the macro on the nodes",
+   "value": "507 tests, 0 failed (CMake release build, g++ 14.4.0), on each node",
+   "instance_set": "unit tests",
+   "machine": "node ipp2-0047 and node viking-cr-194",
+   "kind": "measured",
+   "where": "node_7f83b7c5a654/host_tests.log, node_8a13b16c68e2/host_tests.log"
+  },
+  {
+   "what": "Atomics that compile and run",
+   "value": "32 of 72 pairs of type and atomic compile; 8-bit: none; short: none; unsigned short: atomicCAS only; int and unsigned int: all nine; long long: Min, Max, And, Or, Xor; unsigned long long: all but Sub. 15 run checks (add, or, min, cas; 1e7 units on 1e5 cells) equal the host loop. Same for -arch=native and sm_70",
+   "instance_set": "no instance set",
+   "machine": "both nodes (nvcc 12.9.86)",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/atomics_native.jsonl, atomics_sm_70.jsonl"
+  },
+  {
+   "what": "Library reductions of doubles against the host loop",
+   "value": "thrust::reduce and cub::DeviceReduce::Sum: equal in two uploads and two program runs, equal to the host loop at 0 of 5 sizes (1e3 to 1e8), different from each other at 3 of 5. At 1e8 entries, rows that differ from the host loop: reduce_by_key 0 of 14,285,715 (rows of 7), 816,115 of 1,000,000 (rows of 100), 94,408 of 100,000 (rows of 1,000); DeviceSegmentedReduce 5,815,581, 846,992, 94,760; 0 rows differ between runs. All 41 result lines equal on the two nodes",
+   "instance_set": "no instance set: generated terms over 20 binary orders",
+   "machine": "both nodes (CCCL 2.8.2, H200)",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/reduce_run_1.jsonl, reduce_run_2.jsonl"
+  },
+  {
+   "what": "Cost of the self-test",
+   "value": "host 94.8 ns per call (smallest of 7 batches of 100,000; median 94.9, largest 95.5); device 180.9 microseconds per call (smallest of 50; median 183.8, largest 217.6; three allocations, three copies, one launch)",
+   "instance_set": "no instance set",
+   "machine": "node ipp2-0047: 48 CPUs EPYC 7413, one H200 (143,771 MiB), load 7.7",
+   "kind": "measured",
+   "where": "node_7f83b7c5a654/value_bits_test.json (self_test_time)"
+  },
+  {
+   "what": "Cost of the self-test on the second node",
+   "value": "host 132.7 ns per call (median 133.3, largest 133.6); device 228.1 microseconds per call (median 336.0, largest 1,223.3)",
+   "instance_set": "no instance set",
+   "machine": "node viking-cr-194: 28 CPUs Xeon Platinum 8480CL, one H200 (143,771 MiB), load 47 (oversubscribed)",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/value_bits_test.json (self_test_time)"
+  },
+  {
+   "what": "Host self-test in host builds with other options (mask of failed groups)",
+   "value": "g++ 14.4: engine options 0; engine options without -ffp-contract=off 96; cuOpt engine-source options 0; the same without the option 96; -ffast-math 1406. Apple clang 17: 0, 224, 0, 224, 382",
+   "instance_set": "no instance set",
+   "machine": "node viking-cr-194 (g++); Mac (clang)",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/self_test_host.jsonl; mac/self_test_host_mac.jsonl"
+  },
+  {
+   "what": "cuOpt's options: bit test with both sides as cuOpt would compile them",
+   "value": "today (no --fmad=false): fails, 11,646,216 inputs; with --fmad=false and -Xcompiler=-ffp-contract=off: 0 inputs. Host results under cuOpt's host options and device results under cuOpt's options with --fmad=false: equal to the engine build in all 32 cases by the checksum that mixes every bit, NaN bits included",
+   "instance_set": "no instance set: generated inputs, seed 20261128",
+   "machine": "node viking-cr-194 (checksums); both nodes (counts)",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/summary.json (bit_test, checksums_against_value_bits_test)"
+  },
+  {
+   "what": "What decides contraction (a * b + c read from the compiled code)",
+   "value": "g++ 14.4 fuses without -ffp-contract=off in -std=c++17, c++20 and gnu++20 (1 fused instruction), not with it. nvcc: device PTX is fma.rn.f64 by default and mul.rn/add.rn with --fmad=false; nvcc alone refuses -ffp-contract=off (Unknown option); called as CMake calls it (-forward-unknown-to-host-compiler) the option reaches g++ (host 0 fused) and the device stays fused",
+   "instance_set": "no instance set",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/contract.jsonl"
+  },
+  {
+   "what": "Link order with a second object that includes the header without the option (integral_term)",
+   "value": "engine's object first: stored bits 3e4dde55db858a2c; other object first: 3e4dde55db858a2d. Same on the Mac",
+   "instance_set": "no instance set",
+   "machine": "node viking-cr-194 (g++ 14.4.0); Mac (Apple clang 17)",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/odr_integral_term_2d7960142.jsonl; mac/odr_mac.jsonl"
+  },
+  {
+   "what": "Host results on aarch64 against x86-64 on the same inputs",
+   "value": "with a NaN counted as one value, 1 of 32 cases differs (prim_minmax_zeros), on both seeds; with NaN bits, 17 and 18 cases differ",
+   "instance_set": "no instance set: generated inputs, 358,007,989 per seed",
+   "machine": "Mac (Apple clang 17, -O2 -ffp-contract=off) against node viking-cr-194 host (g++ 14.4, engine options)",
+   "kind": "measured",
+   "where": "mac/mac_host_against_node_host_seed20261128.json, mac/mac_host_against_node_host_seed77003.json"
+  },
+  {
+   "what": "The device source of the bit test under cuOpt's complete CUDA option list (warnings as errors)",
+   "value": "compiles in 4 of 4 option lists: today, with the per-source -ffp-contract=off, with --fmad=false added, and for sm_75, sm_80 and sm_90 together",
+   "instance_set": "no instance set",
+   "machine": "node viking-cr-194 (nvcc 12.9.86)",
+   "kind": "measured",
+   "where": "node_8a13b16c68e2/cuopt_flags.jsonl"
+  }
+ ],
+ "tables": "MACHINES\nN1 = node ipp2-0047 (container 94f8d6209d22): 48 CPUs AMD EPYC 7413, one NVIDIA H200 143,771 MiB, driver 615.71.10, nvcc 12.9.86, g++ 14.4.0 (conda-forge), glibc 2.39, CMake 4.4.4, CCCL 2.8.2. Load 3 to 8. Lost at 19:39 UTC.\nN2 = node viking-cr-194 (container 60e1dd75aaed): 28 CPUs Intel Xeon Platinum 8480CL, one H200 143,771 MiB, same tools. Load 43 to 50.\nMac = 11 CPUs, Apple clang 17.0.0, aarch64.\n\nT1. BIT TEST (generated inputs; 32 cases, 358,007,989 inputs, 808,867,907 result words per run; measured; N1 at commit 7f83b7c5a and N2 at 8a13b16c6 give the same counts)\nbuild                      device options                                   exit  inputs differ  header-fn inputs differ  NaN-only   fold rows differ (1 thread / group)\nvalue_bits_test            --fmad=false -Xcompiler=-ffp-contract=off          0             0                0          1,012,654     0 / 0\nvalue_bits_test_seed2      same, seed 77003                                   0             0                0          1,011,900     0 / 0\nvalue_bits_test_debug      -G --fmad=false ...                                0             0                0          1,016,620     0 / 0\nvalue_bits_test_sm_70      same as first, code for sm_70                      0             0                0          1,012,654     0 / 0\n..._cuopt_fmad_off         cuOpt CUDA options + --fmad=false + -Xcompiler     0             0                0          1,012,654     0 / 0\nvalue_bits_test_fmad       nvcc default contraction                           1    11,646,216        6,538,802          1,003,764     0 / 0\n..._cuopt_today            cuOpt CUDA options today                           1    11,646,216        6,538,802          1,003,764     0 / 0\nvalue_bits_test_wrong_fold fmad off, lanes merged in a chain                  1             0                0          1,012,654     1,851 / 1,851\nHost options: -O2 -ffp-contract=off -mfma (engine); for the two cuOpt builds -O3 -march=x86-64-v3 -fno-math-errno -fno-trapping-math -ffp-contract=off, gnu++20.\nHeader-function inputs per run: 213,735,470 (19 cases, 21 functions). In every build the informative case (fmax, fmin of two zeros) differs on 5,211,049 of 10,531,689 inputs.\nWith default contraction, per case: implied_tolerance 2,022,097; candidate_slack 41; integral_term 988,184; integral_side 3,528,480; copy_candidate 1,353; copy_alias_edge 4,292,701; copy_alias_compose 813,360. two_sum, two_prod, dd_add_product, dd_sub_product, dd_add, dd_residual: 0.\n\nT2. FOLD (3,040 generated rows, 9,820,240 entries; rows per length, all with 0 rows that differ in host function, device one thread, device thread group)\nentries 0: 30 rows; 1: 60; 64: 120; 65: 120; 8,192: 60; 8,193: 60; 65,535: 20; 65,536: 20; 65,537: 20; 100,000: 40 (22 further lengths between).\nplanted infinite terms 0: 800 rows; 1: 770; 2: 740; 65,535: 10; 65,536: 10; 65,537: 10; 70,000: 5; 100,000: 5.\n\nT3. ATOMICS (nvcc 12.9.86, -arch=native and sm_70 alike; N1 and N2)\ntype                 Add Sub Exch Min Max And Or Xor CAS\nsigned char           -   -   -    -   -   -   -  -   -\nunsigned char         -   -   -    -   -   -   -  -   -\nshort                 -   -   -    -   -   -   -  -   -\nunsigned short        -   -   -    -   -   -   -  -  yes\nint                  yes yes yes  yes yes yes yes yes yes\nunsigned int         yes yes yes  yes yes yes yes yes yes\nlong long             -   -   -   yes yes yes yes yes  -\nunsigned long long   yes  -  yes  yes yes yes yes yes yes\nRun checks (add, or, min, cas; 1e7 units, 1e5 cells): 15 of 15 equal the host loop.\n\nT4. LIBRARY REDUCTIONS (CCCL 2.8.2; bits of the sum; N1 and N2 identical)\nn        host loop          thrust::reduce (2 uploads)  cub::DeviceReduce::Sum\n1e3      c0bd223e8c52fd69   ...fd72 / ...fd72            ...fd72\n1e5      4117e645fa254369   ...4324 / ...4324            ...4325\n1e6      4122de7750d8c708   ...c6bc / ...c6bc            ...c6bc\n1e7      c0d030cd7762a48c   ...f1f0 / ...f1f0            ...f1b0\n1e8      c14271a9594b0d1a   ...0852 / ...0852            ...0854\nRows that differ from the host loop at n = 1e8 (0 differ between runs): rows of 7: reduce_by_key 0, segmented 5,815,581 of 14,285,715; rows of 100: 816,115 and 846,992 of 1,000,000; rows of 1,000: 94,408 and 94,760 of 100,000.\n\nT5. WHAT DECIDES CONTRACTION (a * b + c; fused instructions in the host object / PTX of the device function; N2)\ng++ -std=c++17 -O2 -mfma -ffp-contract=off (engine)                        0\ng++ -std=c++17 -O2 -mfma                                                    1\ng++ cuOpt options, gnu++20 (a source of cuOpt's own)                        1\ng++ cuOpt options + -ffp-contract=off (an engine source)                    0\nnvcc --fmad=false -Xcompiler=-ffp-contract=off (engine device build)        0 / mul.rn + add.rn\nnvcc cuOpt CUDA options today                                               1 / fma.rn\nnvcc cuOpt + -ffp-contract=off, nvcc alone                                  refused: Unknown option\nnvcc cuOpt + -ffp-contract=off, as CMake calls nvcc                         0 / fma.rn\nnvcc cuOpt + -ffp-contract=off + --fmad=false, as CMake calls nvcc          0 / mul.rn + add.rn\nnvcc cuOpt + --fmad=false only                                              1 / mul.rn + add.rn\nnvcc cuOpt debug (-G -O0) today                                             0 / mul + add without rounding modifier\n\nT6. SELF-TEST MASKS (bit per group: 0 fma, 1 dd_add_product, 2 dd_sub_product, 3 candidate, 4 candidate_slack, 5 alias offset, 6 integral_term, 7 implied_tolerance, 8 fold, 9 rounding mode, 10 subnormal)\ndevice, --fmad=false: 0        device, default contraction: 224 (groups 5, 6, 7)\ng++ host with the option: 0    g++ host without: 96 (5, 6)    g++ -ffast-math: 1406\nclang host with the option: 0  clang host without: 224        clang -ffp-contract=fast: 510 (groups 1 to 8)\n\nT7. FUNCTIONS\nGPRS_HD (21): numerics.hpp two_sum, two_prod, dd_value, dd_add_product, dd_sub_product, dd_add, dd_residual, is_infinite_term, min_activity_bound, max_activity_bound, activity_error, round_lower_integer, round_upper_integer, activity_lanes; implied.hpp bound_rounding, implied_tolerance, side_readable, candidate_slack; integral.hpp integral_term, integral_side, drift_within.\nUnchanged because they take the state (AM-20): implied.hpp rest_finite (takes activity_t), candidate_of_finite_rest, candidate, row_rest; integral.hpp integral_for.",
+ "answers": [
+  "1 (macro): GPRS_HD (empty on the host, __host__ __device__ under nvcc) is on 14 functions of numerics.hpp, 4 of implied.hpp and 3 of integral.hpp; rest_finite, candidate_of_finite_rest, candidate, row_rest and integral_for take the state and are unchanged. Mac, measured: 507 tests (502 + 5 new) pass in both builds and 240 of 240 local dumps give the hashes of the stored runs.",
+  "2 (bit test): gpu_presolve/device/test/value_bits_test.cpp runs every header function, the library calls they use and four copies of state arithmetic on host and device; with --fmad=false and -ffp-contract=off it passes on both nodes (0 of 358,007,989 inputs per run differ, special inputs and 10,485,760 random inputs per case). Built with nvcc's default contraction it fails: 11,646,216 inputs (13,707,582 result words) differ.",
+  "3 (lane fold): as a device function with the row in one thread and as a thread group with one lane per thread it is bit-equal to the engine's stored activities on 3,040 rows, among them rows of 0, 1, 64, 65, 8,192, 8,193 and 100,000 entries with 0, 1, 2 and 70,000 infinite terms. A fold with a wrong merge order is caught on 1,851 rows.",
+  "4 (compile checks): nvcc 12.9.86 has no atomic for 8-bit integers and for 16 bits only atomicCAS on unsigned short (no add, or, min); atomicMin exists for long long and unsigned long long and gave the host loop's cells. thrust and cub reductions of doubles gave the same bits in two uploads, two runs and on two H200s, but not the host loop's bits (0 of 5 array sizes; up to 94% of rows of 1,000).",
+  "5 (self-test): gpu_presolve/src/arithmetic_self_test.hpp holds 48 inputs and 23 stored result words in 11 groups; tests/test_arithmetic_self_test.cpp (host, 5 tests) and value_bits_test (device) run it. It would be called at the top of gprs::presolve (src/presolve.cpp:557; the build groups once per process, the rounding-mode and subnormal groups per call) and in state_builder_t's constructor (device/src/state_build.cu:670), later in the device executor's context creation; cuOpt gets it through gprs::presolve.",
+  "6 (cuOpt): a device source of the engine is not compiled by cuOpt today (cpp/src/presolve/CMakeLists.txt globs gpu_presolve/src/*.cpp only); added to GPRS_SRC_FILES it would get -std=c++20 -O3 -DNDEBUG -lineinfo, --expt-relaxed-constexpr --expt-extended-lambda, the CUOPT_CUDA_FLAGS list (warnings as errors, -Xcompiler=-march=x86-64-v3 -fno-math-errno -fno-trapping-math) and the per-source -ffp-contract=off, which reaches g++ only through CMake's -forward-unknown-to-host-compiler, and no --fmad=false. To add: --fmad=false (and -Xcompiler=-ffp-contract=off written out) on every CUDA source that includes the engine's headers, a list of the device sources, and the bit test and self-test as cuOpt tests; with those two options the test passes under cuOpt's flags.",
+  "Main question: yes. With contraction off nvcc 12.9.86 returns the host's bits for every one of the 21 value functions on every input whose result is not a NaN (0 of 3.58 billion inputs differ). Not equal are the bits of a NaN and std::fmax/std::fmin of two zeros of opposite sign, a library call that no shared value function makes on such a pair; the fallback is a rule (compare and select; no NaN in a stored double) and costs no time."
+ ],
+ "consequences": [
+  "Section 2 'Two executors' and AM-17: confirmed at the level of the value functions. With --fmad=false the device gives the host's bits; M1 to M5 need no change of arithmetic and no fallback.",
+  "AM-17, list of the self-test: to be changed. Under nvcc 12.9 and g++ 14 contraction does not touch dd_add_product, the candidate or the fold (their products are used twice); it shows in the alias offset, integral_term and implied_tolerance (nvcc mask 224, g++ 96). The self-test written here carries those groups.",
+  "AM-17, 'there are two explicit fused multiply-adds': confirmed (numerics.hpp two_prod, implied.hpp candidate_slack); both are in the bit test and equal.",
+  "AM-3 extended: the bits of a NaN are not part of the identity (they differ host against device, -G against optimised device code, x86-64 against aarch64). No stored or hashed double may be a NaN.",
+  "New rule for M1: a shared value function does not call std::fmax or std::fmin on two zeros whose signs can differ. Today only postsolve.cpp:272-273 can meet such a pair; it is host code, and its zero can have another sign on aarch64 than on x86-64.",
+  "AM-16 confirmed: no 8-bit atomic and no 16-bit add, or, min exist. A mask is a byte array with stores of one constant or a 32-bit word with atomicOr; counts use 32-bit scratch. The 64-bit atomicMin of K3 exists.",
+  "Section 5, 'no library reduction of a floating-point sum': confirmed by measurement; the library sums are repeatable here but are not the host's.",
+  "AM-34 and M12 (cuOpt): add --fmad=false per CUDA source that includes engine headers; criterion 3 of AM-17 is plausible: host results under cuOpt's host options equal the engine's in every bit on 358 million inputs.",
+  "Every source that includes the engine's headers needs contraction off, C++ and CUDA host side alike: measured, the link order otherwise changes the engine's bits (g++ and clang). g++ 14 fuses in -std=c++17 too.",
+  "M2 and M7 fold kernels: the one-lane-per-thread form is bit-equal, also for rows with more than 65,535 infinite terms with int32 counts. The fold is invariant under a rotation of the lanes.",
+  "Cost of AM-17's self-test: about 0.1 microsecond per host call and 0.2 ms per device context, so it can run at every host call.",
+  "Operational, for the other M0 works: tools/with_node_lock.sh is not fair. A work that asks again at once keeps the lock, waiters ask every 30 s. This work waited 34 and 33 minutes for 9 minutes of lock time."
+ ],
+ "not_done": [
+  "No second GPU type: two H200 units only. Code compiled for sm_70 was run on the H200 as a partial substitute.",
+  "Nothing was built or run inside cuOpt's own build. cuOpt's option lists were applied in the standalone device project and in compile checks.",
+  "The device time with and without --fmad=false was not measured.",
+  "The self-test is not wired into the libraries; nothing calls it. That would be a behaviour change.",
+  "The state functions were not split (AM-20). Their arithmetic is in the test as four copies, not as the functions themselves.",
+  "Floating-point code that lives in .cpp files (tightening, parallel rows, alias forest, singleton columns, postsolve) is covered through its operations and library calls only. The case table has to grow with M1.",
+  "No campaign or step-equality run through a device; no engine step exists on the device.",
+  "No entry was written to HISTORY.md or ASSUMPTIONS.md (the notes are not mine to change). skills/cuopt-skill-evolution is not in this tree, so no skill proposal was made.",
+  "The speed of a 16-bit count kept by a compare-and-swap loop was not measured.",
+  "I did not reserve a node myself; I waited for the renewal (21 minutes without a node)."
+ ],
+ "unsure": [
+  "One compiler set only: nvcc 12.9.86, g++ 14.4.0, glibc 2.39, Apple clang 17. That nvcc and g++ leave products with two uses unfused is their behaviour today, not a guarantee; clang -ffp-contract=fast fuses them.",
+  "The device answers for fmax and fmin of two zeros were measured on the H200 only.",
+  "The checksums of the runs before commit 8a13b16c6 can miss pairs of sign-bit differences; notes are at the head of those summaries. Host against device was always compared word by word.",
+  "How often the bit test takes the exact branch of candidate_slack (slack 0) was not counted.",
+  "The cuOpt-options compiles without an architecture option printed one warning line each that I did not read; the compile with cuOpt's architectures printed none.",
+  "Self-test seconds were taken under load 7.7 on node ipp2-0047 and under load 47 on node viking-cr-194 (28 CPUs); the second set is noisy.",
+  "A comment line in gpu_presolve/device/CMakeLists.txt (that g++ 14 fuses in either dialect) changed on disk during my work without my edit. It is correct and is in commit 2d7960142.",
+  "On node viking-cr-194 a second copy of my driver was started by another session (log driver_7f83b7c5a_viking.log); it finished the run of 7f83b7c5a and I stopped my own copy. Results are consistent.",
+  "In the first node run g++ -O3 seems to have folded the fmax case at compile time (one call fewer in the object); I changed the case and did not prove the folding beyond that.",
+  "Whether cuOpt's threads run with another rounding mode or flush to zero was not examined; groups 9 and 10 of the self-test would report it."
+ ],
+ "assumptions": [
+  {
+   "assumption": "Two results that are both NaN count as equal whatever their bits.",
+   "switch": "the nan class in compare() of device/test/value_bits_test.cpp (counted apart as nan_inputs)",
+   "alternative": "NaN bits count as differences: the test then fails on about 1.01 million inputs per run, and the engine would have to make every NaN canonical before a store."
+  },
+  {
+   "assumption": "fmax and fmin of two zeros of opposite sign are reported and do not fail the test, because no shared value function passes such a pair.",
+   "switch": "the flag informative of the case prim_minmax_zeros in device/test/bits_cases.hpp",
+   "alternative": "the case fails the test; the shared headers then replace fmax and fmin by compare and select first."
+  },
+  {
+   "assumption": "cuOpt's build is represented by its option lists read from cpp/CMakeLists.txt (release, no assertions, x86-64, CUDA 12.9).",
+   "switch": "CMake targets value_bits_test_cuopt_today and value_bits_test_cuopt_fmad_off; compile_checks/cuopt_flags_compile.sh",
+   "alternative": "add a device source of the engine to cuOpt's build and run the bit test there (AM-34, M12)."
+  },
+  {
+   "assumption": "Arithmetic inside functions that take the state is tested through copies (candidate, alias edge, alias composition, implied step).",
+   "switch": "the cases copy_* of bits_cases.hpp",
+   "alternative": "split the state functions first (M1) and test the functions themselves."
+  },
+  {
+   "assumption": "Signalling NaNs and conversions of a double outside the range of int64 are no inputs of the engine.",
+   "switch": "raw() in value_bits_test.cpp and the range test in the case prim_to_integer",
+   "alternative": "include them: the conversion then differs by definition (undefined in C++), and a signalling NaN changes NaN bits only."
+  },
+  {
+   "assumption": "The self-test is a header that nothing calls, so the engine's behaviour is unchanged.",
+   "switch": "none yet: wiring it is one call at the top of gprs::presolve and one in the device context",
+   "alternative": "wire it now with a hard failure, which adds an exit path to every presolve call."
+  },
+  {
+   "assumption": "The node driver takes the lock once per group of steps (2 to 3 minutes), not once per step.",
+   "switch": "the groups of device/test/m0_bits_node.sh",
+   "alternative": "one lock per step, as the first driver did; it never got the lock back between steps of other works."
+  },
+  {
+   "assumption": "I left node reservation to the session owner although the user allowed re-reserving, because the task text forbids touching nodes and several agents share the slot.",
+   "switch": "not a code switch",
+   "alternative": "reserve the node myself after the loss at 19:39 UTC; it would have saved at most 21 minutes."
+  }
+ ]
+}

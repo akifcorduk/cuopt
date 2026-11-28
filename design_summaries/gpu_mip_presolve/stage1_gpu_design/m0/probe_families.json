@@ -1,0 +1,359 @@
+{
+ "summary": "All four plan changes pass the plan's gate with a geometric mean of 1.000000 in rows, columns and nonzeros: under leaders, the alias batch, the singleton family in two steps and the tightening step no instance changes its size on the 240 and the 17 (Mac) or on the 31 and the nine (node), in default and in primal-only mode (measured). Hashes that differ on the 240 (default | primal-only): leaders 0 | 0, alias batch 8 | 8 (all rounding, at most 4.4e-16), singleton steps 2 | 1 (supportcase12: 8 column bounds differ by at most 2.8e-4, 6 tighter in the probe; supportcase7: rounding), tightening step 0 | 0 with today's budget test and 1 | 1 with the budget between steps (neos-2075418-temuka goes from unchanged to reduced, 119,658 rows scaled); on the 17 none. On the nine, leaders changes hawaiiv10-130 (other rows kept in 20 cases, sizes equal) and the alias batch changes dlr2 and neos-4332810-sesia by rounding; the other two change nothing. The fused cascade needs 3,243 waves where four family calls need 6,966 batch steps on the 240 (0.47), but 960 against 1,093 on the nine (0.88); it costs 15% and 12% more cascade work, changes 8 of 240 hashes against the by-family form, leaves lectsched-5-obj 61 rows larger (1.0039) and has weaker coefficients on four instances. With the switch off the engine gives the stored hashes (240 of 240 in both modes, 17 of 17, on the node 31 of 31, 4 of 4, 9 of 9) and passes the 502 tests in both builds. I repaired two defects of the takeover draft in the leader form: the subtraction step applied units with rows that an earlier unit of the step had written (now a reservation), and a class was left whole when its first row could not be kept. The repair in review, taken as a switch for the kept row, changes momentum1 and rocII-5-11 with equal sizes, as the repair itself does, and nothing more on the 17, the 31 and the nine. The exact oracle found no failure on 7.2 million random models per probe mode, and 40 runs of the assertion build are clean. The instance sets never exercise the rare rules: no alias map was cut (AM-4), the saved-entry prefix never bound (AM-10), no forcing column lost a claim, no bucket needed a second leader round, no subtraction was chained; only unit tests and random models can cover them. Side finding: the already measured batch form of row rules and propagation is weaker on neos-1122047 (today's engine is tighter on 9,194 column bounds and 35,704 coefficients) and leaves 712 more columns on dlr2 in primal-only mode. Node seconds are one rough pass on two machines (ipp2-0047, then viking-cr-194 after the slot moved); the two passes agree instance by instance. For about an hour a second execution of this same agent worked in the same worktree; its commits c242bd0ff and 125136622 are in the branch, I checked them, and we agreed through a note file who finishes. Everything is in commit 6c685e571, pushed to the fork as m0/probe-families.",
+ "commit": "6c685e571e5151b9d5e464062439322810bb53c0",
+ "branch": "m0/probe-families-2 (worktree /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2); pushed to the fork (origin) as m0/probe-families",
+ "figures": [
+  {
+   "what": "Switch off: reduced-model hashes of the base runs that differ from the stored hashes of the project branch",
+   "value": "0 of 240 (default), 0 of 240 (primal-only), 0 of 17; 502 tests, 0 failed, in the release and in the assertion build",
+   "instance_set": "the 240 and the 17 local dumps",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/switch_off.txt"
+  },
+  {
+   "what": "Switch off on the node: base hashes that differ from the stored node hashes (both node passes)",
+   "value": "0 of 31, 0 of 4 status instances, 0 of 9",
+   "instance_set": "the 31, the four status instances, the nine",
+   "machine": "node ipp2-0047 (first pass) and node viking-cr-194 (second pass)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/node/switch_off.txt and node_final/switch_off.txt"
+  },
+  {
+   "what": "Probe 1, leaders: hashes that differ; geometric mean of rows, columns, nonzeros (new / base)",
+   "value": "0 | 0 of 240 (default | primal-only), 0 | 0 of 17; 1.000000, 1.000000, 1.000000",
+   "instance_set": "the 240 and the 17",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/gate_table.txt"
+  },
+  {
+   "what": "Probe 1, leaders: work of all families and of the parallel rows family (new / base); exact comparisons",
+   "value": "0.898 and 0.649; 433,141 -> 397,846 comparisons plus 16 with a kept row that is not the leader",
+   "instance_set": "the 240, default",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/comparisons/cmp_b240_default_p1_leaders_vs_base.txt"
+  },
+  {
+   "what": "Probe 1, leaders: buckets served; buckets that needed a second leader round; rows left unclassed",
+   "value": "361,094; 0; 0 (the nine: 638,966; 0; 0)",
+   "instance_set": "the 240 default; the nine default",
+   "machine": "Mac; node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/counters.txt and node/counters.txt"
+  },
+  {
+   "what": "Probe 1, leaders: targets that lost the reservation in a step; merges cut by a crossing; subtractions; limited calls of the family",
+   "value": "445 on 3 instances (cryptanalysiskb128n5obj14 204, cryptanalysiskb128n5obj16 204, icir97_tension 37); 2 (rocII-5-11, lectsched-5-obj); 8,916 -> 8,897; 4 -> 0",
+   "instance_set": "the 240, default",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/counters.txt"
+  },
+  {
+   "what": "Probe 1 with the repair's kept row (GPRS_PROBE 16385): hashes that differ from base; classes whose kept row changes; comparisons with a kept row that is not the leader",
+   "value": "2 | 2 of 240 (momentum1: 1,220 other rows kept, rocII-5-11: 6), 0 of 17, 0 of 31, 1 of the nine (hawaiiv10-130, the same as without the switch); 1,237 classes on 2 instances; 1,274 instead of 16",
+   "instance_set": "the 240, the 17, the 31, the nine",
+   "machine": "Mac (240, 17); node viking-cr-194 (31, nine)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/gate_table.txt and node_final/gate_table.txt"
+  },
+  {
+   "what": "Probe 1, leaders on the nine: hashes that differ",
+   "value": "1 | 0 of 9 (hawaiiv10-130: 20 rows only in base, 20 only in the probe; sizes equal)",
+   "instance_set": "the nine",
+   "machine": "node ipp2-0047, repeated on viking-cr-194",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/node/gate_table.txt"
+  },
+  {
+   "what": "Probe 2, alias batch: hashes that differ; strength verdict",
+   "value": "8 | 8 of 240 (atlanta-ip, binkar10_1, cbs-cta, neos-2657525-crna, neos-4722843-widden, rail01, rail02, rocI-4-11), 0 of 17, 0 of 31, 2 | 2 of the nine (dlr2, neos-4332810-sesia); all rounding of costs or sides, at most 4.4e-16 relative; sizes equal",
+   "instance_set": "the 240, the 17, the 31, the nine",
+   "machine": "Mac (240, 17); node ipp2-0047 (31, nine)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/gate_table.txt and node/gate_table.txt"
+  },
+  {
+   "what": "Probe 2, alias batch: maps; cells; cells with more than one term; cells cancelled; cells where the folded sum and today's running sum differ; maps cut (AM-4); transfer crossings",
+   "value": "485,837; 1,644,280; 70,757; 58,138; 0; 0; 0 (the nine: 7,077,830 maps, 0 cut)",
+   "instance_set": "the 240 default; the nine default",
+   "machine": "Mac; node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/counters.txt and node/counters.txt"
+  },
+  {
+   "what": "Probe 2: rows rewritten in column order; of them out of order before; hashes that the rewrite alone changes",
+   "value": "643,759; 182,415; 0 of 240 and 0 of 17",
+   "instance_set": "the 240 default; the 240 and the 17 for the hashes",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/comparisons/cmp_b240_default_p2_alias_vs_p2_alias_keeporder.txt"
+  },
+  {
+   "what": "Probe 3, singleton columns in two steps: hashes that differ; strength",
+   "value": "2 | 1 of 240 (supportcase12 default only: 8 column upper bounds, 6 tighter in the probe, 2 in base, at most 2.8e-4 relative; supportcase7: 1,176 costs by rounding 4.4e-16), 0 of 17, 2 | 1 of 31 (the same two), 0 of the nine; sizes equal",
+   "instance_set": "the 240, the 17, the 31, the nine",
+   "machine": "Mac (240, 17); node ipp2-0047 (31, nine)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/gate_table.txt and node/gate_table.txt"
+  },
+  {
+   "what": "Probe 3: singleton columns served one step later; prefix refusals of the saved-entry limit; forcing columns that lost a claim; folded costs that are not finite",
+   "value": "5,629 on 11 instances (savsched1 4,740); 0; 0 of 117 candidates; 0 (the nine: 282 on dlr2; 0; 0; 0)",
+   "instance_set": "the 240 default; the nine default",
+   "machine": "Mac; node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/counters.txt and node/counters.txt"
+  },
+  {
+   "what": "Probe 4, deferred strengthening alone (budget tested between rows, GPRS_PROBE 4104): hashes that differ; rows deferred",
+   "value": "0 | 0 of 240, 0 | 0 of 17; 37,448",
+   "instance_set": "the 240 and the 17",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/gate_table.txt"
+  },
+  {
+   "what": "Probe 4 with the budget between steps (GPRS_PROBE 8): hashes that differ; stopped tightening calls; work (new / base)",
+   "value": "1 | 1 of 240 (neos-2075418-temuka: status unchanged -> reduced, 119,658 rows scaled, sizes equal), 0 of 17, 0 of 31, 0 of the nine; 16 -> 0; 1.048 | 1.052 (tightening family 1.165)",
+   "instance_set": "the 240, the 17, the 31, the nine",
+   "machine": "Mac (240, 17); node ipp2-0047 (31, nine)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/comparisons/cmp_b240_default_p4_tightening_vs_base.txt"
+  },
+  {
+   "what": "The four probes together (GPRS_PROBE 15): hashes that differ; geometric means; work",
+   "value": "11 | 10 of 240 (the union of the single probes), 0 of 17, 2 | 1 of 31, 3 | 2 of the nine; 1.000000 in all three measures on every set; 0.946 | 0.942",
+   "instance_set": "the 240, the 17, the 31, the nine",
+   "machine": "Mac (240, 17); node (31, nine)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/gate_table.txt and node/gate_table.txt"
+  },
+  {
+   "what": "Probe 5: steps of the cascade. Batch steps of four family calls against fused waves (and family evaluations inside the waves)",
+   "value": "6,966 against 3,243 (10,447 inside), ratio 0.466; primal-only 3,387 against 1,844 (0.544); class 2e5 to 1e6: 1,898 against 944 (0.497)",
+   "instance_set": "the 240",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/steps_table.txt"
+  },
+  {
+   "what": "Probe 5: steps on the node sets",
+   "value": "the 31: 2,866 against 1,334 (0.465); the nine: 1,093 against 960 (0.878; neos-4535459-waipa alone 811 against 802)",
+   "instance_set": "the 31 and the nine, default",
+   "machine": "node ipp2-0047",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/node/steps_table.txt"
+  },
+  {
+   "what": "Probe 5: reductions of the fused cascade against four family calls as batch steps: hashes; geometric means; largest instance; work of the four families",
+   "value": "8 | 8 of 240, 3 | 3 of 17, 3 | 3 of 31, 0 | 1 of the nine; 1.000016, 1.000010, 1.000008; lectsched-5-obj 1.0039 (61 rows, 22 columns, 132 nonzeros more); 1.151 (the nine 1.119)",
+   "instance_set": "the 240, the 17, the 31, the nine",
+   "machine": "Mac (240, 17); node ipp2-0047 (31, nine)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/comparisons/cmp_b240_default_p5_fused_vs_p5_c4.txt"
+  },
+  {
+   "what": "Probe 5: fused cascade against today's engine (the plan's gate)",
+   "value": "15 | 15 of 240 hashes; geometric means 1.000005, 1.000010, 0.999999; no instance above 1.005; work 1.180 | 1.189",
+   "instance_set": "the 240",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/gate_table.txt"
+  },
+  {
+   "what": "Probe 5 with dual fixing on the state the wave found (GPRS_PROBE 8440) against the fused form: hashes that differ; waves",
+   "value": "0 of 240, 17, 31 and the nine in both modes; 3,269 instead of 3,243 waves (240, default)",
+   "instance_set": "the 240, the 17, the 31, the nine",
+   "machine": "Mac (240, 17); node viking-cr-194 (31, nine)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/gate_table.txt and node_final/gate_table.txt"
+  },
+  {
+   "what": "Steps a fused cascade would save in seconds on the 240",
+   "value": "3,723 steps; at the plan's 100 to 250 microseconds per cascade round 0.37 to 0.93 s of 19.47 node seconds",
+   "instance_set": "the 240",
+   "machine": "step counts from the Mac; step cost and node seconds read from the plan",
+   "kind": "model",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/steps_table.txt"
+  },
+  {
+   "what": "Exact oracle of gprs_fuzz under the probe modes: models per mode; oracle failures; second presolves of a fixed point that change it",
+   "value": "7.2 million per mode (release, 11 modes) and 1.08 million (assertion build); 0; 0 (the first form of the repair's kept row had 1 changed second presolve in 7.2 million, repaired)",
+   "instance_set": "random models of gprs_fuzz (not an instance set)",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/fuzz/oracle_release.txt, oracle_release_final.txt, oracle_assert.txt, oracle_assert_final.txt"
+  },
+  {
+   "what": "Random models: reduced model of the leader form against today's engine (models larger | smaller in a measure, of 1.2 million per generator setting)",
+   "value": "7 | 180, 33 | 342, 27 | 278; summed rows -0.17%; the four probes together 54 | 236, 189 | 580, 276 | 858",
+   "instance_set": "random models of gprs_fuzz",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/fuzz/compare_random_models_final.txt"
+  },
+  {
+   "what": "Runs of the assertion build under the probe modes with an error",
+   "value": "0 of 40 runs (ten modes on the 240 and the 17, both modes)",
+   "instance_set": "the 240 and the 17",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/assert_runs.txt"
+  },
+  {
+   "what": "Port of the batch prototype (row rules and propagation with the crossing rule) against the stored runs of the design round: status, hash and rounds equal",
+   "value": "240 of 240",
+   "instance_set": "the 240, default",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/scripts/against_prototype.py (prints it from the run of mode 224)"
+  },
+  {
+   "what": "Strength of the batch rounds of row rules and propagation on neos-1122047 (side finding)",
+   "value": "today's engine tighter on 4,822 lower and 4,372 upper column bounds (up to 0.975 relative), the batch form on 405; 35,704 coefficients smaller in today's model against 244; 2 rows fewer in the batch form",
+   "instance_set": "neos-1122047 of the 240, default",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/strength/strength_b240_default_batch_rp.jsonl"
+  },
+  {
+   "what": "Cascade families as batch steps on dlr2 (side finding)",
+   "value": "712 columns more than today's engine in primal-only mode (36,028,155 against 36,027,443, 1.00002); equal sizes in default mode",
+   "instance_set": "dlr2 of the nine",
+   "machine": "node ipp2-0047, repeated on viking-cr-194",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/node/gate_table.txt"
+  },
+  {
+   "what": "Rough engine seconds, first node pass: base and ratio of each mode (one pass, 6 and 3 instances at a time, load 5 to 9)",
+   "value": "the nine: base 89.9 s; leaders 1.003, alias 1.034, singleton 1.062, tightening 1.007, four together 1.106, cascade as batch steps 1.211, fused 1.280. The 31: base 5.24 s; 1.001, 0.998, 1.012, 1.001, 1.021, 1.122, 1.204",
+   "instance_set": "the nine and the 31, default",
+   "machine": "node ipp2-0047 (container 94f8d6209d22, 48 CPUs, one H200 143,771 MiB)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/node/seconds_rough.txt"
+  },
+  {
+   "what": "Rough engine seconds, second node pass (one pass, load 45 to 54)",
+   "value": "the nine: base 85.0 s; leaders 0.993, leaders with the repair's kept row 0.995, four together 1.107, cascade as batch steps 1.218, fused 1.277, fused with dual fixing first 1.268",
+   "instance_set": "the nine, default",
+   "machine": "node viking-cr-194 (container 60e1dd75aaed, 28 CPUs Xeon Platinum 8480CL, one H200 143,771 MiB)",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/node_final/seconds_rough.txt"
+  },
+  {
+   "what": "Unit tests of the engine that fail under a probe mode (they assert today's order or statistics; not examined one by one; counted by the second execution)",
+   "value": "leaders 12, with the repair's kept row 27, alias batch 2, singleton steps 3, tightening step 1, four together 18, cascade as batch steps 8, fused 11, of 502",
+   "instance_set": "the engine's unit tests",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/mac/unit_tests_under_probes.txt"
+  }
+ ],
+ "tables": "Switch: environment variable GPRS_PROBE (gpu_presolve/include/gprs/probe.hpp). Bits: 1 leaders, 2 alias batch, 4 singleton steps, 8 tightening step, 16 fused cascade, 32/64/128 batch row rules / batch propagation / ascending lists (port of the design round's prototype), 256 alias batch without row rewrite, 512 rewrite of a subtraction target, 2048 fused with wide budgets, 4096 tightening step with today's budget test, 8192 fused with dual fixing first, 16384 leaders with the repair's kept row.\nResult files: /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-2/gpu_presolve/results/gpu_s1_m0/probe-families/ with mac/, node/ (first pass, ipp2-0047), node_final/ (second pass, viking-cr-194), scripts/.\n\nT1. GATE, new over base. All measured. hash = reduced models whose hash differs, default | primal-only. g = geometric mean of rows, columns, nonzeros.\n\nMac, the 240\nprobe (GPRS_PROBE)                         hash     g rows    g cols    g nnz     largest  work d|p       fixed point  gate\n1 leaders (1)                              0 | 0    1.000000  1.000000  1.000000  1.0000   0.898|0.891    +3 | +4      passes\n1 leaders, repair's kept row (16385)       2 | 2    1.000000  1.000000  1.000000  1.0000   0.898|0.891    +3 | +4      passes\n2 alias batch (2)                          8 | 8    1.000000  1.000000  1.000000  1.0000   1.000|1.000    0            passes\n3 singleton, two steps (4)                 2 | 1    1.000000  1.000000  1.000000  1.0000   1.000|1.000    0            passes\n4 tightening step, today's budget (4104)   0 | 0    1.000000  1.000000  1.000000  1.0000   0.999|0.999    0            passes\n4 tightening step, budget per step (8)     1 | 1    1.000000  1.000000  1.000000  1.0000   1.048|1.052    +2 | +2      passes\n1 to 4 together (15)                       11 | 10  1.000000  1.000000  1.000000  1.0000   0.946|0.942    +5 | +6      passes\ncascade families as batch steps (232) *    7 | 7    0.999989  1.000000  0.999991  1.0000   1.076|1.082    +2 | +2      passes\n5 fused (248) against 232                  8 | 8    1.000016  1.000010  1.000008  1.0039   1.096|1.098    0            passes\n5 fused (248) against today                15 | 15  1.000005  1.000010  0.999999  1.0039   1.180|1.189    +2 | +2      passes\n5 fused, wide budgets (2296) against 232   4 | 4    1.000016  1.000010  1.000008  1.0039   1.158|1.163    0            passes\n5 fused, dual fixing first (8440) vs 248   0 | 0    1.000000  1.000000  1.000000  1.0000   1.003|1.000    0            -\n* not one of my probes: the port of the measured prototype plus the tightening step; the reference of probe 5.\nMac, the 17: every probe 0 | 0 hashes and all means 1.000000, except fused against 232: 3 | 3 (ns1830653, rd-rplusc-21, wachplan), sizes equal.\n\nNode, first pass (ipp2-0047). No instance of the 31 is larger or smaller under any mode.\nset       leaders  alias  singleton  tightening(8)  1-4   232 vs base  fused vs 232\nthe 31    0 | 0    0 | 0  2 | 1      0 | 0          2 | 1  2 | 2        3 | 3\nstatus 4  0 | 0    0 | 0  0 | 0      1 | 1          1 | 1  1 | 1        0 | 0\nthe nine  1 | 0    2 | 2  0 | 0      0 | 0          3 | 2  1 | 1        0 | 1\nSizes on the nine: equal everywhere except dlr2 in primal-only mode: 232 against base +712 columns (1.00002), fused against 232 -713 columns.\nNode, second pass (viking-cr-194, final sources): every run that both passes have is equal instance by instance (status, sizes, hash, rounds, family statistics). Leaders with the repair's kept row: 0 | 0 on the 31, 1 | 0 on the nine (hawaiiv10-130, as without it). Fused with dual fixing first against fused: 0 | 0 on all three sets.\n\nT2. STEPS OF THE CASCADE (row rules, propagation, tightening, dual fixing). Measured.\ntoday = family calls of today's engine (no batch steps); by family = batch steps of four family calls; fused = waves; inside = family evaluations inside the waves.\nMac, the 240, default\nclass        n    today  by family  fused  inside  fused/by family  work by family/today  work fused/by family\nbelow 5e4    93   946    1358       609    1937    0.448            1.011                 1.097\n5e4 to 1e5   21   262    373        143    474     0.383            1.002                 1.034\n1e5 to 2e5   29   1694   2786       1321   4571    0.474            1.179                 1.485\n2e5 to 1e6   67   1353   1898       944    2767    0.497            1.005                 1.094\n1e6 to 1e7   28   391    537        220    678     0.410            1.043                 1.104\nfrom 1e7     2    14     14         6      20      0.429            1.959                 1.274\nall          240  4660   6966       3243   10447   0.466            1.129                 1.151\nMac, the 240, primal-only: 3387 -> 1844 (0.544). Mac, the 17, default: 2665 -> 1247 (0.468).\nNode ipp2-0047, default: the 31: 2866 -> 1334 (0.465); the nine: 1093 -> 960 (0.878; work 1.119). Primal-only: the 31 572 -> 351 (0.614); the nine 1024 -> 952 (0.930).\nMost waves: unitcal_7 1116 (2314 steps by family), neos-4535459-waipa 802 (811), irish-electricity 192 (226), snp-02-004-104 137 (179).\n\nT3. STRENGTH NOTES of the instances whose hash differs (default mode unless said; 'base' = today's engine).\nProbe 1 leaders: hawaiiv10-130 (nine): 20 rows only in base, 20 only in the probe, everything else equal; not decided which is tighter. With the repair's kept row also momentum1 (1,220 other rows) and rocII-5-11 (6).\nProbe 2 alias batch: atlanta-ip (6 costs, 312 row sides), binkar10_1 (2 costs), cbs-cta (2+2 sides), neos-2657525-crna (1 side), neos-4722843-widden (2 sides), rail01 (205 costs), rail02 (448 costs), rocI-4-11 (9 rows scaled otherwise, sides equal after scaling), dlr2 (1 row, both sides), neos-4332810-sesia (3 sides): all rounding, at most 4.4e-16 relative. Neither model is tighter.\nProbe 3 singleton: supportcase12 (default only): same matrix, 8 column upper bounds differ, 6 tighter in the probe, 2 in base, at most 2.8e-4 relative: mixed. supportcase7: 1,176 costs by rounding (4.4e-16).\nProbe 4 tightening step with the budget between steps: neos-2075418-temuka: 119,658 rows are multiples of the base rows with equal sides after scaling; base stops its call on the stall rule and returns the model unchanged.\nProbe 5 fused against four family calls: lectsched-5-obj 61 rows, 22 columns more; 1,054 coefficients smaller in the by-family model (69,938 against 40,158 tightening findings, then 39 fewer parallel-row merges and 22 fewer aliases). ns1830653: 3 other rows, 4 coefficients smaller by family. physiciansched3-3: 18 coefficients smaller by family. roll3000: 352 smaller by family, 36 smaller fused. wachplan: one more finite row side fused. ex9, ex10: 8 other columns kept, sizes equal. rd-rplusc-21: 46 rows scaled otherwise. dlr2 (nine, primal-only): 713 columns fewer fused. With wide budgets only lectsched-5-obj, physiciansched3-3, rd-rplusc-21, roll3000 remain.\nBatch rounds of row rules and propagation against base (side finding): app1-2 20 upper bounds tighter in the batch form; momentum1 65 rows fewer, 159 coefficients smaller in the batch form; neos-1122047 base tighter on 9,194 column bounds and 35,704 coefficients; satellites2-40, satellites2-60-fs rounding; supportcase12 15 upper bounds tighter in the batch form; dlr2 8,637 upper bounds by rounding and, primal-only, 712 columns more.\n\nT4. COUNTERS OF THE RARE RULES. Measured; zero on the 240, the 17, the 31, the four status instances and the nine, both modes:\nalias maps cut (AM-4), alias transfer crossings, folded alias cell differs from today's running sum, saved-entry prefix refusals (AM-10), forcing columns that lost a claim, folded cost not finite, buckets that needed a second leader round, rows left unclassed, chained subtraction units, subtractions lost after the choice, merges left because a row cannot be kept, givers kept by the crossing rule, fused cascades that reached the wave cap.\nNot zero: targets that lost the reservation 445 (240) and 45 (hawaiiv10-130); merges cut by a crossing 2 (240) and 2 (hawaiiv10-130); singleton columns served a step later 5,629 (240) and 282 (dlr2).\n\nT5. STOPPED AND LIMITED CALLS, the 240, default (base -> new). Measured.\nleaders: limited parallel rows 4 -> 0; fixed-point flag new on co-100, comp21-2idx, icir97_tension (a second presolve returns unchanged).\nalias batch: stopped doubleton 2 -> 0.\nsingleton steps: none changes.\ntightening step with the budget per step: stopped tightening 16 -> 0; fixed point new on neos-2075418-temuka, neos-5052403-cygnet.\nfused against by family: stopped tightening 0 -> 15, stopped row rules 0 -> 5, limited propagation 2 -> 51 (all 51 on neos-1122047).\n\nT6. ROUGH NODE SECONDS (engine seconds, one pass, several instances at a time; no timing).\nipp2-0047 (48 CPUs, H200, load 5 to 9), default: the nine base 89.9 s: leaders 1.003, alias 1.034, singleton 1.062, tightening 1.007, 1-4 1.106, 232 1.211, fused 1.280. The 31 base 5.24 s: 1.001, 0.998, 1.012, 1.001, 1.021, 1.122, 1.204.\nviking-cr-194 (28 CPUs, H200, load 45 to 54), default: the nine base 85.0 s: leaders 0.993, repair's kept row 0.995, 1-4 1.107, 232 1.218, fused 1.277, fused dual first 1.268.",
+ "answers": [
+  "1. Parallel rows by bucket leaders: nothing is lost or gained in sizes on any set; 0 of 240 and 0 of 17 hashes differ, on the nine only hawaiiv10-130 keeps other rows in 20 cases. The family does 35% less work, no bucket needed a second leader round, and the change may become a default by the gate.",
+  "1, the repair: in my probe the repair changes which row of a class is kept in 1,237 classes of momentum1 and rocII-5-11 (hash changes, equal sizes, as the repair reports for today's form), and in all of them the kept row is not the leader, so the class is compared a second time (1,274 instead of 16 comparisons). The kept row has to be chosen among the rows whose fixed terms hold the tolerance; choosing it over the whole class failed the second-presolve check on a random model.",
+  "2. Alias batch: sizes equal everywhere; 8 of 240 hashes and dlr2 and sesia of the nine differ by rounding of at most 4.4e-16 from the folded side shifts and costs; no cell cancels differently and no map was cut. It may become a default by the gate; the row rewrite alone changes no hash.",
+  "3. Singleton columns in two steps: sizes equal everywhere; supportcase12 (8 column bounds, mixed, at most 2.8e-4) and supportcase7 (rounding) differ, nothing on the 17 and the nine. The prefix rule never bound and no forcing column lost a claim; it may become a default by the gate.",
+  "4. Row tightening as a step: the deferred strengthening alone changes no hash on the 240 and the 17. The only change comes from testing the budget between steps: neos-2075418-temuka goes from unchanged to reduced (119,658 rows scaled), 16 stopped calls become 0 and the work grows by 4.8%; it may become a default by the gate.",
+  "5. Fused cascade against four family calls: 3,243 waves against 6,966 batch steps on the 240 (0.47) and 960 against 1,093 on the nine (0.88), with 15% and 12% more cascade work. Reductions: 8 of 240 hashes differ, lectsched-5-obj is 61 rows larger, coefficients are weaker on four instances, wachplan gains one row side; the size gate is passed against today's engine (largest 1.0039). Dual fixing on the state the wave found gives the same models with 26 more waves.",
+  "6. Largest instances: all modes ran on the 31, the four status instances and the nine on the node in both modes. No instance of the 31 changes size; on the nine only dlr2 does, in primal-only mode under the cascade families as batch steps (+712 columns) and not under my four probes. Seconds are a rough single pass (the four probes together 1.02 on the 31 and 1.11 on the nine; fused 1.20 and 1.28).",
+  "Off position: the engine with GPRS_PROBE unset gives the stored hashes of the project branch on the 240 in both modes (240 of 240), on the 17, and on the node sets, and passes the 502 tests in both builds.",
+  "Gate verdict: each of the four changes and the four together stay at a geometric mean of 1.000000 with no instance above 1.005, so all may become defaults by the plan's gate. The fused cascade also passes on sizes but is worse than the by-family form in strength on four instances."
+ ],
+ "consequences": [
+  "AM-5 and PER_PART 7: the leader form is confirmed on reductions (no size change on 240, 17, 31, nine). The concern in REDUCTIONS_LOST about buckets with more unlike classes than parallel_bucket_limit is refuted on these sets: 0 of 361,094 buckets (240) and 0 of 638,966 (nine) needed a second leader round.",
+  "AM-5 needs two additions. (a) The subtraction step needs the reservation on targets too: a unit with the position of its target as key, write claims on the target and on an equation with a singleton column, read claim on an equation without one; without it a unit is applied with rows another unit of the step wrote. (b) The kept row is a reduction over the rows of the class whose fixed terms hold the tolerance, and a row that would be kept in its pair but cannot be stays; a reduction over the whole class reports a fixed point that a second presolve changes (1 random model in 7.2 million).",
+  "AM-5, cost of the repair: with the repair's kept row the kept row is not the leader in 1,237 classes (momentum1, rocII-5-11), so 'found as a reduction over the class after the leader rounds' means one more comparison round for those classes or trusting ratios through the leader.",
+  "The order 'merge step, then subtraction step' can lose a subtraction that today's interleaved scan makes (one random model: 4 rows left against 2); over 1.2 million random models the leader form is larger on 7 to 33 and smaller on 180 to 342, so the net is in favour of the leader form. No instance of the four sets shows it.",
+  "AM-4 (cut alias map), AM-10 (prefix of the saved-entry limit, folded cost not finite) and the forcing-column reservation are never exercised by the 240, the 17, the 31 or the nine. Their gates on these sets are empty; they need the unit tests and campaign profiles the amendments name.",
+  "AM-11 is confirmed as neutral: deferring the strengthening changes 0 of 240 hashes. The visible change of the tightening step belongs to AM-14 and section 2 item 7 (budgets between steps): the status instance neos-2075418-temuka changes from unchanged to reduced, tightening work grows by 16.5% and 16 stopped calls disappear. The gate of the budget_check switch in M3 has to expect that status change.",
+  "Section 12 and assumption 23 (fused wave rejected): the measurement supports keeping four family calls for now. The fused form halves the steps below 1e7 nonzeros but saves only 12% of them on the nine, costs 12 to 15% more cascade work and is weaker in coefficients on four instances. Its fixed-cost gain on the 240 is 3,723 steps, 0.37 to 0.93 s at the plan's step cost (model); the decision should wait for the measured step cost of AM-33 (a).",
+  "REDUCTIONS_LOST: the three items 'not measured' for leaders, the alias batch and the singleton family in two steps are now measured: nothing is lost in sizes on the 240, the 17, the 31 and the nine. 'The nine were not run in any batch form' is closed for these probes and for the cascade prototype.",
+  "M4 gate (strength under the batch order, section 7 item 8): on neos-1122047 the batch rounds of row rules and propagation give weaker bounds on 9,194 column bounds (up to 0.975 relative) and weaker coefficients on 35,704 entries than today's engine, and on dlr2 they leave 712 more columns in primal-only mode. 'Seen on neos-1122047, as no loss' holds for sizes only.",
+  "M1 and section 7 item 1 (tests that assert a visit order): 12 unit tests fail under the leader form, 2 under the alias batch, 3 under the singleton steps, 1 under the tightening step, 8 under the cascade as batch steps, 11 fused. They have to be rewritten with the milestones that introduce the forms."
+ ],
+ "not_done": [
+  "No timing: node seconds are one rough pass with several instances at a time under load 5 to 54. No alternating passes were run.",
+  "The repair in review itself (its image, drift and crossing tests, and the second commit on subtraction) is not on this branch. Only its choice of the kept row is probed.",
+  "The probes are sequential host code that emulates the batch steps. No step-equality test against a second executor exists, and nothing ran on a device.",
+  "Leader rounds, merge step and subtraction step run per class in bucket order, not as three steps over all buckets. That is the same result while every bucket holds one class, which was the case on all four sets.",
+  "AM-10's rule for a folded cost that is not finite is not built: the probe aborts instead. It never happened.",
+  "The alias records are in ascending column per root only, and the merge of new root entries into columns is not modelled. Neither changes a reduced model.",
+  "The tightening step with today's budget test (4104), the alias batch without row rewrite (258), the rewrite of subtraction targets (513) and the wide-budget fused form (2296) ran on the Mac only, not on the node.",
+  "The unit tests that fail under a probe mode were counted, not examined one by one. Why the subtraction step finds nothing on the random model parallel_1035081 was not traced.",
+  "The strength tool compares bounds, sides and coefficients only. For verdicts 'structure' (other rows or columns kept, other coefficients) it does not say which model is tighter; no LP bound was computed.",
+  "No entry in HISTORY.md or ASSUMPTIONS.md: the task forbids changing the notes. The session owner has to book it.",
+  "No skill update was proposed: the skill-evolution file is not in this worktree and the lessons concern the node tooling (see unsure), not cuOpt skills."
+ ],
+ "unsure": [
+  "A second execution of this same agent worked in the same worktree, scratch directory and node directories from about 20:56 to 21:20 CET (it appeared after one of my responses was cut and a long wait). Its commits are c242bd0ff (node_final.sh, PAIRS, and my uncommitted source changes) and 125136622 (final checks, unit tests under probes, the random model). I read both and the final state is consistent, but I did not re-run its unit-test counts myself. If it also hands back a result, the two should agree; mine is from commit 6c685e571.",
+  "On the node I ran node_post.sh for a few minutes without the lock by mistake: I killed the lock wrapper of my duplicate job and its child went on until I stopped it (about 20:14 to 20:16 UTC on viking-cr-194). It ran gprs_strength on three instances of the nine and may have disturbed a timed run of another work in that window.",
+  "The lock script starves a waiting command while another work chains locked commands; my first node driver waited 26 minutes. I regrouped my runs into fewer locked commands of a few minutes. A command killed with pkill -f on the node can match the cuopt exec shell itself.",
+  "Equal hashes on 240 of 240 for the leader form are stronger than I expected. Random models do differ (200 to 404 of 1.2 million per setting), so real instances with mixed classes could differ too; the four sets have none.",
+  "Whether my reading of 'ascending source index' in the alias fold (the root entry first, then the substituted columns in ascending index) is the plan's key (row, root, origin).",
+  "The fused wave follows the device-native text: row rules and propagation read the wave's state, tightening edits its rows before their writes, dual fixing after them. Another order inside the wave could give other reductions; I measured this one and the variant with dual fixing first.",
+  "The fixed-point flag under the leader form is new on 3 to 4 instances because the family no longer reports limited calls. A second presolve returned unchanged on them in the first agent's check; I did not repeat that check.",
+  "The second node pass was built from commit c242bd0ff. Its engine sources (src, include) are those of the final commit by an empty diff; tools/gprs_fuzz.cpp differs and is not used on the node."
+ ],
+ "assumptions": [
+  {
+   "assumption": "The kept row of a class is the first row without a singleton column whose fixed terms hold the tolerance (the project branch's rule for a pair, smallest index).",
+   "switch": "GPRS_PROBE bit 16384 (with bit 1) takes the repair's kept row instead",
+   "alternative": "The repair in review: the largest coefficient in the smallest core column, the smallest index among equals."
+  },
+  {
+   "assumption": "Leader rounds, the merge step and the subtraction step are served class by class in bucket order.",
+   "switch": "GPRS_PROBE bit 1",
+   "alternative": "Three steps over all buckets of the call; today's scan of four neighbours on each side with bit 1 off."
+  },
+  {
+   "assumption": "Subtraction step as a reservation: the key of a unit is the position of its target; it writes its target and an equation with a singleton column, reads an equation without one; units that lose stay on the list for the next call.",
+   "switch": "GPRS_PROBE bit 1",
+   "alternative": "Today's pairwise order; or the plan's text, which reserves only the equation with a singleton column."
+  },
+  {
+   "assumption": "Alias batch: terms into one cell are added with the root entry first and then in ascending substituted column, one cancellation test on the folded sum; a map whose candidate is tighter than the bound written to the root is left with its row and column.",
+   "switch": "GPRS_PROBE bit 2",
+   "alternative": "Today's running sum in map order with a test on every partial sum, every map applied."
+  },
+  {
+   "assumption": "Alias batch: touched rows are rewritten in column order with their activities summed again.",
+   "switch": "GPRS_PROBE bit 256 leaves the order (with bit 2)",
+   "alternative": "The root takes the slot of the first substituted entry, as today."
+  },
+  {
+   "assumption": "Singleton family: a singleton column that a row unit of the step made is hidden until the next step; costs moved onto other columns are folded per column after the row units; forcing columns claim their rows with the column index.",
+   "switch": "GPRS_PROBE bit 4",
+   "alternative": "Today's visits, each on the state the previous one left."
+  },
+  {
+   "assumption": "Tightening step: the budget is tested between two steps, so a listed step is always finished.",
+   "switch": "GPRS_PROBE bit 8; bit 4096 keeps today's test between two rows",
+   "alternative": "Today's stop inside a list (work limit and stall rule)."
+  },
+  {
+   "assumption": "Fused wave: a family has one budget from the wave that first serves its list to the wave that finds it empty; a cascade ends after 100 times max_cascade_passes waves; dual fixing runs after the writes of the wave.",
+   "switch": "GPRS_PROBE bit 16; bit 2048 multiplies the budgets by 100; bit 8192 puts dual fixing before the writes",
+   "alternative": "Four family calls per pass, each a loop of batch steps (GPRS_PROBE 232)."
+  },
+  {
+   "assumption": "The reference of probe 5 is the port of the design round's batch prototype for row rules and propagation with ascending lists, plus the tightening step.",
+   "switch": "GPRS_PROBE bits 32, 64, 128 (and 8)",
+   "alternative": "Today's engine as the reference; the table gives both."
+  },
+  {
+   "assumption": "Geometric means count a size of zero as one, the project's convention; the gate is read as: each of the three means at most 1.001 and no instance above 1.005 in any measure.",
+   "switch": "scripts/compare_modes.py and scripts/gate_table.py",
+   "alternative": "A gate on the product of the three measures or on nonzeros alone."
+  },
+  {
+   "assumption": "'The 31' are the entries of 'main' in testbed/testbed.json that csr_dumps_dev holds (31 of its 35 dumps); the other four are the status instances.",
+   "switch": "scripts/split_sets.py",
+   "alternative": "All 35 dumps as one set."
+  }
+ ]
+}
