@@ -54,14 +54,19 @@
 //              "sides" counts the results tested, the points, the results with a point that
 //              failed and the largest violation.
 // scale_chain: the models of scale_chain_case, parallel rows whose sides cross by parts of the
-// feasibility tolerance; outside the class of the oracle as well. They are judged on a second
-// presolve with the parallel rows alone and default options, since every other rule that
-// takes a side of such a row as exact (a doubleton substitution, a bound) may report them
-// infeasible, which they are in exact arithmetic: by the verdict sides and, where the
-// generator knows a point that the model accepts, by
+// feasibility tolerance; outside the class of the oracle as well. They are judged on presolves
+// with the parallel rows alone, since every other rule that takes a side of such a row as
+// exact (a doubleton substitution, a bound) may report them infeasible, which most of them are
+// in exact arithmetic: one with default options and, for the kinds that the limits of that
+// mode are made for, one with options_t::parallel_unequal_sides. The verdicts are sides,
+// second (on every such result that is a fixed point) and, where the generator knows a point
+// that the model accepts, with the larger rows exact,
 //   accepted   A model with a point that satisfies every row within the feasibility tolerance
-//              is not reported infeasible by the parallel rows. The line "accepted" counts the
-//              models with such a point and those reported infeasible.
+//              is not reported infeasible by the parallel rows, and a point that satisfies
+//              every row exactly is, crushed, a point of the reduced model within the
+//              tolerance. The line "accepted" counts the presolves of models with such a
+//              point, those that reported infeasible, those of models with an exact point
+//              and those whose reduced model rejects it.
 // Exit code 1 when the oracle, the second presolve, the structure check, the side points or
 // the accepted points failed on any model.
 
@@ -87,6 +92,10 @@ struct profile_t {
   const char* name;
   generator_options_t options;
 };
+
+// How a model of scale_chain_case is judged on the presolve that takes the sides of rows of
+// unequal size: not at all, by the verdicts sides and second, or by accepted as well.
+enum class taken_t { no, sides, all };
 
 // The profiles whose models come from scale_pair_case and scale_chain_case and not from the
 // generator.
@@ -280,25 +289,41 @@ case_t scale_pair_case(uint64_t seed)
 // and a continuous z in [0, 1], multiples of one another, whose sides cross by parts of the
 // feasibility tolerance, and the two rows of scale_pair_case that hold y and z. Every side is an
 // integer number of steps of 2^-36 next to a small integer, times a factor with which the product
-// is exact, so that a crossing is what the generator made it. Two models in five are pairs: a row
+// is exact, so that a crossing is what the generator made it. Two models in seven are pairs: a row
 // with a lower side and a row with an upper side, in either order, with factors up to 2^20, that
 // cross by up to 0.95 of the tolerance in the units of the smaller one, which is far more than the
 // tolerance in those of the larger one. `accepted` gets a point that satisfies both within the
-// tolerance: the pair is not infeasible. Two in five are chains: a row with a lower side and two or
-// three rows with an upper side, of rising size by index, each of which crosses the one before by
-// up to 0.95 of the tolerance in the units of that one, or not at all. Merged one into the next,
-// the first row is off by the sum of the steps, each in its units: more than the tolerance for most
-// of them. One in five is an equation whose side is a number of tenths near -1e4, which has no
+// tolerance: the pair is not infeasible. Two in seven are chains: a row with a lower side and two
+// or three rows with an upper side, of rising size by index, each of which crosses the one before
+// by up to 0.95 of the tolerance in the units of that one, or not at all. Merged one into the
+// next, the first row is off by the sum of the steps, each in its units: more than the tolerance
+// for most of them. In half of the chains the steps are all in the units of the first row and a
+// row can have the size of the one before: a row that is closed onto its own side for the first
+// row is then crossed by the next one by far more than the tolerance in their units (not judged
+// with the sides of rows of unequal size taken, `taken`; the other chains are judged there by
+// the verdict sides alone). `accepted` gets the point of the smallest upper side where the
+// first row holds there within the tolerance. One in seven is an
+// equation whose side is a number of tenths near -1e4, which has no
 // double, with two multiples of it by a factor near 1e6, in any order: one with a wide side, and an
 // equation whose side is the nearest double of the product. The image of the first side in the
 // units of the multiples is often another double, 1.9e-6 from that side: taken into the wide
 // multiple, it makes the two multiples infeasible. `accepted` gets the point of the larger
 // equation, where the smaller one is off by 1e-12.
+// One in seven is an equation with a wide multiple and a second multiple that is an equation,
+// 2^10 to 2^20 times as large, in any order, whose side is that of the first equation moved by
+// up to 0.85 of the tolerance in the units of that equation: all sides and their images are
+// exact. Taken into the wide multiple, the side of the first equation makes the two multiples
+// infeasible. `accepted` gets the point of the larger equation. This kind is not judged with
+// the sides of rows of unequal size taken (`taken`), where no limit keeps that side out.
+// One in seven is the same with an equation that is no exact multiple: its coefficient of z is
+// a_z (1 + 2^-31), and the side of the larger equation is that of a point with z = 1, 1 / 2 or
+// 1 / 4, which satisfies both equations exactly: `accepted`. Taken into the wide multiple,
+// the side of the first equation is off by up to 2^-11 a_z in the units of that row.
 // Outside the class of the oracle, as scale_pair_case.
-case_t scale_chain_case(uint64_t seed, std::vector<double>& accepted)
+case_t scale_chain_case(uint64_t seed, std::vector<double>& accepted, taken_t& taken)
 {
   static const double small_factors[] = {1., 2., 3., 4., 5., 6., 7., 8., 10., 100., 1000.};
-  static const double steps[]         = {0.3, 0.6, 0.9, 0.95};
+  static const double steps[]         = {0.3, 0.6, 0.85, 0.95};
   constexpr double grid               = 0x1p-36;
   const double tolerance              = tolerances_t().feasibility;
   oracle::rng_t rng(seed * 0x9e3779b97f4a7c15ull + 4242);
@@ -327,8 +352,31 @@ case_t scale_chain_case(uint64_t seed, std::vector<double>& accepted)
   // The side of the row with a lower side: below -3 / 2, where z = 0 is a point of the rows
   // that hold y and z.
   double from  = -(double)rng.uniform(2, 9) + grid * rng.uniform(-1000, 1000);
-  int32_t kind = rng.uniform(0, 4);
-  if (kind == 0) {
+  int32_t kind = rng.uniform(0, 6);
+  taken        = kind == 5 ? taken_t::no : taken_t::all;
+  if (kind >= 5) {
+    constexpr double off = 0x1p-31;
+    double factor        = std::ldexp(1., rng.uniform(10, 20));
+    bool exact           = kind == 5;
+    if (!exact) { a_z = std::fabs(a_z); }
+    double z      = exact ? 0. : std::ldexp(1., -(int)rng.uniform(0, 2));
+    double step   = grid * std::floor(steps[rng.uniform(0, 2)] * tolerance / grid);
+    double side   = exact ? from + (rng.chance(0.5) ? step : -step) : from - a_z * off * z;
+    int32_t plain = rng.uniform(0, 2), wide = (plain + 1 + rng.uniform(0, 1)) % 3;
+    for (int32_t k = 0; k < 3; ++k) {
+      if (k == plain) {
+        b.col_index.insert(b.col_index.end(), {0, 1});
+        b.value.insert(b.value.end(), {1., exact ? a_z : a_z * (1. + off)});
+        b.row_start.push_back(b.value.size());
+        b.row_lower.push_back(from);
+        b.row_upper.push_back(from);
+        row_scale.push_back(1.);
+      } else {
+        add_row(factor, k == wide ? -inf : side, k == wide ? 0. : side);
+      }
+    }
+    accepted = {exact ? side : from - a_z * (1. + off) * z, z};
+  } else if (kind == 0) {
     static const double factors[] = {1000003., 999999., 65537., 1000000.};
     double factor                 = factors[rng.uniform(0, 3)];
     double tenths                 = 100000. + rng.uniform(1, 99999);
@@ -365,17 +413,26 @@ case_t scale_chain_case(uint64_t seed, std::vector<double>& accepted)
     accepted = {of_lower <= of_upper ? to : from, 0.};
   } else {
     int32_t rows  = rng.uniform(3, 4);
-    double factor = small_factors[rng.uniform(0, 2)];
+    double first  = small_factors[rng.uniform(0, 2)];
+    double factor = first;
     add_row(factor, from, rng.chance(0.3) ? from + 5. : inf);
-    double to = from;
+    // The steps in the units of the row before, or all of them in those of the first row.
+    // With those sides taken, a row that was closed onto its own side for the first row meets
+    // a far larger row with that side and is reported infeasible where the point is accepted.
+    bool of_first = rng.chance(0.5);
+    taken         = of_first ? taken_t::no : taken_t::sides;
+    double to     = from;
     for (int32_t k = 1; k < rows; ++k) {
       // A row in the middle without a crossing takes the sides of the row before it.
       bool crosses = k == 1 || k + 1 == rows || !rng.chance(0.3);
-      double step  = grid * std::floor(steps[rng.uniform(0, 3)] * tolerance / (grid * factor));
-      factor *= small_factors[rng.uniform(1, 4)];
+      double unit  = of_first ? first : factor;
+      double step  = grid * std::floor(steps[rng.uniform(0, 3)] * tolerance / (grid * unit));
+      factor *= small_factors[rng.uniform(of_first ? 0 : 1, 4)];
       if (crosses) { to -= step; }
       add_row(factor, rng.chance(0.3) ? to - 5. : -inf, crosses ? to : to + 1.);
     }
+    // At the smallest upper side the first row is off by all the steps.
+    if (first * (from - to) <= 0.999 * tolerance) { accepted = {to, 0.}; }
   }
   for (double a : {1., 2.}) {
     b.col_index.insert(b.col_index.end(), {0, 1});
@@ -649,8 +706,9 @@ int main(int argc, char** argv)
   int64_t box_tested = 0, snapshot_tested = 0, snapshot_untested = 0, limited_results = 0;
   int64_t side_results = 0, side_tested = 0, side_failed = 0;
   double side_worst       = 0.;
-  int64_t accepted_models = 0, accepted_infeasible = 0;
-  std::vector<double> accepted;
+  int64_t accepted_models = 0, accepted_infeasible = 0, accepted_exact = 0, accepted_rejected = 0;
+  std::vector<double> accepted, crushed;
+  taken_t taken = taken_t::no;
   std::map<std::string, int64_t> parts;
   int64_t show_missed =
     std::getenv("GPRS_FUZZ_SHOW") ? std::atoll(std::getenv("GPRS_FUZZ_SHOW")) : 0;
@@ -671,7 +729,7 @@ int main(int argc, char** argv)
     bool chains                   = !std::strcmp(profile.name, scale_chain_profile);
     for (uint64_t seed = first; seed < first + count; ++seed) {
       case_t c = pairs    ? scale_pair_case(seed)
-                 : chains ? scale_chain_case(seed, accepted)
+                 : chains ? scale_chain_case(seed, accepted, taken)
                           : oracle::generate(seed, generator);
       if (singletons && !pairs && !chains) {
         case_t d = add_singletons(c, seed, profile.options);
@@ -698,47 +756,92 @@ int main(int argc, char** argv)
         kind_results[k] += has_kind[k];
       }
       limited_results += result.columns.growth_refused + result.columns.saved_row_refused > 0;
-      result_t alone;
-      if (chains) {
-        options_t only_parallel;
-        only_parallel.enabled.fill(false);
-        only_parallel.enabled[rule::parallel_rows] = true;
-        alone                                      = presolve(c.model, only_parallel);
-      }
-      const result_t& judged = chains ? alone : result;
-      if (chains && !accepted.empty() &&
-          point_feasible(check_point(c.model, accepted), options.tol)) {
-        ++accepted_models;
-        if (alone.status == status_t::infeasible && ++accepted_infeasible <= show_missed + 3) {
-          std::printf(
-            "ACCEPTED profile %s seed %llu variant %llu: reported infeasible, and the model "
-            "accepts the point y = %.17g, z = 0\n%s\n",
-            profile.name,
-            (unsigned long long)seed,
-            (unsigned long long)(seed % 10),
-            accepted[0],
-            accepted_infeasible <= show_missed + 1 ? oracle::to_code(c).c_str() : "");
-        }
-      }
-      if ((pairs || chains) && gprs_check::carries_model(judged.status)) {
-        sides_t s = side_points(c.model, judged, options.tol);
-        ++side_results;
-        side_tested += s.points;
-        if (s.failed > 0) {
-          if (s.worst > side_worst) { side_worst = s.worst; }
-          if (++side_failed <= show_missed + 3) {
-            std::printf(
-              "SIDES profile %s seed %llu variant %llu: %lld of %lld points of the reduced "
-              "model with a row at a side postsolve to a point that the model rejects, by up "
-              "to %g\n%s\n",
-              profile.name,
-              (unsigned long long)seed,
-              (unsigned long long)(seed % 10),
-              (long long)s.failed,
-              (long long)s.points,
-              s.worst,
-              side_failed <= show_missed + 1 ? oracle::to_code(c).c_str() : "");
+      // The verdicts sides, second and accepted on one result.
+      auto judge =
+        [&](const result_t& judged, const options_t& with, const char* how, bool with_accepted) {
+          if (with_accepted && !accepted.empty() &&
+              point_feasible(check_point(c.model, accepted), options.tol)) {
+            ++accepted_models;
+            if (judged.status == status_t::infeasible && ++accepted_infeasible <= show_missed + 3) {
+              std::printf(
+                "ACCEPTED profile %s seed %llu variant %llu%s: reported infeasible, and the model "
+                "accepts the point y = %.17g, z = %.17g\n%s\n",
+                profile.name,
+                (unsigned long long)seed,
+                (unsigned long long)(seed % 10),
+                how,
+                accepted[0],
+                accepted[1],
+                accepted_infeasible <= show_missed + 1 ? oracle::to_code(c).c_str() : "");
+            }
+            point_check_t at = check_point(c.model, accepted);
+            if (gprs_check::carries_model(judged.status) && at.row_violation == 0. &&
+                at.bound_violation == 0.) {
+              ++accepted_exact;
+              judged.postsolve.crush(accepted, crushed);
+              if (!point_feasible(check_point(judged.reduced, crushed), options.tol) &&
+                  ++accepted_rejected <= show_missed + 3) {
+                std::printf(
+                  "ACCEPTED profile %s seed %llu variant %llu%s: the reduced model rejects the "
+                  "point y = %.17g, z = %.17g, which satisfies the model exactly\n%s\n",
+                  profile.name,
+                  (unsigned long long)seed,
+                  (unsigned long long)(seed % 10),
+                  how,
+                  accepted[0],
+                  accepted[1],
+                  accepted_rejected <= show_missed + 1 ? oracle::to_code(c).c_str() : "");
+              }
+            }
           }
+          if (!gprs_check::carries_model(judged.status)) { return; }
+          sides_t s = side_points(c.model, judged, options.tol);
+          ++side_results;
+          side_tested += s.points;
+          if (s.failed > 0) {
+            if (s.worst > side_worst) { side_worst = s.worst; }
+            if (++side_failed <= show_missed + 3) {
+              std::printf(
+                "SIDES profile %s seed %llu variant %llu%s: %lld of %lld points of the reduced "
+                "model with a row at a side postsolve to a point that the model rejects, by up "
+                "to %g\n%s\n",
+                profile.name,
+                (unsigned long long)seed,
+                (unsigned long long)(seed % 10),
+                how,
+                (long long)s.failed,
+                (long long)s.points,
+                s.worst,
+                side_failed <= show_missed + 1 ? oracle::to_code(c).c_str() : "");
+            }
+          }
+          if (!chains || !judged.fixed_point) { return; }
+          ++second_runs;
+          if (presolve(judged.reduced, with).status != status_t::unchanged) {
+            if (++second_changed <= show_missed + 3) {
+              std::printf(
+                "SECOND profile %s seed %llu variant %llu%s: the presolve of the reduced "
+                "model of a fixed point changes it\n%s\n",
+                profile.name,
+                (unsigned long long)seed,
+                (unsigned long long)(seed % 10),
+                how,
+                second_changed <= show_missed ? oracle::to_code(c).c_str() : "");
+            }
+          }
+        };
+      if (pairs) { judge(result, options, "", false); }
+      if (chains) {
+        options_t alone;
+        alone.enabled.fill(false);
+        alone.enabled[rule::parallel_rows] = true;
+        judge(presolve(c.model, alone), alone, ", parallel rows alone", true);
+        if (taken != taken_t::no) {
+          alone.parallel_unequal_sides = true;
+          judge(presolve(c.model, alone),
+                alone,
+                ", parallel rows alone with unequal sides",
+                taken == taken_t::all);
         }
       }
       if (v.ok && v.crushed_points > 0) {
@@ -964,11 +1067,13 @@ int main(int argc, char** argv)
               (long long)side_tested,
               (long long)side_failed,
               side_worst);
-  // The verdict accepted: the models of the profile scale_chain with a point that they accept,
-  // and those of them that were reported infeasible.
-  std::printf("accepted models %lld infeasible %lld\n",
+  // The verdict accepted: the presolves of models of the profile scale_chain with a point that
+  // they accept, and those of them that reported infeasible.
+  std::printf("accepted models %lld infeasible %lld exact %lld rejected %lld\n",
               (long long)accepted_models,
-              (long long)accepted_infeasible);
+              (long long)accepted_infeasible,
+              (long long)accepted_exact,
+              (long long)accepted_rejected);
   for (const auto& t : parts) {
     std::printf("  part %lld x%s\n", (long long)t.second, t.first.c_str());
   }
@@ -976,5 +1081,5 @@ int main(int argc, char** argv)
     std::printf("  %lld x %s\n", (long long)t.second, t.first.c_str());
   }
   return failures != 0 || s_fail != 0 || second_changed != 0 || side_failed != 0 ||
-         accepted_infeasible != 0;
+         accepted_infeasible != 0 || accepted_rejected != 0;
 }

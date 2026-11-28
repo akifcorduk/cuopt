@@ -994,9 +994,8 @@ MUTANTS = {
     # Sides that cross are measured in the units of the kept row: a pair
     # whose removed row holds within its tolerance at the side of the kept
     # row is reported infeasible
-    # (parallel_crossing_in_the_units_of_the_removed_row). The generated
-    # models have no crossing below one unit of the smaller row, so no
-    # campaign check sees it.
+    # (parallel_crossing_in_the_units_of_the_removed_row; the verdict
+    # accepted of the campaign profile scale_chain).
     "pr_cross_kept": [
         (
             "rules_parallel_rows.cpp",
@@ -1007,10 +1006,10 @@ MUTANTS = {
         ),
         (
             "rules_parallel_rows.cpp",
-            "    if (scale * (crossing + error) + drift <= tol.feasibility) "
-            "{ return merge_t::made; }",
-            "    if ((crossing + error) + drift <= tol.feasibility) "
-            "{ return merge_t::made; }\n    (void)scale;",
+            "    double off = (scale * (crossing + error) + drift) * "
+            "(1. + crossing_error_units * rounding_unit);",
+            "    double off = ((crossing + error) + drift) * "
+            "(1. + crossing_error_units * rounding_unit);",
         ),
     ],
     # Rows that are parallel within tol.zero are merged whatever they
@@ -1030,6 +1029,107 @@ MUTANTS = {
         "    if (!(drift <= drift_limit)) "
         "{ return subtraction_t::left_to_the_bounds; }",
         "    (void)drift;\n    (void)drift_limit;",
+    ),
+    # A kept row takes the sides of a smaller row and is closed onto its
+    # own side for it, as before the rows of unequal size were told apart:
+    # such a side is held to the tolerance of the kept row, and a third row
+    # of that size that crosses it within the tolerance of the smaller row
+    # makes the model infeasible in one order of the rows
+    # (parallel_no_side_that_a_row_of_the_larger_size_crosses; the verdict
+    # accepted of the campaign profile scale_chain).
+    "pq_takes_sides": (
+        "rules_parallel_rows.cpp",
+        "  if (changes && !unequal_sides && "
+        "std::fabs(kept.first) != std::fabs(removed.first)) {",
+        "  if (changes && !unequal_sides && false &&\n"
+        "      std::fabs(kept.first) != std::fabs(removed.first)) {",
+    ),
+    # ... and only a side that the kept row takes is refused: it is still
+    # closed onto its own side for a smaller row
+    # (parallel_unequal_rows_leave_the_kept_row_as_it_is; the verdict
+    # accepted of the campaign profile scale_chain).
+    "pq_closed_onto_side": (
+        "rules_parallel_rows.cpp",
+        "  bool changes = new_lower != kept_lower || new_upper != kept_upper;",
+        "  bool changes = (new_lower != kept_lower && new_lower == lower.value) ||\n"
+        "                 (new_upper != kept_upper && new_upper == upper.value);",
+    ),
+    # The size comparison the other way round: the smaller of two parallel
+    # rows is kept (the verdict sides of the campaign profile scale_pair).
+    "pr_keep_smaller": (
+        "rules_parallel_rows.cpp",
+        "  if (keep_larger && size_a != size_b) { return size_a > size_b; }",
+        "  if (keep_larger && size_a != size_b) { return size_a < size_b; }",
+    ),
+    # Of two rows of one size the one with the larger index is kept. A
+    # valid engine with another choice than the contract states: no
+    # campaign check can tell it from the right one, the tests of the
+    # contract do (parallel_duplicates, parallel_keeps_larger_row).
+    "pr_tie_index": (
+        "rules_parallel_rows.cpp",
+        "  if (keep_larger && size_a != size_b) { return size_a > size_b; }\n"
+        "  return a.row < b.row;",
+        "  if (keep_larger && size_a != size_b) { return size_a > size_b; }\n"
+        "  return a.row > b.row;",
+    ),
+    # What the rows behind a removed row are off by is not limited: a row
+    # that was closed onto a kept row is off by more than the tolerance
+    # when that row is closed onto a third
+    # (parallel_chain_of_rows_of_one_size; the verdict sides of the
+    # campaign profile scale_chain with the sides of rows of unequal size
+    # taken).
+    "pr_chain_free": (
+        "rules_parallel_rows.cpp",
+        "  if (!(behind.owed + used <= limit.owed)) "
+        "{ return merge_t::left_for_now; }",
+        "  if (behind.owed + used > tol.feasibility && behind.owed == 0.) "
+        "{ return merge_t::left_for_now; }",
+    ),
+    # A class of three rows merged with the wrong debts: what the kept row
+    # carries is read in place of what the removed row carries
+    # (parallel_chain_of_rows_of_one_size; the verdict sides of the
+    # campaign profile scale_chain with the sides of rows of unequal size
+    # taken).
+    "pr_owed_of_kept": (
+        "rules_parallel_rows.cpp",
+        "                             w.carried[removed.row],\n"
+        "                             w.carried[kept.row],\n"
+        "                             limit,",
+        "                             w.carried[kept.row],\n"
+        "                             w.carried[kept.row],\n"
+        "                             limit,",
+    ),
+    # A side that a kept row takes may be off the side it stands for by
+    # any amount in the units of the kept row
+    # (parallel_no_side_from_a_smaller_row_that_is_no_exact_multiple with
+    # the sides of rows of unequal size taken; the verdict accepted of the
+    # campaign profile scale_chain in that mode).
+    "pr_side_free": (
+        "rules_parallel_rows.cpp",
+        "    if (!(after.side_off <= limit.side_off)) {",
+        "    if (false && !(after.side_off <= limit.side_off)) {",
+    ),
+    # After a subtraction the equation does not take over what the target
+    # owed (parallel_equation_owes_what_its_target_owed). The equation is
+    # removed with a crossing only by a row that becomes parallel to it
+    # after the subtraction, through another rule: no campaign profile
+    # makes such a sequence with sides that cross by parts of the
+    # tolerance.
+    "pr_equation_free": (
+        "rules_parallel_rows.cpp",
+        "      of_equation.owed       = "
+        "std::fmax(of_equation.owed, of_target.owed + used);",
+        "      (void)of_equation;",
+    ),
+    # ... and the new target of a subtraction is given a share of its own
+    # (parallel_target_of_a_subtraction_takes_no_further_step). The new
+    # target has no core; it gets one only when another rule gives its
+    # columns a second entry, which no generated model does.
+    "pr_target_free": (
+        "rules_parallel_rows.cpp",
+        "      of_target.owed         = "
+        "std::fmax(of_target.owed + used, limit.owed);",
+        "      of_target.owed += used;",
     ),
 }
 

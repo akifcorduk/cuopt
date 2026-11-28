@@ -82,7 +82,8 @@ grep -h "^sides " "$out"/part.*.txt |
        END {print "side points (profiles scale_pair, scale_chain): results", r, "points", p,
                   "results with a point that failed", f, "largest violation", w + 0}'
 grep -h "^accepted " "$out"/part.*.txt |
-  awk '{m += $3; i += $5}
-       END {print "accepted points (profile scale_chain): models", m, "reported infeasible", i}'
+  awk '{m += $3; i += $5; e += $7; r += $9}
+       END {print "accepted points (profile scale_chain): presolves", m, "reported infeasible", i,
+                  "with an exact point", e, "rejected by the reduced model", r}'
 grep -h "^FAIL\|^STRUCTURE-ONLY\|^MISSED\|^SECOND\|^SIDES\|^ACCEPTED" "$out"/part.*.txt | cut -c1-200 | head -20
 exit $bad

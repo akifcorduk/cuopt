@@ -177,10 +177,13 @@ struct options_t {
   double parallel_drift_share = 0.1;
 
   // Share of the feasibility tolerance that the merges and subtractions of parallel rows may
-  // take, one after the other, from one row of the model: a row that was closed onto a kept
-  // row within the tolerance is off by more when that row is in turn closed onto a third
-  // (rules.hpp (e)). inf for no limit: each step then takes up to the tolerance by itself.
-  double parallel_chain_share = 1.;
+  // take from one row of the model, in one step or in several: a row that was closed onto a
+  // kept row is off by more when that row is in turn closed onto a third. The rest of the
+  // tolerance is left to the rounding of the sides that the rule does not see (a side that
+  // has taken up a fixed term, or is shifted later), and sides that cross are infeasible only
+  // beyond the tolerance and that rest (rules.hpp (e)). 1 for the whole tolerance in one step
+  // or several; inf for no limit: each step then takes up to the tolerance by itself.
+  double parallel_tolerance_share = 0.9;
 
   // Share of the feasibility tolerance by which a side that a kept row takes from a removed
   // one may be off the side it stands for, in the units of the kept row: the rounding of the

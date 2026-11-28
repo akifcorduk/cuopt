@@ -313,8 +313,12 @@ struct doubleton_t {
 // image of a side is exact wherever it is a double, and the side itself for two rows with
 // coefficients of one size.
 // Sides that cross leave the removed row off by the crossing times |r|, in its own units, when
-// the kept row holds at its side: infeasible when that is above the feasibility tolerance,
-// else the new side is set to the opposite side of the kept row.
+// the kept row holds at its side. Within opt.parallel_tolerance_share of the feasibility
+// tolerance the new side is set to the opposite side of the kept row; the rest of the
+// tolerance is left to the rounding that the sides hold from before or get later, which the
+// rule does not see (a fixed term that left a row takes half a rounding unit of its size from
+// the side). The rows are infeasible when the crossing times |r| is above the tolerance plus
+// that rest, whatever the two sides are off the sides they stand for (below).
 // A kept row stands for the rows that went into it, and work_t keeps for it what they can be
 // off by, in their own units, when it holds: the crossings that were closed for them, the
 // rounding of their images and their differences from an exact multiple. When the kept row is
@@ -346,14 +350,15 @@ struct doubleton_t {
 //   removed row, with the differences read without rounding (infinite when one belongs to a
 //   column without a finite bound; zero for rows that are multiples of each other as stored);
 // - when two sides cross and the crossing times |r|, with that difference and the rounding of
-//   the image added and taken off, lies on both sides of the tolerance;
+//   the image added and taken off, lies neither within the share of the tolerance nor beyond
+//   the tolerance and the rest;
 // - when the two rows are of unequal size and the kept row would not stay as it is
 //   (opt.parallel_unequal_sides off);
 // - when the rows that went into the removed row are off by something already and, with what
 //   the merge leaves the removed row off by on top, would be off by more than
-//   opt.parallel_chain_share of the feasibility tolerance: a row that was closed onto a kept
-//   row by 0.9 of the tolerance is off by 1.8 of it when that row is closed onto a third by
-//   as much;
+//   opt.parallel_tolerance_share of the feasibility tolerance: a row that was closed onto a
+//   kept row by 0.8 of the tolerance is off by 1.6 of it when that row is closed onto a third
+//   by as much;
 // - when a side that the kept row takes would be off the side it stands for by more than
 //   opt.parallel_side_share of the feasibility tolerance in the units of the kept row: the
 //   rounding of the image, the difference from an exact multiple, and what the side was off
@@ -406,7 +411,7 @@ struct doubleton_t {
 // columns, measured as for a merge (above), which the call reports as limited, since a bound
 // can move without an event of the two rows; when that difference, which the target as it was
 // and the rows that went into it are then off by, comes on top of what they are off by already
-// and the sum is above opt.parallel_chain_share of the feasibility tolerance (limited as
+// and the sum is above opt.parallel_tolerance_share of the feasibility tolerance (limited as
 // well: after the step those rows are held by the new target and the equation together, so
 // the equation takes over what they are off by, and the new target, which keeps no core, is
 // given no further share of the tolerance); or when max |a| / min |a| over the free entries

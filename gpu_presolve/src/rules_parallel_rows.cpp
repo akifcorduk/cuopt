@@ -499,18 +499,20 @@ inline bool is_zero(dd_t value) { return value.hi == 0. && value.lo == 0.; }
 
 // removed = ratio * kept on the free entries, up to `drift` (core_drift): the sides of
 // `removed` become sides of `kept`. The caller has tested keeps_sides(kept.fixed_terms).
+// `behind` is what the removed row carries and `ahead` what the kept row carries.
 // Where two sides cross, the removed row is off by the crossing times |ratio|, in its own
-// units, when the kept row holds at its side, and by the drift on top. That is the measure:
-// infeasible when it is above the tolerance whatever the rounding of the image and the drift
-// do, a merge with the new side at the opposite side of the kept row when it is within the
-// tolerance whatever they do, and no merge between the two.
-// `behind` is what the removed row carries. The rows behind it are off by behind.owed plus
-// what this merge leaves the removed row off by (the crossing, the rounding of an image, the
-// drift): beyond limit.owed there is no merge. The sides that the kept row takes are off the
-// sides they stand for, in the units of the kept row, by behind.side_off, the rounding of the
-// images and the drift, the first and the last divided by |ratio|: beyond limit.side_off there
-// is no merge, since the kept row is compared in its own units from then on, with other rows
-// and by the rules that read its sides. `after` gets the two for the kept row.
+// units, when the kept row holds at its side, and by the drift on top. With the rounding of
+// the image added, the removed row and the rows behind it are off by that much plus
+// behind.owed: within limit.owed, a share of the tolerance, the new side is the opposite side
+// of the kept row. The rest of the tolerance is left to the rounding that the sides of the two
+// rows hold from before (a fixed term that left a row) or get later. The rows are infeasible
+// when the crossing is beyond the tolerance and that rest whatever the rounding of the image,
+// the drift and what the two sides are off the sides they stand for do. Between the two
+// there is no merge.
+// The sides that the kept row takes are off the sides they stand for, in the units of the kept
+// row, by behind.side_off, the rounding of the images and the drift, the first and the last
+// divided by |ratio|: beyond limit.side_off there is no merge, since the rules that read the
+// sides of the kept row take them as they are. `after` gets the two for the kept row.
 // Without `unequal_sides`, two rows of unequal size are merged only where the kept row stays
 // as it is: a side that it took from the removed row, or its own side onto which it was closed
 // for that row, would be held to the tolerance of the kept row from then on, which is the
@@ -522,6 +524,7 @@ merge_t merge(state_t& st,
               const near_row_t& removed,
               double drift,
               carried_t behind,
+              carried_t ahead,
               const carried_t& limit,
               bool unequal_sides,
               carried_t& after)
@@ -543,10 +546,12 @@ merge_t merge(state_t& st,
   gprs_assert(lower.value <= upper.value);
   double kept_lower = st.row_lower[kept.row], kept_upper = st.row_upper[kept.row];
   // Without a crossing the removed row is off by the rounding of its images and the drift.
-  double used = scale * std::fmax(lower.error, upper.error) + drift;
+  double used   = scale * std::fmax(lower.error, upper.error) + drift;
+  double beyond = tol.feasibility + std::fmax(0., tol.feasibility - limit.owed);
   // What is done with two sides that cross by `crossing`, in the units of the kept row.
   auto closes = [&](double crossing, double error) {
-    if (scale * (crossing - error) - drift > tol.feasibility) { return merge_t::infeasible; }
+    double least = scale * (crossing - error - ahead.side_off) - behind.side_off - drift;
+    if (least > beyond) { return merge_t::infeasible; }
     double off = (scale * (crossing + error) + drift) * (1. + crossing_error_units * rounding_unit);
     if (!(off <= tol.feasibility)) { return merge_t::left_for_now; }
     used = std::fmax(used, off);
@@ -579,7 +584,7 @@ merge_t merge(state_t& st,
     bool for_now = !lacks && (!is_zero(kept.fixed_terms) || !is_zero(removed.fixed_terms));
     return for_now ? merge_t::left_for_now : merge_t::left;
   }
-  if (behind.owed > 0. && !(behind.owed + used <= limit.owed)) { return merge_t::left_for_now; }
+  if (!(behind.owed + used <= limit.owed)) { return merge_t::left_for_now; }
   after.owed = behind.owed + used;
   // The images that the kept row takes as its sides; a closed crossing leaves it its own.
   bool takes_lower = new_lower != kept_lower && new_lower == lower.value;
@@ -720,7 +725,7 @@ subtraction_t subtract(state_t& st,
     double drift = core_drift(
       st, cores.scattered, cores.other, equation_is_scattered, equation.first, target.first);
     if (!(drift <= drift_limit)) { return subtraction_t::left_to_the_bounds; }
-    if ((behind.owed > 0. && !(behind.owed + drift <= limit.owed)) ||
+    if (!(behind.owed + drift <= limit.owed) ||
         (behind.side_off > 0. && !(behind.side_off + drift <= limit.side_off))) {
       return subtraction_t::left_to_the_bounds;
     }
@@ -1010,7 +1015,7 @@ rule_result_t parallel_rows_t::run(state_t& st,
   gprs_assert(w.near == near);
   if (w.coefficient.size() != (size_t)st.ncols) { w.coefficient.assign(st.ncols, 0.); }
   const tolerances_t& tol = opt.tol;
-  const carried_t limit{opt.parallel_chain_share * tol.feasibility,
+  const carried_t limit{opt.parallel_tolerance_share * tol.feasibility,
                         opt.parallel_side_share * tol.feasibility};
   const list_mask_t own_list       = list_bit(row_list::parallel_rows);
   const list_mask_t singleton_list = list_bit(row_list::singletons);
@@ -1099,6 +1104,7 @@ rule_result_t parallel_rows_t::run(state_t& st,
                              removed,
                              drift,
                              w.carried[removed.row],
+                             w.carried[kept.row],
                              limit,
                              opt.parallel_unequal_sides,
                              after);

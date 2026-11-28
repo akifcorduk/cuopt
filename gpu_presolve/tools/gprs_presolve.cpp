@@ -9,7 +9,7 @@
 //               [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>]
 //               [--saved-row-factor <x>] [--integral-drift-share <x>]
 //               [--parallel-keep-smaller-index] [--parallel-drift-share <x>]
-//               [--parallel-chain-share <x>] [--parallel-side-share <x>]
+//               [--parallel-tolerance-share <x>] [--parallel-side-share <x>]
 //               [--parallel-unequal-sides]
 // Reads a GPRSCSR1 dump, runs the presolve, prints sizes before and after, seconds and the
 // determinism hash of the reduced model, and writes the same as JSON.
@@ -21,7 +21,7 @@
 // (options_t). --integral-drift-share: tolerances_t::integral_drift_share.
 // --parallel-keep-smaller-index: options_t::parallel_keep_larger off.
 // --parallel-drift-share: options_t::parallel_drift_share.
-// --parallel-chain-share: options_t::parallel_chain_share.
+// --parallel-tolerance-share: options_t::parallel_tolerance_share.
 // --parallel-side-share: options_t::parallel_side_share.
 // --parallel-unequal-sides: options_t::parallel_unequal_sides on.
 // Exit code 0 when the presolve ran, 1 when the dump cannot be read, 2 on a usage error.
@@ -167,7 +167,7 @@ int usage()
                "[--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] "
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
                "[--integral-drift-share <x>] [--parallel-keep-smaller-index] "
-               "[--parallel-drift-share <x>] [--parallel-chain-share <x>] "
+               "[--parallel-drift-share <x>] [--parallel-tolerance-share <x>] "
                "[--parallel-side-share <x>] [--parallel-unequal-sides]\n");
   return 2;
 }
@@ -198,8 +198,8 @@ int main(int argc, char** argv)
       options.parallel_keep_larger = false;
     } else if (arg == "--parallel-drift-share" && i + 1 < argc) {
       options.parallel_drift_share = std::atof(argv[++i]);
-    } else if (arg == "--parallel-chain-share" && i + 1 < argc) {
-      options.parallel_chain_share = std::atof(argv[++i]);
+    } else if (arg == "--parallel-tolerance-share" && i + 1 < argc) {
+      options.parallel_tolerance_share = std::atof(argv[++i]);
     } else if (arg == "--parallel-side-share" && i + 1 < argc) {
       options.parallel_side_share = std::atof(argv[++i]);
     } else if (arg == "--parallel-unequal-sides") {
