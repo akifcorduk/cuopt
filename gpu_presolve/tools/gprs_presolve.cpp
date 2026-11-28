@@ -7,7 +7,8 @@
 
 // gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>]
 //               [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>]
-//               [--saved-row-factor <x>] [--integral-drift-share <x>] [--left]
+//               [--saved-row-factor <x>] [--integral-drift-share <x>]
+//               [--alias-scale-limit <x>] [--probing-balance <x>] [--probing-slack <x>] [--left]
 //               [the flags of option_flags.hpp]
 // Reads a GPRSCSR1 dump, runs the presolve, prints sizes before and after, seconds and the
 // determinism hash of the reduced model, and writes the same as JSON.
@@ -17,6 +18,8 @@
 // (options_t::near_parallel_rows off).
 // --pivot-growth-limit, --saved-row-factor: the two limits of the singleton-column rules
 // (options_t). --integral-drift-share: tolerances_t::integral_drift_share.
+// --alias-scale-limit, --probing-balance, --probing-slack: the three settings of simple probing
+// (options_t).
 // The choices of the singleton-column rules have the flags of option_flags.hpp. The report
 // holds the options of the run ("options") and the counters of the singleton-column rules
 // ("column_counts", column_count:: in rules.hpp).
@@ -139,6 +142,32 @@ void write_report(FILE* out,
                (long long)result.columns.saved_row_refused,
                result.columns.alias_depth,
                (long long)result.columns.free_singleton_rejected_explicit);
+  int64_t probing_aliases = 0, probing_aliases_with_row = 0;
+  for (const gprs::alias_record_t& r : result.postsolve.aliases) {
+    if (r.origin != gprs::alias_origin_t::probing) { continue; }
+    ++probing_aliases;
+    probing_aliases_with_row += r.row >= 0;
+  }
+  std::fprintf(out,
+               "  \"probing\": {\"rows\": %lld, \"rows_deleted\": %lld, \"rows_cut\": %lld, "
+               "\"connected\": %lld, \"unit_refused\": %lld, \"scale_refused\": %lld, "
+               "\"narrow_refused\": %lld, \"size_refused\": %lld, \"slack_refused\": %lld, "
+               "\"deep_batches\": %lld, \"entry_changes\": %lld, \"max_scale\": %.17g, "
+               "\"aliases\": %lld, \"aliases_with_row\": %lld},\n",
+               (long long)result.columns.probing_rows,
+               (long long)result.columns.probing_rows_deleted,
+               (long long)result.columns.probing_rows_cut,
+               (long long)result.columns.probing_connected,
+               (long long)result.columns.probing_unit_refused,
+               (long long)result.columns.probing_scale_refused,
+               (long long)result.columns.probing_narrow_refused,
+               (long long)result.columns.probing_size_refused,
+               (long long)result.columns.probing_slack_refused,
+               (long long)result.columns.probing_deep_batches,
+               (long long)result.columns.probing_entry_changes,
+               result.columns.probing_max_scale,
+               (long long)probing_aliases,
+               (long long)probing_aliases_with_row);
   std::fprintf(out, "  \"options\": ");
   gprs_tools::write_options(out, options);
   std::fprintf(out, ",\n  \"column_counts\": ");
@@ -203,7 +232,8 @@ int usage()
                "usage: gprs_presolve <model.csr> [--json <file>] [--primal-only] "
                "[--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] "
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
-               "[--integral-drift-share <x>] [--left] %s\n",
+               "[--integral-drift-share <x>] [--alias-scale-limit <x>] "
+               "[--probing-balance <x>] [--probing-slack <x>] [--left] %s\n",
                gprs_tools::switch_usage);
   return 2;
 }
@@ -236,6 +266,12 @@ int main(int argc, char** argv)
       options.saved_row_factor = std::atof(argv[++i]);
     } else if (arg == "--integral-drift-share" && i + 1 < argc) {
       options.tol.integral_drift_share = std::atof(argv[++i]);
+    } else if (arg == "--alias-scale-limit" && i + 1 < argc) {
+      options.alias_scale_limit = std::atof(argv[++i]);
+    } else if (arg == "--probing-balance" && i + 1 < argc) {
+      options.probing_balance = std::atof(argv[++i]);
+    } else if (arg == "--probing-slack" && i + 1 < argc) {
+      options.probing_slack = std::atof(argv[++i]);
     } else if (arg == "--off" && i + 1 < argc) {
       int32_t rule = 0, sub = 0;
       ++i;

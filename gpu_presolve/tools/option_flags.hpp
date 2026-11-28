@@ -113,8 +113,8 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
 }
 
 // The options that decide a result, as one JSON object: the mode, the families and reductions
-// that are switched off, the limits that have a flag, and the choices of the singleton-column
-// rules.
+// that are switched off, the limits that have a flag, the choices of the singleton-column
+// rules and, behind them, the settings of simple probing.
 inline void write_options(FILE* out, const gprs::options_t& o)
 {
   std::fprintf(out, "{\"primal_only\": %s, \"off\": [", o.primal_only ? "true" : "false");
@@ -161,6 +161,9 @@ inline void write_options(FILE* out, const gprs::options_t& o)
   number("forcing_rounding_units", o.forcing_rounding_units);
   number("side_guard_scale", o.side_guard_scale);
   flag("singleton_cols_early", o.singleton_cols_early);
+  number("alias_scale_limit", o.alias_scale_limit);
+  number("probing_balance", o.probing_balance);
+  number("probing_slack", o.probing_slack);
   std::fprintf(out, "}");
 }
 

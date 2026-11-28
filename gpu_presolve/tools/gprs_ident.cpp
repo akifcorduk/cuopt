@@ -7,7 +7,7 @@
 
 // gprs_ident dump <file.csr> [mode]
 // gprs_ident random <first seed> <seeds per profile> [mode] [--singletons] [--columns]
-//                   [--verbose] [--chunk <n>]
+//                   [--probing] [--probing-wide] [--verbose] [--chunk <n>]
 // mode: default | primal | off   (primal-only mode; the family singleton_cols switched off)
 //
 // The identity tool: what a presolve result holds, printed so that two builds of the engine can
@@ -20,13 +20,15 @@
 // dump prints one line for each of eight option variants of the dump. random prints, per
 // profile and chunk of seeds (default 1000), one hash over the lines of the chunk, or with
 // --verbose every line; the models and the options of a seed are those of tools/gprs_fuzz.cpp
-// without --switches (the profile table, --singletons, --columns and the option draw are
-// copies of that file and have to follow it).
+// without --switches (the profile table, --singletons, --columns, --probing and the option
+// draw are copies of that file and have to follow it).
 //
 // Two builds of the engine are one when their outputs are equal (tools/run_ident.sh builds
 // this file against a second source tree and compares). The file uses only what the engine
 // has had since the singleton-column rules (options_t::pivot_growth_limit), so that it
 // compiles against an older tree: the new tree's tests/oracle.cpp gives both the generator.
+// An option that a later engine added is set through a function that does nothing where the
+// tree has no such option (set_alias_scale_limit and the like).
 // Exit code 0 when it ran, 1 when a dump cannot be read, 2 on a usage error.
 
 #include "../tests/oracle.hpp"
@@ -339,6 +341,35 @@ generator_options_t with_columns(generator_options_t o)
   return o;
 }
 
+// with_probing of tools/gprs_fuzz.cpp.
+generator_options_t with_probing(generator_options_t o, bool wide)
+{
+  o.p_probing_row    = 0.7;
+  o.max_probing_rows = 3;
+  o.probing_wide     = wide;
+  return o;
+}
+
+// The options that a later engine added: set where the tree has the option, nothing otherwise.
+template <typename options_type>
+auto set_alias_scale_limit(options_type& o, double v, int) -> decltype(o.alias_scale_limit, void())
+{
+  o.alias_scale_limit = v;
+}
+template <typename options_type>
+void set_alias_scale_limit(options_type&, double, long)
+{
+}
+template <typename options_type>
+auto set_probing_balance(options_type& o, double v, int) -> decltype(o.probing_balance, void())
+{
+  o.probing_balance = v;
+}
+template <typename options_type>
+void set_probing_balance(options_type&, double, long)
+{
+}
+
 // add_singletons of tools/gprs_fuzz.cpp.
 case_t add_singletons(const case_t& c, uint64_t seed, const generator_options_t& g)
 {
@@ -449,6 +480,10 @@ options_t variant(uint64_t seed)
       break;
     default: break;
   }
+  uint64_t probing = (seed * 0xd6e8feb86659fd93ull) >> 61;
+  if (probing == 0) { set_alias_scale_limit(o, 2., 0); }
+  if (probing == 1) { set_alias_scale_limit(o, 1e8, 0); }
+  if (probing == 2) { set_probing_balance(o, 2., 0); }
   return o;
 }
 
@@ -521,7 +556,8 @@ int usage()
   std::fprintf(stderr,
                "usage: gprs_ident dump <file.csr> [default|primal|off]\n"
                "       gprs_ident random <first seed> <seeds per profile> [default|primal|off] "
-               "[--singletons] [--columns] [--verbose] [--chunk <n>]\n");
+               "[--singletons] [--columns] [--probing] [--probing-wide] [--verbose] "
+               "[--chunk <n>]\n");
   return 2;
 }
 
@@ -537,13 +573,17 @@ int main(int argc, char** argv)
   uint64_t first  = std::strtoull(argv[2], nullptr, 10);
   uint64_t count  = std::strtoull(argv[3], nullptr, 10);
   int mode        = 0;
-  bool singletons = false, columns = false, verbose = false;
+  bool singletons = false, columns = false, probing = false, wide = false, verbose = false;
   uint64_t chunk = 1000;
   for (int i = 4; i < argc; ++i) {
     if (!std::strcmp(argv[i], "--singletons")) {
       singletons = true;
     } else if (!std::strcmp(argv[i], "--columns")) {
       columns = true;
+    } else if (!std::strcmp(argv[i], "--probing")) {
+      probing = true;
+    } else if (!std::strcmp(argv[i], "--probing-wide")) {
+      probing = wide = true;
     } else if (!std::strcmp(argv[i], "--verbose")) {
       verbose = true;
     } else if (!std::strcmp(argv[i], "--chunk") && i + 1 < argc) {
@@ -560,6 +600,7 @@ int main(int argc, char** argv)
   for (const profile_t& profile : profiles()) {
     fnv_t h;
     generator_options_t generator = columns ? with_columns(profile.options) : profile.options;
+    if (probing) { generator = with_probing(generator, wide); }
     for (uint64_t seed = first; seed < first + count; ++seed) {
       case_t c = oracle::generate(seed, generator);
       if (singletons) { c = add_singletons(c, seed, profile.options); }
