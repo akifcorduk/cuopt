@@ -17,7 +17,8 @@
 # above. One locked command is one mode on one set in one pass.
 #
 # Environment: M0_PASSES (default 3), M0_SETS (default "bench240 dev31 nine"),
-# M0_MODES / M0_NINE_MODES (names of the table below).
+# M0_MODES / M0_NINE_MODES (names of the table below), M0_RUNS (default runs: the directory
+# of the reports under the result directory).
 
 set -u -o pipefail
 
@@ -32,8 +33,10 @@ TOOLS=$SRC/gpu_presolve/tools/m0_probe_state
 STORED=$DEPS/build/s1c_m1sw/release/gprs_presolve
 PASSES=${M0_PASSES:-3}
 SETS=${M0_SETS:-bench240 dev31 nine}
-MODES=${M0_MODES:-base unpatched act_lazy lists_scan lists_sort rowsums storage all}
-NINE_MODES=${M0_NINE_MODES:-base act_lazy lists_scan rowsums storage all}
+MODES=${M0_MODES:-base unpatched act_lazy act_lazyrow lists_scan rowsums storage all}
+NINE_MODES=${M0_NINE_MODES:-base act_lazy act_lazyrow lists_scan rowsums storage all}
+# Reports go to $OUT/$RUNS; another name keeps the reports of an earlier node apart.
+RUNS=${M0_RUNS:-runs}
 
 say() { echo "$(date -u +%FT%TZ) $*"; }
 
@@ -63,6 +66,7 @@ set_args() {
 
 mkdir -p "$BUILD" "$OUT"
 say "start, pid $$, commit $COMMIT, load $(cut -d' ' -f1-3 /proc/loadavg), passes $PASSES, sets $SETS"
+say "machine: hostname $(hostname), $(nproc) CPUs, $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), GPU $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2> /dev/null | head -1)"
 if [ "$(git -C "$SRC" rev-parse HEAD 2> /dev/null)" != "$COMMIT" ]; then
   say "the source tree $SRC is not at $COMMIT: stopping"
   exit 1
@@ -76,12 +80,13 @@ if [ "$(cat "$BUILD/built" 2> /dev/null)" != "$COMMIT" ]; then
   fi
   echo "$COMMIT" > "$BUILD/built"
   # Reports of another build are not mixed with this one.
-  if [ -d "$OUT/runs" ] && [ "$(cat "$OUT/runs/commit" 2> /dev/null)" != "$COMMIT" ]; then
-    mv "$OUT/runs" "$OUT/runs.$(date -u +%s)"
+  if [ -d "$OUT/$RUNS" ] && [ "$(cat "$OUT/$RUNS/commit" 2> /dev/null)" != "$COMMIT" ]; then
+    mv "$OUT/$RUNS" "$OUT/$RUNS.$(date -u +%s)"
   fi
 fi
-mkdir -p "$OUT/runs"
-echo "$COMMIT" > "$OUT/runs/commit"
+mkdir -p "$OUT/$RUNS"
+echo "$COMMIT" > "$OUT/$RUNS/commit"
+hostname > "$OUT/$RUNS/hostname"
 TOOL=$BUILD/release/gprs_presolve
 say "tool $TOOL $(sha256sum "$TOOL" | cut -c1-16), stored $(sha256sum "$STORED" | cut -c1-16)"
 
@@ -96,7 +101,7 @@ run() {
   fi
   # shellcheck disable=SC2046
   if ! bash "$LOCK" "$LABEL" python3 "$TOOLS/run_modes.py" --tool "$TOOL" \
-    --out "$OUT/runs/$set" --first-pass "$pass" --passes 1 --timeout 3600 --mode "$spec" \
+    --out "$OUT/$RUNS/$set" --first-pass "$pass" --passes 1 --timeout 3600 --mode "$spec" \
     $(set_args "$set"); then
     say "run failed: $set pass $pass mode $mode"
     failed=1

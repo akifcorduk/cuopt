@@ -19,6 +19,7 @@ testbed set (--testbed and --set, as tools/run_engine.py).
 import argparse
 import json
 import os
+import platform
 import subprocess
 import sys
 import time
@@ -127,6 +128,7 @@ def run_one(args, mode, env_add, tool, pass_index, name):
         data = json.load(f)
     data["wall_seconds"] = time.time() - start
     data["load_average"] = list(os.getloadavg())
+    data["host"] = platform.node()
     tmp = report.with_suffix(".tmp")
     with open(tmp, "w") as f:
         json.dump(data, f)
@@ -144,7 +146,9 @@ def main():
         # Every instance is run by every mode before the next instance, one process at a
         # time; the order of the modes turns by one with every pass. The runs of one
         # instance then see the same load, whatever the load does during the pass.
-        for pass_index in range(args.first_pass, args.first_pass + args.passes):
+        for pass_index in range(
+            args.first_pass, args.first_pass + args.passes
+        ):
             turn = pass_index % len(modes)
             start = time.time()
             for mode, _, _ in modes:
@@ -153,7 +157,9 @@ def main():
             bad = 0
             for name in names:
                 for mode, env_add, tool in modes[turn:] + modes[:turn]:
-                    result = run_one(args, mode, env_add, tool, pass_index, name)
+                    result = run_one(
+                        args, mode, env_add, tool, pass_index, name
+                    )
                     bad += result not in ("ok", "skipped")
             failures += bad
             print(
