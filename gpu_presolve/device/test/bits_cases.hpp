@@ -34,6 +34,7 @@ enum case_t : int {
   prim_fma,
   prim_round,
   prim_minmax,
+  prim_minmax_zeros,
   prim_class,
   prim_grid,
   prim_convert,
@@ -78,70 +79,104 @@ struct case_info_t {
   uint32_t double_outputs;
   // One of the functions that got GPRS_HD.
   bool header_function;
+  // A difference is reported and does not fail the test: what the case computes is not defined
+  // to the bit by the language, and no value function depends on it.
+  bool informative;
 };
 
 inline const case_info_t& info(int fn)
 {
   static const case_info_t table[case_count] = {
-    {"prim_arith", "a + b, a - b, a * b, a / b", 2, 4, 0xf, false},
-    {"prim_fma", "std::fma(a, b, c), std::fma(a, b, -c)", 3, 2, 0x3, false},
-    {"prim_round", "std::fabs, std::ceil, std::floor, std::round", 1, 4, 0xf, false},
-    {"prim_minmax", "std::fmax(a, b), std::fmin(a, b)", 2, 2, 0x3, false},
+    {"prim_arith", "a + b, a - b, a * b, a / b", 2, 4, 0xf, false, false},
+    {"prim_fma", "std::fma(a, b, c), std::fma(a, b, -c)", 3, 2, 0x3, false, false},
+    {"prim_round", "std::fabs, std::ceil, std::floor, std::round", 1, 4, 0xf, false, false},
+    {"prim_minmax",
+     "std::fmax(a, b), std::fmin(a, b), without two zeros of opposite sign",
+     2,
+     2,
+     0x3,
+     false,
+     false},
+    {"prim_minmax_zeros",
+     "std::fmax and std::fmin of two zeros with the signs of a and b",
+     2,
+     2,
+     0x3,
+     false,
+     true},
     {"prim_class",
      "std::isinf, std::isfinite, std::isnan, <, <=, ==, !(<=), > 0, !=",
      2,
      1,
      0x0,
+     false,
      false},
     {"prim_grid",
      "std::frexp, std::ldexp, std::llround (rules_parallel_rows.cpp entry_hash)",
      1,
      4,
      0x5,
+     false,
      false},
-    {"prim_convert", "(double)uint32_t, (double)int32_t, (double)int64_t", 1, 3, 0x7, false},
-    {"two_sum", "numerics.hpp two_sum", 2, 2, 0x3, true},
-    {"two_prod", "numerics.hpp two_prod (explicit fused multiply-add)", 2, 2, 0x3, true},
-    {"dd_value", "numerics.hpp dd_value", 2, 1, 0x1, true},
-    {"dd_add_product", "numerics.hpp dd_add_product", 4, 2, 0x3, true},
-    {"dd_sub_product", "numerics.hpp dd_sub_product", 4, 2, 0x3, true},
-    {"dd_add", "numerics.hpp dd_add", 4, 2, 0x3, true},
-    {"dd_residual", "numerics.hpp dd_residual", 3, 1, 0x1, true},
-    {"is_infinite_term", "numerics.hpp is_infinite_term", 2, 1, 0x0, true},
-    {"activity_bound", "numerics.hpp min_activity_bound, max_activity_bound", 3, 2, 0x3, true},
-    {"activity_error", "numerics.hpp activity_error", 2, 1, 0x1, true},
-    {"round_integer", "numerics.hpp round_lower_integer, round_upper_integer", 1, 2, 0x3, true},
-    {"activity_lanes", "numerics.hpp activity_lanes", 1, 1, 0x0, true},
-    {"bound_rounding", "implied.hpp bound_rounding", 1, 1, 0x1, true},
-    {"implied_tolerance", "implied.hpp implied_tolerance", 1, 1, 0x1, true},
-    {"side_readable", "implied.hpp side_readable", 1, 1, 0x0, true},
+    {"prim_convert", "(double)uint32_t, (double)int32_t, (double)int64_t", 1, 3, 0x7, false, false},
+    {"two_sum", "numerics.hpp two_sum", 2, 2, 0x3, true, false},
+    {"two_prod", "numerics.hpp two_prod (explicit fused multiply-add)", 2, 2, 0x3, true, false},
+    {"dd_value", "numerics.hpp dd_value", 2, 1, 0x1, true, false},
+    {"dd_add_product", "numerics.hpp dd_add_product", 4, 2, 0x3, true, false},
+    {"dd_sub_product", "numerics.hpp dd_sub_product", 4, 2, 0x3, true, false},
+    {"dd_add", "numerics.hpp dd_add", 4, 2, 0x3, true, false},
+    {"dd_residual", "numerics.hpp dd_residual", 3, 1, 0x1, true, false},
+    {"is_infinite_term", "numerics.hpp is_infinite_term", 2, 1, 0x0, true, false},
+    {"activity_bound",
+     "numerics.hpp min_activity_bound, max_activity_bound",
+     3,
+     2,
+     0x3,
+     true,
+     false},
+    {"activity_error", "numerics.hpp activity_error", 2, 1, 0x1, true, false},
+    {"round_integer",
+     "numerics.hpp round_lower_integer, round_upper_integer",
+     1,
+     2,
+     0x3,
+     true,
+     false},
+    {"activity_lanes", "numerics.hpp activity_lanes", 1, 1, 0x0, true, false},
+    {"bound_rounding", "implied.hpp bound_rounding", 1, 1, 0x1, true, false},
+    {"implied_tolerance", "implied.hpp implied_tolerance", 1, 1, 0x1, true, false},
+    {"side_readable", "implied.hpp side_readable", 1, 1, 0x0, true, false},
     {"candidate_slack",
      "implied.hpp candidate_slack (explicit fused multiply-add)",
      6,
      1,
      0x1,
-     true},
-    {"integral_term", "integral.hpp integral_term", 5, 2, 0x2, true},
-    {"integral_side", "integral.hpp integral_side", 2, 2, 0x2, true},
-    {"drift_within", "integral.hpp drift_within, both units", 4, 2, 0x0, true},
+     true,
+     false},
+    {"integral_term", "integral.hpp integral_term", 5, 2, 0x2, true, false},
+    {"integral_side", "integral.hpp integral_side", 2, 2, 0x2, true, false},
+    {"drift_within", "integral.hpp drift_within, both units", 4, 2, 0x0, true, false},
     {"copy_candidate",
      "the arithmetic of implied.hpp candidate_of_finite_rest with candidate_slack",
      7,
      7,
      0x57,
+     false,
      false},
-    {"copy_alias_edge", "the arithmetic of alias_forest.cpp read_edge", 5, 8, 0x6f, false},
+    {"copy_alias_edge", "the arithmetic of alias_forest.cpp read_edge", 5, 8, 0x6f, false, false},
     {"copy_alias_compose",
      "alias_forest.cpp:196-197, scale and offset to the root",
      4,
      2,
      0x3,
+     false,
      false},
     {"copy_implied_step",
      "rules_propagation.cpp:55-57, the step of an implied bound",
      1,
      1,
      0x1,
+     false,
      false},
   };
   return table[fn];
@@ -192,8 +227,19 @@ GPRS_HD inline void eval(int fn, const tolerances_t& tol, const double* in, uint
       break;
     }
     case prim_minmax: {
-      out[0] = to_bits(std::fmax(in[0], in[1]));
-      out[1] = to_bits(std::fmin(in[0], in[1]));
+      // The standard leaves open which of +0 and -0 is the larger one: that pair is the case
+      // prim_minmax_zeros, and here the second zero takes the sign of the first.
+      double a = in[0], b = in[1];
+      if (a == 0. && b == 0.) { b = a; }
+      out[0] = to_bits(std::fmax(a, b));
+      out[1] = to_bits(std::fmin(a, b));
+      break;
+    }
+    case prim_minmax_zeros: {
+      double a = (to_bits(in[0]) >> 63) ? -0. : 0.;
+      double b = (to_bits(in[1]) >> 63) ? -0. : 0.;
+      out[0]   = to_bits(std::fmax(a, b));
+      out[1]   = to_bits(std::fmin(a, b));
       break;
     }
     case prim_class: {

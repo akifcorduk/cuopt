@@ -144,6 +144,15 @@ double with_exponent(rng_t& rng, int low, int high)
 
 double engine_like(rng_t& rng) { return with_exponent(rng, -40, 40); }
 
+// Any bit pattern. A signalling NaN is made quiet: no result of an operation is one, and the
+// engine refuses a model with a NaN.
+double raw(rng_t& rng)
+{
+  uint64_t u = rng.next();
+  if ((u & 0x7ff0000000000000ull) == 0x7ff0000000000000ull) { u |= 0x0008000000000000ull; }
+  return from_bits(u);
+}
+
 double decimal(rng_t& rng)
 {
   int digits = rng.range(0, 6);
@@ -166,7 +175,7 @@ double any_class(rng_t& rng, const std::vector<double>& special)
     case 2: return integer(rng);
     case 3: return special[rng.below((uint32_t)special.size())];
     case 4: return with_exponent(rng, -1074, 1023);
-    case 5: return from_bits(rng.next());
+    case 5: return raw(rng);
     default: return (rng.coin() ? -1. : 1.) * near(rng, thresholds[rng.below(n_thresholds)]);
   }
 }
@@ -204,7 +213,7 @@ void random_input(rng_t& rng, const std::vector<double>& special, int n, double*
     }
   } else if (mode < 65) {
     for (int i = 0; i < n; ++i) {
-      c[i] = from_bits(rng.next());
+      c[i] = raw(rng);
     }
   } else if (mode < 70) {
     for (int i = 0; i < n; ++i) {
@@ -691,8 +700,8 @@ int main(int argc, char** argv)
   // 2. The cases.
   std::vector<double> special = special_values();
   out += "  \"special_values\": " + std::to_string(special.size()) + ",\n  \"cases\": [\n";
-  int64_t total_inputs = 0, total_value = 0, total_nan = 0;
-  int cases_with_value = 0, header_cases_with_value = 0;
+  int64_t total_inputs = 0, total_value = 0, total_nan = 0, informative_value = 0;
+  int cases_with_value = 0, header_cases_with_value = 0, informative_with_value = 0;
   const int64_t chunk = 1 << 20;
   std::vector<uint64_t> host, device;
   for (int fn = 0; fn < case_count; ++fn) {
@@ -712,11 +721,13 @@ int main(int argc, char** argv)
     int64_t value = special_tally.value_inputs + random_tally.value_inputs;
     int64_t nan   = special_tally.nan_inputs + random_tally.nan_inputs;
     total_inputs += special_tally.inputs + random_tally.inputs;
-    total_value += value;
+    total_value += c.informative ? 0 : value;
+    informative_value += c.informative ? value : 0;
     total_nan += nan;
-    cases_with_value += value > 0;
+    cases_with_value += value > 0 && !c.informative;
     header_cases_with_value += value > 0 && c.header_function;
-    failed = failed || value > 0;
+    informative_with_value += value > 0 && c.informative;
+    failed = failed || (value > 0 && !c.informative);
     std::printf("%-20s special %9" PRId64 " value %8" PRId64 " nan %8" PRId64 " | random %9" PRId64
                 " value %8" PRId64 " nan %8" PRId64 "  %s\n",
                 c.name,
@@ -726,11 +737,12 @@ int main(int argc, char** argv)
                 random_tally.inputs,
                 random_tally.value_inputs,
                 random_tally.nan_inputs,
-                value > 0 ? "DIFFERS" : "equal");
+                value == 0 ? "equal" : (c.informative ? "differs (informative)" : "DIFFERS"));
     std::fflush(stdout);
     std::string text;
     text = fmt(
-      "    {\"case\": \"%s\", \"calls\": \"%s\", \"header_function\": %s, \"n_in\": %d, "
+      "    {\"case\": \"%s\", \"calls\": \"%s\", \"header_function\": %s, \"informative\": %s, "
+      "\"n_in\": %d, "
       "\"n_out\": %d,\n"
       "     \"special\": {\"inputs\": %" PRId64 ", \"value_inputs\": %" PRId64
       ", \"nan_inputs\": %" PRId64 ", \"value_words\": %" PRId64 ", \"nan_words\": %" PRId64
@@ -742,6 +754,7 @@ int main(int argc, char** argv)
       c.name,
       c.calls,
       c.header_function ? "true" : "false",
+      c.informative ? "true" : "false",
       c.n_in,
       c.n_out,
       special_tally.inputs,
@@ -772,24 +785,31 @@ int main(int argc, char** argv)
   }
   out += "  ],\n";
   std::printf("cases: %d, inputs %" PRId64 ", with a value difference %" PRId64
-              " (in %d cases, %d of them header functions), NaN bits only %" PRId64 "\n",
+              " (in %d cases, %d of them header functions), NaN bits only %" PRId64
+              "; informative cases: %" PRId64 " inputs differ in %d cases\n",
               (int)case_count,
               total_inputs,
               total_value,
               cases_with_value,
               header_cases_with_value,
-              total_nan);
+              total_nan,
+              informative_value,
+              informative_with_value);
   {
     std::string text;
-    text = fmt("  \"total\": {\"cases\": %d, \"inputs\": %" PRId64 ", \"value_inputs\": %" PRId64
-               ", \"nan_inputs\": %" PRId64
-               ", \"cases_with_value\": %d, \"header_cases_with_value\": %d},\n",
-               (int)case_count,
-               total_inputs,
-               total_value,
-               total_nan,
-               cases_with_value,
-               header_cases_with_value);
+    text =
+      fmt("  \"total\": {\"cases\": %d, \"inputs\": %" PRId64 ", \"value_inputs\": %" PRId64
+          ", \"nan_inputs\": %" PRId64
+          ", \"cases_with_value\": %d, \"header_cases_with_value\": %d"
+          ", \"informative_value_inputs\": %" PRId64 ", \"informative_cases_with_value\": %d},\n",
+          (int)case_count,
+          total_inputs,
+          total_value,
+          total_nan,
+          cases_with_value,
+          header_cases_with_value,
+          informative_value,
+          informative_with_value);
     out += text;
   }
 
