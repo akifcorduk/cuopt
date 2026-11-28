@@ -780,40 +780,38 @@ struct leaders_t {
   void merge_step()
   {
     const tolerances_t& tol = opt.tol;
-    int32_t kept = -1, others = 0;
+    // The kept row is the first row without a singleton column whose fixed terms hold the
+    // tolerance (keeps_sides): the row that today's scan of pairs keeps. With
+    // leaders_keep_larger it is the one the repair in review keeps (5b87457a5): among those
+    // rows the one with the largest coefficient in the smallest core column, the smallest
+    // index among equals.
+    bool keep_larger = probe::on(probe::leaders_keep_larger);
+    int32_t first = -1, larger = -1, candidates = 0;
     for (size_t k = 0; k < rows.size(); ++k) {
       if (rows[k].self.singles != 0) { continue; }
-      if (kept < 0) {
-        kept = k;
-      } else {
-        ++others;
+      ++candidates;
+      if (!keeps_sides(rows[k].self.fixed_terms, tol)) { continue; }
+      if (first < 0) { first = k; }
+      if (larger < 0 || std::fabs(rows[k].self.first) > std::fabs(rows[larger].self.first)) {
+        larger = k;
       }
     }
-    if (others == 0) { return; }
-    // What the repair in review would keep (commit 5b87457a5): the row with the largest
-    // coefficient in the smallest core column of the leader, the smallest index among equals.
-    // Counted only.
-    {
-      size_t larger = kept;
-      for (size_t k = kept + 1; k < rows.size(); ++k) {
-        if (rows[k].self.singles == 0 &&
-            std::fabs(rows[k].self.first) > std::fabs(rows[larger].self.first)) {
-          larger = k;
-        }
-      }
-      probe::count("leaders_merge_classes");
-      if (larger != (size_t)kept) {
-        probe::count("leaders_keeper_other_by_repair");
-        probe::count("leaders_keeper_other_by_repair_rows", others + 1);
-        if (larger != 0) { probe::count("leaders_keeper_by_repair_not_leader"); }
-      }
-      if (kept != 0) { probe::count("leaders_keeper_not_leader"); }
-    }
-    near_row_t keeper = rows[kept].self;
-    if (!keeps_sides(keeper.fixed_terms, tol)) {
-      probe::count("leaders_merges_left", others);
+    if (candidates < 2) { return; }
+    if (first < 0) {
+      probe::count("leaders_merges_left", candidates - 1);
       return;
     }
+    probe::count("leaders_merge_classes");
+    if (larger != first) {
+      probe::count("leaders_keeper_other_by_repair");
+      probe::count("leaders_keeper_other_by_repair_rows", candidates);
+      if (larger != 0) { probe::count("leaders_keeper_by_repair_not_leader"); }
+    }
+    int32_t kept = keep_larger ? larger : first;
+    if (kept != 0) { probe::count("leaders_keeper_not_leader"); }
+    // In the class: the coefficient of the kept row in the smallest core column of the leader.
+    double kept_size  = std::fabs(rows[kept].self.first);
+    near_row_t keeper = rows[kept].self;
     // Rows that the leader rounds found parallel to the leader are compared with the kept row
     // when that is another one.
     scattered_row_t s;
@@ -829,19 +827,39 @@ struct leaders_t {
     };
     std::vector<image_t> images;
     double best_lower = -inf, best_upper = inf;
-    for (size_t k = kept + 1; k < rows.size(); ++k) {
-      if (rows[k].self.singles != 0) { continue; }
+    for (size_t k = 0; k < rows.size(); ++k) {
+      if ((int32_t)k == kept || rows[k].self.singles != 0) { continue; }
+      // A row that would be the kept one of its pair with the kept row cannot be kept (its
+      // fixed terms): the pair is left, as today's scan leaves it.
+      double size  = std::fabs(rows[k].self.first);
+      bool goes_in = keep_larger ? size < kept_size || (size == kept_size && (int32_t)k > kept)
+                                 : (int32_t)k > kept;
+      if (!goes_in) {
+        probe::count("leaders_merges_left");
+        continue;
+      }
       double ratio       = rows[k].ratio;
       near_row_t removed = rows[k].self;
       if (kept != 0) {
         probe::count("leaders_comparisons_extra");
         comparison_t c = compare_row(s, removed.row);
         if (!c.parallel || c.other.singles != 0) {
+          // Parallel to the leader within the tolerance and not to the kept row: the pair is
+          // left, and no list holds it.
           probe::count("leaders_merges_not_parallel");
+          result.limited = true;
           continue;
         }
         ratio   = c.ratio;
         removed = c.other;
+      }
+      // removed = ratio * kept, whichever of the two has the smaller index.
+      if (keep_larger) {
+        ratio = removed.first / keeper.first;
+        if (!std::isfinite(ratio) || ratio == 0.) {
+          probe::count("leaders_merges_left");
+          continue;
+        }
       }
       auto image = [&](double side) {
         double free_side = std::isfinite(side) ? dd_residual(side, removed.fixed_terms) : side;

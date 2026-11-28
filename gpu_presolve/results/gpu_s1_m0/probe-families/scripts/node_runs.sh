@@ -15,7 +15,10 @@
 #   node_runs.sh --chunk <set> <kind> <label:mode> ...   one chunk, without the lock (the
 #                                                 driver calls itself with it under the lock)
 #
-# Environment: JOBS_DEV (default 6), JOBS_LARGE (default 3), MODES (default below),
+# Environment: RUN_TAG (a name: the build goes to a directory of that name inside the build
+# directory and the results to one inside the results directory, so that the runs of a later
+# commit stand beside the first ones), JOBS_DEV (default 6), JOBS_LARGE (default 3), MODES
+# (default below),
 # KILL_AFTER (seconds after which an instance is ended and reported as an error, default 600:
 # the base needs less than a minute per instance, and a probe that needs far more must not
 # hold the lock).
@@ -26,6 +29,10 @@ DEPS=/home/scratch.acoerduek_sw/gpu_presolve_deps
 SRC=$DEPS/src/m0_probe-families/gpu_presolve
 BUILD=$DEPS/build/m0_probe-families
 OUT=$DEPS/results/gpu_s1_m0/probe-families
+if [[ -n "${RUN_TAG:-}" ]]; then
+  BUILD=$BUILD/$RUN_TAG
+  OUT=$OUT/$RUN_TAG
+fi
 LOCK=/home/scratch.acoerduek_sw/cuopt_dev/.wt/gpu-presolve/gpu_presolve/tools/with_node_lock.sh
 scripts=$SRC/results/gpu_s1_m0/probe-families/scripts
 modes="${MODES:-base:0 p2_alias:2 p3_singleton:4 p4_tightening:8 p1_leaders:1 all4:15 p5_c4:232 p5_fused:248}"

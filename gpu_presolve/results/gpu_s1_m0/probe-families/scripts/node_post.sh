@@ -12,7 +12,8 @@
 #   node_post.sh <results dir of node_runs.sh> <build dir>
 #
 # Environment: STRENGTH (0: the comparisons alone, which need no dumps and run anywhere on the
-# fetched runs).
+# fetched runs), PAIRS (the comparisons to make, as label:mode[:base label:base mode] ...;
+# default: all).
 #
 # Writes <results dir>/post: the split runs, cmp_*.json and .txt, strength_*.jsonl.
 
@@ -30,8 +31,9 @@ python3 "$here/split_sets.py" "$results" "$post" "$root/testbed/testbed.json"
 cp "$results"/large9_*.jsonl "$post"/ 2> /dev/null
 
 # label:mode[:base label:base mode]
-pairs="p1_leaders:1 p2_alias:2 p3_singleton:4 p4_tightening:8 all4:15 p5_c4:232 p5_fused:248"
-pairs="$pairs p5_fused:248:p5_c4:232"
+pairs="p1_leaders:1 p1_keep_larger:16385 p2_alias:2 p3_singleton:4 p4_tightening:8 all4:15"
+pairs="$pairs p5_c4:232 p5_fused:248 p5_fused:248:p5_c4:232 p5_fused_dual:8440:p5_fused:248"
+pairs="${PAIRS:-$pairs}"
 for pair in $pairs; do
   IFS=':' read -r label mode base base_mode <<< "$pair"
   base="${base:-base}"

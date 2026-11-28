@@ -55,6 +55,11 @@ constexpr int tightening_row_budget = 4096;
 // reads them after those writes, as the wave of the device-native design does.
 constexpr int fused_dual_first = 8192;
 
+// parallel_leaders: the kept row of a class is the one the repair in review keeps (commit
+// 5b87457a5): the row with the largest coefficient in the smallest core column, the smallest
+// index among equals. Only the choice of the row; the tests of that repair are not here.
+constexpr int leaders_keep_larger = 16384;
+
 extern int g_mode;
 int init_mode();
 inline int mode() { return g_mode >= 0 ? g_mode : init_mode(); }
