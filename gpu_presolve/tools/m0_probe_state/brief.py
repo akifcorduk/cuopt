@@ -71,12 +71,32 @@ def main():
         for m in modes + [data["base"]]
         for n in names
     )
+    # Every mode is read on the passes that all modes have: a mode with a pass more would get
+    # the smaller of more runs. The seconds per family stay those of the fastest pass of all.
+    extra = []
+    for m in modes + [data["base"]]:
+        for n in names:
+            row = data["modes"][m][n]
+            if len(row["by_pass"]) > passes and m == data["base"]:
+                extra.append(
+                    sum(row["by_pass"][passes:])
+                    / (len(row["by_pass"]) - passes)
+                )
+            row["by_pass"] = row["by_pass"][:passes]
+            row["seconds"] = sorted(row["by_pass"])
+            row["load"] = row["load"][:passes]
     loads = [
         x
         for m in modes + [data["base"]]
         for n in names
         for x in data["modes"][m][n].get("load", [])
     ]
+    if extra:
+        print(
+            "the base has passes that the other modes lack; their seconds over those of "
+            "its first %d: %.3f (the same binary twice)"
+            % (passes, sum(extra) / sum(base[n]["seconds"][0] for n in names))
+        )
     print(
         "%s: %d instances, %d passes, base mode %s, load average %.1f to %.1f"
         % (
