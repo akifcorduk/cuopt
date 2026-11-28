@@ -1176,6 +1176,16 @@ MUTANTS = {
         "  if (changes && ((false && skewed) || (!unequal_sides && "
         "std::fabs(scale - 1.) > tol.zero))) {",
     ),
+    # ... and an equation is subtracted from a row whose core is skewed to
+    # its own: the new target lacks what the cores differ by, and an
+    # integer singleton column with a small coefficient loses the value at
+    # its bound (near_skewed_core_is_not_subtracted). No campaign check
+    # sees it, for the same reason.
+    "ps_subtracts_skewed": (
+        "rules_parallel_rows.cpp",
+        "    if (skew > skew_limit) { return left; }",
+        "    (void)skew_limit;",
+    ),
 }
 
 

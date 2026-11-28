@@ -1509,9 +1509,11 @@ struct reference_t {
         }
         double value = -factor * ev.single_value;
         if (ev.singles == 1 && (!std::isfinite(value) || value == 0.)) { return false; }
-        // The same pass and the same limit as for a merge, with the equation as the kept row.
+        // The same pass and the same limits as for a merge, with the equation as the kept row:
+        // a core that is no multiple of the equation's beyond rounding is left for good.
         if (!equal_cores(ev, tv)) {
           budget.spend(st.csr.used[other]);
+          if (skew(ev, tv) > skew_units * rounding_unit) { return false; }
           if (!(drift(st, ev, tv) <= drift_limit())) {
             call.limited = true;
             return false;
@@ -3550,19 +3552,26 @@ GPRS_TEST(parallel_chain_of_rows_of_one_size)
 // 2^-24 over the bounds of x1. Subtracted from row 0, it leaves t = 1 and x0 + x1 + t at
 // 2 - 2^-24 for x1 = 64, with row 1 off by d + 2^-24: left for d = 8.5e-7, where that is more
 // than opt.parallel_tolerance_share of the tolerance, and made for d = 5e-7.
+// The cores are skewed: the step is made with the limit options_t::parallel_skew_units off, and
+// with it the equation stays beside the closed row.
 GPRS_TEST(near_subtraction_from_a_row_that_owes)
 {
   const double off = 0x1p-24;
   tolerances_t tol;
   for (double d : {8.5e-7, 5e-7}) {
-    bool beyond = d + off > options_t().parallel_tolerance_share * tol.feasibility;
-    model_t m   = continuous(make_model({{1., 1., 1.}, {1., 1., 1.}, {1., 1. + 0x1p-30, 0.}},
-                                        {-inf, 2. + d, 1.},
-                                        {2., inf, 1.},
-                                        {-64., -64., -1000.},
-                                        {64., 64., 1000.}));
+    bool beyond     = d + off > options_t().parallel_tolerance_share * tol.feasibility;
+    model_t m       = continuous(make_model({{1., 1., 1.}, {1., 1., 1.}, {1., 1. + 0x1p-30, 0.}},
+                                            {-inf, 2. + d, 1.},
+                                            {2., inf, 1.},
+                                            {-64., -64., -1000.},
+                                            {64., 64., 1000.}));
+    result_t skewed = presolve(m, only({rule::parallel_rows}));
+    GPRS_CHECK_EQ(skewed.postsolve.parallel_rows.size(), 1u);
+    GPRS_CHECK_EQ(skewed.postsolve.row_additions.size(), 0u);
+    GPRS_CHECK(skewed.fixed_point);
     for (bool limit : {true, false}) {
-      options_t options = only({rule::parallel_rows});
+      options_t options           = only({rule::parallel_rows});
+      options.parallel_skew_units = inf;
       if (!limit) { options.parallel_tolerance_share = inf; }
       result_t result = presolve(m, options);
       bool made       = !beyond || !limit;
@@ -4039,4 +4048,56 @@ GPRS_TEST(parallel_rows_that_differ_by_rounding_are_multiples)
       GPRS_CHECK_EQ(f.st.row_upper[0], 0.7);
     }
   }
+}
+
+// An equation is not subtracted from a row whose core is skewed to its own. Row 0:
+// x0 + (1 + 9e-10) x1 + 0.002 t <= 3.39999996 with the integer singleton column t in [0, 300]
+// and the cost -1; row 1: x0 + x1 = 3; x0 and x1 are integer in [-60, 60], x1 with the cost
+// 0.001. At x0 = 60, x1 = -57 row 0 allows t <= 200.0000057, and the optimum is -200.057. With
+// row 1 subtracted row 0 is 0.002 t <= 0.39999996, t <= 199.99998: the cores differ by 5.1e-8
+// there, inside the share of the tolerance, and by 2.6e-5 in the units of t, where an integer
+// bound allows for 1e-6.
+GPRS_TEST(near_skewed_core_is_not_subtracted)
+{
+  model_t base;
+  base.nrows       = 2;
+  base.ncols       = 3;
+  base.row_start   = {0, 3, 5};
+  base.col_index   = {0, 1, 2, 0, 1};
+  base.value       = {1., 1.0000000009, 0.002, 1., 1.};
+  base.row_lower   = {-inf, 3.};
+  base.row_upper   = {3.39999996, 3.};
+  base.col_lower   = {-60., -60., 0.};
+  base.col_upper   = {60., 60., 300.};
+  base.cost        = {0., 0.001, -1.};
+  base.col_type    = {1, 1, 1};
+  oracle::case_t c = oracle::make_case(base, {}, {});
+  GPRS_CHECK(feasible(c.model, {60., -57., 200.}));
+  GPRS_CHECK_EQ(check_point(c.model, {60., -57., 200.}).row_violation, 0.);
+
+  options_t options;
+  result_t result           = presolve(c.model, options);
+  oracle::verdict_t verdict = oracle::check_result(c, options, result);
+  GPRS_CHECK(verdict.ok);
+  GPRS_CHECK_EQ(result.postsolve.row_additions.size(), 0u);
+  GPRS_CHECK_EQ(result.stats[rule::parallel_rows].findings, 0);
+  // Without the limit the equation is subtracted and t = 200 is lost.
+  options.parallel_skew_units = inf;
+  result                      = presolve(c.model, options);
+  verdict                     = oracle::check_result(c, options, result);
+  GPRS_CHECK_EQ(result.postsolve.row_additions.size(), 1u);
+  GPRS_CHECK(!verdict.ok);
+  GPRS_CHECK_EQ(verdict.message,
+                std::string("the reduced optimum is -199.05699999999999, the base optimum "
+                            "-200.05699999999999"));
+
+  // The rule alone: the pair is left for good, and a core that differs by rounding is taken.
+  fixture_t f(c.model, false);
+  rule_result_t alone = f.run();
+  GPRS_CHECK_EQ(alone.findings, 0);
+  GPRS_CHECK(!alone.limited);
+  base.value[1] = std::nextafter(1., 2.);
+  fixture_t rounding(oracle::make_case(base, {}, {}).model, false);
+  GPRS_CHECK_EQ(rounding.run().findings, 1);
+  GPRS_CHECK_EQ(rounding.ps.row_additions.size(), 1u);
 }

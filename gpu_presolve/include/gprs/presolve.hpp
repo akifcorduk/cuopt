@@ -209,8 +209,10 @@ struct options_t {
   // model gives them), and far below tol.cancellation, so that what a substitution through such
   // a row leaves of a coefficient that cancels is taken as zero. Two rows that are parallel
   // within tol.zero and differ by more are skewed: they are merged only where the kept row
-  // stays as it is. inf: the kept row takes sides from a skewed row and is closed onto its side
-  // for it, within the shares above (for measurements; a model then loses an optimum).
+  // stays as it is, and an equation is not subtracted from a row whose core is skewed to its
+  // own. inf: the kept row takes sides from a skewed row and is closed onto its side for it,
+  // and the equation is subtracted, within the shares above (for measurements; a model then
+  // loses an optimum).
   double parallel_skew_units = 64.;
 
   // Record a hash of state and postsolve stack after every phase in result_t::phase_hash.

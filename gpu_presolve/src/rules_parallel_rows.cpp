@@ -681,6 +681,11 @@ struct cores_t {
 // columns (core_drift), or when that difference, on top of what the target carries (`behind`),
 // passes a limit: the target as it was and the rows that went into it are off by it, and so
 // are the sides of the target. `used` gets that difference.
+// Nothing is changed either when the cores are skewed, a coefficient of the target off its
+// multiple of the equation by more than skew_limit of its size: the new target then lacks what
+// the cores differ by, which its singleton columns read divided by their coefficients. A row
+// x0 + (1 + 9e-10) x1 + 0.002 t <= 3.39999996 next to x0 + x1 = 3 becomes t <= 199.99998 and
+// an integer t loses 200, which the row allows at x1 = -57.
 subtraction_t subtract(state_t& st,
                        postsolve_t& ps,
                        const tolerances_t& tol,
@@ -691,6 +696,7 @@ subtraction_t subtract(state_t& st,
                        const cores_t& cores,
                        bool equation_is_scattered,
                        double drift_limit,
+                       double skew_limit,
                        carried_t behind,
                        const carried_t& limit,
                        double& used)
@@ -739,11 +745,10 @@ subtraction_t subtract(state_t& st,
   // units, has the limit that it has for a merge.
   if (!cores.identical) {
     budget.spend(csr.used[cores.other]);
-    // The skew is not read: the step leaves the target without a core, with nothing for a later
-    // substitution to cancel against, and what it loses stays at the size of the drift.
     double skew;
     double drift = core_drift(
       st, cores.scattered, cores.other, equation_is_scattered, equation.first, target.first, skew);
+    if (skew > skew_limit) { return left; }
     if (!(drift <= drift_limit)) { return subtraction_t::left_to_the_bounds; }
     if (!(behind.owed + drift <= limit.owed) ||
         (behind.side_off > 0. && !(behind.side_off + drift <= limit.side_off))) {
@@ -1167,6 +1172,7 @@ rule_result_t parallel_rows_t::run(state_t& st,
                                     cores_t{w.coefficient, other.row, c.identical},
                                     mine_is_equation,
                                     opt.parallel_drift_share * tol.feasibility,
+                                    opt.parallel_skew_units * rounding_unit,
                                     w.carried[target.row],
                                     limit,
                                     used);

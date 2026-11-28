@@ -418,7 +418,11 @@ struct doubleton_t {
 // read); when g_E > 1 and the presolve has changed the equation, or g_T > 1 and it has changed
 // the target (row_version != 0): such a row holds the rounding of those changes, which keeps
 // the tolerance in that row only (a side that was scaled next to a fixed term of 1e7 is off by
-// 1e-9), and no limit on a size bounds it; when the two cores are parallel within tol.zero and
+// 1e-9), and no limit on a size bounds it; when the two cores are skewed
+// (opt.parallel_skew_units, as for a merge): the new target lacks what the cores differ by, a
+// part of the tolerance in its own units, and a singleton column reads it divided by its
+// coefficient, so that an integer one with a coefficient of 0.002 loses the value at its
+// bound; when the two cores are parallel within tol.zero and
 // not exactly and the target differs from f times the equation by more than
 // opt.parallel_drift_share of the feasibility tolerance over the explicit bounds of the core
 // columns, measured as for a merge (above), which the call reports as limited, since a bound
