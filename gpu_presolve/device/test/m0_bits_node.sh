@@ -57,7 +57,10 @@ step() {
   return 1
 }
 
-step yes host_build "cmake -S $G -B $BUILD/host -G Ninja && cmake --build $BUILD/host -j 24"
+# At most half the CPUs of the node for a build.
+JOBS=$(($(nproc) / 2))
+JOBS=$((JOBS > 24 ? 24 : (JOBS < 1 ? 1 : JOBS)))
+step yes host_build "cmake -S $G -B $BUILD/host -G Ninja && cmake --build $BUILD/host -j $JOBS"
 step no host_tests "$BUILD/host/gprs_tests"
 if step yes device_configure "cmake -S $G/device -B $BUILD/device -G Ninja \
   -DGPRS_HOST_LIBRARY=$BUILD/host/libgprs_host.a -DCMAKE_EXPORT_COMPILE_COMMANDS=ON" &&
@@ -72,6 +75,7 @@ CHECKS=$G/device/test/compile_checks
 step no atomics_native "bash $CHECKS/atomics.sh $BUILD/atomics_native $OUT/atomics_native.jsonl native"
 step no atomics_sm_70 "bash $CHECKS/atomics.sh $BUILD/atomics_sm_70 $OUT/atomics_sm_70.jsonl sm_70"
 step no odr "bash $CHECKS/odr_check.sh $BUILD/odr $OUT/odr.jsonl"
+step no contract "bash $CHECKS/contract_check.sh $BUILD/contract $OUT/contract.jsonl"
 if step yes reduce_build \
   "nvcc -std=c++17 -O2 -arch=native $CHECKS/reduce_check.cu -o $BUILD/reduce_check"; then
   step no reduce_run_1 "$BUILD/reduce_check > $OUT/reduce_run_1.jsonl"
@@ -82,7 +86,9 @@ fi
 {
   echo "commit $COMMIT"
   echo "host $(hostname), $(nproc) CPUs, $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2-)"
-  nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+  echo "load $(cut -d' ' -f1-3 /proc/loadavg)"
+  nvidia-smi --query-gpu=name,memory.total,memory.used,utilization.gpu,driver_version \
+    --format=csv,noheader
   nvcc --version | tail -2
   g++ --version | head -1
   ldd --version | head -1
