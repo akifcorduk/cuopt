@@ -4,7 +4,9 @@ Every model on which a review, a campaign or a check of 2026-11-27/28 showed tha
 returns a result outside its tolerance (feasibility tolerance 1e-6), or loses an optimum or a
 feasible value, or reports a wrong status. It is the input of the repair work for this class.
 "Engine" below is the project branch `feat/gpu-presolve` at `897d43eb0` (the switches, simple
-probing, the repaired parallel rows) unless an entry says otherwise. Nothing here was found on
+probing, the repaired parallel rows) unless an entry says otherwise. Since 2026-11-29 the branch
+also has the skew limit of A6 and the oracle allowances of C (`9ef0e3e90`); on every other
+entry the two engines agree. Nothing here was found on
 a real instance: the 240 benchmark instances and the testbed pass the structure and crush check
 with their stored points.
 
@@ -29,7 +31,7 @@ the tolerance, measured in the units of that row or bound.
 | A3 | a_sub68: x0 + x1 = 3; x0 + (1 + 68 * 2^-53) x1 + 0.002 t <= 3.39999996; x1 integer in [-1e7, 1e7], t integer in [0, 300] | The coefficient -7.5e-15 is dropped as cancelled (rules_doubleton.cpp, tol.cancellation); over the range of the column it is 3.8e-5 in the units of t: t <= 199 where the model allows 200. | `.../attack_extreme_seeds/part2/models/a_sub68.txt` |
 | A4 | reg1: 3 x0 - 2 x1 = -1; -3 x0 + 2 (1 + 2^-38) x1 + 2^-8 x2 = 1; x1 binary, x2 integer in [-1, 0] | The substitution leaves 7.28e-12 x1 + 2^-8 x2 = 5.55e-17; bound propagation makes x1 >= 7.6e-6 into x1 >= 1. Optimum -1, engine 4 only with the subtraction limit of commit `de07247da` (not merged); it is the reduced form of campaign seed 20000211590. | `.../attack_extreme_seeds/part5/models/reg1.txt` |
 | A5 | campaign with skewed rows (generator options --skew, --skew-singletons of commit `28f44bbc6`) | 328 of 43.2 million results are wrong in exact arithmetic for the model the presolve got: 204 "infeasible" for a model with a point, 32 lost optima, all but one with the doubleton equations as the first wrong step; 82 at default options. Seeds 20000361780, 9000001738 with exact traces. | `.../attack_extreme_seeds/part5/` |
-| A6 | the lost optimum of the node campaign: profile huge_parallel, seed 1000213883241, --columns | A bound moved outward by the error bound of an activity that holds a term of 9e19; a strengthened coefficient 4/3 + 3.7e-12; two rows parallel within tol.zero merged into an equation; a kept coefficient 5.55e-12; a forcing row. Optimum -10, engine -8. The path is closed by `3b535f870` (limit parallel_skew_units = 64; being integrated); the cause is A1 to A4. | `models/triage/`, report `m2/triage_extreme_seeds.json` |
+| A6 | the lost optimum of the node campaign: profile huge_parallel, seed 1000213883241, --columns | A bound moved outward by the error bound of an activity that holds a term of 9e19; a strengthened coefficient 4/3 + 3.7e-12; two rows parallel within tol.zero merged into an equation; a kept coefficient 5.55e-12; a forcing row. Optimum -10, engine -8. The path is closed by `3b535f870` (limit parallel_skew_units = 64; on the project branch since `9ef0e3e90`, 2026-11-29); the cause is A1 to A4. | `models/triage/`, report `m2/triage_extreme_seeds.json` |
 | A7 | a_side60, a_sub60 | A pair of parallel rows skewed by 60 units, below the limit: an integer bound of 402,653,184 becomes 402,653,183 (a_side60); a subtraction leaves t <= 199 for 200 (a_sub60). The exposure is units * 2^-53 * an integer bound above 1e-6 next to a small coefficient. | `.../attack_extreme_seeds/part2/models/` |
 
 ## B. A tolerance taken in the wrong units, or twice
@@ -47,7 +49,7 @@ the tolerance, measured in the units of that row or bound.
 | B9 | edge_5475757 and five tiny models of the merge attack's exact judge | Points off by 1.0e-6 to 2.55e-6 with all rules on; one traced to the base engine without simple probing. | `models/parallel_rows/edge_5475757.txt`; report `m2/attack_merge.json` |
 | B10 | campaign seed 163040003575 (profile parallel_scale, --switches --probing --singletons, variant 5) | A doubleton alias with the offset -26/3 leaves a side of -1.78e-9 in a row of scale 1,000,003 while the row rules are off: "infeasible" for an optimal model. | report `m2/attack_merge.json` |
 
-## C. The engine inside its rule, the checker finer than the rule (repaired in the oracle by `d11c511b2`, being integrated; engine remedies named)
+## C. The engine inside its rule, the checker finer than the rule (repaired in the oracle by `d11c511b2`, on the project branch since `9ef0e3e90`; engine remedies named)
 
 | Id | What | Engine remedy that would make the allowance unnecessary |
 |---|---|---|

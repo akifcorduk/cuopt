@@ -4173,3 +4173,17 @@ slot b if they disconnect").
 
 - I started a watcher with a plain shell `&` and would have got no notice of its end; a
   watcher has to be a tracked background task. Corrected within a minute.
+
+### Later, same entry (01:00)
+
+- Started the third round of the assumptions register (workflow `wf_7ffd2174-176`, task
+  `w27wk7vb1`): it brings the file from Entry 54 up to Entry 66. Four drafters write into
+  separate files (simple probing and the parallel-row repair; the seed triage, the
+  numerical defects and the campaigns; the GPU plan with M0; the decisions and measurement
+  conventions), one assembler merges them into the register, one critic checks every entry
+  against code, reports and history and repairs. The critic diffs against a saved copy of
+  the file, not against the notes branch, so a snapshot of the notes no longer disturbs it.
+  The register was ten entries behind; the owner's rule is to note an assumption when it is
+  made.
+- The catalogue of the numerical defects now says that the skew limit and the oracle
+  allowances are on the project branch.
