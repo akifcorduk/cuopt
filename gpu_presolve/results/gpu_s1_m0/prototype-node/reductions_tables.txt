@@ -11,17 +11,17 @@ b7 against off: 240 instances, 6 with another hash, 2 with other sizes, 138 with
     simple_probing   calls     444 ->     448   work              0 ->              0 (-)   findings          0 ->          0
     singleton_cols   calls     457 ->     456   work      126751280 ->      127182832 (1.003)   findings      52435 ->      52435
   app1-2: rows 53143 -> 53143, columns 26853 -> 26853, nonzeros 197645 -> 197645, rounds 4 -> 4, fixed point 1 -> 1, stopped calls 0 -> 0, limited calls 0 -> 0; findings of tightening 26588 -> 26588, of propagation 14977 -> 13853, of the row rules 342 -> 342
-      strength: no strength file
+      strength: the batch model is the tighter one: columns in both 26853 (only today 0, only batch 0); lower bound tighter today 0 / batch 0; upper bound tighter today 0 / batch 20; rows only today 0 (0 redundant in the batch box, 0 not, 0 not tested), only batch 0 (0 redundant in today's box, 0 not, 0 not tested); rows in both 53143: equal entries 53143, proportional 0, other coefficients 0 (entries smaller today 0 / batch 0), other columns 0; sides of rows with equal entries tighter today 0 / batch 0
   momentum1: rows 24254 -> 24189, columns 3597 -> 3597, nonzeros 62041 -> 61911, rounds 5 -> 5, fixed point 1 -> 1, stopped calls 0 -> 0, limited calls 0 -> 0; findings of tightening 9996 -> 10313, of propagation 1059 -> 1057, of the row rules 17477 -> 17538
-      strength: no strength file
+      strength: the batch model is tighter in most places, today's in some: columns in both 3597 (only today 0, only batch 0); lower bound tighter today 0 / batch 0; upper bound tighter today 1 / batch 21; rows only today 65 (65 redundant in the batch box, 0 not, 0 not tested), only batch 0 (0 redundant in today's box, 0 not, 0 not tested); rows in both 24189: equal entries 24025, proportional 0, other coefficients 164 (entries smaller today 5 / batch 159), other columns 0; sides of rows with equal entries tighter today 0 / batch 0
   neos-1122047: rows 57609 -> 57607, columns 5082 -> 5082, nonzeros 163116 -> 163112, rounds 4 -> 5, fixed point 0 -> 0, stopped calls 0 -> 0, limited calls 0 -> 0; findings of tightening 71994 -> 7238, of propagation 72403 -> 156923, of the row rules 218 -> 220
-      strength: no strength file
+      strength: today's model is tighter in most places, the batch model in some: columns in both 5082 (only today 0, only batch 0); lower bound tighter today 4822 / batch 0; upper bound tighter today 4372 / batch 405; rows only today 2 (2 redundant in the batch box, 0 not, 0 not tested), only batch 0 (0 redundant in today's box, 0 not, 0 not tested); rows in both 57607: equal entries 21659, proportional 0, other coefficients 35948 (entries smaller today 35704 / batch 244), other columns 0; sides of rows with equal entries tighter today 0 / batch 0
   satellites2-40: rows 20247 -> 20247, columns 34706 -> 34706, nonzeros 281755 -> 281755, rounds 6 -> 6, fixed point 1 -> 1, stopped calls 0 -> 0, limited calls 0 -> 0; findings of tightening 82 -> 82, of propagation 2961 -> 1944, of the row rules 0 -> 0
-      strength: no strength file
+      strength: the batch model is the tighter one: columns in both 34706 (only today 0, only batch 0); lower bound tighter today 0 / batch 6; upper bound tighter today 0 / batch 0; rows only today 0 (0 redundant in the batch box, 0 not, 0 not tested), only batch 0 (0 redundant in today's box, 0 not, 0 not tested); rows in both 20247: equal entries 20247, proportional 0, other coefficients 0 (entries smaller today 0 / batch 0), other columns 0; sides of rows with equal entries tighter today 0 / batch 0
   satellites2-60-fs: rows 15847 -> 15847, columns 34706 -> 34706, nonzeros 123135 -> 123135, rounds 6 -> 6, fixed point 1 -> 1, stopped calls 0 -> 0, limited calls 0 -> 0; findings of tightening 82 -> 82, of propagation 2961 -> 1944, of the row rules 0 -> 0
-      strength: no strength file
+      strength: the batch model is the tighter one: columns in both 34706 (only today 0, only batch 0); lower bound tighter today 0 / batch 6; upper bound tighter today 0 / batch 0; rows only today 0 (0 redundant in the batch box, 0 not, 0 not tested), only batch 0 (0 redundant in today's box, 0 not, 0 not tested); rows in both 15847: equal entries 15847, proportional 0, other coefficients 0 (entries smaller today 0 / batch 0), other columns 0; sides of rows with equal entries tighter today 0 / batch 0
   supportcase12: rows 27466 -> 27466, columns 138632 -> 138632, nonzeros 338051 -> 338051, rounds 4 -> 4, fixed point 1 -> 1, stopped calls 0 -> 0, limited calls 0 -> 0; findings of tightening 4 -> 4, of propagation 113344 -> 113344, of the row rules 752522 -> 752522
-      strength: no strength file
+      strength: the batch model is the tighter one: columns in both 138632 (only today 0, only batch 0); lower bound tighter today 0 / batch 0; upper bound tighter today 0 / batch 15; rows only today 0 (0 redundant in the batch box, 0 not, 0 not tested), only batch 0 (0 redundant in today's box, 0 not, 0 not tested); rows in both 27466: equal entries 27466, proportional 0, other coefficients 0 (entries smaller today 0 / batch 0), other columns 0; sides of rows with equal entries tighter today 0 / batch 0
   equal hash and another count: 132 instances; of them with other rounds, fixed-point flag, stopped or limited calls: 3 [n5-3 rounds 6 -> 5, fixed point 1 -> 1, stopped 0 -> 0, limited 0 -> 0] [square41 rounds 3 -> 2, fixed point 1 -> 1, stopped 0 -> 0, limited 0 -> 0] [square47 rounds 3 -> 2, fixed point 1 -> 1, stopped 0 -> 0, limited 0 -> 0]
 b31 against off: 240 instances, 6 with another hash, 2 with other sizes, 138 with another count; rows 10472693 -> 10472626, columns 9674821 -> 9674821, nonzeros 101227465 -> 101227331; rounds 707 -> 705; fixed points 234 -> 234; stopped calls 0 -> 0; limited calls 0 -> 0
     row_rules        calls    1252 ->    1252   work      196858371 ->      199072194 (1.011)   findings    3748242 ->    3747952
@@ -35,27 +35,73 @@ b31 against off: 240 instances, 6 with another hash, 2 with other sizes, 138 wit
     b31 against b7: 0 of 240 instances with another hash, 0 with another count
 ====================================================================================================
 the 31, node, measured (counts do not depend on the machine).
-b7 against off: 29 instances, 2 with another hash, 0 with other sizes, 21 with another count; rows 2652619 -> 2652619, columns 2310827 -> 2310827, nonzeros 19470035 -> 19470035; rounds 96 -> 96; fixed points 29 -> 29; stopped calls 0 -> 0; limited calls 0 -> 0
-    row_rules        calls     453 ->     453   work       49829411 ->       49942222 (1.002)   findings    1034490 ->    1034156
-    propagation      calls     446 ->     446   work       68497197 ->       68497879 (1.000)   findings    1406062 ->    1394936
-    tightening       calls     429 ->     429   work      126406886 ->      126406886 (1.000)   findings     233896 ->     233896
-    doubleton        calls      55 ->      55   work       23633325 ->       23633325 (1.000)   findings      47920 ->      47920
-    parallel_rows    calls      61 ->      61   work      129922229 ->      129922229 (1.000)   findings      97479 ->      97479
-    dual_fixing      calls     429 ->     428   work       22138084 ->       22138084 (1.000)   findings      48606 ->      48606
-    simple_probing   calls      57 ->      57   work              0 ->              0 (-)   findings          0 ->          0
-    singleton_cols   calls      60 ->      60   work       37653042 ->       37653078 (1.000)   findings      42157 ->      42157
+b7 against off: 31 instances, 2 with another hash, 0 with other sizes, 21 with another count; rows 2682465 -> 2682465, columns 3767566 -> 3767566, nonzeros 26206278 -> 26206278; rounds 100 -> 100; fixed points 30 -> 30; stopped calls 0 -> 0; limited calls 0 -> 0
+    row_rules        calls     456 ->     456   work       50374351 ->       50487162 (1.002)   findings    1034492 ->    1034158
+    propagation      calls     449 ->     449   work       85983906 ->       85984588 (1.000)   findings    1406062 ->    1394936
+    tightening       calls     432 ->     432   work      157564498 ->      157564498 (1.000)   findings     233896 ->     233896
+    doubleton        calls      57 ->      57   work       23872093 ->       23872093 (1.000)   findings      47920 ->      47920
+    parallel_rows    calls      64 ->      64   work      168364852 ->      168364852 (1.000)   findings     116613 ->     116613
+    dual_fixing      calls     432 ->     431   work       34054940 ->       34054940 (1.000)   findings      53832 ->      53832
+    simple_probing   calls      59 ->      59   work              0 ->              0 (-)   findings          0 ->          0
+    singleton_cols   calls      62 ->      62   work       49508980 ->       49509016 (1.000)   findings      42157 ->      42157
   satellites2-60-fs: rows 15847 -> 15847, columns 34706 -> 34706, nonzeros 123135 -> 123135, rounds 6 -> 6, fixed point 1 -> 1, stopped calls 0 -> 0, limited calls 0 -> 0; findings of tightening 82 -> 82, of propagation 2961 -> 1944, of the row rules 0 -> 0
-      strength: no strength file
+      strength: the batch model is the tighter one: columns in both 34706 (only today 0, only batch 0); lower bound tighter today 0 / batch 6; upper bound tighter today 0 / batch 0; rows only today 0 (0 redundant in the batch box, 0 not, 0 not tested), only batch 0 (0 redundant in today's box, 0 not, 0 not tested); rows in both 15847: equal entries 15847, proportional 0, other coefficients 0 (entries smaller today 0 / batch 0), other columns 0; sides of rows with equal entries tighter today 0 / batch 0
   supportcase12: rows 27466 -> 27466, columns 138632 -> 138632, nonzeros 338051 -> 338051, rounds 4 -> 4, fixed point 1 -> 1, stopped calls 0 -> 0, limited calls 0 -> 0; findings of tightening 4 -> 4, of propagation 113344 -> 113344, of the row rules 752522 -> 752522
-      strength: no strength file
+      strength: the batch model is the tighter one: columns in both 138632 (only today 0, only batch 0); lower bound tighter today 0 / batch 0; upper bound tighter today 0 / batch 15; rows only today 0 (0 redundant in the batch box, 0 not, 0 not tested), only batch 0 (0 redundant in today's box, 0 not, 0 not tested); rows in both 27466: equal entries 27466, proportional 0, other coefficients 0 (entries smaller today 0 / batch 0), other columns 0; sides of rows with equal entries tighter today 0 / batch 0
   equal hash and another count: 19 instances; of them with other rounds, fixed-point flag, stopped or limited calls: 0
-b31 against off: 29 instances, 2 with another hash, 0 with other sizes, 21 with another count; rows 2652619 -> 2652619, columns 2310827 -> 2310827, nonzeros 19470035 -> 19470035; rounds 96 -> 96; fixed points 29 -> 29; stopped calls 0 -> 0; limited calls 0 -> 0
-    row_rules        calls     453 ->     453   work       49829411 ->       49942222 (1.002)   findings    1034490 ->    1034156
-    propagation      calls     446 ->     446   work       68497197 ->       68497879 (1.000)   findings    1406062 ->    1394936
-    tightening       calls     429 ->     429   work      126406886 ->      126406886 (1.000)   findings     233896 ->     233896
-    doubleton        calls      55 ->      55   work       23633325 ->       23633325 (1.000)   findings      47920 ->      47920
-    parallel_rows    calls      61 ->      61   work      129922229 ->      129922229 (1.000)   findings      97479 ->      97479
-    dual_fixing      calls     429 ->     428   work       22138084 ->       22138084 (1.000)   findings      48606 ->      48606
-    simple_probing   calls      57 ->      57   work              0 ->              0 (-)   findings          0 ->          0
-    singleton_cols   calls      60 ->      60   work       37653042 ->       37653078 (1.000)   findings      42157 ->      42157
-    b31 against b7: 0 of 29 instances with another hash, 0 with another count
+b31 against off: 31 instances, 2 with another hash, 0 with other sizes, 21 with another count; rows 2682465 -> 2682465, columns 3767566 -> 3767566, nonzeros 26206278 -> 26206278; rounds 100 -> 100; fixed points 30 -> 30; stopped calls 0 -> 0; limited calls 0 -> 0
+    row_rules        calls     456 ->     456   work       50374351 ->       50487162 (1.002)   findings    1034492 ->    1034158
+    propagation      calls     449 ->     449   work       85983906 ->       85984588 (1.000)   findings    1406062 ->    1394936
+    tightening       calls     432 ->     432   work      157564498 ->      157564498 (1.000)   findings     233896 ->     233896
+    doubleton        calls      57 ->      57   work       23872093 ->       23872093 (1.000)   findings      47920 ->      47920
+    parallel_rows    calls      64 ->      64   work      168364852 ->      168364852 (1.000)   findings     116613 ->     116613
+    dual_fixing      calls     432 ->     431   work       34054940 ->       34054940 (1.000)   findings      53832 ->      53832
+    simple_probing   calls      59 ->      59   work              0 ->              0 (-)   findings          0 ->          0
+    singleton_cols   calls      62 ->      62   work       49508980 ->       49509016 (1.000)   findings      42157 ->      42157
+    b31 against b7: 0 of 31 instances with another hash, 0 with another count
+====================================================================================================
+the four status instances, node, measured (counts do not depend on the machine).
+b7 against off: 4 instances, 0 with another hash, 0 with other sizes, 1 with another count; rows 19679885 -> 19679885, columns 220185 -> 220185, nonzeros 66218561 -> 66218561; rounds 9 -> 9; fixed points 3 -> 3; stopped calls 0 -> 0; limited calls 0 -> 0
+    row_rules        calls      10 ->      10   work      157684868 ->      157684868 (1.000)   findings      14987 ->      14987
+    propagation      calls      10 ->      10   work      223853427 ->      223853427 (1.000)   findings        100 ->        100
+    tightening       calls       8 ->       8   work      412376070 ->      412376070 (1.000)   findings       9112 ->       9112
+    doubleton        calls       6 ->       6   work      158224096 ->      158224096 (1.000)   findings         28 ->         28
+    parallel_rows    calls       6 ->       6   work      513810921 ->      513810921 (1.000)   findings         28 ->         28
+    dual_fixing      calls       9 ->       9   work        1859400 ->        1859400 (1.000)   findings       4512 ->       4512
+    simple_probing   calls       4 ->       4   work              0 ->              0 (-)   findings          0 ->          0
+    singleton_cols   calls       5 ->       5   work        1905952 ->        1905952 (1.000)   findings          0 ->          0
+  equal hash and another count: 1 instances; of them with other rounds, fixed-point flag, stopped or limited calls: 0
+b31 against off: 4 instances, 0 with another hash, 0 with other sizes, 1 with another count; rows 19679885 -> 19679885, columns 220185 -> 220185, nonzeros 66218561 -> 66218561; rounds 9 -> 9; fixed points 3 -> 3; stopped calls 0 -> 0; limited calls 0 -> 0
+    row_rules        calls      10 ->      10   work      157684868 ->      157684868 (1.000)   findings      14987 ->      14987
+    propagation      calls      10 ->      10   work      223853427 ->      223853427 (1.000)   findings        100 ->        100
+    tightening       calls       8 ->       8   work      412376070 ->      412376070 (1.000)   findings       9112 ->       9112
+    doubleton        calls       6 ->       6   work      158224096 ->      158224096 (1.000)   findings         28 ->         28
+    parallel_rows    calls       6 ->       6   work      513810921 ->      513810921 (1.000)   findings         28 ->         28
+    dual_fixing      calls       9 ->       9   work        1859400 ->        1859400 (1.000)   findings       4512 ->       4512
+    simple_probing   calls       4 ->       4   work              0 ->              0 (-)   findings          0 ->          0
+    singleton_cols   calls       5 ->       5   work        1905952 ->        1905952 (1.000)   findings          0 ->          0
+    b31 against b7: 0 of 4 instances with another hash, 0 with another count
+====================================================================================================
+the nine, node, measured (counts do not depend on the machine).
+b7 against off: 8 instances, 1 with another hash, 0 with other sizes, 6 with another count; rows 10047027 -> 10047027, columns 9371855 -> 9371855, nonzeros 264500502 -> 264500502; rounds 27 -> 26; fixed points 6 -> 6; stopped calls 0 -> 0; limited calls 2 -> 2
+    row_rules        calls      38 ->      38   work      667015707 ->      668232890 (1.002)   findings   19323379 ->   19323109
+    propagation      calls      37 ->      35   work     1028981643 ->     1071210632 (1.041)   findings    2473383 ->    2450586
+    tightening       calls      32 ->      32   work     1817095243 ->     1817095243 (1.000)   findings   13267705 ->   13267705
+    doubleton        calls      17 ->      18   work      369100429 ->      369100429 (1.000)   findings    7077830 ->    7077830
+    parallel_rows    calls      20 ->      20   work     1840200800 ->     1840200800 (1.000)   findings    1404557 ->    1404557
+    dual_fixing      calls      30 ->      30   work      950906063 ->      950913183 (1.000)   findings   39899589 ->   39900301
+    simple_probing   calls      17 ->      17   work              0 ->              0 (-)   findings          0 ->          0
+    singleton_cols   calls      17 ->      16   work     1381856426 ->     1382650058 (1.001)   findings    7499355 ->    7499355
+  dlr2: rows 3248731 -> 3248731, columns 3235338 -> 3235338, nonzeros 10899543 -> 10899543, rounds 5 -> 5, fixed point 0 -> 0, stopped calls 0 -> 0, limited calls 2 -> 2; findings of tightening 33069 -> 33069, of propagation 2382701 -> 2368392, of the row rules 4544207 -> 4543938
+      strength: no strength file
+  equal hash and another count: 5 instances; of them with other rounds, fixed-point flag, stopped or limited calls: 1 [square47 rounds 3 -> 2, fixed point 1 -> 1, stopped 0 -> 0, limited 0 -> 0]
+b31 against off: 8 instances, 1 with another hash, 0 with other sizes, 6 with another count; rows 10047027 -> 10047027, columns 9371855 -> 9371855, nonzeros 264500502 -> 264500502; rounds 27 -> 26; fixed points 6 -> 6; stopped calls 0 -> 0; limited calls 2 -> 2
+    row_rules        calls      38 ->      38   work      667015707 ->      668232890 (1.002)   findings   19323379 ->   19323109
+    propagation      calls      37 ->      35   work     1028981643 ->     1071210632 (1.041)   findings    2473383 ->    2450586
+    tightening       calls      32 ->      32   work     1817095243 ->     1817095243 (1.000)   findings   13267705 ->   13267705
+    doubleton        calls      17 ->      18   work      369100429 ->      369100429 (1.000)   findings    7077830 ->    7077830
+    parallel_rows    calls      20 ->      20   work     1840200800 ->     1840200800 (1.000)   findings    1404557 ->    1404557
+    dual_fixing      calls      30 ->      30   work      950906063 ->      950913183 (1.000)   findings   39899589 ->   39900301
+    simple_probing   calls      17 ->      17   work              0 ->              0 (-)   findings          0 ->          0
+    singleton_cols   calls      17 ->      16   work     1381856426 ->     1382650058 (1.001)   findings    7499355 ->    7499355
+    b31 against b7: 0 of 8 instances with another hash, 0 with another count

@@ -1,0 +1,8 @@
+2026-11-28T22:57:36Z stage strength_light: start on 60e1dd75aaed, 28 CPUs, load 20.51 22.05 25.02
+2026-11-28T22:58:07Z dev31 0 against 7: 31 of 31 files
+2026-11-28T22:58:39Z dev31 7 against 31: 31 of 31 files
+2026-11-28T23:00:05Z bench240 0 against 7: 240 of 240 files
+2026-11-28T23:00:05Z stage strength_light: exit code 0, load 21.20 21.73 24.46
+2026-11-28T23:00:05Z stage asserts: start on 60e1dd75aaed, 28 CPUs, load 21.20 21.73 24.46
+2026-11-28T23:01:06Z dev31: exit code 0, equal status 31, hash 31, sizes 31, every count 31, all of these 31 of 31
+2026-11-28T23:03:59Z status4: exit code 0, equal status 4, hash 4, sizes 4, every count 4, all of these 4 of 4
