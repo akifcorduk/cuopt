@@ -179,3 +179,16 @@ gprs_bits_test(value_bits_test_cuopt_fmad_off
 add_test(NAME value_bits_test COMMAND value_bits_test)
 add_test(NAME value_bits_test_fmad COMMAND value_bits_test_fmad)
 set_tests_properties(value_bits_test_fmad PROPERTIES WILL_FAIL TRUE)
+
+# Device steps outside the engine (Stage 1 GPU plan, milestone M0, AM-33 (a)): one propagation
+# step in three forms, one row-rule step and the fold of the marked rows, on step files of the
+# host batch prototype, compared bit for bit with the host and timed (steps/step_bench.cpp).
+add_library(gprs_steps_device STATIC steps/steps_device.cu)
+target_compile_options(gprs_steps_device PRIVATE --fmad=false -Xcompiler=-ffp-contract=off)
+target_link_libraries(gprs_steps_device PUBLIC gprs_host PRIVATE CCCL::CCCL CUDA::cudart)
+add_executable(step_bench steps/step_bench.cpp)
+target_compile_options(step_bench PRIVATE -Wall -Wextra -ffp-contract=off)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+  target_compile_options(step_bench PRIVATE -mfma)
+endif()
+target_link_libraries(step_bench PRIVATE gprs_steps_device gprs_host CUDA::cudart)

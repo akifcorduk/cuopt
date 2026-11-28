@@ -884,7 +884,6 @@ int main(int argc, char** argv)
       form_result_t r;
       r.name             = form_name(form);
       image_t after_step = im0, after_fold;
-      if (form == form_t::prop_rows) { after_step.scratch(); }
       device_step(run, form, p, in, r.status, after_step, after_fold);
       compare_step(host, im0, after_step, r.status, p, r.checks);
       if (form == form_t::prop_rows) { compare_candidates(host, im0, after_step, p, r.checks); }
