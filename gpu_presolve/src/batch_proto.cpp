@@ -11,8 +11,9 @@
 //    4  work lists in ascending index            8  AM-1: no verdict from a crossing (row rules)
 //   16  AM-2: integer rounding per candidate    32  row rules without the repair (designer's form)
 // Unset or 0: the engine of the project branch. 7: the form the design round measured.
-// 31: 7 with both amendments. The rounds themselves are in rules_rows.cpp and
-// rules_propagation.cpp (run_batch), the sorted lists in gprs/state.hpp (frontier_set_t::take).
+// 31: 7 with both amendments. The rounds themselves are in rules_rows_batch.cpp and
+// rules_propagation_batch.cpp (files of their own, so that the sequential loops compile as on
+// the project branch), the sorted lists in gprs/state.hpp (frontier_set_t::take).
 
 #include <gprs/batch_proto.hpp>
 

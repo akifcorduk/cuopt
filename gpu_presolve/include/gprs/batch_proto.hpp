@@ -14,11 +14,11 @@
 // The switch is the environment variable GPRS_BATCH, read once when the library is loaded. Its
 // value is a sum of bits:
 //
-//    1  Bound propagation runs as batch rounds (rules_propagation.cpp, run_batch): the
+//    1  Bound propagation runs as batch rounds (src/rules_propagation_batch.cpp): the
 //       candidates of every listed row are computed on the state as the round found it, reduced
 //       per column and side to the tightest one, and applied in ascending column index. The
 //       budget is tested between two rounds.
-//    2  The row rules run as batch rounds (rules_rows.cpp, run_batch): every listed row is
+//    2  The row rules run as batch rounds (src/rules_rows_batch.cpp): every listed row is
 //       tested on the state as the round found it; rows are deleted and bounds written after
 //       the last test. With the repair of the validity critique: a row that gives a bound
 //       (singleton row, forcing row) is deleted in its round only when the bounds written to
