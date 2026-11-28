@@ -40,7 +40,7 @@ for entry in "$@"; do
   echo "== $label (mode $mode), seeds $first + $count per profile: exit codes$codes"
   for setting in plain singletons columns; do
     grep -h "^models \|^crush " "$out/fuzz_${label}_${setting}.txt" | sed "s/^/   $setting: /"
-    grep -h -i "fail\|assert\|abort" "$out/fuzz_${label}_${setting}.txt" |
-      grep -v "^models \|^structure \|^crush " | head -5 | sed "s/^/   $setting ! /"
+    grep -h "^FAIL\|^  [0-9]* x \|ssert\|abort" "$out/fuzz_${label}_${setting}.txt" |
+      cut -c1-200 | head -8 | sed "s/^/   $setting ! /"
   done
 done

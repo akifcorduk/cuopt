@@ -15,7 +15,10 @@
 #   node_runs.sh --chunk <set> <kind> <label:mode> ...   one chunk, without the lock (the
 #                                                 driver calls itself with it under the lock)
 #
-# Environment: JOBS_DEV (default 6), JOBS_LARGE (default 3), MODES (default below).
+# Environment: JOBS_DEV (default 6), JOBS_LARGE (default 3), MODES (default below),
+# KILL_AFTER (seconds after which an instance is ended and reported as an error, default 600:
+# the base needs less than a minute per instance, and a probe that needs far more must not
+# hold the lock).
 
 set -u -o pipefail
 
@@ -50,7 +53,8 @@ chunk() {
     if [[ -f "$out.done" ]]; then continue; fi
     say "run $set $kind $label (mode $mode, $jobs jobs, load $(cut -d' ' -f1-3 /proc/loadavg))"
     python3 "$scripts/run_set.py" --tool "$BUILD/gprs_presolve" --dumps "$dumps" --out "$out" \
-      --mode "$mode" --jobs "$jobs" --resume --kill-after 3600 ${flag[@]+"${flag[@]}"} | tail -4
+      --mode "$mode" --jobs "$jobs" --resume --kill-after "${KILL_AFTER:-600}" \
+      ${flag[@]+"${flag[@]}"} | tail -4
     code=${PIPESTATUS[0]}
     if [[ "$code" == 0 || "$code" == 1 ]]; then
       echo "$commit $code" > "$out.done"
