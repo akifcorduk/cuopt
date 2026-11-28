@@ -1077,6 +1077,7 @@ def print_probing_statistics(rows):
         ("visits left: scale limit", "probing.scale_refused"),
         ("visits left: range of rounding size", "probing.narrow_refused"),
         ("visits left: size of an offset", "probing.size_refused"),
+        ("visits left: slack of a continuous column", "probing.slack_refused"),
         ("calls with an alias depth above 1", "probing.deep_batches"),
         ("changes of entries by the substitutions", "probing.entry_changes"),
     ):

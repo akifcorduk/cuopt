@@ -95,6 +95,7 @@ GPRS_TEST(columns_options_and_names)
   GPRS_CHECK_EQ(options.lock_alias_row_limit, 0);
   GPRS_CHECK_EQ(options.alias_scale_limit, 1e6);
   GPRS_CHECK_EQ(options.probing_balance, 1.);
+  GPRS_CHECK_EQ(options.probing_slack, 1.);
 }
 
 // In primal-only mode a reduction of the column rules runs only when it keeps every feasible

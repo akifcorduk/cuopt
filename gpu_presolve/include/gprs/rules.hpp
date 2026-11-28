@@ -96,11 +96,13 @@ struct column_stats_t {
   // Visits of a row whose other entries are forcing at both values of a binary and that was
   // left: for an integer column with bounds one apart that are not 0 and 1; else for
   // opt.alias_scale_limit; else for a continuous column whose range is rounding; else for the
-  // size of an offset (the call then reports limited).
+  // size of an offset; else for what a continuous column may sit off its bound by, times its
+  // largest coefficient (the call reports limited for the last two).
   int64_t probing_unit_refused   = 0;
   int64_t probing_scale_refused  = 0;
   int64_t probing_narrow_refused = 0;
   int64_t probing_size_refused   = 0;
+  int64_t probing_slack_refused  = 0;
   // Calls whose alias depth is above 1.
   int64_t probing_deep_batches = 0;
   // Changes of entries (state_t::coefficient_changes) by the substitutions: one for an entry
@@ -138,7 +140,8 @@ struct rule_result_t {
   // comparisons of a row on opt.parallel_bucket_limit with rows of its bucket left (see (e));
   // the singleton columns, when only the growth factor of earlier substitutions keeps a free
   // singleton column in the model or opt.saved_row_factor the zero-cost singleton columns of a
-  // row (see (h)); simple probing, when only the size of an offset keeps a row (see (g)).
+  // row (see (h)); simple probing, when only the size of an offset or the slack of a continuous
+  // column keeps a row (see (g)).
   // The state is then no fixed point of the rules, although every list can be empty.
   bool limited = false;
 };
@@ -480,6 +483,19 @@ struct dual_fixing_t {
 //   beyond that size loses more than the tolerance of what it held. This test reads rows that
 //   change without an event of the visited row: a row that is left for it makes the call report
 //   limited. A column is scanned for it once per call.
+//   No other row of a continuous column j moves by more than rounding when the alias puts the
+//   column on its bound. The forcing test lets the column sit off the bound by slack / |a_j|,
+//   slack being the positive part of a gap with the error bound of its activity; it allows a
+//   slack of rounding size in units of the sum of the terms of the row, and of the error bound,
+//   which a term of 1e19 of a fixed column raises to 1e-12. A row that holds j with the
+//   coefficient c moves by |c| * slack / |a_j| when the alias is applied: 3.5e-3 for a slack of
+//   3.5e-8 (eight rounding units of a term of 4e7 in the probing row), a_j = 100 and c = 1e7,
+//   which cuts off every point that the model has at that value of the binary. So, for each of
+//   the two gaps and with r the largest coefficient of j and v its bound at that activity:
+//   slack * r <= |a_j| * (forcing_rounding_units * rounding_unit * |v| * r + opt.probing_slack
+//   * tol.zero * tol.feasibility), the rounding of the term of j in the other row plus an
+//   absolute part. It reads r as the size of an offset does, with the same consequence: a row
+//   that is left for it makes the call report limited.
 // The aliases of a row that passes are edges x[j] - scale * x[p] = offset of the batch of the
 // call (alias_batch_t, src/alias_apply.hpp, the code of the doubleton equations), unless edges
 // of the batch connect two of its free columns already: such a row goes back on the list for
@@ -501,8 +517,8 @@ struct dual_fixing_t {
 // of a column whose rows are read for the size of an offset, once per call; and, for a row
 // that enters the batch, the live entries of its columns, which is what the substitutions cost.
 // No limit of the family depends on the history of a row. It reports limited for a row that
-// the size of an offset alone keeps (above). On in primal-only mode: every feasible point
-// satisfies the aliases.
+// the size of an offset or the slack of a continuous column alone keeps (above). On in
+// primal-only mode: every feasible point satisfies the aliases.
 struct simple_probing_t {
   struct work_t;
   simple_probing_t();

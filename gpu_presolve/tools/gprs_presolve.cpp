@@ -8,7 +8,7 @@
 // gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>]
 //               [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>]
 //               [--saved-row-factor <x>] [--integral-drift-share <x>]
-//               [--alias-scale-limit <x>] [--probing-balance <x>]
+//               [--alias-scale-limit <x>] [--probing-balance <x>] [--probing-slack <x>]
 // Reads a GPRSCSR1 dump, runs the presolve, prints sizes before and after, seconds and the
 // determinism hash of the reduced model, and writes the same as JSON.
 // --off takes the name of a rule family (rule_name) or of a reduction of the column rules
@@ -17,7 +17,8 @@
 // (options_t::near_parallel_rows off).
 // --pivot-growth-limit, --saved-row-factor: the two limits of the singleton-column rules
 // (options_t). --integral-drift-share: tolerances_t::integral_drift_share.
-// --alias-scale-limit, --probing-balance: the two settings of simple probing (options_t).
+// --alias-scale-limit, --probing-balance, --probing-slack: the three settings of simple probing
+// (options_t).
 // Exit code 0 when the presolve ran, 1 when the dump cannot be read, 2 on a usage error.
 
 #include <gprs/io.hpp>
@@ -122,7 +123,7 @@ void write_report(FILE* out,
   std::fprintf(out,
                "  \"probing\": {\"rows\": %lld, \"rows_deleted\": %lld, \"rows_cut\": %lld, "
                "\"connected\": %lld, \"unit_refused\": %lld, \"scale_refused\": %lld, "
-               "\"narrow_refused\": %lld, \"size_refused\": %lld, "
+               "\"narrow_refused\": %lld, \"size_refused\": %lld, \"slack_refused\": %lld, "
                "\"deep_batches\": %lld, \"entry_changes\": %lld, \"max_scale\": %.17g, "
                "\"aliases\": %lld, \"aliases_with_row\": %lld},\n",
                (long long)result.columns.probing_rows,
@@ -133,6 +134,7 @@ void write_report(FILE* out,
                (long long)result.columns.probing_scale_refused,
                (long long)result.columns.probing_narrow_refused,
                (long long)result.columns.probing_size_refused,
+               (long long)result.columns.probing_slack_refused,
                (long long)result.columns.probing_deep_batches,
                (long long)result.columns.probing_entry_changes,
                result.columns.probing_max_scale,
@@ -186,7 +188,7 @@ int usage()
                "[--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] "
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
                "[--integral-drift-share <x>] [--alias-scale-limit <x>] "
-               "[--probing-balance <x>]\n");
+               "[--probing-balance <x>] [--probing-slack <x>]\n");
   return 2;
 }
 
@@ -216,6 +218,8 @@ int main(int argc, char** argv)
       options.alias_scale_limit = std::atof(argv[++i]);
     } else if (arg == "--probing-balance" && i + 1 < argc) {
       options.probing_balance = std::atof(argv[++i]);
+    } else if (arg == "--probing-slack" && i + 1 < argc) {
+      options.probing_slack = std::atof(argv[++i]);
     } else if (arg == "--off" && i + 1 < argc) {
       int32_t rule = 0, sub = 0;
       ++i;

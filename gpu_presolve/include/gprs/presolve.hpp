@@ -151,6 +151,12 @@ struct options_t {
   // stay within one tolerance; 2 is what the two forcing tests allow by themselves.
   double probing_balance = 1.;
 
+  // What an alias of simple probing may move a row of a continuous column by, beyond the
+  // rounding of the term of the column in that row, in units of tol.zero * tol.feasibility
+  // (rules.hpp (g)): the forcing test lets the column sit that far off the bound that the alias
+  // puts it on. 0 allows the rounding of the term alone; inf is no test.
+  double probing_slack = 1.;
+
   // Rounds of cascade, parallel rows, doubleton equations and column rules, counted over the
   // whole presolve.
   int32_t max_rounds = 20;
@@ -246,8 +252,8 @@ struct result_t {
   // subtraction of parallel rows left to a row that the presolve has changed, rows of a bucket
   // of parallel rows that were not compared, a free singleton column that only the growth
   // factor of earlier substitutions kept in the model, zero-cost singleton columns left for
-  // saved_row_factor, a probing row left for the size of an offset), no column family is left
-  // with a list, no row
+  // saved_row_factor, a probing row left for the size of an offset or for the slack of a
+  // continuous column), no column family is left with a list, no row
   // holds a term of a fixed column that a family could read, and no limit (max_rounds,
   // max_cascade_passes, time_limit) cut it short.
   // presolve(reduced, options) then returns unchanged; see presolve().

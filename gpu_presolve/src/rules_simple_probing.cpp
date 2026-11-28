@@ -29,6 +29,15 @@ struct binary_t {
   double step;
 };
 
+// A continuous column of the row other than its binary: the magnitudes of its coefficient and
+// of its bounds at the minimum and at the maximum activity of the row.
+struct loose_t {
+  int32_t col;
+  double a;
+  double at_min;
+  double at_max;
+};
+
 }  // namespace
 
 struct simple_probing_t::work_t {
@@ -40,6 +49,7 @@ struct simple_probing_t::work_t {
   // and, for one of them, the alias of every other free column as an edge.
   std::vector<binary_t> binaries;
   std::vector<alias_edge_t> edges;
+  std::vector<loose_t> loose;
   // By union-find root of the forest: the row scan that last met a column of that tree.
   std::vector<uint32_t> met;
   uint32_t scan = 0;
@@ -133,7 +143,30 @@ bool offset_fits(context_t& c, int32_t col, double size)
   return size * reach(c, col) * c.tol.side_error <= c.tol.feasibility;
 }
 
-enum class probe_t : uint8_t { no, unit_refused, scale_refused, narrow_refused, size_refused, yes };
+// What the forcing test lets a continuous column sit off its bound by moves every row of the
+// column when the alias puts it on the bound: by (slack / |a|) times the coefficient there,
+// slack being the positive part of the gap with its error bound and a the coefficient in the
+// probing row. The forcing test allows a slack of rounding size in units of the sum of the
+// terms of the row and of the error bound of its activity, which is far more than rounding for
+// a column whose term is small or whose other rows hold it with a large coefficient. The move
+// stays within forcing_rounding_units rounding units of the term of the column in each of its
+// rows, and beyond that within opt.probing_slack * tol.zero * tol.feasibility.
+bool slack_fits(context_t& c, const loose_t& x, double slack, double bound)
+{
+  double r     = reach(c, x.col);
+  double floor = c.opt.probing_slack * c.tol.zero * c.tol.feasibility;
+  return slack * r <= x.a * (forcing_rounding_units * rounding_unit * bound * r + floor);
+}
+
+enum class probe_t : uint8_t {
+  no,
+  unit_refused,
+  scale_refused,
+  narrow_refused,
+  size_refused,
+  slack_refused,
+  yes
+};
 
 // The equation with p as its binary: yes when the other free entries are forcing at both values
 // of the term of p and the aliases pass their limits; they are then in w.edges.
@@ -150,6 +183,7 @@ probe_t probe(context_t& c, int32_t row, double side, const binary_t& p)
   bool wide        = true;
   double narrowest = inf;
   c.w.edges.clear();
+  c.w.loose.clear();
   c.budget.spend(csr.used[row]);
   for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
     if (!csr.live(e)) { continue; }
@@ -161,6 +195,12 @@ probe_t probe(context_t& c, int32_t row, double side, const binary_t& p)
     bool continuous = !st.is_integer(col);
     at_min.add(a, min_activity_bound(a, lower, upper), continuous);
     at_max.add(a, max_activity_bound(a, lower, upper), continuous);
+    if (continuous) {
+      c.w.loose.push_back(loose_t{col,
+                                  std::fabs(a),
+                                  std::fabs(min_activity_bound(a, lower, upper)),
+                                  std::fabs(max_activity_bound(a, lower, upper))});
+    }
     // The term of the binary is at its larger value where the other terms are at their
     // smallest: a column whose coefficient has the sign of that of the binary falls from its
     // upper bound to its lower one while the binary rises from 0 to 1.
@@ -200,6 +240,13 @@ probe_t probe(context_t& c, int32_t row, double side, const binary_t& p)
     int32_t col = edge.col_a == p.col ? edge.col_b : edge.col_a;
     double size = std::fmax(std::fabs(st.col_lower[col]), std::fabs(st.col_upper[col]));
     if (!offset_fits(c, col, size)) { return probe_t::size_refused; }
+  }
+  double low_slack  = std::fmax(g.low, 0.) + g.low_error;
+  double high_slack = std::fmax(g.high, 0.) + g.high_error;
+  for (const loose_t& x : c.w.loose) {
+    if (!slack_fits(c, x, low_slack, x.at_min) || !slack_fits(c, x, high_slack, x.at_max)) {
+      return probe_t::slack_refused;
+    }
   }
   return probe_t::yes;
 }
@@ -287,7 +334,7 @@ void collect(context_t& c, int32_t row)
   // What the row was left for, when a binary splits it into two forcing rows and none is taken:
   // the first of these that a binary met.
   bool unit_refused = false, scale_refused = false, narrow_refused = false;
-  bool size_refused = false;
+  bool size_refused = false, slack_refused = false;
   for (const binary_t& p : binaries) {
     probe_t found = probe(c, row, side, p);
     if (found == probe_t::yes) {
@@ -298,6 +345,7 @@ void collect(context_t& c, int32_t row)
     scale_refused  = scale_refused || found == probe_t::scale_refused;
     narrow_refused = narrow_refused || found == probe_t::narrow_refused;
     size_refused   = size_refused || found == probe_t::size_refused;
+    slack_refused  = slack_refused || found == probe_t::slack_refused;
   }
   column_stats_t& stats = c.result.columns;
   if (unit_refused) {
@@ -306,9 +354,9 @@ void collect(context_t& c, int32_t row)
     ++stats.probing_scale_refused;
   } else if (narrow_refused) {
     ++stats.probing_narrow_refused;
-  } else if (size_refused) {
-    ++stats.probing_size_refused;
-    // The size test reads the other rows of the columns, which change without an event of this
+  } else if (size_refused || slack_refused) {
+    ++(size_refused ? stats.probing_size_refused : stats.probing_slack_refused);
+    // Both tests read the other rows of the columns, which change without an event of this
     // row: no list brings the row back when they do.
     c.result.limited = true;
   }
