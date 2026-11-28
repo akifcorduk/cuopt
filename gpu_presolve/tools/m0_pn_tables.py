@@ -28,6 +28,7 @@ input model.
 """
 
 import csv
+import glob
 import json
 import os
 import statistics
@@ -159,6 +160,57 @@ def load_stored(set_name):
                     if "hash" in row:
                         stored[row["name"]] = row
     return stored
+
+
+STORED_HIGHS = {
+    "bench240": {
+        "h1": "results/bench240/highs_stage1c/summary.json",
+        "hs": "results/bench240/highs_stock/summary.json",
+    },
+    "dev31": {
+        "h1": "results/stage1/refs/stage1c",
+        "hs": "results/stage0/stock",
+    },
+    "large9": {
+        "h1": "results/stage1/refs/stage1c_large",
+        "hs": "results/stage0/stock_large",
+    },
+}
+
+
+def load_stored_highs(set_name, side):
+    """Return status and sizes of the stored HiGHS reference per instance."""
+    rel = STORED_HIGHS.get(set_name, {}).get(side)
+    out = {}
+    if not rel:
+        return out
+    path = PROJECT_DIR / rel
+    if path.is_file():
+        with open(path) as f:
+            for row in json.load(f)["instances"]:
+                out[row["name"]] = (
+                    row.get("status"),
+                    row.get("rows_after"),
+                    row.get("cols_after"),
+                    row.get("nnz_after"),
+                    bool(row.get("reached_time_limit")),
+                )
+    elif path.is_dir():
+        for file in glob.glob(str(path / "*.json")):
+            if file.endswith(".run.json"):
+                continue
+            with open(file) as f:
+                row = json.load(f)
+            presolve = row.get("presolve") or {}
+            presolved = row.get("presolved") or {}
+            out[os.path.basename(file)[:-5]] = (
+                presolve.get("status"),
+                presolved.get("rows"),
+                presolved.get("cols"),
+                presolved.get("nnz"),
+                bool(presolve.get("reached_time_limit")),
+            )
+    return out
 
 
 def same(a, b, keys):
@@ -584,6 +636,25 @@ def time_tables(set_name, runs, table, out_dir):
             continue
         table.add("")
         limited = [n for n in have if highs[n][side]["limit"]]
+        reference = load_stored_highs(set_name, side)
+        tested = [
+            n
+            for n in have
+            if n in reference
+            and not highs[n][side]["limit"]
+            and not reference[n][4]
+        ]
+        agree = [
+            n
+            for n in tested
+            if (
+                highs[n][side]["status"],
+                highs[n][side]["rows"],
+                highs[n][side]["cols"],
+                highs[n][side]["nnz"],
+            )
+            == reference[n][:4]
+        ]
         table.add(
             "T7 %s. Against %s, timed in the same passes on this machine; HiGHS seconds are its "
             "core seconds (the presolve itself), the smallest of its runs. %d instances; %d of "
@@ -598,6 +669,15 @@ def time_tables(set_name, runs, table, out_dir):
             "  sums over these instances: HiGHS %.2f s (a lower bound where the limit was reached)"
             % sum(highs[n][side]["core"] for n in have)
             + "".join(", %s %.3f" % (s, sums[s]) for s in sides)
+        )
+        table.add(
+            "  the reduced models of HiGHS in these runs against the stored reference "
+            "(status, rows, columns, nonzeros; runs at a time limit left out): %d of %d equal%s"
+            % (
+                len(agree),
+                len(tested),
+                "".join(" [%s differs]" % n for n in tested if n not in agree),
+            )
         )
         for s in sides:
             slow_large = []
