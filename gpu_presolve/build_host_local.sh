@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Builds libgprs_host.a, gprs_tests and the tools of tools/*.cpp (gprs_presolve, gprs_fuzz,
-# gprs_quality, gprs_ident, gprs_step) with the system compiler, without CMake,
+# gprs_quality, gprs_ident, gprs_step, gprs_undo_time, gprs_strength) with the system compiler,
+# without CMake,
 # once with assertions (-DGPRS_ASSERT=1) and once without, and runs the tests of both builds.
 #
 #   ./build_host_local.sh [test name filter]
@@ -61,8 +62,12 @@ build() {
   "$cxx" "${flags[@]}" "$dir/obj/tools_gprs_ident.o" "$dir/obj/tests_oracle.o" "$dir/libgprs_host.a" \
     -o "$dir/gprs_ident"
   "$cxx" "${flags[@]}" "$dir/obj/tools_gprs_step.o" "$dir/libgprs_host.a" -o "$dir/gprs_step"
+  "$cxx" "${flags[@]}" "$dir/obj/tools_gprs_undo_time.o" "$dir/libgprs_host.a" \
+    -o "$dir/gprs_undo_time"
+  "$cxx" "${flags[@]}" "$dir/obj/tools_gprs_strength.o" "$dir/libgprs_host.a" \
+    -o "$dir/gprs_strength"
   echo "== $name: built $dir/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality," \
-    "gprs_ident, gprs_step"
+    "gprs_ident, gprs_step, gprs_undo_time, gprs_strength"
   if [[ -n "$filter" ]]; then
     "$dir/gprs_tests" "$filter"
   else

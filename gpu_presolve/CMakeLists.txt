@@ -80,5 +80,15 @@ add_executable(gprs_step tools/gprs_step.cpp)
 target_compile_options(gprs_step PRIVATE ${GPRS_WARNINGS})
 target_link_libraries(gprs_step PRIVATE gprs_host)
 
+# Scratch tools of milestone M0, task "prototype-node": the seconds of the crush and of the
+# postsolve of one point (amendment AM-33 (g)), and the strength note of two reduced models.
+add_executable(gprs_undo_time tools/gprs_undo_time.cpp)
+target_compile_options(gprs_undo_time PRIVATE ${GPRS_WARNINGS})
+target_link_libraries(gprs_undo_time PRIVATE gprs_host)
+
+add_executable(gprs_strength tools/gprs_strength.cpp)
+target_compile_options(gprs_strength PRIVATE ${GPRS_WARNINGS})
+target_link_libraries(gprs_strength PRIVATE gprs_host)
+
 enable_testing()
 add_test(NAME gprs_tests COMMAND gprs_tests)
