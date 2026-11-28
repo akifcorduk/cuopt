@@ -42,6 +42,7 @@ def parse_args():
     parser.add_argument("--first-pass", type=int, default=0)
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--timeout", type=float, default=1800.0)
+    parser.add_argument("--interleave", action="store_true")
     return parser.parse_args()
 
 
@@ -139,6 +140,37 @@ def main():
     names = instance_names(args)
     modes = [parse_mode(m, args.tool) for m in args.mode]
     failures = 0
+    if args.interleave:
+        # Every instance is run by every mode before the next instance, one process at a
+        # time; the order of the modes turns by one with every pass. The runs of one
+        # instance then see the same load, whatever the load does during the pass.
+        for pass_index in range(args.first_pass, args.first_pass + args.passes):
+            turn = pass_index % len(modes)
+            start = time.time()
+            for mode, _, _ in modes:
+                out = Path(args.out) / mode / ("pass%d" % pass_index)
+                out.mkdir(parents=True, exist_ok=True)
+            bad = 0
+            for name in names:
+                for mode, env_add, tool in modes[turn:] + modes[:turn]:
+                    result = run_one(args, mode, env_add, tool, pass_index, name)
+                    bad += result not in ("ok", "skipped")
+            failures += bad
+            print(
+                "%s pass %d interleaved: %d instances, %d modes, %d failed, %.1f s, load %s"
+                % (
+                    time.strftime("%F %T"),
+                    pass_index,
+                    len(names),
+                    len(modes),
+                    bad,
+                    time.time() - start,
+                    "%.2f %.2f %.2f" % os.getloadavg(),
+                ),
+                flush=True,
+            )
+        print("done, %d failures" % failures, flush=True)
+        return 0
     for pass_index in range(args.first_pass, args.first_pass + args.passes):
         for mode, env_add, tool in modes:
             out = Path(args.out) / mode / ("pass%d" % pass_index)

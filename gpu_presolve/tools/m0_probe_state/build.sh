@@ -2,8 +2,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
-# M0 probe "state without history": builds libgprs_host.a and gprs_presolve of this source tree
-# with the flags of build_host_local.sh, release or with assertions, without CMake.
+# M0 probe "state without history": builds libgprs_host.a, gprs_presolve and the bit tests
+# (probe_bits) of this source tree with the flags of build_host_local.sh, release or with
+# assertions, without CMake.
 #
 #   build.sh <out dir> [release|assert]
 #
@@ -44,4 +45,6 @@ done
 rm -f "$out/libgprs_host.a"
 ar rcs "$out/libgprs_host.a" "${objects[@]}"
 "$cxx" "${flags[@]}" "$out/obj/gprs_presolve.o" "$out/libgprs_host.a" -o "$out/gprs_presolve"
-echo "built $out/gprs_presolve ($kind)"
+"$cxx" "${flags[@]}" "$here/tools/m0_probe_state/probe_bits.cpp" "$out/libgprs_host.a" \
+  -o "$out/probe_bits"
+echo "built $out/gprs_presolve and $out/probe_bits ($kind)"

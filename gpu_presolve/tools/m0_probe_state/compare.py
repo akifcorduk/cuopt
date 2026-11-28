@@ -81,6 +81,7 @@ def row_of(name, reports):
         "rebuilds": b["rebuilds"],
         "fixed_point": b["fixed_point"],
         "seconds": seconds,
+        "by_pass": [r["seconds"] for r in reports],
         "outside": {k: b["seconds_outside_rules"][k] for k in OUTSIDE},
         "rules": {
             f: {
@@ -148,6 +149,31 @@ def print_times(base_rows, rows, mode):
         "  %-11s %4d %9.3f %9.3f %6.3f"
         % ("all", len(common), ta, tb, tb / ta if ta else 0)
     )
+    # Pass by pass: the sum of the mode over the sum of the base in the same pass. With
+    # interleaved runs the two sides of a pass saw the same load.
+    passes = min(
+        min(len(base_rows[n]["by_pass"]) for n in common),
+        min(len(rows[n]["by_pass"]) for n in common),
+    )
+    if passes > 1:
+        print("  ratio of the sums pass by pass (lowest, median, highest):")
+        for k, (label, _, _) in enumerate(CLASSES + (("all", 0, 0),)):
+            inside = [
+                n
+                for n in common
+                if label == "all" or size_class(rows[n]["nnz"]) == k
+            ]
+            if not inside:
+                continue
+            ratios = sorted(
+                sum(rows[n]["by_pass"][p] for n in inside)
+                / sum(base_rows[n]["by_pass"][p] for n in inside)
+                for p in range(passes)
+            )
+            print(
+                "    %-11s %6.3f %6.3f %6.3f"
+                % (label, ratios[0], ratios[len(ratios) // 2], ratios[-1])
+            )
     print(
         "  per family and part, all classes, seconds of the fastest pass of each instance:"
     )
