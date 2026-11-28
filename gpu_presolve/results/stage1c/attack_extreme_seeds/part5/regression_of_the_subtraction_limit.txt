@@ -1,0 +1,33 @@
+Two models with an equation next to a row whose core is skewed to it and that has an integer singleton column, on the four engines (trace builds, default options; oracle with the model as its own base):
+  reg1.txt: 3 x0 - 2 x1 = -1;  -3 x0 + 2 (1 + 2^-38) x1 + 2^-8 x2 = 1;  x0 in [-10, 10] cost 3, x1 binary cost 3, x2 integer in [-1, 0]. Optimum -1 at x1 = 0 (rationals).
+  sub_skew_of_the_triage.txt: the model of the triage's test near_skewed_core_is_not_subtracted (with its two redundant rows).
+  reg1 on fa8430e24: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":true,"oracle":""}
+  reg1 on ff6af6000: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":true,"oracle":""}
+  reg1 on d11c511b2: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":true,"oracle":""}
+  reg1 on 6cfddea0e: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":0,"oracle_ok":false,"oracle":"the reduced optimum is 4., the base optimum -1."}
+  reg1 on 6cfddea0e with --parallel-skew-units inf: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":true,"oracle":""}
+  sub on fa8430e24: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the reduced optimum is -199.05699999999999, the base optimum -200.05699999999999"}
+  sub on ff6af6000: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the reduced optimum is -199.05699999999999, the base optimum -200.05699999999999"}
+  sub on d11c511b2: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the reduced optimum is -199.05699999999999, the base optimum -200.05699999999999"}
+  sub on 6cfddea0e: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":true,"oracle":""}
+  sub on 6cfddea0e with --parallel-skew-units inf: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the reduced optimum is -199.05699999999999, the base optimum -200.05699999999999"}
+
+reg1 on 6cfddea0e, exact optimum of the stored model after each step:
+step  1 start_step         findings  -1 exact optimum -1 (-1) at {1: 0, 2: 0}, 1 feasible assignments
+    row 0: -1 <= +3 x0 -2 x1 <= -1
+    row 1: 1 <= -3 x0 +2.000000000007276 x1 +0.00390625 x2 <= 1
+    x0 live cont [-10, 10] cost 3
+    x1 live int [0, 1] cost 3
+    x2 live int [-1, 0] cost 0
+      point {1: 0, 2: 0} x0 in [-0.33333333333333331, -0.33333333333333331] (width 0)
+step  7 doubleton          findings   1 exact optimum infeasible at {}, 0 feasible assignments
+    row 1: 5.5511151231257827e-17 <= +7.2759576141834259e-12 x1 +0.00390625 x2 <= 5.5511151231257827e-17
+    x1 live int [0, 1] cost 5
+    x2 live int [-1, 0] cost 0
+    alias x0 = 0.66666666666666663 x1 + -0.33333333333333331 (row 0)
+step 14 propagation        findings   2 exact optimum infeasible at {}, 0 feasible assignments
+    row 1: 5.5511151231257827e-17 <= +7.2759576141834259e-12 x1 +0.00390625 x2 <= 5.5511151231257827e-17
+    x1 fixed int [1, 1] cost 5
+    x2 fixed int [0, 0] cost 0
+    alias x0 = 0.66666666666666663 x1 + -0.33333333333333331 (row 0)
+result: {'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 0, 'oracle_ok': False, 'oracle': 'the reduced optimum is 4., the base optimum -1.'}

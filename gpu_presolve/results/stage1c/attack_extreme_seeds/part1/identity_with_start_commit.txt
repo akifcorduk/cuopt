@@ -1,0 +1,3 @@
+gprs_presolve of ff6af6000 against that of 6cfddea0e on the 240 benchmark dumps and the 17 local dumps (release flags), status, sizes, reduced-model hash, fixed-point flag, rounds:
+default:     257 dumps, 5 fields each, 0 differ
+primal-only: 257 dumps, 5 fields each, 0 differ

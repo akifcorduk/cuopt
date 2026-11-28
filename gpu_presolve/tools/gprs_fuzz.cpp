@@ -6,6 +6,7 @@
 /* clang-format on */
 
 // gprs_fuzz <first seed> <seeds per profile> [--singletons] [--columns] [--profile <name>]
+//           [--skew] [--skew-singletons] [--skew-kept] [--parallel-skew-units <x>]
 // Long random runs of the engine, for every rule change (tools/run_campaign.sh splits one run
 // over processes). For each seed and each generator profile: one generated model, the presolve
 // with options chosen by the seed, and three verdicts.
@@ -68,6 +69,49 @@
 //              tolerance. The line "accepted" counts the presolves of models with such a
 //              point, those that reported infeasible, those of models with an exact point
 //              and those whose reduced model rejects it.
+// --skew gives the presolve rows that are parallel within tol.zero and no multiples of each
+// other, which the generator never draws: in every row whose core is a multiple of the core of
+// an earlier row (skew_rows), one core coefficient of a column with small bounds is multiplied
+// by 1 + k 2^-38, k from 1 to 4, in the model that the presolve gets and not in the base model
+// that the oracle solves. That is 3.6e-12 to 1.5e-11 of the coefficient: far beyond
+// options_t::parallel_skew_units, above what the cancellation test of a substitution hides
+// (tol.cancellation), and at most oracle::solve_tolerance over the bounds of the column, in the
+// units of the row and of every row that it is a multiple of: a thousandth of the feasibility
+// tolerance. Only a case without row and column factors is skewed: next to a row with a factor
+// of 2^20 a value that is 1e-11 off is a violation of 2e-5 in the units of that row, and with
+// an integer column there the model that the presolve gets is infeasible beyond the tolerance
+// where the base model has a point. The line "skew" counts what was drawn.
+// What a failure of such a run means: the oracle asks of the presolve what the base model
+// allows, and the model that the presolve got agrees with the base model within 1e-9 in every
+// row over the bounds, not exactly. Two equations that are skewed against each other meet in
+// one point where the base model has a line, and next to an integer column a row that is
+// 1e-11 off excludes a value. A presolve that reads its model exactly then fails where it is
+// right for that model, and one that merges skewed rows as if they were multiples passes. These
+// runs therefore do not judge the limit by their failure count: they list models
+// (GPRS_FUZZ_LIST) for a check of the model that the presolve got in exact arithmetic
+// (results/stage1c/attack_extreme_seeds/tools/classify.py), which tells a wrong result of the
+// engine from a model that the skew changed.
+// --skew-singletons is --skew with one more column in each such row: an
+// integer column that no other row holds, with a coefficient of 2^-7 to 2^-14 in size (below
+// 0.01, and 60 feasibility tolerances or more), in the base model as well. It is a line
+// column with bounds 0 and up to 300 more than the width of an enumerated column where the
+// row has no line column, half of the time, else a column with bounds one apart. The two rows
+// are then parallel up to a singleton column, which is where an
+// equation is subtracted (rules.hpp (e)), and the column reads what the subtraction leaves of
+// the side divided by its coefficient.
+// --skew-kept is --skew on the other row of a pair: the skewed coefficient goes into every row
+// that a later row is a multiple of. Of two rows of one size the parallel rows keep the one
+// with the smaller index: with --skew that is the row without the skew, unless the skewed
+// coefficient is the one of the smallest core column, which makes the skewed row the larger
+// one by the skew. With --skew-kept the kept row is the skewed one in the other cases as well:
+// closed onto a side for the later row it gives an alias whose scale is off by the skew, as
+// in the model of campaign seed 1000213883241.
+// Without these options no model of any seed changes: they draw from a generator of their
+// own, after the model is made.
+// --parallel-skew-units <x> sets options_t::parallel_skew_units for every presolve of the run
+// (inf: no limit).
+// GPRS_FUZZ_LIST=1 prints one line "LIST <profile> <seed> <variant>: <message>" for every
+// oracle failure, for a triage of all of them (the lines FAIL show the first six).
 // Exit code 1 when the oracle, the second presolve, the structure check, the side points or
 // the accepted points failed on any model.
 
@@ -568,6 +612,152 @@ case_t add_singletons(const case_t& c, uint64_t seed, const generator_options_t&
   return oracle::make_case(m, c.row_scale, col_scale);
 }
 
+// What --skew drew.
+struct skew_counts_t {
+  int64_t models = 0;  // models with a skewed row
+  int64_t rows   = 0;  // rows with a skewed coefficient
+  int64_t cols   = 0;  // singleton columns added (--skew-singletons)
+};
+
+// The case with skewed rows (see the top of this file). A row counts as a multiple of an
+// earlier row when the two have two or more entries in columns that another row holds as well,
+// in the same columns, and those entries are proportional in the base model; the rest of a row
+// are its singleton columns, as in rules.hpp (e). The skewed coefficient is drawn among those
+// entries whose column has both bounds within max_side + 1 of zero in the base model and
+// whose term in the model, at the larger of the two bounds, times the largest skew is at most
+// oracle::solve_tolerance, in the units of the row and in those of every row of the model
+// whose core is a multiple of its core; a row without such an entry stays as it is. The base
+// model is that of `c`, with the new singleton columns when with_singleton is set: one in
+// each skewed row. A case with a row factor or a column factor stays as it is. With `earlier`
+// the rows that get a skewed coefficient are those that a later row is a multiple of.
+case_t skew_rows(const case_t& c,
+                 uint64_t seed,
+                 const generator_options_t& g,
+                 bool with_singleton,
+                 bool earlier,
+                 skew_counts_t& counts)
+{
+  constexpr int32_t max_steps = 4;
+  constexpr double step       = 0x1p-38;
+  for (double factor : c.row_scale) {
+    if (factor != 1.) { return c; }
+  }
+  for (double factor : c.col_scale) {
+    if (factor != 1.) { return c; }
+  }
+  oracle::rng_t rng(seed * 0x9e3779b97f4a7c15ull + 424242);
+  const model_t& b = c.base;
+  std::vector<int32_t> length(b.ncols, 0);
+  for (int32_t j : b.col_index) {
+    ++length[j];
+  }
+  auto core = [&](int32_t i) {
+    std::vector<int64_t> entries;
+    for (int64_t e = b.row_start[i]; e < b.row_start[i + 1]; ++e) {
+      if (length[b.col_index[e]] > 1) { entries.push_back(e); }
+    }
+    return entries;
+  };
+  struct pick_t {
+    int32_t row;
+    int32_t col;
+    double factor;
+  };
+  std::vector<pick_t> picks;
+  for (int32_t i = 0; i < b.nrows; ++i) {
+    std::vector<int64_t> mine = core(i);
+    if (mine.size() < 2) { continue; }
+    // An earlier row with a core that this one is a multiple of (a later one with `earlier`),
+    // and how many times larger than this row the largest row with such a core is, in the
+    // model.
+    bool multiple = false;
+    double larger = 1.;
+    for (int32_t k = 0; k < b.nrows; ++k) {
+      std::vector<int64_t> other = core(k);
+      if (k == i || other.size() != mine.size()) { continue; }
+      bool same = true;
+      for (size_t n = 0; n < mine.size(); ++n) {
+        // Small integers: the two products are exact.
+        if (b.col_index[mine[n]] != b.col_index[other[n]] ||
+            b.value[mine[n]] * b.value[other[0]] != b.value[other[n]] * b.value[mine[0]]) {
+          same = false;
+        }
+      }
+      if (!same) { continue; }
+      multiple = multiple || (earlier ? k > i : k < i);
+      larger   = std::fmax(larger, std::fabs(c.model.value[other[0]] / c.model.value[mine[0]]));
+    }
+    if (!multiple) { continue; }
+    std::vector<int64_t> small;
+    for (int64_t e : mine) {
+      int32_t j    = b.col_index[e];
+      double bound = std::fmax(std::fabs(c.model.col_lower[j]), std::fabs(c.model.col_upper[j]));
+      if (std::fabs(b.col_lower[j]) <= g.max_side + 1 &&
+          std::fabs(b.col_upper[j]) <= g.max_side + 1 &&
+          std::fabs(c.model.value[e]) * bound * larger * max_steps * step <=
+            oracle::solve_tolerance) {
+        small.push_back(e);
+      }
+    }
+    if (small.empty()) { continue; }
+    int64_t e = small[rng.uniform(0, (int32_t)small.size() - 1)];
+    int32_t k = rng.uniform(1, max_steps);
+    picks.push_back({i, b.col_index[e], 1. + k * step});
+  }
+  if (picks.empty()) { return c; }
+  model_t m                     = b;
+  std::vector<double> col_scale = c.col_scale;
+  if (with_singleton) {
+    std::vector<uint8_t> line;
+    bool in_class = oracle::classify(b, g.max_width, line);
+    std::vector<uint8_t> skewed(b.nrows, 0);
+    for (const pick_t& pick : picks) {
+      skewed[pick.row] = 1;
+    }
+    m.row_start.assign(1, 0);
+    m.col_index.clear();
+    m.value.clear();
+    for (int32_t i = 0; i < b.nrows; ++i) {
+      bool has_line = !in_class;
+      for (int64_t e = b.row_start[i]; e < b.row_start[i + 1]; ++e) {
+        m.col_index.push_back(b.col_index[e]);
+        m.value.push_back(b.value[e]);
+        has_line = has_line || line[b.col_index[e]];
+      }
+      if (skewed[i]) {
+        double a = std::ldexp(1., -rng.uniform(7, 14));
+        if (rng.chance(0.5)) { a = -a; }
+        double cost  = rng.chance(0.4) ? 0. : rng.uniform(-3, 3);
+        double lower = 0., upper = 0.;
+        if (!has_line && rng.chance(0.5)) {
+          upper = g.max_width + 1 + rng.uniform(0, 300);
+        } else {
+          lower = rng.uniform(-2, 2);
+          upper = lower + 1.;
+        }
+        m.col_index.push_back(m.ncols++);
+        m.value.push_back(a);
+        m.cost.push_back(cost);
+        m.col_type.push_back(1);
+        m.col_lower.push_back(lower);
+        m.col_upper.push_back(upper);
+        col_scale.push_back(1.);
+        ++counts.cols;
+      }
+      m.row_start.push_back(m.col_index.size());
+    }
+  }
+  case_t d = oracle::make_case(m, c.row_scale, col_scale);
+  for (const pick_t& pick : picks) {
+    for (int64_t e = d.model.row_start[pick.row]; e < d.model.row_start[pick.row + 1]; ++e) {
+      if (d.model.col_index[e] == pick.col) { d.model.value[e] *= pick.factor; }
+    }
+  }
+  ++counts.models;
+  counts.rows += picks.size();
+  return d;
+}
+
 // --columns: the knobs of the generator that draw singleton columns and forcing columns.
 generator_options_t with_columns(generator_options_t o)
 {
@@ -672,19 +862,30 @@ int main(int argc, char** argv)
   if (argc < 3) {
     std::fprintf(stderr,
                  "usage: gprs_fuzz <first seed> <seeds per profile> [--singletons] [--columns] "
-                 "[--profile <name>]\n");
+                 "[--profile <name>] [--skew] [--skew-singletons] [--skew-kept] "
+                 "[--parallel-skew-units <x>]\n");
     return 2;
   }
-  uint64_t first   = std::strtoull(argv[1], nullptr, 10);
-  uint64_t count   = std::strtoull(argv[2], nullptr, 10);
-  bool singletons  = false;
-  bool columns     = false;
-  const char* only = nullptr;
+  uint64_t first  = std::strtoull(argv[1], nullptr, 10);
+  uint64_t count  = std::strtoull(argv[2], nullptr, 10);
+  bool singletons = false;
+  bool columns    = false;
+  bool skew = false, skew_singletons = false, skew_kept = false, has_skew_units = false;
+  double skew_units = 0.;
+  const char* only  = nullptr;
   for (int i = 3; i < argc; ++i) {
     if (!std::strcmp(argv[i], "--singletons")) { singletons = true; }
     if (!std::strcmp(argv[i], "--columns")) { columns = true; }
     if (!std::strcmp(argv[i], "--profile") && i + 1 < argc) { only = argv[++i]; }
+    if (!std::strcmp(argv[i], "--skew")) { skew = true; }
+    if (!std::strcmp(argv[i], "--skew-singletons")) { skew = skew_singletons = true; }
+    if (!std::strcmp(argv[i], "--skew-kept")) { skew = skew_kept = true; }
+    if (!std::strcmp(argv[i], "--parallel-skew-units") && i + 1 < argc) {
+      skew_units     = std::atof(argv[++i]);
+      has_skew_units = true;
+    }
   }
+  skew_counts_t skew_counts;
   std::map<std::string, int64_t> tally;
   int64_t models = 0, outside = 0, base_outside = 0, failures = 0, reduced = 0, mutated = 0;
   int64_t findings[rule::count] = {};
@@ -713,7 +914,8 @@ int main(int argc, char** argv)
   std::map<std::string, int64_t> parts;
   int64_t show_missed =
     std::getenv("GPRS_FUZZ_SHOW") ? std::atoll(std::getenv("GPRS_FUZZ_SHOW")) : 0;
-  int32_t off = -1;
+  bool list_failures = std::getenv("GPRS_FUZZ_LIST") != nullptr;
+  int32_t off        = -1;
   if (const char* name = std::getenv("GPRS_FUZZ_OFF")) {
     for (int32_t r = 0; r < rule::count; ++r) {
       if (!std::strcmp(name, rule_name(r))) { off = r; }
@@ -737,8 +939,12 @@ int main(int argc, char** argv)
         mutated += d.model.ncols != c.model.ncols;
         c = d;
       }
+      if (skew && !pairs && !chains) {
+        c = skew_rows(c, seed, profile.options, skew_singletons, skew_kept, skew_counts);
+      }
       options_t options = variant(seed);
       if (off >= 0) { options.enabled[off] = false; }
+      if (has_skew_units) { options.parallel_skew_units = skew_units; }
       result_t result = presolve(c.model, options);
       verdict_t v     = oracle::check_result(c, options, result);
       ++models;
@@ -974,6 +1180,13 @@ int main(int argc, char** argv)
       }
       ++failures;
       ++tally[v.message.substr(0, 48)];
+      if (list_failures) {
+        std::printf("LIST %s %llu %llu: %s\n",
+                    profile.name,
+                    (unsigned long long)seed,
+                    (unsigned long long)(seed % 10),
+                    v.message.substr(0, 120).c_str());
+      }
       if (failures <= 6) {
         std::printf("FAIL profile %s seed %llu variant %llu: %s\n%s\n",
                     profile.name,
@@ -1076,6 +1289,13 @@ int main(int argc, char** argv)
               (long long)accepted_infeasible,
               (long long)accepted_exact,
               (long long)accepted_rejected);
+  // --skew: the models with a skewed row, those rows, and the singleton columns added to them.
+  if (skew) {
+    std::printf("skew models %lld rows %lld singleton_cols %lld\n",
+                (long long)skew_counts.models,
+                (long long)skew_counts.rows,
+                (long long)skew_counts.cols);
+  }
   for (const auto& t : parts) {
     std::printf("  part %lld x%s\n", (long long)t.second, t.first.c_str());
   }

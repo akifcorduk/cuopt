@@ -1,0 +1,11 @@
+The tests of 6cfddea0e linked with src/rules_parallel_rows.cpp of ff6af6000 (assertion build):
+FAIL near_skewed_core_is_not_subtracted
+FAIL near_subtraction_from_a_row_that_owes
+FAIL parallel_infeasible_whatever_a_side_is_off
+FAIL parallel_random_sequences
+FAIL parallel_random_sequences_on_cores
+FAIL parallel_rows_that_differ_by_rounding_are_multiples
+FAIL parallel_side_error_goes_into_a_larger_row
+FAIL parallel_skewed_rows_keep_the_optimum
+FAIL parallel_skewed_rows_leave_the_kept_row_as_it_is
+505 tests, 9 failed

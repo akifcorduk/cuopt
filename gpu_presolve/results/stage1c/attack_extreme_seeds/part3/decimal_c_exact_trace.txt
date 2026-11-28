@@ -1,0 +1,18 @@
+== engine of 6cfddea0e, model decimal_c
+step  1 start_step         findings  -1 exact optimum 0 (0) at {0: 0, 1: 0, 2: 0, 3: 1, 4: 0}, 1 feasible assignments
+    row 0: 0 <= +1 x0 -1 x1 <= 0
+    row 1: 0 <= +1 x0 -1 x2 <= 0
+    row 2: -2 <= -1.0000100000000001 x0 +1 x1 +1.0000000000000001e-05 x2 -2 x3 +2 x4 <= -2
+    x0 live int [-3, 0] cost 1
+    x1 live int [-3, 0] cost 0
+    x2 live int [-3, 0] cost 0
+    x3 live int [0, 1] cost 0
+    x4 live int [0, 1] cost 0
+step  7 doubleton          findings   2 exact optimum 0 (0) at {0: 0, 3: 1, 4: 0}, 1 feasible assignments
+    row 2: -2 <= -6.5511222206542097e-17 x0 -2 x3 +2 x4 <= -2
+    x0 live int [-3, 0] cost 1
+    x3 live int [0, 1] cost 0
+    x4 live int [0, 1] cost 0
+    alias x1 = 1 x0 + 0 (row 0)
+    alias x2 = 1 x0 + 0 (row 1)
+result: {'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 0, 'oracle_ok': False, 'oracle': 'the reduced optimum is 0., the base optimum -3.'}

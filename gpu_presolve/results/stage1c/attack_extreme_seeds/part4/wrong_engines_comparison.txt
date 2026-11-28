@@ -1,0 +1,8 @@
+engines with both runs: 127 | lines not understood: []
+oracle failures differ between the two oracles: ['ax_cost_1e8_down oracle 327300 -> 322314', 'ax_cost_1e8_up oracle 330210 -> 325252', 'obj_alias_abs oracle 10203 -> 10202', 'r_dbl_cost oracle 14825 -> 14824']
+no campaign verdict with the old oracle: ['real_engine', 'ax_bound_x2', 'ax_bound_x64', 'ax_bound_x8', 'ev_scale', 'ev_sides', 'fc_guard', 'fs_drift', 'fs_guard', 'fs_limited', 'fs_shared', 'pr_equation_free', 'pr_no_drift', 'pr_share_one', 'pr_side_blind', 'pr_sub_no_drift', 'pr_target_free', 'pr_tie_index', 'ps_subtracts_skewed', 'ps_takes_skewed', 'r_alias_drift', 'zs_guard']
+no campaign verdict with the new oracle: ['real_engine', 'ax_bound_x2', 'ax_bound_x64', 'ax_bound_x8', 'ev_scale', 'ev_sides', 'fc_guard', 'fs_drift', 'fs_guard', 'fs_limited', 'fs_shared', 'pr_equation_free', 'pr_no_drift', 'pr_share_one', 'pr_side_blind', 'pr_sub_no_drift', 'pr_target_free', 'pr_tie_index', 'ps_subtracts_skewed', 'ps_takes_skewed', 'r_alias_drift', 'zs_guard']
+lost every campaign verdict with the new oracle: []
+the oracle is the only campaign verdict, old: ['ax_bound_cap2 543', 'ax_bound_in 7959', 'a_exp_tight 4302', 'cr_uncounted 289009', 'fs_any_side 1096', 'fs_not_dual 1026', 'fs_side 4593', 'm_coef 39440', 'm_dualcost 273997', 'm_infeasible 52353', 'm_propcut 128096', 'r_explicit 19607', 'zs_infinite 368']
+the oracle is the only campaign verdict, new: ['ax_bound_cap2 543', 'ax_bound_in 7959', 'a_exp_tight 4302', 'cr_uncounted 289009', 'fs_any_side 1096', 'fs_not_dual 1026', 'fs_side 4593', 'm_coef 39440', 'm_dualcost 273997', 'm_infeasible 52353', 'm_propcut 128096', 'r_explicit 19607', 'zs_infinite 368']
+a run ended with another exit code than 0 or 1: []

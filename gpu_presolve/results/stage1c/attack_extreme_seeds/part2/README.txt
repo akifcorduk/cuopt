@@ -72,8 +72,13 @@ All runs on this machine (macOS, Apple clang), engines built from git archive ex
      limit 4000: 0 and 0
      no limit:   0 and 0
    Pairs with a skew above 0 that reach the test: 33 merges and 6 subtractions between 4 and
-   64 units, none between 64 and 4000, 326,736 merges above 4000 (all of the profile
-   scale_chain, whose rows of unequal size are refused before the skew is read).
+   64 units, none between 64 and 4000, 326,736 merges above 4000 (108,912 in each of the
+   three option sets alike, so from the two profiles whose models no option changes; the
+   profile scale_chain draws rows that are skewed by 2^-31, of unequal size, which are
+   refused before the skew is read; not counted per profile).
+   With a limit of 4000 units a pair that is skewed by 3000 loses an optimum on
+   models/a_side3000.txt (an integer bound of 1.26e7): "the reduced optimum is -12582911.,
+   the base optimum -12582912."; with 64 the pair is left.
    The 240 benchmark dumps and the 17 local dumps, default options: nothing stopped at 0, 64,
    4000 units or without a limit; 441,797 merges and 9,480 subtractions in each; no pair with
    cores that are no exact multiples takes a side or is subtracted; status, sizes and

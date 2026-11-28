@@ -85,5 +85,11 @@ grep -h "^accepted " "$out"/part.*.txt |
   awk '{m += $3; i += $5; e += $7; r += $9}
        END {print "accepted points (profile scale_chain): presolves", m, "reported infeasible", i,
                   "with an exact point", e, "rejected by the reduced model", r}'
+if grep -q "^skew " "$out"/part.*.txt; then
+  grep -h "^skew " "$out"/part.*.txt |
+    awk '{m += $3; r += $5; c += $7}
+         END {print "skew (--skew, --skew-singletons, --skew-kept): models with a skewed row", m,
+                    "skewed rows", r, "singleton columns added", c}'
+fi
 grep -h "^FAIL\|^STRUCTURE-ONLY\|^MISSED\|^SECOND\|^SIDES\|^ACCEPTED" "$out"/part.*.txt | cut -c1-200 | head -20
 exit $bad

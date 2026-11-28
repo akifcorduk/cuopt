@@ -1,0 +1,34 @@
+== a2 open_ends 5302642968 --singletons
+step 18 make_explicit  x1 upper -> 0.33333333351822275 | exact bound of row 0 0.33333333333333331 | outward move 1.849e-10 | rule allows 1.849e-10 (error bound 2.17e-12 / |a| 0.0117) | cap 1e-7: ok | inside the rule: yes
+step 18 make_explicit  x1 lower -> 0 | exact bound of row 2 0 | outward move 0 | rule allows 7.396e-32 (error bound 2.31e-33 / |a| 0.0312) | cap 1e-7: ok | inside the rule: yes
+{'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 2, 'oracle_ok': True, 'oracle': ''}
+== a3 huge_parallel 10100538218 -
+step 12 make_explicit  x0 upper -> -5.3333333274168737 | exact bound of row 0 -5.333333333333333 | outward move 5.916e-09 | rule allows 5.916e-09 (error bound 2.17e-12 / |a| 0.000366) | cap 1e-7: ok | inside the rule: NO
+step 12 make_explicit  x0 lower -> -42.666666666666686 | exact bound of row 1 -42.666666666666664 | outward move 1.895e-14 | rule allows 1.895e-14 (error bound 7.4e-32 / |a| 0.0938) | cap 1e-7: ok | inside the rule: yes
+{'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 4, 'oracle_ok': True, 'oracle': ''}
+== n1 dense 1000003670828 -
+step 31 make_explicit  x4 lower -> -0.083333333371851961 | exact bound of row 1 -0.083333333333333329 | outward move 3.852e-11 | rule allows 2.311e-11 (error bound 2.17e-12 / |a| 0.0938) | cap 1e-7: ok | inside the rule: NO
+{'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 5, 'oracle_ok': True, 'oracle': ''}
+== n2 huge_parallel 1000052005627 -
+step 12 make_explicit  x0 upper -> 2.6666666696248962 | exact bound of row 1 2.6666666666666665 | outward move 2.958e-09 | rule allows 2.958e-09 (error bound 1.08e-12 / |a| 0.000366) | cap 1e-7: ok | inside the rule: yes
+{'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 3, 'oracle_ok': True, 'oracle': ''}
+== n3 huge_equations 1000052005627 -
+step 12 make_explicit  x0 upper -> 2.6666666696248962 | exact bound of row 1 2.6666666666666665 | outward move 2.958e-09 | rule allows 2.958e-09 (error bound 1.08e-12 / |a| 0.000366) | cap 1e-7: ok | inside the rule: yes
+{'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 3, 'oracle_ok': True, 'oracle': ''}
+== n4 dense 1000070054017 -
+step 15 make_explicit  x3 upper -> 0.0078125 | exact bound of row 1 0.0078125 | outward move 0 | rule allows 3.469e-18 (error bound 1.11e-31 / |a| 512) | cap 1e-7: ok | inside the rule: yes
+step 15 make_explicit  x3 lower -> 0.00065104166546296012 | exact bound of row 2 0.00065104166666666663 | outward move 1.204e-12 | rule allows 1.204e-12 (error bound 1.81e-12 / |a| 1.5) | cap 1e-7: ok | inside the rule: NO
+{'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 5, 'oracle_ok': True, 'oracle': ''}
+== m4 open_ends 1000294564032 --columns
+step 15 make_explicit  x2 upper -> -1.3333333313611804 | exact bound of row 0 -1.3333333333333333 | outward move 1.972e-09 | rule allows 1.972e-09 (error bound 2.89e-12 / |a| 0.00146) | cap 1e-7: ok | inside the rule: NO
+step 15 make_explicit  x2 lower -> -18 | exact bound of row 1 -18 | outward move 0 | rule allows 7.994e-15 (error bound 7.22e-28 / |a| 0.000488) | cap 1e-7: ok | inside the rule: yes
+step 23 dual_fixing    x2 lower -> -1.3333333313611804 | exact bound of row 1 -18 | outward move -16.67 | rule allows 7.994e-15 (error bound 2.17e-34 / |a| 0.000488) | cap 1e-7: ok | inside the rule: yes
+{'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 5, 'oracle_ok': True, 'oracle': ''}
+== m6 bounded_continuous 1000427998608 --singletons
+step 12 make_explicit  x2 upper -> 40 | exact bound of row 1 40 | outward move 0 | rule allows 1.776e-14 (error bound 3.03e-28 / |a| 128) | cap 1e-7: ok | inside the rule: yes
+step 12 make_explicit  x5 lower -> -8 | exact bound of row 0 -8 | outward move 0 | rule allows 3.553e-15 (error bound 1.01e-28 / |a| 1.02e+03) | cap 1e-7: ok | inside the rule: yes
+step 14 propagation    x2 lower -> -10.666666672583128 | exact bound of row 2 -10.666666666666666 | outward move 5.916e-09 | rule allows 5.916e-09 (error bound 2.17e-12 / |a| 0.000366) | cap 1e-7: ok | inside the rule: yes
+step 24 propagation    x5 upper -> -4 | exact bound of row 4 -4 | outward move 0 | rule allows 1.776e-15 (error bound 6.93e-33 / |a| 0.0234) | cap 1e-7: ok | inside the rule: yes
+step 57 dual_fixing    x5 lower -> -4 | exact bound of row 0 -8 | outward move -4 | rule allows 3.553e-15 (error bound 3.03e-28 / |a| 1.02e+03) | cap 1e-7: ok | inside the rule: yes
+step 72 dual_fixing    x2 upper -> -10.666666672583128 | exact bound of row 1 40 | outward move -50.67 | rule allows 1.776e-14 (error bound 2.27e-28 / |a| 128) | cap 1e-7: ok | inside the rule: yes
+{'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 7, 'oracle_ok': True, 'oracle': ''}
