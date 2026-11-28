@@ -1,5 +1,5 @@
 {
- "note": "Commit 8a13b16c6, all of it on node viking-cr-194 (container 60e1dd75aaed, 28 CPUs, Intel Xeon Platinum 8480CL, one H200, nvcc 12.9.86, g++ 14.4.0), load average 47 to 50 during the run. The checksums are the ones that mix every bit, so 'checksums_against_value_bits_test' compares all bits of two builds on the same inputs. The link-order check of this run still uses implied_tolerance, in which g++ fuses the product by a power of two; the check on integral_term is in commit 2d7960142.",
+ "note": "Commit 8a13b16c6, all of it on node viking-cr-194 (container 60e1dd75aaed, 28 CPUs, Intel Xeon Platinum 8480CL, one H200, nvcc 12.9.86, g++ 14.4.0), load average 47 to 50 during the run. The checksums are the ones that mix every bit, so 'checksums_against_value_bits_test' compares all bits of two builds on the same inputs. The link-order check inside this run (odr.jsonl, key 'odr') still uses implied_tolerance, in which g++ fuses the product by a power of two; the check on integral_term, run on the same node at commit 2d7960142, is odr_integral_term_2d7960142.jsonl: the other copy first gives other bits than the stored ones.",
  "info": [
   "commit 8a13b16c68e2a39b6ec41ac2c7bf1374eea4175e",
   "host 60e1dd75aaed, 28 CPUs,  Intel(R) Xeon(R) Platinum 8480CL",
