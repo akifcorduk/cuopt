@@ -43,6 +43,16 @@
 #include <cmath>
 #include <cstdint>
 
+// GPRS_STEPS_WRONG=<n> builds a wrong device step, to show that the comparison of step_bench
+// sees it (steps/wrong_steps.sh): 1 the tie rule of the reduction reversed (the larger source
+// row wins among equal values); 2 an integer candidate is not rounded before the reduction;
+// 3 the fold takes the bounds of a column the wrong way round; 4 every row of a changed column
+// goes on the propagation list, whatever its sides; 5 a singleton column is not looked for
+// after a deletion.
+#ifndef GPRS_STEPS_WRONG
+#define GPRS_STEPS_WRONG 0
+#endif
+
 namespace gprs {
 namespace dsteps {
 
@@ -406,7 +416,7 @@ GPRS_HD inline int prop_candidate(const state_view_t& s,
   if (integer) {
     double rounding = bound_rounding(b);
     b               = is_upper ? b + rounding : b - rounding;
-    if (p.round_first) {
+    if (p.round_first && GPRS_STEPS_WRONG != 2) {
       b = is_upper ? round_upper_integer(b, s.tol) : round_lower_integer(b, s.tol);
     }
   } else {
@@ -451,7 +461,8 @@ GPRS_HD inline void best_init(best_t& b)
 
 GPRS_HD inline void best_lower(best_t& b, double value, int32_t row)
 {
-  if (b.lo_row < 0 || value > b.lo || (value == b.lo && row < b.lo_row)) {
+  if (b.lo_row < 0 || value > b.lo ||
+      (value == b.lo && (GPRS_STEPS_WRONG == 1 ? row > b.lo_row : row < b.lo_row))) {
     b.lo     = value;
     b.lo_row = row;
   }
@@ -459,7 +470,8 @@ GPRS_HD inline void best_lower(best_t& b, double value, int32_t row)
 
 GPRS_HD inline void best_upper(best_t& b, double value, int32_t row)
 {
-  if (b.up_row < 0 || value < b.up || (value == b.up && row < b.up_row)) {
+  if (b.up_row < 0 || value < b.up ||
+      (value == b.up && (GPRS_STEPS_WRONG == 1 ? row > b.up_row : row < b.up_row))) {
     b.up     = value;
     b.up_row = row;
   }
@@ -667,10 +679,12 @@ GPRS_HD inline void walk_changed_column(const state_view_t& s,
     uint32_t mask = dirty_bit;
     if (flags & ch_lower) {
       bool propagates = a > 0 ? s.row_upper[row] < inf : s.row_lower[row] > -inf;
+      propagates      = propagates || GPRS_STEPS_WRONG == 4;
       mask |= propagates ? (uint32_t)row_event::activity : (uint32_t)row_event::activity_unread;
     }
     if (flags & ch_upper) {
       bool propagates = a > 0 ? s.row_lower[row] > -inf : s.row_upper[row] < inf;
+      propagates      = propagates || GPRS_STEPS_WRONG == 4;
       mask |= propagates ? (uint32_t)row_event::activity : (uint32_t)row_event::activity_unread;
     }
     if (flags & ch_fixed) {
@@ -1061,7 +1075,11 @@ GPRS_HD inline void fold_into(
   dd_t lane_max{acc.hi[1], acc.lo[1]};
   min_side.max_term = acc.max_term[0];
   max_side.max_term = acc.max_term[1];
-  bits::fold_entry(min_side, lane_min, max_side, lane_max, a, lower, upper, position, tol);
+  if (GPRS_STEPS_WRONG == 3) {
+    bits::fold_entry(min_side, lane_min, max_side, lane_max, a, upper, lower, position, tol);
+  } else {
+    bits::fold_entry(min_side, lane_min, max_side, lane_max, a, lower, upper, position, tol);
+  }
   acc.hi[0]       = lane_min.hi;
   acc.lo[0]       = lane_min.lo;
   acc.hi[1]       = lane_max.hi;
@@ -1484,6 +1502,7 @@ struct rows_event_f {
     for (int32_t k = 0; k < used; ++k) {
       int32_t col = s.csr.index[begin + k];
       if (col == dead_index || s.col_status[col] != 0 || s.csc.size[col] != 1) { continue; }
+      if (GPRS_STEPS_WRONG == 5) { continue; }
       if (atomic_exch(&s.col_evt[col], claim) == claim) { continue; }
       int64_t col_begin = s.csc.start[col];
       int32_t col_used  = s.csc.used[col];
@@ -1528,7 +1547,8 @@ struct rows_col_f {
   // The larger lower and the smaller upper value; of equal values the one of the smaller row.
   GPRS_HD static void merge(acc_t& a, const acc_t& b)
   {
-    if (b.lo > a.lo || (b.lo == a.lo && b.lo_row < a.lo_row)) {
+    if (b.lo > a.lo ||
+        (b.lo == a.lo && (GPRS_STEPS_WRONG == 1 ? b.lo_row > a.lo_row : b.lo_row < a.lo_row))) {
       a.lo     = b.lo;
       a.lo_row = b.lo_row;
     }

@@ -421,31 +421,16 @@ void compare_candidates(
 {
   if (!h.use_file) { return; }
   const step_dump::file_t& f = *h.file;
-  struct cand_t {
-    int32_t row;
-    int32_t side;
-    int32_t k;
-    int64_t at;
-  };
-  std::vector<cand_t> found;
+  // The first candidate slot of every listed row: the rows of the list in the order of the
+  // scheduling list, two slots per used slot.
   uint32_t invalid = 2u * (uint32_t)before.ncols;
-  int64_t base     = 0;
+  std::vector<int64_t> base(before.nrows, -1);
+  int64_t next = 0;
   for (int32_t row : before.sched_rows) {
     if (!(before.row_mask[row] & p.list_bit)) { continue; }
-    int32_t used = before.csr_used[row];
-    for (int32_t k = 0; k < used; ++k) {
-      for (int side = 0; side < 2; ++side) {
-        int64_t at = base + 2 * (int64_t)k + side;
-        if (d.key[at] != invalid) { found.push_back({row, side, k, at}); }
-      }
-    }
-    base += 2 * (int64_t)used;
+    base[row] = next;
+    next += 2 * (int64_t)before.csr_used[row];
   }
-  std::sort(found.begin(), found.end(), [](const cand_t& x, const cand_t& y) {
-    if (x.row != y.row) { return x.row < y.row; }
-    if (x.side != y.side) { return x.side < y.side; }
-    return x.k < y.k;
-  });
   std::vector<int32_t> row      = f.get<int32_t>("find/cand/row");
   std::vector<int64_t> slot     = f.get<int64_t>("find/cand/slot");
   std::vector<int32_t> col      = f.get<int32_t>("find/cand/col");
@@ -453,22 +438,33 @@ void compare_candidates(
   std::vector<uint8_t> attempt  = f.get<uint8_t>("find/cand/attempt");
   std::vector<double> raw       = f.get<double>("find/cand/raw");
   std::vector<double> bound     = f.get<double>("find/cand/bound");
-  if (found.size() != row.size()) {
-    c.add("find/cand (number of candidates)", row.size(), 1);
-    return;
+  // The order of the file: ascending row, the upper side before the lower side, storage order.
+  size_t i          = 0;
+  int64_t bad_place = 0, bad_raw = 0, bad_bound = 0, extra = 0;
+  for (int32_t r = 0; r < before.nrows; ++r) {
+    if (base[r] < 0) { continue; }
+    int32_t used = before.csr_used[r];
+    for (int side = 0; side < 2; ++side) {
+      for (int32_t k = 0; k < used; ++k) {
+        int64_t at = base[r] + 2 * (int64_t)k + side;
+        if (d.key[at] == invalid) { continue; }
+        if (i >= row.size()) {
+          ++extra;
+          continue;
+        }
+        bad_place += r != row[i] || before.csr_start[r] + k != slot[i] ||
+                     (int32_t)(d.key[at] >> 1) != col[i] || (d.key[at] & 1) != is_upper[i] ||
+                     attempt[i] != 0 || d.src[at] != row[i];
+        bad_raw += !same_bits(d.raw[at], raw[i]);
+        bad_bound += !same_bits(d.val[at], bound[i]);
+        ++i;
+      }
+    }
   }
-  int64_t bad_place = 0, bad_raw = 0, bad_bound = 0;
-  for (size_t i = 0; i < found.size(); ++i) {
-    const cand_t& x = found[i];
-    bad_place += x.row != row[i] || before.csr_start[x.row] + x.k != slot[i] ||
-                 (int32_t)(d.key[x.at] >> 1) != col[i] || (d.key[x.at] & 1) != is_upper[i] ||
-                 attempt[i] != 0 || d.src[x.at] != row[i];
-    bad_raw += !same_bits(d.raw[x.at], raw[i]);
-    bad_bound += !same_bits(d.val[x.at], bound[i]);
-  }
-  c.add("find/cand/row, slot, col, is_upper", found.size(), bad_place);
-  c.add("find/cand/raw", found.size(), bad_raw);
-  c.add("find/cand/bound", found.size(), bad_bound);
+  c.add("find/cand (number of candidates)", row.size(), extra + (int64_t)(row.size() - i));
+  c.add("find/cand/row, slot, col, is_upper", row.size(), bad_place);
+  c.add("find/cand/raw", row.size(), bad_raw);
+  c.add("find/cand/bound", row.size(), bad_bound);
 }
 
 // The activities after the fold: a marked row against the host's fold of the row on the state
