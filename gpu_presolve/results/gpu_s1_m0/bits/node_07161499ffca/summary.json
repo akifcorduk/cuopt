@@ -1,4 +1,5 @@
 {
+ "note": "Commit 07161499f, node ipp2-0047 (container 94f8d6209d22, 48 CPUs, AMD EPYC 7413, one H200). First complete run: 31 cases. Three parts of it are replaced by later runs. (1) The case prim_minmax_zeros chose its zeros by the sign bit; in the two cuOpt builds the host then gave the device's answers, and the host object has one call of fmax and one of fmin fewer there: g++ -O3 had folded the case, so those figures are not the library's. (2) The link-order check used dd_add_product, whose product g++ does not fuse. (3) The contraction check called nvcc without -forward-unknown-to-host-compiler.",
  "info": [
   "commit 07161499ffcad888bdff7af2551884bca3552c36",
   "host 94f8d6209d22, 48 CPUs,  AMD EPYC 7413 24-Core Processor",
