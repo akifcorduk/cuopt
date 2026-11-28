@@ -1,0 +1,3 @@
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts
+240 instances compared, 0 differ, 0 differences

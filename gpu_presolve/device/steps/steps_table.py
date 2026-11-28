@@ -721,6 +721,148 @@ def table_h6(steps):
     print()
 
 
+def solve(matrix, rhs):
+    """Solution of a small linear system by elimination; None when it is singular."""
+    n = len(rhs)
+    a = [row[:] + [rhs[i]] for i, row in enumerate(matrix)]
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda r: abs(a[r][col]))
+        if abs(a[pivot][col]) < 1e-300:
+            return None
+        a[col], a[pivot] = a[pivot], a[col]
+        for r in range(n):
+            if r != col:
+                factor = a[r][col] / a[col][col]
+                for k in range(col, n + 1):
+                    a[r][k] -= factor * a[col][k]
+    return [a[i][n] / a[i][i] for i in range(n)]
+
+
+def relative_fit(rows):
+    """Least squares in relative terms of t = sum c_k * x_k over rows of (xs, t)."""
+    n = len(rows[0][0])
+    matrix = [[0.0] * n for _ in range(n)]
+    rhs = [0.0] * n
+    for xs, t in rows:
+        w = 1.0 / (t * t)
+        for i in range(n):
+            rhs[i] += w * xs[i] * t
+            for k in range(n):
+                matrix[i][k] += w * xs[i] * xs[k]
+    return solve(matrix, rhs)
+
+
+def table_form_rule(steps):
+    """Cost lines of the three propagation forms in integers of the step, and the rule they give."""
+    print(
+        "F2. Propagation forms as lines in integers that the driver knows before the step"
+    )
+    print(
+        "    sweep: t = a + c1 * (rows + columns + nonzeros of the model) + c2 * listed entries"
+    )
+    print(
+        "    cols:  t = a + c1 * (rows + columns of the model) + c2 * listed + c3 * touched entries"
+    )
+    print(
+        "    rows:  t = a + c1 * (rows + columns of the model) + c2 * listed entries"
+    )
+    print(
+        "    (least squares of the relative error over the steps; listed: entries of the listed rows;"
+    )
+    print("    touched: slots of the columns that the listed rows reach)")
+    data = []
+    for d in steps:
+        dev = d["dev"]
+        if d["family"] != "prop" or not all(
+            f in dev and dev[f].get("seconds") for f in PROP_FORMS
+        ):
+            continue
+        t = {f: step_seconds(dev[f])[0] for f in PROP_FORMS}
+        lines = d["nrows"] + d["ncols"]
+        listed = d["listed_entries"]
+        touched = dev["prop_cols"]["status"]["touched_entries"]
+        data.append((d, t, lines, lines + d["slots"], listed, touched))
+    if len(data) < 8:
+        print("    too few steps")
+        print()
+        return
+    fits = {
+        "prop_sweep": relative_fit(
+            [((1.0, x[3], x[4]), x[1]["prop_sweep"]) for x in data]
+        ),
+        "prop_cols": relative_fit(
+            [((1.0, x[2], x[4], x[5]), x[1]["prop_cols"]) for x in data]
+        ),
+        "prop_rows": relative_fit(
+            [((1.0, x[2], x[4]), x[1]["prop_rows"]) for x in data]
+        ),
+    }
+    for form, c in fits.items():
+        if c is None:
+            print("    %-11s no fit" % form)
+            continue
+        text = "a = %.1f us" % (1e6 * c[0]) + "".join(
+            ", c%d = %.4f ns" % (k, 1e9 * c[k]) for k in range(1, len(c))
+        )
+        errors = []
+        for x in data:
+            xs = {
+                "prop_sweep": (1.0, x[3], x[4]),
+                "prop_cols": (1.0, x[2], x[4], x[5]),
+                "prop_rows": (1.0, x[2], x[4]),
+            }[form]
+            model = sum(ck * xk for ck, xk in zip(c, xs))
+            errors.append(abs(model / x[1][form] - 1))
+        errors.sort()
+        print(
+            "    %-11s %s; error of the line: median %.0f%%, nine tenths of the steps within %.0f%% (%d steps)"
+            % (
+                form,
+                text,
+                100 * med(errors),
+                100 * errors[int(0.9 * (len(errors) - 1))],
+                len(errors),
+            )
+        )
+    if all(fits.values()):
+        right = loss = best = 0.0
+        count = 0
+        for x in data:
+            model = {
+                "prop_sweep": sum(
+                    c * v
+                    for c, v in zip(fits["prop_sweep"], (1.0, x[3], x[4]))
+                ),
+                "prop_cols": sum(
+                    c * v
+                    for c, v in zip(fits["prop_cols"], (1.0, x[2], x[4], x[5]))
+                ),
+                "prop_rows": sum(
+                    c * v for c, v in zip(fits["prop_rows"], (1.0, x[2], x[4]))
+                ),
+            }
+            pick = min(model, key=model.get)
+            fastest = min(x[1], key=x[1].get)
+            count += pick == fastest
+            right += x[1][pick]
+            best += x[1][fastest]
+            loss = max(loss, x[1][pick] / x[1][fastest])
+        always = {f: sum(x[1][f] for x in data) for f in PROP_FORMS}
+        print(
+            "    the form with the smallest line is the fastest form on %d of %d steps; summed seconds of the"
+            % (count, len(data))
+        )
+        print(
+            "    steps: fastest form each %.6f, form of the rule %.6f (largest loss on one step %.2f times),"
+            % (best, right, loss)
+        )
+        print(
+            "    always sweep %.6f, always cols %.6f, always rows %.6f"
+            % (always["prop_sweep"], always["prop_cols"], always["prop_rows"])
+        )
+    print()
+
+
 def table_parts(steps):
     """Parts of a step, mean of the profile repetitions, median over steps, by class."""
     print(
@@ -993,6 +1135,7 @@ def main():
     table_rows_per_row(steps, 10000)
     table_break_even(steps)
     table_h6(steps)
+    table_form_rule(steps)
     table_parts(steps)
     table_fold(steps)
     table_handover(steps)

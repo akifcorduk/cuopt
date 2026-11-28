@@ -1,0 +1,6 @@
+variant 0: 0 of 29 files with a difference;
+variant 1: 18 of 29 files with a difference; 30 reduce/upper_row;27 reduce/lower_row;16 reduce/lower;15 implied_lower_row;
+variant 2: 14 of 29 files with a difference; 39 reduce/upper;21 reduce/upper_row;21 reduce/lower;14 find/cand/bound;
+variant 3: 13 of 29 files with a difference; 34 fold: activities of the marked rows (hi, lo, largest term, count, rank, terms);8 DIFFERENT: 3 differences;5 DIFFERENT: 2 differences;
+variant 4: 7 of 29 files with a difference; 18 row list masks (live rows);16 status/next row list sizes (against the host);4 DIFFERENT: 6 differences;2 DIFFERENT: 4 differences;
+variant 5: 3 of 29 files with a difference; 6 row_singletons;6 row list masks (live rows);4 status/next row list sizes (against the host);2 DIFFERENT: 6 differences;
