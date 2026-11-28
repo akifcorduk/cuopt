@@ -288,7 +288,18 @@ constexpr double check_max_assignments = 16384.;
 //   feasible for the reduced model, and its objective value there is the same when the result
 //   has no dual finding (result_t::dual_findings) and not above otherwise; a result of
 //   primal-only mode has no dual finding.
-// Objective values are compared with a relative tolerance of 1e-9.
+// Objective values are compared with a relative tolerance of 1e-9, and with what the engine
+// and a double leave open on a model with a huge finite bound, where not every sum is exact:
+// - the objective value of a point is exact_objective, not the compensated sum of check_point,
+//   which loses 2.5e-9 next to two terms of 3e23 that cancel;
+// - an objective value of the reduced model is its offset plus the terms of its columns, and
+//   the offset is one double: offset_rounding of the reduced model is allowed either way (a
+//   column fixed at -3e19 with the cost 3 leaves -9e19 - 10 as -9e19);
+// - an optimal value, of the reduced model and of its postsolved optimal point, may lie below
+//   the base optimum by slack_in_objective of c.model: bound propagation moves a bound of a
+//   continuous column outward by the error bound of the activity it comes from (rules.hpp (b)),
+//   the row then counts as redundant, and dual fixing takes the column to that bound. Never
+//   above it: a reduction that loses the optimum is seen as before.
 // In addition to the above:
 // - the base model is classified by classify_widest(..., check_max_assignments) and the reduced
 //   model by into_class(..., check_max_assignments), so that an integer column with narrow
@@ -309,6 +320,25 @@ verdict_t check_presolve(const case_t& c, const options_t& options);
 
 // The checks of check_presolve on a result that is already there.
 verdict_t check_result(const case_t& c, const options_t& options, const result_t& result);
+
+// cost * x + objective_offset to within one unit in the last place, whatever the sizes of the
+// terms are: the products and their rounding errors are added without error. O(columns) on a
+// point of the generator's models.
+double exact_objective(const model_t& model, const std::vector<double>& x);
+
+// What the bounds that bound propagation gives the continuous columns of the model can lie
+// outward of the bounds that their rows imply, times the costs of those columns. A column with
+// the coefficient a in a row is allowed activity_error(4 (entries of the row + 1), largest
+// finite term |a * bound| of the row) / |a|, the outward move of a candidate (candidate_slack,
+// src/implied.hpp) for an activity that had every term updated four times, and at most
+// tol.activity_error_share * tol.feasibility, where the guard of the candidate drops it; the
+// largest over its rows counts. 1e-28 times the costs on a model of small integers, and
+// 1.1e-9 on one with a term of 3e19 next to a coefficient of 4e-4 and a cost of 0.4.
+double slack_in_objective(const model_t& model, const tolerances_t& tol);
+
+// Half a unit in the last place of the objective offset of the model: what the offset, one
+// double, can differ by from the sum it stands for.
+double offset_rounding(const model_t& model);
 
 }  // namespace oracle
 }  // namespace gprs

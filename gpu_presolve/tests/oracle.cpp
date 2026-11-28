@@ -949,10 +949,21 @@ const char* outcome_name(outcome_t outcome)
   }
 }
 
-bool close(double a, double b)
+bool close(double a, double b, double allowance)
 {
-  return std::fabs(a - b) <= 1e-9 * std::max({1., std::fabs(a), std::fabs(b)});
+  return std::fabs(a - b) <= 1e-9 * std::max({1., std::fabs(a), std::fabs(b)}) + allowance;
 }
+
+// The optimal value that a presolve result gives against the optimum of the base model: equal
+// within `allowance`, or below it by no more than `slack` on top.
+bool optimum_kept(double value, double optimum, double allowance, double slack)
+{
+  if (close(value, optimum, allowance)) { return true; }
+  return value < optimum && (value + slack >= optimum || close(value + slack, optimum, allowance));
+}
+
+// Updates of an activity that slack_in_objective allows for per term of its row.
+constexpr double slack_updates_per_term = 4.;
 
 verdict_t failure(const std::string& message) { return verdict_t{false, message}; }
 
@@ -989,6 +1000,70 @@ std::vector<int64_t> sample(int64_t n)
 }
 
 }  // namespace
+
+double exact_objective(const model_t& model, const std::vector<double>& x)
+{
+  gprs_assert((int32_t)x.size() == model.ncols);
+  // Shewchuk's expansion: the partials do not overlap and add up to the sum without error.
+  std::vector<double> partials;
+  auto add = [&partials](double value) {
+    size_t kept = 0;
+    for (double partial : partials) {
+      double error;
+      value = two_sum(value, partial, error);
+      if (error != 0.) { partials[kept++] = error; }
+    }
+    partials.resize(kept);
+    partials.push_back(value);
+  };
+  add(model.objective_offset);
+  for (int32_t j = 0; j < model.ncols; ++j) {
+    double error;
+    add(two_prod(model.cost[j], x[j], error));
+    add(error);
+  }
+  double sum = 0.;
+  for (size_t k = partials.size(); k-- > 0;) {
+    sum += partials[k];
+  }
+  return sum;
+}
+
+double slack_in_objective(const model_t& model, const tolerances_t& tol)
+{
+  std::vector<double> slack(model.ncols, 0.);
+  for (int32_t i = 0; i < model.nrows; ++i) {
+    double largest = 0.;
+    for (int64_t e = model.row_start[i]; e < model.row_start[i + 1]; ++e) {
+      int32_t j = model.col_index[e];
+      for (double bound : {model.col_lower[j], model.col_upper[j]}) {
+        if (std::isfinite(bound) && !is_infinite_term(model.value[e], bound, tol)) {
+          largest = std::max(largest, std::fabs(model.value[e] * bound));
+        }
+      }
+    }
+    double terms = model.row_start[i + 1] - model.row_start[i] + 1;
+    double error = activity_error((uint32_t)(slack_updates_per_term * terms), largest);
+    for (int64_t e = model.row_start[i]; e < model.row_start[i + 1]; ++e) {
+      int32_t j = model.col_index[e];
+      if (model.col_type[j] != 0) { continue; }
+      double moved =
+        std::min(tol.activity_error_share * tol.feasibility, error / std::fabs(model.value[e]));
+      slack[j] = std::max(slack[j], moved);
+    }
+  }
+  double sum = 0.;
+  for (int32_t j = 0; j < model.ncols; ++j) {
+    sum += std::fabs(model.cost[j]) * slack[j];
+  }
+  return sum;
+}
+
+double offset_rounding(const model_t& model)
+{
+  double size = std::fabs(model.objective_offset);
+  return 0.5 * (std::nextafter(size, inf) - size);
+}
 
 verdict_t check_result(const case_t& c, const options_t& options, const result_t& result)
 {
@@ -1044,20 +1119,24 @@ verdict_t check_result(const case_t& c, const options_t& options, const result_t
     ps.postsolve(x_reduced, x);
     if ((int32_t)x.size() != c.model.ncols) { return "the postsolved point has the wrong size"; }
     point_check_t check = check_point(c.model, x);
-    objective           = check.objective;
+    objective           = exact_objective(c.model, x);
     if (point_feasible(check, options.tol)) { return std::string(); }
     return "reduced point " + point_text(x_reduced) + " postsolves to " + point_text(x) +
            ", infeasible for the model: " + violation_text(check);
   };
 
+  // Every objective value of the reduced model holds the rounding of its offset, and an optimal
+  // value lies below the optimum by what the bounds of continuous columns were moved outward by.
+  double rounding = offset_rounding(reduced);
+  double slack    = slack_in_objective(c.model, options.tol);
   if (red.outcome == outcome_t::optimal) {
-    if (!close(red.objective, base.objective)) {
+    if (!optimum_kept(red.objective, base.objective, rounding, slack)) {
       return failure("the reduced optimum is " + number(red.objective) + ", the base optimum " +
                      number(base.objective));
     }
     std::string error = postsolved(red.x);
     if (!error.empty()) { return failure("optimal point: " + error); }
-    if (!close(objective, base.objective)) {
+    if (!optimum_kept(objective, base.objective, 0., slack)) {
       return failure("the postsolved optimal point " + point_text(x) + " has objective " +
                      number(objective) + ", the base optimum is " + number(base.objective));
     }
@@ -1105,16 +1184,16 @@ verdict_t check_result(const case_t& c, const options_t& options, const result_t
                      point_text(x_reduced) +
                      ", infeasible for the reduced model: " + violation_text(check));
     }
-    double original = model_check.objective;
-    if (close(check.objective, original)) { continue; }
+    double original = exact_objective(c.model, x_model);
+    double crushed  = exact_objective(reduced, x_reduced);
+    if (close(crushed, original, rounding)) { continue; }
     if (exact) {
       return failure("feasible point " + point_text(x_model) + " of the model has objective " +
-                     number(original) + ", its crushed point " + number(check.objective));
+                     number(original) + ", its crushed point " + number(crushed));
     }
-    if (check.objective > original) {
+    if (crushed > original) {
       return failure("feasible point " + point_text(x_model) + " of the model has objective " +
-                     number(original) + ", its crushed point the higher " +
-                     number(check.objective));
+                     number(original) + ", its crushed point the higher " + number(crushed));
     }
   }
   return verdict;
