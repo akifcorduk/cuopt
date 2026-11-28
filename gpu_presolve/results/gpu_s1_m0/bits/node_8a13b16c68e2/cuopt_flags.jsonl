@@ -1,0 +1,4 @@
+{"check": "cuopt_flags_compile", "label": "a CUDA source of cuOpt today", "added": "", "compiles": true, "warning_or_error_lines": 1, "error": ""}
+{"check": "cuopt_flags_compile", "label": "with the per-source option of the engine sources", "added": "-ffp-contract=off", "compiles": true, "warning_or_error_lines": 1, "error": ""}
+{"check": "cuopt_flags_compile", "label": "with the per-source option and --fmad=false", "added": "-ffp-contract=off --fmad=false", "compiles": true, "warning_or_error_lines": 1, "error": ""}
+{"check": "cuopt_flags_compile", "label": "the same for the architectures of a RAPIDS build", "added": "-ffp-contract=off --fmad=false --generate-code=arch=compute_75,code=[compute_75,sm_75] --generate-code=arch=compute_80,code=[compute_80,sm_80] --generate-code=arch=compute_90,code=[compute_90,sm_90]", "compiles": true, "warning_or_error_lines": 0, "error": ""}
