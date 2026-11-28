@@ -1,75 +1,52 @@
-Instrumented engine (compile flag GPRS_TRACE) on the 240 benchmark dumps, Mac, against the CSV files of the measurement step of the design round (/private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/gpu_s1_design/measure).
-Trace run level 2 against the stored node run of the project branch:
+Instrumented engine (compile flag GPRS_TRACE, trace build of build_host_local.sh at commit
+369727fc9) on the 240 benchmark dumps, Mac, tools/m0_trace_check.sh: trace level 1 (one pass)
+and level 2 (one pass), three jobs, other agents on the machine. Compared with the files of
+the measurement step of the design round (bench240_*.csv and bench240_tables.txt of its
+scratch directory). Seconds are of one loaded pass and are not a timing; every count is
+compared.
+
+Level 2 run against the stored node run of the project branch
+(results/bench240/s1c_m1sw/release_all):
 equal status 240, hash 240, sizes 240, every count 240, all of these 240 of 240
-bench240_calls.csv: 7385 rows, 89 columns (4 with seconds left out), 0 cells differ
-bench240_generations.csv: 6247 rows, 14 columns (1 with seconds left out), 0 cells differ
-bench240_instances.csv: 240 rows, 124 columns (18 with seconds left out), 480 cells differ {'five_plain_parts_share': 240, 'plain_extended_share': 240}
-bench240_parts.csv: 8400 rows, 10 columns (1 with seconds left out), 0 cells differ
 
---- this run
-TABLE 1 (all, 240 instances). Calls of each family: counts, and the share of the first call and of the first three calls.
+CSV files of this run against those of the measurement step, cell by cell:
+trace_bench240_calls.csv: 7385 rows, 89 columns (4 with seconds left out), 0 cells differ
+trace_bench240_generations.csv: 6247 rows, 14 columns (1 with seconds left out), 0 cells differ
+trace_bench240_parts.csv: 8400 rows, 10 columns (1 with seconds left out), 0 cells differ
+trace_bench240_instances.csv: 240 rows, 124 columns (20 with seconds left out), 0 cells differ
+
+19 tables in the file of the measurement step; 10 equal as text below the heading
+tables with a line that differs (they hold seconds or shares of seconds): TABLE 0 (19 of 22 lines), TABLE 1 (7 of 9 lines), TABLE 1b (35 of 41 lines), TABLE 2c (25 of 34 lines), TABLE 4a (40 of 46 lines), TABLE 4b (19 of 26 lines), TAB
+
+--- TABLE 1, this run
 family            inst   calls   med   max        items   findings          work   seconds | first call:  items   find   work   secs | first 3:   work   secs | median first-call work share
-row_rules          240    1252     3   342     19343168    3748242     196858371    1.0920 |              74.9%  73.0%  79.8%  76.8% |           92.3%  86.3% |  82.4%
-propagation        240    1205     2   342     15616135     665403     330819511    2.9860 |              79.9%  52.3%  74.0%  63.7% |           93.4%  91.4% |  85.1%
-tightening         240    1103     2   341     15643869    1469986     581960422    1.0525 |              78.9%  65.4%  78.4%  78.5% |           95.7%  95.3% |  92.0%
-doubleton          240     439     1    12     12440058     485837     110210196    0.4761 |              94.4%  93.4%  94.0%  93.6% |           99.7%  99.1% | 100.0%
-parallel_rows      240     471     2    12     12868972     359965     592354408    1.3760 |              93.7%  90.4%  91.5%  85.7% |           99.3%  98.7% |  99.7%
-dual_fixing        240    1100     2   343     12555561     433143     102157469    0.1012 |              85.3%  84.0%  84.8%  54.7% |           97.9%  71.7% |  97.1%
-singleton_cols     240     457     2    12     14109196      52435     126751280    0.2219 |              80.9%  99.8%  82.4%  85.8% |           96.6%  97.9% |  99.8%
-
---- measurement step
-TABLE 1 (all, 240 instances). Calls of each family: counts, and the share of the first call and of the first three calls.
+row_rules           30     112     3    16     11376349    2238570     130391554    0.8736 |              74.8%  66.8%  81.8%  79.5% |           93.4%  86.9% |  88.1%
+propagation         30     106     2    16      8601641     112260     211120791    2.0747 |              88.6%  52.9%  75.4%  65.0% |           98.0%  96.7% |  76.9%
+tightening          30      94     2    16      9303620     549019     386957402    0.7099 |              80.1%  96.1%  79.8%  82.3% |           98.1%  98.5% |  85.7%
+--- TABLE 1, measurement step
 family            inst   calls   med   max        items   findings          work   seconds | first call:  items   find   work   secs | first 3:   work   secs | median first-call work share
-row_rules          240    1252     3   342     19343168    3748242     196858371    0.7421 |              74.9%  73.0%  79.8%  76.6% |           92.3%  86.8% |  82.4%
-propagation        240    1205     2   342     15616135     665403     330819511    1.8354 |              79.9%  52.3%  74.0%  63.9% |           93.4%  89.8% |  85.1%
-tightening         240    1103     2   341     15643869    1469986     581960422    0.7095 |              78.9%  65.4%  78.4%  78.4% |           95.7%  95.2% |  92.0%
-doubleton          240     439     1    12     12440058     485837     110210196    0.3172 |              94.4%  93.4%  94.0%  94.5% |           99.7%  99.3% | 100.0%
-parallel_rows      240     471     2    12     12868972     359965     592354408    0.9211 |              93.7%  90.4%  91.5%  84.8% |           99.3%  98.4% |  99.7%
-dual_fixing        240    1100     2   343     12555561     433143     102157469    0.0674 |              85.3%  84.0%  84.8%  53.3% |           97.9%  71.6% |  97.1%
-singleton_cols     240     457     2    12     14109196      52435     126751280    0.1357 |              80.9%  99.8%  82.4%  84.4% |           96.6%  97.2% |  99.8%
+row_rules           30     112     3    16     11376349    2238570     130391554    0.5193 |              74.8%  66.8%  81.8%  78.5% |           93.4%  85.9% |  88.1%
+propagation         30     106     2    16      8601641     112260     211120791    1.1644 |              88.6%  52.9%  75.4%  64.7% |           98.0%  97.0% |  76.9%
+tightening          30      94     2    16      9303620     549019     386957402    0.4507 |              80.1%  96.1%  79.8%  81.7% |           98.1%  98.2% |  85.7%
 
-
---- this run
-TABLE 2a (all, 240 instances). Width of the calls that made a finding, summed over the calls of the family. Share of the units that are at chain level 1, and that the greedy pass puts into the first batch, the first 3 and the first 10 batches under each sharing rule (order-keeping: a unit is never placed before a unit whose write it read). Last three columns: first batch when the order is not kept.
+--- TABLE 2a, this run
 family           calls     units   findings | level 1   units    find | merge:  batch1  first3 first10 | reservation:  batch1  first3 first10 | strict:  batch1  first3 first10 | order not kept, batch 1:   merge  reserv  strict
-row_rules          761   2321794    3748242 |          62.7%   53.5% |         62.5%   88.4%   96.7% |               30.5%   44.4%   55.6% |          27.5%   32.4%   39.5% |                          71.2%   36.7%   31.8%
-propagation        292    290120     665403 |          37.9%   26.5% |         37.8%   49.7%   54.0% |               34.5%   49.4%   53.8% |          16.3%   28.3%   33.0% |                          62.8%   46.8%   27.6%
-tightening         156    680714    1469986 |          97.3%   98.7% |         97.3%  100.0%  100.0% |               23.2%   32.7%   35.8% |           8.5%   14.7%   19.4% |                          97.3%   23.2%    8.5%
-doubleton          151    280666     485837 |         100.0%  100.0% |         32.0%   56.0%   62.5% |               32.0%   56.0%   62.5% |          32.0%   56.0%   62.5% |                          32.0%   32.0%   32.0%
-parallel_rows      172    324037     359965 |         100.0%  100.0% |        100.0%  100.0%  100.0% |               43.5%   54.2%   66.3% |          43.5%   54.2%   66.3% |                         100.0%   43.5%   43.5%
-dual_fixing        457    433143     433143 |         100.0%  100.0% |        100.0%  100.0%  100.0% |              100.0%  100.0%  100.0% |         100.0%  100.0%  100.0% |                         100.0%  100.0%  100.0%
-singleton_cols      83     33920      52435 |          94.2%   96.3% |         94.2%   97.4%   99.3% |               92.3%   96.6%   99.0% |          92.3%   96.5%   99.0% |                          96.9%   95.1%   95.0%
-
---- measurement step
-TABLE 2a (all, 240 instances). Width of the calls that made a finding, summed over the calls of the family. Share of the units that are at chain level 1, and that the greedy pass puts into the first batch, the first 3 and the first 10 batches under each sharing rule (order-keeping: a unit is never placed before a unit whose write it read). Last three columns: first batch when the order is not kept.
+row_rules           58   1255082    2238570 |          65.3%   44.4% |         65.1%   84.4%   94.2% |               18.9%   33.3%   45.5% |          16.7%   19.6%   26.9% |                          77.4%   27.8%   22.8%
+propagation         18     62356     112260 |          97.2%   72.7% |         97.1%   99.6%   99.9% |               84.3%   99.6%   99.9% |          60.3%   75.9%   78.3% |                          97.4%   84.6%   60.4%
+tightening          17    274296     549019 |         100.0%  100.0% |        100.0%  100.0%  100.0% |                9.4%   11.2%   12.5% |           2.8%    4.4%    7.0% |                         100.0%    9.4%    2.8%
+--- TABLE 2a, measurement step
 family           calls     units   findings | level 1   units    find | merge:  batch1  first3 first10 | reservation:  batch1  first3 first10 | strict:  batch1  first3 first10 | order not kept, batch 1:   merge  reserv  strict
-row_rules          761   2321794    3748242 |          62.7%   53.5% |         62.5%   88.4%   96.7% |               30.5%   44.4%   55.6% |          27.5%   32.4%   39.5% |                          71.2%   36.7%   31.8%
-propagation        292    290120     665403 |          37.9%   26.5% |         37.8%   49.7%   54.0% |               34.5%   49.4%   53.8% |          16.3%   28.3%   33.0% |                          62.8%   46.8%   27.6%
-tightening         156    680714    1469986 |          97.3%   98.7% |         97.3%  100.0%  100.0% |               23.2%   32.7%   35.8% |           8.5%   14.7%   19.4% |                          97.3%   23.2%    8.5%
-doubleton          151    280666     485837 |         100.0%  100.0% |         32.0%   56.0%   62.5% |               32.0%   56.0%   62.5% |          32.0%   56.0%   62.5% |                          32.0%   32.0%   32.0%
-parallel_rows      172    324037     359965 |         100.0%  100.0% |        100.0%  100.0%  100.0% |               43.5%   54.2%   66.3% |          43.5%   54.2%   66.3% |                         100.0%   43.5%   43.5%
-dual_fixing        457    433143     433143 |         100.0%  100.0% |        100.0%  100.0%  100.0% |              100.0%  100.0%  100.0% |         100.0%  100.0%  100.0% |                         100.0%  100.0%  100.0%
-singleton_cols      83     33920      52435 |          94.2%   96.3% |         94.2%   97.4%   99.3% |               92.3%   96.6%   99.0% |          92.3%   96.5%   99.0% |                          96.9%   95.1%   95.0%
+row_rules           58   1255082    2238570 |          65.3%   44.4% |         65.1%   84.4%   94.2% |               18.9%   33.3%   45.5% |          16.7%   19.6%   26.9% |                          77.4%   27.8%   22.8%
+propagation         18     62356     112260 |          97.2%   72.7% |         97.1%   99.6%   99.9% |               84.3%   99.6%   99.9% |          60.3%   75.9%   78.3% |                          97.4%   84.6%   60.4%
+tightening          17    274296     549019 |         100.0%  100.0% |        100.0%  100.0%  100.0% |                9.4%   11.2%   12.5% |           2.8%    4.4%    7.0% |                         100.0%    9.4%    2.8%
 
-
---- this run
-TABLE 3b (all 240). Units by chain level, summed over the calls of the family: level 1 needs nothing of the same call, level k read what a unit of level k-1 wrote.
+--- TABLE 3b, this run
 family               units        1        2        3        4        5        6        7       8+
 row_rules          2321794    62.7%    22.5%     5.5%     2.0%     1.0%     0.9%     0.8%     4.5%
 propagation         290120    37.9%    11.0%     1.1%     0.8%     0.8%     0.7%     0.6%    47.1%
-tightening          680714    97.3%     2.7%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
-doubleton           280666   100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
-parallel_rows       324037   100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
-dual_fixing         433143   100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
 singleton_cols       33920    94.2%     1.5%     1.6%     0.6%     0.4%     0.3%     0.2%     1.1%
-
---- measurement step
-TABLE 3b (all 240). Units by chain level, summed over the calls of the family: level 1 needs nothing of the same call, level k read what a unit of level k-1 wrote.
+--- TABLE 3b, measurement step
 family               units        1        2        3        4        5        6        7       8+
 row_rules          2321794    62.7%    22.5%     5.5%     2.0%     1.0%     0.9%     0.8%     4.5%
 propagation         290120    37.9%    11.0%     1.1%     0.8%     0.8%     0.7%     0.6%    47.1%
-tightening          680714    97.3%     2.7%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
-doubleton           280666   100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
-parallel_rows       324037   100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
-dual_fixing         433143   100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
 singleton_cols       33920    94.2%     1.5%     1.6%     0.6%     0.4%     0.3%     0.2%     1.1%

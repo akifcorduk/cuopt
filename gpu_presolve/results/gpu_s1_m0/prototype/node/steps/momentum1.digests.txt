@@ -1,0 +1,8 @@
+16d637c72208252a 178 momentum1.prop.c0.s0.step
+aa6884eafebbbd56 178 momentum1.prop.c0.s4.step
+6479906fe4f78889 178 momentum1.prop.c1.s0.step
+be186ce665021006 178 momentum1.prop.c5.s0.step
+a1871a9dc7b8d356 174 momentum1.rows.c0.s0.step
+bef04bd11573c435 174 momentum1.rows.c1.s0.step
+51ecf64196a0796b 174 momentum1.rows.c1.s1.step
+8dcc47661adaed3f 174 momentum1.rows.c5.s0.step

@@ -1,0 +1,168 @@
+== stored run results/stage1/host/s1c_m1sw/release_dev/summary.json against the position off
+base 31 instances, other 35, common 31
+equal status 31, hash 31, sizes 31, every count 31, all of these 31 of 31
+rows: sum 2682465 -> 2682465, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+cols: sum 3767566 -> 3767566, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+nnz: sum 26206278 -> 26206278, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+driver rounds: 100 -> 100
+  row_rules: calls 456 -> 456 work 50374351 -> 50374351 (1.0000) findings 1034492 -> 1034492
+  propagation: calls 449 -> 449 work 85983906 -> 85983906 (1.0000) findings 1406062 -> 1406062
+  tightening: calls 432 -> 432 work 157564498 -> 157564498 (1.0000) findings 233896 -> 233896
+  doubleton: calls 57 -> 57 work 23872093 -> 23872093 (1.0000) findings 47920 -> 47920
+  parallel_rows: calls 64 -> 64 work 168364852 -> 168364852 (1.0000) findings 116613 -> 116613
+  dual_fixing: calls 432 -> 432 work 34054940 -> 34054940 (1.0000) findings 53832 -> 53832
+  simple_probing: calls 59 -> 59 work 0 -> 0 (1.0000) findings 0 -> 0
+  singleton_cols: calls 62 -> 62 work 49508980 -> 49508980 (1.0000) findings 42157 -> 42157
+  dual_cols: calls 62 -> 62 work 0 -> 0 (1.0000) findings 0 -> 0
+  parallel_cols: calls 62 -> 62 work 0 -> 0 (1.0000) findings 0 -> 0
+  all rule work 569723620 -> 569723620 (1.0000)
+== stored run results/stage1/host/s1c_m1sw/assert_status/summary.json against the position off
+base 4 instances, other 35, common 4
+equal status 4, hash 4, sizes 4, every count 4, all of these 4 of 4
+rows: sum 19679885 -> 19679885, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+cols: sum 220185 -> 220185, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+nnz: sum 66218561 -> 66218561, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+driver rounds: 9 -> 9
+  row_rules: calls 10 -> 10 work 157684868 -> 157684868 (1.0000) findings 14987 -> 14987
+  propagation: calls 10 -> 10 work 223853427 -> 223853427 (1.0000) findings 100 -> 100
+  tightening: calls 8 -> 8 work 412376070 -> 412376070 (1.0000) findings 9112 -> 9112
+  doubleton: calls 6 -> 6 work 158224096 -> 158224096 (1.0000) findings 28 -> 28
+  parallel_rows: calls 6 -> 6 work 513810921 -> 513810921 (1.0000) findings 28 -> 28
+  dual_fixing: calls 9 -> 9 work 1859400 -> 1859400 (1.0000) findings 4512 -> 4512
+  simple_probing: calls 4 -> 4 work 0 -> 0 (1.0000) findings 0 -> 0
+  singleton_cols: calls 5 -> 5 work 1905952 -> 1905952 (1.0000) findings 0 -> 0
+  dual_cols: calls 5 -> 5 work 0 -> 0 (1.0000) findings 0 -> 0
+  parallel_cols: calls 5 -> 5 work 0 -> 0 (1.0000) findings 0 -> 0
+  all rule work 1469714734 -> 1469714734 (1.0000)
+== off against 0 (the variable set to 0)
+base 35 instances, other 35, common 35
+equal status 35, hash 35, sizes 35, every count 35, all of these 35 of 35
+rows: sum 22362350 -> 22362350, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+cols: sum 3987751 -> 3987751, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+nnz: sum 92424839 -> 92424839, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+driver rounds: 109 -> 109
+  row_rules: calls 466 -> 466 work 208059219 -> 208059219 (1.0000) findings 1049479 -> 1049479
+  propagation: calls 459 -> 459 work 309837333 -> 309837333 (1.0000) findings 1406162 -> 1406162
+  tightening: calls 440 -> 440 work 569940568 -> 569940568 (1.0000) findings 243008 -> 243008
+  doubleton: calls 63 -> 63 work 182096189 -> 182096189 (1.0000) findings 47948 -> 47948
+  parallel_rows: calls 70 -> 70 work 682175773 -> 682175773 (1.0000) findings 116641 -> 116641
+  dual_fixing: calls 441 -> 441 work 35914340 -> 35914340 (1.0000) findings 58344 -> 58344
+  simple_probing: calls 63 -> 63 work 0 -> 0 (1.0000) findings 0 -> 0
+  singleton_cols: calls 67 -> 67 work 51414932 -> 51414932 (1.0000) findings 42157 -> 42157
+  dual_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  parallel_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  all rule work 2039438354 -> 2039438354 (1.0000)
+  kept_givers (other): 0 on 0 instances
+  crossings_cut (other): 0 on 0 instances
+== 0 against 7 (the batch rounds as the design round measured them)
+base 35 instances, other 35, common 35
+equal status 35, hash 33, sizes 35, every count 13, all of these 13 of 35
+rows: sum 22362350 -> 22362350, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+cols: sum 3987751 -> 3987751, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+nnz: sum 92424839 -> 92424839, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+  differs: satellites2-60-fs status reduced -> reduced, rows 15847 -> 15847, cols 34706 -> 34706, nnz 123135 -> 123135
+  differs: supportcase12 status reduced -> reduced, rows 27466 -> 27466, cols 138632 -> 138632, nnz 338051 -> 338051
+driver rounds: 109 -> 109
+  row_rules: calls 466 -> 466 work 208059219 -> 208172030 (1.0005) findings 1049479 -> 1049145
+  propagation: calls 459 -> 459 work 309837333 -> 309838015 (1.0000) findings 1406162 -> 1395036
+  tightening: calls 440 -> 440 work 569940568 -> 569940568 (1.0000) findings 243008 -> 243008
+  doubleton: calls 63 -> 63 work 182096189 -> 182096189 (1.0000) findings 47948 -> 47948
+  parallel_rows: calls 70 -> 70 work 682175773 -> 682175773 (1.0000) findings 116641 -> 116641
+  dual_fixing: calls 441 -> 440 work 35914340 -> 35914340 (1.0000) findings 58344 -> 58344
+  simple_probing: calls 63 -> 63 work 0 -> 0 (1.0000) findings 0 -> 0
+  singleton_cols: calls 67 -> 67 work 51414932 -> 51414968 (1.0000) findings 42157 -> 42157
+  dual_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  parallel_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  all rule work 2039438354 -> 2039551883 (1.0001)
+  prototype counters, row_rules: calls 466 -> 466 rounds 1192 -> 1208 max_rounds 24 -> 26 visits 25159976 -> 25174519 rounds_small 1090 -> 1100
+  prototype counters, propagation: calls 459 -> 459 rounds 717 -> 780 max_rounds 46 -> 105 visits 23486300 -> 23490247 rounds_small 639 -> 702
+  kept_givers (other): 0 on 0 instances
+  crossings_cut (other): 0 on 0 instances
+== 7 against 15 (AM-1)
+base 35 instances, other 35, common 35
+equal status 35, hash 35, sizes 35, every count 35, all of these 35 of 35
+rows: sum 22362350 -> 22362350, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+cols: sum 3987751 -> 3987751, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+nnz: sum 92424839 -> 92424839, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+driver rounds: 109 -> 109
+  row_rules: calls 466 -> 466 work 208172030 -> 208172030 (1.0000) findings 1049145 -> 1049145
+  propagation: calls 459 -> 459 work 309838015 -> 309838015 (1.0000) findings 1395036 -> 1395036
+  tightening: calls 440 -> 440 work 569940568 -> 569940568 (1.0000) findings 243008 -> 243008
+  doubleton: calls 63 -> 63 work 182096189 -> 182096189 (1.0000) findings 47948 -> 47948
+  parallel_rows: calls 70 -> 70 work 682175773 -> 682175773 (1.0000) findings 116641 -> 116641
+  dual_fixing: calls 440 -> 440 work 35914340 -> 35914340 (1.0000) findings 58344 -> 58344
+  simple_probing: calls 63 -> 63 work 0 -> 0 (1.0000) findings 0 -> 0
+  singleton_cols: calls 67 -> 67 work 51414968 -> 51414968 (1.0000) findings 42157 -> 42157
+  dual_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  parallel_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  all rule work 2039551883 -> 2039551883 (1.0000)
+  prototype counters, row_rules: calls 466 -> 466 rounds 1208 -> 1208 max_rounds 26 -> 26 visits 25174519 -> 25174519 rounds_small 1100 -> 1100
+  prototype counters, propagation: calls 459 -> 459 rounds 780 -> 780 max_rounds 105 -> 105 visits 23490247 -> 23490247 rounds_small 702 -> 702
+  kept_givers (other): 0 on 0 instances
+  crossings_cut (other): 0 on 0 instances
+== 7 against 23 (AM-2)
+base 35 instances, other 35, common 35
+equal status 35, hash 35, sizes 35, every count 35, all of these 35 of 35
+rows: sum 22362350 -> 22362350, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+cols: sum 3987751 -> 3987751, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+nnz: sum 92424839 -> 92424839, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+driver rounds: 109 -> 109
+  row_rules: calls 466 -> 466 work 208172030 -> 208172030 (1.0000) findings 1049145 -> 1049145
+  propagation: calls 459 -> 459 work 309838015 -> 309838015 (1.0000) findings 1395036 -> 1395036
+  tightening: calls 440 -> 440 work 569940568 -> 569940568 (1.0000) findings 243008 -> 243008
+  doubleton: calls 63 -> 63 work 182096189 -> 182096189 (1.0000) findings 47948 -> 47948
+  parallel_rows: calls 70 -> 70 work 682175773 -> 682175773 (1.0000) findings 116641 -> 116641
+  dual_fixing: calls 440 -> 440 work 35914340 -> 35914340 (1.0000) findings 58344 -> 58344
+  simple_probing: calls 63 -> 63 work 0 -> 0 (1.0000) findings 0 -> 0
+  singleton_cols: calls 67 -> 67 work 51414968 -> 51414968 (1.0000) findings 42157 -> 42157
+  dual_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  parallel_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  all rule work 2039551883 -> 2039551883 (1.0000)
+  prototype counters, row_rules: calls 466 -> 466 rounds 1208 -> 1208 max_rounds 26 -> 26 visits 25174519 -> 25174519 rounds_small 1100 -> 1100
+  prototype counters, propagation: calls 459 -> 459 rounds 780 -> 780 max_rounds 105 -> 105 visits 23490247 -> 23490247 rounds_small 702 -> 702
+  kept_givers (other): 0 on 0 instances
+  crossings_cut (other): 0 on 0 instances
+== 7 against 31 (AM-1 and AM-2)
+base 35 instances, other 35, common 35
+equal status 35, hash 35, sizes 35, every count 35, all of these 35 of 35
+rows: sum 22362350 -> 22362350, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+cols: sum 3987751 -> 3987751, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+nnz: sum 92424839 -> 92424839, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+driver rounds: 109 -> 109
+  row_rules: calls 466 -> 466 work 208172030 -> 208172030 (1.0000) findings 1049145 -> 1049145
+  propagation: calls 459 -> 459 work 309838015 -> 309838015 (1.0000) findings 1395036 -> 1395036
+  tightening: calls 440 -> 440 work 569940568 -> 569940568 (1.0000) findings 243008 -> 243008
+  doubleton: calls 63 -> 63 work 182096189 -> 182096189 (1.0000) findings 47948 -> 47948
+  parallel_rows: calls 70 -> 70 work 682175773 -> 682175773 (1.0000) findings 116641 -> 116641
+  dual_fixing: calls 440 -> 440 work 35914340 -> 35914340 (1.0000) findings 58344 -> 58344
+  simple_probing: calls 63 -> 63 work 0 -> 0 (1.0000) findings 0 -> 0
+  singleton_cols: calls 67 -> 67 work 51414968 -> 51414968 (1.0000) findings 42157 -> 42157
+  dual_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  parallel_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  all rule work 2039551883 -> 2039551883 (1.0000)
+  prototype counters, row_rules: calls 466 -> 466 rounds 1208 -> 1208 max_rounds 26 -> 26 visits 25174519 -> 25174519 rounds_small 1100 -> 1100
+  prototype counters, propagation: calls 459 -> 459 rounds 780 -> 780 max_rounds 105 -> 105 visits 23490247 -> 23490247 rounds_small 702 -> 702
+  kept_givers (other): 0 on 0 instances
+  crossings_cut (other): 0 on 0 instances
+== 7 against 39 (without the repair of the crossing rule)
+base 35 instances, other 35, common 35
+equal status 35, hash 35, sizes 35, every count 34, all of these 34 of 35
+rows: sum 22362350 -> 22362350, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+cols: sum 3987751 -> 3987751, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+nnz: sum 92424839 -> 92424839, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+driver rounds: 109 -> 109
+  row_rules: calls 466 -> 466 work 208172030 -> 208172030 (1.0000) findings 1049145 -> 1049145
+  propagation: calls 459 -> 459 work 309838015 -> 309838015 (1.0000) findings 1395036 -> 1395036
+  tightening: calls 440 -> 440 work 569940568 -> 569940568 (1.0000) findings 243008 -> 243008
+  doubleton: calls 63 -> 63 work 182096189 -> 182096189 (1.0000) findings 47948 -> 47948
+  parallel_rows: calls 70 -> 70 work 682175773 -> 682175773 (1.0000) findings 116641 -> 116641
+  dual_fixing: calls 440 -> 441 work 35914340 -> 35914340 (1.0000) findings 58344 -> 58344
+  simple_probing: calls 63 -> 63 work 0 -> 0 (1.0000) findings 0 -> 0
+  singleton_cols: calls 67 -> 67 work 51414968 -> 51414968 (1.0000) findings 42157 -> 42157
+  dual_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  parallel_cols: calls 67 -> 67 work 0 -> 0 (1.0000) findings 0 -> 0
+  all rule work 2039551883 -> 2039551883 (1.0000)
+  prototype counters, row_rules: calls 466 -> 466 rounds 1208 -> 1202 max_rounds 26 -> 25 visits 25174519 -> 25174519 rounds_small 1100 -> 1098
+  prototype counters, propagation: calls 459 -> 459 rounds 780 -> 780 max_rounds 105 -> 105 visits 23490247 -> 23490247 rounds_small 702 -> 702
+  kept_givers (other): 0 on 0 instances
+  crossings_cut (other): 0 on 0 instances

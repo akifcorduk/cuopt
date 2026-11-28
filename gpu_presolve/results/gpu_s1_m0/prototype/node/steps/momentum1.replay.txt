@@ -1,0 +1,24 @@
+momentum1.prop.c0.s0.step: momentum1, propagation, call 0 step 0, GPRS_BATCH 7, 42680 listed rows
+replay: 178 arrays compared with replay/momentum1.c0.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 3180.4 us, median 3187.7 us, largest 3326.2 us over 5 runs; work 393376, findings 138
+momentum1.prop.c0.s4.step: momentum1, propagation, call 0 step 4, GPRS_BATCH 7, 5984 listed rows
+replay: 178 arrays compared with replay/momentum1.c0.s4.replay.prop.c0.s0.step, 0 differ
+host step: smallest 468.9 us, median 498.2 us, largest 524.3 us over 5 runs; work 61882, findings 2
+momentum1.prop.c1.s0.step: momentum1, propagation, call 1 step 0, GPRS_BATCH 7, 1111 listed rows
+replay: 178 arrays compared with replay/momentum1.c1.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 281.8 us, median 294.4 us, largest 326.2 us over 5 runs; work 13088, findings 0
+momentum1.prop.c5.s0.step: momentum1, propagation, call 5 step 0, GPRS_BATCH 7, 109 listed rows
+replay: 178 arrays compared with replay/momentum1.c5.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 61.4 us, median 62.1 us, largest 76.8 us over 5 runs; work 1074, findings 0
+momentum1.rows.c0.s0.step: momentum1, row rules, call 0 step 0, GPRS_BATCH 7, 42680 listed rows
+replay: 174 arrays compared with replay/momentum1.c0.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 1045.8 us, median 1049.2 us, largest 1065.3 us over 5 runs; work 341462, findings 198
+momentum1.rows.c1.s0.step: momentum1, row rules, call 1 step 0, GPRS_BATCH 7, 9743 listed rows
+replay: 174 arrays compared with replay/momentum1.c1.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 619.9 us, median 638.2 us, largest 1056.5 us over 5 runs; work 81710, findings 8866
+momentum1.rows.c1.s1.step: momentum1, row rules, call 1 step 1, GPRS_BATCH 7, 1146 listed rows
+replay: 174 arrays compared with replay/momentum1.c1.s1.replay.rows.c0.s0.step, 0 differ
+host step: smallest 122.5 us, median 123.7 us, largest 143.0 us over 5 runs; work 6206, findings 38
+momentum1.rows.c5.s0.step: momentum1, row rules, call 5 step 0, GPRS_BATCH 7, 109 listed rows
+replay: 174 arrays compared with replay/momentum1.c5.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 34.7 us, median 37.4 us, largest 46.4 us over 5 runs; work 816, findings 0

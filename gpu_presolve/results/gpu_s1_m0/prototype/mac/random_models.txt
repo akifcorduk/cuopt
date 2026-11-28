@@ -1,0 +1,70 @@
+Random models of the campaign generator (tests/oracle.cpp, the profiles of tools/gprs_fuzz.cpp),
+Mac, release build of build_host_local.sh at commit 369727fc9. Every figure is measured.
+
+1. The library of the project branch (aa757b81f) against this branch with GPRS_BATCH unset,
+   tools/run_ident.sh: one line per model (status, hash of the reduced model, hash of the
+   record stack, every statistic), hashed in chunks of 1000 seeds per profile; seeds 1 to
+   5000, modes default, primal and off, models plain, with --singletons and with --columns.
+   random_default_plain: lines       60, differing 0, a: models 60000, b: models 60000
+   random_default_singletons: lines       60, differing 0, a: models 60000, b: models 60000
+   random_default_columns: lines       60, differing 0, a: models 60000, b: models 60000
+   random_primal_plain: lines       60, differing 0, a: models 60000, b: models 60000
+   random_primal_singletons: lines       60, differing 0, a: models 60000, b: models 60000
+   random_primal_columns: lines       60, differing 0, a: models 60000, b: models 60000
+   random_off_plain: lines       60, differing 0, a: models 60000, b: models 60000
+   random_off_singletons: lines       60, differing 0, a: models 60000, b: models 60000
+   random_off_columns: lines       60, differing 0, a: models 60000, b: models 60000
+
+2. The positions of GPRS_BATCH against each other, one result line per model
+   (gprs_ident --verbose, mode default), seeds 1 to 5000, 60,000 models plain and 60,000
+   with --columns.
+   plain, off against 0:    60000 models, 0 differ
+   plain, 0 against 7:    60000 models, 25019 differ
+   plain, 7 against 15:    60000 models, 5221 differ
+   plain, 7 against 23:    60000 models, 0 differ
+   plain, 7 against 31:    60000 models, 5221 differ
+   plain, 7 against 39:    60000 models, 6108 differ
+   plain, 15 against 31:    60000 models, 0 differ
+   columns, off against 0:    60000 models, 0 differ
+   columns, 0 against 7:    60000 models, 23263 differ
+   columns, 7 against 15:    60000 models, 2379 differ
+   columns, 7 against 23:    60000 models, 0 differ
+   columns, 7 against 31:    60000 models, 2379 differ
+   columns, 7 against 39:    60000 models, 3168 differ
+   columns, 15 against 31:    60000 models, 0 differ
+
+   By field (status pairs are base -> other):
+   plain, 0 against 7: 60000 models; status differs on 281 {('reduced', 'infeasible'): 167, ('reduced', 'reduced_to_empty'): 15, ('unbounded_or_infeasible', 'infeasible'): 78, ('reduced_to_empty', 'reduced'): 3, ('unchanged', 'reduced_to_empty'): 3, ('infeasible', 'unbounded_or_infeasible'): 3, ('unbounded_or_infeasible', 'reduced'): 1, ('infeasible', 'reduced'): 2, ('unchanged', 'infeasible'): 7, ('unchanged', 'unbounded_or_infeasible'): 1, ('unchanged', 'reduced'): 1}; reduced hash on 239; record stack on 10793; sizes on 219 (both reduced: 9 larger, 10 smaller)
+   plain, 7 against 15: 60000 models; status differs on 32 {('infeasible', 'unbounded_or_infeasible'): 32}; reduced hash on 0; record stack on 5221; sizes on 0 (both reduced: 0 larger, 0 smaller)
+   plain, 7 against 23: 60000 models; status differs on 0 {}; reduced hash on 0; record stack on 0; sizes on 0 (both reduced: 0 larger, 0 smaller)
+   plain, 7 against 39: 60000 models; status differs on 0 {}; reduced hash on 0; record stack on 0; sizes on 0 (both reduced: 0 larger, 0 smaller)
+   plain, 0 against 15: 60000 models; status differs on 279 {('reduced', 'infeasible'): 167, ('infeasible', 'unbounded_or_infeasible'): 18, ('reduced', 'reduced_to_empty'): 15, ('unbounded_or_infeasible', 'infeasible'): 61, ('reduced_to_empty', 'reduced'): 3, ('unchanged', 'reduced_to_empty'): 3, ('unbounded_or_infeasible', 'reduced'): 1, ('infeasible', 'reduced'): 2, ('unchanged', 'infeasible'): 7, ('unchanged', 'unbounded_or_infeasible'): 1, ('unchanged', 'reduced'): 1}; reduced hash on 239; record stack on 10444; sizes on 219 (both reduced: 9 larger, 10 smaller)
+   plain, 0 against 31: 60000 models; status differs on 279 {('reduced', 'infeasible'): 167, ('infeasible', 'unbounded_or_infeasible'): 18, ('reduced', 'reduced_to_empty'): 15, ('unbounded_or_infeasible', 'infeasible'): 61, ('reduced_to_empty', 'reduced'): 3, ('unchanged', 'reduced_to_empty'): 3, ('unbounded_or_infeasible', 'reduced'): 1, ('infeasible', 'reduced'): 2, ('unchanged', 'infeasible'): 7, ('unchanged', 'unbounded_or_infeasible'): 1, ('unchanged', 'reduced'): 1}; reduced hash on 239; record stack on 10444; sizes on 219 (both reduced: 9 larger, 10 smaller)
+   columns, 0 against 7: 60000 models; status differs on 223 {('reduced_to_empty', 'reduced'): 11, ('unbounded_or_infeasible', 'infeasible'): 87, ('reduced', 'infeasible'): 91, ('unchanged', 'infeasible'): 6, ('infeasible', 'unbounded_or_infeasible'): 4, ('reduced', 'reduced_to_empty'): 12, ('unbounded_or_infeasible', 'reduced'): 3, ('unchanged', 'reduced_to_empty'): 1, ('unchanged', 'unbounded_or_infeasible'): 1, ('unchanged', 'reduced'): 1, ('infeasible', 'reduced'): 6}; reduced hash on 221; record stack on 8115; sizes on 191 (both reduced: 23 larger, 37 smaller)
+   columns, 7 against 15: 60000 models; status differs on 12 {('infeasible', 'unbounded_or_infeasible'): 12}; reduced hash on 0; record stack on 2379; sizes on 0 (both reduced: 0 larger, 0 smaller)
+   columns, 7 against 23: 60000 models; status differs on 0 {}; reduced hash on 0; record stack on 0; sizes on 0 (both reduced: 0 larger, 0 smaller)
+   columns, 7 against 39: 60000 models; status differs on 0 {}; reduced hash on 0; record stack on 0; sizes on 0 (both reduced: 0 larger, 0 smaller)
+   columns, 0 against 15: 60000 models; status differs on 219 {('reduced_to_empty', 'reduced'): 11, ('unbounded_or_infeasible', 'infeasible'): 79, ('reduced', 'infeasible'): 91, ('unchanged', 'infeasible'): 6, ('infeasible', 'unbounded_or_infeasible'): 8, ('reduced', 'reduced_to_empty'): 12, ('unbounded_or_infeasible', 'reduced'): 3, ('unchanged', 'reduced_to_empty'): 1, ('unchanged', 'unbounded_or_infeasible'): 1, ('unchanged', 'reduced'): 1, ('infeasible', 'reduced'): 6}; reduced hash on 221; record stack on 8166; sizes on 191 (both reduced: 23 larger, 37 smaller)
+   columns, 0 against 31: 60000 models; status differs on 219 {('reduced_to_empty', 'reduced'): 11, ('unbounded_or_infeasible', 'infeasible'): 79, ('reduced', 'infeasible'): 91, ('unchanged', 'infeasible'): 6, ('infeasible', 'unbounded_or_infeasible'): 8, ('reduced', 'reduced_to_empty'): 12, ('unbounded_or_infeasible', 'reduced'): 3, ('unchanged', 'reduced_to_empty'): 1, ('unchanged', 'unbounded_or_infeasible'): 1, ('unchanged', 'reduced'): 1, ('infeasible', 'reduced'): 6}; reduced hash on 221; record stack on 8166; sizes on 191 (both reduced: 23 larger, 37 smaller)
+
+   Status pairs of the models whose line differs between 7 and 15 (AM-1):
+   plain 7 against 15 60000 models; 5221 differ: {('infeasible', 'infeasible'): 5189, ('infeasible', 'unbounded_or_infeasible'): 32}
+   columns 7 against 15 60000 models; 2379 differ: {('infeasible', 'infeasible'): 2367, ('infeasible', 'unbounded_or_infeasible'): 12}
+
+3. The exact oracle (tools/gprs_fuzz.cpp: oracle, second presolve, structure check) in
+   the positions of GPRS_BATCH, seeds 1 to 20000, 240,000 models plain and 240,000 with
+   --columns per position. First summary line of each run:
+   off plain: models 240000 mutated 0 reduced 109387 failures 0 reduced-outside-class 0 base-outside-class 0
+   off columns: models 240000 mutated 0 reduced 117015 failures 0 reduced-outside-class 0 base-outside-class 1
+   0 plain: models 240000 mutated 0 reduced 109387 failures 0 reduced-outside-class 0 base-outside-class 0
+   0 columns: models 240000 mutated 0 reduced 117015 failures 0 reduced-outside-class 0 base-outside-class 1
+   7 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0
+   7 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1
+   15 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0
+   15 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1
+   23 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0
+   23 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1
+   31 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0
+   31 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1
+   39 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0
+   39 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1

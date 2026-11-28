@@ -1,0 +1,79 @@
+Columns of the CSV files in this directory (prefix bench240_: the 240 MIPLIB benchmark dumps;
+prefix small17_: the 17 small local dumps). Engine: commit 04692babd plus instrumentation.patch.
+Counts are of the level 2 run (one run, deterministic); seconds are of the level 1 runs on this
+machine (Apple M3 Pro, release build, 2 jobs in parallel), the smallest of 5 repetitions per record.
+
+<prefix>calls.csv: one line per call of a family (also the three families without rules:
+simple_probing, dual_cols, parallel_cols).
+  instance, nnz (of the input model), size_class (a_lt5e4, b_5e4_5e5, c_5e5_1e6, d_ge1e6)
+  call: number of the call in the presolve, from 0; call_of_family: from 1
+  round: driver round (presolve.cpp, rounds()); cascade_pass: pass of the cascade inside the
+    round (row rules, propagation, tightening, dual fixing), 0 for the phases after the cascade
+  listed: rows or columns that the call took from its lists, dead ones included, over all takes
+  items: rows or columns examined (alive when their turn came). Doubleton: live rows of the
+    list examined before the budget stopped it. Parallel rows: live rows of the list.
+    Singleton columns: live columns and live rows served.
+  findings, records, work, stopped, limited: rule_result_t and the budget of the call
+  seconds: of the call (family.run only)
+  rows_removed, cols_removed, nnz_removed; rows_before, cols_before, nnz_before: live rows,
+    live columns and free nonzeros at the call and what it removed
+  generations: takes of the list inside the call (row rules, propagation, tightening; for the
+    singleton columns the passes over both lists); 0 for the families that take once
+  activity_updates: row activities updated by the bound changes and fixings of the call
+  extra0..extra7, seconds_part0..2, by family:
+    doubleton: extra0 doubleton equations collected (cycle rows included), extra1 rows that
+      closed a cycle, extra2 substituted columns (maps), extra3 roots with a map, extra4 largest
+      number of maps of one root, extra5 columns of the batch; seconds_part0 collecting,
+      part1 freeze (tree walk and composition), part2 row deletion and substitution
+    parallel_rows: extra0 rows taken from the singletons list, extra1 rows that got a new key,
+      extra2 1 when the keys of all rows were sorted, extra3 listed rows with a row in their
+      bucket, extra4 exact comparisons, extra5 work units at the end of the keying;
+      seconds_part0 keys, part1 sort or insertion and bucket links, part2 comparisons and
+      reductions
+    singleton_cols: extra0 row scans, extra1 live columns served, extra2 live rows served,
+      extra4..7 findings of free_singleton, zero_cost_singleton, forcing_column,
+      free_singleton_dual
+  units: visits of the call that changed the model (one row visit of the row rules, of
+    propagation, of tightening; one fixed column of dual fixing; one root with all its
+    substituted columns of the doubleton rule; one listed row with every row it was merged
+    with or subtracted from, of the parallel rows; one reduction of the singleton columns)
+  unit_findings: findings of the units (equal to findings)
+  footprint: cells registered by the units (reads and writes)
+  chain: largest chain level of a unit. Level = 1 + the largest level of an earlier unit of
+    the call that wrote a cell this unit read.
+  chain_level1_units, chain_level2_units, chain_level3_units, chain_level1_findings
+  <rule>_batches, <rule>_batch1_units, _first3_units, _first10_units, _first64_units,
+    _beyond64_units for rule = reservation, strict, merge: greedy pass in host order without
+    regard to the order (a unit takes the first batch that holds no unit it conflicts with);
+    <rule>_ordered_...: the same, and a unit comes after the batch of every earlier unit that
+    wrote a cell it read. Batches are counted up to 64; units that conflict with a unit of
+    each of the 64 are in _beyond64_units.
+    reservation: a write of a cell conflicts with every read and write of it by another unit
+      (cells: row; entries of a column; bounds and status of a column; cost of a column;
+      whether a column is a singleton column).
+    strict: two units conflict when both read or write anything of the same row or column.
+    merge: as reservation, but two writes of one cell conflict only when one is exclusive
+      (every change of a row, a cost, the removal of a column, an entry appended to a
+      column); lock counts, lengths, tombstones and tightened bounds merge.
+  max_units_on_one_line, that_line_is_column: largest number of units of the call on one row
+    or one column
+  <rule>_ordered_batch1_findings, strict_batch1_findings: findings of the units of batch 1
+  work_in_units, work_in_chain_level1_units: work units of the visits that are units
+  forest_depth_max, forest_depth_sum: tree edges between a substituted column and its root
+
+<prefix>generations.csv: one line per take of the list inside a call.
+  generation: from 0; listed: indices taken; live_rows_or_listed_cols and
+  live_nnz_or_listed_rows: live rows of the list and their live entries when it was taken
+  (singleton columns: columns listed and rows listed); visited; findings; work; seconds.
+
+<prefix>parts.csv: the parts outside the calls of the families, in the order they ran.
+  postsolve_init (a = nonzeros), state_build (a = nonzeros, b = rows, c = columns),
+  start_step (a = findings), compact_pass (compaction after a cascade pass), compact_phase,
+  rebuild (a = slots before, b = free nonzeros after), make_explicit (a = findings,
+  b = rows it listed), absorb_fixed_terms (a = entries of fixed columns), remove_empty_rows,
+  reduced_model (inside finish), finish, hash (a = nonzeros of the reduced model), total
+  (a = rounds, b = rebuilds, c = fixed_point).
+
+<prefix>instances.csv: one line per instance; per family the sums over its calls.
+<prefix>tables.txt, <prefix>extra_tables.txt: the tables. stored_runs_tables.txt: what the
+stored runs of the node say (240, the nine instances above 1e7 nonzeros, the 31 below).

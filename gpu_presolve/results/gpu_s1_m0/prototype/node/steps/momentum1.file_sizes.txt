@@ -1,0 +1,8 @@
+25.1 MB momentum1.prop.c0.s0.step
+22.0 MB momentum1.prop.c0.s4.step
+21.5 MB momentum1.prop.c1.s0.step
+18.3 MB momentum1.prop.c5.s0.step
+21.9 MB momentum1.rows.c0.s0.step
+21.4 MB momentum1.rows.c1.s0.step
+21.2 MB momentum1.rows.c1.s1.step
+18.3 MB momentum1.rows.c5.s0.step

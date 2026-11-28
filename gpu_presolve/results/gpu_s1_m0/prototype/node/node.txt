@@ -1,0 +1,5 @@
+commit 369727fc9bd79281e1014f8d2e4f764c4f2fa320
+host 94f8d6209d22, 48 CPUs,  AMD EPYC 7413 24-Core Processor
+compiler c++ (conda-forge gcc 14.4.0-7) 14.4.0; cmake version 4.4.4
+started 2026-11-28T18:58:19Z, load 4.21 3.72 3.31
+ended 2026-11-28T19:16:50Z, load 4.98 5.45 4.52

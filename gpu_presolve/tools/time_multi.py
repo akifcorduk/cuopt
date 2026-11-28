@@ -14,8 +14,9 @@ own seconds, so reading the dump is not part of them.
 Prints, per binary, the sum over the instances of the minimum over the
 passes of the total seconds and of the seconds of every part (outside the
 rules, and per rule family), each with its difference to the first binary
-in percent, then the work units of the families from the first pass, and
-the load average after every pass. Writes the minimum per instance to the
+in percent, then per binary the sum of the total seconds of each pass with
+the smallest and the largest (the spread), the work units of the families
+from the first pass, and the load average after every pass. Writes the minimum per instance to the
 table file: instance, total seconds per binary, seconds of the singleton
 columns per binary.
 
@@ -64,6 +65,7 @@ def main():
     dumps = sorted(glob.glob(directory + "/*.csr"))
     best = {name: {} for name, _ in binaries}
     work = {name: {} for name, _ in binaries}
+    pass_sums = {name: [0.0] * passes for name, _ in binaries}
     with tempfile.TemporaryDirectory() as tmp:
         path = tmp + "/report.json"
         for p in range(passes):
@@ -79,6 +81,7 @@ def main():
                     with open(path) as f:
                         report = json.load(f)
                     values = {"total": report["seconds"]}
+                    pass_sums[name][p] += report["seconds"]
                     values.update(report["seconds_outside_rules"])
                     for rule, stats in report["rules"].items():
                         values[rule] = stats["seconds"]
@@ -111,6 +114,16 @@ def main():
             change = 100 * (total / base - 1) if base > 0 else 0.0
             line += "%12.5f %+7.1f" % (total, change)
         print(line)
+    # The spread: the sum of the total seconds of each pass, not a minimum.
+    print("total seconds per pass, summed over the instances")
+    for name, _ in binaries:
+        sums = pass_sums[name]
+        print(
+            "%-16s" % name
+            + "".join("%12.5f" % s for s in sums)
+            + "   smallest %.5f, largest %.5f (+%.1f%%)"
+            % (min(sums), max(sums), 100 * (max(sums) / min(sums) - 1))
+        )
     print("work units")
     for key in FAMILIES:
         line = "%-16s" % key
