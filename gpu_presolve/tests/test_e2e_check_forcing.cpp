@@ -26,6 +26,8 @@
 #include "test_columns_support.hpp"
 
 #include <cmath>
+#include <string>
+#include <utility>
 #include <vector>
 
 using namespace gprs;
@@ -72,12 +74,12 @@ bool alias_after(const postsolve_t& ps, size_t position)
   return false;
 }
 
-// The point of the model that the stack gives for the reduced point with the given values of
-// the columns that are left, named by their original index; 0 for the others.
-std::vector<double> postsolved(const result_t& r,
-                               const std::vector<std::pair<int32_t, double>>& left)
+// The reduced point with the given values of the columns that are left, named by their
+// original index; 0 for the others.
+std::vector<double> reduced_point(const result_t& r,
+                                  const std::vector<std::pair<int32_t, double>>& left)
 {
-  std::vector<double> reduced(r.reduced.ncols, 0.), x;
+  std::vector<double> reduced(r.reduced.ncols, 0.);
   for (const auto& value : left) {
     bool found = false;
     for (int32_t k = 0; k < r.reduced.ncols; ++k) {
@@ -88,7 +90,15 @@ std::vector<double> postsolved(const result_t& r,
     }
     GPRS_CHECK(found);
   }
-  r.postsolve.postsolve(reduced, x);
+  return reduced;
+}
+
+// The point of the model that the stack gives for that reduced point.
+std::vector<double> postsolved(const result_t& r,
+                               const std::vector<std::pair<int32_t, double>>& left)
+{
+  std::vector<double> x;
+  r.postsolve.postsolve(reduced_point(r, left), x);
   return x;
 }
 
@@ -139,6 +149,50 @@ GPRS_TEST(e2e_forcing_side_residue_before_an_alias_early_phase)
   result_t late = presolve(m, options_t());
   GPRS_CHECK_EQ(postsolved(late, {{c, 1.}, {b, -1.}})[k], 0.);
   GPRS_CHECK(silent(gprs_check::structure_check(m, late, options_t())));
+}
+
+// Which values of postsolve() the second computation lets stand, on the model above: `given`
+// is the value of k in the point that is handed to the replay as that of postsolve().
+// At b = -1 the rule gives -1 on the saved row and the composed row gives 0: both stand, and
+// -2 and 1 do not. At b = -2 both give 3, and the value 2 is one that the composed row could
+// round to (3 less the rounding of the two sums is below 3) but not the rule on the saved row:
+// an undo that stops a unit short does not stand.
+GPRS_TEST(e2e_forcing_value_of_the_rule_stands_and_no_other)
+{
+  constexpr int32_t k = 0, a = 1, c = 2, b = 5;
+  model_t m =
+    rule_test::make_model({free_integer, to_three, free_integer, binary, binary, free_integer},
+                          {{{{a, 1.}, {c, 1.}}, 0., 1.},
+                           {{{k, 3.}, {a, -3.}, {3, -1.}, {4, -2.}}, -inf, -1.},
+                           {{{a, 1.}, {b, 3.}}, -3., -3.}});
+  options_t o;
+  o.singleton_cols_early = true;
+  result_t r             = presolve(m, o);
+  GPRS_REQUIRE(r.status == status_t::reduced);
+  gprs_check::system_t sys;
+  std::string error;
+  GPRS_REQUIRE(gprs_check::compose_records(m, r, false, false, false, sys, error));
+  int32_t own = sys.map[k].root;
+  GPRS_REQUIRE(own >= sys.reduced_cols);
+  // The value of the variable of k in the replay when postsolve() is said to have given `given`.
+  auto replayed = [&](double at_b, double given) {
+    std::vector<double> point = reduced_point(r, {{c, 1.}, {b, at_b}}), x;
+    r.postsolve.postsolve(point, x);
+    x[k] = given;
+    gprs_check::replay_t at;
+    gprs_check::replay(r, sys, point, at, &x);
+    return at.value[own];
+  };
+  GPRS_CHECK_EQ(postsolved(r, {{c, 1.}, {b, -1.}})[k], -1.);
+  GPRS_CHECK_EQ(replayed(-1., -1.), -1.);
+  GPRS_CHECK_EQ(replayed(-1., 0.), 0.);
+  GPRS_CHECK_EQ(replayed(-1., -2.), 0.);
+  GPRS_CHECK_EQ(replayed(-1., 1.), 0.);
+  GPRS_CHECK_EQ(replayed(-1., -0.5), 0.);
+  GPRS_CHECK_EQ(postsolved(r, {{c, 1.}, {b, -2.}})[k], 3.);
+  GPRS_CHECK_EQ(replayed(-2., 3.), 3.);
+  GPRS_CHECK_EQ(replayed(-2., 2.), 3.);
+  GPRS_CHECK_EQ(replayed(-2., 4.), 3.);
 }
 
 // Seed 2000233967891, shrunk. The column that the saved row names becomes a constant (an alias
