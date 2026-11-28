@@ -269,6 +269,50 @@ and this branch alike:
  20,000 equations  20 calls, max_rounds, 18,364 of 20,001 rows left
 On the 240 local dumps it already stops the doubleton family once on traininstance2 and
 traininstance6 (first call 1,175,188 and 942,248 units, against 185,300 and 145,392 with a
-column spent once; one call more of most families, same reduced model). Not repaired on this branch: it is
-Stage 1 code, and the repair changes the work of the doubleton family on 52 of the 240
-instances, so the off run would no longer equal the engine before in that statistic.
+column spent once; one call more of most families, same reduced model). Not repaired on this
+branch: it is Stage 1 code, and the repair changes the work of the doubleton family on 51 of
+the 240 instances, so the off run would no longer equal the engine before in that statistic.
+
+Campaign of the repaired engine (e37a3fec0), one process, seeds from 11.0e9 that no earlier
+campaign of the milestone used. Release build, 10.2 million models each with --probing, with
+--probing --columns and with --probing --singletons: 30.6 million models, 373,106 results with
+an alias of origin probing, 2,784,050 second presolves of a fixed point. Assertion build, 5.1
+million each with --probing and with --probing --columns: 10.2 million models, 150,250 results
+with a probing alias, 937,202 second presolves. No oracle failure, no structure failure, no
+second presolve that changes a fixed point in any of the five runs.
+
+PART 8b. The doubleton charge, repaired on a branch of its own
+Branch review-stage1c-m2-worth-2-doubleton: one commit on top of this branch, "Doubleton
+equations: the entries of a column are spent once per call" (src/rules_doubleton.cpp, the
+sentence of rules.hpp (d), tests/test_doubleton_rule.cpp doubleton_shared_column_is_spent_once,
+which fails without the repair). It is apart because it changes Stage 1 statistics; the owner
+or the merge decides whether to take it.
+With it: 600, 2,000, 5,000, 20,000 and 200,000 equations x[i] - p = 0 are reduced to nothing
+in two calls of the family and three rounds. 497 tests pass in both builds, built clean from
+its committed tree. 240 local dumps, default, primal-only and with simple probing off, against
+edd147a7e: reduced-model hash, sizes, rounds and flags equal on all 240 in each; the work of
+the doubleton family is lower on 51 instances (110,424,674 to 106,074,973 units in default
+mode, all families 2,172,182,514 to 2,167,437,531); on traininstance2 and traininstance6 the
+row rules, propagation, tightening, the doubleton equations, the parallel rows and dual
+fixing make one call less. 17 local dumps: the sizes of this branch in both modes.
+check/make_mutants.py applies all 110 wrong engines on its tree; the six doubleton ones and
+sp_row on 300,000 release models each are caught by the oracle and the structure check
+(r_dbl_bounds 364 and 502, r_dbl_side 2,697 and 1,216, r_dbl_scale 1,273 and 674, r_dbl_cost
+4,208 and 4,112, r_dbl_objoff 5,492 and 5,832, r_alias_offset 10,978 and 11,512, sp_row 422
+and 519). Campaign, two processes, seeds from 12.0e9: release build 10.2 million models each
+without a profile option, with --columns and with --probing --columns (30.6 million,
+3,325,754 second presolves of a fixed point), assertion build 5.1 million each without a
+profile option and with --probing --columns (10.2 million, 1,058,069 second presolves): no
+oracle failure, no structure failure, no second presolve that changes a fixed point.
+
+NOT DONE
+- Nothing with a solver, nothing on the node, nothing on the 44 testbed instances; solution
+  quality is not measured for any assumption.
+- The measurement switches (implied bounds read, absolute forcing tolerance, the design's
+  condition on the binary, a connected row served in the same call) exist only in the scratch
+  build (s1c_m2_worth/tools/instrument.py); none is an option of the engine.
+- Which rules of the engine take the columns that HiGHS substitutes by probing and the engine
+  does not (highschool1-aigio 9,954, brazil3 3,350, cryptanalysis 2,622 each) is reconciled by
+  column counts only, not traced column by column.
+- No wrong engine was run through the check tool on the dumps; the campaigns above are for
+  the two repairs only (the validity review has the campaigns of the milestone).
