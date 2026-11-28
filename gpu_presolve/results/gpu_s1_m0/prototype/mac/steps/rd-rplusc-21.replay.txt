@@ -1,0 +1,18 @@
+rd-rplusc-21.prop.c0.s0.step: rd-rplusc-21, propagation, call 0 step 0, GPRS_BATCH 7, 125899 listed rows
+replay: 178 arrays compared with replay/rd-rplusc-21.c0.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 1965.2 us, median 2148.2 us, largest 5628.0 us over 5 runs; work 1139092, findings 0
+rd-rplusc-21.prop.c1.s0.step: rd-rplusc-21, propagation, call 1 step 0, GPRS_BATCH 7, 3602 listed rows
+replay: 178 arrays compared with replay/rd-rplusc-21.c1.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 98.4 us, median 233.4 us, largest 240.0 us over 5 runs; work 34284, findings 0
+rd-rplusc-21.prop.c5.s2.step: rd-rplusc-21, propagation, call 5 step 2, GPRS_BATCH 7, 106 listed rows
+replay: 178 arrays compared with replay/rd-rplusc-21.c5.s2.replay.prop.c0.s0.step, 0 differ
+host step: smallest 6.7 us, median 7.6 us, largest 14.5 us over 5 runs; work 1184, findings 0
+rd-rplusc-21.rows.c0.s0.step: rd-rplusc-21, row rules, call 0 step 0, GPRS_BATCH 7, 125899 listed rows
+replay: 174 arrays compared with replay/rd-rplusc-21.c0.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 1333.5 us, median 1345.1 us, largest 3213.4 us over 5 runs; work 1007300, findings 335
+rd-rplusc-21.rows.c0.s1.step: rd-rplusc-21, row rules, call 0 step 1, GPRS_BATCH 7, 103 listed rows
+replay: 174 arrays compared with replay/rd-rplusc-21.c0.s1.replay.rows.c0.s0.step, 0 differ
+host step: smallest 3.0 us, median 9.0 us, largest 10.7 us over 5 runs; work 812, findings 3
+rd-rplusc-21.rows.c1.s0.step: rd-rplusc-21, row rules, call 1 step 0, GPRS_BATCH 7, 3602 listed rows
+replay: 174 arrays compared with replay/rd-rplusc-21.c1.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 50.5 us, median 60.4 us, largest 142.1 us over 5 runs; work 28823, findings 7

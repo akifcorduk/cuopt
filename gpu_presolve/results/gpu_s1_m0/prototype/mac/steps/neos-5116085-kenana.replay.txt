@@ -1,0 +1,15 @@
+neos-5116085-kenana.prop.c0.s0.step: neos-5116085-kenana, propagation, call 0 step 0, GPRS_BATCH 7, 690242 listed rows
+replay: 178 arrays compared with replay/neos-5116085-kenana.c0.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 39832.9 us, median 42743.2 us, largest 46031.5 us over 5 runs; work 7044128, findings 0
+neos-5116085-kenana.prop.c1.s0.step: neos-5116085-kenana, propagation, call 1 step 0, GPRS_BATCH 7, 186368 listed rows
+replay: 178 arrays compared with replay/neos-5116085-kenana.c1.s0.replay.prop.c0.s0.step, 0 differ
+host step: smallest 54790.2 us, median 64397.2 us, largest 74287.9 us over 5 runs; work 4108104, findings 12740
+neos-5116085-kenana.prop.c1.s1.step: neos-5116085-kenana, propagation, call 1 step 1, GPRS_BATCH 7, 28168 listed rows
+replay: 178 arrays compared with replay/neos-5116085-kenana.c1.s1.replay.prop.c0.s0.step, 0 differ
+host step: smallest 8306.8 us, median 13826.2 us, largest 15297.7 us over 5 runs; work 616784, findings 0
+neos-5116085-kenana.rows.c0.s0.step: neos-5116085-kenana, row rules, call 0 step 0, GPRS_BATCH 7, 690242 listed rows
+replay: 174 arrays compared with replay/neos-5116085-kenana.c0.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 10131.2 us, median 10976.9 us, largest 16743.0 us over 5 runs; work 5521936, findings 0
+neos-5116085-kenana.rows.c2.s0.step: neos-5116085-kenana, row rules, call 2 step 0, GPRS_BATCH 7, 28308 listed rows
+replay: 174 arrays compared with replay/neos-5116085-kenana.c2.s0.replay.rows.c0.s0.step, 0 differ
+host step: smallest 502.0 us, median 512.6 us, largest 1620.5 us over 5 runs; work 226464, findings 0
