@@ -1228,6 +1228,16 @@ MUTANTS = {
         "        double value = map.scale * st.col_lower[root] + map.offset;",
         "        double value = map.offset;",
     ),
+    # The rounding allowance of the forcing test in units of a large term
+    # of the row, where it belongs to the smallest term of a continuous
+    # column: rows_review_forcing_slack_next_to_a_large_term and
+    # columns_probing_review_slack_next_to_a_large_term (the oracle of the
+    # campaign reads rows with a relative 1e-9 and cannot see it).
+    "r_forcing_sum": (
+        "forcing.hpp",
+        "forcing_rounding_units * rounding_unit * f.smallest_term);",
+        "forcing_rounding_units * rounding_unit * (f.smallest_term + 4e7));",
+    ),
 }
 
 

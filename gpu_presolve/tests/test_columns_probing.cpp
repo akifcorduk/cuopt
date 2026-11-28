@@ -863,9 +863,11 @@ GPRS_TEST(columns_probing_leaves_a_column_whose_range_is_rounding)
     GPRS_CHECK_EQ(c.result.findings, 0);
     GPRS_CHECK_EQ(c.result.columns.probing_narrow_refused, 1);
   }
-  // A gap that is positive by one rounding step of the side is rounding against the terms of
-  // the row, which are 3 and more, and as large as the whole range of z, 2^-50: the row cannot
-  // tell at which of its bounds z sits. With the exact side it can.
+  // A gap that is positive by one rounding step of the side is as large as the whole range of
+  // z, 2^-50: the row cannot tell at which of its bounds z sits, and the forcing test, which
+  // measures the gap in rounding units of the smallest term of a continuous column (0 for z at
+  // its lower bound), leaves the row before the test of the range is reached. With the exact
+  // side the row is taken.
   {
     const double tiny = 0x1p-50;
     for (bool exact : {false, true}) {
@@ -874,7 +876,7 @@ GPRS_TEST(columns_probing_leaves_a_column_whose_range_is_rounding)
                {{{{0, 1.}, {1, 2. + tiny}, {2, 1.}, {3, 1.}}, side, side}});
       c.run();
       GPRS_CHECK_EQ(c.result.findings, exact ? 3 : 0);
-      GPRS_CHECK_EQ(c.result.columns.probing_narrow_refused, exact ? 0 : 1);
+      GPRS_CHECK_EQ(c.result.columns.probing_narrow_refused, 0);
     }
   }
   // The model of the campaign that showed it, with the rules of its seed: without the row

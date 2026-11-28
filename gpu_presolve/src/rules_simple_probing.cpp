@@ -146,9 +146,9 @@ bool offset_fits(context_t& c, int32_t col, double size)
 // What the forcing test lets a continuous column sit off its bound by moves every row of the
 // column when the alias puts it on the bound: by (slack / |a|) times the coefficient there,
 // slack being the positive part of the gap with its error bound and a the coefficient in the
-// probing row. The forcing test allows a slack of rounding size in units of the sum of the
-// terms of the row and of the error bound of its activity, which is far more than rounding for
-// a column whose term is small or whose other rows hold it with a large coefficient. The move
+// probing row. The forcing test allows a slack of rounding size in units of the smallest term
+// of a continuous column and of the error bound of the activity, which is more than rounding
+// for a column whose other rows hold it with a large coefficient. The move
 // stays within forcing_rounding_units rounding units of the term of the column in each of its
 // rows, and beyond that within opt.probing_slack * tol.zero * tol.feasibility.
 bool slack_fits(context_t& c, const loose_t& x, double slack, double bound)

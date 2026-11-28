@@ -184,7 +184,8 @@ struct rule_result_t {
 // is deleted. Forcing row: an activity meets its side within feasibility / dynamism of the row;
 // every free column is fixed at the bound that gives that activity and the row is deleted.
 // With a free continuous column the row is forcing only when the activity can move towards the
-// side by no more than its rounding (its error bound plus a few rounding units of its terms):
+// side by no more than rounding (its error bound plus a few rounding units of the smallest
+// term of a free continuous column, src/forcing.hpp):
 // the points of the row lie up to that distance, divided by the coefficient, off the bound of
 // such a column, fixing it moves them onto the bound, and another row that holds the column
 // with a larger coefficient would be violated by more. An activity beyond the side, within
@@ -486,11 +487,11 @@ struct dual_fixing_t {
 //   No other row of a continuous column j moves by more than rounding when the alias puts the
 //   column on its bound. The forcing test lets the column sit off the bound by slack / |a_j|,
 //   slack being the positive part of a gap with the error bound of its activity; it allows a
-//   slack of rounding size in units of the sum of the terms of the row, and of the error bound,
-//   which a term of 1e19 of a fixed column raises to 1e-12. A row that holds j with the
-//   coefficient c moves by |c| * slack / |a_j| when the alias is applied: 3.5e-3 for a slack of
-//   3.5e-8 (eight rounding units of a term of 4e7 in the probing row), a_j = 100 and c = 1e7,
-//   which cuts off every point that the model has at that value of the binary. So, for each of
+//   slack of rounding size in units of the smallest term of a continuous column, and of the
+//   error bound, which a term of 1e19 of a fixed column raises to 1e-12. A row that holds j
+//   with the coefficient c moves by |c| * slack / |a_j| when the alias is applied: 2.5e-5 for a
+//   slack of 5e-13, a_j = 1 and c = 5e7, which cuts off every point that the model has at that
+//   value of the binary. So, for each of
 //   the two gaps and with r the largest coefficient of j and v its bound at that activity:
 //   slack * r <= |a_j| * (forcing_rounding_units * rounding_unit * |v| * r + opt.probing_slack
 //   * tol.zero * tol.feasibility), the rounding of the term of j in the other row plus an

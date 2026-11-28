@@ -150,10 +150,11 @@ struct huge_terms_t {
 
 }  // namespace
 
-// The forcing test allows a gap of rounding size in units of the sum of the terms: next to the
-// term 4e7 of x1 that is 3.5e-8, and x2, whose coefficient is 100, sits up to 3.5e-10 below its
-// bound. The alias x2 = 1 - p puts it on the bound, and a row that holds x2 with 1e7 moves by
-// 3.5e-3. The row is left.
+// A gap of rounding size in units of the sum of the terms: next to the term 4e7 of x1 that is
+// 3.5e-8, and x2, whose coefficient is 100, sits up to 3.5e-10 below its bound. The alias
+// x2 = 1 - p would put it on the bound, and a row that holds x2 with 1e7 would move by 3.5e-3.
+// The forcing test measures the gap in units of the smallest term of a continuous column, the
+// term 100 of x2, and leaves the row.
 GPRS_TEST(columns_probing_review_slack_next_to_a_large_term)
 {
   small_term_t t;
@@ -163,11 +164,11 @@ GPRS_TEST(columns_probing_review_slack_next_to_a_large_term)
     GPRS_CHECK_EQ(c.result.findings, 0);
     GPRS_CHECK(c.st.row_alive[0]);
 #ifndef GPRS_REVIEW_BEFORE_REPAIR
-    GPRS_CHECK_EQ(c.result.columns.probing_slack_refused, 1);
+    // By the forcing test, which reads the row alone: nothing is limited.
+    GPRS_CHECK_EQ(c.result.columns.probing_slack_refused, 0);
     GPRS_CHECK_EQ(c.result.columns.probing_size_refused, 0);
     GPRS_CHECK_EQ(c.result.columns.probing_narrow_refused, 0);
-    // The test reads the other rows of x2: nothing lists row 0 again when they change.
-    GPRS_CHECK(c.result.limited);
+    GPRS_CHECK(!c.result.limited);
 #endif
   }
   model_t m = rule_test::make_model(t.cols, t.rows);
@@ -178,14 +179,13 @@ GPRS_TEST(columns_probing_review_slack_next_to_a_large_term)
 #ifndef GPRS_REVIEW_BEFORE_REPAIR
   result_t result = presolve(m, options);
   GPRS_CHECK_EQ(probing_aliases(result), 0);
-  GPRS_CHECK(result.columns.probing_slack_refused >= 1);
-  GPRS_CHECK(!result.fixed_point);
+  GPRS_CHECK_EQ(result.columns.probing_slack_refused, 0);
+  GPRS_CHECK(result.fixed_point);
 #endif
 }
 
 #ifndef GPRS_REVIEW_BEFORE_REPAIR
-// What decides: the coefficient of x2 in its other rows, its coefficient in the probing row,
-// and the option.
+// The absolute part of the slack test and its option, and the forcing test in front of it.
 GPRS_TEST(columns_probing_review_slack_is_measured_in_the_other_rows)
 {
   auto findings = [](double c, double k, double slack) {
@@ -201,17 +201,12 @@ GPRS_TEST(columns_probing_review_slack_is_measured_in_the_other_rows)
   // column passes at a bound of 0.
   GPRS_CHECK_EQ(findings(1e7, 0., 1.), 2);
   GPRS_CHECK_EQ(findings(1e7, 0., 0.), 0);
-  // A gap of one rounding step of 4e5 times 100, 5.8e-9: x2 sits up to 5.8e-11 off its bound.
-  // Its largest coefficient is 100, in the probing row itself, when the other rows hold it
-  // with less: the rows move by 5.8e-9 at most, far above the rounding of the term 100 and
-  // above 1e-15.
+  // A gap of one rounding step of 4e5 times 100, 5.8e-9, is no rounding of the term 100 of x2:
+  // the forcing test leaves the row whatever the option is and whatever holds x2.
   GPRS_CHECK_EQ(findings(1., 1., 1.), 0);
   GPRS_CHECK_EQ(findings(1e7, 1., 1.), 0);
-  // The option in units of tol.zero * tol.feasibility: 5.8e-9 is within 1e7 of them, and the
-  // same slack under a coefficient of 1e7 is not.
-  GPRS_CHECK_EQ(findings(1., 1., 1e7), 2);
-  GPRS_CHECK_EQ(findings(1e7, 1., 1e7), 0);
-  GPRS_CHECK_EQ(findings(1e7, 6., inf), 2);
+  GPRS_CHECK_EQ(findings(1., 1., inf), 0);
+  GPRS_CHECK_EQ(findings(1e7, 6., inf), 0);
 }
 
 // A gap of rounding size in units of the term of the column itself is taken: 0.1 + 0.2 is one
@@ -226,14 +221,14 @@ GPRS_TEST(columns_probing_review_slack_of_rounding_in_the_column_is_taken)
   GPRS_CHECK_EQ(c.result.columns.probing_slack_refused, 0);
   GPRS_CHECK(!c.result.limited);
   // The same with x in [-1, 0] and the side one step below 0.2: at the maximum activity x sits
-  // at 0, where no rounding of its term covers the step, and its other row holds it with 1000.
+  // at 0, where no rounding of its term covers the step: the forcing test leaves the row.
   const double side = std::nextafter(0.2, 0.);
   call_t d({binary, {-1., 0., false}, unit, unit},
            {{{{0, 0.3}, {1, 0.1}, {2, 0.2}}, side, side}, {{{1, 1000.}, {3, 1.}}, -inf, 2000.}});
   d.run();
   GPRS_CHECK_EQ(d.result.findings, 0);
-  GPRS_CHECK_EQ(d.result.columns.probing_slack_refused, 1);
-  GPRS_CHECK(d.result.limited);
+  GPRS_CHECK_EQ(d.result.columns.probing_slack_refused, 0);
+  GPRS_CHECK(!d.result.limited);
 }
 #endif
 

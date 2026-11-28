@@ -20,26 +20,28 @@
 namespace gprs {
 
 // A bound of a continuous column lies up to 4 rounding units of its size outside the value that
-// its row gives (bound propagation), so the activity of a row that is forcing in exact terms
-// misses its side by up to that many units of the sum of its terms; twice that is allowed.
+// its row gives (bound propagation), so a column of a row that is forcing in exact terms sits
+// up to that many units of its bound off it; twice that is allowed.
 constexpr double forcing_rounding_units = 8.;
 
 // What the test reads of the entries: the smallest and the largest magnitude of their
-// coefficients, the sum of |a * value| over them, value being the bound of the column that
-// gives the activity, and whether one of the columns is continuous.
+// coefficients, whether one of the columns is continuous, and the smallest |a * value| among
+// the continuous ones, value being the bound of the column that gives the activity.
 struct forcing_entries_t {
-  double smallest = inf;
-  double largest  = 0.;
-  double size     = 0.;
-  bool continuous = false;
+  double smallest      = inf;
+  double largest       = 0.;
+  bool continuous      = false;
+  double smallest_term = inf;
 
   void add(double a, double value, bool is_continuous)
   {
     double magnitude = std::fabs(a);
     if (magnitude < smallest) { smallest = magnitude; }
     if (magnitude > largest) { largest = magnitude; }
-    size += std::fabs(a * value);
     continuous = continuous || is_continuous;
+    if (is_continuous && std::fabs(a * value) < smallest_term) {
+      smallest_term = std::fabs(a * value);
+    }
   }
 };
 
@@ -61,15 +63,21 @@ inline bool forcing_possible(const tolerances_t& tol, double gap, double error)
 // Another row that holds the column with a larger coefficient is then violated by more than the
 // slack; with bounds that propagation left a step short of their limit that makes a feasible
 // model infeasible. So entries with a continuous column are forcing only when the slack is
-// rounding: the error bound of the activity and forcing_rounding_units of its terms. An activity
-// beyond the side, within the tolerance, has no such point and is forcing as before.
+// rounding for every one of them: the error bound of the activity and forcing_rounding_units
+// rounding units of the smallest term of a continuous column, so that no such column sits
+// further off its bound than that many rounding units of the bound. (In units of the sum of the
+// terms, a slack of 3.5e-8 next to a term of 4e7 lets a column with the coefficient 100 and
+// the bound 1 sit 3.5e-10 off it, which a row that holds the column with 1e7 reads as 3.5e-3.)
+// An activity beyond the side, within the tolerance, has no such point and is forcing as
+// before.
 inline bool forcing(
   const tolerances_t& tol, const forcing_entries_t& f, double gap, double error, bool at_minimum)
 {
   double tolerance = tol.feasibility * f.smallest / (f.largest > 1. ? f.largest : 1.);
   if (!(std::fabs(gap) + error <= tolerance)) { return false; }
   double slack = at_minimum ? gap : -gap;
-  return !(f.continuous && slack > error + forcing_rounding_units * rounding_unit * f.size);
+  return !(f.continuous &&
+           slack > error + forcing_rounding_units * rounding_unit * f.smallest_term);
 }
 
 }  // namespace gprs
