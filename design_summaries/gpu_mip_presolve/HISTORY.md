@@ -4062,3 +4062,114 @@ None since Entry 60.
 - M0 of the GPU plan: three node measurement agents (slot a).
 - The triage of the two structure-only failures of the early singleton-column phase.
 - The node chain `s1c_m2` (slot b), the integration of the triage, the design round above.
+
+
+## Entry 66 — 2026-11-29 — The accepted part of the seed triage is on the project branch; the merged engine is node-verified; the chain of the integrated engine is running
+
+### The owner's messages (verbatim)
+
+None since Entry 60 ("i am afk, make the decisions yourself. you can re-reserve slot a and
+slot b if they disconnect").
+
+### The integration of the seed triage (workflow `wf_6b42f600-a56`, one agent, 80 minutes)
+
+- Result: branch `stage1c-m2-triage`, nine commits on `897d43eb0`, last `9ef0e3e90`. Engine
+  sources are those of `dad2f664e`: the skew limit of a merge of two parallel rows
+  (`3b535f870`, option `parallel_skew_units`, default 64), the three oracle allowances
+  (`d11c511b2`), the skew options of the campaign tool (`--skew`, `--skew-singletons`,
+  `--skew-kept`, `--parallel-skew-units`, `GPRS_FUZZ_LIST`), the evidence of the triage and
+  of its attack. Nothing of `de07247da` (the subtraction limit).
+- The agent's measurements (Mac, own builds of both engines from clean exports): on the 240
+  benchmark dumps, the 17 local dumps and 4.2 million random models per build the
+  integrated engine equals `897d43eb0` in every compared field, with the limit at 64 and
+  off. 567 tests in both builds (558 + 3 + 6). 160 wrong engines apply; the 33 in
+  `rules_parallel_rows.cpp` are all caught. All 51 campaign seeds (22 of the triage, 18 of
+  the first node campaign, 11 of the second) pass in both builds. 135 million campaign
+  models with `--switches`: no failure of any check. The limit stops 0 merges on the 257
+  dump files and on 12 million random models as generated.
+- Wrong results it repairs (stored models, wrong on `897d43eb0`): lost_head, probe2,
+  a_side64, a_side68, a_side3000, the model of skew seed 20000017657.
+- Wrong results that stay, none new: sub_skew (the price of leaving out `de07247da`),
+  a_side60 (a pair below the limit), two_stage_b and decimal_c (the doubleton
+  substitution), seed 163040003575, and 207 of 31.5 million skewed campaign models that
+  are wrong in exact arithmetic for the model the presolve got (152 with the doubleton
+  equations as the first wrong step).
+- Things the agent changed beyond the letter of the task, all text: the comment of
+  `parallel_skew_units` and one comment in `subtract()` no longer claim that what a
+  substitution leaves is taken as zero; they say what is open.
+- Report: `stage1c_reports/m2/integrate_triage.json`; evidence in the commit under
+  `gpu_presolve/results/stage1c/integrate_triage/`.
+
+### My own check before the merge (Mac, clean export of `9ef0e3e90`)
+
+- 567 tests pass in the assertion build and in the release build.
+- The 240 local dumps, release build, default and primal-only mode: 240 of 240 equal my
+  stored runs of the merged engine `897d43eb0` in every compared field.
+- I read the diff of the engine sources (35 lines in `rules_parallel_rows.cpp`, the option,
+  the flag): the skew is the largest relative difference of a core coefficient from its
+  multiple; a merge of a pair above the limit is taken only when the kept row does not
+  change; `subtract()` does not read it.
+- The seed 1000213883241 passes on both engines (on `897d43eb0` the larger kept row hides
+  it), so the seed alone does not show the repair; the stored model lost_head does, per the
+  agent's table. I did not rerun the stored models myself.
+
+### Decided under A14
+
+- The integrated commit goes onto the project branch: fast-forward to `9ef0e3e90`, pushed.
+  Reason: identical on every instance and random model compared, it closes the path of the
+  only lost optimum the node campaigns found, and the attack on the triage had already
+  passed these two commits. Reversal: `--parallel-skew-units inf` gives the engine before.
+
+### The node chain of the merged engine (tag `s1c_m2`, commit `897d43eb0`, base `s1c_m1sw`, viking-cr-194 slot b, 100 minutes)
+
+- With simple probing off, sizes, hash and fixed-point flag equal the engine before on 238
+  of 240, 31 of 31 and 9 of 9 instances. The two that differ are those of the parallel-row
+  repair: momentum1 (hash only), rocII-5-11 (3 rows and 15 nonzeros more).
+- At the defaults, reduced sizes differ on 9 of the 240 (8 smaller, 1 larger), 2 of the 31,
+  0 of the 9. Sum of reduced nonzeros on the 240: 101,227,465 to 100,393,441 (-0.82%).
+  Largest: highschool1-aigio 1,153,577 to 379,495; brazil3 74,644 to 40,080; neos-1445765
+  40,180 to 20,583. Larger: rocII-5-11 134,280 to 134,295.
+- The node's release run equals my Mac run of the same commit on 240 of 240 instances
+  (x86-64 against arm64). The assertion build equals the release build on 240 of 240.
+- Checks: structure and crush clean on the 240, the 31, the 3 status instances and 8 of the
+  9 large ones; hawaiiv10-130 fails `solution_points` (no usable stored point), as in every
+  chain. The check with a solver is clean on the 31.
+- Time, three alternating passes on a shared machine: +3.02% on the 240 (17.876 to
+  18.417 s; simple probing +0.232 s, state +0.124 s, parallel rows +0.098 s), +1.96% on
+  the 31 (4.462 to 4.550 s), +0.29% on the nine (82.822 to 83.064 s). With simple probing
+  off: +0.07%, +1.17%, -0.17%. highschool1-aigio +78.5% (it now reduces to a third).
+- Stored and pushed: `f9a33bb48` on `feat/gpu-presolve` (43 summary files,
+  `results/stage1c/timing/s1c_m2/report.txt` and `identity.txt`).
+
+### Found about the nodes
+
+- The two slots are two CPU sets of viking-cr-194: slot a has CPUs 58-71 and 170-183, slot
+  b 8-21 and 120-133 (14 cores with two threads each). The machine's load of 15 to 45 is
+  mostly other users on other CPUs. A chain on slot b with its own lock therefore does not
+  take cores from the M0 measurements on slot a; caches and memory are still shared.
+
+### Started
+
+- Node chain of the integrated engine on slot b: tag `s1c_m2t`, commit `f9a33bb48`, base
+  `s1c_m2`, no off run, its own lock. It is the first CMake build of the device code and of
+  the check tool against `options_t` with the new field. Watcher `b44c14om1`.
+
+### Due after it
+
+- `cuopt_runs/build_against_engine.sh s1c_m2t` (the cuOpt adapter and the device tests).
+- A node campaign of the integrated engine with `--probing --switches` on slot b, after the
+  chain's timed passes (same CPU set).
+
+### Running at 00:50
+
+- M0 of the GPU plan: the three node measurement agents (device-steps holds the lock,
+  prototype-node and device-kernels wait or run), then model, audits, report.
+- The triage of the two structure-only failures: the triage agent has returned, the attack
+  on it is running.
+- The design round for the numerical repair: inventory and reproduction have returned, the
+  three designs are being written.
+
+### Lesson
+
+- I started a watcher with a plain shell `&` and would have got no notice of its end; a
+  watcher has to be a tracked background task. Corrected within a minute.
