@@ -410,6 +410,15 @@ struct state_t {
   // removed constant term requires (row_event::side). O(1).
   void shift_row_sides(int32_t row, double a, double b);
 
+  // Probe (probe.hpp): subtracts a compensated sum from the finite sides of a live row
+  // (row_event::side). O(1).
+  void shift_row_sides_by(int32_t row, dd_t amount);
+
+  // Probe (probe.hpp): the live entries of a live row at the front of its slots in increasing
+  // column order, twins following, and its activities summed from scratch. Returns whether the
+  // entries were out of that order. The slots of the row change. O(csr.used[row]) and the sort.
+  bool rewrite_row_sorted(int32_t row);
+
   // The terms of the fixed columns leave their rows for the sides, as in rebuild() but without
   // a pass over the stores: every live entry of a fixed column is tombstoned in both stores; the
   // finite sides of each of those rows lose the sum of the row's terms (one compensated sum in

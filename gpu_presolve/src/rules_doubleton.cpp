@@ -9,8 +9,10 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
+#include <gprs/probe.hpp>
 #include <gprs/rules.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 #include <vector>
@@ -155,6 +157,292 @@ void substitute(state_t& st,
   ps.push_alias(col, root, map.row, map.scale, map.offset);
 }
 
+// ---- Probe (probe.hpp, alias_batch): all trees of a call in one step.
+
+// The bounds of map.col as candidates for explicit bounds of the root, each rounded as
+// transfer_bounds rounds it; -inf and inf without one.
+struct transfer_t {
+  double lower;
+  double upper;
+};
+
+transfer_t transfer_candidate(const state_t& st, const tolerances_t& tol, const alias_map_t& map)
+{
+  double lower = (st.col_lower[map.col] - map.offset) / map.scale;
+  double upper = (st.col_upper[map.col] - map.offset) / map.scale;
+  if (map.scale < 0) { std::swap(lower, upper); }
+  if (st.is_integer(map.root)) {
+    double slack = tol.feasibility / std::fmax(1., std::fabs(map.scale));
+    double error = transfer_error_units * rounding_unit;
+    if (std::isfinite(lower)) { lower = std::ceil(lower - slack - error * std::fabs(lower)); }
+    if (std::isfinite(upper)) { upper = std::floor(upper + slack + error * std::fabs(upper)); }
+  }
+  return {lower, upper};
+}
+
+// One entry of a substituted column: it moves to the root of its column in its row.
+struct batch_term_t {
+  int32_t row;
+  int32_t col;
+  // Position of the map of the column in the maps of the batch: today's order of application.
+  int32_t order;
+  int64_t slot;
+  double a;
+  double moved;
+  double offset;
+};
+
+struct batch_work_t {
+  std::vector<transfer_t> candidates;
+  std::vector<int32_t> applied;
+  std::vector<batch_term_t> terms;
+  std::vector<batch_term_t> shifts;
+  std::vector<batch_term_t> run;
+  std::vector<int32_t> touched;
+  std::vector<uint8_t> row_touched;
+};
+
+// The entries of the substituted columns of one root, folded per row: the entry of the root
+// first, then the moved entries in ascending substituted column, as one compensated sum with
+// one cancellation test.
+void substitute_root(state_t& st,
+                     const tolerances_t& tol,
+                     int32_t root,
+                     batch_work_t& b,
+                     std::vector<int64_t>& root_slot)
+{
+  std::vector<batch_term_t>& terms = b.terms;
+  std::sort(terms.begin(), terms.end(), [](const batch_term_t& x, const batch_term_t& y) {
+    return x.row != y.row ? x.row < y.row : x.col < y.col;
+  });
+  set_root_slots(st, root, root_slot, true);
+  for (size_t k = 0; k < terms.size();) {
+    int32_t row = terms[k].row;
+    size_t end  = k;
+    while (end < terms.size() && terms[end].row == row) {
+      ++end;
+    }
+    if (!b.row_touched[row]) {
+      b.row_touched[row] = 1;
+      b.touched.push_back(row);
+    }
+    int64_t at = root_slot[row];
+    double old = at >= 0 ? st.csr.value[at] : 0.;
+    dd_t sum{old, 0.};
+    double size = std::fabs(old);
+    for (size_t t = k; t < end; ++t) {
+      double error;
+      sum.hi = two_sum(sum.hi, terms[t].moved, error);
+      sum.lo += error;
+      size += std::fabs(terms[t].moved);
+    }
+    double folded  = dd_value(sum);
+    bool single    = at < 0 && end - k == 1;
+    bool cancelled = !single && std::fabs(folded) <= tol.cancellation * size;
+    if (single) { folded = terms[k].moved; }
+
+    // What today's order gives: a running plain sum over the maps as they come, with a test
+    // on every partial sum; a cell that cancelled starts again with the next entry.
+    b.run.assign(terms.begin() + k, terms.begin() + end);
+    std::sort(b.run.begin(), b.run.end(), [](const batch_term_t& x, const batch_term_t& y) {
+      return x.order < y.order;
+    });
+    bool present   = at >= 0;
+    double running = old;
+    for (const batch_term_t& term : b.run) {
+      if (!present) {
+        present = true;
+        running = term.moved;
+        continue;
+      }
+      double partial = running + term.moved;
+      if (std::fabs(partial) <= tol.cancellation * (std::fabs(running) + std::fabs(term.moved))) {
+        present = false;
+      } else {
+        running = partial;
+      }
+    }
+    probe::count("alias_cells");
+    if (!single) { probe::count("alias_cells_folded"); }
+    if (cancelled) { probe::count("alias_cells_cancelled"); }
+    if (present == cancelled) {
+      probe::count("alias_fold_differs_entry");
+    } else if (present && running != folded) {
+      probe::count("alias_fold_differs_value");
+    }
+
+    size_t first = k;
+    if (cancelled) {
+      if (at >= 0) {
+        st.delete_entry(at);
+        root_slot[row] = -1;
+      }
+    } else if (at >= 0) {
+      if (folded != old) { st.set_coefficient(at, folded); }
+    } else {
+      st.move_entry(terms[k].slot, root, folded);
+      first = k + 1;
+    }
+    for (size_t t = first; t < end; ++t) {
+      st.delete_entry(terms[t].slot);
+    }
+    k = end;
+  }
+  set_root_slots(st, root, root_slot, false);
+  terms.clear();
+}
+
+// The maps of one root, w.maps[begin, end): their bounds go to the root by one reduction, a
+// map whose candidate the reduction cut is left with its row and its column, the others are
+// substituted together or, with the root fixed, fixed at their images.
+rule_outcome_t apply_root(state_t& st,
+                          postsolve_t& ps,
+                          const tolerances_t& tol,
+                          const std::vector<alias_map_t>& maps,
+                          size_t begin,
+                          size_t end,
+                          batch_work_t& b,
+                          std::vector<int64_t>& root_slot,
+                          rule_result_t& result,
+                          work_budget_t& budget)
+{
+  int32_t root = maps[begin].root;
+  gprs_assert(st.is_live(root));
+  double best_lower = -inf, best_upper = inf;
+  b.candidates.clear();
+  for (size_t k = begin; k < end; ++k) {
+    transfer_t c = transfer_candidate(st, tol, maps[k]);
+    b.candidates.push_back(c);
+    if (c.lower > best_lower) { best_lower = c.lower; }
+    if (c.upper < best_upper) { best_upper = c.upper; }
+  }
+  double lower = st.col_lower[root], upper = st.col_upper[root];
+  double new_lower = best_lower > lower ? best_lower : lower;
+  double new_upper = best_upper < upper ? best_upper : upper;
+  if (new_lower == inf || new_upper == -inf || new_lower - new_upper > tol.feasibility) {
+    return infeasible;
+  }
+  if (new_lower > new_upper) {
+    // Two bounds that cross within the tolerance: the column takes the upper one, and never
+    // leaves the box it had.
+    double value = new_upper >= lower ? new_upper : lower;
+    new_lower    = value;
+    new_upper    = value;
+    probe::count("alias_transfer_crossings");
+  }
+  if (new_lower > lower && tighten_lower(st, ps, root, new_lower).outcome != ok) {
+    return infeasible;
+  }
+  if (st.is_live(root) && new_upper < upper &&
+      tighten_upper(st, ps, root, new_upper).outcome != ok) {
+    return infeasible;
+  }
+  if (st.is_live(root) && new_lower == new_upper) { fix_column(st, ps, root, new_lower); }
+
+  // In ascending substituted column.
+  b.applied.clear();
+  for (size_t k = begin; k < end; ++k) {
+    const transfer_t& c = b.candidates[k - begin];
+    if (c.lower > st.col_lower[root] || c.upper < st.col_upper[root]) {
+      probe::count("alias_maps_cut");
+      continue;
+    }
+    b.applied.push_back(k);
+  }
+  std::sort(b.applied.begin(), b.applied.end(), [&maps](int32_t x, int32_t y) {
+    return maps[x].col < maps[y].col;
+  });
+  for (int32_t k : b.applied) {
+    st.delete_row(maps[k].row);
+  }
+  if (!st.is_live(root)) {
+    for (int32_t k : b.applied) {
+      const alias_map_t& map = maps[k];
+      double low = st.col_lower[map.col], high = st.col_upper[map.col];
+      double value = map.scale * st.col_lower[root] + map.offset;
+      if (value < low) { value = low; }
+      if (value > high) { value = high; }
+      fix_column(st, ps, map.col, value);
+      probe::count("alias_children_fixed");
+      ++result.findings;
+      budget.found();
+    }
+    return ok;
+  }
+
+  double old_cost = st.cost[root];
+  dd_t cost_sum{old_cost, 0.};
+  double cost_size = std::fabs(old_cost);
+  int32_t costs    = 0;
+  for (int32_t k : b.applied) {
+    const alias_map_t& map = maps[k];
+    for (int64_t p = st.csc.begin(map.col); p < st.csc.end(map.col); ++p) {
+      if (!st.csc.live(p)) { continue; }
+      double a = st.csc.value[p];
+      batch_term_t term{st.csc.index[p], map.col, k, st.csc.twin[p], a, a * map.scale, map.offset};
+      b.terms.push_back(term);
+      if (map.offset != 0.) { b.shifts.push_back(term); }
+    }
+    double cost = st.cost[map.col];
+    if (cost != 0.) {
+      double moved = cost * map.scale;
+      double error;
+      cost_sum.hi = two_sum(cost_sum.hi, moved, error);
+      cost_sum.lo += error;
+      cost_size += std::fabs(moved);
+      ++costs;
+      st.add_objective_offset(cost, map.offset);
+      st.set_cost(map.col, 0.);
+    }
+  }
+  substitute_root(st, tol, root, b, root_slot);
+  if (costs > 0) {
+    double folded = dd_value(cost_sum);
+    if (std::fabs(folded) <= tol.cancellation * cost_size) { folded = 0.; }
+    st.set_cost(root, folded);
+    if (costs > 1) { probe::count("alias_costs_folded"); }
+  }
+  for (int32_t k : b.applied) {
+    const alias_map_t& map = maps[k];
+    st.remove_col(map.col);
+    ps.push_alias(map.col, root, map.row, map.scale, map.offset);
+    probe::count("alias_maps_substituted");
+    ++result.findings;
+    budget.found();
+  }
+  return ok;
+}
+
+// The side shifts of the batch, per row as one compensated sum in ascending substituted
+// column, and the rewrite of the rows that the batch touched.
+void finish_batch(state_t& st, batch_work_t& b)
+{
+  std::vector<batch_term_t>& shifts = b.shifts;
+  std::sort(shifts.begin(), shifts.end(), [](const batch_term_t& x, const batch_term_t& y) {
+    return x.row != y.row ? x.row < y.row : x.col < y.col;
+  });
+  for (size_t k = 0; k < shifts.size();) {
+    int32_t row = shifts[k].row;
+    dd_t amount;
+    size_t end = k;
+    for (; end < shifts.size() && shifts[end].row == row; ++end) {
+      dd_add_product(amount, shifts[end].a, shifts[end].offset);
+    }
+    if (end - k > 1) { probe::count("alias_shifts_folded"); }
+    if (st.row_alive[row]) { st.shift_row_sides_by(row, amount); }
+    k = end;
+  }
+  shifts.clear();
+  std::sort(b.touched.begin(), b.touched.end());
+  for (int32_t row : b.touched) {
+    b.row_touched[row] = 0;
+    if (!st.row_alive[row] || probe::on(probe::alias_keep_order)) { continue; }
+    probe::count("alias_rows_rewritten");
+    if (st.rewrite_row_sorted(row)) { probe::count("alias_rows_out_of_order"); }
+  }
+  b.touched.clear();
+}
+
 int32_t tree_of(const alias_forest_t& forest, int32_t col)
 {
   while (forest.link[col] != col) {
@@ -185,10 +473,16 @@ rule_result_t doubleton_t::run(state_t& st,
   rule_result_t result;
 
   st.row_frontier.take(row_list::doubleton, w.rows);
+  // Probe (probe.hpp, alias_batch): the edges in ascending row, which makes the forest the
+  // minimum spanning forest under the row index, and the whole list as one step.
+  bool batch = probe::on(probe::alias_batch);
+  if (batch && !std::is_sorted(w.rows.begin(), w.rows.end())) {
+    std::sort(w.rows.begin(), w.rows.end());
+  }
   w.cycle_rows.clear();
   size_t next = 0;
   for (; next < w.rows.size(); ++next) {
-    if (budget.stop()) {
+    if (!batch && budget.stop()) {
       result.stopped = true;
       break;
     }
@@ -206,11 +500,36 @@ rule_result_t doubleton_t::run(state_t& st,
   }
 
   w.forest.freeze(st, w.maps);
-  // No row of a map is left without its substitution from here on: the budget is not tested.
-  for (const alias_map_t& map : w.maps) {
-    st.delete_row(map.row);
+  if (batch) {
+    static batch_work_t b;
+    if (b.row_touched.size() != (size_t)st.nrows) { b.row_touched.assign(st.nrows, 0); }
+    probe::count("alias_batches");
+    probe::count("alias_maps", w.maps.size());
+    size_t begin = 0;
+    while (begin < w.maps.size() && result.outcome == ok) {
+      size_t end = begin;
+      while (end < w.maps.size() && w.maps[end].root == w.maps[begin].root) {
+        ++end;
+      }
+      result.outcome = apply_root(st, ps, tol, w.maps, begin, end, b, w.root_slot, result, budget);
+      begin          = end;
+    }
+    if (result.outcome == ok) {
+      finish_batch(st, b);
+    } else {
+      b.terms.clear();
+      b.shifts.clear();
+      for (int32_t row : b.touched) {
+        b.row_touched[row] = 0;
+      }
+      b.touched.clear();
+    }
   }
-  size_t k = 0;
+  // No row of a map is left without its substitution from here on: the budget is not tested.
+  for (size_t m = 0; !batch && m < w.maps.size(); ++m) {
+    st.delete_row(w.maps[m].row);
+  }
+  size_t k = batch ? w.maps.size() : 0;
   while (k < w.maps.size() && result.outcome == ok) {
     int32_t root = w.maps[k].root;
     bool marked  = false;

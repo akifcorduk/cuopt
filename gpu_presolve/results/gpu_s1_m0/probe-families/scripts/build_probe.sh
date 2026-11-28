@@ -8,7 +8,8 @@
 #
 #   build_probe.sh <build dir>
 #
-# Environment: CXX (default c++), JOBS (default 3).
+# Environment: CXX (default c++), JOBS (default 3), DEFINE (for a build with assertions:
+# -DGPRS_ASSERT=1, into its own build directory).
 
 set -euo pipefail
 
@@ -20,6 +21,9 @@ jobs="${JOBS:-3}"
 flags=(-std=c++17 -O2 -Wall -Wextra -Werror -ffp-contract=off "-I$root/include")
 if [[ "$(uname -m)" == "x86_64" ]]; then
   flags+=(-mfma)
+fi
+if [[ -n "${DEFINE:-}" ]]; then
+  flags+=("$DEFINE")
 fi
 mkdir -p "$out/obj"
 

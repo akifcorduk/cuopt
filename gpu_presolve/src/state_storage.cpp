@@ -61,6 +61,42 @@ inline void set_line(line_store_t& store, int32_t line, int64_t start, int64_t e
 
 }  // namespace
 
+bool state_t::rewrite_row_sorted(int32_t row)
+{
+  gprs_assert(row_alive[row]);
+  slot_visits += 2 * (int64_t)csr.used[row];
+  compact_line(csr, csc, row);
+  int64_t begin = csr.begin(row), end = csr.end(row);
+  bool sorted = true;
+  for (int64_t e = begin + 1; e < end; ++e) {
+    sorted = sorted && csr.index[e - 1] < csr.index[e];
+  }
+  if (!sorted) {
+    struct entry_t {
+      int32_t index;
+      double value;
+      int64_t twin;
+    };
+    std::vector<entry_t> entries;
+    entries.reserve(end - begin);
+    for (int64_t e = begin; e < end; ++e) {
+      entries.push_back({csr.index[e], csr.value[e], csr.twin[e]});
+    }
+    std::sort(entries.begin(), entries.end(), [](const entry_t& a, const entry_t& b) {
+      return a.index < b.index;
+    });
+    for (int64_t e = begin; e < end; ++e) {
+      const entry_t& entry = entries[e - begin];
+      csr.index[e]         = entry.index;
+      csr.value[e]         = entry.value;
+      csr.twin[e]          = entry.twin;
+      csc.twin[entry.twin] = e;
+    }
+  }
+  recompute_row_activity(row);
+  return !sorted;
+}
+
 void state_t::compact_sparse_lines()
 {
   std::vector<int32_t> lines;

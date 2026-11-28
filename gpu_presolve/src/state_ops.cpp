@@ -436,6 +436,26 @@ void state_t::shift_row_sides(int32_t row, double a, double b)
   row_frontier.push(row_event::side, row);
 }
 
+void state_t::shift_row_sides_by(int32_t row, dd_t amount)
+{
+  gprs_assert(row_alive[row]);
+  gprs_assert(std::isfinite(dd_value(amount)));
+  bool ordered = row_lower[row] <= row_upper[row];
+  if (row_lower[row] > -inf) {
+    row_lower[row] = dd_residual(row_lower[row], amount);
+    gprs_assert(std::isfinite(row_lower[row]));
+    ++side_changes;
+  }
+  if (row_upper[row] < inf) {
+    row_upper[row] = dd_residual(row_upper[row], amount);
+    gprs_assert(std::isfinite(row_upper[row]));
+    ++side_changes;
+  }
+  gprs_assert(!ordered || row_lower[row] <= row_upper[row]);
+  ++row_version[row];
+  row_frontier.push(row_event::side, row);
+}
+
 void state_t::scale_row(int32_t row, double factor, bool integral)
 {
   gprs_assert(row_alive[row]);
