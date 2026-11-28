@@ -1,0 +1,87 @@
+Identity on the local dumps: the engine of the project branch 897d43eb0 (base) against the
+integrated engine dad2f664e (head), own builds of both from clean exports, this machine.
+tools/run_engine.py, one repetition, 3 processes; d240: the 240 benchmark instances
+(--testbed testbed/benchmark240.json --set all, dumps of csr_dumps_bench); d17: the 17 local
+dumps of gpu_presolve/local_dumps. Labels: default, primal (--primal-only), inf (the head
+with --parallel-skew-units inf). The runs (tools/bench.sh, bench_all.sh):
+23:46:27 base_release d240 default []: exit 0, instances and failures: 240 0
+23:46:34 head_release d240 default []: exit 0, instances and failures: 240 0
+23:46:41 base_release d240 primal [--primal-only]: exit 0, instances and failures: 240 0
+23:46:47 head_release d240 primal [--primal-only]: exit 0, instances and failures: 240 0
+23:46:54 head_release d240 inf [--parallel-skew-units inf]: exit 0, instances and failures: 240 0
+23:46:55 base_release d17 default []: exit 0, instances and failures: 17 0
+23:46:56 head_release d17 default []: exit 0, instances and failures: 17 0
+23:46:57 base_release d17 primal [--primal-only]: exit 0, instances and failures: 17 0
+23:46:58 head_release d17 primal [--primal-only]: exit 0, instances and failures: 17 0
+23:46:59 head_release d17 inf [--parallel-skew-units inf]: exit 0, instances and failures: 17 0
+23:48:17 base_assert d240 default []: exit 0, instances and failures: 240 0
+23:48:48 head_assert d240 default []: exit 0, instances and failures: 240 0
+23:49:17 base_assert d240 primal [--primal-only]: exit 0, instances and failures: 240 0
+23:49:47 head_assert d240 primal [--primal-only]: exit 0, instances and failures: 240 0
+23:50:17 head_assert d240 inf [--parallel-skew-units inf]: exit 0, instances and failures: 240 0
+23:50:22 base_assert d17 default []: exit 0, instances and failures: 17 0
+23:50:26 head_assert d17 default []: exit 0, instances and failures: 17 0
+23:50:30 base_assert d17 primal [--primal-only]: exit 0, instances and failures: 17 0
+23:50:34 head_assert d17 primal [--primal-only]: exit 0, instances and failures: 17 0
+23:50:38 head_assert d17 inf [--parallel-skew-units inf]: exit 0, instances and failures: 17 0
+
+tools/compare_runs.py, every field it compares. The run records name the tree that ran the
+script as the source commit; the tool binary of a base run is the build of 897d43eb0.
+== release d240 default: base against head
+240 instances compared, 0 differ, 0 differences
+exit 0
+== release d240 primal: base against head
+240 instances compared, 0 differ, 0 differences
+exit 0
+== release d240: base default against head with --parallel-skew-units inf
+240 instances compared, 0 differ, 0 differences
+exit 0
+== release d17 default: base against head
+17 instances compared, 0 differ, 0 differences
+exit 0
+== release d17 primal: base against head
+17 instances compared, 0 differ, 0 differences
+exit 0
+== release d17: base default against head with --parallel-skew-units inf
+17 instances compared, 0 differ, 0 differences
+exit 0
+== assert d240 default: base against head
+240 instances compared, 0 differ, 0 differences
+exit 0
+== assert d240 primal: base against head
+240 instances compared, 0 differ, 0 differences
+exit 0
+== assert d240: base default against head with --parallel-skew-units inf
+240 instances compared, 0 differ, 0 differences
+exit 0
+== assert d17 default: base against head
+17 instances compared, 0 differ, 0 differences
+exit 0
+== assert d17 primal: base against head
+17 instances compared, 0 differ, 0 differences
+exit 0
+== assert d17: base default against head with --parallel-skew-units inf
+17 instances compared, 0 differ, 0 differences
+exit 0
+== head, d240 default: assertion build against release build
+240 instances compared, 0 differ, 0 differences
+exit 0
+== head, d240 primal: assertion build against release build
+240 instances compared, 0 differ, 0 differences
+exit 0
+== head, d17 default: assertion build against release build
+17 instances compared, 0 differ, 0 differences
+exit 0
+== head, d17 primal: assertion build against release build
+17 instances compared, 0 differ, 0 differences
+exit 0
+
+Sums over the instances of each run (tools/peek_runs.py), release build:
+base d240 default 240 instances {'reduced': 206, 'unchanged': 34} sum nnz/rows/cols 100393441 10430429 9389683 fixed points 234
+base d240 primal 240 instances {'reduced': 199, 'unchanged': 41} sum nnz/rows/cols 104069199 11146737 9862069 fixed points 233
+base d17 default 17 instances {'reduced': 15, 'unchanged': 2} sum nnz/rows/cols 6360038 1264178 761373 fixed points 17
+base d17 primal 17 instances {'reduced': 15, 'unchanged': 2} sum nnz/rows/cols 6771708 1273271 782865 fixed points 17
+head d240 default 240 instances {'reduced': 206, 'unchanged': 34} sum nnz/rows/cols 100393441 10430429 9389683 fixed points 234
+head d240 primal 240 instances {'reduced': 199, 'unchanged': 41} sum nnz/rows/cols 104069199 11146737 9862069 fixed points 233
+head d17 default 17 instances {'reduced': 15, 'unchanged': 2} sum nnz/rows/cols 6360038 1264178 761373 fixed points 17
+head d17 primal 17 instances {'reduced': 15, 'unchanged': 2} sum nnz/rows/cols 6771708 1273271 782865 fixed points 17

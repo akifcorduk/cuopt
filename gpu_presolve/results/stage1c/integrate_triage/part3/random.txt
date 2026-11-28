@@ -1,0 +1,48 @@
+Identity on random models: tools/gprs_ident.cpp of the integrated tree, built against the
+headers and the library of the engine of the project branch 897d43eb0 (base) and of the
+integrated engine dad2f664e (head) (tools/ident_build.sh, ident_random.sh; the generator is
+the integrated tree's tests/oracle.cpp for both). The models and options of the campaign
+without --switches: 15 profiles x 35,000 seeds x the kinds no profile option, --singletons,
+--columns, --probing x the modes default and primal = 4,200,000 models per comparison, one
+hash per profile and 1000 seeds. default: the head at its defaults. inf: the head with
+--set parallel_skew_units=inf.
+
+default_release default plain: models 525000, chunk lines 525, differing 0
+default_release default singletons: models 525000, chunk lines 525, differing 0
+default_release default columns: models 525000, chunk lines 525, differing 0
+default_release default probing: models 525000, chunk lines 525, differing 0
+default_release primal plain: models 525000, chunk lines 525, differing 0
+default_release primal singletons: models 525000, chunk lines 525, differing 0
+default_release primal columns: models 525000, chunk lines 525, differing 0
+default_release primal probing: models 525000, chunk lines 525, differing 0
+default_release total: base [] against head [] | first seed 181000000000, 35000 seeds per profile: models 4200000, chunk lines 4200, differing 0
+
+inf_release default plain: models 525000, chunk lines 525, differing 0
+inf_release default singletons: models 525000, chunk lines 525, differing 0
+inf_release default columns: models 525000, chunk lines 525, differing 0
+inf_release default probing: models 525000, chunk lines 525, differing 0
+inf_release primal plain: models 525000, chunk lines 525, differing 0
+inf_release primal singletons: models 525000, chunk lines 525, differing 0
+inf_release primal columns: models 525000, chunk lines 525, differing 0
+inf_release primal probing: models 525000, chunk lines 525, differing 0
+inf_release total: base [] against head [--set parallel_skew_units=inf] | first seed 181000000000, 35000 seeds per profile: models 4200000, chunk lines 4200, differing 0
+
+default_assert default plain: models 525000, chunk lines 525, differing 0
+default_assert default singletons: models 525000, chunk lines 525, differing 0
+default_assert default columns: models 525000, chunk lines 525, differing 0
+default_assert default probing: models 525000, chunk lines 525, differing 0
+default_assert primal plain: models 525000, chunk lines 525, differing 0
+default_assert primal singletons: models 525000, chunk lines 525, differing 0
+default_assert primal columns: models 525000, chunk lines 525, differing 0
+default_assert primal probing: models 525000, chunk lines 525, differing 0
+default_assert total: base [] against head [] | first seed 183000000000, 35000 seeds per profile: models 4200000, chunk lines 4200, differing 0
+
+inf_assert default plain: models 525000, chunk lines 525, differing 0
+inf_assert default singletons: models 525000, chunk lines 525, differing 0
+inf_assert default columns: models 525000, chunk lines 525, differing 0
+inf_assert default probing: models 525000, chunk lines 525, differing 0
+inf_assert primal plain: models 525000, chunk lines 525, differing 0
+inf_assert primal singletons: models 525000, chunk lines 525, differing 0
+inf_assert primal columns: models 525000, chunk lines 525, differing 0
+inf_assert primal probing: models 525000, chunk lines 525, differing 0
+inf_assert total: base [] against head [--set parallel_skew_units=inf] | first seed 183000000000, 35000 seeds per profile: models 4200000, chunk lines 4200, differing 0
