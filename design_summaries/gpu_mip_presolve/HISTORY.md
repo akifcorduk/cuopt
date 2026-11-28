@@ -3451,3 +3451,67 @@ None since Entry 51.
   repair, the triage, the merge.
 - GPU plan: with the owner (Entry 55); no answer yet.
 - Register: at Entry 54 plus the campaign (Entry 56); this entry and Entry 55 are not in it.
+
+## Entry 58 — 2026-11-28 — The owner allows batch steps; the M2 workflow ended with three agents cut by a network error; my mistake with a message to a running agent
+
+### The owner's messages (verbatim)
+
+> Yes, batch steps
+
+(The answer to the question in the next-step box: "May the engine apply reductions in batch
+steps, so some reduced models differ from today's?")
+
+> what other decisions do you need from me ?
+
+(Sent while I was working on this entry's turn.)
+
+### What the answer decides, and what it does not
+
+- Decided: D1 of the GPU plan. The engine may apply reductions in batch steps; the frame "one
+  algorithm, two executors" stands. Recorded as amendment A12 of DESIGN.md.
+- Not decided: D2 to D10 (A12 lists them). In particular the owner has not answered the
+  order with the remaining cheap column rules (D3), which I asked three times.
+- What I do with it: I first meant to start milestone M0 of the plan on my own recommendation
+  (it measures only). The owner then asked which decisions I need, so I ask the one that
+  gates M0 instead of assuming it: the order with the remaining cheap column rules (D3). With
+  "rules first" the measurements of M0 would have to be taken again after the rules. M0
+  starts on the answer. The owner gets the list of open decisions by urgency.
+
+### The M2 workflow (`wf_f36af1da-339`) ended
+
+- Both reviews of simple probing returned "merge, with repairs" (Entry 55). The integration
+  agent had finished its branch `stage1c-m2-final` (`97e798e44`: the rule, the three commits
+  of the validity review with the forcing-row repair, the repairs of the worth review, the
+  results on the 240 local dumps) and was writing its report when a network error on the Mac
+  cut it (17:23). Its worktree is clean.
+- The attack on the parallel-row repair returned: yes with five commits on top
+  (`ff6af6000`), no for the repair as it was committed. On 20,000 models with the parallel
+  rows alone, decided in exact arithmetic: the base engine leaves a removed row off beyond
+  the tolerance on 1,185 models and reports 40 feasible ones infeasible; the first repair 2
+  and 0 (plus 83 wrong "infeasible" within half the tolerance); the final engine none of
+  1,000,000. Cost on real instances: 9 merges on rocII-5-11 (3 rows, 15 nonzeros more);
+  every other instance of the 240 and the 17 local dumps keeps its size.
+- Its reservation: with all rules on, a pair that the parallel rows now leave can be taken
+  by the doubleton substitution, which reports two constructed models infeasible that have a
+  point within half the tolerance (rows with sides of 5e10 and 9e10). Not repaired; it joins
+  the list of Entry 55 as item 9.
+- The triage agent and the merge agent were cut by the same network error. Nothing is
+  merged. Reports saved: `stage1c_reports/m2/attack_parallel_rows.json`.
+
+### My mistake with the triage agent
+
+- I sent the running triage agent a message with the nine further seeds. The reply said
+  "Resuming agent" and the agent list showed one subagent "started 6 s ago"; I read that as a
+  second copy and stopped it. It was the workflow's own agent: the message had reached it.
+- I resumed it with a second message. It is running again, now outside the workflow (which
+  had ended meanwhile), with its task, the nine further seeds and the lost optimum to trace
+  first. Its result comes to me and is merged apart.
+- Lesson: a message to a running workflow agent reaches that agent; "Resuming" in the reply
+  does not mean a copy. Read the agent's transcript before stopping anything.
+
+### Next (started in this entry's turn)
+
+- The merge of `97e798e44` (simple probing, reviewed) and `ff6af6000` (parallel rows,
+  reviewed) onto `feat/gpu-presolve` (`d0b01d5e8`, with the switches), then an attack on the
+  merge, then my own checks and the node chain.
+- Milestone M0 of the GPU plan waits for the owner's answer on the order (D3).

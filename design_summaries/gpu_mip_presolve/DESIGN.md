@@ -1,4 +1,4 @@
-# GPU MIP presolve: design plan (version 4.1, with amendment A11 of 2026-11-28)
+# GPU MIP presolve: design plan (version 4.1, with amendments A11 and A12 of 2026-11-28)
 
 Date: 2026-11-26. Status: Stage 0 is measured on the 31 testbed instances from 5e4 to 1e7
 nonzeros; HiGHS on the nine instances above 1e7 nonzeros and the probing run with HiGHS's limits
@@ -202,6 +202,28 @@ stage 1." ("state 2" is Stage 2.)
   research, three designs, three critiques, one synthesis) and saved under
   `stage1_gpu_design/`. The owner decides on it before anything is implemented, as with the
   first plan.
+
+**A12. The engine applies reductions in batch steps (owner, 2026-11-28).** Asked: "May the
+engine apply reductions in batch steps, so some reduced models differ from today's?" The
+owner's answer: "Yes, batch steps".
+
+- This is decision D1 of the plan for the GPU acceleration of Stage 1
+  (`stage1_gpu_design/PLAN.md`, with its 39 amendments): the frame "one algorithm, two
+  executors" stands. A rule family is a loop of steps (find on the state as the step found it,
+  select, apply, update); a host executor and a device executor compute each step with the same
+  bits; the reduced model may differ from the engine of commit `d0b01d5e8` where the order of
+  application changes. The gate against today's engine is on reductions and on strength, not
+  on hashes. Today's order stays selectable on the host per family until the end test.
+- Not decided by this answer, and still the owner's: where Stage 1 ends and where cuOpt's own
+  reductions stand (D2), the order with the remaining cheap column rules (D3), activities
+  recomputed or updated (D4), the three constructed models on which today's engine leaves the
+  tolerance (D5), the acceptance numbers (D6), memory (D7), the adapter (D8), a cluster pair on
+  the order of application (D9), the ceiling of the host path (D10).
+- The plan's first milestone M0 (it measures and changes no result and no line of the engine:
+  the bit test of the shared arithmetic under the CUDA compiler, real device steps outside the
+  engine, the batch prototype and the instrumented runs on the node, host probes) starts when
+  the owner has answered D3. With "rules first" its numbers would have to be taken again after
+  the rules. Nothing after M0 starts before the owner has seen its numbers.
 
 ## 0. Decisions
 
