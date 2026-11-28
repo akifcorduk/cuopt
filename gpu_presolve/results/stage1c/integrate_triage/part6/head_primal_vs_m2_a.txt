@@ -1,0 +1,251 @@
+engine     /private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/s1c_m2_triage/runs/head_release/d240/primal: 240 instances, 0 with a failure, source commit dad2f664e69b, started 2026-11-28T23:46:41+0100
+reference  results/bench240/stage1c_refs/m2_a/summary.json: 240 instances, variant m2_a, presolve_rule_off 8913056, switched off: probing,enumeration,clique_substitutions,clique_merging,implied_integers,aggregator,sparsify,fourier_motzkin,strengthen_inequalities,dominated_columns,implied_equations,implied_integer_conversion,dual_fixing_substitution,parallel_columns
+before     /private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/s1c_m2_triage/runs/base_release/d240/primal: 240 instances, 0 with a failure, source commit dad2f664e69b, started 2026-11-28T23:46:34+0100
+
+Objective nonzeros left on 240 instances: the engine 6117646, the engine before Stage 1c 6117646
+
+Nonzeros plus objective nonzeros are not compared: the reference has no obj_nnz_after on 240 of 240 instances
+
+Geometric mean of reference / engine; below 1 the engine leaves more
+instances                              n         nonzeros             rows          columns
+without ex9, ex10, enlight_hard      237           0.9540           0.9616           0.9340
+  the engine's lead counted as zero  237           0.9521           0.9604           0.9323
+  class S                             92           0.9794           0.9747           0.9471
+  class A                             93           0.9472           0.9773           0.9412
+  class B                             50           0.9194           0.9086           0.8950
+  class C                              2           1.0000           1.0000           1.0000
+all                                  240           0.9546           0.9621           0.9348
+
+Instances below 0.95 | the engine leaves less / the same / more
+instances                              n                 nonzeros                     rows                  columns
+without ex9, ex10, enlight_hard      237     27 |  12 / 148 /  77     20 |  11 / 174 /  52     35 |   9 / 133 /  95
+all                                  240     27 |  12 / 151 /  77     20 |  11 / 177 /  52     35 |   9 / 136 /  95
+
+Nonzeros, below 0.95: 27 of 240 instances
+      ratio    reference       engine  class instance
+     0.1775        12698        71532  A     wachplan
+     0.1901       381000      2003808  B     neos-3402294-bobin
+     0.2868        48330       168496  A     neos-933966
+     0.3799         9428        24814  S     neos-1582420
+     0.4212       125652       298320  A     neos-787933
+     0.5911       106766       180619  B     map10
+     0.5911       106766       180619  B     map16715-04
+     0.6126       518475       846407  B     var-smallemery-m6j6
+     0.6711        84943       126576  A     radiationm40-10-02
+     0.6816        20733        30418  A     radiationm18-12-05
+     0.7468       361283       483759  B     supportcase10
+     0.7531       181543       241055  A     atlanta-ip
+     0.7668         4035         5262  S     neos-4954672-berkel
+     0.7812        24592        31480  A     supportcase40
+     0.8011      1594656      1990474  B     co-100
+     0.8260         3408         4126  S     beasleyC3
+     0.8751      1296706      1481841  B     s100
+     0.8873          378          426  S     neos-3046615-murg
+     0.9092       338051       371801  B     supportcase12
+     0.9110          737          809  S     timtab1
+     0.9150        38855        42465  S     nexp-150-20-8-5
+     0.9166       340288       371240  A     opm2-z10-s4
+     0.9329       392771       421014  A     neos-957323
+     0.9359      2215032      2366736  B     roi5alpha10n8
+     0.9466        15337        16203  S     icir97_tension
+     0.9466       414574       437944  B     irish-electricity
+     0.9499       371068       390643  B     physiciansched3-3
+
+Nonzeros, the engine leaves less: 12 of 240 instances
+      ratio    reference       engine  class instance
+     1.2110       162820       134447  A     rocII-5-11
+     1.1103        81745        73621  A     ns1208400
+     1.0516        12260        11658  S     rocI-4-11
+     1.0357        28740        27749  S     piperout-08
+     1.0220        54124        52959  A     neos-3656078-kumeu
+     1.0134        55569        54836  A     dws008-01
+     1.0124       182142       179910  A     blp-ar98
+     1.0123          986          974  S     sp150x300d
+     1.0090       176409       174831  A     blp-ic98
+     1.0077        62562        62087  A     momentum1
+     1.0067        35934        35696  A     piperout-27
+     1.0027       381181       380144  B     neos-3555904-turama
+
+Rows, below 0.95: 20 of 240 instances
+      ratio    reference       engine  class instance
+     0.0570        32932       577300  B     neos-3402294-bobin
+     0.2443         2487        10180  S     neos-1582420
+     0.4979          696         1398  A     wachplan
+     0.5904        50143        84932  B     map10
+     0.5904        50143        84932  B     map16715-04
+     0.6568        29741        45280  A     radiationm40-10-02
+     0.6668         7242        10861  A     radiationm18-12-05
+     0.6675          773         1158  S     neos-4954672-berkel
+     0.7086         8084        11409  A     neos-933966
+     0.7621         8619        11309  B     var-smallemery-m6j6
+     0.7626         1153         1512  S     beasleyC3
+     0.7705       105209       136553  B     supportcase10
+     0.7887         8570        10866  A     supportcase40
+     0.8646         1883         2178  B     co-100
+     0.9109       146325       160633  A     opm2-z10-s4
+     0.9127        71742        78603  B     irish-electricity
+     0.9170        69327        75603  B     physiciansched3-3
+     0.9177         4240         4620  S     nexp-150-20-8-5
+     0.9348          129          138  S     neos-3046615-murg
+     0.9490        15598        16437  A     lectsched-5-obj
+
+Rows, the engine leaves less: 11 of 240 instances
+      ratio    reference       engine  class instance
+     1.1556        14952        12939  A     rocII-5-11
+     1.0520         4489         4267  S     rocI-4-11
+     1.0411         5653         5430  A     dws008-01
+     1.0266        15799        15389  A     neos-3656078-kumeu
+     1.0178          343          337  S     sp150x300d
+     1.0093        24503        24277  A     momentum1
+     1.0035        67773        67537  B     neos-3555904-turama
+     1.0018         1125         1123  A     blp-ar98
+     1.0015         1984         1981  A     ns1208400
+     1.0014          714          713  A     blp-ic98
+     1.0001        77361        77357  A     snp-02-004-104
+
+Columns, below 0.95: 35 of 240 instances
+      ratio    reference       engine  class instance
+     0.2383         2407        10100  S     neos-1582420
+     0.2592         8232        31762  A     neos-933966
+     0.2695        63708       236376  A     neos-787933
+     0.2727          792         2904  B     neos-3402294-bobin
+     0.2854        30298       106150  B     roi5alpha10n8
+     0.3708        17440        47029  A     atlanta-ip
+     0.4609          690         1497  S     neos-4954672-berkel
+     0.5336         1024         1919  S     gmu-35-50
+     0.5574         1132         2031  S     icir97_tension
+     0.5718          689         1205  S     gmu-35-40
+     0.5831        26854        46053  B     map10
+     0.5831        26854        46053  B     map16715-04
+     0.5953         3338         5607  B     var-smallemery-m6j6
+     0.6365         5168         8120  A     supportcase40
+     0.6441        28121        43660  A     radiationm40-10-02
+     0.6552         6867        10481  A     radiationm18-12-05
+     0.7515       138632       184481  B     supportcase12
+     0.7533         1704         2262  S     beasleyC3
+     0.7663         2302         3004  A     wachplan
+     0.7726        43156        55855  B     irish-electricity
+     0.8110          309          381  S     timtab1
+     0.8175         5572         6816  B     roi2alpha3n4
+     0.8260         8874        10743  A     lectsched-5-obj
+     0.8375          876         1046  S     roll3000
+     0.8410        27642        32868  B     neos-5052403-cygnet
+     0.8819        17428        19762  B     physiciansched3-3
+     0.8865         6141         6927  A     physiciansched6-2
+     0.9011         4730         5249  S     nu25-pr12
+     0.9055         8955         9890  B     supportcase10
+     0.9091         2640         2904  B     neos-3402454-bohle
+     0.9150        18405        20115  S     nexp-150-20-8-5
+     0.9414        27759        29488  A     neos-4300652-rahue
+     0.9416          145          154  S     neos-3046615-murg
+     0.9431        11928        12648  A     ns1116954
+     0.9448        22215        23513  B     neos-3555904-turama
+
+Columns, the engine leaves less: 9 of 240 instances
+      ratio    reference       engine  class instance
+     1.1776         6272         5326  A     rocII-5-11
+     1.1101         2883         2597  A     ns1208400
+     1.0695         7879         7367  S     piperout-08
+     1.0421         2453         2354  S     rocI-4-11
+     1.0139         8666         8547  A     piperout-27
+     1.0123          493          487  S     sp150x300d
+     1.0119        10927        10799  A     dws008-01
+     1.0093        13396        13272  A     neos-3656078-kumeu
+     1.0022         3628         3620  A     momentum1
+
+Against the engine before Stage 1c, 240 instances with a result in both: the engine leaves less on 0 in nonzeros, 0 in rows, 0 in columns; more in a measure on 0
+
+Findings of the engine and HiGHS's counters of the matching rule, summed over 240 instances.
+Each side counts what its own rule calls a finding. In brackets: instances with a count above zero, 'of n' when only n instances have the field. A dash: none has it.
+family          sub-rule                                          engine              HiGHS  HiGHS counters
+row_rules                                                  3036164 (111)      2341579 (130)  reductions.redundant_row + reductions.singleton_row + reductions.forcing_row
+propagation                                                2759220 (132)        430015 (69)  bound_change.implied_bound + bound_change.binary_row_test
+tightening                                                  1417403 (92)
+doubleton                                                    491267 (95)        536568 (93)  doubleton.removed
+parallel_rows                                               377384 (108)       334700 (108)  parallel.duplicate_rows + parallel.row_additions
+parallel_rows   merges                                      361642 (102)       325631 (105)  parallel.duplicate_rows
+parallel_rows   subtractions                                  15742 (15)          9069 (11)  parallel.row_additions
+dual_fixing                                                        0 (0)        433697 (86)  fixing.dual_fixing_lock + fixing.empty_col + fixing.dominated_col + fixing.weakly_dominated_col
+simple_probing                                                277320 (8)        296239 (13)  substitutions.simple_probing
+simple_probing  fixed columns of the row                                           5616 (7)  fixing.simple_probing
+singleton_cols                                                14155 (47)        115552 (62)  reductions.free_col_substitution + reductions.zero_obj_singleton_col + reductions.forcing_column
+singleton_cols  free_singleton, primal and dual               14155 (47)         21336 (54)  reductions.free_col_substitution
+singleton_cols  free_singleton                                14155 (47)
+singleton_cols  free_singleton_dual                                0 (0)
+singleton_cols  zero_cost_singleton                                0 (0)         94216 (19)  reductions.zero_obj_singleton_col
+singleton_cols  forcing_column                                     0 (0)              0 (0)  reductions.forcing_column
+dual_cols                                                          0 (0)              0 (0)  fixing.dual_fixing_bound + bound_change.dual_fixing + substitutions.dual_fixing
+dual_cols       dual_bound                                         0 (0)              0 (0)  fixing.dual_fixing_bound + bound_change.dual_fixing
+dual_cols       lock_alias                                         0 (0)              0 (0)  substitutions.dual_fixing
+parallel_cols                                                      0 (0)              0 (0)  parallel.cols_dominated + parallel.cols_merged
+parallel_cols   parallel_dominance                                 0 (0)              0 (0)  parallel.cols_dominated
+parallel_cols   parallel_merge                                     0 (0)              0 (0)  parallel.cols_merged
+not built       implied equation                                                      0 (0)  reductions.implied_equation
+not built       single-equation dual fixing                                           0 (0)  fixing.dual_fixing_single_equation
+not built       column stuffing                                                       0 (0)  fixing.col_stuffing
+not built       implied-integer columns left                                          0 (0)  total.implied_integer_cols
+not built       implied-integer conversion, bounds                                    0 (0)  bound_change.implied_integer
+
+Work in passes of the input model (nonzeros + 8 * (rows + columns))
+  family                  n   median      90%  largest  on
+  row_rules             240     0.39     0.97     2.08  neos-1122047
+  propagation           240     0.90     1.40    12.01  neos-1122047
+  tightening            240     1.36     2.77     8.43  mushroom-best
+  doubleton             240     0.27     0.63     5.80  traininstance6
+  parallel_rows         240     1.61     2.76     4.82  neos-4647030-tutaki
+  dual_fixing           240     0.00     0.00     0.00  wachplan
+  simple_probing        240     0.26     0.67     1.39  neos-1122047
+  singleton_cols        240     0.48     0.99     1.87  mushroom-best
+  dual_cols             240     0.00     0.00     0.00  wachplan
+  parallel_cols         240     0.00     0.00     0.00  wachplan
+  all families          240     5.56     9.43    24.02  neos-1122047
+  before Stage 1c, all  240     5.56     9.43    24.02  neos-1122047
+  Stage 1c families     240     0.78     1.52     2.14  neos-1122047
+  above 10 passes in the Stage 1c families: none
+Work of a Stage 1c family in its first call, which serves every column, and in all its later calls
+  simple_probing, first call  240     0.22     0.49     0.80  sorrell3
+  simple_probing, later calls  240     0.00     0.26     0.69  neos-1122047
+  singleton_cols, first call  240     0.42     0.87     1.87  mushroom-best
+  singleton_cols, later calls  240     0.00     0.35     0.69  neos-1122047
+
+Column rules, 240 instances with the statistics
+  columns that got a cost (cost_fill)                         153388 on  31 instances, most 21268 on supportcase7
+  entries of saved rows                                       242962 on  47 instances, most 42112 on neos-2746589-doon
+  refused by the growth factor of the column                       0 on   0 instances, most 0 on -
+  refused by the ratio of the pivot row                         2448 on   9 instances, most 2365 on irish-electricity
+  visits refused by the saved-row limit                            0 on   0 instances, most 0 on -
+  refusals of the implied-bound test on explicit bounds        67024 on  30 instances, most 32945 on supportcase12
+  records: column defined by an equation                       14155 on  47 instances, most 6857 on savsched1
+  records: column defined by a tight row                           0 on   0 instances, most 0 on -
+  records: zero-cost singleton columns                             0 on   0 instances, most 0 on -
+    columns of those records                                       0 on   0 instances, most 0 on -
+  records: forcing column                                          0 on   0 instances, most 0 on -
+    rows of those records                                          0 on   0 instances, most 0 on -
+  largest growth factor of a substitution: 1000 on physiciansched6-2
+  most saved entries per nonzero of the input model: 0.353 on mcsched
+  objective nonzeros, 240 instances: 6376851 in the input models, 6117646 in the reduced models next to 104069199 matrix nonzeros
+
+Simple probing, 240 instances with the statistics
+  aliases of origin probing                                   277320 on   8 instances, most 247086 on highschool1-aigio
+    of them with their row                                    277320 on   8 instances, most 247086 on highschool1-aigio
+  rows whose aliases entered a batch                           24819 on   8 instances, most 17962 on highschool1-aigio
+    deleted by the batch                                       24819 on   8 instances, most 17962 on highschool1-aigio
+    left with a cut edge                                           0 on   0 instances, most 0 on -
+  visits left: two columns connected                             952 on   2 instances, most 476 on cryptanalysiskb128n5obj16
+  visits left: bounds one apart, not 0 and 1                       0 on   0 instances, most 0 on -
+  visits left: scale limit                                         0 on   0 instances, most 0 on -
+  visits left: range of rounding size                              0 on   0 instances, most 0 on -
+  visits left: size of an offset                                   0 on   0 instances, most 0 on -
+  visits left: slack of a continuous column                        0 on   0 instances, most 0 on -
+  calls with an alias depth above 1                                6 on   5 instances, most 2 on academictimetablesmall
+  changes of entries by the substitutions                     578672 on   8 instances, most 494172 on highschool1-aigio
+  largest alias depth of a call: 6 on cryptanalysiskb128n5obj16
+  largest scale of an alias: 1 on neos-1445765
+
+Rounds, 240 instances: median 2, largest 13 (neos-3555904-turama), on max_rounds = 20: none
+  before Stage 1c, 240 instances: median 2, largest 13 (neos-3555904-turama), on max_rounds = 20: none
+
+Fixed-point flag: set on 233 of 240 instances; before Stage 1c on 233 of 240
+  not set: co-100, comp21-2idx, icir97_tension, lectsched-5-obj, neos-1122047, neos-2075418-temuka, neos-5052403-cygnet
+  set before and not now: none
+  set now and not before: none

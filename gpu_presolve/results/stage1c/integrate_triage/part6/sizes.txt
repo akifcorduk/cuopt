@@ -1,0 +1,36 @@
+Sizes on the 240 local dumps against the HiGHS reference m2_a (analysis/bench240_stage1c.py),
+own runs of both engines, release build (tools/sizes.sh):
+== integrated engine, default, against m2_a (before: the engine of the project branch)
+instances                              n         nonzeros             rows          columns
+without ex9, ex10, enlight_hard      237           1.0021           1.0023           1.0023
+  the engine's lead counted as zero  237           0.9995           0.9993           0.9993
+all                                  240           1.0020           1.0022           1.0022
+== engine of the project branch, default, against m2_a
+instances                              n         nonzeros             rows          columns
+without ex9, ex10, enlight_hard      237           1.0021           1.0023           1.0023
+  the engine's lead counted as zero  237           0.9995           0.9993           0.9993
+all                                  240           1.0020           1.0022           1.0022
+-- default: instances where the integrated engine leaves more than the engine of the project branch:
+-- default: own run of base against the stored run results/bench240/s1c_m2_merged/default (tools/compare_runs.py):
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: col_from_rows.defined, col_from_rows.defined_dual, col_from_rows.forcing, col_from_rows.forcing_rows, col_from_rows.interval, col_from_rows.interval_columns, column_coun
+-- default: own run of head against the stored run results/bench240/s1c_m2_merged/default (tools/compare_runs.py):
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: col_from_rows.defined, col_from_rows.defined_dual, col_from_rows.forcing, col_from_rows.forcing_rows, col_from_rows.interval, col_from_rows.interval_columns, column_coun
+== integrated engine, primal, against m2_a (before: the engine of the project branch)
+instances                              n         nonzeros             rows          columns
+without ex9, ex10, enlight_hard      237           0.9540           0.9616           0.9340
+  the engine's lead counted as zero  237           0.9521           0.9604           0.9323
+all                                  240           0.9546           0.9621           0.9348
+== engine of the project branch, primal, against m2_a
+instances                              n         nonzeros             rows          columns
+without ex9, ex10, enlight_hard      237           0.9540           0.9616           0.9340
+  the engine's lead counted as zero  237           0.9521           0.9604           0.9323
+all                                  240           0.9546           0.9621           0.9348
+-- primal: instances where the integrated engine leaves more than the engine of the project branch:
+-- primal: own run of base against the stored run results/bench240/s1c_m2_merged/primal (tools/compare_runs.py):
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: col_from_rows.defined, col_from_rows.defined_dual, col_from_rows.forcing, col_from_rows.forcing_rows, col_from_rows.interval, col_from_rows.interval_columns, column_coun
+-- primal: own run of head against the stored run results/bench240/s1c_m2_merged/primal (tools/compare_runs.py):
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: col_from_rows.defined, col_from_rows.defined_dual, col_from_rows.forcing, col_from_rows.forcing_rows, col_from_rows.interval, col_from_rows.interval_columns, column_coun
