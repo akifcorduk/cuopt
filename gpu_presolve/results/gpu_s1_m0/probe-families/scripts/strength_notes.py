@@ -4,7 +4,7 @@
 
 Usage: strength_notes.py --tool GPRS_STRENGTH --runs DIR --label L --mode N
                          --bench DIR --local DIR [--base-label B] [--base-mode M]
-                         [--sets b240,l17] [--jobs J]
+                         [--sets b240,l17] [--dumps-of SET=DIR,...] [--jobs J]
 
 Reads the comparisons that mac_runs.sh wrote (cmp_<set>_<kind>_<L>_vs_<B>.json),
 runs gprs_strength on every instance whose hash differs, in default and in
@@ -99,21 +99,32 @@ def main():
     parser.add_argument("--runs", required=True)
     parser.add_argument("--label", required=True)
     parser.add_argument("--mode", type=int, required=True)
-    parser.add_argument("--bench", required=True)
-    parser.add_argument("--local", required=True)
+    parser.add_argument("--bench", default="")
+    parser.add_argument("--local", default="")
+    parser.add_argument(
+        "--dumps-of",
+        default="",
+        help="set=directory[,set=directory]: the dumps of other sets",
+    )
     parser.add_argument("--base-label", default="base")
     parser.add_argument("--base-mode", type=int, default=0)
     parser.add_argument("--sets", default="b240,l17")
     parser.add_argument("--jobs", type=int, default=3)
     args = parser.parse_args()
     runs = Path(args.runs)
+    directories = {"b240": args.bench, "l17": args.local}
+    for pair in args.dumps_of.split(","):
+        if pair:
+            directories[pair.split("=")[0]] = pair.split("=")[1]
     for name in args.sets.split(","):
-        dumps = Path(args.bench if name == "b240" else args.local)
+        dumps = Path(directories[name])
         for kind in ("default", "primal"):
             cmp_file = runs / (
                 "cmp_%s_%s_%s_vs_%s.json"
                 % (name, kind, args.label, args.base_label)
             )
+            if not cmp_file.is_file():
+                continue
             with open(cmp_file) as f:
                 differing = json.load(f)["hash_differs"]
             with ThreadPoolExecutor(max_workers=args.jobs) as pool:
