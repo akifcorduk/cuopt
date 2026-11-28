@@ -65,8 +65,9 @@ model_t make_model(const std::vector<dense_t>& rows,
 
 // The state after the start step of presolve(): columns with lower == upper are fixed.
 // The tests of the arithmetic of a merge use rows of unequal size whose sides the kept row
-// takes: the fixture sets options_t::parallel_unequal_sides, and a test of the rule without it
-// says so.
+// takes, and rows that are no multiples of each other: the fixture sets
+// options_t::parallel_unequal_sides and takes the limit options_t::parallel_skew_units off, and
+// a test of the rule without the two says so.
 struct fixture_t {
   model_t model;
   state_t st;
@@ -77,6 +78,7 @@ struct fixture_t {
   explicit fixture_t(const model_t& m, bool unequal_sides = true) : model(m), st(m, tolerances_t())
   {
     opt.parallel_unequal_sides = unequal_sides;
+    if (unequal_sides) { opt.parallel_skew_units = inf; }
     GPRS_CHECK(well_formed(m));
     ps.init(m);
     for (int32_t j = 0; j < m.ncols; ++j) {
@@ -1219,6 +1221,8 @@ struct reference_t {
   bool near = true;
   // options_t::parallel_unequal_sides.
   bool unequal_sides = false;
+  // options_t::parallel_skew_units.
+  double skew_units = options_t().parallel_skew_units;
   std::vector<row_t> rows;
   std::map<key_t, std::set<int32_t>> buckets;
 
@@ -1322,6 +1326,22 @@ struct reference_t {
     return options_t().parallel_drift_share * tolerances_t().feasibility;
   }
 
+  // The largest of those differences relative to its coefficient of `gone`.
+  static double skew(const view_t& kept, const view_t& gone)
+  {
+    double kept_first = kept.core.begin()->second, gone_first = gone.core.begin()->second;
+    double largest = 0.;
+    for (const auto& entry : gone.core) {
+      double a = kept.core.at(entry.first), b = entry.second;
+      double b_error, a_error;
+      double of_b       = two_prod(b, kept_first, b_error);
+      double of_a       = two_prod(a, gone_first, a_error);
+      double difference = (of_b - of_a) + (b_error - a_error);
+      largest           = std::fmax(largest, std::fabs(difference / kept_first / b));
+    }
+    return largest;
+  }
+
   void unkey(int32_t row)
   {
     buckets[rows[row].key].erase(row);
@@ -1412,22 +1432,26 @@ struct reference_t {
           double ratio      = gone_first / kept_first;
           // Two rows that are not equal up to the sign cost one more pass over the other row,
           // for what they differ by over the bounds of their columns.
+          bool skewed = false;
           if (!equal_cores(kept_view, gone_view)) {
             budget.spend(st.csr.used[other]);
             if (!(drift(st, kept_view, gone_view) <= drift_limit())) {
               call.limited = true;
               return false;
             }
+            skewed = skew(kept_view, gone_view) > skew_units * rounding_unit;
           }
           // The product first: exact on the sides and factors of these models.
           double low  = (lower[gone] - gone_view.fixed) * kept_first / gone_first + kept_view.fixed;
           double high = (upper[gone] - gone_view.fixed) * kept_first / gone_first + kept_view.fixed;
           if (ratio < 0) { std::swap(low, high); }
-          // Two rows of unequal size are merged only where the kept row stays as it is. The
-          // pair is left for good when the kept row lacks the side, and to the fixed terms of
-          // the two rows otherwise.
-          if ((low > lower[kept] || high < upper[kept]) && !unequal_sides &&
-              std::fabs(std::fabs(ratio) - 1.) > tolerances_t().zero) {
+          // Two rows of unequal size are merged only where the kept row stays as it is, and so
+          // are two rows that are no multiples of each other beyond rounding. The pair is left
+          // for good when the kept row lacks the side, and to the fixed terms of the two rows
+          // otherwise.
+          if ((low > lower[kept] || high < upper[kept]) &&
+              (skewed ||
+               (!unequal_sides && std::fabs(std::fabs(ratio) - 1.) > tolerances_t().zero))) {
             bool lacks = (low > lower[kept] && lower[kept] == -inf) ||
                          (high < upper[kept] && upper[kept] == inf);
             if (!lacks && (kept_view.fixed != 0. || gone_view.fixed != 0.)) { call.limited = true; }
@@ -1672,6 +1696,7 @@ reference_t::call_t checked_call(fixture_t& f, reference_t& reference, work_budg
   f.opt.parallel_side_share    = inf;
   reference.near               = f.opt.near_parallel_rows;
   reference.unequal_sides      = f.opt.parallel_unequal_sides;
+  reference.skew_units         = f.opt.parallel_skew_units;
   reference_t::call_t expected = reference.run(f.st,
                                                f.st.row_frontier.list[row_list::parallel_rows],
                                                f.st.row_frontier.list[row_list::singletons],
@@ -1737,8 +1762,10 @@ sequence_counts_t run_sequences(bool singleton_columns, bool near, uint64_t seed
     fixture_t f(singleton_columns ? near_model(rng, nrows, shared)
                                   : bucket_model(rng, nrows, shared));
     f.opt.near_parallel_rows = near;
-    // Every other model with the sides of rows of unequal size taken.
+    // Every other model with the sides of rows of unequal size taken, and two in three with
+    // the limit on what two rows may differ by from multiples of each other.
     f.opt.parallel_unequal_sides = seed % 2 == 0;
+    f.opt.parallel_skew_units    = seed % 3 == 0 ? inf : options_t().parallel_skew_units;
     int32_t ncols                = f.st.ncols;
     reference_t reference;
     static const int32_t limits[] = {1, 2, 4, 4, 8};
@@ -3251,11 +3278,13 @@ double violation_at_the_one_row(const model_t& m, const result_t& result)
   return check_point(m, back).row_violation;
 }
 
-// The parallel rows alone, with the sides of rows of unequal size taken.
+// The parallel rows alone, with the sides of rows of unequal size taken, and those of rows
+// that are no multiples of each other.
 options_t taking_sides()
 {
   options_t options              = only({rule::parallel_rows});
   options.parallel_unequal_sides = true;
+  options.parallel_skew_units    = inf;
   return options;
 }
 
@@ -3678,6 +3707,9 @@ GPRS_TEST(parallel_closing_leaves_the_rounding_of_the_sides_a_share)
 // and stands for it within 2.16e-8 over the bounds of x1. Row 2: x0 + 3 x1 = 3.500001 crosses
 // that side by 1e-6 plus 1.4e-16 and row 1 by 2.16e-8 less. With the whole tolerance for a
 // step, the pair is left, not reported infeasible.
+// Rows 0 and 1 are no multiples of each other: the side is taken with the limit
+// options_t::parallel_skew_units off. With it, row 2 goes into row 0, its multiple, and row 1
+// stays beside the equation.
 GPRS_TEST(parallel_infeasible_whatever_a_side_is_off)
 {
   model_t m = continuous(make_model({{-1., -3.}, {-1., -2.9999999973}, {1., 3.}},
@@ -3689,11 +3721,18 @@ GPRS_TEST(parallel_infeasible_whatever_a_side_is_off)
   for (double share : {1., options_t().parallel_tolerance_share}) {
     options_t options                = only({rule::parallel_rows});
     options.parallel_tolerance_share = share;
+    options.parallel_skew_units      = inf;
     result_t result                  = presolve(m, options);
     GPRS_CHECK(result.status == status_t::reduced);
     GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 1u);
     check_record(result.postsolve, 0, 1, 0, 1.);
     GPRS_CHECK(!result.fixed_point);
+    options.parallel_skew_units = options_t().parallel_skew_units;
+    result                      = presolve(m, options);
+    GPRS_CHECK(result.status == status_t::reduced);
+    GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 1u);
+    check_record(result.postsolve, 0, 2, 0, -1.);
+    GPRS_CHECK_EQ(result.reduced.nrows, 2);
   }
 }
 
@@ -3844,7 +3883,160 @@ GPRS_TEST(parallel_side_error_goes_into_a_larger_row)
   options.parallel_side_share = inf;
   GPRS_CHECK_EQ(presolve(m, options).postsolve.parallel_rows.size(), 2u);
   // Without those sides row 2 lacks the lower side that it would take: left for good.
-  result_t plain = presolve(m, only({rule::parallel_rows}));
+  options_t unequal_left           = only({rule::parallel_rows});
+  unequal_left.parallel_skew_units = inf;
+  result_t plain                   = presolve(m, unequal_left);
   GPRS_CHECK_EQ(plain.postsolve.parallel_rows.size(), 1u);
   GPRS_CHECK(plain.fixed_point);
+  // And row 0, which is no multiple of row 1, lacks the upper side that it would take.
+  result_t skewed_left = presolve(m, only({rule::parallel_rows}));
+  GPRS_CHECK(skewed_left.status == status_t::unchanged);
+  GPRS_CHECK(skewed_left.fixed_point);
+}
+
+// ---- Rows that are parallel within tol.zero and no multiples of each other ----
+
+namespace {
+
+// Campaign seed 1000213883241 (profile huge_parallel, --columns), its first row times
+// `first_row`. x0 is integer in [3, 5] with cost -2, x1 continuous in [-3e19, 2e20], x2, x3
+// and x4 are binary. Row 0: first_row (-2 x0 + 2 x1) <= -2 first_row; row 1:
+// -2 x0 + 3 x1 - 2 x2 + 2 x3 = -1; row 2: 2 x0 - 3 x1 + x4 <= -1. The optimum is -10, at
+// x0 = 5, x1 = 11 / 3, x2 = 1, x3 = x4 = 0.
+oracle::case_t skewed_rows_case(double first_row)
+{
+  model_t base;
+  base.nrows     = 3;
+  base.ncols     = 5;
+  base.row_start = {0, 2, 6, 9};
+  base.col_index = {0, 1, 0, 1, 2, 3, 0, 1, 4};
+  base.value     = {-2. * first_row, 2. * first_row, -2., 3., -2., 2., 2., -3., 1.};
+  base.row_lower = {-inf, -1., -inf};
+  base.row_upper = {-2. * first_row, -1., -1.};
+  base.col_lower = {3., -3e19, 0., 0., 0.};
+  base.col_upper = {5., 2e20, 1., 1., 1.};
+  base.cost      = {-2., 0., 0., 0., 0.};
+  base.col_type  = {1, 0, 1, 1, 1};
+  return oracle::make_case(base, {}, {});
+}
+
+}  // namespace
+
+// Row 1 gives x1 the upper bound 11 / 3, which bound propagation moves outward by 1.85e-12,
+// the error bound of an activity that held the term -9e19 of the lower bound of x1. Coefficient
+// strengthening reads that bound: with first_row = 3 / 2, row 0 becomes
+// -(2 + 5.55e-12) x0 + 3 x1 <= 1 - 2.2e-11, which is row 2 times -1 within 2.8e-12 and no
+// multiple of it. The two rows hold x1 between (2 x0 + 1) / 3 and that plus 1.85e-12 (x0 - 4):
+// a wedge, with the optimum on its lower edge. Merged into the equation of row 0, its upper
+// edge, they give the alias x1 = (2 / 3 + 1.85e-12) x0 + 1 / 3 - 7.4e-12; row 1 then holds
+// 5.55e-12 x0 - 2 x2 + 2 x3 = -2 + 2.2e-11 where the coefficient of x0 cancels in the model,
+// and that row is forcing at x0 = 4: the optimum -10 is lost for -8. With first_row = 1 the two
+// rows are of unequal size, and row 2 does not take a side from the smaller one anyway.
+GPRS_TEST(parallel_skewed_rows_keep_the_optimum)
+{
+  for (double first_row : {1., 1.5}) {
+    oracle::case_t c = skewed_rows_case(first_row);
+    options_t options;
+    result_t result           = presolve(c.model, options);
+    oracle::verdict_t verdict = oracle::check_result(c, options, result);
+    GPRS_CHECK(verdict.ok);
+    GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 0u);
+    GPRS_CHECK_EQ(result.stats[rule::tightening].findings, 2);
+    // Without the limit the two rows of one size become an equation.
+    options.parallel_skew_units = inf;
+    result                      = presolve(c.model, options);
+    verdict                     = oracle::check_result(c, options, result);
+    bool one_size               = first_row == 1.5;
+    GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), one_size ? 1u : 0u);
+    GPRS_CHECK_EQ(verdict.ok, !one_size);
+    if (one_size) {
+      GPRS_CHECK_EQ(verdict.message,
+                    std::string("the reduced optimum is -8., the base optimum -10."));
+    }
+  }
+}
+
+// The two rows of that model as the rule finds them, x0 in [4, 5] and x1 in
+// [3, 11 / 3 + 1.85e-12]. The image of the side of row 1 lies 2.5e-11 above the side of row 0,
+// less than what the two rows differ by over the bounds (3.1e-11): they are left as they are.
+// Where row 0 stays as it is, row 1 goes: it is implied by row 0 up to that difference.
+GPRS_TEST(parallel_skewed_rows_leave_the_kept_row_as_it_is)
+{
+  const double skewed = 2.0000000000055511, side = 0.99999999997779554;
+  const dense_t col_lower = {4., 3.}, col_upper = {5., 3.666666666668517};
+  {
+    model_t m = continuous(
+      make_model({{-skewed, 3.}, {2., -3.}}, {-inf, -inf}, {side, -1.}, col_lower, col_upper));
+    // The optimum of the model above satisfies both rows.
+    GPRS_CHECK(check_point(m, {5., 11. / 3.}).row_violation <= 4 * rounding_unit);
+    fixture_t f(m, false);
+    rule_result_t result = f.run();
+    GPRS_CHECK_EQ(result.outcome, ok);
+    GPRS_CHECK_EQ(result.findings, 0);
+    GPRS_CHECK(!result.limited);
+    GPRS_CHECK(alive_rows(f.st) == (list_t{0, 1}));
+    GPRS_CHECK_EQ(f.st.row_lower[0], -inf);
+    GPRS_CHECK(presolve(m, only({rule::parallel_rows})).fixed_point);
+    // Without the limit row 0 is closed onto its side, 3.7e-12 off that point.
+    fixture_t loose(m, false);
+    loose.opt.parallel_skew_units = inf;
+    GPRS_CHECK_EQ(loose.run().findings, 1);
+    GPRS_CHECK(alive_rows(loose.st) == (list_t{0}));
+    GPRS_CHECK_EQ(loose.st.row_lower[0], side);
+    GPRS_CHECK_EQ(loose.st.row_upper[0], side);
+    GPRS_CHECK(check_point(loose.reduced(), {5., 11. / 3.}).row_violation > 3e-12);
+  }
+  {
+    // Row 1 with the side 2: its image, -2 as a lower side, lies below the lower side of row 0.
+    model_t m = continuous(
+      make_model({{-skewed, 3.}, {2., -3.}}, {-1., -inf}, {side, 2.}, col_lower, col_upper));
+    fixture_t f(m, false);
+    rule_result_t result = f.run();
+    GPRS_CHECK_EQ(result.findings, 1);
+    GPRS_CHECK(alive_rows(f.st) == (list_t{0}));
+    GPRS_CHECK_EQ(f.st.row_lower[0], -1.);
+    GPRS_CHECK_EQ(f.st.row_upper[0], side);
+  }
+  {
+    // A side that row 0 lacks is not taken either: the pair is left for good.
+    model_t m = continuous(
+      make_model({{-skewed, 3.}, {2., -3.}}, {-inf, -inf}, {side, 2.}, col_lower, col_upper));
+    fixture_t f(m, false);
+    rule_result_t result = f.run();
+    GPRS_CHECK_EQ(result.findings, 0);
+    GPRS_CHECK(!result.limited);
+  }
+}
+
+// Rows that differ from multiples of each other by the rounding of their coefficients are
+// multiples: 0.1 x0 + 0.3 x1 <= 0.7 and the same row with the next double above 0.3 and the
+// lower side 0.7 become an equation, whichever comes first. From options_t::parallel_skew_units
+// rounding units on they do not.
+GPRS_TEST(parallel_rows_that_differ_by_rounding_are_multiples)
+{
+  for (int32_t steps : {1, 4, 16, 512}) {
+    double other = 0.3;
+    for (int32_t k = 0; k < steps; ++k) {
+      other = std::nextafter(other, 1.);
+    }
+    for (bool plain_first : {true, false}) {
+      std::vector<dense_t> rows = {{0.1, 0.3}, {0.1, other}};
+      dense_t lower = {-inf, 0.7}, upper = {0.7, inf};
+      if (!plain_first) {
+        std::swap(rows[0], rows[1]);
+        std::swap(lower[0], lower[1]);
+        std::swap(upper[0], upper[1]);
+      }
+      model_t m = continuous(make_model(rows, lower, upper, {0., 0.}, {10., 10.}));
+      fixture_t f(m, false);
+      rule_result_t result = f.run();
+      bool multiples       = steps <= 16;
+      GPRS_CHECK_EQ(result.findings, multiples ? 1 : 0);
+      GPRS_CHECK(!result.limited);
+      if (!multiples) { continue; }
+      GPRS_CHECK(alive_rows(f.st) == (list_t{0}));
+      GPRS_CHECK_EQ(f.st.row_lower[0], 0.7);
+      GPRS_CHECK_EQ(f.st.row_upper[0], 0.7);
+    }
+  }
 }

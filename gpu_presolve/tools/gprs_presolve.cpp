@@ -10,7 +10,7 @@
 //               [--saved-row-factor <x>] [--integral-drift-share <x>]
 //               [--parallel-keep-smaller-index] [--parallel-drift-share <x>]
 //               [--parallel-tolerance-share <x>] [--parallel-side-share <x>]
-//               [--parallel-unequal-sides]
+//               [--parallel-unequal-sides] [--parallel-skew-units <x>]
 // Reads a GPRSCSR1 dump, runs the presolve, prints sizes before and after, seconds and the
 // determinism hash of the reduced model, and writes the same as JSON.
 // --off takes the name of a rule family (rule_name) or of a reduction of the column rules
@@ -24,6 +24,7 @@
 // --parallel-tolerance-share: options_t::parallel_tolerance_share.
 // --parallel-side-share: options_t::parallel_side_share.
 // --parallel-unequal-sides: options_t::parallel_unequal_sides on.
+// --parallel-skew-units: options_t::parallel_skew_units (inf for no limit).
 // Exit code 0 when the presolve ran, 1 when the dump cannot be read, 2 on a usage error.
 
 #include <gprs/io.hpp>
@@ -168,7 +169,8 @@ int usage()
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
                "[--integral-drift-share <x>] [--parallel-keep-smaller-index] "
                "[--parallel-drift-share <x>] [--parallel-tolerance-share <x>] "
-               "[--parallel-side-share <x>] [--parallel-unequal-sides]\n");
+               "[--parallel-side-share <x>] [--parallel-unequal-sides] "
+               "[--parallel-skew-units <x>]\n");
   return 2;
 }
 
@@ -204,6 +206,8 @@ int main(int argc, char** argv)
       options.parallel_side_share = std::atof(argv[++i]);
     } else if (arg == "--parallel-unequal-sides") {
       options.parallel_unequal_sides = true;
+    } else if (arg == "--parallel-skew-units" && i + 1 < argc) {
+      options.parallel_skew_units = std::atof(argv[++i]);
     } else if (arg == "--off" && i + 1 < argc) {
       int32_t rule = 0, sub = 0;
       ++i;

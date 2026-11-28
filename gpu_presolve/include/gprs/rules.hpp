@@ -332,8 +332,21 @@ struct doubleton_t {
 // tolerance of the kept row from then on, which is |r| times that of the removed row: a third row
 // of the kept row's size that crosses such a side within the tolerance of the removed row would be
 // reported infeasible in one order of the rows and merged in another. With
-// opt.parallel_unequal_sides the kept row takes such sides and is closed (for measurements). The
-// pair is left alone, and counts as not parallel towards the limit,
+// opt.parallel_unequal_sides the kept row takes such sides and is closed (for measurements).
+// Two rows that are skewed are merged only where the kept row stays as it is, too: rows that
+// are parallel within tol.zero while a coefficient of the removed one differs from its multiple
+// of the kept one by more than opt.parallel_skew_units rounding units of its size (the
+// difference read without rounding). Rows that say the same differ by the rounding of their
+// coefficients, a few such units. Skewed rows describe a wedge: where the image of a side
+// crosses a side of the kept row by less than what the rows differ by over the bounds, they
+// have common points, and the kept row with that image as its side, or closed onto its own
+// side, loses those that lie off it, by no more than a share of the tolerance. That is a
+// restriction all the same, and the rules that read the kept row take it as it is: as an
+// equation it gives an alias whose scale is off by the skew, the substitution leaves the
+// difference as a coefficient where the true one cancels (tol.cancellation is far below
+// tol.zero), and a forcing row fixes an integer column on a coefficient of 5e-12. With the kept
+// row as it is, the removed row leaves a model that has every point it had. The pair is left
+// alone, and counts as not parallel towards the limit,
 // - when the kept row has fixed terms f with |f| * tol.side_error > tol.feasibility: a side of
 //   that row is stored with f in it, as one double, and would lose more than the tolerance (a
 //   column fixed at a huge bound);
@@ -353,6 +366,7 @@ struct doubleton_t {
 //   the tolerance and the rest;
 // - when the two rows are of unequal size and the kept row would not stay as it is
 //   (opt.parallel_unequal_sides off);
+// - when the two rows are skewed and the kept row would not stay as it is;
 // - when the rows that went into the removed row are off by something already and, with what
 //   the merge leaves the removed row off by on top, would be off by more than
 //   opt.parallel_tolerance_share of the feasibility tolerance: a row that was closed onto a

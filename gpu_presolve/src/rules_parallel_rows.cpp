@@ -359,16 +359,20 @@ inline parts_t parts_of(double value)
 // max(|lower|, |upper|) of their columns: zero for two rows that are multiples of each other
 // as they are stored, infinite when a difference belongs to a column without a finite bound.
 // `scattered` holds the core of one of the two rows by column; `other` is the other row.
+// `skew` gets the largest of the differences relative to its coefficient b, whatever the bounds
+// are: what the direction of the removed row is off the direction of the kept one by.
 double core_drift(const state_t& st,
                   const std::vector<double>& scattered,
                   int32_t other,
                   bool scattered_is_kept,
                   double kept_first,
-                  double removed_first)
+                  double removed_first,
+                  double& skew)
 {
   const line_store_t& csr = st.csr;
   parts_t af = parts_of(kept_first), bf = parts_of(removed_first);
   double drift = 0.;
+  skew         = 0.;
   for (int64_t e = csr.begin(other); e < csr.end(other); ++e) {
     int32_t col = csr.index[e];
     if (!csr.live(e) || scattered[col] == 0.) { continue; }
@@ -386,6 +390,7 @@ double core_drift(const state_t& st,
     double size = std::ldexp(difference / af.mantissa, a.exponent + bf.exponent - af.exponent);
     drift +=
       std::fabs(size) * std::fmax(std::fabs(st.col_lower[col]), std::fabs(st.col_upper[col]));
+    skew = std::fmax(skew, std::fabs(size / std::ldexp(b.mantissa, b.exponent)));
   }
   return drift;
 }
@@ -518,12 +523,23 @@ inline bool is_zero(dd_t value) { return value.hi == 0. && value.lo == 0.; }
 // for that row, would be held to the tolerance of the kept row from then on, which is the
 // tolerance of the removed row times |ratio|. Sizes that agree within tol.zero, as the entries
 // of two parallel rows do, are of one size.
+// Two rows that are `skewed`, no multiples of each other beyond rounding, are merged only where
+// the kept row stays as it is as well. Together they describe a wedge and not a line: where an
+// image crosses a side of the kept row by less than the drift, the rows meet in a set with
+// points, and the kept row closed onto its side, or with the image as its side, loses those up
+// to the drift off it. That is within every share of the tolerance, and it is a restriction all
+// the same: a rule that reads the kept row as it is carries it on. As an equation the row gives
+// an alias whose scale is off by the skew, the substitution leaves the difference as a
+// coefficient where the true one cancels, and a forcing row that holds this coefficient fixes
+// its column at a bound (campaign seed 1000213883241: an optimum of -10 became -8). With the
+// kept row as it is, the removed row leaves a model with every point it had.
 merge_t merge(state_t& st,
               postsolve_t& ps,
               const tolerances_t& tol,
               const near_row_t& kept,
               const near_row_t& removed,
               double drift,
+              bool skewed,
               carried_t behind,
               carried_t ahead,
               const carried_t& limit,
@@ -576,7 +592,7 @@ merge_t merge(state_t& st,
     }
   }
   bool changes = new_lower != kept_lower || new_upper != kept_upper;
-  if (changes && !unequal_sides && std::fabs(scale - 1.) > tol.zero) {
+  if (changes && (skewed || (!unequal_sides && std::fabs(scale - 1.) > tol.zero))) {
     // A side that the kept row lacks is taken whatever the values are. Any other comparison of
     // an image with a side reads the fixed terms of the two rows, which can leave a row
     // without an event of the pair.
@@ -723,8 +739,11 @@ subtraction_t subtract(state_t& st,
   // units, has the limit that it has for a merge.
   if (!cores.identical) {
     budget.spend(csr.used[cores.other]);
+    // The skew is not read: the step leaves the target without a core, with nothing for a later
+    // substitution to cancel against, and what it loses stays at the size of the drift.
+    double skew;
     double drift = core_drift(
-      st, cores.scattered, cores.other, equation_is_scattered, equation.first, target.first);
+      st, cores.scattered, cores.other, equation_is_scattered, equation.first, target.first, skew);
     if (!(drift <= drift_limit)) { return subtraction_t::left_to_the_bounds; }
     if (!(behind.owed + drift <= limit.owed) ||
         (behind.side_off > 0. && !(behind.side_off + drift <= limit.side_off))) {
@@ -1088,10 +1107,11 @@ rule_result_t parallel_rows_t::run(state_t& st,
         const near_row_t& kept    = keep_listed ? s.self : other;
         const near_row_t& removed = keep_listed ? other : s.self;
         if (!keeps_sides(kept.fixed_terms, tol)) { return false; }
-        double drift = 0.;
+        double drift = 0., skew = 0.;
         if (!c.identical) {
           budget.spend(st.csr.used[other.row]);
-          drift = core_drift(st, w.coefficient, other.row, keep_listed, kept.first, removed.first);
+          drift =
+            core_drift(st, w.coefficient, other.row, keep_listed, kept.first, removed.first, skew);
           if (!(drift <= opt.parallel_drift_share * tol.feasibility)) {
             result.limited = true;
             return false;
@@ -1104,6 +1124,7 @@ rule_result_t parallel_rows_t::run(state_t& st,
                              kept,
                              removed,
                              drift,
+                             skew > opt.parallel_skew_units * rounding_unit,
                              w.carried[removed.row],
                              w.carried[kept.row],
                              limit,

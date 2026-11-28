@@ -202,6 +202,17 @@ struct options_t {
   // reported infeasible, in one order of the rows and not in another. For measurements.
   bool parallel_unequal_sides = false;
 
+  // Rounding units (rounding_unit, 2^-53) of a coefficient of the removed row by which that
+  // coefficient may differ from its multiple of the kept row, for the two rows to count as
+  // multiples of each other (rules.hpp (e)): as far as decimal data and the rounding of the
+  // presolve's own products put two rows that say the same apart (four units for rows as a
+  // model gives them), and far below tol.cancellation, so that what a substitution through such
+  // a row leaves of a coefficient that cancels is taken as zero. Two rows that are parallel
+  // within tol.zero and differ by more are skewed: they are merged only where the kept row
+  // stays as it is. inf: the kept row takes sides from a skewed row and is closed onto its side
+  // for it, within the shares above (for measurements; a model then loses an optimum).
+  double parallel_skew_units = 64.;
+
   // Record a hash of state and postsolve stack after every phase in result_t::phase_hash.
   bool phase_hashes = false;
 };
