@@ -1,0 +1,17 @@
+base 31 instances, other 31, common 31
+equal status 31, hash 31, sizes 31, every count 31, all of these 31 of 31
+rows: sum 2682465 -> 2682465, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+cols: sum 3767566 -> 3767566, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+nnz: sum 26206278 -> 26206278, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+driver rounds: 100 -> 100
+  row_rules: calls 456 -> 456 work 50374351 -> 50374351 (1.0000) findings 1034492 -> 1034492
+  propagation: calls 449 -> 449 work 85983906 -> 85983906 (1.0000) findings 1406062 -> 1406062
+  tightening: calls 432 -> 432 work 157564498 -> 157564498 (1.0000) findings 233896 -> 233896
+  doubleton: calls 57 -> 57 work 23872093 -> 23872093 (1.0000) findings 47920 -> 47920
+  parallel_rows: calls 64 -> 64 work 168364852 -> 168364852 (1.0000) findings 116613 -> 116613
+  dual_fixing: calls 432 -> 432 work 34054940 -> 34054940 (1.0000) findings 53832 -> 53832
+  simple_probing: calls 59 -> 59 work 0 -> 0 (1.0000) findings 0 -> 0
+  singleton_cols: calls 62 -> 62 work 49508980 -> 49508980 (1.0000) findings 42157 -> 42157
+  dual_cols: calls 62 -> 62 work 0 -> 0 (1.0000) findings 0 -> 0
+  parallel_cols: calls 62 -> 62 work 0 -> 0 (1.0000) findings 0 -> 0
+  all rule work 569723620 -> 569723620 (1.0000)

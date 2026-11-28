@@ -569,115 +569,118 @@ T5. Instances of at least 10 ms (base) with the largest ratio of a batch side to
     neos-3230511-yuna              58613680 nnz  base   9.3749  s7  11.0636  ratio 1.18
     neos-2075418-temuka             7610261 nnz  base   0.6509  s7   0.6755  ratio 1.04
 ====================================================================================================
-the nine (9 instances), node, measured. host 60e1dd75aaed, 28 CPUs, load average (1 min) 18.8 to 23.1, median 19.5, 2026-11-28T22:52:59Z to 2026-11-28T23:06:27Z
-passes per side: base [1], off [1], b7 [1], b31 [1], s0 [1], s7 [1]
+the nine (9 instances), node, measured. host 60e1dd75aaed, 28 CPUs, load average (1 min) 14.8 to 39.6, median 19.7, 2026-11-28T22:52:59Z to 2026-11-28T23:39:06Z
+passes per side: base [2], off [2], b7 [2], b31 [2], s0 [2], s7 [2]
 
 T1. Seconds per size class: sum over the instances of the smallest total seconds of each side; ratio to base (the project branch's build) in brackets.
 class            n                base                 off                  b7                 b31                  s0                  s7
-above 1e7        8     67.4289 (1.000)     67.9181 (1.007)     93.1514 (1.381)     93.9331 (1.393)     67.1929 (0.996)     92.3550 (1.370)
-all              8     67.4289 (1.000)     67.9181 (1.007)     93.1514 (1.381)     93.9331 (1.393)     67.1929 (0.996)     92.3550 (1.370)
+above 1e7        9     82.0591 (1.000)     83.0120 (1.012)    108.2553 (1.319)    108.7790 (1.326)     82.1443 (1.001)    107.2735 (1.307)
+all              9     82.0591 (1.000)     83.0120 (1.012)    108.2553 (1.319)    108.7790 (1.326)     82.1443 (1.001)    107.2735 (1.307)
 
 T2. The spread: sum of the total seconds of each pass over the instances (not a minimum), per side, and the ratio of the pass sums to base in the same pass.
-base     67.4289   smallest 67.4289, largest 67.4289 (+0.0%)
-off      67.9181   smallest 67.9181, largest 67.9181 (+0.0%)
-b7       93.1514   smallest 93.1514, largest 93.1514 (+0.0%)
-b31      93.9331   smallest 93.9331, largest 93.9331 (+0.0%)
-s0       67.1929   smallest 67.1929, largest 67.1929 (+0.0%)
-s7       92.3550   smallest 92.3550, largest 92.3550 (+0.0%)
-off    over base per pass: 1.007   (1.007 to 1.007)
-b7     over base per pass: 1.381   (1.381 to 1.381)
-b31    over base per pass: 1.393   (1.393 to 1.393)
-s0     over base per pass: 0.996   (0.996 to 0.996)
-s7     over base per pass: 1.370   (1.370 to 1.370)
+base     82.5599   82.6011   smallest 82.5599, largest 82.6011 (+0.0%)
+off      83.0654   83.8181   smallest 83.0654, largest 83.8181 (+0.9%)
+b7      108.4746  108.9946   smallest 108.4746, largest 108.9946 (+0.5%)
+b31     109.2388  109.1822   smallest 109.1822, largest 109.2388 (+0.1%)
+s0       82.3551   82.5099   smallest 82.3551, largest 82.5099 (+0.2%)
+s7      107.7055  107.9901   smallest 107.7055, largest 107.9901 (+0.3%)
+off    over base per pass: 1.006 1.015   (1.006 to 1.015)
+b7     over base per pass: 1.314 1.320   (1.314 to 1.320)
+b31    over base per pass: 1.323 1.322   (1.322 to 1.323)
+s0     over base per pass: 0.998 0.999   (0.998 to 0.999)
+s7     over base per pass: 1.305 1.307   (1.305 to 1.307)
 
 T3. Seconds per part and family: sum over all instances of the smallest seconds of the part; ratio to base in brackets.
 part                            base                 off                  b7                 b31                  s0                  s7
-total                67.4289 (1.000)     67.9181 (1.007)     93.1514 (1.381)     93.9331 (1.393)     67.1929 (0.996)     92.3550 (1.370)
-state                24.5645 (1.000)     24.1488 (0.983)     24.2339 (0.987)     24.3240 (0.990)     24.4104 (0.994)     24.1708 (0.984)
-start                 0.1984 (1.000)      0.1984 (1.000)      0.1985 (1.001)      0.1993 (1.005)      0.2027 (1.022)      0.1986 (1.001)
-storage               3.7617 (1.000)      3.6995 (0.983)      5.2486 (1.395)      5.2547 (1.397)      3.7866 (1.007)      5.3224 (1.415)
-finish                2.1844 (1.000)      2.2005 (1.007)      2.1849 (1.000)      2.1763 (0.996)      2.1681 (0.993)      2.1664 (0.992)
-hash                  2.2194 (1.000)      2.2193 (1.000)      2.2264 (1.003)      2.2155 (0.998)      2.2147 (0.998)      2.2153 (0.998)
-row_rules             2.3307 (1.000)      2.3352 (1.002)      5.1116 (2.193)      5.1465 (2.208)      2.3394 (1.004)      5.2927 (2.271)
-propagation           6.6422 (1.000)      7.8230 (1.178)     13.8232 (2.081)     14.1844 (2.136)      6.5506 (0.986)     12.6057 (1.898)
-tightening            4.2479 (1.000)      4.2504 (1.001)      5.4286 (1.278)      5.4060 (1.273)      4.2771 (1.007)      5.4175 (1.275)
-doubleton             4.0910 (1.000)      4.0557 (0.991)      4.9516 (1.210)      4.9561 (1.211)      4.0993 (1.002)      5.0534 (1.235)
-parallel_rows        10.4909 (1.000)     10.3876 (0.990)     11.1371 (1.062)     11.2534 (1.073)     10.4161 (0.993)     11.2002 (1.068)
-dual_fixing           1.6463 (1.000)      1.6448 (0.999)      4.3369 (2.634)      4.3810 (2.661)      1.6754 (1.018)      4.3934 (2.669)
-simple_probing        0.0303 (1.000)      0.0299 (0.987)      0.8936 (29.466)      0.8926 (29.435)      0.0384 (1.266)      0.8923 (29.425)
-singleton_cols        4.6397 (1.000)      4.5485 (0.980)      8.4997 (1.832)      8.6064 (1.855)      4.6354 (0.999)      8.5330 (1.839)
-dual_cols             0.0634 (1.000)      0.0629 (0.991)      2.3119 (36.461)      2.3394 (36.895)      0.0632 (0.997)      2.3214 (36.611)
-parallel_cols         0.0624 (1.000)      0.0621 (0.995)      2.3096 (37.012)      2.3478 (37.623)      0.0621 (0.995)      2.3161 (37.116)
+total                82.0591 (1.000)     83.0120 (1.012)    108.2553 (1.319)    108.7790 (1.326)     82.1443 (1.001)    107.2735 (1.307)
+state                33.9032 (1.000)     33.7455 (0.995)     33.7784 (0.996)     33.8080 (0.997)     33.9357 (1.001)     33.8393 (0.998)
+start                 0.2006 (1.000)      0.2005 (1.000)      0.2001 (0.998)      0.2009 (1.002)      0.2003 (0.999)      0.2007 (1.001)
+storage               3.7157 (1.000)      3.6882 (0.993)      5.2243 (1.406)      5.2081 (1.402)      3.7622 (1.013)      5.2549 (1.414)
+finish                3.8384 (1.000)      3.8331 (0.999)      3.8316 (0.998)      3.8319 (0.998)      3.8314 (0.998)      3.8236 (0.996)
+hash                  4.1506 (1.000)      4.1499 (1.000)      4.1455 (0.999)      4.1441 (0.998)      4.1418 (0.998)      4.1486 (1.000)
+row_rules             2.3201 (1.000)      2.3270 (1.003)      5.1084 (2.202)      5.1274 (2.210)      2.3275 (1.003)      5.2404 (2.259)
+propagation           6.5676 (1.000)      7.8201 (1.191)     13.8411 (2.107)     14.1657 (2.157)      6.5161 (0.992)     12.5784 (1.915)
+tightening            4.5021 (1.000)      4.5022 (1.000)      5.6549 (1.256)      5.6557 (1.256)      4.5210 (1.004)      5.6709 (1.260)
+doubleton             4.0882 (1.000)      4.0523 (0.991)      4.9556 (1.212)      4.9595 (1.213)      4.1022 (1.003)      4.9605 (1.213)
+parallel_rows        11.9174 (1.000)     11.9290 (1.001)     12.6254 (1.059)     12.6734 (1.063)     11.9391 (1.002)     12.6573 (1.062)
+dual_fixing           1.6522 (1.000)      1.6506 (0.999)      4.3746 (2.648)      4.4147 (2.672)      1.6711 (1.011)      4.4170 (2.673)
+simple_probing        0.0301 (1.000)      0.0298 (0.991)      0.8881 (29.495)      0.8875 (29.475)      0.0299 (0.992)      0.8862 (29.432)
+singleton_cols        4.6649 (1.000)      4.6041 (0.987)      8.5781 (1.839)      8.6452 (1.853)      4.6672 (1.000)      8.6004 (1.844)
+dual_cols             0.0637 (1.000)      0.0632 (0.993)      2.3086 (36.268)      2.3223 (36.483)      0.0634 (0.997)      2.3150 (36.368)
+parallel_cols         0.0628 (1.000)      0.0625 (0.995)      2.3095 (36.761)      2.3207 (36.940)      0.0621 (0.989)      2.3137 (36.828)
 
 T4. The same per size class, for the parts that take at least 2% of base in the class: base seconds, then the ratio of each other side to base.
-  above 1e7 (8 instances, base 67.4289 s)
+  above 1e7 (9 instances, base 82.0591 s)
   part                   base      off       b7      b31       s0       s7
-  state               24.5645    0.983    0.987    0.990    0.994    0.984
-  storage              3.7617    0.983    1.395    1.397    1.007    1.415
-  finish               2.1844    1.007    1.000    0.996    0.993    0.992
-  hash                 2.2194    1.000    1.003    0.998    0.998    0.998
-  row_rules            2.3307    1.002    2.193    2.208    1.004    2.271
-  propagation          6.6422    1.178    2.081    2.136    0.986    1.898
-  tightening           4.2479    1.001    1.278    1.273    1.007    1.275
-  doubleton            4.0910    0.991    1.210    1.211    1.002    1.235
-  parallel_rows       10.4909    0.990    1.062    1.073    0.993    1.068
-  dual_fixing          1.6463    0.999    2.634    2.661    1.018    2.669
-  singleton_cols       4.6397    0.980    1.832    1.855    0.999    1.839
+  state               33.9032    0.995    0.996    0.997    1.001    0.998
+  storage              3.7157    0.993    1.406    1.402    1.013    1.414
+  finish               3.8384    0.999    0.998    0.998    0.998    0.996
+  hash                 4.1506    1.000    0.999    0.998    0.998    1.000
+  row_rules            2.3201    1.003    2.202    2.210    1.003    2.259
+  propagation          6.5676    1.191    2.107    2.157    0.992    1.915
+  tightening           4.5021    1.000    1.256    1.256    1.004    1.260
+  doubleton            4.0882    0.991    1.212    1.213    1.003    1.213
+  parallel_rows       11.9174    1.001    1.059    1.063    1.002    1.062
+  dual_fixing          1.6522    0.999    2.648    2.672    1.011    2.673
+  singleton_cols       4.6649    0.987    1.839    1.853    1.000    1.844
 
 T4b. Host nanoseconds per work unit of a family (sum of the smallest seconds over the sum of the work units of the first pass), all instances and those from 1e6 nonzeros.
-  all (8 instances)
+  all (9 instances)
   family                   base work       ns          off work       ns           b7 work       ns          b31 work       ns           s0 work       ns           s7 work       ns
-  row_rules                667015707     3.49         667015707     3.50         668232890     7.65         668232890     7.70         667015707     3.51         668232890     7.92
-  propagation             1028981643     6.46        1028981643     7.60        1071210632    12.90        1071210632    13.24        1028981643     6.37        1071210632    11.77
-  tightening              1817095243     2.34        1817095243     2.34        1817095243     2.99        1817095243     2.98        1817095243     2.35        1817095243     2.98
-  doubleton                369100429    11.08         369100429    10.99         369100429    13.42         369100429    13.43         369100429    11.11         369100429    13.69
-  parallel_rows           1840200800     5.70        1840200800     5.64        1840200800     6.05        1840200800     6.12        1840200800     5.66        1840200800     6.09
-  dual_fixing              950906063     1.73         950906063     1.73         950913183     4.56         950913183     4.61         950906063     1.76         950913183     4.62
+  row_rules                668346907     3.47         668346907     3.48         669564090     7.63         669564090     7.66         668346907     3.48         669564090     7.83
+  propagation             1032878431     6.36        1032878431     7.57        1075107420    12.87        1075107420    13.18        1032878431     6.31        1075107420    11.70
+  tightening              2080199028     2.16        2080199028     2.16        2080199028     2.72        2080199028     2.72        2080199028     2.17        2080199028     2.73
+  doubleton                370412421    11.04         370412421    10.94         370412421    13.38         370412421    13.39         370412421    11.07         370412421    13.39
+  parallel_rows           2618499557     4.55        2618499557     4.56        2618499557     4.82        2618499557     4.84        2618499557     4.56        2618499557     4.83
+  dual_fixing              963734815     1.71         963734815     1.71         963741935     4.54         963741935     4.58         963734815     1.73         963741935     4.58
   simple_probing                   0        -                 0        -                 0        -                 0        -                 0        -                 0        -
-  singleton_cols          1381856426     3.36        1381856426     3.29        1382650058     6.15        1382650058     6.22        1381856426     3.35        1382650058     6.17
+  singleton_cols          1397921730     3.34        1397921730     3.29        1398715362     6.13        1398715362     6.18        1397921730     3.34        1398715362     6.15
   dual_cols                        0        -                 0        -                 0        -                 0        -                 0        -                 0        -
   parallel_cols                    0        -                 0        -                 0        -                 0        -                 0        -                 0        -
-  from 1e6 nonzeros (8 instances)
+  from 1e6 nonzeros (9 instances)
   family                   base work       ns          off work       ns           b7 work       ns          b31 work       ns           s0 work       ns           s7 work       ns
-  row_rules                667015707     3.49         667015707     3.50         668232890     7.65         668232890     7.70         667015707     3.51         668232890     7.92
-  propagation             1028981643     6.46        1028981643     7.60        1071210632    12.90        1071210632    13.24        1028981643     6.37        1071210632    11.77
-  tightening              1817095243     2.34        1817095243     2.34        1817095243     2.99        1817095243     2.98        1817095243     2.35        1817095243     2.98
-  doubleton                369100429    11.08         369100429    10.99         369100429    13.42         369100429    13.43         369100429    11.11         369100429    13.69
-  parallel_rows           1840200800     5.70        1840200800     5.64        1840200800     6.05        1840200800     6.12        1840200800     5.66        1840200800     6.09
-  dual_fixing              950906063     1.73         950906063     1.73         950913183     4.56         950913183     4.61         950906063     1.76         950913183     4.62
+  row_rules                668346907     3.47         668346907     3.48         669564090     7.63         669564090     7.66         668346907     3.48         669564090     7.83
+  propagation             1032878431     6.36        1032878431     7.57        1075107420    12.87        1075107420    13.18        1032878431     6.31        1075107420    11.70
+  tightening              2080199028     2.16        2080199028     2.16        2080199028     2.72        2080199028     2.72        2080199028     2.17        2080199028     2.73
+  doubleton                370412421    11.04         370412421    10.94         370412421    13.38         370412421    13.39         370412421    11.07         370412421    13.39
+  parallel_rows           2618499557     4.55        2618499557     4.56        2618499557     4.82        2618499557     4.84        2618499557     4.56        2618499557     4.83
+  dual_fixing              963734815     1.71         963734815     1.71         963741935     4.54         963741935     4.58         963734815     1.73         963741935     4.58
   simple_probing                   0        -                 0        -                 0        -                 0        -                 0        -                 0        -
-  singleton_cols          1381856426     3.36        1381856426     3.29        1382650058     6.15        1382650058     6.22        1381856426     3.35        1382650058     6.17
+  singleton_cols          1397921730     3.34        1397921730     3.29        1398715362     6.13        1398715362     6.18        1397921730     3.34        1398715362     6.15
   dual_cols                        0        -                 0        -                 0        -                 0        -                 0        -                 0        -
   parallel_cols                    0        -                 0        -                 0        -                 0        -                 0        -                 0        -
 
 T5. Instances of at least 10 ms (base) with the largest ratio of a batch side to base (smallest of the passes each).
-  b7: 4 of 8 instances above 1.10 times base; the twelve largest:
+  b7: 4 of 9 instances above 1.10 times base; the twelve largest:
     neos-4332810-sesia             47513027 nnz  base  17.4139  b7  32.1143  ratio 1.84
-    dlr2                           78091589 nnz  base  15.9459  b7  24.4125  ratio 1.53
+    dlr2                           78091589 nnz  base  15.6203  b7  24.4125  ratio 1.56
     t11nonreg                      46841437 nnz  base   6.8907  b7   8.1699  ratio 1.19
-    usafa                          16485102 nnz  base   1.6422  b7   1.8529  ratio 1.13
-    square47                       27329856 nnz  base   2.2575  b7   2.3651  ratio 1.05
-    neos-3740487-motru             26433474 nnz  base   5.2459  b7   5.4921  ratio 1.05
+    usafa                          16485102 nnz  base   1.5838  b7   1.7919  ratio 1.13
+    neos-3740487-motru             26433474 nnz  base   5.1368  b7   5.3878  ratio 1.05
     hawaiiv10-130                 183263061 nnz  base  16.3392  b7  17.0790  ratio 1.05
-    a2864-99blp                    20078717 nnz  base   1.6937  b7   1.6655  ratio 0.98
-  b31: 4 of 8 instances above 1.10 times base; the twelve largest:
+    square47                       27329856 nnz  base   2.2575  b7   2.3359  ratio 1.03
+    neos-4535459-waipa            256963402 nnz  base  15.1309  b7  15.3232  ratio 1.01
+    a2864-99blp                    20078717 nnz  base   1.6859  b7   1.6408  ratio 0.97
+  b31: 4 of 9 instances above 1.10 times base; the twelve largest:
     neos-4332810-sesia             47513027 nnz  base  17.4139  b31  32.1593  ratio 1.85
-    dlr2                           78091589 nnz  base  15.9459  b31  24.8855  ratio 1.56
+    dlr2                           78091589 nnz  base  15.6203  b31  24.7008  ratio 1.58
     t11nonreg                      46841437 nnz  base   6.8907  b31   8.1327  ratio 1.18
-    usafa                          16485102 nnz  base   1.6422  b31   1.8154  ratio 1.11
-    neos-3740487-motru             26433474 nnz  base   5.2459  b31   5.6331  ratio 1.07
+    usafa                          16485102 nnz  base   1.5838  b31   1.8037  ratio 1.14
     hawaiiv10-130                 183263061 nnz  base  16.3392  b31  17.2628  ratio 1.06
+    neos-3740487-motru             26433474 nnz  base   5.1368  b31   5.3956  ratio 1.05
     square47                       27329856 nnz  base   2.2575  b31   2.3637  ratio 1.05
-    a2864-99blp                    20078717 nnz  base   1.6937  b31   1.6807  ratio 0.99
-  s7: 3 of 8 instances above 1.10 times base; the twelve largest:
-    neos-4332810-sesia             47513027 nnz  base  17.4139  s7  32.3251  ratio 1.86
-    dlr2                           78091589 nnz  base  15.9459  s7  24.4753  ratio 1.53
-    t11nonreg                      46841437 nnz  base   6.8907  s7   8.0708  ratio 1.17
-    usafa                          16485102 nnz  base   1.6422  s7   1.7726  ratio 1.08
-    neos-3740487-motru             26433474 nnz  base   5.2459  s7   5.3582  ratio 1.02
+    neos-4535459-waipa            256963402 nnz  base  15.1309  b31  15.3058  ratio 1.01
+    a2864-99blp                    20078717 nnz  base   1.6859  b31   1.6547  ratio 0.98
+  s7: 4 of 9 instances above 1.10 times base; the twelve largest:
+    neos-4332810-sesia             47513027 nnz  base  17.4139  s7  32.0186  ratio 1.84
+    dlr2                           78091589 nnz  base  15.6203  s7  24.4753  ratio 1.57
+    t11nonreg                      46841437 nnz  base   6.8907  s7   8.0041  ratio 1.16
+    usafa                          16485102 nnz  base   1.5838  s7   1.7479  ratio 1.10
+    neos-3740487-motru             26433474 nnz  base   5.1368  s7   5.3240  ratio 1.04
     square47                       27329856 nnz  base   2.2575  s7   2.2949  ratio 1.02
+    neos-4535459-waipa            256963402 nnz  base  15.1309  s7  15.3505  ratio 1.01
     hawaiiv10-130                 183263061 nnz  base  16.3392  s7  16.4058  ratio 1.00
-    a2864-99blp                    20078717 nnz  base   1.6937  s7   1.6523  ratio 0.98
+    a2864-99blp                    20078717 nnz  base   1.6859  s7   1.6523  ratio 0.98
 ====================================================================================================
 H. Results of the timed runs against the stored runs of the project branch and against each other.
 the 240: 0 runs whose result differs from the first pass of the same side (must be 0)
@@ -712,11 +715,11 @@ the four status instances: 0 runs whose result differs from the first pass of th
   b7   against base: 4 instances; equal in status 4, hash 4, sizes 4, every count 3
 the nine: 0 runs whose result differs from the first pass of the same side (must be 0)
   base against the stored run of the project branch: 9 instances; equal in status 9, hash 9, sizes 9, every count 9
-  off  against the stored run of the project branch: 8 instances; equal in status 8, hash 8, sizes 8, every count 8
-  s0   against the stored run of the project branch: 8 instances; equal in status 8, hash 8, sizes 8, every count 8
-  off  against base: 8 instances; equal in status 8, hash 8, sizes 8, every count 8
-  s0   against base: 8 instances; equal in status 8, hash 8, sizes 8, every count 8
-  b7   against off : 8 instances; equal in status 8, hash 7, sizes 8, every count 2
-  b31  against b7  : 8 instances; equal in status 8, hash 8, sizes 8, every count 8
-  s7   against b7  : 8 instances; equal in status 8, hash 8, sizes 8, every count 8
-  b7   against base: 8 instances; equal in status 8, hash 7, sizes 8, every count 2
+  off  against the stored run of the project branch: 9 instances; equal in status 9, hash 9, sizes 9, every count 9
+  s0   against the stored run of the project branch: 9 instances; equal in status 9, hash 9, sizes 9, every count 9
+  off  against base: 9 instances; equal in status 9, hash 9, sizes 9, every count 9
+  s0   against base: 9 instances; equal in status 9, hash 9, sizes 9, every count 9
+  b7   against off : 9 instances; equal in status 9, hash 8, sizes 9, every count 3
+  b31  against b7  : 9 instances; equal in status 9, hash 9, sizes 9, every count 9
+  s7   against b7  : 9 instances; equal in status 9, hash 9, sizes 9, every count 9
+  b7   against base: 9 instances; equal in status 9, hash 8, sizes 9, every count 3

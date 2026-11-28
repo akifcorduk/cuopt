@@ -6,3 +6,6 @@
 2026-11-28T23:00:05Z stage asserts: start on 60e1dd75aaed, 28 CPUs, load 21.20 21.73 24.46
 2026-11-28T23:01:06Z dev31: exit code 0, equal status 31, hash 31, sizes 31, every count 31, all of these 31 of 31
 2026-11-28T23:03:59Z status4: exit code 0, equal status 4, hash 4, sizes 4, every count 4, all of these 4 of 4
+2026-11-28T23:06:59Z bench240: exit code 0, equal status 240, hash 240, sizes 240, every count 240, all of these 240 of 240
+2026-11-28T23:06:59Z stage asserts: exit code 0, load 19.80 20.51 22.92
+2026-11-28T23:06:59Z end, failed 0

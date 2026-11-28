@@ -1,0 +1,17 @@
+base 4 instances, other 4, common 4
+equal status 4, hash 4, sizes 4, every count 4, all of these 4 of 4
+rows: sum 19679885 -> 19679885, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+cols: sum 220185 -> 220185, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+nnz: sum 66218561 -> 66218561, geometric mean of the ratio 1.000000, larger on 0, smaller on 0
+driver rounds: 9 -> 9
+  row_rules: calls 10 -> 10 work 157684868 -> 157684868 (1.0000) findings 14987 -> 14987
+  propagation: calls 10 -> 10 work 223853427 -> 223853427 (1.0000) findings 100 -> 100
+  tightening: calls 8 -> 8 work 412376070 -> 412376070 (1.0000) findings 9112 -> 9112
+  doubleton: calls 6 -> 6 work 158224096 -> 158224096 (1.0000) findings 28 -> 28
+  parallel_rows: calls 6 -> 6 work 513810921 -> 513810921 (1.0000) findings 28 -> 28
+  dual_fixing: calls 9 -> 9 work 1859400 -> 1859400 (1.0000) findings 4512 -> 4512
+  simple_probing: calls 4 -> 4 work 0 -> 0 (1.0000) findings 0 -> 0
+  singleton_cols: calls 5 -> 5 work 1905952 -> 1905952 (1.0000) findings 0 -> 0
+  dual_cols: calls 5 -> 5 work 0 -> 0 (1.0000) findings 0 -> 0
+  parallel_cols: calls 5 -> 5 work 0 -> 0 (1.0000) findings 0 -> 0
+  all rule work 1469714734 -> 1469714734 (1.0000)

@@ -1,1 +1,3 @@
 2026-11-28T22:48:20Z waiting driver stopped by hand and started again with another order of the stages
+2026-11-28T23:39:51Z stage trace: start on 60e1dd75aaed, 28 CPUs, load 20.92 22.51 21.80
+2026-11-28T23:39:52Z dev31: equal status 31, hash 31, sizes 31, every count 31, all of these 31 of 31

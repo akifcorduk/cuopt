@@ -83,25 +83,25 @@ b31 against off: 4 instances, 0 with another hash, 0 with other sizes, 1 with an
     b31 against b7: 0 of 4 instances with another hash, 0 with another count
 ====================================================================================================
 the nine, node, measured (counts do not depend on the machine).
-b7 against off: 8 instances, 1 with another hash, 0 with other sizes, 6 with another count; rows 10047027 -> 10047027, columns 9371855 -> 9371855, nonzeros 264500502 -> 264500502; rounds 27 -> 26; fixed points 6 -> 6; stopped calls 0 -> 0; limited calls 2 -> 2
-    row_rules        calls      38 ->      38   work      667015707 ->      668232890 (1.002)   findings   19323379 ->   19323109
-    propagation      calls      37 ->      35   work     1028981643 ->     1071210632 (1.041)   findings    2473383 ->    2450586
-    tightening       calls      32 ->      32   work     1817095243 ->     1817095243 (1.000)   findings   13267705 ->   13267705
-    doubleton        calls      17 ->      18   work      369100429 ->      369100429 (1.000)   findings    7077830 ->    7077830
-    parallel_rows    calls      20 ->      20   work     1840200800 ->     1840200800 (1.000)   findings    1404557 ->    1404557
-    dual_fixing      calls      30 ->      30   work      950906063 ->      950913183 (1.000)   findings   39899589 ->   39900301
-    simple_probing   calls      17 ->      17   work              0 ->              0 (-)   findings          0 ->          0
-    singleton_cols   calls      17 ->      16   work     1381856426 ->     1382650058 (1.001)   findings    7499355 ->    7499355
+b7 against off: 9 instances, 1 with another hash, 0 with other sizes, 6 with another count; rows 10210028 -> 10210028, columns 10332257 -> 10332257, nonzeros 521462905 -> 521462905; rounds 31 -> 30; fixed points 7 -> 7; stopped calls 0 -> 0; limited calls 2 -> 2
+    row_rules        calls      42 ->      42   work      668346907 ->      669564090 (1.002)   findings   19323379 ->   19323109
+    propagation      calls      40 ->      38   work     1032878431 ->     1075107420 (1.041)   findings    2474183 ->    2451386
+    tightening       calls      35 ->      35   work     2080199028 ->     2080199028 (1.000)   findings   13267705 ->   13267705
+    doubleton        calls      19 ->      20   work      370412421 ->      370412421 (1.000)   findings    7077830 ->    7077830
+    parallel_rows    calls      22 ->      22   work     2618499557 ->     2618499557 (1.000)   findings    1404557 ->    1404557
+    dual_fixing      calls      32 ->      32   work      963734815 ->      963741935 (1.000)   findings   39899589 ->   39900301
+    simple_probing   calls      20 ->      20   work              0 ->              0 (-)   findings          0 ->          0
+    singleton_cols   calls      19 ->      18   work     1397921730 ->     1398715362 (1.001)   findings    7500354 ->    7500354
   dlr2: rows 3248731 -> 3248731, columns 3235338 -> 3235338, nonzeros 10899543 -> 10899543, rounds 5 -> 5, fixed point 0 -> 0, stopped calls 0 -> 0, limited calls 2 -> 2; findings of tightening 33069 -> 33069, of propagation 2382701 -> 2368392, of the row rules 4544207 -> 4543938
       strength: no strength file
   equal hash and another count: 5 instances; of them with other rounds, fixed-point flag, stopped or limited calls: 1 [square47 rounds 3 -> 2, fixed point 1 -> 1, stopped 0 -> 0, limited 0 -> 0]
-b31 against off: 8 instances, 1 with another hash, 0 with other sizes, 6 with another count; rows 10047027 -> 10047027, columns 9371855 -> 9371855, nonzeros 264500502 -> 264500502; rounds 27 -> 26; fixed points 6 -> 6; stopped calls 0 -> 0; limited calls 2 -> 2
-    row_rules        calls      38 ->      38   work      667015707 ->      668232890 (1.002)   findings   19323379 ->   19323109
-    propagation      calls      37 ->      35   work     1028981643 ->     1071210632 (1.041)   findings    2473383 ->    2450586
-    tightening       calls      32 ->      32   work     1817095243 ->     1817095243 (1.000)   findings   13267705 ->   13267705
-    doubleton        calls      17 ->      18   work      369100429 ->      369100429 (1.000)   findings    7077830 ->    7077830
-    parallel_rows    calls      20 ->      20   work     1840200800 ->     1840200800 (1.000)   findings    1404557 ->    1404557
-    dual_fixing      calls      30 ->      30   work      950906063 ->      950913183 (1.000)   findings   39899589 ->   39900301
-    simple_probing   calls      17 ->      17   work              0 ->              0 (-)   findings          0 ->          0
-    singleton_cols   calls      17 ->      16   work     1381856426 ->     1382650058 (1.001)   findings    7499355 ->    7499355
-    b31 against b7: 0 of 8 instances with another hash, 0 with another count
+b31 against off: 9 instances, 1 with another hash, 0 with other sizes, 6 with another count; rows 10210028 -> 10210028, columns 10332257 -> 10332257, nonzeros 521462905 -> 521462905; rounds 31 -> 30; fixed points 7 -> 7; stopped calls 0 -> 0; limited calls 2 -> 2
+    row_rules        calls      42 ->      42   work      668346907 ->      669564090 (1.002)   findings   19323379 ->   19323109
+    propagation      calls      40 ->      38   work     1032878431 ->     1075107420 (1.041)   findings    2474183 ->    2451386
+    tightening       calls      35 ->      35   work     2080199028 ->     2080199028 (1.000)   findings   13267705 ->   13267705
+    doubleton        calls      19 ->      20   work      370412421 ->      370412421 (1.000)   findings    7077830 ->    7077830
+    parallel_rows    calls      22 ->      22   work     2618499557 ->     2618499557 (1.000)   findings    1404557 ->    1404557
+    dual_fixing      calls      32 ->      32   work      963734815 ->      963741935 (1.000)   findings   39899589 ->   39900301
+    simple_probing   calls      20 ->      20   work              0 ->              0 (-)   findings          0 ->          0
+    singleton_cols   calls      19 ->      18   work     1397921730 ->     1398715362 (1.001)   findings    7500354 ->    7500354
+    b31 against b7: 0 of 9 instances with another hash, 0 with another count
