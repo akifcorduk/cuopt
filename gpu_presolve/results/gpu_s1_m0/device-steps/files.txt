@@ -1,0 +1,22 @@
+Stage 1 GPU plan, milestone M0, task device-steps (AM-33 (a)): device steps outside the engine.
+Code: gpu_presolve/device/steps. Node: viking-cr-194 (container 60e1dd75aaed, 28 CPUs, shared
+with other users, load 20 to 39 during the runs), one NVIDIA H200, CUDA 12.9, nvcc 12.9.86.
+Every second in this directory is of that node. Step files: GPRS_BATCH=31 (batch rounds with
+AM-1 and AM-2).
+
+tables.txt        tables of the final runs (second layout of the kernels), from steps_table.py
+steps.csv         one line per step file of the final runs
+json/             the result of step_bench per step file, without the checks that agree
+                  (steps_table.py --reduce); *.fresh.json would be a run on fresh activities
+pass2 .. pass5/   steps.csv of further passes over the same step files (tables.txt, table K)
+layout1/          tables and steps of the first layout of the kernels (one block per long line,
+                  one thread per deleted row); kept because the comparison of the two layouts is
+                  a result
+wrong_steps.txt   five wrong variants of the device step against the comparison (host loop, Mac)
+switch_off_240_mac.txt  the engine of this branch with GPRS_BATCH unset against the stored runs
+                  of the project branch on the 240 local dumps (Mac)
+indexes/          the step index of every dumped instance and the steps that got a file
+
+Instance sets: special (the model of step_special.cpp), named (the ten instances that AM-33
+names), mid (air05, neos-1171737, istanbul-no-cutoff, net12, radiationm18-12-05), large (the 30
+of the 240 from 1e6 nonzeros), nine (neos-4332810-sesia, hawaiiv10-130, dlr2).

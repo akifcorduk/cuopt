@@ -76,9 +76,14 @@ __device__ __forceinline__ void shfl_from_pod(T& out, const T& in, int lane)
   __shared__ step_status_t block_record;                                    \
   if (threadIdx.x == 0) { memset(&block_record, 0, sizeof(block_record)); } \
   __syncthreads();
+// The record of the step is status_stripes records on the device: block b adds into record
+// b mod status_stripes, and the read-back sums them. With one record every block of a kernel
+// adds to the same few words, and a kernel of many small blocks spends its time there (the
+// candidate marks of square47, 27 million entries: 0.2 ms with 7,000 blocks, 2.5 ms with
+// 28,000 blocks, measured before the stripes).
 #define GPRS_BLOCK_RECORD_END(status) \
   __syncthreads();                    \
-  if (threadIdx.x == 0) { add_status(status, &block_record); }
+  if (threadIdx.x == 0) { add_status(status + (blockIdx.x % status_stripes), &block_record); }
 
 // Lines of class c: thread t is lane t mod 2^c of line t / 2^c. A block holds whole warps and a
 // warp whole groups, so a group never crosses a warp.
@@ -291,17 +296,18 @@ struct device_run_t {
   std::vector<array_t> arrays;
   state_view_t view;
   scratch_view_t scratch;
-  step_status_t* status = nullptr;
-  int32_t* sched_rows   = nullptr;
-  int32_t* sched_cols   = nullptr;
-  int* selected         = nullptr;
-  uint32_t* iota        = nullptr;
-  void* temp            = nullptr;
-  size_t temp_bytes     = 0;
-  int64_t cand_slots    = 0;
-  int64_t slots         = 0;
-  int32_t next_step     = 1;
-  int64_t small_lines   = 0;
+  step_status_t* status              = nullptr;  // status_stripes records
+  std::vector<step_status_t> stripes = std::vector<step_status_t>(status_stripes);
+  int32_t* sched_rows                = nullptr;
+  int32_t* sched_cols                = nullptr;
+  int* selected                      = nullptr;
+  uint32_t* iota                     = nullptr;
+  void* temp                         = nullptr;
+  size_t temp_bytes                  = 0;
+  int64_t cand_slots                 = 0;
+  int64_t slots                      = 0;
+  int32_t next_step                  = 1;
+  int64_t small_lines                = 0;
 };
 
 namespace {
@@ -340,14 +346,23 @@ struct cuda_exec_t {
 
   void reset_status()
   {
-    check(cudaMemsetAsync(run->status, 0, sizeof(step_status_t), 0), "reset of the status record");
+    check(cudaMemsetAsync(run->status, 0, status_stripes * sizeof(step_status_t), 0),
+          "reset of the status record");
     ++launches;
   }
 
   void read_status(step_status_t& out)
   {
-    check(cudaMemcpy(&out, run->status, sizeof(step_status_t), cudaMemcpyDeviceToHost),
+    step_status_t* stripes = run->stripes.data();
+    check(cudaMemcpy(
+            stripes, run->status, status_stripes * sizeof(step_status_t), cudaMemcpyDeviceToHost),
           "read-back of the status record");
+    std::memset(&out, 0, sizeof(out));
+    for (int k = 0; k < status_stripes; ++k) {
+      add_status(&out, &stripes[k]);
+      out.infeasible_row_key = std::max(out.infeasible_row_key, stripes[k].infeasible_row_key);
+      out.infeasible_col_key = std::max(out.infeasible_col_key, stripes[k].infeasible_col_key);
+    }
     ++readbacks;
   }
 
@@ -591,7 +606,7 @@ device_run_t* device_create(const image_t& im, double& seconds_upload)
   }
   GPRS_STEP_ARRAYS(X)
 #undef X
-  run->status             = device_alloc<step_status_t>(1);
+  run->status             = device_alloc<step_status_t>(status_stripes);
   v.status                = run->status;
   run->sched_rows         = device_alloc<int32_t>(im.nrows);
   run->sched_cols         = device_alloc<int32_t>(im.ncols);
@@ -878,16 +893,18 @@ void device_handover(device_run_t* run, int reps, handover_t& out)
 
 void device_mocks(int kernels, int reps, mocks_t& out)
 {
-  out                   = mocks_t();
-  out.kernels           = kernels;
-  out.reps              = reps;
-  int* cells            = device_alloc<int>(kernels + 1);
-  step_status_t* record = device_alloc<step_status_t>(1);
-  check(cudaMemset(record, 0, sizeof(step_status_t)), "cudaMemset");
+  out         = mocks_t();
+  out.kernels = kernels;
+  out.reps    = reps;
+  int* cells  = device_alloc<int>(kernels + 1);
+  // The read-back of a step: all the stripes of its record.
+  const size_t record_bytes = status_stripes * sizeof(step_status_t);
+  step_status_t* record     = device_alloc<step_status_t>(status_stripes);
+  check(cudaMemset(record, 0, record_bytes), "cudaMemset");
   step_status_t* landing = nullptr;
-  check(cudaHostAlloc((void**)&landing, sizeof(step_status_t), cudaHostAllocDefault),
-        "cudaHostAlloc");
-  step_status_t host_record;
+  check(cudaHostAlloc((void**)&landing, record_bytes, cudaHostAllocDefault), "cudaHostAlloc");
+  std::vector<step_status_t> host_stripes(status_stripes);
+  step_status_t* host_record = host_stripes.data();
   cudaStream_t stream;
   check(cudaStreamCreate(&stream), "cudaStreamCreate");
   std::vector<double> launch_sync, launch_readback, step_launches, step_graph, step_params,
@@ -899,18 +916,16 @@ void device_mocks(int kernels, int reps, mocks_t& out)
     if (rep >= 5) { launch_sync.push_back(now() - t); }
     t = now();
     mock_kernel<<<1, group_threads, 0, stream>>>(cells, rep);
-    check(
-      cudaMemcpyAsync(&host_record, record, sizeof(step_status_t), cudaMemcpyDeviceToHost, stream),
-      "mock");
+    check(cudaMemcpyAsync(host_record, record, record_bytes, cudaMemcpyDeviceToHost, stream),
+          "mock");
     check(cudaStreamSynchronize(stream), "mock");
     if (rep >= 5) { launch_readback.push_back(now() - t); }
     t = now();
     for (int k = 0; k < kernels; ++k) {
       mock_kernel<<<1, group_threads, 0, stream>>>(cells + k, rep + k);
     }
-    check(
-      cudaMemcpyAsync(&host_record, record, sizeof(step_status_t), cudaMemcpyDeviceToHost, stream),
-      "mock");
+    check(cudaMemcpyAsync(host_record, record, record_bytes, cudaMemcpyDeviceToHost, stream),
+          "mock");
     check(cudaStreamSynchronize(stream), "mock");
     if (rep >= 5) { step_launches.push_back(now() - t); }
   }
@@ -948,7 +963,7 @@ void device_mocks(int kernels, int reps, mocks_t& out)
                                    1,
                                    landing,
                                    record,
-                                   sizeof(step_status_t),
+                                   record_bytes,
                                    cudaMemcpyDeviceToHost),
           "cudaGraphAddMemcpyNode1D");
     cudaGraphExec_t exec;

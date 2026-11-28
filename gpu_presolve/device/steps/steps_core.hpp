@@ -64,6 +64,8 @@ constexpr int serial_class   = 12;
 constexpr int serial_heavy   = 13;
 constexpr int n_row_classes  = 14;
 constexpr int group_threads  = 256;
+// Records that the blocks of a device kernel add their counts into (steps_device.cu).
+constexpr int status_stripes = 128;
 constexpr int32_t no_index   = 0x7fffffff;
 
 // What a step did to a column (col_step, low byte).
