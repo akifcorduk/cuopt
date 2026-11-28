@@ -1,0 +1,214 @@
+The campaign seeds on the engine of the project branch 897d43eb0 (base, with its own oracle,
+the one before the allowances) and on the integrated engine dad2f664e (head), release and
+assertion build, gprs_fuzz <seed> 1 [options] --profile <profile> (tools/seeds.sh).
+  t  the 22 seeds of the triage
+  n  the 18 of the first node campaign (results/stage1c/campaign/s1c_m1_big1)
+  s  the 11 of the second node campaign (s1c_m1sw_sw1), with --switches
+Head: 102 of 102 runs exit with 0 and no failure.
+Base: 96 of 102 runs fail.
+
+t a1 huge_parallel 32077278 [--singletons] | base release | exit 0, failures 0 |
+t a1 huge_parallel 32077278 [--singletons] | base assert | exit 0, failures 0 |
+t a1 huge_parallel 32077278 [--singletons] | head release | exit 0, failures 0 |
+t a1 huge_parallel 32077278 [--singletons] | head assert | exit 0, failures 0 |
+t a2 open_ends 5302642968 [--singletons] | base release | exit 1, failures 1 | FAIL profile open_ends seed 5302642968 variant 8: the reduced optimum is -1.1093365115399934e-09, the base optimum 0.
+t a2 open_ends 5302642968 [--singletons] | base assert | exit 1, failures 1 | FAIL profile open_ends seed 5302642968 variant 8: the reduced optimum is -1.1093365115399934e-09, the base optimum 0.
+t a2 open_ends 5302642968 [--singletons] | head release | exit 0, failures 0 |
+t a2 open_ends 5302642968 [--singletons] | head assert | exit 0, failures 0 |
+t a3 huge_parallel 10100538218 [] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 10100538218 variant 8: the reduced optimum is 0.99999999889066382, the base optimum 1.
+t a3 huge_parallel 10100538218 [] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 10100538218 variant 8: the reduced optimum is 0.99999999889066382, the base optimum 1.
+t a3 huge_parallel 10100538218 [] | head release | exit 0, failures 0 |
+t a3 huge_parallel 10100538218 [] | head assert | exit 0, failures 0 |
+t b open_ends 403349198 [] | base release | exit 1, failures 1 | FAIL profile open_ends seed 403349198 variant 8: feasible point {0., 0., -3e+19, 3., -3e+19, -1., 0.} of the model has objective -1., its crushed point the higher 9.
+t b open_ends 403349198 [] | base assert | exit 1, failures 1 | FAIL profile open_ends seed 403349198 variant 8: feasible point {0., 0., -3e+19, 3., -3e+19, -1., 0.} of the model has objective -1., its crushed point the higher 9.
+t b open_ends 403349198 [] | head release | exit 0, failures 0 |
+t b open_ends 403349198 [] | head assert | exit 0, failures 0 |
+t n1 dense 1000003670828 [] | base release | exit 1, failures 1 | FAIL profile dense seed 1000003670828 variant 8: the reduced optimum is 0.33333333210073723, the base optimum 0.33333333333333348
+t n1 dense 1000003670828 [] | base assert | exit 1, failures 1 | FAIL profile dense seed 1000003670828 variant 8: the reduced optimum is 0.33333333210073723, the base optimum 0.33333333333333348
+t n1 dense 1000003670828 [] | head release | exit 0, failures 0 |
+t n1 dense 1000003670828 [] | head assert | exit 0, failures 0 |
+t n2 huge_parallel 1000052005627 [] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000052005627 variant 7: the reduced optimum is -1.0000000011093362, the base optimum -1.
+t n2 huge_parallel 1000052005627 [] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000052005627 variant 7: the reduced optimum is -1.0000000011093362, the base optimum -1.
+t n2 huge_parallel 1000052005627 [] | head release | exit 0, failures 0 |
+t n2 huge_parallel 1000052005627 [] | head assert | exit 0, failures 0 |
+t n3 huge_equations 1000052005627 [] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 1000052005627 variant 7: the reduced optimum is -1.0000000011093362, the base optimum -1.
+t n3 huge_equations 1000052005627 [] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 1000052005627 variant 7: the reduced optimum is -1.0000000011093362, the base optimum -1.
+t n3 huge_equations 1000052005627 [] | head release | exit 0, failures 0 |
+t n3 huge_equations 1000052005627 [] | head assert | exit 0, failures 0 |
+t n4 dense 1000070054017 [] | base release | exit 1, failures 1 | FAIL profile dense seed 1000070054017 variant 7: the reduced optimum is -1.8488932607141351e-09, the base optimum 0.
+t n4 dense 1000070054017 [] | base assert | exit 1, failures 1 | FAIL profile dense seed 1000070054017 variant 7: the reduced optimum is -1.8488932607141351e-09, the base optimum 0.
+t n4 dense 1000070054017 [] | head release | exit 0, failures 0 |
+t n4 dense 1000070054017 [] | head assert | exit 0, failures 0 |
+t n5 huge_parallel 1000074524938 [] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000074524938 variant 8: feasible point {0., 1e+21, 17., -10., 1e+21, -0.} of the model has objective -39., its crushed point the higher -30.
+t n5 huge_parallel 1000074524938 [] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000074524938 variant 8: feasible point {0., 1e+21, 17., -10., 1e+21, -0.} of the model has objective -39., its crushed point the higher -30.
+t n5 huge_parallel 1000074524938 [] | head release | exit 0, failures 0 |
+t n5 huge_parallel 1000074524938 [] | head assert | exit 0, failures 0 |
+t n6 huge_equations 1000149468558 [--singletons] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 1000149468558 variant 8: feasible point {-3., 0., 4e+19, 0., 4e+19, -1.} of the model has objective -8., its crushed point the higher -2.
+t n6 huge_equations 1000149468558 [--singletons] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 1000149468558 variant 8: feasible point {-3., 0., 4e+19, 0., 4e+19, -1.} of the model has objective -8., its crushed point the higher -2.
+t n6 huge_equations 1000149468558 [--singletons] | head release | exit 0, failures 0 |
+t n6 huge_equations 1000149468558 [--singletons] | head assert | exit 0, failures 0 |
+t n7 open_ends 1000110929538 [--singletons] | base release | exit 1, failures 1 | FAIL profile open_ends seed 1000110929538 variant 8: feasible point {-1e+20, -4., 0., 1e+20, 0.} of the model has objective -16., its crushed point the higher -4.
+t n7 open_ends 1000110929538 [--singletons] | base assert | exit 1, failures 1 | FAIL profile open_ends seed 1000110929538 variant 8: feasible point {-1e+20, -4., 0., 1e+20, 0.} of the model has objective -16., its crushed point the higher -4.
+t n7 open_ends 1000110929538 [--singletons] | head release | exit 0, failures 0 |
+t n7 open_ends 1000110929538 [--singletons] | head assert | exit 0, failures 0 |
+t n8 equations 1000118664898 [--singletons] | base release | exit 1, failures 1 | FAIL profile equations seed 1000118664898 variant 8: feasible point {0., 4e+19, 0., 0., 3., 4e+19, 0., 3.} of the model has objective 2., its crushed point the higher 3.
+t n8 equations 1000118664898 [--singletons] | base assert | exit 1, failures 1 | FAIL profile equations seed 1000118664898 variant 8: feasible point {0., 4e+19, 0., 0., 3., 4e+19, 0., 3.} of the model has objective 2., its crushed point the higher 3.
+t n8 equations 1000118664898 [--singletons] | head release | exit 0, failures 0 |
+t n8 equations 1000118664898 [--singletons] | head assert | exit 0, failures 0 |
+t n9 huge_parallel 1000130321033 [--singletons] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000130321033 variant 3: feasible point {-2., 0., -1.023e+23, 0., 1., -3., -1.023e+23, -0.33333333333333331, -1., 0.} of the model has objective 0.33333333333333331, its crushed point 0.3333333358168602
+t n9 huge_parallel 1000130321033 [--singletons] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000130321033 variant 3: feasible point {-2., 0., -1.023e+23, 0., 1., -3., -1.023e+23, -0.33333333333333331, -1., 0.} of the model has objective 0.33333333333333331, its crushed point 0.3333333358168602
+t n9 huge_parallel 1000130321033 [--singletons] | head release | exit 0, failures 0 |
+t n9 huge_parallel 1000130321033 [--singletons] | head assert | exit 0, failures 0 |
+t m1 huge_parallel 1000209869848 [--columns] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000209869848 variant 8: feasible point {-3., -2e+20, 0., 0., 0., 2., -1e+20, 1.} of the model has objective -1., its crushed point the higher 4.
+t m1 huge_parallel 1000209869848 [--columns] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000209869848 variant 8: feasible point {-3., -2e+20, 0., 0., 0., 2., -1e+20, 1.} of the model has objective -1., its crushed point the higher 4.
+t m1 huge_parallel 1000209869848 [--columns] | head release | exit 0, failures 0 |
+t m1 huge_parallel 1000209869848 [--columns] | head assert | exit 0, failures 0 |
+t m2 huge_parallel 1000213883241 [--columns] | base release | exit 0, failures 0 |
+t m2 huge_parallel 1000213883241 [--columns] | base assert | exit 0, failures 0 |
+t m2 huge_parallel 1000213883241 [--columns] | head release | exit 0, failures 0 |
+t m2 huge_parallel 1000213883241 [--columns] | head assert | exit 0, failures 0 |
+t m3 huge_parallel 1000242124018 [--columns] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000242124018 variant 8: feasible point {0., 0., 2., 2e+20, 0., -1., 2e+20} of the model has objective -3., its crushed point the higher -1.
+t m3 huge_parallel 1000242124018 [--columns] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000242124018 variant 8: feasible point {0., 0., 2., 2e+20, 0., -1., 2e+20} of the model has objective -3., its crushed point the higher -1.
+t m3 huge_parallel 1000242124018 [--columns] | head release | exit 0, failures 0 |
+t m3 huge_parallel 1000242124018 [--columns] | head assert | exit 0, failures 0 |
+t m4 open_ends 1000294564032 [--columns] | base release | exit 1, failures 1 | FAIL profile open_ends seed 1000294564032 variant 2: the reduced optimum is -1.4791147195936105e-09, the base optimum 0.
+t m4 open_ends 1000294564032 [--columns] | base assert | exit 1, failures 1 | FAIL profile open_ends seed 1000294564032 variant 2: the reduced optimum is -1.4791147195936105e-09, the base optimum 0.
+t m4 open_ends 1000294564032 [--columns] | head release | exit 0, failures 0 |
+t m4 open_ends 1000294564032 [--columns] | head assert | exit 0, failures 0 |
+t m5 huge_parallel 1000342975398 [] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000342975398 variant 8: feasible point {5., -1e+22, -11., -3., 1e+22, 0., 0.} of the model has objective 16., its crushed point the higher 26.
+t m5 huge_parallel 1000342975398 [] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000342975398 variant 8: feasible point {5., -1e+22, -11., -3., 1e+22, 0., 0.} of the model has objective 16., its crushed point the higher 26.
+t m5 huge_parallel 1000342975398 [] | head release | exit 0, failures 0 |
+t m5 huge_parallel 1000342975398 [] | head assert | exit 0, failures 0 |
+t m6 bounded_continuous 1000427998608 [--singletons] | base release | exit 1, failures 1 | FAIL profile bounded_continuous seed 1000427998608 variant 8: the reduced optimum is 1.999999997781327, the base optimum 2.
+t m6 bounded_continuous 1000427998608 [--singletons] | base assert | exit 1, failures 1 | FAIL profile bounded_continuous seed 1000427998608 variant 8: the reduced optimum is 1.999999997781327, the base optimum 2.
+t m6 bounded_continuous 1000427998608 [--singletons] | head release | exit 0, failures 0 |
+t m6 bounded_continuous 1000427998608 [--singletons] | head assert | exit 0, failures 0 |
+t m7 huge_equations 1000409012258 [--singletons] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 1000409012258 variant 8: feasible point {-2., -2e+20, -2., -3., 1., 2e+20, 1.} of the model has objective -16., its crushed point the higher -6.
+t m7 huge_equations 1000409012258 [--singletons] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 1000409012258 variant 8: feasible point {-2., -2e+20, -2., -3., 1., 2e+20, 1.} of the model has objective -16., its crushed point the higher -6.
+t m7 huge_equations 1000409012258 [--singletons] | head release | exit 0, failures 0 |
+t m7 huge_equations 1000409012258 [--singletons] | head assert | exit 0, failures 0 |
+t m8 huge_parallel 1000409012258 [--singletons] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000409012258 variant 8: feasible point {-2., -2e+20, -2., -3., 1., 2e+20, 1.} of the model has objective -16., its crushed point the higher -6.
+t m8 huge_parallel 1000409012258 [--singletons] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000409012258 variant 8: feasible point {-2., -2e+20, -2., -3., 1., 2e+20, 1.} of the model has objective -16., its crushed point the higher -6.
+t m8 huge_parallel 1000409012258 [--singletons] | head release | exit 0, failures 0 |
+t m8 huge_parallel 1000409012258 [--singletons] | head assert | exit 0, failures 0 |
+t m9 open_ends 1000407955258 [--singletons] | base release | exit 1, failures 1 | FAIL profile open_ends seed 1000407955258 variant 8: feasible point {-1., -2., 11., -29296875000000000., 0., 0., 3e+19, -2., 2.} of the model has objective -7., its crushed point the higher 4.
+t m9 open_ends 1000407955258 [--singletons] | base assert | exit 1, failures 1 | FAIL profile open_ends seed 1000407955258 variant 8: feasible point {-1., -2., 11., -29296875000000000., 0., 0., 3e+19, -2., 2.} of the model has objective -7., its crushed point the higher 4.
+t m9 open_ends 1000407955258 [--singletons] | head release | exit 0, failures 0 |
+t m9 open_ends 1000407955258 [--singletons] | head assert | exit 0, failures 0 |
+n n1 dense 1000003670828 [] | base release | exit 1, failures 1 | FAIL profile dense seed 1000003670828 variant 8: the reduced optimum is 0.33333333210073723, the base optimum 0.33333333333333348
+n n1 dense 1000003670828 [] | base assert | exit 1, failures 1 | FAIL profile dense seed 1000003670828 variant 8: the reduced optimum is 0.33333333210073723, the base optimum 0.33333333333333348
+n n1 dense 1000003670828 [] | head release | exit 0, failures 0 |
+n n1 dense 1000003670828 [] | head assert | exit 0, failures 0 |
+n n2 huge_equations 1000052005627 [] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 1000052005627 variant 7: the reduced optimum is -1.0000000011093362, the base optimum -1.
+n n2 huge_equations 1000052005627 [] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 1000052005627 variant 7: the reduced optimum is -1.0000000011093362, the base optimum -1.
+n n2 huge_equations 1000052005627 [] | head release | exit 0, failures 0 |
+n n2 huge_equations 1000052005627 [] | head assert | exit 0, failures 0 |
+n n3 huge_parallel 1000052005627 [] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000052005627 variant 7: the reduced optimum is -1.0000000011093362, the base optimum -1.
+n n3 huge_parallel 1000052005627 [] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000052005627 variant 7: the reduced optimum is -1.0000000011093362, the base optimum -1.
+n n3 huge_parallel 1000052005627 [] | head release | exit 0, failures 0 |
+n n3 huge_parallel 1000052005627 [] | head assert | exit 0, failures 0 |
+n n4 dense 1000070054017 [] | base release | exit 1, failures 1 | FAIL profile dense seed 1000070054017 variant 7: the reduced optimum is -1.8488932607141351e-09, the base optimum 0.
+n n4 dense 1000070054017 [] | base assert | exit 1, failures 1 | FAIL profile dense seed 1000070054017 variant 7: the reduced optimum is -1.8488932607141351e-09, the base optimum 0.
+n n4 dense 1000070054017 [] | head release | exit 0, failures 0 |
+n n4 dense 1000070054017 [] | head assert | exit 0, failures 0 |
+n n5 huge_parallel 1000074524938 [] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000074524938 variant 8: feasible point {0., 1e+21, 17., -10., 1e+21, -0.} of the model has objective -39., its crushed point the higher -30.
+n n5 huge_parallel 1000074524938 [] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000074524938 variant 8: feasible point {0., 1e+21, 17., -10., 1e+21, -0.} of the model has objective -39., its crushed point the higher -30.
+n n5 huge_parallel 1000074524938 [] | head release | exit 0, failures 0 |
+n n5 huge_parallel 1000074524938 [] | head assert | exit 0, failures 0 |
+n n6 open_ends 1000110929538 [--singletons] | base release | exit 1, failures 1 | FAIL profile open_ends seed 1000110929538 variant 8: feasible point {-1e+20, -4., 0., 1e+20, 0.} of the model has objective -16., its crushed point the higher -4.
+n n6 open_ends 1000110929538 [--singletons] | base assert | exit 1, failures 1 | FAIL profile open_ends seed 1000110929538 variant 8: feasible point {-1e+20, -4., 0., 1e+20, 0.} of the model has objective -16., its crushed point the higher -4.
+n n6 open_ends 1000110929538 [--singletons] | head release | exit 0, failures 0 |
+n n6 open_ends 1000110929538 [--singletons] | head assert | exit 0, failures 0 |
+n n7 equations 1000118664898 [--singletons] | base release | exit 1, failures 1 | FAIL profile equations seed 1000118664898 variant 8: feasible point {0., 4e+19, 0., 0., 3., 4e+19, 0., 3.} of the model has objective 2., its crushed point the higher 3.
+n n7 equations 1000118664898 [--singletons] | base assert | exit 1, failures 1 | FAIL profile equations seed 1000118664898 variant 8: feasible point {0., 4e+19, 0., 0., 3., 4e+19, 0., 3.} of the model has objective 2., its crushed point the higher 3.
+n n7 equations 1000118664898 [--singletons] | head release | exit 0, failures 0 |
+n n7 equations 1000118664898 [--singletons] | head assert | exit 0, failures 0 |
+n n8 huge_parallel 1000130321033 [--singletons] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000130321033 variant 3: feasible point {-2., 0., -1.023e+23, 0., 1., -3., -1.023e+23, -0.33333333333333331, -1., 0.} of the model has objective 0.33333333333333331, its crushed point 0.3333333358168602
+n n8 huge_parallel 1000130321033 [--singletons] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000130321033 variant 3: feasible point {-2., 0., -1.023e+23, 0., 1., -3., -1.023e+23, -0.33333333333333331, -1., 0.} of the model has objective 0.33333333333333331, its crushed point 0.3333333358168602
+n n8 huge_parallel 1000130321033 [--singletons] | head release | exit 0, failures 0 |
+n n8 huge_parallel 1000130321033 [--singletons] | head assert | exit 0, failures 0 |
+n n9 huge_equations 1000149468558 [--singletons] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 1000149468558 variant 8: feasible point {-3., 0., 4e+19, 0., 4e+19, -1.} of the model has objective -8., its crushed point the higher -2.
+n n9 huge_equations 1000149468558 [--singletons] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 1000149468558 variant 8: feasible point {-3., 0., 4e+19, 0., 4e+19, -1.} of the model has objective -8., its crushed point the higher -2.
+n n9 huge_equations 1000149468558 [--singletons] | head release | exit 0, failures 0 |
+n n9 huge_equations 1000149468558 [--singletons] | head assert | exit 0, failures 0 |
+n n10 huge_parallel 1000209869848 [--columns] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000209869848 variant 8: feasible point {-3., -2e+20, 0., 0., 0., 2., -1e+20, 1.} of the model has objective -1., its crushed point the higher 4.
+n n10 huge_parallel 1000209869848 [--columns] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000209869848 variant 8: feasible point {-3., -2e+20, 0., 0., 0., 2., -1e+20, 1.} of the model has objective -1., its crushed point the higher 4.
+n n10 huge_parallel 1000209869848 [--columns] | head release | exit 0, failures 0 |
+n n10 huge_parallel 1000209869848 [--columns] | head assert | exit 0, failures 0 |
+n n11 huge_parallel 1000213883241 [--columns] | base release | exit 0, failures 0 |
+n n11 huge_parallel 1000213883241 [--columns] | base assert | exit 0, failures 0 |
+n n11 huge_parallel 1000213883241 [--columns] | head release | exit 0, failures 0 |
+n n11 huge_parallel 1000213883241 [--columns] | head assert | exit 0, failures 0 |
+n n12 huge_parallel 1000242124018 [--columns] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000242124018 variant 8: feasible point {0., 0., 2., 2e+20, 0., -1., 2e+20} of the model has objective -3., its crushed point the higher -1.
+n n12 huge_parallel 1000242124018 [--columns] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000242124018 variant 8: feasible point {0., 0., 2., 2e+20, 0., -1., 2e+20} of the model has objective -3., its crushed point the higher -1.
+n n12 huge_parallel 1000242124018 [--columns] | head release | exit 0, failures 0 |
+n n12 huge_parallel 1000242124018 [--columns] | head assert | exit 0, failures 0 |
+n n13 open_ends 1000294564032 [--columns] | base release | exit 1, failures 1 | FAIL profile open_ends seed 1000294564032 variant 2: the reduced optimum is -1.4791147195936105e-09, the base optimum 0.
+n n13 open_ends 1000294564032 [--columns] | base assert | exit 1, failures 1 | FAIL profile open_ends seed 1000294564032 variant 2: the reduced optimum is -1.4791147195936105e-09, the base optimum 0.
+n n13 open_ends 1000294564032 [--columns] | head release | exit 0, failures 0 |
+n n13 open_ends 1000294564032 [--columns] | head assert | exit 0, failures 0 |
+n n14 huge_parallel 1000342975398 [] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000342975398 variant 8: feasible point {5., -1e+22, -11., -3., 1e+22, 0., 0.} of the model has objective 16., its crushed point the higher 26.
+n n14 huge_parallel 1000342975398 [] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000342975398 variant 8: feasible point {5., -1e+22, -11., -3., 1e+22, 0., 0.} of the model has objective 16., its crushed point the higher 26.
+n n14 huge_parallel 1000342975398 [] | head release | exit 0, failures 0 |
+n n14 huge_parallel 1000342975398 [] | head assert | exit 0, failures 0 |
+n n15 open_ends 1000407955258 [--singletons] | base release | exit 1, failures 1 | FAIL profile open_ends seed 1000407955258 variant 8: feasible point {-1., -2., 11., -29296875000000000., 0., 0., 3e+19, -2., 2.} of the model has objective -7., its crushed point the higher 4.
+n n15 open_ends 1000407955258 [--singletons] | base assert | exit 1, failures 1 | FAIL profile open_ends seed 1000407955258 variant 8: feasible point {-1., -2., 11., -29296875000000000., 0., 0., 3e+19, -2., 2.} of the model has objective -7., its crushed point the higher 4.
+n n15 open_ends 1000407955258 [--singletons] | head release | exit 0, failures 0 |
+n n15 open_ends 1000407955258 [--singletons] | head assert | exit 0, failures 0 |
+n n16 huge_equations 1000409012258 [--singletons] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 1000409012258 variant 8: feasible point {-2., -2e+20, -2., -3., 1., 2e+20, 1.} of the model has objective -16., its crushed point the higher -6.
+n n16 huge_equations 1000409012258 [--singletons] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 1000409012258 variant 8: feasible point {-2., -2e+20, -2., -3., 1., 2e+20, 1.} of the model has objective -16., its crushed point the higher -6.
+n n16 huge_equations 1000409012258 [--singletons] | head release | exit 0, failures 0 |
+n n16 huge_equations 1000409012258 [--singletons] | head assert | exit 0, failures 0 |
+n n17 huge_parallel 1000409012258 [--singletons] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 1000409012258 variant 8: feasible point {-2., -2e+20, -2., -3., 1., 2e+20, 1.} of the model has objective -16., its crushed point the higher -6.
+n n17 huge_parallel 1000409012258 [--singletons] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 1000409012258 variant 8: feasible point {-2., -2e+20, -2., -3., 1., 2e+20, 1.} of the model has objective -16., its crushed point the higher -6.
+n n17 huge_parallel 1000409012258 [--singletons] | head release | exit 0, failures 0 |
+n n17 huge_parallel 1000409012258 [--singletons] | head assert | exit 0, failures 0 |
+n n18 bounded_continuous 1000427998608 [--singletons] | base release | exit 1, failures 1 | FAIL profile bounded_continuous seed 1000427998608 variant 8: the reduced optimum is 1.999999997781327, the base optimum 2.
+n n18 bounded_continuous 1000427998608 [--singletons] | base assert | exit 1, failures 1 | FAIL profile bounded_continuous seed 1000427998608 variant 8: the reduced optimum is 1.999999997781327, the base optimum 2.
+n n18 bounded_continuous 1000427998608 [--singletons] | head release | exit 0, failures 0 |
+n n18 bounded_continuous 1000427998608 [--singletons] | head assert | exit 0, failures 0 |
+s s1 huge_equations 2000046240541 [--switches] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 2000046240541 variant 1 switches interval_order_descending: the reduced optimum is -1.4791152747051228e-09, the base optimum 0.
+s s1 huge_equations 2000046240541 [--switches] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 2000046240541 variant 1 switches interval_order_descending: the reduced optimum is -1.4791152747051228e-09, the base optimum 0.
+s s1 huge_equations 2000046240541 [--switches] | head release | exit 0, failures 0 |
+s s1 huge_equations 2000046240541 [--switches] | head assert | exit 0, failures 0 |
+s s2 huge_equations 2000054779158 [--switches] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 2000054779158 variant 8 switches primal_projections: feasible point {4e+19, 0., -3., -2e+20, 7., -0., -4e+19} of the model has objective -4., its crushed point the higher -3.
+s s2 huge_equations 2000054779158 [--switches] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 2000054779158 variant 8 switches primal_projections: feasible point {4e+19, 0., -3., -2e+20, 7., -0., -4e+19} of the model has objective -4., its crushed point the higher -3.
+s s2 huge_equations 2000054779158 [--switches] | head release | exit 0, failures 0 |
+s s2 huge_equations 2000054779158 [--switches] | head assert | exit 0, failures 0 |
+s s3 huge_parallel 2000054779158 [--switches] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 2000054779158 variant 8 switches primal_projections: feasible point {4e+19, 0., -3., -2e+20, 7., -0., -4e+19} of the model has objective -4., its crushed point the higher -3.
+s s3 huge_parallel 2000054779158 [--switches] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 2000054779158 variant 8 switches primal_projections: feasible point {4e+19, 0., -3., -2e+20, 7., -0., -4e+19} of the model has objective -4., its crushed point the higher -3.
+s s3 huge_parallel 2000054779158 [--switches] | head release | exit 0, failures 0 |
+s s3 huge_parallel 2000054779158 [--switches] | head assert | exit 0, failures 0 |
+s s4 huge_parallel 2000078578158 [--switches] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 2000078578158 variant 8 switches no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8: feasible point {1e+21, 0., -6., 3., 0., 0., 1e+21} of the model has objective
+s s4 huge_parallel 2000078578158 [--switches] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 2000078578158 variant 8 switches no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8: feasible point {1e+21, 0., -6., 3., 0., 0., 1e+21} of the model has objective
+s s4 huge_parallel 2000078578158 [--switches] | head release | exit 0, failures 0 |
+s s4 huge_parallel 2000078578158 [--switches] | head assert | exit 0, failures 0 |
+s s5 binary 2000143400775 [--singletons --switches] | base release | exit 1, failures 1 | FAIL profile binary seed 2000143400775 variant 5 switches growth_ratio_continuous: the reduced optimum is 1.3333333313611804, the base optimum 1.3333333333333333
+s s5 binary 2000143400775 [--singletons --switches] | base assert | exit 1, failures 1 | FAIL profile binary seed 2000143400775 variant 5 switches growth_ratio_continuous: the reduced optimum is 1.3333333313611804, the base optimum 1.3333333333333333
+s s5 binary 2000143400775 [--singletons --switches] | head release | exit 0, failures 0 |
+s s5 binary 2000143400775 [--singletons --switches] | head assert | exit 0, failures 0 |
+s s6 huge_parallel 2000219054768 [--columns --switches] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 2000219054768 variant 8: the reduced optimum is 0.99999999815110674, the base optimum 1.
+s s6 huge_parallel 2000219054768 [--columns --switches] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 2000219054768 variant 8: the reduced optimum is 0.99999999815110674, the base optimum 1.
+s s6 huge_parallel 2000219054768 [--columns --switches] | head release | exit 0, failures 0 |
+s s6 huge_parallel 2000219054768 [--columns --switches] | head assert | exit 0, failures 0 |
+s s7 huge_equations 2000221017098 [--columns --switches] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 2000221017098 variant 8: feasible point {-4., 2e+20, 0., -6., 0., 2e+20, -2., 0., 0.} of the model has objective -1., its crushed point the higher 0.
+s s7 huge_equations 2000221017098 [--columns --switches] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 2000221017098 variant 8: feasible point {-4., 2e+20, 0., -6., 0., 2e+20, -2., 0., 0.} of the model has objective -1., its crushed point the higher 0.
+s s7 huge_equations 2000221017098 [--columns --switches] | head release | exit 0, failures 0 |
+s s7 huge_equations 2000221017098 [--columns --switches] | head assert | exit 0, failures 0 |
+s s8 huge_equations 2000282741238 [--columns --switches] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 2000282741238 variant 8 switches order_zero_cost_first: feasible point {2., 2e+20, -1., 2e+20, 0., -2., 0.} of the model has objective 1., its crushed point the higher 5.
+s s8 huge_equations 2000282741238 [--columns --switches] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 2000282741238 variant 8 switches order_zero_cost_first: feasible point {2., 2e+20, -1., 2e+20, 0., -2., 0.} of the model has objective 1., its crushed point the higher 5.
+s s8 huge_equations 2000282741238 [--columns --switches] | head release | exit 0, failures 0 |
+s s8 huge_equations 2000282741238 [--columns --switches] | head assert | exit 0, failures 0 |
+s s9 binary 2000288957215 [--columns --switches] | base release | exit 1, failures 1 | FAIL profile binary seed 2000288957215 variant 5 switches no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01:
+s s9 binary 2000288957215 [--columns --switches] | base assert | exit 1, failures 1 | FAIL profile binary seed 2000288957215 variant 5 switches no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01:
+s s9 binary 2000288957215 [--columns --switches] | head release | exit 0, failures 0 |
+s s9 binary 2000288957215 [--columns --switches] | head assert | exit 0, failures 0 |
+s s10 huge_parallel 2000290657558 [--columns --switches] | base release | exit 1, failures 1 | FAIL profile huge_parallel seed 2000290657558 variant 8 switches growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early: the reduced optimum is -1.109336178473086e-09, the base optimum 0.
+s s10 huge_parallel 2000290657558 [--columns --switches] | base assert | exit 1, failures 1 | FAIL profile huge_parallel seed 2000290657558 variant 8 switches growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early: the reduced optimum is -1.109336178473086e-09, the base optimum 0.
+s s10 huge_parallel 2000290657558 [--columns --switches] | head release | exit 0, failures 0 |
+s s10 huge_parallel 2000290657558 [--columns --switches] | head assert | exit 0, failures 0 |
+s s11 huge_equations 2000441508493 [--singletons --switches] | base release | exit 1, failures 1 | FAIL profile huge_equations seed 2000441508493 variant 3 switches interval_order_descending: feasible point {1.0230000000000001e+25, -3., 1., 0., -3., 1.0230000000000001e+25,
+s s11 huge_equations 2000441508493 [--singletons --switches] | base assert | exit 1, failures 1 | FAIL profile huge_equations seed 2000441508493 variant 3 switches interval_order_descending: feasible point {1.0230000000000001e+25, -3., 1., 0., -3., 1.0230000000000001e+25,
+s s11 huge_equations 2000441508493 [--singletons --switches] | head release | exit 0, failures 0 |
+s s11 huge_equations 2000441508493 [--singletons --switches] | head assert | exit 0, failures 0 |
+runs 204

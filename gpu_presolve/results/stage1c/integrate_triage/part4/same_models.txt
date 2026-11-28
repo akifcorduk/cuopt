@@ -1,0 +1,96 @@
+Does the merged fuzz tool still draw the model of each seed?
+
+1. The 22 seeds of the triage: the model that the tool draws (run_model --seed ... --dump,
+tools/build_runner.sh) against the stored model file of the triage, number by number
+(tools/same_models.py; the files of results/stage1c/triage_extreme_seeds/seeds, which are
+those of the triage's scratch directory):
+a1 huge_parallel 32077278 --singletons: the same model (59 numbers stored, 59 drawn)
+a2 open_ends 5302642968 --singletons: the same model (54 numbers stored, 54 drawn)
+a3 huge_parallel 10100538218 -: the same model (33 numbers stored, 33 drawn)
+b open_ends 403349198 -: the same model (44 numbers stored, 44 drawn)
+n1 dense 1000003670828 -: the same model (47 numbers stored, 47 drawn)
+n2 huge_parallel 1000052005627 -: the same model (29 numbers stored, 29 drawn)
+n3 huge_equations 1000052005627 -: the same model (29 numbers stored, 29 drawn)
+n4 dense 1000070054017 -: the same model (54 numbers stored, 54 drawn)
+n5 huge_parallel 1000074524938 -: the same model (38 numbers stored, 38 drawn)
+n6 huge_equations 1000149468558 --singletons: the same model (39 numbers stored, 39 drawn)
+n7 open_ends 1000110929538 --singletons: the same model (39 numbers stored, 39 drawn)
+n8 equations 1000118664898 --singletons: the same model (44 numbers stored, 44 drawn)
+n9 huge_parallel 1000130321033 --singletons: the same model (70 numbers stored, 70 drawn)
+m1 huge_parallel 1000209869848 --columns: the same model (57 numbers stored, 57 drawn)
+m2 huge_parallel 1000213883241 --columns: the same model (50 numbers stored, 50 drawn)
+m3 huge_parallel 1000242124018 --columns: the same model (44 numbers stored, 44 drawn)
+m4 open_ends 1000294564032 --columns: the same model (57 numbers stored, 57 drawn)
+m5 huge_parallel 1000342975398 -: the same model (50 numbers stored, 50 drawn)
+m6 bounded_continuous 1000427998608 --singletons: the same model (105 numbers stored, 105 drawn)
+m7 huge_equations 1000409012258 --singletons: the same model (44 numbers stored, 44 drawn)
+m8 huge_parallel 1000409012258 --singletons: the same model (44 numbers stored, 44 drawn)
+m9 open_ends 1000407955258 --singletons: the same model (56 numbers stored, 56 drawn)
+22 of 22 seeds draw the stored model
+The stored model of a1 (seed 32077278) is the one that the generator draws since milestone
+M1; the model that the seed failed on at milestone M0 is a1_m0model.txt, which no tool
+draws any more. It was run from its file (stored_models.txt).
+
+2. The 29 seeds of the two node campaigns (18 of them among the 22): the FAIL line of the
+engine of the project branch with its own oracle against the stored FAIL line of the node
+(tools/node_lines.py). An equal line means the same model and the same options. Seed
+1000213883241 passes on the project branch: the larger row kept had hidden it.
+huge_parallel 1000342975398 release: the node's line
+huge_parallel 1000342975398 assert: the node's line
+bounded_continuous 1000427998608 release: the node's line
+bounded_continuous 1000427998608 assert: the node's line
+huge_equations 1000409012258 release: the node's line
+huge_equations 1000409012258 assert: the node's line
+huge_parallel 1000409012258 release: the node's line
+huge_parallel 1000409012258 assert: the node's line
+open_ends 1000407955258 release: the node's line
+open_ends 1000407955258 assert: the node's line
+huge_parallel 1000209869848 release: the node's line
+huge_parallel 1000209869848 assert: the node's line
+huge_parallel 1000213883241 release: PASSES (the node's line: FAIL profile huge_parallel seed 1000213883241 variant 1: the reduced optimum is -8., the base optimum -10.)
+huge_parallel 1000213883241 assert: PASSES (the node's line: FAIL profile huge_parallel seed 1000213883241 variant 1: the reduced optimum is -8., the base optimum -10.)
+huge_parallel 1000242124018 release: the node's line
+huge_parallel 1000242124018 assert: the node's line
+open_ends 1000294564032 release: the node's line
+open_ends 1000294564032 assert: the node's line
+dense 1000003670828 release: the node's line
+dense 1000003670828 assert: the node's line
+dense 1000070054017 release: the node's line
+dense 1000070054017 assert: the node's line
+huge_equations 1000052005627 release: the node's line
+huge_equations 1000052005627 assert: the node's line
+huge_parallel 1000052005627 release: the node's line
+huge_parallel 1000052005627 assert: the node's line
+huge_parallel 1000074524938 release: the node's line
+huge_parallel 1000074524938 assert: the node's line
+equations 1000118664898 release: the node's line
+equations 1000118664898 assert: the node's line
+huge_equations 1000149468558 release: the node's line
+huge_equations 1000149468558 assert: the node's line
+huge_parallel 1000130321033 release: the node's line
+huge_parallel 1000130321033 assert: the node's line
+open_ends 1000110929538 release: the node's line
+open_ends 1000110929538 assert: the node's line
+huge_equations 2000441508493 release: the node's line
+huge_equations 2000441508493 assert: the node's line
+binary 2000288957215 release: the node's line
+binary 2000288957215 assert: the node's line
+huge_equations 2000221017098 release: the node's line
+huge_equations 2000221017098 assert: the node's line
+huge_equations 2000282741238 release: the node's line
+huge_equations 2000282741238 assert: the node's line
+huge_parallel 2000219054768 release: the node's line
+huge_parallel 2000219054768 assert: the node's line
+huge_parallel 2000290657558 release: the node's line
+huge_parallel 2000290657558 assert: the node's line
+huge_equations 2000046240541 release: the node's line
+huge_equations 2000046240541 assert: the node's line
+huge_equations 2000054779158 release: the node's line
+huge_equations 2000054779158 assert: the node's line
+huge_parallel 2000054779158 release: the node's line
+huge_parallel 2000054779158 assert: the node's line
+huge_parallel 2000078578158 release: the node's line
+huge_parallel 2000078578158 assert: the node's line
+binary 2000143400775 release: the node's line
+binary 2000143400775 assert: the node's line
+base engine: 56 runs print the node's FAIL line, 2 pass, 0 print another line

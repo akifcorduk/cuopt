@@ -1,0 +1,79 @@
+The stored model files of the triage and of its attack on the engine of the project branch
+897d43eb0 (base) and on the integrated engine dad2f664e (head), release and assertion build
+(tools/build_runner.sh, models.sh). The model is its own base model for the oracle; default
+options unless the brackets name others (--variant <seed>: the options of gprs_fuzz for
+that seed, without --switches).
+
+lost_model [] | base | {"result":"reduced","rows":3,"cols":4,"nnz":8,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+lost_model [] | head | {"result":"reduced","rows":3,"cols":4,"nnz":8,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+lost_head_model [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":false,"oracle":"the reduced optimum is -8., the base optimum -10."} | assertion build: same
+lost_head_model [] | head | {"result":"reduced","rows":3,"cols":4,"nnz":8,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+lost_head [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":false,"oracle":"the reduced optimum is -8., the base optimum -10."} | assertion build: same
+lost_head [] | head | {"result":"reduced","rows":3,"cols":4,"nnz":8,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+a_side0 [] | base | {"result":"reduced","rows":1,"cols":2,"nnz":2,"dual_findings":0,"oracle_ok":true,"oracle":""} | assertion build: same
+a_side0 [] | head | {"result":"reduced","rows":1,"cols":2,"nnz":2,"dual_findings":0,"oracle_ok":true,"oracle":""} | assertion build: same
+a_side4 [] | base | {"result":"reduced","rows":1,"cols":2,"nnz":2,"dual_findings":0,"oracle_ok":true,"oracle":""} | assertion build: same
+a_side4 [] | head | {"result":"reduced","rows":1,"cols":2,"nnz":2,"dual_findings":0,"oracle_ok":true,"oracle":""} | assertion build: same
+a_side60 [] | base | {"result":"reduced","rows":1,"cols":2,"nnz":2,"dual_findings":0,"oracle_ok":false,"oracle":"the reduced optimum is -402653183., the base optimum -402653184."} | assertion build: same
+a_side60 [] | head | {"result":"reduced","rows":1,"cols":2,"nnz":2,"dual_findings":0,"oracle_ok":false,"oracle":"the reduced optimum is -402653183., the base optimum -402653184."} | assertion build: same
+a_side64 [] | base | {"result":"reduced","rows":1,"cols":2,"nnz":2,"dual_findings":0,"oracle_ok":false,"oracle":"the reduced optimum is -402653183., the base optimum -402653184."} | assertion build: same
+a_side64 [] | head | {"result":"reduced","rows":2,"cols":2,"nnz":4,"dual_findings":0,"oracle_ok":true,"oracle":""} | assertion build: same
+a_side68 [] | base | {"result":"reduced","rows":1,"cols":2,"nnz":2,"dual_findings":0,"oracle_ok":false,"oracle":"the reduced optimum is -402653183., the base optimum -402653184."} | assertion build: same
+a_side68 [] | head | {"result":"reduced","rows":2,"cols":2,"nnz":4,"dual_findings":0,"oracle_ok":true,"oracle":""} | assertion build: same
+a_side3000 [] | base | {"result":"reduced","rows":1,"cols":2,"nnz":2,"dual_findings":0,"oracle_ok":false,"oracle":"the reduced optimum is -12582911., the base optimum -12582912."} | assertion build: same
+a_side3000 [] | head | {"result":"reduced","rows":2,"cols":2,"nnz":4,"dual_findings":0,"oracle_ok":true,"oracle":""} | assertion build: same
+a_sub0 [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the base model is outside the oracle class"} | assertion build: same
+a_sub0 [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the base model is outside the oracle class"} | assertion build: same
+a_sub60 [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the base model is outside the oracle class"} | assertion build: same
+a_sub60 [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the base model is outside the oracle class"} | assertion build: same
+a_sub68 [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the base model is outside the oracle class"} | assertion build: same
+a_sub68 [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the base model is outside the oracle class"} | assertion build: same
+probe1 [] | base | {"result":"reduced","rows":2,"cols":5,"nnz":7,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+probe1 [] | head | {"result":"reduced","rows":2,"cols":5,"nnz":7,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+probe2 [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":false,"oracle":"the reduced optimum is 0., the base optimum -2."} | assertion build: same
+probe2 [] | head | {"result":"reduced","rows":3,"cols":4,"nnz":8,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+two_stage_a [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":0,"oracle_ok":false,"oracle":"the base model is outside the oracle class"} | assertion build: same
+two_stage_a [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":0,"oracle_ok":false,"oracle":"the base model is outside the oracle class"} | assertion build: same
+two_stage_b [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":0,"oracle_ok":false,"oracle":"the reduced optimum is 0., the base optimum -3."} | assertion build: same
+two_stage_b [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":0,"oracle_ok":false,"oracle":"the reduced optimum is 0., the base optimum -3."} | assertion build: same
+decimal_c [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":0,"oracle_ok":false,"oracle":"the reduced optimum is 0., the base optimum -3."} | assertion build: same
+decimal_c [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":0,"oracle_ok":false,"oracle":"the reduced optimum is 0., the base optimum -3."} | assertion build: same
+skew_seed_9000001738 [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+skew_seed_9000001738 [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+skew_seed_9000001738 [--variant 9000001738] | base | {"result":"infeasible","rows":0,"cols":0,"nnz":0,"dual_findings":0,"oracle_ok":false,"oracle":"presolve returned infeasible, the base model is optimal"} | assertion build: same
+skew_seed_9000001738 [--variant 9000001738] | head | {"result":"infeasible","rows":0,"cols":0,"nnz":0,"dual_findings":0,"oracle_ok":false,"oracle":"presolve returned infeasible, the base model is optimal"} | assertion build: same
+reg1 [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+reg1 [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":true,"oracle":""} | assertion build: same
+sub_skew_of_the_triage [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the reduced optimum is -199.05699999999999, the base optimum -200.05699999999999"} | assertion build: same
+sub_skew_of_the_triage [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the reduced optimum is -199.05699999999999, the base optimum -200.05699999999999"} | assertion build: same
+sub_skew [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the reduced optimum is -199.05699999999999, the base optimum -200.05699999999999"} | assertion build: same
+sub_skew [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the reduced optimum is -199.05699999999999, the base optimum -200.05699999999999"} | assertion build: same
+seed_20000017657 [] | base | {"result":"infeasible","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"presolve returned infeasible, the base model is optimal"} | assertion build: same
+seed_20000017657 [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":true,"oracle":""} | assertion build: same
+seed_20000017657 [--variant 20000017657] | base | {"result":"infeasible","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"presolve returned infeasible, the base model is optimal"} | assertion build: same
+seed_20000017657 [--variant 20000017657] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":true,"oracle":""} | assertion build: same
+seed_20000211590 [] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":3,"oracle_ok":true,"oracle":""} | assertion build: same
+seed_20000211590 [] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":3,"oracle_ok":true,"oracle":""} | assertion build: same
+seed_20000211590 [--variant 20000211590] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":3,"oracle_ok":true,"oracle":""} | assertion build: same
+seed_20000211590 [--variant 20000211590] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":3,"oracle_ok":true,"oracle":""} | assertion build: same
+seed_20000361780 [] | base | {"result":"infeasible","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":false,"oracle":"presolve returned infeasible, the base model is optimal"} | assertion build: same
+seed_20000361780 [] | head | {"result":"infeasible","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":false,"oracle":"presolve returned infeasible, the base model is optimal"} | assertion build: same
+seed_20000361780 [--variant 20000361780] | base | {"result":"infeasible","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":false,"oracle":"presolve returned infeasible, the base model is optimal"} | assertion build: same
+seed_20000361780 [--variant 20000361780] | head | {"result":"infeasible","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":false,"oracle":"presolve returned infeasible, the base model is optimal"} | assertion build: same
+a1_m0model [--variant 32077278] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":4,"oracle_ok":true,"oracle":""} | assertion build: same
+a1_m0model [--variant 32077278] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":4,"oracle_ok":true,"oracle":""} | assertion build: same
+a1_m0model [--variant 32077278 --off singleton_cols] | base | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":4,"oracle_ok":false,"oracle":"the reduced optimum is 0.99999999889066349, the base optimum 1."} | assertion build: same
+a1_m0model [--variant 32077278 --off singleton_cols] | head | {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":4,"oracle_ok":true,"oracle":""} | assertion build: same
+b_shrunk [--variant 403349198] | base | {"result":"reduced","rows":1,"cols":4,"nnz":3,"dual_findings":2,"oracle_ok":false,"oracle":"feasible point {0., 0., -3e+19, 3., -3e+19, -1.} of the model has objective -1., its crushed point the higher 9."} | assertion build: same
+b_shrunk [--variant 403349198] | head | {"result":"reduced","rows":1,"cols":4,"nnz":3,"dual_findings":2,"oracle_ok":true,"oracle":""} | assertion build: same
+
+a_sub60 and a_sub68 are outside the class of the oracle. The integrated engine with
+assertions and a hook after every step (the attack's mk.sh), column t, tools/t_bound.py:
+a_sub0 | step 1 start_step: upper 300 (additions 0, aliases 0) ; step 15 row_rules: upper 199 (additions 0, aliases 1) ; result reduced_to_empty
+a_sub0, parallel rows off | step 1 start_step: upper 300 (additions 0, aliases 0) ; step 14 row_rules: upper 199 (additions 0, aliases 1) ; result reduced_to_empty
+a_sub60 | step 1 start_step: upper 300 (additions 0, aliases 0) ; step 15 row_rules: upper 199 (additions 1, aliases 1) ; result reduced_to_empty
+a_sub60, parallel rows off | step 1 start_step: upper 300 (additions 0, aliases 0) ; step 13 row_rules: upper 199 (additions 0, aliases 1) ; result reduced_to_empty
+a_sub68 | step 1 start_step: upper 300 (additions 0, aliases 0) ; step 15 row_rules: upper 199 (additions 1, aliases 1) ; result reduced_to_empty
+a_sub68, parallel rows off | step 1 start_step: upper 300 (additions 0, aliases 0) ; step 13 row_rules: upper 199 (additions 0, aliases 1) ; result reduced_to_empty
+Both models allow t = 200 at x1 = -1e7, x0 = 1e7 + 3 (checked in rationals with the doubles
+of the files: the row is below its side by 2.66e-8 and 3.55e-8), and not t = 201.
