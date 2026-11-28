@@ -119,7 +119,7 @@ int main(int argc, char** argv)
 #endif
   }
   cell_t* cells = nullptr;
-  bool ok       = cudaMalloc(&cells, m * sizeof(cell_t)) == cudaSuccess;
+  bool ok       = cudaMalloc((void**)&cells, m * sizeof(cell_t)) == cudaSuccess;
   ok            = ok && cudaMemcpy(cells,
                         std::vector<cell_t>(m, start_value()).data(),
                         m * sizeof(cell_t),

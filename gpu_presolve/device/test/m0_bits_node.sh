@@ -71,6 +71,7 @@ fi
 CHECKS=$G/device/test/compile_checks
 step no atomics_native "bash $CHECKS/atomics.sh $BUILD/atomics_native $OUT/atomics_native.jsonl native"
 step no atomics_sm_70 "bash $CHECKS/atomics.sh $BUILD/atomics_sm_70 $OUT/atomics_sm_70.jsonl sm_70"
+step no odr "bash $CHECKS/odr_check.sh $BUILD/odr $OUT/odr.jsonl"
 if step yes reduce_build \
   "nvcc -std=c++17 -O2 -arch=native $CHECKS/reduce_check.cu -o $BUILD/reduce_check"; then
   step no reduce_run_1 "$BUILD/reduce_check > $OUT/reduce_run_1.jsonl"

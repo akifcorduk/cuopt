@@ -31,6 +31,7 @@
 #include <cfloat>
 #include <cinttypes>
 #include <cmath>
+#include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -305,6 +306,25 @@ std::vector<double> special_inputs(rng_t& rng, const std::vector<double>& specia
   return in;
 }
 
+// --- text --------------------------------------------------------------------------------------
+
+#if defined(__GNUC__)
+__attribute__((format(printf, 1, 2)))
+#endif
+std::string
+fmt(const char* format, ...)
+{
+  va_list args, copy;
+  va_start(args, format);
+  va_copy(copy, args);
+  int length = std::vsnprintf(nullptr, 0, format, copy);
+  va_end(copy);
+  std::string text(length > 0 ? (size_t)length : 0, ' ');
+  if (length > 0) { std::vsnprintf(&text[0], (size_t)length + 1, format, args); }
+  va_end(args);
+  return text;
+}
+
 // --- comparison -------------------------------------------------------------------------------
 
 bool is_nan_image(uint64_t u)
@@ -389,10 +409,8 @@ void run_inputs(int fn,
 std::string hex_list(const std::vector<uint64_t>& words)
 {
   std::string text = "[";
-  char buffer[32];
   for (size_t i = 0; i < words.size(); ++i) {
-    std::snprintf(buffer, sizeof(buffer), "%s\"%016" PRIx64 "\"", i > 0 ? ", " : "", words[i]);
-    text += buffer;
+    text += fmt("%s\"%016" PRIx64 "\"", i > 0 ? ", " : "", words[i]);
   }
   return text + "]";
 }
@@ -658,15 +676,14 @@ int main(int argc, char** argv)
                 device_failed,
                 words,
                 self_test_results);
-    char text[256];
-    std::snprintf(text,
-                  sizeof(text),
-                  "  \"self_test\": {\"host\": %u, \"device\": %u, \"words\": %d, "
-                  "\"words_differ\": %d},\n",
-                  host_failed,
-                  device_failed,
-                  self_test_results,
-                  words);
+    std::string text;
+    text = fmt(
+      "  \"self_test\": {\"host\": %u, \"device\": %u, \"words\": %d, "
+      "\"words_differ\": %d},\n",
+      host_failed,
+      device_failed,
+      self_test_results,
+      words);
     out += text;
     failed = failed || host_failed != 0 || device_failed != 0 || words != 0;
   }
@@ -711,10 +728,8 @@ int main(int argc, char** argv)
                 random_tally.nan_inputs,
                 value > 0 ? "DIFFERS" : "equal");
     std::fflush(stdout);
-    char text[2048];
-    std::snprintf(
-      text,
-      sizeof(text),
+    std::string text;
+    text = fmt(
       "    {\"case\": \"%s\", \"calls\": \"%s\", \"header_function\": %s, \"n_in\": %d, "
       "\"n_out\": %d,\n"
       "     \"special\": {\"inputs\": %" PRId64 ", \"value_inputs\": %" PRId64
@@ -765,18 +780,16 @@ int main(int argc, char** argv)
               header_cases_with_value,
               total_nan);
   {
-    char text[512];
-    std::snprintf(text,
-                  sizeof(text),
-                  "  \"total\": {\"cases\": %d, \"inputs\": %" PRId64 ", \"value_inputs\": %" PRId64
-                  ", \"nan_inputs\": %" PRId64
-                  ", \"cases_with_value\": %d, \"header_cases_with_value\": %d},\n",
-                  (int)case_count,
-                  total_inputs,
-                  total_value,
-                  total_nan,
-                  cases_with_value,
-                  header_cases_with_value);
+    std::string text;
+    text = fmt("  \"total\": {\"cases\": %d, \"inputs\": %" PRId64 ", \"value_inputs\": %" PRId64
+               ", \"nan_inputs\": %" PRId64
+               ", \"cases_with_value\": %d, \"header_cases_with_value\": %d},\n",
+               (int)case_count,
+               total_inputs,
+               total_value,
+               total_nan,
+               cases_with_value,
+               header_cases_with_value);
     out += text;
   }
 
@@ -854,24 +867,22 @@ int main(int argc, char** argv)
                 total.thread_group_differs);
     failed = failed || !engine_ok || planted_wrong != 0 || total.function_differs != 0 ||
              total.one_thread_differs != 0 || total.thread_group_differs != 0;
-    char text[512];
-    std::snprintf(text,
-                  sizeof(text),
-                  "\"rows\": %" PRId64 ", \"entries\": %" PRId64
-                  ", \"engine_fold_equals_stored\": %s, \"planted_counts_wrong\": %" PRId64
-                  ", \"most_infinite_terms\": %" PRId64 ", \"host_function_differs\": %" PRId64
-                  ", \"device_one_thread_differs\": %" PRId64
-                  ", \"device_thread_group_differs\": %" PRId64 ", \"device_sum_differs\": %" PRId64
-                  ",\n",
-                  total.rows,
-                  (int64_t)d.value.size(),
-                  engine_ok ? "true" : "false",
-                  planted_wrong,
-                  max_infinite,
-                  total.function_differs,
-                  total.one_thread_differs,
-                  total.thread_group_differs,
-                  total.sum_differs);
+    std::string text;
+    text =
+      fmt("\"rows\": %" PRId64 ", \"entries\": %" PRId64
+          ", \"engine_fold_equals_stored\": %s, \"planted_counts_wrong\": %" PRId64
+          ", \"most_infinite_terms\": %" PRId64 ", \"host_function_differs\": %" PRId64
+          ", \"device_one_thread_differs\": %" PRId64 ", \"device_thread_group_differs\": %" PRId64
+          ", \"device_sum_differs\": %" PRId64 ",\n",
+          total.rows,
+          (int64_t)d.value.size(),
+          engine_ok ? "true" : "false",
+          planted_wrong,
+          max_infinite,
+          total.function_differs,
+          total.one_thread_differs,
+          total.thread_group_differs,
+          total.sum_differs);
     out += text;
     out += "    \"modes\": [";
     for (int mode = 0; mode < row_mode_count; ++mode) {
@@ -883,20 +894,18 @@ int main(int argc, char** argv)
       const std::vector<fold_tally_t>& tally = pass == 0 ? by_length : by_count;
       out += pass == 0 ? "    \"by_length\": [\n" : "    \"by_planted_infinite_terms\": [\n";
       for (size_t i = 0; i < keys.size(); ++i) {
-        std::snprintf(
-          text,
-          sizeof(text),
-          "      {\"%s\": %d, \"rows\": %" PRId64 ", \"host_function_differs\": %" PRId64
-          ", \"device_one_thread_differs\": %" PRId64 ", \"device_thread_group_differs\": %" PRId64
-          ", \"device_sum_differs\": %" PRId64 "}%s\n",
-          pass == 0 ? "entries" : "infinite_terms",
-          keys[i],
-          tally[i].rows,
-          tally[i].function_differs,
-          tally[i].one_thread_differs,
-          tally[i].thread_group_differs,
-          tally[i].sum_differs,
-          i + 1 < keys.size() ? "," : "");
+        text = fmt("      {\"%s\": %d, \"rows\": %" PRId64 ", \"host_function_differs\": %" PRId64
+                   ", \"device_one_thread_differs\": %" PRId64
+                   ", \"device_thread_group_differs\": %" PRId64
+                   ", \"device_sum_differs\": %" PRId64 "}%s\n",
+                   pass == 0 ? "entries" : "infinite_terms",
+                   keys[i],
+                   tally[i].rows,
+                   tally[i].function_differs,
+                   tally[i].one_thread_differs,
+                   tally[i].thread_group_differs,
+                   tally[i].sum_differs,
+                   i + 1 < keys.size() ? "," : "");
         out += text;
         if (pass == 0 && (tally[i].one_thread_differs > 0 || tally[i].thread_group_differs > 0)) {
           std::printf("fold: %d entries: %" PRId64 " rows, one thread differs %" PRId64

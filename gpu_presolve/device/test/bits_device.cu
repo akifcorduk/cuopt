@@ -43,7 +43,7 @@ struct buffer_t {
 
   explicit buffer_t(size_t n) : count(n)
   {
-    check(cudaMalloc(&data, (n > 0 ? n : 1) * sizeof(T)), "cudaMalloc");
+    check(cudaMalloc((void**)&data, (n > 0 ? n : 1) * sizeof(T)), "cudaMalloc");
   }
   buffer_t(const buffer_t&)            = delete;
   buffer_t& operator=(const buffer_t&) = delete;
