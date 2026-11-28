@@ -20,7 +20,7 @@
 # m0_kernels_node.sh <group> [arguments] runs one group without the lock; the driver calls
 # itself that way under the lock. Groups: build, special, run <pass> <instance>...
 #
-# Environment: PASSES (default 5), SETS (default "31 ten nine"), OUT.
+# Environment: PASSES (default 5), SETS (default "31 ten nine"), BATCH_SECONDS, OUT.
 
 set -u -o pipefail
 
@@ -164,14 +164,16 @@ fi
 [ -f "$OUT/special_small.done" ] || locked special_small
 [ -f "$OUT/special.done" ] || locked special
 
-# Batches: an instance of 1e7 nonzeros or more alone, the others up to eight together and up
-# to 1.2e7 nonzeros in a batch.
+# Batches: the lock is taken once per batch, and it is not fair, so a batch is as long as a
+# locked command may be. The seconds of an instance are estimated from its size (12 s, 1 s per
+# million nonzeros, 2 s per million rows and columns); a batch ends before its estimate passes
+# BATCH_SECONDS (default 240).
 batches() {
-  awk -v sets=" $SETS " '
+  awk -v sets=" $SETS " -v limit="${BATCH_SECONDS:-240}" '
     $1 != "#" && index(sets, " " $1 " ") {
-      if ($5 >= 1e7) { if (line != "") print line; print $2; line = ""; count = 0; sum = 0; next }
-      if (line != "" && (count == 8 || sum + $5 > 1.2e7)) { print line; line = ""; count = 0; sum = 0 }
-      line = line (line == "" ? "" : " ") $2; count++; sum += $5
+      seconds = 12 + 1e-6 * $5 + 2e-6 * ($3 + $4)
+      if (line != "" && sum + seconds > limit) { print line; line = ""; sum = 0 }
+      line = line (line == "" ? "" : " ") $2; sum += seconds
     }
     END { if (line != "") print line }' "$LIST"
 }
