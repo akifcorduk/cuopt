@@ -1,0 +1,76 @@
+2026-11-28T20:06:23Z node_final start: 60e1dd75aaed, 28 cpus, commit c242bd0ff409a31425fee609e51f00a8411c29ed
+2026-11-28T20:06:23Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families p1_leaders:1
+2026-11-28T20:15:30Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families p2_alias:2
+2026-11-28T20:16:54Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families p3_singleton:4
+2026-11-28T20:16:56Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families p4_tightening:8
+2026-11-28T20:17:00Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families all4:15
+2026-11-28T20:18:32Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families p5_c4:232
+2026-11-28T20:19:59Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families p5_fused:248
+2026-11-28T20:21:28Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families p5_fused:248:p5_c4:232
+2026-11-28T20:22:16Z node_runs start: 60e1dd75aaed, 28 cpus, commit c242bd0ff409a31425fee609e51f00a8411c29ed
+2026-11-28T20:22:16Z build c242bd0ff409a31425fee609e51f00a8411c29ed
+== built /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0_probe-families/final
+2026-11-28T20:22:20Z run dev35 default base (mode 0, 6 jobs, load 47.83 45.61 38.22)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_default_base.jsonl: 35 instances, 0 errors
+2026-11-28T20:22:36Z run dev35 default p1_leaders (mode 1, 6 jobs, load 47.40 45.63 38.34)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_default_p1_leaders.jsonl: 35 instances, 0 errors
+2026-11-28T20:22:48Z run dev35 default p1_keep_larger (mode 16385, 6 jobs, load 47.82 45.77 38.47)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_default_p1_keep_larger.jsonl: 35 instances, 0 errors
+2026-11-28T20:22:59Z run dev35 default all4 (mode 15, 6 jobs, load 51.90 46.69 38.85)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_default_all4.jsonl: 35 instances, 0 errors
+2026-11-28T20:23:10Z run dev35 default p5_c4 (mode 232, 6 jobs, load 61.42 49.06 39.75)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_default_p5_c4.jsonl: 35 instances, 0 errors
+2026-11-28T20:23:21Z run dev35 default p5_fused (mode 248, 6 jobs, load 59.43 49.04 39.84)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_default_p5_fused.jsonl: 35 instances, 0 errors
+2026-11-28T20:23:31Z run dev35 default p5_fused_dual (mode 8440, 6 jobs, load 57.67 49.01 39.93)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_default_p5_fused_dual.jsonl: 35 instances, 0 errors
+2026-11-28T20:23:42Z run large9 default base (mode 0, 3 jobs, load 55.81 48.89 39.99)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_default_base.jsonl: 9 instances, 0 errors
+2026-11-28T20:24:34Z run large9 default p1_leaders (mode 1, 3 jobs, load 51.49 48.89 40.50)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_default_p1_leaders.jsonl: 9 instances, 0 errors
+2026-11-28T20:25:10Z run large9 default p1_keep_larger (mode 16385, 3 jobs, load 53.22 49.56 41.04)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_default_p1_keep_larger.jsonl: 9 instances, 0 errors
+2026-11-28T20:25:47Z run large9 default all4 (mode 15, 3 jobs, load 54.34 50.34 41.62)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_default_all4.jsonl: 9 instances, 0 errors
+2026-11-28T20:26:24Z run large9 default p5_c4 (mode 232, 3 jobs, load 52.95 50.50 42.04)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_default_p5_c4.jsonl: 9 instances, 0 errors
+2026-11-28T20:27:03Z run large9 default p5_fused (mode 248, 3 jobs, load 53.36 50.85 42.47)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_default_p5_fused.jsonl: 9 instances, 0 errors
+2026-11-28T20:27:43Z run large9 default p5_fused_dual (mode 8440, 3 jobs, load 52.96 51.02 42.88)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_default_p5_fused_dual.jsonl: 9 instances, 0 errors
+2026-11-28T20:28:23Z run dev35 primal base (mode 0, 6 jobs, load 51.02 50.77 43.15)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_primal_base.jsonl: 35 instances, 0 errors
+2026-11-28T20:28:34Z run dev35 primal p1_leaders (mode 1, 6 jobs, load 50.61 50.70 43.21)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_primal_p1_leaders.jsonl: 35 instances, 0 errors
+2026-11-28T20:28:45Z run dev35 primal p1_keep_larger (mode 16385, 6 jobs, load 49.73 50.50 43.26)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_primal_p1_keep_larger.jsonl: 35 instances, 0 errors
+2026-11-28T20:28:56Z run dev35 primal all4 (mode 15, 6 jobs, load 49.24 50.37 43.30)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_primal_all4.jsonl: 35 instances, 0 errors
+2026-11-28T20:29:07Z run dev35 primal p5_c4 (mode 232, 6 jobs, load 48.74 50.22 43.33)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_primal_p5_c4.jsonl: 35 instances, 0 errors
+2026-11-28T20:29:18Z run dev35 primal p5_fused (mode 248, 6 jobs, load 48.32 50.08 43.36)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_primal_p5_fused.jsonl: 35 instances, 0 errors
+2026-11-28T20:29:29Z run dev35 primal p5_fused_dual (mode 8440, 6 jobs, load 48.40 50.05 43.42)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/dev35_primal_p5_fused_dual.jsonl: 35 instances, 0 errors
+2026-11-28T20:29:40Z run large9 primal base (mode 0, 3 jobs, load 47.88 49.86 43.46)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_primal_base.jsonl: 9 instances, 0 errors
+2026-11-28T20:30:16Z run large9 primal p1_leaders (mode 1, 3 jobs, load 47.24 49.51 43.58)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_primal_p1_leaders.jsonl: 9 instances, 0 errors
+2026-11-28T20:30:53Z run large9 primal p1_keep_larger (mode 16385, 3 jobs, load 46.82 49.17 43.69)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_primal_p1_keep_larger.jsonl: 9 instances, 0 errors
+2026-11-28T20:31:29Z run large9 primal all4 (mode 15, 3 jobs, load 47.05 48.93 43.85)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_primal_all4.jsonl: 9 instances, 0 errors
+2026-11-28T20:32:06Z run large9 primal p5_c4 (mode 232, 3 jobs, load 47.24 48.78 43.99)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_primal_p5_c4.jsonl: 9 instances, 0 errors
+2026-11-28T20:32:44Z run large9 primal p5_fused (mode 248, 3 jobs, load 47.80 48.73 44.15)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_primal_p5_fused.jsonl: 9 instances, 0 errors
+2026-11-28T20:33:22Z run large9 primal p5_fused_dual (mode 8440, 3 jobs, load 47.56 48.56 44.29)
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final/large9_primal_p5_fused_dual.jsonl: 9 instances, 0 errors
+2026-11-28T20:33:59Z node_runs end
+2026-11-28T20:33:59Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final p1_leaders:1
+2026-11-28T20:34:37Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final p1_keep_larger:16385
+2026-11-28T20:35:14Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final all4:15
+2026-11-28T20:36:46Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final p5_c4:232
+2026-11-28T20:38:12Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final p5_fused:248
+2026-11-28T20:39:41Z post /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/probe-families/final p5_fused_dual:8440:p5_fused:248
+2026-11-28T20:39:42Z node_final end

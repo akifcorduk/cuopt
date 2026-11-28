@@ -1,0 +1,228 @@
+{
+ "instances": 9,
+ "errors": [],
+ "only_one_side": [],
+ "status_differs": [],
+ "hash_differs": [],
+ "with_model": 9,
+ "geomean_new_over_base": {
+  "rows": 1.0,
+  "cols": 1.0,
+  "nnz": 1.0
+ },
+ "above_1.005": [],
+ "larger": [],
+ "smaller": [],
+ "size_sums": {
+  "rows": [
+   23812448,
+   23812448
+  ],
+  "cols": [
+   57034240,
+   57034240
+  ],
+  "nnz": [
+   549764018,
+   549764018
+  ]
+ },
+ "rounds": [
+  30,
+  29
+ ],
+ "rounds_differ": 1,
+ "fixed_point": {
+  "both": 7,
+  "base_only": [],
+  "new_only": [],
+  "neither": 2
+ },
+ "families": {
+  "row_rules": {
+   "calls": [
+    33,
+    32
+   ],
+   "work": [
+    565932054,
+    565932243
+   ],
+   "findings": [
+    5697336,
+    5697378
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "propagation": {
+   "calls": [
+    31,
+    30
+   ],
+   "work": [
+    1003058938,
+    1003058938
+   ],
+   "findings": [
+    3059659,
+    3059659
+   ],
+   "records": [
+    11638059,
+    11638059
+   ]
+  },
+  "tightening": {
+   "calls": [
+    24,
+    23
+   ],
+   "work": [
+    2054282261,
+    2054282261
+   ],
+   "findings": [
+    13261233,
+    13261233
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "doubleton": {
+   "calls": [
+    17,
+    17
+   ],
+   "work": [
+    423963326,
+    423963053
+   ],
+   "findings": [
+    7077848,
+    7077827
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "parallel_rows": {
+   "calls": [
+    20,
+    19
+   ],
+   "work": [
+    2871354677,
+    1831459997
+   ],
+   "findings": [
+    1201339,
+    1201339
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "dual_fixing": {
+   "calls": [
+    0,
+    0
+   ],
+   "work": [
+    0,
+    0
+   ],
+   "findings": [
+    0,
+    0
+   ],
+   "records": [
+    0,
+    0
+   ]
+  },
+  "singleton_cols": {
+   "calls": [
+    20,
+    19
+   ],
+   "work": [
+    1498110395,
+    1498090718
+   ],
+   "findings": [
+    696522,
+    696522
+   ],
+   "records": [
+    0,
+    0
+   ]
+  }
+ },
+ "work": [
+  8416701651,
+  7376787210
+ ],
+ "stopped": [
+  {
+   "stopped_propagation": 2,
+   "stopped_tightening": 3
+  },
+  {
+   "stopped_propagation": 2,
+   "stopped_tightening": 3
+  }
+ ],
+ "limited": [
+  {
+   "limited_singleton_cols": 2,
+   "limited_propagation": 1
+  },
+  {
+   "limited_singleton_cols": 2,
+   "limited_propagation": 1
+  }
+ ],
+ "merges": [
+  1201146,
+  1201146
+ ],
+ "subtractions": [
+  193,
+  193
+ ],
+ "saved_row_refused": [
+  0,
+  0
+ ],
+ "seconds": [
+  84.309638,
+  84.348181
+ ],
+ "counters": [
+  {
+   "tightening_steps": 33,
+   "neighbour_comparisons": 1610305
+  },
+  {
+   "tightening_steps": 32,
+   "leaders_buckets": 435678,
+   "leaders_rounds": 435678,
+   "leaders_comparisons": 1405848,
+   "leaders_classes": 435678,
+   "leaders_class_rows": 1841505,
+   "leaders_merge_classes": 231018,
+   "leaders_merges": 1201146,
+   "leaders_subtractions": 193,
+   "leaders_comparisons_extra": 21
+  }
+ ],
+ "differing": []
+}

@@ -1,0 +1,24 @@
+== p5_fused_dual (mode 8440) against p5_fused, status4, primal, node
+instances 4 (with a reduced model on both sides 4), errors 0, on one side only 0
+status differs: none
+hash differs on 0
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 19684365 -> 19684365, cols 224697 -> 224697, nnz 66227521 -> 66227521
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 9 -> 9 (0 instances differ)
+fixed point: both 4, neither 0, base only none, new only none
+work 1485622718 -> 1485622718 (1.0000)
+   row_rules       calls 13 -> 13, work 158640548 -> 158640548 (1.0000), findings 10507 -> 10507, records 0 -> 0
+   propagation     calls 13 -> 13, work 225533425 -> 225533425 (1.0000), findings 100 -> 100, records 153 -> 153
+   tightening      calls 13 -> 13, work 426404880 -> 426404880 (1.0000), findings 128770 -> 128770, records 0 -> 0
+   doubleton       calls 6 -> 6, work 158261952 -> 158261952 (1.0000), findings 28 -> 28, records 0 -> 0
+   parallel_rows   calls 6 -> 6, work 513867369 -> 513867369 (1.0000), findings 28 -> 28, records 0 -> 0
+   singleton_cols  calls 5 -> 5, work 2914544 -> 2914544 (1.0000), findings 0 -> 0, records 0 -> 0
+stopped calls: base none, new none
+limited calls: base none, new none
+merges 28 -> 28, subtractions 0 -> 0
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 10.400 -> 10.433
+counters base: {'fused_waves': 13, 'fused_family_steps': 39, 'fused_most_waves': 11, 'fused_cascades': 9, 'fused_budgets': 18, 'rows_batch_visits': 19829038, 'propagation_batch_visits': 19820482, 'tightening_steps': 13, 'tightening_deferred': 124216, 'propagation_batch_changed_source': 7859, 'neighbour_comparisons': 60}
+counters new: {'fused_waves': 13, 'fused_family_steps': 39, 'fused_most_waves': 11, 'fused_cascades': 9, 'fused_budgets': 18, 'rows_batch_visits': 19829038, 'propagation_batch_visits': 19820482, 'tightening_steps': 13, 'tightening_deferred': 124216, 'propagation_batch_changed_source': 7859, 'neighbour_comparisons': 60}

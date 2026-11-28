@@ -1,0 +1,25 @@
+== p1_leaders (mode 1) against base, status4, default, node
+instances 4 (with a reduced model on both sides 4), errors 0, on one side only 0
+status differs: none
+hash differs on 0
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 19679885 -> 19679885, cols 220185 -> 220185, nnz 66218561 -> 66218561
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 9 -> 9 (0 instances differ)
+fixed point: both 3, neither 1, base only none, new only none
+work 1469714734 -> 1245946159 (0.8477)
+   row_rules       calls 10 -> 10, work 157684868 -> 157684868 (1.0000), findings 14987 -> 14987, records 0 -> 0
+   propagation     calls 10 -> 10, work 223853427 -> 223853427 (1.0000), findings 100 -> 100, records 153 -> 153
+   tightening      calls 8 -> 8, work 412376070 -> 412376070 (1.0000), findings 9112 -> 9112, records 0 -> 0
+   doubleton       calls 6 -> 6, work 158224096 -> 158224096 (1.0000), findings 28 -> 28, records 0 -> 0
+   parallel_rows   calls 6 -> 6, work 513810921 -> 290042346 (0.5645), findings 28 -> 28, records 0 -> 0
+   dual_fixing     calls 9 -> 9, work 1859400 -> 1859400 (1.0000), findings 4512 -> 4512, records 0 -> 0
+   singleton_cols  calls 5 -> 5, work 1905952 -> 1905952 (1.0000), findings 0 -> 0, records 0 -> 0
+stopped calls: base {'stopped_tightening': 1}, new {'stopped_tightening': 1}
+limited calls: base none, new none
+merges 28 -> 28, subtractions 0 -> 0
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 10.285 -> 10.366
+counters base: {'tightening_steps': 10, 'neighbour_comparisons': 60}
+counters new: {'tightening_steps': 10, 'leaders_buckets': 44, 'leaders_rounds': 44, 'leaders_comparisons': 44, 'leaders_classes': 44, 'leaders_class_rows': 88, 'leaders_merge_classes': 28, 'leaders_merges': 28}

@@ -1,0 +1,154 @@
+dev35_default_all4.jsonl: 31 main, 4 status
+dev35_default_base.jsonl: 31 main, 4 status
+dev35_default_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_default_p1_leaders.jsonl: 31 main, 4 status
+dev35_default_p5_c4.jsonl: 31 main, 4 status
+dev35_default_p5_fused.jsonl: 31 main, 4 status
+dev35_default_p5_fused_dual.jsonl: 31 main, 4 status
+dev35_primal_all4.jsonl: 31 main, 4 status
+dev35_primal_base.jsonl: 31 main, 4 status
+dev35_primal_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_primal_p1_leaders.jsonl: 31 main, 4 status
+dev35_primal_p5_c4.jsonl: 31 main, 4 status
+dev35_primal_p5_fused.jsonl: 31 main, 4 status
+dev35_primal_p5_fused_dual.jsonl: 31 main, 4 status
+== p1_leaders, dev31, default: 0 instances with another hash (a = base, b = p1_leaders)
+== p1_leaders, dev31, primal: 0 instances with another hash (a = base, b = p1_leaders)
+== p1_leaders, status4, default: 0 instances with another hash (a = base, b = p1_leaders)
+== p1_leaders, status4, primal: 0 instances with another hash (a = base, b = p1_leaders)
+== p1_leaders, large9, default: 1 instances with another hash (a = base, b = p1_leaders)
+   hawaiiv10-130 [1234274, 665838, 180919548] -> [1234274, 665838, 180919548] structure {'rows_only_a': 20, 'rows_only_b': 20}
+== p1_leaders, large9, primal: 0 instances with another hash (a = base, b = p1_leaders)
+dev35_default_all4.jsonl: 31 main, 4 status
+dev35_default_base.jsonl: 31 main, 4 status
+dev35_default_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_default_p1_leaders.jsonl: 31 main, 4 status
+dev35_default_p5_c4.jsonl: 31 main, 4 status
+dev35_default_p5_fused.jsonl: 31 main, 4 status
+dev35_default_p5_fused_dual.jsonl: 31 main, 4 status
+dev35_primal_all4.jsonl: 31 main, 4 status
+dev35_primal_base.jsonl: 31 main, 4 status
+dev35_primal_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_primal_p1_leaders.jsonl: 31 main, 4 status
+dev35_primal_p5_c4.jsonl: 31 main, 4 status
+dev35_primal_p5_fused.jsonl: 31 main, 4 status
+dev35_primal_p5_fused_dual.jsonl: 31 main, 4 status
+== p1_keep_larger, dev31, default: 0 instances with another hash (a = base, b = p1_keep_larger)
+== p1_keep_larger, dev31, primal: 0 instances with another hash (a = base, b = p1_keep_larger)
+== p1_keep_larger, status4, default: 0 instances with another hash (a = base, b = p1_keep_larger)
+== p1_keep_larger, status4, primal: 0 instances with another hash (a = base, b = p1_keep_larger)
+== p1_keep_larger, large9, default: 1 instances with another hash (a = base, b = p1_keep_larger)
+   hawaiiv10-130 [1234274, 665838, 180919548] -> [1234274, 665838, 180919548] structure {'rows_only_a': 20, 'rows_only_b': 20}
+== p1_keep_larger, large9, primal: 0 instances with another hash (a = base, b = p1_keep_larger)
+dev35_default_all4.jsonl: 31 main, 4 status
+dev35_default_base.jsonl: 31 main, 4 status
+dev35_default_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_default_p1_leaders.jsonl: 31 main, 4 status
+dev35_default_p5_c4.jsonl: 31 main, 4 status
+dev35_default_p5_fused.jsonl: 31 main, 4 status
+dev35_default_p5_fused_dual.jsonl: 31 main, 4 status
+dev35_primal_all4.jsonl: 31 main, 4 status
+dev35_primal_base.jsonl: 31 main, 4 status
+dev35_primal_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_primal_p1_leaders.jsonl: 31 main, 4 status
+dev35_primal_p5_c4.jsonl: 31 main, 4 status
+dev35_primal_p5_fused.jsonl: 31 main, 4 status
+dev35_primal_p5_fused_dual.jsonl: 31 main, 4 status
+== all4, dev31, default: 2 instances with another hash (a = base, b = all4)
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051] mixed {'col_upper': {'tighter_a': 2, 'tighter_b': 6, 'largest_material': 0.000279}}
+   supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699] rounding {'cost': {'rounding': 1176, 'largest_rounding': 4.44e-16}}
+== all4, dev31, primal: 1 instances with another hash (a = base, b = all4)
+   supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132] rounding {'cost': {'rounding': 1176, 'largest_rounding': 4.44e-16}}
+== all4, status4, default: 1 instances with another hash (a = base, b = all4)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261] scaled {'rows_scaled': 119658}
+== all4, status4, primal: 1 instances with another hash (a = base, b = all4)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261] scaled {'rows_scaled': 119658}
+== all4, large9, default: 3 instances with another hash (a = base, b = all4)
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543] rounding {'row_lower': {'rounding': 1, 'largest_rounding': 3.35e-16}, 'row_upper': {'rounding': 1, 'largest_rounding': 3.35e-16}}
+   hawaiiv10-130 [1234274, 665838, 180919548] -> [1234274, 665838, 180919548] structure {'rows_only_a': 20, 'rows_only_b': 20}
+   neos-4332810-sesia [365798, 236973, 937449] -> [365798, 236973, 937449] rounding {'row_upper': {'rounding': 3, 'largest_rounding': 2.92e-16}}
+== all4, large9, primal: 2 instances with another hash (a = base, b = all4)
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027443, 12839267] rounding {'row_lower': {'rounding': 1, 'largest_rounding': 3.35e-16}, 'row_upper': {'rounding': 1, 'largest_rounding': 3.35e-16}}
+   neos-4332810-sesia [13306370, 14122633, 26818597] -> [13306370, 14122633, 26818597] rounding {'row_upper': {'rounding': 3, 'largest_rounding': 2.92e-16}}
+dev35_default_all4.jsonl: 31 main, 4 status
+dev35_default_base.jsonl: 31 main, 4 status
+dev35_default_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_default_p1_leaders.jsonl: 31 main, 4 status
+dev35_default_p5_c4.jsonl: 31 main, 4 status
+dev35_default_p5_fused.jsonl: 31 main, 4 status
+dev35_default_p5_fused_dual.jsonl: 31 main, 4 status
+dev35_primal_all4.jsonl: 31 main, 4 status
+dev35_primal_base.jsonl: 31 main, 4 status
+dev35_primal_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_primal_p1_leaders.jsonl: 31 main, 4 status
+dev35_primal_p5_c4.jsonl: 31 main, 4 status
+dev35_primal_p5_fused.jsonl: 31 main, 4 status
+dev35_primal_p5_fused_dual.jsonl: 31 main, 4 status
+== p5_c4, dev31, default: 2 instances with another hash (a = base, b = p5_c4)
+   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135] rounding {'col_lower': {'rounding': 6, 'largest_rounding': 6.99e-16}}
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051] b_tighter {'col_upper': {'tighter_b': 15, 'largest_material': 0.000194}}
+== p5_c4, dev31, primal: 2 instances with another hash (a = base, b = p5_c4)
+   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168] rounding {'col_lower': {'rounding': 6, 'largest_rounding': 6.99e-16}}
+   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801] b_tighter {'col_upper': {'tighter_b': 11, 'largest_material': 0.000279}}
+== p5_c4, status4, default: 1 instances with another hash (a = base, b = p5_c4)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261] scaled {'rows_scaled': 119658}
+== p5_c4, status4, primal: 1 instances with another hash (a = base, b = p5_c4)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261] scaled {'rows_scaled': 119658}
+== p5_c4, large9, default: 1 instances with another hash (a = base, b = p5_c4)
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543] rounding {'col_upper': {'rounding': 8637, 'largest_rounding': 1.84e-16}}
+== p5_c4, large9, primal: 1 instances with another hash (a = base, b = p5_c4)
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36028155, 12839267] structure {'cols_only_b': 712, 'col_upper': {'rounding': 8637, 'largest_rounding': 1.84e-16}}
+dev35_default_all4.jsonl: 31 main, 4 status
+dev35_default_base.jsonl: 31 main, 4 status
+dev35_default_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_default_p1_leaders.jsonl: 31 main, 4 status
+dev35_default_p5_c4.jsonl: 31 main, 4 status
+dev35_default_p5_fused.jsonl: 31 main, 4 status
+dev35_default_p5_fused_dual.jsonl: 31 main, 4 status
+dev35_primal_all4.jsonl: 31 main, 4 status
+dev35_primal_base.jsonl: 31 main, 4 status
+dev35_primal_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_primal_p1_leaders.jsonl: 31 main, 4 status
+dev35_primal_p5_c4.jsonl: 31 main, 4 status
+dev35_primal_p5_fused.jsonl: 31 main, 4 status
+dev35_primal_p5_fused_dual.jsonl: 31 main, 4 status
+== p5_fused, dev31, default: 5 instances with another hash (a = base, b = p5_fused)
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215] structure {'rows_only_a': 3, 'rows_only_b': 3, 'rows_other_coefficients': 1, 'coefficients_smaller_in_a': 4}
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274] scaled {'rows_scaled': 46, 'scaled_row_upper': {'rounding': 46, 'largest_rounding': 7.32e-16}}
+   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135] rounding {'col_lower': {'rounding': 6, 'largest_rounding': 6.99e-16}}
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051] b_tighter {'col_upper': {'tighter_b': 15, 'largest_material': 0.000194}}
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698] b_tighter {'row_lower': {'tighter_b': 1, 'largest_material': 'inf'}}
+== p5_fused, dev31, primal: 5 instances with another hash (a = base, b = p5_fused)
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215] structure {'rows_only_a': 3, 'rows_only_b': 3, 'rows_other_coefficients': 1, 'coefficients_smaller_in_a': 4}
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311] scaled {'rows_scaled': 46, 'scaled_row_upper': {'rounding': 46, 'largest_rounding': 7.32e-16}}
+   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168] rounding {'col_lower': {'rounding': 6, 'largest_rounding': 6.99e-16}}
+   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801] b_tighter {'col_upper': {'tighter_b': 11, 'largest_material': 0.000279}}
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532] b_tighter {'row_lower': {'tighter_b': 1, 'largest_material': 'inf'}}
+== p5_fused, status4, default: 1 instances with another hash (a = base, b = p5_fused)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261] scaled {'rows_scaled': 119658}
+== p5_fused, status4, primal: 1 instances with another hash (a = base, b = p5_fused)
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261] scaled {'rows_scaled': 119658}
+== p5_fused, large9, default: 1 instances with another hash (a = base, b = p5_fused)
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543] rounding {'col_upper': {'rounding': 8637, 'largest_rounding': 1.84e-16}}
+== p5_fused, large9, primal: 1 instances with another hash (a = base, b = p5_fused)
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027442, 12839267] structure {'cols_only_a': 1, 'col_upper': {'rounding': 8637, 'largest_rounding': 1.84e-16}}
+dev35_default_all4.jsonl: 31 main, 4 status
+dev35_default_base.jsonl: 31 main, 4 status
+dev35_default_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_default_p1_leaders.jsonl: 31 main, 4 status
+dev35_default_p5_c4.jsonl: 31 main, 4 status
+dev35_default_p5_fused.jsonl: 31 main, 4 status
+dev35_default_p5_fused_dual.jsonl: 31 main, 4 status
+dev35_primal_all4.jsonl: 31 main, 4 status
+dev35_primal_base.jsonl: 31 main, 4 status
+dev35_primal_p1_keep_larger.jsonl: 31 main, 4 status
+dev35_primal_p1_leaders.jsonl: 31 main, 4 status
+dev35_primal_p5_c4.jsonl: 31 main, 4 status
+dev35_primal_p5_fused.jsonl: 31 main, 4 status
+dev35_primal_p5_fused_dual.jsonl: 31 main, 4 status
+== p5_fused_dual, dev31, default: 0 instances with another hash (a = p5_fused, b = p5_fused_dual)
+== p5_fused_dual, dev31, primal: 0 instances with another hash (a = p5_fused, b = p5_fused_dual)
+== p5_fused_dual, status4, default: 0 instances with another hash (a = p5_fused, b = p5_fused_dual)
+== p5_fused_dual, status4, primal: 0 instances with another hash (a = p5_fused, b = p5_fused_dual)
+== p5_fused_dual, large9, default: 0 instances with another hash (a = p5_fused, b = p5_fused_dual)
+== p5_fused_dual, large9, primal: 0 instances with another hash (a = p5_fused, b = p5_fused_dual)

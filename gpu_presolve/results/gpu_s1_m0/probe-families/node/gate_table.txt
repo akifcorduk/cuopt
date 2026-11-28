@@ -69,74 +69,74 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
 -- dev31, default: all4 against base
    stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-5052403-cygnet']
-   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4.
-   supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699], rounds 5 -> 4.
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. mixed: col_upper base tighter 2, new tighter 6 (largest 0.000279)
+   supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699], rounds 5 -> 4. rounding: cost rounding 1176 (largest 4.4e-16)
 -- dev31, default: p1_leaders against base
    stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
 -- dev31, default: p2_alias against base
    stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
 -- dev31, default: p3_singleton against base
    stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
-   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4.
-   supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699], rounds 5 -> 5.
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. mixed: col_upper base tighter 2, new tighter 6 (largest 0.000279)
+   supportcase7 [4942, 21676, 454699] -> [4942, 21676, 454699], rounds 5 -> 5. rounding: cost rounding 1176 (largest 4.4e-16)
 -- dev31, default: p4_tightening against base
    stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-5052403-cygnet']
 -- dev31, default: p5_c4 against base
    stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-5052403-cygnet']
-   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6.
-   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4.
+   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 15 (largest 0.000194)
 -- dev31, default: p5_fused against base
    stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 4}; limited calls none -> none
    fixed point: base only none, new only ['neos-5052403-cygnet']
-   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3.
-   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5.
-   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6.
-   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4.
-   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 3 -> 3.
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   satellites2-60-fs [15847, 34706, 123135] -> [15847, 34706, 123135], rounds 6 -> 6. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27466, 138632, 338051] -> [27466, 138632, 338051], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 15 (largest 0.000194)
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 3 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
 -- dev31, default: p5_fused against p5_c4
    stopped calls none -> {'stopped_tightening': 4}; limited calls none -> none
-   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3.
-   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5.
-   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 2 -> 3.
+   ns1830653 [1570, 702, 34215] -> [1570, 702, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   rd-rplusc-21 [54169, 538, 352274] -> [54169, 538, 352274], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   wachplan [696, 2302, 12698] -> [696, 2302, 12698], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
 -- dev31, primal: all4 against base
    stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-5052403-cygnet']
-   supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds 4 -> 4.
+   supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds 4 -> 4. rounding: cost rounding 1176 (largest 4.4e-16)
 -- dev31, primal: p1_leaders against base
    stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
 -- dev31, primal: p2_alias against base
    stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
 -- dev31, primal: p3_singleton against base
    stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 5}; limited calls none -> none
-   supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds 4 -> 4.
+   supportcase7 [4953, 21792, 455132] -> [4953, 21792, 455132], rounds 4 -> 4. rounding: cost rounding 1176 (largest 4.4e-16)
 -- dev31, primal: p4_tightening against base
    stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-5052403-cygnet']
 -- dev31, primal: p5_c4 against base
    stopped calls {'stopped_tightening': 5} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-5052403-cygnet']
-   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5.
-   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4.
+   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 11 (largest 0.000279)
 -- dev31, primal: p5_fused against base
    stopped calls {'stopped_tightening': 5} -> {'stopped_tightening': 4}; limited calls none -> none
    fixed point: base only none, new only ['neos-5052403-cygnet']
-   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3.
-   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5.
-   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5.
-   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4.
-   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3.
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   satellites2-60-fs [15847, 34738, 123168] -> [15847, 34738, 123168], rounds 5 -> 5. rounding: col_lower rounding 6 (largest 7e-16)
+   supportcase12 [27666, 184481, 371801] -> [27666, 184481, 371801], rounds 4 -> 4. b_tighter: col_upper base tighter 0, new tighter 11 (largest 0.000279)
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
 -- dev31, primal: p5_fused against p5_c4
    stopped calls none -> {'stopped_tightening': 4}; limited calls none -> none
-   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3.
-   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5.
-   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3.
+   ns1830653 [1570, 734, 34215] -> [1570, 734, 34215], rounds 2 -> 3. structure: rows_only_a 3; rows_only_b 3; rows_other_coefficients 1; coefficients_smaller_in_a 4
+   rd-rplusc-21 [54180, 545, 352311] -> [54180, 545, 352311], rounds 5 -> 5. scaled: rows_scaled 46; scaled_row_upper rounding 46 (largest 7.3e-16)
+   wachplan [1398, 3004, 71532] -> [1398, 3004, 71532], rounds 2 -> 3. b_tighter: row_lower base tighter 0, new tighter 1 (largest inf)
 -- status4, default: all4 against base
    status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
    stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-2075418-temuka']
-   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
 -- status4, default: p1_leaders against base
    stopped calls {'stopped_tightening': 1} -> {'stopped_tightening': 1}; limited calls none -> none
 -- status4, default: p2_alias against base
@@ -147,24 +147,24 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
    stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-2075418-temuka']
-   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
 -- status4, default: p5_c4 against base
    status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
    stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-2075418-temuka']
-   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
 -- status4, default: p5_fused against base
    status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
    stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-2075418-temuka']
-   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
 -- status4, default: p5_fused against p5_c4
    stopped calls none -> none; limited calls none -> none
 -- status4, primal: all4 against base
    status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
    stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-2075418-temuka']
-   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
 -- status4, primal: p1_leaders against base
    stopped calls {'stopped_tightening': 1} -> {'stopped_tightening': 1}; limited calls none -> none
 -- status4, primal: p2_alias against base
@@ -175,32 +175,32 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
    status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
    stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-2075418-temuka']
-   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
 -- status4, primal: p5_c4 against base
    status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
    stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-2075418-temuka']
-   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
 -- status4, primal: p5_fused against base
    status differs: [['neos-2075418-temuka', 'unchanged', 'reduced']]
    stopped calls {'stopped_tightening': 1} -> none; limited calls none -> none
    fixed point: base only none, new only ['neos-2075418-temuka']
-   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2.
+   neos-2075418-temuka [349602, 122304, 7610261] -> [349602, 122304, 7610261], rounds 1 -> 2. scaled: rows_scaled 119658
 -- status4, primal: p5_fused against p5_c4
    stopped calls none -> none; limited calls none -> none
 -- large9, default: all4 against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
    fixed point: base only none, new only ['a2864-99blp']
-   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5.
-   hawaiiv10-130 [1234274, 665838, 180919548] -> [1234274, 665838, 180919548], rounds 6 -> 7.
-   neos-4332810-sesia [365798, 236973, 937449] -> [365798, 236973, 937449], rounds 4 -> 4.
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5. rounding: row_lower rounding 1 (largest 3.4e-16); row_upper rounding 1 (largest 3.4e-16)
+   hawaiiv10-130 [1234274, 665838, 180919548] -> [1234274, 665838, 180919548], rounds 6 -> 7. structure: rows_only_a 20; rows_only_b 20
+   neos-4332810-sesia [365798, 236973, 937449] -> [365798, 236973, 937449], rounds 4 -> 4. rounding: row_upper rounding 3 (largest 2.9e-16)
 -- large9, default: p1_leaders against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
-   hawaiiv10-130 [1234274, 665838, 180919548] -> [1234274, 665838, 180919548], rounds 6 -> 7.
+   hawaiiv10-130 [1234274, 665838, 180919548] -> [1234274, 665838, 180919548], rounds 6 -> 7. structure: rows_only_a 20; rows_only_b 20
 -- large9, default: p2_alias against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
-   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5.
-   neos-4332810-sesia [365798, 236973, 937449] -> [365798, 236973, 937449], rounds 4 -> 4.
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5. rounding: row_lower rounding 1 (largest 3.4e-16); row_upper rounding 1 (largest 3.4e-16)
+   neos-4332810-sesia [365798, 236973, 937449] -> [365798, 236973, 937449], rounds 4 -> 4. rounding: row_upper rounding 3 (largest 2.9e-16)
 -- large9, default: p3_singleton against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
 -- large9, default: p4_tightening against base
@@ -209,24 +209,24 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
 -- large9, default: p5_c4 against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> none; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
    fixed point: base only none, new only ['a2864-99blp']
-   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5.
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5. rounding: col_upper rounding 8637 (largest 1.8e-16)
 -- large9, default: p5_fused against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_tightening': 4}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 2}
    fixed point: base only none, new only ['a2864-99blp']
-   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5.
+   dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds 5 -> 5. rounding: col_upper rounding 8637 (largest 1.8e-16)
 -- large9, default: p5_fused against p5_c4
    stopped calls none -> {'stopped_tightening': 4}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 2}
 -- large9, primal: all4 against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
    fixed point: base only none, new only ['a2864-99blp']
-   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027443, 12839267], rounds 4 -> 4.
-   neos-4332810-sesia [13306370, 14122633, 26818597] -> [13306370, 14122633, 26818597], rounds 4 -> 4.
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027443, 12839267], rounds 4 -> 4. rounding: row_lower rounding 1 (largest 3.4e-16); row_upper rounding 1 (largest 3.4e-16)
+   neos-4332810-sesia [13306370, 14122633, 26818597] -> [13306370, 14122633, 26818597], rounds 4 -> 4. rounding: row_upper rounding 3 (largest 2.9e-16)
 -- large9, primal: p1_leaders against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
 -- large9, primal: p2_alias against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
-   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027443, 12839267], rounds 4 -> 4.
-   neos-4332810-sesia [13306370, 14122633, 26818597] -> [13306370, 14122633, 26818597], rounds 4 -> 4.
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027443, 12839267], rounds 4 -> 4. rounding: row_lower rounding 1 (largest 3.4e-16); row_upper rounding 1 (largest 3.4e-16)
+   neos-4332810-sesia [13306370, 14122633, 26818597] -> [13306370, 14122633, 26818597], rounds 4 -> 4. rounding: row_upper rounding 3 (largest 2.9e-16)
 -- large9, primal: p3_singleton against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_propagation': 2, 'stopped_tightening': 3}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
 -- large9, primal: p4_tightening against base
@@ -235,11 +235,11 @@ Columns: n instances; hash = reduced-model hashes that differ; largest = largest
 -- large9, primal: p5_c4 against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> none; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 1}
    fixed point: base only none, new only ['a2864-99blp']
-   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36028155, 12839267], rounds 4 -> 4.
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36028155, 12839267], rounds 4 -> 4. structure: cols_only_b 712; col_upper rounding 8637 (largest 1.8e-16)
 -- large9, primal: p5_fused against base
    stopped calls {'stopped_propagation': 2, 'stopped_tightening': 3} -> {'stopped_tightening': 4}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 2}
    fixed point: base only none, new only ['a2864-99blp']
-   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027442, 12839267], rounds 4 -> 4.
+   dlr2 [3903835, 36027443, 12839267] -> [3903835, 36027442, 12839267], rounds 4 -> 4. structure: cols_only_a 1; col_upper rounding 8637 (largest 1.8e-16)
 -- large9, primal: p5_fused against p5_c4
    stopped calls none -> {'stopped_tightening': 4}; limited calls {'limited_singleton_cols': 2, 'limited_propagation': 1} -> {'limited_singleton_cols': 2, 'limited_propagation': 2}
-   dlr2 [3903835, 36028155, 12839267] -> [3903835, 36027442, 12839267], rounds 4 -> 4.
+   dlr2 [3903835, 36028155, 12839267] -> [3903835, 36027442, 12839267], rounds 4 -> 4. structure: cols_only_a 713

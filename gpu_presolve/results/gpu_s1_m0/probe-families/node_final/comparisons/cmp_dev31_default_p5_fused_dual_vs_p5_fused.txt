@@ -1,0 +1,25 @@
+== p5_fused_dual (mode 8440) against p5_fused, dev31, default, node
+instances 31 (with a reduced model on both sides 31), errors 0, on one side only 0
+status differs: none
+hash differs on 0
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 2682465 -> 2682465, cols 3767566 -> 3767566, nnz 26206278 -> 26206278
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 99 -> 99 (0 instances differ)
+fixed point: both 31, neither 0, base only none, new only none
+work 624050909 -> 624485242 (1.0007)
+   row_rules       calls 1304 -> 1308, work 50601097 -> 50611306 (1.0002), findings 1038246 -> 1037896, records 0 -> 0
+   propagation     calls 1304 -> 1308, work 102075841 -> 102093819 (1.0002), findings 1390709 -> 1390709, records 4822895 -> 4821975
+   tightening      calls 1304 -> 1308, work 189605120 -> 189642364 (1.0002), findings 235340 -> 235340, records 0 -> 0
+   doubleton       calls 56 -> 56, work 23857109 -> 23857109 (1.0000), findings 47920 -> 47920, records 0 -> 0
+   parallel_rows   calls 62 -> 62, work 168421211 -> 168421211 (1.0000), findings 116618 -> 116618, records 0 -> 0
+   dual_fixing     calls 664 -> 711, work 39988116 -> 40357018 (1.0092), findings 53906 -> 54256, records 0 -> 0
+   singleton_cols  calls 61 -> 61, work 49502415 -> 49502415 (1.0000), findings 42153 -> 42153, records 0 -> 0
+stopped calls: base {'stopped_tightening': 4}, new {'stopped_tightening': 4}
+limited calls: base none, new none
+merges 116054 -> 116054, subtractions 564 -> 564
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 5.880 -> 5.760
+counters base: {'fused_waves': 1334, 'fused_family_steps': 4576, 'fused_most_waves': 1152, 'fused_cascades': 99, 'fused_budgets': 903, 'rows_batch_visits': 5479599, 'propagation_batch_visits': 4004601, 'tightening_steps': 1304, 'tightening_deferred': 800, 'neighbour_comparisons': 178458, 'propagation_batch_changed_source': 25959}
+counters new: {'fused_waves': 1339, 'fused_family_steps': 4635, 'fused_most_waves': 1155, 'fused_cascades': 99, 'fused_budgets': 869, 'rows_batch_visits': 5481054, 'propagation_batch_visits': 4006049, 'tightening_steps': 1308, 'tightening_deferred': 800, 'neighbour_comparisons': 178458, 'propagation_batch_changed_source': 24796}

@@ -1,0 +1,26 @@
+== p5_fused (mode 248) against base, large9, default, node
+instances 9 (with a reduced model on both sides 9), errors 0, on one side only 0
+status differs: none
+hash differs on 1
+geometric mean new / base: rows 1.000000, cols 1.000000, nnz 1.000000
+sums base -> new: rows 10210028 -> 10210028, cols 10332257 -> 10332257, nnz 521462905 -> 521462905
+above 1.005 in a measure: 0
+larger in a measure: 0, smaller in a measure: 0
+rounds 31 -> 32 (1 instances differ)
+fixed point: both 7, neither 1, base only none, new only ['a2864-99blp']
+work 9131992889 -> 9941627447 (1.0887)
+   row_rules       calls 42 -> 957, work 668346907 -> 678054107 (1.0145), findings 19323379 -> 19326859, records 0 -> 0
+   propagation     calls 40 -> 957, work 1032878431 -> 1221105311 (1.1822), findings 2474183 -> 2446131, records 11376659 -> 11614502
+   tightening      calls 35 -> 957, work 2080199028 -> 2638697563 (1.2685), findings 13267705 -> 13263364, records 0 -> 0
+   doubleton       calls 19 -> 21, work 370412421 -> 370589221 (1.0005), findings 7077830 -> 7077830, records 0 -> 0
+   parallel_rows   calls 22 -> 23, work 2618499557 -> 2679089257 (1.0231), findings 1404557 -> 1404557, records 0 -> 0
+   dual_fixing     calls 32 -> 36, work 963734815 -> 953853594 (0.9897), findings 39899589 -> 39900871, records 0 -> 0
+   singleton_cols  calls 19 -> 20, work 1397921730 -> 1400238394 (1.0017), findings 7500354 -> 7500354, records 0 -> 0
+stopped calls: base {'stopped_propagation': 2, 'stopped_tightening': 3}, new {'stopped_tightening': 4}
+limited calls: base {'limited_singleton_cols': 2, 'limited_propagation': 1}, new {'limited_singleton_cols': 2, 'limited_propagation': 2}
+merges 1201146 -> 1201146, subtractions 203411 -> 203411
+saved_row_refused 0 -> 0
+engine seconds (one run, shared machine) 85.039 -> 108.628
+counters base: {'tightening_steps': 50, 'neighbour_comparisons': 1813696}
+counters new: {'fused_waves': 960, 'fused_family_steps': 2907, 'fused_most_waves': 925, 'fused_cascades': 32, 'fused_budgets': 117, 'rows_batch_visits': 76743270, 'propagation_batch_visits': 58966968, 'tightening_steps': 957, 'neighbour_comparisons': 1813696, 'tightening_deferred': 76934, 'propagation_batch_changed_source': 19557097}
+   differs: dlr2 [3248731, 3235338, 10899543] -> [3248731, 3235338, 10899543], rounds [5, 5], fixed point [False, False], status ['reduced', 'reduced']
