@@ -19,8 +19,9 @@ of 6cfddea0e, which has both limits. They are not rewritten. On the project bran
 - Counts of the notes that hold for this branch's parallel rows: the lines ps_subtracts_skewed
   of part5/wrong_engines_of_the_limit.txt (release build, 10,500,000 models per option, limit
   at 64: 408, 4,054 and 334 oracle failures). There is no such run in the assertion build.
-  The integration reran the three options on the merged engine; see the report of the
-  integration for those counts.
+  The integration reran the three options on the merged engine, limit at 64 and off, on the
+  same seeds: ../integrate_triage/part5/skew/table.txt (409, 4,064 and 335 at 64; every
+  failure of ps_subtracts_skewed fails there too, 12 seeds more; exact triage of all of them).
 
 Notes that rest on the subtraction limit, kept as the record of why it is not taken:
   part5/regression_of_the_subtraction_limit.txt   the 46 results that the limit turns wrong
@@ -52,7 +53,8 @@ and attack_trace.cpp build against this tree as they are (-DHAS_SKEW_OPTION
 d11c.sh and state_d11c.sh describe the state without the subtraction limit and need no change.
 
 The models on the engine of this branch (trace build of the tree with assertions, default
-options, the model as its own base model; run by the integration):
+options, the model as its own base model; run by the integration, and again with the release
+build and the assertion build of both engines: ../integrate_triage/part4/stored_models.txt):
   part2  lost_model, lost_head_model: optimum kept (3b535f870).
          a_side60: LOST, "the reduced optimum is -402653183., the base optimum -402653184."
          (a pair below the limit; open). a_side0, a_side4: kept. a_side64, a_side68,

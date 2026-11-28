@@ -9,15 +9,16 @@ limit of the subtraction of an equation (de07247da). The project branch takes th
 and NOT de07247da (see ../attack_extreme_seeds/VERDICT.txt), and its engine has the switches
 of the singleton-column rules and simple probing, which the triage's tree did not have. So:
 - seeds/: the models of the 22 seeds as the presolve got them. They do not depend on the
-  engine. sub_skew.txt is the hand-made model of de07247da: the engine of this branch loses
-  its optimum (-199.057 for -200.057), as the engines before de07247da do. lost_head.txt is
-  kept by the limit of the merge.
+  engine, and the merged fuzz tool still draws every one of them
+  (../integrate_triage/part4/same_models.txt). sub_skew.txt is the hand-made model of
+  de07247da: the engine of this branch loses its optimum (-199.057 for -200.057), as the
+  engines before de07247da do. lost_head.txt is kept by the limit of the merge.
 - campaign/: 281,200,008 models without a failure, engine of de07247da, no --probing and no
   --switches. The generator draws no skewed rows, so these runs do not reach either limit.
-  The integration ran its own campaigns on the merged engine.
+  The integration ran its own campaigns on the merged engine (../integrate_triage/part5).
 - identity/: the 257 dump lines of the engine of de07247da, equal to those of ff6af6000. The
   attack found d11c511b2 equal to it on the 257 dumps with default options. The integration
-  compared the merged engine with 897d43eb0 itself.
+  compared the merged engine with 897d43eb0 itself (../integrate_triage/part3).
 - wrong_engines.txt: 117 wrong engines against the triage's tree and its 505 tests. The line
   ps_subtracts_skewed is of an engine that this branch does not have: what that wrong engine
   does is what the engine of this branch does. check/make_mutants.py of this branch has 160
