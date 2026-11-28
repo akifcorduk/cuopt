@@ -43,7 +43,7 @@
 // of disagreement. GPRS_FUZZ_OFF=<rule family> switches that family off for every seed, on top
 // of the options of the seed: with a family off the run can be compared, line by line, with
 // that of an engine that does not have it.
-// The profiles are those of tests/test_e2e_presolve.cpp and six more. Two of them are for
+// The profiles are those of tests/test_e2e_presolve.cpp and seven more. Three of them are for
 // parallel rows of very different scale. parallel_scale: generated models whose multiples of a
 // row carry one more row factor up to 2^20 (oracle.hpp, p_parallel_scale); the three verdicts
 // judge them. scale_pair: the models of scale_pair_case, where a column leaves a row that took
