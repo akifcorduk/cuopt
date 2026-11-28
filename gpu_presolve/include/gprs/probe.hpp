@@ -1,0 +1,75 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+#pragma once
+
+// Scratch probes of milestone M0 of the Stage 1 GPU plan (stage1_gpu_design/PLAN.md, sections
+// 3.5 to 3.9 and amendments AM-4, AM-5, AM-10, AM-11). Not part of the engine: every probe is
+// behind a bit of the environment variable GPRS_PROBE, and with the variable unset or 0 the
+// engine is the one of the project branch, bit for bit.
+
+#include <cstdint>
+
+namespace gprs {
+namespace probe {
+
+// Parallel rows: every row of a bucket that holds a listed row is compared with the leader of
+// its bucket in up to parallel_bucket_limit rounds; a merge step per class, then a subtraction
+// step with one pivot per target (AM-5).
+constexpr int parallel_leaders = 1;
+// Doubleton equations: all trees of a call in one step. Edges in ascending row, bound transfer
+// by the combine rule, a map whose transferred bound was cut not applied (AM-4), terms into one
+// cell folded in ascending substituted column with one cancellation test, touched rows
+// rewritten in column order.
+constexpr int alias_batch = 2;
+// Singleton columns: two steps per pass. Row units on the state as the pass found it, costs
+// folded per column, the saved-entry limit as a prefix rule (AM-10); then forcing columns on
+// the state after them with a reservation on their rows.
+constexpr int singleton_steps = 4;
+// Row tightening: a row that a step scales, or whose sides it rounds, is strengthened in the
+// next step (AM-11); the budget is tested between steps.
+constexpr int tightening_step = 8;
+// The cascade as fused waves: row rules, propagation, tightening and dual fixing evaluated per
+// wave. Uses the batch forms below whatever their bits say.
+constexpr int fused_cascade = 16;
+// Row rules and bound propagation as batch rounds (the prototype of the design round with the
+// crossing rule of the validity critic), and every list served in ascending index.
+constexpr int rows_batch        = 32;
+constexpr int propagation_batch = 64;
+constexpr int ascending_lists   = 128;
+// alias_batch without the rewrite of the touched rows.
+constexpr int alias_keep_order = 256;
+// parallel_leaders and singleton_steps: a row that loses or renames an entry is rewritten in
+// column order.
+constexpr int rewrite_rows = 512;
+// parallel_leaders: every row of a touched bucket is compared, also in buckets whose listed
+// rows are the only ones that changed. Without it a leader round compares only pairs with a
+// listed row in them.
+constexpr int leaders_all_pairs = 1024;
+// fused_cascade: budgets of a cascade 100 times those of a call.
+constexpr int fused_wide_budget = 2048;
+// tightening_step with the budget tested between two rows, as today: the deferred
+// strengthening alone.
+constexpr int tightening_row_budget = 4096;
+
+extern int g_mode;
+int init_mode();
+inline int mode() { return g_mode >= 0 ? g_mode : init_mode(); }
+inline bool on(int bit) { return (mode() & bit) != 0; }
+// For a tool that runs two modes in one process.
+void set_mode(int value);
+
+// Named counters of one process, for the report of gprs_presolve. A counter is found by the
+// address of its name first, so a call site passes a string literal.
+constexpr int max_counters = 160;
+int64_t& counter(const char* name);
+inline void count(const char* name, int64_t events = 1) { counter(name) += events; }
+void reset_counters();
+int counters(const char** names, int64_t* values, int capacity);
+
+}  // namespace probe
+}  // namespace gprs

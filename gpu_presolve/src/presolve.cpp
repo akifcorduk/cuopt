@@ -7,6 +7,7 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
+#include <gprs/probe.hpp>
 
 #include <chrono>
 
@@ -291,6 +292,34 @@ struct engine_t {
     return true;
   }
 
+  // Calls that stopped on their budget and calls that reported limited, per family: counters
+  // of the report (probe.hpp); they decide nothing.
+  void count_call(int32_t rule, const rule_result_t& r)
+  {
+    static const char* const stopped[rule::count]       = {"stopped_row_rules",
+                                                           "stopped_propagation",
+                                                           "stopped_tightening",
+                                                           "stopped_doubleton",
+                                                           "stopped_parallel_rows",
+                                                           "stopped_dual_fixing",
+                                                           "stopped_simple_probing",
+                                                           "stopped_singleton_cols",
+                                                           "stopped_dual_cols",
+                                                           "stopped_parallel_cols"};
+    static const char* const limited_calls[rule::count] = {"limited_row_rules",
+                                                           "limited_propagation",
+                                                           "limited_tightening",
+                                                           "limited_doubleton",
+                                                           "limited_parallel_rows",
+                                                           "limited_dual_fixing",
+                                                           "limited_simple_probing",
+                                                           "limited_singleton_cols",
+                                                           "limited_dual_cols",
+                                                           "limited_parallel_cols"};
+    if (r.stopped) { probe::count(stopped[rule]); }
+    if (r.limited) { probe::count(limited_calls[rule]); }
+  }
+
   // One call of a family that is switched on and has a list. False when the presolve ends here.
   template <typename family_t>
   bool call(int32_t rule, family_t& family)
@@ -308,6 +337,7 @@ struct engine_t {
     ++result.stats[rule].calls;
     result.stats[rule].work += budget.used;
     if (!book(rule, r, before, begin)) { return false; }
+    count_call(rule, r);
     round_findings += r.findings;
     pass_stopped  = pass_stopped || r.stopped;
     round_stopped = round_stopped || r.stopped;

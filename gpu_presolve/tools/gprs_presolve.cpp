@@ -32,6 +32,7 @@
 
 #include <gprs/io.hpp>
 #include <gprs/presolve.hpp>
+#include <gprs/probe.hpp>
 
 #include <cstdio>
 #include <cstdlib>
@@ -186,6 +187,17 @@ void write_report(FILE* out,
                "  \"objective_nnz\": {\"original\": %lld, \"reduced\": %lld},\n",
                (long long)cost_nnz,
                (long long)reduced_cost_nnz);
+  {
+    // The probes of milestone M0 (probe.hpp): the mode and every counter that is not zero.
+    const char* names[gprs::probe::max_counters];
+    int64_t values[gprs::probe::max_counters];
+    int n = gprs::probe::counters(names, values, gprs::probe::max_counters);
+    std::fprintf(out, "  \"probe\": {\"mode\": %d", gprs::probe::mode());
+    for (int k = 0; k < n; ++k) {
+      if (values[k] != 0) { std::fprintf(out, ", \"%s\": %lld", names[k], (long long)values[k]); }
+    }
+    std::fprintf(out, "},\n");
+  }
   std::fprintf(out, "  \"start\": ");
   write_stats(out, result.start);
   std::fprintf(out, ",\n  \"rules\": {\n");

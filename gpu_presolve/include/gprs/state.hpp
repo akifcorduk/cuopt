@@ -8,7 +8,9 @@
 #pragma once
 
 #include <gprs/numerics.hpp>
+#include <gprs/probe.hpp>
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -144,6 +146,10 @@ struct frontier_set_t {
   {
     out.clear();
     out.swap(list[l]);
+    // Probe (probe.hpp): lists as sets, served in ascending index.
+    if (probe::on(probe::ascending_lists) && !std::is_sorted(out.begin(), out.end())) {
+      std::sort(out.begin(), out.end());
+    }
     list_mask_t keep = ~(1 << l);
     for (int32_t i : out) {
       pending[i] &= keep;

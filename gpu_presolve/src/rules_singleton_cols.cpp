@@ -11,10 +11,14 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
+#include <gprs/probe.hpp>
 #include <gprs/rules.hpp>
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <limits>
 #include <vector>
 
 namespace gprs {
@@ -70,6 +74,23 @@ struct singleton_cols_t::work_t {
   std::vector<uint32_t> scanned_at;
   // The singleton columns of a visit by decreasing coefficient, as indices of `singles`.
   std::vector<int32_t> pivot_order;
+  // Probe (probe.hpp, singleton_steps). The rows of the row units of a step; the cost that a
+  // pivot row moves onto another column, folded per column at the end of the step; the
+  // saved-entry limit has refused a unit of the step; by row, the smallest forcing column that
+  // claims it, and the rows that hold a claim.
+  struct cost_term_t {
+    int32_t col;
+    int32_t row;
+    double moved;
+  };
+  std::vector<int32_t> unit_rows;
+  std::vector<cost_term_t> cost_terms;
+  bool prefix_closed = false;
+  std::vector<int32_t> claim;
+  std::vector<int32_t> claimed_rows;
+  std::vector<int32_t> candidates;
+  std::vector<int32_t> candidate_rows;
+  std::vector<int32_t> candidate_begin;
 };
 
 namespace {
@@ -88,6 +109,8 @@ struct context_t {
   int32_t cause = 0;
   // The end of the range that implied_free tested last is the one at the upper bound.
   bool upper_end = false;
+  // Probe (probe.hpp, singleton_steps): the visits are the row units of one step.
+  bool step = false;
 
   void finding(int32_t sub, int64_t count, bool dual)
   {
@@ -141,7 +164,15 @@ row_scan_t scan(context_t& c, int32_t row)
       s.second = size;
     }
     if (size < s.smallest) { s.smallest = size; }
-    if (st.csc.size[col] == 1) { c.w.singles.push_back(single_t{col, e, a}); }
+    if (st.csc.size[col] != 1) { continue; }
+    // In a step the row is read as the step found it. A singleton column on the column list
+    // became one through a row unit of this step (the list was taken at its start, and no unit
+    // lists a singleton column of another row otherwise): it is served in the next step.
+    if (c.step && (st.col_frontier.pending[col] & list_bit(col_list::singleton_cols))) {
+      probe::count("singleton_hidden");
+      continue;
+    }
+    c.w.singles.push_back(single_t{col, e, a});
   }
   if (c.w.singles.size() > 1) {
     std::sort(c.w.singles.begin(), c.w.singles.end(), [](const single_t& a, const single_t& b) {
@@ -280,7 +311,14 @@ bool substitute(context_t& c,
   double lower = st.col_lower[col], upper = st.col_upper[col];
   c.budget.spend(st.csr.used[row] + (saved.end - saved.begin));
   st.delete_row(row);
-  if (q != 0.) {
+  if (q != 0. && c.step) {
+    // The costs of the step are folded per column when every row unit has been applied.
+    for (int64_t e = saved.begin; e < saved.end; ++e) {
+      c.w.cost_terms.push_back({pool.col[e], row, -q * pool.value[e]});
+    }
+    st.add_objective_offset(q, free_side);
+    st.set_cost(col, 0.);
+  } else if (q != 0.) {
     for (int64_t e = saved.begin; e < saved.end; ++e) {
       int32_t other = pool.col[e];
       double old    = st.cost[other];
@@ -506,7 +544,14 @@ bool zero_cost(context_t& c, int32_t row, const row_scan_t& scanned)
   }
   bool row_stays  = new_lower > -inf || new_upper < inf;
   int64_t entries = scanned.free_entries - taken;
-  if (row_stays && c.w.kept_saved + entries > c.opt.saved_row_factor * c.ps.nnz) {
+  // In a step the limit is a prefix rule over the units whose row stays, in ascending row: a
+  // unit behind one that the limit refused is refused as well.
+  if (row_stays &&
+      (c.w.prefix_closed || c.w.kept_saved + entries > c.opt.saved_row_factor * c.ps.nnz)) {
+    if (c.step) {
+      probe::count(c.w.prefix_closed ? "singleton_prefix_behind" : "singleton_prefix_refused");
+      c.w.prefix_closed = true;
+    }
     ++c.result.columns.saved_row_refused;
     c.result.limited = true;
     return false;
@@ -587,7 +632,9 @@ void visit(context_t& c, int32_t row)
   }
   c.w.scanned_at[row] = c.w.epoch;
   row_scan_t scanned  = scan(c, row);
-  gprs_assert((int32_t)c.w.singles.size() == st.row_singletons[row]);
+  gprs_assert(c.step || (int32_t)c.w.singles.size() == st.row_singletons[row]);
+  // Every singleton column of the row is one that this step made.
+  if (c.w.singles.empty()) { return; }
   double lower = st.row_lower[row], upper = st.row_upper[row];
   bool equation = lower == upper;
   int32_t sub   = equation ? sub_rule::free_singleton : sub_rule::free_singleton_dual;
@@ -670,7 +717,8 @@ void list_columns(context_t& c, int32_t row)
 bool forcing_column(context_t& c, int32_t col)
 {
   state_t& st = c.st;
-  if (st.cost[col] != 0. && std::fabs(st.cost[col]) <= small_cost) {
+  // In a step forcing_candidate has counted the test.
+  if (!c.step && st.cost[col] != 0. && std::fabs(st.cost[col]) <= small_cost) {
     c.count(column_count::forcing_small_cost,
             (st.down_locks[col] == 0 && st.col_lower[col] == -inf && st.up_locks[col] >= 1) ||
               (st.up_locks[col] == 0 && st.col_upper[col] == inf && st.down_locks[col] >= 1));
@@ -680,7 +728,7 @@ bool forcing_column(context_t& c, int32_t col)
   bool down = st.down_locks[col] == 0 && lower == -inf && st.up_locks[col] >= 1;
   bool up   = st.up_locks[col] == 0 && upper == inf && st.down_locks[col] >= 1;
   if (!down && !up) { return true; }
-  c.count(column_count::forcing_tested);
+  if (!c.step) { c.count(column_count::forcing_tested); }
   std::vector<int32_t>& rows  = c.w.col_rows;
   std::vector<double>& values = c.w.coefficients;
   rows.clear();
@@ -692,7 +740,7 @@ bool forcing_column(context_t& c, int32_t col)
     values.push_back(st.csc.value[p]);
     slots += 2 * (int64_t)st.csr.used[st.csc.index[p]];
   }
-  if (c.reductions > 0 && c.budget.used + slots > c.budget.limit) {
+  if (!c.step && c.reductions > 0 && c.budget.used + slots > c.budget.limit) {
     c.count(column_count::forcing_budget);
     return false;
   }
@@ -736,6 +784,210 @@ bool forcing_column(context_t& c, int32_t col)
   return true;
 }
 
+// ---- Probe (probe.hpp, singleton_steps): two steps per pass.
+
+constexpr int32_t no_claim = std::numeric_limits<int32_t>::max();
+
+// The costs that the pivot rows of a step moved onto other columns, per column: the cost of the
+// column and the terms in ascending pivot row as one compensated sum, with one cancellation
+// test on the folded sum. The row units ran in ascending row, so a stable sort by column
+// leaves the terms of a column in that order.
+void fold_costs(context_t& c)
+{
+  using term_t               = singleton_cols_t::work_t::cost_term_t;
+  std::vector<term_t>& terms = c.w.cost_terms;
+  if (terms.empty()) { return; }
+  std::stable_sort(
+    terms.begin(), terms.end(), [](const term_t& a, const term_t& b) { return a.col < b.col; });
+  state_t& st = c.st;
+  for (size_t k = 0; k < terms.size();) {
+    int32_t col = terms[k].col;
+    double old  = st.cost[col];
+    dd_t sum{old, 0.};
+    double size = std::fabs(old);
+    // What the visits of today give: a running sum with a test on every partial sum.
+    double running = old;
+    size_t end     = k;
+    for (; end < terms.size() && terms[end].col == col; ++end) {
+      double moved = terms[end].moved;
+      double error;
+      sum.hi = two_sum(sum.hi, moved, error);
+      sum.lo += error;
+      size += std::fabs(moved);
+      double partial = running + moved;
+      if (std::fabs(partial) <= c.tol.cancellation * (std::fabs(running) + std::fabs(moved))) {
+        partial = 0.;
+      }
+      running = partial;
+    }
+    double folded = dd_value(sum);
+    if (!std::isfinite(folded)) {
+      // AM-10 takes the units of the column back from the largest row down. The probe cannot.
+      std::fprintf(stderr, "probe singleton_steps: folded cost of column %d not finite\n", col);
+      std::abort();
+    }
+    if (std::fabs(folded) <= c.tol.cancellation * size) {
+      c.count(column_count::costs_cancelled, folded != 0.);
+      folded = 0.;
+    } else {
+      c.count(column_count::costs_near_cancelled, std::fabs(folded) <= near_cancellation * size);
+    }
+    probe::count("singleton_cost_cells");
+    if (end - k > 1) { probe::count("singleton_cost_cells_multi"); }
+    if (folded != running) {
+      probe::count("singleton_cost_fold_differs");
+      if ((folded == 0.) != (running == 0.)) { probe::count("singleton_cost_fold_differs_zero"); }
+    }
+    if (folded != old) {
+      st.set_cost(col, folded);
+      c.result.columns.cost_fill += old == 0.;
+    }
+    k = end;
+  }
+  terms.clear();
+}
+
+// Whether forcing_column would remove the column from the state as it is; `rows` then gets the
+// rows it would delete. Nothing changes but the marks of rows with a side that is not readable
+// and the counters of the test.
+bool forcing_candidate(context_t& c, int32_t col, std::vector<int32_t>& rows)
+{
+  state_t& st = c.st;
+  if (st.cost[col] != 0. && std::fabs(st.cost[col]) <= small_cost) {
+    c.count(column_count::forcing_small_cost,
+            (st.down_locks[col] == 0 && st.col_lower[col] == -inf && st.up_locks[col] >= 1) ||
+              (st.up_locks[col] == 0 && st.col_upper[col] == inf && st.down_locks[col] >= 1));
+  }
+  if (st.cost[col] != 0.) { return false; }
+  bool down = st.down_locks[col] == 0 && st.col_lower[col] == -inf && st.up_locks[col] >= 1;
+  bool up   = st.up_locks[col] == 0 && st.col_upper[col] == inf && st.down_locks[col] >= 1;
+  if (!down && !up) { return false; }
+  c.count(column_count::forcing_tested);
+  row_pool_t& pool  = c.ps.saved_entries;
+  size_t pool_begin = pool.col.size();
+  size_t first      = rows.size();
+  int64_t slots     = st.csc.used[col];
+  for (int64_t p = st.csc.begin(col); p < st.csc.end(col); ++p) {
+    if (!st.csc.live(p)) { continue; }
+    int32_t row = st.csc.index[p];
+    rows.push_back(row);
+    slots += st.csr.used[row];
+    bool upper_side = down == (st.csc.value[p] > 0);
+    double side     = upper_side ? st.row_upper[row] : st.row_lower[row];
+    if (std::isinf(side)) { continue; }
+    saved_row_t copy = save_row(st, row, pool, [col](int32_t other) { return other != col; });
+    pool.col.resize(pool_begin);
+    pool.value.resize(pool_begin);
+    if (side_readable(c.tol, side) &&
+        free_side_readable(c.tol, upper_side ? copy.upper : copy.lower)) {
+      continue;
+    }
+    c.w.unreadable[row] = 1;
+    c.count(column_count::forcing_side);
+    c.budget.spend(slots);
+    rows.resize(first);
+    return false;
+  }
+  c.budget.spend(slots);
+  return true;
+}
+
+// A pass over the lists as two steps. Step A: the row of every listed singleton column and
+// every listed row is a row unit, read as the pass found it and served in ascending row. Step
+// B, on the state after them: every listed live column is tested as a forcing column; a
+// forcing column claims its rows with its index, and is applied when it holds them all. A
+// column that does not stays on the list. The budget is tested between two passes.
+void run_steps(context_t& c, bool visits, bool forcing)
+{
+  state_t& st                 = c.st;
+  singleton_cols_t::work_t& w = c.w;
+  const list_mask_t col_bit   = list_bit(col_list::singleton_cols);
+  c.step                      = true;
+  if (w.claim.size() != (size_t)st.nrows) { w.claim.assign(st.nrows, no_claim); }
+  while (!st.col_frontier.empty(col_list::singleton_cols) ||
+         !st.row_frontier.empty(row_list::singleton_cols)) {
+    if (c.budget.stop()) {
+      c.result.stopped = true;
+      break;
+    }
+    st.col_frontier.take(col_list::singleton_cols, w.cols);
+    st.row_frontier.take(row_list::singleton_cols, w.rows);
+    if (!std::is_sorted(w.cols.begin(), w.cols.end())) { std::sort(w.cols.begin(), w.cols.end()); }
+    if (!std::is_sorted(w.rows.begin(), w.rows.end())) { std::sort(w.rows.begin(), w.rows.end()); }
+    ++w.pass;
+    c.count(column_count::passes);
+
+    w.unit_rows.clear();
+    for (int32_t col : w.cols) {
+      if (!st.is_live(col)) { continue; }
+      c.budget.spend(line_visit_work);
+      if (visits && st.csc.size[col] == 1) { w.unit_rows.push_back(row_of_singleton(c, col)); }
+    }
+    for (int32_t row : w.rows) {
+      if (!st.row_alive[row]) { continue; }
+      c.budget.spend(line_visit_work);
+      if (visits) { w.unit_rows.push_back(row); }
+    }
+    std::sort(w.unit_rows.begin(), w.unit_rows.end());
+    w.unit_rows.erase(std::unique(w.unit_rows.begin(), w.unit_rows.end()), w.unit_rows.end());
+    w.prefix_closed = false;
+    probe::count("singleton_steps_a");
+    probe::count("singleton_row_units", w.unit_rows.size());
+    for (int32_t row : w.unit_rows) {
+      visit(c, row);
+    }
+    fold_costs(c);
+    // After the row units: list_columns lists singleton columns of its row, which a row unit
+    // of this step would then take for new ones.
+    for (int32_t row : w.rows) {
+      if (st.row_alive[row] && w.unreadable[row]) { list_columns(c, row); }
+    }
+
+    if (forcing) {
+      probe::count("singleton_steps_b");
+      w.candidates.clear();
+      w.candidate_rows.clear();
+      w.candidate_begin.clear();
+      w.claimed_rows.clear();
+      for (int32_t col : w.cols) {
+        if (!st.is_live(col)) { continue; }
+        size_t begin = w.candidate_rows.size();
+        if (!forcing_candidate(c, col, w.candidate_rows)) { continue; }
+        w.candidates.push_back(col);
+        w.candidate_begin.push_back(begin);
+        // The columns come in ascending index: the first claim of a row is the smallest.
+        for (size_t k = begin; k < w.candidate_rows.size(); ++k) {
+          int32_t row = w.candidate_rows[k];
+          if (w.claim[row] != no_claim) { continue; }
+          w.claim[row] = col;
+          w.claimed_rows.push_back(row);
+        }
+      }
+      w.candidate_begin.push_back(w.candidate_rows.size());
+      probe::count("singleton_forcing_candidates", w.candidates.size());
+      for (size_t n = 0; n < w.candidates.size(); ++n) {
+        int32_t col = w.candidates[n];
+        bool holds  = true;
+        for (int32_t k = w.candidate_begin[n]; k < w.candidate_begin[n + 1]; ++k) {
+          holds = holds && w.claim[w.candidate_rows[k]] == col;
+        }
+        if (holds) {
+          forcing_column(c, col);
+          gprs_assert(!st.is_live(col));
+        } else {
+          probe::count("singleton_forcing_losers");
+          st.col_frontier.push(col_bit, col);
+        }
+      }
+      for (int32_t row : w.claimed_rows) {
+        w.claim[row] = no_claim;
+      }
+    }
+    if (c.opt.singleton_order == singleton_order_t::single_pass && c.reductions > 0) { break; }
+  }
+  c.step = false;
+}
+
 }  // namespace
 
 singleton_cols_t::singleton_cols_t() : work(new work_t) {}
@@ -777,9 +1029,11 @@ rule_result_t singleton_cols_t::run(state_t& st,
     st.row_frontier.take(row_list::singleton_cols, w.rows);
     return result;
   }
+  bool steps = probe::on(probe::singleton_steps);
+  if (steps) { run_steps(c, visits, forcing); }
   // A reduction lists the columns and rows it touches: the lists are served until they stay
   // empty, so that a column which a deleted row leaves as a singleton is visited in this call.
-  while (!result.stopped) {
+  while (!steps && !result.stopped) {
     st.col_frontier.take(col_list::singleton_cols, w.cols);
     st.row_frontier.take(row_list::singleton_cols, w.rows);
     if (w.cols.empty() && w.rows.empty()) { break; }

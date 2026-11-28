@@ -7,6 +7,7 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
+#include <gprs/probe.hpp>
 #include <gprs/rules.hpp>
 
 #include <cmath>
@@ -323,10 +324,22 @@ rule_result_t row_tightening_t::run(state_t& st,
   std::vector<int32_t>& rows = work->rows;
   // An edit puts its row on the list again: the call runs until the list stays empty or the
   // budget stops it.
+  // Probe (probe.hpp, tightening_step): the list of the moment is one step. The budget is
+  // tested between two steps, and a row that the step scales or whose sides it rounds is
+  // strengthened in the next step, which its own edit lists it for.
+  bool step                = probe::on(probe::tightening_step);
+  bool step_budget         = step && !probe::on(probe::tightening_row_budget);
+  static int64_t& steps    = probe::counter("tightening_steps");
+  static int64_t& deferred = probe::counter("tightening_deferred");
   while (!st.row_frontier.empty(row_list::tightening)) {
+    if (step_budget && budget.stop()) {
+      result.stopped = true;
+      return result;
+    }
     st.row_frontier.take(row_list::tightening, rows);
+    ++steps;
     for (size_t k = 0; k < rows.size(); ++k) {
-      if (budget.stop()) {
+      if (!step_budget && budget.stop()) {
         for (; k < rows.size(); ++k) {
           if (st.row_alive[rows[k]]) {
             st.row_frontier.push(list_bit(row_list::tightening), rows[k]);
@@ -341,8 +354,13 @@ rule_result_t row_tightening_t::run(state_t& st,
       row_scan_t scan = scan_row(st, row);
       if (scan.free_entries == 0) { continue; }
       if (scan.all_integer) {
+        int64_t before = result.findings;
         result.outcome = integer_row(c, row, scan);
         if (result.outcome != rule_outcome_t::ok) { return result; }
+        if (step && result.findings != before) {
+          ++deferred;
+          continue;
+        }
       }
       strengthen_row(c, row);
     }
