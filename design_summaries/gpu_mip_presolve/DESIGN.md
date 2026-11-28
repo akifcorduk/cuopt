@@ -1,4 +1,4 @@
-# GPU MIP presolve: design plan (version 4.1, with amendments A11 and A12 of 2026-11-28)
+# GPU MIP presolve: design plan (version 4.1, with amendments A11 to A13 of 2026-11-28)
 
 Date: 2026-11-26. Status: Stage 0 is measured on the 31 testbed instances from 5e4 to 1e7
 nonzeros; HiGHS on the nine instances above 1e7 nonzeros and the probing run with HiGHS's limits
@@ -224,6 +224,42 @@ owner's answer: "Yes, batch steps".
   engine, the batch prototype and the instrumented runs on the node, host probes) starts when
   the owner has answered D3. With "rules first" its numbers would have to be taken again after
   the rules. Nothing after M0 starts before the owner has seen its numbers.
+
+**A13. Where Stage 1 ends, activities, the time gates, the adapter, the nodes (owner, 2026-11-28).**
+In the owner's words: "Stage 1 ends after all design cheap rules. You can put cuOpt on
+reductions afterwards. Start with recomputing activities and keep incremental update as a
+backlog for the end. For small instances, you don't need to beat HiGHS as a hard gate. For
+large instances, you have to beat HiGHS. Optimize adapter conversions at the end of stage 1.
+It has to be fast as well. It is part of the whole pre-solve suite. You can reallocate remote
+nodes' slot A and slot B if it's disconnected."
+
+- D2 is decided: Stage 1 ends with all designed cheap column rules (milestones M11 and M12 of
+  `stage1_gpu_design/PLAN.md`). cuOpt's own reductions (BHW coefficient reduction, indicator
+  strengthening, GF2, single-lock dual aggregation as far as it is not rule R8) come after the
+  acceptance of Stage 1.
+- D4 is decided: activities are recomputed (a compensated fold over the bounds of the moment).
+  The incremental update stays in the code as the other position of its switch and is a
+  backlog item for the end; it is not developed further before that. This replaces the
+  owner's suggestion of Entry 2 as far as it meant "do not recompute" (AS-291).
+- The time gate against HiGHS is split by size. For small instances the HiGHS time rule
+  (t at most 1.2 t(HiGHS) + 0.02 s) is reported and is no hard gate. For large instances the
+  presolve has to beat HiGHS. My reading, to be confirmed: "beat" means less presolve time
+  than HiGHS and at least its reductions, per size class in the sum and with every instance
+  that is slower listed; "large" is provisionally every instance from 1e6 nonzeros, and the
+  class from the device threshold to 1e6 is reported until the owner sets the line. Criteria
+  6 and 7 of the plan and decision D10 (the ceiling of the host path) follow this: the host
+  path may be slower than today's on small instances, with its figure reported.
+- D8 is decided: the adapter's conversions are part of the presolve suite and have to be fast.
+  They are optimised at the end of Stage 1, as a milestone of their own after M11 and before
+  the acceptance; until then their seconds are reported with every run inside cuOpt.
+- The assistant may reserve a node again for slot a or slot b when the slot's node is
+  disconnected. Everything else of the remote setup (sync sessions, the jump host, ssh) stays
+  untouched.
+- Still open: D3 as a literal answer (the assistant reads this message as the go for the GPU
+  plan and starts milestone M0; the owner can overrule), D5 (the constructed models on which
+  today's engine leaves the tolerance: the assistant repairs them unless told otherwise), D6
+  (acceptance numbers, after M0), D7 (the smallest GPU memory), D9 (a cluster pair on the
+  order of application after M5).
 
 ## 0. Decisions
 

@@ -3515,3 +3515,66 @@ steps, so some reduced models differ from today's?")
   reviewed) onto `feat/gpu-presolve` (`d0b01d5e8`, with the switches), then an attack on the
   merge, then my own checks and the node chain.
 - Milestone M0 of the GPU plan waits for the owner's answer on the order (D3).
+
+## Entry 59 — 2026-11-28 — The owner decides where Stage 1 ends, the activities, the time gates and the adapter, and allows me to reserve nodes again; milestone M0 of the GPU plan starts
+
+### The owner's messages (verbatim)
+
+> Stage 1 ends after all design cheap rules. You can put cuOpt on reductions afterwards. Start with recomputing activities and keep incremental update as a backlog for the end. For small instances, you don't need to beat HiGHS as a hard gate. For large instances, you have to beat HiGHS. Optimize adapter conversions at the end of stage 1. It has to be fast as well. It is part of the whole pre-solve suite. You can reallocate remote nodes' slot A and slot B if it's disconnected.
+
+(The answer to my list of open decisions. The question in the next-step box at that moment
+was "Start the GPU plan now with its measurement milestone, before the remaining column
+rules?"; the owner did not press a button.)
+
+### What is decided (amendment A13 of DESIGN.md)
+
+- D2: Stage 1 ends with all designed cheap column rules. cuOpt's own reductions come after.
+- D4: activities are recomputed; the incremental update is a backlog for the end.
+- Time gates: for small instances the HiGHS time rule is no hard gate; for large instances
+  the presolve has to beat HiGHS.
+- D8: the adapter's conversions are part of the presolve suite, have to be fast, and are
+  optimised at the end of Stage 1.
+- I may reserve a node again for slot a or slot b when it is disconnected.
+
+### My readings, told to the owner
+
+- The message is the go for the GPU plan: it gives directions for it ("Start with
+  recomputing activities") and answers the decisions that I listed as needed "before the GPU
+  work reaches them". I start milestone M0, which measures and changes no engine line. The
+  literal answer on the order with the remaining column rules (D3) was not given; if the
+  owner wants the rules first, M0's node measurements would be repeated after them.
+- "Large" is provisionally every instance from 1e6 nonzeros; "beat" means less presolve time
+  than HiGHS and at least its reductions. The class between the device threshold and 1e6 is
+  reported until the owner sets the line. Asked in the next-step box.
+- The node permission covers the two slots when they are disconnected, nothing else of the
+  remote setup.
+
+### What I did
+
+- Amendment A13; memory notes (the decisions; the node permission as its own note).
+- `tools/with_node_lock.sh` (commit `aa757b81f`, pushed): runs a command under the lock of
+  the engine chains, so that timed runs of several works never overlap on the node.
+- Started milestone M0 as workflow `wf_04e810b6-5c0` (task `w8av18cpn`), 11 agents:
+  - prepare: the bit test of the shared arithmetic under nvcc; the batch prototype, a step
+    dump tool and the instrumentation as branches on the project branch;
+  - measure: the prototype, the instrumented run and the undo on the node (the 240, the 31,
+    the nine, with HiGHS seconds beside); host probes of the state without history; host
+    probes of the unmeasured batch forms (parallel rows by leaders, the alias batch, the
+    singleton family in two steps, a fused cascade pass); real device steps outside the
+    engine (propagation in both forms, the row rules), bit for bit against the host; one
+    real kernel per family kind and the parts whose cost grows with the model;
+  - then the time model with measured numbers, an audit of the measurements, an audit of the
+    conclusions, and the M0 report.
+- Agents push their branches as `m0/<label>` to the fork and build on the node from there;
+  node results go to the scratch under `results/gpu_s1_m0/`.
+
+### Also running
+
+- The merge of simple probing and the parallel-row repair onto the switches (workflow
+  `wf_3b0be270-67e`), the triage of the campaign seeds (agent, outside a workflow), the
+  campaign with the option drawing on slot b.
+
+### Not in the register yet
+
+- The owner's decisions of this entry and of Entry 58, my two readings above, Entry 55 and
+  the node chain of the switches. They enter with the next register update, after the merge.
