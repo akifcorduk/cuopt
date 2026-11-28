@@ -89,13 +89,15 @@ add_test(NAME state_build_test COMMAND state_build_test)
 # the value functions of the engine's headers on the host and on the device and compares the
 # result bits. One executable per way of compiling the two sides:
 #   gprs_bits_test(<name> DEVICE <nvcc options> HOST <host options>
-#                  [STANDARD <c++ standard>] [GNU_EXTENSIONS] [ARCHITECTURE <sm number>])
+#                  [STANDARD <c++ standard>] [GNU_EXTENSIONS] [ARCHITECTURE <sm number>]
+#                  [DEVICE_DEFINITIONS <definitions of the device side>])
 # test/bits_device.cu is compiled with the nvcc options, test/bits_host.cpp and the test itself
 # with the host options. The names of the two sides in the output are the options.
 # GNU_EXTENSIONS: the GNU dialect of the standard, as cuOpt's build has it (it leaves
 # CMAKE_CXX_EXTENSIONS at CMake's default); in that dialect g++ contracts unless it is told not to.
 function(gprs_bits_test name)
-  cmake_parse_arguments(BITS "GNU_EXTENSIONS" "STANDARD;ARCHITECTURE" "DEVICE;HOST" ${ARGN})
+  cmake_parse_arguments(BITS "GNU_EXTENSIONS" "STANDARD;ARCHITECTURE"
+                        "DEVICE;HOST;DEVICE_DEFINITIONS" ${ARGN})
   string(REPLACE ";" " " device_text "${BITS_DEVICE}")
   string(REPLACE ";" " " host_text "${BITS_HOST}")
   if(NOT device_text)
@@ -106,7 +108,8 @@ function(gprs_bits_test name)
   endif()
   add_library(${name}_device STATIC test/bits_device.cu)
   target_compile_options(${name}_device PRIVATE ${BITS_DEVICE})
-  target_compile_definitions(${name}_device PRIVATE "GPRS_BITS_DEVICE=\"nvcc ${device_text}\"")
+  target_compile_definitions(${name}_device PRIVATE "GPRS_BITS_DEVICE=\"nvcc ${device_text}\""
+                             ${BITS_DEVICE_DEFINITIONS})
   target_link_libraries(${name}_device PUBLIC gprs_host PRIVATE CUDA::cudart)
   add_executable(${name} test/value_bits_test.cpp test/bits_host.cpp)
   target_compile_options(${name} PRIVATE -Wall -Wextra -Werror ${BITS_HOST})
@@ -155,6 +158,12 @@ gprs_bits_test(value_bits_test_sm_70
                DEVICE --fmad=false -Xcompiler=-ffp-contract=off
                HOST ${GPRS_BITS_HOST_ENGINE}
                ARCHITECTURE 70)
+# The test of the fold comparison: the device deals the entries of a row to other lanes than
+# the host. It must fail, in the fold and nowhere else.
+gprs_bits_test(value_bits_test_wrong_fold
+               DEVICE --fmad=false -Xcompiler=-ffp-contract=off
+               HOST ${GPRS_BITS_HOST_ENGINE}
+               DEVICE_DEFINITIONS GPRS_BITS_WRONG_FOLD)
 # Both sides as cuOpt would compile them today (expected to fail: no --fmad=false), and with
 # the two options added that the engine needs.
 gprs_bits_test(value_bits_test_cuopt_today

@@ -144,7 +144,7 @@ __global__ void fold_thread_group_kernel(tolerances_t tol,
 
   fold_side_t side[2];
   if (l < lanes) {
-    for (int32_t k = l; k < n; k += lanes) {
+    for (int32_t k = (l + lanes - GPRS_BITS_LANE_SHIFT) % lanes; k < n; k += lanes) {
       int32_t j = index[begin + k];
       fold_entry(side[0],
                  side[0].sum,

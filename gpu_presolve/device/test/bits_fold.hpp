@@ -19,6 +19,14 @@
 #include <cstdint>
 #include <cstring>
 
+// A wrong fold, for the test of the test (CMake target value_bits_test_wrong_fold, which defines
+// the macro for the device side only): entry k goes to the lane after its own.
+#ifdef GPRS_BITS_WRONG_FOLD
+#define GPRS_BITS_LANE_SHIFT 1
+#else
+#define GPRS_BITS_LANE_SHIFT 0
+#endif
+
 namespace gprs {
 namespace bits {
 
@@ -90,7 +98,7 @@ GPRS_HD inline void fold_row_one_thread(const int32_t* index,
     lane_max[l] = dd_t{0., 0.};
   }
   for (int32_t k = 0; k < n; ++k) {
-    int32_t l = k & (count - 1);
+    int32_t l = (k + GPRS_BITS_LANE_SHIFT) & (count - 1);
     int32_t j = index[k];
     fold_entry(
       min_side, lane_min[l], max_side, lane_max[l], value[k], col_lower[j], col_upper[j], k, tol);

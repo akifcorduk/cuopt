@@ -18,6 +18,7 @@ VARIANTS = (
     "value_bits_test_fmad",
     "value_bits_test_debug",
     "value_bits_test_sm_70",
+    "value_bits_test_wrong_fold",
     "value_bits_test_cuopt_today",
     "value_bits_test_cuopt_fmad_off",
     "value_bits_test_seed2",
