@@ -1,0 +1,190 @@
+== release.skew.64.triage.txt: 419 failures
+   classes: generator 394, engine 25
+   engine   15  wrong_infeasible first=doubleton status=infeasible   (e.g. default 20000546565)
+   engine    3  relaxed first=tightening status=reduced   (e.g. default 20000164795)
+   engine    3  relaxed first=row_rules status=reduced_to_empty   (e.g. parallel_equations 20000253798)
+   engine    3  lost first=doubleton status=reduced   (e.g. parallel_equations 20000352105)
+   engine    1  relaxed first=doubleton status=reduced_to_empty   (e.g. parallel_equations 20000576748)
+   engine by variant: 4: 1, 5: 11, 8: 13
+   generator  202  - status=infeasible last=propagation
+   generator   70  - status=reduced_to_empty last=-
+   generator   49  - status=reduced last=-
+   generator   33  point_off_model status=reduced_to_empty last=-
+   generator   29  point_off_model status=reduced last=-
+   generator   10  - status=infeasible last=row_rules
+== release.skew.inf.triage.txt: 394 failures
+   classes: generator 369, engine 25
+   engine   15  wrong_infeasible first=doubleton status=infeasible   (e.g. default 20000546565)
+   engine    3  relaxed first=tightening status=reduced   (e.g. default 20000164795)
+   engine    3  relaxed first=row_rules status=reduced_to_empty   (e.g. parallel_equations 20000253798)
+   engine    3  lost first=doubleton status=reduced   (e.g. parallel_equations 20000352105)
+   engine    1  relaxed first=doubleton status=reduced_to_empty   (e.g. parallel_equations 20000576748)
+   engine by variant: 4: 1, 5: 11, 8: 13
+   generator  189  - status=infeasible last=propagation
+   generator   69  - status=reduced_to_empty last=-
+   generator   43  - status=reduced last=-
+   generator   30  point_off_model status=reduced_to_empty last=-
+   generator   28  point_off_model status=reduced last=-
+   generator    9  - status=infeasible last=row_rules
+== release.skew-singletons.64.triage.txt: 4487 failures
+   classes: generator 4299, engine 188
+   engine  114  wrong_infeasible first=doubleton status=infeasible   (e.g. default 20000257716)
+   engine   27  relaxed first=row_rules status=reduced_to_empty   (e.g. default 20000535797)
+   engine   17  lost first=doubleton status=reduced_to_empty   (e.g. default 20000506806)
+   engine    8  relaxed first=singleton_cols status=reduced_to_empty   (e.g. equations 20000629738)
+   engine    6  relaxed first=row_rules status=reduced   (e.g. parallel 20000355823)
+   engine    5  relaxed first=doubleton status=reduced   (e.g. default 20000117273)
+   engine    4  relaxed first=doubleton status=reduced_to_empty   (e.g. parallel 20000029283)
+   engine    3  lost first=doubleton status=reduced   (e.g. parallel_equations 20000250063)
+   engine    2  relaxed first=singleton_cols status=reduced   (e.g. equations 20000093963)
+   engine    1  relaxed first=tightening status=reduced   (e.g. parallel 20000093280)
+   engine    1  point_lost first=- status=reduced   (e.g. binary 20000071433)
+   engine by variant: 0: 23, 1: 11, 2: 20, 3: 23, 4: 21, 5: 13, 6: 20, 7: 28, 8: 16, 9: 13
+   generator 2107  - status=infeasible last=propagation
+   generator  869  - status=reduced_to_empty last=-
+   generator  544  - status=reduced last=-
+   generator  273  - status=infeasible last=row_rules
+   generator  230  point_off_model status=reduced_to_empty last=-
+   generator  200  point_off_model status=reduced last=-
+== release.skew-singletons.inf.triage.txt: 4058 failures
+   classes: generator 3897, engine 161
+   engine   90  wrong_infeasible first=doubleton status=infeasible   (e.g. default 20000257716)
+   engine   26  relaxed first=row_rules status=reduced_to_empty   (e.g. default 20000535797)
+   engine   14  lost first=doubleton status=reduced_to_empty   (e.g. default 20000506806)
+   engine    6  relaxed first=singleton_cols status=reduced_to_empty   (e.g. equations 20000629738)
+   engine    6  relaxed first=row_rules status=reduced   (e.g. parallel 20000355823)
+   engine    5  relaxed first=doubleton status=reduced   (e.g. default 20000117273)
+   engine    4  relaxed first=doubleton status=reduced_to_empty   (e.g. parallel 20000029283)
+   engine    2  relaxed first=singleton_cols status=reduced   (e.g. equations 20000093963)
+   engine    2  relaxed first=tightening status=reduced   (e.g. parallel 20000093280)
+   engine    2  lost first=doubleton status=reduced   (e.g. parallel_equations 20000250063)
+   engine    1  relaxed first=parallel_rows status=reduced   (e.g. parallel 20000472949)
+   engine    1  point_lost first=- status=reduced   (e.g. binary 20000071433)
+   engine    1  wrong_infeasible first=parallel_rows status=infeasible   (e.g. parallel_equations 20000017657)
+   engine    1  relaxed first=parallel_rows status=reduced_to_empty   (e.g. huge_parallel 20000122637)
+   engine by variant: 0: 17, 1: 10, 2: 16, 3: 22, 4: 17, 5: 12, 6: 16, 7: 25, 8: 16, 9: 10
+   generator 1916  - status=infeasible last=propagation
+   generator  783  - status=reduced_to_empty last=-
+   generator  495  - status=reduced last=-
+   generator  266  - status=infeasible last=row_rules
+   generator  206  point_off_model status=reduced_to_empty last=-
+   generator  175  point_off_model status=reduced last=-
+== release.skew-kept.64.triage.txt: 342 failures
+   classes: generator 319, engine 23
+   engine   12  wrong_infeasible first=doubleton status=infeasible   (e.g. parallel 20000177668)
+   engine    4  lost first=doubleton status=reduced   (e.g. default 20000546565)
+   engine    3  relaxed first=row_rules status=reduced_to_empty   (e.g. binary 20000593308)
+   engine    1  relaxed first=row_rules status=reduced   (e.g. parallel 20000477608)
+   engine    1  relaxed first=doubleton status=reduced_to_empty   (e.g. parallel 20000549988)
+   engine    1  relaxed first=doubleton status=reduced   (e.g. parallel_equations 20000129845)
+   engine    1  relaxed first=tightening status=reduced_to_empty   (e.g. parallel_equations 20000468718)
+   engine by variant: 5: 9, 8: 14
+   generator  155  - status=infeasible last=propagation
+   generator   58  - status=reduced_to_empty last=-
+   generator   49  - status=reduced last=-
+   generator   27  point_off_model status=reduced_to_empty last=-
+   generator   26  point_off_model status=reduced last=-
+   generator    4  - status=infeasible last=row_rules
+== release.skew-kept.inf.triage.txt: 327 failures
+   classes: generator 304, engine 23
+   engine   12  wrong_infeasible first=doubleton status=infeasible   (e.g. parallel 20000177668)
+   engine    4  lost first=doubleton status=reduced   (e.g. default 20000546565)
+   engine    3  relaxed first=row_rules status=reduced_to_empty   (e.g. binary 20000593308)
+   engine    1  relaxed first=row_rules status=reduced   (e.g. parallel 20000477608)
+   engine    1  relaxed first=doubleton status=reduced_to_empty   (e.g. parallel 20000549988)
+   engine    1  relaxed first=doubleton status=reduced   (e.g. parallel_equations 20000129845)
+   engine    1  relaxed first=tightening status=reduced_to_empty   (e.g. parallel_equations 20000468718)
+   engine by variant: 5: 9, 8: 14
+   generator  148  - status=infeasible last=propagation
+   generator   55  - status=reduced_to_empty last=-
+   generator   45  - status=reduced last=-
+   generator   26  point_off_model status=reduced_to_empty last=-
+   generator   26  point_off_model status=reduced last=-
+   generator    4  - status=infeasible last=row_rules
+== assert.skew.64.triage.txt: 128 failures
+   classes: generator 120, engine 8
+   engine    3  relaxed first=row_rules status=reduced_to_empty   (e.g. parallel 21000045278)
+   engine    3  wrong_infeasible first=doubleton status=infeasible   (e.g. parallel_equations 21000194478)
+   engine    2  lost first=doubleton status=reduced_to_empty   (e.g. parallel_equations 21000114208)
+   engine by variant: 8: 8
+   generator   50  - status=infeasible last=propagation
+   generator   36  - status=reduced_to_empty last=-
+   generator   13  point_off_model status=reduced_to_empty last=-
+   generator   10  - status=reduced last=-
+   generator    8  point_off_model status=reduced last=-
+   generator    3  - status=infeasible last=row_rules
+== assert.skew.inf.triage.txt: 120 failures
+   classes: generator 111, engine 9
+   engine    3  relaxed first=row_rules status=reduced_to_empty   (e.g. parallel 21000045278)
+   engine    3  wrong_infeasible first=doubleton status=infeasible   (e.g. parallel_equations 21000194478)
+   engine    2  lost first=doubleton status=reduced_to_empty   (e.g. parallel_equations 21000114208)
+   engine    1  wrong_infeasible first=parallel_rows status=infeasible   (e.g. bounded_continuous 21000009473)
+   engine by variant: 3: 1, 8: 8
+   generator   48  - status=infeasible last=propagation
+   generator   33  - status=reduced_to_empty last=-
+   generator   11  point_off_model status=reduced_to_empty last=-
+   generator    9  - status=reduced last=-
+   generator    7  point_off_model status=reduced last=-
+   generator    3  - status=infeasible last=row_rules
+== assert.skew-singletons.64.triage.txt: 1687 failures
+   classes: generator 1610, engine 76, unclassified 1
+   engine   54  wrong_infeasible first=doubleton status=infeasible   (e.g. default 21000121021)
+   engine   10  relaxed first=row_rules status=reduced_to_empty   (e.g. default 21000045357)
+   engine    4  relaxed first=row_rules status=reduced   (e.g. default 21000193958)
+   engine    2  lost first=doubleton status=reduced   (e.g. equations 21000113619)
+   engine    1  relaxed first=singleton_cols status=reduced   (e.g. parallel 21000111129)
+   engine    1  relaxed first=doubleton status=reduced   (e.g. parallel 21000210354)
+   engine    1  relaxed first=singleton_cols status=reduced_to_empty   (e.g. open_ends 21000026745)
+   engine    1  lost first=doubleton status=reduced_to_empty   (e.g. huge_parallel 21000059621)
+   engine    1  lost first=row_rules status=reduced_to_empty   (e.g. huge_parallel 21000230970)
+   engine    1  relaxed first=doubleton status=reduced_to_empty   (e.g. huge_equations 21000199442)
+   engine by variant: 0: 10, 1: 15, 2: 3, 3: 8, 4: 9, 5: 6, 6: 4, 7: 9, 8: 7, 9: 5
+   generator  738  - status=infeasible last=propagation
+   generator  342  - status=reduced_to_empty last=-
+   generator  200  - status=reduced last=-
+   generator  128  - status=infeasible last=row_rules
+   generator  111  point_off_model status=reduced_to_empty last=-
+   generator   71  point_off_model status=reduced last=-
+== assert.skew-singletons.inf.triage.txt: 1509 failures
+   classes: generator 1447, engine 61, unclassified 1
+   engine   42  wrong_infeasible first=doubleton status=infeasible   (e.g. default 21000146711)
+   engine    7  relaxed first=row_rules status=reduced_to_empty   (e.g. default 21000045357)
+   engine    4  relaxed first=row_rules status=reduced   (e.g. default 21000193958)
+   engine    2  relaxed first=parallel_rows status=reduced_to_empty   (e.g. parallel 21000053196)
+   engine    1  lost first=doubleton status=reduced   (e.g. equations 21000113619)
+   engine    1  wrong_infeasible first=parallel_rows status=infeasible   (e.g. equations 21000143303)
+   engine    1  relaxed first=singleton_cols status=reduced_to_empty   (e.g. open_ends 21000026745)
+   engine    1  lost first=doubleton status=reduced_to_empty   (e.g. huge_parallel 21000059621)
+   engine    1  lost first=row_rules status=reduced_to_empty   (e.g. huge_parallel 21000230970)
+   engine    1  relaxed first=doubleton status=reduced_to_empty   (e.g. huge_equations 21000199442)
+   engine by variant: 0: 9, 1: 9, 2: 3, 3: 7, 4: 7, 5: 5, 6: 4, 7: 7, 8: 7, 9: 3
+   generator  656  - status=infeasible last=propagation
+   generator  303  - status=reduced_to_empty last=-
+   generator  189  - status=reduced last=-
+   generator  125  - status=infeasible last=row_rules
+   generator   98  point_off_model status=reduced_to_empty last=-
+   generator   62  point_off_model status=reduced last=-
+== assert.skew-kept.64.triage.txt: 105 failures
+   classes: generator 97, engine 8
+   engine    6  wrong_infeasible first=doubleton status=infeasible   (e.g. open_ends 21000009898)
+   engine    1  relaxed first=row_rules status=reduced   (e.g. parallel 21000095248)
+   engine    1  relaxed first=row_rules status=reduced_to_empty   (e.g. parallel_equations 21000025538)
+   engine by variant: 3: 1, 8: 7
+   generator   38  - status=infeasible last=propagation
+   generator   29  - status=reduced_to_empty last=-
+   generator   12  - status=reduced last=-
+   generator   12  point_off_model status=reduced_to_empty last=-
+   generator    6  point_off_model status=reduced last=-
+== assert.skew-kept.inf.triage.txt: 99 failures
+   classes: generator 89, engine 10
+   engine    6  wrong_infeasible first=doubleton status=infeasible   (e.g. open_ends 21000009898)
+   engine    1  relaxed first=row_rules status=reduced   (e.g. parallel 21000095248)
+   engine    1  relaxed first=row_rules status=reduced_to_empty   (e.g. parallel_equations 21000025538)
+   engine    1  lost first=parallel_rows status=reduced   (e.g. parallel_equations 21000074280)
+   engine    1  wrong_infeasible first=parallel_rows status=infeasible   (e.g. bounded_continuous 21000118676)
+   engine by variant: 0: 1, 3: 1, 6: 1, 8: 7
+   generator   36  - status=infeasible last=propagation
+   generator   26  - status=reduced_to_empty last=-
+   generator   11  point_off_model status=reduced_to_empty last=-
+   generator   10  - status=reduced last=-
+   generator    6  point_off_model status=reduced last=-

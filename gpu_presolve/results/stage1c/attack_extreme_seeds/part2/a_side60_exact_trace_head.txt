@@ -1,0 +1,25 @@
+step  1 start_step       findings -1 rows 2 | integer values of x1: 0 .. 402653184
+step  2 row_rules        findings  0 rows 2 | integer values of x1: 0 .. 402653184
+step  3 propagation      findings  1 rows 2 | integer values of x1: 0 .. 402653184
+step  4 tightening       findings  0 rows 2 | integer values of x1: 0 .. 402653184
+step  5 dual_fixing      findings  0 rows 2 | integer values of x1: 0 .. 402653184
+step  6 row_rules        findings  0 rows 2 | integer values of x1: 0 .. 402653184
+step  7 parallel_rows    findings  1 rows 1 | integer values of x1: 0 .. 402653183
+step  8 rebuild          findings -1 rows 1 | integer values of x1: 0 .. 402653183
+step  9 doubleton        findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 10 simple_probing   findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 11 singleton_cols   findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 12 dual_cols        findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 13 parallel_cols    findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 14 row_rules        findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 15 propagation      findings  1 rows 1 | integer values of x1: 0 .. 402653183
+step 16 tightening       findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 17 dual_fixing      findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 18 row_rules        findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 19 parallel_rows    findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 20 simple_probing   findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 21 singleton_cols   findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 22 dual_cols        findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 23 parallel_cols    findings  0 rows 1 | integer values of x1: 0 .. 402653183
+step 24 make_explicit    findings  0 rows 1 | integer values of x1: 0 .. 402653183
+{'result': 'reduced', 'rows': 1, 'cols': 2, 'nnz': 2, 'dual_findings': 0, 'oracle_ok': False, 'oracle': 'the reduced optimum is -402653183., the base optimum -402653184.'}

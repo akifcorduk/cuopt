@@ -395,6 +395,7 @@ GPRS_IDENT_LATER_OPTION(parallel_drift_share)
 GPRS_IDENT_LATER_OPTION(parallel_tolerance_share)
 GPRS_IDENT_LATER_OPTION(parallel_side_share)
 GPRS_IDENT_LATER_OPTION(parallel_unequal_sides)
+GPRS_IDENT_LATER_OPTION(parallel_skew_units)
 #undef GPRS_IDENT_LATER_OPTION
 
 // The options of --set.
@@ -416,6 +417,7 @@ const later_option_t later_options[] = {
   {"parallel_side_share", [](options_t& o, double v) { return set_parallel_side_share(o, v, 0); }},
   {"parallel_unequal_sides",
    [](options_t& o, double v) { return set_parallel_unequal_sides(o, v, 0); }},
+  {"parallel_skew_units", [](options_t& o, double v) { return set_parallel_skew_units(o, v, 0); }},
 };
 constexpr int32_t later_option_count = sizeof(later_options) / sizeof(later_options[0]);
 

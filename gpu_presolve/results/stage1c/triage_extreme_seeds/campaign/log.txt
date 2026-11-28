@@ -1,0 +1,16 @@
+19:32:31 start
+19:37:59 rel_open_ends: exit 0 in 327 s, first seed 3000000000000, seeds per profile 40000002, models 40000002 reduced 18845387 oracle failures 0 reduced outside the oracle class 0 base outside 0
+19:46:42 rel_open_ends_sing: exit 0 in 523 s, first seed 3000100000000, seeds per profile 40000002, models 40000002 reduced 19154949 oracle failures 0 reduced outside the oracle class 477 base outside 1928
+19:51:01 rel_huge_parallel: exit 0 in 259 s, first seed 3000200000000, seeds per profile 40000002, models 40000002 reduced 21431988 oracle failures 0 reduced outside the oracle class 0 base outside 0
+19:58:28 rel_huge_parallel_sing: exit 0 in 447 s, first seed 3000300000000, seeds per profile 40000002, models 40000002 reduced 21504619 oracle failures 0 reduced outside the oracle class 40 base outside 0
+20:00:48 as_open_ends: exit 0 in 140 s, first seed 3000400000000, seeds per profile 15000000, models 15000000 reduced 7063422 oracle failures 0 reduced outside the oracle class 0 base outside 0
+20:04:54 as_open_ends_sing: exit 0 in 245 s, first seed 3000500000000, seeds per profile 15000000, models 15000000 reduced 7181911 oracle failures 0 reduced outside the oracle class 187 base outside 759
+20:07:04 as_huge_parallel: exit 0 in 129 s, first seed 3000600000000, seeds per profile 15000000, models 15000000 reduced 8041511 oracle failures 0 reduced outside the oracle class 0 base outside 0
+20:10:31 as_huge_parallel_sing: exit 0 in 207 s, first seed 3000700000000, seeds per profile 15000000, models 15000000 reduced 8059043 oracle failures 0 reduced outside the oracle class 9 base outside 0
+20:14:26 rel_columns: exit 0 in 235 s, first seed 3000800000000, seeds per profile 1350000, models 20250000 reduced 10952802 oracle failures 0 reduced outside the oracle class 86 base outside 2700179
+20:16:47 rel_plain: exit 0 in 141 s, first seed 3000900000000, seeds per profile 1350000, models 20250000 reduced 10424311 oracle failures 0 reduced outside the oracle class 0 base outside 2700000
+20:19:16 as_columns: exit 0 in 149 s, first seed 3001000000000, seeds per profile 690000, models 10350000 reduced 5597850 oracle failures 0 reduced outside the oracle class 41 base outside 1380085
+20:20:57 as_plain: exit 0 in 101 s, first seed 3001100000000, seeds per profile 690000, models 10350000 reduced 5321502 oracle failures 0 reduced outside the oracle class 0 base outside 1380000
+20:20:57 end
+20:20:57 mutants start
+20:52:53 mutants end

@@ -739,8 +739,12 @@ subtraction_t subtract(state_t& st,
   // units, has the limit that it has for a merge.
   if (!cores.identical) {
     budget.spend(csr.used[cores.other]);
-    // The skew is not read: the step leaves the target without a core, with nothing for a later
-    // substitution to cancel against, and what it loses stays at the size of the drift.
+    // The skew is not read (opt.parallel_skew_units holds for a merge only). What the step
+    // loses is the drift in the units of the target, and a singleton column of the target reads
+    // it divided by its coefficient: an integer one with the coefficient 0.002 loses the value
+    // at its bound on a core that is skewed by 9e-10. Refusing a skewed core loses an optimum
+    // on other models, through the doubleton substitution that then takes the pair. Open;
+    // models sub_skew_of_the_triage and reg1 of results/stage1c/attack_extreme_seeds/part5.
     double skew;
     double drift = core_drift(
       st, cores.scattered, cores.other, equation_is_scattered, equation.first, target.first, skew);

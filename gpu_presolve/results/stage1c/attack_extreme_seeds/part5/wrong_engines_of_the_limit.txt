@@ -1,0 +1,15 @@
+ps_takes_skewed --skew: models 10500000, failures 405 (engine 419), only with the wrong engine 0, only with the engine 14, of them of the engine class 0
+ps_takes_skewed --skew-singletons: models 10500000, failures 4491 (engine 4487), only with the wrong engine 4, only with the engine 0, of them of the engine class 0
+    only with the wrong engine: dense 20000447248
+    only with the wrong engine: huge_parallel 20000217526
+    only with the wrong engine: parallel_equations 20000017657
+    only with the wrong engine: parallel_equations 20000158044
+ps_takes_skewed --skew-kept: models 10500000, failures 335 (engine 342), only with the wrong engine 1, only with the engine 8, of them of the engine class 0
+    only with the wrong engine: default 20000514400
+ps_subtracts_skewed --skew: models 10500000, failures 408 (engine 419), only with the wrong engine 0, only with the engine 11, of them of the engine class 0
+ps_subtracts_skewed --skew-singletons: models 10500000, failures 4054 (engine 4487), only with the wrong engine 4, only with the engine 437, of them of the engine class 31
+    only with the wrong engine: bounded_continuous 20000138042
+    only with the wrong engine: parallel 20000260866
+    only with the wrong engine: parallel 20000396340
+    only with the wrong engine: parallel_equations 20000619073
+ps_subtracts_skewed --skew-kept: models 10500000, failures 334 (engine 342), only with the wrong engine 0, only with the engine 8, of them of the engine class 0

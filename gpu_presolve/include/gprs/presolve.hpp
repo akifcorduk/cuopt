@@ -277,13 +277,25 @@ struct options_t {
 
   // Rounding units (rounding_unit, 2^-53) of a coefficient of the removed row by which that
   // coefficient may differ from its multiple of the kept row, for the two rows to count as
-  // multiples of each other (rules.hpp (e)): as far as decimal data and the rounding of the
-  // presolve's own products put two rows that say the same apart (four units for rows as a
-  // model gives them), and far below tol.cancellation, so that what a substitution through such
-  // a row leaves of a coefficient that cancels is taken as zero. Two rows that are parallel
-  // within tol.zero and differ by more are skewed: they are merged only where the kept row
-  // stays as it is. inf: the kept row takes sides from a skewed row and is closed onto its side
-  // for it, within the shares above (for measurements; a model then loses an optimum).
+  // multiples of each other in a merge (rules.hpp (e)): as far as decimal data and the rounding
+  // of the presolve's own products put two rows that say the same apart (about four units for
+  // rows as a model gives them). Two rows that are parallel within tol.zero and differ by more
+  // are skewed: they are merged only where the kept row stays as it is.
+  // What the limit covers: the merge of a pair beyond it. The kept row then takes no side from
+  // the removed row and is not closed onto its own side for it, so the step leaves a model with
+  // every point it had (campaign seed 1000213883241, where a pair skewed by 25,000 units became
+  // an equation and an optimum of -10 became -8).
+  // What it does not cover: a pair below the limit (60 units lose an optimum where an integer
+  // column with a bound of 4e8 reads the side that the kept row took), and the subtraction of
+  // an equation, which does not read it.
+  // The cause behind it is open: what a doubleton substitution leaves of a coefficient that
+  // should cancel. A rest above tol.cancellation is read as exact by bound propagation, a
+  // forcing row or a singleton row; a rest below it is dropped, and that is not safe either
+  // (7.5e-15 on a column with a range of 1e7 is 3.8e-5 in the units of an integer singleton
+  // column with the coefficient 0.002). The models are in
+  // results/stage1c/attack_extreme_seeds (a_side60, a_sub60, a_sub68, reg1, two_stage_b).
+  // inf: the kept row takes sides from a skewed row and is closed onto its side for it, within
+  // the shares above (for measurements; a model then loses an optimum).
   double parallel_skew_units = 64.;
 
   // Record a hash of state and postsolve stack after every phase in result_t::phase_hash.

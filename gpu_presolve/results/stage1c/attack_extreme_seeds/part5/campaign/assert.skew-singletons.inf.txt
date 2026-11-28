@@ -1,0 +1,9 @@
+models 3900000 reduced 1987512 oracle failures 1509 reduced outside the oracle class 1 base outside 520013
+structure check: results with a reduced model 2088527 failed 0 failed alone 0 missed with a reduced model 681 of them relaxed 0 missed without one 828 largest passing violation 8.63933e-07
+rows: left the model 3340413 kept 2025423 kept and not tested 23757 | results with a subtraction 3136 rows made of equations 3387 tested with an equation 2461 not tested 2 largest multiplier of an equation 16384
+crush test: results 1576270 of them with a dual finding 913949 points crushed 43720114 points left out 0 dual findings 2996372 | second presolves of a fixed point 806774 changed 0
+singleton columns, results and findings: free_singleton 28603 28950 free_singleton_dual 35519 36521 zero_cost_singleton 59232 59247 forcing_column 21272 21686
+results with a record: defined 28603 defined by a dual rule 35519 interval 59232 forcing 21272 | boxes tested 84383 snapshots tested 59024 not tested 4 results with limited 3898
+side points (profiles scale_pair, scale_chain): results 654531 points 1843030 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 351282 reported infeasible 0 with an exact point 120328 rejected by the reduced model 0
+skew (--skew, --skew-singletons, --skew-kept): models with a skewed row 603206 skewed rows 957541 singleton columns added 957541

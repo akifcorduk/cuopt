@@ -1,0 +1,5 @@
+2 2 0
+1 inf 2 0 1 1 0x1.0000000000000p-10
+-inf 0x1.7ffffffffffcdp+18 2 0 1 1 0x1.fffffffffffbcp-11
+0 1 0 1
+0 402653194 -1 1

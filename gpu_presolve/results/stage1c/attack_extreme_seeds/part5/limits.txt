@@ -1,0 +1,83 @@
+== release --skew
+failures with the limit 419, without 394, in both 394, only with 25, only without 0
+  only with the limit: generator 25
+  only without: -
+  engine class: with the limit 25, without 25, in both 25
+== release --skew-singletons
+failures with the limit 4487, without 4058, in both 4050, only with 437, only without 8
+  only with the limit: generator 406, engine 31
+    engine: binary 20000205110 kind=wrong_infeasible first=doubleton
+    engine: binary 20000674595 kind=wrong_infeasible first=doubleton
+    engine: bounded_continuous 20000359477 kind=relaxed first=row_rules
+    engine: bounded_continuous 20000395412 kind=wrong_infeasible first=doubleton
+    engine: bounded_continuous 20000636753 kind=lost first=doubleton
+    engine: dense 20000223799 kind=wrong_infeasible first=doubleton
+    engine: equations 20000207794 kind=wrong_infeasible first=doubleton
+    engine: huge_equations 20000211590 kind=lost first=doubleton
+    engine: huge_equations 20000334437 kind=wrong_infeasible first=doubleton
+    engine: huge_equations 20000481260 kind=wrong_infeasible first=doubleton
+    engine: huge_equations 20000491106 kind=wrong_infeasible first=doubleton
+    engine: huge_equations 20000519752 kind=wrong_infeasible first=doubleton
+    engine: huge_parallel 20000118050 kind=wrong_infeasible first=doubleton
+    engine: huge_parallel 20000193666 kind=relaxed first=singleton_cols
+    engine: huge_parallel 20000211590 kind=lost first=doubleton
+    engine: huge_parallel 20000334437 kind=wrong_infeasible first=doubleton
+    engine: huge_parallel 20000350346 kind=wrong_infeasible first=doubleton
+    engine: huge_parallel 20000366083 kind=wrong_infeasible first=doubleton
+    engine: huge_parallel 20000390644 kind=wrong_infeasible first=doubleton
+    engine: huge_parallel 20000573926 kind=wrong_infeasible first=doubleton
+    engine: huge_parallel 20000664570 kind=wrong_infeasible first=doubleton
+    engine: open_ends 20000043807 kind=wrong_infeasible first=doubleton
+    engine: open_ends 20000251612 kind=wrong_infeasible first=doubleton
+    engine: open_ends 20000276472 kind=wrong_infeasible first=doubleton
+    engine: open_ends 20000657434 kind=relaxed first=singleton_cols
+    engine: parallel 20000036131 kind=wrong_infeasible first=doubleton
+    engine: parallel 20000307799 kind=wrong_infeasible first=doubleton
+    engine: parallel 20000517804 kind=wrong_infeasible first=doubleton
+    engine: parallel_equations 20000037064 kind=wrong_infeasible first=doubleton
+    engine: parallel_scale 20000307799 kind=wrong_infeasible first=doubleton
+    engine: parallel_scale 20000331139 kind=lost first=doubleton
+  only without: generator 7, engine 1
+    engine: parallel_equations 20000017657 kind=wrong_infeasible first=parallel_rows
+  engine class: with the limit 188, without 161, in both 157
+    class differs: parallel 20000472949 with ('generator', '-', '-'), without ('engine', 'relaxed', 'parallel_rows')
+    class differs: parallel_equations 20000101754 with ('generator', '-', '-'), without ('engine', 'relaxed', 'row_rules')
+    class differs: parallel_equations 20000188003 with ('generator', '-', '-'), without ('engine', 'relaxed', 'tightening')
+== release --skew-kept
+failures with the limit 342, without 327, in both 326, only with 16, only without 1
+  only with the limit: generator 16
+  only without: generator 1
+  engine class: with the limit 23, without 23, in both 23
+== assert --skew
+failures with the limit 128, without 120, in both 119, only with 9, only without 1
+  only with the limit: generator 9
+  only without: engine 1
+    engine: bounded_continuous 21000009473 kind=wrong_infeasible first=parallel_rows
+  engine class: with the limit 8, without 9, in both 8
+== assert --skew-singletons
+failures with the limit 1687, without 1509, in both 1508, only with 179, only without 1
+  only with the limit: generator 164, engine 15
+    engine: default 21000121021 kind=wrong_infeasible first=doubleton
+    engine: default 21000152851 kind=relaxed first=row_rules
+    engine: equations 21000203167 kind=wrong_infeasible first=doubleton
+    engine: huge_equations 21000240611 kind=wrong_infeasible first=doubleton
+    engine: open_ends 21000036985 kind=wrong_infeasible first=doubleton
+    engine: open_ends 21000172499 kind=wrong_infeasible first=doubleton
+    engine: open_ends 21000203167 kind=wrong_infeasible first=doubleton
+    engine: parallel 21000051043 kind=lost first=doubleton
+    engine: parallel 21000069400 kind=wrong_infeasible first=doubleton
+    engine: parallel 21000111129 kind=relaxed first=singleton_cols
+    engine: parallel 21000121021 kind=wrong_infeasible first=doubleton
+    engine: parallel 21000210354 kind=relaxed first=doubleton
+    engine: parallel_equations 21000011814 kind=wrong_infeasible first=doubleton
+    engine: parallel_equations 21000102251 kind=wrong_infeasible first=doubleton
+    engine: parallel_equations 21000177941 kind=wrong_infeasible first=doubleton
+  only without: generator 1
+  engine class: with the limit 76, without 61, in both 61
+== assert --skew-kept
+failures with the limit 105, without 99, in both 97, only with 8, only without 2
+  only with the limit: generator 8
+  only without: engine 2
+    engine: bounded_continuous 21000118676 kind=wrong_infeasible first=parallel_rows
+    engine: parallel_equations 21000074280 kind=lost first=parallel_rows
+  engine class: with the limit 8, without 10, in both 8
