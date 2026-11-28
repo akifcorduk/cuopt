@@ -3034,7 +3034,7 @@ GPRS_TEST(parallel_ranged_row_into_a_larger_one)
 // columns. Over wide bounds that is more than the tolerance, and the pair is left alone.
 GPRS_TEST(parallel_rows_that_are_not_exact_multiples)
 {
-  for (double range : {1e7, 50.}) {
+  for (double range : {1e7, 600., 50.}) {
     bool merged = range == 50.;
     model_t m   = continuous(make_model(
       {{1., 1.}, {1., 1. + 9e-10}}, {-inf, -inf}, {0., 0.}, {-range, -range}, {range, range}));
@@ -3053,6 +3053,11 @@ GPRS_TEST(parallel_rows_that_are_not_exact_multiples)
     loose.opt.parallel_side_share      = inf;
     loose.opt.parallel_tolerance_share = inf;
     GPRS_CHECK_EQ(loose.run().findings, 1);
+    // Without the limit on the difference alone, the share of the tolerance that a merge may
+    // take still leaves the rows of the widest range.
+    fixture_t wide(m);
+    wide.opt.parallel_drift_share = inf;
+    GPRS_CHECK_EQ(wide.run().findings, range < 1e7 ? 1 : 0);
   }
   // Exact multiples are merged over any bounds, columns without a bound included; rows that
   // differ in the last bit of one coefficient are not, there.
@@ -3069,10 +3074,10 @@ GPRS_TEST(parallel_rows_that_are_not_exact_multiples)
 // The same for an equation that is subtracted. Row 0: x0 + (1 + 9e-10) x1 + t <= 5 with the
 // singleton column t; row 1: x0 + x1 = 3; rows 2 and 3 hold x0 and x1. With row 0 left as
 // t <= 2, the row of the model is off by 9e-10 x1 where the reduced model holds: 9e-3 at
-// x1 = 1e7, which leaves the pair alone, and 4.5e-8 at x1 = 50.
+// x1 = 1e7 and 5.4e-7 at x1 = 600, which leave the pair alone, and 4.5e-8 at x1 = 50.
 GPRS_TEST(near_core_that_is_not_an_exact_multiple)
 {
-  for (double range : {1e7, 50.}) {
+  for (double range : {1e7, 600., 50.}) {
     bool subtracted = range == 50.;
     model_t m =
       continuous(make_model({{1., 1. + 9e-10, 1.}, {1., 1., 0.}, {1., -1., 0.}, {1., 2., 0.}},
@@ -3091,6 +3096,9 @@ GPRS_TEST(near_core_that_is_not_an_exact_multiple)
     loose.opt.parallel_drift_share     = inf;
     loose.opt.parallel_tolerance_share = inf;
     GPRS_CHECK_EQ(loose.run().findings, 1);
+    fixture_t wide(m);
+    wide.opt.parallel_drift_share = inf;
+    GPRS_CHECK_EQ(wide.run().findings, range < 1e7 ? 1 : 0);
     if (!subtracted) { continue; }
     GPRS_CHECK_EQ(f.st.row_upper[0], 2.);
     model_t reduced = f.reduced();
@@ -3396,10 +3404,12 @@ GPRS_TEST(parallel_chain_of_crossings)
         GPRS_CHECK(result.status == status_t::infeasible);
       } else {
         GPRS_CHECK(result.status == status_t::reduced);
-        GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 1u);
         GPRS_CHECK_EQ(result.reduced.nrows, 2);
         GPRS_CHECK(result.fixed_point);
-        GPRS_CHECK(std::fabs(result.postsolve.parallel_rows[0].ratio) == 0.5);
+        GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), 1u);
+        for (const parallel_row_record_t& record : result.postsolve.parallel_rows) {
+          GPRS_CHECK(std::fabs(record.ratio) == 0.5);
+        }
       }
       result_t taking = presolve(m, taking_sides());
       // The smallest row goes into the middle one before either meets the largest.

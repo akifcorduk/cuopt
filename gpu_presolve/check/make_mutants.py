@@ -999,10 +999,10 @@ MUTANTS = {
     "pr_cross_kept": [
         (
             "rules_parallel_rows.cpp",
-            "    if (scale * (crossing - error) - drift > tol.feasibility) "
-            "{ return merge_t::infeasible; }",
-            "    if ((crossing - error) - drift > tol.feasibility) "
-            "{ return merge_t::infeasible; }",
+            "    double least = scale * (crossing - error - ahead.side_off) - "
+            "behind.side_off - drift;",
+            "    double least = (crossing - error - ahead.side_off) - "
+            "behind.side_off - drift;",
         ),
         (
             "rules_parallel_rows.cpp",
@@ -1130,6 +1130,33 @@ MUTANTS = {
         "      of_target.owed         = "
         "std::fmax(of_target.owed + used, limit.owed);",
         "      of_target.owed += used;",
+    ),
+    # The merges and subtractions take the whole tolerance from a row of
+    # the model, and leave nothing to the rounding that the sides hold: a
+    # crossing closed at the tolerance less a rounding unit, measured on
+    # sides that took up fixed terms, leaves the row of the model off by
+    # more (parallel_closing_leaves_the_rounding_of_the_sides_a_share). No
+    # generated model has sides that cross within a rounding unit of the
+    # tolerance.
+    "pr_share_one": (
+        "rules_parallel_rows.cpp",
+        "  const carried_t limit{opt.parallel_tolerance_share * tol.feasibility,",
+        "  const carried_t limit{std::fmax(1., opt.parallel_tolerance_share) * "
+        "tol.feasibility,",
+    ),
+    # What a side of the kept row is off the side it stands for does not
+    # count when two sides cross: rows that cross by the tolerance at a
+    # side that is 2e-8 off are reported infeasible
+    # (parallel_infeasible_whatever_a_side_is_off, with the whole
+    # tolerance for a step: with the default share the rest of the
+    # tolerance covers what a side may be off, so no campaign check, which
+    # runs with the defaults, can see it).
+    "pr_side_blind": (
+        "rules_parallel_rows.cpp",
+        "    double least = scale * (crossing - error - ahead.side_off) - "
+        "behind.side_off - drift;",
+        "    double least = scale * (crossing - error) - drift;\n"
+        "    (void)ahead;",
     ),
 }
 
