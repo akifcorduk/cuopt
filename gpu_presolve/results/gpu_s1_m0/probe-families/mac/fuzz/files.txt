@@ -4,3 +4,5 @@ oracle_release.txt, oracle_assert.txt, compare_random_models.txt: the first pass
 oracle_release_final.txt, oracle_assert_final.txt, compare_random_models_final.txt: the modes
   whose code changed afterwards (the kept row of a class in the leader form of the parallel
   rows, the switch leaders_keep_larger), built from the final sources.
+random_model_parallel_1035081.txt, parallel_1035081.csr: one random model with default options on
+  which the leader form of the parallel rows leaves a larger model, and its dump.

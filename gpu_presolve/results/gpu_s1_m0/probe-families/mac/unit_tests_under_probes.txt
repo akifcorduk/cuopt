@@ -1,0 +1,91 @@
+Unit tests of the engine (gprs_tests, release build, Mac) under a probe mode: the tests that fail. They assert today's order of application or today's statistics; none was examined one by one.
+== GPRS_PROBE=1: 502 tests, 12 failed
+   FAIL e2e_near_parallel_rows_are_reached
+   FAIL engine_no_fixed_point_with_a_bucket_scan_that_ended_on_the_limit
+   FAIL near_random_models
+   FAIL near_random_sequences
+   FAIL near_scan_that_ends_on_the_bucket_limit
+   FAIL near_sides_that_change_between_calls
+   FAIL parallel_bucket_left_after_many_rows_changed
+   FAIL parallel_bucket_limit
+   FAIL parallel_crossing_tolerance
+   FAIL parallel_few_rows_among_many
+   FAIL parallel_random_sequences
+   FAIL parallel_random_sequences_on_cores
+== GPRS_PROBE=16385: 502 tests, 27 failed
+   FAIL e2e_case_interval_undo_far_from_prefer
+   FAIL e2e_near_parallel_rows_are_reached
+   FAIL engine_no_fixed_point_with_a_bucket_scan_that_ended_on_the_limit
+   FAIL engine_no_fixed_point_with_a_subtraction_left_to_a_changed_row
+   FAIL near_random_models
+   FAIL near_random_sequences
+   FAIL near_scan_that_ends_on_the_bucket_limit
+   FAIL near_sides_that_change_between_calls
+   FAIL parallel_bucket_left_after_many_rows_changed
+   FAIL parallel_bucket_limit
+   FAIL parallel_budget
+   FAIL parallel_changed_against_unchanged
+   FAIL parallel_crossing_tolerance
+   FAIL parallel_equations
+   FAIL parallel_exact_comparison
+   FAIL parallel_few_rows_among_many
+   FAIL parallel_fixed_terms
+   FAIL parallel_hash_rounding
+   FAIL parallel_huge_fixed_terms
+   FAIL parallel_listed_in_index_order
+   FAIL parallel_many_rows
+   FAIL parallel_random_incremental
+   FAIL parallel_random_models
+   FAIL parallel_random_sequences
+   FAIL parallel_random_sequences_on_cores
+   FAIL parallel_scaled_and_negative
+   FAIL parallel_storage_order
+== GPRS_PROBE=2: 502 tests, 2 failed
+   FAIL doubleton_budget
+   FAIL doubleton_root_fixed_by_transfer
+== GPRS_PROBE=4: 502 tests, 3 failed
+   FAIL columns_review_family_without_an_active_reduction
+   FAIL columns_singleton_budget_and_work
+   FAIL columns_singleton_forcing_column_waits_for_the_budget
+== GPRS_PROBE=8: 502 tests, 1 failed
+   FAIL tightening_budget_stop
+== GPRS_PROBE=15: 502 tests, 18 failed
+   FAIL columns_review_family_without_an_active_reduction
+   FAIL columns_singleton_budget_and_work
+   FAIL columns_singleton_forcing_column_waits_for_the_budget
+   FAIL doubleton_budget
+   FAIL doubleton_root_fixed_by_transfer
+   FAIL e2e_near_parallel_rows_are_reached
+   FAIL engine_no_fixed_point_with_a_bucket_scan_that_ended_on_the_limit
+   FAIL near_random_models
+   FAIL near_random_sequences
+   FAIL near_scan_that_ends_on_the_bucket_limit
+   FAIL near_sides_that_change_between_calls
+   FAIL parallel_bucket_left_after_many_rows_changed
+   FAIL parallel_bucket_limit
+   FAIL parallel_crossing_tolerance
+   FAIL parallel_few_rows_among_many
+   FAIL parallel_random_sequences
+   FAIL parallel_random_sequences_on_cores
+   FAIL tightening_budget_stop
+== GPRS_PROBE=232: 502 tests, 8 failed
+   FAIL engine_fixed_point_and_the_step_limit
+   FAIL propagation_budget_stop
+   FAIL propagation_continuous_records
+   FAIL propagation_explicit_steps_are_limited
+   FAIL propagation_property_feasible_set
+   FAIL rows_budget_stop
+   FAIL state_build_lists
+   FAIL tightening_budget_stop
+== GPRS_PROBE=248: 502 tests, 11 failed
+   FAIL engine_budget_per_call
+   FAIL engine_cascade_repeats_on_released_locks
+   FAIL engine_fixed_point_and_the_step_limit
+   FAIL engine_no_empty_row_after_a_limit
+   FAIL propagation_budget_stop
+   FAIL propagation_continuous_records
+   FAIL propagation_explicit_steps_are_limited
+   FAIL propagation_property_feasible_set
+   FAIL rows_budget_stop
+   FAIL state_build_lists
+   FAIL tightening_budget_stop

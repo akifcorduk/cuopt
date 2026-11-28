@@ -4,4 +4,4 @@ b240_primal_base.jsonl against results/bench240/s1c_m1_mac/primal/summary.json: 
 b240_default_base.jsonl against results/bench240/s1c_m1sw/release_all/summary.json: 240 compared, 0 differ
 l17_default_base.jsonl against results/stage1/host/s1c_m1sw/release_dev/summary.json: 15 compared, 0 differ
 l17_default_base.jsonl against results/stage1/host/s1c_m1sw/assert_status/summary.json: 2 compared, 0 differ
-Build: build_host_local.sh on the sources of commit 77ee5e608 (release); its tests: 502 tests, 0 failed, in the assertion and in the release build, GPRS_PROBE unset.
+Build: build_host_local.sh on the sources of this branch (release build). Its tests with GPRS_PROBE unset: 502 tests, 0 failed (release), 502 tests, 0 failed (assertions).
