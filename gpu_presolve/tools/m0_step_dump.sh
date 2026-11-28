@@ -15,7 +15,9 @@
 # 5), SELECT (a value for GPRS_STEP_SELECT instead of the pick), KEEP_REPLAY=1 keeps the step
 # files that the replays write.
 # Restartable: a dump whose <out dir>/<name>.done exists is skipped. Output per dump:
-# <name>.steps.csv, <name>.<rows|prop>.c<call>.s<step>.step, <name>.replay.txt.
+# <name>.steps.csv, <name>.<rows|prop>.c<call>.s<step>.step, <name>.replay.txt and
+# <name>.digests.txt (gprs_step digest: one hash per step file over everything a comparison
+# looks at; equal digests on two machines mean equal step files).
 
 set -euo pipefail
 
@@ -33,7 +35,8 @@ for dump in "$@"; do
     echo "$name: done before"
     continue
   fi
-  rm -f "$out/$name".*.step "$out/$name.steps.csv" "$out/$name.replay.txt"
+  rm -f "$out/$name".*.step "$out/$name.steps.csv" "$out/$name.replay.txt" \
+    "$out/$name.digests.txt"
   select="${SELECT:-}"
   if [[ -z "$select" ]]; then
     GPRS_BATCH="$mode" GPRS_STEP_DUMP="$out" GPRS_STEP_SELECT=none \
@@ -44,10 +47,12 @@ for dump in "$@"; do
     "$build/gprs_presolve" "$dump" > /dev/null
   failed=0
   mkdir -p "$out/replay"
+  : > "$out/$name.digests.txt"
   for step in "$out/$name".*.step; do
     [[ -f "$step" ]] || continue
     "$build/gprs_step" replay "$step" --reps "$reps" --out "$out/replay" \
       >> "$out/$name.replay.txt" || failed=1
+    "$build/gprs_step" digest "$step" >> "$out/$name.digests.txt" || failed=1
   done
   if [[ "${KEEP_REPLAY:-0}" != 1 ]]; then
     rm -f "$out/replay/$name".*

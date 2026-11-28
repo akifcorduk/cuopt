@@ -13,6 +13,7 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 
 namespace gprs {
 namespace step_dump {
@@ -412,6 +413,134 @@ bool read_state(const file_t& file, const std::string& p, state_t& st, std::stri
   st.slot_visits         = counters[7];
   st.lane_scratch.resize(2 * max_activity_lanes);
   return true;
+}
+
+// ---- Replay ----
+
+int compare_files(const file_t& a, const file_t& b, int64_t& compared, FILE* out)
+{
+  auto left_out = [](const std::string& name) {
+    return name == "meta/call" || name == "meta/step" || name == "meta/instance" ||
+           name == "status/seconds_find" || name == "status/seconds_apply";
+  };
+  static const char* type_names[7] = {"?", "int32", "int64", "double", "uint8", "uint16", "uint32"};
+  int differing                    = 0;
+  compared                         = 0;
+  for (const std::string& name : a.names) {
+    if (left_out(name)) { continue; }
+    const array_t* x = a.find(name);
+    const array_t* y = b.find(name);
+    ++compared;
+    if (!y) {
+      if (out) { std::fprintf(out, "  only in the first file: %s\n", name.c_str()); }
+      ++differing;
+      continue;
+    }
+    if (x->type != y->type || x->count != y->count) {
+      if (out) {
+        std::fprintf(out,
+                     "  %s: %s[%llu] against %s[%llu]\n",
+                     name.c_str(),
+                     type_names[x->type],
+                     (unsigned long long)x->count,
+                     type_names[y->type],
+                     (unsigned long long)y->count);
+      }
+      ++differing;
+      continue;
+    }
+    if (x->bytes != y->bytes) {
+      size_t at = 0;
+      while (x->bytes[at] == y->bytes[at]) {
+        ++at;
+      }
+      if (out) {
+        std::fprintf(out,
+                     "  %s: differs from element %llu\n",
+                     name.c_str(),
+                     (unsigned long long)(at / type_size(x->type)));
+      }
+      ++differing;
+    }
+  }
+  for (const std::string& name : b.names) {
+    if (!left_out(name) && !a.find(name)) {
+      if (out) { std::fprintf(out, "  only in the second file: %s\n", name.c_str()); }
+      ++differing;
+    }
+  }
+  return differing;
+}
+
+state_t empty_state()
+{
+  model_t empty;
+  empty.row_start.push_back(0);
+  return state_t(empty, tolerances_t());
+}
+
+bool replay_t::load(const file_t& file, state_t& st, postsolve_t& ps, std::string& error)
+{
+  std::vector<double> t = file.get<double>("meta/tolerances");
+  if (t.size() != 10 || !file.find("meta/family") || !file.find("list")) {
+    error = "no meta/tolerances, meta/family or list";
+    return false;
+  }
+  family                   = file.scalar<int32_t>("meta/family");
+  mode                     = file.scalar<int32_t>("meta/batch_mode");
+  tol.feasibility          = t[0];
+  tol.dual                 = t[1];
+  tol.zero                 = t[2];
+  tol.integrality          = t[3];
+  tol.infinite_term        = t[4];
+  tol.activity_error_share = t[5];
+  tol.implied_bound_step   = t[6];
+  tol.side_error           = t[7];
+  tol.cancellation         = t[8];
+  tol.integral_drift_share = t[9];
+  list                     = file.get<int32_t>("list");
+  explicit_bounds          = file.scalar<int32_t>("before/prop/explicit_bounds") != 0;
+  pending                  = file.get<uint8_t>("before/prop/pending");
+  steps                    = file.get<uint8_t>("before/prop/steps");
+  st.tol                   = tol;
+  if (!read_state(file, "before/", st, error)) { return false; }
+  ps       = postsolve_t();
+  ps.nrows = st.nrows;
+  ps.ncols = st.ncols;
+  ps.col_type.resize(st.ncols);
+  ps.col_removed.resize(st.ncols);
+  for (int32_t j = 0; j < st.ncols; ++j) {
+    ps.col_type[j]    = st.is_integer(j);
+    ps.col_removed[j] = !st.is_live(j);
+  }
+  return true;
+}
+
+double replay_t::run(state_t& st, postsolve_t& ps, rule_result_t& result, int64_t& work) const
+{
+  options_t opt;
+  opt.tol     = tol;
+  int32_t own = family == 0 ? row_list::row_rules : row_list::propagation;
+  for (int32_t row : list) {
+    st.row_frontier.push(list_bit(own), row);
+  }
+  work_budget_t budget;
+  budget.limit       = std::numeric_limits<int64_t>::max();
+  budget.stall_limit = std::numeric_limits<int64_t>::max();
+  std::chrono::steady_clock::time_point begin;
+  if (family == 0) {
+    row_rules_t rules;
+    begin  = std::chrono::steady_clock::now();
+    result = rules.run(st, budget, ps, opt);
+  } else {
+    bound_propagation_t propagation;
+    proto::import_propagation_work(propagation, explicit_bounds, pending, steps);
+    begin  = std::chrono::steady_clock::now();
+    result = propagation.run(st, budget, ps, opt);
+  }
+  double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count();
+  work           = budget.used;
+  return seconds;
 }
 
 // ---- One step ----

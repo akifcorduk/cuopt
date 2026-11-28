@@ -88,6 +88,15 @@
 //   status/seconds_apply (host seconds of this run; they include the recording).
 // With an outcome other than ok the step stops where the engine stops and the state after it is
 // not meaningful.
+// Not in the file: the record stack. The two families push one kind of record, a fixed column
+// (tighten_lower / tighten_upper when the bounds meet). The records of a step are the columns
+// that are live in before/col_status and fixed in after/col_status, in ascending column index
+// (the order of APPLY), each with the value after/col_lower. status/records counts the
+// implied-bound records of propagation (rule_result_t::records), which are in after/implied_*.
+// Activities in a file are the stored ones, which today's engine updates and does not recompute:
+// an executor that is compared with find/ and after/ has to start from before/min_act/* and
+// before/max_act/*, and a row with find/refreshed = 1 was summed from scratch inside FIND
+// (find/min_act/*, find/max_act/* hold the result).
 
 #include <gprs/rules.hpp>
 #include <gprs/state.hpp>
@@ -205,6 +214,36 @@ struct writer_t {
 };
 
 void write_state(writer_t& w, const std::string& prefix, const state_t& st, bool stores);
+
+// ---- Replay: the step of a step file, run again by the host engine ----
+
+// The number of arrays of `a` that differ from `b` in type, length or a byte or that `b` does
+// not hold, plus the arrays that only `b` holds. meta/call, meta/step, meta/instance and the
+// seconds are left out. `compared` gets the number of arrays of `a` that were looked at. With
+// `out`, one line per such array is printed there.
+int compare_files(const file_t& a, const file_t& b, int64_t& compared, FILE* out = nullptr);
+
+// A state without rows and columns, for read_state and replay_t::load to fill.
+state_t empty_state();
+
+struct replay_t {
+  int family = 0;  // meta/family
+  int mode   = 0;  // meta/batch_mode
+  tolerances_t tol;
+  std::vector<int32_t> list;
+  // What bound propagation keeps between calls.
+  bool explicit_bounds = false;
+  std::vector<uint8_t> pending, steps;
+
+  // Reads what a replay needs of the file: the above, the state the step found (into a state
+  // made by empty_state()) and a record stack that can take its fixed columns. False with a
+  // text when the file is not complete.
+  bool load(const file_t& file, state_t& st, postsolve_t& ps, std::string& error);
+  // Lists the rows of the step again and calls the family once; under set_step_limit(1) that
+  // call is the step. The position of GPRS_BATCH is the caller's (proto::set_mode). Returns
+  // the seconds of the call; `work` gets the work units it spent.
+  double run(state_t& st, postsolve_t& ps, rule_result_t& result, int64_t& work) const;
+};
 
 // ---- The switch ----
 

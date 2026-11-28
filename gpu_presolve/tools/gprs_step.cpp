@@ -20,7 +20,13 @@
 // gprs_step diff <a.step> <b.step>
 //   Compares two step files array by array (but meta/call, meta/step, meta/instance and the
 //   seconds).
+// gprs_step digest <file.step>...
+//   One line per file: a 64-bit hash over every array that diff compares (name, type, length
+//   and bytes), the number of those arrays and the file name. Two files with one digest are
+//   equal for diff; step files of two machines are compared that way without a copy.
 // Exit code 0 when everything agrees, 1 on a difference, 2 on a usage or read error.
+// The comparison and the replay are in the library (step_dump::compare_files, replay_t), where
+// the unit tests use them as well.
 
 #include <gprs/batch_proto.hpp>
 #include <gprs/presolve.hpp>
@@ -43,57 +49,6 @@ const char* type_name(uint32_t type)
 {
   static const char* names[7] = {"?", "int32", "int64", "double", "uint8", "uint16", "uint32"};
   return type <= 6 ? names[type] : "?";
-}
-
-bool timing_or_identity(const std::string& name)
-{
-  return name == "meta/call" || name == "meta/step" || name == "meta/instance" ||
-         name == "status/seconds_find" || name == "status/seconds_apply";
-}
-
-// The number of arrays that differ; prints each.
-int compare(const step_dump::file_t& a, const step_dump::file_t& b, int64_t& compared)
-{
-  int differing = 0;
-  compared      = 0;
-  for (const std::string& name : a.names) {
-    if (timing_or_identity(name)) { continue; }
-    const step_dump::array_t* x = a.find(name);
-    const step_dump::array_t* y = b.find(name);
-    ++compared;
-    if (!y) {
-      std::printf("  only in the first file: %s\n", name.c_str());
-      ++differing;
-      continue;
-    }
-    if (x->type != y->type || x->count != y->count) {
-      std::printf("  %s: %s[%llu] against %s[%llu]\n",
-                  name.c_str(),
-                  type_name(x->type),
-                  (unsigned long long)x->count,
-                  type_name(y->type),
-                  (unsigned long long)y->count);
-      ++differing;
-      continue;
-    }
-    if (x->bytes != y->bytes) {
-      size_t at = 0;
-      while (x->bytes[at] == y->bytes[at]) {
-        ++at;
-      }
-      std::printf("  %s: differs from element %llu\n",
-                  name.c_str(),
-                  (unsigned long long)(at / step_dump::type_size(x->type)));
-      ++differing;
-    }
-  }
-  for (const std::string& name : b.names) {
-    if (!a.find(name)) {
-      std::printf("  only in the second file: %s\n", name.c_str());
-      ++differing;
-    }
-  }
-  return differing;
 }
 
 int info(const std::string& path)
@@ -131,42 +86,6 @@ int info(const std::string& path)
   return 0;
 }
 
-struct replay_t {
-  int family = 0;
-  tolerances_t tol;
-  options_t opt;
-  std::vector<int32_t> list;
-  bool explicit_bounds = false;
-  std::vector<uint8_t> pending, steps;
-
-  // One step on the state; the seconds of the call of the family.
-  double run(state_t& st, postsolve_t& ps, rule_result_t& result, int64_t& work) const
-  {
-    int32_t own = family == 0 ? row_list::row_rules : row_list::propagation;
-    for (int32_t row : list) {
-      st.row_frontier.push(list_bit(own), row);
-    }
-    work_budget_t budget;
-    budget.limit       = std::numeric_limits<int64_t>::max();
-    budget.stall_limit = std::numeric_limits<int64_t>::max();
-    std::chrono::steady_clock::time_point begin;
-    if (family == 0) {
-      row_rules_t rules;
-      begin  = std::chrono::steady_clock::now();
-      result = rules.run(st, budget, ps, opt);
-    } else {
-      bound_propagation_t propagation;
-      proto::import_propagation_work(propagation, explicit_bounds, pending, steps);
-      begin  = std::chrono::steady_clock::now();
-      result = propagation.run(st, budget, ps, opt);
-    }
-    double seconds =
-      std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count();
-    work = budget.used;
-    return seconds;
-  }
-};
-
 int replay(const std::string& path, int reps, std::string out_dir, int mode_override)
 {
   step_dump::file_t f;
@@ -175,44 +94,12 @@ int replay(const std::string& path, int reps, std::string out_dir, int mode_over
     std::fprintf(stderr, "%s\n", error.c_str());
     return 2;
   }
-  replay_t r;
-  r.family                       = f.scalar<int32_t>("meta/family");
-  std::vector<double> tolerances = f.get<double>("meta/tolerances");
-  if (tolerances.size() != 10) {
-    std::fprintf(stderr, "%s: no tolerances\n", path.c_str());
-    return 2;
-  }
-  r.tol.feasibility          = tolerances[0];
-  r.tol.dual                 = tolerances[1];
-  r.tol.zero                 = tolerances[2];
-  r.tol.integrality          = tolerances[3];
-  r.tol.infinite_term        = tolerances[4];
-  r.tol.activity_error_share = tolerances[5];
-  r.tol.implied_bound_step   = tolerances[6];
-  r.tol.side_error           = tolerances[7];
-  r.tol.cancellation         = tolerances[8];
-  r.tol.integral_drift_share = tolerances[9];
-  r.opt.tol                  = r.tol;
-  r.list                     = f.get<int32_t>("list");
-  r.explicit_bounds          = f.scalar<int32_t>("before/prop/explicit_bounds") != 0;
-  r.pending                  = f.get<uint8_t>("before/prop/pending");
-  r.steps                    = f.get<uint8_t>("before/prop/steps");
-
-  model_t empty;
-  empty.row_start.push_back(0);
-  state_t st(empty, r.tol);
-  if (!step_dump::read_state(f, "before/", st, error)) {
+  step_dump::replay_t r;
+  state_t st = step_dump::empty_state();
+  postsolve_t ps;
+  if (!r.load(f, st, ps, error)) {
     std::fprintf(stderr, "%s: %s\n", path.c_str(), error.c_str());
     return 2;
-  }
-  postsolve_t ps;
-  ps.nrows = st.nrows;
-  ps.ncols = st.ncols;
-  ps.col_type.resize(st.ncols);
-  ps.col_removed.resize(st.ncols);
-  for (int32_t j = 0; j < st.ncols; ++j) {
-    ps.col_type[j]    = st.is_integer(j);
-    ps.col_removed[j] = !st.is_live(j);
   }
   int failures  = 0;
   uint64_t hash = state_hash(st);
@@ -223,7 +110,7 @@ int replay(const std::string& path, int reps, std::string out_dir, int mode_over
     ++failures;
   }
 
-  int mode = mode_override >= 0 ? mode_override : f.scalar<int32_t>("meta/batch_mode");
+  int mode = mode_override >= 0 ? mode_override : r.mode;
   proto::set_mode(mode);
   step_dump::set_step_limit(1);
   std::string instance = f.text("meta/instance");
@@ -261,7 +148,7 @@ int replay(const std::string& path, int reps, std::string out_dir, int mode_over
     }
     if (mode_override < 0) {
       int64_t compared = 0;
-      int differing    = compare(f, g, compared);
+      int differing    = step_dump::compare_files(f, g, compared, stdout);
       std::printf("replay: %lld arrays compared with %s, %d differ\n",
                   (long long)compared,
                   replayed.c_str(),
@@ -306,9 +193,50 @@ int diff(const std::string& a_path, const std::string& b_path)
     return 2;
   }
   int64_t compared = 0;
-  int differing    = compare(a, b, compared);
+  int differing    = step_dump::compare_files(a, b, compared, stdout);
   std::printf("%lld arrays compared, %d differ\n", (long long)compared, differing);
   return differing == 0 ? 0 : 1;
+}
+
+// FNV-1a over the name, type, length and bytes of every array that a comparison looks at, in
+// the order of the file.
+int digest(int count, char** paths)
+{
+  for (int k = 0; k < count; ++k) {
+    step_dump::file_t f;
+    std::string error;
+    if (!f.load(paths[k], error)) {
+      std::fprintf(stderr, "%s\n", error.c_str());
+      return 2;
+    }
+    uint64_t hash = 0xcbf29ce484222325ull;
+    auto mix      = [&hash](const void* data, size_t bytes) {
+      const unsigned char* p = (const unsigned char*)data;
+      for (size_t i = 0; i < bytes; ++i) {
+        hash = (hash ^ p[i]) * 0x100000001b3ull;
+      }
+    };
+    int64_t arrays = 0;
+    for (const std::string& name : f.names) {
+      if (name == "meta/call" || name == "meta/step" || name == "meta/instance" ||
+          name == "status/seconds_find" || name == "status/seconds_apply") {
+        continue;
+      }
+      const step_dump::array_t* a = f.find(name);
+      mix(name.data(), name.size());
+      mix(&a->type, 4);
+      mix(&a->count, 8);
+      mix(a->bytes.data(), a->bytes.size());
+      ++arrays;
+    }
+    std::string path = paths[k];
+    size_t slash     = path.find_last_of('/');
+    std::printf("%016llx %lld %s\n",
+                (unsigned long long)hash,
+                (long long)arrays,
+                path.substr(slash == std::string::npos ? 0 : slash + 1).c_str());
+  }
+  return 0;
 }
 
 int usage()
@@ -316,7 +244,8 @@ int usage()
   std::fprintf(stderr,
                "usage: gprs_step info <file.step>\n"
                "       gprs_step replay <file.step> [--reps <n>] [--out <dir>] [--mode <bits>]\n"
-               "       gprs_step diff <a.step> <b.step>\n");
+               "       gprs_step diff <a.step> <b.step>\n"
+               "       gprs_step digest <file.step>...\n");
   return 2;
 }
 
@@ -328,6 +257,7 @@ int main(int argc, char** argv)
   std::string command = argv[1];
   if (command == "info" && argc == 3) { return info(argv[2]); }
   if (command == "diff" && argc == 4) { return diff(argv[2], argv[3]); }
+  if (command == "digest") { return digest(argc - 2, argv + 2); }
   if (command == "replay") {
     int reps = 5, mode = -1;
     std::string out;

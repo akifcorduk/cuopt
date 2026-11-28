@@ -5,6 +5,15 @@
  */
 /* clang-format on */
 
+// Batch prototype of milestone M0 of the Stage 1 GPU plan. Scratch code behind the environment
+// variable GPRS_BATCH, a sum of bits (the full text is at the top of gprs/batch_proto.hpp):
+//    1  bound propagation as batch rounds        2  row rules as batch rounds, repaired
+//    4  work lists in ascending index            8  AM-1: no verdict from a crossing (row rules)
+//   16  AM-2: integer rounding per candidate    32  row rules without the repair (designer's form)
+// Unset or 0: the engine of the project branch. 7: the form the design round measured.
+// 31: 7 with both amendments. The rounds themselves are in rules_rows.cpp and
+// rules_propagation.cpp (run_batch), the sorted lists in gprs/state.hpp (frontier_set_t::take).
+
 #include <gprs/batch_proto.hpp>
 
 #include <cstdlib>
