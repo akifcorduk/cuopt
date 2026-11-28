@@ -44,13 +44,17 @@ run() {
   return "$code"
 }
 
-# tables <label> <stored summary> <heading>
+# tables <label> <stored summary> <heading> <repetitions of level 1>
 tables() {
-  local label=$1 stored=$2 heading=$3
+  local label=$1 stored=$2 heading=$3 reps=$4
   (cd "$OUT" && python3 "$MEASURE/parse_traces.py" "work/$label/l1" "work/$label/l2" "${label}_" &&
     python3 "$MEASURE/analyse.py" "work/$label/l1" "work/$label/l2" "$heading" "${label}_" &&
     python3 "$MEASURE/extra_tables.py" "${label}_" > "${label}_extra_tables.txt") \
     > "$OUT/work/$label.tables.log" 2>&1 || return 1
+  # analyse.py names the machine of the measurement step in its heading.
+  sed -i "s|^Seconds are of this machine (Apple M3 Pro.*|Seconds are of the node ($host), \
+release build with the trace compiled in, one process at a time, the smallest of $reps \
+repetitions per record (call, list, part).|" "$OUT/${label}_tables.txt"
   python3 "$TOOLS/m0_proto_compare.py" "$stored" "$OUT/work/$label/l2/summary.json" \
     --only-common > "$OUT/${label}_compare.txt"
   local code=$?
@@ -63,9 +67,9 @@ host="$(hostname), $(nproc) CPUs, load $(cut -d' ' -f1-3 /proc/loadavg)"
 run dev31 dev "$DEPS/csr_dumps_dev" 1 3 || failed=1
 run dev31 dev "$DEPS/csr_dumps_dev" 2 1 || failed=1
 tables dev31 "$SRC/gpu_presolve/results/stage1/host/s1c_m1sw/release_dev/summary.json" \
-  "the 31 testbed instances below 1e7 nonzeros, node $host" || failed=1
+  "the 31 testbed instances below 1e7 nonzeros, node $host" 3 || failed=1
 run large9 large "$DEPS/csr_dumps" 1 1 || failed=1
 run large9 large "$DEPS/csr_dumps" 2 1 || failed=1
 tables large9 "$SRC/gpu_presolve/results/stage1/host/s1c_m1sw/release_large/summary.json" \
-  "the nine testbed instances above 1e7 nonzeros, node $host" || failed=1
+  "the nine testbed instances above 1e7 nonzeros, node $host" 1 || failed=1
 exit "$failed"
