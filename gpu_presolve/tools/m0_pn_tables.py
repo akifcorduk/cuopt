@@ -18,6 +18,8 @@ of gprs_strength) and writes into the output directory:
     reductions_tables.txt      the instances whose reductions differ, with
                                their strength notes
     undo_<set>.csv, undo_tables.txt   crush and postsolve seconds, records
+    strength_<set>.csv         one line per strength file; the files of the
+                               instances whose hash differs go to strength/<set>
 
     m0_pn_tables.py <result dir> <out dir>
 
@@ -1369,6 +1371,104 @@ def undo_tables(result_dir, out_dir):
     table.write(os.path.join(out_dir, "undo_tables.txt"))
 
 
+def strength_files(result_dir, out_dir):
+    """Write one line per strength file and copy the files of differing models."""
+    for directory in sorted(
+        glob.glob(os.path.join(result_dir, "strength", "*"))
+    ):
+        set_name = os.path.basename(directory)
+        rows = []
+        for path in sorted(glob.glob(os.path.join(directory, "*.json"))):
+            with open(path) as f:
+                j = json.load(f)
+            row = {
+                "instance": j["instance"],
+                "a": j["a"]["mode"],
+                "b": j["b"]["mode"],
+                "same_hash": int(j["same_hash"]),
+                "compared": int(j["compared"]),
+                "a_status": j["a"]["status"],
+                "b_status": j["b"]["status"],
+            }
+            for side in ("a", "b"):
+                for key in ("rows", "cols", "nnz", "rounds", "fixed_point"):
+                    row["%s_%s" % (side, key)] = j[side][key]
+            if j["compared"]:
+                c, r = j["columns"], j["rows"]
+                row.update(
+                    {
+                        "cols_both": c["both"],
+                        "cols_only_a": c["only_a"],
+                        "cols_only_b": c["only_b"],
+                        "lower_a_tighter": c["lower"]["a_tighter"],
+                        "lower_b_tighter": c["lower"]["b_tighter"],
+                        "upper_a_tighter": c["upper"]["a_tighter"],
+                        "upper_b_tighter": c["upper"]["b_tighter"],
+                        "bounds_equal_other_bits": c["lower"][
+                            "equal_other_bits"
+                        ]
+                        + c["upper"]["equal_other_bits"],
+                        "cost_differs": c["cost_differs"],
+                        "rows_both": r["both"],
+                        "rows_only_a": r["only_a"],
+                        "rows_only_b": r["only_b"],
+                        "rows_same_entries": r["same_entries"],
+                        "rows_proportional": r["proportional"],
+                        "rows_other_coefficients": r["other_coefficients"],
+                        "rows_other_columns": r["other_columns"],
+                        "entries_smaller_in_a": r["entries_smaller_in_a"],
+                        "entries_smaller_in_b": r["entries_smaller_in_b"],
+                        "sides_a_tighter": r["lower"]["a_tighter"]
+                        + r["upper"]["a_tighter"],
+                        "sides_b_tighter": r["lower"]["b_tighter"]
+                        + r["upper"]["b_tighter"],
+                        "only_a_rows_redundant_in_b": j[
+                            "rows_only_a_in_box_of_b"
+                        ]["redundant"],
+                        "only_a_rows_not_redundant_in_b": j[
+                            "rows_only_a_in_box_of_b"
+                        ]["not_redundant"],
+                        "only_a_rows_not_tested": j["rows_only_a_in_box_of_b"][
+                            "not_tested"
+                        ],
+                        "only_b_rows_redundant_in_a": j[
+                            "rows_only_b_in_box_of_a"
+                        ]["redundant"],
+                        "only_b_rows_not_redundant_in_a": j[
+                            "rows_only_b_in_box_of_a"
+                        ]["not_redundant"],
+                        "only_b_rows_not_tested": j["rows_only_b_in_box_of_a"][
+                            "not_tested"
+                        ],
+                    }
+                )
+            rows.append(row)
+            if not j["same_hash"]:
+                target = os.path.join(out_dir, "strength", set_name)
+                os.makedirs(target, exist_ok=True)
+                with open(
+                    os.path.join(target, os.path.basename(path)), "w"
+                ) as f:
+                    json.dump(j, f, indent=1)
+                    f.write("\n")
+        if not rows:
+            continue
+        keys = []
+        for row in rows:
+            for key in row:
+                if key not in keys:
+                    keys.append(key)
+        with open(
+            os.path.join(out_dir, "strength_%s.csv" % set_name),
+            "w",
+            newline="",
+        ) as f:
+            out = csv.writer(f, lineterminator="\n")
+            out.writerow(keys)
+            for row in rows:
+                out.writerow([row.get(k, "") for k in keys])
+
+
 def main():
     """Write every table."""
     if len(sys.argv) != 3:
@@ -1414,6 +1514,7 @@ def main():
     times.write(os.path.join(out_dir, "time_tables.txt"))
     reduce_table.write(os.path.join(out_dir, "reductions_tables.txt"))
     undo_tables(result_dir, out_dir)
+    strength_files(result_dir, out_dir)
     return 0
 
 
