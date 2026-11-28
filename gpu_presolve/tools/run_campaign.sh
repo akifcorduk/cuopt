@@ -100,5 +100,13 @@ grep -h "^switches " "$out"/part.*.txt |
               for (k = 1; k <= n; ++k)
                 print "  " order[k] ": alone", a[order[k]], "changed", c[order[k]],
                       "among several", s[order[k]]}}'
-grep -h "^FAIL\|^STRUCTURE-ONLY\|^MISSED\|^SECOND" "$out"/part.*.txt | cut -c1-200 | head -20
+grep -h "^sides " "$out"/part.*.txt |
+  awk '{r += $3; p += $5; f += $7; if ($9 + 0 > w) w = $9 + 0}
+       END {print "side points (profiles scale_pair, scale_chain): results", r, "points", p,
+                  "results with a point that failed", f, "largest violation", w + 0}'
+grep -h "^accepted " "$out"/part.*.txt |
+  awk '{m += $3; i += $5; e += $7; r += $9}
+       END {print "accepted points (profile scale_chain): presolves", m, "reported infeasible", i,
+                  "with an exact point", e, "rejected by the reduced model", r}'
+grep -h "^FAIL\|^STRUCTURE-ONLY\|^MISSED\|^SECOND\|^SIDES\|^ACCEPTED" "$out"/part.*.txt | cut -c1-200 | head -20
 exit $bad

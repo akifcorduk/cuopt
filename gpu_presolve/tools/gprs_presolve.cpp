@@ -8,8 +8,11 @@
 // gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>]
 //               [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>]
 //               [--saved-row-factor <x>] [--integral-drift-share <x>]
-//               [--alias-scale-limit <x>] [--probing-balance <x>] [--probing-slack <x>] [--left]
-//               [the flags of option_flags.hpp]
+//               [--alias-scale-limit <x>] [--probing-balance <x>] [--probing-slack <x>]
+//               [--parallel-keep-smaller-index] [--parallel-drift-share <x>]
+//               [--parallel-tolerance-share <x>] [--parallel-side-share <x>]
+//               [--parallel-unequal-sides]
+//               [--left] [the flags of option_flags.hpp]
 // Reads a GPRSCSR1 dump, runs the presolve, prints sizes before and after, seconds and the
 // determinism hash of the reduced model, and writes the same as JSON.
 // --off takes the name of a rule family (rule_name) or of a reduction of the column rules
@@ -20,6 +23,11 @@
 // (options_t). --integral-drift-share: tolerances_t::integral_drift_share.
 // --alias-scale-limit, --probing-balance, --probing-slack: the three settings of simple probing
 // (options_t).
+// --parallel-keep-smaller-index: options_t::parallel_keep_larger off.
+// --parallel-drift-share: options_t::parallel_drift_share.
+// --parallel-tolerance-share: options_t::parallel_tolerance_share.
+// --parallel-side-share: options_t::parallel_side_share.
+// --parallel-unequal-sides: options_t::parallel_unequal_sides on.
 // The choices of the singleton-column rules have the flags of option_flags.hpp. The report
 // holds the options of the run ("options") and the counters of the singleton-column rules
 // ("column_counts", column_count:: in rules.hpp).
@@ -233,7 +241,9 @@ int usage()
                "[--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] "
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
                "[--integral-drift-share <x>] [--alias-scale-limit <x>] "
-               "[--probing-balance <x>] [--probing-slack <x>] [--left] %s\n",
+               "[--probing-balance <x>] [--probing-slack <x>] [--parallel-keep-smaller-index] "
+               "[--parallel-drift-share <x>] [--parallel-tolerance-share <x>] "
+               "[--parallel-side-share <x>] [--parallel-unequal-sides] [--left] %s\n",
                gprs_tools::switch_usage);
   return 2;
 }
@@ -272,6 +282,16 @@ int main(int argc, char** argv)
       options.probing_balance = std::atof(argv[++i]);
     } else if (arg == "--probing-slack" && i + 1 < argc) {
       options.probing_slack = std::atof(argv[++i]);
+    } else if (arg == "--parallel-keep-smaller-index") {
+      options.parallel_keep_larger = false;
+    } else if (arg == "--parallel-drift-share" && i + 1 < argc) {
+      options.parallel_drift_share = std::atof(argv[++i]);
+    } else if (arg == "--parallel-tolerance-share" && i + 1 < argc) {
+      options.parallel_tolerance_share = std::atof(argv[++i]);
+    } else if (arg == "--parallel-side-share" && i + 1 < argc) {
+      options.parallel_side_share = std::atof(argv[++i]);
+    } else if (arg == "--parallel-unequal-sides") {
+      options.parallel_unequal_sides = true;
     } else if (arg == "--off" && i + 1 < argc) {
       int32_t rule = 0, sub = 0;
       ++i;
