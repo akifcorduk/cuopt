@@ -399,6 +399,68 @@ def table_unit(steps, large):
     print()
 
 
+def table_rows_per_row(steps, large):
+    """Row rules: cost per visited row (the class of most rows needs no scan)."""
+    print(
+        "D2. Row rules, cost per visited row: steps with at least %d visited rows (nanoseconds per row)"
+        % large
+    )
+    print(
+        "%-14s %-12s %5s | %9s %9s %9s | %9s %9s %9s | %9s"
+        % (
+            "form",
+            "class",
+            "steps",
+            "dev.min",
+            "dev.med",
+            "dev.max",
+            "host.min",
+            "host.med",
+            "host.max",
+            "host/dev",
+        )
+    )
+    for form in ROWS_FORMS:
+        for _, _, name in CLASSES:
+            rows = [
+                d
+                for d in steps
+                if size_class(d["slots"]) == name
+                and form in d["dev"]
+                and d["listed_live"] >= large
+                and d["dev"][form].get("seconds")
+            ]
+            if not rows:
+                continue
+            dev = [
+                1e9 * step_seconds(d["dev"][form])[0] / d["listed_live"]
+                for d in rows
+            ]
+            host = [
+                1e9
+                * d["host_seconds"]["find_apply"]["smallest"]
+                / d["listed_live"]
+                for d in rows
+            ]
+            ratio = [h / v for h, v in zip(host, dev)]
+            print(
+                "%-14s %-12s %5d | %9.2f %9.2f %9.2f | %9.2f %9.2f %9.2f | %9.1f"
+                % (
+                    form,
+                    name,
+                    len(rows),
+                    min(dev),
+                    med(dev),
+                    max(dev),
+                    min(host),
+                    med(host),
+                    max(host),
+                    med(ratio),
+                )
+            )
+    print()
+
+
 def table_break_even(steps):
     """Per form and class: fixed cost, cost per unit, host cost per unit, break-even work."""
     print(
@@ -619,17 +681,23 @@ def table_parts(steps):
 def table_fold(steps):
     """The fold after a step."""
     print(
-        "H. Fold of the marked rows after a step (device; microseconds; per class of the instance)"
+        "H. Fold of the marked rows after a step (device; the selection of the marked rows over all"
     )
     print(
-        "%-12s %5s %12s %12s %12s %14s"
+        "   rows, the fold kernels and a wait; microseconds; per class of the instance)"
+    )
+    print(
+        "%-12s | %5s %9s | %5s %11s %13s %9s %9s %12s"
         % (
             "class",
             "steps",
+            "no mark",
+            "steps",
             "rows.median",
-            "us.smallest",
+            "entries.med",
+            "us.min",
             "us.median",
-            "ns/entry (big)",
+            "ns/entry big",
         )
     )
     for _, _, name in CLASSES:
@@ -653,16 +721,20 @@ def table_fold(steps):
                 break
         if not rows:
             continue
-        t = [r[2] for r in rows]
-        big = [1e9 * r[2] / r[1] for r in rows if r[1] >= 100000]
+        none = [r[2] for r in rows if r[0] == 0]
+        some = [r for r in rows if r[0] > 0]
+        big = [1e9 * r[2] / r[1] for r in some if r[1] >= 100000]
         print(
-            "%-12s %5d %12d %12s %12s %14s"
+            "%-12s | %5d %9s | %5d %11s %13s %9s %9s %12s"
             % (
                 name,
-                len(rows),
-                med([r[0] for r in rows]),
-                us(min(t)),
-                us(med(t)),
+                len(none),
+                us(med(none)) if none else "-",
+                len(some),
+                "%d" % med([r[0] for r in some]) if some else "-",
+                "%d" % med([r[1] for r in some]) if some else "-",
+                us(min(r[2] for r in some)) if some else "-",
+                us(med([r[2] for r in some])) if some else "-",
                 "%.3f" % med(big) if big else "-",
             )
         )
@@ -824,6 +896,7 @@ def main():
         table_equality(fresh)
     table_fixed(steps, args.small)
     table_unit(steps, args.large)
+    table_rows_per_row(steps, 10000)
     table_break_even(steps)
     table_h6(steps)
     table_parts(steps)
