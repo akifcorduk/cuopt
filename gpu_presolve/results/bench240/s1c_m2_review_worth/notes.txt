@@ -1,0 +1,87 @@
+Stage 1c M2 (simple probing on equations), review of worth and cost
+Reviewed commit: edd147a7edc37e983455e06c223f890b1199a2b6 (branch stage1c-m2)
+Review branch: review-stage1c-m2-worth-2
+Machine: the Mac, at most 2 processes of this review; load average 7 to 9 from other work.
+Notes are written part by part, so that a cut costs one part.
+
+PART 1. Their commit rebuilt and run (done)
+- Both builds from the clean worktree at edd147a7e: 495 tests, 0 failed, in the assertion build
+  and in the release build. The binaries are byte-identical with the build that the first
+  reviewer (cut) left in the scratch directory (release gprs_presolve sha256 d9c97d99...).
+- 240 local dumps, release build, one run each, 2 jobs: default, --primal-only,
+  --off simple_probing, --off simple_probing --primal-only.
+  My default, primal and off runs equal the author's stored summaries
+  (results/bench240/s1c_m2_mac/default, primal, off) on all 240 in status, reduced-model hash,
+  sizes, rounds, rebuilds, fixed-point flag, dual findings and the calls, work, first work,
+  findings, records and removals of every family.
+  My off runs equal the engine before (results/bench240/s1c_m1_mac/default and primal) on all
+  240 in the same fields for every family but simple_probing.
+- Geometric means of reference / engine over the 237 instances without ex9, ex10,
+  enlight_hard, nonzeros / rows / columns (analysis/bench240_stage1c.py, and my own script):
+    m2_a      1.0021 / 1.0023 / 1.0023   (lead counted as zero 0.9995 / 0.9993 / 0.9993)
+    m2_b      1.0017 / 1.0017 / 1.0017
+    d3_cheap  0.9846 / 0.9914 / 0.9794
+    primal-only against m2_a  0.9540 / 0.9616 / 0.9340
+    family off against m2_a   0.9919 / 0.9918 / 0.9807; against m1_a 1.0020 / 1.0022 / 1.0022
+  Against the engine before: 1.0103 / 1.0106 / 1.0220 in default mode, 1.0103 / 1.0105 /
+  1.0219 in primal-only mode. Sums over 240: 101,227,465 to 100,393,426 nonzeros, 10,472,693
+  to 10,430,426 rows, 9,674,821 to 9,389,683 columns.
+  All of these are the author's numbers.
+- 17 local dumps, base binary (m1_merged_build) against theirs, default and primal-only: only
+  brazil3 changes (74,644 / 9,237 / 17,532 to 40,080 / 3,197 / 6,812; primal-only 74,983 /
+  9,309 / 17,604 to 40,419 / 3,269 / 6,884); no instance larger; rounds and flags kept except
+  brazil3 3 to 5 rounds. The 15 with a testbed reference tb_m2_a_dev: 13 equal, brazil3 and
+  unitcal_7 ahead, mean 1.0010 / 1.0020 / 1.0009.
+
+PART 2. Instances below 0.99 of m2_a (done)
+- Four: irish-electricity (0.9575 / 0.9352 / 0.8944), physiciansched3-3 (0.9820 / 0.9937 /
+  0.9753), rococoB10-011000 (0.9843 / 0.9563 / 0.9898), rococoC10-001000 (0.9751 / 0.9510 /
+  0.9859). Behind by less: physiciansched6-2, supportcase7, piperout-08 (one row),
+  radiationm40-10-02 (one row, three nonzeros), traininstance2 (one row, three nonzeros).
+- These are the nine of the M1 worth report. None moved: on each of the nine the engine's
+  sizes before and after the milestone are equal, HiGHS's sizes at m1_a and m2_a are equal,
+  and simple probing has no finding.
+- Cause, measured again on this commit: the growth limit of the singleton family
+  (options_t::pivot_growth_limit = 1000). With --pivot-growth-limit 1e300 on the 240 the
+  engine equals or passes m2_a on eight of the nine (irish-electricity 412,803 / 71,555 /
+  43,092 against 414,574 / 71,742 / 43,156) and the mean with every lead counted as zero is
+  1.0000 / 1.0000 / 1.0000. The ninth, traininstance2, is the duplicate row of Stage 1 that
+  the M1 worth report describes; not of this milestone.
+- So no instance is behind m2_a because of simple probing.
+
+PART 3. Named instances and the share of the family (done)
+- HiGHS's own gain from m1_a to m2_a: 1.0103 / 1.0105 / 1.0219 over the 237. The engine's
+  gain from the family (off against on): 1.0103 / 1.0106 / 1.0220.
+- HiGHS changes eight instances between m1_a and m2_a, the engine the same eight, with the
+  same differences in nonzeros, rows and columns on each:
+    highschool1-aigio 1,153,577 / 70,519 / 299,661 to 379,495 / 36,715 / 45,231 (both)
+    neos-1445765      40,180 / 2,124 / 20,590 to 20,583 / 999 / 2,144 (both)
+    brazil3           HiGHS 74,983 / 9,309 / 17,604 to 40,419 / 3,269 / 6,884; engine 74,644 /
+                      9,237 / 17,532 to 40,080 / 3,197 / 6,812 (34,564 / 6,040 / 10,720 both)
+    cryptanalysiskb128n5obj14 and obj16 215,728 / 64,332 / 30,761 to 214,148 / 63,816 /
+                      30,397 (both)
+    academictimetablesmall HiGHS 244,741 / 17,599 / 25,871 to 242,933 / 17,417 / 25,225;
+                      engine 244,587 / 17,522 / 25,794 to 242,779 / 17,340 / 25,148
+                      (1,808 / 182 / 646 both)
+    bab2 1,819,630 / 16,847 / 146,244 to 1,819,242 / 16,803 / 146,156 (both)
+    bab6 1,157,469 / 29,442 / 113,900 to 1,157,029 / 29,402 / 113,820 (both)
+- Where the engine is ahead of m2_a (33 instances in nonzeros, 30 in rows, 28 in columns):
+  the same instances by the same absolute amounts as against m1_a before the milestone, so no
+  lead comes from simple probing; brazil3 by the free singleton columns (R2, R5) and
+  academictimetablesmall by the inequality pivot (R5), as the M1 worth report names them.
+- Findings against HiGHS's counter (m2_a summary.json): engine 277,320 on 8 instances, HiGHS
+  296,239 on 13 of which 5,616 are fixed columns of a probing row that HiGHS counts too.
+  Reconciled by columns: on highschool1-aigio HiGHS counts 257,040 and loses 254,430 columns
+  between m1_a and m2_a (2,610 of its substituted columns leave without the rule as well);
+  the engine counts 247,086 aliases and loses the same 254,430 columns, the other 7,344
+  through the doubleton equations (5,985 more than with the family off) and the row rules
+  (1,359 more) on what the batch leaves. brazil3: HiGHS 13,782 and 10,720 columns; engine
+  10,432 aliases plus 275 doubleton aliases plus 13 by the row rules = 10,720.
+  neos-1445765 18,444 both, academictimetablesmall 646 both, bab2 88 both, bab6 80 both,
+  cryptanalysis 272 against 2,894 less 2,622 fixed = 272. rocI-4-11 (354, all fixed),
+  gfd-schedulen180f7d50m30k18 (14, all fixed), peg-solitaire-a3, piperout-27 and s250r10 (1
+  each): HiGHS's sizes at m1_a and m2_a are equal there, so the rule gains HiGHS nothing.
+
+PART 4. Instances larger than before (done)
+- None. 240 local dumps: 8 smaller, 0 larger in any measure, in default and in primal-only
+  mode. 17 local dumps: 1 smaller (brazil3), 0 larger, in both modes.
