@@ -277,12 +277,15 @@ void take(context_t& c, int32_t row, const binary_t& p)
     st.row_frontier.push(list_bit(row_list::simple_probing), row);
     return;
   }
-  int64_t entries = st.csc.size[p.col];
+  // The entries of a column are moved, or read as those of its root, once in a call, however
+  // many rows of the batch hold the column: they are spent when the column enters the batch.
+  int64_t entries = forest.link[p.col] == -1 ? st.csc.size[p.col] : 0;
   for (size_t k = 0; k < w.edges.size(); ++k) {
     const alias_edge_t& edge = w.edges[k];
-    bool added               = w.batch.add(edge);
+    int32_t col              = edge.col_a == p.col ? edge.col_b : edge.col_a;
+    if (forest.link[col] == -1) { entries += st.csc.size[col]; }
+    bool added = w.batch.add(edge);
     gprs_assert(added);
-    entries += st.csc.size[edge.col_a == p.col ? edge.col_b : edge.col_a];
   }
   c.budget.spend(entries);
   ++w.taken;

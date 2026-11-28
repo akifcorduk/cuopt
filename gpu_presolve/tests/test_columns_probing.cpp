@@ -595,9 +595,9 @@ GPRS_TEST(columns_probing_chain_moves_every_entry_once)
     GPRS_CHECK(c.st.is_live(first_continuous ? 1 : 0));
     // The rows of the chain once for their binaries and once for the binary that is tried, the
     // further rows not at all; the columns of the batch once for the size of their offsets and
-    // once more, as the columns of their rows, for the substitutions.
-    GPRS_CHECK(c.budget.used <= line_visit_work * (links + further) + 2 * 3 * links +
-                                  (3 * links + further) + (5 * links + further));
+    // once more for the substitutions, although every x between the ends lies in two rows.
+    GPRS_CHECK_EQ(c.budget.used,
+                  line_visit_work * (links + further) + 2 * 3 * links + 2 * (3 * links + further));
     GPRS_CHECK(silent(c.structure()));
     std::vector<double> x = c.postsolved({{first_continuous ? 1 : 0, 1.}, {w, 2.}});
     for (int32_t j = 0; j < w; ++j) {
@@ -907,4 +907,48 @@ GPRS_TEST(columns_probing_leaves_a_column_whose_range_is_rounding)
   if (!v.ok) { std::printf("    %s\n", v.message.c_str()); }
   GPRS_CHECK_EQ(result.stats[rule::simple_probing].findings, 0);
   GPRS_CHECK(result.columns.probing_narrow_refused >= 1);
+}
+
+// One binary that is the binary of many rows. Its entries are read as those of a root once in a
+// call, however many rows of the batch hold it, and are spent once. Spent once per row, the work
+// grew with the square of the rows: a call on the budget of the engine stopped after a part of
+// them, and from some thousand rows on the engine ended on max_rounds with most of them left.
+GPRS_TEST(columns_probing_shared_binary_is_spent_once)
+{
+  // Rows 2 p - x - y = 0 over binaries, p being column 0: x = y = p.
+  auto rows_of = [](int32_t groups) {
+    std::vector<row_t> rows;
+    for (int32_t k = 0; k < groups; ++k) {
+      rows.push_back({{{0, 2.}, {1 + 2 * k, -1.}, {2 + 2 * k, -1.}}, 0., 0.});
+    }
+    return rows;
+  };
+  {
+    const int32_t groups = 600;
+    call_t c(std::vector<col_t>(1 + 2 * groups, binary), rows_of(groups));
+    c.budget = make_budget(c.opt.budget[rule::simple_probing], c.st);
+    c.run();
+    GPRS_CHECK(!c.result.stopped);
+    GPRS_CHECK_EQ(c.result.findings, 2 * groups);
+    GPRS_CHECK_EQ(c.st.live_rows, 0);
+    GPRS_CHECK_EQ(c.result.columns.alias_depth, 1);
+    // Per row its visit and two scans; every column once for the size of its offset and once
+    // for the substitutions.
+    GPRS_CHECK_EQ(c.budget.used, (line_visit_work + 2 * 3) * groups + 2 * (3 * groups));
+    GPRS_CHECK(silent(c.structure()));
+  }
+  {
+    const int32_t groups = 5000;
+    model_t m = rule_test::make_model(std::vector<col_t>(1 + 2 * groups, binary), rows_of(groups));
+    m.cost.assign(m.ncols, 1.);
+    m.cost[0] = -3.;
+    options_t options;
+    result_t result = presolve(m, options);
+    GPRS_CHECK_EQ(result.status, status_t::reduced_to_empty);
+    GPRS_CHECK(result.fixed_point);
+    GPRS_CHECK(result.rounds < options.max_rounds);
+    GPRS_CHECK_EQ(result.stats[rule::simple_probing].calls, 1);
+    GPRS_CHECK_EQ(result.stats[rule::simple_probing].findings, 2 * groups);
+    GPRS_CHECK(silent(gprs_check::structure_check(m, result, false)));
+  }
 }

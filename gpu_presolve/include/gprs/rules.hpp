@@ -515,9 +515,10 @@ struct dual_fixing_t {
 // record: with its aliases it is 0 = 0 up to the tolerance of the forcing test.
 // Work: line_visit_work per visited row; the used slots of a row per scan (one for its
 // binaries, one per binary tried, one where the activities are summed again); the used slots
-// of a column whose rows are read for the size of an offset, once per call; and, for a row
-// that enters the batch, the live entries of its columns, which is what the substitutions cost.
-// No limit of the family depends on the history of a row. It reports limited for a row that
+// of a column whose rows are read for the size of an offset, once per call; and the live
+// entries of a column when it enters the batch, once per call however many rows of the batch
+// hold it, which is what the substitutions cost: a column is substituted, or read as a root,
+// once. No limit of the family depends on the history of a row. It reports limited for a row that
 // the size of an offset or the slack of a continuous column alone keeps (above). On in
 // primal-only mode: every feasible point satisfies the aliases.
 struct simple_probing_t {
