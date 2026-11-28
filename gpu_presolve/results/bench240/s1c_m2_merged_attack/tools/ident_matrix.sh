@@ -31,7 +31,7 @@ table=(
   "e1|merged|--off parallel_rows|sp|--off parallel_rows"
   "e2|merged|--off simple_probing|pr|--off simple_probing"
   "e6|merged|--off simple_probing --off parallel_rows|sw|--off simple_probing --off parallel_rows"
-  "e3|merged|--off simple_probing $PB|sw|"
+  "e3|merged|--off simple_probing $PB|sw|--off simple_probing"
   "e5|merged|$PB|sp|"
   "e4a|merged||sp|"
   "e4b|merged||pr|"

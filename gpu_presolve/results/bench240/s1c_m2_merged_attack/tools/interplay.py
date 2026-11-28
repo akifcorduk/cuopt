@@ -15,6 +15,8 @@ activity range, their near misses, one to three other rows) with
         double, so the rows are parallel within tol.zero and not exactly), as an equation with
         the scaled side, as an inequality that the row implies, or with a side that crosses the
         row's by 0.3, 0.6, 0.95, 1.5 or 30 feasibility tolerances in the units of either row;
+  gap:  as par, and the probing equation uses its own allowance first (add_gap: a gap that
+        the forcing test passes within the tolerance); par and both do so on 4 models in 10.
   sing: one or two singleton columns in rows of the model: continuous or integer, with or
         without a cost, with a wide or an infinite range (what the free and the zero-cost
         singleton rules take), on a probing equation with probability 0.6.
@@ -25,7 +27,11 @@ Judged per option set, with the tolerance, as the review judged its perturbed mo
     not above the exact optimum of the model;
   - nothing beyond the tolerance is gained: the reduced optimum is not below that of the model
     with every side and continuous bound moved outward by 2e-6 (and that model is feasible);
-  - the structure check is silent.
+  - the structure check is silent;
+  - strict, as the parallel-row attack judged: the exact optimal point of the reduced model
+    (violation 0 there), postsolved, violates no row or bound of the model by more than
+    1.02e-6. This one is counted apart (class "point off"), because the tolerance of two rules
+    on one row is enough for it and the base engine has such models.
 A failure is classed by the option sets that share it: with the parallel rows off (nopar: the
 merged engine as simple probing alone), with simple probing off (nosp: as the parallel-row
 repair alone), with both off (neither: as d0b01d5e8).
@@ -130,6 +136,38 @@ def add_parallel(rng, m):
         rows.insert(rng.randint(0, len(rows)), [new, slo, shi])
 
 
+def add_gap(rng, m):
+    """The probing equation takes its own allowance: a gap that the forcing test passes within
+    the tolerance, with no exact point at one value of the binary: 0.3, 0.6 or 0.95 of what the
+    forcing test allows. Next to a continuous column a bound of such a column is moved inward
+    (a negative gap, the other gap stays zero); in a row of integer columns the side is moved,
+    in either direction.
+    """
+    cands = SP.candidates(m, FEAS)
+    if not cands:
+        return
+    r, p, aliases = cands[rng.randrange(len(cands))]
+    entries, lo, hi = m["rows"][r]
+    others = [
+        j for j in entries if j != p and m["cols"][j][0] != m["cols"][j][1]
+    ]
+    size = [abs(entries[j]) for j in others]
+    limit = FEAS * min(size) / max(F(1), max(size))
+    d = rng.choice([F(3, 10), F(6, 10), F(95, 100)]) * limit
+    cont = [j for j in others if not m["cols"][j][2]]
+    if cont:
+        j = rng.choice(cont)
+        a = abs(entries[j])
+        if rng.random() < 0.5:
+            m["cols"][j][1] = spx.d(m["cols"][j][1] - d / a)
+        else:
+            m["cols"][j][0] = spx.d(m["cols"][j][0] + d / a)
+    else:
+        b = spx.d(lo + rng.choice([1, -1]) * d / 2)
+        m["rows"][r][1] = b
+        m["rows"][r][2] = b
+
+
 def add_singletons(rng, m):
     cols, rows = m["cols"], m["rows"]
     pr = probing_rows(m)
@@ -167,7 +205,11 @@ def build(seed, family):
         return None
     if family in ("sing", "both"):
         add_singletons(rng, m)
-    if family in ("par", "both"):
+    if family in ("par", "both", "gap") and (
+        family == "gap" or rng.random() < 0.4
+    ):
+        add_gap(rng, m)
+    if family in ("par", "both", "gap"):
         add_parallel(rng, m)
     for c in m["cols"]:
         if not (
@@ -192,6 +234,20 @@ def main():
         bases[seed] = b
         relaxed[seed] = X.solve(spx.relaxed(m, 2 * FEAS))
     results = spx.engine(driver, models)
+    # Second pass: the exact optimal point of every reduced model, postsolved.
+    points = {}
+    for seed, m in models.items():
+        q = []
+        for res in results.get(seed) or []:
+            if res["model"] is None:
+                continue
+            r = X.solve(res["model"])
+            if r[0] == "optimal":
+                q.append((res["set"], r[2]))
+        points[seed] = {"Q": q, "P": []}
+    second = spx.engine(driver, models, points=points)
+    STRICT = F(102, 10**8)
+    off = {}
     tally = {}
     failures = {}
     shown = 0
@@ -261,6 +317,48 @@ def main():
             if why:
                 t["fail"] += 1
                 failed[name] = why
+        strict = {}
+        for res in second.get(seed) or []:
+            for x in res["ps"]:
+                v = spx.violation(m, x)
+                if v > STRICT:
+                    strict[res["set"]] = v
+                    tally[res["set"]]["off"] = (
+                        tally[res["set"]].get("off", 0) + 1
+                    )
+        if strict and not failed:
+            core = set(strict) - MEASURE
+            if "neither" in strict:
+                cls = (
+                    "point off: also with both later rules off (as d0b01d5e8)"
+                )
+            elif "nopar" in strict and "nosp" in strict:
+                cls = "point off: with either later rule off"
+            elif "nopar" in strict:
+                cls = "point off: also with the parallel rows off (simple probing or the base)"
+            elif "nosp" in strict:
+                cls = "point off: also with simple probing off (parallel rows or the base)"
+            elif core:
+                cls = (
+                    "POINT OFF ONLY WITH BOTH LATER RULES ON or with a choice of the switches: "
+                    + ",".join(sorted(core))
+                )
+            else:
+                cls = "point off: only in a measurement mode: " + ",".join(
+                    sorted(strict)
+                )
+            off.setdefault(cls, []).append((seed, float(max(strict.values()))))
+            if cls.startswith("POINT OFF ONLY") and shown < 12:
+                shown += 1
+                print(
+                    "OFF seed %d [%s] %s"
+                    % (
+                        seed,
+                        cls,
+                        {k: float(v) for k, v in sorted(strict.items())},
+                    )
+                )
+                spx.show(m)
         if failed:
             core = set(failed) - MEASURE
             if "neither" in failed:
@@ -295,6 +393,16 @@ def main():
         print(
             "  class: %s: %d models, first seeds %s"
             % (cls, len(failures[cls]), failures[cls][:8])
+        )
+    for cls in sorted(off):
+        print(
+            "  class: %s: %d models, largest %.3g, first seeds %s"
+            % (
+                cls,
+                len(off[cls]),
+                max(v for _, v in off[cls]),
+                [s_ for s_, _ in off[cls][:8]],
+            )
         )
     for name in sorted(tally):
         print("  %-9s %s" % (name, tally[name]))

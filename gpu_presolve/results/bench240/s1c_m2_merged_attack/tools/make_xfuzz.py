@@ -73,8 +73,27 @@ const later_value_t later_values[] = {
      o.forcing_rounding_units = 0.;
      o.side_guard_scale       = 0.001;
    }},
+  // From here on: values that no contract names (negative, not a number), drawn by --bad only.
+  {"alias_scale_limit_negative", true, [](options_t& o) { o.alias_scale_limit = -1.; }},
+  {"alias_scale_limit_nan", true, [](options_t& o) { o.alias_scale_limit = std::nan(""); }},
+  {"probing_balance_negative", true, [](options_t& o) { o.probing_balance = -1.; }},
+  {"probing_balance_nan", true, [](options_t& o) { o.probing_balance = std::nan(""); }},
+  {"probing_slack_negative", true, [](options_t& o) { o.probing_slack = -1.; }},
+  {"probing_slack_nan", true, [](options_t& o) { o.probing_slack = std::nan(""); }},
+  {"parallel_drift_share_negative", true, [](options_t& o) { o.parallel_drift_share = -1.; }},
+  {"parallel_drift_share_nan", true, [](options_t& o) { o.parallel_drift_share = std::nan(""); }},
+  {"parallel_tolerance_share_negative",
+   true,
+   [](options_t& o) { o.parallel_tolerance_share = -1.; }},
+  {"parallel_tolerance_share_nan",
+   true,
+   [](options_t& o) { o.parallel_tolerance_share = std::nan(""); }},
+  {"parallel_side_share_negative", true, [](options_t& o) { o.parallel_side_share = -1.; }},
+  {"parallel_side_share_nan", true, [](options_t& o) { o.parallel_side_share = std::nan(""); }},
 };
 constexpr int32_t later_count = sizeof(later_values) / sizeof(later_values[0]);
+constexpr int32_t bad_count   = 12;
+bool later_bad                = false;
 
 void draw_later(uint64_t seed, options_t& o, std::vector<uint8_t>& later, std::vector<uint8_t>& sw)
 {
@@ -82,11 +101,13 @@ void draw_later(uint64_t seed, options_t& o, std::vector<uint8_t>& later, std::v
   later.assign(later_count, 0);
   sw.assign(switch_count, 0);
   int32_t kind = rng.uniform(0, 9);
+  int32_t from = later_bad ? later_count - bad_count : 0;
+  int32_t to   = later_bad ? later_count : later_count - bad_count;
   if (kind < 7) {
-    later[rng.uniform(0, later_count - 1)] = 1;
+    later[rng.uniform(from, to - 1)] = 1;
     if (kind >= 4) { sw[rng.uniform(0, switch_count - 1)] = 1; }
   } else if (kind < 9) {
-    for (int32_t k = 0; k < later_count; ++k) {
+    for (int32_t k = from; k < to; ++k) {
       later[k] = rng.chance(0.25);
     }
     for (int32_t k = 0; k < switch_count; ++k) {
@@ -115,6 +136,7 @@ once(
 """,
     """    if (!std::strcmp(argv[i], "--switches")) { switches = true; }
     if (!std::strcmp(argv[i], "--later")) { later_flag = true; }
+    if (!std::strcmp(argv[i], "--bad")) { later_flag = later_bad = true; }
 """,
 )
 once(
