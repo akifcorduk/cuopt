@@ -42,7 +42,7 @@ LOCK=(bash /home/scratch.acoerduek_sw/cuopt_dev/.wt/gpu-presolve/gpu_presolve/to
   "$LABEL")
 MODE=${MODE:-31}
 REPS=${REPS:-30}
-CHUNK_SECONDS=${CHUNK_SECONDS:-200}
+CHUNK_SECONDS=${CHUNK_SECONDS:-220}
 HANDOVER_REPS=${HANDOVER_REPS:-5}
 MOCK_REPS=${MOCK_REPS:-200}
 BENCH_ARGS=${BENCH_ARGS:-}
@@ -61,6 +61,24 @@ NINE="neos-4332810-sesia hawaiiv10-130 dlr2"
 
 mkdir -p "$OUT" "$BUILD" "$STEPS"
 say() { echo "$(date -u +%FT%TZ) $*"; }
+
+# A command under the node lock. The helper looks for the lock every 30 s, and works that take
+# it again within that time never let it see the lock free (this driver waited 13 minutes
+# behind two of them). So the driver watches the lock directory itself and calls the helper
+# when it is gone; the helper still takes the lock, by its own rule. A stale lock is left to
+# the helper. After its own command the driver stays away for LOCK_PAUSE seconds (default 45),
+# longer than the helper's 30 s, so that every work that waits gets the lock first.
+LOCK_DIR=$DEPS/results/stage1c/engine_runs/lock
+LOCK_PAUSE=${LOCK_PAUSE:-45}
+locked() {
+  local age
+  while [ -d "$LOCK_DIR" ]; do
+    age=$(($(date +%s) - $(stat -c %Y "$LOCK_DIR/heartbeat" 2> /dev/null || echo 0)))
+    [ "$age" -ge 300 ] && break
+    sleep 2
+  done
+  "${LOCK[@]}" "$@"
+}
 node() { echo "$(hostname), $(nproc) CPUs, load $(cut -d' ' -f1-3 /proc/loadavg)"; }
 
 instances_of() {
@@ -207,8 +225,8 @@ bench_chunk() {
 bench_one() {
   local name=$1
   while [ -n "$(pending_of "$name")" ]; do
-    "${LOCK[@]}" bash "$0" bench_chunk "$name"
-    sleep 20
+    locked bash "$0" bench_chunk "$name"
+    sleep "$LOCK_PAUSE"
   done
 }
 
@@ -223,7 +241,7 @@ command=${1:-}
 set_name=${2:-named}
 case $command in
   build)
-    "${LOCK[@]}" bash "$0" build_locked
+    locked bash "$0" build_locked
     ;;
   build_locked)
     build_all
@@ -239,8 +257,8 @@ case $command in
       dump_one "$name" "$(kind_of "$set_name")"
     done
     # shellcheck disable=SC2086
-    "${LOCK[@]}" bash "$0" go_locked $names
-    sleep 20
+    locked bash "$0" go_locked $names
+    sleep "$LOCK_PAUSE"
     bash "$0" bench "$set_name"
     ;;
   go_locked)
@@ -263,8 +281,8 @@ case $command in
       done
       [ -n "$left" ] || break
       # shellcheck disable=SC2086
-      "${LOCK[@]}" bash "$0" bench_chunk $left
-      sleep 20
+      locked bash "$0" bench_chunk $left
+      sleep "$LOCK_PAUSE"
     done
     say "bench $set_name: end"
     ;;
