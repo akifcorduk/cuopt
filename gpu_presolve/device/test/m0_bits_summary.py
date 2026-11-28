@@ -211,6 +211,18 @@ def others(root, out):
             f"{r['host_fused_instructions']:>2}  "
             f"{r.get('device_ptx', '')}"
         )
+    out["self_test_host"] = lines(root / "self_test_host.jsonl")
+    for r in out["self_test_host"]:
+        print(
+            f"== host self-test, {r['label']:<45} built {r['built']!s:<5} "
+            f"failed mask {r['failed']}"
+        )
+    out["cuopt_flags_compile"] = lines(root / "cuopt_flags.jsonl")
+    for r in out["cuopt_flags_compile"]:
+        print(
+            f"== cuOpt options, {r['label']:<50} compiles "
+            f"{r['compiles']!s:<5} {r['error']}"
+        )
     out["reduce"] = {}
     for path in sorted(root.glob("reduce_run_*.jsonl")):
         rows = lines(path)

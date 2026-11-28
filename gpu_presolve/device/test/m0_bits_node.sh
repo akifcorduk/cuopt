@@ -114,6 +114,10 @@ group() {
     checks)
       step no odr "bash $CHECKS/odr_check.sh $BUILD/odr $OUT/odr.jsonl"
       step no contract "bash $CHECKS/contract_check.sh $BUILD/contract $OUT/contract.jsonl"
+      step no self_test_host \
+        "bash $CHECKS/self_test_host_check.sh $BUILD/self_test_host $OUT/self_test_host.jsonl"
+      step no cuopt_flags \
+        "bash $CHECKS/cuopt_flags_compile.sh $BUILD/cuopt_flags $OUT/cuopt_flags.jsonl"
       [ -f "$OUT/reduce_build.done" ] || return 1
       step no reduce_run_1 "$BUILD/reduce_check > $OUT/reduce_run_1.jsonl"
       step no reduce_run_2 "$BUILD/reduce_check > $OUT/reduce_run_2.jsonl"
