@@ -77,6 +77,15 @@ grep -h "^columns " "$out"/part.*.txt |
             print "results with a record: defined", i, "defined by a dual rule", j,
                   "interval", k, "forcing", l, "| boxes tested", m, "snapshots tested", n,
                   "not tested", o, "results with limited", p}'
+grep -h "^probing " "$out"/part.*.txt |
+  awk '{a += $3; b += $5; c += $7; d += $10; e += $12; f += $14; g += $17; u += $19; h += $21;
+        n += $23; i += $25; j += $28; if ($30 + 0 > k) k = $30 + 0; s += $33}
+       END {print "simple probing: results with an alias", a, "aliases", b, "without a row", c,
+                  "| rows in a batch", d, "deleted", e, "left with a cut edge", f;
+            print "rows left: columns connected", g, "bounds one apart, not 0 and 1:", u,
+                  "scale limit", h, "range of rounding size", n, "size of an offset", i,
+                  "| calls with an alias depth above 1:", j, "largest depth", k + 0,
+                  "| rows left for the slack of a continuous column:", s + 0}'
 # With --switches: per other value of a choice of the singleton-column rules the models that
 # ran with it alone, those of them whose result it changed, and the models that ran with it
 # among several drawn values.
@@ -91,5 +100,13 @@ grep -h "^switches " "$out"/part.*.txt |
               for (k = 1; k <= n; ++k)
                 print "  " order[k] ": alone", a[order[k]], "changed", c[order[k]],
                       "among several", s[order[k]]}}'
-grep -h "^FAIL\|^STRUCTURE-ONLY\|^MISSED\|^SECOND" "$out"/part.*.txt | cut -c1-200 | head -20
+grep -h "^sides " "$out"/part.*.txt |
+  awk '{r += $3; p += $5; f += $7; if ($9 + 0 > w) w = $9 + 0}
+       END {print "side points (profiles scale_pair, scale_chain): results", r, "points", p,
+                  "results with a point that failed", f, "largest violation", w + 0}'
+grep -h "^accepted " "$out"/part.*.txt |
+  awk '{m += $3; i += $5; e += $7; r += $9}
+       END {print "accepted points (profile scale_chain): presolves", m, "reported infeasible", i,
+                  "with an exact point", e, "rejected by the reduced model", r}'
+grep -h "^FAIL\|^STRUCTURE-ONLY\|^MISSED\|^SECOND\|^SIDES\|^ACCEPTED" "$out"/part.*.txt | cut -c1-200 | head -20
 exit $bad

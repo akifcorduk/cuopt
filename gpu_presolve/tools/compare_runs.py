@@ -7,9 +7,10 @@ Usage: compare_runs.py <run a> <run b> [--ignore KEY[,KEY]]
 A run is a directory with a summary.json, or such a file. Two runs are one
 when every instance has, in both, the same status, reduced sizes, hash of
 the reduced model, rounds, rebuilds, fixed-point flag, rounds on explicit
-bounds, dual findings, findings per reduction, column statistics, counts of
-records and of objective nonzeros, and the same calls, work, first work,
-findings, records and removals of the start step and of every rule family.
+bounds, dual findings, findings per reduction, column statistics, the
+statistics of simple probing, counts of records and of objective nonzeros,
+and the same calls, work, first work, findings, records and removals of the
+start step and of every rule family.
 Seconds are not compared. A key that only one side reports (statistics that
 a later engine added, the options of the run) is not compared either and is
 named once. --ignore leaves top-level keys of an instance out.
@@ -35,6 +36,7 @@ KEYS = (
     "dual_findings",
     "sub_rules",
     "columns",
+    "probing",
     "col_from_rows",
     "objective_nnz",
     "column_counts",

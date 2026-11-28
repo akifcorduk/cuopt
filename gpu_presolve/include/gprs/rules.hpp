@@ -187,6 +187,31 @@ struct column_stats_t {
   // Largest depth of a tree in the alias forest of one call of simple probing: the aliases
   // composed between a substituted column and its root.
   int32_t alias_depth = 0;
+  // Simple probing (g). Rows whose aliases entered a batch; of them, those that the batch
+  // deleted, and those that stayed in the model with a cut edge.
+  int64_t probing_rows         = 0;
+  int64_t probing_rows_deleted = 0;
+  int64_t probing_rows_cut     = 0;
+  // Visits of a row that passed every test and was left for the next call, because edges of
+  // the batch connected two of its columns already.
+  int64_t probing_connected = 0;
+  // Visits of a row whose other entries are forcing at both values of a binary and that was
+  // left: for an integer column with bounds one apart that are not 0 and 1; else for
+  // opt.alias_scale_limit; else for a continuous column whose range is rounding; else for the
+  // size of an offset; else for what a continuous column may sit off its bound by, times its
+  // largest coefficient (the call reports limited for the last two).
+  int64_t probing_unit_refused   = 0;
+  int64_t probing_scale_refused  = 0;
+  int64_t probing_narrow_refused = 0;
+  int64_t probing_size_refused   = 0;
+  int64_t probing_slack_refused  = 0;
+  // Calls whose alias depth is above 1.
+  int64_t probing_deep_batches = 0;
+  // Changes of entries (state_t::coefficient_changes) by the substitutions: one for an entry
+  // that moves to the root, two where the root has an entry in the row already.
+  int64_t probing_entry_changes = 0;
+  // Largest |scale| of an alias that was applied.
+  double probing_max_scale = 0.;
   // Refusals of a singleton column by the test "the pivot row implies its bounds" after the
   // switch to explicit bounds (bound_propagation_t::make_explicit), one per visit of its row in
   // which the test fails: what reading explicit bounds only still costs the free singleton
@@ -215,11 +240,15 @@ struct rule_result_t {
   bool stopped = false;
   // The call left undone a reduction that no list holds, or cannot tell: bound propagation,
   // when a bound of a continuous column has had its steps (see (b)); the parallel rows, when
-  // they leave a pair alone only because the presolve has changed one of its rows, or end the
-  // comparisons of a row on opt.parallel_bucket_limit with rows of its bucket left (see (e));
+  // they leave a pair alone only because the presolve has changed one of its rows, end the
+  // comparisons of a row on opt.parallel_bucket_limit with rows of its bucket left, or leave a
+  // merge or a subtraction to the bounds of the columns, a merge to a fixed term of the kept
+  // row, or a merge or a subtraction to what earlier ones took of the tolerance of a row (see
+  // (e));
   // the singleton columns, when only the growth factor of earlier substitutions keeps a free
   // singleton column in the model or opt.saved_row_factor the zero-cost singleton columns of a
-  // row (see (h)).
+  // row (see (h)); simple probing, when only the size of an offset or the slack of a continuous
+  // column keeps a row (see (g)).
   // The state is then no fixed point of the rules, although every list can be empty.
   bool limited = false;
 };
@@ -262,7 +291,8 @@ struct rule_result_t {
 // is deleted. Forcing row: an activity meets its side within feasibility / dynamism of the row;
 // every free column is fixed at the bound that gives that activity and the row is deleted.
 // With a free continuous column the row is forcing only when the activity can move towards the
-// side by no more than its rounding (its error bound plus a few rounding units of its terms):
+// side by no more than rounding (its error bound plus a few rounding units of the smallest
+// term of a free continuous column, src/forcing.hpp):
 // the points of the row lie up to that distance, divided by the coefficient, off the bound of
 // such a column, fixing it moves them onto the bound, and another row that holds the column
 // with a larger coefficient would be violated by more. An activity beyond the side, within
@@ -353,7 +383,8 @@ struct row_tightening_t {
 };
 
 // (d) Rows of row_list::doubleton that are equations with two free entries. The call collects
-// them as the edges of one batch (alias_forest_t::add_edge) and tests the budget between two
+// them as the edges of one batch (alias_batch_t, src/alias_apply.hpp, the code that simple
+// probing (g) shares) and tests the budget between two
 // edges, spending for an edge the live entries of its two columns; rows it does not collect go
 // back on the list. A collected batch is applied in full, since a deleted edge row without its
 // substitution is a wrong model: freeze() picks the tree edges and returns the maps grouped by
@@ -400,14 +431,76 @@ struct doubleton_t {
 // entries): only a presolve of the reduced model compares them. The call reports limited
 // (rule_result_t::limited). While no call has, every two rows of a bucket have been compared
 // since the last change of either.
-// Two parallel rows without a singleton column: the one with the smaller index is kept: the
-// other row's sides, less its fixed terms, divided by the ratio, plus the fixed terms of the
-// kept row, are intersected with the kept row's sides (set_row_lower / set_row_upper;
-// infeasible when they cross by more than the feasibility tolerance, a smaller crossing sets
-// the new side to the opposite one), and the other row is deleted and recorded.
-// A pair whose kept row has fixed terms f with |f| * tol.side_error > tol.feasibility is left
-// alone and counts as not parallel towards the limit: a side of that row is stored with f in it,
-// as one double, and would lose more than the tolerance (a column fixed at a huge bound).
+// Two parallel rows without a singleton column: the row with the larger coefficients is kept,
+// read from the coefficients of the smallest core column, and of two rows with coefficients of
+// one size the one with the smaller index (opt.parallel_keep_larger; off, the smaller index
+// whatever the sizes). The other row is then the kept one times a ratio r with |r| <= 1, so
+// that what a later rule or the postsolve rounds in the kept row, within the limits that the
+// rules set on the sizes in that row, reaches the other row no larger. With the smaller row
+// kept it arrives times 1 / |r|: a side that is rounded by 6e-9 next to a term of 9e7 leaves a
+// row that is 2^18 times as large off by 1.6e-3.
+// The other row's sides, less its fixed terms, times the quotient of the two coefficients,
+// plus the fixed terms of the kept row, are intersected with the kept row's sides
+// (set_row_lower / set_row_upper), and the other row is deleted and recorded with r. The
+// image of a side is exact wherever it is a double, and the side itself for two rows with
+// coefficients of one size.
+// Sides that cross leave the removed row off by the crossing times |r|, in its own units, when
+// the kept row holds at its side. Within opt.parallel_tolerance_share of the feasibility
+// tolerance the new side is set to the opposite side of the kept row; the rest of the
+// tolerance is left to the rounding that the sides hold from before or get later, which the
+// rule does not see (a fixed term that left a row takes half a rounding unit of its size from
+// the side). The rows are infeasible when the crossing times |r| is above the tolerance plus
+// that rest, whatever the two sides are off the sides they stand for (below).
+// A kept row stands for the rows that went into it, and work_t keeps for it what they can be
+// off by, in their own units, when it holds: the crossings that were closed for them, the
+// rounding of their images and their differences from an exact multiple. When the kept row is
+// removed in turn, into a larger row or one of its size with a smaller index, those rows are
+// off by that much plus what the new merge leaves the removed row off by, since none of them
+// is larger than it; the sum goes to the new kept row.
+// Two rows of unequal size, |r| < 1 - tol.zero, are merged only where the kept row stays as it is:
+// the images of the removed row's sides lie at or outside its sides, or the kept row is an equation
+// that the removed row meets within its own tolerance. A side that the kept row took from the
+// removed row, or its own side onto which it was closed for that row, would be held to the
+// tolerance of the kept row from then on, which is |r| times that of the removed row: a third row
+// of the kept row's size that crosses such a side within the tolerance of the removed row would be
+// reported infeasible in one order of the rows and merged in another. With
+// opt.parallel_unequal_sides the kept row takes such sides and is closed (for measurements). The
+// pair is left alone, and counts as not parallel towards the limit,
+// - when the kept row has fixed terms f with |f| * tol.side_error > tol.feasibility: a side of
+//   that row is stored with f in it, as one double, and would lose more than the tolerance (a
+//   column fixed at a huge bound);
+// - when the image of a finite side is not finite, or the side less the fixed terms is below
+//   2^-960 and not zero;
+// - when the image of a side s, less the fixed terms, is rounded and
+//   |s| * tol.side_error > tol.feasibility: the kept row would hold that side with an error
+//   that the removed row does not tolerate;
+// - when the two rows are parallel within tol.zero and not exactly, and the removed row
+//   differs from r times the kept row by more than opt.parallel_drift_share of the
+//   feasibility tolerance over the explicit bounds of the core columns: the sum of
+//   |b - a * r| * max(|lower|, |upper|) over the core coefficients a of the kept and b of the
+//   removed row, with the differences read without rounding (infinite when one belongs to a
+//   column without a finite bound; zero for rows that are multiples of each other as stored);
+// - when two sides cross and the crossing times |r|, with that difference and the rounding of
+//   the image added and taken off, lies neither within the share of the tolerance nor beyond
+//   the tolerance and the rest;
+// - when the two rows are of unequal size and the kept row would not stay as it is
+//   (opt.parallel_unequal_sides off);
+// - when the rows that went into the removed row are off by something already and, with what
+//   the merge leaves the removed row off by on top, would be off by more than
+//   opt.parallel_tolerance_share of the feasibility tolerance: a row that was closed onto a
+//   kept row by 0.8 of the tolerance is off by 1.6 of it when that row is closed onto a third
+//   by as much;
+// - when a side that the kept row takes would be off the side it stands for by more than
+//   opt.parallel_side_share of the feasibility tolerance in the units of the kept row: the
+//   rounding of the image, the difference from an exact multiple, and what the side was off
+//   by in the removed row.
+// The fourth and the fifth read the bounds of the columns, and the third reads the fixed terms
+// of the kept row when theirs is the only rounding; both can change without an event of the two
+// rows (a fixed term can leave its row plainly, state_t::absorb_fixed_terms). The sixth reads
+// the fixed terms of both rows unless the kept row lacks the side it would take. The last two
+// read what earlier merges did, which a presolve of the reduced model does not know, or the
+// bounds and the fixed terms. The call then reports limited (rule_result_t::limited), and the
+// presolve does not end at a fixed point.
 // Two parallel rows with a singleton column in one of them at least: an equation of the pair is
 // subtracted from the other row, the target. The equation qualifies when it has no singleton
 // column, or one while the target has at most one; of two equations that qualify, the one with
@@ -443,9 +536,18 @@ struct doubleton_t {
 // read); when g_E > 1 and the presolve has changed the equation, or g_T > 1 and it has changed
 // the target (row_version != 0): such a row holds the rounding of those changes, which keeps
 // the tolerance in that row only (a side that was scaled next to a fixed term of 1e7 is off by
-// 1e-9), and no limit on a size bounds it; or when max |a| / min |a| over the free entries of
-// the target would end above 1e6 and above its value before. That last test and the step read
-// the target once more and spend its used slots.
+// 1e-9), and no limit on a size bounds it; when the two cores are parallel within tol.zero and
+// not exactly and the target differs from f times the equation by more than
+// opt.parallel_drift_share of the feasibility tolerance over the explicit bounds of the core
+// columns, measured as for a merge (above), which the call reports as limited, since a bound
+// can move without an event of the two rows; when that difference, which the target as it was
+// and the rows that went into it are then off by, comes on top of what they are off by already
+// and the sum is above opt.parallel_tolerance_share of the feasibility tolerance (limited as
+// well: after the step those rows are held by the new target and the equation together, so
+// the equation takes over what they are off by, and the new target, which keeps no core, is
+// given no further share of the tolerance); or when max |a| / min |a| over the free entries
+// of the target would end above 1e6 and above its value before. That last test and the step
+// read the target once more and spend its used slots.
 // Every test but the one on row_version reads the two rows as they are, so the pair is tested
 // again when it can end otherwise: a change of an entry, of a side or of the core lists the
 // row, and with g_E and g_T at most 1000 the terms of fixed columns that leave a row without
@@ -503,16 +605,100 @@ struct dual_fixing_t {
 // A family takes its lists when it is called and, when it stops on its budget, returns the part
 // it has not served. A reduction that it leaves undone for a reason that is no function of the
 // state reports limited.
-// A family whose reductions are not built takes its lists and reports nothing: (g), (i) and
-// (j). The singleton columns (h) are built, and do the same when none of their reductions is
-// active (sub_rule_active).
+// A family whose reductions are not built takes its lists and reports nothing: (i) and (j).
+// Simple probing (g) and the singleton columns (h) are built; the singleton columns do the same
+// when none of their reductions is active (sub_rule_active).
 
-// Largest range upper - lower of a column that simple probing or the lock alias replaces by a
-// binary: it is the scale of the alias, which multiplies every coefficient of the column into
-// the rows of the binary.
-constexpr double alias_scale_limit = 1e6;
-
-// (g) Rows of row_list::simple_probing, which holds every row at construction.
+// (g) Rows of row_list::simple_probing, which holds every row at construction and gets every
+// event of a row but sparse and singleton. Simple probing on an equation: a binary whose term
+// is half of the range of the row decides every other column of it.
+// The call takes the list and visits its live rows in list order, testing the budget between
+// two of them; rows it does not visit go back on the list. A visit ends at the first of these
+// that fails:
+// - The row is an equation with three or more free entries (two are a doubleton equation, (d))
+//   and a readable right-hand side b (src/implied.hpp), and neither activity has an infinite
+//   term, so that every free column has two finite bounds. The activities are summed from
+//   scratch where their error bound could decide (refresh_activity).
+// - Balance, in O(1): with m and M the minimum and the maximum activity,
+//   |(M - b) - (b - m)| less the two error bounds is at most opt.probing_balance *
+//   tol.feasibility.
+// - One scan of the row lists its binaries: free integer columns with upper - lower == 1 whose
+//   term takes two values, |a| apart, with (b - m) - |a| and (M - b) - |a| within the
+//   feasibility tolerance (forcing_possible, src/forcing.hpp). They are tried in increasing
+//   column index, each with one scan of the row: with the term of the binary at its larger
+//   value the other free entries must be at their minimum activity, and with it at its smaller
+//   value at their maximum activity, each of the two being forcing as a row of (a) is
+//   (forcing(), the function of the forcing row, on the entries other than the binary: the gap
+//   within tol.feasibility * min|a| / max(1, max|a|), and with a continuous column among them
+//   positive only by rounding). The gaps are differences of the compensated sums.
+// - Every other free column j then has one value for each value of the binary p. The first
+//   binary that passes these limits is taken:
+//   The binary, and every other integer column of the row with bounds one apart, has the bounds
+//   0 and 1. Then x[j] = start + scale * x[p], where scale is upper - lower of j and start its
+//   lower bound when the two coefficients have opposite signs, and scale is lower - upper and
+//   start its upper bound when they have the same sign: no arithmetic but one difference of
+//   bounds. Only integer columns with bounds one apart can be the root of a tree of the batch
+//   or lie between a column and its root; with the bounds 0 and 1 for all of them, the alias of
+//   any column to its root has one of the two bounds of the column as its offset, 0 or 1 for
+//   such a column, and the range of the column or 1 as the size of its scale, whichever root
+//   the batch picks. (With bounds 7 and 8 on a root the offsets are multiples of 7, rounded
+//   differences that the scale of a column multiplies.)
+//   upper - lower <= opt.alias_scale_limit for every other column: the scale multiplies every
+//   coefficient of the column into the rows of its root.
+//   The range of every other continuous column is far above rounding. The forcing test lets
+//   such a column sit off its bound by the rounding of the row (the positive part of a gap),
+//   and its bounds are themselves rounded, by up to bound_rounding (src/implied.hpp) each.
+//   Fixed at the bound, as by a forcing row, the column is right to that rounding; as an alias
+//   the difference of the two bounds becomes a scale, and a range of rounding size becomes
+//   coefficients of rounding size in the other rows of the column, which then decide the binary
+//   by a quotient of two roundings (x in [2/3, 2/3 + 7e-16] next to a row that gives x = 2/3).
+//   So: bound_rounding(lower) + bound_rounding(upper) <= tol.zero * (upper - lower), and the
+//   larger positive part of the two gaps, with its error bound, is at most tol.zero times the
+//   smallest |a| * (upper - lower) among those columns.
+//   The size of the offset fits the rows of the column, for the binary and every other column:
+//   max(|lower|, |upper|) * r * tol.side_error <= tol.feasibility, r being the largest
+//   coefficient of the column, and every finite side of a row of the column is readable. The
+//   offset enters the side of each of those rows, times the coefficient there, and a side
+//   beyond that size loses more than the tolerance of what it held. This test reads rows that
+//   change without an event of the visited row: a row that is left for it makes the call report
+//   limited. A column is scanned for it once per call.
+//   No other row of a continuous column j moves by more than rounding when the alias puts the
+//   column on its bound. The forcing test lets the column sit off the bound by slack / |a_j|,
+//   slack being the positive part of a gap with the error bound of its activity; it allows a
+//   slack of rounding size in units of the smallest term of a continuous column, and of the
+//   error bound, which a term of 1e19 of a fixed column raises to 1e-12. A row that holds j
+//   with the coefficient c moves by |c| * slack / |a_j| when the alias is applied: 2.5e-5 for a
+//   slack of 5e-13, a_j = 1 and c = 5e7, which cuts off every point that the model has at that
+//   value of the binary. So, for each of
+//   the two gaps and with r the largest coefficient of j and v its bound at that activity:
+//   slack * r <= |a_j| * (forcing_rounding_units * rounding_unit * |v| * r + opt.probing_slack
+//   * tol.zero * tol.feasibility), the rounding of the term of j in the other row plus an
+//   absolute part. It reads r as the size of an offset does, with the same consequence: a row
+//   that is left for it makes the call report limited.
+// The aliases of a row that passes are edges x[j] - scale * x[p] = offset of the batch of the
+// call (alias_batch_t, src/alias_apply.hpp, the code of the doubleton equations), unless edges
+// of the batch connect two of its free columns already: such a row goes back on the list for
+// the next call. Every test of a visit reads the state as the call found it, since the batch is
+// applied after the last visit; an alias holds at every point that satisfies its row and the
+// bounds, so the aliases of a batch hold together, composed and oriented either way.
+// The batch is applied in full (apply_aliases): freeze() picks the roots and cuts an edge that
+// is not admissible with the child it would have (an integer column under a continuous one, or
+// under an integer one with a ratio that is no integer: only the binary as the child of
+// another column of its row); a row is deleted when every one of its edges has become a map;
+// every mapped column is substituted once, into its root, with its bounds transferred there,
+// and recorded as an alias of origin probing that names its row when the batch deleted it and
+// no row otherwise. A row with a cut edge stays, with the columns that were substituted, as an
+// equation in its binary and the column of the cut edge or their roots, and is on the lists
+// again by the change of its entries. Every map is a finding. The deleted equation leaves no
+// record: with its aliases it is 0 = 0 up to the tolerance of the forcing test.
+// Work: line_visit_work per visited row; the used slots of a row per scan (one for its
+// binaries, one per binary tried, one where the activities are summed again); the used slots
+// of a column whose rows are read for the size of an offset, once per call; and the live
+// entries of a column when it enters the batch, once per call however many rows of the batch
+// hold it, which is what the substitutions cost: a column is substituted, or read as a root,
+// once. No limit of the family depends on the history of a row. It reports limited for a row that
+// the size of an offset or the slack of a continuous column alone keeps (above). On in
+// primal-only mode: every feasible point satisfies the aliases.
 struct simple_probing_t {
   struct work_t;
   simple_probing_t();

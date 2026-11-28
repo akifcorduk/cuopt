@@ -17,7 +17,10 @@
 // (options_t::near_parallel_rows off).
 // --pivot-growth-limit, --saved-row-factor: the two limits of the singleton-column rules
 // (options_t). --integral-drift-share: tolerances_t::integral_drift_share.
-// The choices of the singleton-column rules have the flags of option_flags.hpp. The report
+// The choices of the singleton-column rules, the three settings of simple probing
+// (--alias-scale-limit, --probing-balance, --probing-slack) and the five limits of the parallel
+// rows (--parallel-keep-smaller-index, --parallel-drift-share, --parallel-tolerance-share,
+// --parallel-side-share, --parallel-unequal-sides) have the flags of option_flags.hpp. The report
 // holds the options of the run ("options") and the counters of the singleton-column rules
 // ("column_counts", column_count:: in rules.hpp).
 // --left: what the singleton-column rules leave. The reduced model is presolved once more with
@@ -139,6 +142,32 @@ void write_report(FILE* out,
                (long long)result.columns.saved_row_refused,
                result.columns.alias_depth,
                (long long)result.columns.free_singleton_rejected_explicit);
+  int64_t probing_aliases = 0, probing_aliases_with_row = 0;
+  for (const gprs::alias_record_t& r : result.postsolve.aliases) {
+    if (r.origin != gprs::alias_origin_t::probing) { continue; }
+    ++probing_aliases;
+    probing_aliases_with_row += r.row >= 0;
+  }
+  std::fprintf(out,
+               "  \"probing\": {\"rows\": %lld, \"rows_deleted\": %lld, \"rows_cut\": %lld, "
+               "\"connected\": %lld, \"unit_refused\": %lld, \"scale_refused\": %lld, "
+               "\"narrow_refused\": %lld, \"size_refused\": %lld, \"slack_refused\": %lld, "
+               "\"deep_batches\": %lld, \"entry_changes\": %lld, \"max_scale\": %.17g, "
+               "\"aliases\": %lld, \"aliases_with_row\": %lld},\n",
+               (long long)result.columns.probing_rows,
+               (long long)result.columns.probing_rows_deleted,
+               (long long)result.columns.probing_rows_cut,
+               (long long)result.columns.probing_connected,
+               (long long)result.columns.probing_unit_refused,
+               (long long)result.columns.probing_scale_refused,
+               (long long)result.columns.probing_narrow_refused,
+               (long long)result.columns.probing_size_refused,
+               (long long)result.columns.probing_slack_refused,
+               (long long)result.columns.probing_deep_batches,
+               (long long)result.columns.probing_entry_changes,
+               result.columns.probing_max_scale,
+               (long long)probing_aliases,
+               (long long)probing_aliases_with_row);
   std::fprintf(out, "  \"options\": ");
   gprs_tools::write_options(out, options);
   std::fprintf(out, ",\n  \"column_counts\": ");

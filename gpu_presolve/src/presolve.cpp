@@ -281,6 +281,20 @@ struct engine_t {
     for (int32_t k = 0; k < column_count::count; ++k) {
       columns.counts[k] += r.columns.counts[k];
     }
+    columns.probing_rows += r.columns.probing_rows;
+    columns.probing_rows_deleted += r.columns.probing_rows_deleted;
+    columns.probing_rows_cut += r.columns.probing_rows_cut;
+    columns.probing_connected += r.columns.probing_connected;
+    columns.probing_unit_refused += r.columns.probing_unit_refused;
+    columns.probing_scale_refused += r.columns.probing_scale_refused;
+    columns.probing_narrow_refused += r.columns.probing_narrow_refused;
+    columns.probing_size_refused += r.columns.probing_size_refused;
+    columns.probing_slack_refused += r.columns.probing_slack_refused;
+    columns.probing_deep_batches += r.columns.probing_deep_batches;
+    columns.probing_entry_changes += r.columns.probing_entry_changes;
+    if (r.columns.probing_max_scale > columns.probing_max_scale) {
+      columns.probing_max_scale = r.columns.probing_max_scale;
+    }
     if (r.outcome != rule_outcome_t::ok) {
       outcome = r.outcome;
       return false;

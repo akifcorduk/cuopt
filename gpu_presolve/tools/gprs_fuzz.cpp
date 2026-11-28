@@ -5,8 +5,8 @@
  */
 /* clang-format on */
 
-// gprs_fuzz <first seed> <seeds per profile> [--singletons] [--columns] [--profile <name>]
-//           [--switches] [--pin <value>]
+// gprs_fuzz <first seed> <seeds per profile> [--singletons] [--columns] [--probing]
+//           [--probing-wide] [--profile <name>] [--switches] [--pin <value>]
 // Long random runs of the engine, for every rule change (tools/run_campaign.sh splits one run
 // over processes). For each seed and each generator profile: one generated model, the presolve
 // with options chosen by the seed, and three verdicts.
@@ -29,6 +29,14 @@
 //   record of each kind (defined, defined with the dual flag, interval, forcing), the box ends
 //   and snapshots that the structure check tested, and the results that the family left as
 //   limited.
+//   The line "probing" counts what simple probing reached: the results with an alias of origin
+//   probing, those aliases, and those of them that name no row; the rows that entered a batch,
+//   those that a batch deleted and those that stayed with a cut edge; the visits of a row that
+//   was left because two of its columns were connected, for a column with bounds one apart
+//   that are not 0 and 1, for the limit on the scale, for a continuous column whose range is
+//   rounding, or for the size of an offset; the calls with an alias depth above 1, and the
+//   largest depth; last, the visits of a row that was left for the slack of a continuous
+//   column.
 // With the engine as it is, all three must be silent. A structure failure that the oracle does
 // not share is a false alarm of the structure check (or a relaxation without effect on the
 // optimum); an oracle failure that the structure check does not share is, on a result with a
@@ -40,7 +48,11 @@
 // --singletons adds columns with one entry to the generated model (rows parallel up to singleton
 // columns). --columns makes the generator draw what the singleton-column rules act on: up to
 // two singleton columns per row, most of them line columns and half of them without a cost,
-// and forcing columns (oracle.hpp). GPRS_FUZZ_SHOW=<n> prints the first n models of each kind
+// and forcing columns (oracle.hpp). --probing makes it draw up to three probing rows per model,
+// equations in which a binary carries half of the activity range, and their near misses.
+// --probing-wide does the same with generator_options_t::probing_wide: coefficients and sides
+// of 1e7 among the small integers, a set of cases that is not part of a campaign (oracle.hpp).
+// GPRS_FUZZ_SHOW=<n> prints the first n models of each kind
 // of disagreement. GPRS_FUZZ_OFF=<rule family> switches that family off for every seed, on top
 // of the options of the seed: with a family off the run can be compared, line by line, with
 // that of an engine that does not have it.
@@ -55,8 +67,36 @@
 // next to other drawn values.
 // --pin <value> gives every seed that one other value (a name of the line "switches") and
 // draws nothing: the run of one value on every model, compared with the defaults as above.
-// The profiles are those of tests/test_e2e_presolve.cpp and four more.
-// Exit code 1 when the oracle, the second presolve or the structure check failed on any model.
+// The profiles are those of tests/test_e2e_presolve.cpp and seven more. Three of them are for
+// parallel rows of very different scale. parallel_scale: generated models whose multiples of a
+// row carry one more row factor up to 2^20 (oracle.hpp, p_parallel_scale); the three verdicts
+// judge them. scale_pair: the models of scale_pair_case, where a column leaves a row that took
+// the sides of such a multiple; they lie outside the class of the oracle, the profile options
+// do not change them, and they have a verdict of their own:
+//   sides      A point that satisfies the reduced model with violation 0, with one of its rows
+//              at a side, postsolves to a point that the model accepts (side_points). The line
+//              "sides" counts the results tested, the points, the results with a point that
+//              failed and the largest violation.
+// scale_chain: the models of scale_chain_case, parallel rows whose sides cross by parts of the
+// feasibility tolerance; outside the class of the oracle as well. They are judged on presolves
+// with the parallel rows alone, since every other rule that takes a side of such a row as
+// exact (a doubleton substitution, a bound) may report them infeasible, which most of them are
+// in exact arithmetic: one with default options and, for the kinds that the limits of that
+// mode are made for, one with options_t::parallel_unequal_sides. The verdicts are sides,
+// second (on every such result that is a fixed point) and, where the generator knows a point
+// that the model accepts, with the larger rows exact,
+//   accepted   A model with a point that satisfies every row within the feasibility tolerance
+//              is not reported infeasible by the parallel rows, and a point that satisfies
+//              every row exactly is, crushed, a point of the reduced model within the
+//              tolerance. The line "accepted" counts the presolves of models with such a
+//              point, those that reported infeasible, those of models with an exact point
+//              and those whose reduced model rejects it.
+// scale_pair_case and scale_chain_case are in tools/scale_cases.hpp, which tools/gprs_ident.cpp
+// shares.
+// Exit code 1 when the oracle, the second presolve, the structure check, the side points or
+// the accepted points failed on any model.
+
+#include "scale_cases.hpp"
 
 #include "../check/structure_check.hpp"
 #include "../tests/oracle.hpp"
@@ -70,6 +110,11 @@
 #include <vector>
 
 using namespace gprs;
+using gprs_tools::scale_chain_case;
+using gprs_tools::scale_chain_profile;
+using gprs_tools::scale_pair_case;
+using gprs_tools::scale_pair_profile;
+using gprs_tools::taken_t;
 using oracle::case_t;
 using oracle::generator_options_t;
 using oracle::verdict_t;
@@ -184,7 +229,84 @@ std::vector<profile_t> profiles()
   o.p_zero_cost          = 0.6;
   o.max_rows             = 6;
   list.push_back({"huge_equations", o});
+
+  // Parallel rows of very different scale: a multiple of an earlier row, or that row, with one
+  // more row factor up to 2^20, equations and ranged rows among them.
+  o                  = generator_options_t();
+  o.p_parallel_row   = 0.5;
+  o.p_parallel_scale = 0.8;
+  o.p_scaled         = 0.;
+  o.p_equation       = 0.3;
+  o.p_ranged_row     = 0.3;
+  o.max_rows         = 7;
+  list.push_back({"parallel_scale", o});
+
+  // The models of scale_pair_case, which no options of the generator make.
+  list.push_back({scale_pair_profile, generator_options_t()});
+  // The models of scale_chain_case.
+  list.push_back({scale_chain_profile, generator_options_t()});
   return list;
+}
+
+// What the verdict sides found on one result.
+struct sides_t {
+  int64_t points = 0;
+  int64_t failed = 0;
+  double worst   = 0.;
+};
+
+// The verdict of the profile scale_pair on a result with a reduced model: a point that
+// satisfies the reduced model with violation 0 postsolves to a point that the model accepts
+// (check_point, tol). Tested at the points with one row of the reduced model at one of its
+// sides: for every row, finite side and continuous column of the row, with the other columns
+// at their lower bounds and then at their upper bounds (0 for an infinite one), the column
+// takes what the side leaves it, moved by single doubles until the reduced point violates
+// nothing. `worst` is the largest violation of a row or a bound among the points that failed.
+sides_t side_points(const model_t& model, const result_t& result, const tolerances_t& tol)
+{
+  const model_t& q = result.reduced;
+  sides_t report;
+  std::vector<double> x(q.ncols), back;
+  auto clean = [&]() {
+    point_check_t c = check_point(q, x);
+    return c.row_violation == 0. && c.bound_violation == 0. && c.integrality_violation == 0.;
+  };
+  for (bool at_upper : {false, true}) {
+    for (int32_t i = 0; i < q.nrows; ++i) {
+      for (double side : {q.row_lower[i], q.row_upper[i]}) {
+        if (!std::isfinite(side)) { continue; }
+        for (int64_t e = q.row_start[i]; e < q.row_start[i + 1]; ++e) {
+          int32_t col = q.col_index[e];
+          if (q.col_type[col] != 0) { continue; }
+          for (int32_t j = 0; j < q.ncols; ++j) {
+            double bound = at_upper ? q.col_upper[j] : q.col_lower[j];
+            x[j]         = std::isfinite(bound) ? bound : 0.;
+          }
+          dd_t rest;
+          for (int64_t k = q.row_start[i]; k < q.row_start[i + 1]; ++k) {
+            if (k != e) { dd_add_product(rest, q.value[k], x[q.col_index[k]]); }
+          }
+          double value = dd_residual(side, rest) / q.value[e];
+          bool found   = false;
+          for (double towards : {inf, -inf}) {
+            x[col] = value;
+            for (int32_t step = 0; step < 4 && !(found = clean()); ++step) {
+              x[col] = std::nextafter(x[col], towards);
+            }
+            if (found) { break; }
+          }
+          if (!found) { continue; }
+          ++report.points;
+          result.postsolve.postsolve(x, back);
+          point_check_t c = check_point(model, back);
+          if (point_feasible(c, tol)) { continue; }
+          ++report.failed;
+          report.worst = std::fmax(report.worst, std::fmax(c.row_violation, c.bound_violation));
+        }
+      }
+    }
+  }
+  return report;
 }
 
 // Up to three new columns with one entry each, at the end of rows that have entries. A row that
@@ -259,11 +381,24 @@ generator_options_t with_columns(generator_options_t o)
   return o;
 }
 
+// --probing: the knob of the generator that draws probing rows.
+generator_options_t with_probing(generator_options_t o, bool wide)
+{
+  o.p_probing_row    = 0.7;
+  o.max_probing_rows = 3;
+  o.probing_wide     = wide;
+  return o;
+}
+
 // The options of a seed: three seeds in ten keep the defaults; one each has primal-only mode;
 // one family or one reduction of the column rules switched off; a random subset of the families
 // and of those reductions (each on with probability 3/4), a random mode and a random setting of
 // merge_integers; a rebuild after every phase; no rebuild; tiny budgets; few rounds and passes,
 // half of them with the two limits of the singleton-column rules at their tightest.
+// Whatever the variant is, three seeds in eight change a setting of simple probing: the limit
+// on the scale of an alias at 2, so that rows are left for it; the same at 1e8, so that a column
+// with the smallest huge bound passes it and the size of its offset decides; the balance test
+// with two tolerances.
 options_t variant(uint64_t seed)
 {
   options_t o;
@@ -315,6 +450,10 @@ options_t variant(uint64_t seed)
       break;
     default: break;
   }
+  uint64_t probing = (seed * 0xd6e8feb86659fd93ull) >> 61;
+  if (probing == 0) { o.alias_scale_limit = 2.; }
+  if (probing == 1) { o.alias_scale_limit = 1e8; }
+  if (probing == 2) { o.probing_balance = 2.; }
   return o;
 }
 
@@ -430,19 +569,24 @@ int main(int argc, char** argv)
   if (argc < 3) {
     std::fprintf(stderr,
                  "usage: gprs_fuzz <first seed> <seeds per profile> [--singletons] [--columns] "
-                 "[--profile <name>] [--switches] [--pin <value>]\n");
+                 "[--probing] [--probing-wide] [--profile <name>] [--switches] "
+                 "[--pin <value>]\n");
     return 2;
   }
   uint64_t first   = std::strtoull(argv[1], nullptr, 10);
   uint64_t count   = std::strtoull(argv[2], nullptr, 10);
   bool singletons  = false;
   bool columns     = false;
+  bool probing     = false;
+  bool wide        = false;
   bool switches    = false;
   int32_t pin      = -1;
   const char* only = nullptr;
   for (int i = 3; i < argc; ++i) {
     if (!std::strcmp(argv[i], "--singletons")) { singletons = true; }
     if (!std::strcmp(argv[i], "--columns")) { columns = true; }
+    if (!std::strcmp(argv[i], "--probing")) { probing = true; }
+    if (!std::strcmp(argv[i], "--probing-wide")) { probing = wide = true; }
     if (!std::strcmp(argv[i], "--switches")) { switches = true; }
     if (!std::strcmp(argv[i], "--profile") && i + 1 < argc) { only = argv[++i]; }
     if (!std::strcmp(argv[i], "--pin") && i + 1 < argc) {
@@ -477,12 +621,19 @@ int main(int argc, char** argv)
   // Results with a record of the kind: defined, defined with the dual flag, interval, forcing.
   int64_t kind_results[4] = {};
   int64_t box_tested = 0, snapshot_tested = 0, snapshot_untested = 0, limited_results = 0;
+  int64_t probing_results = 0, probing_aliases = 0, probing_no_row = 0, probing_depth = 0;
+  column_stats_t probing_sum;
   // By value of switch_values: models with it alone, those of them whose result it changed,
   // and models with it next to other drawn values.
   int64_t switch_alone[switch_count] = {}, switch_changed[switch_count] = {},
           switch_combined[switch_count] = {};
   int64_t switch_models = 0, switch_differ = 0;
   std::vector<uint8_t> drawn;
+  int64_t side_results = 0, side_tested = 0, side_failed = 0;
+  double side_worst       = 0.;
+  int64_t accepted_models = 0, accepted_infeasible = 0, accepted_exact = 0, accepted_rejected = 0;
+  std::vector<double> accepted, crushed;
+  taken_t taken = taken_t::no;
   std::map<std::string, int64_t> parts;
   int64_t show_missed =
     std::getenv("GPRS_FUZZ_SHOW") ? std::atoll(std::getenv("GPRS_FUZZ_SHOW")) : 0;
@@ -499,9 +650,14 @@ int main(int argc, char** argv)
   for (const profile_t& profile : profiles()) {
     if (only && std::strcmp(only, profile.name)) { continue; }
     generator_options_t generator = columns ? with_columns(profile.options) : profile.options;
+    bool pairs                    = !std::strcmp(profile.name, scale_pair_profile);
+    bool chains                   = !std::strcmp(profile.name, scale_chain_profile);
+    if (probing) { generator = with_probing(generator, wide); }
     for (uint64_t seed = first; seed < first + count; ++seed) {
-      case_t c = oracle::generate(seed, generator);
-      if (singletons) {
+      case_t c = pairs    ? scale_pair_case(seed)
+                 : chains ? scale_chain_case(seed, accepted, taken)
+                          : oracle::generate(seed, generator);
+      if (singletons && !pairs && !chains) {
         case_t d = add_singletons(c, seed, profile.options);
         mutated += d.model.ncols != c.model.ncols;
         c = d;
@@ -557,6 +713,116 @@ int main(int argc, char** argv)
         kind_results[k] += has_kind[k];
       }
       limited_results += result.columns.growth_refused + result.columns.saved_row_refused > 0;
+      int64_t aliases = 0;
+      for (const alias_record_t& r : result.postsolve.aliases) {
+        if (r.origin != alias_origin_t::probing) { continue; }
+        ++aliases;
+        probing_no_row += r.row == -1;
+      }
+      probing_results += aliases > 0;
+      probing_aliases += aliases;
+      probing_sum.probing_rows += result.columns.probing_rows;
+      probing_sum.probing_rows_deleted += result.columns.probing_rows_deleted;
+      probing_sum.probing_rows_cut += result.columns.probing_rows_cut;
+      probing_sum.probing_connected += result.columns.probing_connected;
+      probing_sum.probing_unit_refused += result.columns.probing_unit_refused;
+      probing_sum.probing_scale_refused += result.columns.probing_scale_refused;
+      probing_sum.probing_narrow_refused += result.columns.probing_narrow_refused;
+      probing_sum.probing_size_refused += result.columns.probing_size_refused;
+      probing_sum.probing_slack_refused += result.columns.probing_slack_refused;
+      probing_sum.probing_deep_batches += result.columns.probing_deep_batches;
+      if (result.columns.alias_depth > probing_depth) {
+        probing_depth = result.columns.alias_depth;
+      }
+      // The verdicts sides, second and accepted on one result of a presolve with the options
+      // `ran`; `how` names that presolve in a failure line.
+      auto judge =
+        [&](const result_t& judged, const options_t& ran, const char* how, bool with_accepted) {
+          if (with_accepted && !accepted.empty() &&
+              point_feasible(check_point(c.model, accepted), options.tol)) {
+            ++accepted_models;
+            if (judged.status == status_t::infeasible && ++accepted_infeasible <= show_missed + 3) {
+              std::printf(
+                "ACCEPTED profile %s seed %llu variant %llu%s: reported infeasible, and the model "
+                "accepts the point y = %.17g, z = %.17g\n%s\n",
+                profile.name,
+                (unsigned long long)seed,
+                (unsigned long long)(seed % 10),
+                how,
+                accepted[0],
+                accepted[1],
+                accepted_infeasible <= show_missed + 1 ? oracle::to_code(c).c_str() : "");
+            }
+            point_check_t at = check_point(c.model, accepted);
+            if (gprs_check::carries_model(judged.status) && at.row_violation == 0. &&
+                at.bound_violation == 0.) {
+              ++accepted_exact;
+              judged.postsolve.crush(accepted, crushed);
+              if (!point_feasible(check_point(judged.reduced, crushed), options.tol) &&
+                  ++accepted_rejected <= show_missed + 3) {
+                std::printf(
+                  "ACCEPTED profile %s seed %llu variant %llu%s: the reduced model rejects the "
+                  "point y = %.17g, z = %.17g, which satisfies the model exactly\n%s\n",
+                  profile.name,
+                  (unsigned long long)seed,
+                  (unsigned long long)(seed % 10),
+                  how,
+                  accepted[0],
+                  accepted[1],
+                  accepted_rejected <= show_missed + 1 ? oracle::to_code(c).c_str() : "");
+              }
+            }
+          }
+          if (!gprs_check::carries_model(judged.status)) { return; }
+          sides_t s = side_points(c.model, judged, options.tol);
+          ++side_results;
+          side_tested += s.points;
+          if (s.failed > 0) {
+            if (s.worst > side_worst) { side_worst = s.worst; }
+            if (++side_failed <= show_missed + 3) {
+              std::printf(
+                "SIDES profile %s seed %llu variant %llu%s: %lld of %lld points of the reduced "
+                "model with a row at a side postsolve to a point that the model rejects, by up "
+                "to %g\n%s\n",
+                profile.name,
+                (unsigned long long)seed,
+                (unsigned long long)(seed % 10),
+                how,
+                (long long)s.failed,
+                (long long)s.points,
+                s.worst,
+                side_failed <= show_missed + 1 ? oracle::to_code(c).c_str() : "");
+            }
+          }
+          if (!chains || !judged.fixed_point) { return; }
+          ++second_runs;
+          if (presolve(judged.reduced, ran).status != status_t::unchanged) {
+            if (++second_changed <= show_missed + 3) {
+              std::printf(
+                "SECOND profile %s seed %llu variant %llu%s: the presolve of the reduced "
+                "model of a fixed point changes it\n%s\n",
+                profile.name,
+                (unsigned long long)seed,
+                (unsigned long long)(seed % 10),
+                how,
+                second_changed <= show_missed ? oracle::to_code(c).c_str() : "");
+            }
+          }
+        };
+      if (pairs) { judge(result, options, with.c_str(), false); }
+      if (chains) {
+        options_t alone;
+        alone.enabled.fill(false);
+        alone.enabled[rule::parallel_rows] = true;
+        judge(presolve(c.model, alone), alone, ", parallel rows alone", true);
+        if (taken != taken_t::no) {
+          alone.parallel_unequal_sides = true;
+          judge(presolve(c.model, alone),
+                alone,
+                ", parallel rows alone with unequal sides",
+                taken == taken_t::all);
+        }
+      }
       if (v.ok && v.crushed_points > 0) {
         ++crush_results;
         crush_dual += result.dual_findings > 0;
@@ -775,6 +1041,24 @@ int main(int argc, char** argv)
     (long long)snapshot_tested,
     (long long)snapshot_untested,
     (long long)limited_results);
+  std::printf(
+    "probing results %lld aliases %lld without_row %lld | rows %lld deleted %lld cut %lld | "
+    "connected %lld unit_refused %lld scale_refused %lld narrow_refused %lld "
+    "size_refused %lld | deep_batches %lld depth %lld | slack_refused %lld\n",
+    (long long)probing_results,
+    (long long)probing_aliases,
+    (long long)probing_no_row,
+    (long long)probing_sum.probing_rows,
+    (long long)probing_sum.probing_rows_deleted,
+    (long long)probing_sum.probing_rows_cut,
+    (long long)probing_sum.probing_connected,
+    (long long)probing_sum.probing_unit_refused,
+    (long long)probing_sum.probing_scale_refused,
+    (long long)probing_sum.probing_narrow_refused,
+    (long long)probing_sum.probing_size_refused,
+    (long long)probing_sum.probing_deep_batches,
+    (long long)probing_depth,
+    (long long)probing_sum.probing_slack_refused);
   if (switches) {
     // Per other value: models with it alone, of them those whose result differs from the
     // result without it, and models with it among several drawn values.
@@ -789,11 +1073,27 @@ int main(int argc, char** argv)
     }
     std::printf("\n");
   }
+  // The verdict sides: the results of the profiles scale_pair and scale_chain with a reduced
+  // model, the points tested, the results with a point that failed, and the largest violation
+  // of such a point.
+  std::printf("sides results %lld points %lld failed %lld worst %g\n",
+              (long long)side_results,
+              (long long)side_tested,
+              (long long)side_failed,
+              side_worst);
+  // The verdict accepted: the presolves of models of the profile scale_chain with a point that
+  // they accept, and those of them that reported infeasible.
+  std::printf("accepted models %lld infeasible %lld exact %lld rejected %lld\n",
+              (long long)accepted_models,
+              (long long)accepted_infeasible,
+              (long long)accepted_exact,
+              (long long)accepted_rejected);
   for (const auto& t : parts) {
     std::printf("  part %lld x%s\n", (long long)t.second, t.first.c_str());
   }
   for (const auto& t : tally) {
     std::printf("  %lld x %s\n", (long long)t.second, t.first.c_str());
   }
-  return failures != 0 || s_fail != 0 || second_changed != 0;
+  return failures != 0 || s_fail != 0 || second_changed != 0 || side_failed != 0 ||
+         accepted_infeasible != 0 || accepted_rejected != 0;
 }

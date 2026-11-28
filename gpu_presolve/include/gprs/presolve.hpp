@@ -31,7 +31,8 @@
 //    test_e2e_*.cpp.
 // G  Column rules (Stage 1c): src/rules_simple_probing.cpp, rules_singleton_cols.cpp,
 //    rules_dual_cols.cpp, rules_parallel_cols.cpp and the internal headers they share with C
-//    and D, src/implied.hpp and saved_row.hpp; tests/test_columns_*.cpp.
+//    and D, src/implied.hpp, saved_row.hpp, forcing.hpp and alias_apply.hpp;
+//    tests/test_columns_*.cpp.
 
 #include <gprs/numerics.hpp>
 #include <gprs/postsolve.hpp>
@@ -196,6 +197,22 @@ struct options_t {
   // Free entries of a lock row above which the lock alias leaves the row; 0 for no limit.
   int32_t lock_alias_row_limit = 0;
 
+  // Largest range upper - lower of a column that simple probing or the lock alias replaces by a
+  // binary: it is the scale of the alias, which multiplies every coefficient of the column into
+  // the rows of the binary.
+  double alias_scale_limit = 1e6;
+
+  // Simple probing visits an equation whose two activities lie equally far from its side within
+  // this many feasibility tolerances (rules.hpp (g)). With 1 the two gaps of a binary together
+  // stay within one tolerance; 2 is what the two forcing tests allow by themselves.
+  double probing_balance = 1.;
+
+  // What an alias of simple probing may move a row of a continuous column by, beyond the
+  // rounding of the term of the column in that row, in units of tol.zero * tol.feasibility
+  // (rules.hpp (g)): the forcing test lets the column sit that far off the bound that the alias
+  // puts it on. 0 allows the rounding of the term alone; inf is no test.
+  double probing_slack = 1.;
+
   // Rounds of cascade, parallel rows, doubleton equations and column rules, counted over the
   // whole presolve.
   int32_t max_rounds = 20;
@@ -218,6 +235,45 @@ struct options_t {
   // from a row that is parallel to it up to such columns (rules.hpp (e)). Off: only rows whose
   // free entries are proportional are merged. The same in every call on one state.
   bool near_parallel_rows = true;
+
+  // Of two parallel rows that are merged, the one with the larger coefficients is kept
+  // (rules.hpp (e)). Off: the one with the smaller index whatever the sizes; what a later rule
+  // or the postsolve rounds in the kept row then reaches the removed row times the ratio of the
+  // two, which passes the feasibility tolerance from a ratio of some thousands on. For
+  // measurements.
+  bool parallel_keep_larger = true;
+
+  // Share of the feasibility tolerance by which a row that is merged into a parallel one, or
+  // has an equation with a parallel core subtracted, may differ from its multiple of the other
+  // row over the bounds of their columns, where the two cores are parallel within tol.zero and
+  // not exactly (rules.hpp (e)). inf for no limit.
+  double parallel_drift_share = 0.1;
+
+  // Share of the feasibility tolerance that the merges and subtractions of parallel rows may
+  // take from one row of the model, in one step or in several: a row that was closed onto a
+  // kept row is off by more when that row is in turn closed onto a third. The rest of the
+  // tolerance is left to the rounding of the sides that the rule does not see (a side that
+  // has taken up a fixed term, or is shifted later), and sides that cross are infeasible only
+  // beyond the tolerance and that rest (rules.hpp (e)). 1 for the whole tolerance in one step
+  // or several; inf for no limit: each step then takes up to the tolerance by itself.
+  double parallel_tolerance_share = 0.9;
+
+  // Share of the feasibility tolerance by which a side that a kept row takes from a removed
+  // one may be off the side it stands for, in the units of the kept row: the rounding of the
+  // image and the difference of two rows that are no exact multiples, divided by the ratio of
+  // the two rows. Beyond it the pair is left: the kept row is compared in its own units from
+  // then on, and a model with a point could be taken for one without (rules.hpp (e)). inf for
+  // no limit.
+  double parallel_side_share = 0.1;
+
+  // A kept row takes a side from a removed row of another size, or is closed onto its own side
+  // for it (rules.hpp (e)). Off: two parallel rows of unequal size, sizes that differ by more
+  // than tol.zero, are merged only where the kept row stays as it is, the removed row being
+  // implied by it. On, such a side is held to
+  // the tolerance of the kept row from then on, the tolerance of the removed row times the
+  // ratio of the two: a third row that crosses it within the tolerance of the removed row is
+  // reported infeasible, in one order of the rows and not in another. For measurements.
+  bool parallel_unequal_sides = false;
 
   // Record a hash of state and postsolve stack after every phase in result_t::phase_hash.
   bool phase_hashes = false;
@@ -398,9 +454,12 @@ struct result_t {
   // of it stopped on its budget, no list of the cascade is left, no family reported limited
   // (rule_result_t::limited: a bound of a continuous column that has had its steps, a
   // subtraction of parallel rows left to a row that the presolve has changed, rows of a bucket
-  // of parallel rows that were not compared, a free singleton column that only the growth
+  // of parallel rows that were not compared, a merge or a subtraction of parallel rows left to
+  // the bounds of their columns, to a fixed term or to what earlier merges took of the tolerance
+  // of a row or left a side off by, a free singleton column that only the growth
   // factor of earlier substitutions kept in the model, zero-cost singleton columns left for
-  // saved_row_factor), no column family is left with a list, no row
+  // saved_row_factor, a probing row left for the size of an offset or for the slack of a
+  // continuous column), no column family is left with a list, no row
   // holds a term of a fixed column that a family could read, and no limit (max_rounds,
   // max_cascade_passes, time_limit) cut it short.
   // presolve(reduced, options) then returns unchanged; see presolve().
@@ -486,9 +545,12 @@ struct result_t {
 // holds the term of a fixed column, and a row that lost one other than plainly was visited
 // again; no family left a reduction to the history of a row, which a second presolve does not
 // have, and every two rows of a bucket of parallel rows were compared (the parallel rows
-// report limited otherwise: a subtraction left to a row that the presolve has changed, and
+// report limited otherwise: a subtraction left to a row that the presolve has changed,
 // comparisons of a row that ended on opt.parallel_bucket_limit with rows of its bucket left,
-// which a second presolve reaches once the rows between have gone; rules.hpp, (e)); an
+// which a second presolve reaches once the rows between have gone, a merge or a
+// subtraction left to the bounds of the columns or to a fixed term of the kept row, which
+// change without an event of the pair, and one left to what earlier merges took of the
+// tolerance of a row, which a second presolve does not know; rules.hpp, (e)); an
 // activity whose error bound could decide a test was summed from scratch before the test
 // (refresh_activity). What it does not cover: a stored activity differs from the sum that the
 // second presolve starts with by its rounding, so a test that the last bits of an activity

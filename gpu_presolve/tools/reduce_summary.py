@@ -11,10 +11,12 @@ status, the hash, the fixed-point flag, the rounds, the objective nonzeros
 and what the singleton-column rules report: their line of "rules", their
 four reductions of "sub_rules", "columns", "col_from_rows", and the
 counters "column_counts" and "left" with "second" (gprs_presolve --left).
+Of the two families that came after them it holds the lines of "rules" of
+simple probing and of the parallel rows, "probing" and "parallel_rows".
 A counter of "column_counts" or "left" that is zero is left out, and so is
-a zero entry of "columns" and "col_from_rows". Times and the other
-families are dropped; of the run, the identity of the tool, its arguments
-and the number of failures stay.
+a zero entry of "columns", "col_from_rows" and "probing". Times and the
+other families are dropped; of the run, the identity of the tool, its
+arguments and the number of failures stay.
 analysis/bench240_stage1c.py and tools/switch_table.py read a reduced file
 as they read a full one.
 --all reduces <dir>/<label>/summary.json of every run directory into
@@ -41,24 +43,29 @@ INSTANCE_KEYS = (
     "rounds",
     "objective_nnz",
     "second",
+    "parallel_rows",
 )
-FAMILY = "singleton_cols"
+FAMILIES = ("singleton_cols", "simple_probing", "parallel_rows")
 REDUCTIONS = (
     "free_singleton",
     "zero_cost_singleton",
     "forcing_column",
     "free_singleton_dual",
 )
-SPARSE = ("columns", "col_from_rows", "column_counts", "left")
+SPARSE = ("columns", "col_from_rows", "column_counts", "left", "probing")
 
 
 def reduce_row(row):
     """Return the stored part of the row of one instance."""
     small = {key: row[key] for key in INSTANCE_KEYS if key in row}
-    stats = (row.get("rules") or {}).get(FAMILY)
-    if stats is not None:
-        stats = {k: v for k, v in stats.items() if k != "seconds"}
-        small["rules"] = {FAMILY: stats}
+    rules = row.get("rules") or {}
+    kept = {
+        family: {k: v for k, v in rules[family].items() if k != "seconds"}
+        for family in FAMILIES
+        if family in rules
+    }
+    if kept:
+        small["rules"] = kept
     if "sub_rules" in row:
         small["sub_rules"] = {
             k: v for k, v in row["sub_rules"].items() if k in REDUCTIONS
