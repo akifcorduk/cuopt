@@ -43,7 +43,7 @@ def P(*a):
 
 STEP = 85e-6
 P(
-    "TABLE 6. Calls of the seven families without a finding, work outside the visits that made a finding, and what takes the host less than one fixed device step (85 microseconds: 8 empty launches, a synchronisation, a read-back and a compaction, STAGE0_REPORT.md section 6, measured on an H200; the host seconds are of the Mac)."
+    "TABLE 6. Calls of the seven families without a finding, work outside the visits that made a finding, and what takes the host less than one fixed device step (85 microseconds: 8 empty launches, a synchronisation, a read-back and a compaction, STAGE0_REPORT.md section 6, measured on an H200; the host seconds are of the machine that ran the traces)."
 )
 P(
     "%-14s %5s %10s | no-finding calls, share of engine seconds %7s | work outside finding visits (6 families, without doubleton) %7s | calls below one step: %6s %7s %10s %12s %14s | lists below one step: %6s %7s %10s %12s"
@@ -77,6 +77,9 @@ for k in ["a_lt5e4", "b_5e4_5e5", "c_5e5_1e6", "d_ge1e6", "all"]:
         if k == "all" or i["size_class"] == k
     )
     n = sum(1 for i in inst.values() if k == "all" or i["size_class"] == k)
+    if n == 0 or eng == 0 or not cs:
+        # A set without an instance of this size class (the testbed sets).
+        continue
     nof = sum(float(c["seconds"]) for c in cs if c["findings"] == "0")
     six = [c for c in cs if c["family"] != "doubleton"]
     W = sum(int(c["work"]) for c in six)
@@ -90,14 +93,14 @@ for k in ["a_lt5e4", "b_5e4_5e5", "c_5e5_1e6", "d_ge1e6", "all"]:
             n,
             eng,
             100 * nof / eng,
-            100 * (W - uw) / W,
+            100 * (W - uw) / max(W, 1),
             len(small),
             100 * len(small) / len(cs),
             sum(float(c["seconds"]) for c in small),
             len(small) * STEP,
             100 * len(small) * STEP / eng,
             len(smallg),
-            100 * len(smallg) / len(gs),
+            100 * len(smallg) / max(len(gs), 1),
             sum(float(g["seconds"]) for g in smallg),
             len(smallg) * STEP,
         )
@@ -155,6 +158,8 @@ for k in ["a_lt5e4", "b_5e4_5e5", "c_5e5_1e6", "d_ge1e6", "all"]:
         for c in calls
         if c["family"] in FAMILIES and (k == "all" or c["size_class"] == k)
     ]
+    if eng == 0:
+        continue
     parts = []
     for lo, hi, name in (
         (0, 0, "no finding"),

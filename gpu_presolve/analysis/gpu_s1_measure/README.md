@@ -2,7 +2,9 @@
 
 Milestone M0 of the Stage 1 GPU plan (`design_summaries/gpu_mip_presolve/stage1_gpu_design/PLAN.md`,
 amendment AM-33). These are the scripts of the measurement step of the design round of
-2026-11-28, copied unchanged from its scratch directory. They read the traces that an engine
+2026-11-28, copied from its scratch directory. Changed since (task "prototype-node"):
+`extra_tables.py` skips a size class without an instance (the testbed sets have none below 5e4
+nonzeros) and no longer says that the host seconds are those of the Mac. They read the traces that an engine
 built with the compile flag `GPRS_TRACE` writes (`include/gprs/trace.hpp`).
 
 - `parse_traces.py <level 1 dir> <level 2 dir> <prefix>` writes `<prefix>calls.csv`,
