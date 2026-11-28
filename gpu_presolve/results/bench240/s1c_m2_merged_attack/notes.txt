@@ -1,0 +1,76 @@
+Attack on the merge of the three works of Stage 1c (switches of M1, simple probing M2, parallel-row repair)
+Commit under attack: 2f4e9b40898dd6fa3cde0ac24077b4ed301851f4 (branch stage1c-m2-merged-4)
+Attack branch: review-stage1c-m2-merged-4
+Parents: fa8430e24 (common base), d0b01d5e8 (switches, "sw"), 97e798e44 (simple probing, "sp"),
+ff6af6000 (parallel-row repair, "pr").
+Machine: the Mac, shared; at most 3 jobs of this attack at a time.
+Scratch: /private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/s1c_m2_merge4_attack
+(export/ the git archive of each commit, build/ my builds, logs/, an/, runs/, known/, camp/,
+ident/, x/, mutants/). The scripts of this attack are in tools/ next to this file.
+Notes are written part by part, so that a cut costs one part.
+
+PART 1. Build from a clean export (done)
+- git archive of 2f4e9b408 into the scratch directory, gpu_presolve only; 177 files outside
+  results/, the same count as git ls-tree. build_host_local.sh on that copy, not on a worktree.
+- 558 tests, 0 failed, in the assertion build and in the release build.
+- The same for the parents, each from its own git archive: base 473, sw 502, sp 507, pr 495
+  tests, 0 failed, both builds.
+- Test names: the union of the three parents is 559 names; the merged binary has 558. The one
+  that is missing is parallel_keeps_smaller_index, which pr removed itself (it is in sw and sp,
+  which have it from the base, and not in pr).
+- Not built: CMake (no cmake on this machine). CMakeLists.txt is the one of sw and takes the
+  sources by glob.
+
+PART 2. Lost or doubled changes (done)
+Script tools/lines.py, on the exported trees, every file outside results/: for every distinct
+line L of a file, expected count in the merged file = base + sum over the works (work - base).
+It also merges the works file by file with git merge-file and compares.
+- 48 files were changed by a work: 35 by one, 6 by two, 7 by three. Added lines 10,018,
+  removed 545 (summed over the works).
+- Engine code (src/, include/): every line count is the expected one, with one exception:
+  src/forcing.hpp has two comment lines more than sp (the note that the constant
+  forcing_rounding_units is not options_t::forcing_rounding_units). No line lost, none doubled.
+  Every source of src/ equals the file of exactly one work, except src/presolve.cpp (sw and
+  sp) and the comment of forcing.hpp.
+- src/presolve.cpp, read: book() has the counters of sw and the statistics of sp, each once.
+  rounds() is that of sw (flag early before the parallel rows; the phase after simple probing
+  only when it is off). sp changed nothing in rounds(): the base already called the then empty
+  family simple_probing there. presolve() asserts choices_in_range and writes the two stack
+  fields. column_count_name is there once.
+- include/gprs/presolve.hpp, rules.hpp, postsolve.hpp: equal to the automatic three-way merge,
+  no conflict. options_t: alias_scale_limit, probing_balance, probing_slack (sp) behind
+  lock_alias_row_limit; parallel_keep_larger, parallel_drift_share, parallel_tolerance_share,
+  parallel_side_share, parallel_unequal_sides (pr) behind near_parallel_rows; the 11 fields of
+  sw at the end behind phase_hashes. Every default is that of its work. choices_in_range and
+  sub_rule_active are those of sw; choices_in_range tests forcing_rounding_units and
+  side_guard_scale only, none of the 8 options of sp and pr. column_stats_t has the fields of
+  sp and, last, counts of sw.
+- Tests, check/: every file equals the automatic merge (tests/oracle.hpp by hand, both blocks
+  of knobs kept, counts as expected).
+- 13 files changed by more than one work: 7 equal the automatic merge, 6 by hand
+  (check/make_mutants.py, src/presolve.cpp, tests/oracle.hpp, tools/gprs_fuzz.cpp,
+  tools/gprs_presolve.cpp, tools/run_campaign.sh). Their report says the same.
+- Tools restructured by hand beyond a merge (commit fb0ec32e3): tools/gprs_fuzz.cpp (the two
+  model generators of pr moved to the new tools/scale_cases.hpp, text unchanged up to
+  "inline"; every other line of each work is in the merged file, except the lines that
+  another work changed: usage, the failure lines with the drawn values, the exit code);
+  tools/option_flags.hpp (the 8 flags of sp and pr moved here from tools/gprs_presolve.cpp);
+  tools/gprs_ident.cpp (--off, --set, the later options through functions that do nothing on
+  an older tree); tools/compare_runs.py, reduce_summary.py, run_ident.sh (a field, two
+  families, two environment variables).
+- tools/tables.py: profiles(), add_singletons, with_columns, with_probing and variant of
+  tools/gprs_ident.cpp equal those of tools/gprs_fuzz.cpp after dropping the qualifier and
+  the setter functions. switch_values equals that of sw (17 entries). The 12 profiles of sw
+  and sp are a prefix of the merged 15; the 15 of pr are the merged 15. variant is that of sp.
+- check/make_mutants.py: all 159 apply (exit 0). tools/mutant_sets.py: 99 base + 20 sw + 24
+  sp + 16 pr; every engine of every parent is in the merged table, each parent's order kept.
+  Where an engine's change differs from a parent's, it is the text of the work that owns the
+  file: the parallel-row engines have pr's text, the doubleton and forcing ones sp's
+  (alias_apply.hpp, forcing.hpp), zs_cost, zs_int, zs_guard sw's.
+- The engines whose text is in a file of two works: m_primal, sw_early, sw_stack_choices
+  (src/presolve.cpp). No wrong engine edits a public header.
+- A seam of names that compiles: options_t::forcing_rounding_units (sw, band of the undo of a
+  forcing column, 0 to 8) and the constant forcing_rounding_units of src/forcing.hpp (sp,
+  forcing test of the row rules and of simple probing). No source reads one for the other.
+- What the tools accept and choices_in_range does not test: any double, nan and negative
+  numbers included, for the 6 numeric options of sp and pr.
