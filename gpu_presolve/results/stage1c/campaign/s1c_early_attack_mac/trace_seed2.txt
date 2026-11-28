@@ -1,0 +1,90 @@
+CALL round 1 row_rules findings 0 records [1, 1)
+CALL round 1 propagation findings 3 records [1, 1)
+TIGHTEN row 0 scale 0x1p+0 divisor 3 rounding 0 has_fixed 0 fixed_terms (0x0p+0, 0x0p+0) low 0x1.8p+1 moved 1 up 0x1.8p+1 moved 1
+TIGHTEN before row 0: 0x1p+3 <= +0x1.8p+1*x2 -0x1.8p+1*x3 +0x1.8p+1*x5 <= 0x1.4p+3
+TIGHTEN scaled row 0: 0x1.5555555555555p+1 <= +0x1p+0*x2 -0x1p+0*x3 +0x1p+0*x5 <= 0x1.aaaaaaaaaaaaap+1
+TIGHTEN row 1 scale 0x1p+0 divisor 1 rounding 0 has_fixed 1 fixed_terms (0x0p+0, 0x0p+0) low 0x0p+0 moved 0 up -0x1.8p+1 moved 0
+TIGHTEN before row 1: -inf <= +0x1.8p+1*x0 +0x1p+0*[x1=-0x0p+0] -0x1.8p+1*x2 -0x1p+0*x6 -0x1p+1*x7 <= -0x1.8p+1
+TIGHTEN row 3 scale 0x1p+0 divisor 1 rounding 0 has_fixed 1 fixed_terms (0x0p+0, 0x0p+0) low -0x1.8p+1 moved 0 up -0x1.8p+1 moved 0
+TIGHTEN before row 3: -0x1.8p+1 <= -0x1p+1*[x1=-0x0p+0] +0x1p+0*x2 +0x1.8p+1*x9 <= -0x1.8p+1
+TIGHTEN row 0 scale 0x1p+0 divisor 1 rounding 0 has_fixed 0 fixed_terms (0x0p+0, 0x0p+0) low 0x1.8p+1 moved 0 up 0x1.8p+1 moved 0
+TIGHTEN before row 0: 0x1.8p+1 <= +0x1p+0*x2 -0x1p+0*x3 +0x1p+0*x5 <= 0x1.8p+1
+CALL round 1 tightening findings 3 records [1, 1)
+CALL round 1 dual_fixing findings 3 records [1, 4)
+CALL round 1 row_rules findings 0 records [4, 4)
+CALL round 1 propagation findings 0 records [4, 4)
+TIGHTEN row 1 scale 0x1p+0 divisor 3 rounding 0 has_fixed 1 fixed_terms (-0x1.8p+1, 0x0p+0) low 0x0p+0 moved 0 up 0x0p+0 moved 0
+TIGHTEN before row 1: -inf <= +0x1.8p+1*x0 +0x1p+0*[x1=-0x0p+0] -0x1.8p+1*x2 -0x1p+0*[x6=0x1p+0] -0x1p+1*[x7=0x1p+0] <= -0x1.8p+1
+TIGHTEN scaled row 1: -inf <= +0x1p+0*x0 +0x1.5555555555555p-2*[x1=-0x0p+0] -0x1p+0*x2 -0x1.5555555555555p-2*[x6=0x1p+0] -0x1.5555555555555p-1*[x7=0x1p+0] <= -0x1p+0
+TIGHTEN row 1 scale 0x1p+0 divisor 1 rounding 0 has_fixed 1 fixed_terms (-0x1p+0, 0x1p-54) low 0x0p+0 moved 0 up 0x0p+0 moved 0
+TIGHTEN before row 1: -inf <= +0x1p+0*x0 +0x1.5555555555555p-2*[x1=-0x0p+0] -0x1p+0*x2 -0x1.5555555555555p-2*[x6=0x1p+0] -0x1.5555555555555p-1*[x7=0x1p+0] <= -0x1p+0
+CALL round 1 tightening findings 1 records [4, 4)
+CALL round 1 row_rules findings 0 records [4, 4)
+CALL round 1 propagation findings 0 records [4, 4)
+CALL round 1 singleton_cols findings 2 records [4, 6)
+CALL round 1 parallel_rows findings 0 records [6, 6)
+CALL round 1 doubleton findings 1 records [6, 7)
+CALL round 1 simple_probing findings 0 records [7, 7)
+CALL round 1 dual_cols findings 0 records [7, 7)
+CALL round 1 parallel_cols findings 0 records [7, 7)
+CALL round 2 row_rules findings 0 records [7, 7)
+CALL round 2 propagation findings 0 records [7, 7)
+TIGHTEN row 0 scale 0x1p+0 divisor 1 rounding 0 has_fixed 0 fixed_terms (0x0p+0, 0x0p+0) low 0x1.8p+2 moved 0 up 0x1.8p+2 moved 0
+TIGHTEN before row 0: 0x1.8p+2 <= -0x1.8p+1*x9 -0x1p+0*x3 +0x1p+0*x5 <= 0x1.8p+2
+CALL round 2 tightening findings 0 records [7, 7)
+CALL round 2 dual_fixing findings 1 records [7, 8)
+CALL round 2 singleton_cols findings 0 records [8, 8)
+CALL round 2 parallel_rows findings 0 records [8, 8)
+CALL round 2 doubleton findings 0 records [8, 8)
+status reduced rounds 3 findings: row_rules 0 propagation 3 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 4 simple_probing 0 singleton_cols 2 dual_cols 0 parallel_cols 0
+original: 4 rows, 11 columns
+  row 0: 0x1p+3 <= +0x1.8p+1*x2 -0x1.8p+1*x3 +0x1.8p+1*x5 <= 0x1.4p+3
+  row 1: -inf <= +0x1.8p+1*x0 +0x1p+0*x1 -0x1.8p+1*x2 -0x1p+0*x6 -0x1p+1*x7 <= -0x1.8p+1
+  row 2: 0x1p+0 <= +0x1.8p+1*x1 -0x1p+0*x2 -0x1.8p+1*x3 -0x1p+0*x8 -0x1p+1*x10 <= inf
+  row 3: -0x1.8p+1 <= -0x1p+1*x1 +0x1p+0*x2 +0x1.8p+1*x9 <= -0x1.8p+1
+  x0: [-inf, 0x1.158e460913dp+65] cost 0x0p+0 integer
+  x1: [0x0p+0, 0x0p+0] cost 0x1p+1 integer
+  x2: [0x0p+0, 0x1.8p+1] cost 0x0p+0 integer
+  x3: [0x0p+0, 0x1p+1] cost 0x1p+1 integer
+  x4: [-inf, inf] cost 0x0p+0 integer
+  x5: [0x0p+0, 0x1.8p+1] cost 0x1p+0 integer
+  x6: [0x0p+0, 0x1p+0] cost -0x1p+1 integer
+  x7: [0x0p+0, 0x1p+0] cost 0x0p+0 integer
+  x8: [0x0p+0, 0x1p+0] cost -0x1p+0 integer
+  x9: [-inf, inf] cost 0x1p+1 integer
+  x10: [-inf, inf] cost 0x0p+0 continuous
+  objective offset 0x0p+0
+records:
+  [0] fixed x1 = -0x0p+0
+  [1] fixed x4 = 0x0p+0
+  [2] fixed x6 = 0x1p+0
+  [3] fixed x7 = 0x1p+0
+  [4] forcing: x0 [-inf, 0x1.8p+1] prefer 0x1.8p+1 integer
+      coefficient 0x1p+0
+      saved row 1: -inf <= -0x1p+0*x2 <= -0x1p-54
+  [5] forcing: x10 [-inf, inf] prefer 0x0p+0 continuous
+      coefficient -0x1p+1
+      saved row 2: 0x1p+0 <= -0x1p+0*x2 -0x1.8p+1*x3 -0x1p+0*x8 <= inf
+  [6] alias x2 = -0x1.8p+1 * x9 + -0x1.8p+1 (row 3, origin 0)
+  [7] fixed x8 = 0x1p+0
+  forcing_rounding_units 8 interval_descending 0
+reduced (columns by original index): 1 rows, 3 columns
+  row 0: 0x1.8p+2 <= -0x1p+0*x3 +0x1p+0*x5 -0x1.8p+1*x9 <= 0x1.8p+2
+  x3: [0x0p+0, 0x1p+1] cost 0x1p+1 integer
+  x5: [0x0p+0, 0x1.8p+1] cost 0x1p+0 integer
+  x9: [-0x1p+1, -0x1p+0] cost 0x1p+1 integer
+  objective offset -0x1.8p+1
+point 0 reduced: x3=0x1p+0 x5=0x1p+0 x9=-0x1p+0 | reduced row violation 3
+  postsolved: -0x1p+0 -0x0p+0 0x0p+0 0x1p+0 0x0p+0 0x1p+0 0x1p+0 0x1p+0 0x1p+0 -0x1p+0 -0x1.4p+1
+  original: row violation 8 bound violation 0 integrality 0 objective -0x1p+1 feasible 0
+point 1 reduced: x3=0x0p+0 x5=0x0p+0 x9=-0x1p+1 | reduced row violation 0
+  postsolved: 0x1.8p+1 -0x0p+0 0x1.8p+1 0x0p+0 0x0p+0 0x0p+0 0x1p+0 0x1p+0 0x1p+0 -0x1p+1 -0x1.4p+1
+  original: row violation 0 bound violation 0 integrality 0 objective -0x1.cp+2 feasible 1
+point 2 reduced: x3=0x1p+1 x5=0x1.8p+1 x9=-0x1p+0 | reduced row violation 2
+  postsolved: -0x1p+0 -0x0p+0 0x0p+0 0x1p+1 0x0p+0 0x1.8p+1 0x1p+0 0x1p+0 0x1p+0 -0x1p+0 -0x1p+2
+  original: row violation 5 bound violation 0 integrality 0 objective 0x1p+1 feasible 0
+point 3 reduced: x3=0x1p+0 x5=0x1p+1 x9=-0x1p+1 | reduced row violation 1
+  postsolved: 0x1.8p+1 -0x0p+0 0x1.8p+1 0x1p+0 0x0p+0 0x1p+1 0x1p+0 0x1p+0 0x1p+0 -0x1p+1 -0x1p+2
+  original: row violation 2 bound violation 0 integrality 0 objective -0x1.8p+1 feasible 0
+structure check new: stack '' postsolve failures 0 worst 0 col -1 | others 0
+structure check old: stack '' postsolve failures 2 worst 0.333333 col 0 | others 0

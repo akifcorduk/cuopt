@@ -1,0 +1,28 @@
+Reproduction at 694a644bb (exported tree, build_host_local.sh: 502 tests, 0 failed, in the
+assertion build and in the release build), on the shared Mac, run by the reviewer.
+seed 1 = gprs_fuzz 2000233967891 1 --switches --columns --profile parallel
+seed 2 = gprs_fuzz 2000296343710 1 --switches --columns --profile open_ends
+pin = --pin singleton_cols_early in place of --switches; default = neither of the two.
+GPRS_FUZZ_SHOW=5 in every run. The output of the release and the assertion build is
+the same byte for byte for seed 1 and for seed 2.
+
+seed 1, release build: oracle failures 0
+   STRUCTURE-ONLY profile parallel seed 2000233967891 variant 1 switches no_dual_integer_pivots,order_zero_cost_first,interval_start_upper,interval_order_descending,side_guard_scale_0.01,singleton_cols_early: postsolve |  | bound 0 col -1 row 0 row -1 kept 0 row -1 added 0 row -1 box 0 col -1 integral 0 col -1 snapshot 0 row -1 objective 0 col -1 constant 0 post 1 col 9
+seed 1, assert build: oracle failures 0
+   STRUCTURE-ONLY profile parallel seed 2000233967891 variant 1 switches no_dual_integer_pivots,order_zero_cost_first,interval_start_upper,interval_order_descending,side_guard_scale_0.01,singleton_cols_early: postsolve |  | bound 0 col -1 row 0 row -1 kept 0 row -1 added 0 row -1 box 0 col -1 integral 0 col -1 snapshot 0 row -1 objective 0 col -1 constant 0 post 1 col 9
+seed 2, release build: oracle failures 0
+   STRUCTURE-ONLY profile open_ends seed 2000296343710 variant 0 switches singleton_cols_early: postsolve |  | bound 0 col -1 row 0 row -1 kept 0 row -1 added 0 row -1 box 0 col -1 integral 0 col -1 snapshot 0 row -1 objective 0 col -1 constant 0 post 0.333333 col 0
+seed 2, assert build: oracle failures 0
+   STRUCTURE-ONLY profile open_ends seed 2000296343710 variant 0 switches singleton_cols_early: postsolve |  | bound 0 col -1 row 0 row -1 kept 0 row -1 added 0 row -1 box 0 col -1 integral 0 col -1 snapshot 0 row -1 objective 0 col -1 constant 0 post 0.333333 col 0
+seed 2, pin, release build: oracle failures 0
+   STRUCTURE-ONLY profile open_ends seed 2000296343710 variant 0 switches singleton_cols_early: postsolve |  | bound 0 col -1 row 0 row -1 kept 0 row -1 added 0 row -1 box 0 col -1 integral 0 col -1 snapshot 0 row -1 objective 0 col -1 constant 0 post 0.333333 col 0
+seed 2, pin, assert build: oracle failures 0
+   STRUCTURE-ONLY profile open_ends seed 2000296343710 variant 0 switches singleton_cols_early: postsolve |  | bound 0 col -1 row 0 row -1 kept 0 row -1 added 0 row -1 box 0 col -1 integral 0 col -1 snapshot 0 row -1 objective 0 col -1 constant 0 post 0.333333 col 0
+seed 1, default, release build: oracle failures 0
+   no STRUCTURE-ONLY, FAIL, MISSED or SECOND line
+seed 1, default, assert build: oracle failures 0
+   no STRUCTURE-ONLY, FAIL, MISSED or SECOND line
+seed 2, default, release build: oracle failures 0
+   no STRUCTURE-ONLY, FAIL, MISSED or SECOND line
+seed 2, default, assert build: oracle failures 0
+   no STRUCTURE-ONLY, FAIL, MISSED or SECOND line
