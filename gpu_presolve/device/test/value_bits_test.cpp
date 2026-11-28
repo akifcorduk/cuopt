@@ -343,6 +343,17 @@ bool is_nan_image(uint64_t u)
   return (u & 0x7ff0000000000000ull) == 0x7ff0000000000000ull && (u & 0x000fffffffffffffull) != 0;
 }
 
+// One word into a checksum. Every bit of the word reaches every bit of the sum: with a product
+// by an odd number alone, a difference in the sign bit of a word stays in the top bit of the
+// sum, and two such differences cancel (seen on fmax of two zeros).
+uint64_t chain(uint64_t sum, uint64_t word)
+{
+  uint64_t z = (sum ^ word) + 0x9e3779b97f4a7c15ull;
+  z          = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ull;
+  z          = (z ^ (z >> 27)) * 0x94d049bb133111ebull;
+  return z ^ (z >> 31);
+}
+
 struct example_t {
   std::vector<uint64_t> in;
   std::vector<uint64_t> host;
@@ -377,15 +388,12 @@ void compare(const case_info_t& c,
     int value = 0, nan = 0;
     for (int o = 0; o < c.n_out; ++o) {
       uint64_t h = host[i * c.n_out + o], d = device[i * c.n_out + o];
-      bool is_double       = (c.double_outputs >> o) & 1;
-      const uint64_t prime = 0x100000001b3ull;
-      const uint64_t one   = 0x7ff8000000000000ull;
-      t.host_checksum      = (t.host_checksum ^ h) * prime;
-      t.device_checksum    = (t.device_checksum ^ d) * prime;
-      t.host_checksum_nan =
-        (t.host_checksum_nan ^ (is_double && is_nan_image(h) ? one : h)) * prime;
-      t.device_checksum_nan =
-        (t.device_checksum_nan ^ (is_double && is_nan_image(d) ? one : d)) * prime;
+      bool is_double        = (c.double_outputs >> o) & 1;
+      const uint64_t one    = 0x7ff8000000000000ull;
+      t.host_checksum       = chain(t.host_checksum, h);
+      t.device_checksum     = chain(t.device_checksum, d);
+      t.host_checksum_nan   = chain(t.host_checksum_nan, is_double && is_nan_image(h) ? one : h);
+      t.device_checksum_nan = chain(t.device_checksum_nan, is_double && is_nan_image(d) ? one : d);
       if (is_double && is_nan_image(h)) { ++t.host_nan_words; }
       if (h == d) { continue; }
       if (is_double && is_nan_image(h) && is_nan_image(d)) {
