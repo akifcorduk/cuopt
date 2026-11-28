@@ -7,7 +7,7 @@
 # four status instances and the nine, compared with the stored runs of the project branch
 # (tools/m0_proto_compare.py: status, hash, sizes and every count).
 #
-#   m0_pn_asserts.sh [nine]     (inside the container; called by m0_pn_node.sh)
+#   m0_pn_asserts.sh [nine|light]   (inside the container; called by m0_pn_node.sh)
 #
 # One process at a time, one hold of the node lock per set; a hold that was cut continues
 # (run_engine.py --skip-done). With the argument "nine": the nine instances above 1e7
@@ -46,6 +46,10 @@ run() {
 }
 
 failed=0
+if [[ "${1:-}" == light ]]; then
+  # The small sets without the lock at the lowest priority (nothing is timed).
+  LOCK=(nice -n 19)
+fi
 if [[ "${1:-}" != nine ]]; then
   run dev31 testbed.json dev "$DEPS/csr_dumps_dev" \
     "$RESULTS/stage1/host/s1c_m1sw/assert_dev/summary.json" || failed=1

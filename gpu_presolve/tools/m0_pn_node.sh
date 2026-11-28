@@ -29,6 +29,9 @@
 #   strength  tools/m0_pn_strength.sh: the strength notes of the instances whose hash differs
 #   asserts   tools/m0_pn_asserts.sh: the assertion build with the switch off on the 240, the 31
 #             and the four status instances
+#   strength_light, asserts_light  the strength notes of the 31 and the 240, and the assertion
+#             runs of the 240, the 31 and the status instances, without the lock at the lowest
+#             priority (nothing in them is timed; asserts_light leaves the marker of asserts)
 #   asserts9  the same on the nine, without the lock at the lowest priority
 # Everything that is timed, builds or runs longer than a few seconds goes through the node
 # lock (tools/with_node_lock.sh of the synced project tree), one short hold at a time with 20 s
@@ -99,6 +102,8 @@ for name in "$@"; do
     trace) stage trace bash "$TOOLS/m0_pn_trace.sh" ;;
     steps) stage steps bash "$TOOLS/m0_pn_steps.sh" ;;
     strength) stage strength bash "$TOOLS/m0_pn_strength.sh" ;;
+    strength_light) stage strength_light bash "$TOOLS/m0_pn_strength.sh" light ;;
+    asserts_light) stage asserts bash "$TOOLS/m0_pn_asserts.sh" light ;;
     asserts) stage asserts bash "$TOOLS/m0_pn_asserts.sh" ;;
     asserts9) stage asserts9 bash "$TOOLS/m0_pn_asserts.sh" nine ;;
     *)

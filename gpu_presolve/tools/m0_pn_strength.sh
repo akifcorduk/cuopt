@@ -7,7 +7,7 @@
 # one of GPRS_BATCH=7, through the original indices) on every instance of the 240, the 31 and
 # the nine, and of GPRS_BATCH=7 against 31 (amendments AM-1 and AM-2) on the 31 and the nine.
 #
-#   m0_pn_strength.sh           (inside the container; called by m0_pn_node.sh)
+#   m0_pn_strength.sh [light]   (inside the container; called by m0_pn_node.sh)
 #
 # One JSON file per instance and pair in $OUT/strength/<set>/<instance>.<a>_<b>.json; an
 # instance whose file exists is skipped. Nothing is timed; the runs still go through the node
@@ -69,6 +69,15 @@ pair() {
 read -r -a all240 <<< "$(names benchmark240.json all)"
 read -r -a dev31 <<< "$(names testbed.json dev)"
 read -r -a large9 <<< "$(names testbed.json large)"
+if [[ "${1:-}" == light ]]; then
+  # The 31 and the 240 only, without the lock at the lowest priority: nothing is timed, and
+  # these runs are small. The files that exist are skipped by a later call.
+  LOCK=(nice -n 19)
+  pair dev31 "$DEPS/csr_dumps_dev" 0 7 31 "${dev31[@]}"
+  pair dev31 "$DEPS/csr_dumps_dev" 7 31 31 "${dev31[@]}"
+  pair bench240 "$DEPS/csr_dumps_bench" 0 7 120 "${all240[@]}"
+  exit 0
+fi
 pair dev31 "$DEPS/csr_dumps_dev" 0 7 31 "${dev31[@]}"
 pair dev31 "$DEPS/csr_dumps_dev" 7 31 31 "${dev31[@]}"
 # The nine: both pairs of one instance in one hold of the lock.
