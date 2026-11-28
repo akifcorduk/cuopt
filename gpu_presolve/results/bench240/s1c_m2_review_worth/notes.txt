@@ -70,18 +70,160 @@ PART 3. Named instances and the share of the family (done)
   lead comes from simple probing; brazil3 by the free singleton columns (R2, R5) and
   academictimetablesmall by the inequality pivot (R5), as the M1 worth report names them.
 - Findings against HiGHS's counter (m2_a summary.json): engine 277,320 on 8 instances, HiGHS
-  296,239 on 13 of which 5,616 are fixed columns of a probing row that HiGHS counts too.
-  Reconciled by columns: on highschool1-aigio HiGHS counts 257,040 and loses 254,430 columns
-  between m1_a and m2_a (2,610 of its substituted columns leave without the rule as well);
-  the engine counts 247,086 aliases and loses the same 254,430 columns, the other 7,344
-  through the doubleton equations (5,985 more than with the family off) and the row rules
-  (1,359 more) on what the batch leaves. brazil3: HiGHS 13,782 and 10,720 columns; engine
-  10,432 aliases plus 275 doubleton aliases plus 13 by the row rules = 10,720.
-  neos-1445765 18,444 both, academictimetablesmall 646 both, bab2 88 both, bab6 80 both,
-  cryptanalysis 272 against 2,894 less 2,622 fixed = 272. rocI-4-11 (354, all fixed),
-  gfd-schedulen180f7d50m30k18 (14, all fixed), peg-solitaire-a3, piperout-27 and s250r10 (1
-  each): HiGHS's sizes at m1_a and m2_a are equal there, so the rule gains HiGHS nothing.
+  296,239 substitutions on 13. The 5,616 fixed columns that HiGHS removes in a probing row
+  are counted apart from these (baseline/highs_diag.patch counts the fixing before the
+  `continue` and the substitution after it), not inside them as the author's report and the
+  message of edd147a7e say. The counter is the same in every later reference step (m2_b,
+  m3_a, d3_nine_a, d3_cheap), so no later rule gives HiGHS's simple probing more to do.
+  Reconciled by columns, which is what counts: on highschool1-aigio HiGHS counts 257,040 and
+  loses 254,430 columns between m1_a and m2_a (2,610 of its substituted columns leave without
+  the rule as well); the engine counts 247,086 aliases and loses the same 254,430 columns, the
+  other 7,344 through the doubleton equations (5,985 more than with the family off) and the
+  row rules (1,359 more) on what the batch leaves. brazil3: HiGHS 13,782 and 10,720 columns;
+  engine 10,432 aliases plus 275 doubleton aliases plus 13 by the row rules = 10,720.
+  The two cryptanalysis instances: HiGHS 2,894 (and 2,622 fixed columns), engine 272, both
+  lose 364 columns, 516 rows and 1,580 nonzeros by the rule and end at equal sizes; which
+  rules of the engine take the other columns that HiGHS substitutes by probing I did not
+  trace (the engine makes 12,880 doubleton aliases there). neos-1445765 18,444 both, academictimetablesmall 646 both,
+  bab2 88 both, bab6 80 both. rocI-4-11 (354), gfd-schedulen180f7d50m30k18 (14),
+  peg-solitaire-a3, piperout-27 and s250r10 (1 each): HiGHS's sizes at m1_a and m2_a are
+  equal there, so the rule gains HiGHS nothing, and the engine has no finding.
+- The local HiGHS tool (s1c_highs/bin/baseline_tool_new) with the switch set of m2_a gives
+  the stored m2_a sizes on the ten instances I ran (neos-1445765, brazil3, highschool1-aigio,
+  cryptanalysiskb128n5obj14, academictimetablesmall, bab6 and the four below 0.99); with
+  simple_probing switched off as well it gives the stored m1_a sizes on five of them; with
+  its free column substitution off as well (rule bit 8) it is at or above the engine on all
+  nine instances that are behind m2_a (irish-electricity 452,536 nonzeros against 432,990).
 
 PART 4. Instances larger than before (done)
 - None. 240 local dumps: 8 smaller, 0 larger in any measure, in default and in primal-only
   mode. 17 local dumps: 1 smaller (brazil3), 0 larger, in both modes.
+
+PART 5. Limits and guards (done; on the reviewed commit edd147a7e)
+Scratch build: tools/instrument.py of the scratch directory (counters on stderr and four
+measurement switches, applied to a copy of src/rules_simple_probing.cpp, the other objects from
+the release build). Without a switch it gives the commit's hash, rounds and the work of every
+family on all 240 instances in both modes.
+Where a visit ends, 240 local dumps, default mode (primal-only in brackets where it differs):
+  rows listed 16,808,501 in 455 calls (16,214,358 in 425); visits of live rows 13,718,808
+  fewer than three free entries      5,493,515
+  not an equation                    6,517,125
+  side not readable                          0
+  an activity has an infinite term     637,520 on 78 instances
+  balance test fails                   524,133  (within 10 tolerances 141, all momentum1;
+                                                 within 1e4 tolerances 206 on 3 instances)
+  balance passes, row scanned          546,515 on 111 instances, 4,175,873 slots
+    no binary in the row               520,744 on 110 instances (neos-5114902-kasavu 218,568)
+    a binary is tried                   25,771 on 8 instances
+      forcing test fails                     0 (0 for its tolerance, 0 for the rounding-only
+                                               form next to a continuous column)
+      bounds one apart, not 0 and 1          0
+      alias_scale_limit                      0
+      range of rounding size                 0
+      size of an offset                      0
+      two columns connected                952 (476 on each cryptanalysis instance)
+      taken into a batch                24,819, 277,320 aliases; 0 rows left with a cut edge
+  calls stopped on the budget 0; calls that report limited 0
+  an integer column with a range within 1e-6 of 1 that is not 1, in a scanned row: 0
+  rows without a binary where HiGHS's plain test (1e-9 on the sums) would find one: 0
+Each guard loosened alone, and all together, 240 local dumps (hash = reduced-model hash):
+  alias_scale_limit 1e300 and 1 (option)                    same hash on all 240
+  probing_balance 2 (option), 10 and 1e4                    same hash on all 240
+  forcing test: absolute feasibility tolerance only, no
+    factor min|a| / max(1, max|a|), no rounding-only form
+    (scratch W_FORCING=abs)                                 same hash on all 240
+  binary and other integer columns of range 1 need not be
+    0/1 (the design's condition; scratch W_UNIT=design)     same hash on all 240
+  implied bounds read (scratch W_IMPLIED=1; below)          same hash on all 240, both modes
+  a connected row is served in the same call
+    (scratch W_SERVE=1)                                     same hash and rounds on all 240;
+                                                            2 passes more, no round fewer
+  all of them together                                      same hash on all 240, both modes
+  17 local dumps: no guard refuses a row; all loosened together gives the commit's hash on
+  all 17 in both modes.
+Implied bounds. The engine records implied bounds for continuous columns only (integer
+columns get explicit bounds from propagation). Counted at every call over every live
+equation with three or more free entries, listed or not (3,018,663 row tests on the 240):
+1,131,368 have a valid recorded implied bound from another row that is tighter than the
+explicit bound of a continuous column; with these bounds read as HiGHS reads them, 0 rows
+pass balance and binary that do not pass on explicit bounds (among the listed rows 394,703
+on 18 instances pass the balance, none has a binary). neos-1445765: no listed row of the
+instance has such a tighter implied bound at all; its 18,444 aliases come in the first call,
+on explicit bounds of the input, and equal HiGHS's count. So reading implied bounds gives
+nothing on the 240 and the 17, and the rounds after make_explicit are not needed for this
+rule on any of them: on each of the eight instances with a finding the presolve has no round
+after make_explicit at all.
+
+PART 6. Cost (done; on the reviewed commit)
+- A listed row that fails the quick test costs O(1): 12,648,160 of 13,718,808 visits (92.2%)
+  end before an activity is read, 524,133 (3.8%) at the balance test. refresh_activity sums a
+  row again only when the error bound of the compensated sum is above 1e-15, that is next to
+  terms of 1e17 and more: 0 such scans on the 240 and the 17. 546,515 visits (4.0%) pass the
+  balance and are scanned once; 95% of those have no binary (rows with symmetric activities).
+  Those scans are 4.2 million slots, 3.6% of the family's work units.
+- Work of the family: 116,768,666 units (5.4% of all families), 94% of it the visit charge of
+  8 units per listed live row; first calls 94,704,982, later calls 22,063,684.
+  In passes of the input model (nonzeros + 8 * (rows + columns)), 240 instances:
+    first call   median 0.22, 90% 0.49, largest 0.80 (sorrell3)
+    later calls  median 0.00, 90% 0.26, largest 0.69 (neos-1122047)
+    all calls    median 0.26, 90% 0.65, largest 1.38 (neos-1122047)
+    the four Stage 1c families: median 0.78, 90% 1.55, largest 2.21 (icir97_tension); none
+    above 10. All families: median 5.99, 90% 10.04, largest 25.90 (neos-1122047).
+  The other families do 0.70% more work than before (2,041,111,657 to 2,055,413,848), all of
+  it on the eight instances with a finding.
+- Rounds: median 3, largest 13 (neos-3555904-turama), none on max_rounds; more rounds than
+  before on highschool1-aigio (3 to 8), brazil3 (3 to 5), neos-1445765 (2 to 3) and
+  academictimetablesmall (3 to 4). Fixed-point flag on 234 of 240 (233 in primal-only mode),
+  the same instances as before, none lost. A second presolve of the reduced model is unchanged
+  on 239 of 240 in both modes; the one that changes, neos-1122047, has no flag (as before the
+  milestone).
+- Alias depth and entries moved, per call that finds something:
+    highschool1-aigio      247,086 aliases, 17,962 rows, depth 1, 494,172 entry changes
+    neos-1445765            18,444 aliases,  1,123 rows, depth 1,  18,444 entry changes
+    brazil3                 10,432 aliases,  5,216 rows, depth 1,  23,280 entry changes
+    cryptanalysis (each)       272 aliases,    136 rows, depth 6,  18,076 entry changes
+    academictimetablesmall     640 and 6 aliases in two calls, depth 2, 4,800 and 342
+    bab2                        88 aliases,     44 rows, depth 2,     672 entry changes
+    bab6                        80 aliases,     40 rows, depth 2,     810 entry changes
+- Time, release builds, base binary (m1_merged_build) against the commit and against the
+  commit with the family off (which does the base's work: the noise), default options, three
+  alternating passes with the order turned per pass, one process at a time, minimum per
+  instance, summed. Load average 7 to 8.6 from other work during the passes.
+    240 local dumps: base 8.210 s, commit 8.358 s (+1.8%), family off 8.234 s (+0.3%).
+      The family 0.130 s (1.55%). Per instance, base against family off (same work): median
+      difference 0.6%, 90% 2.3%, largest 12%. The 232 instances without a finding: +0.39%
+      (the family 0.056 s there).
+    17 local dumps: base 0.547 s, commit 0.559 s (+2.1%), family off 0.543 s (-0.7%); the
+      family 0.012 s.
+    highschool1-aigio 0.1131 to 0.1964 s (+83 ms): the family 62.5 ms, the rest five more
+      rounds of the other families (their work +8.6%).
+    bab2 0.1088 to 0.1208 s (+12.0 ms), the family 0.4 ms; bab6 0.0689 to 0.0760 s (+7.1 ms),
+      the family 0.5 ms. Traced, and not noise: the work of the other families rises from
+      27,365,329 to 33,915,401 units on bab2 (+23.9%: tightening +3,269,192, parallel rows
+      +2,456,140, propagation +823,276) and from 18,471,969 to 22,516,385 on bab6 (+21.9%).
+      The 132 and 120 columns of the batch lie in 186 and 178 rows that stay, with 830,023
+      and 515,124 entries: every one of these long rows gets a changed entry and is read
+      again by the cascade and the parallel rows. For 388 and 440 nonzeros less.
+    neos-1445765 0.0029 to 0.0061 s, brazil3 0.0089 to 0.0128 s, cryptanalysis +3.4 ms each.
+    Largest seconds of the family without a finding: neos-5114902-kasavu 9.5 ms (2.7% of its
+      presolve; 218,568 scans of balanced rows without a binary), neos-3402454-bohle 5.3 ms.
+
+PART 7. Quality of what is left (done; on the reviewed commit)
+Scratch tool s1c_m1_worth/tools/gprs_quality.cpp against the release library of the commit, with
+the family off and on, 240 local dumps, default and primal-only mode (the same in both).
+- Largest absolute alias scale applied: 1 on all eight instances.
+- Sums over the 240 reduced models, off to on: rows whose largest / smallest coefficient is
+  above 1e3: 257,730 both; above 1e4: 117,661 both; above 1e6: 86 both; above 1e8: 8 both;
+  objective nonzeros 6,045,164 to 6,044,994; equations 1,076,219 to 1,042,879; singleton
+  columns 375,627 to 367,413.
+- Numerically better: highschool1-aigio (largest coefficient and largest row ratio 25 to 9,
+  99% row ratio 25 to 2), neos-1445765 (48 to 1 in both), brazil3 and academictimetablesmall
+  (mean log10 of the row ratios 0.173 to 0.009 and 0.021 to 0.015).
+- Numerically worse, three instances, each mildly:
+    bab2  largest coefficient 91 to 182, largest row ratio 10.1 to 20.2
+    bab6  largest coefficient 19 to 38, largest row ratio 19 to 38
+          (two equal coefficients of substituted columns add up in a row of their root)
+    neos-1445765  largest cost 50 to 68, cost range 4.55 to 6.18 (the costs of the
+          substituted columns add up on the binary)
+  The two cryptanalysis instances: mean log10 of the row ratios 0.2236 to 0.2244, the
+  largest ratio stays 8. Largest side and largest bound unchanged on all 240.
