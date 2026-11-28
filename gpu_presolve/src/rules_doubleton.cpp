@@ -10,6 +10,11 @@
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+
+#include <chrono>
+#endif
 
 #include <cmath>
 #include <utility>
@@ -184,7 +189,19 @@ rule_result_t doubleton_t::run(state_t& st,
   const list_mask_t own_list = list_bit(row_list::doubleton);
   rule_result_t result;
 
+#ifdef GPRS_TRACE
+  trace::clock_t_::time_point trace_begin = trace::clock_t_::now();
+  auto trace_seconds                      = [&trace_begin]() {
+    trace::clock_t_::time_point now = trace::clock_t_::now();
+    double seconds                  = std::chrono::duration<double>(now - trace_begin).count();
+    trace_begin                     = now;
+    return seconds;
+  };
+#endif
   st.row_frontier.take(row_list::doubleton, w.rows);
+#ifdef GPRS_TRACE
+  trace::g.listed = w.rows.size();
+#endif
   w.cycle_rows.clear();
   size_t next = 0;
   for (; next < w.rows.size(); ++next) {
@@ -195,6 +212,9 @@ rule_result_t doubleton_t::run(state_t& st,
     int32_t row = w.rows[next];
     if (!st.row_alive[row]) { continue; }
     budget.spend(line_visit_work);
+#ifdef GPRS_TRACE
+    ++trace::g.items;
+#endif
     double rhs = st.row_upper[row];
     if (st.row_free_size[row] != 2 || st.row_lower[row] != rhs || !std::isfinite(rhs)) { continue; }
     alias_edge_t edge = read_edge(st, row);
@@ -205,7 +225,21 @@ rule_result_t doubleton_t::run(state_t& st,
     if (st.row_alive[w.rows[next]]) { st.row_frontier.push(own_list, w.rows[next]); }
   }
 
+#ifdef GPRS_TRACE
+  if (trace::on()) {
+    trace::g.secs[0]  = trace_seconds();
+    trace::g.extra[0] = w.forest.edges.size() + w.cycle_rows.size();
+    trace::g.extra[1] = w.cycle_rows.size();
+    trace::g.extra[5] = w.forest.touched.size();
+  }
+#endif
   w.forest.freeze(st, w.maps);
+#ifdef GPRS_TRACE
+  if (trace::on()) {
+    trace::g.secs[1]  = trace_seconds();
+    trace::g.extra[2] = w.maps.size();
+  }
+#endif
   // No row of a map is left without its substitution from here on: the budget is not tested.
   for (const alias_map_t& map : w.maps) {
     st.delete_row(map.row);
@@ -214,6 +248,29 @@ rule_result_t doubleton_t::run(state_t& st,
   while (k < w.maps.size() && result.outcome == ok) {
     int32_t root = w.maps[k].root;
     bool marked  = false;
+#ifdef GPRS_TRACE
+    int64_t found_before = result.findings;
+    if (trace::on()) {
+      size_t group_end = k;
+      while (group_end < w.maps.size() && w.maps[group_end].root == root) {
+        ++group_end;
+      }
+      ++trace::g.extra[3];
+      if ((int64_t)(group_end - k) > trace::g.extra[4]) { trace::g.extra[4] = group_end - k; }
+      // One unit per root: the rows of its maps were deleted above.
+      trace::unit_begin();
+      trace::rd(trace::k_col_entries, root);
+      trace::rd(trace::k_col_bounds, root);
+      trace::rd(trace::k_col_cost, root);
+      trace::wr(trace::k_col_entries, root);
+      for (size_t m = k; m < group_end; ++m) {
+        trace::wr(trace::k_row, w.maps[m].row);
+        trace::rd(trace::k_col_bounds, w.maps[m].col);
+        trace::rd(trace::k_col_cost, w.maps[m].col);
+        trace::wr(trace::k_col_entries, w.maps[m].col);
+      }
+    }
+#endif
     for (; k < w.maps.size() && w.maps[k].root == root; ++k) {
       const alias_map_t& map = w.maps[k];
       gprs_assert(st.is_live(map.col));
@@ -236,7 +293,13 @@ rule_result_t doubleton_t::run(state_t& st,
       budget.found();
     }
     if (marked) { set_root_slots(st, root, w.root_slot, false); }
+#ifdef GPRS_TRACE
+    trace::unit_end(result.findings - found_before, 0);
+#endif
   }
+#ifdef GPRS_TRACE
+  if (trace::on()) { trace::g.secs[2] = trace_seconds(); }
+#endif
 
   if (result.outcome == ok) {
     // A row that closed a cycle can be a tree edge of the next batch. So can a cut edge of a

@@ -8,6 +8,9 @@
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+#endif
 
 #include <cmath>
 #include <numeric>
@@ -325,6 +328,20 @@ rule_result_t row_tightening_t::run(state_t& st,
   // budget stops it.
   while (!st.row_frontier.empty(row_list::tightening)) {
     st.row_frontier.take(row_list::tightening, rows);
+#ifdef GPRS_TRACE
+    if (trace::on()) {
+      int64_t live = 0, live_nnz = 0;
+      if (trace::units()) {
+        for (int32_t listed_row : rows) {
+          if (!st.row_alive[listed_row]) { continue; }
+          ++live;
+          live_nnz += st.csr.size[listed_row];
+        }
+      }
+      trace::g.listed += rows.size();
+      trace::generation(rows.size(), live, live_nnz, result.findings, budget.used);
+    }
+#endif
     for (size_t k = 0; k < rows.size(); ++k) {
       if (budget.stop()) {
         for (; k < rows.size(); ++k) {
@@ -338,13 +355,25 @@ rule_result_t row_tightening_t::run(state_t& st,
       int32_t row = rows[k];
       if (!st.row_alive[row]) { continue; }
       budget.spend(line_visit_work + st.csr.used[row]);
+#ifdef GPRS_TRACE
+      ++trace::g.items;
+#endif
       row_scan_t scan = scan_row(st, row);
       if (scan.free_entries == 0) { continue; }
+#ifdef GPRS_TRACE
+      int64_t found_before = result.findings;
+      int64_t work_before  = budget.used - line_visit_work - st.csr.used[row];
+      trace::unit_begin();
+#endif
       if (scan.all_integer) {
         result.outcome = integer_row(c, row, scan);
         if (result.outcome != rule_outcome_t::ok) { return result; }
       }
       strengthen_row(c, row);
+#ifdef GPRS_TRACE
+      if (trace::g.unit_open && trace::g.unit_writes > 0) { trace::read_row_bounds(st, row); }
+      trace::unit_end(result.findings - found_before, budget.used - work_before);
+#endif
     }
   }
   return result;

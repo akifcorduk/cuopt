@@ -12,6 +12,9 @@
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -279,7 +282,23 @@ bool substitute(context_t& c,
   }
   double lower = st.col_lower[col], upper = st.col_upper[col];
   c.budget.spend(st.csr.used[row] + (saved.end - saved.begin));
+#ifdef GPRS_TRACE
+  if (trace::g.unit_open) {
+    trace::g.row_reads_bounds = true;
+    trace::rd(trace::k_row, row);
+    trace::rd(trace::k_col_entries, col);
+    trace::rd(trace::k_col_cost, col);
+    if (q != 0.) {
+      for (int64_t e = saved.begin; e < saved.end; ++e) {
+        trace::rd(trace::k_col_cost, pool.col[e]);
+      }
+    }
+  }
+#endif
   st.delete_row(row);
+#ifdef GPRS_TRACE
+  trace::g.row_reads_bounds = false;
+#endif
   if (q != 0.) {
     for (int64_t e = saved.begin; e < saved.end; ++e) {
       int32_t other = pool.col[e];
@@ -526,6 +545,16 @@ bool zero_cost(context_t& c, int32_t row, const row_scan_t& scanned)
   }
   gprs_assert(saved.end - saved.begin == entries);
 
+#ifdef GPRS_TRACE
+  if (trace::g.unit_open) {
+    trace::rd(trace::k_row, row);
+    for (const record_col_t& col : cols) {
+      trace::rd(trace::k_col_entries, col.col);
+      trace::rd(trace::k_col_bounds, col.col);
+      trace::rd(trace::k_col_cost, col.col);
+    }
+  }
+#endif
   for (int64_t slot : c.w.slots) {
     st.delete_entry(slot);
   }
@@ -578,6 +607,9 @@ void visit(context_t& c, int32_t row)
     c.count(column_count::rows_without_singleton);
     return;
   }
+#ifdef GPRS_TRACE
+  ++trace::g.extra[0];
+#endif
   c.budget.spend(st.csr.used[row]);
   c.count(column_count::rows_scanned);
   c.count(column_count::scanned_slots, st.csr.used[row]);
@@ -725,6 +757,16 @@ bool forcing_column(context_t& c, int32_t col)
     return true;
   }
   values.resize(kept);
+#ifdef GPRS_TRACE
+  if (trace::g.unit_open) {
+    trace::rd(trace::k_col_entries, col);
+    trace::rd(trace::k_col_bounds, col);
+    trace::rd(trace::k_col_cost, col);
+    for (int32_t row : rows) {
+      trace::rd(trace::k_row, row);
+    }
+  }
+#endif
   for (int32_t row : rows) {
     st.delete_row(row);
   }
@@ -785,21 +827,62 @@ rule_result_t singleton_cols_t::run(state_t& st,
     if (w.cols.empty() && w.rows.empty()) { break; }
     ++w.pass;
     c.count(column_count::passes);
+#ifdef GPRS_TRACE
+    if (trace::on()) {
+      trace::g.listed += w.cols.size() + w.rows.size();
+      trace::generation(
+        w.cols.size() + w.rows.size(), w.cols.size(), w.rows.size(), result.findings, budget.used);
+    }
+#endif
     size_t k = 0, r = 0;
     for (; k < w.cols.size() && !budget.stop(); ++k) {
       int32_t col = w.cols[k];
       if (!st.is_live(col)) { continue; }
       budget.spend(line_visit_work);
+#ifdef GPRS_TRACE
+      ++trace::g.items;
+      ++trace::g.extra[1];
+      if (visits && st.csc.size[col] == 1) {
+        int64_t found_before = result.findings;
+        int64_t work_before  = budget.used;
+        trace::unit_begin();
+        visit(c, row_of_singleton(c, col));
+        trace::unit_end(result.findings - found_before, budget.used - work_before);
+      }
+      if (forcing && st.is_live(col)) {
+        int64_t found_before = result.findings;
+        int64_t work_before  = budget.used;
+        trace::unit_begin();
+        bool fits = forcing_column(c, col);
+        trace::unit_end(result.findings - found_before, budget.used - work_before);
+        if (!fits) { break; }
+      }
+#else
       if (visits && st.csc.size[col] == 1) { visit(c, row_of_singleton(c, col)); }
       if (forcing && st.is_live(col) && !forcing_column(c, col)) { break; }
+#endif
     }
     if (k == w.cols.size()) {
       for (; r < w.rows.size() && !budget.stop(); ++r) {
         int32_t row = w.rows[r];
         if (!st.row_alive[row]) { continue; }
         budget.spend(line_visit_work);
+#ifdef GPRS_TRACE
+        ++trace::g.items;
+        ++trace::g.extra[2];
+#endif
         if (w.unreadable[row]) { list_columns(c, row); }
+#ifdef GPRS_TRACE
+        if (visits) {
+          int64_t found_before = result.findings;
+          int64_t work_before  = budget.used;
+          trace::unit_begin();
+          visit(c, row);
+          trace::unit_end(result.findings - found_before, budget.used - work_before);
+        }
+#else
         if (visits) { visit(c, row); }
+#endif
       }
     }
     result.stopped = k < w.cols.size() || r < w.rows.size();

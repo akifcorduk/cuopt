@@ -8,6 +8,11 @@
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+
+#include <chrono>
+#endif
 
 #include <algorithm>
 #include <array>
@@ -563,6 +568,9 @@ struct parallel_rows_t::work_t {
       if (budget.stop()) { return false; }
       row_record_t& r = record[row];
       int32_t free    = st.row_alive[row] && st.row_free_size[row] >= 2 ? st.row_free_size[row] : 0;
+#ifdef GPRS_TRACE
+      trace::g.items += st.row_alive[row] != 0;
+#endif
       if (free != 0 && r.free == free && r.version == st.row_version[row]) { continue; }
       if (r.length != 0) { drop(row); }
       r.free = free;
@@ -734,8 +742,20 @@ rule_result_t parallel_rows_t::run(state_t& st,
   // A row of row_list::singletons has another core than the one its key was taken from, with
   // the entries and the version it had: its key goes and the row is read again. The event
   // that listed it feeds the family's own list as well.
+#ifdef GPRS_TRACE
+  trace::clock_t_::time_point trace_begin = trace::clock_t_::now();
+  auto trace_seconds                      = [&trace_begin]() {
+    trace::clock_t_::time_point now = trace::clock_t_::now();
+    double seconds                  = std::chrono::duration<double>(now - trace_begin).count();
+    trace_begin                     = now;
+    return seconds;
+  };
+#endif
   if (near) {
     st.row_frontier.take(row_list::singletons, w.rows);
+#ifdef GPRS_TRACE
+    trace::g.extra[0] = w.rows.size();
+#endif
     for (int32_t row : w.rows) {
       gprs_assert(st.row_frontier.pending[row] & own_list);
       if (w.has_key(row)) { w.drop(row); }
@@ -748,6 +768,9 @@ rule_result_t parallel_rows_t::run(state_t& st,
   };
 
   st.row_frontier.take(row_list::parallel_rows, w.rows);
+#ifdef GPRS_TRACE
+  trace::g.listed = w.rows.size();
+#endif
   if (!std::is_sorted(w.rows.begin(), w.rows.end())) { std::sort(w.rows.begin(), w.rows.end()); }
   auto give_back = [&](size_t from) {
     for (size_t k = from; k < w.rows.size(); ++k) {
@@ -759,13 +782,26 @@ rule_result_t parallel_rows_t::run(state_t& st,
   // Every listed row gets its key and its bucket before the first comparison, so that two
   // listed rows meet in one bucket. A row that comes back unchanged keeps its key at no cost.
   bool out_of_budget = !w.key_rows(st, budget);
+#ifdef GPRS_TRACE
+  if (trace::on()) {
+    trace::g.secs[0]  = trace_seconds();
+    trace::g.extra[1] = w.fresh.size();
+    trace::g.extra[5] = budget.used;
+  }
+#endif
   if (sort_share * (w.fresh.size() + w.recent.size()) < (size_t)st.nrows) {
     for (int32_t row : w.fresh) {
       w.insert(row);
     }
   } else if (!w.fresh.empty()) {
     w.sort_all();
+#ifdef GPRS_TRACE
+    trace::g.extra[2] = 1;
+#endif
   }
+#ifdef GPRS_TRACE
+  if (trace::on()) { trace::g.secs[1] = trace_seconds(); }
+#endif
   if (out_of_budget) {
     give_back(0);
     return result;
@@ -781,6 +817,13 @@ rule_result_t parallel_rows_t::run(state_t& st,
     gprs_assert(st.row_alive[row]);
     budget.spend(line_visit_work + st.csr.used[row]);
     if (w.above[row] == no_row && w.below[row] == no_row) { continue; }
+#ifdef GPRS_TRACE
+    ++trace::g.extra[3];
+    int64_t found_before = result.findings;
+    int64_t work_before  = budget.used - line_visit_work - st.csr.used[row];
+    bool own_read        = false;
+    trace::unit_begin();
+#endif
     // Every change of the core of a row puts it on a list that this call has read, or takes its
     // key at once (below), so a key is current.
     gprs_assert(!core_changed(row) && w.key_is_current(st, row));
@@ -792,10 +835,51 @@ rule_result_t parallel_rows_t::run(state_t& st,
     // counts as not parallel towards the limit.
     auto reduce = [&](const comparison_t& c) {
       const near_row_t& other = c.other;
+#ifdef GPRS_TRACE
+      size_t trace_mark = trace::g.cell.size();
+      bool trace_own    = own_read;
+      if (trace::g.unit_open) {
+        if (!own_read) {
+          trace::read_row_cols(st, row, false);
+          if (near) {
+            for (int32_t col : w.cols) {
+              trace::rd(trace::k_col_single, col);
+            }
+            // The singleton columns of the row are read as such.
+            for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
+              if (st.csr.live(e) && st.is_live(st.csr.index[e]) &&
+                  st.csc.size[st.csr.index[e]] == 1) {
+                trace::rd(trace::k_col_single, st.csr.index[e]);
+              }
+            }
+          }
+          own_read = true;
+        }
+        trace::read_row_cols(st, other.row, false);
+        if (near) {
+          for (int64_t e = st.csr.begin(other.row); e < st.csr.end(other.row); ++e) {
+            if (st.csr.live(e) && st.is_live(st.csr.index[e])) {
+              trace::rd(trace::k_col_single, st.csr.index[e]);
+            }
+          }
+        }
+      }
+      auto trace_left = [&]() {
+        trace::rollback(trace_mark);
+        own_read = trace_own;
+      };
+#endif
       if (s.self.singles == 0 && other.singles == 0) {
         const near_row_t& kept    = row < other.row ? s.self : other;
         const near_row_t& removed = row < other.row ? other : s.self;
+#ifdef GPRS_TRACE
+        if (!keeps_sides(kept.fixed_terms, tol)) {
+          trace_left();
+          return false;
+        }
+#else
         if (!keeps_sides(kept.fixed_terms, tol)) { return false; }
+#endif
         result.outcome =
           merge(st, ps, tol, kept.row, kept.fixed_terms, removed.row, removed.fixed_terms, c.ratio);
         if (result.outcome != ok) { return true; }
@@ -807,7 +891,14 @@ rule_result_t parallel_rows_t::run(state_t& st,
       }
       bool mine_may  = may_subtract(st, s.self, other);
       bool other_may = may_subtract(st, other, s.self);
+#ifdef GPRS_TRACE
+      if (!mine_may && !other_may) {
+        trace_left();
+        return false;
+      }
+#else
       if (!mine_may && !other_may) { return false; }
+#endif
       // Of two equations the one with fewer singleton columns is subtracted, then the one with
       // the smaller index.
       bool mine_is_equation      = mine_may && (!other_may || s.self.singles < other.singles ||
@@ -817,6 +908,9 @@ rule_result_t parallel_rows_t::run(state_t& st,
       subtraction_t step         = subtract(st, ps, tol, budget, equation, target, w.slots);
       if (step != subtraction_t::made) {
         result.limited = result.limited || step == subtraction_t::left_to_a_changed_row;
+#ifdef GPRS_TRACE
+        trace_left();
+#endif
         return false;
       }
       w.drop(target.row);
@@ -840,6 +934,9 @@ rule_result_t parallel_rows_t::run(state_t& st,
       }
       gprs_assert(!core_changed(other) && w.key_is_current(st, other));
       budget.spend(line_visit_work + 2 * (int64_t)st.csr.used[other]);
+#ifdef GPRS_TRACE
+      ++trace::g.extra[4];
+#endif
       comparison_t c = compare(st, tol, s, w.coefficient, other, near);
       if (!c.parallel || !reduce(c)) {
         ++unlike;
@@ -871,6 +968,9 @@ rule_result_t parallel_rows_t::run(state_t& st,
       }
       gprs_assert(!core_changed(other) && w.key_is_current(st, other));
       budget.spend(line_visit_work + 2 * (int64_t)st.csr.used[other]);
+#ifdef GPRS_TRACE
+      ++trace::g.extra[4];
+#endif
       comparison_t c = compare(st, tol, s, w.coefficient, other, near);
       if (!c.parallel || !reduce(c)) {
         ++unlike;
@@ -884,7 +984,13 @@ rule_result_t parallel_rows_t::run(state_t& st,
     for (int32_t col : w.cols) {
       w.coefficient[col] = 0.;
     }
+#ifdef GPRS_TRACE
+    trace::unit_end(result.findings - found_before, budget.used - work_before);
+#endif
   }
+#ifdef GPRS_TRACE
+  if (trace::on()) { trace::g.secs[2] = trace_seconds(); }
+#endif
   return result;
 }
 

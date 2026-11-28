@@ -12,6 +12,9 @@
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
 #include <gprs/step_dump.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -506,6 +509,20 @@ rule_result_t bound_propagation_t::run(state_t& st,
   // list stays empty or the budget stops it.
   while (!st.row_frontier.empty(row_list::propagation)) {
     st.row_frontier.take(row_list::propagation, rows);
+#ifdef GPRS_TRACE
+    if (trace::on()) {
+      int64_t live = 0, live_nnz = 0;
+      if (trace::units()) {
+        for (int32_t listed_row : rows) {
+          if (!st.row_alive[listed_row]) { continue; }
+          ++live;
+          live_nnz += st.csr.size[listed_row];
+        }
+      }
+      trace::g.listed += rows.size();
+      trace::generation(rows.size(), live, live_nnz, result.findings, budget.used);
+    }
+#endif
     ++proto_rounds;
     if (rows.size() < 1000) { ++proto::counters().rounds_small[1]; }
     for (size_t k = 0; k < rows.size(); ++k) {
@@ -523,10 +540,25 @@ rule_result_t bound_propagation_t::run(state_t& st,
       if (!st.row_alive[row]) { continue; }
       ++proto::counters().visits[1];
       budget.spend(line_visit_work);
+#ifdef GPRS_TRACE
+      ++trace::g.items;
+      int64_t found_before = result.findings;
+      int64_t work_before  = budget.used - line_visit_work;
+      trace::unit_begin();
+#endif
       for (bool upper_side : {true, false}) {
         result.outcome = propagate_side(c, row, upper_side);
         if (result.outcome != rule_outcome_t::ok) { return result; }
       }
+#ifdef GPRS_TRACE
+      if (trace::g.unit_open && trace::g.unit_writes > 0) {
+        // A visit that tightens one column reads the bounds of the others; its own bound only
+        // decides whether the candidate is an improvement.
+        trace::g.skip_col = trace::single_written_col();
+        trace::read_row_bounds(st, row);
+      }
+      trace::unit_end(result.findings - found_before, budget.used - work_before);
+#endif
     }
   }
   proto::note_call(1, proto_rounds);

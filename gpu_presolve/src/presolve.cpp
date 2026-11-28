@@ -7,6 +7,9 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+#endif
 
 #include <chrono>
 
@@ -300,10 +303,36 @@ struct engine_t {
       out_of_time = true;
       return false;
     }
-    work_budget_t budget             = make_budget(opt.budget[rule], st);
-    sizes_t before                   = sizes();
+    work_budget_t budget = make_budget(opt.budget[rule], st);
+    sizes_t before       = sizes();
+#ifdef GPRS_TRACE
+    trace::begin_call(rule);
+#endif
     engine_clock_t::time_point begin = engine_clock_t::now();
     rule_result_t r                  = family.run(st, budget, result.postsolve, opt);
+#ifdef GPRS_TRACE
+    double call_seconds = seconds_since(begin);
+    if (trace::on()) {
+      if (rule == rule::singleton_cols) {
+        for (int32_t sub = 0; sub < 4; ++sub) {
+          trace::g.extra[4 + sub] = r.sub_findings[sub];
+        }
+      }
+      trace::end_call(rule_name(rule),
+                      r.findings,
+                      r.records,
+                      budget.used,
+                      call_seconds,
+                      r.stopped,
+                      r.limited,
+                      before.rows - st.live_rows,
+                      before.cols - st.live_cols,
+                      before.nnz - st.free_nnz(),
+                      before.rows,
+                      before.cols,
+                      before.nnz);
+    }
+#endif
     if (result.stats[rule].calls == 0) { result.stats[rule].first_work = budget.used; }
     ++result.stats[rule].calls;
     result.stats[rule].work += budget.used;
@@ -349,7 +378,12 @@ struct engine_t {
   bool cascade()
   {
     for (int32_t pass = 0; pass < opt.max_cascade_passes; ++pass) {
+#ifdef GPRS_TRACE
+      pass_stopped  = false;
+      trace::g.pass = pass + 1;
+#else
       pass_stopped = false;
+#endif
       if (!call(rule::row_rules, row_rules) || !call(rule::propagation, propagation) ||
           !call(rule::tightening, tightening) || !call(rule::dual_fixing, dual_fixing)) {
         return false;
@@ -357,6 +391,9 @@ struct engine_t {
       engine_clock_t::time_point begin = engine_clock_t::now();
       st.compact_sparse_lines();
       result.seconds_storage += seconds_since(begin);
+#ifdef GPRS_TRACE
+      trace::part("compact_pass", seconds_since(begin));
+#endif
       if (pass_stopped || !cascade_pending()) { break; }
     }
     return true;
@@ -379,10 +416,19 @@ struct engine_t {
     if ((st.dead_fraction() > opt.rebuild_dead_fraction ||
          st.fixed_nnz > opt.rebuild_fixed_fraction * st.live_nnz) &&
         st.fixed_terms_absorbable()) {
+#ifdef GPRS_TRACE
+      int64_t slots = st.csr.slots();
+#endif
       st.rebuild();
       ++result.rebuilds;
+#ifdef GPRS_TRACE
+      trace::part("rebuild", seconds_since(begin), slots, st.free_nnz());
+#endif
     } else {
       st.compact_sparse_lines();
+#ifdef GPRS_TRACE
+      trace::part("compact_phase", seconds_since(begin));
+#endif
     }
     record_phase();
     result.seconds_storage += seconds_since(begin);
@@ -396,11 +442,20 @@ struct engine_t {
     settled = false;
     while (result.rounds < opt.max_rounds) {
       ++result.rounds;
+#ifdef GPRS_TRACE
+      trace::g.round = result.rounds;
+      trace::g.pass  = 0;
+#endif
       result.explicit_rounds += explicit_bounds;
       round_findings = 0;
       round_stopped  = false;
       if (!cascade()) { return; }
+#ifdef GPRS_TRACE
+      trace::g.pass = 0;
+      bool served   = !cascade_pending();
+#else
       bool served = !cascade_pending();
+#endif
       end_phase();
       bool early = opt.singleton_cols_early;
       if (early && !column_phase(rule::singleton_cols, singleton_cols)) { return; }
@@ -441,8 +496,14 @@ struct engine_t {
   void absorb_fixed_terms()
   {
     engine_clock_t::time_point begin = engine_clock_t::now();
+#ifdef GPRS_TRACE
+    int64_t fixed = st.fixed_nnz;
+#endif
     st.absorb_fixed_terms();
     result.seconds_storage += seconds_since(begin);
+#ifdef GPRS_TRACE
+    trace::part("absorb_fixed_terms", seconds_since(begin), fixed);
+#endif
   }
 
   bool run_start_step()
@@ -461,6 +522,9 @@ struct engine_t {
     stats.cols_removed = before.cols - st.live_cols;
     stats.nnz_removed  = before.nnz - st.free_nnz();
     stats.findings     = st.side_changes + st.bound_changes - changes + stats.cols_removed;
+#ifdef GPRS_TRACE
+    trace::part("start_step", result.seconds_start, stats.findings, st.nrows, st.ncols);
+#endif
     return true;
   }
 
@@ -480,6 +544,13 @@ struct engine_t {
       sizes_t before  = sizes();
       size_t listed   = st.row_frontier.list[row_list::propagation].size();
       rule_result_t r = propagation.make_explicit(st, result.postsolve, opt);
+#ifdef GPRS_TRACE
+      trace::part("make_explicit",
+                  seconds_since(explicit_begin),
+                  r.findings,
+                  st.row_frontier.list[row_list::propagation].size() - listed,
+                  st.ncols);
+#endif
       singleton_cols.bounds_became_explicit();
       explicit_bounds = true;
       if (!book(rule::propagation, r, before, explicit_begin)) { return ended_status(outcome); }
@@ -507,12 +578,22 @@ struct engine_t {
         sizes_t before                   = sizes();
         engine_clock_t::time_point begin = engine_clock_t::now();
         rule_result_t r                  = row_rules.remove_empty_rows(st, result.postsolve, opt);
+#ifdef GPRS_TRACE
+        trace::part("remove_empty_rows", seconds_since(begin), r.findings, st.nrows);
+#endif
         if (!book(rule::row_rules, r, before, begin)) { return ended_status(outcome); }
       }
     }
 
     engine_clock_t::time_point finish_begin = engine_clock_t::now();
     result.reduced = reduced_model(st, result.postsolve.row_origin, result.postsolve.col_origin);
+#ifdef GPRS_TRACE
+    trace::part("reduced_model",
+                seconds_since(finish_begin),
+                st.csr.slots(),
+                result.reduced.nnz(),
+                result.reduced.nrows);
+#endif
     ++result.rebuilds;
     // The state has no reader from here on but the last phase hash and the assertions.
     if (opt.phase_hashes || assertions_on) {
@@ -522,6 +603,9 @@ struct engine_t {
     record_phase();
     status_t status       = final_status(model);
     result.seconds_finish = seconds_since(finish_begin);
+#ifdef GPRS_TRACE
+    trace::part("finish", result.seconds_finish);
+#endif
     return status;
   }
 
@@ -559,17 +643,29 @@ result_t presolve(const model_t& model, const options_t& options)
   engine_clock_t::time_point start = engine_clock_t::now();
   result_t result;
   result.postsolve.init(model);
+#ifdef GPRS_TRACE
+  double init_seconds = seconds_since(start);
+#endif
   gprs_assert(choices_in_range(options));
   result.postsolve.interval_descending    = options.interval_order == interval_order_t::descending;
   result.postsolve.forcing_rounding_units = options.forcing_rounding_units;
   state_t st(model, options.tol);
   result.seconds_state = seconds_since(start);
+#ifdef GPRS_TRACE
+  trace::part("postsolve_init", init_seconds, model.nnz());
+  trace::part(
+    "state_build", result.seconds_state - init_seconds, model.nnz(), model.nrows, model.ncols);
+#endif
   engine_t engine(options, st, result, start);
   result.status                         = engine.run(model);
   engine_clock_t::time_point hash_begin = engine_clock_t::now();
   result.hash                           = model_hash(result.reduced);
   result.seconds_hash                   = seconds_since(hash_begin);
   result.seconds                        = seconds_since(start);
+#ifdef GPRS_TRACE
+  trace::part("hash", result.seconds_hash, result.reduced.nnz());
+  trace::part("total", result.seconds, result.rounds, result.rebuilds, result.fixed_point);
+#endif
   return result;
 }
 

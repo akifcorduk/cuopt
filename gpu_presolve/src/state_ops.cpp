@@ -7,6 +7,9 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/state.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+#endif
 
 #include <cmath>
 #include <limits>
@@ -126,6 +129,9 @@ inline void note_singleton(state_t& st, int32_t col, int32_t change)
   }
   st.slot_visits += p - csc.begin(col) + 1;
   int32_t row = csc.index[p];
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_col_single, col);
+#endif
   st.row_singletons[row] += change;
   gprs_assert(st.row_singletons[row] >= 0);
   st.row_frontier.push(row_event::singleton, row);
@@ -216,6 +222,10 @@ void set_col_bound(state_t& st, int32_t col, double old_bound, double new_bound,
   }
   st.slot_visits += csc.used[col];
   ++st.bound_changes;
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_col_bounds, col);
+  trace::g.fanout += csc.size[col];
+#endif
 }
 
 // Adds delta to the locks that one side of the row puts on its columns.
@@ -230,7 +240,14 @@ void change_side_locks(state_t& st, int32_t row, bool is_lower, int32_t delta)
     } else {
       st.up_locks[col] += delta;
     }
+#ifdef GPRS_TRACE
+    if (st.is_live(col)) {
+      st.col_frontier.push(col_event::locks, col);
+      trace::wr(trace::k_col_entries, col);
+    }
+#else
     if (st.is_live(col)) { st.col_frontier.push(col_event::locks, col); }
+#endif
   }
   st.slot_visits += csr.used[row];
 }
@@ -315,6 +332,10 @@ void state_t::fix_col(int32_t col, double value)
   --live_cols;
   fixed_nnz += csc.size[col];
   bound_changes += (lower != value) + (upper != value);
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_col_bounds, col);
+  trace::g.fanout += csc.size[col];
+#endif
   add_objective_offset(cost[col], value);
 }
 
@@ -323,6 +344,9 @@ void state_t::remove_col(int32_t col)
   gprs_assert(is_live(col));
   gprs_assert(csc.size[col] == 0 && cost[col] == 0.);
   col_status[col] = col_status_t::removed;
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_col_bounds, col, true);
+#endif
   --live_cols;
 }
 
@@ -330,6 +354,9 @@ void state_t::set_cost(int32_t col, double value)
 {
   gprs_assert(std::isfinite(value));
   cost[col] = value;
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_col_cost, col);
+#endif
   col_frontier.push(col_event::locks, col);
 }
 
@@ -358,9 +385,20 @@ void state_t::record_implied_upper(int32_t col, double upper, int32_t row)
 void state_t::delete_row(int32_t row)
 {
   gprs_assert(row_alive[row]);
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_row, row);
+#endif
   for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
     if (!csr.live(e)) { continue; }
     int32_t col = csr.index[e];
+#ifdef GPRS_TRACE
+    if (trace::g.unit_open) {
+      if (trace::g.row_reads_bounds && col != trace::g.skip_col) {
+        trace::rd(trace::k_col_bounds, col);
+      }
+      if (col_status[col] != col_status_t::fixed) { trace::wr(trace::k_col_entries, col); }
+    }
+#endif
     change_locks(*this, row, col, csr.value[e], -1);
     csc.index[csr.twin[e]] = dead_index;
     --csc.size[col];
@@ -397,6 +435,9 @@ void state_t::set_row_lower(int32_t row, double lower)
   bool was_finite = row_lower[row] > -inf;
   bool is_finite  = lower > -inf;
   row_lower[row]  = lower;
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_row, row);
+#endif
   if (was_finite != is_finite) { change_side_locks(*this, row, true, is_finite ? 1 : -1); }
   ++row_version[row];
   ++side_changes;
@@ -410,6 +451,9 @@ void state_t::set_row_upper(int32_t row, double upper)
   bool was_finite = row_upper[row] < inf;
   bool is_finite  = upper < inf;
   row_upper[row]  = upper;
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_row, row);
+#endif
   if (was_finite != is_finite) { change_side_locks(*this, row, false, is_finite ? 1 : -1); }
   ++row_version[row];
   ++side_changes;
@@ -420,6 +464,9 @@ void state_t::shift_row_sides(int32_t row, double a, double b)
 {
   gprs_assert(row_alive[row]);
   gprs_assert(std::isfinite(a * b));
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_row, row);
+#endif
   bool ordered = row_lower[row] <= row_upper[row];
   if (row_lower[row] > -inf) {
     row_lower[row] = shifted_side(row_lower[row], a, b);
@@ -448,8 +495,18 @@ void state_t::scale_row(int32_t row, double factor, bool integral)
     gprs_assert(std::isfinite(value) && value != 0.);
     csr.value[e]           = value;
     csc.value[csr.twin[e]] = value;
+#ifdef GPRS_TRACE
+    if (is_live(csr.index[e])) {
+      col_frontier.push(col_event::entries, csr.index[e]);
+      trace::wr(trace::k_col_entries, csr.index[e]);
+    }
+#else
     if (is_live(csr.index[e])) { col_frontier.push(col_event::entries, csr.index[e]); }
+#endif
   }
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_row, row);
+#endif
   if (row_lower[row] > -inf) {
     row_lower[row] *= factor;
     gprs_assert(std::isfinite(row_lower[row]));
@@ -475,6 +532,10 @@ void state_t::set_coefficient(int64_t row_slot, double value)
   int32_t row = row_of(*this, row_slot);
   gprs_assert(is_live(col));
   double old = csr.value[row_slot];
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_row, row);
+  trace::wr(trace::k_col_entries, col);
+#endif
   remove_entry_terms(*this, row, row_slot, old, col_lower[col], col_upper[col]);
   change_locks(*this, row, col, old, -1);
   csr.value[row_slot]           = value;
@@ -496,6 +557,10 @@ void state_t::delete_entry(int64_t row_slot)
   int32_t row = row_of(*this, row_slot);
   gprs_assert(is_live(col));
   double a = csr.value[row_slot];
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_row, row);
+  trace::wr(trace::k_col_entries, col);
+#endif
   remove_entry_terms(*this, row, row_slot, a, col_lower[col], col_upper[col]);
   change_locks(*this, row, col, a, -1);
   csc.index[csr.twin[row_slot]] = dead_index;
@@ -529,6 +594,11 @@ void state_t::move_entry(int64_t row_slot, int32_t col, double value)
   int64_t uncounted = 0;
   gprs_assert(locate_entry(*this, row, col, uncounted) < 0);
   double old = csr.value[row_slot];
+#ifdef GPRS_TRACE
+  trace::wr(trace::k_row, row);
+  trace::wr(trace::k_col_entries, from);
+  trace::wr(trace::k_col_entries, col, true);
+#endif
   remove_entry_terms(*this, row, row_slot, old, col_lower[from], col_upper[from]);
   change_locks(*this, row, from, old, -1);
   csc.index[csr.twin[row_slot]] = dead_index;

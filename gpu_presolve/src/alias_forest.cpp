@@ -9,6 +9,9 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/postsolve.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+#endif
 
 #include <cmath>
 #include <utility>
@@ -142,6 +145,10 @@ void alias_forest_t::freeze(const state_t& st, std::vector<alias_map_t>& maps)
   std::vector<int32_t> score(n);
   std::vector<double> scale(n), offset(n);
   std::vector<int32_t> walk, roots;
+#ifdef GPRS_TRACE
+  // Measurement: tree edges between a column and its root.
+  std::vector<int32_t> depth(trace::on() ? n : 0, 0);
+#endif
   for (int32_t start = 0; start < n; ++start) {
     if (seen[start]) { continue; }
 
@@ -183,6 +190,9 @@ void alias_forest_t::freeze(const state_t& st, std::vector<alias_map_t>& maps)
       int32_t root = roots[r];
       scale[root]  = 1.;
       offset[root] = 0.;
+#ifdef GPRS_TRACE
+      if (trace::on()) { depth[root] = 0; }
+#endif
       walk.assign(1, root);
       for (size_t head = 0; head < walk.size(); ++head) {
         int32_t u = walk[head];
@@ -200,6 +210,12 @@ void alias_forest_t::freeze(const state_t& st, std::vector<alias_map_t>& maps)
             continue;
           }
           maps.push_back(alias_map_t{touched[v], touched[root], edge.row, scale[v], offset[v]});
+#ifdef GPRS_TRACE
+          if (trace::on()) {
+            depth[v] = depth[u] + 1;
+            trace::forest_depth(depth[v]);
+          }
+#endif
           walk.push_back(v);
         }
       }

@@ -8,6 +8,9 @@
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+#endif
 
 #include <vector>
 
@@ -30,11 +33,19 @@ rule_result_t dual_fixing_t::run(state_t& st,
   rule_result_t result;
   std::vector<int32_t>& cols = work->cols;
   st.col_frontier.take(col_list::dual_fixing, cols);
+#ifdef GPRS_TRACE
+  trace::g.listed = cols.size();
+  size_t k        = 0;
+#else
   size_t k = 0;
+#endif
   for (; k < cols.size() && !budget.stop(); ++k) {
     int32_t col = cols[k];
     if (!st.is_live(col)) { continue; }
     budget.spend(line_visit_work);
+#ifdef GPRS_TRACE
+    ++trace::g.items;
+#endif
     double cost   = st.cost[col];
     bool to_lower = cost >= 0 && st.down_locks[col] == 0;
     bool to_upper = cost <= 0 && st.up_locks[col] == 0;
@@ -55,7 +66,16 @@ rule_result_t dual_fixing_t::run(state_t& st,
       }
     }
     budget.spend(st.csc.used[col]);
+#ifdef GPRS_TRACE
+    trace::unit_begin();
+    trace::rd(trace::k_col_entries, col);
+    trace::rd(trace::k_col_cost, col);
+    trace::rd(trace::k_col_bounds, col);
+#endif
     fix_column(st, ps, col, value);
+#ifdef GPRS_TRACE
+    trace::unit_end(1, line_visit_work + st.csc.used[col]);
+#endif
     budget.found();
     ++result.findings;
     ++result.dual_findings;

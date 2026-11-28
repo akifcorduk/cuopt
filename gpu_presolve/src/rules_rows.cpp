@@ -10,6 +10,9 @@
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
 #include <gprs/step_dump.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -137,6 +140,9 @@ rule_outcome_t singleton_row(context_t& c, int32_t row)
     return rule_outcome_t::infeasible;
   }
 
+#ifdef GPRS_TRACE
+  trace::g.skip_col = col;
+#endif
   st.delete_row(row);
   c.finding();
   bound_change_t change = tighten_lower(st, c.ps, col, lower);
@@ -637,6 +643,20 @@ rule_result_t row_rules_t::run(state_t& st,
   // empty or the budget stops it.
   while (!st.row_frontier.empty(row_list::row_rules)) {
     st.row_frontier.take(row_list::row_rules, rows);
+#ifdef GPRS_TRACE
+    if (trace::on()) {
+      int64_t live = 0, live_nnz = 0;
+      if (trace::units()) {
+        for (int32_t listed_row : rows) {
+          if (!st.row_alive[listed_row]) { continue; }
+          ++live;
+          live_nnz += st.csr.size[listed_row];
+        }
+      }
+      trace::g.listed += rows.size();
+      trace::generation(rows.size(), live, live_nnz, result.findings, budget.used);
+    }
+#endif
     ++proto_rounds;
     if (rows.size() < 1000) { ++proto::counters().rounds_small[0]; }
     for (size_t k = 0; k < rows.size(); ++k) {
@@ -652,7 +672,16 @@ rule_result_t row_rules_t::run(state_t& st,
       }
       if (!st.row_alive[rows[k]]) { continue; }
       ++proto::counters().visits[0];
+#ifdef GPRS_TRACE
+      ++trace::g.items;
+      int64_t found_before = result.findings;
+      int64_t work_before  = budget.used;
+      trace::unit_begin(true);
+#endif
       result.outcome = visit_row(c, rows[k]);
+#ifdef GPRS_TRACE
+      trace::unit_end(result.findings - found_before, budget.used - work_before);
+#endif
       if (result.outcome != rule_outcome_t::ok) { return result; }
     }
   }

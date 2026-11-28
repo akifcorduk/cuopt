@@ -4,7 +4,7 @@
 # cmake-format: on
 
 # Host engine of the GPU MIP presolve: standard library only, no CUDA.
-#   cmake -S gpu_presolve -B <build dir> -G Ninja [-DGPRS_ASSERT=ON]
+#   cmake -S gpu_presolve -B <build dir> -G Ninja [-DGPRS_ASSERT=ON] [-DGPRS_TRACE=ON]
 #   cmake --build <build dir> && ctest --test-dir <build dir>
 # baseline/ and microbench/ are separate projects with their own CMakeLists.txt.
 
@@ -13,6 +13,8 @@ cmake_minimum_required(VERSION 3.20 FATAL_ERROR)
 project(gprs LANGUAGES CXX)
 
 option(GPRS_ASSERT "Compile gprs_assert in" OFF)
+# Scratch (milestone M0 of the Stage 1 GPU plan): the instrumentation of include/gprs/trace.hpp.
+option(GPRS_TRACE "Compile the measurement trace in" OFF)
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
@@ -43,6 +45,9 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
 endif()
 if(GPRS_ASSERT)
   target_compile_definitions(gprs_host PUBLIC GPRS_ASSERT=1)
+endif()
+if(GPRS_TRACE)
+  target_compile_definitions(gprs_host PUBLIC GPRS_TRACE=1)
 endif()
 
 add_executable(gprs_tests ${GPRS_TEST_SOURCES})

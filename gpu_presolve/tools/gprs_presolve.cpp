@@ -34,6 +34,9 @@
 #include <gprs/io.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/step_dump.hpp>
+#ifdef GPRS_TRACE
+#include <gprs/trace.hpp>
+#endif
 
 #include <cstdio>
 #include <cstdlib>
@@ -304,7 +307,23 @@ int main(int argc, char** argv)
     }
     gprs::step_dump::set_instance(name);
   }
+#ifdef GPRS_TRACE
+  // Measurement: GPRS_TRACE=1 or 2 writes <json file>.trace.
+  const char* trace_level = std::getenv("GPRS_TRACE");
+  if (trace_level && !json_path.empty() && std::atoi(trace_level) > 0) {
+    std::string name = path.substr(path.find_last_of('/') + 1);
+    gprs::trace::open((json_path + ".trace").c_str(),
+                      std::atoi(trace_level),
+                      name.c_str(),
+                      model.nrows,
+                      model.ncols,
+                      model.nnz());
+  }
+#endif
   gprs::result_t result = gprs::presolve(model, options);
+#ifdef GPRS_TRACE
+  gprs::trace::close();
+#endif
   gprs::result_t again;
   left = left &&
          (result.status == gprs::status_t::reduced || result.status == gprs::status_t::unchanged);

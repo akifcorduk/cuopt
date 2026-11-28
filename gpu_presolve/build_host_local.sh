@@ -9,7 +9,8 @@
 #   ./build_host_local.sh [test name filter]
 #
 # Environment: CXX (default c++), JOBS (default 8), GPRS_BUILD_DIR (default
-# ${TMPDIR:-/tmp}/gprs_host_local; kept outside the source tree, which is synced).
+# ${TMPDIR:-/tmp}/gprs_host_local; kept outside the source tree, which is synced),
+# GPRS_TRACE_BUILD=1 for a third build, trace (release with -DGPRS_TRACE=1).
 # Every src/*.cpp goes into the library and every tests/*.cpp into gprs_tests.
 
 set -euo pipefail
@@ -72,3 +73,9 @@ build() {
 build assert -DGPRS_ASSERT=1
 build release ""
 echo "== both builds passed"
+# Scratch (milestone M0 of the Stage 1 GPU plan): the release build with the instrumentation of
+# include/gprs/trace.hpp compiled in.
+if [[ "${GPRS_TRACE_BUILD:-0}" == 1 ]]; then
+  build trace -DGPRS_TRACE=1
+  echo "== trace build passed"
+fi
