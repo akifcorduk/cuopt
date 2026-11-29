@@ -5,11 +5,13 @@
 Usage:
   hybrid_step1_run.py --host-tool <gprs_presolve>
       --device-tool <gprs_presolve_device> --out <dir> --passes <n>
-      [--jobs <n>] [--min-nnz <n>] [--only <name>,...] <set>=<dump dir> ...
+      [--jobs <n>] [--min-nnz <n>] [--only <name>,...]
+      [--host-arg=<flag>]... [--device-arg=<flag>]... <set>=<dump dir> ...
 
 Per pass and per dump: first the host tool, then the device tool with
 --state-build device, one process at a time (with --jobs above 1 several
 instances run side by side: for a check of the results, not for times).
+--host-arg and --device-arg give a side further flags of its tool.
 Each run leaves <out>/pass<k>/<set>/<name>.<side>.json (the report of the
 tool, with "tool_wall_seconds", "exit_code" and "stderr" added). A run whose
 file exists is skipped, so a restart continues. --min-nnz reads the nonzeros
@@ -73,6 +75,8 @@ def main():
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--min-nnz", type=int, default=0)
     parser.add_argument("--only")
+    parser.add_argument("--host-arg", action="append", default=[])
+    parser.add_argument("--device-arg", action="append", default=[])
     parser.add_argument("sets", nargs="+")
     args = parser.parse_args()
     only = set(args.only.split(",")) if args.only else None
@@ -91,10 +95,15 @@ def main():
     def one(pass_number, name, dump):
         directory = Path(args.out) / ("pass%d" % pass_number) / name
         directory.mkdir(parents=True, exist_ok=True)
-        run(args.host_tool, [], dump, directory / (dump.stem + ".host.json"))
+        run(
+            args.host_tool,
+            args.host_arg,
+            dump,
+            directory / (dump.stem + ".host.json"),
+        )
         run(
             args.device_tool,
-            ["--state-build", "device"],
+            ["--state-build", "device"] + args.device_arg,
             dump,
             directory / (dump.stem + ".device.json"),
         )
