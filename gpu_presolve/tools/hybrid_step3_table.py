@@ -545,6 +545,46 @@ def main():
         + "\n".join(lines)
     )
 
+    # Where the hybrid is the slower side, and where its filter kernels take longest.
+    lines = []
+    for label, set_name, names in groups:
+        slower = {}
+        for side in ["cpu", "cpu_huge"]:
+            worse = [
+                n
+                for n in names
+                if best[(set_name, n, "hybrid")]["total"]
+                > best[(set_name, n, side)]["total"]
+            ]
+            largest = max([nnz[(set_name, n)] for n in worse], default=0)
+            slower[side] = "%d of %d (the largest has %d nonzeros)" % (
+                len(worse),
+                len(names),
+                largest,
+            )
+        kernels = sorted(
+            names,
+            key=lambda n: -best[(set_name, n, "hybrid")]["filter_device"],
+        )[:3]
+        lines.append(
+            "%s: hybrid slower than a on %s, slower than b on %s; longest filter kernels: %s"
+            % (
+                label,
+                slower["cpu"],
+                slower["cpu_huge"],
+                ", ".join(
+                    "%s %.3f s (%d nonzeros)"
+                    % (
+                        n,
+                        best[(set_name, n, "hybrid")]["filter_device"],
+                        nnz[(set_name, n)],
+                    )
+                    for n in kernels
+                ),
+            )
+        )
+    text.append("\n== where the hybrid loses\n" + "\n".join(lines))
+
     with open(out_dir / "timing.csv", "w", newline="") as f:
         writer = csv.writer(f)
         keys = [k for k in best[next(iter(best))] if not k.startswith("_")]
