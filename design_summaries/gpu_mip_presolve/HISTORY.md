@@ -4369,3 +4369,82 @@ None since Entry 60.
   240, the 31 and the 3 status instances and on 8 of the 9 large ones (hawaiiv10-130 as
   always). Summaries committed and pushed (`git log -1` of `feat/gpu-presolve`).
 - The adapter and device build against this engine is running (step 2 of the sequence).
+
+
+## Entry 69 — 2026-11-29 — The register is brought up to Entry 66 (462 entries); what its writers found wrong in earlier statements; the adapter and device build passes against the current engine
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### The third round of the register (workflow `wf_7ffd2174-176`, six agents, 96 minutes)
+
+- `ASSUMPTIONS.md` has 462 entries now (360 before): 102 new (AS-361 to AS-462), 104 old
+  entries changed. By area: simple probing and the parallel-row repair 29 drafted entries
+  and 50 updates; the seed triage, the numerical defects and the campaigns 20 and 25; the
+  GPU plan with M0 53 and 44; decisions and measurement conventions 12 and 22. The
+  assembler merged 114 drafted items into 102 entries. The critic repaired 15 defects in 56
+  lines (the one of substance: AS-347 still said "timed on the Mac only").
+- Switches: 162 entries name a switch, 300 begin with a form of "no switch" (212 "needs
+  one", 26 "not built" with the reason, 49 "of its own", 13 other). Of the 102 new ones 16
+  name a switch and 43 need one; most of those are the designed switches of the GPU plan,
+  none of which is in the code yet.
+- Set by, all 462: design 283, code 110, the owner 38, taken as recommended 22, decided
+  under A14 8 (27 overview cells name an A14 decision next to another value), the
+  assistant's reading 1.
+- My own check of the file: 462 entries with the numbers 1 to 462 once each, eight fields in
+  order in every entry, 462 overview rows of five cells; against the copy from before,
+  exactly the 104 named old entries differ and none lost a tenth of its text.
+- Reports: `stage1c_reports/register_r3/{drafts,assembled,checked}.json`. The critic's
+  lists there: the 14 decisions under A14 as the register states them (each with its
+  reversal; nine cannot be taken back by a setting) and 22 open points that only the owner
+  can decide.
+- Not in the register yet: Entries 67 and 68 (the check repair, three more A14 decisions,
+  item D2 of the catalogue, the node chains `s1c_m2t` and `s1c_m2c`). They enter with the
+  next round, together with the M0 report and the design round of the numerical repair.
+
+### Wrong or missing in what I wrote before, found by the register's writers
+
+- Entry 60 names "its option" as what reverses the forcing-row repair. There is no such
+  option (`src/forcing.hpp`: "the forcing test has no option"). The reversal is a change of
+  the source. Of the 14 decisions under A14, nine have no reversing setting.
+- The option of the kept parallel row is `parallel_keep_larger` (default true);
+  `--parallel-keep-smaller-index` is the tool flag that switches it off. My notes used the
+  flag's name for the option.
+- AS-355 said the option value `largest_pivot` never changes a campaign result. The option
+  campaign changed 34 of 192,255,900 results with it alone. Corrected in the register.
+- AS-333 counted 11 node failures as the offset class; the triage makes it 10, and 1 is the
+  oracle's own sum (seed 1000130321033). Corrected in the register.
+- Entry 57 started the adapter and device build against the engine with the switches and
+  no later entry recorded its result. Read now from the node: `s1c_m1sw`, all eight steps
+  with exit 0, no failed step (2026-11-28 15:37).
+- The time-gate scripts still gate 5e4 to 1e7 nonzeros (`analysis/stage1_time_gate.py`);
+  the owner's line at 1e6 nonzeros (A13) is in no script. 30 of the 240 and 19 of the 40
+  instances lie at or above 1e6 nonzeros. Due: the gate script takes the owner's rule.
+- There is not one lock for timed runs: the HiGHS timing scripts take another lock
+  directory, the campaign and the adapter build take none. With two CPU sets per slot this
+  matters only within one slot.
+- The eight options of simple probing and of the parallel rows were not appended to the
+  switch table of the campaign (the rule of AS-348): `--switches` does not draw them. Only
+  `alias_scale_limit` (2, 1e8) and `probing_balance` (2) are drawn, by the seed's variant.
+  The node campaigns that are running therefore test these options at their defaults.
+- The engine has three explicit fused multiply-adds (`numerics.hpp:60`, `implied.hpp:176`,
+  `rules_parallel_rows.cpp:451`); the GPU plan's amendment AM-17 and the bit test of M0
+  count two. The third is in no case of the bit test. Due with the M0 report.
+- All four M0 branches were cut before simple probing and the parallel-row repair were
+  merged: every M0 figure so far is of that earlier engine.
+- The ceiling of the rejected design "bulk first" (about 1.9 times on the 240) is a figure
+  of a time model, not a measurement. My earlier wording called it measured.
+
+### Node, slot b
+
+- The adapter and device build against the current engine (`s1c_m2c`, run in slot b's
+  container for the first time): adapter build and tests, device configure, build and
+  tests, all with exit 0, no failed step (02:22).
+- The campaign `m2c1` (`--switches --probing`) is the running step of the sequence;
+  watcher `blin2g62z`.
+
+### Lesson
+
+- I wrote a reversal ("its option") from memory of the plan, without opening the code. A
+  reversal named in a decision has to be checked like a switch in a register entry.

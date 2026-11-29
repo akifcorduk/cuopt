@@ -1,0 +1,1066 @@
+{
+ "summary": "The register /Users/acoerduek/Documents/workspace/cuopt-wt/gpu-presolve/design_summaries/gpu_mip_presolve/ASSUMPTIONS.md is brought up to HISTORY Entry 66 and commit f9a33bb48: 462 entries (360 before), 102 new (AS-361 to AS-462) and 103 changed, one overview row per entry, the opening rewritten (version line of 2026-11-29, a new paragraph \"Added on 2026-11-29 ...\", the two new Set by values, the instance-set terms, the GPU milestone names, the line-number rule for f9a33bb48). The copy ASSUMPTIONS.before.md is untouched; nothing else was changed, built or run. The file was assembled by script from the four drafts (scripts and plans in /private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/register_r3/asm) and recounted by script: 8 fields in order in every entry, IDs unique, overview titles equal entry titles, no draft key left, no dangling AS reference, only the 103 named entries differ from the copy before.\n\nThe 114 draft items became 102 entries: 10 merges of items that held one choice, and 1 item folded into the existing AS-262 (list under merged_or_dropped). 22 fields that two drafts changed in one entry were merged by hand (AS-136, AS-172, AS-199, AS-202, AS-204, AS-205, AS-208, AS-227, AS-254, AS-259, AS-262, AS-282, AS-288, AS-291, AS-304, AS-357 and five Where lines). Each draft's Source line is kept at the end of Where (\"Source:\" in new entries, \"Sources of the additions of 2026-11-29:\" in changed ones).\n\nChecked in the code (files compared equal to f9a33bb48 by git show): all nine new options with defaults (alias_scale_limit 1e6, probing_balance 1, probing_slack 1, parallel_keep_larger true, parallel_drift_share 0.1, parallel_tolerance_share 0.9, parallel_side_share 0.1, parallel_unequal_sides false, parallel_skew_units 64), their flags in tools/option_flags.hpp, choices_in_range (tests two older options only), forcing.hpp (\"the forcing test has no option\"), budgets of simple probing {4,2,100000} and doubleton {16,4,100000}, the campaign flags and the 17-entry switch table, the three seed-drawn settings, the oracle functions and slack_updates_per_term = 4, three explicit fma calls, GPRS_LOCK / LOCK_WAIT_MINUTES, --fmad=false at device/CMakeLists.txt:67, and that none of the GPU plan's switch names is in the code. Every backticked name in a Switch line of a new entry that is not marked designed, branch-only or a commit exists in the code. The owner's quoted words of A11 to A14 and HISTORY Entries 33, 51, 58, 59, 60 were found verbatim in HISTORY.md.\n\nWhere a draft was wrong, what is right was entered: (1) decisions draft: the time rule of stage1_time_gate.py is line 98, not 97 (AS-407, AS-199). (2) decisions draft, AS-288: \"the CPU type of viking-cr-194 is not recorded\" dropped; HISTORY and the M0 reports name a Xeon Platinum 8480CL. (3) gpu draft, AS-202: the node history is taken from HISTORY Entry 50 (slot b was viking-cr-194 already before 18:34), and \"the CPU model of ipp2-0043 was not logged\" is limited to the M0 runs. (4) gpu draft: \"decided by the owner\" for cuOpt's own reductions after the acceptance is a reading of \"You can put cuOpt on reductions afterwards\" (AS-136, AS-033, State of AS-384). (5) gpu draft, AS-405: only the HiGHS time rule of criterion 7 is the owner's; the ceiling of the host path is the assistant's reading. (6) gpu draft, AS-408: Set by \"open\" is no value; entered as design, open for the owner, not decided under A14. (7) m2 draft: the correction in AS-264 is dated 2026-11-29. (8) m2 draft, AS-080: \"another entry of this register update\" replaced by AS-437. (9) the two drafts' milestone conventions conflicted (\"never in brackets\" against \"[GPU M0]\"); the opening allows both forms. (10) AS-442 says under triage as of Entry 66 and points at HISTORY Entry 67, which exists and records the verdict; the register is not brought up to it. (11) AS-399's overview cell held raw pipe characters that break the table; reworded. Code against reports, as the drafts found and as checked: parallel_keep_larger is the option name; HISTORY Entry 60's \"its option\" for the forcing-row repair does not exist; the cancellation test is in alias_apply.hpp; subtract() does not read the skew limit on the project branch.",
+ "new_entries": [
+  {
+   "id": "AS-361",
+   "title": "The binary of simple probing, and every other integer column of range 1 in its row, must have the bounds 0 and 1",
+   "section": "1. Reductions held back, restricted or not yet built",
+   "from": "m2: m2-unit-bounds"
+  },
+  {
+   "id": "AS-362",
+   "title": "Two parallel rows of unequal size are merged only where the kept row stays as it is",
+   "section": "1. Reductions held back, restricted or not yet built",
+   "from": "m2: pr-unequal-sides"
+  },
+  {
+   "id": "AS-363",
+   "title": "The balance test of simple probing allows one feasibility tolerance for the two gaps together",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "m2: m2-balance"
+  },
+  {
+   "id": "AS-364",
+   "title": "An alias of simple probing may move another row of a continuous column by rounding only",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "m2: m2-slack"
+  },
+  {
+   "id": "AS-365",
+   "title": "A probing row with a continuous column whose range is of rounding size is left",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "m2: m2-narrow-range"
+  },
+  {
+   "id": "AS-366",
+   "title": "The offset of a probing alias must fit every row of its column, and the side of the probing row must be readable",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "m2: m2-offset-size"
+  },
+  {
+   "id": "AS-367",
+   "title": "How the size of a parallel row is read, and what counts as unequal",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "m2: pr-size"
+  },
+  {
+   "id": "AS-368",
+   "title": "Crossing sides of two parallel rows are measured in the units of the removed row and are infeasible only beyond the tolerance and the rest",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "m2: pr-crossing"
+  },
+  {
+   "id": "AS-369",
+   "title": "The merges and subtractions of parallel rows take at most 0.9 of the tolerance from any row, and a kept row carries what it owes",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "m2: pr-tolerance-share"
+  },
+  {
+   "id": "AS-370",
+   "title": "Rows that are parallel within 1e-9 and no exact multiples are merged or subtracted only within 0.1 of the tolerance over the bounds",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "m2: pr-drift-share"
+  },
+  {
+   "id": "AS-371",
+   "title": "A side that a kept row takes may be off the side it stands for by at most 0.1 of the tolerance",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "m2: pr-side-share"
+  },
+  {
+   "id": "AS-372",
+   "title": "The image of a side is exact where a double holds it, and a rounded image is used only up to 1e8",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "m2: pr-image"
+  },
+  {
+   "id": "AS-373",
+   "title": "Two parallel rows that differ by more than 64 rounding units are merged only where the kept row stays as it is; a pair below the limit can still cost an integer value",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "numeric: skew-limit + numeric: defect-below-limit"
+  },
+  {
+   "id": "AS-374",
+   "title": "The engine answers for the model within its tolerances; a coefficient that is only rounding counts as zero",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "numeric: contract + decisions: CONTRACT-TOLERANCE"
+  },
+  {
+   "id": "AS-375",
+   "title": "Combine rule [K1]: a bound is reduced over pairs (value, source index); ties go to the smaller source index; each candidate is rounded first",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "gpu: GPU-K1"
+  },
+  {
+   "id": "AS-376",
+   "title": "A crossing between two row-rule candidates of one step gives no infeasible verdict; the column takes the upper candidate and the cut row stays",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "gpu: GPU-CROSS"
+  },
+  {
+   "id": "AS-377",
+   "title": "Ordered fold [K2]: terms that several units add into one cell are added in ascending source index, with one test on the folded sum",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "gpu: GPU-K2"
+  },
+  {
+   "id": "AS-378",
+   "title": "The objective offset is formed once at the output, from per-column contributions, by a fixed tree",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "gpu: GPU-OFFSET"
+  },
+  {
+   "id": "AS-379",
+   "title": "Every sum along a row that is not an activity gets a stated form: a running sum by one owner, or a lane fold by slot position",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "gpu: GPU-ROWSUMS"
+  },
+  {
+   "id": "AS-380",
+   "title": "The scale of row tightening is the least common multiple of per-entry denominators",
+   "section": "3. Tolerances, limits and numerical guards",
+   "from": "gpu: GPU-SCALE"
+  },
+  {
+   "id": "AS-381",
+   "title": "What simple probing charges as work, and when its findings are booked",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "m2: m2-work"
+  },
+  {
+   "id": "AS-382",
+   "title": "The doubleton equations charge a column once per equation; the repair of the charge is not merged",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "m2: dbl-budget + decisions: DBL-BUDGET-HELD"
+  },
+  {
+   "id": "AS-383",
+   "title": "Every rule family applies its reductions in batch steps; today's order stays selectable on the host",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-D1"
+  },
+  {
+   "id": "AS-384",
+   "title": "Stage 1 ends with all designed cheap column rules; cuOpt's own reductions come after its acceptance",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-D2"
+  },
+  {
+   "id": "AS-385",
+   "title": "The GPU plan goes before the cheap column rules that are not built; those are written beside it from its milestone M1 on, once, in the new form",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "decisions: D3-GPU-FIRST + gpu: GPU-D3"
+  },
+  {
+   "id": "AS-386",
+   "title": "Work lists are sets served in ascending index",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-LISTS"
+  },
+  {
+   "id": "AS-387",
+   "title": "A budget is tested between two steps; a step is done in full or not at all",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-BUDGET"
+  },
+  {
+   "id": "AS-388",
+   "title": "The work of a step is one integer function of its list; the stall rule is defined on steps",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-WORK"
+  },
+  {
+   "id": "AS-389",
+   "title": "Parallel rows are compared with the leader of their bucket; a merge step, then a subtraction step",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-PAIRING"
+  },
+  {
+   "id": "AS-390",
+   "title": "All alias trees of a call are applied in one step; a map whose transferred bound was cut is not applied",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-ALIAS"
+  },
+  {
+   "id": "AS-391",
+   "title": "The alias forest is the minimum spanning forest under the key (row, substituted column)",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-FOREST"
+  },
+  {
+   "id": "AS-392",
+   "title": "The singleton-column family runs in two steps per pass: row units, then forcing columns",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-SINGLETON"
+  },
+  {
+   "id": "AS-393",
+   "title": "The saved-entry limit accepts the longest prefix of the zero-cost units; a folded cost that is not finite refuses units",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-PREFIX"
+  },
+  {
+   "id": "AS-394",
+   "title": "A row that a step scales, or whose sides it rounds, is strengthened in the next step",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-TIGHTEN"
+  },
+  {
+   "id": "AS-395",
+   "title": "The cascade stays four family calls per pass; the fused wave is not taken",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-CASCADE"
+  },
+  {
+   "id": "AS-396",
+   "title": "The step forms of the nine unbuilt rules are proposals until each has a cell table and a validity review",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-NINE"
+  },
+  {
+   "id": "AS-397",
+   "title": "Within a step an infeasible outcome goes before \"unbounded or infeasible\", each with its smallest index",
+   "section": "4. Order of the rules, rounds, budgets, stopping",
+   "from": "gpu: GPU-STATUS"
+  },
+  {
+   "id": "AS-398",
+   "title": "The reduced model may stay on the device for cuOpt; who owns the context and the pools is not designed",
+   "section": "5. Use inside cuOpt",
+   "from": "gpu: GPU-DELIVER"
+  },
+  {
+   "id": "AS-399",
+   "title": "What the campaign draws and judges for simple probing and for parallel rows of different scale",
+   "section": "6. Measurement conventions and references",
+   "from": "m2: m2-campaign"
+  },
+  {
+   "id": "AS-400",
+   "title": "The oracle adds the objective value of a point without error",
+   "section": "6. Measurement conventions and references",
+   "from": "numeric: oracle-exact-sum"
+  },
+  {
+   "id": "AS-401",
+   "title": "The oracle allows half a unit in the last place of the reduced model's offset, either way",
+   "section": "6. Measurement conventions and references",
+   "from": "numeric: oracle-offset"
+  },
+  {
+   "id": "AS-402",
+   "title": "The oracle lets an optimal value lie below the base optimum by the outward move of the bounds times the costs",
+   "section": "6. Measurement conventions and references",
+   "from": "numeric: oracle-slack"
+  },
+  {
+   "id": "AS-403",
+   "title": "The campaign tool can skew rows by 1 to 4 times 2^-38 in the model that the presolve gets; such a run gives no verdict by its failure count",
+   "section": "6. Measurement conventions and references",
+   "from": "numeric: skew-campaign"
+  },
+  {
+   "id": "AS-404",
+   "title": "A failure of a skew run counts as the engine's only when the result is wrong for the model it got, read in exact arithmetic",
+   "section": "6. Measurement conventions and references",
+   "from": "numeric: skew-triage"
+  },
+  {
+   "id": "AS-405",
+   "title": "The GPU acceleration of Stage 1 is complete when twelve criteria hold; their numbers are provisional",
+   "section": "6. Measurement conventions and references",
+   "from": "gpu: GPU-ACCEPT"
+  },
+  {
+   "id": "AS-406",
+   "title": "Against today's engine a new form may cost at most 1.001 in the geometric mean, and 1.005 on an instance only with an explanation",
+   "section": "6. Measurement conventions and references",
+   "from": "gpu: GPU-LOSS"
+  },
+  {
+   "id": "AS-407",
+   "title": "From 1e6 nonzeros the presolve has to beat HiGHS; below, the time rule is reported and is no hard gate; what \"beat\" means is a reading",
+   "section": "6. Measurement conventions and references",
+   "from": "decisions: BEAT-HIGHS-1E6 + gpu: GPU-BEAT"
+  },
+  {
+   "id": "AS-408",
+   "title": "Whether a cluster pair on the order of application runs before the kernels are written is open",
+   "section": "6. Measurement conventions and references",
+   "from": "gpu: GPU-D9"
+  },
+  {
+   "id": "AS-409",
+   "title": "The host path may be slower than today's on small instances; no ceiling is set",
+   "section": "6. Measurement conventions and references",
+   "from": "gpu: GPU-D10"
+  },
+  {
+   "id": "AS-410",
+   "title": "The device is covered by a campaign on unions of screened blocks",
+   "section": "6. Measurement conventions and references",
+   "from": "gpu: GPU-UNION"
+  },
+  {
+   "id": "AS-411",
+   "title": "Device steps are compared with step files of the host prototype, which hold today's updated activities",
+   "section": "6. Measurement conventions and references",
+   "from": "gpu: GPU-STEPDUMP"
+  },
+  {
+   "id": "AS-412",
+   "title": "A scratch build with its switches off is slower than the build of the project branch: what a ratio of the measurements is taken against",
+   "section": "6. Measurement conventions and references",
+   "from": "gpu: GPU-BASE"
+  },
+  {
+   "id": "AS-413",
+   "title": "While the owner is away the assistant decides the open points itself; each decision is marked, gets the switch that reverses it and is listed for the owner",
+   "section": "6. Measurement conventions and references",
+   "from": "decisions: A14-DELEGATION"
+  },
+  {
+   "id": "AS-414",
+   "title": "The assistant reserves a node again for slot a or slot b when it is disconnected, and touches nothing else of the remote setup",
+   "section": "6. Measurement conventions and references",
+   "from": "decisions: NODE-RESERVE"
+  },
+  {
+   "id": "AS-415",
+   "title": "Timed runs on the node exclude each other by a lock; a second lock is allowed for a second machine or a second CPU set; the HiGHS timing runs and the campaigns are outside it",
+   "section": "6. Measurement conventions and references",
+   "from": "decisions: NODE-LOCK"
+  },
+  {
+   "id": "AS-416",
+   "title": "An agent's commit goes onto the project branch after an attack by a second agent and the assistant's own check: the tests in both builds from a clean export and the 240 local dumps against stored runs",
+   "section": "6. Measurement conventions and references",
+   "from": "decisions: OWN-CHECK"
+  },
+  {
+   "id": "AS-417",
+   "title": "Finding: simple probing changes the same eight instances as HiGHS's rule, by the same sizes, and none of its guards refuses a row on the 240",
+   "section": "7. Findings that later choices rest on",
+   "from": "m2: m2-finding"
+  },
+  {
+   "id": "AS-418",
+   "title": "Belief: a merge that leaves the kept row as it is loses no point, and an outward-moved bound loses none through simple probing, a second row tightening or dual fixing",
+   "section": "7. Findings that later choices rest on",
+   "from": "numeric: belief-no-loss-paths"
+  },
+  {
+   "id": "AS-419",
+   "title": "Finding: no numerical defect of the catalogue was seen on a real instance; what the dump files hold of the conditions",
+   "section": "7. Findings that later choices rest on",
+   "from": "numeric: finding-reach"
+  },
+  {
+   "id": "AS-420",
+   "title": "Finding: batch rounds of row rules and propagation keep the hash on 234 of 240 with no instance larger, and leave weaker bounds on neos-1122047",
+   "section": "7. Findings that later choices rest on",
+   "from": "gpu: GPU-F-BATCH"
+  },
+  {
+   "id": "AS-421",
+   "title": "Finding: the state without history costs the host engine 6.9% on the 240 and changes 2 of 240 reduced models, through the ascending lists alone",
+   "section": "7. Findings that later choices rest on",
+   "from": "gpu: GPU-F-NOHIST"
+  },
+  {
+   "id": "AS-422",
+   "title": "Finding: with contraction off the device returns the host's bits on 3.58 billion inputs; the bits of a NaN and fmax/fmin of opposite-sign zeros are not the host's",
+   "section": "7. Findings that later choices rest on",
+   "from": "gpu: GPU-F-BITS"
+  },
+  {
+   "id": "AS-423",
+   "title": "Belief: the device executor is several times faster on large instances; every time of the plan is a model, and no device step has run",
+   "section": "7. Findings that later choices rest on",
+   "from": "gpu: GPU-F-MODEL"
+  },
+  {
+   "id": "AS-424",
+   "title": "Simple probing takes a gap within the tolerance on top of a tolerance that another rule took: two models are 1.75e-6 and 2.4e-6 off, and the family stays on",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: m2-gap-stack"
+  },
+  {
+   "id": "AS-425",
+   "title": "The guard of simple probing for kept rows of parallel records (`probing_kept_row_gaps`) is not on the project branch",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: m2-kept-row-guard"
+  },
+  {
+   "id": "AS-426",
+   "title": "The tolerances that several rules take on one row add up: a row that left for a kept row pays the closing of the merge plus the tolerance that a later rule takes on the kept row, and stack_a is 1.75e-6 off on every engine since M1",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "numeric: defect-stacking + m2: pr-kept-row-owes"
+  },
+  {
+   "id": "AS-427",
+   "title": "edge_5475757 and five tiny models with all rules on: points off by 1.0e-6 to 2.55e-6, four of them untraced",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: m2-tiny-models"
+  },
+  {
+   "id": "AS-428",
+   "title": "The forcing row still allows the error bound of its activity for a continuous column and reads no other row of the column",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: forcing-error-bound"
+  },
+  {
+   "id": "AS-429",
+   "title": "A free singleton column restored next to terms of 9e7 is read by a row of 2^18 as 1.56e-3",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: fs-large-terms"
+  },
+  {
+   "id": "AS-430",
+   "title": "A row with a side of 5.8e11 that takes up a fixed term is up to 4.9e-5 off in the reduced model",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: row-fixed-term-side"
+  },
+  {
+   "id": "AS-431",
+   "title": "Simple probing has no limit on what an alias costs the other families: bab2 and bab6 pay 10% of their time for 0.02% and 0.04% of their nonzeros",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: m2-long-rows"
+  },
+  {
+   "id": "AS-432",
+   "title": "Simple probing scans rows without a binary again each time they are listed",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: m2-rescans"
+  },
+  {
+   "id": "AS-433",
+   "title": "What no campaign reaches of simple probing and of the repaired parallel rows; the wrong engines that fail unit tests only",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: m2-blind-spots"
+  },
+  {
+   "id": "AS-434",
+   "title": "Simple probing and the parallel-row repair built choices without a switch; the measurement switches of the worth review exist in a scratch build only",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: m2-no-switch"
+  },
+  {
+   "id": "AS-435",
+   "title": "Simple probing and the parallel-row repair went onto the project branch under A14 on results of the Mac; the node chain has confirmed them since; no solver, no node campaign with `--probing`",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "m2: m2-merged + decisions: M2-MERGE-MAC"
+  },
+  {
+   "id": "AS-436",
+   "title": "The numerical defects of the catalogue stay in the engine until one repair work for the whole class, which comes before milestone M1 of the GPU plan; until then every reference engine has them",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "numeric: repair-work + decisions: REPAIR-ORDER + gpu: GPU-B-D5"
+  },
+  {
+   "id": "AS-437",
+   "title": "What a doubleton substitution leaves of a coefficient that should cancel is read as exact: an optimum of -3 becomes 0 on clean data at the defaults",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "numeric: defect-residue"
+  },
+  {
+   "id": "AS-438",
+   "title": "The subtraction of an equation does not read the skew limit; the limit built for it is held back because it loses an optimum that the engine keeps",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "numeric: defect-subtraction"
+  },
+  {
+   "id": "AS-439",
+   "title": "The bounds that an alias moves to its root cross in the units of the root: a deleted row of scale 1e4 is violated by 0.005",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "numeric: defect-alias-transfer"
+  },
+  {
+   "id": "AS-440",
+   "title": "An integer bound from a singleton row is rounded in the units of the column: 1e4 x >= 20000.004 gives x = 2 and a row violation of 0.004",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "numeric: defect-integer-singleton-row"
+  },
+  {
+   "id": "AS-441",
+   "title": "One campaign model is left with an infeasible reduced model: a doubleton alias leaves a side off by 1.78e-9 in a row of scale 1,000,003",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "numeric: defect-seed-163040003575"
+  },
+  {
+   "id": "AS-442",
+   "title": "Two results of the option campaign fail the structure check alone, both with `singleton_cols_early`",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "numeric: defect-early-phase"
+  },
+  {
+   "id": "AS-443",
+   "title": "The skew limit, the oracle allowances and the skew options went onto the project branch on results of the Mac only, without an attack on their integration and before the node chain",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "numeric: mac-only + decisions: TRIAGE-INT-NO-ATTACK"
+  },
+  {
+   "id": "AS-444",
+   "title": "The rare rules of the batch forms never occur on the instance sets",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "gpu: GPU-B-RARE"
+  },
+  {
+   "id": "AS-445",
+   "title": "What the bit test does not cover: one compiler set, one GPU type, the engine before two merges, arithmetic in source files",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "gpu: GPU-B-BITTEST"
+  },
+  {
+   "id": "AS-446",
+   "title": "For 25 minutes two writers worked in each of four worktrees of milestone M0 of the GPU plan",
+   "section": "8. Known defects and blind spots accepted for now",
+   "from": "decisions: TWO-WRITERS + gpu: GPU-B-TWOWRITERS"
+  },
+  {
+   "id": "AS-447",
+   "title": "The doubleton equations and simple probing share one alias batch, and the forcing row and simple probing share one forcing test",
+   "section": "9. Architecture and device",
+   "from": "m2: m2-shared-code"
+  },
+  {
+   "id": "AS-448",
+   "title": "With and without a GPU the result is equal in every bit, after every step: the identity rule",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-IDENT"
+  },
+  {
+   "id": "AS-449",
+   "title": "Reservation [K3]: a unit that needs a cell alone claims it with an integer minimum of its unique index key, in one pass",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-K3"
+  },
+  {
+   "id": "AS-450",
+   "title": "The mark that sends a row to a new fold is per side of the row, not per row",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-MARK"
+  },
+  {
+   "id": "AS-451",
+   "title": "A rebuild is decided on counters of deleted entries, not on the slot layout",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-REBUILD"
+  },
+  {
+   "id": "AS-452",
+   "title": "A live row has no dead entry and holds its entries in ascending column index; a new column entry is merged at the end of its step",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-STORAGE"
+  },
+  {
+   "id": "AS-453",
+   "title": "Records are ordered by step, then by a fixed order of kinds, then by unit; the order of the kinds is not written down yet",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-RECORDS"
+  },
+  {
+   "id": "AS-454",
+   "title": "The determinism hash becomes a sum over live slots; activities, marks and the layout are left out; a production run needs no hash",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-HASH"
+  },
+  {
+   "id": "AS-455",
+   "title": "Below 100,000 input nonzeros the host does the whole call (provisional `device_min_nnz`)",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-MINNNZ"
+  },
+  {
+   "id": "AS-456",
+   "title": "The state goes back to the host only while it is at most 16 MiB, after two low steps (provisional)",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-HANDBACK"
+  },
+  {
+   "id": "AS-457",
+   "title": "Small sequential objects go to the host at any size: a small alias forest, deep tree levels, a sequential test inside a long row (provisional)",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-SMALLSEQ"
+  },
+  {
+   "id": "AS-458",
+   "title": "A candidate step of bound propagation is column-driven or row-driven, chosen by an integer comparison",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-FORM"
+  },
+  {
+   "id": "AS-459",
+   "title": "A call whose memory plan exceeds the byte budget, or whose device allocation fails, runs on the host; whether that is allowed is open",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-MEMORY"
+  },
+  {
+   "id": "AS-460",
+   "title": "What stays on the host is a closed list, each item with a figure from the finished engine",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-CLOSED"
+  },
+  {
+   "id": "AS-461",
+   "title": "A self-test of the arithmetic with stored result bits is to run at the first call; it exists on a branch and nothing calls it",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-SELFTEST"
+  },
+  {
+   "id": "AS-462",
+   "title": "Rejected: the device only tests and the host applies in today's order (\"bulk first\")",
+   "section": "9. Architecture and device",
+   "from": "gpu: GPU-BULK"
+  }
+ ],
+ "updated_entries": [
+  {
+   "id": "AS-020",
+   "change": "drafts m2; added to: Assumption, Where, May change"
+  },
+  {
+   "id": "AS-022",
+   "change": "drafts m2; added to: Assumption, Where, Test at the end; replaced: May change (one sentence), State; overview row: State"
+  },
+  {
+   "id": "AS-026",
+   "change": "drafts m2; added to: Assumption, Where, Test at the end; replaced: Switch, State; overview row: Switch, State"
+  },
+  {
+   "id": "AS-033",
+   "change": "drafts gpu; added to: Where, State; State sentence reworded by hand (the owner's words as A13 reads them, not 'the owner's decision')"
+  },
+  {
+   "id": "AS-046",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-050",
+   "change": "drafts m2; added to: Assumption, Set by, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-070",
+   "change": "drafts numeric; added to: Assumption, Where, Alternatives"
+  },
+  {
+   "id": "AS-072",
+   "change": "drafts m2+numeric; added to: Assumption, Where, Test at the end"
+  },
+  {
+   "id": "AS-076",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-078",
+   "change": "drafts numeric; added to: Where, Alternatives; replaced: Test at the end"
+  },
+  {
+   "id": "AS-080",
+   "change": "drafts m2+numeric; added to: Assumption, Where, Alternatives, Test at the end, State; overview row: State; Where merged by hand (one citation of alias_apply.hpp:158-165 and 168-174); 'another entry of this register update' replaced by AS-437"
+  },
+  {
+   "id": "AS-081",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-082",
+   "change": "drafts m2+numeric+gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-083",
+   "change": "drafts m2; added to: Assumption, Set by (decided under A14; the reversal 'its option' of HISTORY Entry 60 does not exist), Where, Alternatives; replaced: Switch (no switch: not built), State; overview row: Switch, State, Set by"
+  },
+  {
+   "id": "AS-084",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-085",
+   "change": "drafts m2+numeric; added to: Assumption, Where; Where merged by hand"
+  },
+  {
+   "id": "AS-086",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-087",
+   "change": "drafts m2+numeric; added to: Assumption, Where, Switch; overview row: Switch"
+  },
+  {
+   "id": "AS-091",
+   "change": "drafts m2; added to: Assumption, Where, Test at the end; replaced: Switch, State; overview row: Switch, State"
+  },
+  {
+   "id": "AS-092",
+   "change": "drafts m2; added to: Assumption, Set by, Where, Test at the end; replaced: Switch (`options_t::alias_scale_limit`), State; overview row: Switch, State, Set by"
+  },
+  {
+   "id": "AS-094",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-097",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-101",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-112",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-113",
+   "change": "drafts decisions; added to: Assumption, Set by, Where; replaced: State; overview row: State, Set by"
+  },
+  {
+   "id": "AS-114",
+   "change": "drafts m2+numeric; added to: Assumption, Where, Test at the end; replaced: State (then the triage clause appended); overview row: State; Where merged by hand"
+  },
+  {
+   "id": "AS-117",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-121",
+   "change": "drafts m2+gpu; added to: Assumption, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-123",
+   "change": "drafts m2; added to: Assumption, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-124",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-126",
+   "change": "drafts m2+gpu; added to: Assumption, Where, Switch; replaced: State; overview row: Switch, State"
+  },
+  {
+   "id": "AS-132",
+   "change": "drafts m2+gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-136",
+   "change": "drafts gpu+decisions; added to: Assumption, Set by, Where; replaced: State; overview row: State; Assumption and State merged by hand (one text; the reading of 'cuOpt on reductions' marked as a reading)"
+  },
+  {
+   "id": "AS-147",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-171",
+   "change": "drafts gpu; added to: Where, Switch"
+  },
+  {
+   "id": "AS-172",
+   "change": "drafts gpu+decisions; added to: Assumption, Set by, Where; Assumption merged by hand"
+  },
+  {
+   "id": "AS-173",
+   "change": "drafts decisions; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-178",
+   "change": "drafts decisions; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-187",
+   "change": "drafts decisions; added to: Assumption, Where, State"
+  },
+  {
+   "id": "AS-198",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-199",
+   "change": "drafts gpu+decisions; added to: Assumption, Set by, Where, Switch; replaced: State; overview row: State; four fields merged by hand; the rule line corrected to :98"
+  },
+  {
+   "id": "AS-200",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-202",
+   "change": "drafts gpu+decisions; added to: Assumption, Where, Switch; replaced: State; overview row: Switch, State; Assumption merged by hand (node history as HISTORY has it)"
+  },
+  {
+   "id": "AS-204",
+   "change": "drafts m2+decisions; added to: Assumption, Where; both merged by hand (the two chains once)"
+  },
+  {
+   "id": "AS-205",
+   "change": "drafts m2+decisions; added to: Assumption, Where, Switch, May change, State; Assumption and State merged by hand"
+  },
+  {
+   "id": "AS-206",
+   "change": "drafts m2; added to: Assumption, Set by, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-208",
+   "change": "drafts gpu+decisions; added to: Assumption, Where; Assumption merged by hand"
+  },
+  {
+   "id": "AS-222",
+   "change": "drafts numeric; added to: Assumption, Where; one table row added (the oracle's comparison of objective values)"
+  },
+  {
+   "id": "AS-226",
+   "change": "drafts m2+gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-227",
+   "change": "drafts m2+numeric+gpu+decisions; added to: Assumption, Set by, Where, Switch, Alternatives, May change; replaced: State; overview row: Switch, State; Assumption merged by hand (m2 and numeric as drafted, decisions and gpu as one sentence block)"
+  },
+  {
+   "id": "AS-229",
+   "change": "drafts decisions; added to: Where, State"
+  },
+  {
+   "id": "AS-238",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-241",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-243",
+   "change": "drafts gpu; added to: Assumption, Where, State; the unnamed node of the 19.47 s marked as named only by its CPU"
+  },
+  {
+   "id": "AS-244",
+   "change": "drafts gpu; added to: Where, State"
+  },
+  {
+   "id": "AS-254",
+   "change": "drafts gpu+decisions; added to: Assumption, Set by (the owner's 'Yes, batch steps'), Where; replaced: Switch, Test at the end, State; overview row: Switch, State; merged by hand"
+  },
+  {
+   "id": "AS-258",
+   "change": "drafts numeric; added to: Assumption, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-259",
+   "change": "drafts m2+numeric; added to: Assumption, Set by, Where, Alternatives; replaced: Switch, Test at the end, State; overview row: Switch, State, Set by; Assumption merged by hand (the seed 9552326958 once)"
+  },
+  {
+   "id": "AS-260",
+   "change": "drafts numeric; added to: Where, May change"
+  },
+  {
+   "id": "AS-262",
+   "change": "drafts m2+numeric; added to all fields but State; replaced: State; overview row: State; merged by hand; holds the draft item defect-doubleton-huge-sides (catalogue B5)"
+  },
+  {
+   "id": "AS-264",
+   "change": "drafts m2; added to: Where; one sentence of Assumption corrected in place, marked 'corrected on 2026-11-29'"
+  },
+  {
+   "id": "AS-265",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-268",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-269",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-271",
+   "change": "drafts m2; added to: Assumption, Where, Switch"
+  },
+  {
+   "id": "AS-275",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-276",
+   "change": "drafts decisions; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-278",
+   "change": "drafts m2+numeric; added to: Assumption, Where, Switch"
+  },
+  {
+   "id": "AS-279",
+   "change": "drafts m2; added to: Assumption, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-282",
+   "change": "drafts gpu+decisions; added to: Assumption, Set by (the owner's words), Where; replaced: Switch, State; overview row: Switch, State; merged by hand"
+  },
+  {
+   "id": "AS-283",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-288",
+   "change": "drafts gpu+decisions; added to: Assumption, Where, May change; replaced: State; overview row: State; the decisions sentence on an unrecorded CPU type dropped as wrong"
+  },
+  {
+   "id": "AS-289",
+   "change": "drafts m2+gpu; added to: Assumption, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-290",
+   "change": "drafts gpu; added to: Assumption, Where, Switch; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-291",
+   "change": "drafts gpu+decisions; added to: Assumption, Set by (the owner's words on recomputed activities), Where, Test at the end; replaced: Switch, State; overview row: Switch, State; merged by hand"
+  },
+  {
+   "id": "AS-292",
+   "change": "drafts gpu; added to: Assumption, Where, Switch, May change; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-293",
+   "change": "drafts gpu; added to: Assumption ('Corrected on 2026-11-29': three explicit fused multiply-adds), Where, Switch, Test at the end; replaced: State; overview row: Switch, State"
+  },
+  {
+   "id": "AS-294",
+   "change": "drafts gpu; added to: Assumption, Where, Switch, Test at the end"
+  },
+  {
+   "id": "AS-295",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-296",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-298",
+   "change": "drafts m2+gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-302",
+   "change": "drafts gpu+decisions; added to: Set by (the owner's directive verbatim), Where, Test at the end, State; replaced: Switch; overview row: Switch, State"
+  },
+  {
+   "id": "AS-304",
+   "change": "drafts gpu+decisions; added to: Set by, Where, Switch, State; overview row: Set by; Set by merged by hand"
+  },
+  {
+   "id": "AS-305",
+   "change": "drafts gpu; added to: Where, State; overview row: State"
+  },
+  {
+   "id": "AS-306",
+   "change": "drafts gpu; added to: Assumption, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-307",
+   "change": "drafts gpu; added to: Assumption, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-308",
+   "change": "drafts gpu; added to: Assumption, Where; replaced: Switch, State; overview row: Switch, State"
+  },
+  {
+   "id": "AS-309",
+   "change": "drafts gpu; added to: Assumption, Where; replaced: Switch, State; overview row: Switch, State"
+  },
+  {
+   "id": "AS-310",
+   "change": "drafts gpu; added to: Assumption, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-316",
+   "change": "drafts gpu; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-319",
+   "change": "drafts m2; added to: Assumption, Where; one sentence of Switch replaced"
+  },
+  {
+   "id": "AS-329",
+   "change": "drafts m2+numeric; added to: Assumption, Set by, Where, Alternatives, Test at the end; replaced: Switch (`options_t::parallel_keep_larger`), State; overview row: Switch, State, Set by"
+  },
+  {
+   "id": "AS-330",
+   "change": "drafts m2+numeric; added to: Assumption, Where, Switch"
+  },
+  {
+   "id": "AS-333",
+   "change": "drafts m2+numeric; added to: Assumption (with 'Corrected on 2026-11-29': 10 of the 11), Set by, Where; replaced: Switch, Alternatives, Test at the end, State; overview row: Switch, State, Set by"
+  },
+  {
+   "id": "AS-336",
+   "change": "drafts numeric; added to: Where; last sentence of State replaced by the verdict of the triage; overview row: State"
+  },
+  {
+   "id": "AS-342",
+   "change": "drafts m2; added to: Assumption, Where, Switch"
+  },
+  {
+   "id": "AS-348",
+   "change": "drafts m2+numeric; added to: Assumption, Where; replaced: State; overview row: State; Where merged by hand"
+  },
+  {
+   "id": "AS-349",
+   "change": "drafts m2; added to: Assumption, Where"
+  },
+  {
+   "id": "AS-353",
+   "change": "drafts numeric; added to: Assumption, Set by, Where; first sentence of Test at the end and State replaced; overview row: State, Set by"
+  },
+  {
+   "id": "AS-355",
+   "change": "drafts numeric; added to: Assumption, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-356",
+   "change": "drafts numeric; added to: Assumption, Where; replaced: State; overview row: State"
+  },
+  {
+   "id": "AS-357",
+   "change": "drafts numeric+decisions; added to: Assumption, Where; replaced: State; overview row: State; Assumption and State merged by hand"
+  },
+  {
+   "id": "AS-358",
+   "change": "drafts numeric; added to: Assumption (the exact trace), Set by, Where, May change, Test at the end; replaced: Switch, Alternatives, State; overview row: Switch, State, Set by"
+  }
+ ],
+ "merged_or_dropped": [
+  "numeric defect-below-limit merged into AS-373 (skew-limit): the same option `parallel_skew_units` and the same pair 0 against 64; the model a_side60, its sources and its test are in the entry",
+  "decisions CONTRACT-TOLERANCE merged into AS-374 (numeric contract): the same decision under A14 of HISTORY Entry 64",
+  "decisions DBL-BUDGET-HELD merged into AS-382 (m2 dbl-budget): the charge and the decision to hold its repair are one choice; kept in section 4",
+  "gpu GPU-D3 merged into AS-385 (base text: decisions D3-GPU-FIRST): decision D3 of the GPU plan, decided under A14 in HISTORY Entry 60",
+  "gpu GPU-BEAT merged into AS-407 (base text: decisions BEAT-HIGHS-1E6): the owner's time gate from 1e6 nonzeros and the unconfirmed reading of 'beat'",
+  "m2 pr-kept-row-owes merged with numeric defect-stacking into AS-426: the class 'tolerances of several rules add up on one row' (catalogue B6 to B9, model stack_a); the two models with simple probing, the guard on its branch and the untraced models stay AS-424, AS-425, AS-427",
+  "decisions M2-MERGE-MAC merged into AS-435 (m2 m2-merged): the merge of the three works onto the project branch under A14",
+  "decisions REPAIR-ORDER and gpu GPU-B-D5 merged into AS-436 (numeric repair-work): one repair work for the numerical defects, before milestone M1 of the GPU plan (decision D5 of the plan is the same A14 decision of HISTORY Entry 64)",
+  "decisions TRIAGE-INT-NO-ATTACK merged into AS-443 (numeric mac-only): the integration of the seed triage onto the project branch",
+  "gpu GPU-B-TWOWRITERS merged into AS-446 (base text: decisions TWO-WRITERS): the two writers in the four M0 worktrees",
+  "numeric defect-doubleton-huge-sides (catalogue B5) not entered as a new entry: AS-262 already holds the choice (no acceptance test of the doubleton substitution), and the m2 draft had put the same models into its update of AS-262; its facts, switch notes, tests and sources are in AS-262",
+  "decisions fallback updates of AS-254 and AS-291 (Switch, Test at the end, State) not applied as drafted: the gpu draft owns D1 and D4; the owner's words and two facts of the fallback were kept",
+  "decisions draft, opening: the sentence that GPU milestones are 'never in brackets' not taken, because the gpu draft writes them as [GPU M0]; the opening names both forms",
+  "decisions draft, AS-288: the sentence 'The CPU type of viking-cr-194 is not recorded' dropped as wrong",
+  "duplicate sentences dropped where two drafts added the same fact to one field: AS-136 State, AS-199 Assumption and State, AS-172, AS-208, AS-227 (campaign size), AS-259 (seed 9552326958), AS-304 Set by, AS-357 (node chain figures), AS-080 and AS-085 Where"
+ ],
+ "counts": "Entries in the file: 462. Per section 1 to 9: 45, 27, 73, 43, 40, 85, 34, 69, 46 (before: 43, 27, 55, 26, 39, 67, 27, 46, 30). New: 102 (section 1: 2, 3: 18, 4: 17, 5: 1, 6: 18, 7: 7, 8: 23, 9: 16). Changed: 103 (47 overview rows changed). Rows of the overview table: 462, in number order, title equal to the entry title in every row. Entries whose Switch line begins with a form of \"no switch\": 300 of 462 (212 \"no switch yet: needs one\" or \"no knob yet\", 26 \"no switch: not built\", 49 \"no switch of its own\", 13 with another stated reason such as an unknown cause or a rule of working); 162 name a switch. Of the 102 new entries: 16 name a switch, 43 \"needs one\" (most are designed switches of the GPU plan that are not in the code), 17 \"not built\" with the reason, 18 \"of its own\", 8 other. By Set by, leading value of the overview cell: design 283, code 110, the owner 38, taken as recommended 22, decided under A14 8, the assistant's reading 1. Of the new 102: design 48, code 38, decided under A14 8, the owner 5 (AS-383, AS-384, AS-407, AS-413, AS-414), taken as recommended 2, the assistant's reading 1 (AS-409). 27 overview cells in all name a decision under A14 (alone or next to code, design or the owner).",
+ "unsure": [
+  "The worktree moved while I worked: git rev-parse HEAD gave f9a33bb48 at the start and f45394ad4 at the end (the merge of the check repair, HISTORY Entry 67). The 22 files I checked are byte-equal to f9a33bb48 by git show; gpu_presolve/check/make_mutants.py and check/structure_check.hpp differ at the new HEAD, and the drafts' citations of those two files (for example make_mutants.py:1680-1686, structure_check.hpp:494-498) are the drafters' at f9a33bb48, not reopened by me.",
+  "HISTORY.md now has an Entry 67 (the two structure-only failures are false alarms of the check; decided under A14 that singleton_cols_early stays). The task ends at Entry 66, so AS-442, AS-114 and AS-357 still say 'under triage'; AS-442's State and the opening point at Entry 67. If the register should cover it, those three entries and one more A14 decision need an update.",
+  "I did not read the gpu draft line by line in full: I read its notes, every Set by, Switch and State line, the three overlapping entries and all 44 updates in full; the Assumption, Where, Alternatives, May change and Test texts of its other 50 new entries were entered as drafted. The m2, numeric and decisions drafts were read in full.",
+  "Line numbers: I reopened the options, flags, constants and about a dozen cited places; the other citations rest on the drafters' own checks.",
+  "Judgement calls in the merges: defect-below-limit folded into the skew limit (AS-373) and so no longer a section 8 entry of its own; defect-doubleton-huge-sides folded into AS-262 while the other catalogue defects (residue, alias transfer, integer singleton row) stayed new entries; GPU-K3 kept apart from AS-310 and the plan's other designed forms kept apart from the entries of today's forms; AS-382 in section 4, AS-374 in section 3, AS-413 to AS-416 in section 6.",
+  "AS-426's Set by repeats the two A14 decisions of HISTORY Entry 65 that AS-424 and AS-425 hold as their own entries (text of the numeric draft kept).",
+  "Titles were not changed: AS-087 ('five guards', now seven), AS-329 (names the repaired defect), AS-259 and AS-333 ('untriaged'), AS-304, AS-305 and AS-357 name what was true before; the opening says so.",
+  "The short clause 'Merged under A14' in the Set by lines of the simple-probing and parallel-row entries is explained once in the opening, not expanded in each entry.",
+  "22 overview cells are my short forms, where a draft replaced a State or Switch and gave no cell (AS-026, AS-080, AS-087, AS-091, AS-113, AS-114, AS-123, AS-126, AS-136, AS-199, AS-202, AS-227, AS-262, AS-279, AS-282, AS-289, AS-291, AS-304, AS-307, AS-308, AS-336, AS-357).",
+  "Figures the drafts give differently by source were kept with their source, not reconciled: the load on viking-cr-194 (15 to 30 in the chain's run summaries, 15 to 45 in HISTORY Entry 66, 15 to 54 in the M0 reports); the skew hidden by the cancellation test (9,000 and 18,000 units).",
+  "The count '30 of the 240 at or above 1e6 nonzeros' is the drafts' and DESIGN.md's; my own recount read only 233 instances with a size from benchmark240.json (28 at or above 1e6) and I did not find where the other 7 are stored.",
+  "AS-243: the plan's 19.47 s on 'the stored node runs' has no node name in the sources; entered as a node named only by its CPU.",
+  "Every draft's Source line went to the end of the Where field; the register had no Source field, so this is a new convention of this update.",
+  "The earlier opening paragraph of 2026-11-28 had 'The sections now hold ...'; I changed 'now hold' to 'then held' there, which is a change of older text.",
+  "A14 itself: whether the exclusion of cluster runs is the owner's rule is marked as the assistant's reading in AS-413 and AS-173, following the decisions draft; HISTORY.md and DESIGN.md hold no words of the owner for it."
+ ]
+}
