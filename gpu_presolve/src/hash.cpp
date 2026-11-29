@@ -55,6 +55,16 @@ struct hasher_t {
     }
   }
 
+  // An array of the state gives the words of the vector with its elements.
+  template <typename T>
+  void add(const array_t<T>& values)
+  {
+    add(values.size());
+    for (const T& v : values) {
+      add(v);
+    }
+  }
+
   void add(dd_t v)
   {
     add(v.hi);

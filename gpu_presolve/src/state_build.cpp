@@ -9,6 +9,7 @@
 #include <gprs/state.hpp>
 
 #include <cmath>
+#include <utility>
 
 namespace gprs {
 
@@ -244,22 +245,51 @@ GPRS_ALWAYS_INLINE void store_row_activity(state_t& st, int32_t row)
 }  // namespace
 
 state_t::state_t(const model_t& model, const tolerances_t& tolerances)
+  : state_t(model, tolerances, plain_host_memory())
+{
+}
+
+state_t::state_t(const model_t& model, const tolerances_t& tolerances, memory_resource_t& resource)
   : nrows(model.nrows),
     ncols(model.ncols),
     tol(tolerances),
-    row_lower(model.row_lower),
-    row_upper(model.row_upper),
-    col_lower(model.col_lower),
-    col_upper(model.col_upper),
-    cost(model.cost),
+    csr(resource),
+    csc(resource),
+    row_lower(resource),
+    row_upper(resource),
+    row_alive(resource),
+    row_free_size(resource),
+    row_version(resource),
+    row_singletons(resource),
+    min_act(resource),
+    max_act(resource),
+    col_lower(resource),
+    col_upper(resource),
+    cost(resource),
+    col_type(resource),
+    col_status(resource),
+    down_locks(resource),
+    up_locks(resource),
+    implied_lower(resource),
+    implied_upper(resource),
+    implied_lower_row(resource),
+    implied_upper_row(resource),
+    implied_lower_version(resource),
+    implied_upper_version(resource),
     objective_offset{model.objective_offset, 0.},
     live_rows(model.nrows),
     live_cols(model.ncols),
     live_nnz(model.nnz()),
-    fixed_nnz(0)
+    fixed_nnz(0),
+    memory(&resource)
 {
   gprs_assert(well_formed(model));
   int64_t nnz = model.nnz();
+  row_lower   = model.row_lower;
+  row_upper   = model.row_upper;
+  col_lower   = model.col_lower;
+  col_upper   = model.col_upper;
+  cost        = model.cost;
 
   csr.start.assign(model.row_start.begin(), model.row_start.end() - 1);
   csr.size.resize(nrows);
@@ -290,7 +320,7 @@ state_t::state_t(const model_t& model, const tolerances_t& tolerances)
 
   down_locks.assign(ncols, 0);
   up_locks.assign(ncols, 0);
-  std::vector<int64_t> fill(csc.start);
+  std::vector<int64_t> fill(csc.start.begin(), csc.start.end());
   for (int32_t i = 0; i < nrows; ++i) {
     int32_t lower_finite = row_lower[i] > -inf;
     int32_t upper_finite = row_upper[i] < inf;
@@ -338,6 +368,16 @@ state_t::state_t(const model_t& model, const tolerances_t& tolerances)
 
   row_frontier.init(row_list::count, nrows, row_event::construction);
   col_frontier.init(col_list::count, ncols, col_event::locks);
+}
+
+// Through a copy and a move, so that the arrays end on the memory of `other` as in a copy.
+state_t& state_t::operator=(const state_t& other)
+{
+  if (this != &other) {
+    state_t copy(other);
+    *this = std::move(copy);
+  }
+  return *this;
 }
 
 void state_t::fold_row_activity(int32_t row, side_sum_t& min_side, side_sum_t& max_side)

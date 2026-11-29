@@ -305,7 +305,7 @@ void state_t::rebuild()
 
   // The twin of a kept entry in the columns is by now its slot in the compacted rows.
   bool in_place = lines_in_order(csc, ncols);
-  line_store_t cols;
+  line_store_t cols(*memory);
   if (!in_place) { resize_lines(cols, ncols, kept); }
   line_store_t& target = in_place ? csc : cols;
   int64_t q            = 0;

@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <gprs/array.hpp>
+#include <gprs/memory.hpp>
 #include <gprs/numerics.hpp>
 
 #include <cstdint>
@@ -60,13 +62,26 @@ constexpr int32_t dead_index = -1;
 // column, the column gets the entry at its end) and no operation restores them, so nothing may
 // rely on the order of a line; extract_model sorts the rows it returns.
 struct line_store_t {
-  std::vector<int64_t> start;
-  std::vector<int32_t> used;
-  std::vector<int32_t> capacity;
-  std::vector<int32_t> size;
-  std::vector<int32_t> index;
-  std::vector<double> value;
-  std::vector<int64_t> twin;
+  line_store_t() = default;
+  // Every array on `memory`.
+  explicit line_store_t(memory_resource_t& memory)
+    : start(memory),
+      used(memory),
+      capacity(memory),
+      size(memory),
+      index(memory),
+      value(memory),
+      twin(memory)
+  {
+  }
+
+  array_t<int64_t> start;
+  array_t<int32_t> used;
+  array_t<int32_t> capacity;
+  array_t<int32_t> size;
+  array_t<int32_t> index;
+  array_t<double> value;
+  array_t<int64_t> twin;
 
   int64_t begin(int32_t line) const { return start[line]; }
   int64_t end(int32_t line) const { return start[line] + used[line]; }
@@ -84,12 +99,19 @@ struct line_store_t {
 // The pair is not normalised: after a cancellation |lo| can be far above the last bit of hi (hi
 // can be 0 while lo holds the value), so hi alone says nothing about the sum.
 struct activity_t {
-  std::vector<double> hi;
-  std::vector<double> lo;
-  std::vector<int32_t> inf_count;
-  std::vector<int64_t> inf_slot;
-  std::vector<double> max_term;
-  std::vector<uint32_t> updates;
+  activity_t() = default;
+  // Every array on `memory`.
+  explicit activity_t(memory_resource_t& memory)
+    : hi(memory), lo(memory), inf_count(memory), inf_slot(memory), max_term(memory), updates(memory)
+  {
+  }
+
+  array_t<double> hi;
+  array_t<double> lo;
+  array_t<int32_t> inf_count;
+  array_t<int64_t> inf_slot;
+  array_t<double> max_term;
+  array_t<uint32_t> updates;
 
   void resize(int32_t nrows);
 };
@@ -253,8 +275,16 @@ struct state_t {
   // row_event::construction and every column on those of col_event::locks. Bounds and sides may
   // cross and columns with lower == upper are live: presolve() deals with both before the first
   // rule runs, and from then on lower <= upper holds for every live row and column and
-  // lower < upper for every live column.
+  // lower < upper for every live column. The arrays are on plain_host_memory().
   state_t(const model_t& model, const tolerances_t& tolerances);
+  // The same build with every array on `memory`, which outlives the state and its copies.
+  state_t(const model_t& model, const tolerances_t& tolerances, memory_resource_t& memory);
+
+  // A copy has its arrays on the memory of the state it is a copy of, also after an assignment.
+  state_t(const state_t&) = default;
+  state_t(state_t&&)      = default;
+  state_t& operator=(const state_t& other);
+  state_t& operator=(state_t&&) = default;
 
   int32_t nrows;
   int32_t ncols;
@@ -263,41 +293,41 @@ struct state_t {
   line_store_t csr;
   line_store_t csc;
 
-  std::vector<double> row_lower;
-  std::vector<double> row_upper;
-  std::vector<uint8_t> row_alive;
+  array_t<double> row_lower;
+  array_t<double> row_upper;
+  array_t<uint8_t> row_alive;
   // Live entries of the row in live columns. csr.size also counts entries of fixed columns.
-  std::vector<int32_t> row_free_size;
+  array_t<int32_t> row_free_size;
   // Incremented when an entry or a side of the row changes; an implied bound recorded from the
   // row is void afterwards.
   // Not incremented when a bound of one of its columns changes or the column is fixed, nor by
   // delete_row (a deleted source row voids the record) or rebuild (a fixed term moves into the
   // sides, the constraint stays the same).
-  std::vector<uint32_t> row_version;
+  array_t<uint32_t> row_version;
   // Singleton columns of the row: live columns whose one live entry lies in it. 0 for a deleted
   // row. A listed row without one costs the singleton-column rules a visit and no scan.
-  std::vector<int32_t> row_singletons;
+  array_t<int32_t> row_singletons;
   activity_t min_act;
   activity_t max_act;
 
-  std::vector<double> col_lower;
-  std::vector<double> col_upper;
-  std::vector<double> cost;
-  std::vector<col_type_t> col_type;
-  std::vector<col_status_t> col_status;
+  array_t<double> col_lower;
+  array_t<double> col_upper;
+  array_t<double> cost;
+  array_t<col_type_t> col_type;
+  array_t<col_status_t> col_status;
   // Live rows that stop the column from moving down / up: an entry a > 0 in a row with a finite
   // upper side locks up and with a finite lower side locks down; a < 0 the other way round.
-  std::vector<int32_t> down_locks;
-  std::vector<int32_t> up_locks;
+  array_t<int32_t> down_locks;
+  array_t<int32_t> up_locks;
 
   // Bounds of continuous columns implied by one row and the explicit bounds of its other
   // columns, kept apart from the explicit bounds. -inf / +inf and row -1 without a record.
-  std::vector<double> implied_lower;
-  std::vector<double> implied_upper;
-  std::vector<int32_t> implied_lower_row;
-  std::vector<int32_t> implied_upper_row;
-  std::vector<uint32_t> implied_lower_version;
-  std::vector<uint32_t> implied_upper_version;
+  array_t<double> implied_lower;
+  array_t<double> implied_upper;
+  array_t<int32_t> implied_lower_row;
+  array_t<int32_t> implied_upper_row;
+  array_t<uint32_t> implied_lower_version;
+  array_t<uint32_t> implied_upper_version;
 
   // Model offset plus cost * value of the fixed columns plus the offsets of substitutions.
   dd_t objective_offset;
@@ -322,6 +352,11 @@ struct state_t {
 
   // Lanes of fold_row_activity, 2 * max_activity_lanes.
   std::vector<dd_t> lane_scratch;
+
+  // Where every array of the stores, of the rows and of the columns above lives, also after
+  // rebuild() has replaced the column store. The lists, their masks and lane_scratch are
+  // ordinary vectors.
+  memory_resource_t* memory;
 
   bool is_integer(int32_t col) const { return col_type[col] == col_type_t::integer; }
   bool is_live(int32_t col) const { return col_status[col] == col_status_t::live; }
