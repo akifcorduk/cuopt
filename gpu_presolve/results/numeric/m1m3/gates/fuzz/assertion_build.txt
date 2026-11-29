@@ -1,0 +1,36 @@
+The merged engine in the assertion build on the first four flag sets of the gate, the first
+66,669 seeds per profile of the release run (1,000,035 models per flag set; fuzz_m1m3.sh
+with the build assert). The totals of tools/run_campaign.sh per flag set. No assertion
+fails: every process ended with its totals.
+
+== plain
+models 1000035 reduced 515399 oracle failures 0 reduced outside the oracle class 0 base outside 133338
+structure check: results with a reduced model 541253 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 8.63947e-07
+crush test: results 412187 of them with a dual finding 235030 points crushed 10370937 points left out 0 dual findings 745821 | second presolves of a fixed point 208679 changed 0
+guards of the numerical repair: band_refused 36 in results 30
+findings: row_rules 1903566 propagation 617457 tightening 176120 doubleton 66771 parallel_rows 178096 dual_fixing 736112 simple_probing 118 singleton_cols 38760 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 1404 1802 crossings_row 27477 27477 crossings_propagation 0 0 crossings_explicit 2 2 rest_sums 15942 28216
+
+== columns
+models 1000035 reduced 540287 oracle failures 0 reduced outside the oracle class 3 base outside 133348
+structure check: results with a reduced model 566452 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 8.64136e-07
+crush test: results 437361 of them with a dual finding 282192 points crushed 16211513 points left out 0 dual findings 1124870 | second presolves of a fixed point 214011 changed 0
+guards of the numerical repair: band_refused 98 in results 75
+findings: row_rules 1707428 propagation 855688 tightening 247630 doubleton 76556 parallel_rows 172489 dual_fixing 1103688 simple_probing 307 singleton_cols 110106 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 3244 3641 crossings_row 19176 19176 crossings_propagation 0 0 crossings_explicit 5 5 rest_sums 28344 49204
+
+== singletons
+models 1000035 reduced 511923 oracle failures 0 reduced outside the oracle class 4 base outside 133427
+structure check: results with a reduced model 538451 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 8.64296e-07
+crush test: results 409033 of them with a dual finding 261965 points crushed 14766160 points left out 0 dual findings 967397 | second presolves of a fixed point 206996 changed 0
+guards of the numerical repair: band_refused 104 in results 88
+findings: row_rules 1607633 propagation 773881 tightening 226990 doubleton 73314 parallel_rows 173854 dual_fixing 950688 simple_probing 255 singleton_cols 65671 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 1885 2226 crossings_row 16535 16535 crossings_propagation 0 0 crossings_explicit 4 4 rest_sums 19795 35838
+
+== probing_switches
+models 1000035 reduced 437511 oracle failures 0 reduced outside the oracle class 0 base outside 133338
+structure check: results with a reduced model 458384 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 8.64311e-07
+crush test: results 315103 of them with a dual finding 160428 points crushed 6002411 points left out 0 dual findings 464632 | second presolves of a fixed point 187703 changed 0
+guards of the numerical repair: band_refused 77 in results 56
+findings: row_rules 2015737 propagation 817112 tightening 176767 doubleton 86993 parallel_rows 178810 dual_fixing 459253 simple_probing 22361 singleton_cols 39829 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 917 1173 crossings_row 37719 37719 crossings_propagation 0 0 crossings_explicit 1 1 rest_sums 21205 41973
