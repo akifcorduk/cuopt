@@ -1,0 +1,4 @@
+2026-11-29T00:57:41Z stage asserts9: start on 60e1dd75aaed, 28 CPUs, load 18.16 21.05 25.57
+2026-11-29T01:18:23Z large9: exit code 0, equal status 9, hash 9, sizes 9, every count 9, all of these 9 of 9
+2026-11-29T01:18:23Z stage asserts9: exit code 0, load 11.75 12.90 17.52
+2026-11-29T01:18:23Z end, failed 0
