@@ -1,7 +1,7 @@
 Wrong copies of the changed structure check against the tests of
 tests/test_e2e_check_forcing.cpp, run by the reviewer on the shared Mac (release).
-author: the six tests of 8050d29fe. review: the ten of the review branch (the same six
-and four more). Each copy is check/structure_check.hpp of 8050d29fe with one text
+author: the six tests of 8050d29fe. review: the eleven of the review branch (the same
+six and five more). Each copy is check/structure_check.hpp of 8050d29fe with one text
 replacement; the test file is compiled alone against it and linked with the test main
 and the engine. A copy that fails no test is a part of the check that no test pins.
   none          the check as it is
@@ -16,18 +16,23 @@ and the engine. A copy that fails no test is a part of the check that no test pi
   first_least   the lower end of the window is that of the first row
   no_stack      the band that the stack names is not tested
 
-none       | author: 6 tests, 0 failed | review: 10 tests, 0 failed
-sign       | author: 6 tests, 0 failed | review: 10 tests, 1 failed (side_residue_of_a_column_that_is_free_to_go_up)
-first_row  | author: 6 tests, 0 failed | review: 10 tests, 1 failed (side_residue_in_the_second_of_two_rows)
-floor_both | author: 6 tests, 0 failed | review: 10 tests, 1 failed (side_residue_of_a_column_that_is_free_to_go_up)
-no_rule    | author: 6 tests, 1 failed (value_of_the_rule_stands_and_no_other) | review: 10 tests, 4 failed (side_residue_in_the_second_of_two_rows, side_residue_of_a_column_that_is_free_to_go_up, value_between_the_band_and_the_window_is_that_of_the_rule, value_of_the_rule_stands_and_no_other)
-no_window  | author: 6 tests, 0 failed | review: 10 tests, 1 failed (value_of_the_rule_at_other_values_does_not_stand)
-no_reach   | author: 6 tests, 0 failed | review: 10 tests, 0 failed
-no_spread  | author: 6 tests, 3 failed (side_residue_before_an_alias_at_the_defaults, side_residue_before_an_alias_early_phase, value_of_the_rule_stands_and_no_other) | review: 10 tests, 5 failed (side_residue_before_an_alias_at_the_defaults, side_residue_before_an_alias_early_phase, side_residue_in_the_second_of_two_rows, side_residue_of_a_column_that_is_free_to_go_up, value_of_the_rule_stands_and_no_other)
-anchor_terms | author: 6 tests, 1 failed (band_of_the_undo_is_the_wider_one) | review: 10 tests, 1 failed (band_of_the_undo_is_the_wider_one)
-first_least | author: 6 tests, 0 failed | review: 10 tests, 1 failed (side_residue_in_the_second_of_two_rows)
-no_stack   | author: 6 tests, 1 failed (value_past_the_rounding_of_its_row_fails) | review: 10 tests, 1 failed (value_past_the_rounding_of_its_row_fails)
+none       | author: 6 tests, 0 failed | review: 11 tests, 0 failed
+sign       | author: 6 tests, 0 failed | review: 11 tests, 2 failed (side_residue_at_the_defaults_in_a_generated_model, side_residue_of_a_column_that_is_free_to_go_up)
+first_row  | author: 6 tests, 0 failed | review: 11 tests, 2 failed (side_residue_at_the_defaults_in_a_generated_model, side_residue_in_the_second_of_two_rows)
+floor_both | author: 6 tests, 0 failed | review: 11 tests, 2 failed (side_residue_at_the_defaults_in_a_generated_model, side_residue_of_a_column_that_is_free_to_go_up)
+no_rule    | author: 6 tests, 1 failed (value_of_the_rule_stands_and_no_other) | review: 11 tests, 4 failed (side_residue_in_the_second_of_two_rows, side_residue_of_a_column_that_is_free_to_go_up, value_between_the_band_and_the_window_is_that_of_the_rule, value_of_the_rule_stands_and_no_other)
+no_window  | author: 6 tests, 0 failed | review: 11 tests, 1 failed (value_of_the_rule_at_other_values_does_not_stand)
+no_reach   | author: 6 tests, 0 failed | review: 11 tests, 0 failed
+no_spread  | author: 6 tests, 3 failed (side_residue_before_an_alias_at_the_defaults, side_residue_before_an_alias_early_phase, value_of_the_rule_stands_and_no_other) | review: 11 tests, 5 failed (side_residue_before_an_alias_at_the_defaults, side_residue_before_an_alias_early_phase, side_residue_in_the_second_of_two_rows, side_residue_of_a_column_that_is_free_to_go_up, value_of_the_rule_stands_and_no_other)
+anchor_terms | author: 6 tests, 1 failed (band_of_the_undo_is_the_wider_one) | review: 11 tests, 1 failed (band_of_the_undo_is_the_wider_one)
+first_least | author: 6 tests, 0 failed | review: 11 tests, 1 failed (side_residue_in_the_second_of_two_rows)
+no_stack   | author: 6 tests, 1 failed (value_past_the_rounding_of_its_row_fails) | review: 11 tests, 1 failed (value_past_the_rounding_of_its_row_fails)
 
-The six tests of 8050d29fe fail for 4 of the 10 wrong copies, the ten of the review
+The six tests of 8050d29fe fail for 4 of the 10 wrong copies, the eleven of the review
 branch for 9. no_reach fails none: no test has a value that only the band of the undo
 at the upper end of the window lets stand.
+
+Against the structure check of 694a644bb (the test file compiled with the headers of
+that tree and linked with its test objects): the six tests of 8050d29fe: 6 of 6 fail.
+Nine of the eleven of the review branch compile there (the two that call
+stored_forcing_value do not): 9 of 9 fail.

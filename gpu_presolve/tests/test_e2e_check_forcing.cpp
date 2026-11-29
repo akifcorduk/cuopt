@@ -432,6 +432,54 @@ GPRS_TEST(e2e_forcing_side_residue_in_the_second_of_two_rows)
   GPRS_CHECK_EQ(replayed(-2., 2.), 3.);
 }
 
+// A generated model at the default options, added by the review (gprs_fuzz with --columns,
+// profile open_ends, integer line columns and forcing columns drawn more often, seed
+// 5400002342511 of the review's run). The forcing column x6 is free to go up and leaves with
+// two rows: 3 x0 (+ 2 x6) >= 0 and -x0 (- x6) <= -2^-53. The second is x0 + x6 >= 0 in the
+// model: -3 x0 - 2 x2 - 3 x6 <= -6 was divided by 3 next to the fixed x2 = 3. Afterwards
+// x0 = -2 x3 + 4 and x3 = 2, so x0 = 0. The undo gives x6 = 1 and the composed rows 0. Both
+// are feasible, and -1 is not.
+GPRS_TEST(e2e_forcing_side_residue_at_the_defaults_in_a_generated_model)
+{
+  const col_t fixed_three{3., 3., true};
+  model_t m          = rule_test::make_model({{0., 3., true},
+                                              {0., 2., true},
+                                              fixed_three,
+                                              {-1., 2., true},
+                                              {2., 3., true},
+                                              {-3., inf, true},
+                                              free_integer,
+                                              {-inf, 4., true}},
+                                             {{{{1, 2.}, {2, -2.}, {4, 1.}, {5, 3.}}, -inf, -9.},
+                                              {{{0, 3.}, {3, 2.}, {7, 2.}}, 12., 12.},
+                                              {{{0, 3.}, {2, 2.}, {6, 2.}}, 6., inf},
+                                              {{{0, -3.}, {2, -2.}, {6, -3.}}, -inf, -6.},
+                                              {{{2, 1.}, {3, -2.}, {7, 1.}}, 3., 3.}});
+  m.cost             = {3., -2., -3., -2., 0., 0., 0., 0.};
+  m.objective_offset = -11.;
+  options_t o;
+  result_t r = presolve(m, o);
+  GPRS_REQUIRE(r.status == status_t::reduced_to_empty);
+  const postsolve_t& ps = r.postsolve;
+  forcing_t f           = forcing_record(ps);
+  GPRS_REQUIRE(f.record != nullptr);
+  GPRS_CHECK_EQ(ps.record_cols[f.record->cols_begin].col, 6);
+  GPRS_CHECK_EQ(ps.record_cols[f.record->cols_begin].upper, inf);
+  GPRS_REQUIRE(f.record->rows_end - f.record->rows_begin == 2);
+  GPRS_CHECK_EQ(ps.saved_rows[f.record->rows_begin].lower, 0.);
+  GPRS_CHECK_EQ(ps.saved_rows[f.record->rows_begin + 1].upper, -0x1p-53);
+  GPRS_CHECK(alias_after(ps, f.position));
+  std::vector<double> x = postsolved(r, {});
+  GPRS_CHECK_EQ(x[0], 0.);
+  GPRS_CHECK_EQ(x[6], 1.);
+  GPRS_CHECK(feasible(m, x));
+  x[6] = 0.;
+  GPRS_CHECK(feasible(m, x));
+  x[6] = -1.;
+  GPRS_CHECK(!feasible(m, x));
+  GPRS_CHECK(silent(gprs_check::structure_check(m, r, o)));
+}
+
 // What the check must still see: a value that is past its row by more than the rounding of
 // the two computations. k + y <= 1e8 and the upper bound 49999999.00000105 of y, which is one
 // of the points of the check: the row leaves k the value 50000000.99999895, 63 rounding units
