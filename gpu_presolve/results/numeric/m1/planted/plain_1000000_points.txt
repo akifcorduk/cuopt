@@ -1,0 +1,30 @@
+new: 681 models with a point off at the default options
+  still off with the family switched off: row_rules 273, propagation 560, tightening 677, doubleton 169, parallel_rows 680, dual_fixing 630, simple_probing 681, singleton_cols 592
+  by the families without which the point is not off:
+    213: doubleton
+    162: row_rules, doubleton
+    64: row_rules
+    48: row_rules, propagation
+    42: row_rules, propagation, doubleton
+    39: doubleton, singleton_cols
+    28: row_rules, doubleton, dual_fixing
+    22: row_rules, singleton_cols
+    12: row_rules, dual_fixing
+    10: row_rules, propagation, singleton_cols
+    10: propagation, doubleton
+    8: row_rules, doubleton, singleton_cols
+    4: row_rules, propagation, dual_fixing
+    4: propagation, doubleton, singleton_cols
+    2: row_rules, tightening, doubleton
+    2: row_rules, dual_fixing, singleton_cols
+    1: row_rules, parallel_rows
+    1: tightening, doubleton
+    1: none
+    1: row_rules, propagation, dual_fixing, singleton_cols
+    1: dual_fixing
+    1: row_rules, doubleton, dual_fixing, singleton_cols
+    1: propagation
+    1: doubleton, dual_fixing
+    1: row_rules, tightening
+    1: doubleton, dual_fixing, singleton_cols
+    1: propagation, singleton_cols

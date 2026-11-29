@@ -130,6 +130,27 @@ EXPLICIT = [
         [DEFAULT],
         "optimum points",
     ),
+    # With the row rules off, milestone M1 turns these two from exact to
+    # WRONG for the judge (found by its catalogue gate). With rest_error =
+    # rest_only the two rows are no longer skewed and are merged, the alias
+    # of the equation leaves a row -2 x2 + 2 x3 = -2 + 1.95e-14, and once
+    # its columns are fixed the row has no entry and no rule that is on
+    # deletes it: the reduced model is one empty row that is 1.95e-14 off,
+    # infeasible as written. At the defaults the empty-row rule deletes it
+    # and the result is exact. The empty-row rule at extraction whatever
+    # the switches are (M6) closes it, as it does for class B10.
+    (
+        "A6_lost_head",
+        "catalogue/A6_lost_head",
+        [("off_row_rules", "off row_rules")],
+        "feasible optimum points",
+    ),
+    (
+        "A6_lost_head_b",
+        "catalogue/A6_lost_head_b",
+        [("off_row_rules", "off row_rules")],
+        "feasible optimum points",
+    ),
     ("A7_a_side60", "catalogue/A7_a_side60", [DEFAULT], "optimum points"),
     ("A7_a_sub60", "catalogue/A7_a_sub60", [DEFAULT], "optimum points"),
     (
@@ -226,6 +247,27 @@ EXPLICIT = [
         ],
         "feasible optimum points",
     ),
+    # The minimal model of campaign seed 7000069906455 (3 x0 + 11 x1 = 26;
+    # 3 x0 + 12 x1 >= 27; x0 free, x1 binary; the point x0 = 5, x1 = 1)
+    # with its second row times 1e9. The alias x0 = fl(-11/3) x1 + fl(26/3)
+    # of the doubleton equation shifts the side of that row by
+    # 3e9 * fl(26/3), which is 1e9 * 2^-49 = 1.79e-6 off: the row becomes
+    # 1e9 x1 >= 1e9 + 1.79e-6, beyond the tolerance in its own units. At
+    # the defaults the row rules report it infeasible. With the row rules
+    # off, row tightening (round_side) reads that side as it is stored:
+    # 1.79e-6 above the integer 1e9 is more than the tolerance in the units
+    # of the row with integral coefficients, so the side becomes 1e9 + 1,
+    # the division by the gcd 1e9 makes it 2, and with x1 fixed at 1 the
+    # reduced model is the row 0 >= 1. Row tightening takes no tolerance
+    # there; the wrong number is the shifted side. Traced in M1, whose
+    # three switches do not reach it: the side shift of the alias batch is
+    # M2 (F9 of the design).
+    (
+        "B10_minimal_factor_1e9",
+        "tests/B10_minimal_row_factor_1e9",
+        [DEFAULT, ("row_rules_off", "off row_rules")],
+        "feasible points",
+    ),
     (
         "side_off_5923523",
         "catalogue/extra_parallel_rows_side_off_5923523",
@@ -260,6 +302,8 @@ EXPLICIT = [
 
 # The 13 seeds of class C1 at the options of their seeds: the optimum, exactly (the
 # oracle before the allowance slack_in_objective compared with 1e-9 as this check does).
+# Twelve of them pass since milestone M1 (rest_error = rest_only); the thirteenth is in
+# PENDING.
 C1_CHECKS = "optimum points"
 
 CRITICS = [
@@ -359,32 +403,27 @@ PENDING.update(
         "A2_decimal_c_one_batch": ("M2", "A2"),
         "A3_a_sub68": ("M4", "A3"),
         "A3_a_sub68_off_parallel_rows": ("M2", "A3"),
+        "A6_lost_head_off_row_rules": ("M6", "B10"),
+        "A6_lost_head_b_off_row_rules": ("M6", "B10"),
         "A4_reg1_parallel_off": ("M2", "A4"),
-        "A5_seed_20000361780": ("M2", "A5"),
-        "A5_seed_20000361780_seed": ("M2", "A5"),
-        "A5_seed_9000001738": ("M2", "A5"),
-        "A5_seed_20000017657_skew_limit_off": ("M1", "A5"),
-        "A6_lost_head_skew_limit_off": ("M1", "A6"),
         "A7_a_side60": ("M4", "A7"),
         "A7_a_sub60": ("M4", "A7"),
         "B1_alias_both_orders_second": ("M2", "B1"),
         "B1_alias_both_orders_second_only_doubleton": ("M2", "B1"),
-        "B2_int_singleton_1e4": ("M1", "B2"),
-        "B2_int_singleton_1e4_two_columns": ("M1", "B2"),
         "B4_band_chain": ("M3", "B4"),
         "B5_dbl_3461_two": ("M2", "B5"),
         "B5_dbl_35265": ("M2", "B5"),
         "B6_stack_c": ("M4", "B6"),
         "B7_stack_a": ("M4", "B7"),
         "B7_stack_a_off_simple_probing": ("M4", "B7"),
-        "B8_both_800068": ("M1", "B8"),
         "B9_edge_5475757": ("M4", "B9"),
         "B9_tiny_830892_default": ("M5", "B9"),
         "B9_tiny_830892": ("M2", "B9"),
         "B9_tiny_830892_four": ("M2", "B9"),
         "B10_seed_163040003575": ("M6", "B10"),
+        "B10_minimal_factor_1e9": ("M2", "B10"),
+        "B10_minimal_factor_1e9_row_rules_off": ("M2", "B10"),
         "side_off_5923523_skew_limit_off": ("M5", "side_off_5923523"),
-        "probe2_skew_limit_off": ("M1", "probe2"),
         "kept_off_A_40": ("M6", "kept_off_A_40"),
         "kept_off_A_958": ("M6", "kept_off_A_958"),
         "two_stage_a": ("M2", "two_stage_a"),
@@ -398,7 +437,6 @@ PENDING.update(
         "XL1_band_after_singleton": ("M3", "XL1"),
         "band_bound": ("M3", "band_bound"),
         "X2_tightening_shared": ("M4", "X2"),
-        "X3_propagation_crossing": ("M1", "X3"),
         "LD1": ("M2", "LD1"),
         "LD2": ("M2", "LD2"),
         "VD1": ("M5", "VD1"),
@@ -406,11 +444,28 @@ PENDING.update(
         "T4_start_cross_int_alias_over": ("M4", "T4"),
         "subtree_chain_off_row_rules": ("M2", "chain"),
         "subtree_chain_dbl": ("M2", "chain"),
+        # The one seed of class C1 that milestone M1 (rest_error = rest_only) leaves 2.2e-9
+        # off at its own options, as the design expected. Traced in M1: the huge term in the
+        # error bound is not the own term of the column in the activity but one that has
+        # left it. Row 2 holds x2 with a bound of 8e22 (a term of 2.9e19); another row gives
+        # x2 <= 40, the term in the maximum activity of row 2 is updated, and its largest
+        # term ever (max_term) stays 2.9e19 until the activity is summed from scratch. The
+        # tiny budgets of the seed stop the row rules before they visit the row (they would
+        # sum it again, refresh_activity), bound propagation reads the activity as it is,
+        # and x2 >= -32/3 is moved outward by 5.9e-9, which the cost 0.375 carries into the
+        # objective. That is the source of milestone M1b, the addition to the design after
+        # its round: a side whose largest term has left the sum is summed again before a
+        # rule takes a candidate from it. A hand form of it closes this seed
+        # (results/numeric/m1/tools/hand_refresh.sh).
+        "C1_bounded_continuous_1000427998608_singletons_seed": ("M1b", "C1"),
     }
 )
-# The 13 seeds of class C1 at their own options: M1 (the design expects 12 of them to
-# pass after it and seed 1000427998608 to stay 2.2e-9 off, which it has not traced).
-C1_PENDING = ("M1", "C1")
+
+# A comment line in front of the checks of a test.
+NOTES = {
+    "B9_tiny_830892": "The design asks for the points, not for the status (M5).",
+    "B9_tiny_830892_four": "The design asks for the points, not for the status (M5).",
+}
 
 WHAT = {
     "optimum": "the reduced model has the exact optimum",
@@ -731,6 +786,8 @@ def test_code(t, model_name):
         '  numeric::expect_exact(j, numeric::outcome_t::%s, "%s", GPRS_NUMERIC_AT);'
         % (outcome, value)
     )
+    if t.name in NOTES:
+        lines.append("  // " + NOTES[t.name])
     for check in t.checks:
         kind, _, arg = check.partition(":")
         if kind == "optimum":
@@ -764,8 +821,10 @@ HEAD = """/* clang-format off */
 // Each test states the exact outcome of its model, computed by tools/numeric/exact.py (branch
 // and bound over an exact simplex method, in rationals on the doubles of the model), and
 // checks it with the exact solver of the tests (test_numeric_support.hpp). "Today" is the
-// engine of milestone S0, which changes no reduction. A pending test names the milestone of
-// the repair that makes it pass and the id of its entry in the catalogue of numerical defects
+// engine of the milestone that wrote this file last, at its default options (M1: the
+// switches singleton_rounding, column_crossing and rest_error in their new positions). A
+// pending test names the milestone of the repair that makes it pass and the id of its entry
+// in the catalogue of numerical defects
 // (design_summaries/gpu_mip_presolve/numeric_defects/CATALOGUE.md, design/REPAIR_DESIGN.md).
 
 #include "harness.hpp"
@@ -926,12 +985,6 @@ def main():
             seen.add(t.name)
             run_test(args.driver, t)
             t.pending = PENDING.get(t.name)
-            if (
-                t.pending is None
-                and t.entry["cls"] == "C1"
-                and t.words.split()[0] in ("variant", "switches")
-            ):
-                t.pending = C1_PENDING
             if t.name in PENDING:
                 used.add(t.name)
             if t.pending and not t.fails:

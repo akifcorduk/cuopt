@@ -1,0 +1,227 @@
+== the six seeds without a knob against results/numeric/s0/planted
+6 seeds (11 to 24), 100000 models, option sets: default
+== default
+  base: exact 61476, tol 24950, WRONG 13573, not judged 1; wrong by kind: no_reading 27, point_off 1634, point_off_gt_1e-4 660, point_off_le_1e-4 974, reduced_infeasible 1, status_wrong 5, verdict_hard 7657, verdict_soft 4249
+  new: exact 62884, tol 28217, WRONG 8898, not judged 1; wrong by kind: no_reading 40, point_off 55, point_off_gt_1e-4 27, point_off_le_1e-4 28, reduced_infeasible 1, status_wrong 5, verdict_hard 4515, verdict_soft 4282
+  right in the base and wrong in the new run: 1 (verdict_hard 1); wrong in the base and right in the new run: 4676
+    seed 23 model 14097: verdict_hard, status infeasible, worst row -, bound -, planted -
+== wrong results of the new run with a point off, by set and what was planted
+  default: -: 55
+== counters of the numerical repair in the new run: sum (results with one)
+  crossings_explicit 268 (147), crossings_propagation 2713 (2537), crossings_row 13802 (13075), rest_sums 0 (0), row_unit_bounds 2121 (2117), rows_kept 85 (85)
+exit 1
+== seed 41 with the eight knobs against results/numeric/s0/planted_knobs
+1 seeds (41 to 41), 20000 models, option sets: default
+== default
+  base: exact 8734, tol 6233, WRONG 5033, not judged 0; wrong by kind: no_reading 16, point_off 685, point_off_gt_1e-4 191, point_off_le_1e-4 494, reduced_infeasible 1, status_wrong 2, verdict_hard 3115, verdict_soft 1214
+  new: exact 9060, tol 6920, WRONG 4020, not judged 0; wrong by kind: no_reading 20, point_off 267, point_off_gt_1e-4 34, point_off_le_1e-4 233, reduced_infeasible 1, verdict_hard 2508, verdict_soft 1224
+  right in the base and wrong in the new run: 9 (point_off+point_off_gt_1e-4 1, point_off+point_off_le_1e-4 8); wrong in the base and right in the new run: 1022
+    seed 41 model 3675: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.08063e-06, bound 0, planted k1:propagation,k2:redundant_continuous_root,k4:crossing_integer_alias
+    seed 41 model 3990: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.10557e-06, bound 0, planted k4:crossing_integer_alias
+    seed 41 model 4120: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.21245e-06, bound 0, planted k2:singleton_continuous_root,k4:crossing_integer_alias,k5:alias_offset,k7:small_row_bound
+    seed 41 model 7088: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.29637e-06, bound 0, planted k3:units_16_stages_2_batches_2,k4:crossing_integer_alias,k6:skew_2,k8:row_bound
+    seed 41 model 10659: point_off+point_off_le_1e-4, status reduced, worst row 1.39955e-06, bound 0, planted k4:crossing_integer_alias,k6:skew_2
+    seed 41 model 11604: point_off+point_off_gt_1e-4, status reduced_to_empty, worst row 0.00708008, bound 0, planted k3:units_0_stages_1_batches_1,k5:fixed_term,k6:skew_1
+    seed 41 model 12023: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.46642e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k6:skew_4,k7:alias_tree
+    seed 41 model 13996: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.36728e-06, bound 0, planted k2:singleton_integer_root,k4:crossing_integer_alias,k6:skew_1,k8:cancelling_terms
+    seed 41 model 18632: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.5414e-06, bound 0, planted k1:propagation,k4:crossing_integer_alias
+== wrong results of the new run with a point off, by set and what was planted
+  default: -: 1
+  default: k1:propagation,k2:redundant_chain,k4:crossing_integer_alias,k5:large_side: 1
+  default: k1:propagation,k2:redundant_chain,k4:crossing_integer_alias,k8:cancelling_terms: 1
+  default: k1:propagation,k2:redundant_continuous_root,k4:crossing_integer_alias: 2
+  default: k1:propagation,k2:singleton_chain,k4:crossing_integer_alias,k5:alias_offset,k8:cancelling_terms: 1
+  default: k1:propagation,k2:singleton_continuous_root,k3:units_0_stages_2_batches_1,k4:crossing_integer_alias: 1
+  default: k1:propagation,k2:singleton_continuous_root,k4:crossing_integer_alias: 1
+  default: k1:propagation,k2:singleton_continuous_root,k4:crossing_integer_alias,k5:large_side: 1
+  default: k1:propagation,k2:singleton_continuous_root,k6:skew_4: 1
+  default: k1:propagation,k2:singleton_integer_root,k3:units_256_stages_2_batches_1: 1
+  default: k1:propagation,k2:singleton_integer_root,k4:tightening_drift,k5:fixed_term,k6:skew_2,k7:spread: 1
+  default: k1:propagation,k2:singleton_integer_root,k5:alias_offset,k6:skew_3,k7:alias_tree: 1
+  default: k1:propagation,k3:units_16_stages_1_batches_1,k4:crossing_integer_alias: 1
+  default: k1:propagation,k3:units_256_stages_2_batches_1,k4:parallel_probing: 1
+  default: k1:propagation,k3:units_2_stages_1_batches_1,k4:crossing_integer_alias: 1
+  default: k1:propagation,k3:units_4_stages_2_batches_1,k4:crossing_integer_alias: 1
+  default: k1:propagation,k4:crossing_integer_alias: 6
+  default: k1:propagation,k4:crossing_integer_alias,k5:large_side: 1
+  default: k1:propagation,k4:parallel_probing: 1
+  default: k1:propagation,k4:parallel_probing,k5:alias_offset: 1
+  default: k1:propagation,k4:parallel_probing,k6:skew_2,k7:alias_tree: 1
+  default: k1:propagation,k4:tightening_drift,k8:cancelling_terms: 1
+  default: k1:propagation,k5:large_side,k7:spread: 1
+  default: k1:singleton,k2:singleton_continuous_root,k3:units_0_stages_1_batches_1,k5:fixed_term,k6:skew_4,k8:cancelling_terms: 1
+  default: k1:singleton,k2:singleton_continuous_root,k4:crossing_integer_alias,k5:alias_offset,k7:alias_tree: 1
+  default: k1:singleton,k2:singleton_integer_root: 3
+  default: k1:singleton,k2:singleton_integer_root,k3:units_2_stages_1_batches_1,k4:crossing_integer_alias,k7:spread: 1
+  default: k1:singleton,k2:singleton_integer_root,k4:parallel_probing,k5:large_side: 1
+  default: k1:singleton,k2:singleton_integer_root,k5:alias_offset: 1
+  default: k1:singleton,k2:singleton_integer_root,k5:alias_offset,k7:spread,k8:cancelling_terms: 1
+  default: k1:singleton,k2:singleton_integer_root,k6:skew_4: 1
+  default: k1:singleton,k2:singleton_integer_root,k8:cancelling_terms: 1
+  default: k1:singleton,k2:singleton_integer_root,k8:row_bound: 1
+  default: k1:singleton,k3:units_0_stages_1_batches_1,k4:crossing_integer_alias: 1
+  default: k1:singleton,k3:units_16_stages_1_batches_1,k4:crossing_integer_alias,k7:alias_tree: 1
+  default: k1:singleton,k3:units_16_stages_2_batches_1,k4:crossing_integer_alias: 1
+  default: k1:singleton,k3:units_1_stages_1_batches_1,k4:crossing_integer_alias: 1
+  default: k1:singleton,k3:units_7_stages_1_batches_1,k4:crossing_integer_alias,k8:cancelling_terms: 1
+  default: k1:singleton,k4:crossing_integer_alias: 1
+  default: k1:singleton,k4:crossing_integer_alias,k5:alias_offset: 1
+  default: k1:singleton,k4:crossing_integer_alias,k5:fixed_term,k7:alias_tree: 1
+  default: k1:singleton,k4:crossing_integer_alias,k5:fixed_term,k8:row_bound: 1
+  default: k1:singleton,k4:crossing_integer_alias,k6:skew_1,k8:cancelling_terms: 1
+  default: k1:singleton,k4:crossing_integer_alias,k6:skew_2: 1
+  default: k1:singleton,k4:crossing_integer_alias,k6:skew_4,k7:alias_tree: 1
+  default: k1:singleton,k4:crossing_integer_alias,k7:alias_tree,k8:cancelling_terms: 1
+  default: k1:singleton,k4:parallel_probing: 2
+  default: k1:singleton,k5:fixed_term,k6:skew_2: 1
+  default: k2:redundant_chain,k3:units_16_stages_1_batches_1,k5:alias_offset: 1
+  default: k2:redundant_chain,k3:units_4096_stages_1_batches_1,k4:crossing_integer_alias: 1
+  default: k2:redundant_chain,k3:units_4_stages_2_batches_2,k4:crossing_integer_alias: 1
+  default: k2:redundant_chain,k4:parallel_probing: 1
+  default: k2:redundant_continuous_root,k3:units_1_stages_2_batches_1,k4:crossing_integer_alias: 1
+  default: k2:redundant_continuous_root,k3:units_256_stages_1_batches_1,k4:parallel_probing: 1
+  default: k2:redundant_continuous_root,k4:crossing_integer_alias,k6:skew_3,k8:row_bound: 1
+  default: k2:redundant_continuous_root,k4:parallel_probing,k5:fixed_term,k8:cancelling_terms: 1
+  default: k2:redundant_continuous_root,k5:large_side,k6:skew_1: 1
+  default: k2:redundant_integer_root,k3:units_16_stages_2_batches_1,k4:tightening_drift,k5:fixed_term,k6:skew_3: 1
+  default: k2:redundant_integer_root,k4:crossing_integer_alias: 2
+  default: k2:redundant_integer_root,k4:crossing_integer_alias,k8:row_bound: 2
+  default: k2:redundant_integer_root,k4:tightening_drift,k8:cancelling_terms: 1
+  default: k2:singleton_chain,k3:units_0_stages_2_batches_1,k4:crossing_integer_alias,k6:skew_1,k8:row_bound: 1
+  default: k2:singleton_chain,k3:units_0_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset,k8:row_bound: 1
+  default: k2:singleton_chain,k4:crossing_integer_alias: 2
+  default: k2:singleton_chain,k4:parallel_probing: 1
+  default: k2:singleton_chain,k4:parallel_probing,k6:skew_1: 1
+  default: k2:singleton_chain,k4:parallel_probing,k6:skew_4: 1
+  default: k2:singleton_continuous_root,k3:units_68_stages_2_batches_1,k4:crossing_integer_alias,k6:skew_4,k7:small_row_bound: 1
+  default: k2:singleton_continuous_root,k3:units_7_stages_2_batches_1,k4:parallel_probing: 1
+  default: k2:singleton_continuous_root,k4:crossing_integer_alias: 1
+  default: k2:singleton_continuous_root,k4:crossing_integer_alias,k5:alias_offset,k7:small_row_bound: 1
+  default: k2:singleton_continuous_root,k4:crossing_integer_alias,k5:large_side,k8:cancelling_terms: 1
+  default: k2:singleton_continuous_root,k4:crossing_integer_alias,k6:skew_1: 2
+  default: k2:singleton_continuous_root,k4:crossing_integer_alias,k6:skew_2,k8:row_bound: 1
+  default: k2:singleton_continuous_root,k4:crossing_integer_alias,k7:small_row_bound,k8:cancelling_terms: 1
+  default: k2:singleton_continuous_root,k4:crossing_integer_alias,k7:spread: 1
+  default: k2:singleton_continuous_root,k4:parallel_probing: 1
+  default: k2:singleton_continuous_root,k4:parallel_probing,k5:alias_offset: 1
+  default: k2:singleton_continuous_root,k4:tightening_drift,k8:row_bound: 1
+  default: k2:singleton_continuous_root,k5:alias_offset,k6:skew_2,k7:small_row_bound,k8:row_bound: 1
+  default: k2:singleton_integer_root: 5
+  default: k2:singleton_integer_root,k3:units_0_stages_1_batches_1,k4:tightening_drift,k5:fixed_term: 1
+  default: k2:singleton_integer_root,k3:units_0_stages_2_batches_1,k5:fixed_term: 1
+  default: k2:singleton_integer_root,k3:units_16_stages_1_batches_1,k4:crossing_integer_alias,k6:skew_3,k8:cancelling_terms: 1
+  default: k2:singleton_integer_root,k3:units_256_stages_2_batches_2_decimal,k5:fixed_term: 1
+  default: k2:singleton_integer_root,k3:units_2_stages_1_batches_1,k5:alias_offset,k7:alias_tree: 1
+  default: k2:singleton_integer_root,k3:units_4096_stages_1_batches_1,k4:crossing_integer_alias,k5:large_side: 1
+  default: k2:singleton_integer_root,k3:units_7_stages_1_batches_1,k8:cancelling_terms: 1
+  default: k2:singleton_integer_root,k4:crossing_integer_alias: 4
+  default: k2:singleton_integer_root,k4:crossing_integer_alias,k6:skew_1,k7:spread: 1
+  default: k2:singleton_integer_root,k4:crossing_integer_alias,k6:skew_1,k8:cancelling_terms: 1
+  default: k2:singleton_integer_root,k4:crossing_integer_alias,k8:cancelling_terms: 2
+  default: k2:singleton_integer_root,k4:parallel_probing: 1
+  default: k2:singleton_integer_root,k4:parallel_probing,k5:fixed_term,k8:cancelling_terms: 1
+  default: k2:singleton_integer_root,k4:parallel_probing,k6:skew_2,k8:row_bound: 1
+  default: k2:singleton_integer_root,k4:parallel_probing,k7:alias_tree: 1
+  default: k2:singleton_integer_root,k4:tightening_drift: 2
+  default: k2:singleton_integer_root,k4:tightening_drift,k5:alias_offset,k7:spread: 1
+  default: k2:singleton_integer_root,k4:tightening_drift,k5:large_side,k8:cancelling_terms: 1
+  default: k2:singleton_integer_root,k5:alias_offset,k6:skew_2: 2
+  default: k2:singleton_integer_root,k5:fixed_term: 2
+  default: k2:singleton_integer_root,k5:fixed_term,k8:cancelling_terms: 1
+  default: k2:singleton_integer_root,k5:large_side: 1
+  default: k2:singleton_integer_root,k6:skew_2,k7:spread: 1
+  default: k2:singleton_integer_root,k7:alias_tree: 2
+  default: k2:singleton_integer_root,k8:row_bound: 2
+  default: k3:units_0_stages_1_batches_1,k4:crossing_integer_alias: 2
+  default: k3:units_0_stages_1_batches_1,k4:crossing_integer_alias,k6:skew_1: 1
+  default: k3:units_0_stages_1_batches_1,k4:crossing_integer_alias,k8:row_bound: 1
+  default: k3:units_0_stages_1_batches_1,k5:alias_offset,k6:skew_4: 1
+  default: k3:units_0_stages_1_batches_1,k5:fixed_term,k6:skew_1: 1
+  default: k3:units_0_stages_2_batches_1,k4:crossing_integer_alias,k8:row_bound: 1
+  default: k3:units_0_stages_2_batches_1,k5:fixed_term: 1
+  default: k3:units_0_stages_2_batches_1_decimal,k4:parallel_probing,k7:alias_tree: 1
+  default: k3:units_0_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset: 1
+  default: k3:units_0_stages_2_batches_2,k4:crossing_integer_alias,k6:skew_2: 1
+  default: k3:units_16_stages_1_batches_1: 1
+  default: k3:units_16_stages_2_batches_1,k4:crossing_integer_alias,k5:alias_offset: 1
+  default: k3:units_16_stages_2_batches_1,k4:crossing_integer_alias,k6:skew_3: 1
+  default: k3:units_16_stages_2_batches_2,k4:crossing_integer_alias,k6:skew_2,k8:row_bound: 1
+  default: k3:units_1_stages_1_batches_1,k4:crossing_integer_alias,k8:row_bound: 1
+  default: k3:units_1_stages_2_batches_1,k4:crossing_integer_alias: 1
+  default: k3:units_2_stages_1_batches_1,k4:crossing_integer_alias,k5:alias_offset,k6:skew_3,k8:cancelling_terms: 1
+  default: k3:units_2_stages_1_batches_1,k4:parallel_probing: 1
+  default: k3:units_2_stages_2_batches_1_decimal,k4:crossing_integer_alias,k5:alias_offset,k7:alias_tree: 1
+  default: k3:units_4096_stages_1_batches_1,k4:parallel_probing,k5:large_side,k6:skew_4: 1
+  default: k3:units_4_stages_2_batches_2,k4:crossing_integer_alias,k6:skew_2,k7:alias_tree: 1
+  default: k3:units_68_stages_2_batches_2,k4:parallel_probing,k5:alias_offset: 1
+  default: k3:units_7_stages_1_batches_1,k4:crossing_integer_alias,k5:alias_offset,k6:skew_3,k8:row_bound: 1
+  default: k3:units_7_stages_1_batches_1,k4:crossing_integer_alias,k8:row_bound: 1
+  default: k3:units_7_stages_1_batches_1,k8:cancelling_terms: 1
+  default: k3:units_7_stages_2_batches_2,k4:crossing_integer_alias: 1
+  default: k3:units_7_stages_2_batches_2,k6:skew_2: 1
+  default: k4:crossing_integer_alias: 23
+  default: k4:crossing_integer_alias,k5:alias_offset: 1
+  default: k4:crossing_integer_alias,k5:alias_offset,k6:skew_2,k7:spread: 1
+  default: k4:crossing_integer_alias,k5:alias_offset,k8:row_bound: 1
+  default: k4:crossing_integer_alias,k5:fixed_term: 2
+  default: k4:crossing_integer_alias,k5:fixed_term,k6:skew_2: 1
+  default: k4:crossing_integer_alias,k5:fixed_term,k7:alias_tree: 1
+  default: k4:crossing_integer_alias,k5:large_side: 4
+  default: k4:crossing_integer_alias,k5:large_side,k6:skew_3: 1
+  default: k4:crossing_integer_alias,k5:large_side,k6:skew_4: 1
+  default: k4:crossing_integer_alias,k5:large_side,k8:cancelling_terms: 1
+  default: k4:crossing_integer_alias,k5:large_side,k8:row_bound: 1
+  default: k4:crossing_integer_alias,k6:skew_2: 2
+  default: k4:crossing_integer_alias,k6:skew_3: 1
+  default: k4:crossing_integer_alias,k6:skew_3,k8:cancelling_terms: 2
+  default: k4:crossing_integer_alias,k6:skew_4: 1
+  default: k4:crossing_integer_alias,k8:cancelling_terms: 3
+  default: k4:crossing_integer_alias,k8:row_bound: 4
+  default: k4:parallel_probing: 11
+  default: k4:parallel_probing,k5:alias_offset: 1
+  default: k4:parallel_probing,k5:fixed_term: 2
+  default: k4:parallel_probing,k5:large_side: 1
+  default: k4:parallel_probing,k5:large_side,k6:skew_1: 1
+  default: k4:parallel_probing,k6:skew_1,k7:alias_tree,k8:row_bound: 1
+  default: k4:parallel_probing,k6:skew_2,k8:cancelling_terms: 1
+  default: k4:parallel_probing,k6:skew_4,k8:cancelling_terms: 1
+  default: k4:parallel_probing,k7:spread: 1
+  default: k4:parallel_probing,k8:cancelling_terms: 1
+  default: k4:parallel_probing,k8:row_bound: 5
+  default: k4:tightening_drift: 3
+  default: k4:tightening_drift,k5:fixed_term,k6:skew_1: 1
+  default: k4:tightening_drift,k5:fixed_term,k8:row_bound: 1
+  default: k4:tightening_drift,k5:large_side,k8:cancelling_terms: 1
+  default: k4:tightening_drift,k8:row_bound: 1
+  default: k5:alias_offset: 1
+  default: k5:alias_offset,k6:skew_1: 1
+  default: k5:alias_offset,k6:skew_1,k8:row_bound: 1
+  default: k5:alias_offset,k6:skew_2,k8:row_bound: 1
+  default: k5:alias_offset,k6:skew_3,k8:row_bound: 1
+  default: k5:alias_offset,k6:skew_4: 1
+  default: k5:alias_offset,k7:spread,k8:row_bound: 1
+  default: k5:fixed_term: 3
+  default: k5:fixed_term,k6:skew_1: 1
+  default: k5:fixed_term,k6:skew_1,k8:cancelling_terms: 1
+  default: k5:fixed_term,k6:skew_1,k8:row_bound: 1
+  default: k5:fixed_term,k6:skew_2: 1
+  default: k5:fixed_term,k6:skew_2,k7:alias_tree: 1
+  default: k5:fixed_term,k6:skew_2,k8:cancelling_terms: 1
+  default: k5:fixed_term,k6:skew_4: 1
+  default: k5:fixed_term,k6:skew_4,k7:alias_tree: 1
+  default: k5:fixed_term,k8:row_bound: 1
+  default: k5:large_side,k6:skew_1: 1
+  default: k5:large_side,k6:skew_2,k7:alias_tree: 1
+  default: k6:skew_2,k8:row_bound: 1
+  default: k8:cancelling_terms: 1
+== counters of the numerical repair in the new run: sum (results with one)
+  crossings_explicit 27 (15), crossings_propagation 498 (469), crossings_row 3398 (3154), rest_sums 1710 (1710), row_unit_bounds 798 (794), rows_kept 13 (13)
+  knob k1, planted in 4977 models: results with a counter: crossings_explicit 3, crossings_propagation 131, crossings_row 1145, rest_sums 385, row_unit_bounds 430, rows_kept 3
+  knob k2, planted in 5056 models: results with a counter: crossings_explicit 4, crossings_propagation 117, crossings_row 838, rest_sums 424, row_unit_bounds 189, rows_kept 5
+  knob k3, planted in 5022 models: results with a counter: crossings_explicit 6, crossings_propagation 165, crossings_row 815, rest_sums 449, row_unit_bounds 207, rows_kept 1
+  knob k4, planted in 4947 models: results with a counter: crossings_explicit 2, crossings_propagation 108, crossings_row 707, rest_sums 393, row_unit_bounds 201, rows_kept 4
+  knob k5, planted in 5060 models: results with a counter: crossings_explicit 4, crossings_propagation 113, crossings_row 828, rest_sums 437, row_unit_bounds 231, rows_kept 4
+  knob k6, planted in 4987 models: results with a counter: crossings_explicit 2, crossings_propagation 131, crossings_row 869, rest_sums 409, row_unit_bounds 218, rows_kept 2
+  knob k7, planted in 5073 models: results with a counter: crossings_explicit 3, crossings_propagation 59, crossings_row 866, rest_sums 201, row_unit_bounds 165, rows_kept 4
+  knob k8, planted in 5016 models: results with a counter: crossings_explicit 3, crossings_propagation 119, crossings_row 773, rest_sums 1710, row_unit_bounds 197, rows_kept 2
+exit 1

@@ -284,7 +284,8 @@ GPRS_TEST(numeric_pending_milestones_and_requirements)
 {
   GPRS_CHECK_EQ(test::pending_milestone("M1"), 0);
   GPRS_CHECK_EQ(test::pending_milestone("M7"), 6);
-  for (const char* none : {"", "M0", "M8", "M22", "m2", "M2 ", "S0"}) {
+  GPRS_CHECK_EQ(test::pending_milestone("M1b"), 7);
+  for (const char* none : {"", "M0", "M8", "M22", "m2", "M2 ", "S0", "M1a", "M2b"}) {
     GPRS_CHECK_EQ(test::pending_milestone(none), -1);
   }
 

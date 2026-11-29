@@ -1,0 +1,68 @@
+Gates G1 and G2 of milestone M1 on the dump files: results/numeric/m1/tools/identity_m1.sh,
+then identity_summary.py. Release build, at most 3 processes.
+base  = the engine of the commit that the milestone starts from (2f83cdca4)
+today = the branch with --singleton-rounding column --column-crossing column-tolerance
+        --rest-error with-own-term, the three switches in the position of the base
+new   = the branch as it is
+tools/run_engine.py --set all --reps 1 --jobs 3 on the 240 benchmark dumps
+(testbed/benchmark240.json) and the 17 local dumps, default options and --primal-only.
+
+== the 240, default
+base: 240 instances; status reduced 206, unchanged 34; fixed points 234; reduced rows 10430429, columns 9389683, nonzeros 100393441
+today: 240 instances; status reduced 206, unchanged 34; fixed points 234; reduced rows 10430429, columns 9389683, nonzeros 100393441; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+today against base: 0 of 240 instances differ in status, hash, sizes or fixed point
+new: 240 instances; status reduced 206, unchanged 34; fixed points 234; reduced rows 10430429, columns 9389683, nonzeros 100393441; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+new against base: 0 of 240 instances differ in status, hash, sizes or fixed point
+== the 240, primal
+base: 240 instances; status reduced 199, unchanged 41; fixed points 233; reduced rows 11146737, columns 9862069, nonzeros 104069199
+today: 240 instances; status reduced 199, unchanged 41; fixed points 233; reduced rows 11146737, columns 9862069, nonzeros 104069199; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+today against base: 0 of 240 instances differ in status, hash, sizes or fixed point
+new: 240 instances; status reduced 199, unchanged 41; fixed points 233; reduced rows 11146737, columns 9862069, nonzeros 104069199; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+new against base: 0 of 240 instances differ in status, hash, sizes or fixed point
+== the 17, default
+base: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1264178, columns 761373, nonzeros 6360038
+today: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1264178, columns 761373, nonzeros 6360038; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+today against base: 0 of 17 instances differ in status, hash, sizes or fixed point
+new: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1264178, columns 761373, nonzeros 6360038; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+new against base: 0 of 17 instances differ in status, hash, sizes or fixed point
+== the 17, primal
+base: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1273271, columns 782865, nonzeros 6771708
+today: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1273271, columns 782865, nonzeros 6771708; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+today against base: 0 of 17 instances differ in status, hash, sizes or fixed point
+new: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1273271, columns 782865, nonzeros 6771708; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+new against base: 0 of 17 instances differ in status, hash, sizes or fixed point
+
+tools/compare_runs.py: status, sizes, hash, offset pair, rounds, rebuilds, fixed point,
+findings, column statistics, calls, work, records and removals of every family.
+== today_240_default against base_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: numeric
+exit 0
+== new_240_default against base_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: numeric
+exit 0
+== today_240_primal against base_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: numeric
+exit 0
+== new_240_primal against base_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: numeric
+exit 0
+== today_17_default against base_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: numeric
+exit 0
+== new_17_default against base_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: numeric
+exit 0
+== today_17_primal against base_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: numeric
+exit 0
+== new_17_primal against base_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: numeric
+exit 0

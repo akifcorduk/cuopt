@@ -134,6 +134,14 @@
 //     skewed by 64, 68 and 3,000 units, are right at the default and lose an optimum with it
 //     (-402,653,183 for -402,653,184; -12,582,911 for -12,582,912). Generated models have no
 //     pair between 64 and 4,000 units, so a campaign shows nothing of it.
+//   singleton_rounding column, column_crossing column_tolerance, rest_error with_own_term
+//     (the numerical repair, milestone M1): not valid, each is the engine before its
+//     switch, with the defect that the switch repairs. 1e4 x >= 20000.004 with x integer
+//     gives x >= 2 and a row that is 0.004 off (numeric_B2_int_singleton_1e4);
+//     0.001 x + y <= -5e-7 with x integer and both columns at 0 or above is reported
+//     infeasible for a point that is 5e-7 off (numeric_X3_propagation_crossing); a column
+//     with a bound of 1e19 or more and a cost gets its bound from a row 1e-12 further
+//     out and the optimum is 1e-9 off (the seeds of class C1, numeric_C1_*_seed).
 // pinned_only_values holds these values for --pin, which runs one value on every model:
 // --switches never draws them.
 
@@ -232,6 +240,13 @@ const switch_value_t pinned_only_values[] = {
   {"parallel_side_share_0.5", [](gprs::options_t& o) { o.parallel_side_share = 0.5; }},
   {"parallel_skew_units_inf", [](gprs::options_t& o) { o.parallel_skew_units = gprs::inf; }},
   {"parallel_skew_units_4096", [](gprs::options_t& o) { o.parallel_skew_units = 4096.; }},
+  // The numerical repair, milestone M1: the engine before each of its three switches.
+  {"singleton_rounding_column",
+   [](gprs::options_t& o) { o.singleton_rounding = gprs::singleton_rounding_t::column; }},
+  {"column_crossing_column_tolerance",
+   [](gprs::options_t& o) { o.column_crossing = gprs::column_crossing_t::column_tolerance; }},
+  {"rest_error_with_own_term",
+   [](gprs::options_t& o) { o.rest_error = gprs::rest_error_t::with_own_term; }},
 };
 constexpr int32_t pinned_only_count = sizeof(pinned_only_values) / sizeof(pinned_only_values[0]);
 

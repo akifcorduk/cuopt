@@ -1,0 +1,11 @@
+10 results right in the base and wrong in the new run, of 25 seeds
+seed 1002 model 13162 | off_propagation | verdict_hard | now WRONG | singleton_rounding at column: tol | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG
+seed 1007 model 4363 | off_propagation | verdict_hard | now WRONG | singleton_rounding at column: tol | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG
+seed 1007 model 15979 | off_propagation | verdict_hard | now WRONG | singleton_rounding at column: tol | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG
+seed 1010 model 8832 | off_propagation | verdict_hard | now WRONG | singleton_rounding at column: tol | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG
+seed 1014 model 14693 | off_propagation | verdict_hard | now WRONG | singleton_rounding at column: tol | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG
+seed 1017 model 1372 | off_propagation | verdict_hard | now WRONG | singleton_rounding at column: tol | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG
+seed 1018 model 3997 | off_propagation | verdict_hard | now WRONG | singleton_rounding at column: exact | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG
+seed 1020 model 10083 | off_propagation | verdict_hard | now WRONG | singleton_rounding at column: exact | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG
+seed 1024 model 800 | off_propagation | verdict_hard | now WRONG | singleton_rounding at column: tol | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG
+seed 1024 model 6458 | off_propagation | verdict_soft | now WRONG | singleton_rounding at column: exact | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG

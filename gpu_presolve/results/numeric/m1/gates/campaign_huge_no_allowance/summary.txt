@@ -1,0 +1,13 @@
+huge_equations_columns: models 20000000, oracle failures 0, structure failures 0, second presolves 2363783, changed 0
+huge_equations_plain: models 20000000, oracle failures 0, structure failures 0, second presolves 2149663, changed 0
+huge_equations_singletons: models 20000000, oracle failures 0, structure failures 0, second presolves 2197436, changed 0
+huge_equations_switches: models 20000000, oracle failures 0, structure failures 0, second presolves 2153604, changed 0
+huge_parallel_columns: models 20000000, oracle failures 0, structure failures 0, second presolves 2743924, changed 0
+huge_parallel_plain: models 20000000, oracle failures 0, structure failures 0, second presolves 2587193, changed 0
+huge_parallel_singletons: models 20000000, oracle failures 0, structure failures 0, second presolves 2572193, changed 0
+huge_parallel_switches: models 20000000, oracle failures 0, structure failures 0, second presolves 2588018, changed 0
+open_ends_columns: models 20000000, oracle failures 0, structure failures 0, second presolves 2415797, changed 0
+open_ends_plain: models 20000000, oracle failures 0, structure failures 0, second presolves 2295615, changed 0
+open_ends_singletons: models 20000000, oracle failures 0, structure failures 0, second presolves 2313585, changed 0
+open_ends_switches: models 20000000, oracle failures 0, structure failures 0, second presolves 2296007, changed 0
+12 runs: models 240000000, oracle failures 0, structure failures 0, second presolves 28676818, changed 0

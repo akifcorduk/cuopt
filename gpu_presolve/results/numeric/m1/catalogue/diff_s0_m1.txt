@@ -1,0 +1,596 @@
+A5 seed 20000361780 | default
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.3333333333333333
+    worst row        -  ->  2.22045e-16
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000361780 | primal
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 1 cols
+    reduced exact    -  ->  optimal 1.3333333333333333
+    worst row        -  ->  2.22045e-16
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000361780 | off_row_rules
+    status           infeasible  ->  reduced
+    reduced          -  ->  1 rows 0 cols
+    reduced exact    -  ->  infeasible
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000361780 | off_tightening
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.3333333333333333
+    worst row        -  ->  2.22045e-16
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000361780 | off_parallel_rows
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.3333333333333333
+    worst row        -  ->  2.22045e-16
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000361780 | off_dual_fixing
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 1 cols
+    reduced exact    -  ->  optimal 1.3333333333333333
+    worst row        -  ->  2.22045e-16
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000361780 | off_simple_probing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.3333333333333333
+    worst row        -  ->  2.22045e-16
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000361780 | off_singleton_cols
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.3333333333333333
+    worst row        -  ->  2.22045e-16
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000361780 | seed
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.3333333333333333
+    worst row        -  ->  2.22045e-16
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 9000001738 | seed
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal -8
+    worst row        -  ->  2.22045e-16
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A6 lost_head | default
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+A6 lost_head | off_row_rules
+    verdict          exact  ->  WRONG
+    reduced          3 rows 4 cols  ->  1 rows 0 cols
+    reduced exact    optimal -10  ->  infeasible
+    worst row        4.44089e-16  ->  0
+A6 lost_head | off_doubleton
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+A6 lost_head | off_simple_probing
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+A6 lost_head | off_singleton_cols
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+A6 lost_head_b | default
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+A6 lost_head_b | off_row_rules
+    verdict          exact  ->  WRONG
+    reduced          3 rows 4 cols  ->  1 rows 0 cols
+    reduced exact    optimal -10  ->  infeasible
+    worst row        4.44089e-16  ->  0
+A6 lost_head_b | off_doubleton
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+A6 lost_head_b | off_simple_probing
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+A6 lost_head_b | off_singleton_cols
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+B2 1e4 x >= 20000.004 | default
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x >= 20000.004 | primal
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x >= 20000.004 | off_propagation
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x >= 20000.004 | off_tightening
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x >= 20000.004 | off_doubleton
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x >= 20000.004 | off_parallel_rows
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x >= 20000.004 | off_dual_fixing
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x >= 20000.004 | off_simple_probing
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x >= 20000.004 | off_singleton_cols
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x + y >= 20000.004, y <= 0 | default
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x + y >= 20000.004, y <= 0 | primal
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x + y >= 20000.004, y <= 0 | off_propagation
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x + y >= 20000.004, y <= 0 | off_tightening
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x + y >= 20000.004, y <= 0 | off_doubleton
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x + y >= 20000.004, y <= 0 | off_parallel_rows
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x + y >= 20000.004, y <= 0 | off_dual_fixing
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x + y >= 20000.004, y <= 0 | off_simple_probing
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B2 1e4 x + y >= 20000.004, y <= 0 | off_singleton_cols
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 2  ->  optimal 3
+    worst row        0.004  ->  0
+B8 both_800068 | default
+    verdict          WRONG  ->  exact
+    reduced          2 rows 3 cols  ->  1 rows 2 cols
+    reduced exact    optimal -11.999999600000001  ->  optimal -7
+    worst row        2.4e-06  ->  8.88178e-16
+B8 both_800068 | primal
+    verdict          WRONG  ->  exact
+    reduced          2 rows 5 cols  ->  1 rows 4 cols
+    reduced exact    optimal -11.999999600000001  ->  optimal -7
+    worst row        2.4e-06  ->  8.88178e-16
+B8 both_800068 | off_propagation
+    verdict          WRONG  ->  exact
+    reduced          2 rows 3 cols  ->  1 rows 2 cols
+    reduced exact    optimal -11.999999600000001  ->  optimal -7
+    worst row        2.4e-06  ->  8.88178e-16
+B8 both_800068 | off_tightening
+    verdict          WRONG  ->  exact
+    reduced          2 rows 3 cols  ->  1 rows 2 cols
+    reduced exact    optimal -11.999999600000001  ->  optimal -7
+    worst row        2.4e-06  ->  8.88178e-16
+B8 both_800068 | off_doubleton
+    verdict          WRONG  ->  exact
+    reduced          2 rows 3 cols  ->  1 rows 2 cols
+    reduced exact    optimal -11.999999600000001  ->  optimal -7
+    worst row        2.4e-06  ->  8.88178e-16
+B8 both_800068 | off_parallel_rows
+    verdict          WRONG  ->  exact
+    reduced          2 rows 3 cols  ->  1 rows 2 cols
+    reduced exact    optimal -11.999999600000001  ->  optimal -7
+    worst row        2.4e-06  ->  8.88178e-16
+B8 both_800068 | off_dual_fixing
+    verdict          WRONG  ->  exact
+    reduced          2 rows 4 cols  ->  1 rows 3 cols
+    reduced exact    optimal -11.999999600000001  ->  optimal -7
+    worst row        2.4e-06  ->  8.88178e-16
+B8 both_800068 | off_simple_probing
+    reduced          3 rows 5 cols  ->  1 rows 2 cols
+B8 both_800068 | off_singleton_cols
+    verdict          WRONG  ->  exact
+    reduced          2 rows 4 cols  ->  1 rows 3 cols
+    reduced exact    optimal -11.999999600000001  ->  optimal -7
+    worst row        2.4e-06  ->  8.88178e-16
+C1 a2 open_ends 5302642968 --singletons | default
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.1093365115399934e-09  ->  optimal -8.8817841970012523e-16
+    worst row        2.16667e-12  ->  1.73472e-18
+C1 a2 open_ends 5302642968 --singletons | primal
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.1093365115399934e-09  ->  optimal -8.8817841970012523e-16
+    worst row        2.16667e-12  ->  1.73472e-18
+C1 a2 open_ends 5302642968 --singletons | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.1093365115399934e-09  ->  optimal -8.8817841970012523e-16
+    worst row        2.16667e-12  ->  1.73472e-18
+C1 a2 open_ends 5302642968 --singletons | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.1093365115399934e-09  ->  optimal -8.8817841970012523e-16
+    worst row        2.16667e-12  ->  1.73472e-18
+C1 a2 open_ends 5302642968 --singletons | off_parallel_rows
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.1093365115399934e-09  ->  optimal -8.8817841970012523e-16
+    worst row        2.16667e-12  ->  1.73472e-18
+C1 a2 open_ends 5302642968 --singletons | off_dual_fixing
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.1093365115399934e-09  ->  optimal -8.8817841970012523e-16
+    worst row        2.16667e-12  ->  1.73472e-18
+C1 a2 open_ends 5302642968 --singletons | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.1093365115399934e-09  ->  optimal -8.8817841970012523e-16
+    worst row        2.16667e-12  ->  1.73472e-18
+C1 a2 open_ends 5302642968 --singletons | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.1093365115399934e-09  ->  optimal -8.8817841970012523e-16
+    worst row        2.16667e-12  ->  1.73472e-18
+C1 a2 open_ends 5302642968 --singletons | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.1093365115399934e-09  ->  optimal -8.8817841970012523e-16
+    worst row        2.16667e-12  ->  1.73472e-18
+C1 a3 huge_parallel 10100538218 | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.99999999889066382  ->  optimal 0.99999999999999944
+    worst row        2.16667e-12  ->  1.0842e-18
+C1 n1 dense 1000003670828 | default
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.33333333210073723  ->  optimal 0.33333333333333215
+    worst row        1.15556e-10  ->  1.11022e-16
+C1 n1 dense 1000003670828 | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.33333333210073723  ->  optimal 0.33333333333333215
+    worst row        1.15556e-10  ->  1.11022e-16
+C1 n1 dense 1000003670828 | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.33333333210073723  ->  optimal 0.33333333333333215
+    worst row        1.15556e-10  ->  1.11022e-16
+C1 n1 dense 1000003670828 | off_parallel_rows
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.33333333210073723  ->  optimal 0.33333333333333215
+    worst row        1.15556e-10  ->  1.11022e-16
+C1 n1 dense 1000003670828 | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.33333333210073723  ->  optimal 0.33333333333333215
+    worst row        1.15556e-10  ->  1.11022e-16
+C1 n1 dense 1000003670828 | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.33333333210073723  ->  optimal 0.33333333333333215
+    worst row        1.15556e-10  ->  1.11022e-16
+C1 n1 dense 1000003670828 | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.33333333210073723  ->  optimal 0.33333333333333215
+    worst row        1.15556e-10  ->  1.11022e-16
+C1 n2 huge_parallel 1000052005627 | default
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n2 huge_parallel 1000052005627 | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n2 huge_parallel 1000052005627 | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n2 huge_parallel 1000052005627 | off_parallel_rows
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n2 huge_parallel 1000052005627 | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n2 huge_parallel 1000052005627 | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n2 huge_parallel 1000052005627 | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n3 huge_equations 1000052005627 | default
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n3 huge_equations 1000052005627 | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n3 huge_equations 1000052005627 | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n3 huge_equations 1000052005627 | off_parallel_rows
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n3 huge_equations 1000052005627 | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n3 huge_equations 1000052005627 | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n3 huge_equations 1000052005627 | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000011093362  ->  optimal -1.0000000000000004
+    worst row        1.08334e-12  ->  4.33681e-19
+C1 n4 dense 1000070054017 | default
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.8488932607141351e-09  ->  optimal -5.5511151231257827e-16
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 n4 dense 1000070054017 | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.8488932607141351e-09  ->  optimal -5.5511151231257827e-16
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 n4 dense 1000070054017 | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.8488932607141351e-09  ->  optimal -5.5511151231257827e-16
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 n4 dense 1000070054017 | off_parallel_rows
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.8488932607141351e-09  ->  optimal -5.5511151231257827e-16
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 n4 dense 1000070054017 | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.8488932607141351e-09  ->  optimal -5.5511151231257827e-16
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 n4 dense 1000070054017 | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.8488932607141351e-09  ->  optimal -5.5511151231257827e-16
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 n4 dense 1000070054017 | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.8488932607141351e-09  ->  optimal -5.5511151231257827e-16
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 m4 open_ends 1000294564032 --columns | default
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791147195936105e-09  ->  optimal -5.5511151231257827e-16
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 m4 open_ends 1000294564032 --columns | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791147195936105e-09  ->  optimal -5.5511151231257827e-16
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 m4 open_ends 1000294564032 --columns | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791147195936105e-09  ->  optimal -5.5511151231257827e-16
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 m4 open_ends 1000294564032 --columns | off_parallel_rows
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791147195936105e-09  ->  optimal -5.5511151231257827e-16
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 m4 open_ends 1000294564032 --columns | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791147195936105e-09  ->  optimal -5.5511151231257827e-16
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 m4 open_ends 1000294564032 --columns | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791147195936105e-09  ->  optimal -5.5511151231257827e-16
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 m4 open_ends 1000294564032 --columns | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791147195936105e-09  ->  optimal -5.5511151231257827e-16
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 s1 binary 2000288957215 --columns --switches | default
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000014791146  ->  optimal -1.0000000000000004
+    worst row        2.31112e-11  ->  6.93889e-18
+C1 s1 binary 2000288957215 --columns --switches | primal
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000014791146  ->  optimal -1.0000000000000004
+    worst row        2.31112e-11  ->  5.68434e-13
+C1 s1 binary 2000288957215 --columns --switches | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000014791146  ->  optimal -1.0000000000000004
+    worst row        2.31112e-11  ->  6.93889e-18
+C1 s1 binary 2000288957215 --columns --switches | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000014791146  ->  optimal -1.0000000000000004
+    worst row        2.31112e-11  ->  6.93889e-18
+C1 s1 binary 2000288957215 --columns --switches | off_parallel_rows
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000014791146  ->  optimal -1.0000000000000004
+    worst row        2.31112e-11  ->  6.93889e-18
+C1 s1 binary 2000288957215 --columns --switches | off_dual_fixing
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000014791146  ->  optimal -1.0000000000000004
+    worst row        2.31112e-11  ->  5.68434e-13
+C1 s1 binary 2000288957215 --columns --switches | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000014791146  ->  optimal -1.0000000000000004
+    worst row        2.31112e-11  ->  6.93889e-18
+C1 s1 binary 2000288957215 --columns --switches | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000014791146  ->  optimal -1.0000000000000004
+    worst row        2.31112e-11  ->  6.93889e-18
+C1 s1 binary 2000288957215 --columns --switches | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.0000000014791146  ->  optimal -1.0000000000000004
+    worst row        2.31112e-11  ->  6.93889e-18
+C1 s2 huge_parallel 2000219054768 --columns --switches | default
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.99999999815110674  ->  optimal 0.99999999999999944
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 s2 huge_parallel 2000219054768 --columns --switches | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.99999999815110674  ->  optimal 0.99999999999999944
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 s2 huge_parallel 2000219054768 --columns --switches | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.99999999815110674  ->  optimal 0.99999999999999944
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 s2 huge_parallel 2000219054768 --columns --switches | off_parallel_rows
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.99999999815110674  ->  optimal 0.99999999999999944
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 s2 huge_parallel 2000219054768 --columns --switches | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.99999999815110674  ->  optimal 0.99999999999999944
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 s2 huge_parallel 2000219054768 --columns --switches | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.99999999815110674  ->  optimal 0.99999999999999944
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 s2 huge_parallel 2000219054768 --columns --switches | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal 0.99999999815110674  ->  optimal 0.99999999999999944
+    worst row        1.80556e-12  ->  5.42101e-19
+C1 s3 huge_parallel 2000290657558 --columns --switches | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.109336178473086e-09  ->  optimal -5.5511151231257827e-16
+    worst row        1.08334e-12  ->  5.42101e-19
+C1 s4 huge_equations 2000046240541 --switches | default
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791152747051228e-09  ->  optimal -1.1102230246251565e-15
+    worst row        2.8889e-12  ->  2.1684e-18
+C1 s4 huge_equations 2000046240541 --switches | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791152747051228e-09  ->  optimal -1.1102230246251565e-15
+    worst row        2.8889e-12  ->  2.1684e-18
+C1 s4 huge_equations 2000046240541 --switches | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791152747051228e-09  ->  optimal -1.1102230246251565e-15
+    worst row        2.8889e-12  ->  2.1684e-18
+C1 s4 huge_equations 2000046240541 --switches | off_parallel_rows
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791152747051228e-09  ->  optimal -1.1102230246251565e-15
+    worst row        2.8889e-12  ->  2.1684e-18
+C1 s4 huge_equations 2000046240541 --switches | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791152747051228e-09  ->  optimal -1.1102230246251565e-15
+    worst row        2.8889e-12  ->  2.1684e-18
+C1 s4 huge_equations 2000046240541 --switches | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791152747051228e-09  ->  optimal -1.1102230246251565e-15
+    worst row        2.8889e-12  ->  2.1684e-18
+C1 s4 huge_equations 2000046240541 --switches | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal -1.4791152747051228e-09  ->  optimal -1.1102230246251565e-15
+    worst row        2.8889e-12  ->  2.1684e-18
+C1 s5 binary 2000143400775 --singletons --switches | default
+    verdict          tol  ->  exact
+    reduced exact    optimal 1.3333333313611804  ->  optimal 1.3333333333333326
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 s5 binary 2000143400775 --singletons --switches | primal
+    verdict          tol  ->  exact
+    reduced exact    optimal 1.3333333313611804  ->  optimal 1.3333333333333326
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 s5 binary 2000143400775 --singletons --switches | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal 1.3333333313611804  ->  optimal 1.3333333333333326
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 s5 binary 2000143400775 --singletons --switches | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal 1.3333333313611804  ->  optimal 1.3333333333333326
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 s5 binary 2000143400775 --singletons --switches | off_parallel_rows
+    verdict          tol  ->  exact
+    reduced exact    optimal 1.3333333313611804  ->  optimal 1.3333333333333326
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 s5 binary 2000143400775 --singletons --switches | off_dual_fixing
+    verdict          tol  ->  exact
+    reduced exact    optimal 1.3333333313611804  ->  optimal 1.3333333333333326
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 s5 binary 2000143400775 --singletons --switches | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal 1.3333333313611804  ->  optimal 1.3333333333333326
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 s5 binary 2000143400775 --singletons --switches | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal 1.3333333313611804  ->  optimal 1.3333333333333326
+    worst row        2.8889e-12  ->  1.0842e-18
+C1 s5 binary 2000143400775 --singletons --switches | seed
+    verdict          tol  ->  exact
+    reduced exact    optimal 1.3333333313611804  ->  optimal 1.3333333333333326
+    worst row        2.8889e-12  ->  1.0842e-18
+extra part3/probe1 | default
+    status           reduced  ->  reduced_to_empty
+    reduced          2 rows 5 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe1 | primal
+    reduced          3 rows 6 cols  ->  1 rows 2 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe1 | off_row_rules
+    reduced          3 rows 5 cols  ->  2 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe1 | off_tightening
+    status           reduced  ->  reduced_to_empty
+    reduced          2 rows 5 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe1 | off_doubleton
+    status           reduced  ->  reduced_to_empty
+    reduced          2 rows 5 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe1 | off_parallel_rows
+    status           reduced  ->  reduced_to_empty
+    reduced          2 rows 5 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe1 | off_dual_fixing
+    reduced          3 rows 6 cols  ->  1 rows 2 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe1 | off_singleton_cols
+    status           reduced  ->  reduced_to_empty
+    reduced          2 rows 5 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe2 | default
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe2 | off_row_rules
+    reduced          3 rows 4 cols  ->  1 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe2 | off_doubleton
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe2 | off_simple_probing
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+extra part3/probe2 | off_singleton_cols
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 4 cols  ->  0 rows 0 cols
+    worst row        4.44089e-16  ->  4.88498e-15
+873 results in both tables, 138 differ, 115 of them in the verdict; 0 results in one table only

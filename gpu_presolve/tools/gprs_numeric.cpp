@@ -41,6 +41,8 @@
 //       Output, per model and set:
 //         RES <id> <set> <status> fp <0|1> dual <n> rounds <n> findings <10 numbers>
 //             primal <0|1> enabled <10 digits>
+//         NS <set> <6 numbers>                            the counters of the numerical repair
+//                                                         (numeric_stats_t, option_flags.hpp)
 //         SC <set> <0|1> ...                              the structure check (1: silent)
 //         RM <ncols> <nrows> <offset> <low part of the offset>
 //         RC <origin> <lower> <upper> <integer> <cost>;
@@ -269,6 +271,12 @@ std::string options_code(const options_t& o)
   real("side_guard_scale", o.side_guard_scale, d.side_guard_scale);
   flag("singleton_cols_early", o.singleton_cols_early, d.singleton_cols_early);
   choice("offset_low", "offset_low_t", (int)o.offset_low, (int)d.offset_low);
+  choice("singleton_rounding",
+         "singleton_rounding_t",
+         (int)o.singleton_rounding,
+         (int)d.singleton_rounding);
+  choice("column_crossing", "column_crossing_t", (int)o.column_crossing, (int)d.column_crossing);
+  choice("rest_error", "rest_error_t", (int)o.rest_error, (int)d.rest_error);
   return out;
 }
 
@@ -506,6 +514,13 @@ int run(int argc, char** argv)
         std::printf(" primal %d enabled ", (int)set.options.primal_only);
         for (int32_t k = 0; k < rule::count; ++k) {
           std::printf("%d", (int)set.options.enabled[k]);
+        }
+        std::printf("\n");
+        long long counters[gprs_tools::numeric_count];
+        gprs_tools::numeric_values(r.numeric, counters);
+        std::printf("NS %s", set.name.c_str());
+        for (long long counter : counters) {
+          std::printf(" %lld", counter);
         }
         std::printf("\n");
         if (!carries(r.status)) { continue; }

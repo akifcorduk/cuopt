@@ -1,0 +1,12 @@
+The assertion build of the tip with one switch of milestone M1 in today's position on every
+model (gprs_fuzz --pin, tools/fuzz_list_pin.txt), 999,990 models each. Every process ended
+(no assertion failed). 'differ': models whose result is another one than at the defaults.
+
+--pin singleton_rounding_column: models 999990, oracle failures 0, structure failures 0, second presolves 209396, changed 0, differ 214 of 999990
+--pin column_crossing_column_tolerance: models 999990, oracle failures 0, structure failures 0, second presolves 208442, changed 0, differ 27111 of 999990
+--pin rest_error_with_own_term: models 999990, oracle failures 0, structure failures 0, second presolves 208257, changed 0, differ 196 of 999990
+--probing-wide --pin singleton_rounding_column: models 999990, oracle failures 12, structure failures 3, second presolves 188728, changed 0, differ 135 of 999990
+--probing-wide --pin column_crossing_column_tolerance: models 999990, oracle failures 0, structure failures 0, second presolves 189008, changed 0, differ 37301 of 999990
+--columns --pin rest_error_with_own_term: models 999990, oracle failures 0, structure failures 0, second presolves 212272, changed 0, differ 404 of 999990
+--skew-singletons --pin column_crossing_column_tolerance: models 999990, oracle failures 379, structure failures 0, second presolves 207453, changed 0, differ 27056 of 999990
+--singletons --pin singleton_rounding_column: models 999990, oracle failures 0, structure failures 0, second presolves 207049, changed 0, differ 278 of 999990

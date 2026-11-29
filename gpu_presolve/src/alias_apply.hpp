@@ -29,6 +29,11 @@ namespace gprs {
 // their error is allowed for when the bound of an integer root is rounded.
 constexpr double transfer_error_units = 4.;
 
+// A transferred bound that crosses the opposite bound of the root is closed or infeasible in
+// the units of the root, whatever options_t::column_crossing is: the row of the map is deleted
+// before its bounds are transferred, so no row is left to judge the crossing.
+constexpr column_crossing_t transfer_crossing = column_crossing_t::column_tolerance;
+
 // The batch of one call. The arrays by row live for the whole presolve.
 struct alias_batch_t {
   alias_forest_t forest;
@@ -101,7 +106,7 @@ inline rule_outcome_t transfer_bounds(state_t& st,
   }
   if (lower > -inf) {
     if (st.is_live(root)) {
-      if (tighten_lower(st, ps, root, lower).outcome != rule_outcome_t::ok) {
+      if (tighten_lower(st, ps, root, lower, transfer_crossing).outcome != rule_outcome_t::ok) {
         return rule_outcome_t::infeasible;
       }
     } else if (lower - st.col_lower[root] > tol.feasibility) {
@@ -110,7 +115,7 @@ inline rule_outcome_t transfer_bounds(state_t& st,
   }
   if (upper < inf) {
     if (st.is_live(root)) {
-      if (tighten_upper(st, ps, root, upper).outcome != rule_outcome_t::ok) {
+      if (tighten_upper(st, ps, root, upper, transfer_crossing).outcome != rule_outcome_t::ok) {
         return rule_outcome_t::infeasible;
       }
     } else if (st.col_upper[root] - upper > tol.feasibility) {

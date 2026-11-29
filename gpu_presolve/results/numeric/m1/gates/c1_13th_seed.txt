@@ -1,0 +1,35 @@
+The 13th seed of class C1 after milestone M1: profile bounded_continuous, seed 1000427998608,
+--singletons, variant 8 (catalogue model C1 m6; pending test
+numeric_C1_bounded_continuous_1000427998608_singletons_seed).
+
+What the branch returns: reduced_to_empty with the optimum 1.999999997781327 where the model
+has 2 (2.2e-9 below; the oracle without its allowance compares with 1e-9 and fails, with it
+the seed passes). The switch rest_error at rest_only does not change it.
+
+What is wrong (traced with a copy of the engine that prints its rules, GPRS_TRACE=1, and
+the numbers in rationals): row 2 of the model holds x2 with a bound of 8e22, a term of
+2.9e19 in its maximum activity. Another row gives x2 <= 40. The term in the activity is
+updated, but the largest term that the sum ever held (max_term), which the error bound of
+the activity reads, stays 2.9e19 until the activity is summed from scratch. The budgets of
+the seed's option variant (budget_t{0, 0, 20} for every family) stop the row rules before
+they visit the row, where they would sum it again (refresh_activity); bound propagation
+reads the activity as it is
+and moves x2 >= -32/3 outward by 5.9e-9, and the cost 0.375 of x2 carries that into the
+objective: 0.375 * 5.9e-9 = 2.2e-9. The huge term is not the own term of the column, so F12
+(rest_error) does not fire.
+
+Which milestone: M1b of the design ("Additions from triage after the design round": the
+error bound of an activity counts a term that has left the sum; bound propagation is the one
+reader that does not sum a row again before its test; to build after M1 and M3 and before
+M2). The pending test names it; tests/harness.hpp accepts "M1b" since this milestone.
+
+A hand form of that repair, for the measurement only (tools/hand_refresh.sh, a scratch copy
+of the branch): bound propagation sums the activities of a row from scratch before it reads
+them when one is not fresh and its error bound is above tol.zero * tol.feasibility
+(refresh_activity, as the row rules and row tightening call it).
+  - The 13 seeds of class C1 through gprs_fuzz without the oracle's allowance: 13 of 13
+    pass (the branch: 12 of 13; the base: 0 of 13).
+  - The 240 benchmark dumps and the 17 local dumps, default options and primal-only mode,
+    against the base (tools/identity_m1.sh): 0 of 240 and 0 of 17 instances differ in any
+    compared field, work included. The refresh never fires on them.
+Not measured with the hand form: the random campaigns, the catalogue, the node time.

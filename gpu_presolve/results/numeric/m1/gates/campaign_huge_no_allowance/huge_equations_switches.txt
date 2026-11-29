@@ -1,0 +1,36 @@
+models 20000000 reduced 8845011 oracle failures 0 reduced outside the oracle class 0 base outside 0
+structure check: results with a reduced model 9334861 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 5.54712e-12
+rows: left the model 14187275 kept 2640361 kept and not tested 174028 | results with a subtraction 5083 rows made of equations 5282 tested with an equation 2410 not tested 5 largest multiplier of an equation 3072
+crush test: results 9178134 of them with a dual finding 5874508 points crushed 203450339 points left out 0 dual findings 18248677 | second presolves of a fixed point 2153604 changed 0
+singleton columns, results and findings: free_singleton 489234 509867 free_singleton_dual 116052 118125 zero_cost_singleton 44812 45002 forcing_column 79872 80546
+results with a record: defined 489234 defined by a dual rule 116052 interval 44812 forcing 79872 | boxes tested 1000797 snapshots tested 43689 not tested 16 results with limited 936
+simple probing: results with an alias 714 aliases 1429 without a row 0 | rows in a batch 714 deleted 714 left with a cut edge 0
+rows left: columns connected 1 bounds one apart, not 0 and 1: 5894 scale limit 28 range of rounding size 1 size of an offset 10 | calls with an alias depth above 1: 426 largest depth 2 | rows left for the slack of a continuous column: 0
+switches: models 20000000 with a result that the drawn values changed 139445
+  no_dual_integer_pivots: alone 707294 changed 1986 among several 1800880
+  primal_projections: alone 707855 changed 1035 among several 1798552
+  growth_ratio_continuous: alone 706384 changed 536 among several 1798176
+  growth_ratio_integer_exempt: alone 708063 changed 161 among several 1799664
+  zero_cost_one_sided: alone 706561 changed 419 among several 1801143
+  zero_cost_whole_row: alone 706918 changed 245 among several 1799991
+  order_largest_pivot: alone 706289 changed 0 among several 1797960
+  order_zero_cost_first: alone 707299 changed 709 among several 1800300
+  order_single_pass: alone 707021 changed 16 among several 1797763
+  interval_start_upper: alone 706233 changed 1205 among several 1797501
+  interval_start_nearest_zero: alone 706153 changed 964 among several 1798728
+  interval_start_middle: alone 706553 changed 1214 among several 1799288
+  interval_order_descending: alone 705070 changed 0 among several 1798138
+  forcing_rounding_units_0: alone 706890 changed 0 among several 1800795
+  side_guard_scale_0.01: alone 706517 changed 79 among several 1801300
+  side_guard_scale_8: alone 708187 changed 4 among several 1801889
+  singleton_cols_early: alone 706057 changed 31648 among several 1800613
+  alias_scale_limit_1: alone 230636 changed 3 among several 1950498
+  probing_balance_0: alone 230135 changed 0 among several 1947069
+  probing_slack_0: alone 230997 changed 0 among several 1948235
+  parallel_tolerance_share_0.5: alone 230460 changed 0 among several 1949617
+  parallel_side_share_0: alone 230757 changed 0 among several 1949536
+  parallel_skew_units_0: alone 229651 changed 0 among several 1947064
+side points (profiles scale_pair, scale_chain): results 0 points 0 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 0 reported infeasible 0 with an exact point 0 rejected by the reduced model 0
+findings: row_rules 41806973 propagation 12341211 tightening 2208158 doubleton 1704365 parallel_rows 571972 dual_fixing 18130552 simple_probing 1429 singleton_cols 753540 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 91951 108022 crossings_row 1267999 1267999 crossings_propagation 0 0 crossings_explicit 0 0 rest_sums 1457220 2631006

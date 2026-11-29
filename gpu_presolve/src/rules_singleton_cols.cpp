@@ -168,7 +168,12 @@ bool range_end(context_t& c, int32_t row, int64_t e, double side, bool minimum, 
   for (int32_t attempt = 0; attempt < 2; ++attempt) {
     row_rest_t rest;
     c.cause = column_count::refused_infinite_rest;
-    if (!row_rest(st, row, e, minimum, rest)) { return false; }
+    if (!row_rest(st, row, e, minimum, rest, side, c.opt.rest_error)) { return false; }
+    // rest_error_t::rest_only: the rest was summed by itself, over the row.
+    if (rest.summed) {
+      c.budget.spend(st.csr.used[row]);
+      ++c.result.numeric.rest_sums;
+    }
     k.a     = st.csr.value[e];
     k.side  = side;
     k.rest  = rest.sum;
@@ -195,11 +200,11 @@ bool lower_end_implied(const context_t& c, int32_t row, const single_t& s, doubl
   double lower      = st.col_lower[s.col];
   if (lower == -inf) { return true; }
   row_rest_t rest;
-  if (!row_rest(st, row, s.slot, s.a < 0, rest)) { return false; }
+  if (!row_rest(st, row, s.slot, s.a < 0, rest, side, c.opt.rest_error)) { return false; }
   if (rest.error > c.tol.activity_error_share * c.tol.feasibility * std::fabs(s.a)) {
     return false;
   }
-  candidate_t k{dd_residual(side, rest.sum) / s.a, side, rest.sum, s.a, rest.error};
+  candidate_t k{dd_residual(side, rest.sum) / s.a, side, rest.sum, s.a, rest.error, false};
   return std::isfinite(k.bound) &&
          k.bound - candidate_slack(k) >= lower - implied_tolerance(c.tol, lower);
 }

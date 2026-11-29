@@ -1,0 +1,51 @@
+The finding "row 0 >= 1" of the minimal model of campaign seed 7000069906455 (class B10),
+traced in milestone M1. Source of the finding: stage1c_reports/m2/triage_m2c1_seed.json,
+verify.new_findings[2]: "With the row rules off and the factor 1e9 the minimal model returns
+status reduced with a reduced row 0 >= 1: row tightening (2 findings) rounds the side
+1e9 + 1.79e-6 of the integer row up by a whole unit. Not traced inside row tightening."
+
+The model (tools/numeric/models/tests/B10_minimal_row_factor_1e9.txt):
+    3 x0 + 11 x1 = 26            x0 free, continuous; x1 binary
+    3e9 x0 + 12e9 x1 >= 27e9     (the row 3 x0 + 12 x1 >= 27 times 1e9)
+Its exact point is x0 = 5, x1 = 1.
+
+How it was traced: a copy of the engine built with GPRS_TRACE=1 (the trace lines of the
+rules), the model through tools/gprs_numeric with the option set "O rows_off off row_rules",
+and the same numbers in rationals (python3 fractions). Release build, this Mac.
+
+What happens, in order:
+ 1. Doubleton. The equation gives the alias x0 = fl(-11/3) x1 + fl(26/3). fl(26/3) is
+    2^-49 / 3 below 26/3, and the substitution into the second row leaves
+        1e9 x1 >= 1e9 + 1.79e-6
+    where the model gives 1e9 x1 >= 1e9: the side is off by 1e9 * 2^-49 = 1.78e-6, the
+    rounding of the alias offset times the row factor (class B10, as the triage says).
+ 2. Row tightening, function round_side of src/rules_tightening.cpp (2 findings: the scale
+    and the side). The row has one integer column and an integral coefficient, so its lower
+    side is rounded up to the next integer, with the feasibility tolerance 1e-6 taken in the
+    units of the row as it stands, before the division by the gcd 1e9: 1.79e-6 is above
+    1e-6, so the side 1e9 + 1.79e-6 counts as above 1e9 and the row becomes x1 >= 2 (trace
+    line: set_row_lower 1 2 (was 1.0000000000000018)).
+ 3. Dual fixing fixes x1 at its upper bound 1, which is where the row sends it; with the row
+    rules off nothing judges the row without a free column, and it is extracted as 0 >= 1.
+
+The answers to the questions of the task:
+ - Which rule and which tolerance: row tightening, the side rounding of an integer row
+   (round_side). The tolerance it takes is the feasibility tolerance in the units of the row
+   before the gcd division, here a row whose coefficient is 1e9. It takes it in the right
+   units and from a row; what is wrong is the number it reads. The side carries the rounding
+   of an alias substitution, 1.79e-6, which no tolerance of 1e-6 covers once the row factor
+   is above about 5.6e8 (2^-49 * factor > 1e-6).
+ - Is the result wrong under the contract: yes. The model has an exact point, and the
+   result is a reduced model without one (0 >= 1). At default options the same chain ends
+   with the status infeasible (the triage measured that from a factor of 7e8 on).
+ - Is it covered by M1: no. The three switches of M1 do not enter the chain: with the three
+   in their new position, with the three in today's position and with the engine of the
+   base the judge reads the same result (tools/numeric/judge.py model, sets default and
+   rows_off: infeasible, and a reduced model of 1 row and 0 columns without a point). The
+   repair is the alias batch of M2: the side that a substitution writes has to carry an
+   error bound that the side rounding of row tightening reads (function F9 of the design;
+   class B10).
+ - The pending tests: numeric_B10_minimal_factor_1e9 (default options: must not be
+   infeasible) and numeric_B10_minimal_factor_1e9_row_rules_off (must not return a reduced
+   row without a point), tests/test_numeric_catalogue.cpp, both GPRS_PENDING_TEST with
+   milestone M2 and class B10. Written by tools/numeric/unit_tests.py from the model file.

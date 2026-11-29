@@ -184,7 +184,9 @@ GPRS_TEST(oracle_optimum_below_by_the_outward_move_of_a_bound)
   options_t options;
   options.rebuild_dead_fraction  = 2.;
   options.rebuild_fixed_fraction = 2.;
-  result_t result                = presolve(c.model, options);
+  // The outward move is that of the engine before the numerical repair.
+  options.rest_error = rest_error_t::with_own_term;
+  result_t result    = presolve(c.model, options);
   GPRS_REQUIRE(result.status == status_t::reduced_to_empty);
   GPRS_CHECK_EQ(result.reduced.objective_offset, -1.0000000011093362);
   GPRS_CHECK(oracle::check_result(c, options, result).ok);

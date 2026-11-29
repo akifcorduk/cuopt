@@ -1,0 +1,1425 @@
+== A1 two_stage_b [A1]
+   exact: optimal -3 | relaxed by 1e-6: optimal -3 | tightened by 1e-6: optimal -3
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -3 (exact optimal -3, relaxed optimal -3, tightened optimal -3)
+        - crushed exact optimal point has the higher objective by 3
+   primal               WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -3 (exact optimal -3, relaxed optimal -3, tightened optimal -3)
+        - crushed exact optimal point has the higher objective by 3
+   off_row_rules        WRONG reduced                  reduced 1 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -3 (exact optimal -3, relaxed optimal -3, tightened optimal -3)
+        - crushed exact optimal point has the higher objective by 3
+   off_propagation      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -3 (exact optimal -3, relaxed optimal -3, tightened optimal -3)
+        - crushed exact optimal point has the higher objective by 3
+   off_tightening       WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -3 (exact optimal -3, relaxed optimal -3, tightened optimal -3)
+        - crushed exact optimal point has the higher objective by 3
+   off_doubleton        exact reduced                  reduced 3 rows 5 cols: optimal -3 | row 6.94e-17 bound 0 (11 points)
+   off_parallel_rows    WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -3 (exact optimal -3, relaxed optimal -3, tightened optimal -3)
+        - crushed exact optimal point has the higher objective by 3
+   off_dual_fixing      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -3 (exact optimal -3, relaxed optimal -3, tightened optimal -3)
+        - crushed exact optimal point has the higher objective by 3
+   off_simple_probing   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -3 (exact optimal -3, relaxed optimal -3, tightened optimal -3)
+        - crushed exact optimal point has the higher objective by 3
+   off_singleton_cols   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -3 (exact optimal -3, relaxed optimal -3, tightened optimal -3)
+        - crushed exact optimal point has the higher objective by 3
+   default: WRONG | exact with one family off: doubleton | within the tolerance with one family off: none
+== A2 decimal_c [A2]
+   exact: optimal 0 | relaxed by 1e-6: optimal -3 | tightened by 1e-6: optimal 0
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   primal               exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   off_row_rules        exact reduced                  reduced 1 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   off_doubleton        exact unchanged                reduced 3 rows 5 cols: optimal 0 | row 0 bound 0 (11 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   off_dual_fixing      exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== A3 a_sub68 [A3]
+   exact: optimal -10200 | relaxed by 1e-6: optimal -10200 | tightened by 1e-6: optimal -10199
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   primal               tol   reduced                  reduced 0 rows 2 cols: optimal -10199 | row 0 bound 0 (5 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 0 bound 1
+   off_row_rules        tol   reduced                  reduced 1 rows 1 cols: optimal -10199 | row 0 bound 0 (3 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 1 bound 1
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_doubleton        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_dual_fixing      tol   reduced                  reduced 0 rows 2 cols: optimal -10199 | row 0 bound 0 (5 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 0 bound 1
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   default: tol | exact with one family off: none | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols
+== A4 reg1 [A4]
+   exact: optimal -1 | relaxed by 1e-6: optimal -1.0000009999999999 | tightened by 1e-6: optimal -1
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 5.55e-17 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 1 cols: optimal -1 | row 7.28e-12 bound 0 (3 points)
+   off_row_rules        exact reduced                  reduced 1 rows 0 cols: optimal -1 | row 5.55e-17 bound 0 (1 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 5.55e-17 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 5.55e-17 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 5.55e-17 bound 0 (1 points)
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 4 | row 7.28e-12 bound 0 (1 points)
+        - reduced optimum 4, exact -1 (diff 5)
+        - crushed exact optimal point has the higher objective by 5
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal -1 | row 7.28e-12 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 5.55e-17 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 5.55e-17 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: parallel_rows
+== A5 seed 20000361780 [A5]
+   exact: optimal 1.3333333333333333 | relaxed by 1e-6: optimal 1.3333330000000001 | tightened by 1e-6: optimal 1.3333333333333333
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333333 | row 2.22e-16 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 1 cols: optimal 1.3333333333333333 | row 2.22e-16 bound 0 (3 points)
+   off_row_rules        WRONG reduced                  reduced 1 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 1.3333330000000001; exact optimal 1.3333333333333333)
+   off_propagation      WRONG reduced                  reduced 1 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 1.3333330000000001; exact optimal 1.3333333333333333)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333333 | row 2.22e-16 bound 0 (1 points)
+   off_doubleton        exact reduced                  reduced 2 rows 3 cols: optimal 1.3333333333333333 | row 2.22e-16 bound 0 (7 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333333 | row 2.22e-16 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal 1.3333333333333333 | row 2.22e-16 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333333 | row 2.22e-16 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333333 | row 2.22e-16 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333333 | row 2.22e-16 bound 0 (1 points)
+   default: exact | exact with one family off: tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== A5 seed 9000001738 [A5]
+   exact: optimal -8 | relaxed by 1e-6: optimal -8.0000009999999993 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8 | row 2.22e-16 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 1 cols: optimal -8 | row 3.27e-11 bound 0 (3 points)
+   off_row_rules        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8 | row 2.22e-16 bound 0 (1 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8 | row 2.22e-16 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8 | row 2.22e-16 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8 | row 2.22e-16 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8 | row 2.22e-16 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal -8 | row 3.27e-11 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8 | row 2.22e-16 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8 | row 2.22e-16 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8 | row 2.22e-16 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== A5 seed 20000017657 [A5]
+   exact: optimal 11 | relaxed by 1e-6: optimal 10.999999000000001 | tightened by 1e-6: optimal 11
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 11 | row 0 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 2 cols: optimal 11 | row 0 bound 0 (5 points)
+   off_row_rules        exact reduced                  reduced 4 rows 0 cols: optimal 11 | row 0 bound 0 (1 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal 11 | row 0 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 11 | row 0 bound 0 (1 points)
+   off_doubleton        exact reduced                  reduced 3 rows 3 cols: optimal 11 | row 0 bound 0 (7 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 11 | row 0 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 2 cols: optimal 11 | row 0 bound 0 (5 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 11 | row 0 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 11 | row 0 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal 11 | row 0 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== A5 seed 20000211590 [A5]
+   exact: optimal -10 | relaxed by 1e-6: optimal -10.000000999999999 | tightened by 1e-6: optimal -10
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 5.55e-17 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 3 cols: optimal -10 | row 7.28e-12 bound 0 (7 points)
+   off_row_rules        exact reduced                  reduced 2 rows 1 cols: optimal -10 | row 7.28e-12 bound 0 (3 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 5.55e-17 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 5.55e-17 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 5.55e-17 bound 0 (1 points)
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -5 | row 7.28e-12 bound 0 (1 points)
+        - reduced optimum -5, exact -10 (diff 5)
+        - crushed exact optimal point has the higher objective by 5
+   off_dual_fixing      exact reduced                  reduced 0 rows 3 cols: optimal -10 | row 7.28e-12 bound 0 (7 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 5.55e-17 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 5.55e-17 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 5.55e-17 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: parallel_rows
+== A6 lost_1000213883241 [A6]
+   exact: optimal -10 | relaxed by 1e-6: optimal -10 | tightened by 1e-6: infeasible
+   default              exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   primal               exact reduced                  reduced 3 rows 5 cols: optimal -10 | row 4.44e-16 bound 0 (11 points)
+   off_row_rules        exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_propagation      exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_tightening       exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_doubleton        exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_parallel_rows    exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_dual_fixing      exact reduced                  reduced 3 rows 5 cols: optimal -10 | row 4.44e-16 bound 0 (11 points)
+   off_simple_probing   exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_singleton_cols   exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== A6 lost_head [A6]
+   exact: optimal -10 | relaxed by 1e-6: optimal -10 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 4.88e-15 bound 0 (1 points)
+   primal               exact reduced                  reduced 3 rows 5 cols: optimal -10 | row 4.44e-16 bound 0 (11 points)
+   off_row_rules        WRONG reduced                  reduced 1 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -10; exact optimal -10)
+   off_propagation      exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_tightening       exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 4.88e-15 bound 0 (1 points)
+   off_parallel_rows    exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_dual_fixing      exact reduced                  reduced 3 rows 5 cols: optimal -10 | row 4.44e-16 bound 0 (11 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 4.88e-15 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 4.88e-15 bound 0 (1 points)
+   default: exact | exact with one family off: propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== A6 lost_head_b [A6]
+   exact: optimal -10 | relaxed by 1e-6: optimal -10 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 4.88e-15 bound 0 (1 points)
+   primal               exact reduced                  reduced 3 rows 5 cols: optimal -10 | row 4.44e-16 bound 0 (11 points)
+   off_row_rules        WRONG reduced                  reduced 1 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -10; exact optimal -10)
+   off_propagation      exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_tightening       exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 4.88e-15 bound 0 (1 points)
+   off_parallel_rows    exact reduced                  reduced 3 rows 4 cols: optimal -10 | row 4.44e-16 bound 0 (9 points)
+   off_dual_fixing      exact reduced                  reduced 3 rows 5 cols: optimal -10 | row 4.44e-16 bound 0 (11 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 4.88e-15 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -10 | row 4.88e-15 bound 0 (1 points)
+   default: exact | exact with one family off: propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== A7 a_side60 [A7]
+   exact: optimal -402653184 | relaxed by 1e-6: optimal -402653184 | tightened by 1e-6: optimal -402653183
+   default              tol   reduced                  reduced 1 rows 2 cols: optimal -402653183 | row 0 bound 0 (5 points)
+        - reduced optimum -402653183, exact -402653184 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+   primal               tol   reduced                  reduced 1 rows 2 cols: optimal -402653183 | row 0 bound 0 (5 points)
+        - reduced optimum -402653183, exact -402653184 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+   off_row_rules        tol   reduced                  reduced 1 rows 2 cols: optimal -402653183 | row 0 bound 0 (5 points)
+        - reduced optimum -402653183, exact -402653184 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+   off_propagation      tol   reduced                  reduced 1 rows 2 cols: optimal -402653183 | row 0 bound 0 (5 points)
+        - reduced optimum -402653183, exact -402653184 (diff 1)
+   off_tightening       tol   reduced                  reduced 1 rows 2 cols: optimal -402653183 | row 0 bound 0 (5 points)
+        - reduced optimum -402653183, exact -402653184 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+   off_doubleton        tol   reduced                  reduced 1 rows 2 cols: optimal -402653183 | row 0 bound 0 (5 points)
+        - reduced optimum -402653183, exact -402653184 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+   off_parallel_rows    exact reduced                  reduced 2 rows 2 cols: optimal -402653184 | row 0 bound 0 (5 points)
+   off_dual_fixing      tol   reduced                  reduced 1 rows 2 cols: optimal -402653183 | row 0 bound 0 (5 points)
+        - reduced optimum -402653183, exact -402653184 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+   off_simple_probing   tol   reduced                  reduced 1 rows 2 cols: optimal -402653183 | row 0 bound 0 (5 points)
+        - reduced optimum -402653183, exact -402653184 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+   off_singleton_cols   tol   reduced                  reduced 1 rows 2 cols: optimal -402653183 | row 0 bound 0 (5 points)
+        - reduced optimum -402653183, exact -402653184 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+   default: tol | exact with one family off: parallel_rows | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, dual_fixing, simple_probing, singleton_cols
+== A7 a_sub60 [A7]
+   exact: optimal -10200 | relaxed by 1e-6: optimal -10200 | tightened by 1e-6: optimal -10199
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   primal               tol   reduced                  reduced 0 rows 2 cols: optimal -10199 | row 0 bound 0 (5 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 0 bound 1
+   off_row_rules        tol   reduced                  reduced 1 rows 1 cols: optimal -10199 | row 0 bound 0 (3 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 1 bound 1
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_doubleton        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_dual_fixing      tol   reduced                  reduced 0 rows 2 cols: optimal -10199 | row 0 bound 0 (5 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 0 bound 1
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -10199 | row 0 bound 0 (1 points)
+        - reduced optimum -10199, exact -10200 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   default: tol | exact with one family off: none | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols
+== B1 alias, large row first [B1]
+   exact: infeasible | relaxed by 1e-6: optimal 0 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   primal               tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   off_row_rules        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   off_doubleton        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   off_dual_fixing      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   only_doubleton       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   default: tol | exact with one family off: none | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols
+== B1 alias, large row second [B1]
+   exact: infeasible | relaxed by 1e-6: optimal 0 | tightened by 1e-6: infeasible
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0.005 bound 0 (1 points) | structure check not silent
+        - a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   primal               WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0.005 bound 0 (1 points) | structure check not silent
+        - a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_row_rules        WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0.005 bound 0 (1 points) | structure check not silent
+        - a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_propagation      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0.005 bound 0 (1 points) | structure check not silent
+        - a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_tightening       WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0.005 bound 0 (1 points) | structure check not silent
+        - a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_doubleton        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 0, exact: infeasible
+   off_parallel_rows    WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0.005 bound 0 (1 points) | structure check not silent
+        - a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_dual_fixing      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0.005 bound 0 (1 points) | structure check not silent
+        - a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_simple_probing   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0.005 bound 0 (1 points) | structure check not silent
+        - a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_singleton_cols   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0.005 bound 0 (1 points) | structure check not silent
+        - a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   only_doubleton       WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0.005 bound 0 (1 points) | structure check not silent
+        - a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   default: WRONG | exact with one family off: none | within the tolerance with one family off: doubleton
+== B2 1e4 x >= 20000.004 [B2]
+   exact: optimal 3 | relaxed by 1e-6: optimal 3 | tightened by 1e-6: optimal 3
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 1 cols: optimal 3 | row 0 bound 0 (3 points)
+   off_row_rules        exact reduced                  reduced 1 rows 1 cols: optimal 3 | row 0 bound 0 (3 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal 3 | row 0 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== B2 1e4 x + y >= 20000.004, y <= 0 [B2]
+   exact: optimal 3 | relaxed by 1e-6: optimal 3 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 1 cols: optimal 3 | row 0 bound 0 (3 points)
+   off_row_rules        exact reduced                  reduced 2 rows 1 cols: optimal 3 | row 0 bound 0 (3 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal 3 | row 0 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== B2 x >= 2.0000004 [B2]
+   exact: optimal 3 | relaxed by 1e-6: optimal 2 | tightened by 1e-6: optimal 3
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 4e-07 bound 0 (1 points)
+        - reduced optimum 2, exact 3 (diff -1)
+   primal               tol   reduced                  reduced 0 rows 1 cols: optimal 2 | row 4e-07 bound 0 (3 points)
+        - reduced optimum 2, exact 3 (diff -1)
+   off_row_rules        tol   reduced                  reduced 1 rows 1 cols: optimal 2 | row 4e-07 bound 0 (3 points)
+        - reduced optimum 2, exact 3 (diff -1)
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 4e-07 bound 0 (1 points)
+        - reduced optimum 2, exact 3 (diff -1)
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 4e-07 bound 0 (1 points)
+        - reduced optimum 2, exact 3 (diff -1)
+   off_doubleton        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 4e-07 bound 0 (1 points)
+        - reduced optimum 2, exact 3 (diff -1)
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 4e-07 bound 0 (1 points)
+        - reduced optimum 2, exact 3 (diff -1)
+   off_dual_fixing      tol   reduced                  reduced 0 rows 1 cols: optimal 2 | row 4e-07 bound 0 (3 points)
+        - reduced optimum 2, exact 3 (diff -1)
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 4e-07 bound 0 (1 points)
+        - reduced optimum 2, exact 3 (diff -1)
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 4e-07 bound 0 (1 points)
+        - reduced optimum 2, exact 3 (diff -1)
+   default: tol | exact with one family off: none | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols
+== B3 merge, small row first [B3]
+   exact: infeasible | relaxed by 1e-6: optimal 0 | tightened by 1e-6: infeasible
+   default              exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   primal               exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_row_rules        exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_propagation      exact unchanged                reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_tightening       exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_doubleton        exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_parallel_rows    exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_dual_fixing      exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_simple_probing   exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_singleton_cols   exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   only_parallel        exact unchanged                reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== B3 merge, large row first [B3]
+   exact: infeasible | relaxed by 1e-6: optimal 0 | tightened by 1e-6: infeasible
+   default              exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   primal               exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_row_rules        exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_propagation      exact unchanged                reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_tightening       exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_doubleton        exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_parallel_rows    exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_dual_fixing      exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_simple_probing   exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_singleton_cols   exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   only_parallel        exact unchanged                reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== B4 band_chain [B4]
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 0.00015 (1 points)
+        - a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0, point optimum), integer 0
+   primal               WRONG reduced                  reduced 0 rows 3 cols: optimal -2 | row 0 bound 0.00015 (7 points)
+        - a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0, point optimum), integer 0
+   off_row_rules        WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 0.00015 (1 points)
+        - a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0, point optimum), integer 0
+   off_propagation      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 0.00015 (1 points)
+        - a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0, point optimum), integer 0
+   off_tightening       WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 0.00015 (1 points)
+        - a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0, point optimum), integer 0
+   off_doubleton        WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 0.00015 (1 points)
+        - a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0, point optimum), integer 0
+   off_parallel_rows    WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 0.00015 (1 points)
+        - a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0, point optimum), integer 0
+   off_dual_fixing      WRONG reduced                  reduced 0 rows 3 cols: optimal -2 | row 0 bound 0.00015 (7 points)
+        - a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0, point optimum), integer 0
+   off_simple_probing   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 0.00015 (1 points)
+        - a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0, point optimum), integer 0
+   off_singleton_cols   exact unchanged                reduced 2 rows 5 cols: optimal -1 | row 0 bound 0 (11 points)
+   default: WRONG | exact with one family off: singleton_cols | within the tolerance with one family off: none
+== B4 band_chain5 [B4]
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 9.5e-07 bound 0 (1 points)
+        - reduced optimum -2, exact -1 (diff -1)
+   primal               exact reduced                  reduced 1 rows 4 cols: optimal -1 | row 0 bound 0 (9 points)
+   off_row_rules        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 0 bound 0 (1 points)
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 9.5e-07 bound 0 (1 points)
+        - reduced optimum -2, exact -1 (diff -1)
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 9.5e-07 bound 0 (1 points)
+        - reduced optimum -2, exact -1 (diff -1)
+   off_doubleton        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 9.5e-07 bound 0 (1 points)
+        - reduced optimum -2, exact -1 (diff -1)
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 9.5e-07 bound 0 (1 points)
+        - reduced optimum -2, exact -1 (diff -1)
+   off_dual_fixing      tol   reduced                  reduced 0 rows 3 cols: optimal -2 | row 9.5e-07 bound 0 (7 points)
+        - reduced optimum -2, exact -1 (diff -1)
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 9.5e-07 bound 0 (1 points)
+        - reduced optimum -2, exact -1 (diff -1)
+   off_singleton_cols   exact unchanged                reduced 2 rows 5 cols: optimal -1 | row 0 bound 0 (11 points)
+   default: tol | exact with one family off: row_rules, singleton_cols | within the tolerance with one family off: propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing
+== B5 dbl_3461_one [B5]
+   exact: optimal -0.10000000000000001 | relaxed by 1e-6: optimal -0.10000100000000001 | tightened by 1e-6: optimal -0.10000000000000001
+   default              exact reduced                  reduced 3 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   primal               exact reduced                  reduced 3 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   off_row_rules        exact reduced                  reduced 5 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   off_propagation      exact reduced                  reduced 3 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   off_tightening       exact reduced                  reduced 3 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   off_doubleton        exact reduced                  reduced 3 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   off_parallel_rows    exact reduced                  reduced 3 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   off_dual_fixing      exact reduced                  reduced 3 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   off_simple_probing   exact reduced                  reduced 3 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   off_singleton_cols   exact reduced                  reduced 3 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== B5 dbl_3461_two [B5]
+   exact: optimal -0.10000000000000001 | relaxed by 1e-6: optimal -0.10000100000000001 | tightened by 1e-6: optimal -0.10000000000000001
+   default              WRONG infeasible
+        - infeasible for a model with optimal -0.10000000000000001 (relaxed by 1e-6: optimal -0.10000100000000001, tightened by 1e-6: optimal -0.10000000000000001)
+   primal               WRONG infeasible
+        - infeasible for a model with optimal -0.10000000000000001 (relaxed by 1e-6: optimal -0.10000100000000001, tightened by 1e-6: optimal -0.10000000000000001)
+   off_row_rules        exact reduced                  reduced 6 rows 1 cols: optimal -0.099999999976716936 | row 2.33e-11 bound 0 (3 points)
+   off_propagation      WRONG infeasible
+        - infeasible for a model with optimal -0.10000000000000001 (relaxed by 1e-6: optimal -0.10000100000000001, tightened by 1e-6: optimal -0.10000000000000001)
+   off_tightening       WRONG infeasible
+        - infeasible for a model with optimal -0.10000000000000001 (relaxed by 1e-6: optimal -0.10000100000000001, tightened by 1e-6: optimal -0.10000000000000001)
+   off_doubleton        exact reduced                  reduced 2 rows 2 cols: optimal -0.10000000000000001 | row 2.33e-11 bound 0 (5 points)
+   off_parallel_rows    WRONG infeasible
+        - infeasible for a model with optimal -0.10000000000000001 (relaxed by 1e-6: optimal -0.10000100000000001, tightened by 1e-6: optimal -0.10000000000000001)
+   off_dual_fixing      WRONG infeasible
+        - infeasible for a model with optimal -0.10000000000000001 (relaxed by 1e-6: optimal -0.10000100000000001, tightened by 1e-6: optimal -0.10000000000000001)
+   off_simple_probing   WRONG infeasible
+        - infeasible for a model with optimal -0.10000000000000001 (relaxed by 1e-6: optimal -0.10000100000000001, tightened by 1e-6: optimal -0.10000000000000001)
+   off_singleton_cols   WRONG infeasible
+        - infeasible for a model with optimal -0.10000000000000001 (relaxed by 1e-6: optimal -0.10000100000000001, tightened by 1e-6: optimal -0.10000000000000001)
+   default: WRONG | exact with one family off: row_rules, doubleton | within the tolerance with one family off: none
+== B5 dbl_35265 [B5]
+   exact: infeasible | relaxed by 1e-6: optimal -90750267.800003007 | tightened by 1e-6: infeasible
+   default              WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -90750267.800003007): against rules.hpp (a)
+   primal               WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -90750267.800003007): against rules.hpp (a)
+   off_row_rules        exact reduced                  reduced 6 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+   off_propagation      WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -90750267.800003007): against rules.hpp (a)
+   off_tightening       WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -90750267.800003007): against rules.hpp (a)
+   off_doubleton        exact reduced                  reduced 3 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -90750267.799999997 | row 2.91e-09 bound 0 (1 points)
+        - reduced model: optimal -90750267.799999997, exact: infeasible
+   off_dual_fixing      WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -90750267.800003007): against rules.hpp (a)
+   off_simple_probing   WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -90750267.800003007): against rules.hpp (a)
+   off_singleton_cols   WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -90750267.800003007): against rules.hpp (a)
+   default: WRONG | exact with one family off: row_rules, doubleton | within the tolerance with one family off: parallel_rows
+== B6 stack_c [B6]
+   exact: infeasible | relaxed by 1e-6: optimal 0.37499995000000003 | tightened by 1e-6: infeasible
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0.3749997625 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   primal               WRONG reduced                  reduced 0 rows 1 cols: optimal 0.3749997625 | row 1.75e-06 bound 0 (3 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_row_rules        WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0.3749997625 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_propagation      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0.3749997625 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_tightening       WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0.3749997625 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_doubleton        WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0.3749997625 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1 | row 8e-07 bound 0 (1 points)
+        - reduced model: optimal 1, exact: infeasible
+   off_dual_fixing      WRONG reduced                  reduced 0 rows 1 cols: optimal 0.3749997625 | row 1.75e-06 bound 0 (3 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_simple_probing   tol   reduced                  reduced 1 rows 3 cols: optimal 1 | row 8e-07 bound 0 (7 points)
+        - reduced model: optimal 1, exact: infeasible
+   off_singleton_cols   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0.3749997625 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   default: WRONG | exact with one family off: none | within the tolerance with one family off: parallel_rows, simple_probing
+== B7 stack_a [B7]
+   exact: infeasible | relaxed by 1e-6: optimal 0 | tightened by 1e-6: infeasible
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   primal               WRONG reduced                  reduced 0 rows 1 cols: optimal 0 | row 1.75e-06 bound 0 (3 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_row_rules        WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_propagation      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_tightening       WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_doubleton        WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1 | row 8e-07 bound 0 (1 points)
+        - reduced model: optimal 1, exact: infeasible
+   off_dual_fixing      WRONG reduced                  reduced 0 rows 1 cols: optimal 0 | row 1.75e-06 bound 0 (3 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_simple_probing   WRONG reduced                  reduced 1 rows 2 cols: optimal 0 | row 1.75e-06 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_singleton_cols   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.75e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   default: WRONG | exact with one family off: none | within the tolerance with one family off: parallel_rows
+== B8 both_800068 [B8]
+   exact: optimal -7 | relaxed by 1e-6: optimal -7.0000030000000004 | tightened by 1e-6: infeasible
+   default              exact reduced                  reduced 1 rows 2 cols: optimal -7 | row 8.88e-16 bound 0 (5 points)
+   primal               exact reduced                  reduced 1 rows 4 cols: optimal -7 | row 8.88e-16 bound 0 (9 points)
+   off_row_rules        exact reduced                  reduced 6 rows 2 cols: optimal -7 | row 8.88e-16 bound 0 (5 points)
+   off_propagation      exact reduced                  reduced 1 rows 2 cols: optimal -7 | row 8.88e-16 bound 0 (5 points)
+   off_tightening       exact reduced                  reduced 1 rows 2 cols: optimal -7 | row 8.88e-16 bound 0 (5 points)
+   off_doubleton        exact reduced                  reduced 1 rows 2 cols: optimal -7 | row 8.88e-16 bound 0 (5 points)
+   off_parallel_rows    exact reduced                  reduced 1 rows 2 cols: optimal -7 | row 8.88e-16 bound 0 (5 points)
+   off_dual_fixing      exact reduced                  reduced 1 rows 3 cols: optimal -7 | row 8.88e-16 bound 0 (7 points)
+   off_simple_probing   exact reduced                  reduced 1 rows 2 cols: optimal -7 | row 8.88e-16 bound 0 (5 points)
+   off_singleton_cols   exact reduced                  reduced 1 rows 3 cols: optimal -7 | row 8.88e-16 bound 0 (7 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== B9 edge_5475757 [B9]
+   exact: infeasible | relaxed by 1e-6: optimal -2.7166688336588543 | tightened by 1e-6: infeasible
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2.7166666666666668 | row 1e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1e-06 (row 3, point optimum), bound 0 (col -1, point ), integer 0
+   primal               WRONG reduced                  reduced 0 rows 1 cols: optimal -2.7166666666666668 | row 1e-06 bound 0 (3 points)
+        - a postsolved point of the reduced model is off: row 1e-06 (row 3, point optimum), bound 0 (col -1, point ), integer 0
+   off_row_rules        exact reduced                  reduced 1 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+   off_propagation      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2.7166666666666668 | row 1e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1e-06 (row 3, point optimum), bound 0 (col -1, point ), integer 0
+   off_tightening       WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2.7166666666666668 | row 1e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1e-06 (row 3, point optimum), bound 0 (col -1, point ), integer 0
+   off_doubleton        exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_parallel_rows    WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2.7166666666666668 | row 1e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1e-06 (row 3, point optimum), bound 0 (col -1, point ), integer 0
+   off_dual_fixing      WRONG reduced                  reduced 0 rows 1 cols: optimal -2.7166666666666668 | row 1e-06 bound 0 (3 points)
+        - a postsolved point of the reduced model is off: row 1e-06 (row 3, point optimum), bound 0 (col -1, point ), integer 0
+   off_simple_probing   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2.7166666666666668 | row 1e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1e-06 (row 3, point optimum), bound 0 (col -1, point ), integer 0
+   off_singleton_cols   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2.7166666666666668 | row 1e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 1e-06 (row 3, point optimum), bound 0 (col -1, point ), integer 0
+   default: WRONG | exact with one family off: row_rules, doubleton | within the tolerance with one family off: none
+== B9 tiny gap seed 830892 [B9]
+   exact: infeasible | relaxed by 1e-6: optimal -7.9999999996549322e-07 | tightened by 1e-6: infeasible
+   default              WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -7.9999999996549322e-07): against rules.hpp (a)
+   primal               WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -7.9999999996549322e-07): against rules.hpp (a)
+   off_row_rules        exact reduced                  reduced 4 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+   off_propagation      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 1.2000000000345068e-06 | row 2.55e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 2.55e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_tightening       WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -7.9999999996549322e-07): against rules.hpp (a)
+   off_doubleton        WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -7.9999999996549322e-07): against rules.hpp (a)
+   off_parallel_rows    WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -7.9999999996549322e-07): against rules.hpp (a)
+   off_dual_fixing      WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -7.9999999996549322e-07): against rules.hpp (a)
+   off_simple_probing   WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -7.9999999996549322e-07): against rules.hpp (a)
+   off_singleton_cols   WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal -7.9999999996549322e-07): against rules.hpp (a)
+   four                 WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 1.2000000000345068e-06 | row 2.55e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 2.55e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   three                WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 1.2000000000345068e-06 | row 2.55e-06 bound 0 (1 points)
+        - a postsolved point of the reduced model is off: row 2.55e-06 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   default: WRONG | exact with one family off: row_rules | within the tolerance with one family off: none
+== B10 seed 163040003575 [B10]
+   exact: optimal 4 | relaxed by 1e-6: optimal 3.999997 | tightened by 1e-6: optimal 4
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 4 | row 3.55e-09 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 2 cols: optimal 4 | row 3.55e-09 bound 0 (5 points)
+   off_row_rules        WRONG reduced                  reduced 2 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 3.999997; exact optimal 4)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal 4 | row 3.55e-09 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 4 | row 3.55e-09 bound 0 (1 points)
+   off_doubleton        exact reduced                  reduced 2 rows 3 cols: optimal 4 | row 1.78e-09 bound 0 (7 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 4 | row 3.55e-09 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 2 cols: optimal 4 | row 3.55e-09 bound 0 (5 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 4 | row 3.55e-09 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 4 | row 3.55e-09 bound 0 (1 points)
+   seed                 WRONG reduced                  reduced 2 rows 4 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 3.999997; exact optimal 4)
+   seed_dbl_off         exact reduced                  reduced 2 rows 3 cols: optimal 4 | row 1.78e-09 bound 0 (7 points)
+   default: exact | exact with one family off: propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 a2 open_ends 5302642968 --singletons [C1]
+   exact: optimal 0 | relaxed by 1e-6: optimal -0.00051199999999999998 | tightened by 1e-6: optimal 2.0005120000000001
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8.8817841970012523e-16 | row 1.73e-18 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 2 cols: optimal -8.8817841970012523e-16 | row 1.73e-18 bound 0 (5 points)
+   off_row_rules        exact reduced                  reduced 3 rows 2 cols: optimal 0 | row 0 bound 0 (5 points)
+   off_propagation      exact reduced                  reduced 3 rows 5 cols: optimal 0 | row 0 bound 0 (11 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8.8817841970012523e-16 | row 1.73e-18 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8.8817841970012523e-16 | row 1.73e-18 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8.8817841970012523e-16 | row 1.73e-18 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 2 cols: optimal -8.8817841970012523e-16 | row 1.73e-18 bound 0 (5 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8.8817841970012523e-16 | row 1.73e-18 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8.8817841970012523e-16 | row 1.73e-18 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8.8817841970012523e-16 | row 1.73e-18 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 a3 huge_parallel 10100538218 [C1]
+   exact: optimal 1 | relaxed by 1e-6: optimal 0.99948800000000004 | tightened by 1e-6: optimal 1.0005120000000001
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1 | row 1.08e-19 bound 0 (1 points)
+   primal               exact reduced                  reduced 2 rows 4 cols: optimal 1 | row 1.08e-19 bound 0 (9 points)
+   off_row_rules        exact reduced                  reduced 2 rows 1 cols: optimal 1 | row 1.08e-19 bound 0 (3 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1 | row 1.08e-19 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1 | row 1.08e-19 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1 | row 1.08e-19 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1 | row 1.08e-19 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 2 rows 4 cols: optimal 1 | row 1.08e-19 bound 0 (9 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1 | row 1.08e-19 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1 | row 1.08e-19 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99999999999999944 | row 1.08e-18 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 n1 dense 1000003670828 [C1]
+   exact: optimal 0.33333333333333331 | relaxed by 1e-6: optimal 0.33332266666666666 | tightened by 1e-6: optimal 0.33367466666666667
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.33333333333333215 | row 1.11e-16 bound 0 (1 points)
+   primal               exact reduced                  reduced 2 rows 5 cols: optimal 0.33333333333333331 | row 6.94e-18 bound 0 (11 points)
+   off_row_rules        exact reduced                  reduced 2 rows 2 cols: optimal 0.33333333333333331 | row 0 bound 0 (5 points)
+   off_propagation      exact reduced                  reduced 2 rows 2 cols: optimal 0.33333333333333331 | row 0 bound 0 (5 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.33333333333333215 | row 1.11e-16 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.33333333333333215 | row 1.11e-16 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.33333333333333215 | row 1.11e-16 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 2 rows 5 cols: optimal 0.33333333333333331 | row 6.94e-18 bound 0 (11 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.33333333333333215 | row 1.11e-16 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.33333333333333215 | row 1.11e-16 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.33333333333333215 | row 1.11e-16 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 n2 huge_parallel 1000052005627 [C1]
+   exact: optimal -1 | relaxed by 1e-6: optimal -1.0010239999999999 | tightened by 1e-6: optimal -0.99897599999999998
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   primal               exact reduced                  reduced 1 rows 3 cols: optimal -1 | row 0 bound 0 (6 points)
+   off_row_rules        exact reduced                  reduced 2 rows 2 cols: optimal -1 | row 0 bound 0 (5 points)
+   off_propagation      exact reduced                  reduced 2 rows 2 cols: optimal -1 | row 0 bound 0 (5 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 2 cols: optimal -1 | row 0 bound 0 (4 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 n3 huge_equations 1000052005627 [C1]
+   exact: optimal -1 | relaxed by 1e-6: optimal -1.0010239999999999 | tightened by 1e-6: optimal -0.99897599999999998
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   primal               exact reduced                  reduced 1 rows 3 cols: optimal -1 | row 0 bound 0 (6 points)
+   off_row_rules        exact reduced                  reduced 2 rows 2 cols: optimal -1 | row 0 bound 0 (5 points)
+   off_propagation      exact reduced                  reduced 2 rows 2 cols: optimal -1 | row 0 bound 0 (5 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 2 cols: optimal -1 | row 0 bound 0 (4 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 4.34e-19 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 n4 dense 1000070054017 [C1]
+   exact: optimal 0 | relaxed by 1e-6: optimal -0.001024 | tightened by 1e-6: optimal 0.001024
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 5.42e-19 bound 0 (1 points)
+   primal               exact reduced                  reduced 2 rows 5 cols: optimal 0 | row 1.08e-19 bound 0 (11 points)
+   off_row_rules        exact reduced                  reduced 3 rows 3 cols: optimal 0 | row 5.42e-20 bound 0 (7 points)
+   off_propagation      exact reduced                  reduced 3 rows 3 cols: optimal 0 | row 5.42e-20 bound 0 (7 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 5.42e-19 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 5.42e-19 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 5.42e-19 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 2 rows 5 cols: optimal 0 | row 1.08e-19 bound 0 (11 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 5.42e-19 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 5.42e-19 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 5.42e-19 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 m4 open_ends 1000294564032 --columns [C1]
+   exact: optimal 0 | relaxed by 1e-6: optimal -0.00051199999999999998 | tightened by 1e-6: optimal 0.00051199999999999998
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 1.08e-18 bound 0 (1 points)
+   primal               exact reduced                  reduced 2 rows 5 cols: optimal 0 | row 1.08e-19 bound 0 (11 points)
+   off_row_rules        exact reduced                  reduced 4 rows 4 cols: optimal 0 | row 1.08e-19 bound 0 (9 points)
+   off_propagation      exact reduced                  reduced 4 rows 4 cols: optimal 0 | row 1.08e-19 bound 0 (9 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 1.08e-18 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 1.08e-18 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 1.08e-18 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 2 rows 5 cols: optimal 0 | row 1.08e-19 bound 0 (11 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 1.08e-18 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 1.08e-18 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 1.08e-18 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 m6 bounded_continuous 1000427998608 --singletons [C1]
+   exact: optimal 2 | relaxed by 1e-6: optimal 1.9989333333333332 | tightened by 1e-6: optimal 5.0010666666666665
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 0 bound 0 (1 points)
+   primal               exact reduced                  reduced 5 rows 8 cols: optimal 2 | row 1.08e-19 bound 0 (17 points)
+   off_row_rules        exact reduced                  reduced 6 rows 6 cols: optimal 2 | row 0 bound 0 (13 points)
+   off_propagation      exact reduced                  reduced 6 rows 8 cols: optimal 2 | row 0 bound 0 (17 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 0 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 0 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 0 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 5 rows 7 cols: optimal 2 | row 1.08e-19 bound 0 (15 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 2 | row 0 bound 0 (1 points)
+   off_singleton_cols   exact reduced                  reduced 5 rows 7 cols: optimal 2 | row 0 bound 0 (15 points)
+   seed                 tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1.999999997781327 | row 2.17e-12 bound 0 (1 points)
+        - reduced optimum 1.999999997781327, exact 2 (diff -2.21867e-09)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 b open_ends 403349198 [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (11 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 0 rows 6 cols: unbounded | row 0 bound 0 (10 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 5 cols: unbounded | row 0 bound 0 (8 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 n5 huge_parallel 1000074524938 [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 6 cols: unbounded | row 0 bound 0 (11 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 6 cols: unbounded | row 0 bound 0 (11 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 4 cols: unbounded | row 0 bound 0 (7 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 n6 huge_equations 1000149468558 --singletons [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: infeasible
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 6 cols: unbounded | row 0 bound 0 (11 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 6 cols: unbounded | row 0 bound 0 (11 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 4 cols: unbounded | row 0 bound 0 (7 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 n7 open_ends 1000110929538 --singletons [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 2 rows 5 cols: unbounded | row 0 bound 0 (9 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 2 rows 5 cols: unbounded | row 0 bound 0 (9 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 2 rows 4 cols: unbounded | row 0 bound 0 (7 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 n8 equations 1000118664898 --singletons [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 8 cols: unbounded | row 0 bound 0 (15 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 8 cols: unbounded | row 0 bound 0 (15 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 5 cols: unbounded | row 0 bound 0 (9 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 m1 huge_parallel 1000209869848 --columns [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 6 cols: unbounded | row 0 bound 0 (11 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 m3 huge_parallel 1000242124018 --columns [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 3 cols: unbounded | row 0 bound 0 (5 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 m5 huge_parallel 1000342975398 [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: infeasible
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 6 cols: unbounded | row 0 bound 0 (11 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 m7 huge_equations 1000409012258 --singletons [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 6 cols: unbounded | row 0 bound 0 (11 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 m8 huge_parallel 1000409012258 --singletons [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 6 cols: unbounded | row 0 bound 0 (11 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 m9 open_ends 1000407955258 --singletons [C2]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 8 cols: unbounded | row 0 bound 0 (14 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 8 cols: unbounded | row 0 bound 0 (14 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 5 cols: unbounded | row 0 bound 0 (9 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== X n9 huge_parallel 1000130321033 --singletons [X]
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 0 rows 8 cols: unbounded | row 1.11e-16 bound 0 (14 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 0 rows 8 cols: unbounded | row 1.11e-16 bound 0 (14 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 0 rows 8 cols: unbounded | row 1.11e-16 bound 0 (14 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 s1 binary 2000288957215 --columns --switches [C1] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: optimal -1 | relaxed by 1e-6: optimal -1.0000640000000001 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 6.94e-18 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 1 cols: optimal -1.0000000000000004 | row 5.68e-13 bound 0 (3 points)
+   off_row_rules        exact reduced                  reduced 3 rows 1 cols: optimal -1 | row 5.68e-14 bound 0 (3 points)
+   off_propagation      exact unchanged                reduced 3 rows 5 cols: optimal -1 | row 5.68e-14 bound 0 (11 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 6.94e-18 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 6.94e-18 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 6.94e-18 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal -1.0000000000000004 | row 5.68e-13 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 6.94e-18 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 6.94e-18 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.0000000000000004 | row 6.94e-18 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 s2 huge_parallel 2000219054768 --columns --switches [C1] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: optimal 1 | relaxed by 1e-6: optimal 0.99897599999999998 | tightened by 1e-6: optimal 1.0010239999999999
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99999999999999944 | row 5.42e-19 bound 0 (1 points)
+   primal               exact reduced                  reduced 2 rows 6 cols: optimal 1 | row 2.17e-19 bound 0 (13 points)
+   off_row_rules        exact reduced                  reduced 3 rows 2 cols: optimal 1 | row 5.42e-20 bound 0 (5 points)
+   off_propagation      exact reduced                  reduced 2 rows 2 cols: optimal 1 | row 5.42e-20 bound 0 (5 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99999999999999944 | row 5.42e-19 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99999999999999944 | row 5.42e-19 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99999999999999944 | row 5.42e-19 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 1 rows 5 cols: optimal 1 | row 2.17e-19 bound 0 (11 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99999999999999944 | row 5.42e-19 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99999999999999944 | row 5.42e-19 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99999999999999944 | row 5.42e-19 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 s3 huge_parallel 2000290657558 --columns --switches [C1] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: optimal 0 | relaxed by 1e-6: optimal -0.001024 | tightened by 1e-6: optimal 0.001024
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-17 | row 5.42e-20 bound 0 (1 points)
+   primal               exact reduced                  reduced 1 rows 3 cols: optimal -5.5511151231257827e-17 | row 1.11e-16 bound 0 (7 points)
+   off_row_rules        exact reduced                  reduced 4 rows 1 cols: optimal 0 | row 1.11e-16 bound 0 (3 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-17 | row 5.42e-20 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-17 | row 5.42e-20 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-17 | row 5.42e-20 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-17 | row 5.42e-20 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 1 rows 3 cols: optimal -5.5511151231257827e-17 | row 1.11e-16 bound 0 (7 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-17 | row 5.42e-20 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-17 | row 5.42e-20 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.5511151231257827e-16 | row 5.42e-19 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 s4 huge_equations 2000046240541 --switches [C1] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: optimal 0 | relaxed by 1e-6: optimal -0.00051199999999999998 | tightened by 1e-6: optimal 0.00051199999999999998
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.1102230246251565e-15 | row 2.17e-18 bound 0 (1 points)
+   primal               exact reduced                  reduced 2 rows 6 cols: optimal 0 | row 2.17e-19 bound 0 (12 points)
+   off_row_rules        exact reduced                  reduced 3 rows 2 cols: optimal 0 | row 2.17e-19 bound 0 (5 points)
+   off_propagation      exact reduced                  reduced 2 rows 2 cols: optimal 0 | row 2.17e-19 bound 0 (5 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.1102230246251565e-15 | row 2.17e-18 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.1102230246251565e-15 | row 2.17e-18 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.1102230246251565e-15 | row 2.17e-18 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 1 rows 5 cols: optimal 0 | row 8.67e-19 bound 0 (10 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.1102230246251565e-15 | row 2.17e-18 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.1102230246251565e-15 | row 2.17e-18 bound 0 (1 points)
+   seed                 exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1.1102230246251565e-15 | row 2.17e-18 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C1 s5 binary 2000143400775 --singletons --switches [C1] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: optimal 1.3333333333333333 | relaxed by 1e-6: optimal 1.3326506666666667 | tightened by 1e-6: optimal 1.3333333333333333
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333326 | row 1.08e-18 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 1 cols: optimal 1.3333333333333326 | row 1.08e-18 bound 0 (3 points)
+   off_row_rules        exact reduced                  reduced 2 rows 1 cols: optimal 1.3333333333333333 | row 1.08e-19 bound 0 (3 points)
+   off_propagation      exact reduced                  reduced 2 rows 3 cols: optimal 1.3333333333333333 | row 1.08e-19 bound 0 (7 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333326 | row 1.08e-18 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333326 | row 1.08e-18 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333326 | row 1.08e-18 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal 1.3333333333333326 | row 1.08e-18 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333326 | row 1.08e-18 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 1.3333333333333326 | row 1.08e-18 bound 0 (1 points)
+   seed                 exact reduced                  reduced 0 rows 1 cols: optimal 1.3333333333333326 | row 1.08e-18 bound 0 (3 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 s6 huge_equations 2000441508493 --singletons --switches [C2] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 0 rows 6 cols: unbounded | row 1.11e-16 bound 0 (10 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 0 rows 6 cols: unbounded | row 1.11e-16 bound 0 (10 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 0 rows 6 cols: unbounded | row 1.11e-16 bound 0 (10 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 s7 huge_equations 2000221017098 --columns --switches [C2] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 9 cols: unbounded | row 0 bound 0 (17 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 9 cols: unbounded | row 0 bound 0 (17 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 s8 huge_equations 2000282741238 --columns --switches [C2] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 5 cols: unbounded | row 0 bound 0 (9 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 s9 huge_equations 2000054779158 --switches [C2] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 5 cols: unbounded | row 0 bound 0 (9 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 s10 huge_parallel 2000054779158 --switches [C2] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 1 rows 5 cols: unbounded | row 0 bound 0 (9 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== C2 s11 huge_parallel 2000078578158 --switches [C2] (generator of 5611b07df; the generator of 897d43eb0 draws the same model)
+   exact: unbounded | relaxed by 1e-6: unbounded | tightened by 1e-6: unbounded
+   default              exact unbounded_or_infeasible
+   primal               exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_row_rules        exact unbounded_or_infeasible
+   off_propagation      exact unbounded_or_infeasible
+   off_tightening       exact unbounded_or_infeasible
+   off_doubleton        exact unbounded_or_infeasible
+   off_parallel_rows    exact unbounded_or_infeasible
+   off_dual_fixing      exact reduced                  reduced 1 rows 7 cols: unbounded | row 0 bound 0 (13 points)
+   off_simple_probing   exact unbounded_or_infeasible
+   off_singleton_cols   exact unbounded_or_infeasible
+   seed                 exact reduced                  reduced 2 rows 6 cols: unbounded | row 0 bound 0 (11 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra parallel_rows/chain3 [extra]
+   exact: infeasible | relaxed by 1e-6: infeasible | tightened by 1e-6: infeasible
+   default              exact infeasible
+   primal               exact infeasible
+   off_row_rules        exact infeasible
+   off_propagation      exact infeasible
+   off_tightening       exact infeasible
+   off_doubleton        exact infeasible
+   off_parallel_rows    exact unchanged                reduced 3 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_dual_fixing      exact infeasible
+   off_simple_probing   exact infeasible
+   off_singleton_cols   exact infeasible
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra parallel_rows/decimal3 [extra]
+   exact: infeasible | relaxed by 1e-6: optimal 10000.099999999999 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   primal               tol   reduced                  reduced 0 rows 1 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (3 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_row_rules        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_doubleton        tol   reduced                  reduced 1 rows 2 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (5 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_parallel_rows    WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 10000.099999999999): against rules.hpp (a)
+   off_dual_fixing      tol   reduced                  reduced 0 rows 1 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (3 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   default: tol | exact with one family off: none | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, dual_fixing, simple_probing, singleton_cols
+== extra parallel_rows/decimal3_order2 [extra]
+   exact: infeasible | relaxed by 1e-6: optimal 10000.099999999999 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   primal               tol   reduced                  reduced 0 rows 1 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (3 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_row_rules        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_doubleton        tol   reduced                  reduced 1 rows 2 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (5 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_dual_fixing      tol   reduced                  reduced 0 rows 1 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (3 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.099999999999 | row 6.92e-07 bound 0 (1 points)
+        - reduced model: optimal 10000.099999999999, exact: infeasible
+   default: tol | exact with one family off: none | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols
+== extra parallel_rows/exact3 [extra]
+   exact: infeasible | relaxed by 1e-6: optimal 10000.500000007449 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.500000007451 | row 7.45e-09 bound 0 (1 points)
+        - reduced model: optimal 10000.500000007451, exact: infeasible
+   primal               tol   reduced                  reduced 0 rows 1 cols: optimal 10000.500000007451 | row 7.45e-09 bound 0 (3 points)
+        - reduced model: optimal 10000.500000007451, exact: infeasible
+   off_row_rules        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.500000007451 | row 7.45e-09 bound 0 (1 points)
+        - reduced model: optimal 10000.500000007451, exact: infeasible
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.500000007451 | row 7.45e-09 bound 0 (1 points)
+        - reduced model: optimal 10000.500000007451, exact: infeasible
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.500000007451 | row 7.45e-09 bound 0 (1 points)
+        - reduced model: optimal 10000.500000007451, exact: infeasible
+   off_doubleton        tol   reduced                  reduced 1 rows 2 cols: optimal 10000.500000007451 | row 7.45e-09 bound 0 (5 points)
+        - reduced model: optimal 10000.500000007451, exact: infeasible
+   off_parallel_rows    WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 10000.500000007449): against rules.hpp (a)
+   off_dual_fixing      tol   reduced                  reduced 0 rows 1 cols: optimal 10000.500000007451 | row 7.45e-09 bound 0 (3 points)
+        - reduced model: optimal 10000.500000007451, exact: infeasible
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.500000007451 | row 7.45e-09 bound 0 (1 points)
+        - reduced model: optimal 10000.500000007451, exact: infeasible
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 10000.500000007451 | row 7.45e-09 bound 0 (1 points)
+        - reduced model: optimal 10000.500000007451, exact: infeasible
+   default: tol | exact with one family off: none | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, dual_fixing, simple_probing, singleton_cols
+== extra parallel_rows/kept_off_A_40 [extra]
+   exact: optimal -524313.98000019905 | relaxed by 1e-6: optimal -524313.98000359896 | tightened by 1e-6: optimal -524313.97999819904
+   default              WRONG reduced                  reduced 2 rows 2 cols: optimal -524313.98000019905 | row 1.77e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1, point ), integer 0
+   primal               WRONG reduced                  reduced 2 rows 2 cols: optimal -524313.98000019905 | row 1.77e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1, point ), integer 0
+   off_row_rules        WRONG reduced                  reduced 2 rows 2 cols: optimal -524313.98000019905 | row 1.77e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1, point ), integer 0
+   off_propagation      WRONG reduced                  reduced 2 rows 2 cols: optimal -524313.98000019905 | row 1.77e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1, point ), integer 0
+   off_tightening       WRONG reduced                  reduced 2 rows 2 cols: optimal -524313.98000019905 | row 1.77e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1, point ), integer 0
+   off_doubleton        WRONG reduced                  reduced 2 rows 2 cols: optimal -524313.98000019905 | row 1.77e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1, point ), integer 0
+   off_parallel_rows    WRONG reduced                  reduced 3 rows 2 cols: optimal -524313.98000019905 | row 1.77e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1, point ), integer 0
+   off_dual_fixing      WRONG reduced                  reduced 2 rows 2 cols: optimal -524313.98000019905 | row 1.77e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1, point ), integer 0
+   off_simple_probing   WRONG reduced                  reduced 2 rows 2 cols: optimal -524313.98000019905 | row 1.77e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1, point ), integer 0
+   off_singleton_cols   WRONG reduced                  reduced 2 rows 2 cols: optimal -524313.98000019905 | row 1.77e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1, point ), integer 0
+   default: WRONG | exact with one family off: none | within the tolerance with one family off: none
+== extra parallel_rows/kept_off_A_958 [extra]
+   exact: optimal -595854.95960036444 | relaxed by 1e-6: optimal -595854.9596023825 | tightened by 1e-6: optimal -595854.95959834638
+   default              WRONG reduced                  reduced 1 rows 2 cols: optimal -595854.95960036456 | row 9.36e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   primal               WRONG reduced                  reduced 1 rows 2 cols: optimal -595854.95960036456 | row 9.36e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_row_rules        WRONG reduced                  reduced 1 rows 2 cols: optimal -595854.95960036456 | row 9.36e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_propagation      WRONG reduced                  reduced 1 rows 2 cols: optimal -595854.95960036456 | row 9.36e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_tightening       WRONG reduced                  reduced 1 rows 2 cols: optimal -595854.95960036456 | row 9.36e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_doubleton        WRONG reduced                  reduced 1 rows 2 cols: optimal -595854.95960036456 | row 9.36e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_parallel_rows    WRONG reduced                  reduced 3 rows 2 cols: optimal -595854.95960036456 | row 9.36e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_dual_fixing      WRONG reduced                  reduced 1 rows 2 cols: optimal -595854.95960036456 | row 9.36e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_simple_probing   WRONG reduced                  reduced 1 rows 2 cols: optimal -595854.95960036456 | row 9.36e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   off_singleton_cols   WRONG reduced                  reduced 1 rows 2 cols: optimal -595854.95960036456 | row 9.36e-05 bound 0 (5 points)
+        - a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1, point ), integer 0
+   default: WRONG | exact with one family off: none | within the tolerance with one family off: none
+== extra parallel_rows/side_chain [extra]
+   exact: optimal 0.99999997019767761 | relaxed by 1e-6: optimal 0.99999897019767714 | tightened by 1e-6: optimal 1.000000970197678
+   default              exact reduced                  reduced 3 rows 2 cols: optimal 0.99999997019767761 | row 0 bound 0 (5 points)
+   primal               exact reduced                  reduced 3 rows 2 cols: optimal 0.99999997019767761 | row 0 bound 0 (5 points)
+   off_row_rules        exact reduced                  reduced 3 rows 2 cols: optimal 0.99999997019767761 | row 0 bound 0 (5 points)
+   off_propagation      exact unchanged                reduced 3 rows 2 cols: optimal 0.99999997019767761 | row 0 bound 0 (5 points)
+   off_tightening       exact reduced                  reduced 3 rows 2 cols: optimal 0.99999997019767761 | row 0 bound 0 (5 points)
+   off_doubleton        exact reduced                  reduced 3 rows 2 cols: optimal 0.99999997019767761 | row 0 bound 0 (5 points)
+   off_parallel_rows    exact reduced                  reduced 3 rows 2 cols: optimal 0.99999997019767761 | row 0 bound 0 (5 points)
+   off_dual_fixing      exact reduced                  reduced 3 rows 2 cols: optimal 0.99999997019767761 | row 0 bound 0 (5 points)
+   off_simple_probing   exact reduced                  reduced 3 rows 2 cols: optimal 0.99999997019767761 | row 0 bound 0 (5 points)
+   off_singleton_cols   exact reduced                  reduced 3 rows 2 cols: optimal 0.99999997019767761 | row 0 bound 0 (5 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra parallel_rows/side_no_multiple [extra]
+   exact: optimal 0 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 0
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.49e-08 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 1 cols: optimal 0 | row 4.42e-08 bound 0 (3 points)
+   off_row_rules        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.49e-08 bound 0 (1 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.49e-08 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.49e-08 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 4.42e-08 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 6.94e-18 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal 0 | row 4.42e-08 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.49e-08 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.49e-08 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra parallel_rows/side_off_5923523 [extra]
+   exact: infeasible | relaxed by 1e-6: optimal 1.166666 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1.1666670000000001 | row 9.97e-07 bound 0 (1 points)
+        - reduced model: optimal 1.1666670000000001, exact: infeasible
+   primal               tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1.1666670000000001 | row 9.97e-07 bound 0 (1 points)
+        - reduced model: optimal 1.1666670000000001, exact: infeasible
+   off_row_rules        exact reduced                  reduced 1 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1.1666670000000001 | row 9.97e-07 bound 0 (1 points)
+        - reduced model: optimal 1.1666670000000001, exact: infeasible
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1.1666670000000001 | row 9.97e-07 bound 0 (1 points)
+        - reduced model: optimal 1.1666670000000001, exact: infeasible
+   off_doubleton        exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1.1666670000000001 | row 9.97e-07 bound 0 (1 points)
+        - reduced model: optimal 1.1666670000000001, exact: infeasible
+   off_dual_fixing      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1.1666670000000001 | row 9.97e-07 bound 0 (1 points)
+        - reduced model: optimal 1.1666670000000001, exact: infeasible
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1.1666670000000001 | row 9.97e-07 bound 0 (1 points)
+        - reduced model: optimal 1.1666670000000001, exact: infeasible
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 1.1666670000000001 | row 9.97e-07 bound 0 (1 points)
+        - reduced model: optimal 1.1666670000000001, exact: infeasible
+   default: tol | exact with one family off: row_rules, doubleton | within the tolerance with one family off: propagation, tightening, parallel_rows, dual_fixing, simple_probing, singleton_cols
+== extra parallel_rows/sub_drift_S_2231 [extra]
+   exact: optimal -35.999250000000004 | relaxed by 1e-6: optimal -35.999254500500001 | tightened by 1e-6: optimal -35.999245500000001
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -35.999249999999996 | row 5.68e-14 bound 0 (1 points)
+   primal               exact reduced                  reduced 1 rows 2 cols: optimal -35.999249999999996 | row 1.76e-12 bound 0 (5 points)
+   off_row_rules        exact reduced                  reduced 3 rows 2 cols: optimal -35.999249999999996 | row 1.76e-12 bound 0 (5 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal -35.999249999999996 | row 5.68e-14 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -35.999249999999996 | row 5.68e-14 bound 0 (1 points)
+   off_doubleton        exact reduced                  reduced 2 rows 2 cols: optimal -35.999250000000004 | row 5.68e-14 bound 0 (5 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -35.999249999999996 | row 5.69e-14 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal -35.999249999999996 | row 1.76e-12 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -35.999249999999996 | row 5.68e-14 bound 0 (1 points)
+   off_singleton_cols   exact reduced                  reduced 1 rows 2 cols: optimal -35.999249999999996 | row 1.76e-12 bound 0 (5 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra parallel_rows/sub_owed [extra]
+   exact: infeasible | relaxed by 1e-6: optimal 4.9999989403953542 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 5 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 5, exact: infeasible
+   primal               tol   reduced                  reduced 0 rows 1 cols: optimal 5 | row 5e-07 bound 0 (3 points)
+        - reduced model: optimal 5, exact: infeasible
+   off_row_rules        tol   reduced                  reduced 1 rows 0 cols: optimal 5 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 5, exact: infeasible
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 5 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 5, exact: infeasible
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 5 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 5, exact: infeasible
+   off_doubleton        WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 5 | row 5e-07 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 5, the witness reading has optimal 4.9999998826533565 (exact infeasible, relaxed optimal 4.9999989403953542, tightened infeasible)
+   off_parallel_rows    exact reduced                  reduced 2 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+   off_dual_fixing      tol   reduced                  reduced 0 rows 1 cols: optimal 5 | row 5e-07 bound 0 (3 points)
+        - reduced model: optimal 5, exact: infeasible
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 5 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 5, exact: infeasible
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 5 | row 5e-07 bound 0 (1 points)
+        - reduced model: optimal 5, exact: infeasible
+   default: tol | exact with one family off: parallel_rows | within the tolerance with one family off: row_rules, propagation, tightening, dual_fixing, simple_probing, singleton_cols
+== extra switches_review/alias_drift [extra]
+   exact: optimal 0 | relaxed by 1e-6: optimal -100.00000195 | tightened by 1e-6: infeasible
+   default              tol   reduced                  reduced 1 rows 3 cols: optimal -100 | row 5e-08 bound 0 (7 points)
+        - reduced optimum -100, exact 0 (diff -100)
+   primal               tol   reduced                  reduced 1 rows 3 cols: optimal -100 | row 5e-08 bound 0 (7 points)
+        - reduced optimum -100, exact 0 (diff -100)
+   off_row_rules        tol   reduced                  reduced 2 rows 3 cols: optimal -100 | row 5e-08 bound 0 (7 points)
+        - reduced optimum -100, exact 0 (diff -100)
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -100 | row 5e-08 bound 0 (1 points)
+        - reduced optimum -100, exact 0 (diff -100)
+   off_tightening       tol   reduced                  reduced 1 rows 3 cols: optimal -100 | row 5e-08 bound 0 (7 points)
+        - reduced optimum -100, exact 0 (diff -100)
+   off_doubleton        tol   reduced                  reduced 1 rows 3 cols: optimal -100 | row 5e-08 bound 0 (7 points)
+        - reduced optimum -100, exact 0 (diff -100)
+   off_parallel_rows    tol   reduced                  reduced 1 rows 3 cols: optimal -100 | row 5e-08 bound 0 (7 points)
+        - reduced optimum -100, exact 0 (diff -100)
+   off_dual_fixing      tol   reduced                  reduced 1 rows 3 cols: optimal -100 | row 5e-08 bound 0 (7 points)
+        - reduced optimum -100, exact 0 (diff -100)
+   off_simple_probing   tol   reduced                  reduced 1 rows 3 cols: optimal -100 | row 5e-08 bound 0 (7 points)
+        - reduced optimum -100, exact 0 (diff -100)
+   off_singleton_cols   tol   reduced                  reduced 1 rows 3 cols: optimal -100 | row 5e-08 bound 0 (7 points)
+        - reduced optimum -100, exact 0 (diff -100)
+   default: tol | exact with one family off: none | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols
+== extra switches_review/behind [extra]
+   exact: optimal -15 | relaxed by 1e-6: optimal -15.000005 | tightened by 1e-6: optimal -14.999995
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -15 | row 0 bound 0 (1 points)
+   primal               exact reduced                  reduced 1 rows 2 cols: optimal -15 | row 0 bound 0 (5 points)
+   off_row_rules        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -15 | row 0 bound 0 (1 points)
+   off_propagation      exact unchanged                reduced 1 rows 2 cols: optimal -15 | row 0 bound 0 (5 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -15 | row 0 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -15 | row 0 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -15 | row 0 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal -15 | row 0 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -15 | row 0 bound 0 (1 points)
+   off_singleton_cols   exact reduced                  reduced 1 rows 2 cols: optimal -15 | row 0 bound 0 (5 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra switches_review/forcing_units [extra]
+   exact: optimal 3 | relaxed by 1e-6: optimal 2.9999989999999999 | tightened by 1e-6: optimal 3.0000010000000001
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   primal               exact reduced                  reduced 2 rows 3 cols: optimal 3 | row 0 bound 0 (6 points)
+   off_row_rules        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal 3 | row 0 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal 3 | row 0 bound 0 (1 points)
+   off_singleton_cols   exact reduced                  reduced 2 rows 3 cols: optimal 3 | row 0 bound 0 (6 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra switches_review/seed1038167 [extra]
+   exact: optimal -1 | relaxed by 1e-6: optimal -1.0000009999999999 | tightened by 1e-6: optimal -0.99999899999999997
+   default              exact reduced                  reduced 1 rows 3 cols: optimal -1 | row 0 bound 0 (7 points)
+   primal               exact reduced                  reduced 1 rows 7 cols: optimal -1 | row 0 bound 0 (14 points)
+   off_row_rules        exact reduced                  reduced 1 rows 3 cols: optimal -1 | row 0 bound 0 (7 points)
+   off_propagation      exact reduced                  reduced 1 rows 3 cols: optimal -1 | row 0 bound 0 (7 points)
+   off_tightening       exact reduced                  reduced 1 rows 3 cols: optimal -1 | row 0 bound 0 (7 points)
+   off_doubleton        exact reduced                  reduced 1 rows 3 cols: optimal -1 | row 0 bound 0 (7 points)
+   off_parallel_rows    exact reduced                  reduced 1 rows 3 cols: optimal -1 | row 0 bound 0 (7 points)
+   off_dual_fixing      exact reduced                  reduced 1 rows 5 cols: optimal -1 | row 0 bound 0 (10 points)
+   off_simple_probing   exact reduced                  reduced 1 rows 3 cols: optimal -1 | row 0 bound 0 (7 points)
+   off_singleton_cols   exact reduced                  reduced 1 rows 5 cols: optimal -1 | row 0 bound 0 (11 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra switches_review/zero_cost_integer [extra]
+   exact: optimal -1 | relaxed by 1e-6: optimal -1.0000009999999999 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 0 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 1 cols: optimal -1 | row 0 bound 0 (3 points)
+   off_row_rules        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 0 bound 0 (1 points)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 0 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 0 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 0 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 0 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal -1 | row 0 bound 0 (3 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 0 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 0 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra triage/sub_skew [extra]
+   exact: optimal -200.05699999999999 | relaxed by 1e-6: optimal -200.05699999999999 | tightened by 1e-6: optimal -199.05699999999999
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -199.05699999999999 | row 0 bound 0 (1 points)
+        - reduced optimum -199.05699999999999, exact -200.05699999999999 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   primal               tol   reduced                  reduced 0 rows 2 cols: optimal -199.05699999999999 | row 0 bound 0 (5 points)
+        - reduced optimum -199.05699999999999, exact -200.05699999999999 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 0 bound 1
+   off_row_rules        tol   reduced                  reduced 3 rows 2 cols: optimal -199.05699999999999 | row 0 bound 0 (5 points)
+        - reduced optimum -199.05699999999999, exact -200.05699999999999 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 1 bound 1
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -199.05699999999999 | row 0 bound 0 (1 points)
+        - reduced optimum -199.05699999999999, exact -200.05699999999999 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -199.05699999999999 | row 0 bound 0 (1 points)
+        - reduced optimum -199.05699999999999, exact -200.05699999999999 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_doubleton        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -199.05699999999999 | row 0 bound 0 (1 points)
+        - reduced optimum -199.05699999999999, exact -200.05699999999999 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -200.05699999999999 | row 0 bound 0 (1 points)
+   off_dual_fixing      tol   reduced                  reduced 0 rows 2 cols: optimal -199.05699999999999 | row 0 bound 0 (5 points)
+        - reduced optimum -199.05699999999999, exact -200.05699999999999 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 0 bound 1
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -199.05699999999999 | row 0 bound 0 (1 points)
+        - reduced optimum -199.05699999999999, exact -200.05699999999999 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -199.05699999999999 | row 0 bound 0 (1 points)
+        - reduced optimum -199.05699999999999, exact -200.05699999999999 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   default: tol | exact with one family off: parallel_rows | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, dual_fixing, simple_probing, singleton_cols
+== extra part3/two_stage_a [extra]
+   exact: optimal -5 | relaxed by 1e-6: optimal -5.0000010000000001 | tightened by 1e-6: optimal -4.9999989999999999
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -4.9999989999999999 (exact optimal -5, relaxed optimal -5.0000010000000001, tightened optimal -4.9999989999999999)
+        - crushed exact optimal point has the higher objective by 5
+   primal               WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -4.9999989999999999 (exact optimal -5, relaxed optimal -5.0000010000000001, tightened optimal -4.9999989999999999)
+        - crushed exact optimal point has the higher objective by 5
+   off_row_rules        WRONG reduced                  reduced 1 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -4.9999989999999999 (exact optimal -5, relaxed optimal -5.0000010000000001, tightened optimal -4.9999989999999999)
+        - crushed exact optimal point has the higher objective by 5
+   off_propagation      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -4.9999989999999999 (exact optimal -5, relaxed optimal -5.0000010000000001, tightened optimal -4.9999989999999999)
+        - crushed exact optimal point has the higher objective by 5
+   off_tightening       WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -4.9999989999999999 (exact optimal -5, relaxed optimal -5.0000010000000001, tightened optimal -4.9999989999999999)
+        - crushed exact optimal point has the higher objective by 5
+   off_doubleton        exact reduced                  reduced 3 rows 5 cols: optimal -5 | row 1.11e-16 bound 0 (11 points)
+   off_parallel_rows    WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -4.9999989999999999 (exact optimal -5, relaxed optimal -5.0000010000000001, tightened optimal -4.9999989999999999)
+        - crushed exact optimal point has the higher objective by 5
+   off_dual_fixing      WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -4.9999989999999999 (exact optimal -5, relaxed optimal -5.0000010000000001, tightened optimal -4.9999989999999999)
+        - crushed exact optimal point has the higher objective by 5
+   off_simple_probing   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -4.9999989999999999 (exact optimal -5, relaxed optimal -5.0000010000000001, tightened optimal -4.9999989999999999)
+        - crushed exact optimal point has the higher objective by 5
+   off_singleton_cols   WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - no reading within 1e-6 that keeps the engine's point makes it optimal: its objective 0, the witness reading has optimal -4.9999989999999999 (exact optimal -5, relaxed optimal -5.0000010000000001, tightened optimal -4.9999989999999999)
+        - crushed exact optimal point has the higher objective by 5
+   default: WRONG | exact with one family off: doubleton | within the tolerance with one family off: none
+== extra part3/probe1 [extra]
+   exact: optimal -2 | relaxed by 1e-6: optimal -2 | tightened by 1e-6: optimal -2
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   primal               exact reduced                  reduced 1 rows 2 cols: optimal -2 | row 4.88e-15 bound 0 (5 points)
+   off_row_rules        exact reduced                  reduced 2 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   off_propagation      exact reduced                  reduced 2 rows 5 cols: optimal -2 | row 4.44e-16 bound 0 (11 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 1 rows 2 cols: optimal -2 | row 4.88e-15 bound 0 (5 points)
+   off_simple_probing   exact reduced                  reduced 2 rows 5 cols: optimal -2 | row 4.44e-16 bound 0 (11 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra part3/probe2 [extra]
+   exact: optimal -2 | relaxed by 1e-6: optimal -2 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   primal               exact reduced                  reduced 3 rows 5 cols: optimal -2 | row 4.44e-16 bound 0 (11 points)
+   off_row_rules        exact reduced                  reduced 1 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   off_propagation      exact reduced                  reduced 3 rows 4 cols: optimal -2 | row 4.44e-16 bound 0 (9 points)
+   off_tightening       exact reduced                  reduced 3 rows 4 cols: optimal -2 | row 4.44e-16 bound 0 (9 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   off_parallel_rows    exact reduced                  reduced 3 rows 4 cols: optimal -2 | row 4.44e-16 bound 0 (9 points)
+   off_dual_fixing      exact reduced                  reduced 3 rows 5 cols: optimal -2 | row 4.44e-16 bound 0 (11 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 4.88e-15 bound 0 (1 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+== extra part2/a_side3000 [extra]
+   exact: optimal -12582912 | relaxed by 1e-6: optimal -12582912 | tightened by 1e-6: optimal -12582911
+   default              exact reduced                  reduced 2 rows 2 cols: optimal -12582912 | row 0 bound 0 (5 points)
+   primal               exact reduced                  reduced 2 rows 2 cols: optimal -12582912 | row 0 bound 0 (5 points)
+   off_row_rules        exact reduced                  reduced 2 rows 2 cols: optimal -12582912 | row 0 bound 0 (5 points)
+   off_propagation      exact unchanged                reduced 2 rows 2 cols: optimal -12582912 | row 0 bound 0 (5 points)
+   off_tightening       exact reduced                  reduced 2 rows 2 cols: optimal -12582912 | row 0 bound 0 (5 points)
+   off_doubleton        exact reduced                  reduced 2 rows 2 cols: optimal -12582912 | row 0 bound 0 (5 points)
+   off_parallel_rows    exact reduced                  reduced 2 rows 2 cols: optimal -12582912 | row 0 bound 0 (5 points)
+   off_dual_fixing      exact reduced                  reduced 2 rows 2 cols: optimal -12582912 | row 0 bound 0 (5 points)
+   off_simple_probing   exact reduced                  reduced 2 rows 2 cols: optimal -12582912 | row 0 bound 0 (5 points)
+   off_singleton_cols   exact reduced                  reduced 2 rows 2 cols: optimal -12582912 | row 0 bound 0 (5 points)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+83 models, 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12

@@ -3932,11 +3932,14 @@ oracle::case_t skewed_rows_case(double first_row)
 // 5.55e-12 x0 - 2 x2 + 2 x3 = -2 + 2.2e-11 where the coefficient of x0 cancels in the model,
 // and that row is forcing at x0 = 4: the optimum -10 is lost for -8. With first_row = 1 the two
 // rows are of unequal size, and row 2 does not take a side from the smaller one anyway.
+// The outward move by 1.85e-12 is that of options_t::rest_error at with_own_term, the engine
+// before the numerical repair, which this test sets: it is where the skewed pair comes from.
 GPRS_TEST(parallel_skewed_rows_keep_the_optimum)
 {
   for (double first_row : {1., 1.5}) {
     oracle::case_t c = skewed_rows_case(first_row);
     options_t options;
+    options.rest_error        = rest_error_t::with_own_term;
     result_t result           = presolve(c.model, options);
     oracle::verdict_t verdict = oracle::check_result(c, options, result);
     GPRS_CHECK(verdict.ok);
@@ -3952,6 +3955,27 @@ GPRS_TEST(parallel_skewed_rows_keep_the_optimum)
     if (one_size) {
       GPRS_CHECK_EQ(verdict.message,
                     std::string("the reduced optimum is -8., the base optimum -10."));
+    }
+  }
+}
+
+// The same model with options_t::rest_error at rest_only, the default: the rest of row 1
+// without the term of x1 is summed by itself, the bound of x1 is 11 / 3 moved outward by its
+// rounding alone, and the strengthened row 0 is a multiple of row 2 as far as rows that say the
+// same are (a few rounding units, below the limit). The two rows of one size are merged, with
+// the limit and without it, and the optimum stays: the cause of the skewed pair is gone.
+GPRS_TEST(parallel_no_skewed_rows_without_the_own_term_in_the_error)
+{
+  for (double first_row : {1., 1.5}) {
+    for (double units : {64., inf}) {
+      oracle::case_t c = skewed_rows_case(first_row);
+      options_t options;
+      GPRS_REQUIRE(options.rest_error == rest_error_t::rest_only);
+      options.parallel_skew_units = units;
+      result_t result             = presolve(c.model, options);
+      GPRS_CHECK(oracle::check_result(c, options, result).ok);
+      GPRS_CHECK_EQ(result.postsolve.parallel_rows.size(), first_row == 1.5 ? 1u : 0u);
+      GPRS_CHECK_EQ(result.stats[rule::tightening].findings, 2);
     }
   }
 }

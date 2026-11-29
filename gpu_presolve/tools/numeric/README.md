@@ -166,6 +166,15 @@ wrong result are in the head of `campaign.py`; `point_off` (a postsolved point o
 than 1e-6) and `verdict_hard` ("infeasible" for a model that has a point with every row
 within 1e-6 and every bound exact) are the two that the design counts.
 
+The counters of the repair (`numeric_stats_t`, include/gprs/rules.hpp) say how often a switch
+of the repair, in its new position, did something that the engine before does not do: the
+guards of a milestone. The driver prints them per result (`NS` lines), `judge.py` keeps them
+in the `.json` of a table, and the totals of `campaign.py` end with their sums and the results
+in which each is not zero, in all and per knob. `gprs_presolve` reports them as `"numeric"`,
+`gprs_fuzz` in its line `numeric`. Since milestone M1: `row_unit_bounds` and `rows_kept`
+(singleton_rounding), `crossings_row`, `crossings_propagation` and `crossings_explicit`
+(column_crossing), `rest_sums` (rest_error). Knob k1 fires the first five, k8 the last.
+
 ## Models as unit tests
 
 Every model of the catalogue and the named models of the critics are unit tests, one per
@@ -193,7 +202,8 @@ the run when it cannot stand for its defect:
 - it fails at a requirement and not at a check (`pending test fails at a requirement, not at
   its defect`): `GPRS_REQUIRE` and the stated outcome of the model (`expect_exact`) are what a
   test presupposes, the other `expect_*` checks are what it tests;
-- its milestone is none of `M1` to `M7` (`pending test names no milestone of the repair`).
+- its milestone is none of `M1` to `M7` or `M1b` (`pending test names no milestone of the
+  repair`).
 
 A test states the exact optimum only where the repair of its defect gives it. Where a reading
 within the tolerance has another optimum and the repaired engine returns that one, the test
@@ -222,6 +232,10 @@ Hand-written, in `tests/test_numeric_more.cpp`: the two models of `huge_knob` (C
 an integer forcing column at a residue side (D2), the scan of 200 offsets of S4, and the model
 that the review of S0 found (`models/tests/B2_singleton_row_bound_3e19.txt`: the integer bound
 of a singleton row at 3e19 is moved outward by three doubles, and the optimum -10 comes back
-as -36874; pending for M1).
+as -36874 with `singleton_rounding` at `column`; repaired by M1), and its mirror from the
+review of M1 (`models/tests/B2_singleton_row_lower_bound_3e19.txt`: the same with a lower
+bound, which the tests of the kept row did not read).
+`models/tests/B10_minimal_row_factor_1e9.txt` is the minimal model of campaign seed
+7000069906455 with its row factor at 1e9 (two tests of the table, pending for M2).
 `tests/test_numeric_offset.cpp` has the offset pair (C2) writer by writer, and
 `tests/test_numeric_exact.cpp` the exact arithmetic itself.

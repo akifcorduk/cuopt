@@ -1,0 +1,12 @@
+models 20000000 reduced 9417970 oracle failures 0 reduced outside the oracle class 0 base outside 0
+structure check: results with a reduced model 9942842 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 5.54712e-12
+rows: left the model 15526403 kept 4123071 kept and not tested 90147 | results with a subtraction 5788 rows made of equations 5978 tested with an equation 2952 not tested 3 largest multiplier of an equation 3072
+crush test: results 9833519 of them with a dual finding 6095120 points crushed 324523480 points left out 0 dual findings 22147441 | second presolves of a fixed point 2295615 changed 0
+singleton columns, results and findings: free_singleton 282848 287999 free_singleton_dual 332657 346962 zero_cost_singleton 61718 61976 forcing_column 474837 497206
+results with a record: defined 282848 defined by a dual rule 332657 interval 61718 forcing 474837 | boxes tested 621101 snapshots tested 59664 not tested 24 results with limited 1335
+simple probing: results with an alias 595 aliases 1196 without a row 0 | rows in a batch 595 deleted 595 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 4891 scale limit 0 range of rounding size 3 size of an offset 3 | calls with an alias depth above 1: 391 largest depth 2 | rows left for the slack of a continuous column: 0
+side points (profiles scale_pair, scale_chain): results 0 points 0 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 0 reported infeasible 0 with an exact point 0 rejected by the reduced model 0
+findings: row_rules 37946546 propagation 12353730 tightening 4264063 doubleton 1092796 parallel_rows 493303 dual_fixing 21800479 simple_probing 1196 singleton_cols 1194143 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 45492 53347 crossings_row 579266 579266 crossings_propagation 0 0 crossings_explicit 0 0 rest_sums 412689 613643

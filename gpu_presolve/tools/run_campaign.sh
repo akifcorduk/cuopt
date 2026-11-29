@@ -114,5 +114,26 @@ if grep -q "^skew " "$out"/part.*.txt; then
          END {print "skew (--skew, --skew-singletons, --skew-kept): models with a skewed row", m,
                     "skewed rows", r, "singleton columns added", c}'
 fi
+# The findings of every family, summed: a rule change is held to them.
+grep -h "^models " "$out"/part.*.txt |
+  awk '{for (i = 15; i + 1 <= NF; i += 2) {
+          if (!($i in f)) order[++n] = $i;
+          f[$i] += $(i + 1)
+        }}
+       END {printf "findings:";
+            for (k = 1; k <= n; ++k) printf " %s %d", order[k], f[order[k]];
+            printf "\n"}'
+# The counters of the numerical repair (numeric_stats_t): per counter the results in which it
+# is not zero and its sum. A tool before them prints no such line.
+if grep -q "^numeric " "$out"/part.*.txt; then
+  grep -h "^numeric " "$out"/part.*.txt |
+    awk '{for (i = 2; i + 2 <= NF; i += 3) {
+            if (!($i in r)) order[++n] = $i;
+            r[$i] += $(i + 1); c[$i] += $(i + 2)
+          }}
+         END {printf "numerical repair, results and counts:";
+              for (k = 1; k <= n; ++k) printf " %s %d %d", order[k], r[order[k]], c[order[k]];
+              printf "\n"}'
+fi
 grep -h "^FAIL\|^STRUCTURE-ONLY\|^MISSED\|^SECOND\|^SIDES\|^ACCEPTED" "$out"/part.*.txt | cut -c1-200 | head -20
 exit $bad

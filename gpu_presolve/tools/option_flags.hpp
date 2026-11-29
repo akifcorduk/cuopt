@@ -32,6 +32,9 @@
 //   --parallel-unequal-sides            parallel_unequal_sides on
 //   --parallel-skew-units <x>           parallel_skew_units
 //   --offset-low <returned|dropped>     offset_low
+//   --singleton-rounding <row|column>   singleton_rounding
+//   --column-crossing <row-judges|column-tolerance>   column_crossing
+//   --rest-error <rest-only|with-own-term>            rest_error
 // A value <x> is read by std::atof: inf switches a limit off.
 
 #include <gprs/presolve.hpp>
@@ -52,14 +55,19 @@ constexpr const char* switch_usage =
   "[--singleton-cols-early] [--alias-scale-limit <x>] [--probing-balance <x>] "
   "[--probing-slack <x>] [--parallel-keep-smaller-index] [--parallel-drift-share <x>] "
   "[--parallel-tolerance-share <x>] [--parallel-side-share <x>] [--parallel-unequal-sides] "
-  "[--parallel-skew-units <x>] [--offset-low <returned|dropped>]";
+  "[--parallel-skew-units <x>] [--offset-low <returned|dropped>] "
+  "[--singleton-rounding <row|column>] [--column-crossing <row-judges|column-tolerance>] "
+  "[--rest-error <rest-only|with-own-term>]";
 
 constexpr const char* growth_ratio_names[]    = {"all", "continuous", "integer-exempt"};
 constexpr const char* singleton_order_names[] = {
   "index", "largest-pivot", "zero-cost-first", "single-pass"};
-constexpr const char* interval_start_names[] = {"lower", "upper", "nearest-zero", "middle"};
-constexpr const char* interval_order_names[] = {"ascending", "descending"};
-constexpr const char* offset_low_names[]     = {"returned", "dropped"};
+constexpr const char* interval_start_names[]     = {"lower", "upper", "nearest-zero", "middle"};
+constexpr const char* interval_order_names[]     = {"ascending", "descending"};
+constexpr const char* offset_low_names[]         = {"returned", "dropped"};
+constexpr const char* singleton_rounding_names[] = {"row", "column"};
+constexpr const char* column_crossing_names[]    = {"row-judges", "column-tolerance"};
+constexpr const char* rest_error_names[]         = {"rest-only", "with-own-term"};
 
 // The index of `text` among `count` names, or -1.
 inline int name_index(const char* const* names, int count, const char* text)
@@ -107,7 +115,8 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
     return 1;
   }
   bool named = flag("--growth-ratio") || flag("--singleton-order") || flag("--interval-start") ||
-               flag("--interval-order") || flag("--offset-low");
+               flag("--interval-order") || flag("--offset-low") || flag("--singleton-rounding") ||
+               flag("--column-crossing") || flag("--rest-error");
   bool number = flag("--forcing-rounding-units") || flag("--side-guard-scale") ||
                 flag("--alias-scale-limit") || flag("--probing-balance") ||
                 flag("--probing-slack") || flag("--parallel-drift-share") ||
@@ -136,6 +145,18 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
     int k = name_index(offset_low_names, 2, value);
     if (k < 0) { return -1; }
     o.offset_low = (gprs::offset_low_t)k;
+  } else if (flag("--singleton-rounding")) {
+    int k = name_index(singleton_rounding_names, 2, value);
+    if (k < 0) { return -1; }
+    o.singleton_rounding = (gprs::singleton_rounding_t)k;
+  } else if (flag("--column-crossing")) {
+    int k = name_index(column_crossing_names, 2, value);
+    if (k < 0) { return -1; }
+    o.column_crossing = (gprs::column_crossing_t)k;
+  } else if (flag("--rest-error")) {
+    int k = name_index(rest_error_names, 2, value);
+    if (k < 0) { return -1; }
+    o.rest_error = (gprs::rest_error_t)k;
   } else if (flag("--forcing-rounding-units")) {
     o.forcing_rounding_units = std::atof(value);
   } else if (flag("--side-guard-scale")) {
@@ -218,6 +239,41 @@ inline void write_options(FILE* out, const gprs::options_t& o)
   flag("parallel_unequal_sides", o.parallel_unequal_sides);
   number("parallel_skew_units", o.parallel_skew_units);
   name("offset_low", offset_low_names[(int)o.offset_low]);
+  name("singleton_rounding", singleton_rounding_names[(int)o.singleton_rounding]);
+  name("column_crossing", column_crossing_names[(int)o.column_crossing]);
+  name("rest_error", rest_error_names[(int)o.rest_error]);
+  std::fprintf(out, "}");
+}
+
+// The counters of the numerical repair (gprs::numeric_stats_t) with their names, in the order
+// of the struct: what the tools print of them.
+constexpr int numeric_count                        = 6;
+constexpr const char* numeric_names[numeric_count] = {"row_unit_bounds",
+                                                      "rows_kept",
+                                                      "crossings_row",
+                                                      "crossings_propagation",
+                                                      "crossings_explicit",
+                                                      "rest_sums"};
+
+inline void numeric_values(const gprs::numeric_stats_t& n, long long* values)
+{
+  values[0] = n.row_unit_bounds;
+  values[1] = n.rows_kept;
+  values[2] = n.crossings_row;
+  values[3] = n.crossings_propagation;
+  values[4] = n.crossings_explicit;
+  values[5] = n.rest_sums;
+}
+
+// As one JSON object.
+inline void write_numeric(FILE* out, const gprs::numeric_stats_t& n)
+{
+  long long values[numeric_count];
+  numeric_values(n, values);
+  std::fprintf(out, "{");
+  for (int k = 0; k < numeric_count; ++k) {
+    std::fprintf(out, "%s\"%s\": %lld", k ? ", " : "", numeric_names[k], values[k]);
+  }
   std::fprintf(out, "}");
 }
 

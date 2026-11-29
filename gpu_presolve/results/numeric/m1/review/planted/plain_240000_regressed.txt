@@ -1,0 +1,15 @@
+13 results right in the base and wrong in the new run, of 12 seeds
+seed 3001 model 12124 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -1.0160000000037235 | verdict hard
+seed 3005 model 8523 | off_propagation | verdict_hard | base reduced exact | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -2.9999999998012998 | verdict hard
+seed 3007 model 18574 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict hard
+seed 3009 model 4873 | default | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -5 | verdict hard
+seed 3009 model 4873 | primal | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -5 | verdict hard
+seed 3009 model 4873 | off_tightening | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -5 | verdict hard
+seed 3009 model 4873 | off_doubleton | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -5 | verdict hard
+seed 3009 model 4873 | off_parallel_rows | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -5 | verdict hard
+seed 3009 model 4873 | off_dual_fixing | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -5 | verdict hard
+seed 3009 model 4873 | off_simple_probing | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -5 | verdict hard
+seed 3009 model 4873 | off_singleton_cols | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -5 | verdict hard
+seed 3009 model 13688 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -2 | verdict hard
+seed 3012 model 9209 | off_propagation | verdict_soft | base reduced exact | new infeasible WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict soft
+by kind: verdict hard 12, verdict soft 1

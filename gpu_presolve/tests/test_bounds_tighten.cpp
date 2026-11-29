@@ -67,10 +67,17 @@ using records_t = std::vector<fixed_col_record_t>;
 constexpr rule_outcome_t ok         = rule_outcome_t::ok;
 constexpr rule_outcome_t infeasible = rule_outcome_t::infeasible;
 
-void check_change(bound_change_t result, rule_outcome_t outcome, bool changed)
+// The two positions of options_t::column_crossing. They differ only where a bound crosses the
+// opposite bound of its column: the tests that say `today` hold in both unless they test such
+// a crossing, and bounds_random_against_reference runs every call in both.
+constexpr column_crossing_t today      = column_crossing_t::column_tolerance;
+constexpr column_crossing_t row_judges = column_crossing_t::row_judges;
+
+void check_change(bound_change_t result, rule_outcome_t outcome, bool changed, bool crossed = false)
 {
   GPRS_CHECK_EQ(result.outcome, outcome);
   GPRS_CHECK_EQ(result.changed, changed);
+  GPRS_CHECK_EQ(result.crossed, crossed);
 }
 
 void check_rule_lists(const state_t& st, list_mask_t events, const list_t& rows)
@@ -136,10 +143,10 @@ GPRS_TEST(bounds_not_tighter)
   const std::pair<int32_t, double> upper[] = {
     {1, 3.}, {1, 7.}, {1, inf}, {0, 4.}, {0, 4.5}, {0, 3.9999995}, {2, inf}, {3, inf}, {4, 8.}};
   for (const auto& [col, bound] : lower) {
-    check_change(tighten_lower(f.st, f.ps, col, bound), ok, false);
+    check_change(tighten_lower(f.st, f.ps, col, bound, today), ok, false);
   }
   for (const auto& [col, bound] : upper) {
-    check_change(tighten_upper(f.st, f.ps, col, bound), ok, false);
+    check_change(tighten_upper(f.st, f.ps, col, bound, today), ok, false);
   }
   GPRS_CHECK_EQ(f.st.slot_visits, visits);
   GPRS_CHECK_EQ(f.st.bound_changes, 0);
@@ -155,7 +162,7 @@ GPRS_TEST(bounds_tighter_continuous)
   fixture_t f(hand_model());
   int64_t visits = f.st.slot_visits;
 
-  check_change(tighten_lower(f.st, f.ps, 1, 0.5), ok, true);
+  check_change(tighten_lower(f.st, f.ps, 1, 0.5, today), ok, true);
   f.sh.col_lower[1] = 0.5;
   GPRS_CHECK_EQ(f.st.col_lower[1], 0.5);
   GPRS_CHECK_EQ(f.st.col_upper[1], 3.);
@@ -170,7 +177,7 @@ GPRS_TEST(bounds_tighter_continuous)
   check_state(f);
 
   clear_rule_lists(f.st);
-  check_change(tighten_upper(f.st, f.ps, 1, 2.25), ok, true);
+  check_change(tighten_upper(f.st, f.ps, 1, 2.25, today), ok, true);
   f.sh.col_upper[1] = 2.25;
   GPRS_CHECK_EQ(f.st.col_lower[1], 0.5);
   GPRS_CHECK_EQ(f.st.col_upper[1], 2.25);
@@ -190,7 +197,7 @@ GPRS_TEST(bounds_infinite_to_finite)
   GPRS_CHECK_EQ(f.st.max_act.inf_count[0], 1);
   GPRS_CHECK_EQ(f.st.max_act.inf_count[2], 1);
 
-  check_change(tighten_upper(f.st, f.ps, 2, 6.), ok, true);
+  check_change(tighten_upper(f.st, f.ps, 2, 6., today), ok, true);
   f.sh.col_upper[2] = 6.;
   GPRS_CHECK_EQ(f.st.col_upper[2], 6.);
   GPRS_CHECK_EQ(f.st.max_act.inf_count[0], 0);
@@ -203,7 +210,7 @@ GPRS_TEST(bounds_infinite_to_finite)
 
   // Integer and free: -2.5 becomes -2.
   clear_rule_lists(f.st);
-  check_change(tighten_lower(f.st, f.ps, 3, -2.5), ok, true);
+  check_change(tighten_lower(f.st, f.ps, 3, -2.5, today), ok, true);
   f.sh.col_lower[3] = -2.;
   GPRS_CHECK_EQ(f.st.col_lower[3], -2.);
   GPRS_CHECK_EQ(f.st.col_upper[3], inf);
@@ -216,7 +223,7 @@ GPRS_TEST(bounds_infinite_to_finite)
   check_state(f);
 
   // A finite bound whose term is still above the infinite-term limit.
-  check_change(tighten_upper(f.st, f.ps, 3, 1e30), ok, true);
+  check_change(tighten_upper(f.st, f.ps, 3, 1e30, today), ok, true);
   f.sh.col_upper[3] = 1e30;
   GPRS_CHECK_EQ(f.st.col_upper[3], 1e30);
   GPRS_CHECK_EQ(f.st.max_act.inf_count[1], 1);
@@ -232,28 +239,28 @@ GPRS_TEST(bounds_integer_rounding)
 {
   fixture_t f(hand_model());
 
-  check_change(tighten_lower(f.st, f.ps, 0, 0.3), ok, true);
+  check_change(tighten_lower(f.st, f.ps, 0, 0.3, today), ok, true);
   f.sh.col_lower[0] = 1.;
   GPRS_CHECK_EQ(f.st.col_lower[0], 1.);
   check_state(f);
-  check_change(tighten_lower(f.st, f.ps, 0, 1.0000005), ok, false);
-  check_change(tighten_lower(f.st, f.ps, 0, 1.000002), ok, true);
+  check_change(tighten_lower(f.st, f.ps, 0, 1.0000005, today), ok, false);
+  check_change(tighten_lower(f.st, f.ps, 0, 1.000002, today), ok, true);
   f.sh.col_lower[0] = 2.;
   GPRS_CHECK_EQ(f.st.col_lower[0], 2.);
   check_state(f);
 
-  check_change(tighten_upper(f.st, f.ps, 0, 3.7), ok, true);
+  check_change(tighten_upper(f.st, f.ps, 0, 3.7, today), ok, true);
   f.sh.col_upper[0] = 3.;
   GPRS_CHECK_EQ(f.st.col_upper[0], 3.);
   check_state(f);
-  check_change(tighten_upper(f.st, f.ps, 0, 2.9999995), ok, false);
+  check_change(tighten_upper(f.st, f.ps, 0, 2.9999995, today), ok, false);
   GPRS_CHECK_EQ(f.st.bound_changes, 3);
   GPRS_CHECK(f.st.is_live(0));
   check_records(f.ps, {});
 
   clear_rule_lists(f.st);
   int64_t visits = f.st.slot_visits;
-  check_change(tighten_upper(f.st, f.ps, 0, 2.999998), ok, true);
+  check_change(tighten_upper(f.st, f.ps, 0, 2.999998, today), ok, true);
   f.sh.fix_col(0, 2.);
   GPRS_CHECK_EQ(f.st.col_status[0], col_status_t::fixed);
   GPRS_CHECK_EQ(f.st.col_lower[0], 2.);
@@ -274,7 +281,7 @@ GPRS_TEST(bounds_integer_at_opposite_bound)
 {
   {
     fixture_t f(hand_model());
-    check_change(tighten_lower(f.st, f.ps, 0, 3.2), ok, true);
+    check_change(tighten_lower(f.st, f.ps, 0, 3.2, today), ok, true);
     f.sh.fix_col(0, 4.);
     GPRS_CHECK_EQ(f.st.col_status[0], col_status_t::fixed);
     GPRS_CHECK_EQ(f.st.col_lower[0], 4.);
@@ -285,14 +292,14 @@ GPRS_TEST(bounds_integer_at_opposite_bound)
   }
   {
     fixture_t f(hand_model());
-    check_change(tighten_lower(f.st, f.ps, 0, 4.0000005), ok, true);
+    check_change(tighten_lower(f.st, f.ps, 0, 4.0000005, today), ok, true);
     f.sh.fix_col(0, 4.);
     check_records(f.ps, {{0, 4.}});
     check_state(f);
   }
   {
     fixture_t f(hand_model());
-    check_change(tighten_upper(f.st, f.ps, 0, -5e-7), ok, true);
+    check_change(tighten_upper(f.st, f.ps, 0, -5e-7, today), ok, true);
     f.sh.fix_col(0, 0.);
     GPRS_CHECK_EQ(f.st.col_upper[0], 0.);
     check_records(f.ps, {{0, 0.}});
@@ -300,8 +307,8 @@ GPRS_TEST(bounds_integer_at_opposite_bound)
   }
   {
     fixture_t f(hand_model());
-    check_change(tighten_lower(f.st, f.ps, 0, 4.000002), infeasible, false);
-    check_change(tighten_upper(f.st, f.ps, 0, -0.000002), infeasible, false);
+    check_change(tighten_lower(f.st, f.ps, 0, 4.000002, today), infeasible, false);
+    check_change(tighten_upper(f.st, f.ps, 0, -0.000002, today), infeasible, false);
     GPRS_CHECK_EQ(f.st.bound_changes, 0);
     check_records(f.ps, {});
     check_state(f);
@@ -315,7 +322,7 @@ GPRS_TEST(bounds_crossing_within_tolerance)
   {
     fixture_t f(hand_model());
     int64_t visits = f.st.slot_visits;
-    check_change(tighten_lower(f.st, f.ps, 1, 3.0000005), ok, true);
+    check_change(tighten_lower(f.st, f.ps, 1, 3.0000005, today), ok, true);
     f.sh.fix_col(1, 3.);
     GPRS_CHECK_EQ(f.st.col_status[1], col_status_t::fixed);
     GPRS_CHECK_EQ(f.st.col_lower[1], 3.);
@@ -329,7 +336,7 @@ GPRS_TEST(bounds_crossing_within_tolerance)
   }
   {
     fixture_t f(hand_model());
-    check_change(tighten_upper(f.st, f.ps, 1, -2.0000005), ok, true);
+    check_change(tighten_upper(f.st, f.ps, 1, -2.0000005, today), ok, true);
     f.sh.fix_col(1, -2.);
     GPRS_CHECK_EQ(f.st.col_status[1], col_status_t::fixed);
     GPRS_CHECK_EQ(f.st.col_lower[1], -2.);
@@ -343,9 +350,9 @@ GPRS_TEST(bounds_crossing_within_tolerance)
   // No crossing: the new bound is the opposite bound.
   {
     fixture_t f(hand_model());
-    check_change(tighten_lower(f.st, f.ps, 4, 8.), ok, true);
+    check_change(tighten_lower(f.st, f.ps, 4, 8., today), ok, true);
     f.sh.fix_col(4, 8.);
-    check_change(tighten_upper(f.st, f.ps, 1, -2.), ok, true);
+    check_change(tighten_upper(f.st, f.ps, 1, -2., today), ok, true);
     f.sh.fix_col(1, -2.);
     GPRS_CHECK_EQ(dd_value(f.st.objective_offset), 13.);
     GPRS_CHECK_EQ(f.st.live_cols, 3);
@@ -358,17 +365,17 @@ GPRS_TEST(bounds_crossing_beyond_tolerance)
 {
   fixture_t f(hand_model());
   int64_t visits = f.st.slot_visits;
-  check_change(tighten_lower(f.st, f.ps, 1, 3.000002), infeasible, false);
-  check_change(tighten_upper(f.st, f.ps, 1, -2.000002), infeasible, false);
-  check_change(tighten_lower(f.st, f.ps, 4, 100.), infeasible, false);
-  check_change(tighten_upper(f.st, f.ps, 4, -100.), infeasible, false);
+  check_change(tighten_lower(f.st, f.ps, 1, 3.000002, today), infeasible, false);
+  check_change(tighten_upper(f.st, f.ps, 1, -2.000002, today), infeasible, false);
+  check_change(tighten_lower(f.st, f.ps, 4, 100., today), infeasible, false);
+  check_change(tighten_upper(f.st, f.ps, 4, -100., today), infeasible, false);
   // Infinite bounds, also against an infinite opposite bound and on an integer column.
-  check_change(tighten_lower(f.st, f.ps, 1, inf), infeasible, false);
-  check_change(tighten_upper(f.st, f.ps, 1, -inf), infeasible, false);
-  check_change(tighten_lower(f.st, f.ps, 2, inf), infeasible, false);
-  check_change(tighten_upper(f.st, f.ps, 2, -inf), infeasible, false);
-  check_change(tighten_lower(f.st, f.ps, 3, inf), infeasible, false);
-  check_change(tighten_upper(f.st, f.ps, 3, -inf), infeasible, false);
+  check_change(tighten_lower(f.st, f.ps, 1, inf, today), infeasible, false);
+  check_change(tighten_upper(f.st, f.ps, 1, -inf, today), infeasible, false);
+  check_change(tighten_lower(f.st, f.ps, 2, inf, today), infeasible, false);
+  check_change(tighten_upper(f.st, f.ps, 2, -inf, today), infeasible, false);
+  check_change(tighten_lower(f.st, f.ps, 3, inf, today), infeasible, false);
+  check_change(tighten_upper(f.st, f.ps, 3, -inf, today), infeasible, false);
   GPRS_CHECK_EQ(f.st.slot_visits, visits);
   GPRS_CHECK_EQ(f.st.bound_changes, 0);
   GPRS_CHECK_EQ(f.st.live_cols, 5);
@@ -385,38 +392,38 @@ GPRS_TEST(bounds_tolerance_boundary)
   tol.feasibility = 0.25;
   {
     fixture_t f(hand_model(), tol);
-    check_change(tighten_lower(f.st, f.ps, 1, 3.25), ok, true);
+    check_change(tighten_lower(f.st, f.ps, 1, 3.25, today), ok, true);
     f.sh.fix_col(1, 3.);
     check_records(f.ps, {{1, 3.}});
     check_state(f);
   }
   {
     fixture_t f(hand_model(), tol);
-    check_change(tighten_upper(f.st, f.ps, 1, -2.25), ok, true);
+    check_change(tighten_upper(f.st, f.ps, 1, -2.25, today), ok, true);
     f.sh.fix_col(1, -2.);
     check_records(f.ps, {{1, -2.}});
     check_state(f);
   }
   {
     fixture_t f(hand_model(), tol);
-    check_change(tighten_lower(f.st, f.ps, 1, 3.5), infeasible, false);
-    check_change(tighten_upper(f.st, f.ps, 1, -2.5), infeasible, false);
+    check_change(tighten_lower(f.st, f.ps, 1, 3.5, today), infeasible, false);
+    check_change(tighten_upper(f.st, f.ps, 1, -2.5, today), infeasible, false);
     check_records(f.ps, {});
     check_state(f);
   }
   {
     fixture_t f(hand_model(), tol);
-    check_change(tighten_lower(f.st, f.ps, 0, 1.25), ok, true);
+    check_change(tighten_lower(f.st, f.ps, 0, 1.25, today), ok, true);
     f.sh.col_lower[0] = 1.;
     GPRS_CHECK_EQ(f.st.col_lower[0], 1.);
-    check_change(tighten_lower(f.st, f.ps, 0, 1.5), ok, true);
+    check_change(tighten_lower(f.st, f.ps, 0, 1.5, today), ok, true);
     f.sh.col_lower[0] = 2.;
     GPRS_CHECK_EQ(f.st.col_lower[0], 2.);
-    check_change(tighten_upper(f.st, f.ps, 0, 2.75), ok, true);
+    check_change(tighten_upper(f.st, f.ps, 0, 2.75, today), ok, true);
     f.sh.col_upper[0] = 3.;
     GPRS_CHECK_EQ(f.st.col_upper[0], 3.);
     check_state(f);
-    check_change(tighten_upper(f.st, f.ps, 0, 2.5), ok, true);
+    check_change(tighten_upper(f.st, f.ps, 0, 2.5, today), ok, true);
     f.sh.fix_col(0, 2.);
     check_records(f.ps, {{0, 2.}});
     check_state(f);
@@ -476,24 +483,35 @@ struct expected_t {
   rule_outcome_t outcome = ok;
   bool changed           = false;
   bool fixed             = false;
+  bool crossed           = false;
   double bound           = 0.;
 };
 
 // The contract of tighten_lower on a column with the bounds [lower, upper]. tighten_upper is
 // the same on the negated column: lower bound -upper, upper bound -lower, candidate -v.
-expected_t expect_tighten(
-  double lower, double upper, bool integer, double v, const tolerances_t& tol)
+// A bound beyond the upper bound: with column_tolerance infeasible beyond the tolerance and
+// the upper bound within it; with row_judges the upper bound, and crossed unless the bound as
+// it was passed lies within four rounding units of the larger of the two.
+expected_t expect_tighten(double lower,
+                          double upper,
+                          bool integer,
+                          double v,
+                          const tolerances_t& tol,
+                          column_crossing_t crossing)
 {
   expected_t e;
+  double passed = v;
   if (integer) { v = std::ceil(v - tol.feasibility); }
   if (v <= lower) { return e; }
-  if (v == inf || v - upper > tol.feasibility) {
+  if (v == inf || (crossing == today && v - upper > tol.feasibility)) {
     e.outcome = infeasible;
     return e;
   }
   e.changed = true;
   e.bound   = v < upper ? v : upper;
   e.fixed   = e.bound == upper;
+  e.crossed = crossing == row_judges && v > upper &&
+              passed - upper > 4. * rounding_unit * std::fmax(std::fabs(passed), std::fabs(upper));
   return e;
 }
 
@@ -517,7 +535,7 @@ double random_candidate(rng_t& rng, double lower, double upper)
     case 1: return rng.chance(0.5) ? -inf : lower - 1.;
     case 2: return inside;
     case 3: return upper;
-    case 4: return upper + 5e-7;
+    case 4: return rng.chance(0.2) ? std::nextafter(upper, inf) : upper + 5e-7;
     case 5: return upper + 3e-6;
     case 6: return inf;
     case 7: return random_bound_value(rng);
@@ -561,12 +579,18 @@ struct counts_t {
   int32_t tightened  = 0;
   int32_t fixed      = 0;
   int32_t infeasible = 0;
+  int32_t crossed    = 0;
   int32_t fix_column = 0;
 };
 
 // One random call on a live column, checked against the contract and the reference. Returns the
 // first difference.
-std::string random_step(fixture_t& f, rng_t& rng, int32_t col, records_t& records, counts_t& n)
+std::string random_step(fixture_t& f,
+                        rng_t& rng,
+                        int32_t col,
+                        records_t& records,
+                        counts_t& n,
+                        column_crossing_t crossing)
 {
   state_t& st       = f.st;
   shadow_t& sh      = f.sh;
@@ -590,19 +614,22 @@ std::string random_step(fixture_t& f, rng_t& rng, int32_t col, records_t& record
     bound_change_t result;
     if (is_lower) {
       double v = random_candidate(rng, lower, upper);
-      e        = expect_tighten(lower, upper, integer, v, sh.tol);
-      result   = tighten_lower(st, f.ps, col, v);
+      e        = expect_tighten(lower, upper, integer, v, sh.tol, crossing);
+      result   = tighten_lower(st, f.ps, col, v, crossing);
     } else {
       double v = -random_candidate(rng, -upper, -lower);
-      e        = expect_tighten(-upper, -lower, integer, -v, sh.tol);
+      e        = expect_tighten(-upper, -lower, integer, -v, sh.tol, crossing);
       e.bound  = -e.bound;
-      result   = tighten_upper(st, f.ps, col, v);
+      result   = tighten_upper(st, f.ps, col, v, crossing);
     }
-    if (result.outcome != e.outcome || result.changed != e.changed) {
+    if (result.outcome != e.outcome || result.changed != e.changed || result.crossed != e.crossed) {
       return std::string(is_lower ? "tighten_lower" : "tighten_upper") + ": outcome " +
              std::to_string((int)result.outcome) + " changed " + std::to_string(result.changed) +
-             ", expected " + std::to_string((int)e.outcome) + " " + std::to_string(e.changed);
+             " crossed " + std::to_string(result.crossed) + ", expected " +
+             std::to_string((int)e.outcome) + " " + std::to_string(e.changed) + " " +
+             std::to_string(e.crossed);
     }
+    n.crossed += e.crossed;
     if (e.outcome == infeasible) {
       ++n.infeasible;
     } else if (!e.changed) {
@@ -654,14 +681,12 @@ std::string random_step(fixture_t& f, rng_t& rng, int32_t col, records_t& record
   return {};
 }
 
-}  // namespace
-
 // Random calls of the three functions on random models with integer and continuous columns,
 // infinite bounds and terms around the infinite-term limit. After every call the state is
-// compared with a reference that is recomputed from scratch.
-GPRS_TEST(bounds_random_against_reference)
+// compared with a reference that is recomputed from scratch. In both positions of
+// options_t::column_crossing, on the same models and the same calls.
+void random_against_reference(column_crossing_t crossing, counts_t& n)
 {
-  counts_t n;
   for (uint64_t seed = 1; seed <= 400; ++seed) {
     rng_t rng(seed);
     model_options_t o;
@@ -684,11 +709,14 @@ GPRS_TEST(bounds_random_against_reference)
     for (int32_t step = 0; error.empty() && step < 60; ++step) {
       int32_t col = rng.below(m.ncols);
       if (!f.st.is_live(col)) { continue; }
-      error = random_step(f, rng, col, records, n);
+      error = random_step(f, rng, col, records, n, crossing);
       if (!error.empty()) { error = "step " + std::to_string(step) + ": " + error; }
     }
     if (!error.empty()) {
-      ::gprs::test::fail(__FILE__, __LINE__, "seed " + std::to_string(seed) + ": " + error);
+      ::gprs::test::fail(__FILE__,
+                         __LINE__,
+                         std::string(crossing == today ? "column_tolerance" : "row_judges") +
+                           ", seed " + std::to_string(seed) + ": " + error);
       return;
     }
 
@@ -704,11 +732,31 @@ GPRS_TEST(bounds_random_against_reference)
       GPRS_CHECK_EQ(x[j], f.st.is_live(j) ? j : f.st.col_lower[j]);
     }
   }
+}
+
+}  // namespace
+
+GPRS_TEST(bounds_random_against_reference)
+{
+  counts_t n;
+  random_against_reference(today, n);
   GPRS_CHECK(n.unchanged > 500);
   GPRS_CHECK(n.tightened > 500);
   GPRS_CHECK(n.fixed > 200);
   GPRS_CHECK(n.infeasible > 500);
   GPRS_CHECK(n.fix_column > 200);
+  GPRS_CHECK_EQ(n.crossed, 0);
+  // With row_judges a bound beyond the opposite one fixes the column there: only an infinite
+  // bound is infeasible, and the columns are fixed sooner.
+  counts_t r;
+  random_against_reference(row_judges, r);
+  GPRS_CHECK(r.unchanged > 500);
+  GPRS_CHECK(r.tightened > 400);
+  GPRS_CHECK(r.fixed > 500);
+  GPRS_CHECK(r.crossed > 300);
+  GPRS_CHECK(r.fixed - r.crossed > 100);
+  GPRS_CHECK(r.infeasible > 100);
+  GPRS_CHECK(r.fix_column > 200);
 }
 
 // An activity is fresh until a term of it changes; refresh_activity sums a row again only when
