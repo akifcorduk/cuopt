@@ -1,0 +1,120 @@
+2 seeds, 40000 models, 400000 results
+verdicts changed: W->e 8926, W->t 11892, e->W 155, e->t 9, t->e 175
+  default W->e 636
+  default W->t 1390
+  default e->W 18
+  default e->t 1
+  default t->e 28
+  off_doubleton W->e 752
+  off_doubleton W->t 1392
+  off_doubleton e->W 19
+  off_doubleton e->t 1
+  off_doubleton t->e 32
+  off_dual_fixing W->e 708
+  off_dual_fixing W->t 1537
+  off_dual_fixing e->W 20
+  off_dual_fixing e->t 1
+  off_parallel_rows W->e 644
+  off_parallel_rows W->t 1322
+  off_parallel_rows e->W 17
+  off_parallel_rows e->t 1
+  off_parallel_rows t->e 28
+  off_propagation W->e 645
+  off_propagation W->t 634
+  off_propagation e->W 10
+  off_propagation e->t 1
+  off_propagation t->e 2
+  off_row_rules W->e 2865
+  off_row_rules W->t 1
+  off_simple_probing W->e 647
+  off_simple_probing W->t 1384
+  off_simple_probing e->W 18
+  off_simple_probing e->t 1
+  off_simple_probing t->e 28
+  off_singleton_cols W->e 643
+  off_singleton_cols W->t 1337
+  off_singleton_cols e->W 18
+  off_singleton_cols e->t 1
+  off_singleton_cols t->e 29
+  off_tightening W->e 679
+  off_tightening W->t 1396
+  off_tightening e->W 15
+  off_tightening e->t 1
+  off_tightening t->e 28
+  primal W->e 707
+  primal W->t 1499
+  primal e->W 20
+  primal e->t 1
+right in a, wrong in b: 155; kinds of the result of b:
+  point_off+point_off_le_1e-4 143
+  verdict_hard 12
+wrong in a, right in b: 20818; kinds of the result of a:
+  point_off+point_off_gt_1e-4 2951
+  point_off+point_off_le_1e-4 4300
+  status_wrong 13
+  verdict_hard 13336
+  verdict_soft 218
+at the default options: 18 turned wrong, 18 of them wrong with the singleton columns off as well; by kind:
+  point_off+point_off_le_1e-4 17, with the singleton columns off as well 17
+  verdict_hard 1, with the singleton columns off as well 1
+seed	index	set	was	kinds	status	worst row	worst bound	planted	singleton columns off
+seed_2001	1241	default	e	point_off+point_off_le_1e-4	reduced	1.06383e-06	0	k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound	W
+seed_2001	1241	primal	e	point_off+point_off_le_1e-4	reduced	1.06383e-06	0	k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound	W
+seed_2001	1241	off_tightening	e	point_off+point_off_le_1e-4	reduced	1.06383e-06	0	k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound	W
+seed_2001	1241	off_doubleton	e	point_off+point_off_le_1e-4	reduced	1.06383e-06	0	k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound	W
+seed_2001	1241	off_parallel_rows	e	point_off+point_off_le_1e-4	reduced	1.06383e-06	0	k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound	W
+seed_2001	1241	off_dual_fixing	e	point_off+point_off_le_1e-4	reduced	1.06383e-06	0	k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound	W
+seed_2001	1241	off_simple_probing	e	point_off+point_off_le_1e-4	reduced	1.06383e-06	0	k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound	W
+seed_2001	1241	off_singleton_cols	e	point_off+point_off_le_1e-4	reduced	1.06383e-06	0	k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound	W
+seed_2001	1701	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.49737e-06	0	k1:propagation,k4:crossing_integer_alias	W
+seed_2001	1701	primal	e	point_off+point_off_le_1e-4	reduced	1.49737e-06	0	k1:propagation,k4:crossing_integer_alias	W
+seed_2001	1701	off_propagation	e	point_off+point_off_le_1e-4	reduced_to_empty	1.49737e-06	0	k1:propagation,k4:crossing_integer_alias	W
+seed_2001	1701	off_tightening	e	point_off+point_off_le_1e-4	reduced_to_empty	1.49737e-06	0	k1:propagation,k4:crossing_integer_alias	W
+seed_2001	1701	off_doubleton	e	point_off+point_off_le_1e-4	reduced_to_empty	1.49737e-06	0	k1:propagation,k4:crossing_integer_alias	W
+seed_2001	1701	off_parallel_rows	e	point_off+point_off_le_1e-4	reduced_to_empty	1.49737e-06	0	k1:propagation,k4:crossing_integer_alias	W
+seed_2001	1701	off_dual_fixing	e	point_off+point_off_le_1e-4	reduced	1.49737e-06	0	k1:propagation,k4:crossing_integer_alias	W
+seed_2001	1701	off_simple_probing	e	point_off+point_off_le_1e-4	reduced_to_empty	1.49737e-06	0	k1:propagation,k4:crossing_integer_alias	W
+seed_2001	1701	off_singleton_cols	e	point_off+point_off_le_1e-4	reduced_to_empty	1.49737e-06	0	k1:propagation,k4:crossing_integer_alias	W
+seed_2001	3724	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.20178e-06	0	k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset	W
+seed_2001	3724	primal	e	point_off+point_off_le_1e-4	reduced	1.20178e-06	0	k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset	W
+seed_2001	3724	off_propagation	e	point_off+point_off_le_1e-4	reduced_to_empty	1.20178e-06	0	k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset	W
+seed_2001	3724	off_tightening	e	point_off+point_off_le_1e-4	reduced_to_empty	1.20178e-06	0	k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset	W
+seed_2001	3724	off_doubleton	e	point_off+point_off_le_1e-4	reduced	1.20178e-06	0	k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset	W
+seed_2001	3724	off_parallel_rows	e	point_off+point_off_le_1e-4	reduced_to_empty	1.20178e-06	0	k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset	W
+seed_2001	3724	off_dual_fixing	e	point_off+point_off_le_1e-4	reduced	1.20178e-06	0	k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset	W
+seed_2001	3724	off_simple_probing	e	point_off+point_off_le_1e-4	reduced_to_empty	1.20178e-06	0	k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset	W
+seed_2001	3724	off_singleton_cols	e	point_off+point_off_le_1e-4	reduced_to_empty	1.20178e-06	0	k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset	W
+seed_2001	4096	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.5586e-06	0	k4:crossing_integer_alias,k7:alias_tree	W
+seed_2001	4096	primal	e	point_off+point_off_le_1e-4	reduced	1.5586e-06	0	k4:crossing_integer_alias,k7:alias_tree	W
+seed_2001	4096	off_tightening	e	point_off+point_off_le_1e-4	reduced_to_empty	1.5586e-06	0	k4:crossing_integer_alias,k7:alias_tree	W
+seed_2001	4096	off_doubleton	e	point_off+point_off_le_1e-4	reduced_to_empty	1.5586e-06	0	k4:crossing_integer_alias,k7:alias_tree	W
+seed_2001	4096	off_parallel_rows	e	point_off+point_off_le_1e-4	reduced_to_empty	1.5586e-06	0	k4:crossing_integer_alias,k7:alias_tree	W
+seed_2001	4096	off_dual_fixing	e	point_off+point_off_le_1e-4	reduced	1.5586e-06	0	k4:crossing_integer_alias,k7:alias_tree	W
+seed_2001	4096	off_simple_probing	e	point_off+point_off_le_1e-4	reduced_to_empty	1.5586e-06	0	k4:crossing_integer_alias,k7:alias_tree	W
+seed_2001	4096	off_singleton_cols	e	point_off+point_off_le_1e-4	reduced_to_empty	1.5586e-06	0	k4:crossing_integer_alias,k7:alias_tree	W
+seed_2001	4497	default	e	point_off+point_off_le_1e-4	reduced_to_empty	2.62312e-06	0	k5:large_side,k6:skew_3	W
+seed_2001	4497	primal	e	point_off+point_off_le_1e-4	reduced	2.62312e-06	0	k5:large_side,k6:skew_3	W
+seed_2001	4497	off_propagation	e	point_off+point_off_le_1e-4	reduced_to_empty	2.62312e-06	0	k5:large_side,k6:skew_3	W
+seed_2001	4497	off_tightening	e	point_off+point_off_le_1e-4	reduced_to_empty	2.62312e-06	0	k5:large_side,k6:skew_3	W
+seed_2001	4497	off_doubleton	e	point_off+point_off_le_1e-4	reduced_to_empty	2.62312e-06	0	k5:large_side,k6:skew_3	W
+seed_2001	4497	off_parallel_rows	e	point_off+point_off_le_1e-4	reduced_to_empty	2.62312e-06	0	k5:large_side,k6:skew_3	W
+seed_2001	4497	off_dual_fixing	e	point_off+point_off_le_1e-4	reduced	2.62312e-06	0	k5:large_side,k6:skew_3	W
+seed_2001	4497	off_simple_probing	e	point_off+point_off_le_1e-4	reduced_to_empty	2.62312e-06	0	k5:large_side,k6:skew_3	W
+seed_2001	4497	off_singleton_cols	e	point_off+point_off_le_1e-4	reduced_to_empty	2.62312e-06	0	k5:large_side,k6:skew_3	W
+seed_2001	4664	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.13571e-06	0	k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree	W
+seed_2001	4664	primal	e	point_off+point_off_le_1e-4	reduced	1.13571e-06	0	k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree	W
+seed_2001	4664	off_tightening	e	point_off+point_off_le_1e-4	reduced_to_empty	1.13571e-06	0	k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree	W
+seed_2001	4664	off_doubleton	e	point_off+point_off_le_1e-4	reduced	1.13571e-06	0	k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree	W
+seed_2001	4664	off_parallel_rows	e	point_off+point_off_le_1e-4	reduced_to_empty	1.13571e-06	0	k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree	W
+seed_2001	4664	off_dual_fixing	e	point_off+point_off_le_1e-4	reduced	1.13571e-06	0	k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree	W
+seed_2001	4664	off_simple_probing	e	point_off+point_off_le_1e-4	reduced_to_empty	1.13571e-06	0	k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree	W
+seed_2001	4664	off_singleton_cols	e	point_off+point_off_le_1e-4	reduced	1.13571e-06	0	k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree	W
+seed_2001	5164	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.76901e-06	0	k3:units_1_stages_1_batches_1,k4:crossing_integer_alias	W
+seed_2001	5164	primal	e	point_off+point_off_le_1e-4	reduced	1.76901e-06	0	k3:units_1_stages_1_batches_1,k4:crossing_integer_alias	W
+seed_2001	5164	off_doubleton	e	point_off+point_off_le_1e-4	reduced_to_empty	1.76901e-06	0	k3:units_1_stages_1_batches_1,k4:crossing_integer_alias	W
+seed_2001	5164	off_parallel_rows	e	point_off+point_off_le_1e-4	reduced_to_empty	1.76901e-06	0	k3:units_1_stages_1_batches_1,k4:crossing_integer_alias	W
+seed_2001	5164	off_dual_fixing	e	point_off+point_off_le_1e-4	reduced	1.76901e-06	0	k3:units_1_stages_1_batches_1,k4:crossing_integer_alias	W
+seed_2001	5164	off_simple_probing	e	point_off+point_off_le_1e-4	reduced_to_empty	1.76901e-06	0	k3:units_1_stages_1_batches_1,k4:crossing_integer_alias	W
+seed_2001	5164	off_singleton_cols	e	point_off+point_off_le_1e-4	reduced_to_empty	1.76901e-06	0	k3:units_1_stages_1_batches_1,k4:crossing_integer_alias	W
+seed_2001	5713	off_propagation	e	verdict_hard	infeasible	-	-	k5:large_side,k6:skew_4	W
+seed_2001	6538	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.49162e-06	0	k1:singleton,k4:crossing_integer_alias	W

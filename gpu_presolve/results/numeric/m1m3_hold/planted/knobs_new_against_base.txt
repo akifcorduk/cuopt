@@ -1,0 +1,141 @@
+2 seeds (2001 to 2002), 40000 models, option sets: default, primal, off_row_rules, off_propagation, off_tightening, off_doubleton, off_parallel_rows, off_dual_fixing, off_simple_probing, off_singleton_cols
+== default
+  base: exact 17418, tol 12607, WRONG 9975, not judged 0; wrong by kind: no_reading 26, point_off 1327, point_off_gt_1e-4 354, point_off_le_1e-4 973, reduced_infeasible 2, status_wrong 5, verdict_hard 6149, verdict_soft 2466
+  new: exact 18063, tol 13970, WRONG 7967, not judged 0; wrong by kind: no_reading 30, point_off 545, point_off_gt_1e-4 54, point_off_le_1e-4 491, reduced_infeasible 2, status_wrong 3, verdict_hard 4912, verdict_soft 2475
+  right in the base and wrong in the new run: 18 (point_off+point_off_le_1e-4 17, verdict_hard 1); wrong in the base and right in the new run: 2026
+    seed 2001 model 1241: point_off+point_off_le_1e-4, status reduced, worst row 1.06383e-06, bound 0, planted k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound
+    seed 2001 model 1701: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49737e-06, bound 0, planted k1:propagation,k4:crossing_integer_alias
+    seed 2001 model 3724: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.20178e-06, bound 0, planted k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset
+    seed 2001 model 4096: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.5586e-06, bound 0, planted k4:crossing_integer_alias,k7:alias_tree
+    seed 2001 model 4497: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 2.62312e-06, bound 0, planted k5:large_side,k6:skew_3
+    seed 2001 model 4664: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.13571e-06, bound 0, planted k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree
+    seed 2001 model 5164: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.76901e-06, bound 0, planted k3:units_1_stages_1_batches_1,k4:crossing_integer_alias
+    seed 2001 model 6538: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49162e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias
+    seed 2001 model 13187: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.21045e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k8:row_bound
+    seed 2001 model 14196: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.23686e-06, bound 0, planted k3:units_256_stages_2_batches_1_decimal,k4:crossing_integer_alias,k7:alias_tree,k8:cancelling_terms
+== primal
+  base: exact 17479, tol 12198, WRONG 10323, not judged 0; wrong by kind: no_reading 33, point_off 1592, point_off_gt_1e-4 463, point_off_le_1e-4 1129, reduced_infeasible 3, status_wrong 5, verdict_hard 6225, verdict_soft 2465
+  new: exact 18165, tol 13698, WRONG 8137, not judged 0; wrong by kind: no_reading 37, point_off 703, point_off_gt_1e-4 86, point_off_le_1e-4 617, reduced_infeasible 3, status_wrong 3, verdict_hard 4917, verdict_soft 2474
+  right in the base and wrong in the new run: 20 (point_off+point_off_le_1e-4 19, verdict_hard 1); wrong in the base and right in the new run: 2206
+    seed 2001 model 1241: point_off+point_off_le_1e-4, status reduced, worst row 1.06383e-06, bound 0, planted k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound
+    seed 2001 model 1701: point_off+point_off_le_1e-4, status reduced, worst row 1.49737e-06, bound 0, planted k1:propagation,k4:crossing_integer_alias
+    seed 2001 model 3724: point_off+point_off_le_1e-4, status reduced, worst row 1.20178e-06, bound 0, planted k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset
+    seed 2001 model 4096: point_off+point_off_le_1e-4, status reduced, worst row 1.5586e-06, bound 0, planted k4:crossing_integer_alias,k7:alias_tree
+    seed 2001 model 4497: point_off+point_off_le_1e-4, status reduced, worst row 2.62312e-06, bound 0, planted k5:large_side,k6:skew_3
+    seed 2001 model 4664: point_off+point_off_le_1e-4, status reduced, worst row 1.13571e-06, bound 0, planted k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree
+    seed 2001 model 5164: point_off+point_off_le_1e-4, status reduced, worst row 1.76901e-06, bound 0, planted k3:units_1_stages_1_batches_1,k4:crossing_integer_alias
+    seed 2001 model 6538: point_off+point_off_le_1e-4, status reduced, worst row 1.49162e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias
+    seed 2001 model 13187: point_off+point_off_le_1e-4, status reduced, worst row 1.21045e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k8:row_bound
+    seed 2001 model 14196: point_off+point_off_le_1e-4, status reduced, worst row 1.23686e-06, bound 0, planted k3:units_256_stages_2_batches_1_decimal,k4:crossing_integer_alias,k7:alias_tree,k8:cancelling_terms
+== off_row_rules
+  base: exact 27846, tol 3651, WRONG 8503, not judged 0; wrong by kind: no_reading 16, point_off 1217, point_off_gt_1e-4 741, point_off_le_1e-4 476, reduced_infeasible 35, status_wrong 15, verdict_hard 5559, verdict_soft 1661
+  new: exact 30711, tol 3652, WRONG 5637, not judged 0; wrong by kind: no_reading 16, point_off 1217, point_off_gt_1e-4 741, point_off_le_1e-4 476, reduced_infeasible 49, status_wrong 1, verdict_hard 2908, verdict_soft 1446
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 2866
+== off_propagation
+  base: exact 18556, tol 11712, WRONG 9732, not judged 0; wrong by kind: no_reading 20, point_off 1396, point_off_gt_1e-4 372, point_off_le_1e-4 1024, reduced_infeasible 8, status_wrong 3, verdict_hard 5950, verdict_soft 2355
+  new: exact 19192, tol 12345, WRONG 8463, not judged 0; wrong by kind: no_reading 20, point_off 549, point_off_gt_1e-4 60, point_off_le_1e-4 489, reduced_infeasible 8, status_wrong 3, verdict_hard 5518, verdict_soft 2365
+  right in the base and wrong in the new run: 10 (point_off+point_off_le_1e-4 5, verdict_hard 5); wrong in the base and right in the new run: 1279
+    seed 2001 model 1701: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49737e-06, bound 0, planted k1:propagation,k4:crossing_integer_alias
+    seed 2001 model 3724: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.20178e-06, bound 0, planted k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset
+    seed 2001 model 4497: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 2.62312e-06, bound 0, planted k5:large_side,k6:skew_3
+    seed 2001 model 5713: verdict_hard, status infeasible, worst row -, bound -, planted k5:large_side,k6:skew_4
+    seed 2001 model 6538: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49162e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias
+    seed 2001 model 17285: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.37154e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k5:fixed_term
+    seed 2002 model 6454: verdict_hard, status infeasible, worst row -, bound -, planted k4:parallel_probing,k5:fixed_term,k6:skew_2
+    seed 2002 model 7365: verdict_hard, status infeasible, worst row -, bound -, planted k2:redundant_integer_root,k5:large_side
+    seed 2002 model 12595: verdict_hard, status infeasible, worst row -, bound -, planted k5:large_side,k8:cancelling_terms
+    seed 2002 model 14132: verdict_hard, status infeasible, worst row -, bound -, planted k3:units_1_stages_2_batches_1,k5:large_side
+== off_tightening
+  base: exact 18248, tol 11851, WRONG 9897, not judged 4; wrong by kind: no_reading 25, point_off 1267, point_off_gt_1e-4 376, point_off_le_1e-4 891, reduced_infeasible 3, status_wrong 5, verdict_hard 6139, verdict_soft 2458
+  new: exact 18939, tol 13220, WRONG 7837, not judged 4; wrong by kind: no_reading 29, point_off 435, point_off_gt_1e-4 52, point_off_le_1e-4 383, reduced_infeasible 3, status_wrong 3, verdict_hard 4900, verdict_soft 2467
+  right in the base and wrong in the new run: 15 (point_off+point_off_le_1e-4 14, verdict_hard 1); wrong in the base and right in the new run: 2075
+    seed 2001 model 1241: point_off+point_off_le_1e-4, status reduced, worst row 1.06383e-06, bound 0, planted k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound
+    seed 2001 model 1701: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49737e-06, bound 0, planted k1:propagation,k4:crossing_integer_alias
+    seed 2001 model 3724: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.20178e-06, bound 0, planted k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset
+    seed 2001 model 4096: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.5586e-06, bound 0, planted k4:crossing_integer_alias,k7:alias_tree
+    seed 2001 model 4497: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 2.62312e-06, bound 0, planted k5:large_side,k6:skew_3
+    seed 2001 model 4664: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.13571e-06, bound 0, planted k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree
+    seed 2001 model 13187: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.21045e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k8:row_bound
+    seed 2001 model 14196: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.23686e-06, bound 0, planted k3:units_256_stages_2_batches_1_decimal,k4:crossing_integer_alias,k7:alias_tree,k8:cancelling_terms
+    seed 2001 model 15498: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.14894e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k5:large_side
+    seed 2001 model 16260: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.15005e-06, bound 0, planted k4:crossing_integer_alias
+== off_doubleton
+  base: exact 18841, tol 11436, WRONG 9723, not judged 0; wrong by kind: no_reading 15, point_off 1414, point_off_gt_1e-4 455, point_off_le_1e-4 959, verdict_hard 5844, verdict_soft 2450
+  new: exact 19605, tol 12797, WRONG 7598, not judged 0; wrong by kind: no_reading 18, point_off 485, point_off_gt_1e-4 31, point_off_le_1e-4 454, verdict_hard 4637, verdict_soft 2458
+  right in the base and wrong in the new run: 19 (point_off+point_off_le_1e-4 18, verdict_hard 1); wrong in the base and right in the new run: 2144
+    seed 2001 model 1241: point_off+point_off_le_1e-4, status reduced, worst row 1.06383e-06, bound 0, planted k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound
+    seed 2001 model 1701: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49737e-06, bound 0, planted k1:propagation,k4:crossing_integer_alias
+    seed 2001 model 3724: point_off+point_off_le_1e-4, status reduced, worst row 1.20178e-06, bound 0, planted k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset
+    seed 2001 model 4096: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.5586e-06, bound 0, planted k4:crossing_integer_alias,k7:alias_tree
+    seed 2001 model 4497: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 2.62312e-06, bound 0, planted k5:large_side,k6:skew_3
+    seed 2001 model 4664: point_off+point_off_le_1e-4, status reduced, worst row 1.13571e-06, bound 0, planted k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree
+    seed 2001 model 5164: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.76901e-06, bound 0, planted k3:units_1_stages_1_batches_1,k4:crossing_integer_alias
+    seed 2001 model 6538: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49162e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias
+    seed 2001 model 7719: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.05788e-06, bound 0, planted k4:crossing_integer_alias,k5:fixed_term
+    seed 2001 model 13187: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.21045e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k8:row_bound
+== off_parallel_rows
+  base: exact 17649, tol 12528, WRONG 9823, not judged 0; wrong by kind: no_reading 28, point_off 1185, point_off_gt_1e-4 344, point_off_le_1e-4 841, status_wrong 4, verdict_hard 6141, verdict_soft 2465
+  new: exact 18303, tol 13823, WRONG 7874, not judged 0; wrong by kind: no_reading 31, point_off 449, point_off_gt_1e-4 53, point_off_le_1e-4 396, status_wrong 3, verdict_hard 4917, verdict_soft 2474
+  right in the base and wrong in the new run: 17 (point_off+point_off_le_1e-4 17); wrong in the base and right in the new run: 1966
+    seed 2001 model 1241: point_off+point_off_le_1e-4, status reduced, worst row 1.06383e-06, bound 0, planted k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound
+    seed 2001 model 1701: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49737e-06, bound 0, planted k1:propagation,k4:crossing_integer_alias
+    seed 2001 model 3724: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.20178e-06, bound 0, planted k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset
+    seed 2001 model 4096: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.5586e-06, bound 0, planted k4:crossing_integer_alias,k7:alias_tree
+    seed 2001 model 4497: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 2.62312e-06, bound 0, planted k5:large_side,k6:skew_3
+    seed 2001 model 4664: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.13571e-06, bound 0, planted k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree
+    seed 2001 model 5164: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.76901e-06, bound 0, planted k3:units_1_stages_1_batches_1,k4:crossing_integer_alias
+    seed 2001 model 6538: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49162e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias
+    seed 2001 model 13187: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.21045e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k8:row_bound
+    seed 2001 model 14196: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.23686e-06, bound 0, planted k3:units_256_stages_2_batches_1_decimal,k4:crossing_integer_alias,k7:alias_tree,k8:cancelling_terms
+== off_dual_fixing
+  base: exact 17445, tol 12189, WRONG 10366, not judged 0; wrong by kind: no_reading 32, point_off 1639, point_off_gt_1e-4 467, point_off_le_1e-4 1172, reduced_infeasible 2, status_wrong 5, verdict_hard 6224, verdict_soft 2464
+  new: exact 18132, tol 13727, WRONG 8141, not judged 0; wrong by kind: no_reading 36, point_off 710, point_off_gt_1e-4 86, point_off_le_1e-4 624, reduced_infeasible 2, status_wrong 3, verdict_hard 4917, verdict_soft 2473
+  right in the base and wrong in the new run: 20 (point_off+point_off_le_1e-4 19, verdict_hard 1); wrong in the base and right in the new run: 2245
+    seed 2001 model 1241: point_off+point_off_le_1e-4, status reduced, worst row 1.06383e-06, bound 0, planted k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound
+    seed 2001 model 1701: point_off+point_off_le_1e-4, status reduced, worst row 1.49737e-06, bound 0, planted k1:propagation,k4:crossing_integer_alias
+    seed 2001 model 3724: point_off+point_off_le_1e-4, status reduced, worst row 1.20178e-06, bound 0, planted k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset
+    seed 2001 model 4096: point_off+point_off_le_1e-4, status reduced, worst row 1.5586e-06, bound 0, planted k4:crossing_integer_alias,k7:alias_tree
+    seed 2001 model 4497: point_off+point_off_le_1e-4, status reduced, worst row 2.62312e-06, bound 0, planted k5:large_side,k6:skew_3
+    seed 2001 model 4664: point_off+point_off_le_1e-4, status reduced, worst row 1.13571e-06, bound 0, planted k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree
+    seed 2001 model 5164: point_off+point_off_le_1e-4, status reduced, worst row 1.76901e-06, bound 0, planted k3:units_1_stages_1_batches_1,k4:crossing_integer_alias
+    seed 2001 model 6538: point_off+point_off_le_1e-4, status reduced, worst row 1.49162e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias
+    seed 2001 model 13187: point_off+point_off_le_1e-4, status reduced, worst row 1.21045e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k8:row_bound
+    seed 2001 model 14196: point_off+point_off_le_1e-4, status reduced, worst row 1.23686e-06, bound 0, planted k3:units_256_stages_2_batches_1_decimal,k4:crossing_integer_alias,k7:alias_tree,k8:cancelling_terms
+== off_simple_probing
+  base: exact 17509, tol 12588, WRONG 9903, not judged 0; wrong by kind: no_reading 26, point_off 1285, point_off_gt_1e-4 353, point_off_le_1e-4 932, reduced_infeasible 2, status_wrong 5, verdict_hard 6119, verdict_soft 2466
+  new: exact 18165, tol 13945, WRONG 7890, not judged 0; wrong by kind: no_reading 30, point_off 499, point_off_gt_1e-4 54, point_off_le_1e-4 445, reduced_infeasible 2, status_wrong 3, verdict_hard 4881, verdict_soft 2475
+  right in the base and wrong in the new run: 18 (point_off+point_off_le_1e-4 17, verdict_hard 1); wrong in the base and right in the new run: 2031
+    seed 2001 model 1241: point_off+point_off_le_1e-4, status reduced, worst row 1.06383e-06, bound 0, planted k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound
+    seed 2001 model 1701: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49737e-06, bound 0, planted k1:propagation,k4:crossing_integer_alias
+    seed 2001 model 3724: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.20178e-06, bound 0, planted k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset
+    seed 2001 model 4096: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.5586e-06, bound 0, planted k4:crossing_integer_alias,k7:alias_tree
+    seed 2001 model 4497: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 2.62312e-06, bound 0, planted k5:large_side,k6:skew_3
+    seed 2001 model 4664: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.13571e-06, bound 0, planted k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree
+    seed 2001 model 5164: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.76901e-06, bound 0, planted k3:units_1_stages_1_batches_1,k4:crossing_integer_alias
+    seed 2001 model 6538: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49162e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias
+    seed 2001 model 13187: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.21045e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k8:row_bound
+    seed 2001 model 14196: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.23686e-06, bound 0, planted k3:units_256_stages_2_batches_1_decimal,k4:crossing_integer_alias,k7:alias_tree,k8:cancelling_terms
+== off_singleton_cols
+  base: exact 17750, tol 12292, WRONG 9958, not judged 0; wrong by kind: no_reading 46, point_off 1277, point_off_gt_1e-4 349, point_off_le_1e-4 928, reduced_infeasible 12, status_wrong 5, verdict_hard 6152, verdict_soft 2466
+  new: exact 18403, tol 13601, WRONG 7996, not judged 0; wrong by kind: no_reading 51, point_off 541, point_off_gt_1e-4 54, point_off_le_1e-4 487, reduced_infeasible 12, status_wrong 3, verdict_hard 4914, verdict_soft 2475
+  right in the base and wrong in the new run: 18 (point_off+point_off_le_1e-4 17, verdict_hard 1); wrong in the base and right in the new run: 1980
+    seed 2001 model 1241: point_off+point_off_le_1e-4, status reduced, worst row 1.06383e-06, bound 0, planted k1:singleton,k2:singleton_chain,k4:crossing_integer_alias,k7:small_row_bound
+    seed 2001 model 1701: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49737e-06, bound 0, planted k1:propagation,k4:crossing_integer_alias
+    seed 2001 model 3724: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.20178e-06, bound 0, planted k2:redundant_integer_root,k3:units_7_stages_2_batches_2,k4:crossing_integer_alias,k5:alias_offset
+    seed 2001 model 4096: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.5586e-06, bound 0, planted k4:crossing_integer_alias,k7:alias_tree
+    seed 2001 model 4497: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 2.62312e-06, bound 0, planted k5:large_side,k6:skew_3
+    seed 2001 model 4664: point_off+point_off_le_1e-4, status reduced, worst row 1.13571e-06, bound 0, planted k1:singleton,k3:units_256_stages_2_batches_1,k4:crossing_integer_alias,k5:large_side,k7:alias_tree
+    seed 2001 model 5164: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.76901e-06, bound 0, planted k3:units_1_stages_1_batches_1,k4:crossing_integer_alias
+    seed 2001 model 6538: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.49162e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias
+    seed 2001 model 13187: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.21045e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k8:row_bound
+    seed 2001 model 14196: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.23686e-06, bound 0, planted k3:units_256_stages_2_batches_1_decimal,k4:crossing_integer_alias,k7:alias_tree,k8:cancelling_terms
+== counters of the numerical repair in the new run: sum (results with one)
+  band_refused 0 (0), crossings_explicit 6751 (5778), crossings_propagation 10628 (9929), crossings_row 61509 (57011), rest_sums 35234 (32431), row_unit_bounds 14072 (13989), rows_kept 356 (347)
+  knob k1, planted in 10042 models: results with a counter: crossings_explicit 1518, crossings_propagation 2894, crossings_row 19815, rest_sums 7777, row_unit_bounds 7472, rows_kept 85
+  knob k2, planted in 10104 models: results with a counter: crossings_explicit 1588, crossings_propagation 2648, crossings_row 14675, rest_sums 8408, row_unit_bounds 3769, rows_kept 101
+  knob k3, planted in 9976 models: results with a counter: crossings_explicit 1471, crossings_propagation 3428, crossings_row 14217, rest_sums 8021, row_unit_bounds 3726, rows_kept 84
+  knob k4, planted in 9969 models: results with a counter: crossings_explicit 1069, crossings_propagation 2427, crossings_row 13149, rest_sums 7675, row_unit_bounds 3373, rows_kept 75
+  knob k5, planted in 9978 models: results with a counter: crossings_explicit 1341, crossings_propagation 2634, crossings_row 14287, rest_sums 7999, row_unit_bounds 3859, rows_kept 99
+  knob k6, planted in 10094 models: results with a counter: crossings_explicit 1536, crossings_propagation 2728, crossings_row 15561, rest_sums 8067, row_unit_bounds 3575, rows_kept 87
+  knob k7, planted in 10109 models: results with a counter: crossings_explicit 1773, crossings_propagation 1509, crossings_row 15922, rest_sums 4400, row_unit_bounds 3523, rows_kept 100
+  knob k8, planted in 10191 models: results with a counter: crossings_explicit 1428, crossings_propagation 2477, crossings_row 14203, rest_sums 32431, row_unit_bounds 3660, rows_kept 113

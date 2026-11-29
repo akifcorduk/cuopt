@@ -1,0 +1,51 @@
+numeric_A5_skew_huge_equations_4300500178824 (model tests/A5_skew_huge_equations_4300500178824, option set: flags)
+  the defaults of the tree (band: tolerance share)               passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995; over 1 postsolved points row 5.55e-17, bound 0
+  band of rounding                                               passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995; over 1 postsolved points row 3.64e-12, bound 0
+  band of rounding, singleton_rounding column                    passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995; over 1 postsolved points row 3.64e-12, bound 0
+  band of rounding, column_crossing column_tolerance             FAILS: status infeasible; status infeasible
+      status infeasible
+  band of rounding, rest_error with_own_term                     passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995; over 1 postsolved points row 3.64e-12, bound 0
+  band of rounding, the three of M1 set back (M3 alone)          FAILS: status infeasible; status infeasible
+      status infeasible
+  tolerance share, the three of M1 set back (today's position)   passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995; over 1 postsolved points row 5.55e-17, bound 0
+  the base engine                                                passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995; over 1 postsolved points row 5.55e-17, bound 0
+numeric_A5_skew_open_ends_4300500047988 (model tests/A5_skew_open_ends_4300500047988, option set: variant 4300500047988)
+  the defaults of the tree (band: tolerance share)               passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved points row 5.55e-17, bound 0
+  band of rounding                                               passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved points row 5.55e-17, bound 0
+  band of rounding, singleton_rounding column                    passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved points row 5.55e-17, bound 0
+  band of rounding, column_crossing column_tolerance             FAILS: status infeasible; status infeasible
+      status infeasible
+  band of rounding, rest_error with_own_term                     passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved points row 5.55e-17, bound 0
+  band of rounding, the three of M1 set back (M3 alone)          FAILS: status infeasible; status infeasible
+      status infeasible
+  tolerance share, the three of M1 set back (today's position)   passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved points row 5.55e-17, bound 0
+  the base engine                                                passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved points row 5.55e-17, bound 0
+numeric_B2_after_zero_cost_singleton (model tests/B2_after_zero_cost_singleton, option set: off doubleton)
+  the defaults of the tree (band: tolerance share)               passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -7; over 1 postsolved points row 0, bound 1.9e-07
+  band of rounding                                               passes
+      status reduced, reduced model 1 rows 2 cols: optimal -7; over 5 postsolved points row 0, bound 0
+  band of rounding, singleton_rounding column                    FAILS: a postsolved point is off: row 1.2e-06, bound 0, integer 0
+      status reduced, reduced model 1 rows 2 cols: optimal -7; over 5 postsolved points row 1.2e-06, bound 0
+  band of rounding, column_crossing column_tolerance             passes
+      status reduced, reduced model 1 rows 2 cols: optimal -7; over 5 postsolved points row 0, bound 0
+  band of rounding, rest_error with_own_term                     passes
+      status reduced, reduced model 1 rows 2 cols: optimal -7; over 5 postsolved points row 0, bound 0
+  band of rounding, the three of M1 set back (M3 alone)          FAILS: a postsolved point is off: row 1.2e-06, bound 0, integer 0
+      status reduced, reduced model 1 rows 2 cols: optimal -7; over 5 postsolved points row 1.2e-06, bound 0
+  tolerance share, the three of M1 set back (today's position)   passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -7; over 1 postsolved points row 0, bound 1.9e-07
+  the base engine                                                passes
+      status reduced_to_empty, reduced model 0 rows 0 cols: optimal -7; over 1 postsolved points row 0, bound 1.9e-07

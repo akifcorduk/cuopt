@@ -1,0 +1,48 @@
+The hold as a default only, on random models: gprs_fuzz of the tree with
+--pin implied_band_rounding against gprs_fuzz of the merged engine (release build of an
+export of 15ae1c320) as it is, on the seeds of gate G4 (fuzz_hold.sh, the sides merged and
+pin; fuzz_pin_compare.py). 3,000,015 models per flag set in three part files.
+gprs_fuzz writes two marks of a pinned value that the other run cannot have: the words
+" switches implied_band_rounding" in a line of a failure and the line "switches models"
+of the totals of a part. With them taken out the files are compared byte for byte.
+
+== skew_singletons: 3 part files of the merged engine
+  part.0.txt: merged 43523 bytes, 610 lines, sha256 3a544519d9405c8c; pin as written 53103 bytes (differs); pin without its marks (286 marks in failure lines, 1 totals line) 43523 bytes, sha256 3a544519d9405c8c: EQUAL byte for byte
+      275 failure lines (LIST); models 1000005 mutated 0 reduced 510673 failures 275 reduced-outside-c
+  part.1.txt: merged 44380 bytes, 619 lines, sha256 0bf4c6e0362f0fe9; pin as written 54146 bytes (differs); pin without its marks (292 marks in failure lines, 1 totals line) 44380 bytes, sha256 0bf4c6e0362f0fe9: EQUAL byte for byte
+      281 failure lines (LIST); models 1000005 mutated 0 reduced 508823 failures 281 reduced-outside-c
+  part.2.txt: merged 40376 bytes, 574 lines, sha256 bd250df8ecc6c2be; pin as written 49305 bytes (differs); pin without its marks (265 marks in failure lines, 1 totals line) 40376 bytes, sha256 bd250df8ecc6c2be: EQUAL byte for byte
+      254 failure lines (LIST); models 1000005 mutated 0 reduced 509346 failures 254 reduced-outside-c
+  skew_singletons: 3 of 3 parts equal byte for byte; 810 failure lines (LIST) of the merged engine; marks taken out of the pin's files: 843 in failure lines, 3 totals lines
+== skew_columns: 3 part files of the merged engine
+  part.0.txt: merged 17402 bytes, 283 lines, sha256 5d5b48b26e120555; pin as written 20722 bytes (differs); pin without its marks (84 marks in failure lines, 1 totals line) 17402 bytes, sha256 5d5b48b26e120555: EQUAL byte for byte
+      73 failure lines (LIST); models 1000005 mutated 0 reduced 541241 failures 73 reduced-outside-cl
+  part.1.txt: merged 19978 bytes, 310 lines, sha256 c5fb9611fab18ec5; pin as written 23763 bytes (differs); pin without its marks (99 marks in failure lines, 1 totals line) 19978 bytes, sha256 c5fb9611fab18ec5: EQUAL byte for byte
+      88 failure lines (LIST); models 1000005 mutated 0 reduced 541958 failures 88 reduced-outside-cl
+  part.2.txt: merged 18375 bytes, 293 lines, sha256 ed113fe9ca083e99; pin as written 21757 bytes (differs); pin without its marks (86 marks in failure lines, 1 totals line) 18375 bytes, sha256 ed113fe9ca083e99: EQUAL byte for byte
+      75 failure lines (LIST); models 1000005 mutated 0 reduced 540613 failures 75 reduced-outside-cl
+  skew_columns: 3 of 3 parts equal byte for byte; 236 failure lines (LIST) of the merged engine; marks taken out of the pin's files: 269 in failure lines, 3 totals lines
+parts that differ or are missing: 0
+exit code of fuzz_pin_compare.py: 0
+
+== the two sides per flag set (fuzz_sums.py)
+merged skew_singletons: models 3000015, oracle failures 810, structure failures 0, second presolves 619925, changed 0
+merged skew_columns: models 3000015, oracle failures 236, structure failures 0, second presolves 639055, changed 0
+merged, 2 flag sets: models 6000030, oracle failures 1046, structure failures 0, second presolves 1258980, changed 0
+pin skew_singletons: models 3000015, oracle failures 810, structure failures 0, second presolves 619925, changed 0
+pin skew_columns: models 3000015, oracle failures 236, structure failures 0, second presolves 639055, changed 0
+pin, 2 flag sets: models 6000030, oracle failures 1046, structure failures 0, second presolves 1258980, changed 0
+
+== the totals of the two sides (tools/run_campaign.sh)
+merged_skew_singletons: models 3000015 reduced 1528842 oracle failures 810
+    guards of the numerical repair: band_refused 1311 in results 1190
+    numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 4428 5460 crossings_row 81037 81042 crossings_propagation 672 688 crossings_explicit 31 31 rest_sums 48101 85451
+pin_skew_singletons: models 3000015 reduced 1528842 oracle failures 810
+    guards of the numerical repair: band_refused 1311 in results 1190
+    numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 4428 5460 crossings_row 81037 81042 crossings_propagation 672 688 crossings_explicit 31 31 rest_sums 48101 85451
+merged_skew_columns: models 3000015 reduced 1623812 oracle failures 236
+    guards of the numerical repair: band_refused 1666 in results 1259
+    numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 9532 10749 crossings_row 57437 57438 crossings_propagation 275 275 crossings_explicit 123 123 rest_sums 84643 146393
+pin_skew_columns: models 3000015 reduced 1623812 oracle failures 236
+    guards of the numerical repair: band_refused 1666 in results 1259
+    numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 9532 10749 crossings_row 57437 57438 crossings_propagation 275 275 crossings_explicit 123 123 rest_sums 84643 146393

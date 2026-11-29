@@ -1,0 +1,16 @@
+seed	models	exact	tol	WRONG	not_judged	not_well_formed	handed_probe_ok	handed_probe_off_gt_2e-6	handed_probe_off_gt_1e-4	deferred_infeasible_reading_rows	deferred_infeasible_reading_all	deferred_infeasible_reading_none	point_off	point_off_le_1e-4	point_off_gt_1e-4	verdict_hard	verdict_soft	status_wrong	reduced_infeasible	reduced_unbounded	no_reading	other
+11	10000	6309	2802	889	0	0	15	0	0	0	0	2	6	3	3	453	428	1	0	0	1	0
+12	10000	6298	2774	928	0	0	14	0	0	0	0	1	5	4	1	468	447	1	0	0	7	0
+21	20000	12612	5586	1801	1	0	34	0	1	1	0	5	11	6	5	900	882	1	0	0	7	0
+22	20000	12485	5741	1774	0	0	23	0	2	1	1	4	10	5	5	905	853	0	0	0	6	0
+23	20000	12568	5669	1763	0	0	31	0	0	4	1	2	13	7	6	916	823	0	1	0	10	0
+24	20000	12612	5645	1743	0	0	35	0	1	1	1	3	10	3	7	873	849	2	0	0	9	0
+all	100000	62884	28217	8898	1	0	152	0	4	7	3	17	55	28	27	4515	4282	5	1	0	40	0
+counters of the numerical repair, sum (results with one): row_unit_bounds 2121 (2117), rows_kept 85 (85), crossings_row 13802 (13075), crossings_propagation 2713 (2537), crossings_explicit 268 (147), rest_sums 0 (0), band_refused 0 (0)
+guard row_unit_bounds: fired 2121 times in 2117 results; per set: default 2121
+guard rows_kept: fired 85 times in 85 results; per set: default 85
+guard crossings_row: fired 13802 times in 13075 results; per set: default 13802
+guard crossings_propagation: fired 2713 times in 2537 results; per set: default 2713
+guard crossings_explicit: fired 268 times in 147 results; per set: default 268
+guard rest_sums: fired 0 times in 0 results; per set: default 0
+guard band_refused: fired 0 times in 0 results; per set: default 0

@@ -1,0 +1,255 @@
+The exact judge (tools/numeric/judge.py catalogue) on the tree with the default of
+implied_band held at the tolerance share, release build. In brackets the flags of a run.
+
+== the catalogue: 83 models, 873 results
+hold []: 83 models, 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12
+today [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term]: 83 models, 873 results: exact 517, tol 206, WRONG 150 | at the defaults: exact 44, tol 23, WRONG 16
+pin [--implied-band rounding]: 83 models, 873 results: exact 629, tol 136, WRONG 108 | at the defaults: exact 58, tol 14, WRONG 11
+m3_alone [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term --implied-band rounding]: 83 models, 873 results: exact 518, tol 214, WRONG 141 | at the defaults: exact 44, tol 24, WRONG 15
+
+== the models of the critics: 46 models, 462 results
+critics_hold []: 46 models, 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21
+critics_today [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term]: 46 models, 462 results: exact 94, tol 149, WRONG 219 | at the defaults: exact 6, tol 16, WRONG 24
+critics_pin [--implied-band rounding]: 46 models, 462 results: exact 144, tol 173, WRONG 145 | at the defaults: exact 11, tol 19, WRONG 16
+critics_m3_alone [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term --implied-band rounding]: 46 models, 462 results: exact 132, tol 155, WRONG 175 | at the defaults: exact 10, tol 17, WRONG 19
+
+== against the stored tables (results that differ in a compared field; the files byte for byte)
+-- catalogue, the tree as it is against the table of M1 alone (m1/catalogue/m1.tsv)
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+   cmp: the two files are equal byte for byte
+-- critics, the tree as it is against the table of M1 alone (m1/catalogue/critics_m1.tsv)
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+   cmp: the two files are equal byte for byte
+-- catalogue, today's position against S0 (s0/catalogue/tip.tsv)
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+   cmp: the two files are equal byte for byte
+-- critics, today's position against S0 (s0/catalogue/critics_tip.tsv)
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+   cmp: the two files are equal byte for byte
+-- catalogue, --implied-band rounding against the merged engine (m1m3/catalogue/m1m3.tsv)
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+   cmp: the two files are equal byte for byte
+-- critics, --implied-band rounding against the merged engine (m1m3/catalogue/critics_m1m3.tsv)
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+   cmp: the two files are equal byte for byte
+-- catalogue, M3 alone against the table of M3 (m3/catalogue/tip.tsv)
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+   cmp: the two files are equal byte for byte
+-- critics, M3 alone against the table of M3 (m3/catalogue/critics_tip.tsv)
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+   cmp: the two files are equal byte for byte
+-- catalogue, the tree as it is against S0: every line in diff_s0_hold.txt
+873 results in both tables, 138 differ, 115 of them in the verdict; 0 results in one table only
+   cmp: the two files differ
+-- critics, the tree as it is against S0: every line in critics_diff_s0_hold.txt
+462 results in both tables, 39 differ, 30 of them in the verdict; 0 results in one table only
+   cmp: the two files differ
+-- catalogue, the tree as it is against the merged engine: every line in diff_m1m3_hold.txt
+873 results in both tables, 9 differ, 9 of them in the verdict; 0 results in one table only
+   cmp: the two files differ
+-- critics, the tree as it is against the merged engine: every line in critics_diff_m1m3_hold.txt
+462 results in both tables, 59 differ, 52 of them in the verdict; 0 results in one table only
+   cmp: the two files differ
+-- pin.txt of --implied-band rounding and m1m3/catalogue/m1m3.txt: equal byte for byte
+-- critics_pin.txt of --implied-band rounding and m1m3/catalogue/critics_m1m3.txt: equal byte for byte
+
+== the verdicts against S0 (a: s0/catalogue, the base; b: the tree as it is)
+-- catalogue
+a: 873 results: exact 517, tol 206, WRONG 150 | at the defaults: exact 44, tol 23, WRONG 16
+b: 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12
+verdicts that change from a to b: 115; WRONG -> exact 35; exact -> WRONG 2; tol -> exact 78
+exact or tol in a and WRONG in b: 2
+  A6 lost_head | off_row_rules
+    a: exact reduced, reduced 3 rows 4 cols (optimal -10), row 4.44089e-16, bound 0
+    b: WRONG reduced, reduced 1 rows 0 cols (infeasible), row 0, bound 0
+  A6 lost_head_b | off_row_rules
+    a: exact reduced, reduced 3 rows 4 cols (optimal -10), row 4.44089e-16, bound 0
+    b: WRONG reduced, reduced 1 rows 0 cols (infeasible), row 0, bound 0
+-- critics
+a: 462 results: exact 94, tol 149, WRONG 219 | at the defaults: exact 6, tol 16, WRONG 24
+b: 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21
+verdicts that change from a to b: 30; WRONG -> exact 12; WRONG -> tol 18
+exact or tol in a and WRONG in b: 0
+
+== the verdicts against the table of M1 alone (a: m1/catalogue; b: the tree as it is)
+-- catalogue
+a: 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12
+b: 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12
+verdicts that change from a to b: 0
+exact or tol in a and WRONG in b: 0
+-- critics
+a: 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21
+b: 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21
+verdicts that change from a to b: 0
+exact or tol in a and WRONG in b: 0
+
+== the verdicts against the merged engine (a: m1m3/catalogue, the band at rounding; b: the tree as it is)
+-- catalogue
+a: 873 results: exact 629, tol 136, WRONG 108 | at the defaults: exact 58, tol 14, WRONG 11
+b: 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12
+verdicts that change from a to b: 9; exact -> WRONG 1; tol -> WRONG 8
+exact or tol in a and WRONG in b: 9
+  B4 band_chain | default
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 0, bound 0.00015
+  B4 band_chain | primal
+    a: exact reduced, reduced 1 rows 4 cols (optimal -1), row 0, bound 0
+    b: WRONG reduced, reduced 0 rows 3 cols (optimal -2), row 0, bound 0.00015
+  B4 band_chain | off_row_rules
+    a: tol reduced, reduced 1 rows 2 cols (optimal -2), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 0, bound 0.00015
+  B4 band_chain | off_propagation
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 0, bound 0.00015
+  B4 band_chain | off_tightening
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 0, bound 0.00015
+  B4 band_chain | off_doubleton
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 0, bound 0.00015
+  B4 band_chain | off_parallel_rows
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 0, bound 0.00015
+  B4 band_chain | off_dual_fixing
+    a: tol reduced, reduced 0 rows 3 cols (optimal -2), row 1.5e-07, bound 0
+    b: WRONG reduced, reduced 0 rows 3 cols (optimal -2), row 0, bound 0.00015
+  B4 band_chain | off_simple_probing
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -2), row 0, bound 0.00015
+-- critics
+a: 462 results: exact 144, tol 173, WRONG 145 | at the defaults: exact 11, tol 19, WRONG 16
+b: 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21
+verdicts that change from a to b: 52; exact -> WRONG 30; exact -> tol 8; tol -> WRONG 14
+exact or tol in a and WRONG in b: 44
+  BCH6_band_chain_of_six | default
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 1.9e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 0, bound 1.14e-06
+  BCH6_band_chain_of_six | primal
+    a: exact reduced, reduced 6 rows 13 cols (optimal -3.9999988599999998), row 4.44089e-16, bound 0
+    b: WRONG reduced, reduced 0 rows 7 cols (optimal -4), row 0, bound 1.14e-06
+  BCH6_band_chain_of_six | off_row_rules
+    a: exact reduced, reduced 6 rows 12 cols (optimal -3.9999988599999998), row 8.88178e-16, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 0, bound 1.14e-06
+  BCH6_band_chain_of_six | off_propagation
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 1.9e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 0, bound 1.14e-06
+  BCH6_band_chain_of_six | off_tightening
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 1.9e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 0, bound 1.14e-06
+  BCH6_band_chain_of_six | off_doubleton
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 1.9e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 0, bound 1.14e-06
+  BCH6_band_chain_of_six | off_parallel_rows
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 1.9e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 0, bound 1.14e-06
+  BCH6_band_chain_of_six | off_dual_fixing
+    a: tol reduced, reduced 0 rows 7 cols (optimal -4), row 1.9e-07, bound 0
+    b: WRONG reduced, reduced 0 rows 7 cols (optimal -4), row 0, bound 1.14e-06
+  BCH6_band_chain_of_six | off_simple_probing
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 1.9e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -4), row 0, bound 1.14e-06
+  XU_band_bound | default
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal 2), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound | primal
+    a: exact reduced, reduced 1 rows 3 cols (optimal 2), row 0, bound 0
+    b: WRONG reduced, reduced 0 rows 2 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound | off_propagation
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal 2), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound | off_tightening
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal 2), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound | off_doubleton
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal 2), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound | off_parallel_rows
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal 2), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound | off_dual_fixing
+    a: exact reduced, reduced 0 rows 1 cols (optimal 2), row 0, bound 0
+    b: WRONG reduced, reduced 0 rows 2 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound | off_simple_probing
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal 2), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound_b | default
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound_b | primal
+    a: exact reduced, reduced 1 rows 3 cols (optimal 2), row 0, bound 0
+    b: WRONG reduced, reduced 0 rows 2 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound_b | off_propagation
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound_b | off_tightening
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound_b | off_doubleton
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound_b | off_parallel_rows
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound_b | off_dual_fixing
+    a: tol reduced, reduced 0 rows 2 cols (optimal 1.99999985), row 1.5e-07, bound 0
+    b: WRONG reduced, reduced 0 rows 2 cols (optimal 1.99999985), row 0.0015, bound 0
+  XU_band_bound_b | off_simple_probing
+    a: tol reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 1.5e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 1.99999985), row 0.0015, bound 0
+  XL1_band_after_singleton | default
+    a: exact reduced, reduced 1 rows 3 cols (optimal -0.5), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -1), row 0.0015, bound 1.5e-07
+  XL1_band_after_singleton | primal
+    a: exact reduced, reduced 1 rows 3 cols (optimal -0.5), row 0, bound 0
+    b: WRONG reduced, reduced 0 rows 2 cols (optimal -1), row 0.0015, bound 1.5e-07
+  XL1_band_after_singleton | off_propagation
+    a: exact reduced, reduced 1 rows 3 cols (optimal -0.5), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -1), row 0.0015, bound 1.5e-07
+  XL1_band_after_singleton | off_tightening
+    a: exact reduced, reduced 1 rows 3 cols (optimal -0.5), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -1), row 0.0015, bound 1.5e-07
+  XL1_band_after_singleton | off_doubleton
+    a: exact reduced, reduced 1 rows 3 cols (optimal -0.5), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -1), row 0.0015, bound 1.5e-07
+  XL1_band_after_singleton | off_parallel_rows
+    a: exact reduced, reduced 1 rows 3 cols (optimal -0.5), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -1), row 0.0015, bound 1.5e-07
+  XL1_band_after_singleton | off_dual_fixing
+    a: exact reduced, reduced 1 rows 3 cols (optimal -0.5), row 0, bound 0
+    b: WRONG reduced, reduced 0 rows 2 cols (optimal -1), row 0.0015, bound 1.5e-07
+  XL1_band_after_singleton | off_simple_probing
+    a: exact reduced, reduced 1 rows 3 cols (optimal -0.5), row 0, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -1), row 0.0015, bound 1.5e-07
+  XL2_band_after_redundant | primal
+    a: exact reduced, reduced 1 rows 4 cols (optimal -0.5), row 0, bound 0
+    b: WRONG reduced, reduced 0 rows 3 cols (optimal -1), row 0.0015, bound 1.5e-07
+  XL2_band_after_redundant | off_dual_fixing
+    a: exact reduced, reduced 1 rows 4 cols (optimal -0.5), row 0, bound 0
+    b: WRONG reduced, reduced 0 rows 3 cols (optimal -1), row 0.0015, bound 1.5e-07
+  UB1_band_times_alias_scale | default
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 6e-10, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 1.8342e-23, bound 0.006
+  UB1_band_times_alias_scale | primal
+    a: exact reduced, reduced 0 rows 3 cols (optimal -9.9999999999999995e-08), row 9.94e-08, bound 0
+    b: WRONG reduced, reduced 0 rows 2 cols (optimal -9.9999999999999995e-08), row 8.72855e-21, bound 0.006
+  UB1_band_times_alias_scale | off_row_rules
+    a: exact reduced, reduced 1 rows 2 cols (optimal -9.939999999999999e-08), row 8.72855e-21, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 1.8342e-23, bound 0.006
+  UB1_band_times_alias_scale | off_propagation
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 6e-10, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 1.8342e-23, bound 0.006
+  UB1_band_times_alias_scale | off_tightening
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 6e-10, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 1.8342e-23, bound 0.006
+  UB1_band_times_alias_scale | off_parallel_rows
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 6e-10, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 1.8342e-23, bound 0.006
+  UB1_band_times_alias_scale | off_dual_fixing
+    a: exact reduced, reduced 0 rows 2 cols (optimal -9.9999999999999995e-08), row 6e-10, bound 0
+    b: WRONG reduced, reduced 0 rows 2 cols (optimal -9.9999999999999995e-08), row 8.72855e-21, bound 0.006
+  UB1_band_times_alias_scale | off_simple_probing
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 6e-10, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal -9.9999999999999995e-08), row 1.8342e-23, bound 0.006
+  S1r_redundant_gain_then_int_root | off_doubleton
+    a: exact reduced_to_empty, reduced 0 rows 0 cols (optimal 0), row 4e-07, bound 0
+    b: WRONG reduced_to_empty, reduced 0 rows 0 cols (optimal 0), row 0.0019988, bound 2e-07

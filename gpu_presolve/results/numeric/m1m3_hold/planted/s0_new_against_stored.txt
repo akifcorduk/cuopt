@@ -1,0 +1,3 @@
+6 seeds, 100000 models, 100000 results; changed: W->e 1409, W->t 3267, e->W 1
+right in a and wrong in b: 1
+  seed_23 model 14097 set 0: e

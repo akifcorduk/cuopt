@@ -54,6 +54,7 @@ def main():
     here = read_run(sys.argv[1])
     stored = read_stored(sys.argv[2])
     missed = []
+    with_line = same = 0
     for name, (head, tests) in here.items():
         print("%s | %s" % (head, "caught" if tests else "NOT CAUGHT"))
         if not tests:
@@ -63,6 +64,8 @@ def main():
         if name in stored:
             before = stored[name][1]
             more, fewer = sorted(tests - before), sorted(before - tests)
+            with_line += 1
+            same += not more and not fewer
             print(
                 "  on the merged tree: %s; fails only here: %s; only on the "
                 "merged tree: %s"
@@ -81,6 +84,10 @@ def main():
             len(here) - len(missed),
             "; not caught: " + ", ".join(missed) if missed else "",
         )
+    )
+    print(
+        "%d of them have a line in the table of the merged tree; %d of those "
+        "fail the same tests here as there" % (with_line, same)
     )
     return 1 if missed else 0
 

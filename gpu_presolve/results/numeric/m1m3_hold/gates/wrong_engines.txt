@@ -687,4 +687,5 @@ ib_pin_nothing: exit 1 | 846 tests, 2 failed, 63 pending | caught
     switch_table_values_set_another_value
   on the merged tree: no stored line (new with the hold)
 43 wrong engines, 43 caught by a named test
+41 of them have a line in the table of the merged tree; 37 of those fail the same tests here as there
 exit code of mutant_compare_hold.py: 0
