@@ -1,16 +1,16 @@
 
 ====================================================================================================
-Q6. The cap of explicit propagation steps (build m0b_cap: the family-probe engine with the switch GPRS_STEP_CAP; O = GPRS_PROBE unset, B = GPRS_PROBE=239). Sizes, hash, findings and limited calls from one untimed run; seconds: the smallest of no timed runs (one process at a time, 1-minute load -).
+Q6. The cap of explicit propagation steps (build m0b_cap: the family-probe engine with the switch GPRS_STEP_CAP; O = GPRS_PROBE unset, B = GPRS_PROBE=239). Sizes, hash, findings and limited calls from one untimed run; seconds: the smallest of 1 to 1 timed runs (one process at a time, 1-minute load 4.04 to 4.04).
   'O>B bounds/coef': column bounds and coefficients that are tighter in O than in B at the same cap (gprs_strength, O(cap) against B(cap)); 'B>O': tighter in B. 'O16>B': the same against O with cap 16, the engine's order and cap.
 
   neos-1122047 (57791 rows, 5100 columns, 163640 nonzeros)
     side   cap status        rows     cols       nnz hash               tight.f    prop.f  prop.work  lim.pr lim.all fixed  seconds |  O>B bnd  B>O bnd O>B coef B>O coef | O16>B bd O16>B cf
-    O       16 reduced      57609     5082    163116 0a9f445dd91f6f86     71994     72403    9304961       1       1     0        - |
+    O       16 reduced      57609     5082    163116 0a9f445dd91f6f86     71994     72403    9304961       1       1     0   0.1423 |
     O       32 reduced      57607     5082    163112 f20ac6c6c7dfc100    121410    123959   16318011       2       2     0        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 4792 and 36621
     O       64 reduced      57607     5082    163112 2fce468e2d94fe89    180582    180516   23709251       3       3     0        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 4858 and 45641
     O      256 reduced      57607     5082    163112 89f44da3855f2db6    194512    193389   25094581       0       0     1        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 4875 and 47211
     O     none reduced      57607     5082    163112 89f44da3855f2db6    194512    193389   25094581       0       0     1        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 4875 and 47211
-    B       16 reduced      57607     5082    163112 5d1258d5ff58626a      7238    156923   20808484       2       2     0        - |     9194      405    35704      244 |     9194    35704
+    B       16 reduced      57607     5082    163112 5d1258d5ff58626a      7238    156923   20808484       2       2     0   0.2989 |     9194      405    35704      244 |     9194    35704
     B       32 reduced      57607     5082    163112 b1eb50dca406862f     29686    295716   36234624       2       2     0        - |     8878      288    37999     1077 |     8533    35668
     B       64 reduced      57607     5082    163112 12d61526054302e4    117866    537735   59790494       2       2     0        - |     8522       55    46400      530 |     7398    35668
     B      256 reduced      57607     5082    163112 04a4f735acd7247b    769378   1275666  157866506       1       1     0        - |     2416        0    22625        0 |     2416     3509

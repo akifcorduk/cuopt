@@ -91,7 +91,7 @@ the 31: 31 instances, untimed check pass (155 runs (0 with an error), 1-minute l
     rounds (sum): P 100, T 102; findings (sum over families): P 2934972, T 2946609
   P against the stored run results/stage1/host/s1c_m1sw/release_dev/summary.json: 31 of 31 instances with equal status, sizes and hash
   T against the stored run results/stage1/host/s1c_m2c/release_dev/summary.json: 31 of 31 instances with equal status, sizes and hash
-  HA on this node against the stored run results/stage1c/refs/cheap_dev/summary.json: 20 of 20 instances with equal sizes
+  HA on this node against the stored run results/stage1c/refs/cheap_dev/summary.json: 31 of 31 instances with equal sizes
 
   Q5. the 31, from 1e6 nonzeros (10 instances): rows, columns, nonzeros left by P, B, T and by HiGHS with all its cheap rules (stored run results/stage1c/refs/cheap_dev/summary.json). A '+' marks a size above that of HA.
     instance                         nnz |             HA rows cols nnz |                               P |                               B |                               T

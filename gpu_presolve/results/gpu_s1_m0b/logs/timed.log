@@ -12,3 +12,11 @@
 2026-11-29T05:53:18Z stage time240: exit code 0, load 3.69 3.86 3.99
 2026-11-29T05:53:18Z stage time31: start on ipp2-0041 (e2920f2e3635), 48 CPUs, load 3.69 3.86 3.99
 2026-11-29T05:53:18Z drive dev31 on ipp2-0041 (e2920f2e3635), 48 CPUs, load 3.69 3.86 3.99
+2026-11-29T06:02:54Z chunk: 495 runs in 576 s, more is left
+2026-11-29T06:12:02Z chunk: 370 runs in 543 s, more is left
+2026-11-29T06:16:08Z chunk: 65 runs in 240 s, 0 left, load 4.04 4.05 4.00
+2026-11-29T06:16:08Z drive dev31: done
+2026-11-29T06:16:08Z stage time31: exit code 0, load 4.04 4.05 4.00
+2026-11-29T06:16:08Z stage time9: done before
+2026-11-29T06:16:08Z stage captime: start on ipp2-0041 (e2920f2e3635), 48 CPUs, load 4.04 4.05 4.00
+2026-11-29T06:16:08Z cap time: 120 runs, load 4.04 4.05 4.00
