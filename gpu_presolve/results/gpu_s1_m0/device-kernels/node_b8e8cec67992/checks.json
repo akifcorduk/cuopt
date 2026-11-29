@@ -1,194 +1,194 @@
 {
  "istanbul-no-cutoff": {
-  "comparisons": 152,
+  "comparisons": 304,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "ns1208400": {
-  "comparisons": 144,
+  "comparisons": 288,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "wachplan": {
-  "comparisons": 132,
+  "comparisons": 264,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "trento1": {
-  "comparisons": 132,
+  "comparisons": 264,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "radiationm18-12-05": {
-  "comparisons": 164,
+  "comparisons": 328,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "ns1830653": {
-  "comparisons": 144,
+  "comparisons": 288,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "momentum1": {
-  "comparisons": 80,
+  "comparisons": 240,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "supportcase40": {
-  "comparisons": 160,
+  "comparisons": 320,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "neos-827175": {
-  "comparisons": 74,
+  "comparisons": 222,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "rmatr200-p5": {
-  "comparisons": 164,
+  "comparisons": 328,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "satellites2-60-fs": {
-  "comparisons": 148,
+  "comparisons": 296,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "unitcal_7": {
-  "comparisons": 164,
+  "comparisons": 328,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "brazil3": {
-  "comparisons": 148,
+  "comparisons": 296,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "neos-1122047": {
-  "comparisons": 80,
+  "comparisons": 240,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "piperout-d27": {
-  "comparisons": 144,
+  "comparisons": 288,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "atlanta-ip": {
-  "comparisons": 82,
+  "comparisons": 246,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "uccase9": {
-  "comparisons": 164,
+  "comparisons": 328,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "sorrell3": {
-  "comparisons": 160,
+  "comparisons": 320,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "sp98ar": {
-  "comparisons": 132,
+  "comparisons": 264,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "supportcase42": {
-  "comparisons": 144,
+  "comparisons": 288,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "snp-02-004-104": {
-  "comparisons": 82,
+  "comparisons": 246,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "triptim1": {
-  "comparisons": 148,
+  "comparisons": 296,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "irish-electricity": {
-  "comparisons": 82,
+  "comparisons": 246,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "neos-2987310-joes": {
-  "comparisons": 82,
+  "comparisons": 246,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "supportcase6": {
-  "comparisons": 142,
+  "comparisons": 284,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "neos-4306827-ravan": {
-  "comparisons": 176,
+  "comparisons": 352,
   "failed": 0,
-  "runs": 2,
+  "runs": 4,
   "with_a_difference": []
  },
  "neos-5093327-huahum": {
-  "comparisons": 82,
+  "comparisons": 246,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "neos-3555904-turama": {
-  "comparisons": 82,
+  "comparisons": 246,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "var-smallemery-m6j6": {
-  "comparisons": 76,
+  "comparisons": 304,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "rd-rplusc-21": {
-  "comparisons": 84,
+  "comparisons": 336,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "eilA101-2": {
-  "comparisons": 69,
+  "comparisons": 207,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "bab6": {
-  "comparisons": 89,
+  "comparisons": 356,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": [
    {
     "name": "fold of long rows by chunks: bits against the engine (another order)",
@@ -198,117 +198,120 @@
     "required": false,
     "note": "",
     "passes": [
-     1
+     1,
+     2,
+     3,
+     4
     ]
    }
   ]
  },
  "splice1k1": {
-  "comparisons": 76,
+  "comparisons": 304,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "savsched1": {
-  "comparisons": 92,
+  "comparisons": 368,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "supportcase12": {
-  "comparisons": 86,
+  "comparisons": 344,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "supportcase7": {
-  "comparisons": 81,
+  "comparisons": 324,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "neos-5116085-kenana": {
-  "comparisons": 92,
+  "comparisons": 368,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "neos-4647030-tutaki": {
-  "comparisons": 76,
+  "comparisons": 304,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "neos-5114902-kasavu": {
-  "comparisons": 92,
+  "comparisons": 368,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "supportcase19": {
-  "comparisons": 81,
+  "comparisons": 324,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "neos-5052403-cygnet": {
-  "comparisons": 86,
+  "comparisons": 344,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "usafa": {
-  "comparisons": 99,
+  "comparisons": 396,
   "failed": 0,
-  "runs": 1,
+  "runs": 4,
   "with_a_difference": []
  },
  "a2864-99blp": {
-  "comparisons": 93,
+  "comparisons": 221,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "neos-3740487-motru": {
-  "comparisons": 104,
+  "comparisons": 254,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "square47": {
-  "comparisons": 93,
+  "comparisons": 221,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "t11nonreg": {
-  "comparisons": 95,
+  "comparisons": 227,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "neos-4332810-sesia": {
-  "comparisons": 109,
+  "comparisons": 269,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "dlr2": {
-  "comparisons": 109,
+  "comparisons": 269,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "hawaiiv10-130": {
-  "comparisons": 96,
+  "comparisons": 230,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "neos-4535459-waipa": {
-  "comparisons": 90,
+  "comparisons": 212,
   "failed": 0,
-  "runs": 1,
+  "runs": 3,
   "with_a_difference": []
  },
  "special_small": {
