@@ -1,0 +1,690 @@
+The wrong engines of M1 and M3 and the two wrong trees of the hold on the tree with the
+default of implied_band held (check/make_mutants.py), each as a release build of the
+library with the tests of the tree: results/numeric/m1m3_hold/tools/mutants_hold.sh
+(run_mutants_hold.sh, 3 compile jobs), then mutant_compare_hold.py against the table of
+the merged tree (results/numeric/m1m3/gates/wrong_engines.txt, read).
+Per engine: the exit code of gprs_tests and its totals, the tests that fail (a pending
+test that passes on a wrong engine fails the run and is listed), and what differs from
+its line on the merged tree. ib_default_rounding (the default of the band is rounding
+again) and ib_pin_nothing (the pinned value implied_band_rounding sets nothing) are new;
+their text is in include/gprs/presolve.hpp and tools/switch_values.hpp, and every test
+is compiled against the wrong header.
+
+anchors: 207 wrong engines of check/make_mutants.py written
+m1_slack_column: exit 1 | 846 tests, 5 failed, 63 pending | caught
+    numeric_B2_after_zero_cost_singleton
+    numeric_B2_int_singleton_1e4
+    numeric_B2_int_singleton_1e4_two_columns
+    numeric_B8_both_800068
+    rows_singleton_row_rounds_in_the_units_of_the_row
+  on the merged tree: m1_slack_column: exit 1 | 838 tests, 5 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_closure_column: exit 1 | 846 tests, 4 failed, 63 pending | caught
+    numeric_side_off_5923523
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+    rows_singleton_row_small_coefficient
+    switch_table_tolerance_share_above_the_default
+  on the merged tree: m1_closure_column: exit 1 | 838 tests, 4 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_delete_first: exit 1 | 846 tests, 30 failed, 63 pending | caught
+    columns_probing_on_generated_rows
+    e2e_all_rules
+    e2e_columns_structure_of_the_engine
+    e2e_near_parallel_rows_are_reached
+    e2e_near_parallel_rows_off
+    e2e_only_row_rules
+    e2e_primal_only
+    e2e_singleton_cols_reductions
+    e2e_structure_passes_the_subtractions_of_the_engine
+    e2e_thresholds_one_round
+    e2e_thresholds_parallel_bucket_of_one
+    e2e_thresholds_rebuild_always
+    e2e_thresholds_rebuild_never
+    e2e_thresholds_small_budgets
+    e2e_without_doubleton
+    e2e_without_dual_cols
+    e2e_without_dual_fixing
+    e2e_without_parallel_cols
+    e2e_without_parallel_rows
+    e2e_without_propagation
+    e2e_without_simple_probing
+    e2e_without_singleton_cols
+    e2e_without_tightening
+    parallel_scale_generated_models
+    rows_property_cascade
+    rows_property_feasible_set
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+    rows_singleton_row_integer
+    switch_table_values_on_generated_models
+    switches_primal_projections_checks_on_generated_models
+  on the merged tree: m1_delete_first: exit 1 | 838 tests, 30 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_rest_own: exit 1 | 846 tests, 30 failed, 61 pending | caught
+    columns_rest_without_the_own_term
+    numeric_A6_lost_head_b_off_row_rules
+    numeric_A6_lost_head_off_row_rules
+    numeric_A6_lost_head_skew_limit_off
+    numeric_C1_binary_2000143400775_singletons_switches
+    numeric_C1_binary_2000143400775_singletons_switches_seed
+    numeric_C1_binary_2000288957215_columns_switches
+    numeric_C1_binary_2000288957215_columns_switches_seed
+    numeric_C1_dense_1000003670828
+    numeric_C1_dense_1000003670828_seed
+    numeric_C1_dense_1000070054017
+    numeric_C1_dense_1000070054017_seed
+    numeric_C1_huge_equations_1000052005627
+    numeric_C1_huge_equations_1000052005627_seed
+    numeric_C1_huge_equations_2000046240541_switches
+    numeric_C1_huge_equations_2000046240541_switches_seed
+    numeric_C1_huge_parallel_1000052005627
+    numeric_C1_huge_parallel_1000052005627_seed
+    numeric_C1_huge_parallel_10100538218_seed
+    numeric_C1_huge_parallel_2000219054768_columns_switches
+    numeric_C1_huge_parallel_2000219054768_columns_switches_seed
+    numeric_C1_huge_parallel_2000290657558_columns_switches_seed
+    numeric_C1_open_ends_1000294564032_columns
+    numeric_C1_open_ends_1000294564032_columns_seed
+    numeric_C1_open_ends_5302642968_singletons
+    numeric_C1_open_ends_5302642968_singletons_seed
+    numeric_probe2_skew_limit_off
+    parallel_no_skewed_rows_without_the_own_term_in_the_error
+    propagation_rest_sum_needs_an_error_bound_that_counts
+    propagation_rest_without_the_own_term
+  on the merged tree: m1_rest_own: exit 1 | 838 tests, 30 failed, 56 pending; fails only here: none; only on the merged tree: none
+m1_verdict_column: exit 1 | 846 tests, 13 failed, 63 pending | caught
+    bounds_random_against_reference
+    numeric_A5_seed_20000017657_skew_limit_off
+    numeric_A5_seed_20000361780
+    numeric_A5_seed_20000361780_seed
+    numeric_A5_seed_9000001738
+    numeric_A5_skew_huge_equations_4300500178824
+    numeric_A5_skew_open_ends_4300500047988
+    numeric_X3_propagation_crossing
+    numeric_side_off_5923523
+    propagation_crossing_is_infeasible_beyond_both_tolerances
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+    rows_singleton_row_small_coefficient
+    switch_table_tolerance_share_above_the_default
+  on the merged tree: m1_verdict_column: exit 1 | 838 tests, 13 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_cross_silent: exit 1 | 846 tests, 3 failed, 63 pending | caught
+    bounds_random_against_reference
+    propagation_crossing_is_infeasible_beyond_both_tolerances
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+  on the merged tree: m1_cross_silent: exit 1 | 838 tests, 3 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_row_leaves: exit 1 | 846 tests, 3 failed, 63 pending | caught
+    numeric_B2_singleton_row_integer_bound_of_3e19
+    numeric_B2_singleton_row_integer_lower_bound_of_3e19
+    rows_singleton_row_stays_when_its_term_is_rounded
+  on the merged tree: m1_row_leaves: exit 1 | 838 tests, 3 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_rest_stale: exit 1 | 846 tests, 9 failed, 61 pending | caught
+    columns_rest_without_the_own_term
+    numeric_A6_lost_head_b_off_row_rules
+    numeric_A6_lost_head_off_row_rules
+    numeric_C1_dense_1000070054017
+    numeric_C1_dense_1000070054017_seed
+    numeric_C1_huge_parallel_2000219054768_columns_switches
+    numeric_C1_huge_parallel_2000219054768_columns_switches_seed
+    parallel_no_skewed_rows_without_the_own_term_in_the_error
+    propagation_rest_without_the_own_term
+  on the merged tree: m1_rest_stale: exit 1 | 838 tests, 9 failed, 56 pending; fails only here: none; only on the merged tree: none
+m1_rest_order: exit 1 | 846 tests, 1 failed, 63 pending | caught
+    columns_rest_sum_is_a_fresh_sum_without_the_term
+  on the merged tree: m1_rest_order: exit 1 | 838 tests, 1 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_no_value_above: exit 1 | 846 tests, 1 failed, 63 pending | caught
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+  on the merged tree: m1_no_value_above: exit 1 | 838 tests, 1 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_crossed_rounded: exit 1 | 846 tests, 1 failed, 63 pending | caught
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+  on the merged tree: m1_crossed_rounded: exit 1 | 838 tests, 1 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_propagation_silent: exit 1 | 846 tests, 2 failed, 63 pending | caught
+    propagation_crossing_is_infeasible_beyond_both_tolerances
+    propagation_property_feasible_set
+  on the merged tree: m1_propagation_silent: exit 1 | 838 tests, 2 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_propagation_column: exit 1 | 846 tests, 8 failed, 63 pending | caught
+    numeric_A5_seed_20000017657_skew_limit_off
+    numeric_A5_seed_20000361780
+    numeric_A5_seed_20000361780_seed
+    numeric_A5_seed_9000001738
+    numeric_A5_skew_huge_equations_4300500178824
+    numeric_A5_skew_open_ends_4300500047988
+    numeric_X3_propagation_crossing
+    propagation_crossing_is_infeasible_beyond_both_tolerances
+  on the merged tree: m1_propagation_column: exit 1 | 838 tests, 8 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_propagation_row: exit 1 | 846 tests, 1 failed, 63 pending | caught
+    propagation_crossing_is_infeasible_beyond_both_tolerances
+  on the merged tree: m1_propagation_row: exit 1 | 838 tests, 1 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_propagation_no_reach: exit 1 | 846 tests, 1 failed, 63 pending | caught
+    propagation_crossing_is_infeasible_beyond_both_tolerances
+  on the merged tree: m1_propagation_no_reach: exit 1 | 838 tests, 1 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_explicit_silent: exit 1 | 846 tests, 1 failed, 63 pending | caught
+    propagation_crossing_is_infeasible_beyond_both_tolerances
+  on the merged tree: m1_explicit_silent: exit 1 | 838 tests, 1 failed, 58 pending; fails only here: none; only on the merged tree: none
+r_singleton: exit 1 | 846 tests, 45 failed, 63 pending | caught
+    columns_probing_on_generated_rows
+    e2e_all_rules
+    e2e_columns_structure_of_the_engine
+    e2e_near_parallel_rows_are_reached
+    e2e_near_parallel_rows_off
+    e2e_only_row_rules
+    e2e_planted_known_cases
+    e2e_planted_points_survive
+    e2e_primal_only
+    e2e_singleton_cols_reductions
+    e2e_structure_passes_the_subtractions_of_the_engine
+    e2e_thresholds_one_round
+    e2e_thresholds_parallel_bucket_of_one
+    e2e_thresholds_rebuild_always
+    e2e_thresholds_rebuild_never
+    e2e_thresholds_small_budgets
+    e2e_without_doubleton
+    e2e_without_dual_cols
+    e2e_without_dual_fixing
+    e2e_without_parallel_cols
+    e2e_without_parallel_rows
+    e2e_without_propagation
+    e2e_without_simple_probing
+    e2e_without_singleton_cols
+    e2e_without_tightening
+    numeric_B2_singleton_row_integer_bound_of_3e19
+    numeric_B8_both_800068
+    numeric_C1_huge_parallel_10100538218
+    numeric_sub_skew
+    numeric_subtree_chain_off_dual_fixing
+    numeric_subtree_chain_primal
+    parallel_scale_generated_models
+    propagation_crossing_is_infeasible_beyond_both_tolerances
+    rows_cascade
+    rows_property_cascade
+    rows_property_feasible_set
+    rows_singleton_row
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+    rows_singleton_row_integer
+    rows_singleton_row_large_bound
+    rows_singleton_row_rounds_in_the_units_of_the_row
+    rows_singleton_row_small_coefficient
+    rows_singleton_row_stays_when_its_term_is_rounded
+    switch_table_values_on_generated_models
+    switches_primal_projections_checks_on_generated_models
+  on the merged tree: r_singleton: exit 1 | 838 tests, 45 failed, 58 pending; fails only here: none; only on the merged tree: none
+r_singleton_round: exit 1 | 846 tests, 48 failed, 63 pending | caught
+    columns_probing_on_generated_rows
+    e2e_all_rules
+    e2e_columns_structure_of_the_engine
+    e2e_near_parallel_rows_are_reached
+    e2e_near_parallel_rows_off
+    e2e_only_row_rules
+    e2e_planted_points_survive
+    e2e_primal_only
+    e2e_singleton_cols_reductions
+    e2e_structure_passes_the_subtractions_of_the_engine
+    e2e_thresholds_one_round
+    e2e_thresholds_parallel_bucket_of_one
+    e2e_thresholds_rebuild_always
+    e2e_thresholds_rebuild_never
+    e2e_thresholds_small_budgets
+    e2e_without_doubleton
+    e2e_without_dual_cols
+    e2e_without_dual_fixing
+    e2e_without_parallel_cols
+    e2e_without_parallel_rows
+    e2e_without_propagation
+    e2e_without_simple_probing
+    e2e_without_singleton_cols
+    e2e_without_tightening
+    numeric_A4_reg1
+    numeric_A5_seed_20000211590
+    numeric_A5_seed_20000211590_seed
+    numeric_A5_skew_open_ends_4300500047988_default
+    numeric_A5_skew_open_ends_4300500047988_rounding
+    numeric_B10_seed_163040003575_default
+    numeric_B10_seed_163040003575_seed_dbl_off
+    numeric_B2_after_zero_cost_singleton
+    numeric_B2_int_singleton_1e4
+    numeric_B2_int_singleton_1e4_two_columns
+    numeric_B2_x_2_0000004
+    numeric_B8_both_800068
+    parallel_scale_generated_models
+    rows_property_cascade
+    rows_property_feasible_set
+    rows_singleton_row
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+    rows_singleton_row_integer
+    rows_singleton_row_large_bound
+    rows_singleton_row_rounds_in_the_units_of_the_row
+    rows_singleton_row_stays_when_its_term_is_rounded
+    switch_table_drift_share_of_zero
+    switch_table_values_on_generated_models
+    switches_primal_projections_checks_on_generated_models
+  on the merged tree: r_singleton_round: exit 1 | 838 tests, 47 failed, 58 pending; fails only here: numeric_A5_skew_open_ends_4300500047988_rounding; only on the merged tree: none
+m_propcut: exit 134 | FAIL engine_fixed_point_with_a_probing_row_that_needs_an_implied_bound | caught
+    columns_events_follow_every_family
+    columns_probing_in_the_engine
+    columns_probing_leaves_a_column_whose_range_is_rounding
+    columns_probing_leaves_a_continuous_column_that_is_off_its_bound
+    columns_probing_on_generated_rows
+    columns_probing_review_cut_edge_with_every_family
+    columns_probing_review_fixed_model_10_through_the_engine
+    columns_probing_review_fixed_model_7_through_the_engine
+    columns_probing_review_tolerance_next_to_a_continuous_column
+    columns_probing_row_with_a_cut_edge_names_no_row
+    columns_probing_shared_binary_is_spent_once
+    e2e_all_rules
+    e2e_case_all_rules_dense_101108360
+    e2e_case_integer_singleton_column_needs_an_integral_row
+    e2e_case_near_parallel_rows_end
+    e2e_case_near_parallel_rows_equation_changed_later
+    e2e_case_near_parallel_rows_large_factor
+    e2e_case_near_parallel_rows_scaled_equation
+    e2e_case_near_parallel_rows_scaled_target
+    e2e_case_near_parallel_rows_small_singleton_coefficient
+    e2e_case_rebuild_never_open_ends_60163257
+    e2e_columns_structure_of_the_engine
+    e2e_forcing_band_of_the_undo_is_the_wider_one
+    e2e_forcing_side_residue_at_the_defaults_in_a_generated_model
+    e2e_forcing_side_residue_before_a_constant_early_phase
+    e2e_forcing_side_residue_before_an_alias_at_the_defaults
+    e2e_forcing_side_residue_before_an_alias_early_phase
+    e2e_forcing_side_residue_in_the_second_of_two_rows
+    e2e_forcing_side_residue_of_a_column_that_is_free_to_go_up
+    e2e_forcing_value_of_the_rule_at_other_values_does_not_stand
+    e2e_forcing_value_of_the_rule_stands_and_no_other
+    e2e_near_parallel_rows_are_reached
+    e2e_near_parallel_rows_off
+    e2e_only_propagation
+    e2e_planted_known_cases
+    e2e_planted_points_survive
+    e2e_primal_only
+    e2e_singleton_cols_reductions
+    e2e_structure_objective_of_the_engine
+    e2e_thresholds_one_round
+    e2e_thresholds_parallel_bucket_of_one
+    e2e_thresholds_rebuild_always
+    e2e_thresholds_rebuild_never
+    e2e_thresholds_small_budgets
+    e2e_without_doubleton
+    e2e_without_dual_cols
+    e2e_without_dual_fixing
+    e2e_without_parallel_cols
+    e2e_without_parallel_rows
+    e2e_without_row_rules
+    e2e_without_simple_probing
+    e2e_without_singleton_cols
+    e2e_without_tightening
+    engine_fixed_point_with_a_probing_row_that_needs_an_implied_bound
+  on the merged tree: m_propcut: exit 134 | FAIL engine_fixed_point_with_a_probing_row_that_needs_an_implied_bound; fails only here: none; only on the merged tree: none
+m_bound_sparse: exit 134 | FAIL engine_fixed_point_with_a_probing_row_that_needs_an_implied_bound | caught
+    columns_probing_in_the_engine
+    columns_probing_leaves_a_continuous_column_that_is_off_its_bound
+    columns_probing_on_generated_rows
+    columns_probing_review_cut_edge_with_every_family
+    columns_probing_review_fixed_model_10_through_the_engine
+    columns_probing_review_fixed_model_7_through_the_engine
+    columns_probing_review_tolerance_next_to_a_continuous_column
+    columns_probing_row_with_a_cut_edge_names_no_row
+    columns_probing_shared_binary_is_spent_once
+    e2e_all_rules
+    e2e_case_integer_singleton_column_needs_an_integral_row
+    e2e_case_near_parallel_rows_end
+    e2e_case_near_parallel_rows_equation_changed_later
+    e2e_forcing_side_residue_at_the_defaults_in_a_generated_model
+    e2e_forcing_side_residue_before_a_constant_early_phase
+    e2e_forcing_side_residue_before_an_alias_at_the_defaults
+    e2e_forcing_side_residue_before_an_alias_early_phase
+    e2e_forcing_side_residue_in_the_second_of_two_rows
+    e2e_forcing_side_residue_of_a_column_that_is_free_to_go_up
+    e2e_forcing_value_of_the_rule_at_other_values_does_not_stand
+    e2e_forcing_value_of_the_rule_stands_and_no_other
+    e2e_near_parallel_rows_are_reached
+    e2e_near_parallel_rows_off
+    e2e_only_propagation
+    e2e_planted_known_cases
+    e2e_planted_points_survive
+    e2e_primal_only
+    e2e_reduced_model_is_a_fixed_point
+    e2e_second_presolve_of_the_reduced_model
+    e2e_singleton_cols_reductions
+    e2e_structure_objective_of_the_engine
+    e2e_thresholds_one_round
+    e2e_thresholds_parallel_bucket_of_one
+    e2e_thresholds_rebuild_always
+    e2e_thresholds_rebuild_never
+    e2e_thresholds_small_budgets
+    e2e_without_doubleton
+    e2e_without_dual_cols
+    e2e_without_dual_fixing
+    e2e_without_parallel_cols
+    e2e_without_parallel_rows
+    e2e_without_row_rules
+    e2e_without_simple_probing
+    e2e_without_singleton_cols
+    e2e_without_tightening
+    engine_fixed_point_with_a_probing_row_that_needs_an_implied_bound
+  on the merged tree: m_bound_sparse: exit 134 | FAIL engine_fixed_point_with_a_probing_row_that_needs_an_implied_bound; fails only here: none; only on the merged tree: none
+r_explicit: exit 1 | 846 tests, 70 failed, 63 pending | caught
+    columns_implied_band_is_no_step_of_bound_propagation
+    columns_probing_leaves_a_column_whose_range_is_rounding
+    columns_probing_on_generated_rows
+    columns_probing_review_fixed_model_10_through_the_engine
+    e2e_all_rules
+    e2e_near_parallel_rows_are_reached
+    e2e_near_parallel_rows_off
+    e2e_only_propagation
+    e2e_planted_known_cases
+    e2e_planted_points_survive
+    e2e_primal_only
+    e2e_singleton_cols_reductions
+    e2e_thresholds_one_round
+    e2e_thresholds_parallel_bucket_of_one
+    e2e_thresholds_rebuild_always
+    e2e_thresholds_rebuild_never
+    e2e_thresholds_small_budgets
+    e2e_without_doubleton
+    e2e_without_dual_cols
+    e2e_without_dual_fixing
+    e2e_without_parallel_cols
+    e2e_without_parallel_rows
+    e2e_without_row_rules
+    e2e_without_simple_probing
+    e2e_without_singleton_cols
+    e2e_without_tightening
+    engine_fixed_point_needs_the_rounds_to_end
+    engine_fixed_point_with_a_probing_row_that_needs_an_implied_bound
+    engine_fixed_term_counts_in_the_error_bound
+    engine_forcing_row_keeps_a_continuous_column_that_is_off_its_bound
+    engine_implied_bounds_follow_a_chain
+    engine_implied_bounds_make_a_row_redundant
+    engine_implied_bounds_strengthen_a_coefficient
+    engine_rounding_of_a_bound_is_not_carried_into_other_rows
+    engine_subtraction_after_the_bounds_became_explicit
+    numeric_A6_lost_1000213883241
+    numeric_A6_lost_head
+    numeric_A6_lost_head_b
+    numeric_A6_lost_head_skew_limit_off
+    numeric_C1_binary_2000143400775_singletons_switches
+    numeric_C1_binary_2000143400775_singletons_switches_seed
+    numeric_C1_huge_equations_1000052005627
+    numeric_C1_huge_equations_1000052005627_seed
+    numeric_C1_huge_equations_2000046240541_switches
+    numeric_C1_huge_equations_2000046240541_switches_seed
+    numeric_C1_huge_parallel_1000052005627
+    numeric_C1_huge_parallel_1000052005627_seed
+    numeric_C1_huge_parallel_10100538218_seed
+    numeric_C1_open_ends_1000294564032_columns
+    numeric_C1_open_ends_1000294564032_columns_seed
+    numeric_C1_open_ends_5302642968_singletons
+    numeric_C1_open_ends_5302642968_singletons_seed
+    numeric_behind
+    numeric_probe1
+    numeric_probe2
+    numeric_probe2_skew_limit_off
+    oracle_optimum_below_by_the_outward_move_of_a_bound
+    parallel_no_skewed_rows_without_the_own_term_in_the_error
+    parallel_scale_generated_models
+    parallel_skewed_rows_keep_the_optimum
+    propagation_continuous_bound_is_moved_outward
+    propagation_explicit_bound_after_a_lost_record
+    propagation_explicit_bound_after_the_source_row_changed
+    propagation_explicit_chain
+    propagation_explicit_step
+    propagation_make_explicit
+    propagation_property_feasible_set
+    rows_property_cascade
+    switch_table_values_on_generated_models
+    switches_primal_projections_checks_on_generated_models
+  on the merged tree: r_explicit: exit 1 | 838 tests, 70 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_stays_upper_only: exit 1 | 846 tests, 2 failed, 63 pending | caught
+    numeric_B2_singleton_row_integer_lower_bound_of_3e19
+    rows_singleton_row_stays_when_its_term_is_rounded
+  on the merged tree: m1_stays_upper_only: exit 1 | 838 tests, 2 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_stays_lower_only: exit 1 | 846 tests, 2 failed, 63 pending | caught
+    numeric_B2_singleton_row_integer_bound_of_3e19
+    rows_singleton_row_stays_when_its_term_is_rounded
+  on the merged tree: m1_stays_lower_only: exit 1 | 838 tests, 2 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_slack_row_below_one: exit 1 | 846 tests, 4 failed, 60 pending | caught
+    numeric_A3_a_sub68
+    numeric_A3_a_sub68_off_parallel_rows
+    numeric_A7_a_sub60
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+  on the merged tree: m1_slack_row_below_one: exit 1 | 838 tests, 4 failed, 55 pending; fails only here: none; only on the merged tree: none
+m1_rest_max_as_min: exit 139 | pass e2e_forcing_side_residue_before_a_constant_ea | caught
+    columns_probing_on_generated_rows
+    columns_rest_sum_is_a_fresh_sum_without_the_term
+    e2e_all_rules
+  on the merged tree: m1_rest_max_as_min: exit 139 | pass e2e_forcing_side_residue_before_a_constant_ea; fails only here: none; only on the merged tree: none
+m1_rest_no_floor: exit 1 | 846 tests, 1 failed, 63 pending | caught
+    propagation_rest_sum_needs_an_error_bound_that_counts
+  on the merged tree: m1_rest_no_floor: exit 1 | 838 tests, 1 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_crossed_lower_only: exit 1 | 846 tests, 30 failed, 63 pending | caught
+    columns_probing_on_generated_rows
+    e2e_all_rules
+    e2e_columns_structure_of_the_engine
+    e2e_near_parallel_rows_are_reached
+    e2e_near_parallel_rows_off
+    e2e_only_row_rules
+    e2e_primal_only
+    e2e_singleton_cols_reductions
+    e2e_structure_passes_the_subtractions_of_the_engine
+    e2e_thresholds_one_round
+    e2e_thresholds_parallel_bucket_of_one
+    e2e_thresholds_rebuild_always
+    e2e_thresholds_rebuild_never
+    e2e_thresholds_small_budgets
+    e2e_without_doubleton
+    e2e_without_dual_cols
+    e2e_without_dual_fixing
+    e2e_without_parallel_cols
+    e2e_without_parallel_rows
+    e2e_without_propagation
+    e2e_without_simple_probing
+    e2e_without_singleton_cols
+    e2e_without_tightening
+    parallel_scale_generated_models
+    rows_property_cascade
+    rows_property_feasible_set
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+    rows_singleton_row_integer
+    switch_table_values_on_generated_models
+    switches_primal_projections_checks_on_generated_models
+  on the merged tree: m1_crossed_lower_only: exit 1 | 838 tests, 30 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_crossed_upper_only: exit 1 | 846 tests, 29 failed, 63 pending | caught
+    columns_probing_on_generated_rows
+    e2e_all_rules
+    e2e_columns_structure_of_the_engine
+    e2e_near_parallel_rows_are_reached
+    e2e_near_parallel_rows_off
+    e2e_only_row_rules
+    e2e_primal_only
+    e2e_singleton_cols_reductions
+    e2e_structure_passes_the_subtractions_of_the_engine
+    e2e_thresholds_one_round
+    e2e_thresholds_parallel_bucket_of_one
+    e2e_thresholds_rebuild_always
+    e2e_thresholds_rebuild_never
+    e2e_thresholds_small_budgets
+    e2e_without_doubleton
+    e2e_without_dual_cols
+    e2e_without_dual_fixing
+    e2e_without_parallel_cols
+    e2e_without_parallel_rows
+    e2e_without_propagation
+    e2e_without_simple_probing
+    e2e_without_singleton_cols
+    e2e_without_tightening
+    parallel_scale_generated_models
+    rows_property_cascade
+    rows_singleton_row_crossing_is_judged_in_the_units_of_the_row
+    rows_singleton_row_integer
+    switch_table_values_on_generated_models
+    switches_primal_projections_checks_on_generated_models
+  on the merged tree: m1_crossed_upper_only: exit 1 | 838 tests, 29 failed, 58 pending; fails only here: none; only on the merged tree: none
+m1_explicit_upper_silent: exit 1 | 846 tests, 1 failed, 63 pending | caught
+    propagation_crossing_is_infeasible_beyond_both_tolerances
+  on the merged tree: m1_explicit_upper_silent: exit 1 | 838 tests, 1 failed, 58 pending; fails only here: none; only on the merged tree: none
+ib_share: exit 1 | 846 tests, 18 failed, 57 pending | caught
+    columns_band_of_rounding_at_a_bound_of_zero
+    columns_band_of_rounding_keeps_the_slack_of_the_candidate
+    columns_implied_band
+    columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A4_skew_columns_7701400149608
+    numeric_A5_skew_huge_equations_4300500178824_off_propagation
+    numeric_A5_skew_huge_equations_4300500178824_off_row_rules
+    numeric_A5_skew_huge_parallel_9200500011310
+    numeric_B4_band_chain
+    numeric_BCH6_band_chain_of_six
+    numeric_UB1_band_times_alias_scale
+    numeric_VS1_planted_11_7124
+    numeric_XL1_band_after_singleton
+    numeric_band_bound
+    numeric_band_models_fire_the_guard
+    numeric_band_of_rounding_times_the_growth_within_the_tolerance
+    numeric_band_times_the_growth_of_a_chain
+    numeric_strengthened_planted_22_5039
+  on the merged tree: ib_share: exit 1 | 838 tests, 18 failed, 52 pending; fails only here: none; only on the merged tree: none
+ib_no_share: exit 1 | 846 tests, 17 failed, 58 pending | caught
+    columns_band_of_rounding_at_a_bound_of_zero
+    columns_implied_band
+    columns_singleton_needs_implied_bounds
+    columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A4_skew_columns_7701400149608_tolerance_share
+    numeric_A5_skew_huge_equations_4300500178824_off_propagation_tolerance_share
+    numeric_A5_skew_huge_equations_4300500178824_off_row_rules_tolerance_share
+    numeric_A5_skew_huge_parallel_9200500011310_tolerance_share
+    numeric_B4_band_chain_default
+    numeric_BCH6_band_chain_of_six_default
+    numeric_UB1_band_times_alias_scale_default
+    numeric_VS1_planted_11_7124_tolerance_share
+    numeric_XL1_band_after_singleton_default
+    numeric_band_bound_default
+    numeric_band_models_with_the_tolerance_share
+    numeric_band_times_the_growth_of_a_chain
+    numeric_strengthened_planted_22_5039_tolerance_share
+  on the merged tree: ib_no_share: exit 1 | 838 tests, 10 failed, 58 pending; fails only here: numeric_A5_skew_huge_equations_4300500178824_off_propagation_tolerance_share, numeric_A5_skew_huge_equations_4300500178824_off_row_rules_tolerance_share, numeric_B4_band_chain_default, numeric_BCH6_band_chain_of_six_default, numeric_UB1_band_times_alias_scale_default, numeric_XL1_band_after_singleton_default, numeric_band_bound_default; only on the merged tree: none
+ib_swapped: exit 1 | 846 tests, 31 failed, 52 pending | caught
+    columns_band_of_rounding_at_a_bound_of_zero
+    columns_band_of_rounding_keeps_the_slack_of_the_candidate
+    columns_implied_band
+    columns_singleton_needs_implied_bounds
+    columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A4_skew_columns_7701400149608
+    numeric_A4_skew_columns_7701400149608_tolerance_share
+    numeric_A5_skew_huge_equations_4300500178824_off_propagation
+    numeric_A5_skew_huge_equations_4300500178824_off_propagation_tolerance_share
+    numeric_A5_skew_huge_equations_4300500178824_off_row_rules
+    numeric_A5_skew_huge_equations_4300500178824_off_row_rules_tolerance_share
+    numeric_A5_skew_huge_parallel_9200500011310
+    numeric_A5_skew_huge_parallel_9200500011310_tolerance_share
+    numeric_B4_band_chain
+    numeric_B4_band_chain_default
+    numeric_BCH6_band_chain_of_six
+    numeric_BCH6_band_chain_of_six_default
+    numeric_UB1_band_times_alias_scale
+    numeric_UB1_band_times_alias_scale_default
+    numeric_VS1_planted_11_7124
+    numeric_VS1_planted_11_7124_tolerance_share
+    numeric_XL1_band_after_singleton
+    numeric_XL1_band_after_singleton_default
+    numeric_band_bound
+    numeric_band_bound_default
+    numeric_band_models_fire_the_guard
+    numeric_band_models_with_the_tolerance_share
+    numeric_band_of_rounding_times_the_growth_within_the_tolerance
+    numeric_band_times_the_growth_of_a_chain
+    numeric_strengthened_planted_22_5039
+    numeric_strengthened_planted_22_5039_tolerance_share
+  on the merged tree: ib_swapped: exit 1 | 838 tests, 24 failed, 52 pending; fails only here: numeric_A5_skew_huge_equations_4300500178824_off_propagation_tolerance_share, numeric_A5_skew_huge_equations_4300500178824_off_row_rules_tolerance_share, numeric_B4_band_chain_default, numeric_BCH6_band_chain_of_six_default, numeric_UB1_band_times_alias_scale_default, numeric_XL1_band_after_singleton_default, numeric_band_bound_default; only on the merged tree: none
+ib_wide: exit 1 | 846 tests, 5 failed, 62 pending | caught
+    columns_band_of_rounding_keeps_the_slack_of_the_candidate
+    columns_implied_band
+    columns_singleton_needs_implied_bounds_within_rounding
+    numeric_band_of_rounding_times_the_growth_within_the_tolerance
+    numeric_strengthened_planted_22_5039
+  on the merged tree: ib_wide: exit 1 | 838 tests, 5 failed, 57 pending; fails only here: none; only on the merged tree: none
+ib_lower_end: exit 1 | 846 tests, 13 failed, 59 pending | caught
+    columns_band_of_rounding_at_a_bound_of_zero
+    columns_band_of_rounding_keeps_the_slack_of_the_candidate
+    columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A4_skew_columns_7701400149608
+    numeric_A5_skew_huge_equations_4300500178824_off_propagation
+    numeric_A5_skew_huge_equations_4300500178824_off_row_rules
+    numeric_B4_band_chain
+    numeric_UB1_band_times_alias_scale
+    numeric_band_bound
+    numeric_band_models_fire_the_guard
+    numeric_band_of_rounding_times_the_growth_within_the_tolerance
+    numeric_band_times_the_growth_of_a_chain
+    numeric_strengthened_planted_22_5039
+  on the merged tree: ib_lower_end: exit 1 | 838 tests, 13 failed, 54 pending; fails only here: none; only on the merged tree: none
+ib_upper_end: exit 1 | 846 tests, 7 failed, 60 pending | caught
+    columns_band_of_rounding_at_a_bound_of_zero
+    columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A5_skew_huge_parallel_9200500011310
+    numeric_VS1_planted_11_7124
+    numeric_XL1_band_after_singleton
+    numeric_band_models_fire_the_guard
+    numeric_strengthened_planted_22_5039
+  on the merged tree: ib_upper_end: exit 1 | 838 tests, 7 failed, 55 pending; fails only here: none; only on the merged tree: none
+ib_count_all: exit 1 | 846 tests, 2 failed, 63 pending | caught
+    columns_singleton_needs_implied_bounds
+    columns_singleton_needs_implied_bounds_within_rounding
+  on the merged tree: ib_count_all: exit 1 | 838 tests, 2 failed, 58 pending; fails only here: none; only on the merged tree: none
+ib_count_one_end: exit 1 | 846 tests, 1 failed, 63 pending | caught
+    columns_singleton_needs_implied_bounds_within_rounding
+  on the merged tree: ib_count_one_end: exit 1 | 838 tests, 1 failed, 58 pending; fails only here: none; only on the merged tree: none
+ib_count_none: exit 1 | 846 tests, 6 failed, 63 pending | caught
+    columns_band_of_rounding_at_a_bound_of_zero
+    columns_band_of_rounding_keeps_the_slack_of_the_candidate
+    columns_singleton_needs_implied_bounds_within_rounding
+    numeric_band_models_fire_the_guard
+    numeric_band_of_rounding_times_the_growth_within_the_tolerance
+    numeric_band_times_the_growth_of_a_chain
+  on the merged tree: ib_count_none: exit 1 | 838 tests, 6 failed, 58 pending; fails only here: none; only on the merged tree: none
+fs_band: exit 1 | 846 tests, 22 failed, 57 pending | caught
+    columns_band_of_rounding_at_a_bound_of_zero
+    columns_band_of_rounding_keeps_the_slack_of_the_candidate
+    columns_singleton_needs_implied_bounds
+    columns_singleton_needs_implied_bounds_within_rounding
+    e2e_planted_points_survive
+    e2e_structure_passes_the_subtractions_of_the_engine
+    numeric_A4_skew_columns_7701400149608
+    numeric_A5_skew_huge_equations_4300500178824_off_propagation
+    numeric_A5_skew_huge_equations_4300500178824_off_row_rules
+    numeric_A5_skew_huge_parallel_9200500011310
+    numeric_B4_band_chain
+    numeric_B4_band_chain5
+    numeric_BCH6_band_chain_of_six
+    numeric_UB1_band_times_alias_scale
+    numeric_VS1_planted_11_7124
+    numeric_XL1_band_after_singleton
+    numeric_band_bound
+    numeric_band_models_fire_the_guard
+    numeric_band_of_rounding_times_the_growth_within_the_tolerance
+    numeric_band_times_the_growth_of_a_chain
+    numeric_strengthened_planted_22_5039
+    switches_review_bound_beyond_the_band_is_not_implied
+  on the merged tree: fs_band: exit 1 | 838 tests, 22 failed, 52 pending; fails only here: none; only on the merged tree: none
+ib_no_slack: exit 1 | 846 tests, 2 failed, 62 pending | caught
+    columns_band_of_rounding_keeps_the_slack_of_the_candidate
+    numeric_strengthened_planted_22_5039
+  on the merged tree: ib_no_slack: exit 1 | 838 tests, 2 failed, 57 pending; fails only here: none; only on the merged tree: none
+ib_strict: exit 1 | 846 tests, 7 failed, 61 pending | caught
+    columns_band_of_rounding_at_a_bound_of_zero
+    columns_band_of_rounding_keeps_the_slack_of_the_candidate
+    columns_singleton_needs_implied_bounds_within_rounding
+    numeric_band_of_rounding_times_the_growth_and_an_alias_scale
+    numeric_band_of_rounding_times_the_growth_and_an_alias_scale_one_unit
+    numeric_band_of_rounding_times_the_growth_at_2p26
+    numeric_band_of_rounding_times_the_growth_within_the_tolerance
+  on the merged tree: ib_strict: exit 1 | 838 tests, 9 failed, 56 pending; fails only here: none; only on the merged tree: switches_growth_ratio_of_a_continuous_column, switches_growth_ratio_of_an_integer_column
+ib_default_rounding: exit 1 | 846 tests, 8 failed, 58 pending | caught
+    columns_implied_band
+    numeric_B4_band_chain_default
+    numeric_BCH6_band_chain_of_six_default
+    numeric_UB1_band_times_alias_scale_default
+    numeric_XL1_band_after_singleton_default
+    numeric_band_bound_default
+    switch_table_other_positions_of_the_repair_are_pinned_only
+    switch_table_values_set_another_value
+  on the merged tree: no stored line (new with the hold)
+ib_pin_nothing: exit 1 | 846 tests, 2 failed, 63 pending | caught
+    switch_table_other_positions_of_the_repair_are_pinned_only
+    switch_table_values_set_another_value
+  on the merged tree: no stored line (new with the hold)
+43 wrong engines, 43 caught by a named test
+exit code of mutant_compare_hold.py: 0

@@ -14,6 +14,16 @@ A check tool with a mutant engine is built with
 and run with run_check.py as the tool of the real engine. The check is
 expected to fail on the instances whose presolve the mutant changes; where
 it does not, it cannot see that kind of error on that instance.
+
+Two mutants are of a file outside src/, named from src/: the default of an
+option (../include/gprs/presolve.hpp) and a value of --pin
+(../tools/switch_values.hpp). The wrong file is written beside the sources,
+at <out dir>/<name>/include/gprs/presolve.hpp or
+<out dir>/<name>/tools/switch_values.hpp, and src is the copy without a
+change. A build of such a mutant puts that file over the one of the tree
+and compiles everything that includes it, the tests as well
+(results/numeric/m1m3_hold/tools/run_mutants_hold.sh); the check tool of the
+line above reads src alone and does not see it.
 """
 
 import shutil
@@ -2109,7 +2119,9 @@ MUTANTS = {
     # numeric_band_bound (the five models of the milestone), those of
     # tests/test_numeric_band.cpp, columns_implied_band and the two tests
     # columns_singleton_needs_implied_bounds (the tolerance share) and
-    # columns_singleton_needs_implied_bounds_within_rounding.
+    # columns_singleton_needs_implied_bounds_within_rounding. Each test
+    # sets the position of the band that it is about: the default is held
+    # at the tolerance share (the two wrong trees at the end of this table).
     # The wrong engine that the design names: the band with the tolerance
     # share although the option says rounding, the engine before the
     # option.
@@ -2230,6 +2242,30 @@ MUTANTS = {
             "lower - implied_band(band, c.tol, lower))) {",
         ),
     ],
+    # The default hold of the band (results/numeric/m1m3_hold): the default
+    # of options_t::implied_band is tolerance_share until milestone M2 of
+    # the repair is merged, and rounding is the pinned value
+    # implied_band_rounding. Two wrong trees whose text is in a header
+    # outside src/ (the top of this file).
+    # The default of the band is rounding again (columns_implied_band,
+    # switch_table_other_positions_of_the_repair_are_pinned_only,
+    # switch_table_values_set_another_value; the five pending tests
+    # numeric_<model>_default of the models of M3 pass, which fails them).
+    "ib_default_rounding": (
+        "../include/gprs/presolve.hpp",
+        "  implied_band_t implied_band = implied_band_t::tolerance_share;",
+        "  implied_band_t implied_band = implied_band_t::rounding;",
+    ),
+    # The pinned value implied_band_rounding sets nothing: gprs_fuzz --pin
+    # would run the default under the name of the band of rounding
+    # (switch_table_values_set_another_value,
+    # switch_table_other_positions_of_the_repair_are_pinned_only).
+    "ib_pin_nothing": (
+        "../tools/switch_values.hpp",
+        "   [](gprs::options_t& o) { o.implied_band = "
+        "gprs::implied_band_t::rounding; }},",
+        "   [](gprs::options_t&) {}},",
+    ),
 }
 
 
@@ -2245,7 +2281,12 @@ def main():
         if target.exists():
             shutil.rmtree(target)
         shutil.copytree(PROJECT_DIR / "src", target)
-        for file, old, new in [edits] if isinstance(edits, tuple) else edits:
+        edits = [edits] if isinstance(edits, tuple) else edits
+        # A file outside src/ is copied to its place beside the sources.
+        for file in sorted({f for f, _, _ in edits if f.startswith("../")}):
+            (target / file).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(PROJECT_DIR / "src" / file, target / file)
+        for file, old, new in edits:
             text = (target / file).read_text()
             if text.count(old) != 1:
                 print(
