@@ -205,7 +205,9 @@ SETS = {
         # runs, so the limit is 240 s here: at least 60 s of presolve after the reading.
         "last": {
             "HS": (("dlr2", "hawaiiv10-130", "neos-4535459-waipa"), 240.0),
-            "HSL": (("dlr2", "hawaiiv10-130", "neos-4535459-waipa"), 3600.0),
+            # Not hawaiiv10-130: its stock presolve took 3610 s in the stored run of another
+            # machine, and the clock of this node has no room for it.
+            "HSL": (("dlr2", "neos-4535459-waipa"), 3600.0),
         },
         "stored": "results/stage1/host/s1c_m1sw/release_large/summary.json",
         "stored_highs": {
