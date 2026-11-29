@@ -1,0 +1,34 @@
+models 1499999820 reduced 656358727 oracle failures 0 reduced outside the oracle class 0 base outside 199999976
+structure check: results with a reduced model 687639110 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 8.99978e-07
+rows: left the model 1165115744 kept 828699140 kept and not tested 15515068 | results with a subtraction 290699 rows made of equations 304506 tested with an equation 131667 not tested 476 largest multiplier of an equation 3145730
+crush test: results 472649443 of them with a dual finding 240576589 points crushed 8997992812 points left out 0 dual findings 697074339 | second presolves of a fixed point 281553326 changed 0
+singleton columns, results and findings: free_singleton 20753164 21850158 free_singleton_dual 7800616 7990309 zero_cost_singleton 24529052 24564847 forcing_column 5440207 5533611
+results with a record: defined 20753164 defined by a dual rule 7800616 interval 24529052 forcing 5440207 | boxes tested 37391294 snapshots tested 24264473 not tested 2483 results with limited 1499378
+simple probing: results with an alias 14975767 aliases 33378745 without a row 25974 | rows in a batch 15129522 deleted 15105500 left with a cut edge 24022
+rows left: columns connected 6793916 bounds one apart, not 0 and 1: 10478285 scale limit 4225169 range of rounding size 20 size of an offset 13624 | calls with an alias depth above 1: 4616132 largest depth 4 | rows left for the slack of a continuous column: 19967
+switches: models 1499999820 with a result that the drawn values changed 16255590
+  no_dual_integer_pivots: alone 52980360 changed 148580 among several 134991825
+  primal_projections: alone 52962060 changed 191356 among several 135032025
+  growth_ratio_continuous: alone 53000550 changed 27303 among several 135004050
+  growth_ratio_integer_exempt: alone 52954560 changed 9643 among several 135037020
+  zero_cost_one_sided: alone 52995105 changed 65572 among several 134916645
+  zero_cost_whole_row: alone 52983810 changed 21468 among several 134974260
+  order_largest_pivot: alone 52990125 changed 7674 among several 134965755
+  order_zero_cost_first: alone 52982610 changed 73326 among several 134946780
+  order_single_pass: alone 52960530 changed 1039 among several 134901795
+  interval_start_upper: alone 52995150 changed 779660 among several 134939265
+  interval_start_nearest_zero: alone 53031255 changed 52732 among several 134947275
+  interval_start_middle: alone 52989300 changed 779758 among several 134962530
+  interval_order_descending: alone 52988220 changed 0 among several 135051915
+  forcing_rounding_units_0: alone 52979580 changed 48 among several 135014745
+  side_guard_scale_0.01: alone 53029770 changed 471240 among several 134910360
+  side_guard_scale_8: alone 52962015 changed 316810 among several 135024225
+  singleton_cols_early: alone 52972785 changed 1274547 among several 134970060
+  alias_scale_limit_1: alone 17324250 changed 151017 among several 146263740
+  probing_balance_0: alone 17298285 changed 301 among several 146207925
+  probing_slack_0: alone 17341470 changed 1955 among several 146247075
+  parallel_tolerance_share_0.5: alone 17308110 changed 196123 among several 146211450
+  parallel_side_share_0: alone 17336730 changed 103 among several 146230500
+  parallel_skew_units_0: alone 17356530 changed 14 among several 146223060
+side points (profiles scale_pair, scale_chain): results 252722022 points 705498018 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 135288975 reported infeasible 0 with an exact point 46435660 rejected by the reduced model 0
