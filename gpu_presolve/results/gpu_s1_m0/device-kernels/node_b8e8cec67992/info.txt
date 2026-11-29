@@ -1,0 +1,8 @@
+commit 108c47b1076b70866f115e3bc76693af848cb7d6
+host 60e1dd75aaed, 28 CPUs,  Intel(R) Xeon(R) Platinum 8480CL
+load 29.21 29.59 25.96
+NVIDIA H200, 143771 MiB, 0 MiB, 0 %, 615.71.10
+Cuda compilation tools, release 12.9, V12.9.86
+Build cuda_12.9.r12.9/compiler.36037853_0
+g++ (conda-forge gcc 14.4.0-7) 14.4.0
+cmake version 4.4.4
