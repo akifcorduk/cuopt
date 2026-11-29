@@ -20,7 +20,11 @@
 // target are entries of its row until a rebuild, so the side that the subtraction writes holds
 // them, rounded at their size; where they are large and no double (28 * 1000000.1) the row is
 // left with that rounding.
-// Models: tools/numeric/models/tests/B13_fixed_column_*.txt and N4_*.txt.
+// And a second thing that no shift can close, also pending for M4: a target whose side is the
+// nearest double of a multiple that is no double. The exact shift leaves the rounding of that
+// side, which is what the row has; row tightening reads it in the scaled row and the presolve
+// reports "infeasible" for a model that holds within 1.3e-9.
+// Models: tools/numeric/models/tests/B13_fixed_column_*.txt, N4_*.txt and N5_*.txt.
 
 #include "harness.hpp"
 #include "test_numeric_support.hpp"
@@ -271,4 +275,73 @@ GPRS_PENDING_TEST(numeric_fixed_term_of_the_target_at_a_subtraction,
   numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A target side that is the rounded multiple. E: 3 x0 + 3 x1 = 30000002 and
+// T: 2 x0 + 2 x1 + 0.999 x2 + 0.999 x3 = 20000001.333333332, the nearest double of 2 / 3 of
+// 30000002 (what a modeller gets who scales a row in doubles), with x0 free, x1 binary and x2,
+// x3 integer in [-1, 1]. In rationals the model has no point: T asks 0.999 (x2 + x3) =
+// -1.24e-9. Within the tolerance it has one (x2 = x3 = 0, T off by 1.24e-9).
+model_t rounded_target_side(double side_of_e)
+{
+  double side = (rational_t::of(side_of_e) * rational_t(2) / rational_t(3)).value();
+  return numeric::make_model(
+    {{-inf, inf, 0, 0.}, {0., 1., 1, 0.}, {-1., 1., 1, -1.}, {-1., 1., 1, -1.}},
+    {{side, side, {{0, 2.}, {1, 2.}, {2, 0.999}, {3, 0.999}}},
+     {side_of_e, side_of_e, {{0, 3.}, {1, 3.}}}});
+}
+
+// The exact position keeps what the row has, to the last bit: the side of T less 2 / 3 of the
+// side of E, which is the rounding of the side of T (-1.2417634328206379e-09 and
+// +1.2417634328206379e-09), where the rounded factor adds its own (it leaves -1.3e-10 on the
+// first model, by the sign of the two, and 2.35e-9 on the second).
+GPRS_TEST(numeric_B13_rounded_target_side_keeps_its_own_rounding)
+{
+  for (double side_of_e : {30000002., 30000001.}) {
+    model_t m   = rounded_target_side(side_of_e);
+    double side = m.row_lower[0];
+    result_t r  = presolve(m, only_parallel_rows());
+    kept_t kept = kept_row(r, 0);
+    rational_t off =
+      rational_t::of(side) - rational_t::of(side_of_e) * rational_t(2) / rational_t(3);
+    GPRS_REQUIRE(kept.present && r.postsolve.row_additions.size() == 1);
+    GPRS_CHECK_EQ(kept.lower, off.value());
+    GPRS_CHECK_EQ(kept.upper, off.value());
+    GPRS_CHECK_EQ(std::fabs(kept.lower), 1.2417634328206379e-09);
+    r    = presolve(m, with_the_factor(only_parallel_rows()));
+    kept = kept_row(r, 0);
+    GPRS_REQUIRE(kept.present);
+    GPRS_CHECK_EQ(kept.lower, side_of_e == 30000002. ? -0x1.2142ap-33 : 0x1.43412bp-29);
+  }
+}
+
+// At the default options the presolve reports "infeasible" for both models: row tightening
+// scales the kept row by 1000 and rounds its side, 1.24e-6 in the scaled row, with 1e-6. The
+// model holds within 1.24e-9, and "infeasible" means beyond the tolerance (rules.hpp (a)).
+// With the rounded factor the first model passes (its two roundings offset) and the second
+// does not: of 6,000 such models with sides of 3e6 to 1e8 the exact shift reports 2,180
+// infeasible and the rounded factor 2,526 (results/numeric/m1c/review). The reader is the one
+// of class B13, which the design has in milestone M4 (F11: row tightening reads what the row
+// has left in its own units).
+// Model file: tools/numeric/models/tests/N5_rounded_target_side.txt.
+GPRS_PENDING_TEST(numeric_rounded_target_side_then_row_tightening,
+                  "M4",
+                  "new: a target side that is the rounded multiple")
+{
+  for (double side_of_e : {30000002., 30000001.}) {
+    numeric::judged_t j = numeric::judge(rounded_target_side(side_of_e), options_t());
+    numeric::expect_exact(j, numeric::outcome_t::infeasible, "", GPRS_NUMERIC_AT);
+    GPRS_REQUIRE(j.relaxed.outcome == numeric::outcome_t::optimal);
+    numeric::expect_no_infeasible_status(j, GPRS_NUMERIC_AT);
+    numeric::expect_points(j, GPRS_NUMERIC_AT);
+  }
+}
+
+// Today's position on the two: right on the first, "infeasible" on the second.
+GPRS_TEST(numeric_rounded_target_side_with_the_rounded_factor)
+{
+  result_t r = presolve(rounded_target_side(30000002.), with_the_factor(options_t()));
+  GPRS_CHECK(r.status == status_t::reduced_to_empty);
+  r = presolve(rounded_target_side(30000001.), with_the_factor(options_t()));
+  GPRS_CHECK(r.status == status_t::infeasible);
 }
