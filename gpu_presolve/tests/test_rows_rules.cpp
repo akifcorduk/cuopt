@@ -330,6 +330,51 @@ GPRS_TEST(rows_singleton_row_stays_when_its_term_is_rounded)
   GPRS_CHECK_EQ(result.numeric.rows_kept, 0);
   GPRS_CHECK_EQ(h.st.live_rows, 0);
   GPRS_CHECK_EQ(h.st.col_upper[0], 2e8);
+
+  // A lower bound is held to the same rule (found by the review of the milestone: a wrong
+  // engine whose lower bounds never keep their row passed every test). x >= 3e19 with x
+  // integer and at most 3e19: the bound that is written lies three doubles below what the
+  // row asks, and the row stays, at both visits.
+  std::vector<col_t> z = {{-inf, 3e19, true}};
+  fixture_t low(z, {{{{0, 1.}}, 3e19, inf}});
+  result = run_rows(low);
+  GPRS_CHECK_EQ(result.outcome, ok);
+  GPRS_CHECK_EQ(result.findings, 1);
+  GPRS_CHECK_EQ(result.numeric.rows_kept, 2);
+  GPRS_CHECK_EQ(low.st.live_rows, 1);
+  GPRS_CHECK(low.st.is_live(0));
+  GPRS_CHECK_EQ(low.st.col_lower[0], 3e19 - 12288.);
+  GPRS_CHECK(low.st.row_frontier.empty(row_list::row_rules));
+  low.check_consistent();
+  fixture_t low_before(z, {{{{0, 1.}}, 3e19, inf}});
+  low_before.opt.singleton_rounding = singleton_rounding_t::column;
+  GPRS_CHECK_EQ(run_rows(low_before).findings, 2);
+  GPRS_CHECK_EQ(low_before.st.live_rows, 0);
+  GPRS_CHECK_EQ(low_before.st.col_lower[0], 3e19 - 12288.);
+  // The same from the upper side of a row with a negative coefficient: -x <= 3e19 with x at
+  // most -3e19 is x >= -3e19, and the bound that is written lies three doubles below.
+  std::vector<col_t> v = {{-inf, -3e19, true}};
+  fixture_t negative(v, {{{{0, -1.}}, -inf, 3e19}});
+  result = run_rows(negative);
+  GPRS_CHECK_EQ(result.findings, 1);
+  GPRS_CHECK_EQ(result.numeric.rows_kept, 2);
+  GPRS_CHECK_EQ(negative.st.live_rows, 1);
+  GPRS_CHECK_EQ(negative.st.col_lower[0], -3e19 - 12288.);
+  // x >= 1e9 with x at most 2e9: the row stays at its first visit and is redundant at its
+  // second, with the bound 1e9; x >= 2e8 leaves at once.
+  std::vector<col_t> box = {{0., 2e9, true}};
+  fixture_t first(box, {{{{0, 1.}}, 1e9, inf}});
+  result = run_rows(first);
+  GPRS_CHECK_EQ(result.findings, 2);
+  GPRS_CHECK_EQ(result.numeric.rows_kept, 1);
+  GPRS_CHECK_EQ(first.st.live_rows, 0);
+  GPRS_CHECK_EQ(first.st.col_lower[0], 1e9);
+  fixture_t at_once(box, {{{{0, 1.}}, 2e8, inf}});
+  result = run_rows(at_once);
+  GPRS_CHECK_EQ(result.findings, 2);
+  GPRS_CHECK_EQ(result.numeric.rows_kept, 0);
+  GPRS_CHECK_EQ(at_once.st.live_rows, 0);
+  GPRS_CHECK_EQ(at_once.st.col_lower[0], 2e8);
 }
 
 // options_t::column_crossing at row_judges: a singleton row whose bounds leave its column no
@@ -393,9 +438,10 @@ GPRS_TEST(rows_singleton_row_crossing_is_judged_in_the_units_of_the_row)
   fixture_t far(y, {{{{0, 0.001}}, 0.0020014, inf}});
   GPRS_CHECK_EQ(run_rows(far).outcome, infeasible);
   // The row is judged on its exact residual. 0.5 x + z / 3 = 221643755273.8333 with z fixed
-  // at 664931265820 asks for x = 1.000016, and x = 1 leaves the row 8e-6 off, which the sum
-  // of its terms as one double, with an ulp of 3e-5, does not show. Infeasible in both
-  // positions.
+  // at 664931265820 asks for x = 0.999984 (in rationals on the doubles: the side is the
+  // double next to it and 1 / 3 the double below a third), and x = 1 leaves the row 8.04e-6
+  // above its side, which the sum of its terms as one double, with an ulp of 3e-5, does not
+  // show. Infeasible in both positions.
   for (column_crossing_t crossing :
        {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
     std::vector<col_t> big = {{0., 2., true}, {664931265820., 664931265820., true}};

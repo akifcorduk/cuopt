@@ -271,39 +271,47 @@ GPRS_TEST(columns_rest_without_the_own_term)
 
 // sum_rest adds the other terms in the lanes of a fresh sum of the activity with the term of
 // the entry left out. Where that term is zero, the fresh sum of the state holds the same
-// lanes: the two agree bit for bit, for rows of every lane count and at every entry.
+// lanes: the two agree bit for bit, for rows of every lane count and at every entry, for the
+// minimum activity and for the maximum activity (the second by the review of the milestone:
+// a wrong engine that summed the rest of a maximum activity over the bounds of the minimum
+// one was caught by generated models only).
 GPRS_TEST(columns_rest_sum_is_a_fresh_sum_without_the_term)
 {
   rng_t rng(11);
   auto real       = [&rng] { return (rng.next() >> 11) * 0x1p-53; };
-  int32_t checked = 0, rounded = 0;
-  for (int32_t n : {1, 2, 3, 4, 5, 9, 17, 40, 64, 65, 130, 300}) {
-    for (int32_t at : {0, n / 3, n - 1}) {
-      std::vector<double> row(n), lower(n), upper(n), cost(n, 0.);
-      std::vector<uint8_t> type(n, 0);
-      for (int32_t j = 0; j < n; ++j) {
-        row[j]   = (rng.chance(0.5) ? 1. : -1.) * (0.1 + real());
-        lower[j] = 1e6 * real() - 3e5;
-        upper[j] = lower[j] + 1. + 1e3 * real();
+  int32_t checked = 0, rounded = 0, apart = 0;
+  for (bool minimum : {true, false}) {
+    for (int32_t n : {1, 2, 3, 4, 5, 9, 17, 40, 64, 65, 130, 300}) {
+      for (int32_t at : {0, n / 3, n - 1}) {
+        std::vector<double> row(n), lower(n), upper(n), cost(n, 0.);
+        std::vector<uint8_t> type(n, 0);
+        for (int32_t j = 0; j < n; ++j) {
+          row[j]   = (rng.chance(0.5) ? 1. : -1.) * (0.1 + real());
+          lower[j] = 1e6 * real() - 3e5;
+          upper[j] = lower[j] + 1. + 1e3 * real();
+        }
+        // The term of the entry in the activity that is read is a * 0.
+        row[at]   = 0.7;
+        lower[at] = minimum ? 0. : -5.;
+        upper[at] = minimum ? 5. : 0.;
+        model_t m = make_model({row}, {-inf}, {1.}, lower, upper, cost, type);
+        state_t st(m, tolerances_t());
+        const activity_t& act = minimum ? st.min_act : st.max_act;
+        rest_sum_t rest       = sum_rest(st, 0, st.csr.begin(0) + at, minimum);
+        GPRS_CHECK_EQ(rest.sum.hi, act.hi[0]);
+        GPRS_CHECK_EQ(rest.sum.lo, act.lo[0]);
+        GPRS_CHECK_EQ(rest.terms, (uint32_t)(n - 1));
+        GPRS_CHECK_EQ(rest.max_term, act.max_term[0]);
+        rounded += rest.sum.lo != 0.;
+        apart += n > 1 && st.min_act.hi[0] != st.max_act.hi[0];
+        ++checked;
       }
-      // The term of the entry in the minimum activity is a * 0.
-      row[at]   = 0.7;
-      lower[at] = 0.;
-      upper[at] = 5.;
-      model_t m = make_model({row}, {-inf}, {1.}, lower, upper, cost, type);
-      state_t st(m, tolerances_t());
-      rest_sum_t rest = sum_rest(st, 0, st.csr.begin(0) + at, true);
-      GPRS_CHECK_EQ(rest.sum.hi, st.min_act.hi[0]);
-      GPRS_CHECK_EQ(rest.sum.lo, st.min_act.lo[0]);
-      GPRS_CHECK_EQ(rest.terms, (uint32_t)(n - 1));
-      GPRS_CHECK_EQ(rest.max_term, st.min_act.max_term[0]);
-      rounded += rest.sum.lo != 0.;
-      ++checked;
     }
   }
-  GPRS_CHECK_EQ(checked, 36);
-  // The sums are rounded, so their order shows.
-  GPRS_CHECK(rounded > 25);
+  GPRS_CHECK_EQ(checked, 72);
+  // The sums are rounded, so their order shows, and the two activities are not one.
+  GPRS_CHECK(rounded > 50);
+  GPRS_CHECK_EQ(apart, 66);
 }
 
 // scan_row visits the free entries in storage order and sums the terms of the fixed columns;

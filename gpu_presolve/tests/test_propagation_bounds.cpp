@@ -408,6 +408,37 @@ GPRS_TEST(propagation_crossing_is_infeasible_beyond_both_tolerances)
     GPRS_CHECK_EQ(p.run().records, 2);
     GPRS_CHECK_EQ(p.make_explicit().outcome, infeasible);
   }
+  // The same for a recorded upper bound (found by the review of the milestone: a wrong engine
+  // without the verdict on upper bounds passed every test): x + y <= 1 with x >= 3 and y >= 4
+  // records x <= -3, which is 6 below the bound in the units of the row as well.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    fixture_t h({{3., 10., false}, {4., 10., false}}, {{{{0, 1.}, {1, 1.}}, -inf, 1.}});
+    h.opt.column_crossing = crossing;
+    propagation_t p{h, {}};
+    GPRS_CHECK_EQ(p.run().records, 2);
+    GPRS_CHECK_EQ(p.make_explicit().outcome, infeasible);
+  }
+  // And a recorded upper bound within the tolerance of its row: 0.001 x + y <= -5e-7 with
+  // both columns at 0 or above records x <= -5e-4 and y <= -5e-7, 5e-7 beyond the bounds in
+  // the units of the row. Both columns go to 0 and the call reports no outcome; in the units
+  // of the columns the model is infeasible.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    bool row_judges = crossing == column_crossing_t::row_judges;
+    fixture_t h({{0., 1., false}, {0., 1., false}}, {{{{0, 0.001}, {1, 1.}}, -inf, -5e-7}});
+    h.opt.column_crossing = crossing;
+    propagation_t p{h, {}};
+    GPRS_CHECK_EQ(p.run().records, 2);
+    rule_result_t made = p.make_explicit();
+    GPRS_CHECK_EQ(made.outcome, row_judges ? ok : infeasible);
+    if (!row_judges) { continue; }
+    GPRS_CHECK_EQ(made.numeric.crossings_explicit, 2);
+    GPRS_CHECK(h.st.col_status[0] == col_status_t::fixed && h.st.col_lower[0] == 0.);
+    GPRS_CHECK(h.st.col_status[1] == col_status_t::fixed && h.st.col_lower[1] == 0.);
+    GPRS_CHECK_EQ(h.st.live_rows, 1);
+    h.check_consistent();
+  }
 }
 
 // A continuous column gets a record and keeps its explicit bound; a record is replaced when
@@ -867,6 +898,35 @@ GPRS_TEST(propagation_rest_without_the_own_term)
     GPRS_CHECK(moved > 0.);
     GPRS_CHECK_EQ(moved < 1e-15, alone);
     GPRS_CHECK_EQ(moved > 1e-12, !alone);
+    f.check_consistent();
+  }
+}
+
+// options_t::rest_error at rest_only sums the rest by itself only where the error bound of
+// the activity counts: above tol.zero * tol.feasibility, the size from which the row rules sum
+// an activity again. x0 + x1 <= 1 with x0 >= -7 and x1 in [1, 3] gives x0 <= 0, a candidate
+// whose rounding is 0. Every error bound is above that, and the one of this activity, 3e-31,
+// decides nothing: the row is not read again. Without that floor the rule sums 4.5 million
+// rows on the 240 benchmark instances, and no test saw it (found by the review of the
+// milestone: a wrong engine without the floor passed every test). With x0 >= -7e19 the error
+// bound is 3e-12 and the rest is summed.
+GPRS_TEST(propagation_rest_sum_needs_an_error_bound_that_counts)
+{
+  for (double size : {7., 7e19}) {
+    bool counts             = size > 1e16;
+    std::vector<col_t> cols = {{-size, 10., false}, {1., 3., false}};
+    fixture_t f(cols, {{{{0, 1.}, {1, 1.}}, -inf, 1.}});
+    GPRS_REQUIRE(f.opt.rest_error == rest_error_t::rest_only);
+    double error = f.st.min_activity_error(0);
+    GPRS_CHECK(error > 0.);
+    GPRS_CHECK_EQ(error > f.opt.tol.zero * f.opt.tol.feasibility, counts);
+    rule_result_t result = run_propagation(f);
+    GPRS_CHECK_EQ(result.outcome, ok);
+    GPRS_CHECK_EQ(result.numeric.rest_sums, counts ? 1 : 0);
+    // The visit of the row and of its two entries, and the row again for the sum.
+    GPRS_CHECK_EQ(f.budget.used, line_visit_work + 2 + (counts ? 2 : 0));
+    GPRS_REQUIRE(f.st.implied_upper_valid(0));
+    GPRS_CHECK_EQ(f.st.implied_upper[0], 0.);
     f.check_consistent();
   }
 }

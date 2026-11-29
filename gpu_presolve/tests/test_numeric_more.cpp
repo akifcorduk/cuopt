@@ -219,6 +219,36 @@ GPRS_TEST(numeric_B2_singleton_row_integer_bound_of_3e19)
   GPRS_CHECK_EQ(result.reduced.objective_offset + result.objective_offset_low, -36874.);
 }
 
+// The mirror of that model, from the review of milestone M1: the huge bound is a lower one.
+// x0 = 3e19 with the cost -3, x1 integer <= 3e19 with the cost 3, y binary, x3 = 2 with the
+// cost -5, and the row x1 - 3e19 y >= 3e19. y = 1 asks for x1 >= 6e19, above its bound, so
+// y = 0 and x1 = 3e19: the optimum is -10 again (in rationals: -9e19 + 9e19 - 10). The rule of
+// M1 keeps the row for a lower bound as for an upper one; a wrong engine that kept it for
+// upper bounds only passed every test before this one. With singleton_rounding at column the
+// row is deleted, x1 goes to 3e19 - 12288, and the result is the empty model with the
+// offset -36874.
+// Model file: tools/numeric/models/tests/B2_singleton_row_lower_bound_3e19.txt.
+GPRS_TEST(numeric_B2_singleton_row_integer_lower_bound_of_3e19)
+{
+  model_t m = numeric::make_model(
+    {{3e19, 3e19, 1, -3.}, {-inf, 3e19, 1, 3.}, {0., 1., 1, 0.}, {2., 2., 1, -5.}},
+    {{3e19, inf, {{1, 1.}, {2, -3e19}}}});
+  numeric::judged_t j = numeric::judge(m, options_t());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+  result_t result = presolve(m, options_t());
+  GPRS_CHECK(result.status == status_t::reduced);
+  GPRS_CHECK_EQ(result.reduced.nrows, 1);
+  GPRS_CHECK_EQ(result.reduced.ncols, 1);
+  GPRS_CHECK(result.numeric.rows_kept > 0);
+  options_t before;
+  before.singleton_rounding = singleton_rounding_t::column;
+  result                    = presolve(m, before);
+  GPRS_CHECK(result.status == status_t::reduced_to_empty);
+  GPRS_CHECK_EQ(result.reduced.objective_offset + result.objective_offset_low, -36874.);
+}
+
 // S4 of the validity critique at 200 offsets: 1e6 c >= 2000000.4 and c - p = o, minimise p,
 // for o = 33300000 (k + 1) / 200, k = 0 to 199; the last one is the model of the critique.
 // The optimum is p = 2.0000004 - o, and no postsolved point may be off by more than 1e-6

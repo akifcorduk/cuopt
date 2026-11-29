@@ -2009,6 +2009,90 @@ MUTANTS = {
         "  if (!(beyond > tol.feasibility)) { return false; }",
         "  if (!(beyond > inf)) { return false; }",
     ),
+    # The review of milestone M1: one side of a rule that the wrong
+    # engines above take away on both sides, and the two guards that
+    # they leave alone.
+    # A lower bound from a singleton row never makes the row stay:
+    # x >= 3e19 from a row with a binary leaves x three doubles of room
+    # below the row. It passed the 806 tests of the milestone
+    # (rows_singleton_row_stays_when_its_term_is_rounded with its lower
+    # bounds, numeric_B2_singleton_row_integer_lower_bound_of_3e19).
+    "m1_stays_upper_only": (
+        "rules_rows.cpp",
+        "        double before   = round_lower_integer(lower - rounding, c.tol);\n"
+        "        stays           = stays || magnitude * rounding > share;",
+        "        double before   = round_lower_integer(lower - rounding, c.tol);\n"
+        "        stays           = stays || 0. * magnitude * rounding > share;",
+    ),
+    # The same for an upper bound
+    # (rows_singleton_row_stays_when_its_term_is_rounded,
+    # numeric_B2_singleton_row_integer_bound_of_3e19).
+    "m1_stays_lower_only": (
+        "rules_rows.cpp",
+        "        double before   = round_upper_integer(upper + rounding, c.tol);\n"
+        "        stays           = stays || magnitude * rounding > share;",
+        "        double before   = round_upper_integer(upper + rounding, c.tol);\n"
+        "        stays           = stays || 0. * magnitude * rounding > share;",
+    ),
+    # The slack of a singleton row is the tolerance in the units of the
+    # row also where the coefficient is below 1: 0.001 x >= 0.0020004
+    # with x at most 2 gives x >= 2 and no crossing
+    # (rows_singleton_row_crossing_is_judged_in_the_units_of_the_row; the
+    # pending tests numeric_A3_a_sub68 and numeric_A7_a_sub60 pass on
+    # it).
+    "m1_slack_row_below_one": (
+        "rules_rows.cpp",
+        "      double tolerance = c.tol.feasibility / std::fmax(1., magnitude);",
+        "      double tolerance = c.tol.feasibility / magnitude;",
+    ),
+    # The rest of a maximum activity summed over the bounds of the
+    # minimum activity (columns_rest_sum_is_a_fresh_sum_without_the_term
+    # with its maximum activity; before that test read it, generated
+    # models of the engine tests alone, and the test program ended with
+    # a segmentation fault).
+    "m1_rest_max_as_min": (
+        "implied.hpp",
+        "    double bound = minimum ? min_activity_bound(a, st.col_lower[j], "
+        "st.col_upper[j])",
+        "    double bound = minimum || true ? min_activity_bound(a, "
+        "st.col_lower[j], st.col_upper[j])",
+    ),
+    # The rest is summed by itself whatever the size of the error bound:
+    # a candidate of exactly 0 asks for a sum of the row. It passed the
+    # 806 tests of the milestone
+    # (propagation_rest_sum_needs_an_error_bound_that_counts).
+    "m1_rest_no_floor": (
+        "implied.hpp",
+        "  return error > tol.zero * tol.feasibility && "
+        "std::fabs(a * own) >= act.max_term[row] &&",
+        "  return error > 0. * tol.zero * tol.feasibility && "
+        "std::fabs(a * own) >= act.max_term[row] &&",
+    ),
+    # The singleton row whose bounds crossed is judged on one side only
+    # (rows_singleton_row_crossing_is_judged_in_the_units_of_the_row).
+    "m1_crossed_lower_only": (
+        "rules_rows.cpp",
+        "        (row_high < inf && "
+        "-dd_residual(row_high, fixed_terms) > c.tol.feasibility)) {",
+        "        (false && row_high < inf && "
+        "-dd_residual(row_high, fixed_terms) > c.tol.feasibility)) {",
+    ),
+    "m1_crossed_upper_only": (
+        "rules_rows.cpp",
+        "    if ((row_low > -inf && "
+        "dd_residual(row_low, fixed_terms) > c.tol.feasibility) ||",
+        "    if ((false && row_low > -inf && "
+        "dd_residual(row_low, fixed_terms) > c.tol.feasibility) ||",
+    ),
+    # A recorded upper bound that becomes explicit and crosses gives no
+    # verdict. It passed the 806 tests of the milestone
+    # (propagation_crossing_is_infeasible_beyond_both_tolerances with its
+    # recorded upper bound).
+    "m1_explicit_upper_silent": (
+        "rules_propagation.cpp",
+        "st, tol, st.implied_upper_row[col], col, st.col_lower[col] - bound)) {",
+        "st, tol, st.implied_upper_row[col], col, -inf)) {",
+    ),
 }
 
 
