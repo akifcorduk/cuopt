@@ -6769,3 +6769,44 @@ assertion build. Decision 1 of Entry 96 is done.
 Project branch `10a797db8` (pushed). Running: the integration of M1c; part B of the device
 state build (T7); the generator fix. The owner is at the keyboard; open points that are
 the owner's are asked, not decided.
+
+## Entry 98 — 2026-11-29 — The owner changes the direction: a GPU prototype with speedup numbers first, no extreme fuzzing, correct on MIPLIB is enough; the fuzzing-driven work is stopped
+
+Written at 22:32 CET (clock).
+
+### The owner's messages (verbatim)
+
+> why is it taking so long? we have spent more than 5k dollars and even the stage 1 CPU solver is not ready. it doesn't have to be perfect. do not do extreme fuzzing tests yet. it is okay, if it is correct on miplib instances (first test instances, after completion we can run benchmark). the point of this is to have a GPU(hybrid, smaller or sequential parts can go to CPU) prototype to show good speedup against highs and the CPU version.
+>
+> How many tokens do you estimate to rewrite the batch steps on the CPU? Is that really necessary?
+
+### What I did
+
+- Stopped two workflows that serve the random campaigns: the integration of M1c
+  (`wf_1500ec9c-9cb`; branch `numeric-m1c-int` at `d23c79220`, with the merge and the
+  switch `subtraction_rhs`, not verified, not merged) and the generator fix
+  (`wf_37532c2b-a79`; branch `gen-order` at `830ae7bfd`, not verified, not merged). Both
+  branches are local; nothing is lost.
+- Left the device build step of part B running (T7; branch `gpu-m2/t7`, on the fork) and
+  set a watch (task `bax223qi5`) to stop that workflow when the step returns, before its
+  attack phase.
+- Answered in chat: the rewrite of the CPU engine into batch steps is not needed for a
+  prototype; an estimate of its cost; a lean plan that waits for the owner's go.
+- Saved the direction as a memory of the project.
+
+### Why it took so long (as I told the owner)
+
+Two choices of mine. First, the node campaigns of billions of random models with extreme
+scalings drove a repair of seven milestones; none of its findings shows on a MIPLIB
+instance (the repaired rules do not fire on any of the 257 real instances). Second, every
+step ran as implement, attack, verify, register round and a long history entry, and the
+GPU plan asked for host and device to give the same bits, which needs the CPU engine
+rewritten into batch steps before a rule can run on the device.
+
+### State
+
+Project branch `10a797db8` (pushed): the CPU engine with eight rule families, right on
+the 240 by the stored checks; the numerical repair stops here (S0, M1, M3 merged; M1c
+attacked on `review-numeric-m1c`, not merged). On the fork: `gpu-m2/a` (kernels of the
+state build), `gpu-m2/t7` (in work). Running: the device build step T7 only. Nodes: slot
+a ipp2-0050, slot b ipp2-0047. Waiting for the owner: the go for the lean plan.
