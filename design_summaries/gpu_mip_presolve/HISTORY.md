@@ -6289,3 +6289,61 @@ started now because the milestone of M1 and M3 is on the project branch; what M1
 integration adds goes into the next round). Waiting: M1b, M2, the node chain of the merged
 engine and the three-sided timed run. Nodes: viking-prod-218, both slots, until about
 21:10 CET.
+
+## Entry 91 — 2026-11-29 — M1, M3 and step M1c compile with the node's GCC and pass their unit tests there; a seed-for-seed repeat of the Mac's gate campaign is started on the node
+
+Written at 20:49 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (the node build check `nm1`, slot a of viking-prod-218)
+
+`gpu_presolve/tools/node_build_check.sh` (new) fetched the two commits from the fork as
+the engine chain does, built the release and the assertion build with CMake and Ninja
+(gcc 14.4.0 of the dev container, cmake 4.4.4, 16 jobs) and ran the unit tests. Log on the
+node: `$DEPS/results/build_check/nm1.log`. It ran from 20:37:55 to 20:41:38 CET.
+
+| tag | commit | release build | assertion build |
+|---|---|---|---|
+| `nm_hold` | `ac40d4a39` (M1 and M3, band default held) | 846 tests, 0 failed, 63 pending | 846, 0, 63 |
+| `nm_m1c` | `418f61c5a` (step M1c, the attacker's tip) | 841 tests, 0 failed, 81 pending | 841, 0, 81 |
+
+The counts are those of the Mac for the same commits. This is the first run of the three
+steps with GCC, with CMake and on x86-64 (where `std::fma` is one instruction by `-mfma`);
+it is a build and the unit tests only: no instance, no campaign, no time.
+
+### Decided under A14
+
+1. **A seed-for-seed repeat of the Mac's gate campaign on the node.** All gates of M1, M3
+   and M1c are Mac measurements. The campaign generator is the same on both machines (node
+   seeds were reproduced on the Mac in every triage), so the question "does the engine
+   built with GCC on x86-64 fail the oracle on the same seeds as the engine built with
+   Apple clang" can be answered by count: the verifier's eleven flag sets on the hold tip
+   (first seed 5500000000000 + k * 1e8, 200,001 seeds per profile, three processes per set
+   so that the seed ranges are the same; 33,000,165 models; the Mac's oracle failures are
+   0, 0, 0, 0, 77, 804, 74, 6, 174, 96, 171). New script
+   `gpu_presolve/tools/node_cross_check.sh`; tag `nm_hold`, name `x1`; the start command
+   is sent to slot b (27 processes, then 6) and its confirmation was not back when this
+   entry was written; the summary comes back through the synced tree
+   (`gpu_presolve/results/numeric/node_cross/nm_hold_x1/`). Reason: if the counts differ,
+   no Mac gate of the repair can stand for the node, and that must be known before M1b and
+   M2 are gated the same way. Reversal: none needed; it changes nothing.
+2. No campaign of the hold engine beyond that. Its skew failures are known classes of M2,
+   and a plain campaign would meet class B13 again, which M1c repairs; the next node
+   campaign is for the engine with M1c merged.
+
+### Findings
+
+- The watcher of the build check returned six minutes after the check had ended: the wait
+  ran inside one `cuopt exec`, whose start alone took minutes. A result that a node job
+  writes into the synced tree needs no call at all; the cross check does it that way.
+
+### State
+
+Project branch `642c9b068` (pushed). Running: the integration of M1c; the device state
+build, part A; register round 5; the node cross check. Waiting: M1b, M2, the node chain of
+the merged engine and the three-sided timed run. Nodes: viking-prod-218, both slots, until
+about 21:10 CET; the cross check may be cut by the end of the reservation and is then
+started again.
