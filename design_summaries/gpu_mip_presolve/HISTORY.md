@@ -6730,3 +6730,42 @@ Project branch `10a797db8` (pushed). Running: the integration of M1c; part B of 
 state build (T7); the generator fix; the node build check of the head. The register is at
 Entry 90; the next round starts after the merge of M1c. Nodes: slot a ipp2-0050, slot b
 ipp2-0047.
+
+## Entry 97 — 2026-11-29 — The owner asks whether the GPU implementation and its measurements are ready and which reductions run on the CPU and on the GPU; the project head passes its unit tests with GCC
+
+Written at 22:22 CET (clock).
+
+### The owner's messages (verbatim)
+
+> so the GPU implementation and their measurements are not ready yet? can you list me which reductions are implemented and which of them are on CPU and GPU?
+
+### What I answered (from the code at `10a797db8`, the plan, the M0 report and part A's reports)
+
+- No reduction runs on the GPU, and no end-to-end GPU time of the presolve exists.
+- Built on the CPU, eight rule families (`rule_name` in `src/presolve.cpp`): row rules,
+  bound propagation, row tightening, doubleton equations, parallel rows, dual fixing,
+  simple probing, singleton columns (four reductions: free singleton with an equation or
+  an inequality as pivot row, zero-cost singleton, forcing column).
+- Named in the code and not built (placeholders of 31 lines each,
+  `src/rules_dual_cols.cpp`, `src/rules_parallel_cols.cpp`): the dual column rules (dual
+  bound, single-lock dual aggregation) and the parallel columns (dominance, merge); the
+  other column rules of the design; cuOpt's own reductions (BHW, BVE, indicator); Stage 2.
+- On the GPU today: the build of the state (the data the rules work on), as a prototype on
+  the project branch and as kernels on branch `gpu-m2/a` that equal the host bit for bit
+  and are not timed; M0's device steps of two families on dumped inputs; a time model that
+  is a prediction.
+- The order of the plan: the state build on the device (M2, in work), the rule families
+  rewritten as batch steps on the host (M3 to M5), then one family after the other on the
+  device (M6 to M10), the remaining column rules (M11), thresholds and acceptance (M12).
+
+### What came back
+
+The node build check of the project head (`nm2`, tag `nm_head` = `10a797db8`, slot b,
+ipp2-0047, gcc 14.4.0): 851 tests, 0 failed, 67 pending in the release and in the
+assertion build. Decision 1 of Entry 96 is done.
+
+### State
+
+Project branch `10a797db8` (pushed). Running: the integration of M1c; part B of the device
+state build (T7); the generator fix. The owner is at the keyboard; open points that are
+the owner's are asked, not decided.
