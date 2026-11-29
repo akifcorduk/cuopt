@@ -3,7 +3,7 @@
 The repair of the numerical defects of the Stage 1 engine is designed in
 `design_summaries/gpu_mip_presolve/numeric_defects/` (CATALOGUE.md, design/REPAIR_DESIGN.md).
 This directory holds what every milestone of it is measured with: an exact judge of presolve
-results and the catalogue of models.
+results, the catalogue of models, and a generator of models of the class.
 Everything runs on one machine with Python 3 (standard library only) and the tool
 `gprs_numeric` (tools/gprs_numeric.cpp), which `build_host_local.sh` and CMake build.
 
@@ -12,6 +12,7 @@ Everything runs on one machine with Python 3 (standard library only) and the too
 | `exact.py` | Exact rational arithmetic for small MIPs: an LP by the simplex method with Bland's rule, branch and bound over it, readings of a model within a tolerance, violations of a point, the model file formats. |
 | `judge.py` | The judge: a model through the engine in several option sets, each result judged in rationals. Commands `catalogue`, `model`, `compare`. |
 | `catalogue.py` | The models: `models/catalogue/` (the 83 of the catalogue) and `models/critics/` (46 that the critics of the design built). |
+| `campaign.py` | Random models of the planted class through the engine and the judge, with the knobs k1 to k8 of the design; totals as a table. Commands `run`, `total`, `show`. |
 | `../gprs_numeric.cpp` | The driver: runs the engine on models that the judge sends, postsolves and crushes points, prints the model and the options of a campaign seed. |
 
 Below, `B` is a build directory of `build_host_local.sh` (`$GPRS_BUILD_DIR/release` or
@@ -93,3 +94,44 @@ compares its table with that of the milestone before and explains every line tha
 
 The models of campaign seeds are stored as files, so that a change of the generator of
 `tests/oracle.cpp` does not change the catalogue.
+
+## A campaign of planted models
+
+```
+python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/planted              # seed 11, 10,000 models, defaults
+python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/all --sets all       # and with each family off in turn
+python3 tools/numeric/campaign.py run B/gprs_numeric 41 20000 out/knobs --knobs k1,k3=0.2
+python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/x --flags "--offset-low dropped"
+python3 tools/numeric/campaign.py total out/planted                                    # the seeds of a directory, summed
+python3 tools/numeric/campaign.py show 11 6069                                         # one model as a model file
+```
+
+`run` draws small models of the class of the defects (tolerance-size offsets next to
+coefficients of unequal size, integer columns, doubleton equations, singleton rows) and judges
+every result. It writes `seed_<seed>.json` (the totals), `seed_<seed>.wrong.tsv` (one line per
+wrong result: index, set, kinds, status, worst violations, what was planted) and
+`seed_<seed>.verdicts.txt` (one letter per model and set), so that a later engine can be
+compared model by model: no model that was right may turn wrong. 10,000 models take about
+eight seconds in one process.
+
+Without a knob the generator is that of the validity critique of the design, draw by draw:
+seed 11 gives its 10,000 models, and the 100,000 models of the seeds 11, 12 (10,000 each) and
+21 to 24 (20,000 each) are the baseline of every milestone (`results/numeric/s0/planted`).
+A knob plants one more structure into a model with a probability (0.5 when only its name is
+given), from a random stream of its own, so the other models stay what they are:
+
+| Knob | What it plants |
+|---|---|
+| k1 | A singleton or a propagation row with \|a\| from 1e-7 to 1e7 and a side at an integer value plus d, where d or \|a\| d is 0.1 to 3 feasibility tolerances. |
+| k2 | A singleton or a redundant row with \|a\| up to 1e6 on a column that an alias then takes to an integer or a continuous root (scale 1e-3 to 1e7, offset up to 1e8), or that heads a chain of free singleton columns. |
+| k3 | Coefficients that cancel through doubleton equations and a third row up to k rounding units, k from 0 to 4096, in one and in two stages, in one and in two batches, binary and decimal. |
+| k4 | Several takers on one row: crossing sides and an integer alias; a parallel pair and a probing gap; a rounded side and a drifting scale. |
+| k5 | Sides, offsets and fixed terms from 1e8 to 1e12. |
+| k6 | A row that is parallel to an earlier row within 1e-9 and no multiple of it (one coefficient times 1 + k 2^-38, the skew of `gprs_fuzz --skew`). |
+| k7 | Gaps spread over several rows, a bound from a row with a small coefficient, a contradiction inside an alias tree. |
+| k8 | Bounds of 1e19 to 1e22 with costs: two terms that cancel in the objective, and a bound from a row that holds the huge term. |
+
+The totals name, per knob, the models it was planted in and their verdicts. The kinds of a
+wrong result are in the head of `campaign.py`; `point_off` (a postsolved point off by more
+than 1e-6) and `verdict_hard` ("infeasible" for a model that has a point with every row
+within 1e-6 and every bound exact) are the two that the design counts.

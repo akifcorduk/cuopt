@@ -39,3 +39,31 @@ catalogue/   The exact judge on the 83 models of the catalogue (873 results) and
     python3 tools/numeric/judge.py catalogue B/gprs_numeric out/x --flags "--parallel-skew-units inf"
     python3 tools/numeric/judge.py catalogue B/gprs_numeric out/critics --critics
     python3 tools/numeric/judge.py compare results/numeric/s0/catalogue/tip.tsv out/tip.tsv
+
+planted/     The baseline of the planted-class campaign at the tip: 100,000 models of the
+             generator of the validity critique (no knob), default options, exact judge
+             (tools/numeric/campaign.py). Seeds 11 and 12 with 10,000 models, 21 to 24 with
+             20,000 each. Release and assertion build give the same files.
+  totals.tsv                per seed and summed: exact 61,476, tol 24,950, WRONG 13,573, one
+                            result not judged (node limit of the exact solver); points off by
+                            more than 1e-6: 1,634 (974 up to 1e-4, 660 above); "infeasible"
+                            for a model with every row within 1e-6: 7,657 (verdict_hard) and
+                            4,249 more whose relaxed reading has a point (verdict_soft).
+                            Seed 11 alone: 6,168 / 2,479 / 1,353, 161 points off, 766 hard
+                            verdicts: the figures of the synthesis for 897d43eb0.
+  seed_<s>.json             the totals of a seed
+  seed_<s>.wrong.tsv        one line per wrong result: index of the model, kinds, status,
+                            worst row and bound violation of a postsolved point
+  seed_<s>.verdicts.txt     one letter per model, 100 per line: e exact, t tol, W wrong,
+                            n not judged
+             The driver binary of the reproduction step (engine of 897d43eb0) gives the same
+             six pairs of files byte for byte: the skew limit changes none of the 100,000
+             results, and the generator and the judge are those of the design round.
+planted_knobs/  One run with the eight knobs: seed 41, 20,000 models, each knob planted with
+             probability 0.25 (--knobs k1=0.25,...,k8=0.25), default options, release build.
+             totals.tsv has one line per knob: the models it was planted in and their
+             verdicts. A first figure for the classes that the knobs plant; no gate reads it.
+  How to write them again (B = a build directory; 10,000 models take about 8 seconds):
+    python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/planted
+    python3 tools/numeric/campaign.py total out/planted
+    python3 tools/numeric/campaign.py show 11 6069      one model as a model file

@@ -1,0 +1,25 @@
+{
+ "by_knob": {},
+ "count": 10000,
+ "flags": [],
+ "kinds": {
+  "no_reading": 6,
+  "point_off": 167,
+  "point_off_gt_1e-4": 67,
+  "point_off_le_1e-4": 100,
+  "status_wrong": 1,
+  "verdict_hard": 769,
+  "verdict_soft": 443
+ },
+ "knobs": {},
+ "planted": {},
+ "seed": 12,
+ "sets": "default",
+ "tally": {
+  "WRONG": 1386,
+  "deferred_infeasible_reading_none": 1,
+  "exact": 6153,
+  "handed_probe_ok": 14,
+  "tol": 2461
+ }
+}
