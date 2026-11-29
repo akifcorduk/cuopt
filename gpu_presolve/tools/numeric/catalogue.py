@@ -107,6 +107,7 @@ ADDED = [
     "B13_cont_free_cost3",
     "B13_cont_boxneg_costm3",
     "B13_fixed_column_default_decimal",
+    "B13_merged_equation_fixed_term",
 ]
 
 

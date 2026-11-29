@@ -524,7 +524,8 @@ dd_t exact_shift(double rhs, double numerator, double denominator)
 // double holds: the one double is 3.0e-9 off it, and a target that is 2 / 3 of the equation
 // kept that times 2 / 3 as its side where it has 0, the residue of class B13 again,
 // which row tightening reads in a row scaled by 1000 (test
-// numeric_B13_fixed_column_default_decimal).
+// numeric_B13_fixed_column_default_decimal). Read for an equation as the model gave it only
+// (subtract): the side of a row that the presolve has written is no data.
 dd_t free_side_pair(double side, dd_t fixed)
 {
   double first_error, second_error, sum_error;
@@ -794,8 +795,9 @@ struct cores_t {
 // are the sides of the target. `used` gets that difference.
 // `shift` is options_t::subtraction_shift: the sides move by the right-hand side times the two
 // coefficients, product first (exact_shift), with the right-hand side less its fixed terms as
-// a pair (free_side_pair), or by the rounded factor times that right-hand side as one double.
-// It decides no test of the step, and `stats` counts what it changes.
+// a pair (free_side_pair) where the equation is a row as the model gave it, or by the rounded
+// factor times that right-hand side as one double. It decides no test of the step, and `stats`
+// counts what it changes.
 subtraction_t subtract(state_t& st,
                        postsolve_t& ps,
                        const tolerances_t& tol,
@@ -917,11 +919,17 @@ subtraction_t subtract(state_t& st,
     if (shift == subtraction_shift_t::factor) {
       st.shift_row_sides(target.row, factor, rhs);
     } else {
-      st.shift_row_sides(
-        target.row,
-        exact_shift(free_side_pair(st.row_upper[equation.row], equation.fixed_terms),
-                    target.first,
-                    equation.first));
+      // The right-hand side with what one double rounds away where the equation is a row as
+      // the model gave it: its side is data, and the side less the fixed terms is the
+      // right-hand side, to the last bit. A side that the presolve has written (a merge puts
+      // the image of the other row's side and the fixed terms of the kept row into one double)
+      // is rounded at its own size, and the one double of the difference rounds that away
+      // again where the right-hand side is a double of that size: the second part would take
+      // the rounding of the write for data.
+      dd_t side = st.row_version[equation.row] == 0
+                    ? free_side_pair(st.row_upper[equation.row], equation.fixed_terms)
+                    : dd_t{rhs, 0.};
+      st.shift_row_sides(target.row, exact_shift(side, target.first, equation.first));
       count_difference(st, target.row, lower, upper, factor, rhs, stats);
     }
   }

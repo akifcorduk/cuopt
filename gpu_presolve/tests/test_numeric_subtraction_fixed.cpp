@@ -14,8 +14,8 @@
 // the row scaled by 1000: "infeasible" at the default options for a model with a point, with
 // options_t::subtraction_shift exact as commit 43a45e3db built it, and on the first model below
 // not with factor, whose two roundings offset each other there. The exact position now reads
-// the right-hand side as a pair (src/rules_parallel_rows.cpp, free_side_pair); factor is the
-// engine before, pinned here once.
+// the right-hand side as a pair (src/rules_parallel_rows.cpp, free_side_pair) where the
+// equation is a row as the model gave it; factor is the engine before, pinned here once.
 // What stays, and is pending for milestone M4 of the repair design: the fixed terms of the
 // target are entries of its row until a rebuild, so the side that the subtraction writes holds
 // them, rounded at their size; where they are large and no double (28 * 1000000.1) the row is
@@ -248,6 +248,48 @@ GPRS_TEST(numeric_B13_fixed_column_random_pairs_against_rationals)
   // one double for the right-hand side gives it on 586.
   GPRS_CHECK(1000 * nearest >= 995 * made);
   GPRS_CHECK(3 * one_double < made);
+}
+
+// An equation that a merge has written, with a fixed term in it (campaign of the review,
+// gprs_fuzz --free-singletons, profile parallel_equations, seed 8101200036792, at the default
+// options; here without its empty row and its offset).
+// R1: 15 x0 + 9 x1 - 2.999 x4 - 2.999 x5 >= -75497472, R2: -15 x0 - 9 x1 = 75497472 and
+// R3: -10 x0 - 6 x1 - 1.999 x2 + 1.999 x3 = 50331648, with x0 free, integers x1 in [0, 2],
+// x2 in [-1, 2], x3 in [-2, 2], x4 in [-1, 1] and x5 in [-2, 0] with the cost 1.
+// Dual fixing fixes x4 and x5 at -1 and -2; R1 then holds the term 8.997 and is merged with
+// R2 into the equation 15 x0 + 9 x1 + 8.997 = -75497463.003, a side that no double holds: it
+// is stored 6.1e-9 off. The subtraction of that equation from R3 reads the right-hand side
+// less the fixed term as one double, which is -75497472 again, and R3 is left with
+// -1.999 x2 + 1.999 x3 = 0. As a pair that right-hand side keeps the 6.1e-9 of the write, R3
+// keeps 2 / 3 of it, and row tightening reads that in the row scaled by 1000: "infeasible".
+// So the pair is read only for an equation as the model gave it (row_version 0).
+model_t merged_equation_with_a_fixed_term()
+{
+  return numeric::make_model(
+    {{-inf, inf, 0, 0.},
+     {0., 2., 1, 0.},
+     {-1., 2., 1, 0.},
+     {-2., 2., 1, 0.},
+     {-1., 1., 1, 0.},
+     {-2., 0., 1, 1.}},
+    {{-75497472., inf, {{0, 15.}, {1, 9.}, {4, -2.999}, {5, -2.999}}},
+     {75497472., 75497472., {{0, -15.}, {1, -9.}}},
+     {50331648., 50331648., {{0, -10.}, {1, -6.}, {2, -1.999}, {3, 1.999}}}});
+}
+
+GPRS_TEST(numeric_B13_merged_equation_with_a_fixed_term)
+{
+  numeric::judged_t j = numeric::judge(merged_equation_with_a_fixed_term(), options_t());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-2", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-2", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+  // The subtraction is made, with the merged row as the equation.
+  GPRS_REQUIRE(j.result.postsolve.row_additions.size() == 1);
+  GPRS_CHECK_EQ(j.result.postsolve.row_additions[0].equation_row, 0);
+  // Today's position on the model: "infeasible".
+  result_t r = presolve(merged_equation_with_a_fixed_term(), with_the_factor(options_t()));
+  GPRS_CHECK(r.status == status_t::infeasible);
 }
 
 // What stays: the fixed term of the target at its own size. T: 28 x0 + 28 x1 + 1.251 x2 +

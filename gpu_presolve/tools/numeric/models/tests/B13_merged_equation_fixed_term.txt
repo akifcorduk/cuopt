@@ -1,0 +1,14 @@
+# id: B13 merged equation fixed term
+# class: B13
+# source: the review of step M1c, gprs_fuzz --free-singletons, profile parallel_equations, seed 8101200036792 (variant 2, the default options), without its empty row and its offset
+# note: R1: 15 x0 + 9 x1 - 2.999 x4 - 2.999 x5 >= -75497472; R2: -15 x0 - 9 x1 = 75497472; R3: -10 x0 - 6 x1 - 1.999 x2 + 1.999 x3 = 50331648. Dual fixing fixes x4 and x5, R1 is merged with R2 into an equation whose side holds the fixed term 8.997 in one double, 6.1e-9 off; the subtraction of that equation from R3 is right when it reads the right-hand side less the fixed term as one double (which rounds the 6.1e-9 away) and leaves 2 / 3 of it with the right-hand side as a pair: infeasible at the default options with the pair for every equation, and with the rounded factor. Optimum -2
+M B13_merged_equation_fixed_term 6 3 0
+C -inf inf 0 0
+C 0 2 1 0
+C -1 2 1 0
+C -2 2 1 0
+C -1 1 1 0
+C -2 0 1 1
+R -75497472 inf 4 0 15 1 9 4 -2.999 5 -2.999
+R 75497472 75497472 2 0 -15 1 -9
+R 50331648 50331648 4 0 -10 1 -6 2 -1.999 3 1.999

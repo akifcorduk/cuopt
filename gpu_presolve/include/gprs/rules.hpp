@@ -555,8 +555,9 @@ struct doubleton_t {
 // terms (shift_row_sides), unless that is zero, where the product of the rounded f and that
 // right-hand side decides what is zero. The shift is the right-hand side times the coefficient
 // of the target, divided by that of the equation, with the product first and as a pair of
-// doubles, and with the right-hand side less its fixed terms as a pair as well, so that a
-// target that is f times the equation is left with the side 0
+// doubles, and with the right-hand side less its fixed terms as a pair as well where the
+// equation is a row as the model gave it, so that a target that is f times the equation is
+// left with the side 0
 // (options_t::subtraction_shift exact; with factor it is the rounded f times the right-hand
 // side, the engine before the option, which leaves the rounding of f times that side). The
 // step is recorded (push_row_addition) with the rounded f in both. No row

@@ -100,7 +100,7 @@ B/gprs_numeric code open_ends 403349198 --switches  # the case `c` and `options`
 ## The catalogue
 
 ```
-python3 tools/numeric/judge.py catalogue B/gprs_numeric out/catalogue            # 97 models, 1,031 results
+python3 tools/numeric/judge.py catalogue B/gprs_numeric out/catalogue            # 98 models, 1,041 results
 python3 tools/numeric/judge.py catalogue B/gprs_numeric out/critics --critics    # 46 models, 462 results
 python3 tools/numeric/judge.py compare results/numeric/s0/catalogue/tip.tsv out/catalogue.tsv
 python3 tools/numeric/catalogue.py seeds B/gprs_numeric                          # the stored seed models are the generator's
@@ -119,9 +119,10 @@ The models of campaign seeds are stored as files, so that a change of the genera
 
 The catalogue run is the 83 models of the design round (873 results, `models/catalogue/`)
 and, behind them, the models of the classes that the catalogue got since (`catalogue.ADDED`,
-files of `models/tests/`): the 14 of class B13, the side shift of a subtraction of the
-parallel rows (158 results; step M1c, `options_t::subtraction_shift`; the last one, with a
-fixed column in both rows, is from the review of the step). A table of before
+files of `models/tests/`): the 15 of class B13, the side shift of a subtraction of the
+parallel rows (168 results; step M1c, `options_t::subtraction_shift`; the last two, with a
+fixed column in both rows and with an equation that a merge wrote, are from the review of
+the step). A table of before
 has no line for an added model, and `compare` names its results as "in one table only".
 Their unit tests are written by hand (`tests/test_numeric_subtraction.cpp`); `unit_tests.py`
 writes the tests of the 83 as before.

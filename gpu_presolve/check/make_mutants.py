@@ -66,23 +66,14 @@ SUBTRACT_SHIFT = "st.shift_row_sides(target.row, factor, rhs);"
 # the default): the a_sub_* engines that move the sides wrongly do so in
 # both positions of the option.
 SUBTRACT_EXACT = (
-    "st.shift_row_sides(\n"
-    "        target.row,\n"
-    "        exact_shift(free_side_pair(st.row_upper[equation.row], "
-    "equation.fixed_terms),\n"
-    "                    target.first,\n"
-    "                    equation.first));"
+    "st.shift_row_sides(target.row, "
+    "exact_shift(side, target.first, equation.first));"
 )
-# The right-hand side of that shift, a pair, and the two coefficients behind
-# it: the a_sub_* engines change one of the two and keep the call.
-SUBTRACT_PAIR = (
-    "free_side_pair(st.row_upper[equation.row], equation.fixed_terms)"
-)
-SUBTRACT_PAIR_OFF = (
-    "free_side_pair(st.row_upper[equation.row] - %s, equation.fixed_terms)"
-)
-SUBTRACT_RATIO = (
-    "                    target.first,\n                    equation.first));"
+# The same call with another right-hand side, a pair: the a_sub_* engines
+# change it and keep the call.
+SUBTRACT_EXACT_WITH = (
+    "st.shift_row_sides(target.row, "
+    "exact_shift(%s, target.first, equation.first));"
 )
 SUBTRACT_RECORD = "  ps.push_row_addition(target.row, equation.row, factor);\n"
 EXPLICIT_BOUND = "    bound        = is_upper ? bound + slack : bound - slack;"
@@ -401,8 +392,8 @@ MUTANTS = {
         ),
         (
             "rules_parallel_rows.cpp",
-            SUBTRACT_RATIO,
-            SUBTRACT_RATIO.replace("target.first", "-target.first"),
+            SUBTRACT_EXACT,
+            SUBTRACT_EXACT_WITH % "dd_t{-side.hi, -side.lo}",
         ),
     ],
     # The sides of the row are not moved: off by the factor times the
@@ -416,9 +407,8 @@ MUTANTS = {
         (
             "rules_parallel_rows.cpp",
             SUBTRACT_EXACT,
-            "st.shift_row_sides(target.row, 0., exact_shift("
-            + SUBTRACT_PAIR
-            + ", target.first, equation.first).hi);",
+            "st.shift_row_sides(target.row, 0., "
+            "exact_shift(side, target.first, equation.first).hi);",
         ),
     ],
     # A wrong factor, 1.5 times the ratio of the first shared entries, in
@@ -484,8 +474,8 @@ MUTANTS = {
         ),
         (
             "rules_parallel_rows.cpp",
-            SUBTRACT_PAIR,
-            SUBTRACT_PAIR_OFF % "1.",
+            SUBTRACT_EXACT,
+            SUBTRACT_EXACT_WITH % "dd_t{side.hi - 1., side.lo}",
         ),
     ],
     # ... off by a thousandth of the factor: 100 times the tolerance of the
@@ -498,8 +488,8 @@ MUTANTS = {
         ),
         (
             "rules_parallel_rows.cpp",
-            SUBTRACT_PAIR,
-            SUBTRACT_PAIR_OFF % "1e-3",
+            SUBTRACT_EXACT,
+            SUBTRACT_EXACT_WITH % "dd_t{side.hi - 1e-3, side.lo}",
         ),
     ],
     # The last entry that the two rows share stays in the row.
@@ -539,10 +529,8 @@ MUTANTS = {
     # the default-option models).
     "ss_factor_first": (
         "rules_parallel_rows.cpp",
-        SUBTRACT_RATIO,
-        SUBTRACT_RATIO.replace("target.first", "factor").replace(
-            "equation.first", "1."
-        ),
+        SUBTRACT_EXACT,
+        "st.shift_row_sides(target.row, exact_shift(side, factor, 1.));",
     ),
     # The shift goes into the lower side only: an equation becomes a range
     # (numeric_B13_min_3col_kept_side_is_zero,
@@ -581,6 +569,16 @@ MUTANTS = {
         "rules_parallel_rows.cpp",
         "  return dd_t{high, sum_error + second_error};",
         "  return dd_t{high, 0. * (sum_error + second_error)};",
+    ),
+    # The pair for every equation, also one whose side the presolve has
+    # written: a merge puts the fixed terms of the kept row into the side
+    # as one double, and the pair takes that rounding for data where the
+    # one double of the difference rounds it away
+    # (numeric_B13_merged_equation_with_a_fixed_term).
+    "ss_rhs_pair_always": (
+        "rules_parallel_rows.cpp",
+        "      dd_t side = st.row_version[equation.row] == 0",
+        "      dd_t side = (st.row_version[equation.row] == 0 || true)",
     ),
     # The second part of that pair with the wrong sign: off by twice what
     # the one double rounds away (the same three tests).
