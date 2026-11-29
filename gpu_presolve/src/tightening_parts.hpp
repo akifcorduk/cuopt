@@ -65,6 +65,7 @@ GPRS_HD inline bool holds_tolerance(double size, const tolerances_t& tol)
 // function that a device kernel can call.
 GPRS_HD inline int64_t common_divisor(int64_t a, int64_t b)
 {
+  if (a == 1 || b == 1) { return 1; }
   while (b != 0) {
     int64_t rest = a % b;
     a            = b;

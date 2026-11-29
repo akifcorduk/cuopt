@@ -84,31 +84,71 @@ struct row_key_t {
   int32_t length = 0;
 };
 
+// What the entries [e_begin, e_end) of a row give its key: the number of core entries among
+// them, and the first of them in column order as (column << 32) | (slot - first slot of the
+// row), all bits set without one. The two parts of a partition of the row's entries add up to
+// the row's: the lengths as a sum, the first entries as a minimum.
+struct core_scan_t {
+  int32_t length = 0;
+  uint64_t first = ~(uint64_t)0;
+};
+
+template <typename state_like_t>
+GPRS_HD inline core_scan_t scan_core(
+  const state_like_t& st, int32_t row, int64_t e_begin, int64_t e_end, bool near)
+{
+  const auto& csr = st.csr;
+  int64_t base    = csr.begin(row);
+  core_scan_t scan;
+  for (int64_t e = e_begin; e < e_end; ++e) {
+    if (!csr.live(e)) { continue; }
+    int32_t col = csr.index[e];
+    if (!st.is_live(col) || !in_core(st, col, near)) { continue; }
+    ++scan.length;
+    uint64_t at = ((uint64_t)(uint32_t)col << 32) | (uint64_t)(e - base);
+    if (at < scan.first) { scan.first = at; }
+  }
+  return scan;
+}
+
+// The value of the entry that a scan of the whole row found first; the row has a core entry.
+template <typename state_like_t>
+GPRS_HD inline double first_core_value(const state_like_t& st, int32_t row, uint64_t first)
+{
+  return st.csr.value[st.csr.begin(row) + (int64_t)(first & 0xffffffffu)];
+}
+
+// The part of the hash of the row that its entries [e_begin, e_end) give: a sum over the core
+// entries among them, each normalised by first_value. The parts of a partition add up to the
+// hash (in the arithmetic of uint64_t, where the order of a sum does not enter).
+template <typename state_like_t>
+GPRS_HD inline uint64_t core_hash(
+  const state_like_t& st, int64_t e_begin, int64_t e_end, bool near, double first_value)
+{
+  const auto& csr = st.csr;
+  uint64_t hash   = 0;
+  for (int64_t e = e_begin; e < e_end; ++e) {
+    if (!csr.live(e)) { continue; }
+    int32_t col = csr.index[e];
+    if (!st.is_live(col) || !in_core(st, col, near)) { continue; }
+    hash += entry_hash(col, csr.value[e] / first_value);
+  }
+  return hash;
+}
+
 // Hash and number of the core entries. The hash is a sum over them, so the storage order does
-// not enter; a multiple of the row has the same normalised coefficients.
+// not enter; a multiple of the row has the same normalised coefficients: each is divided by
+// the coefficient of the core entry with the smallest column.
 template <typename state_like_t>
 GPRS_HD inline row_key_t row_key(const state_like_t& st, int32_t row, bool near)
 {
-  const auto& csr    = st.csr;
-  int32_t first      = st.ncols;
-  double first_value = 0.;
+  const auto& csr  = st.csr;
+  core_scan_t scan = scan_core(st, row, csr.begin(row), csr.end(row), near);
   row_key_t key;
-  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
-    if (!csr.live(e)) { continue; }
-    int32_t col = csr.index[e];
-    if (!st.is_live(col) || !in_core(st, col, near)) { continue; }
-    ++key.length;
-    if (col < first) {
-      first       = col;
-      first_value = csr.value[e];
-    }
-  }
-  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
-    if (!csr.live(e)) { continue; }
-    int32_t col = csr.index[e];
-    if (!st.is_live(col) || !in_core(st, col, near)) { continue; }
-    key.hash += entry_hash(col, csr.value[e] / first_value);
-  }
+  key.length = scan.length;
+  if (scan.length == 0) { return key; }
+  key.hash =
+    core_hash(st, csr.begin(row), csr.end(row), near, first_core_value(st, row, scan.first));
   return key;
 }
 

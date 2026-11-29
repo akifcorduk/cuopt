@@ -184,7 +184,13 @@ GPRS_HD inline bool candidate_counts(const filter_view_t& st,
   return is_upper ? bound < st.col_upper[col] - step : bound > st.col_lower[col] + step;
 }
 
-GPRS_HD inline bool side_counts(const filter_view_t& st, int32_t row, bool upper_side)
+// A test that reads the entries of a row takes them as a range [e_begin, e_end) of its slots:
+// the host passes the whole row, a device kernel the part of the row that one thread owns, and
+// the row has the property when one part of a partition of its entries has it.
+
+// One side of the row gives a candidate that counts, among the entries of the range.
+GPRS_HD inline bool side_counts(
+  const filter_view_t& st, int32_t row, bool upper_side, int64_t e_begin, int64_t e_end)
 {
   const tolerances_t& tol = st.tol;
   double side             = upper_side ? st.row_upper[row] : st.row_lower[row];
@@ -194,9 +200,10 @@ GPRS_HD inline bool side_counts(const filter_view_t& st, int32_t row, bool upper
   const filter_view_t::lines_t& csr = st.csr;
   if (act.inf_count[row] == 1) {
     int64_t e = act.inf_slot[row];
-    return st.is_live(csr.index[e]) && candidate_counts(st, row, e, upper_side);
+    return e_begin <= e && e < e_end && st.is_live(csr.index[e]) &&
+           candidate_counts(st, row, e, upper_side);
   }
-  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
+  for (int64_t e = e_begin; e < e_end; ++e) {
     if (!csr.live(e) || !st.is_live(csr.index[e])) { continue; }
     if (candidate_counts(st, row, e, upper_side)) { return true; }
   }
@@ -224,8 +231,12 @@ GPRS_HD inline bool integer_row_counts(const filter_view_t& st, int32_t row)
   return (has_lower && low.value != lower) || (has_upper && up.value != upper);
 }
 
-// strengthen_row (src/rules_tightening.cpp) finds a coefficient to reduce.
-GPRS_HD inline bool strengthening_counts(const filter_view_t& st, int32_t row)
+// strengthen_row (src/rules_tightening.cpp) finds a coefficient to reduce, among the entries of
+// the range.
+GPRS_HD inline bool strengthening_counts(const filter_view_t& st,
+                                         int32_t row,
+                                         int64_t e_begin,
+                                         int64_t e_end)
 {
   const tolerances_t& tol = st.tol;
   bool upper_side         = st.row_upper[row] < inf;
@@ -240,7 +251,7 @@ GPRS_HD inline bool strengthening_counts(const filter_view_t& st, int32_t row)
   if (!(d - error > tol.feasibility)) { return false; }
   double threshold                  = d + error + tol.feasibility;
   const filter_view_t::lines_t& csr = st.csr;
-  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
+  for (int64_t e = e_begin; e < e_end; ++e) {
     if (!csr.live(e)) { continue; }
     int32_t col = csr.index[e];
     if (st.is_live(col) && st.is_integer(col) && std::fabs(csr.value[e]) > threshold) {
@@ -248,6 +259,54 @@ GPRS_HD inline bool strengthening_counts(const filter_view_t& st, int32_t row)
     }
   }
   return false;
+}
+
+// What the entries of a range give the tests of bound propagation and of row tightening, as
+// bits; the bits of the parts of a partition of the row's entries, or-ed, are those of the row.
+namespace entry_flag {
+constexpr uint32_t has_free    = 1;   // an entry of a live column
+constexpr uint32_t not_integer = 2;   // an entry of a live continuous column
+constexpr uint32_t has_fixed   = 4;   // an entry of a column that is not live
+constexpr uint32_t strengthens = 8;   // strengthening_counts
+constexpr uint32_t propagates  = 16;  // a side gives a candidate that counts
+}  // namespace entry_flag
+
+GPRS_HD inline uint32_t entry_flags(
+  const filter_view_t& st, uint32_t families, int32_t row, int64_t e_begin, int64_t e_end)
+{
+  uint32_t flags = 0;
+  if (!st.row_alive[row]) { return flags; }
+  if (((families >> rule::propagation) & 1) &&
+      (side_counts(st, row, true, e_begin, e_end) || side_counts(st, row, false, e_begin, e_end))) {
+    flags |= entry_flag::propagates;
+  }
+  if ((families >> rule::tightening) & 1) {
+    const filter_view_t::lines_t& csr = st.csr;
+    for (int64_t e = e_begin; e < e_end; ++e) {
+      if (!csr.live(e)) { continue; }
+      int32_t col = csr.index[e];
+      if (st.is_live(col)) {
+        flags |= entry_flag::has_free;
+        if (!st.is_integer(col)) { flags |= entry_flag::not_integer; }
+      } else {
+        flags |= entry_flag::has_fixed;
+      }
+    }
+    if (strengthening_counts(st, row, e_begin, e_end)) { flags |= entry_flag::strengthens; }
+  }
+  return flags;
+}
+
+// The tests of the two families on the flags of the whole row.
+GPRS_HD inline bool propagation_of(uint32_t flags) { return (flags & entry_flag::propagates) != 0; }
+
+GPRS_HD inline bool tightening_of(const filter_view_t& st, int32_t row, uint32_t flags)
+{
+  if (!st.row_alive[row] || !(flags & entry_flag::has_free)) { return false; }
+  // The family reads the sides of such a row less the term: no row of a freshly built state.
+  if (flags & entry_flag::has_fixed) { return true; }
+  return (!(flags & entry_flag::not_integer) && integer_row_counts(st, row)) ||
+         (flags & entry_flag::strengthens) != 0;
 }
 
 // The tests of gprs/filters.hpp (start_filter::), by their names there.
@@ -283,31 +342,14 @@ GPRS_HD inline bool row_rules(const filter_view_t& st, int32_t row)
 
 GPRS_HD inline bool propagation(const filter_view_t& st, int32_t row)
 {
-  if (!st.row_alive[row]) { return false; }
-  return side_counts(st, row, true) || side_counts(st, row, false);
+  return propagation_of(
+    entry_flags(st, 1u << rule::propagation, row, st.csr.begin(row), st.csr.end(row)));
 }
 
 GPRS_HD inline bool tightening(const filter_view_t& st, int32_t row)
 {
-  if (!st.row_alive[row]) { return false; }
-  const filter_view_t::lines_t& csr = st.csr;
-  int32_t free_entries              = 0;
-  bool all_integer                  = true;
-  bool has_fixed                    = false;
-  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
-    if (!csr.live(e)) { continue; }
-    int32_t col = csr.index[e];
-    if (st.is_live(col)) {
-      ++free_entries;
-      all_integer = all_integer && st.is_integer(col);
-    } else {
-      has_fixed = true;
-    }
-  }
-  if (free_entries == 0) { return false; }
-  // The family reads the sides of such a row less the term: no row of a freshly built state.
-  if (has_fixed) { return true; }
-  return (all_integer && integer_row_counts(st, row)) || strengthening_counts(st, row);
+  return tightening_of(
+    st, row, entry_flags(st, 1u << rule::tightening, row, st.csr.begin(row), st.csr.end(row)));
 }
 
 GPRS_HD inline bool doubleton(const filter_view_t& st, int32_t row)
@@ -350,30 +392,46 @@ GPRS_HD inline bool singleton_cols(const filter_view_t& st, int32_t col)
          (st.up_locks[col] == 0 && st.col_upper[col] == inf && st.down_locks[col] >= 1);
 }
 
-// The key that the parallel rows give the row at their first reading; length 0 for a row
-// without one: a dead row, a row with fewer than two free entries, a core of one entry.
+// The key that the parallel rows give the row at their first reading, from the number and the
+// hash of its core entries (parallel_key::row_key); length 0 for a row without one: a dead
+// row, a row with fewer than two free entries, a core of one entry.
+GPRS_HD inline parallel_key::row_key_t start_key_of(const filter_view_t& st,
+                                                    int32_t row,
+                                                    int32_t length,
+                                                    uint64_t hash)
+{
+  parallel_key::row_key_t key;
+  // A core of one entry has no partner.
+  if (!st.row_alive[row] || st.row_free_size[row] < 2 || length < 2) { return key; }
+  key.hash   = hash;
+  key.length = length;
+  return key;
+}
+
 GPRS_HD inline parallel_key::row_key_t start_key(const filter_view_t& st, int32_t row)
 {
-  parallel_key::row_key_t none;
-  if (!st.row_alive[row] || st.row_free_size[row] < 2) { return none; }
+  if (!st.row_alive[row] || st.row_free_size[row] < 2) { return parallel_key::row_key_t(); }
   parallel_key::row_key_t key = parallel_key::row_key(st, row, st.near);
-  // A core of one entry has no partner.
-  return key.length < 2 ? none : key;
+  return start_key_of(st, row, key.length, key.hash);
 }
 
 // The lists of a row at the start but for row_list::parallel_rows, whose bit is clear when the
 // family has a filter and set by its sorted keys: the lists of the construction without those
-// of the families in `families` (filter_families) whose test fails.
-GPRS_HD inline list_mask_t row_start_lists(const filter_view_t& st, uint32_t families, int32_t row)
+// of the families in `families` (filter_families) whose test fails. `flags` are the
+// entry_flags of the whole row for these families.
+GPRS_HD inline list_mask_t row_start_lists(const filter_view_t& st,
+                                           uint32_t families,
+                                           int32_t row,
+                                           uint32_t flags)
 {
   list_mask_t lists = row_event::construction;
   if (((families >> rule::row_rules) & 1) && !row_rules(st, row)) {
     lists &= ~list_bit(row_list::row_rules);
   }
-  if (((families >> rule::propagation) & 1) && !propagation(st, row)) {
+  if (((families >> rule::propagation) & 1) && !propagation_of(flags)) {
     lists &= ~list_bit(row_list::propagation);
   }
-  if (((families >> rule::tightening) & 1) && !tightening(st, row)) {
+  if (((families >> rule::tightening) & 1) && !tightening_of(st, row, flags)) {
     lists &= ~list_bit(row_list::tightening);
   }
   if (((families >> rule::doubleton) & 1) && !doubleton(st, row)) {

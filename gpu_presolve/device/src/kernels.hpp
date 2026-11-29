@@ -135,9 +135,11 @@ struct filter_settings_t {
 // The device arrays of the tests. Read: the inputs of the model (row_start with nrows + 1
 // elements), csc_size_d, both activities and the locks, as the build left them. Scratch that
 // the launch fills with what a fresh state holds: row_size (the entries of a row: csr.used,
-// csr.size and row_free_size), row_alive (1), col_status (live). Written: row_lists and
-// col_lists, one mask per row and per column, and with the family of the parallel rows key_hash
-// and key_length per row (0 and 0 for a row without a key).
+// csr.size and row_free_size), row_alive (1), col_status (live); and what the walks over the
+// entries collect per row: row_flags (filter_test::entry_flags) and, for the keys, key_first
+// (the first core entry). Written: row_lists and col_lists, one mask per row and per column,
+// and with the family of the parallel rows key_hash and key_length per row (0 and 0 for a row
+// without a key).
 struct filter_arrays_t {
   const int64_t* row_start;
   const int32_t* col;
@@ -156,19 +158,25 @@ struct filter_arrays_t {
   int32_t* row_size;
   uint8_t* row_alive;
   col_status_t* col_status;
+  uint32_t* row_flags;
+  uint64_t* key_first;
   list_mask_t* row_lists;
   list_mask_t* col_lists;
   uint64_t* key_hash;
   int32_t* key_length;
 };
 
-// The maps over the rows and the columns: one thread per row or column evaluates the tests of
-// the host (src/filter_tests.hpp of the host project). row_lists gets the lists of every row
-// but for row_list::parallel_rows, whose bit is clear when the family has a filter
-// (launch_sorted_keys sets it).
+// The tests of the host (src/filter_tests.hpp of the host project) on the device arrays. What
+// a test reads of the entries of a row is collected by walks over the entries, in which a
+// thread owns 32 slots, so that a long row costs what its entries cost; then one thread per
+// row and per column sets the lists. Only the factor of an integer row (row tightening) is
+// read entry by entry by the thread of its row. row_lists gets the lists of every row but for
+// row_list::parallel_rows, whose bit is clear when the family has a filter (launch_sorted_keys
+// sets it).
 void launch_filter_tests(void* stream,
                          int32_t nrows,
                          int32_t ncols,
+                         int64_t nnz,
                          const filter_settings_t& settings,
                          const filter_arrays_t& arrays);
 

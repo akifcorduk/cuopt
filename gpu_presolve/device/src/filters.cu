@@ -43,16 +43,123 @@ constexpr int32_t block_dim = 256;
 
 unsigned blocks_for(int64_t n) { return (unsigned)((n + block_dim - 1) / block_dim); }
 
-// A row right after the build owns exactly its entries and is alive.
+// The walks over the entries: thread t owns the slots [t * walk_chunk, (t + 1) * walk_chunk)
+// and visits the rows that hold them, part by part, so the cost does not depend on how the
+// entries are distributed over the rows (the walk of the lock kernel of the state build).
+constexpr int walk_chunk        = 32;
+constexpr int walk_linear_steps = 8;
+
+unsigned walk_blocks_for(int64_t slots)
+{
+  return blocks_for((slots + walk_chunk - 1) / walk_chunk);
+}
+
+// Last line in [lo, hi) whose start is <= slot; start[lo] <= slot < start[hi] on entry.
+__device__ __forceinline__ int line_of(const int64_t* start, int lo, int hi, int64_t slot)
+{
+  while (hi - lo > 1) {
+    int mid = lo + (hi - lo) / 2;
+    if (start[mid] <= slot) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
+}
+
+// The line of slot, which is `line` or a later one.
+__device__ __forceinline__ int next_line(const int64_t* start, int n_lines, int line, int64_t slot)
+{
+  for (int step = 0; start[line + 1] <= slot; ++step) {
+    if (step == walk_linear_steps) { return line_of(start, line, n_lines, slot); }
+    ++line;
+  }
+  return line;
+}
+
+// A row right after the build owns exactly its entries and is alive; what the walks collect
+// per row starts empty.
 __global__ void row_constants_kernel(int64_t nrows,
                                      const int64_t* row_start,
                                      int32_t* row_size,
-                                     uint8_t* row_alive)
+                                     uint8_t* row_alive,
+                                     uint32_t* row_flags,
+                                     bool keys,
+                                     unsigned long long* key_first,
+                                     int32_t* key_length,
+                                     unsigned long long* key_hash)
 {
   int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
   if (i >= nrows) { return; }
   row_size[i]  = (int32_t)(row_start[i + 1] - row_start[i]);
   row_alive[i] = 1;
+  row_flags[i] = 0;
+  if (keys) {
+    key_first[i]  = ~0ull;
+    key_length[i] = 0;
+    key_hash[i]   = 0;
+  }
+}
+
+// First walk: per part of a row the flags of its entries (filter_test::entry_flags) and, for
+// the keys, the number of its core entries and the first of them. A thread adds what a part
+// gives its row once: or, sum and minimum, the same in any order.
+__global__ void entry_scan_kernel(filter_view_t view,
+                                  uint32_t families,
+                                  int64_t nnz,
+                                  uint32_t* row_flags,
+                                  unsigned long long* key_first,
+                                  int32_t* key_length)
+{
+  int64_t e = ((int64_t)blockIdx.x * block_dim + threadIdx.x) * walk_chunk;
+  if (e >= nnz) { return; }
+  int64_t end             = e + walk_chunk < nnz ? e + walk_chunk : nnz;
+  const int64_t* start    = view.csr.start;
+  bool keys               = (families >> rule::parallel_rows) & 1;
+  uint32_t entry_families = families & ((1u << rule::propagation) | (1u << rule::tightening));
+  int row                 = line_of(start, 0, view.nrows, e);
+  while (e < end) {
+    row              = next_line(start, view.nrows, row, e);
+    int64_t part_end = start[row + 1] < end ? start[row + 1] : end;
+    if (entry_families != 0) {
+      uint32_t flags = filter_test::entry_flags(view, entry_families, row, e, part_end);
+      if (flags != 0) { atomicOr(&row_flags[row], flags); }
+    }
+    if (keys) {
+      parallel_key::core_scan_t scan = parallel_key::scan_core(view, row, e, part_end, view.near);
+      if (scan.length != 0) {
+        atomicAdd(&key_length[row], scan.length);
+        atomicMin(&key_first[row], (unsigned long long)scan.first);
+      }
+    }
+    e = part_end;
+  }
+}
+
+// Second walk, for the keys: the part of the hash of a row that a part of its entries gives,
+// normalised by the first core entry of the row. A row without a key gets no sum.
+__global__ void entry_hash_kernel(filter_view_t view,
+                                  int64_t nnz,
+                                  const unsigned long long* key_first,
+                                  const int32_t* key_length,
+                                  unsigned long long* key_hash)
+{
+  int64_t e = ((int64_t)blockIdx.x * block_dim + threadIdx.x) * walk_chunk;
+  if (e >= nnz) { return; }
+  int64_t end          = e + walk_chunk < nnz ? e + walk_chunk : nnz;
+  const int64_t* start = view.csr.start;
+  int row              = line_of(start, 0, view.nrows, e);
+  while (e < end) {
+    row              = next_line(start, view.nrows, row, e);
+    int64_t part_end = start[row + 1] < end ? start[row + 1] : end;
+    if (key_length[row] >= 2) {
+      double first_value = parallel_key::first_core_value(view, row, (uint64_t)key_first[row]);
+      uint64_t hash      = parallel_key::core_hash(view, e, part_end, view.near, first_value);
+      if (hash != 0) { atomicAdd(&key_hash[row], (unsigned long long)hash); }
+    }
+    e = part_end;
+  }
 }
 
 __global__ void col_constants_kernel(int64_t ncols, col_status_t* col_status)
@@ -61,9 +168,12 @@ __global__ void col_constants_kernel(int64_t ncols, col_status_t* col_status)
   if (j < ncols) { col_status[j] = col_status_t::live; }
 }
 
-// One thread per row: the lists of the row at the start and its key among the parallel rows.
+// One thread per row, after the walks: the lists of the row at the start from the flags of its
+// entries, and its key among the parallel rows from the number and the hash of its core
+// entries. Only the factor of an integer row is still read entry by entry by one thread.
 __global__ void row_filters_kernel(filter_view_t view,
                                    uint32_t families,
+                                   const uint32_t* row_flags,
                                    list_mask_t* row_lists,
                                    uint64_t* key_hash,
                                    int32_t* key_length)
@@ -71,11 +181,12 @@ __global__ void row_filters_kernel(filter_view_t view,
   int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
   if (i >= view.nrows) { return; }
   int32_t row    = (int32_t)i;
-  row_lists[row] = filter_test::row_start_lists(view, families, row);
+  row_lists[row] = filter_test::row_start_lists(view, families, row, row_flags[row]);
   if ((families >> rule::parallel_rows) & 1) {
-    parallel_key::row_key_t key = filter_test::start_key(view, row);
-    key_hash[row]               = key.hash;
-    key_length[row]             = key.length;
+    parallel_key::row_key_t key =
+      filter_test::start_key_of(view, row, key_length[row], key_hash[row]);
+    key_hash[row]   = key.hash;
+    key_length[row] = key.length;
   }
 }
 
@@ -156,6 +267,7 @@ bool filters_kernel_built() { return true; }
 void launch_filter_tests(void* stream_handle,
                          int32_t nrows,
                          int32_t ncols,
+                         int64_t nnz,
                          const filter_settings_t& settings,
                          const filter_arrays_t& a)
 {
@@ -188,11 +300,32 @@ void launch_filter_tests(void* stream_handle,
   if (ncols > 0) {
     col_constants_kernel<<<blocks_for(ncols), block_dim, 0, stream>>>(ncols, a.col_status);
   }
+  bool keys = (settings.families >> rule::parallel_rows) & 1;
   if (nrows > 0) {
     row_constants_kernel<<<blocks_for(nrows), block_dim, 0, stream>>>(
-      nrows, a.row_start, a.row_size, a.row_alive);
+      nrows,
+      a.row_start,
+      a.row_size,
+      a.row_alive,
+      a.row_flags,
+      keys,
+      (unsigned long long*)a.key_first,
+      a.key_length,
+      (unsigned long long*)a.key_hash);
+    if (nnz > 0) {
+      entry_scan_kernel<<<walk_blocks_for(nnz), block_dim, 0, stream>>>(
+        view, settings.families, nnz, a.row_flags, (unsigned long long*)a.key_first, a.key_length);
+      if (keys) {
+        entry_hash_kernel<<<walk_blocks_for(nnz), block_dim, 0, stream>>>(
+          view,
+          nnz,
+          (const unsigned long long*)a.key_first,
+          a.key_length,
+          (unsigned long long*)a.key_hash);
+      }
+    }
     row_filters_kernel<<<blocks_for(nrows), block_dim, 0, stream>>>(
-      view, settings.families, a.row_lists, a.key_hash, a.key_length);
+      view, settings.families, a.row_flags, a.row_lists, a.key_hash, a.key_length);
   }
   if (ncols > 0) {
     col_filters_kernel<<<blocks_for(ncols), block_dim, 0, stream>>>(

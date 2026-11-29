@@ -347,11 +347,13 @@ enum filter_block_t : int {
   fb_row_size = 0,
   fb_row_alive,
   fb_col_status,
+  fb_row_flags,
   fb_row_lists,
   fb_col_lists,
   // From here on: only with the family of the parallel rows.
   fb_key_hash,
   fb_key_length,
+  fb_key_first,
   fb_position,
   fb_sorted_length,
   fb_order,
@@ -367,10 +369,12 @@ void filter_block_bytes(size_t rows, size_t cols, size_t bytes[fb_count])
   bytes[fb_row_size]      = rows * sizeof(int32_t);
   bytes[fb_row_alive]     = rows;
   bytes[fb_col_status]    = cols;
+  bytes[fb_row_flags]     = rows * sizeof(uint32_t);
   bytes[fb_row_lists]     = rows * sizeof(list_mask_t);
   bytes[fb_col_lists]     = cols * sizeof(list_mask_t);
   bytes[fb_key_hash]      = rows * sizeof(uint64_t);
   bytes[fb_key_length]    = rows * sizeof(int32_t);
+  bytes[fb_key_first]     = rows * sizeof(uint64_t);
   bytes[fb_position]      = rows * sizeof(uint32_t);
   bytes[fb_sorted_length] = rows * sizeof(int32_t);
   bytes[fb_order]         = rows * sizeof(uint32_t);
@@ -931,6 +935,8 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
     a.row_size             = (int32_t*)block[fb_row_size];
     a.row_alive            = (uint8_t*)block[fb_row_alive];
     a.col_status           = (col_status_t*)block[fb_col_status];
+    a.row_flags            = (uint32_t*)block[fb_row_flags];
+    a.key_first            = (uint64_t*)block[fb_key_first];
     a.row_lists            = (list_mask_t*)block[fb_row_lists];
     a.col_lists            = (list_mask_t*)block[fb_col_lists];
     a.key_hash             = (uint64_t*)block[fb_key_hash];
@@ -942,7 +948,7 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
     uint64_t* sorted_hash  = (uint64_t*)block[fb_sorted_hash];
     start_key_t* sorted    = (start_key_t*)block[fb_sorted_keys];
     int64_t* first_key     = (int64_t*)block[fb_first_key];
-    launch_filter_tests(b.stream, p.nrows, p.ncols, settings, a);
+    launch_filter_tests(b.stream, p.nrows, p.ncols, p.nnz, settings, a);
     if (keys && p.nrows > 0) {
       launch_row_positions(b.stream, p.nrows, position);
       // A row has at most one entry per column.
