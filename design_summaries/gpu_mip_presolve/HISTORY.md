@@ -5909,3 +5909,140 @@ T16 when the base commit exists.
 Project branch `68e68fe5e`. Running: the device state build, part A; repair step M1c
 (implementer); the integration of M1 and M3 of the repair. Nodes: viking-prod-218, both
 slots, until about 21:10 CET.
+
+## Entry 88 — 2026-11-29 — Milestones M1 and M3 of the numerical repair came back attacked and merged on one branch; two gate clauses are missed; M1's defaults move, the band's default is held until M2
+
+Written at 16:33 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_926ded42-d81`: two implementers, two attackers, one merge; none failed; about 10 hours)
+
+Reports: `stage1c_reports/numeric/m1_m3_workflow.json` (keys m1_impl, m1_attack, m3_impl,
+m3_attack, integrate). Branches, all local and not pushed: `numeric-m1` (`0ae6401af`),
+`review-numeric-m1` (`d26ff81d4`), `numeric-m3` (`d9e8f95c2`), `review-numeric-m3`
+(`d0059828b`), `numeric-m1m3` (`15ae1c320`, the two reviewed branches merged on the base
+`2f83cdca4`; only `gpu_presolve/` changed, 496 files, 448 of them result tables). Every
+figure with its set: `gpu_presolve/results/numeric/m1m3/README.txt` on that branch. All of
+it ran on the Mac (Apple clang); nothing ran on a node, and G5 (time) is not run.
+
+- **M1** (columns exact, no state): three switches, `singleton_rounding` (row | column),
+  `column_crossing` (row_judges | column_tolerance), `rest_error` (rest_only |
+  with_own_term), and six guard counters that are in no hash. One departure from the design
+  text, measured: bound propagation gives the verdict where the tolerance of the column and
+  of the row both call it (the design's "no verdict from propagation" turned 4 results
+  wrong with the row rules off).
+- **M3** (the band): one switch, `implied_band` (rounding | tolerance_share).
+- **The merge**: 13 files with text conflicts, all "both appended"; one merge in meaning
+  (the counter lines NS of M1 and GC of M3; `judge.py` and `campaign.py` read both). 838
+  tests in both builds, 0 failed, 58 pending (M2 34, M4 12, M5 5, M6 6, M1b 1), also on an
+  export of the final commit. Three pending tests of M3 pass with M1 present and are
+  enabled; three pending tests for M2 are new. All 41 wrong engines of both milestones fail
+  a named test on the merged tree.
+- **G1 holds**: with all switches in today's position the engine is the base on 240 of 240
+  and 17 of 17 dumps in both modes and both builds, on 5,280,000 random models, on the
+  catalogue and on the stored planted baselines.
+- **G2 holds**: with all switches in the new position no instance of the 257 changes
+  (reduced nonzeros of the 240: 100,393,441 on both sides).
+- **The catalogue under the judge**: 517 exact, 206 tol, 150 WRONG in the base; 629, 136,
+  108 merged. Two results go from exact to WRONG (A6 lost_head and lost_head_b with the row
+  rules off; a residue row without an entry, 1.954e-14 off; M6).
+- **G3 misses one clause**: 398 of 10,000,000 planted results (41 of 1,000,000 models at
+  the default options) are right in the base and wrong now: 47 of M1, 351 of M3, none that
+  needs both. In the same run the models with a point off at the default options fall from
+  16,595 to 569 and the WRONG results over ten option sets from 1,305,758 to 838,559.
+- **G4 misses one clause, for M3 alone**: 97 seeds in 27,000,135 random models (nine flag
+  sets) fail the oracle on the merged engine and not in the base (9, 4, 1, 0 and 83 under
+  `--skew --columns`); all 97 fail on M3 alone, none on M1 alone. One is wrong by the exact
+  judgement and right in the base: a lost optimum (-605 for -608; seed 9200500011310). The
+  review of M3 found a second lost optimum on its own seeds (-4 for -16/3; model
+  `A4_skew_columns_7701400149608`). M1 alone: no new failing seed in 37 flag sets of its
+  review.
+- **What the two attackers found beyond the gates**: four guards of M1 had no test that a
+  one-sided wrong engine fails (tests added); the implementer of M3 had left out the flag
+  set `--skew --columns`, where the band's exposure is largest; one statement of M1's
+  report was wrong (the verdicts that turn wrong are mostly "hard" in the judge's reading,
+  12 of 13, not soft); two new defects that the base has as well (catalogue B14, B15); the
+  slack of the integer singleton row leaves a row 1.00024e-6 off at exactly the tolerance;
+  the alias transfer rounds in column units at the default options (3.003e-4 off, for M2).
+
+### Decided under A14
+
+1. **M1's three switches take the new position as the default**; its missed clause of G3
+   and the two catalogue results are accepted. Reason: no new failing seed in any flag set;
+   the planted results that turn wrong are at the edge of the tolerance (1.008e-6 to
+   1.907e-6) on models where the base's "infeasible" came from another row than the one
+   the point misses (144 of 144 tested), or verdicts on models that are infeasible in exact
+   terms; against that the models with a point off at the default options fall from 8,285
+   to 331 in 500,000 (M1 alone). Both attackers recommend it. Reversal: three default
+   lines.
+2. **The default of `implied_band` stays at today's position (`tolerance_share`) until M2
+   of the repair is merged and the band's G3 and G4 are run again.** Reason: with the band
+   at rounding the engine loses optima on models that the base gets right, and a solver
+   does not see that; the 97 new oracle failures would also sit in every campaign of the
+   next steps (M1b, M1c, M2), whose criterion is "no seed fails that passes in the base".
+   The band adds no reduction on the 257 real instances in either position, so nothing is
+   given up there. The new position stays reachable by flag and as a pinned value. This
+   applies the design's own rule (a default moves when the milestone passes its gates); the
+   attacker of M3 named this alternative. Reversal: one default line.
+3. **The rule for the next milestones**: a default moves when the milestone adds, against
+   the base, no result that is wrong by the exact judgement in the campaign's flag sets,
+   `--skew --columns` among them; results of the verdict class (M5, the owner's) and results
+   at the edge of the tolerance whose class has a later milestone are listed and accepted
+   one by one.
+4. **The merge of M1 and M3 gets its own check before it reaches the project branch.** The
+   two milestones were attacked, the merge was made by one agent and checked by nobody.
+5. The labels the reviewers gave (M4 for the two band-chain tests, M2 for the lost optima)
+   stand as proposals until those milestones are specified.
+
+### Started
+
+Workflow `wf_9d2de29d-7f6`, on the Mac with at most 3 processes: an implementer builds the
+default hold on branch `numeric-m1m3-hold` from `15ae1c320` (the default line, the pinned
+value `implied_band_rounding` in place of `implied_band_tolerance_share`, the tests of the
+band pin their position, the pending tests for M2 keep the band at rounding, two new wrong
+engines, the gates again, and the proof that the hold with the band pinned to rounding is
+the merged engine). Then one verifier on branch `review-numeric-m1m3-hold`, with its own
+drivers and seeds, checks both the merge (the 13 conflicted files, the two tools merged in
+meaning, the README's figures recomputed from its tables) and the hold (G4 on eleven flag
+sets with the claim "no seed fails that passes in the base", G3, the pins, the wrong
+engines).
+
+### Notes updated
+
+- `numeric_defects/CATALOGUE.md`: rows B14 and B15; a section "Updates from milestones M1
+  and M3 of the repair and from their merge" (what M1 closes, B2 at the tolerance, B4, B10,
+  the A4 model, the A5 counts in four engines, the alias transfer at the default options,
+  the verdict class).
+- `numeric_defects/design/REPAIR_DESIGN.md`, Additions: the decisions above; what M2, M4,
+  M1b and every milestone take from the two reviews.
+- Not yet in `ASSUMPTIONS.md`: the assumptions of the five reports (17 items in their
+  fields `assumptions` and `notes_need`) and the three decisions; they go into the next
+  register round, which covers Entries 82 on.
+
+### Findings
+
+- A repair that removes a wrong tolerance can uncover a defect that the tolerance hid, and
+  the uncovered result can be worse in kind than the one removed: the band of rounding alone
+  turns a hidden residue into a wrong "infeasible", and together with M1's crossing rule
+  into a lost optimum. The order of milestones decides which defaults can move.
+- `judge.py` calls a lost optimum "tol" when its witness is within the tolerance; only the
+  campaign's oracle with the exact judge shows it. A gate on the planted campaign alone
+  would have passed the lost optimum.
+
+### Lessons
+
+- A milestone's gate needs the flag sets in which its rule family meets the other
+  families; the implementer of M3 ran the three skew sets of the gate's letter and missed
+  the one set that carried 83 of the 97 new failures. The attacker's own choice of sets
+  found it. Gate texts from now on name `--skew --columns`.
+- A merge is a change of its own. Two attacked branches do not make an attacked merge.
+
+### State
+
+Project branch `68e68fe5e` (unchanged). Running: the default hold of the band with its
+verifier; repair step M1c (attack); the device state build, part A. Waiting: the merge of
+M1, M3 and M1c onto the project branch, then M1b, M2, the node chain of the merged engine
+and the three-sided timed run. Nodes: viking-prod-218, both slots, until about 21:10 CET.

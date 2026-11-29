@@ -52,6 +52,8 @@ the tolerance, measured in the units of that row or bound.
 | B11 | scale_range_2p36: 2^26 p + 2^-10 x + 2^-26 y1 + 2^-29 y2 = 2^25, x in [-(2^35 - 2^-18), 2^35 - 2^-16] | Only with the option `alias_scale_limit` above about 1e10 (default 1e6; the option draw goes up to 1e8): the scale of a probing alias is the range of its column, one rounded difference of two bounds, and no other test bounds it (the size test of the offset bounds a bound times a coefficient). The range rounds up by 2^-18 and the alias puts x 3.8e-6 below its lower bound; 1.2e-4 with bounds of 2^40. The option has no range in `choices_in_range`. With `--probing-wide` the value inf adds 8 wrong results in 13.5 million generated models (seed 330000026116: optimum 9,999,983 becomes -26). | test `switch_table_alias_scale_without_a_limit`; `gpu_presolve/results/stage1c/campaign/s1c_switch_table_attack/models/scale_range_2p36`, `scale_range_2p41` |
 | B12 | x0 = -3e19 with cost 3; x1 integer >= -3e19 with cost -3; y binary; x3 = 2 with cost -5; one row x1 + 3e19 y <= -3e19 | **At the default options**, found by the review of S0 of the repair (2026-11-29); also on `897d43eb0`. The singleton row of an integer column moves the bound outward by 4 rounding units of its size (`bound_rounding_units`, `rules_rows.cpp` singleton_row), which at 3e19 are three doubles (12288); the floor cuts nothing where every double is an integer; the row is deleted and dual fixing takes the column there. Result: reduced_to_empty with a point 12288 beyond the row and the optimum -36874 for -10 (wrong in 8 of 10 option sets). The campaign's oracle fails it; 5.4 billion campaign models did not draw it (the generator has no integer column with a bound of 3e19 in a row with a binary of that coefficient). No dump file has a finite bound of 1e15 or more. Decided under A14: a defect to repair in M1 of the repair (the row stays when the rounding of its term exceeds a share of the tolerance, F3 of the design); a hand repair of that form turns its test green together with B2 and B8. | pending test `numeric_B2_singleton_row_integer_bound_of_3e19` (M1); `gpu_presolve/tools/numeric/models/tests/B2_singleton_row_bound_3e19.txt` |
 | B13 | min_3col: r0 = 524288 * (-3 x0 + 2 x1 - 3 x2 = -24), r1 = 999999 * (3 x0 - 2 x1 = 24), x0 free, x1 integer in [0, 2], x2 integer in [-1, 0] (campaign `m2c2` seed 7100182910335, profile parallel_scale, --singletons --switches, variant 5). At the **default options**: T: 2 x0 + 2 x1 + 0.999 x2 + 0.999 x3 = 2e7; E: 3 x0 + 3 x1 = 3e7; x0 free, x1 integer in [0, 1], x2, x3 integer in [-1, 1] | The parallel rows subtract an equation from a row whose core is an exact multiple of it (rules.hpp (e); `rules_parallel_rows.cpp` subtract). The core entries go, rightly. The side is shifted by fl(f) * rhs with the factor f = target.first / equation.first as one rounded double, so where the exact side is 0 the row keeps -(fl(f) - f) * rhs: -1.21e-9 on the seed. No alias takes part; it is 0 when f is a double, and at most 2^-53 * abs(f * rhs), below 1.11e-8, because the step is refused for sizes above 1e8. It fails in every row and column order. **What the residue does.** (1) Returned as it is while nothing rounds the row (the row rules off; max_rounds 1; a work budget of 0): the reduced model is infeasible in exact terms and beyond the oracle's 1e-9; that is the campaign seed. (2) **At the default options, every family on:** row tightening scales the kept row by up to 1000 to make its coefficients integral and rounds the side with 1e-6 in the scaled row, so a residue above 1e-6 / scale moves an integer side by a whole unit: the presolve reports **infeasible for a feasible model** (the second model above, 2 rows and 4 columns; from sides of 1.82e7 / 2.73e7 on; exact judge WRONG; confirmed by me on the tip build) or **loses an optimum** (`v_default_min_lost`: 0 for -1). (3) At the default options on all-integer data the singleton columns take the kept row as a pivot row before the row rules see it: an optimum of -2.0000000025724418 for -2, which the campaign's oracle fails (`v_default_obj_A2_13885`). In an attack family built for it 657 + 196 of 70,678 models are wrong at the defaults, 0 with an exact shift. The campaign did not draw the default-option forms: `--singletons` scales the singleton coefficients with the row, which keeps residue / coefficient below 4e-15. Rate at the failing options of the seed: 0 in 80 million and 0 in 30 million models; the residue itself is common (72,000 nonzero sides per 6 million models), all below 1e-9 but in pairs such as 524288 with 999999. No rule of the repair design and none of its prototypes covers the factor of a subtraction (4.10 books the drift of the cores, which is 0 here; F9 is the alias batch). **Repair, decided under A14 (HISTORY Entry 84), step M1c:** the shift is computed from the exact quotient, product first (rhs * target.first / equation.first with the remainder, carried as a pair): the kept side is the exact side rounded once on 14,675 of 14,675 sides, every model above turns right, the 873 catalogue and 462 critics results and 6 million generated models are unchanged. Rejected on measurement: the factor as a pair (leaves residues up to 4e-25), zero by rounding (leaves every residue whose exact side is not 0, and most default-option failures), the empty-row rule at extraction with or without singleton rows (does not touch the default-option failures and turns seven judged results from exact to WRONG). | report `../stage1c_reports/m2/triage_m2c2_seeds.json`; `models/m2c2/triage/` (chain in rationals `exact_trace.py`, hand patch `proto/hand.diff`), `models/m2c2/verify/` (the default-option models `models/v_default_*.txt`, the attack `vattack.py`, the formula check `vformula.py`); results `gpu_presolve/results/stage1c/campaign/s1c_sw_m2c2/` |
+| B14 | H_b4_a3_up: an integer column with a bound of 2^53 + 2 and a coefficient of 1e5 in a singleton row (family H of the review of M1 of the repair, 2026-11-29) | With `singleton_rounding` = row (M1 of the repair) the singleton row stays next to its bound, because its term cannot be rounded within 0.1 of the tolerance. Row tightening then scales the kept row and rounds the scaled side by one double: 1e5 x <= 9.007199254740994e20 becomes x <= 9007199254740996, 137856 off in the units of the row. The base, which deletes the row, is 337856 off. 8 results of the family at the default options. The rounding of a scaled side is F11 of the repair design: milestone M4. | branch `numeric-m1m3`: `gpu_presolve/results/numeric/m1/review/models/H_b4_a3_up.txt` |
+| B15 | B4_band_chain_2p26: 2^-9 x + y + w = 2^26 + 1/2; y + 0.5 z + 0.5 v = 2^26 + 1; y >= 2^26 + 2^-24; x <= 256 - 2^-15. UB1_band_chain_behind_an_alias: c = -2^23 p with c in [-2^20, 0]; 2^-9 p + y + w = 1 + 2^-12 + 2^-50; y + 2^-14 z + 2^-14 v = 1 + 2^-13; y >= 1 + 2^-50 | **At the default options, in the base and with the band of rounding alike** (review of M3 of the repair, 2026-11-29). The band of rounding of an implied bound (eight rounding units of the bound, which are four units in the last place at a power of two) times the growth of the chain (512) and, in the second model, the scale of an alias behind the column (2^23). Exact optimum -1; the engines return -2 with x = 256, which is 3.05e-5 above its bound, and with c 3.8e-6 beyond its bound. The first chain is within the tolerance up to a bound of 2^21 (9.5e-7) and WRONG from 2^23 on (2.9e-6). One unit in the last place gives 2.2e-6 at a growth of 1000 and a scale of 1e7, so no band above zero closes the class; what limits the product is not designed. Section 2.1 of the repair design ("a bound is never relaxed beyond its own rounding") does not hold for a column that is restored as a difference of larger terms. Two pending tests, labelled M4 by the reviewer; the label is a proposal. | branch `numeric-m1m3`: `gpu_presolve/tools/numeric/models/tests/B4_band_chain_2p26.txt`, `UB1_band_chain_behind_an_alias.txt` |
 
 ## C. The engine inside its rule, the checker finer than the rule (repaired in the oracle by `d11c511b2`, on the project branch since `9ef0e3e90`; engine remedies named)
 
@@ -66,6 +68,82 @@ the tolerance, measured in the units of that row or bound.
 |---|---|
 | D1 | Two results of the option campaign that only the structure check failed, both with singleton_cols_early (default off): seeds 2000233967891 (profile parallel) and 2000296343710 (profile open_ends), --columns. Triage and an independent attack agree (reports `m2/triage_early_phase.json`, `m2/attack_early_phase.json`): false alarms of the check, and the same alarm exists at the default options (1 in 100.8 million generated models with forcing columns forced on). Row tightening divides an integer row by 3 while entries of fixed columns are still in it; the side less the stored fixed terms is -2^-54 or -2^-53 where the exact row has 0; an integer forcing column is saved with that row; the undo reads the saved row as stored and gives floor(-2^-54 + band) = -1, the check's second computation sums the composed row and gives 0. Both values are feasible with the same objective. The check is repaired (`f45394ad4` on the project branch: the value of the undo stands when it is the value of the rule on the saved rows to the last bit and lies in the window of the rounding of both computations). No engine change. |
 | D2 | What stays, for the repair work and the owner: at such a residue side the undo of an integer forcing column stops one unit before the largest value its row allows. Feasible, same objective, also at the default options (15,773 of 100.8 million generated models with forcing columns forced on have such a record; the 240 have none among 112 integer forcing records). The clean places for a change: round the saved side of an integral row with the feasibility tolerance when the row is saved, or store the size of the fixed terms with the row and let it enter the band. Either changes postsolved points and stacks, no reduced model. It is the same root as class A: a residue of the engine's own arithmetic read as exact. |
+
+## Updates from milestones M1 and M3 of the repair and from their merge (2026-11-29)
+
+Branch `numeric-m1m3` (`15ae1c320`, local; base `2f83cdca4`); the five reports of the
+workflow are `../stage1c_reports/numeric/m1_m3_workflow.json`; every figure with its set is
+in `gpu_presolve/results/numeric/m1m3/README.txt` on that branch. Model files named here
+are on that branch until it is merged. "The band" is the switch `implied_band` of M3; its
+default is held at today's position (decision in `design/REPAIR_DESIGN.md`, Additions).
+
+- **The catalogue under the judge** (873 results; measured by the merge): base 517 exact,
+  206 tol, 150 WRONG; all four switches in the new position 629, 136, 108. At the default
+  options 44, 23, 16 against 58, 14, 11. M1 alone: 628, 128, 117. Two results go from
+  exact to WRONG, both of M1: A6 lost_head and lost_head_b with the row rules off.
+- **Closed by M1** (each by a test that a named wrong engine fails): B2, B8, B12, X3, the
+  A5 seeds 20000361780 and 9000001738, A6 lost_head, probe2, and 12 of the 13 seeds of C1.
+  The 13th C1 seed stays 2.2e-9 off; it is the stale largest term of step M1b. B12 has a
+  mirror with a lower bound (`gpu_presolve/tools/numeric/models/tests/B2_singleton_row_lower_bound_3e19.txt`:
+  optimum -10, -36874 with `singleton_rounding` at column).
+- **B2, at exactly the tolerance** (review of M1; the base has the same edge): 1e6 x >=
+  2000000.0000010002 with x integer in [0, 10] gives x >= 2 and leaves the row 1.00024e-6
+  off (`gpu_presolve/results/numeric/m1/review/models/S_a10_at_up_low_in.txt`). The slack
+  feas / |a| is taken from the rounded quotient, so the take is the tolerance plus up to two
+  rounding units of the term. Not repaired; a point for M4 (the account subtracts the
+  error).
+- **B4** is closed by the band of rounding only while bound times growth times alias scale
+  stays below about 1e9: see B15. At the default options B4 stays as it is while the band is
+  held.
+- **B10, one more form** (M1's new position, the row rules off): A6 lost_head and
+  lost_head_b end with a row without an entry, 1.9539925233402755e-14 <= 0 <= the same,
+  next to the right objective offset -10. The judge reads the reduced model exactly and
+  calls it WRONG. Pending tests for M6 (the empty-row rule at extraction).
+- **A4, new model, only with the band at rounding** (review of M3, gprs_fuzz --skew
+  --columns, profile parallel_equations, seed 7701400149608;
+  `gpu_presolve/tools/numeric/models/tests/A4_skew_columns_7701400149608.txt`): 2 x0 - 3 x2
+  + 3 x3 + x4 = -1 next to 2 (1 + 2^-36) x0 - 3 x2 = -1, binaries x0, x3, x4, x2 <= 1; exact
+  optimum -16/3. The base gives -16/3; with the band at rounding the engine gives -4 at the
+  default options (M3 alone and M1 with M3), and an infeasible reduced model with the row
+  rules off. The mechanism (a residue side of -2^-54 read as exact once the free singleton
+  column no longer takes the row) is read from the row and the off-family results, not
+  traced step by step. `judge.py` calls the point "tol" (its witness reading); the campaign's
+  oracle and its exact judge call the optimum lost. Pending test for M2.
+- **A5, with the band at rounding** (the merge, 3,000,015 models per flag set, seeds from
+  9200000000000). Oracle failures base | M1 | M3 | merged: --skew 115 | 92 | 127 | 101;
+  --skew-singletons 1,181 | 806 | 1,186 | 810; --skew-kept 77 | 54 | 78 | 55; --probing-wide
+  50 | 4 | 50 | 4; --skew --columns 201 | 154 | 314 | 236. Wrong by the exact judgement:
+  --skew 2 | 0 | 4 | 0; --skew-singletons 34 | 5 | 35 | 6; --skew-kept 11 | 3 | 11 | 3;
+  --probing-wide 46 | 0 | 46 | 0; --skew --columns 8 | 0 | 17 | 0. 97 seeds fail on the merged
+  engine and not in the base (9, 4, 1, 0, 83); all of them fail on M3 alone and none on M1
+  alone. One is wrong by the exact judgement and right in the base: --skew-singletons,
+  profile huge_parallel, seed 9200500011310. The base and M1 alone give the optimum -608,
+  M3 alone reports "infeasible", the merged engine returns a reduced model with -605:
+  `column_crossing` = row_judges turns the crossing into a written bound, so a wrong verdict
+  that a solver sees became a lost optimum that it does not see
+  (`gpu_presolve/tools/numeric/models/tests/A5_skew_huge_parallel_9200500011310.txt`,
+  pending for M2). The model of seed 4300500178824 (huge_equations) is wrong with the band
+  at rounding when the row rules or bound propagation are off, and right in the base and on
+  M1 alone (two pending tests for M2). The review of M3 on its own seeds (from
+  7701400000000): --skew --columns wrong by the exact judgement 12 | 20 in 3,000,000 models,
+  base | M3.
+- **The alias transfer rounds in column units at the default options** (class S1 of the
+  repair design; review of M1, planted seed 3002 model 17464,
+  `gpu_presolve/results/numeric/m1/review/models/m_3002_17464.txt`): the bound x0 <= -3e-10
+  of a deleted row with the coefficient 1000 goes through the doubleton alias x0 = 3e-7 - x3
+  to the integer root and is rounded in the units of the column. The base says "infeasible",
+  which is wrong (a point within 9e-7 exists); M1 returns reduced_to_empty with a row
+  3.003e-4 off, and the structure check is not silent. A test for the verified transfer of
+  M2.
+- **Verdicts** (M5, not built). With M1 a wrong "infeasible" at the default options appears
+  about once in 240,000 plain planted models (once in 100,000 on the S0 seeds): the model is
+  infeasible in exact terms, has a point with every row within 1e-6 and every bound exact,
+  and the base handed on a reduced model. Traced on two models (review seed 3009 model 4873,
+  seed 23 model 14097): M1 gives the bound the singleton row asks for, and the integer
+  rounding of bound propagation in column units (`propagation_rounding` = column, kept by
+  decision 5) then empties the box; with that bound written into the model the base reports
+  the same. 12 of 13 such results on the reviewer's seeds are "hard" in the judge's reading;
+  the implementer's report called them soft, which its own tables do not support.
 
 ## What is known about cost
 

@@ -447,3 +447,67 @@ TESTS TO REWRITE. Not counted for this design. Read (GPU critique): 9 of 558 uni
   at the default options; whether row tightening amplifies an alias residue in the same way is
   to be answered there.
 
+- **Decisions at the merge of M1 and M3** (2026-11-29, 16:33 CET; decided under amendment A14
+  of DESIGN.md; the owner has not seen them). Reports `../../stage1c_reports/numeric/m1_m3_workflow.json`,
+  branch `numeric-m1m3` (`15ae1c320`). G1 and G2 hold for both milestones and for the merge.
+  G3 misses its clause "no result that the base gets right turns wrong" (398 of 10,000,000
+  planted results, 41 of 1,000,000 models at the default options: 47 of M1, 351 of M3) and
+  G4 misses "no seed fails that passes in the base" for M3 alone (97 seeds in 27,000,135
+  random models, all of M3; one lost optimum by the exact judgement).
+  (a) **M1's three switches take the new position as the default.** Its missed clause is
+  accepted: G4 holds for it on 37 flag sets of its review; of its planted results that turn
+  wrong, the points are off by 1.008e-6 to 1.907e-6 (one of the stored knob baseline by
+  7.08e-3 on a row whose side is 2.6e14) on models for which the base's "infeasible" did not
+  come from the row that the point misses (144 of 144 tested), and the verdicts are on
+  models that are infeasible in exact terms; against that the models with a point off at the
+  default options fall from 8,285 to 331 in 500,000 planted models (M1 alone; 16,595 to 569
+  in 1,000,000 on the merged engine). The two catalogue results that turn WRONG are with the
+  row rules off and are M6's.
+  (b) **The default of `implied_band` stays at `tolerance_share`, today's position, until M2
+  is merged and the band's G3 and G4 are run again.** Reason: with the band at rounding the
+  engine has results that are wrong by the exact judgement and right in the base, among them
+  lost optima that no solver sees (catalogue A4 and A5, the two new models), and the new
+  oracle failures would sit in every campaign of the next steps. The band adds no reduction
+  on the 257 real instances in either position. The new position stays reachable
+  (`--implied-band rounding`, pinned value `implied_band_rounding`); the tests of M3 pin it.
+  (c) **The rule from here on:** a switch's default moves when its milestone adds, against
+  the base, no result that is wrong by the exact judgement in the campaign's flag sets,
+  `--skew --columns` among them; results of the verdict class and results at the edge of the
+  tolerance whose class has a later milestone are listed and accepted one by one.
+  Reversal: the default of each switch is one line; (b) is undone by setting it to rounding.
+- **M2, from the merge and the two reviews**: M2 owns these tests, each with the band pinned
+  to rounding where the catalogue says so: `A4_skew_columns_7701400149608`,
+  `A5_skew_huge_parallel_9200500011310`, the two option sets of
+  `A5_skew_huge_equations_4300500178824`, and the planted model `m_3002_17464` (the alias
+  transfer in column units at the default options, 3.003e-4 off). The three A5 tests that M1
+  enabled (seeds 20000361780, its seed form, 9000001738) pass through the crossing rule and
+  no longer guard the fold; the residue of the substitution is still in the engine, so M2
+  writes new tests on the residue itself. M2's gate reads the oracle of gprs_fuzz and the
+  exact judge for lost optima, because `judge.py` calls them "tol"; its G4 includes
+  `--skew --columns`. After M2: the band's G3 and G4 again, and decision (b) above.
+- **M4, from the two reviews**: (1) the band of rounding times the growth of a chain and the
+  scale of an alias (catalogue B15; no band above zero closes it); (2) the 18 knob models
+  with two takes on one row, 1.008e-6 to 1.907e-6 (`results/numeric/m1/planted/knobs_40000_regressed.txt`
+  on the branch); (3) a row scaled by 1000 whose tolerance is not scaled (review seed 3009
+  model 13688 with bound propagation off) and the kept row whose scaled side is rounded
+  (catalogue B14); (4) the slack of the integer singleton row at exactly the tolerance
+  (1.00024e-6): check that the account's subtraction covers the rounding of the quotient;
+  (5) the pending tests numeric_A3_a_sub68, its off_parallel_rows form and numeric_A7_a_sub60
+  pass with the slack feas / |a| also below a coefficient of 1, so they are one unit short
+  of the row-unit reading of a small coefficient, not only of the outward move.
+- **M1b, from the review of M1**: on 60 million models over all profiles only the 13th C1
+  seed needs the oracle's allowance `slack_in_objective`; after M1b repeat that run and the
+  huge profiles and remove the allowance.
+- **For every milestone, from the two reviews**: (1) a wrong engine that takes a rule away
+  on both sides does not show that both sides are tested; write one-sided wrong engines for
+  every rule with a lower and an upper branch (four of eight found a gap in M1). (2) For the
+  clause "no result that the base gets right turns wrong" use
+  `results/numeric/m1/review/tools/regressed_triage.py`: "lost" is a regression of the
+  milestone, "hidden" a defect the base covered with another verdict. (3) For the skew sets
+  read the exact judgement, not the oracle count. (4) The structure check cannot tell the
+  two positions of the band apart (its box test uses 1e-5 relative); whether it should judge
+  the box of a defined column with the band the engine used is open. (5) The guard counters
+  exist in two forms (the struct of M1 printed as line NS, the named counter of M3 printed as
+  line GC); a later milestone picks one. (6) Not traced: the segmentation fault of the test
+  program on the wrong engine m1_rest_max_as_min, and the abort of the wrong engines
+  m_propcut and m_bound_sparse, which the base has as well.
