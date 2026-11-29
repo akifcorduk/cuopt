@@ -1,0 +1,15 @@
+the 240 benchmark instances: 240 instances in every side, passes base 3, new 3
+  base    17.347 s   +0.00%   rules    7.265 s, outside   10.063 s, work of the shared families 2172085777
+  new     17.446 s   +0.57%   rules    7.283 s, outside   10.143 s, work of the shared families 2172085777
+       largest changes: state +0.062 s, storage +0.011 s, finish +0.007 s, doubleton +0.007 s, propagation +0.005 s, tightening +0.004 s
+       above +3% among the 129 instances of at least 10 ms: 34 (neos-933966 +13.2%, uccase9 +11.3%, neos8 +11.0%, blp-ic98 +10.7%, traininstance2 +10.0%, chromaticindex512-7 +9.1%, nursesched-medium-hint03 +8.1%, chromaticindex1024-7 +7.7%)
+testbed below 1e7 nonzeros: 31 instances in every side, passes base 3, new 3
+  base     4.311 s   +0.00%   rules    1.932 s, outside    2.377 s, work of the shared families 613039439
+  new      4.331 s   +0.46%   rules    1.935 s, outside    2.394 s, work of the shared families 613039439
+       largest changes: state +0.013 s, finish +0.002 s, doubleton +0.002 s, storage +0.001 s, row_rules +0.001 s, parallel_rows +0.000 s
+       above +3% among the 26 instances of at least 10 ms: 8 (piperout-d27 +11.7%, rd-rplusc-21 +8.9%, supportcase40 +7.1%, rmatr200-p5 +6.6%, uccase9 +4.1%, sp98ar +3.8%, unitcal_7 +3.7%, satellites2-60-fs +3.1%)
+testbed above 1e7 nonzeros: 9 instances in every side, passes base 3, new 3
+  base    82.508 s   +0.00%   rules   36.388 s, outside   45.874 s, work of the shared families 9352973876
+  new     82.327 s   -0.22%   rules   36.287 s, outside   45.793 s, work of the shared families 9352973876
+       largest changes: state -0.087 s, parallel_rows -0.059 s, doubleton +0.036 s, singleton_cols -0.035 s, propagation -0.034 s, storage +0.029 s
+       above +3% among the 9 instances of at least 10 ms: 0

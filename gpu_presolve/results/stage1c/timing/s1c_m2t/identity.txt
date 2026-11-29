@@ -1,0 +1,13 @@
+Node chain s1c_m2t: commit f9a33bb48 (the engine of 897d43eb0 with the skew limit of a merge of two parallel rows and the
+oracle allowances) against s1c_m2 (897d43eb0), node viking-cr-194 slot b (shared machine), 2026-11-29. No off run.
+
+the 240 benchmark instances: 240 compared, 240 equal, 0 differ, 0 only in one version
+testbed below 1e7 nonzeros: 31 compared, 31 equal, 0 differ, 0 only in one version
+testbed above 1e7 nonzeros: 9 compared, 9 equal, 0 differ, 0 only in one version
+s1c_m2t against s1c_m2, all counts: identical
+
+Node release run against the run of the same engine sources on the Mac (tools/compare_runs.py, 240 instances): 0 differ.
+Node assertion build against node release build, 240 instances: 0 differ.
+Checks: structure and crush clean on the 240, the 31, the 3 status instances and 8 of the 9 large ones;
+hawaiiv10-130 fails solution_points (no usable stored point), as in every chain. Check with a solver clean on the 31.
+First CMake build of the check tool against options_t with parallel_skew_units: passed (step build_check).
