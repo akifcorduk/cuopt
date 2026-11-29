@@ -12,8 +12,10 @@
 // Each test states the exact outcome of its model, computed by tools/numeric/exact.py (branch
 // and bound over an exact simplex method, in rationals on the doubles of the model), and
 // checks it with the exact solver of the tests (test_numeric_support.hpp). "Today" is the
-// engine of milestone S0, which changes no reduction. A pending test names the milestone of
-// the repair that makes it pass and the id of its entry in the catalogue of numerical defects
+// engine of the milestone that wrote this file last, at its default options (M1: the
+// switches singleton_rounding, column_crossing and rest_error in their new positions). A
+// pending test names the milestone of the repair that makes it pass and the id of its entry
+// in the catalogue of numerical defects
 // (design_summaries/gpu_mip_presolve/numeric_defects/CATALOGUE.md, design/REPAIR_DESIGN.md).
 
 #include "harness.hpp"
@@ -373,9 +375,9 @@ GPRS_PENDING_TEST(numeric_X2_tightening_shared, "M4", "X2")
 
 // P1_X3 [P1], options: the defaults.
 // Exact: infeasible; relaxed by 1e-6: optimal -9.9999999999999995e-07.
-// Today: status infeasible.
-// Fails today: status infeasible.
-GPRS_PENDING_TEST(numeric_X3_propagation_crossing, "M1", "X3")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0; over 1 postsolved
+// points row 5e-07, bound 0.
+GPRS_TEST(numeric_X3_propagation_crossing)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_P1_X3(), options);

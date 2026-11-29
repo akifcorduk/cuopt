@@ -409,9 +409,20 @@ struct options_t {
   // The low part of the objective offset in the result (offset_low_t). Either value gives the
   // same reduced model, record stack and hashes: only result_t::objective_offset_low differs.
   offset_low_t offset_low = offset_low_t::returned;
+
+  // The numerical repair, milestone M1: "columns exact". Three switches (rules.hpp); the
+  // second value of each is the engine before the milestone. None adds to the state.
+  // The slack of the integer bound of a singleton row, and whether the row leaves with it.
+  singleton_rounding_t singleton_rounding = singleton_rounding_t::row;
+  // A bound that crosses the opposite bound of its column: the row decides, or the tolerance
+  // in the units of the column.
+  column_crossing_t column_crossing = column_crossing_t::row_judges;
+  // The error bound of an activity less the term of one column.
+  rest_error_t rest_error = rest_error_t::rest_only;
 };
 
-// The ranges that the contracts of forcing_rounding_units and side_guard_scale name.
+// The ranges that the contracts of forcing_rounding_units and side_guard_scale name, and the
+// two values of each switch of the numerical repair (a tool sets them from a number).
 // presolve() and the singleton-column rules require them. The defaults are in range with
 // every tolerance: a factor of 1 is the rule as it is, whatever tol.side_error and
 // tol.feasibility are.
@@ -420,7 +431,9 @@ inline bool choices_in_range(const options_t& opt)
   return opt.forcing_rounding_units >= 0. && opt.forcing_rounding_units <= 8. &&
          (opt.side_guard_scale == 1. ||
           (opt.side_guard_scale * opt.tol.feasibility >= 1e5 * opt.tol.side_error &&
-           8. * opt.side_guard_scale * rounding_unit <= opt.tol.side_error));
+           8. * opt.side_guard_scale * rounding_unit <= opt.tol.side_error)) &&
+         (uint8_t)opt.singleton_rounding <= 1 && (uint8_t)opt.column_crossing <= 1 &&
+         (uint8_t)opt.rest_error <= 1;
 }
 
 // A reduction of the column rules is tried when its switch is on and, in primal-only mode, when
@@ -493,6 +506,9 @@ struct result_t {
   // Findings of each reduction of the column rules (sub_rule::), and their other counts.
   std::array<int64_t, sub_rule::count> sub_findings = {};
   column_stats_t columns;
+  // The counters of the numerical repair, summed over the calls (numeric_stats_t), those of a
+  // call that ended the presolve included.
+  numeric_stats_t numeric;
   int32_t rounds = 0;
   // Of `rounds`: those after the switch to explicit bounds (bound_propagation_t::make_explicit).
   int32_t explicit_rounds = 0;
@@ -583,9 +599,12 @@ struct result_t {
 // holds for every feasible point and stays a bound of the model whatever happens to that row.
 // Fixed point: with result_t::fixed_point set, presolve(result.reduced, options) returns
 // unchanged, and the reduced model has, for the families that are switched on, no empty row,
-// no singleton row, no row that is redundant or forcing on its own bounds (forcing as in
-// rules.hpp, (a), which leaves a row with a continuous column off its bound), no coefficient that
-// row tightening would change, no bound that propagation would tighten, and no two rows that
+// no singleton row but one that the row rules keep next to the bound that it gives (the
+// singleton row of an integer column whose term is rounded by more than a tenth of the
+// tolerance, singleton_rounding_t::row: a function of the row and the bounds, so a second
+// presolve keeps it as well), no row that is redundant or forcing on its own bounds (forcing as
+// in rules.hpp, (a), which leaves a row with a continuous column off its bound), no coefficient
+// that row tightening would change, no bound that propagation would tighten, and no two rows that
 // the parallel rows would merge or subtract among those they compared after the last change of
 // either. What it rests on: every row was visited by every family after its last change, a
 // change of a side included, which the parallel rows read as well (row_event::side); no row

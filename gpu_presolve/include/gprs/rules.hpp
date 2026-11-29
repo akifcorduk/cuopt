@@ -37,6 +37,50 @@ struct work_budget_t {
 
 enum class rule_outcome_t : uint8_t { ok, infeasible, unbounded_or_infeasible };
 
+// The switches of the numerical repair (options_t; the design is "rows take, columns do not":
+// a tolerance is taken on a row, in the units of that row, and never in the units of a
+// column). The first value of each is the rule, the second the engine before the repair.
+
+// The slack with which the bound that a singleton row gives an integer column is rounded
+// (rules (a)), for the coefficient a of the column and the bound b before it is rounded.
+// row: max(4 rounding units of b, min(feasibility, feasibility / |a|)). Rounded with it, the
+// bound leaves the row violated by at most the feasibility tolerance in the units of the row,
+// or by the rounding of its own term. The row is deleted when 4 rounding units of its term
+// |a * b| are at most a tenth of the feasibility tolerance; a row with a larger term stays
+// next to the bound, and leaves as a redundant row when the bound that was written meets it
+// within the tolerance (x <= 1e9 does; x <= -3e19, written three doubles further out, does
+// not).
+// column: 4 rounding units of b plus the feasibility tolerance, in the units of the column,
+// and the row is deleted: 1e4 x >= 20000.004 gives x >= 2 and is then off by 0.004.
+enum class singleton_rounding_t : uint8_t { row, column };
+
+// What becomes of a bound that crosses the opposite bound of its column, for the three sources
+// that keep their row or can: the singleton row, bound propagation and the bounds that become
+// explicit (the bound functions at the end of this file).
+// row_judges: the column goes to the opposite bound and the row that gave the bound stays and
+// is judged in its own units by the row rules: deleted when the column at that bound leaves it
+// off by at most the feasibility tolerance, infeasible beyond it. With the row rules switched
+// off the row stays in the reduced model.
+// column_tolerance: a crossing within the feasibility tolerance in the units of the column is
+// closed, a larger one is infeasible, and a singleton row is deleted before its bounds are
+// written. 0.001 x + y <= -5e-7 with x integer and both columns at 0 or above is then
+// infeasible, for a point that is 5e-7 off.
+// The transfer of the bounds of an aliased column to its root (rules (d), (g)) is no such
+// source: its row is deleted before the bounds are transferred. It keeps column_tolerance
+// until the alias batch is repaired.
+enum class column_crossing_t : uint8_t { row_judges, column_tolerance };
+
+// The error bound of an activity of a row less the term of one column (src/implied.hpp), which
+// moves a bound of that column outward and guards its candidate.
+// rest_only: when the term of the column is the largest that the activity has held and the
+// error bound is above the rounding of the candidate, the other terms are summed by
+// themselves, in the order of a fresh sum, and the error bound is that of their sum.
+// with_own_term: the stored activity less the term, with the error bound of the stored
+// activity, which counts the term that was taken out: a column with a bound of 3e19 in a row
+// of small terms gets its bound from that row 1e-12 further out, and a cost carries it into
+// the objective.
+enum class rest_error_t : uint8_t { rest_only, with_own_term };
+
 // The reductions of the column rules, (g) to (j) below, which hold more than one: each has its
 // switch (options_t::sub_enabled, sub_rule_active) and its finding counter
 // (result_t::sub_findings). Simple probing is a family with one reduction and has neither.
@@ -221,6 +265,37 @@ struct column_stats_t {
   std::array<int64_t, column_count::count> counts = {};
 };
 
+// What the rules of the numerical repair count: how often each switch of it, in its first
+// position, did something that the engine before does not do. For one call (rule_result_t)
+// and summed over the calls of a presolve (result_t). All 0 with the switches in their second
+// position. They are read from the result and enter no hash.
+struct numeric_stats_t {
+  // singleton_rounding_t::row. Integer bounds of singleton rows that the slack in the units
+  // of the row rounds to another integer than the slack in the units of the column would;
+  // visits of a singleton row that stays next to its bounds for the rounding of its term.
+  int64_t row_unit_bounds = 0;
+  int64_t rows_kept       = 0;
+  // column_crossing_t::row_judges. Bounds that crossed the opposite bound of their column by
+  // more than rounding and left the column there: of a singleton row, which is then judged as
+  // an empty row, of bound propagation, and of a bound that became explicit.
+  int64_t crossings_row         = 0;
+  int64_t crossings_propagation = 0;
+  int64_t crossings_explicit    = 0;
+  // rest_error_t::rest_only. Rests of an activity that were summed by themselves, because the
+  // term of the column was the largest of the activity and its error bound mattered.
+  int64_t rest_sums = 0;
+
+  void add(const numeric_stats_t& o)
+  {
+    row_unit_bounds += o.row_unit_bounds;
+    rows_kept += o.rows_kept;
+    crossings_row += o.crossings_row;
+    crossings_propagation += o.crossings_propagation;
+    crossings_explicit += o.crossings_explicit;
+    rest_sums += o.rest_sums;
+  }
+};
+
 struct rule_result_t {
   rule_outcome_t outcome = rule_outcome_t::ok;
   // Changes of the model: rows deleted, columns fixed or substituted, bounds, sides or
@@ -233,6 +308,7 @@ struct rule_result_t {
   // Of the findings of a column rule, those of each of its reductions (sub_rule::).
   std::array<int64_t, sub_rule::count> sub_findings = {};
   column_stats_t columns;
+  numeric_stats_t numeric;
   // Implied bounds recorded (state_t::record_implied_lower / record_implied_upper). A record
   // changes no row, column or explicit bound and is not a finding.
   int64_t records = 0;
@@ -288,7 +364,14 @@ struct rule_result_t {
 // activity not below the lower side (an infinite side needs nothing); deleted. Singleton row
 // (one free entry): its sides, less the terms of the fixed columns and divided by the
 // coefficient, become explicit bounds of the column (tighten_lower / tighten_upper) and the row
-// is deleted. Forcing row: an activity meets its side within feasibility / dynamism of the row;
+// is deleted. The bound of an integer column is rounded with the slack of
+// options_t::singleton_rounding, in the units of the row, and the row then stays next to its
+// bounds when the rounding of its term is above a tenth of the tolerance: it is redundant at
+// its next visit when the bound that was written meets it. A bound that crosses the opposite
+// bound of the column (options_t::column_crossing) leaves the column at that bound and the
+// row without a free entry: it is judged as an empty row in the same visit, and so is a row
+// whose upper bound lies below the value at which its lower bound has fixed the column.
+// Forcing row: an activity meets its side within feasibility / dynamism of the row;
 // every free column is fixed at the bound that gives that activity and the row is deleted.
 // With a free continuous column the row is forcing only when the activity can move towards the
 // side by no more than rounding (its error bound plus a few rounding units of the smallest
@@ -319,7 +402,11 @@ struct row_rules_t {
 // the error bound of the activity exceeds tol.activity_error_share * tol.feasibility * |a|
 // (with the activity summed from scratch first if it was not fresh), or when
 // |side| * tol.side_error > tol.feasibility. Integer column: the explicit bound is tightened
-// (tighten_lower / tighten_upper, which round).
+// (tighten_lower / tighten_upper, which round). The rest of an activity and its error bound
+// are those of options_t::rest_error (src/implied.hpp). A bound that crosses the opposite
+// bound of its column, here and in make_explicit, is treated by options_t::column_crossing:
+// with row_judges the column goes to that bound, the call reports no outcome for it, and the
+// row is listed for the row rules (a).
 // Continuous column: a candidate whose residual and division are exact for the stored sum stays
 // as it is. Any other is moved outward by what the true quotient can lie beyond it by: the
 // rounding of the residual and of the division and the error bound of the activity over |a|.
@@ -351,8 +438,9 @@ struct bound_propagation_t {
   rule_result_t run(state_t& st, work_budget_t& budget, postsolve_t& ps, const options_t& opt);
   // From this call on run() tightens the explicit bounds of continuous columns. For every column
   // with a pending bound: a valid record that improves the explicit bound by more than the step
-  // becomes that bound (a finding; infeasible when the bounds cross by more than the
-  // tolerance). The live rows of the column go on row_list::propagation, so
+  // becomes that bound (a finding; when the bounds cross, options_t::column_crossing decides:
+  // the column at the opposite bound, or infeasible beyond the tolerance in the units of the
+  // column). The live rows of the column go on row_list::propagation, so
   // that the next run() derives what is pending from the state as it is, unless the record was
   // taken and no visit of the column ever found its record void: every candidate that was not
   // recorded is then within the step of the record, no row has more to give for the column, and
@@ -846,17 +934,37 @@ struct parallel_cols_t {
 struct bound_change_t {
   rule_outcome_t outcome = rule_outcome_t::ok;
   bool changed           = false;
+  // column_crossing_t::row_judges only: the bound crossed the opposite bound of the column by
+  // more than rounding. The column is fixed at that bound and the row that gave the bound has
+  // to stay in the model: what the row asks beyond the bound is judged on the row.
+  bool crossed = false;
 };
+
+// What a bound that crosses the opposite bound of its column by is rounding of the two:
+// crossing_rounding_units rounding units of the larger. A bound of a column is never off by
+// more than that for the bound function, and that much times a coefficient is rounding of the
+// term of the column in any row.
+constexpr double crossing_rounding_units = 4.;
 
 // Tightens an explicit bound of a live column; the bound is not NaN. An integer column gets the
 // rounded bound (round_lower_integer / round_upper_integer). A bound that is not tighter than
-// the current one changes nothing. A bound that crosses the opposite bound by more than the
-// feasibility tolerance gives infeasible, a lower bound of +inf and an upper bound of -inf
-// included; one that crosses it by less is set to the opposite bound. When lower == upper
-// afterwards the column is fixed and recorded (fix_column), so col_status tells the caller.
+// the current one changes nothing. When lower == upper afterwards the column is fixed and
+// recorded (fix_column), so col_status tells the caller. A lower bound of +inf and an upper
+// bound of -inf give infeasible. A bound that crosses the opposite bound, by `crossing`:
+// - row_judges: the column is fixed at the opposite bound, which is a weaker bound than the
+//   one that was asked for, and the result says `crossed` unless the bound as the caller gave
+//   it crosses by rounding only (crossing_rounding_units). No tolerance is taken in the units
+//   of the column and nothing is said of the model: the caller keeps the row that gave the
+//   bound, which is listed for the row rules by the fixing of its column, and that row is
+//   deleted or reported infeasible in its own units (rules (a)).
+// - column_tolerance: beyond the feasibility tolerance, in the units of the column, the result
+//   is infeasible; within it the column is fixed at the opposite bound and the caller goes on
+//   as with any bound.
 // O(csc.used[col]) when the state changes, O(1) otherwise.
-bound_change_t tighten_lower(state_t& st, postsolve_t& ps, int32_t col, double lower);
-bound_change_t tighten_upper(state_t& st, postsolve_t& ps, int32_t col, double upper);
+bound_change_t tighten_lower(
+  state_t& st, postsolve_t& ps, int32_t col, double lower, column_crossing_t crossing);
+bound_change_t tighten_upper(
+  state_t& st, postsolve_t& ps, int32_t col, double upper, column_crossing_t crossing);
 
 // Fixes a live column at a finite value inside its bounds, integral for an integer column, and
 // records it (state_t::fix_col, postsolve_t::push_fixed_col). O(csc.used[col]).

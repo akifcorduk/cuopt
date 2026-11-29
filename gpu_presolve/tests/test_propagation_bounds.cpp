@@ -234,14 +234,18 @@ GPRS_TEST(propagation_integer_rounding)
   GPRS_CHECK_EQ(result.findings, 2);
 }
 
+// options_t::column_crossing at column_tolerance, the engine before the numerical repair: a
+// bound that crosses the opposite bound by more than the tolerance is infeasible.
 GPRS_TEST(propagation_infeasible)
 {
   // x + y >= 9 with x <= 3 and y <= 4.
   fixture_t f({{0., 3., true}, {0., 4., true}}, {{{{0, 1.}, {1, 1.}}, 9., inf}});
+  f.opt.column_crossing = column_crossing_t::column_tolerance;
   GPRS_CHECK_EQ(run_propagation(f).outcome, infeasible);
 
   // Continuous columns only get the records; making them explicit finds the crossing.
   fixture_t g({{0., 3., false}, {0., 4., false}}, {{{{0, 1.}, {1, 1.}}, 9., inf}});
+  g.opt.column_crossing = column_crossing_t::column_tolerance;
   propagation_t p{g, {}};
   rule_result_t result = p.run();
   GPRS_CHECK_EQ(result.outcome, ok);
@@ -254,11 +258,74 @@ GPRS_TEST(propagation_infeasible)
 
   // After make_explicit the visit of the row finds it.
   fixture_t h({{0., 3., false}, {0., 4., false}}, {{{{0, 1.}, {1, 1.}}, -inf, 20.}});
+  h.opt.column_crossing = column_crossing_t::column_tolerance;
   propagation_t q{h, {}};
   GPRS_CHECK_EQ(q.run().records, 2);
   GPRS_CHECK_EQ(q.make_explicit().findings, 0);
   h.st.set_row_lower(0, 9.);
   GPRS_CHECK_EQ(q.run().outcome, infeasible);
+}
+
+// options_t::column_crossing at row_judges, the default: a bound that crosses the opposite
+// bound says nothing of the model. The column goes to the opposite bound, the row stays and is
+// listed for the row rules, which judge it in its own units: here it is 2 beyond its side.
+GPRS_TEST(propagation_crossing_leaves_the_verdict_to_the_row)
+{
+  // x + y >= 9 with x <= 3 and y <= 4: x >= 5 leaves x at 3, then y >= 6 leaves y at 4.
+  fixture_t f({{0., 3., true}, {0., 4., true}}, {{{{0, 1.}, {1, 1.}}, 9., inf}});
+  GPRS_REQUIRE(f.opt.column_crossing == column_crossing_t::row_judges);
+  f.only(row_list::row_rules, {});
+  rule_result_t result = run_propagation(f);
+  GPRS_CHECK_EQ(result.outcome, ok);
+  GPRS_CHECK_EQ(result.findings, 2);
+  GPRS_CHECK_EQ(result.numeric.crossings_propagation, 2);
+  GPRS_CHECK(f.st.col_status[0] == col_status_t::fixed && f.st.col_lower[0] == 3.);
+  GPRS_CHECK(f.st.col_status[1] == col_status_t::fixed && f.st.col_lower[1] == 4.);
+  GPRS_CHECK_EQ(f.st.live_rows, 1);
+  GPRS_CHECK(f.st.row_frontier.list[row_list::row_rules] == std::vector<int32_t>({0}));
+  f.check_consistent();
+  row_rules_t rows;
+  GPRS_CHECK_EQ(rows.run(f.st, f.budget, f.ps, f.opt).outcome, infeasible);
+
+  // The same within the tolerance of the row: 0.001 x + y <= -5e-7 with both columns at 0 or
+  // above asks for x <= -5e-4, which is 1 below its bound in the units of the integer column
+  // and 5e-7 in those of the row. x stays at 0, y stays at 0 through the singleton row that
+  // is left, and the empty row is 5e-7 off: deleted.
+  fixture_t g({{0., 5., true}, {0., 1., false}}, {{{{0, 0.001}, {1, 1.}}, -inf, -5e-7}});
+  g.only(row_list::row_rules, {});
+  result = run_propagation(g);
+  GPRS_CHECK_EQ(result.outcome, ok);
+  GPRS_CHECK_EQ(result.findings, 1);
+  GPRS_CHECK(g.st.col_status[0] == col_status_t::fixed && g.st.col_lower[0] == 0.);
+  GPRS_CHECK(g.st.is_live(1));
+  GPRS_CHECK_EQ(g.st.live_rows, 1);
+  row_rules_t rows_g;
+  result = rows_g.run(g.st, g.budget, g.ps, g.opt);
+  GPRS_CHECK_EQ(result.outcome, ok);
+  GPRS_CHECK(g.st.col_status[1] == col_status_t::fixed && g.st.col_lower[1] == 0.);
+  GPRS_CHECK_EQ(g.st.live_rows, 0);
+  g.check_consistent();
+  // With the tolerance in the units of the column the same model is infeasible.
+  fixture_t before({{0., 5., true}, {0., 1., false}}, {{{{0, 0.001}, {1, 1.}}, -inf, -5e-7}});
+  before.opt.column_crossing = column_crossing_t::column_tolerance;
+  GPRS_CHECK_EQ(run_propagation(before).outcome, infeasible);
+
+  // Continuous columns: the bounds that become explicit cross, and the columns go to their
+  // upper bounds; the next call has nothing to give.
+  fixture_t h({{0., 3., false}, {0., 4., false}}, {{{{0, 1.}, {1, 1.}}, 9., inf}});
+  propagation_t p{h, {}};
+  GPRS_CHECK_EQ(p.run().records, 2);
+  rule_result_t made = p.make_explicit();
+  GPRS_CHECK_EQ(made.outcome, ok);
+  GPRS_CHECK_EQ(made.findings, 2);
+  GPRS_CHECK_EQ(made.numeric.crossings_explicit, 2);
+  GPRS_CHECK(h.st.col_status[0] == col_status_t::fixed && h.st.col_lower[0] == 3.);
+  GPRS_CHECK(h.st.col_status[1] == col_status_t::fixed && h.st.col_lower[1] == 4.);
+  GPRS_CHECK_EQ(h.st.live_rows, 1);
+  result = p.run();
+  GPRS_CHECK_EQ(result.outcome, ok);
+  GPRS_CHECK_EQ(result.findings, 0);
+  h.check_consistent();
 }
 
 // A continuous column gets a record and keeps its explicit bound; a record is replaced when
@@ -693,6 +760,35 @@ GPRS_TEST(propagation_error_guard_after_a_huge_term_left)
   f.check_consistent();
 }
 
+// options_t::rest_error. 3 x0 + x1 + x2 <= 7 with x0 >= -3e19, x1 in [1, 3], x2 in [2, 5]
+// gives x0 <= 4 / 3, a quotient that is rounded, so the bound is moved outward by its
+// rounding and by the error bound of the rest over the coefficient. With with_own_term,
+// the engine before the numerical repair, that error bound is the one of the activity,
+// which holds the term -9e19 of x0 itself: 5.9e-12, and the bound lies 2e-12 further out.
+// With rest_only the rest 1 + 2 is summed by itself, which costs the row once more, and
+// the bound is 4 / 3 moved outward by its rounding alone.
+GPRS_TEST(propagation_rest_without_the_own_term)
+{
+  std::vector<col_t> cols = {{-3e19, 10., false}, {1., 3., false}, {2., 5., false}};
+  double third            = 4. / 3.;
+  for (rest_error_t rest_error : {rest_error_t::rest_only, rest_error_t::with_own_term}) {
+    bool alone = rest_error == rest_error_t::rest_only;
+    fixture_t f(cols, {{{{0, 3.}, {1, 1.}, {2, 1.}}, -inf, 7.}});
+    f.opt.rest_error     = rest_error;
+    rule_result_t result = run_propagation(f);
+    GPRS_CHECK_EQ(result.outcome, ok);
+    GPRS_CHECK_EQ(result.numeric.rest_sums, alone ? 1 : 0);
+    // The visit of the row and of its three entries, and the row again for the sum.
+    GPRS_CHECK_EQ(f.budget.used, line_visit_work + 3 + (alone ? 3 : 0));
+    GPRS_REQUIRE(f.st.implied_upper_valid(0));
+    double moved = f.st.implied_upper[0] - third;
+    GPRS_CHECK(moved > 0.);
+    GPRS_CHECK_EQ(moved < 1e-15, alone);
+    GPRS_CHECK_EQ(moved > 1e-12, !alone);
+    f.check_consistent();
+  }
+}
+
 GPRS_TEST(propagation_budget_stop)
 {
   // No finding in any row; a visit costs line_visit_work and the two entries.
@@ -713,8 +809,15 @@ GPRS_TEST(propagation_budget_stop)
   GPRS_CHECK(f.st.row_frontier.empty(row_list::propagation));
 }
 
-GPRS_TEST(propagation_property_feasible_set)
+namespace {
+
+// In both positions of options_t::column_crossing. With column_tolerance a model whose bounds
+// cross is infeasible. With row_judges it is not: a column whose bound crosses goes to its
+// opposite bound, the feasible set stays what it was (empty), and the bounds are compared
+// with the reference where no bound crosses.
+void property_feasible_set(column_crossing_t crossing)
 {
+  bool verdict     = crossing == column_crossing_t::column_tolerance;
   int64_t findings = 0, infeasible_models = 0, compared = 0, records = 0, made_explicit = 0;
   int64_t explicit_findings = 0;
   std::vector<col_t> cols;
@@ -725,6 +828,7 @@ GPRS_TEST(propagation_property_feasible_set)
     options.integer_share = seed % 3 == 0 ? 1. : 0.6;
     random_model(rng, options, cols, rows);
     fixture_t f(cols, rows);
+    f.opt.column_crossing = crossing;
     for (int32_t j = 0; j < f.st.ncols; ++j) {
       if (cols[j].lower > -inf && rng.chance(0.15)) { fix_column(f.st, f.ps, j, cols[j].lower); }
     }
@@ -737,11 +841,12 @@ GPRS_TEST(propagation_property_feasible_set)
     bool comparable = (naive.converged || naive.infeasible) && naive.small();
     if (comparable) {
       GPRS_CHECK(!result.stopped);
-      GPRS_CHECK_EQ(result.outcome == infeasible, naive.infeasible);
+      GPRS_CHECK_EQ(result.outcome == infeasible, verdict && naive.infeasible);
       ++compared;
     }
-    if (result.outcome != ok) {
+    if (result.outcome != ok || (comparable && naive.infeasible)) {
       ++infeasible_models;
+      if (result.outcome == ok) { GPRS_CHECK_EQ(count_feasible(f.st), 0); }
       continue;
     }
     if (comparable) {
@@ -793,4 +898,12 @@ GPRS_TEST(propagation_property_feasible_set)
   GPRS_CHECK(records > 400);
   GPRS_CHECK(made_explicit > 150);
   GPRS_CHECK(explicit_findings > 20);
+}
+
+}  // namespace
+
+GPRS_TEST(propagation_property_feasible_set)
+{
+  property_feasible_set(column_crossing_t::column_tolerance);
+  property_feasible_set(column_crossing_t::row_judges);
 }

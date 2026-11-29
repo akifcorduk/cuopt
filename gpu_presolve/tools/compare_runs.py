@@ -10,8 +10,9 @@ the reduced model, the objective offset as its pair (high and low part),
 rounds, rebuilds, fixed-point flag, rounds on explicit
 bounds, dual findings, findings per reduction, column statistics, the
 statistics of simple probing, counts of records and of objective nonzeros,
-and the same calls, work, first work, findings, records and removals of the
-start step and of every rule family.
+the same calls, work, first work, findings, records and removals of the
+start step and of every rule family, and the same counters of the numerical
+repair.
 Seconds are not compared. A key that only one side reports (statistics that
 a later engine added, the options of the run) is not compared either and is
 named once. --ignore leaves top-level keys of an instance out.
@@ -46,6 +47,7 @@ KEYS = (
     "second",
     "start",
     "rules",
+    "numeric",
 )
 TIMES = ("seconds",)
 

@@ -267,6 +267,7 @@ struct engine_t {
     for (int32_t sub = 0; sub < sub_rule::count; ++sub) {
       result.sub_findings[sub] += r.sub_findings[sub];
     }
+    result.numeric.add(r.numeric);
     column_stats_t& columns = result.columns;
     columns.cost_fill += r.columns.cost_fill;
     columns.saved_entries += r.columns.saved_entries;

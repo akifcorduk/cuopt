@@ -34,11 +34,18 @@ namespace {
 // for the feasibility tolerance only, which is less than that from about 1e10 on.
 constexpr double bound_rounding_units = 4.;
 
+// singleton_rounding_t::row: the share of the feasibility tolerance that the rounding of the
+// term of an integer column may reach for its singleton row to leave with the bound. Beyond it
+// the bound that is written lies outward of what the row asks by more than the row can be
+// held to, and the row stays next to it.
+constexpr double term_rounding_share = 0.1;
+
 struct context_t {
   state_t& st;
   work_budget_t& budget;
   postsolve_t& ps;
   const tolerances_t& tol;
+  const options_t& opt;
   row_rules_t::work_t& work;
   rule_result_t& result;
 
@@ -95,40 +102,115 @@ rule_outcome_t singleton_row(context_t& c, int32_t row)
   if (st.row_upper[row] < inf) {
     (a > 0 ? upper : lower) = dd_residual(st.row_upper[row], fixed_terms) / a;
   }
-  // An integer bound is moved outward by its own rounding error, or an integer point that meets
-  // the row exactly would be cut off.
-  if (st.is_integer(col)) {
-    if (std::isfinite(lower)) { lower -= bound_rounding_units * rounding_unit * std::fabs(lower); }
-    if (std::isfinite(upper)) { upper += bound_rounding_units * rounding_unit * std::fabs(upper); }
-  }
-  // The row passed the infeasibility test in its own units. With |a| < 1 the same violation is
-  // larger in the units of the column, where tighten_lower / tighten_upper would reject it.
   double magnitude = std::fabs(a);
-  if (lower > st.col_upper[col] && magnitude * (lower - st.col_upper[col]) <= c.tol.feasibility) {
-    lower = st.col_upper[col];
+  // The row stays in the model next to the bounds that it gives.
+  bool stays = false;
+  if (st.is_integer(col)) {
+    if (c.opt.singleton_rounding == singleton_rounding_t::row) {
+      // The integer bound is the bound rounded outward with a slack: the rounding of the bound
+      // itself, or an integer point that meets the row exactly would be cut off, and the
+      // feasibility tolerance in the units of the row where that is the smaller one. A row
+      // whose term is rounded by more than a share of the tolerance cannot answer for a bound
+      // that lies that far out: it stays.
+      double tolerance = c.tol.feasibility / std::fmax(1., magnitude);
+      double share     = term_rounding_share * c.tol.feasibility;
+      // Counted: the bounds that the slack of the other position rounds to another integer.
+      if (std::isfinite(lower)) {
+        double rounding = bound_rounding_units * rounding_unit * std::fabs(lower);
+        double before   = round_lower_integer(lower - rounding, c.tol);
+        stays           = stays || magnitude * rounding > share;
+        lower           = std::ceil(lower - std::fmax(rounding, tolerance));
+        c.result.numeric.row_unit_bounds += lower != before;
+      }
+      if (std::isfinite(upper)) {
+        double rounding = bound_rounding_units * rounding_unit * std::fabs(upper);
+        double before   = round_upper_integer(upper + rounding, c.tol);
+        stays           = stays || magnitude * rounding > share;
+        upper           = std::floor(upper + std::fmax(rounding, tolerance));
+        c.result.numeric.row_unit_bounds += upper != before;
+      }
+    } else {
+      // An integer bound is moved outward by its own rounding error, or an integer point that
+      // meets the row exactly would be cut off.
+      if (std::isfinite(lower)) {
+        lower -= bound_rounding_units * rounding_unit * std::fabs(lower);
+      }
+      if (std::isfinite(upper)) {
+        upper += bound_rounding_units * rounding_unit * std::fabs(upper);
+      }
+    }
   }
-  if (upper < st.col_lower[col] && magnitude * (st.col_lower[col] - upper) <= c.tol.feasibility) {
-    upper = st.col_lower[col];
+  // options_t::column_crossing. column_tolerance: a crossing is closed here in the units of
+  // the row, or by the bound functions in the units of the column, and a row without an
+  // integer between its bounds is infeasible.
+  // row_judges: the row leaves before its bounds are written only when they cannot cross: the
+  // two bounds, as the bound functions round them, lie inside the bounds of the column and
+  // not across each other. Otherwise the bounds are written first. A bound that crosses the
+  // opposite bound of the column leaves the column at that bound and the row in the model: it
+  // has no free entry then and is judged as an empty row, in its own units. So is a row whose
+  // upper bound lies below the value at which its lower bound has fixed the column: it leaves
+  // no value between its bounds.
+  column_crossing_t crossing = c.opt.column_crossing;
+  bool may_cross             = false;
+  if (crossing == column_crossing_t::row_judges) {
+    bool integer = st.is_integer(col);
+    double low   = integer ? round_lower_integer(lower, c.tol) : lower;
+    double high  = integer ? round_upper_integer(upper, c.tol) : upper;
+    may_cross    = low > st.col_upper[col] || high < st.col_lower[col] || low > high;
+  } else {
+    // The row passed the infeasibility test in its own units. With |a| < 1 the same violation
+    // is larger in the units of the column, where tighten_lower / tighten_upper would reject
+    // it.
+    if (lower > st.col_upper[col] && magnitude * (lower - st.col_upper[col]) <= c.tol.feasibility) {
+      lower = st.col_upper[col];
+    }
+    if (upper < st.col_lower[col] && magnitude * (st.col_lower[col] - upper) <= c.tol.feasibility) {
+      upper = st.col_lower[col];
+    }
+    // tighten_lower can fix the column at its upper bound, after which the upper bound from
+    // the row cannot be applied: a row that leaves no integer between its bounds is caught
+    // here.
+    if (st.is_integer(col) &&
+        round_lower_integer(lower, c.tol) > round_upper_integer(upper, c.tol)) {
+      return rule_outcome_t::infeasible;
+    }
   }
-  // tighten_lower can fix the column at its upper bound, after which the upper bound from the
-  // row cannot be applied: a row that leaves no integer between its bounds is caught here.
-  if (st.is_integer(col) && round_lower_integer(lower, c.tol) > round_upper_integer(upper, c.tol)) {
-    return rule_outcome_t::infeasible;
+  if (!may_cross && !stays) {
+    st.delete_row(row);
+    c.finding();
   }
-
-  st.delete_row(row);
-  c.finding();
-  bound_change_t change = tighten_lower(st, c.ps, col, lower);
+  c.result.numeric.rows_kept += stays;
+  bound_change_t change = tighten_lower(st, c.ps, col, lower, crossing);
   if (change.outcome != rule_outcome_t::ok) { return change.outcome; }
   if (change.changed) {
     c.budget.spend(st.csc.used[col]);
     c.finding();
   }
-  if (!st.is_live(col)) { return rule_outcome_t::ok; }
-  change = tighten_upper(st, c.ps, col, upper);
-  if (change.outcome != rule_outcome_t::ok) { return change.outcome; }
-  if (change.changed) {
-    c.budget.spend(st.csc.used[col]);
+  bool crossed = change.crossed;
+  if (st.is_live(col)) {
+    change = tighten_upper(st, c.ps, col, upper, crossing);
+    if (change.outcome != rule_outcome_t::ok) { return change.outcome; }
+    if (change.changed) {
+      c.budget.spend(st.csc.used[col]);
+      c.finding();
+    }
+    crossed = crossed || change.crossed;
+  } else if (may_cross && !crossed) {
+    double value = st.col_lower[col];
+    crossed      = value - upper > crossing_rounding_units * rounding_unit *
+                                std::fmax(std::fabs(value), std::fabs(upper));
+  }
+  gprs_assert(may_cross || !crossed);
+  if (!may_cross) { return rule_outcome_t::ok; }
+  // The bounds crossed and the column is fixed: by more than their rounding, and the row
+  // decides, or by their rounding alone, and the row leaves as it would have.
+  gprs_assert(!st.is_live(col) && st.row_free_size[row] == 0);
+  if (crossed) {
+    ++c.result.numeric.crossings_row;
+    return empty_row(c, row);
+  }
+  if (!stays) {
+    st.delete_row(row);
     c.finding();
   }
   return rule_outcome_t::ok;
@@ -221,7 +303,7 @@ rule_result_t row_rules_t::run(state_t& st,
                                const options_t& opt)
 {
   rule_result_t result;
-  context_t c{st, budget, ps, opt.tol, *work, result};
+  context_t c{st, budget, ps, opt.tol, opt, *work, result};
   std::vector<int32_t>& rows = work->rows;
   // A reduction puts the rows it changes on the list again: the call runs until the list stays
   // empty or the budget stops it.
@@ -249,7 +331,7 @@ rule_result_t row_rules_t::remove_empty_rows(state_t& st, postsolve_t& ps, const
 {
   rule_result_t result;
   work_budget_t budget;
-  context_t c{st, budget, ps, opt.tol, *work, result};
+  context_t c{st, budget, ps, opt.tol, opt, *work, result};
   for (int32_t row = 0; row < st.nrows; ++row) {
     if (!st.row_alive[row] || st.row_free_size[row] != 0) { continue; }
     result.outcome = empty_row(c, row);

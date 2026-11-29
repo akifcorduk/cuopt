@@ -62,6 +62,7 @@ struct context_t {
   work_budget_t& budget;
   postsolve_t& ps;
   const tolerances_t& tol;
+  const options_t& opt;
   bound_propagation_t::work_t& work;
   rule_result_t& result;
   // The error guard dropped a candidate of the side that is being visited.
@@ -85,9 +86,14 @@ rule_outcome_t propagate_entry(context_t& c, int32_t row, int64_t e, bool upper_
 {
   state_t& st = c.st;
   candidate_t k;
-  if (!candidate_of_finite_rest(st, c.tol, row, e, upper_side, k, c.guarded)) {
-    return rule_outcome_t::ok;
+  bool has =
+    candidate_of_finite_rest(st, c.tol, row, e, upper_side, k, c.guarded, c.opt.rest_error);
+  // rest_error_t::rest_only: the rest was summed by itself, over the row.
+  if (k.summed) {
+    c.budget.spend(st.csr.used[row]);
+    ++c.result.numeric.rest_sums;
   }
+  if (!has) { return rule_outcome_t::ok; }
   int32_t col   = st.csr.index[e];
   bool is_upper = (st.csr.value[e] > 0) == upper_side;
   bool pending  = false;
@@ -141,13 +147,18 @@ rule_outcome_t propagate_entry(context_t& c, int32_t row, int64_t e, bool upper_
   if (!pending) { return rule_outcome_t::ok; }
   // The integer rounding allows for the feasibility tolerance only, which is less than the
   // rounding of the candidate from about 1e10 on.
-  double rounding       = st.is_integer(col) ? bound_rounding(bound) : 0.;
-  bound_change_t change = is_upper ? tighten_upper(st, c.ps, col, bound + rounding)
-                                   : tighten_lower(st, c.ps, col, bound - rounding);
+  // A bound that crosses the opposite bound (column_crossing_t::row_judges) leaves the column
+  // there and no verdict: the row stays, as every row of this family does, and the row rules,
+  // for which the fixing of the column lists it, judge it in its own units.
+  double rounding            = st.is_integer(col) ? bound_rounding(bound) : 0.;
+  column_crossing_t crossing = c.opt.column_crossing;
+  bound_change_t change      = is_upper ? tighten_upper(st, c.ps, col, bound + rounding, crossing)
+                                        : tighten_lower(st, c.ps, col, bound - rounding, crossing);
   if (change.changed) {
     c.budget.spend(st.csc.used[col]);
     c.finding();
   }
+  c.result.numeric.crossings_propagation += change.crossed;
   return change.outcome;
 }
 
@@ -194,7 +205,7 @@ rule_result_t bound_propagation_t::run(state_t& st,
                                        const options_t& opt)
 {
   rule_result_t result;
-  context_t c{st, budget, ps, opt.tol, *work, result};
+  context_t c{st, budget, ps, opt.tol, opt, *work, result};
   std::vector<int32_t>& rows = work->rows;
   // A tightened bound puts the rows of its column on the list again: the call runs until the
   // list stays empty or the budget stops it.
@@ -246,10 +257,11 @@ rule_result_t bound_propagation_t::make_explicit(state_t& st, postsolve_t& ps, c
       if (st.implied_lower_valid(col)) {
         double bound = st.implied_lower[col];
         if (bound > st.col_lower[col] + improvement_step(tol, bound)) {
-          bound_change_t change = tighten_lower(st, ps, col, bound);
+          bound_change_t change = tighten_lower(st, ps, col, bound, opt.column_crossing);
           result.outcome        = change.outcome;
           if (result.outcome != rule_outcome_t::ok) { return result; }
           result.findings += change.changed;
+          result.numeric.crossings_explicit += change.crossed;
           taken = true;
         }
       }
@@ -260,10 +272,11 @@ rule_result_t bound_propagation_t::make_explicit(state_t& st, postsolve_t& ps, c
       if (st.implied_upper_valid(col)) {
         double bound = st.implied_upper[col];
         if (bound < st.col_upper[col] - improvement_step(tol, bound)) {
-          bound_change_t change = tighten_upper(st, ps, col, bound);
+          bound_change_t change = tighten_upper(st, ps, col, bound, opt.column_crossing);
           result.outcome        = change.outcome;
           if (result.outcome != rule_outcome_t::ok) { return result; }
           result.findings += change.changed;
+          result.numeric.crossings_explicit += change.crossed;
           taken = true;
         }
       }

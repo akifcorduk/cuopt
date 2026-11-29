@@ -191,10 +191,13 @@ GPRS_PENDING_TEST(numeric_D2_forcing_undo_at_a_residue_side, "M6", "D2")
 // an integer. The row is deleted, dual fixing takes x1 to -3e19 + 12288, and the result is the
 // empty model with the offset -36874 and a point 12288 beyond the row. The oracle of the
 // campaign fails it too ("the reduced optimum is -36874, the base optimum -10"); 5.4 billion
-// campaign models did not draw it. The design's rule for the singleton row (F3, milestone M1)
-// lets the row leave only when it can pay 4 rounding units of its term, so the row stays here.
+// campaign models did not draw it. That is the engine before milestone M1 of the repair
+// (options_t::singleton_rounding at column). The rule of M1 (F3 of the design, the default)
+// lets the row leave only when four rounding units of its term are at most a tenth of the
+// tolerance: the row stays here, x1 keeps its up lock, and the reduced model, one row and one
+// column, has the optimum -10 (catalogue B12).
 // Model file: tools/numeric/models/tests/B2_singleton_row_bound_3e19.txt.
-GPRS_PENDING_TEST(numeric_B2_singleton_row_integer_bound_of_3e19, "M1", "B2 (new: a bound of 3e19)")
+GPRS_TEST(numeric_B2_singleton_row_integer_bound_of_3e19)
 {
   model_t m = numeric::make_model(
     {{-3e19, -3e19, 1, 3.}, {-3e19, inf, 1, -3.}, {0., 1., 1, 0.}, {2., 2., 1, -5.}},
@@ -203,6 +206,17 @@ GPRS_PENDING_TEST(numeric_B2_singleton_row_integer_bound_of_3e19, "M1", "B2 (new
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-10", GPRS_NUMERIC_AT);
   numeric::expect_reduced_optimum(j, "-10", GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
+  result_t result = presolve(m, options_t());
+  GPRS_CHECK(result.status == status_t::reduced);
+  GPRS_CHECK_EQ(result.reduced.nrows, 1);
+  GPRS_CHECK_EQ(result.reduced.ncols, 1);
+  // The engine before the switch: the empty model, the offset -36874 and a point 12288
+  // beyond the row.
+  options_t before;
+  before.singleton_rounding = singleton_rounding_t::column;
+  result                    = presolve(m, before);
+  GPRS_CHECK(result.status == status_t::reduced_to_empty);
+  GPRS_CHECK_EQ(result.reduced.objective_offset + result.objective_offset_low, -36874.);
 }
 
 // S4 of the validity critique at 200 offsets: 1e6 c >= 2000000.4 and c - p = o, minimise p,

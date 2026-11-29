@@ -12,40 +12,68 @@
 
 namespace gprs {
 
-bound_change_t tighten_lower(state_t& st, postsolve_t& ps, int32_t col, double lower)
+namespace {
+
+// The bound as the caller gave it lies beyond the opposite bound by more than rounding of the
+// two (crossing_rounding_units).
+inline bool crosses(double distance, double candidate, double opposite)
+{
+  return distance > crossing_rounding_units * rounding_unit *
+                      std::fmax(std::fabs(candidate), std::fabs(opposite));
+}
+
+}  // namespace
+
+bound_change_t tighten_lower(
+  state_t& st, postsolve_t& ps, int32_t col, double lower, column_crossing_t crossing)
 {
   gprs_assert(st.is_live(col));
   gprs_assert(!std::isnan(lower));
+  double candidate = lower;
   if (st.is_integer(col)) { lower = round_lower_integer(lower, st.tol); }
   if (!(lower > st.col_lower[col])) { return {}; }
   double upper = st.col_upper[col];
-  if (lower == inf || lower - upper > st.tol.feasibility) {
-    return {rule_outcome_t::infeasible, false};
+  if (crossing == column_crossing_t::row_judges) {
+    if (lower == inf) { return {rule_outcome_t::infeasible, false, false}; }
+    if (lower > upper) {
+      fix_column(st, ps, col, upper);
+      return {rule_outcome_t::ok, true, crosses(candidate - upper, candidate, upper)};
+    }
+  } else if (lower == inf || lower - upper > st.tol.feasibility) {
+    return {rule_outcome_t::infeasible, false, false};
   }
   if (lower >= upper) {
     fix_column(st, ps, col, upper);
   } else {
     st.set_col_lower(col, lower);
   }
-  return {rule_outcome_t::ok, true};
+  return {rule_outcome_t::ok, true, false};
 }
 
-bound_change_t tighten_upper(state_t& st, postsolve_t& ps, int32_t col, double upper)
+bound_change_t tighten_upper(
+  state_t& st, postsolve_t& ps, int32_t col, double upper, column_crossing_t crossing)
 {
   gprs_assert(st.is_live(col));
   gprs_assert(!std::isnan(upper));
+  double candidate = upper;
   if (st.is_integer(col)) { upper = round_upper_integer(upper, st.tol); }
   if (!(upper < st.col_upper[col])) { return {}; }
   double lower = st.col_lower[col];
-  if (upper == -inf || lower - upper > st.tol.feasibility) {
-    return {rule_outcome_t::infeasible, false};
+  if (crossing == column_crossing_t::row_judges) {
+    if (upper == -inf) { return {rule_outcome_t::infeasible, false, false}; }
+    if (upper < lower) {
+      fix_column(st, ps, col, lower);
+      return {rule_outcome_t::ok, true, crosses(lower - candidate, candidate, lower)};
+    }
+  } else if (upper == -inf || lower - upper > st.tol.feasibility) {
+    return {rule_outcome_t::infeasible, false, false};
   }
   if (upper <= lower) {
     fix_column(st, ps, col, lower);
   } else {
     st.set_col_upper(col, upper);
   }
-  return {rule_outcome_t::ok, true};
+  return {rule_outcome_t::ok, true, false};
 }
 
 void fix_column(state_t& st, postsolve_t& ps, int32_t col, double value)

@@ -53,6 +53,11 @@ exact), verdict_soft (the other models whose relaxed reading has a
 point), status_wrong, reduced_infeasible, reduced_unbounded, no_reading.
 handed_*: a reduced model that is infeasible in exact terms, by what its
 relaxed reading gives back.
+
+The totals end with the counters of the numerical repair (numeric_stats_t
+of rules.hpp, the NS lines of the driver): per counter its sum over the
+results and the results in which it is not zero; per knob the results of
+its models in which a counter is not zero.
 """
 
 import argparse
@@ -634,6 +639,9 @@ def run_seed(driver, seed, count, sets, knobs, flags):
 
     tight = ("skipped",)
     tally, kinds = Counter(), Counter()
+    # Per counter of the numerical repair: results in which it is not zero,
+    # and its sum (the NS lines of the driver; none from an older driver).
+    guard_results, guard_sums = Counter(), Counter()
     by_knob = {name: Counter() for name in knobs}
     wrong = []
     verdicts = [""] * len(exact_models)
@@ -685,6 +693,12 @@ def run_seed(driver, seed, count, sets, knobs, flags):
             tally["not_well_formed"] += 1
             verdicts[k] += "n"
         for r1, r2 in zip(b1, b2):
+            for name, value in zip(J.NUMERIC, r1.get("numeric") or []):
+                guard_results[name] += value > 0
+                guard_sums[name] += value
+                if value > 0:
+                    for item in plants[k]:
+                        by_knob[item.split(":")[0]]["guard:" + name] += 1
             r2["red_solved"] = r1.get("red_solved")
             r2["points"] = r1["points"]
             r2["crush_points"] = crush
@@ -776,6 +790,10 @@ def run_seed(driver, seed, count, sets, knobs, flags):
             "kinds": dict(kinds),
             "planted": dict(planted),
             "by_knob": {k: dict(v) for k, v in by_knob.items()},
+            "guards": {
+                name: [guard_results[name], guard_sums[name]]
+                for name in J.NUMERIC
+            },
         },
         wrong,
         verdicts,
@@ -841,9 +859,28 @@ def totals_text(items):
             for k in KIND_ORDER
             if counts["kind:" + k]
         ]
+        parts += [
+            "%s in %d" % (k, counts["guard:" + k])
+            for k in J.NUMERIC
+            if counts["guard:" + k]
+        ]
         lines.append(
             "knob %s: planted in %d models; results of those models: %s"
             % (name, models_with, ", ".join(parts))
+        )
+    if any("guards" in item for item in items):
+        parts = []
+        for name in J.NUMERIC:
+            pairs = [
+                item.get("guards", {}).get(name, [0, 0]) for item in items
+            ]
+            parts.append(
+                "%s %d (%d)"
+                % (name, sum(p[1] for p in pairs), sum(p[0] for p in pairs))
+            )
+        lines.append(
+            "counters of the numerical repair, sum (results with one): "
+            + ", ".join(parts)
         )
     return lines
 

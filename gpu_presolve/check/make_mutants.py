@@ -26,10 +26,7 @@ DUAL_FIXING = (
     "bool to_lower = cost >= 0 && st.down_locks[col] == 0;\n"
     "    bool to_upper = cost <= 0 && st.up_locks[col] == 0;"
 )
-PROPAGATED_UPPER = (
-    "bound_change_t change = is_upper "
-    "? tighten_upper(st, c.ps, col, bound + rounding)"
-)
+PROPAGATED_UPPER = "tighten_upper(st, c.ps, col, bound + rounding, crossing)"
 MERGE_SWAP = "if (ratio < 0) { std::swap(lower, upper); }"
 # Dual fixing with locks counted from the column, an equation as a <= row.
 DUAL_FIXING_EQUATION = """\
@@ -71,6 +68,30 @@ COST_CANCEL = (
 )
 DUAL_FIX = (
     "    budget.spend(st.csc.used[col]);\n    fix_column(st, ps, col, value);"
+)
+# The two bound writes of the singleton row (rules_rows.cpp).
+SINGLETON_LOWER = (
+    "  bound_change_t change = tighten_lower(st, c.ps, col, lower, crossing);"
+)
+SINGLETON_UPPER = "    change = tighten_upper(st, c.ps, col, upper, crossing);"
+# The bound functions report a crossing (rules_bounds.cpp).
+CROSSED_LOWER = (
+    "      return {rule_outcome_t::ok, true, "
+    "crosses(candidate - upper, candidate, upper)};"
+)
+CROSSED_UPPER = (
+    "      return {rule_outcome_t::ok, true, "
+    "crosses(lower - candidate, candidate, lower)};"
+)
+INFINITE_LOWER = "    if (lower == inf) { return {rule_outcome_t::infeasible, false, false}; }"
+INFINITE_UPPER = "    if (upper == -inf) { return {rule_outcome_t::infeasible, false, false}; }"
+# The rest of an activity summed by itself (implied.hpp).
+REST_OF_CANDIDATE = (
+    "  if (rest_error == rest_error_t::rest_only && infinite == 0 &&"
+)
+REST_OF_ROW = (
+    "  if (rest_error == rest_error_t::rest_only && finite && "
+    "std::isfinite(side) &&"
 )
 OFFSET_LOW = (
     "opt.offset_low == offset_low_t::returned ? "
@@ -120,9 +141,8 @@ MUTANTS = {
     "m_propcut": (
         "rules_propagation.cpp",
         PROPAGATED_UPPER,
-        "bound_change_t change = is_upper ? tighten_upper(st, c.ps, col, "
-        "bound + rounding - "
-        "(st.col_upper[col] - st.col_lower[col] >= 1 ? 1. : 0.))",
+        "tighten_upper(st, c.ps, col, bound + rounding - "
+        "(st.col_upper[col] - st.col_lower[col] >= 1 ? 1. : 0.), crossing)",
     ),
     # The same on one integer column in five, and only where the bound
     # stays at or above the lower bound: a restriction that does not make
@@ -130,9 +150,9 @@ MUTANTS = {
     "m_bound_sparse": (
         "rules_propagation.cpp",
         PROPAGATED_UPPER,
-        "bound_change_t change = is_upper ? tighten_upper(st, c.ps, col, "
-        "bound + rounding - (col % 5 == 0 && "
-        "std::floor(bound + rounding) - 1. >= st.col_lower[col] ? 1. : 0.))",
+        "tighten_upper(st, c.ps, col, bound + rounding - (col % 5 == 0 && "
+        "std::floor(bound + rounding) - 1. >= st.col_lower[col] ? 1. : 0.), "
+        "crossing)",
     ),
     # A coefficient strengthened too far: half the valid magnitude.
     "m_coef": (
@@ -212,18 +232,18 @@ MUTANTS = {
     # The upper bound of a singleton row is lost, one row in three.
     "r_singleton": (
         "rules_rows.cpp",
-        "  change = tighten_upper(st, c.ps, col, upper);",
-        "  change = row % 3 == 0 ? bound_change_t{} : "
-        "tighten_upper(st, c.ps, col, upper);",
+        SINGLETON_UPPER,
+        "    change = row % 3 == 0 ? bound_change_t{} : "
+        "tighten_upper(st, c.ps, col, upper, crossing);",
     ),
     # The lower bound of an integer column from a singleton row is one
     # unit too loose.
     "r_singleton_round": (
         "rules_rows.cpp",
-        "  bound_change_t change = tighten_lower(st, c.ps, col, lower);",
+        SINGLETON_LOWER,
         "  bound_change_t change = tighten_lower(st, c.ps, col, "
         "st.is_integer(col) && std::isfinite(lower) ? "
-        "std::floor(lower) - 1. : lower);",
+        "std::floor(lower) - 1. : lower, crossing);",
     ),
     # Coefficient strengthening without the move of the side.
     "r_strengthen_side": (
@@ -347,9 +367,10 @@ MUTANTS = {
     # An implied upper bound made explicit a little too tight.
     "r_explicit": (
         "rules_propagation.cpp",
-        "bound_change_t change = tighten_upper(st, ps, col, bound);",
+        "bound_change_t change = "
+        "tighten_upper(st, ps, col, bound, opt.column_crossing);",
         "bound_change_t change = tighten_upper(st, ps, col, "
-        "bound - 1e-4 * (1. + std::fabs(bound)));",
+        "bound - 1e-4 * (1. + std::fabs(bound)), opt.column_crossing);",
     ),
     # Dual fixing takes an equation as a <= row.
     "r_dual_eq": ("rules_dual_fixing.cpp", DUAL_FIXING, DUAL_FIXING_EQUATION),
@@ -1784,6 +1805,127 @@ MUTANTS = {
         "rules_singleton_cols.cpp",
         "    st.add_objective_offset(q, free_side);",
         "    st.objective_offset.hi += q * free_side;",
+    ),
+    # The numerical repair, milestone M1 ("columns exact"): the switches
+    # singleton_rounding, column_crossing and rest_error in their first
+    # position, each with a part of its rule taken away. The first four
+    # are the wrong engines that the design names for the milestone.
+    # The integer bound of a singleton row rounded with the tolerance in
+    # the units of the column: 1e4 x >= 20000.004 gives x >= 2
+    # (rows_singleton_row_rounds_in_the_units_of_the_row,
+    # numeric_B2_int_singleton_1e4, numeric_B8_both_800068).
+    "m1_slack_column": (
+        "rules_rows.cpp",
+        "      double tolerance = c.tol.feasibility / std::fmax(1., magnitude);",
+        "      double tolerance = c.tol.feasibility;",
+    ),
+    # The singleton row writes its bounds with the tolerance in the units
+    # of the column: a crossing within it is closed and the row leaves,
+    # a larger one is infeasible
+    # (rows_singleton_row_crossing_is_judged_in_the_units_of_the_row).
+    "m1_closure_column": [
+        (
+            "rules_rows.cpp",
+            SINGLETON_LOWER,
+            "  bound_change_t change = tighten_lower(st, c.ps, col, lower, "
+            "column_crossing_t::column_tolerance);",
+        ),
+        (
+            "rules_rows.cpp",
+            SINGLETON_UPPER,
+            "    change = tighten_upper(st, c.ps, col, upper, "
+            "column_crossing_t::column_tolerance);",
+        ),
+    ],
+    # The singleton row is deleted before its bounds are written, also
+    # where they cross: the column goes to the opposite bound and no row
+    # is left to judge it (rows_singleton_row_integer,
+    # rows_singleton_row_crossing_is_judged_in_the_units_of_the_row).
+    "m1_delete_first": (
+        "rules_rows.cpp",
+        "    may_cross    = low > st.col_upper[col] || "
+        "high < st.col_lower[col] || low > high;",
+        "    may_cross    = false && (low > st.col_upper[col] || "
+        "high < st.col_lower[col] || low > high);",
+    ),
+    # The error bound of the rest of an activity counts the own term of
+    # the column, as before the switch rest_error (the seeds of class C1,
+    # numeric_C1_*_seed; columns_rest_without_the_own_term;
+    # parallel_no_skewed_rows_without_the_own_term_in_the_error).
+    "m1_rest_own": [
+        (
+            "implied.hpp",
+            REST_OF_CANDIDATE,
+            "  if (false && rest_error == rest_error_t::rest_only && "
+            "infinite == 0 &&",
+        ),
+        (
+            "implied.hpp",
+            REST_OF_ROW,
+            "  if (false && rest_error == rest_error_t::rest_only && finite && "
+            "std::isfinite(side) &&",
+        ),
+    ],
+    # More of the same milestone.
+    # A bound that crosses the opposite bound beyond the tolerance in the
+    # units of the column is infeasible, for every source
+    # (numeric_X3_propagation_crossing,
+    # propagation_crossing_leaves_the_verdict_to_the_row).
+    "m1_verdict_column": [
+        (
+            "rules_bounds.cpp",
+            INFINITE_LOWER,
+            "    if (lower == inf || lower - upper > st.tol.feasibility) "
+            "{ return {rule_outcome_t::infeasible, false, false}; }",
+        ),
+        (
+            "rules_bounds.cpp",
+            INFINITE_UPPER,
+            "    if (upper == -inf || lower - upper > st.tol.feasibility) "
+            "{ return {rule_outcome_t::infeasible, false, false}; }",
+        ),
+    ],
+    # The bound functions fix the column at the opposite bound and do not
+    # say that the bound crossed: the singleton row leaves
+    # (rows_singleton_row_crossing_is_judged_in_the_units_of_the_row;
+    # bounds_random_against_reference).
+    "m1_cross_silent": [
+        (
+            "rules_bounds.cpp",
+            CROSSED_LOWER,
+            "      return {rule_outcome_t::ok, true, "
+            "false && crosses(candidate - upper, candidate, upper)};",
+        ),
+        (
+            "rules_bounds.cpp",
+            CROSSED_UPPER,
+            "      return {rule_outcome_t::ok, true, "
+            "false && crosses(lower - candidate, candidate, lower)};",
+        ),
+    ],
+    # A singleton row leaves with its bound whatever the rounding of its
+    # term is: x <= -3e19 leaves x three doubles of room
+    # (rows_singleton_row_stays_when_its_term_is_rounded,
+    # numeric_B2_singleton_row_integer_bound_of_3e19).
+    "m1_row_leaves": (
+        "rules_rows.cpp",
+        "      double share     = term_rounding_share * c.tol.feasibility;",
+        "      double share     = inf * term_rounding_share * c.tol.feasibility;",
+    ),
+    # The rest is summed by itself and its error bound still reads the
+    # largest term of the activity (columns_rest_without_the_own_term and
+    # the seeds of class C1).
+    "m1_rest_stale": (
+        "implied.hpp",
+        "    k.error         = activity_error(rest.terms, rest.max_term);",
+        "    k.error         = activity_error(rest.terms, act.max_term[row]);",
+    ),
+    # The rest summed in storage order, in one lane, and not in the lanes
+    # of a fresh sum (columns_rest_sum_is_a_fresh_sum_without_the_term).
+    "m1_rest_order": (
+        "implied.hpp",
+        "    dd_t& into = lane[k & (lanes - 1)];",
+        "    dd_t& into = lane[0 * (k & (lanes - 1))];",
     ),
 }
 
