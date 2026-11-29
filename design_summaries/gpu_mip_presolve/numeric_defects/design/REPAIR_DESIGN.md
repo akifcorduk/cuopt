@@ -456,8 +456,13 @@ TESTS TO REWRITE. Not counted for this design. Read (GPU critique): 9 of 558 uni
   random models, all of M3; one lost optimum by the exact judgement).
   (a) **M1's three switches take the new position as the default.** Its missed clause is
   accepted: G4 holds for it on 37 flag sets of its review; of its planted results that turn
-  wrong, the points are off by 1.008e-6 to 1.907e-6 (one of the stored knob baseline by
-  7.08e-3 on a row whose side is 2.6e14) on models for which the base's "infeasible" did not
+  wrong, the points are off by 1.008e-6 to 1.907e-6 on the seeds of the review of M1 (one
+  of the stored knob baseline by 7.08e-3 on a row whose side is 2.6e14); in the triage
+  tables of the merge they are 9 results without a knob (two by 1.2e-6, seven by 9e-4: seed
+  303 model 10510 in seven option sets, the default options among them) and 143 with the
+  knobs (1.03e-6 to 2.6e-5, 25 of them above 2e-6), all of the kind "hidden" (this sentence
+  was corrected after the check of the merge, which recounted the tables); these are on
+  models for which the base's "infeasible" did not
   come from the row that the point misses (144 of 144 tested), and the verdicts are on
   models that are infeasible in exact terms; against that the models with a point off at the
   default options fall from 8,285 to 331 in 500,000 planted models (M1 alone; 16,595 to 569
@@ -585,3 +590,52 @@ TESTS TO REWRITE. Not counted for this design. Read (GPU critique): 9 of 558 uni
   wrong engine fails depend on the test count of the commit they were made on; the table
   names its commit. (4) An attacker's own repair is attacked too: the first repair of the
   review was wrong and only its own campaign showed it.
+- **Decisions at the check of the merge and of the band hold** (2026-11-29, 20:40 CET;
+  decided under amendment A14 of DESIGN.md; the owner has not seen them). Reports
+  `../../stage1c_reports/numeric/m1m3_hold.json` (the hold; its verifier). Verdict of the
+  verifier: mergeable at `642c95c71` on `review-numeric-m1m3-hold` (the hold tip `ac40d4a39`
+  plus corrections of `tools/numeric/campaign.py` and five tests; no file of src/ or
+  include/). On its own seeds: G1 and G2 hold; G4 has no seed that fails on the hold tip and
+  passes in the base in 33,000,165 random models of eleven flag sets (oracle failures 1,974
+  in the base, 1,402 on the hold tip; wrong by the exact judgement 155 and 9); G3 has 3 of
+  1,200,000 planted results right in the base and wrong on the hold tip, none at the default
+  options, all verdicts on models that are infeasible in exact terms. The hold tip equals M1
+  alone, and with the band pinned to rounding it equals the merged engine; with the pin the
+  reason for the hold is reproduced on fresh seeds (3 lost optima in 3,000,015
+  `--skew --columns` models that the base gets right).
+  (d) **`column_crossing` stays at `row_judges`.** The verifier found 4 seeds in 6,000,030
+  skewed random models on which the base reports a wrong "infeasible" and the hold tip
+  returns a lost optimum (5/3 for 4/3, 9 for 26/3, 14 for 10; the crossing rule of M1 on a
+  residue row of the alias batch whose exact side is 0; the band has no part in it). Both
+  engines are wrong on them, so rule (c) does not count them; the kind changes from a
+  failure every solver sees to one that none sees. Accepted and listed, with M2 as the
+  milestone (four pending tests). Reasons: on the same seeds the results wrong by the exact
+  judgement fall from 155 to 9 with the three switches of M1 together (the share of
+  `column_crossing` alone was not measured); the six counters of M1 are 0 on all 257 real
+  instances, so no real instance is touched either way; a returned point with a worse
+  objective is the smaller failure in the owner's end measure (a wrong "infeasible" is a run
+  without a solution); and what holding the switch would cost was not measured. Reversal:
+  one default line (`--column-crossing column-tolerance`).
+  (e) **Rule (c) is amended**: the table of exact judgements of a gate prints the moves of
+  kind. A result that is wrong in both engines and moves from a wrong verdict to a lost
+  optimum is listed with its milestone; it does not hold a default by itself.
+- **M2, from the check of the merge and of the hold**: M2 owns four more pending tests
+  (`tests/test_numeric_crossing_residue.cpp`; models `A5_skew_dense_5500800142434` and
+  `A5_skew_huge_equations_5500500189686`, each at the default options and with
+  `column_crossing` = `column_tolerance`). M2's gate reads lost optima on the tip from the
+  exact judge whatever the base gives. Open design question for M2: whether the crossing in
+  bound propagation under `row_judges` gives the column the integer that leaves the row
+  least violated, as the singleton row does, and not the bound that was written first
+  (`src/rules_propagation.cpp` 60-75 and 183-201; read from the code, not traced).
+- **For every milestone, from the same check**: (1) the flags of a new switch get a line in
+  the test switch_flags_of_the_repair_set_the_position_they_name (a flag parser that set
+  nothing passed all 846 tests); the integration of M1c adds `--subtraction-shift` and
+  `--subtraction-rhs` there. (2) A merge of two branches that each repaired the same thing
+  can keep both names: `tools/numeric/campaign.py total` now prints an undecided probe under
+  either stored name; the stored tables of m1m3 and m1m3_hold lack that line for planted
+  seeds 321 and 324 and were not regenerated. (3) The test
+  numeric_A5_skew_open_ends_4300500047988_rounding passes in every position and on every
+  wrong engine: it holds a case and tests no switch; M2 drops it or gives it a model that
+  needs the band. (4) `lower_end_implied` (`src/rules_singleton_cols.cpp` 199-213) can sum
+  a row once more without spending budget or counting rest_sums (M1's code; with the band
+  of rounding once more per refusal); for M1b, which touches the rest sums.

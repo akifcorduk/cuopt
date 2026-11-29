@@ -235,6 +235,49 @@ milestone):
   `--probing-wide`: 48 oracle failures and 27 structure failures on 3,000,000 models,
   identical in the base and in both positions (older than the step).
 
+## Updates from the check of the merge of M1 and M3 and of the band hold (2026-11-29)
+
+Branch `review-numeric-m1m3-hold` (`642c95c71`); reports
+`../stage1c_reports/numeric/m1m3_hold.json`; tables and models under
+`gpu_presolve/results/numeric/m1m3_hold_review/` on that branch. Figures are the
+verifier's own measurements on its own seeds (read by me).
+
+- **A5 at the default options with `column_crossing` = `row_judges` (M1's default)**:
+  gprs_fuzz `--skew --columns` profile dense, seeds 5500800142434 (5/3 for 4/3) and
+  5500800029457 (9 for 26/3); `--skew-singletons` seed 5500500189686 in the profiles
+  huge_equations and huge_parallel (one model, 14 for 10). The base reports "infeasible"
+  for these models, which is wrong too; the hold tip returns reduced_to_empty with the
+  higher optimum, so a failure that every solver sees becomes one that none sees. With the
+  doubleton equations off the result is exact; neither position of the band, nor
+  `singleton_rounding`, nor `rest_error` changes it. The doubleton rule alone leaves a
+  residue row whose exact side is 0 (2.9e-11 x0 - 2 x2 + 3 x3 = 1.1e-16 in the first
+  model); with bound propagation on top one crossing is taken and the integer column is
+  fixed one unit off. Models `A5_skew_dense_5500800142434.txt` and
+  `A5_skew_huge_equations_5500500189686.txt`; four pending tests for M2 in
+  `tests/test_numeric_crossing_residue.cpp`. Accepted and listed (repair design, decision
+  (d) of the check).
+- **A5 with the band at rounding, fresh seeds**: 3 lost optima in 3,000,015
+  `--skew --columns` models that the base and the hold tip get right (seed 5500800058686
+  in the profiles default and equations, one model, 7/3 for -2/3; dense 5500800112592,
+  -11 for -37/3), and 86 seeds that fail only with the pin. Stored, not traced, no tests.
+- **Wrong by the exact judgement on the verifier's seeds** (2,065 failing seeds of seven
+  flag sets, 33,000,165 models in eleven sets): 155 in the base, 9 on the hold tip, none
+  wrong on the hold tip and right in the base. Of the 9, 8 are lost optima and 1 a wrong
+  "infeasible"; 4 of the 8 are a wrong "infeasible" in the base. The merge's figures
+  "wrong by the exact judgement" include such moves of kind.
+- **The verdict class on planted models**: 3 of 1,200,000 results (seeds 9101 to 9104)
+  are right in the base and wrong on the hold tip, none at the default options, all with
+  bound propagation off, all "infeasible" for a model that is infeasible in exact terms
+  and has a point when relaxed by 1e-6. Two traced: seed 9104 model 1956 (after dual
+  fixing the singleton row 10000 x2 <= 9999999.9991 gives x2 <= 999 with the slack
+  1e-6 / 10000, where the base rounds to 1000 in column units) and seed 9102 model 23182
+  (row tightening scales a row by 1000 and rounds its side to 20004; the singleton row
+  -1000000 x1 >= 1 then gives x1 <= -1, where the base gives x1 <= 0).
+- **`judge.py` reads a lost optimum as "tol"** when the engine's point lies within the
+  tolerance, also for the default-option models above; the catalogue run, the planted
+  campaign and `unit_tests.py` do not see the class. Only gprs_fuzz with the exact judge
+  does.
+
 ## What is known about cost
 
 - The limit of 64 units on skewed pairs (A6), the guard of B6 and the strict slack of simple

@@ -6181,3 +6181,107 @@ the integration of M1c (implement, then verify); the device state build, part A 
 merge onto the project branch (hold verdict, then the integration's verdict), then M1b,
 M2, the node chain of the merged engine and the three-sided timed run; register round 5.
 Nodes: viking-prod-218, both slots, until about 21:10 CET.
+
+## Entry 90 — 2026-11-29 — The merge of M1 and M3 with the held band default is verified and on the project branch (`642c9b068`); one change of kind at M1's default is accepted and listed
+
+Written at 20:43 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_9d2de29d-7f6`: one implementer, one verifier; none failed; about 4.1 hours)
+
+Reports: `stage1c_reports/numeric/m1m3_hold.json` (keys hold, verify).
+
+- **The hold** (`numeric-m1m3-hold`, `ac40d4a39`, four commits on `15ae1c320`): the default
+  of `implied_band` is `tolerance_share` again; no file of src/ changed. The pinned value
+  is now `implied_band_rounding` (same list position). 846 tests in both builds, 0 failed,
+  63 pending (five new pending tests for M3: its five models at the default options). The
+  hold tip gives what M1 alone gives, and with the band pinned to rounding what the merged
+  engine of `15ae1c320` gives. Cost of the hold, measured: 9 catalogue results and 44 of the
+  critics' models that the merged engine has exact or tol are WRONG at the default options.
+- **The verifier** (`review-numeric-m1m3-hold`, `642c95c71`, two commits on the hold tip,
+  no file of src/ or include/), on its own drivers and seeds:
+  - The merge lost and doubled no engine line (19 files that both branches change, compared
+    line set by line set). The 45 lines of figures of the merge's README for G3 and G4
+    follow from its stored tables.
+  - G1: today's position against the base differs on 0 of 240 and 0 of 17 dumps in both
+    modes and on 0 of 1,080,000 gprs_ident results. G2: the hold tip as it is differs from
+    the base on 0 of the 257 dumps; the six counters of M1 and band_refused are 0 on all
+    257.
+  - G4: 33,000,165 random models in eleven flag sets (release) and 11,000,385 (assertion
+    build): no seed fails on the hold tip and passes in the base. Oracle failures 1,974 in
+    the base, 1,402 on the hold tip. Of 2,065 failing seeds judged exactly: 155 wrong in the
+    base, 9 on the hold tip, none wrong on the hold tip and right in the base.
+  - G3: 3 of 1,200,000 planted results are right in the base and wrong on the hold tip,
+    none at the default options, all verdicts on models infeasible in exact terms.
+  - Corrected on its branch: `tools/numeric/campaign.py total` printed nothing for an
+    undecided probe (the merge kept two names for one tally and read only one) and printed
+    a sum of a guard as a number of results on totals of M3's tool; no unit test read the
+    flag parser (a parser that takes `--implied-band` and sets nothing passed all 846
+    tests; one test added). Four pending tests for M2 added. 851 tests, 0 failed, 67
+    pending in both builds.
+  - **Found, not a defect of the hold**: at its default options the hold tip returns a
+    lost optimum on 4 seeds for which the base reports a wrong "infeasible" (the crossing
+    rule of M1 on a residue row of the alias batch).
+  - A sentence of my decision (a) of Entry 88 on the size of M1's points that are off was
+    true of the review's seeds and not of the merge's tables. Corrected in the repair
+    design.
+
+### Decided under A14
+
+1. **Merged.** The verifier's tip is on the project branch. I merged `642c95c71` with the
+   project head `68e68fe5e` in a scratch worktree (no conflict; the project head had added
+   result files only), built both builds with the Mac's script and ran the unit tests (851
+   tests, 0 failed, 67 pending in both builds; the engine, test and tool sources of the
+   merge commit equal those of the verifier's tip), then moved `feat/gpu-presolve` forward
+   to the merge commit `642c9b068` and pushed it to the fork.
+2. **`column_crossing` stays at `row_judges`** (M1's default). The 4 seeds move from a
+   failure that every solver sees to one that none sees; both engines are wrong on them.
+   Accepted and listed with M2 as the milestone. Reasons and reversal: repair design,
+   decision (d) of the check. The share of this one switch in M1's gain was not measured;
+   that is the weak point of the decision.
+3. **Rule (c) of Entry 88 is amended**: a gate's table of exact judgements prints the
+   moves of kind; a result wrong in both engines that moves from a wrong verdict to a lost
+   optimum is listed with its milestone and does not hold a default by itself.
+
+### Node
+
+- The build check `nm1` started at 20:38 CET on slot a (gcc 14.4.0, cmake 4.4.4; the lock
+  was free): the hold tip and the tip of M1c, both builds and the unit tests of each. Its
+  end is watched by one remote wait.
+- The reservation ends about 21:10 CET. The device state build's merged branch runs its
+  final node script on slot a.
+
+### Notes updated
+
+`numeric_defects/CATALOGUE.md` (new section for the check: A5 at the default options with
+M1's crossing rule, the band's lost optima on fresh seeds, the exact judgements, the
+verdict class, what `judge.py` does not see); `numeric_defects/design/REPAIR_DESIGN.md`
+(decision (a) corrected; decisions (d) and (e); items for M2, M1b and every milestone).
+
+### Findings
+
+- A rule that counts "wrong and right in the base" does not see a wrong verdict that turns
+  into a silent lost optimum. The verifier saw it because it judged every failing seed of
+  both engines, not only the new ones.
+- The repair's column rules do not fire on any of the 257 real instances (all six counters
+  0). Everything known about them comes from random and planted models.
+- Two branches that repair the same tool line each keep their own name; the merge kept
+  both and one became dead. A merged tool needs one input of each form in its test.
+
+### Lessons
+
+- A decision text that cites a range names the table the range was read from. Mine cited
+  the review's range as if it were the merge's.
+- A flag parser needs a test of its own; tests that set options in code never reach it.
+
+### State
+
+Project branch `642c9b068` (pushed): the engine with S0, M1 and M3 of the repair, the band
+default held. Running: the integration of M1c (implement, then verify; based on
+`ac40d4a39`, so its result is merged with the project head afterwards); the device state
+build, part A; the node build check. Waiting: M1b, M2, the node chain of the merged engine
+and the three-sided timed run; register round 5. Nodes: viking-prod-218, both slots, until
+about 21:10 CET.
