@@ -4967,3 +4967,116 @@ None since Entry 60.
 - Running: the timing run on slot a; on slot b the campaign (assertion runs of `m2c1`,
   then `m2c2` and `sw1` with the new tool); the triage of seeds 7000268437029 and
   7000272996995; S0 of the numerical repair (attacker); the plan amendments after M0.
+
+
+## Entry 76 — 2026-11-29 — S0 of the numerical repair is merged; its review found a blind spot of the judge and a new default-options defect; M1 and M3 are started
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_cce465ce-9ee`: implementer, then attacker; report `stage1c_reports/numeric/s0.json`)
+
+- Implementer (branch `numeric-s0`, `f7f851699`, 7 commits on `20f600536`):
+  - The result returns the objective offset as a pair: `result_t::objective_offset_low`,
+    option `offset_low` (returned by default; dropped is the engine before). The high part
+    and the model hash do not change. The oracle reads the pair and its allowance
+    `offset_rounding` is gone. Class C2 is closed: the 17 seeds and the two huge_knob
+    models pass without the allowance in both builds and fail again with the low part
+    dropped (one seed never lost anything). On the 240 the low part is not zero on 18
+    instances.
+  - The exact judge and its driver in the repository (`tools/numeric`,
+    `tools/gprs_numeric.cpp`) with 83 catalogue models and 46 models of the critics.
+    Catalogue at the tip: 873 results, exact 517, within tolerance 206, wrong 150 (at the
+    defaults 44, 23, 16). The design round had 491, 208, 174 on the older engine; the
+    difference is the skew limit of the parallel rows and the offset pair.
+  - The planted-class generator with knobs k1 to k8 and its baselines: seed 11 gives 161
+    points off and 766 hard verdicts per 10,000, as the synthesis measured.
+  - 204 numeric unit tests with a pending mechanism: a test of a defect that is not
+    repaired is pending with its milestone, and a pending test that passes fails the run.
+- Attacker (branch `review-numeric-s0`, `1b132444f`, 5 commits): mergeable with its
+  commits, not without. What it found and repaired, each with a test:
+  - **A blind spot of the judge** (inherited from the design round): a result whose
+    reduced optimum is right while its postsolved point is not optimal was called exact.
+    A wrong engine turned 18 catalogue results from wrong to exact and made 11 pending
+    tests pass. The judge now reads the objective of the postsolved point. No stored
+    verdict of the design round changes with the repair.
+  - Three tests asked for more than the repair of their defect gives (one optimum, two
+    statuses that only M5 gives): corrected to the design's lines.
+  - A pending test "failed as expected" for any reason; now it fails the run when it
+    fails at what it presupposes or names no milestone. One support test erased its own
+    failed checks.
+  - **A wrong result at the default options that the catalogue did not have**: an integer
+    column with a bound of 3e19 in a singleton row. The bound moves outward by three
+    doubles (12288), the row is deleted, and the optimum -10 comes back as -36874. Four
+    columns, one row; also on `897d43eb0`. The campaign's oracle fails it; 5.4 billion
+    campaign models did not draw it. No instance dump has a finite bound of 1e15 or more.
+    Catalogue entry B12; pending test for M1.
+- After the review: 784 tests, 74 pending (M1 21, M2 31, M3 5, M4 9, M5 4, M6 4).
+
+### My check and the merge
+
+- The merge with the option-draw work (Entry 73) was clean as text and **did not
+  compile**: the judge's driver called the option draw through the interface that the
+  other work had replaced. I adapted the driver (`2f83cdca4`): the option set
+  "switches <seed>" of a model file and `gprs_numeric code --switches` draw from the first
+  17 values of the table, which the stored seeds drew from; "switches@<n>" and
+  `--table <n>` draw from the first n.
+- On the merged tree, Mac, clean export: 794 tests pass in both builds, 74 pending. The
+  judge's self-test passes (26 planted results). The catalogue and the critics' table
+  equal the stored ones (873 and 462 results, 0 differ); the 32 stored seed models are the
+  generator's.
+- Identity on the 240 local dumps: status, sizes, hash, rounds and fixed point equal the
+  node run of `s1c_sw` with the low part returned and with it dropped; primal-only mode
+  equals my run of the engine of Entry 66 (240 of 240 each).
+- Campaign of the merged tree, without the removed allowance: 12.0 million release models
+  over four flag sets, 6.0 million on the three huge-value profiles, 0.9 million in the
+  assertion build: no failure.
+- Merged as `cc45f54fc` plus `2f83cdca4` on `feat/gpu-presolve`, pushed. Node chain
+  `s1c_s0` started on slot b at 06:29 (base `s1c_sw`; without timing and the solver
+  check, because the campaign uses the machine; the timed passes of gate G5 are due when
+  a slot is quiet).
+
+### Decided under A14
+
+- S0 is merged with the review's commits. Reversal: `--offset-low dropped` is the engine
+  before; revert `cc45f54fc` for the tools and tests.
+- B12 is a defect to repair in M1, not rounding that the contract accepts. Reason: the
+  returned point is 12288 beyond its row in that row's units and the optimum is off by
+  36864; the design's rule (the row stays when it cannot pay for the rounding) costs
+  nothing on real instances. Reversal: mark its test as accepted and give it no milestone.
+- The default of a new switch of the repair is the design's new position once its
+  milestone passes its gates; today's position stays in the code as the other position
+  (this is what decision 6 of Entry 70 means; its wording was open to another reading).
+  Today's positions are values of `--pin`, not of the option draw.
+- The judge calls a reduced optimum that is off next to a right postsolved point "within
+  tolerance" (the attacker left it so and documented it). I keep that: a strict rule also
+  flags results whose undo rounds a column through an alias of scale 1e8.
+
+### Started
+
+- Workflow `wf_926ded42-d81` (task `wtiy7kprz`), base `2f83cdca4`: M1 (columns exact:
+  `singleton_rounding`, `column_crossing`, `rest_error`; with B12, the removal of the
+  oracle allowance `slack_in_objective` if the C1 seeds pass, and the trace of the
+  row-tightening finding of Entry 74) and M3 (the band of the implied-bound test) in
+  parallel on branches `numeric-m1` and `numeric-m3`; an attacker per milestone
+  (`review-numeric-m1`, `review-numeric-m3`); then an integrator (`numeric-m1m3`) that
+  merges both, builds before anything else and runs all gates on the merged tree. The
+  gate G4 names `--skew`, `--skew-singletons`, `--skew-kept` and `--probing-wide`
+  (lesson of Entry 73).
+
+### Lessons
+
+- A merge that is clean as text proves nothing: two works that ran side by side met in
+  one interface. Build the merged tree before the branch moves. The integrator of M1 and
+  M3 is told so.
+- The attacker of a milestone that builds the measuring tools has to attack the tools:
+  the judge's blind spot would have entered every later gate.
+
+### State (06:29)
+
+- Running: M1 and M3 of the numerical repair; the timing run of the complete batch engine
+  on slot a; on slot b the campaign and the node chain `s1c_s0`; the triage of seeds
+  7000268437029 and 7000272996995; the plan amendments after M0.
+- Due: the register round for Entries 67 to 76; a fair lock helper; M2 of the GPU plan
+  after the timing run; the timed passes for S0.

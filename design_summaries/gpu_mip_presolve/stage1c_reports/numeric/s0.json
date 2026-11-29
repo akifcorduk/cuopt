@@ -1,0 +1,757 @@
+{
+ "impl": {
+  "summary": "S0 is built on branch numeric-s0 (7 commits on 20f600536, tip f7f851699, not pushed) and every gate of S0 holds; no reduction changed. What it delivers: (1) result_t::objective_offset_low with options_t::offset_low (returned by default, dropped = the engine before), the oracle reads the pair and its allowance offset_rounding is gone: class C2 is closed (17 seeds and the two huge_knob models pass without the allowance in both builds, and fail again with dropped, except seed 2000441508493 which lost nothing). (2) The exact judge and its driver in the repository (tools/numeric, tools/gprs_numeric.cpp) with the 83 catalogue models and 46 critics' models as files; the catalogue table at the tip is 873 results: exact 517, tol 206, WRONG 150 (defaults 44/23/16) against 491/208/174 (40/23/20) of the reproduction step; 64 results differ, 33 verdicts in six models, all explained by the skew limit, 16 notes by the offset pair. (3) The planted-class generator with knobs k1 to k8 (off unless asked) and the baselines: seed 11 gives 161 points off and 766 hard verdicts as the synthesis measured; 100,000 models: 1,634 points off, 7,657 hard verdicts, byte-identical with the 897d43eb0 driver. (4) A pending mechanism in tests/harness.hpp and 204 numeric unit tests: 781 tests in both builds, 0 failed, 73 pending (M1 20, M2 31, M3 5, M4 9, M5 4, M6 4), each pending test failing with the value its catalogue line names. (5) Gates: identity on the 240 and the 17 (0 differences in either position), campaign 16,000,200 models without a failure (plus 240,000,000 on the huge profiles), seven wrong engines each caught by named tests. Things that differ from the design text and that I did not bend: at the tip four models the design calls failing are right at default options because of the skew limit (A6 lost_head, A5 seed 20000017657, side_off_5923523, probe2); their default tests are enabled and a second test with parallel_skew_units = inf is pending. One mistake of mine found by my own final check and repaired: the model files (*.txt) are ignored by this checkout's exclude list and were missing from commits (b) to (e); commit b4c5bd473 adds them, and an export of the final commit was rebuilt and re-verified. Not run: CMake, GCC, anything on a node.",
+  "commit": "f7f8516993beec1ce29899be468041fc50242a2d",
+  "branch": "numeric-s0 (created at 20f600536; the name was free). Commits: 5e5a5fca3 (a) offset pair; 743d32f5a (b) judge and driver; 02ce4203e (c) generator and baselines; ca1066f24 (d) pending tests and model tests; fa01f5399 (e) gates; b4c5bd473 the model files that (b) to (e) left out, and a judge fix for the old driver; f7f851699 the scripts of the gates. Not pushed.",
+  "offset_pair": "WHERE THE LOW PART COMES FROM. The state holds the offset as dd_t (hi, lo). The reduced model keeps dd_value(st.objective_offset) as before (src/state_storage.cpp:397 and :513 are unchanged at the tip, same lines as at 897d43eb0). New: dd_low(s) in include/gprs/numerics.hpp = the error of two_sum(s.hi, s.lo), i.e. (hi + lo) - fl(hi + lo) exactly. src/presolve.cpp, right behind result.reduced = reduced_model(...) (line 529): result.objective_offset_low = opt.offset_low == offset_low_t::returned ? dd_low(st.objective_offset) : 0. So the high part and model_hash do not change; the low part is no part of any hash. It is 0 for statuses without a reduced model and for unchanged.\n\nOPTION AND FLAG. options_t::offset_low, enum offset_low_t { returned (default), dropped }. Flag --offset-low <returned|dropped> in tools/option_flags.hpp (take_switch; so gprs_presolve, gprs_quality, check/gprs_check and gprs_numeric take it), written by write_options as \"offset_low\". tools/gprs_presolve.cpp reports \"objective_offset\": {\"high\", \"low\"} (null without a reduced model). tools/gprs_ident.cpp: only the --set table (offset_low=1 is dropped). NOT in switch_values / draw_switches of tools/gprs_fuzz.cpp (untouched, as instructed).\n\nORACLE (tests/oracle.cpp, oracle.hpp). exact_objective(model, x, offset_low = 0) adds the low part as one more term of the error-free sum. offset_rounding() is removed, close() and optimum_kept() lost the allowance argument. check_result: the reduced optimum is exact_objective(reduced, red.x, low) (was the solver's plain sum plus the allowance), the crushed objective is exact_objective(reduced, x_reduced, low). The low part is read through a small template (offset_low(result, 0)) that gives 0 for a result type without the field, because tools/run_ident.sh compiles this file against the headers of an older engine; I ran it that way against 20f600536.\n\nEVERY READER OF A RESULT'S OFFSET. Uses the pair: tests/oracle.cpp; tools/gprs_numeric.cpp (RM line prints high and low) and tools/numeric/judge.py; tools/gprs_presolve.cpp (report), tools/run_engine.py (copies it into the summary) and tools/compare_runs.py (compares it where both runs have it); tests/test_numeric_support.cpp (exact reduced model). Need not, with the reason: check/crush_check.hpp (objective identity within 1e-9 relative to a size that contains |offset|; the low part is at most 1.1e-16 of it); check/structure_check.hpp objective_check (constant within 1e-9 of terms that contain |reduced offset|); check/gprs_check.cpp (builds a HiGHS LP whose offset is one double and compares solver values with relative tolerances; check/run_check.py reads no offset); src/postsolve.cpp check_point (takes a model_t, has no result; the oracle no longer reads its objective for reduced models); tools/gprs_quality.cpp (prints one number of a model); tools/gprs_fuzz.cpp same_result (hash, stack, points; the oracle does the objective); tools/gprs_ident.cpp result line (hash of the reduced model); cuopt_runs/reduce_to_mps.cpp (an MPS file holds one number); the cuOpt adapter cpp/src/presolve/gprs_presolve.cpp:141 (set_objective_offset takes one f_t, and fl(high + low) = high by construction): NOT changed, no file under cpp/ touched. gpu_presolve/device reads no result offset.\n\nC2 SEEDS (17) AND MODELS. First campaign (variant options): open_ends 403349198; huge_parallel 1000074524938; huge_equations 1000149468558 --singletons; open_ends 1000110929538 --singletons; equations 1000118664898 --singletons; huge_parallel 1000209869848 --columns; huge_parallel 1000242124018 --columns; huge_parallel 1000342975398; huge_equations 1000409012258 --singletons; huge_parallel 1000409012258 --singletons; open_ends 1000407955258 --singletons. Second campaign (--switches): huge_equations 2000441508493 --singletons; huge_equations 2000221017098 --columns; huge_equations 2000282741238 --columns; huge_equations 2000054779158; huge_parallel 2000054779158; huge_parallel 2000078578158. Plus the two models of models/huge_knob (seeds 5300006477578 and 5300002070458).\nWith returned: gprs_fuzz of the branch passes all 17 in release and assertion build (results/numeric/s0/gates/c2_seeds_gprs_fuzz.txt); the unit tests numeric_C2_oracle_* (17) and numeric_C2_huge_knob_model_1/2 pass in both builds; the knob models return the pairs (-4e20, -13) and (-2e20, -12). With dropped: the oracle fails 16 of the 17 and both knob models with the campaign's message (\"feasible point ... its crushed point the higher\"), asserted inside the same unit tests. Seed 2000441508493 has no low part and passes either way: its campaign failure was the oracle's own compensated sum (exact since d11c511b2). For comparison I ran the tool of 897d43eb0 (no allowance, no pair): 17 of 17 fail; the tool of 20f600536 (allowance): 0 of 17.\nOn real instances the low part is not zero on 18 of the 240 at defaults (13 in primal-only mode) and on 1 of the 17 (unitcal_7), 3.5e-18 to 5.7e-8.",
+  "judge": "WHAT MOVED. gpu_presolve/tools/numeric/: exact.py (arithmetic unchanged; header, docstrings, formatter), judge.py (the judge of the reproduction step, verdict logic unchanged, with commands catalogue / model / compare, --flags for every option set, and the reduced offset read as the pair), catalogue.py (loads model files instead of scratch paths and generator binaries), models/catalogue (83 files + index.txt; the models of campaign seeds are stored, not generated; catalogue.py seeds <driver> confirms all 32 equal what the tool generates today), models/critics (46 files), models/tests (1 file). The driver rp_driver.cpp existed only in the scratch directory, not in material/ (I took it from numeric_design/repro/tools); it is now tools/gprs_numeric.cpp, built by build_host_local.sh and by a new target in CMakeLists.txt, with tools/gprs_fuzz.cpp included as a part so that profiles, variant() and draw_switches() are the campaign's own. New in it: low part in the RM line, flags in O lines, flags for all sets, modes code and options (a seed's case and options as C++). summary.py, table.py and the HiGHS driver were not moved.\n\nHOW TO RUN (B = build dir/release): python3 tools/numeric/judge.py model B/gprs_numeric <file> [--sets a,b] [--flags \"...\"]; judge.py catalogue B/gprs_numeric <prefix> [--critics] [--flags \"...\"] (about 1.3 s, writes .txt, .tsv, .json); judge.py compare a.tsv b.tsv. README: tools/numeric/README.md.\n\nTHE 873 VERDICTS. Check of the move first: the moved judge with the driver binary of the reproduction step writes that step's out/release.txt again line by line (exact 491, tol 208, WRONG 174; at defaults 40/23/20). At the tip (release and assertion build identical): exact 517, tol 206, WRONG 150; at defaults 44/23/16. Stored: results/numeric/s0/catalogue/tip.txt, tip.tsv, repro_897d43eb0.tsv, three diff files, critics_tip.* (critics: exact 94, tol 149, WRONG 219; defaults 6/16/24).\n\nEVERY DIFFERENCE (64 results, 33 of them in the verdict, all better): A5 seed 20000017657, 8 sets (default, off_row_rules, off_propagation, off_tightening, off_doubleton, off_simple_probing, off_singleton_cols, seed): infeasible or infeasible reduced model at 897, now the optimum 11. A6 lost_head, 4 sets (default, off_row_rules, off_simple_probing, off_singleton_cols): -8, now -10. A6 lost_head_b, off_row_rules: reduced model infeasible, now -10. side_off_5923523, 7 sets (default, primal, off_propagation, off_tightening, off_dual_fixing, off_simple_probing, off_singleton_cols): status infeasible, now within the tolerance (row 9.97e-7). probe2, 4 sets: 0, now -2. a_side3000, 9 sets: tol (-12582911), now exact (-12582912). 15 more results keep their verdict with another reduced model (lost_head off_doubleton; lost_head_b default, off_doubleton, off_simple_probing, off_singleton_cols; side_chain 9 sets; probe2 off_doubleton). 16 results lose only the note \"crushed oracle's point has the higher objective by 1 to 12\" (the 16 C2 seeds at their seed options).\nTHE REASON, MEASURED: the tip with --parallel-skew-units inf --offset-low dropped gives the 897d43eb0 table with 0 differences in any field; with only --parallel-skew-units inf, 16 results differ and none in the verdict (the 16 notes, i.e. the offset pair). So all 33 verdict changes and the 15 changed reduced models are the skew limit (parallel_skew_units = 64), and the 16 notes are S0's own pair.",
+  "generator": "WHAT MOVED. tools/numeric/campaign.py = campaign.py of the validity critique (same as synthesis/atk/campaign.py; campaign2.py differs only in its import), for one engine: commands run / total / show. gen() is the old generator draw by draw; the judging, the probe of infeasible reduced models and the kinds of wrong results are ported unchanged. Outputs per seed: seed_<s>.json (totals), seed_<s>.wrong.tsv (one line per wrong result), seed_<s>.verdicts.txt (one letter per model).\n\nKNOBS (--knobs k1,k3=0.2,...; off unless named; probability 0.5 when only the name is given). Each plants one more structure from a random stream of its own (seed * 1000003 + draw number), so without knobs seed 11 gives the old models. k1: singleton or propagation row, |a| 1e-7 to 1e7, side at an integer plus d (d or |a| d = 0.1 to 3 feas). k2: singleton or redundant row with |a| up to 1e6, then an alias to an integer or continuous root (scale 1e-3 to 1e7, offset up to 1e8) or a chain of 1 to 4 free singleton columns inside the band. k3: cancellation through doubleton equations to k units (0 to 4096), one or two stages, one or two batches, binary or decimal. k4: crossing sides + integer alias; parallel pair + probing gap; rounded side + drifting scale. k5: fixed term, alias offset or side of 1e8 to 1e12. k6: a row parallel to another within 1e-9 and no multiple (one coefficient times 1 + k 2^-38). k7: gaps over three rows; bound from a small-coefficient row then a crossing; contradiction inside an alias tree. k8: two huge terms that cancel; the two-row model of seed 1000052005627 with other numbers. All eight are my design of section 8's one-line descriptions.\n\nBASELINE 1 (seed 11, 10,000 models, default options, set default): exact 6,168, tol 2,479, WRONG 1,353; point_off 161 (92 up to 1e-4, 69 above), verdict_hard 766, verdict_soft 425, status_wrong 1; handed_probe_ok 15, deferred_infeasible_reading_none 2. Exactly the synthesis' figures for 897d43eb0.\nBASELINE 2 (100,000 models: seeds 11, 12 with 10,000 and 21 to 24 with 20,000, the seeds of camp_hard.py):\nseed | models | exact | tol | WRONG | point_off | verdict_hard | verdict_soft\n11 | 10000 | 6168 | 2479 | 1353 | 161 | 766 | 425\n12 | 10000 | 6153 | 2461 | 1386 | 167 | 769 | 443\n21 | 20000 | 12337 | 4927 | 2735 | 325 | 1529 | 874\n22 | 20000 | 12197 | 5081 | 2722 | 336 | 1536 | 847\n23 | 20000 | 12300 | 5024 | 2676 | 315 | 1536 | 818\n24 | 20000 | 12321 | 4978 | 2701 | 330 | 1521 | 842\nall | 100000 | 61476 | 24950 | 13573 | 1634 (974 + 660) | 7657 | 4249\nplus status_wrong 5, reduced_infeasible 1, no_reading 27, 1 result not judged (node limit). Release build, assertion build and the 897d43eb0 driver binary give the same wrong.tsv and verdicts files byte for byte: the skew limit changes none of these 100,000 results. Stored: results/numeric/s0/planted (totals.tsv and per seed files).\nKNOB RUN (not a gate): seed 41, 20,000 models, all knobs at 0.25: exact 8,734, tol 6,233, WRONG 5,033, point_off 685, verdict_hard 3,115 (results/numeric/s0/planted_knobs). Each knob alone on 2,000 models of seed 31 against no knob (WRONG 275, point_off 32): k1 397 / 109; k2 299 / 56; k3 315 / 31; k4 397 / 122; k5 308 / 56; k6 332 / 29; k7 989 / 15 (verdict_hard 744); k8 275 / 32 with 24 results exact to tol. 10,000 models take about 8 s in one process.",
+  "tests": "PENDING MECHANISM (tests/harness.hpp; main.cpp needed no change because run_all holds it). GPRS_PENDING_TEST(name, milestone, id) registers a test with its milestone and catalogue id. run_all runs it like any test with its failure reports captured: if it fails, the run prints \"pending <name> (<milestone>): fails as expected\", restores the failure count and counts it as pending; if it passes, the run prints \"pending test passes: enable it (<milestone>, catalogue <id>)\" and FAIL <name>, and the exit code is 1. In a run with a name filter the captured reports are printed under the pending line. The last line is \"N tests, M failed, K pending\" (\", K pending\" only when K > 0). Shown on a four-line program: results/numeric/s0/tests/pending_mechanism.txt.\n\nEXACT SOLVER IN THE TESTS. tests/test_numeric_support.{hpp,cpp}: rational numbers over big integers, exact.lp and exact.solve ported step by step, the test points of judge.py (optimal point, min and max of each reduced column) postsolved by the engine with exact violations, and checks expect_exact / expect_reduced_optimum (1e-9 relative, the judge's rule) / expect_points (1e-6) / expect_feasible / expect_no_infeasible_status / expect_infeasible / expect_unbounded / expect_structure. tests/test_numeric_exact.cpp tests it on hand-computed numbers and models. The witness reading (\"tol\") is not ported.\n\nHOW EXPECTED VALUES WERE COMPUTED. tools/numeric/unit_tests.py computes each model's exact outcome with exact.py (branch and bound in rationals on the doubles) and writes it into the test as an exact literal (\"-3\", \"4/3\", ...) with a comment; the test's own solver must find the same value (expect_exact), so every value is computed twice, and all agree. Values by hand, with the derivation in the comment: A2 one batch (-3, the value as written), the offset-pair tests (sums of small integers next to 2^70), the two knob models (-4e20 - 13, -2e20 - 12), D2 (largest k with 3k - 3a - z - 2w <= -1 at a = 0, z = w = 1 is 0), S4 scan (p = 2.0000004 - o).\n\nTHE TESTS (781 in both builds = 578 - 1 + 204; 0 failed; 73 pending). test_numeric_offset.cpp 7 (C2 writer by writer, enabled). test_numeric_exact.cpp 6. test_numeric_catalogue.cpp 142 (written): the 83 models at default options, their own option sets, and the sets per_defect names; 53 pending. test_numeric_critics.cpp 28 (written): S1, S1c, S1r, S1r2, S4, UB1, BCH6, XL1, band_bound, X2, X3, LD1, LD2, VD1, VS1, T4, zone, chain in 11 sets; 18 pending. test_numeric_seeds.cpp 17 (written): the C2 seeds as oracle cases with explicit options, enabled. test_numeric_more.cpp 4 (by hand): two huge_knob models (enabled), D2 (pending M6), S4 at 200 offsets (pending M2: 125 of 200 offsets off, worst 1.39e-3). Pending by milestone: M1 20, M2 31, M3 5, M4 9, M5 4, M6 4.\nNaming differences from final.json: numeric_B1_alias_both_orders is two tests (_first, _second, each also _only_doubleton); numeric_B9_tiny_830892 is the three-family set (_default and _four beside it); numeric_A5_seed_9000001738 and numeric_B10_seed_163040003575 are the seed-option sets (the default sets have the suffix _default); the C1 tests are numeric_C1_<profile>_<seed>[_flags]_seed.\n\nTHE REASON OF EACH PENDING TEST. For the 170 written tests, the script judges every test with judge.py (Python) and stops when its PENDING table and the engine disagree; the C++ run was then compared test by test (results/numeric/s0/tools/check_reasons.py): the same tests pass and pend, the same kind of check fails, and no test disagrees on the exact outcome. The wrong value each sees is in test_table and in results/numeric/s0/tests/numeric_tests.txt (identical in both builds); each equals the catalogue or reproduction value, except where the tip differs from the design text (see for_next_milestone).",
+  "test_table": [
+   {
+    "name": "numeric_A1_two_stage_b (and _off_row_rules, _off_propagation, _off_tightening, _off_parallel_rows, _off_dual_fixing, _off_simple_probing, _off_singleton_cols: 8 pending tests)",
+    "id": "A1",
+    "milestone": "M2",
+    "expected": "reduced optimum -3; no point off > 1e-6",
+    "today": "reduced optimum 0 in all 8 sets"
+   },
+   {
+    "name": "numeric_A1_two_stage_b_off_doubleton",
+    "id": "A1",
+    "milestone": "enabled",
+    "expected": "reduced optimum -3",
+    "today": "passes"
+   },
+   {
+    "name": "numeric_A2_decimal_c_one_batch",
+    "id": "A2",
+    "milestone": "M2",
+    "expected": "reduced optimum -3 (the value as written; the exact optimum of the doubles is 0)",
+    "today": "reduced optimum 0"
+   },
+   {
+    "name": "numeric_A2_two_batches",
+    "id": "A2",
+    "milestone": "enabled",
+    "expected": "reduced optimum 0, the exact reading of the doubles (decision 4), with only row_rules and doubleton",
+    "today": "passes (0)"
+   },
+   {
+    "name": "numeric_A3_a_sub68",
+    "id": "A3",
+    "milestone": "M4",
+    "expected": "reduced optimum -10200",
+    "today": "-10199"
+   },
+   {
+    "name": "numeric_A3_a_sub68_off_parallel_rows",
+    "id": "A3",
+    "milestone": "M2",
+    "expected": "reduced optimum -10200",
+    "today": "-10199"
+   },
+   {
+    "name": "numeric_A4_reg1_parallel_off",
+    "id": "A4",
+    "milestone": "M2",
+    "expected": "reduced optimum -1",
+    "today": "4"
+   },
+   {
+    "name": "numeric_A4_reg1",
+    "id": "A4",
+    "milestone": "enabled",
+    "expected": "reduced optimum -1 at defaults",
+    "today": "passes"
+   },
+   {
+    "name": "numeric_A5_seed_20000361780 and _seed",
+    "id": "A5",
+    "milestone": "M2",
+    "expected": "not infeasible; reduced optimum 4/3",
+    "today": "status infeasible (both sets)"
+   },
+   {
+    "name": "numeric_A5_seed_9000001738",
+    "id": "A5",
+    "milestone": "M2",
+    "expected": "not infeasible; reduced optimum -8 at its seed options (variant 9000001738)",
+    "today": "status infeasible"
+   },
+   {
+    "name": "numeric_A5_seed_9000001738_default",
+    "id": "A5",
+    "milestone": "enabled",
+    "expected": "reduced optimum -8",
+    "today": "passes"
+   },
+   {
+    "name": "numeric_A5_seed_20000017657 and _seed",
+    "id": "A5",
+    "milestone": "enabled",
+    "expected": "not infeasible; reduced optimum 11",
+    "today": "passes at the tip (skew limit); the design says it fails"
+   },
+   {
+    "name": "numeric_A5_seed_20000017657_skew_limit_off",
+    "id": "A5",
+    "milestone": "M1",
+    "expected": "not infeasible; reduced optimum 11 with parallel_skew_units = inf",
+    "today": "status infeasible"
+   },
+   {
+    "name": "numeric_A6_lost_head, numeric_A6_lost_head_b, numeric_A6_lost_1000213883241",
+    "id": "A6",
+    "milestone": "enabled",
+    "expected": "reduced optimum -10",
+    "today": "pass at the tip (lost_head because of the skew limit)"
+   },
+   {
+    "name": "numeric_A6_lost_head_skew_limit_off",
+    "id": "A6",
+    "milestone": "M1",
+    "expected": "reduced optimum -10 with parallel_skew_units = inf",
+    "today": "-8"
+   },
+   {
+    "name": "numeric_A7_a_side60",
+    "id": "A7",
+    "milestone": "M4",
+    "expected": "reduced optimum -402653184",
+    "today": "-402653183"
+   },
+   {
+    "name": "numeric_A7_a_sub60",
+    "id": "A7",
+    "milestone": "M4",
+    "expected": "reduced optimum -10200",
+    "today": "-10199"
+   },
+   {
+    "name": "numeric_B1_alias_both_orders_second and _second_only_doubleton",
+    "id": "B1",
+    "milestone": "M2",
+    "expected": "no status infeasible; no point off > 1e-6",
+    "today": "row 0.005 off"
+   },
+   {
+    "name": "numeric_B1_alias_both_orders_first and _first_only_doubleton",
+    "id": "B1",
+    "milestone": "enabled",
+    "expected": "no status infeasible; no point off > 1e-6",
+    "today": "pass (row 5e-7)"
+   },
+   {
+    "name": "numeric_B2_int_singleton_1e4",
+    "id": "B2",
+    "milestone": "M1",
+    "expected": "reduced optimum 3",
+    "today": "2, row 0.004 off"
+   },
+   {
+    "name": "numeric_B2_int_singleton_1e4_two_columns",
+    "id": "B2",
+    "milestone": "M1",
+    "expected": "reduced optimum 3",
+    "today": "2, row 0.004 off"
+   },
+   {
+    "name": "numeric_B4_band_chain",
+    "id": "B4",
+    "milestone": "M3",
+    "expected": "reduced optimum -1; no bound off > 1e-6",
+    "today": "-2, bound 1.5e-4 off"
+   },
+   {
+    "name": "numeric_B5_dbl_3461_two",
+    "id": "B5",
+    "milestone": "M2",
+    "expected": "not infeasible; reduced optimum -0.1 (the double)",
+    "today": "status infeasible"
+   },
+   {
+    "name": "numeric_B5_dbl_35265",
+    "id": "B5",
+    "milestone": "M2",
+    "expected": "no status infeasible",
+    "today": "status infeasible"
+   },
+   {
+    "name": "numeric_B6_stack_c",
+    "id": "B6",
+    "milestone": "M4",
+    "expected": "no point off > 1e-6",
+    "today": "row 1.75e-6 off"
+   },
+   {
+    "name": "numeric_B7_stack_a and _off_simple_probing",
+    "id": "B7",
+    "milestone": "M4",
+    "expected": "no point off > 1e-6",
+    "today": "row 1.75e-6 off (both)"
+   },
+   {
+    "name": "numeric_B8_both_800068",
+    "id": "B8",
+    "milestone": "M1",
+    "expected": "reduced optimum -7",
+    "today": "-11.9999996, row 2.4e-6 off"
+   },
+   {
+    "name": "numeric_B9_edge_5475757",
+    "id": "B9",
+    "milestone": "M4",
+    "expected": "no status infeasible; no point off > 1e-6",
+    "today": "row 1e-6 + 3.3e-16 off (printed as 1e-06)"
+   },
+   {
+    "name": "numeric_B9_tiny_830892 (three families) and _four",
+    "id": "B9",
+    "milestone": "M2",
+    "expected": "no point off > 1e-6",
+    "today": "row 2.55e-6 off"
+   },
+   {
+    "name": "numeric_B9_tiny_830892_default",
+    "id": "B9",
+    "milestone": "M5",
+    "expected": "no status infeasible",
+    "today": "status infeasible"
+   },
+   {
+    "name": "numeric_B10_seed_163040003575",
+    "id": "B10",
+    "milestone": "M6",
+    "expected": "reduced model optimal with 4 at its seed options (switches 163040003575, written out)",
+    "today": "reduced model infeasible"
+   },
+   {
+    "name": "numeric_C1_<profile>_<seed>_seed, 13 tests (5302642968, 10100538218, 1000003670828, 1000052005627 twice, 1000070054017, 1000294564032, 1000427998608, 2000288957215, 2000219054768, 2000290657558, 2000046240541, 2000143400775)",
+    "id": "C1",
+    "milestone": "M1",
+    "expected": "reduced optimum = exact optimum within 1e-9 at the seed's options (0, 1, 1/3, -1, -1, 0, 0, 2, -1, 1, 0, 0, 4/3)",
+    "today": "below the optimum by 1.11e-9 to 2.22e-9 in all 13"
+   },
+   {
+    "name": "numeric_C2_oracle_<profile>_<seed>[_flags], 17 tests",
+    "id": "C2",
+    "milestone": "enabled (S0)",
+    "expected": "the oracle passes with the offset pair and fails with offset_low dropped (seed 2000441508493: passes either way)",
+    "today": "pass"
+   },
+   {
+    "name": "numeric_C2_huge_knob_model_1, numeric_C2_huge_knob_model_2",
+    "id": "C2",
+    "milestone": "enabled (S0)",
+    "expected": "pairs (-4e20, -13) and (-2e20, -12); oracle passes, fails with dropped",
+    "today": "pass"
+   },
+   {
+    "name": "numeric_offset_low_* (6) and numeric_offset_dd_low, oracle_offset_of_the_reduced_model_is_a_pair",
+    "id": "C2",
+    "milestone": "enabled (S0)",
+    "expected": "low part 15 / 5 or 15 / 14 / 22 / -2 next to 2^70, per writer",
+    "today": "pass"
+   },
+   {
+    "name": "numeric_D2_forcing_undo_at_a_residue_side",
+    "id": "D2",
+    "milestone": "M6",
+    "expected": "the undo gives k = 0, the largest value the row allows, on both models",
+    "today": "k = -1 on both"
+   },
+   {
+    "name": "numeric_side_off_5923523",
+    "id": "side_off_5923523",
+    "milestone": "enabled",
+    "expected": "no status infeasible; no point off",
+    "today": "passes at the tip (row 9.97e-7); the design says status infeasible"
+   },
+   {
+    "name": "numeric_side_off_5923523_skew_limit_off",
+    "id": "side_off_5923523",
+    "milestone": "M5",
+    "expected": "no status infeasible with parallel_skew_units = inf",
+    "today": "status infeasible"
+   },
+   {
+    "name": "numeric_probe2_skew_limit_off",
+    "id": "probe2",
+    "milestone": "M1",
+    "expected": "reduced optimum -2 with parallel_skew_units = inf",
+    "today": "0"
+   },
+   {
+    "name": "numeric_kept_off_A_40",
+    "id": "kept_off_A_40",
+    "milestone": "M6",
+    "expected": "no row off > 1e-6",
+    "today": "row 1.77e-5 off"
+   },
+   {
+    "name": "numeric_kept_off_A_958",
+    "id": "kept_off_A_958",
+    "milestone": "M6",
+    "expected": "no row off > 1e-6",
+    "today": "row 9.36e-5 off"
+   },
+   {
+    "name": "numeric_two_stage_a",
+    "id": "two_stage_a",
+    "milestone": "M2",
+    "expected": "reduced optimum -5",
+    "today": "0"
+   },
+   {
+    "name": "numeric_S1_gain_then_int_root",
+    "id": "S1",
+    "milestone": "M2",
+    "expected": "reduced optimum 3",
+    "today": "2, row 0.004 off"
+   },
+   {
+    "name": "numeric_S1c_gain_then_int_root_scale",
+    "id": "S1c",
+    "milestone": "M2",
+    "expected": "reduced optimum 5",
+    "today": "4, row 0.004 off"
+   },
+   {
+    "name": "numeric_S1r_redundant_gain_then_int_root",
+    "id": "S1r",
+    "milestone": "M2",
+    "expected": "no point off > 1e-6",
+    "today": "row 0.002 off"
+   },
+   {
+    "name": "numeric_S1r2_redundant_gain2",
+    "id": "S1r2",
+    "milestone": "M2",
+    "expected": "no point off > 1e-6",
+    "today": "row 1.4e-6 off"
+   },
+   {
+    "name": "numeric_S4_transfer_rounding",
+    "id": "S4",
+    "milestone": "M2",
+    "expected": "no row off > 1e-6",
+    "today": "row 1.39e-3 off"
+   },
+   {
+    "name": "numeric_S4_transfer_rounding_scan",
+    "id": "S4",
+    "milestone": "M2",
+    "expected": "no row off > 1e-6 at 200 offsets",
+    "today": "125 of 200 offsets off, worst 1.39e-3"
+   },
+   {
+    "name": "numeric_UB1_band_times_alias_scale",
+    "id": "UB1",
+    "milestone": "M3",
+    "expected": "no bound off > 1e-6",
+    "today": "bound 0.006 off"
+   },
+   {
+    "name": "numeric_BCH6_band_chain_of_six",
+    "id": "BCH6",
+    "milestone": "M3",
+    "expected": "no bound off > 1e-6",
+    "today": "bound 1.14e-6 off"
+   },
+   {
+    "name": "numeric_XL1_band_after_singleton",
+    "id": "XL1",
+    "milestone": "M3",
+    "expected": "no row off > 1e-6",
+    "today": "row 0.0015 off"
+   },
+   {
+    "name": "numeric_band_bound",
+    "id": "band_bound",
+    "milestone": "M3",
+    "expected": "no row off > 1e-6",
+    "today": "row 0.0015 off"
+   },
+   {
+    "name": "numeric_X2_tightening_shared",
+    "id": "X2",
+    "milestone": "M4",
+    "expected": "reduced optimum 51",
+    "today": "50, row 1.04e-6 off"
+   },
+   {
+    "name": "numeric_X3_propagation_crossing",
+    "id": "X3",
+    "milestone": "M1",
+    "expected": "no status infeasible",
+    "today": "status infeasible"
+   },
+   {
+    "name": "numeric_LD1",
+    "id": "LD1",
+    "milestone": "M2",
+    "expected": "exact optimum -1000000004.9999985 and no row off > 1e-6",
+    "today": "row 1.55e-6 off"
+   },
+   {
+    "name": "numeric_LD2",
+    "id": "LD2",
+    "milestone": "M2",
+    "expected": "exact optimum -300000004.99999893 and no row off > 1e-6",
+    "today": "row 1.09e-6 off"
+   },
+   {
+    "name": "numeric_VD1",
+    "id": "VD1",
+    "milestone": "M5",
+    "expected": "no status infeasible",
+    "today": "status infeasible"
+   },
+   {
+    "name": "numeric_VS1",
+    "id": "VS1",
+    "milestone": "M5",
+    "expected": "no status infeasible",
+    "today": "status infeasible"
+   },
+   {
+    "name": "numeric_T4_start_cross_int_alias_over",
+    "id": "T4",
+    "milestone": "M4",
+    "expected": "infeasible (the model relaxed by 1e-6 has no point)",
+    "today": "reduced_to_empty with a point 1.5e-6 off"
+   },
+   {
+    "name": "numeric_subtree_chain_off_row_rules, numeric_subtree_chain_dbl",
+    "id": "chain",
+    "milestone": "M2",
+    "expected": "structure check silent",
+    "today": "structure check not silent (the 2 of 11 sets the design names)"
+   },
+   {
+    "name": "numeric_subtree_chain_ (default, primal, 7 other off sets)",
+    "id": "chain",
+    "milestone": "enabled",
+    "expected": "structure check silent",
+    "today": "pass"
+   },
+   {
+    "name": "numeric_zone_24_2600",
+    "id": "zone",
+    "milestone": "enabled",
+    "expected": "reduced optimum 0",
+    "today": "passes (the zone model fails only in the ledger prototype)"
+   },
+   {
+    "name": "the other catalogue models at default and own options (B2 x >= 2.0000004, B3 both orders, B4 band_chain5, B5 dbl_3461_one, A5 20000211590, C1 at defaults, C2 at defaults and seed options, X n9, 16 extra models)",
+    "id": "A5, B2, B3, B4, B5, C1, C2, X, extra",
+    "milestone": "enabled",
+    "expected": "what the exact outcome asks for (feasible / unbounded / infeasible / no status infeasible; no point off; the optimum where the engine has it today)",
+    "today": "pass"
+   }
+  ],
+  "gates": "All run by me on the Mac, Apple clang, build_host_local.sh; evidence under gpu_presolve/results/numeric/s0/gates.\n\nG1 IDENTITY. tools/run_engine.py --set all --reps 1 --jobs 3, release build, default options and --primal-only, then tools/compare_runs.py. 240 benchmark dumps (testbed/benchmark240.json): branch with --offset-low dropped against the engine of 20f600536: 0 of 240 instances differ at defaults, 0 of 240 in primal-only mode. Branch as it is (returned) against 20f600536: 0 and 0. 17 local dumps (testbed.json --only the 17 names; 15 main, 2 status): 0 of 17 and 0 of 17 for dropped, the same for returned. The compared fields include the hash, so the high part is equal. New fields of the report: \"objective_offset\" (high, low) and \"offset_low\" inside \"options\"; run_engine.py now copies objective_offset into the summary and compare_runs.py compares it where both runs have it (against 20f600536 it is named as one-sided). Returned against dropped differs only in objective_offset.low: 18 of 240 (defaults), 13 of 240 (primal-only), 1 of 17. In addition tools/run_ident.sh against the library of 20f600536 on 480,000 random models (8 sets of 60,000), with --set offset_low=1 and without: no line differs. Not run in the assertion build.\n\nTESTS. 781 tests in the assertion build and in the release build, 0 failed, 73 pending; confirmed on a build from an export of the committed tree. Every pending test fails for the reason of its catalogue line (see tests and test_table).\n\nC2 SEEDS WITHOUT THE ALLOWANCE. gprs_fuzz of the branch on the 17 seeds: 0 of 17 fail in release, 0 of 17 in the assertion build. The same seeds as unit tests pass in both builds.\n\nCAMPAIGN. tools/run_campaign.sh, 3 processes, GPRS_FUZZ_SHOW=5, gprs_fuzz built from the branch (engine, oracle and fuzz sources unchanged between that build and the tip: git diff empty). Release, 3,000,015 models per flag set (200,001 seeds x 15 profiles), first seeds 4100000000000 on: none, --columns, --singletons, --probing --switches: oracle failures 0, 0, 0, 0. Assertion build, 1,000,035 models per flag set: 0, 0, 0, 0. In all 16,000,200 models: 0 oracle failures, 0 structure failures (0 alone, 0 missed), 0 of 3,272,415 second presolves of a fixed point changed. Beyond the gate: the profiles open_ends, huge_parallel, huge_equations, each plain / --singletons / --columns / --switches, 20,000,000 models per run, release, 2 processes: 240,000,000 models, 0 oracle failures, 0 structure failures, 0 of 28,686,128 second presolves changed. So nothing that the removed allowance hid was found.\n\nWRONG ENGINES. See wrong_engines. All 170 wrong engines of check/make_mutants.py (163 before + 7) still find their text anchors; only the 7 new ones were built and run.\n\nProcess limit: at most 3 processes, with one lapse: while a 2-process campaign and a 1-process wrong-engine build ran, I started the 17-seed script once (68 runs of a few milliseconds each).",
+  "wrong_engines": "Seven added to check/make_mutants.py (names ol_*), each built as a release library with all tests (results/numeric/s0/tools/run_mutants.sh) and run by me; results in results/numeric/s0/gates/wrong_engines.txt. In every one 73 tests stay pending.\n- ol_dropped (the low part 0 although the option says returned): 24 tests fail: 16 numeric_C2_oracle_* seeds, numeric_C2_huge_knob_model_1 and _2, numeric_offset_low_of_a_fixed_column, _of_an_alias, _of_a_free_singleton_column, _of_several_writers, _is_what_the_high_part_leaves, oracle_offset_of_the_reduced_model_is_a_pair.\n- ol_sign (the low part with the wrong sign): the same 24.\n- ol_always (the low part returned although the option says dropped): the same 24 (their dropped halves).\n- ol_state_lo (the state's lo as it is instead of what the high part leaves): 1: numeric_offset_low_is_what_the_high_part_leaves.\n- ol_fixed_col (fix_column adds to the high part alone): 22: the 16 C2 seeds, both knob models, numeric_offset_low_of_a_fixed_column, _of_several_writers, _is_what_the_high_part_leaves, oracle_offset_of_the_reduced_model_is_a_pair.\n- ol_alias (the substitution of an alias, src/alias_apply.hpp): 2: numeric_offset_low_of_an_alias, numeric_offset_low_of_several_writers.\n- ol_free_singleton (src/rules_singleton_cols.cpp): 1: numeric_offset_low_of_a_free_singleton_column.\nThe three writers are all the callers of state_t::add_objective_offset that exist; the construction of the state starts the pair with a zero low part and is no writer. The wrong engines were not run through a campaign: the generator reaches the low part only on models with a bound of 1e19 or more.",
+  "files": [
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/include/gprs/numerics.hpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/include/gprs/presolve.hpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/src/presolve.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/oracle.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/oracle.hpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/harness.hpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/test_oracle_objective.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/test_numeric_offset.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/test_numeric_support.hpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/test_numeric_support.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/test_numeric_exact.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/test_numeric_catalogue.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/test_numeric_critics.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/test_numeric_seeds.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tests/test_numeric_more.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/option_flags.hpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/gprs_presolve.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/gprs_ident.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/gprs_numeric.cpp",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/run_engine.py",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/compare_runs.py",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/numeric/README.md",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/numeric/exact.py",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/numeric/judge.py",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/numeric/catalogue.py",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/numeric/campaign.py",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/numeric/unit_tests.py",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/numeric/models/catalogue/index.txt",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/numeric/models/critics/index.txt",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/tools/numeric/models/tests/A2_two_batches.txt",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/check/make_mutants.py",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/build_host_local.sh",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/CMakeLists.txt",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/results/numeric/s0/README.txt",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/results/numeric/s0/catalogue/tip.tsv",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/results/numeric/s0/catalogue/diff_897d43eb0_tip.txt",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/results/numeric/s0/planted/totals.tsv",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/results/numeric/s0/tests/model_tests.tsv",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/results/numeric/s0/tests/numeric_tests.txt",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/results/numeric/s0/gates/identity_240_and_17.txt",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/results/numeric/s0/gates/wrong_engines.txt",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/results/numeric/s0/gates/campaign/log.txt",
+   "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-1/gpu_presolve/results/numeric/s0/tools/run_mutants.sh",
+   "/private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/numeric_s0/impl"
+  ],
+  "assumptions": [
+   {
+    "assumption": "The low part is what the nearest double of the state's pair leaves: (hi + lo) - fl(hi + lo), so the reduced offset, model_hash and every stored hash stay as they are.",
+    "switch": "options_t::offset_low (returned / dropped), flag --offset-low",
+    "alternative": "Return the state's lo next to its hi: changes the reduced offset and the hash wherever fl(hi + lo) is not hi (wrong engine ol_state_lo shows the difference)."
+   },
+   {
+    "assumption": "offset_low is an enum with the default returned, as the design's switch table says; decision 6 (new switches keep today's position through the gate) is read as met because either position gives the same reduced model and the gate G1 was run in both.",
+    "switch": "options_t::offset_low",
+    "alternative": "Default dropped until the gate, then flip."
+   },
+   {
+    "assumption": "The oracle's reduced optimum is the error-free sum at the solver's optimal point with the pair; the solver still ranks points by its own plain sums.",
+    "switch": "none (tests/oracle.cpp, check_result)",
+    "alternative": "Keep the solver's sum and add the low part to it; or rank inside solve() with the exact sum."
+   },
+   {
+    "assumption": "tests/oracle.cpp must keep compiling against the headers of an older engine (tools/run_ident.sh), so the low part is read through a template that gives 0 without the field.",
+    "switch": "none",
+    "alternative": "Read result.objective_offset_low directly and give up comparing with engines before S0 through run_ident.sh."
+   },
+   {
+    "assumption": "Crush check, structure check, gprs_check, gprs_quality, reduce_to_mps and the cuOpt adapter need not use the pair: their objective tolerances are 1e-9 or wider relative to a size that contains the offset, or their target holds one double.",
+    "switch": "none",
+    "alternative": "Add the low part to the composed constant of the structure check and to the reduced objective of the crush check; give cuOpt's reduced problem a second offset term."
+   },
+   {
+    "assumption": "Where the tip is right on a model the design calls failing (skew limit): the test at default options is enabled, and a second test with parallel_skew_units = inf is pending with the milestone the design gives the defect (lost_head M1, A5 20000017657 M1, probe2 M1, side_off_5923523 M5).",
+    "switch": "options_t::parallel_skew_units; PENDING in tools/numeric/unit_tests.py",
+    "alternative": "Only the default-option test, or no test with the limit off."
+   },
+   {
+    "assumption": "Milestones of pending tests that final.json does not name one by one: two_stage_a M2; B9 tiny at defaults M5, with four families M2; B10 M6; kept_off M6; T4 M4; the two failing chain sets M2; S4 scan M2; D2 M6; S1c, S1r, S1r2 M2; band_bound, UB1, XL1, BCH6 M3; all 13 C1 seeds M1 including seed 1000427998608, which the design expects to stay 2.2e-9 off after M1; B5 dbl_35265 M2 (per_defect) although M5's list also names its status.",
+    "switch": "PENDING and C1_PENDING in tools/numeric/unit_tests.py",
+    "alternative": "Other milestones; leave the 13th C1 seed without a test."
+   },
+   {
+    "assumption": "A model without a per_defect line is tested for what its exact outcome asks (feasible, unbounded, infeasible, or no status infeasible when its relaxed reading has a point), for no point off by more than 1e-6, and for the exact optimum only where today's engine has it; a result the judge calls tol passes.",
+    "switch": "auto_checks in tools/numeric/unit_tests.py",
+    "alternative": "Assert the exact optimum for every model (then 20 more tests would be pending without a milestone in the design)."
+   },
+   {
+    "assumption": "For a model that is infeasible in exact terms with a point within 1e-6, a reduced model that is itself infeasible is right (B3); only the status infeasible is wrong (rules.hpp (a)).",
+    "switch": "check no_verdict in unit_tests.py",
+    "alternative": "Require a feasible reduced model."
+   },
+   {
+    "assumption": "The C1 tests use the exact judge's rule (reduced optimum within 1e-9 relative) instead of the oracle of 897d43eb0 without slack_in_objective.",
+    "switch": "C1_CHECKS in unit_tests.py",
+    "alternative": "A parameter of oracle::check_result that switches the allowance off, and oracle cases for the 13 seeds."
+   },
+   {
+    "assumption": "numeric_A2_two_batches: 'two batches' is decimal_c with a column q that is fixed only after the first substitution, run with row_rules and doubleton alone; expected 0 (decision 4). At default options that model gives -3 by another path (parallel rows and dual fixing), which the test does not assert.",
+    "switch": "tools/numeric/models/tests/A2_two_batches.txt, EXPLICIT in unit_tests.py",
+    "alternative": "Another two-batch construction, or the default options."
+   },
+   {
+    "assumption": "The knobs k1 to k8 are my constructions of the design's one-line descriptions, with probability 0.5 when named and a random stream of their own.",
+    "switch": "--knobs of tools/numeric/campaign.py",
+    "alternative": "Other structures or distributions per knob."
+   },
+   {
+    "assumption": "'3,000,000 models per flag set' is 200,001 seeds per profile over the 15 profiles (3,000,015 models), and 66,669 seeds (1,000,035 models) in the assertion build.",
+    "switch": "arguments of tools/run_campaign.sh",
+    "alternative": "3,000,000 seeds per profile (45,000,000 models per flag set)."
+   },
+   {
+    "assumption": "The 17 local dumps are run through testbed/testbed.json with --only their names (15 main, 2 status instances).",
+    "switch": "results/numeric/s0/tools/identity_s0.sh",
+    "alternative": "A testbed file of their own."
+   },
+   {
+    "assumption": "tools/compare_runs.py now compares the offset pair, so a later milestone's identity run sees a changed low part as a difference.",
+    "switch": "KEYS in tools/compare_runs.py (--ignore objective_offset)",
+    "alternative": "Leave the pair out of the comparison."
+   },
+   {
+    "assumption": "The campaign binaries were built before parts (c) to (e); they count as 'gprs_fuzz of the tree' because src/, include/, tests/oracle.*, tools/gprs_fuzz.cpp, tools/scale_cases.hpp and check/ are unchanged since (git diff empty).",
+    "switch": "none",
+    "alternative": "Rerun the campaign with a build of the tip (about 3 minutes)."
+   },
+   {
+    "assumption": "The models of campaign seeds are stored as files and the written unit tests carry a seed's options written out, so that the generator and the table of switches can change without changing them.",
+    "switch": "tools/numeric/catalogue.py seeds <driver> compares stored and generated models",
+    "alternative": "Generate from the seed at run time."
+   }
+  ],
+  "not_done": [
+   "No CMake build and no GCC build: everything was built with Apple clang through build_host_local.sh. The CMake target gprs_numeric and the new tests are untried there; tools/gprs_numeric.cpp includes tools/gprs_fuzz.cpp and silences -Wunused-function with a pragma that I could only try on clang.",
+   "Nothing on a node, no timing run, no cuopt command, no network.",
+   "offset_low is not in switch_values / draw_switches of tools/gprs_fuzz.cpp (instructed); so no campaign ran with offset_low dropped. The dropped position is covered by unit tests, the identity runs and run_ident.sh.",
+   "The --skew, --skew-singletons and --skew-kept campaigns of gate G4 were not run (the S0 gate names four flag sets).",
+   "The wrong engines were run against the tests only, not against a campaign; the 163 older wrong engines were regenerated (anchors found) but not rebuilt.",
+   "The identity runs on the 240 and the 17 were made with the release build only.",
+   "No planted campaign with every family off in turn and no 1,000,000-model run (gate G3 of later milestones); --sets all exists and was tried on small counts only through the judge, not as a stored baseline.",
+   "The guard counters of section 8 ('one counter per guard') and the judge's two additions (reduced rows within row_err, a kept contradiction as its own outcome) are not built: there is no guard, no row_err and no contradiction field in S0.",
+   "summary.py, table.py and the HiGHS driver of the reproduction step were not moved.",
+   "The project's HISTORY.md and ASSUMPTIONS.md were not written (outside gpu_presolve/)."
+  ],
+  "unsure": [
+   "Whether the node's GCC accepts tools/gprs_numeric.cpp under -Wall -Wextra -Werror (unused functions of the included gprs_fuzz.cpp) and tests/test_numeric_support.cpp; not tried.",
+   "Whether my two-batch form of decimal_c is what the design means by 'two batches'; today it gives 0 with row_rules and doubleton alone and -3 at default options.",
+   "The milestone labels I gave beyond per_defect, most of all the 13th C1 seed (1000427998608, labelled M1 although the design expects it to stay off) and B5 dbl_35265 (M2 by per_defect, its status part is in M5's list). M5 is not built now, so its four tests stay pending.",
+   "The knobs are untested against any repaired engine. k2 yields little (56 points off against 32 per 2,000 models), because the engine is already right when the root's scale is large; k8's 'cancelling terms' structure changes nothing at default options (the engine fixes both columns and the terms cancel inside the state's pair), only its row structure moves 24 of 2,000 results from exact to tol.",
+   "A pending test that leaves through GPRS_REQUIRE, or fails for another reason than the designed one, would still print 'fails as expected'. I checked the reasons once for the engine of S0; nothing checks them again when the engine changes.",
+   "numeric_B9_edge_5475757 fails by 3.3e-16 beyond 1e-6 (printed as row 1e-06); it is the catalogue's value, but it is a test on one rounding.",
+   "The oracle's solver still ranks points by plain double sums; with a huge offset in the reduced model the ranking can be coarse. 256,000,200 campaign models showed no failure, which does not prove there is none.",
+   "On 18 of the 240 real instances the low part is not zero (up to 5.7e-8) and the cuOpt adapter still hands over one double; that is what it did before, and I did not look at what cuOpt would do with a second term.",
+   "The exclude list of this checkout ignores *.txt: I force-added tools/numeric/models and results/numeric and checked an export of the final commit, but another ignored pattern could hide a file in a later milestone the same way."
+  ],
+  "for_next_milestone": [
+   "The tip is not the engine the design measured. At default options A6 lost_head (-10), A5 seed 20000017657 (11), side_off_5923523 (no status infeasible), probe2 (-2) and a_side3000 are right because of parallel_skew_units = 64. Their defects reproduce with --parallel-skew-units inf, which is where the pending tests *_skew_limit_off sit (M1: lost_head, A5 20000017657, probe2; M5: side_off).",
+   "The catalogue starts at exact 517, tol 206, WRONG 150 (16 at defaults), not at 174 (20): the design's expectations for M1 ('20 wrong to 13', '174 to 127') were measured on 897d43eb0. Compare a milestone's table with results/numeric/s0/catalogue/tip.tsv through judge.py compare.",
+   "The planted baseline is unchanged from 897d43eb0 (161 / 766 on seed 11; 1,634 / 7,657 on the 100,000): the design's planted expectations still apply as written. Per-model verdicts are in results/numeric/s0/planted/seed_<s>.verdicts.txt for 'no model that was right turns wrong'.",
+   "To enable a test: take its name out of PENDING in tools/numeric/unit_tests.py and run it with --write (it stops when a pending test passes or a test fails without a milestone). Two pending tests are hand-written in tests/test_numeric_more.cpp (D2, S4 scan). The written files are reformatted by the clang-format hook at commit.",
+   "M1 owns 20 pending tests (13 C1 seeds, B2 twice, B8, X3, and the three *_skew_limit_off), M2 31, M3 5, M4 9, M5 4 (B9 tiny default, VD1, VS1, side_off limit off), M6 4 (B10, kept_off twice, D2). M5 is not built now: its four stay pending.",
+   "A new option needs: options_t, tools/option_flags.hpp, options_code() in tools/gprs_numeric.cpp (else a written test gets other options than its seed), and switch_values / draw_switches. offset_low still has to be appended to that table (left out by instruction).",
+   "When the table of switches in tools/gprs_fuzz.cpp grows, draw_switches gives a seed other choices: the option sets 'switches <seed>' of 12 catalogue model files (5 C1, 6 C2, B10) then mean something else for the judge, and their lines of the stored table can change. The unit tests carry the options written out and do not change.",
+   "tools/compare_runs.py now compares the offset pair: a G1 run against a run of S0 fails on a changed low part unless --ignore objective_offset is given.",
+   "git add -f is needed for every .txt file (model files, results): the exclude list of this checkout ignores *txt. I lost the model files from four commits that way.",
+   "No tool is slow on the Mac: build_host_local.sh with JOBS=3 about 100 s for both builds and their tests; 781 tests about 15 s per build, the 204 numeric ones 0.2 s; judge.py catalogue 1.3 s; campaign.py 8 s per 10,000 models; run_campaign.sh 3,000,000 models in 18 to 29 s with 3 processes; the 240 dumps in 7 s with --jobs 3; one wrong engine built and tested in about 2.5 minutes with one compile process.",
+   "A wrong engine that makes a pending test pass shows up as FAIL of that test ('pending test passes: enable it'), which counts as caught.",
+   "The driver of the design round (rp_driver_release, engine of 897d43eb0) still works with judge.py and campaign.py as long as no --flags are given; it lives only in the scratch directory numeric_design/repro/bin.",
+   "The C++ judge of the tests has no 'tol' verdict: a test either asserts the exact optimum or only feasibility and points. Where a milestone makes a tol result exact, the optimum check has to be added by hand (auto tests add it only when the script is run again with --write)."
+  ]
+ },
+ "attack": {
+  "verdict": "Yes, with the review commits: merge review-numeric-s0 at 1b132444f (numeric-s0 f7f851699 plus five commits of mine), not f7f851699 alone. The implementer's gates hold in my own runs (identity, campaign, C2 seeds, wrong engines, the judge and the generator against the design round), and no reduction changed. But S0 as delivered would have misled later milestones in four places, which I repaired with a test each: (1) three written tests asked for more than the repair of their defect gives (B4 band_chain the exact optimum -1, B1 second order and B9 tiny with three and four families \"no status infeasible\"), so M3 and M2 could not have enabled them; (2) the judge and expect_reduced_optimum called a result right whose reduced optimum is right while its postsolved point is not optimal: a wrong engine (obj_fix_bound) turned 18 catalogue results from WRONG to exact and made 11 pending tests pass; (3) a pending test \"failed as expected\" for any reason and with any text as milestone; (4) one support test erased its own failed checks. I also found one engine defect that the catalogue does not have (integer bound of a singleton row at 3e19: optimum -10 returned as -36874 at default options) and added it as a pending M1 test. After the changes: 784 tests in both builds, 0 failed, 74 pending (M1 21, M2 31, M3 5, M4 9, M5 4, M6 4); src/, include/, tests/oracle.*, tools/gprs_fuzz.cpp, check/ and cpp/ are untouched by me (gprs_fuzz and gprs_presolve of the final build are byte-identical to the binaries of my campaign and identity runs). Not run by me: CMake, GCC, anything on a node, identity in the assertion build, tools/run_ident.sh, the 240,000,000-model run on the huge profiles.",
+  "commit": "1b132444f218a83d326eb600443b597afaaaa721",
+  "branch": "review-numeric-s0 (created at f7f8516993beec1ce29899be468041fc50242a2d; not pushed). Commits: cf1d3ffd4 pending mechanism (tests/harness.hpp, demo); cbe87a4d2 expected values, judge, test support, new pending test, model file, k3 label; 376398adc stored test tables written again; 7c05206e5 review evidence (results/numeric/s0/review); 1b132444f one README sentence. An export of 7c05206e5 was built and verified (784 tests, 0 failed, 74 pending in both builds; the last commit changes README.md only).",
+  "changed": true,
+  "wrong_results": [
+   "WRONG EXPECTED VALUE, numeric_B4_band_chain (M3): the test asked for the exact optimum -1 (checks 'optimum points'); the design's line asks only for 'no bound off by more than 1e-6'. Evidence: with the band of the implied-bound test repaired by hand in a scratch copy (src/implied.hpp: 2 * bound_rounding(bound)), four M3 tests turned green and B4 stayed pending with 'reduced optimum -2, exact -1' and no point off; the judge on that engine says tol in 8 of 10 sets (reduced -2, row 1.5e-7 off: y >= 1.5e-7 read as y = 0; relaxed optimum -2.000001); the round's exact prototype at mask 201 gives the same (tol, -2). Done: test and table now 'feasible points' (as band_chain5 is tested today); with the hand repair all five M3 tests pass.",
+   "WRONG EXPECTED VALUE, numeric_B1_alias_both_orders_second (M2): the test asked for 'no status infeasible' next to the points. The design says that with the alias part of M2 the kept row is 5e-3 beyond its side and the row rules say infeasible until M5; the stored judge report of the exact prototype at mask 201 has status infeasible for that set. M2 could not have enabled the test. Done: checks 'points' (the design's line); the variant with only the doubleton family keeps the status check. A separate M5 status test cannot be pending today, because today's status is not infeasible.",
+   "WRONG EXPECTED VALUE, numeric_B9_tiny_830892 and numeric_B9_tiny_830892_four (M2): asked for 'no status infeasible'; the design asks for no point off with three families. Evidence: with the round's transfer patch (material/synthesis/f6_alias_apply.diff, GPRS_SYN=3) applied at the tip, S1, S1c, S1r, S1r2, S4 and the S4 scan turned green and these two did not; after dropping the status check both pass (8 M2 tests green). Done: checks 'points'; numeric_B9_tiny_830892_default (M5) keeps the status.",
+   "WRONG VERDICT OF THE JUDGE (inherited from the design round): a result whose reduced optimum is the exact one while its postsolved optimal point is not optimal was 'exact'. Evidence: a planted result by hand (min x, x integer in [0,10], x >= 2.5; reduced optimum 3, postsolved x = 4) was judged exact; with the wrong engine obj_fix_bound of check/make_mutants.py (offset of a fixed column taken at its lower bound) the catalogue went from exact 517 / tol 206 / WRONG 150 to 486 / 255 / 132, with 18 results WRONG -> exact (A1 two_stage_b in every set). Done: tools/numeric/judge.py reads the objective of the postsolved optimal point (within 1e-9 of the reduced optimum, else the witness reading decides). With the repair the wrong engine gives 465 / 258 / 150 and 0 results WRONG -> exact. No stored verdict changes: catalogue at the tip (txt, tsv) and at 897d43eb0 (tsv), critics' table, the six planted seeds (100,000 models) and the knob run (20,000) are byte-identical. Test: tools/numeric/judge_selftest.py (new, 26 planted results on 11 hand models, no engine).",
+   "TESTS PASSING FOR ANOTHER REASON: with obj_fix_bound 11 pending tests passed (numeric_A1_two_stage_b in 8 sets, numeric_A2_decimal_c_one_batch, numeric_A4_reg1_parallel_off, numeric_two_stage_a), with m_offset 2 (two C1 seeds): expect_reduced_optimum read the value of the reduced model and not the objective of its point. Done: expect_reduced_optimum also requires the objective of the postsolved optimal point within 1e-9 of the stated optimum (judged_t::optimal_objective, numeric::judge_result for a result that is handed in). Now 0 pending tests pass on either wrong engine; all enabled tests still pass. Test: numeric_exact_judge_reads_the_objective_of_the_postsolved_point. unit_tests.py mirrors the check.",
+   "TEST THAT COULD NOT FAIL: numeric_exact_judge (tests/test_numeric_exact.cpp) reset test::failure_count() behind its own GPRS_CHECKs, which erased them. Evidence: when my change made its report count 10 instead of 9, the test printed two failed checks and still passed in both builds. Done: the count is taken off before the checks (expected count now 10: a stated optimum that is off reports the value and the point).",
+   "PENDING MECHANISM: a pending test printed 'fails as expected' for any failure (a failed GPRS_REQUIRE, a wrong stated exact value) and accepted any text as milestone ('M22', ''), which takes a test out of every milestone's list. Done in tests/harness.hpp: a pending test fails the run when it passes, when it fails at a requirement (GPRS_REQUIRE through test::require, expect_exact through test::fail_premise), or when its milestone is none of M1 to M7; the reports are printed; the run prints 'pending by milestone: ...' before the totals. D2 and the S4 scan use GPRS_REQUIRE for their premises. Shown in results/numeric/s0/tests/pending_mechanism.txt; test numeric_pending_milestones_and_requirements. None of the 73 pending tests failed at a requirement.",
+   "ENGINE DEFECT NOT IN THE CATALOGUE (no rule changed): x0 = -3e19 cost 3; x1 integer >= -3e19 cost -3; y binary; x3 = 2 cost -5; row x1 + 3e19 y <= -3e19. Optimum -10 (by hand, my solver, exact.py). Default options: reduced_to_empty with offset -36874 and a point 12288 beyond the row; wrong in 8 of 10 option sets; same on 897d43eb0; the campaign's oracle fails it ('the reduced optimum is -36874., the base optimum -10.'). Cause: src/rules_rows.cpp singleton_row moves an integer bound outward by 4 rounding units of its size (bound_rounding_units), which at 3e19 are three doubles; the floor cuts nothing where every double is an integer; the row is deleted and dual fixing takes the column there. Done: pending test numeric_B2_singleton_row_integer_bound_of_3e19 (M1, id 'B2 (new: a bound of 3e19)'), model tools/numeric/models/tests/B2_singleton_row_bound_3e19.txt; a hand repair after F3 of the design (row stays when 4 rounding units of its term exceed 0.1 feas) turns it green together with B2 twice and B8.",
+   "JUDGE, KEPT AS IT IS AND DOCUMENTED: a reduced optimum that is off by any amount next to a right postsolved point is 'tol', not WRONG (planted: offset 2 for 3 with x = 3). So a lost low part is never WRONG for the judge; it shows as exact -> tol and as a note. I did not change it: a strict rule also flags 5 of 10,000 planted results of seed 11 whose undo rounds a column through an alias of scale 1e8 to 1e10 (measured). Stated in tools/numeric/README.md and in judge_selftest.py.",
+   "NO LOSS OF THE OFFSET FOUND: no reader beyond the implementer's list (grep over gpu_presolve and cpp/; cpp/src/presolve/gprs_presolve.cpp:141 hands cuOpt one double, which is fl(high + low) = high). On eleven hand models the pair is exact up to the rounding of the low part itself (0 on eight models, 4.5e-15 with forty terms of cost 0.1 next to -9e19, 4.7e-12 after two hundred inexact products next to 1e21); with the low part dropped the reduced optimum is off by 10, 82, 6720, 4194289."
+  ],
+  "other_defects": [
+   "tools/numeric/campaign.py: a k3 model with one stage was labelled 'decimal' although only two stages have a decimal coefficient. Fixed (label only; 166 lines of planted_knobs/seed_41.wrong.tsv change, verdicts, totals and json are the same files).",
+   "Knob k8 does not plant class C2: 3,000 models with k8 = 1 give byte-identical verdicts and wrong.tsv with --flags \"--offset-low dropped\". Its 'cancelling_terms' way cancels inside the state's pair; 'row_bound' is class C1 and uses bounds of 1e22, 3e22 and 8e22 (the design says up to 1e22). Not changed; stated in the README.",
+   "k3 labels count units of 2^-52 (two rounding units), and with a factor that is no power of two the coefficients cancel only to within a third of a unit (units_1 with factor 3 leaves 4/3). Not changed; stated in the README.",
+   "numeric_C1_bounded_continuous_1000427998608_singletons_seed is labelled M1 although the design expects it to stay 2.2e-9 off after M1: it fails on the units prototype with switches 1+4+512 (stored report) and passes only on exact 1279. Not changed (the implementer names it as unsure).",
+   "numeric_B5_dbl_35265 (M2) fails on the M2 stand-in (exact prototype at mask 201: status infeasible) and passes on the ledger and units prototypes; numeric_A7_a_side60 (M4) fails on the ledger prototype. Both are as the design describes them (F9 size test; 'closed by design only'). Not changed.",
+   "numeric_B6_stack_c, numeric_B7_stack_a and _off_simple_probing (M4) assert 'no status infeasible' beyond the design's line ('no point off'). They pass on the ledger and units prototypes and the status is not infeasible today, so I left them.",
+   "The wrong engine fc_round makes the pending D2 test pass (it rounds the undo the other way, which gives k = 0 on these two models); the run reports it as FAIL 'pending test passes', which counts as caught.",
+   "results/numeric/s0/tools/check_reasons.py did not know the second report line of an optimum; updated (170 tests of the table, 0 differences).",
+   "This checkout ignores *.txt and *.sh: every such file needs git add -f (the model file, the results, the review scripts). An export of the final commit was checked for them.",
+   "git commit -s puts Signed-off-by behind the Co-Authored-By line, so the messages end as the implementer's do (Co-Authored-By, then Signed-off-by). One fresh, unpushed commit of mine was amended once to remove a doubled sign-off.",
+   "One process-limit lapse of mine: none; I ran at most 3 processes (campaign and builds with 3, otherwise 1 or 2)."
+  ],
+  "expected_values": "All 170 written tests (142 catalogue, 28 critics; 102 distinct models) recomputed from the models as the C++ test files hold them (parsed out of numeric::make_model), with my own solver (/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-2/gpu_presolve/results/numeric/s0/review/tools/myexact.py: tableau simplex with Bland's rule in Fractions, depth-first branch and bound; no code of exact.py). For 68 models I also solved every integer assignment of the box with the rest as an LP: both methods agree on all 68; the other 34 have huge or infinite integer boxes and were solved by branch and bound only. Result: outcome and optimum equal to the stated literal to the last digit in 169 tests (38 infeasible, 36 unbounded, 96 optimal); the model relaxed by 1e-6 agrees with every feasible / no_verdict / infeasible check. The one difference is intended: numeric_A2_decimal_c_one_batch states the reduced optimum -3, the value as written; as doubles the model has 0 (coefficients of x0 sum to -6.55e-17), which is what the catalogue (A2) and decision 4 mean; expect_exact of that test states 0. Hand-written tests checked by hand: the offset tests next to 2^70 (15; 5 or 15; 14; 22; -2; 12), the two huge_knob pairs (-4e20, -13) and (-2e20, -12) with their points (-13 against 0, -9 against 3), D2 (k <= a + 2/3, so 0), the S4 scan (2000000.4/1e6 - o), the new model (-10). What exactness of the value does not give: three tests stated a value or status that the repair of their defect does not produce (B4, B1 second, B9 tiny: see wrong_results); I found them by hand repairs and by evaluating the checks of the 53 pending catalogue tests on the stored judge reports of the round's prototypes. After the fixes none passes on the engine of 897d43eb0, and on the stand-in of its milestone M1 18 of 19, M2 20 of 21, M3 1 of 1, M4 6 of 7 pass (the three exceptions are named under other_defects).",
+  "offset_pair": "Readers: none missed. grep over gpu_presolve and cpp/ for objective_offset gives the implementer's list; check/run_check.py and the scripts read no offset; gpu_presolve/device reads no result offset; the adapter cpp/src/presolve/gprs_presolve.cpp:141 passes one f_t, unchanged. Writers: three callers of state_t::add_objective_offset (state_ops.cpp fix_column, alias_apply.hpp, rules_singleton_cols.cpp), no other write to st.objective_offset; one place builds the result's low part (src/presolve.cpp:531). The oracle's other two allowances are untouched (slack_in_objective unchanged, exact_objective gained an argument with default 0). Models judged exactly with my solver through gprs_numeric (default and primal-only, returned and dropped): fixed 1e22 with cost 7 (pair 7.0000000000000004e22, -4194289: exact; dropped off by 4194289); -9e19 with forty terms 0.1*k (pair -9e19, 82: off by 4.5e-15, the rounding of the low part; dropped off by 82); 1e21 with two hundred inexact products (off by 4.7e-12; dropped by 6720); alias x1 = 1e20 - x0 with cost 3 (pair 3e20, -10: exact); the same plus a fixed term and a model offset (3e20, 1); offsets that cancel to 15, to 15.001 and to -8881769.197 (one double, low 0 or 5.5e-16: exact); dual fixing at -1e20 (-2e20, 4: exact). C2: the 17 seeds pass gprs_fuzz of the branch without the allowance in release and assertion build (they are among the 51 stored seeds: 0 of 51 fail in either build); the tool of 897d43eb0 fails 48 of the 51 with the stored messages and switch draws, the tool of 20f600536 none. With the low part dropped (wrong engine ol_dropped linked into gprs_fuzz) the 16 C2 seeds fail again with 'its crushed point the higher'; seed 2000441508493 passes either way. The two huge_knob models pass as unit tests in both builds and fail with dropped inside the same tests; I checked their pairs and points by hand. Limits I measured: the planted campaign and knob k8 cannot see a dropped low part, and the judge calls a wrong reduced value with a right point tol; the low part is guarded by tests/test_numeric_offset.cpp, the C2 seed tests and gprs_fuzz on the huge profiles.",
+  "identity": "My own builds of 20f600536 (git archive) and of the branch, release build, tools/run_engine.py --set all --reps 1 --jobs 3 and tools/compare_runs.py. 240 benchmark dumps (testbed/benchmark240.json): branch with --offset-low dropped against 20f600536: 0 of 240 instances differ at default options and 0 of 240 with --primal-only; branch as it is (returned): 0 and 0. 17 local dumps: 0 of 17 in each of the four comparisons. New report fields: \"objective_offset\" {high, low} and \"offset_low\" inside \"options\"; against 20f600536 the pair is named as present in one run only. Returned against dropped differs in objective_offset.low alone: 18 of 240 at defaults, 13 of 240 primal-only, 1 of 17 (unitcal_7) in both modes; 1.4e-19 to 5.7e-8. Campaign with my seeds (first seed 7700000000000, tools/run_campaign.sh, 3 processes, GPRS_FUZZ_SHOW=5): 3,000,015 models per flag set (none, --columns, --singletons, --probing --switches) in the release build and 1,000,035 each in the assertion build: 16,000,200 models, 0 oracle failures, 0 structure failures, 0 of 3,272,376 second presolves of a fixed point changed. 51 stored seeds (22 of triage_extreme_seeds, 18 of s1c_m1_big1, 11 of s1c_m1sw_sw1): 0 fail in either build, also on the final build. Not run: the identity in the assertion build, tools/run_ident.sh, the huge-profile campaign.",
+  "evidence": "All under /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-2/gpu_presolve/results/numeric/s0/review (README.txt there): expected_values.txt; judges.txt (round's judge against the moved judge on the same results: 873 verdicts, 0 differ, on the branch's driver and on the round's; the round's judge with the round's driver reproduces the round's release.txt byte for byte); generator.txt (seed 11: 12,000 draws equal, the 2,456 models stored by the round equal at their index, the 1,353 wrong results of the engine equal in kind and status, rates 161 and 766; models without a planted structure equal to the models without knobs); knob_models.txt (20 models of each knob, 20 of 20 with the named property); offset_models.txt; hand_repairs.txt (M1 4 tests green, M2 8, M3 5, M4 2, M6 1); pending_tests_on_prototypes.txt; identity_240_and_17.txt; campaign/; stored_seeds_branch.txt, stored_seeds_897_and_20f600536.txt, stored_seeds_low_part_dropped.txt; wrong_engines_old_base_against_s0.txt (15 older wrong engines: every test that fails in the tree of 20f600536 fails in S0, none pending, the extra failures are numeric_ tests); wrong_engines_final_tests.txt (ol_dropped 24, ol_sign 24, ol_always 24, ol_state_lo 1, ol_fixed_col 22, ol_alias 2, ol_free_singleton 1 failing tests, as the implementer reported; all 170 wrong engines of make_mutants.py still apply); tools/ (scripts). Judge on hand models: 26 of 26 verdicts as by hand (tools/numeric/judge_selftest.py). Pending mechanism: /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_cce465ce-9ee-2/gpu_presolve/results/numeric/s0/tests/pending_mechanism.txt. Scratch (builds, outputs, scratch engines): /private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/numeric_s0/attack. From the round's scratch directory (not in material/) I used: repro/bin/rp_driver_release, repro/out/release.txt and release.json, repro/build897/release/gprs_fuzz, critique-validity/out/camp_11.json and rerun_*.json, synthesis/judge/units517.json and exact201.json.",
+  "assumptions": [
+   {
+    "assumption": "A test asks for the exact optimum only where the design's test line names it or the repaired engine gives it; where a reading within 1e-6 has another optimum and the repair returns that one, the test asks for feasibility and points (B4 band_chain).",
+    "switch": "EXPLICIT in tools/numeric/unit_tests.py (checks of B4_band_chain)",
+    "alternative": "Keep 'optimum points' and let M3 relabel the test or strengthen the engine to the exact reading of y >= 1.5e-7."
+   },
+   {
+    "assumption": "Who says 'infeasible' is M5's matter: a test labelled M1 to M4 asks for 'no status infeasible' only where the design's line says so (B5, X3, A5 seeds); B1 second order and B9 tiny with three and four families ask for the points.",
+    "switch": "EXPLICIT in tools/numeric/unit_tests.py (two entries each for B1_alias_both_orders_second and B9_tiny_830892)",
+    "alternative": "Keep the status check and label those tests M5, which leaves their M2 part unguarded until M5 is decided."
+   },
+   {
+    "assumption": "The objective of the postsolved optimal point is part of 'exact' (judge) and of expect_reduced_optimum (tests), within 1e-9 relative; in the judge it applies only where the reduced optimum agrees with the exact one, so that no stored verdict changes.",
+    "switch": "none (tools/numeric/judge.py judge_result; tests/test_numeric_support.cpp expect_reduced_optimum)",
+    "alternative": "The judge of the design round unchanged (blind to a wrong offset next to a right value), or the strict rule for every result (5 of 10,000 planted results of seed 11 turn tol -> WRONG)."
+   },
+   {
+    "assumption": "GPRS_REQUIRE and the stated exact outcome of a model (expect_exact) are requirements; a pending test that fails there fails the run.",
+    "switch": "tests/harness.hpp (premise_failure_count, the third case in run_all)",
+    "alternative": "Any failure keeps a pending test pending, as delivered."
+   },
+   {
+    "assumption": "The milestones a pending test can name are M1 to M7.",
+    "switch": "pending_milestones in tests/harness.hpp",
+    "alternative": "Any text, as delivered; or a list per catalogue."
+   },
+   {
+    "assumption": "The new model belongs to M1 (F3: a singleton row leaves only when it can pay 4 rounding units of its term, so this row stays) and to the class of B2; its expected result is the exact optimum -10 with no point off.",
+    "switch": "milestone and id of numeric_B2_singleton_row_integer_bound_of_3e19 in tests/test_numeric_more.cpp",
+    "alternative": "Class C with a relative reading: 12288 is three rounding units of a term of 3e19, which the design calls rounding; then the test would be dropped or relaxed."
+   },
+   {
+    "assumption": "The round's prototypes stand in for the milestones when I ask whether a pending test can pass: units switches 1+4+512 for M1, exact mask 201 for M2 and M3, the ledger for M4; a test with the skew limit off is read at the prototypes' defaults (they are built on 897d43eb0, which has no limit).",
+    "switch": "arguments of results/numeric/s0/review/tools/proto_check.py",
+    "alternative": "Only hand repairs at the tip."
+   },
+   {
+    "assumption": "A hand repair that turns a pending test green shows the test is reachable, not that the repair is right: each breaks 0 to 10 tests of the old behaviour (M3 2, M1 1, M6 10; M4 crashes an old probing test and was run on the numeric tests only).",
+    "switch": "REPAIRS in results/numeric/s0/review/tools/hand_repair.py",
+    "alternative": "Build the design's switches."
+   },
+   {
+    "assumption": "'3,000,000 models per flag set' is 200,001 seeds per profile over 15 profiles, as the implementer read it.",
+    "switch": "arguments of results/numeric/s0/review/tools/campaign_attack.sh",
+    "alternative": "3,000,000 seeds per profile."
+   },
+   {
+    "assumption": "The 51 stored seeds are the 22 of triage_extreme_seeds/seeds/list.txt, the 18 FAIL lines of campaign/s1c_m1_big1 and the 11 of campaign/s1c_m1sw_sw1 (with --switches), each with the flag set of its file; the lists overlap.",
+    "switch": "results/numeric/s0/review/tools/stored_seeds.py",
+    "alternative": "Distinct seeds only."
+   },
+   {
+    "assumption": "The engine with the low part dropped is the wrong engine ol_dropped, because gprs_fuzz has no flag for offset_low (the table of switches was not to be touched).",
+    "switch": "check/make_mutants.py ol_dropped",
+    "alternative": "Append offset_low to switch_values when the other branch has landed."
+   },
+   {
+    "assumption": "For the old wrong engines I recompiled only the changed sources and their includers and linked them with the objects of a regular release build; none of the chosen ones changes a header that a test or check includes.",
+    "switch": "results/numeric/s0/review/tools/run_mut.py (it refuses such a wrong engine)",
+    "alternative": "The implementer's run_mutants.sh, which compiles everything."
+   }
+  ],
+  "open": [
+   "Not run by me: CMake and GCC (neither is on the Mac). The node's GCC has to take tools/gprs_numeric.cpp (the included gprs_fuzz.cpp with unused functions), tests/test_numeric_support.cpp and my harness changes under -Wall -Wextra -Werror.",
+   "Not run by me: the identity in the assertion build, tools/run_ident.sh against 20f600536, the 240,000,000-model campaign on the huge profiles, the --skew campaigns, any timing.",
+   "The judge calls a reduced optimum that is off next to a right postsolved point 'tol'. A milestone that loses part of the offset shows only as exact -> tol in judge.py compare, in the unit tests and in gprs_fuzz. I documented it and did not change the verdict.",
+   "The oracle's solver ranks points by plain sums that start with the offset. With a huge reduced offset every small difference ties and the first point is kept. I found no failure from it (my 16,000,200 models, the implementer's 256,000,200), and the comparison is relative to the size of the optimum, but a bounded model whose huge terms cancel in the optimum is not drawn by the generator: my hand model of that kind fails the oracle for the engine's own reason, not for this one.",
+   "The new model shows that the campaign generator does not reach an integer column with a bound of 3e19 in a row with a binary whose coefficient equals that bound: 5.4 billion node models missed a wrong result at default options. Whether the huge profiles should draw such rows is not decided.",
+   "The pending tests of M4, M5 and M6 could be checked on prototypes or by one hand repair only (B6, D2); kept_off_A_40 and _958 pass on nothing that exists.",
+   "Hand repairs and prototype reports are stand-ins. That every M1, M2 and M3 test is reachable by the real switches is shown only when they are built.",
+   "expect_reduced_optimum now also fails when the undo rounds the optimal point by more than 1e-9 of the optimum (an alias of scale 1e8 or more). No enabled test does today; a later milestone may meet it.",
+   "The low part of the state is a compensated sum, not an exact one: after two hundred inexact terms next to 1e21 the pair is 4.7e-12 off. It grows with the number of writes; I did not test thousands."
+  ],
+  "for_next_milestone": [
+   "Work on review-numeric-s0 (1b132444f). Counts: 784 tests, 74 pending: M1 21, M2 31, M3 5, M4 9, M5 4, M6 4. The run prints them per milestone.",
+   "A pending test now fails the run also when it fails at a GPRS_REQUIRE or at expect_exact, or names a milestone outside M1 to M7. In a pending test write what it presupposes as GPRS_REQUIRE and the defect as a check.",
+   "M1 owns one more test: numeric_B2_singleton_row_integer_bound_of_3e19 (tests/test_numeric_more.cpp; model tools/numeric/models/tests/B2_singleton_row_bound_3e19.txt). The hand repair that turned it green: in singleton_row, an integer bound gets the slack min(feas, feas / |a|) and the row stays when |a| * 4u|b| > 0.1 feas. It also turns B2 twice and B8 green and breaks rows_singleton_row_large_bound.",
+   "M1: numeric_C1_bounded_continuous_1000427998608_singletons_seed is expected by the design to stay off after M1; decide its milestone when M1 is measured.",
+   "M2: when the alias part makes B1 second order report 'infeasible', add the M5 pending test for that status then (it cannot be pending today). numeric_B5_dbl_35265 needs the size test of F9, not the fold alone. The round's patch material/synthesis/f6_alias_apply.diff applies to the tip unchanged and with GPRS_SYN=3 turns S1, S1c, S1r, S1r2, S4, the S4 scan and B9 tiny (three and four families) green without breaking a test.",
+   "M3: with the band at 2 * bound_rounding(bound) all five M3 tests turn green; columns_candidate and columns_singleton_needs_implied_bounds test the old band.",
+   "A test of an optimum reports two lines where it is off (the reduced optimum, the objective of its postsolved point). An engine whose reduced value is right and whose point is not no longer passes.",
+   "After any change of judge.py or exact.py run python3 tools/numeric/judge_selftest.py (26 verdicts known by hand, no engine) and compare the catalogue with results/numeric/s0/catalogue/tip.tsv.",
+   "To check that the test files are what the table writes: results/numeric/s0/review/tools/regen_check.py (writes into a scratch directory and compares as code). After a change of the tests write results/numeric/s0/tests/numeric_tests.txt and model_tests.tsv again and run results/numeric/s0/tools/check_reasons.py.",
+   "To see whether a pending test can pass at all before building a milestone: results/numeric/s0/review/tools/hand_repair.py (scratch copy, text replacement, relink with a release build; about 20 s per repair) and proto_check.py on the round's stored judge reports.",
+   "The planted campaign and knob k8 do not see the low part of the offset. A milestone that touches a writer of the offset is guarded by tests/test_numeric_offset.cpp, the C2 seed tests and gprs_fuzz on open_ends, huge_parallel and huge_equations.",
+   "git add -f is needed for *.txt and *.sh in this checkout; the commit hooks reformat C++ and Python (commit, add again, commit) and want an SPDX header, used variables and shellcheck-clean scripts."
+  ],
+  "for_owner": [
+   "A wrong result at default options that the catalogue does not have: an integer column with a bound of 3e19 in a singleton row gets its bound three doubles (12288) too far out, and the optimum -10 comes back as -36874. Four columns, one row; also on 897d43eb0; the campaign's own oracle fails it and 5.4 billion campaign models did not draw it. No real instance has such a bound (no dump has a finite bound of 1e15 or more). I added it as a pending test for M1 and did not touch CATALOGUE.md (outside gpu_presolve): it should get an entry there, beside B2.",
+   "Decision asked: is that model a defect to repair (my reading: yes, the design's F3 keeps the row) or rounding of a term of 3e19 that the contract accepts? The test's milestone and expected value follow from the answer.",
+   "The exact judge of the design round had a blind spot that S0 would have carried into every gate: a reduced model with a wrong offset and the right optimum value was judged exact. The figures of the round are not affected (no stored verdict changes with the repair), but every later table would have been.",
+   "Three tests of S0 asked for results that the designed repairs do not give (one optimum, two statuses). They are corrected to the design's lines; the status part of B1 and B9 tiny waits for your decision on M5, as the design says.",
+   "Assumptions to test at the end are in the report with their switches; the two that change what a milestone is measured against are: the objective of the postsolved point is part of 'exact', and tests of M1 to M4 do not forbid the status 'infeasible' unless the design's line does."
+  ]
+ },
+ "final_commit": "1b132444f218a83d326eb600443b597afaaaa721"
+}
