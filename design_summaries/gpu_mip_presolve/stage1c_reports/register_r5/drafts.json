@@ -1,0 +1,1198 @@
+[
+ {
+  "file": "/private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/register_r5/decisions/draft.md",
+  "summary": "Draft 4 of register round 5 is written: 6 new entries and 25 updates for the decisions and measurement conventions of HISTORY Entries 82 to 90 that are not about one work. Read against commit 642c9b0680eb6e9851f1d2091a48e3e1eabde000 (HEAD confirmed; every cited file compared with it). Nothing was built or run; no file but the draft was changed.\n\nWhat the draft holds:\n- **Nodes (Entry 85):** new entry for the two rules on the shared node viking-prod-218 (at most 28 processes per slot; no campaign beside a timed run, under the one lock), new entry for the planned three-sided timed run, updates of AS-202, AS-414, AS-415, AS-507, AS-493, AS-204, AS-512, AS-528.\n- **Campaign sw1 (Entries 85, 86):** updates of AS-491, AS-227, AS-348, AS-355, AS-492, AS-508, AS-509, AS-513. Totals recounted by script from the six stored files: 6,749,998,500 models, 0 oracle failures, 0 of 3,152,671,249 structure failures, 90,216,375 results changed by drawn values; they equal Entry 86.\n- **A14 (AS-413):** 34 numbered decisions in Entries 83 to 90 (4, 4, 4, 8, 5, 6, 3; counted by script), 89 in all; each listed with its entry and its reversal. Three of the 34 have a reversing setting on the project branch.\n- **Mac-only gates:** new entry that M1 and M3 went onto the project branch on gates run only on the Mac with Apple clang (no node, GCC, CMake, time, solver check, adapter build, node campaign since S0); new entry for the node build check; new entry for the cost of a node command (90,152 synced files).\n- **Process (Entries 88 to 90):** new entry with the rules the three reviews left for every milestone; updates of AS-416, AS-510, AS-226, AS-494, AS-511.\n- **Register round 4 (Entry 82):** a search of the register found the seven wrong statements of HISTORY only as quotations next to their corrections, so no entry rests on one. The two work items it left (a generator knob for an interval record of two columns with the undo flag in the stack hash; a script for the reductions half of the gate from 1e6 nonzeros with the right name in the time gate's docstring) are not done at 642c9b068 (updates of AS-355, AS-360, AS-407, AS-504).\n\nWhere code and text disagree, the draft says so:\n- gpu_presolve/tools/node_build_check.sh is a file of the worktree, not in commit 642c9b068, and takes no lock itself.\n- The build check was started for the hold tip ac40d4a39 (846 tests), not for the commit that was merged (851 tests).\n- The chain script times its sides in one fixed order (base, new, off), which is not the order rule of amendment AM-70 (c); no driver for three sides exists.\n- The campaign tool has 20 pinned-only values at 642c9b068 and had 15 at the tag of sw1.\n- gpu_presolve/check/make_mutants.py holds 207 wrong engines (170 at 7d4c75407), where Entry 88 counts 41 for the two milestones.\n\nHISTORY Entry 91 was appended at 20:49 CET while I worked. It is outside the round and not entered; three State lines point at it because it holds the result of the build check that Entry 90 leaves open.",
+  "new_entries": [
+   {
+    "key": "shared-node",
+    "title": "On the shared node viking-prod-218 a slot runs at most 28 processes, and a timed pass on slot a runs only while slot b is idle and under the one lock",
+    "section": "6. Measurement conventions and references",
+    "source": "HISTORY Entry 85 (\"What happened\", second item; \"Decided under A14\", items 1, 2 and 4), Entry 86 (State), Entry 89 (item 6), Entry 90 (\"Node\"); gpu_presolve/tools/node_campaign.sh:50-53, with_node_lock.sh, stage1c_engine_runs.sh:28-31 and :100; the log of campaign sw1"
+   },
+   {
+    "key": "three-sided-timing",
+    "title": "The timed passes owed since commit `f9a33bb48` are taken in one run of three sides after M1, M3 and M1c of the numerical repair are merged: the last timed engine, the engine with S0 and the merged engine, in alternating passes",
+    "section": "6. Measurement conventions and references",
+    "source": "HISTORY Entry 85 (\"Decided under A14\", item 3), Entry 83 (item 3), State lines of Entries 88 to 90; stage1_gpu_design/PLAN.md line 858 (AM-70 (c)); REPAIR_DESIGN.md line 116 (G5); gpu_presolve/tools/stage1c_engine_runs.sh:249-279"
+   },
+   {
+    "key": "node-build-check",
+    "title": "A commit of the repair is built and unit-tested with the node's compiler before its merge: gpu_presolve/tools/node_build_check.sh, a build and the unit tests only, no instance run and no timing",
+    "section": "6. Measurement conventions and references",
+    "source": "HISTORY Entry 89 (\"Decided under A14\", items 5 and 6; \"Started\"), Entry 90 (\"Node\"); the script in the worktree (not in commit 642c9b068)"
+   },
+   {
+    "key": "review-rules",
+    "title": "What the reviews of M1, M3 and M1c ask of every later milestone: one-sided wrong engines, a test shown to fail without its repair, tests at the ends of the exponent range for arithmetic on pairs, a test of the flag parser, one input of each form for a merged tool, and a repair made in a review run through the gates again",
+    "section": "6. Measurement conventions and references",
+    "source": "numeric_defects/design/REPAIR_DESIGN.md lines 506-518, 585-592, 630-641; HISTORY Entry 88 (attackers' findings; Lessons), Entry 89 (Lessons), Entry 90 (Findings; Lessons); stage1c_reports/numeric/m1_m3_workflow.json (m1_attack, m3_attack, integrate), m1c.json (attack wrong_results 2, 6, 7; merge_check disagreements 1), m1m3_hold.json (verify merge_findings 2-5, hold_findings 3 and 6)"
+   },
+   {
+    "key": "mac-only-gates",
+    "title": "M1 and M3 of the numerical repair went onto the project branch on gates that all ran on the Mac with Apple clang: nothing on a node, with GCC or with CMake, no time gate, no check with a solver, no adapter build, and no node campaign of the engine since S0",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "HISTORY Entry 88 (head of \"What came back\"; \"Started\"), Entry 89 (head), Entry 90 (\"Decided under A14\", item 1; \"Node\"; \"Findings\"); the README.txt of gpu_presolve/results/numeric/m1, m3, m3_review, m1m3, m1m3_hold, m1m3_hold_review; the fields \"not_done\" / \"not_checked\" of the three reports"
+   },
+   {
+    "key": "node-command-cost",
+    "title": "A command on the node costs minutes: the synced tree holds 90,152 files and each `cuopt exec` waits for a sync cycle; node commands are batched, node jobs report through files, and sizes are read from one tree",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "HISTORY Entry 89 (\"Findings\", last item; \"Lessons\", last item), Entry 88 (lines 5926-5927), Entry 90 (\"Node\")"
+   }
+  ],
+  "updates": [
+   {
+    "id": "AS-202",
+    "change": "Assumption: the re-reservation of 13:13 CET, both slots as jobs on the shared node viking-prod-218 (28 CPUs and one H200 per slot), no second compared with ipp2-0041/ipp2-0047 or viking-cr-194; what was timed on the machines that are gone; AM-70 calls ipp2-0041 a shared host. Where sources. State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-204",
+    "change": "Assumption: the pair per version is replaced by the three-sided run for S0, M1, M3, M1c; the chain script times its sides in one fixed order (base, new, off), which is not the order rule of AM-70 (c). Where: stage1c_engine_runs.sh:254-264."
+   },
+   {
+    "id": "AS-226",
+    "change": "Assumption: 207 wrong engines at 642c9b068 (170 at 7d4c75407, both recounted), what the reviews showed about wrong engines as evidence, what was not run through a campaign, two untraced crashes. Where. State replaced."
+   },
+   {
+    "id": "AS-227",
+    "change": "Assumption: campaign sw1 as the fifth of node size; M1 and M3 have campaigns on the Mac only; seed blocks of the Mac campaigns of Entries 88 to 90. Alternatives sentence. Where. State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-348",
+    "change": "Assumption: the per-value counts of sw1 (recounted) and Entry 82's confirmation of the reading of \"changed\". Where: gprs_fuzz.cpp:690-713. State sentence added."
+   },
+   {
+    "id": "AS-355",
+    "change": "Assumption: 0 of 238,511,040 for interval_order_descending in sw1; Entry 82's two causes and the work it leaves, not built at 642c9b068. Where. State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-360",
+    "change": "Assumption: the undo flag in the stack hash is listed as work by Entry 82; hash.cpp unchanged since 7d4c75407. Where. State sentence added."
+   },
+   {
+    "id": "AS-407",
+    "change": "Assumption: the reductions-half script and the docstring name are listed as work by Entry 82; neither done at 642c9b068 (stage1_time_gate.py line 20 still names analysis/compare_runs.py). Where. State sentence added."
+   },
+   {
+    "id": "AS-413",
+    "change": "Assumption: the 34 numbered decisions of Entries 83 to 90 by entry, 89 in all, what reverses each (3 by a setting on the project branch, 5 by a switch not on it, 6 by an action or the owner, 4 none needed, 16 none named), what A14 does not cover (pushes of the fork incl. the two checkpoint branches; second re-reservation of the day). Where. Switch: four more reversing options. May change. Test at the end and State replaced. Overview Switch and State cells."
+   },
+   {
+    "id": "AS-414",
+    "change": "Assumption: fourth use of the permission (12:56 CET end, ready 13:13 CET on viking-prod-218), what the loss took. Where. May change sentence. State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-415",
+    "change": "Assumption: one machine again, stricter rule than on viking-cr-194, the lock scripts unchanged since 7d4c75407, fair lock helper not built, the build check under the lock. Set by: Entry 85 quote. Where. State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-416",
+    "change": "Assumption: the check of the merge of Entry 90, the added agents (merge verifier, third agent for M1c), what second and third agents found, the wrong range in decision 1 of Entry 88 (still uncorrected in HISTORY), three slips known only from the task text, register round 4's seven wrong statements and what it left unchecked. Set by: Entry 88 item 4. Where. May change. State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-491",
+    "change": "Assumption: sw1 complete with all totals and per-value counts (recounted), what the three campaigns together do not hold (no skew sets, no --probing-wide, no --free-singletons, no pinned-only value, engine before S0), the double name sw1. Set by. Where. Test at the end sentence. State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-492",
+    "change": "Assumption: sw1 silent with the oracle of m2c2; triage of m2c2 ended, its no-allowance decision is with step M1c. Where. State replaced."
+   },
+   {
+    "id": "AS-493",
+    "change": "Assumption: the timed passes of S0 go into the three-sided run; M1 and M3 are on the project branch without a chain; no chain on viking-prod-218. Where. Test at the end sentence. State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-494",
+    "change": "Assumption only: where the gates of M1, M3, the merge, the hold and M1c ran (the Mac, three processes, the 257), the eleven flag sets with --skew --columns, the clause that is blind to a change of kind. Where. No State replacement (left to the draft of M1 and M3)."
+   },
+   {
+    "id": "AS-504",
+    "change": "Assumption: the reductions gate still has no script at 642c9b068 (Entry 82). Where. State sentence added."
+   },
+   {
+    "id": "AS-507",
+    "change": "Assumption: the division by slot held from 05:00 to 12:56 CET and is replaced by the rules of the shared node; slot a kept for the device state build. Set by: Entry 85 item 4. Where. State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-508",
+    "change": "Assumption: sw1 ran to its end without a failure; the triage beside it found a default-option class. Where. State replaced."
+   },
+   {
+    "id": "AS-509",
+    "change": "Assumption: the cut and the completion of sw1 (five runs with 44 processes on ipp2-0047, the sixth with 28 on viking-prod-218, 749,999,880 models; recounted). Set by. Where. May change (8 and 28 seeds left out). State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-510",
+    "change": "Assumption: the merge of M1 and M3 (13 text conflicts, one merge in meaning), the tool that kept two names for one tally, the verifying agent for a merge, the start of the M1c integration before the hold's verifier ended. Where: campaign.py:748-752 and :928-947. State replaced."
+   },
+   {
+    "id": "AS-511",
+    "change": "Assumption: the identity runs of Entries 88 to 90 were made against a base built in the same run; the one-sided keys numeric and band_refused. Where. State replaced."
+   },
+   {
+    "id": "AS-512",
+    "change": "Assumption: Entries 82 to 90 carry clock times; the node clock is UTC; container names f2258eedd39a and 25e7dbe2cfdb; times of sw1 compared with its log (within a minute). Where. State replaced."
+   },
+   {
+    "id": "AS-513",
+    "change": "Assumption: sw1 silent; what the silence does not say (class B13 forms, skew sets, pinned-only values, interval_order_descending, the engine since S0); the Mac gate as a second measurement of the skew rates (1,974 failures, 155 wrong, in 33,000,165 models). Set by. Where. State replaced. Overview State cell."
+   },
+   {
+    "id": "AS-528",
+    "change": "Assumption: large scratch not mounted on viking-prod-218; 12 GB free of 200 GB; a source tree per tag about 300 MB; the ten-minute du. Where. State replaced. Overview State cell."
+   }
+  ],
+  "raw_items_mapped": "DECISIONS \"Decided under A14\", all 34 numbered items (Entries 82 and 86 have no such section):\n- Entry 83.1 cap rule AM-71; 83.2 no ceiling for the host path; 83.3 two rules of making AM-70 (b), (c); 83.4 GPU M2 starts: area 3 (timing of the batch engine). Listed in UPDATE AS-413; 83.3 is also used in NEW three-sided-timing and UPDATE AS-204; 83.4 in UPDATE AS-507.\n- Entry 84.1 B13 a defect, repaired first as M1c; 84.2 the exact quotient; 84.3 generator flag; 84.4 no oracle allowance: area 2 (B13 / M1c). Listed in UPDATE AS-413; 84.4 named in UPDATE AS-492.\n- Entry 85.1 at most 28 processes per slot; 85.2 no campaign beside a timed run: NEW shared-node (also UPDATE AS-415, AS-507, AS-509). 85.3 three-sided timed run: NEW three-sided-timing (also UPDATE AS-493, AS-204). 85.4 slot a kept for the device state build: UPDATE AS-507.\n- Entry 87.1 to 87.8 and the 22 further points of stage1_gpu_design/m2/DECISIONS.md: area 3 (spec of the device state build). Listed in UPDATE AS-413.\n- Entry 88.1 M1 defaults; 88.2 implied_band held; 88.3 rule for the next milestones; 88.5 reviewers' labels: area 1. 88.4 the merge gets its own check: UPDATE AS-416 and AS-510.\n- Entry 89.1 default of subtraction_shift; 89.2 subtraction_rhs; 89.3 N2 to M2: area 2. 89.4 integration started before the hold's verifier ended: UPDATE AS-510. 89.5 branches pushed as checkpoints: UPDATE AS-413 (and NEW node-build-check). 89.6 node build check: NEW node-build-check.\n- Entry 90.1 merged: NEW mac-only-gates (also UPDATE AS-416, AS-510). 90.2 column_crossing stays; 90.3 rule (c) amended: area 1 (the blind clause is mentioned in UPDATE AS-494).\n\nENTRY 82 (stage1c_reports/register_r4/checked.json):\n- wrong_in_history 1 to 7: UPDATE AS-416 (searched: the register holds them only as quotations next to corrections); item 3 also UPDATE AS-348, AS-355; item 5 also UPDATE AS-407, AS-504.\n- The two work items after the list: UPDATE AS-355, AS-360 (generator knob, flag in the hash) and AS-407, AS-504 (reductions script, docstring); both checked as not done at 642c9b068.\n- remaining 1 to 3: UPDATE AS-416. remaining 4 (AS-512 \"from feel\") and 5 (the eight steps of Entry 69): unchanged, no new fact. remaining 6 (two campaigns named sw1): UPDATE AS-491. remaining 7 (overview cells of AS-113, AS-235) and 8 (result_t lacks contradictions / limited, still so at 642c9b068): note for the assembler at the top of the draft. remaining 9: process notes, not entered.\n- a14_decisions (44) and owner_open (24): UPDATE AS-413 (pointer; both end with Entry 81).\n- Lesson: UPDATE AS-416. The register's own counts: the opening of the register, the assembler's.\n\nENTRY 85: node facts in UPDATE AS-202, AS-414, AS-415, NEW shared-node; the table of sw1 and the restart in UPDATE AS-509, AS-491; scratch not mounted in UPDATE AS-528; UTC clock in UPDATE AS-512.\nENTRY 86: totals in UPDATE AS-491, AS-227, AS-348; rare values in UPDATE AS-491, AS-355; what the campaign cannot see in UPDATE AS-513, AS-491; no failure in UPDATE AS-492, AS-508.\n\nMEASUREMENT CONVENTIONS: gates on the Mac only, the 257, three processes: NEW mac-only-gates, UPDATE AS-494, AS-227. Cost of cuopt exec: NEW node-command-cost. Scratch 12 GB: UPDATE AS-528. Node build check: NEW node-build-check.\n\nPROCESS ITEMS: keys zipped in finish order, 17 for 37, figure with the wrong engine, range from the wrong table: UPDATE AS-416. Flag set left out: UPDATE AS-416, AS-494, NEW review-rules (8). Attacker's own repair wrong: NEW review-rules (6), UPDATE AS-416. Merge kept two names: UPDATE AS-510, NEW review-rules (5). Wrong engine that drops a mechanism: NEW review-rules (3), UPDATE AS-226. Tests that pass for another reason: NEW review-rules (2). Flag parser without a test: NEW review-rules (4), UPDATE AS-226. One-sided wrong engines: NEW review-rules (1), UPDATE AS-226. Table of wrong engines names its commit: NEW review-rules (7).\n\nLESSONS AND FINDINGS: Entry 83 lesson (off position gated first): area 3. Entry 84 lesson, first half: UPDATE AS-416; second half: UPDATE AS-513. Entry 88 findings (a repair uncovers a hidden defect; judge.py calls a lost optimum \"tol\"): area 1 (AS-495, AS-496). Entry 89 findings 1 to 3: area 2; finding 4: NEW node-command-cost, UPDATE AS-528. Entry 90 finding 1: area 1 and UPDATE AS-494; finding 2 (counters 0 on the 257): NEW mac-only-gates; finding 3: UPDATE AS-510.\n\nREPORT ITEMS used: m1m3_hold.json verify open 4 and 7, merge_findings 1 to 5 and 8, hold_findings 3, 5, 6, not_done 1, 6, 12; m1_m3_workflow.json integrate not_done 1, 2, 5 and open 6, m1_attack verdict / other_defects 2, 3 / for_next_milestone 3, m3_attack verdict; m1c.json attack wrong_results 2, 6, 7, merge_check disagreements 1 and not_checked 7. The fields \"assumptions\" of the milestone reports, integrate notes_need 6 and verify notes_need 4 belong to areas 1 and 2.",
+  "not_entered": [
+   "HISTORY Entry 91 (written at 20:49 CET, after the round was started): the result of the node build check nm1 and the decision of a seed-for-seed cross check on the node. Outside the round; three State lines of the draft point at it.",
+   "The content of the decisions that areas 1 to 3 hold (cap rule, host path, spec of the device state build, M1 and M3 defaults, band hold, rule (c) and its amendment, B13, subtraction_shift, subtraction_rhs, N2): only listed in the update of AS-413.",
+   "The gate figures of M1, M3, the merge, the hold and M1c beyond what a convention needs (areas 1 and 2).",
+   "The register's own counts of round 4 (533 entries, Switch and Set by tallies): they belong to the opening, which the assembler writes.",
+   "Round 4 remaining items 4 and 5 (the unconfirmed 'written from feel' of AS-512; the eight steps of Entry 69): no new fact in Entries 82 to 90.",
+   "Process notes of the agents with no choice of the presolve or of a measurement: macOS diff3 -m fails on two files; the harness refuses a shell command that chains git with other commands; zsh does not word-split variables; commit hooks reformat sources and *.txt / *.sh need a forced add; the agents' notes on HISTORY entries and skill evolution; the first form of the wrong engine m1_explicit_upper_silent had a sign error.",
+   "The lesson of Entry 83 (gate the off position before timing the on position) and the audit's position effect: area 3, with amendment AM-70."
+  ],
+  "unsure": [
+   "Three process slips (report keys zipped in finish order; a count written from memory, 17 for 37; a figure attributed to the wrong engine) have the task text as their only source. HISTORY Entries 82 to 90 do not hold them. The update of AS-416 says so and states what the files show (key order of m1_m3_workflow.json and that each key holds its own report; 37 = 20 flag sets + 17 sets with one family off in the M1 review). I could not identify which figure stood with the wrong engine.",
+   "HISTORY Entry 88, decision 1, still has the uncorrected range 1.008e-6 to 1.907e-6 for M1's points that are off; only REPAIR_DESIGN.md (lines 457-467) holds the corrected sentence. The draft of area 1 must not quote the range as the merge's.",
+   "Entry 91 appeared while I worked. If the round is extended to it, the State lines of NEW node-build-check and NEW mac-only-gates change (the check passed with gcc 14.4.0: 846/0/63 and 841/0/81), and a new decision (node cross check) needs an entry.",
+   "Overlap with other drafts is likely in AS-202 (machine of the run m0b), AS-494 (gates of M1 and M3), AS-226 (wrong engines of M1 and M3), AS-492 / AS-513 (B13), AS-416 / AS-510 (Entry 88 item 4), and NEW mac-only-gates against area 1's entry for the merge of Entry 90. I wrote them from the convention side only.",
+   "AS-491 update: 'about 0.26% of sw1 at the plain defaults' is my arithmetic by analogy with m2c2 (same table of 23), marked 'by the shares of the draw'. No tool counted it, and it assumes the option variant is drawn independently of --probing.",
+   "AS-227 update: the seed blocks of the Mac campaigns are read from seed numbers that occur in the three reports, not from logs; the first seeds of the implementers of M1 and M3 are not stated as such and the list may be incomplete.",
+   "AS-226 update: 207 - 170 = 37 wrong engines added since 7d4c75407 (counted from the table keys), while Entry 88 counts 41 for the two milestones. I state both and did not reconcile them.",
+   "NEW shared-node: what `nproc` gives inside a slot's container on viking-prod-218 is not recorded, so whether node_campaign.sh itself enforces the 28 is not known.",
+   "NEW node-command-cost: the 90,152 files are HISTORY's figure, not recounted; HISTORY does not say what the count is made of.",
+   "UPDATE AS-204: the chain script's fixed order of sides against AM-70 (c) is read from the code (stage1c_engine_runs.sh:254-264); whether area 3 enters AM-70 (c) as an entry of its own is not known to me.",
+   "NEW three-sided-timing takes 'the last timed engine' as tag s1c_m2t (commit f9a33bb48) and 'the engine with S0' as tag s1c_s0; Entry 85 names commits and not tags, and whether those builds are still on the node scratch is not recorded."
+  ]
+ },
+ {
+  "file": "/private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/register_r5/gpu/draft.md",
+  "summary": "The draft for the GPU area is written: 17 new entries and 43 updates, covering HISTORY Entries 83 and 87 and what Entries 82 to 90 add to the owner's GPU directive. Nothing was built or run; no branch was opened; the register is byte-equal to the copy from before. Code was read at 642c9b068 (the checked-out head).\n\n**The run m0b (Entry 83)** gives six new entries:\n- Section 7, three findings on the node ipp2-0041: the batch form costs 1.200 / 1.212 / 1.320 times its base on the 240 / the 31 / the nine as built, and 1.137 / 1.277 on the 240 / the nine with the lost inline restored; no instance from 1e6 nonzeros is as slow as HiGHS, at unequal reductions; the cap probe.\n- Section 6, three conventions: how a ratio of the run is made, the order of sides in a timed comparison (AM-70 (c)), and the 2% gate of the off position with the inlining rule (AM-70 (b)).\n- The cap rule (AM-71) is an update of AS-079, not a new entry, because AS-079 holds the cap and waited for the probe.\n- AS-501 now says the run is reported, in which order it ran and the seven things the auditor corrected.\n\n**The spec of the device state build (Entry 87)** gives eleven new entries: the gate reading, the confirmation rule, the hand-made models, the blind spots of the spec, the size switch, the host arrays, the host part, the work lists on the host, the array type, the host constructor and the kernel variants. All 30 decisions are placed, each in one entry, with AS-413 listing where:\n- owner's points: 9.9 in AS-459, 9.16 in AS-200, 9.24 in AS-385;\n- exceptions: 9.2 in AS-292, 9.6 in the new entry gpu-m2-lists-host;\n- departure: 9.11 in the new entry gpu-m2-confirmation.\n\n**The directive** is quoted in AS-302; the updates are in AS-302, AS-385 and AS-460, and AS-384 gets none.\n\nWhere the code or the files disagree with a report, the draft says so:\n- the innermost function of propagation is at implied.hpp:174 at the head, not line 82;\n- `max_rounds` is at presolve.hpp:243, not line 201;\n- the table of spec section 8.1 has 18 rows, where the workflow report and Entry 87 count 15;\n- the model directories hold 84 + 47 + 15 = 146 files at the head, where the spec counted 133;\n- the plan has seven m0b blanks, not six as the task text says.\n\nNone of the designed switch names is in the code at 642c9b068. HISTORY.md was not written, by the rule of the task.",
+  "new_entries": [
+   {
+    "key": "gpu-m0b-conventions",
+    "title": "What a ratio of the run m0b is taken against: sums of the smallest seconds per instance and side on the node ipp2-0041, the whole call for the engine, core seconds of stored HiGHS builds, the 240 as 233 main and 7 status instances",
+    "section": "6. Measurement conventions and references",
+    "source": "stage1_gpu_design/m0/m0b_batch_time.json (measure: machine, tables, assumptions 1-9, not_done 1-7, unsure 1-8; audit: confirmed 1-14, findings 4 and 8, not_checked 1-10); PLAN.md AM-70; HISTORY Entry 83"
+   },
+   {
+    "key": "gpu-timed-order",
+    "title": "In a timed comparison each side follows each other side equally often, and no engine side alone runs right after a HiGHS run; the ratio of the sums is reported with its range per pass",
+    "section": "6. Measurement conventions and references",
+    "source": "PLAN.md AM-70 (c) and item 6 (4); m0b_batch_time.json (audit finding 4, unsure 2); HISTORY Entry 83, decided under A14, item 3; m2/SPEC.md section 6.5"
+   },
+   {
+    "key": "gpu-off-position-gate",
+    "title": "The off position of a batch switch is gated at the time of the base engine within 2% in every size class of the 240 before the batch position is timed, and a hot function that gets a second caller keeps its inlining",
+    "section": "6. Measurement conventions and references",
+    "source": "PLAN.md AM-70 (b) and item 1; m0b_batch_time.json (measure unsure 2; audit finding 2); HISTORY Entry 83 item 3 and Lesson; m2/SPEC.md decision 9.12, section 6.5 series 1, tasks T3 and T5; m2/DECISIONS.md row 9.12"
+   },
+   {
+    "key": "gpu-m0b-cost",
+    "title": "Finding: the batch form of all seven families costs the host about 1.14 times its base on the 240 and 1.28 on the nine once a lost inline is restored (1.20 and 1.32 as built), and no size class is a ceiling (the node ipp2-0041)",
+    "section": "7. Findings that later choices rest on",
+    "source": "m0b_batch_time.json (measure figures 1-19 and 35, answers 1, 2, 7, unsure 2 and 8; audit findings 2, 3, 5, 9, reruns); PLAN.md AM-70 items 1, 2 and (a); HISTORY Entry 83"
+   },
+   {
+    "key": "gpu-m0b-highs",
+    "title": "Finding: timed beside HiGHS with all its cheap rules for the first time, no instance from 1e6 nonzeros is as slow as HiGHS in today's order or in batch form; the thinnest place is neos-4332810-sesia at 0.71; the times are not at equal reductions (the node ipp2-0041)",
+    "section": "7. Findings that later choices rest on",
+    "source": "m0b_batch_time.json (measure figures 11, 20-26, 30, answers 3 and 5, unsure 5 and 6, assumptions 1-3; audit findings 6 and 10, reruns 4); PLAN.md AM-70 items 3, 4, 7 and (d); HISTORY Entry 83"
+   },
+   {
+    "key": "gpu-m0b-cap",
+    "title": "Finding: the cap of explicit propagation steps changes two instances in all sets; 64 is the smallest tested value that removes the limited call of dlr2 in both orders, at 2.4 and 2.9 times the seconds of neos-1122047; from a cap of 256 the work budget and the round limit end the chain, not the cap (the node ipp2-0041)",
+    "section": "7. Findings that later choices rest on",
+    "source": "m0b_batch_time.json (measure cap_probe, figures 31-34, answer 6, unsure 3 and 4, assumption 9; audit findings 1, 7, 11, reruns 3); PLAN.md AM-70 item 5 and AM-71 reason; HISTORY Entry 83"
+   },
+   {
+    "key": "gpu-m2-gate-reading",
+    "title": "The gate of the device state build [GPU M2] is read in its strictest form: the time clauses on whole-call and on state seconds, against the base engine and against the host position of the same build, on four balanced passes; the array clause and the hash clause on both memory paths, the hash clause in both builds; a build hash ties the built state to the base engine",
+    "section": "6. Measurement conventions and references",
+    "source": "m2/SPEC.md section 6 and decisions 9.10, 9.13, 9.25, 9.29; m2/DECISIONS.md rows 9.10, 9.13, 9.25, 9.29; spec_workflow.json (final gate, findings_taken 2, 13, 14, findings_rejected 2 and 5); critiques (fidelity 1 and 10, identity 6 and 7, performance 5, 8, 11); HISTORY Entry 87"
+   },
+   {
+    "key": "gpu-m2-confirmation",
+    "title": "A cell of the per-instance time clause of the device state build that fails on three passes is decided by a confirmation fixed before the series: eight more runs of both sides, evaluated once, every cleared cell listed; this departs from the letter of the gate",
+    "section": "6. Measurement conventions and references",
+    "source": "m2/SPEC.md section 6.5 (noise) and decision 9.11; m2/DECISIONS.md second paragraph and row 9.11; critique_performance.md finding 5; spec_workflow.json (final findings_rejected 2, unsure 9); HISTORY Entry 87, decided under A14, item 2"
+   },
+   {
+    "key": "gpu-m2-handmade",
+    "title": "The hand-made models of the gate of the device state build are the text models of the numerical repair and the models of the device unit tests, as dumps; the unit models of the engine tests enter the hash clause when the harness of milestone M1 of the GPU plan exists",
+    "section": "6. Measurement conventions and references",
+    "source": "m2/SPEC.md section 6.1, task T14, decision 9.3; m2/DECISIONS.md row 9.3; spec_workflow.json (final unsure 11); HISTORY Entry 87"
+   },
+   {
+    "key": "gpu-m2-spec-blind",
+    "title": "The spec of the device state build was written without a build or a run: its declarations are proposals that no compiler has seen, three statements about CUB are from memory, and it names sixteen risks and eleven things that the milestone measures for the first time",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m2/SPEC.md (How to read this file, sections 1 and 10, appendix); spec_workflow.json (final unsure 1-15, findings_taken, findings_rejected; critique verdicts and not_checked); the three critiques; HISTORY Entry 87"
+   },
+   {
+    "key": "gpu-m2-size-switch",
+    "title": "While every rule runs on the host, the device builds the state from 1.3e6 input nonzeros up: the size switch `state_build` with `state_build_min_nnz` (provisional), whose default is set once from the measured warm crossover with a margin",
+    "section": "9. Architecture and device",
+    "source": "m2/SPEC.md sections 3.5 and 6.4, task T5, 'Decided by the plan' item 1, decisions 9.1 and 9.28; m2/DECISIONS.md rows 9.1 and 9.28; critique_performance.md findings 8 and 15; critique_fidelity.md finding 16; stage1_gpu_design/final.json line 7; HISTORY Entry 87 item 6"
+   },
+   {
+    "key": "gpu-m2-host-arrays",
+    "title": "On the pinned path the host arrays that take the device's results have four forms (`host_arrays` = `zero_filled`, `prefault`, `untouched`, `locked`); today's zero-filled form stays the default until the benchmark of the variants has measured all four on whole-call seconds; page creation by several host threads is not built",
+    "section": "9. Architecture and device",
+    "source": "m2/SPEC.md sections 3.5, 4.7, 4.10, task T7, decision 9.14; m2/DECISIONS.md row 9.14; critique_performance.md findings 2, 3, 4; critique_fidelity.md findings 6 and 11; spec_workflow.json (final findings_taken 7, findings_rejected 7); HISTORY Entry 87"
+   },
+   {
+    "key": "gpu-m2-host-part",
+    "title": "Behind the variant `host_part` the device also writes the constants, the derived sizes and the copies of the input in a device state build, so that the host position of that work rests on a measurement",
+    "section": "9. Architecture and device",
+    "source": "m2/SPEC.md sections 4.8 and 8.2, task T11, decision 9.7; m2/DECISIONS.md row 9.7; critique_fidelity.md finding 4; spec_workflow.json (final findings_taken 5, unsure 15); HISTORY Entry 87 item 3"
+   },
+   {
+    "key": "gpu-m2-lists-host",
+    "title": "The work lists and their masks stay host work in the device state build [GPU M2], for a reason of planning and not a measured one: an exception to the owner's rule, listed for the owner",
+    "section": "9. Architecture and device",
+    "source": "m2/SPEC.md section 8.2 and decision 9.6; m2/DECISIONS.md first paragraph and row 9.6; critique_fidelity.md finding 4; spec_workflow.json (final findings_rejected 4); HISTORY Entry 87 item 3"
+   },
+   {
+    "key": "gpu-m2-array-type",
+    "title": "The state arrays become the engine's own array type on a memory resource; `resize` keeps its value initialisation, and only an explicit `resize_for_overwrite` leaves elements unwritten",
+    "section": "9. Architecture and device",
+    "source": "m2/SPEC.md sections 3.1 and 3.2, tasks T2 and T3, decision 9.18, section 10 risks 5 and 6; m2/DECISIONS.md row 9.18; critique_performance.md finding 11; critique_identity.md finding 3; HISTORY Entry 87"
+   },
+   {
+    "key": "gpu-m2-ctor",
+    "title": "The host constructor of the state sizes the arrays that its loops overwrite in full without a fill (task T15 of the device state build, not named by the plan)",
+    "section": "9. Architecture and device",
+    "source": "m2/SPEC.md task T15, section 6.5 series 1, decision 9.23; m2/DECISIONS.md row 9.23; HISTORY Entry 87"
+   },
+   {
+    "key": "gpu-m2-variants",
+    "title": "The kernel and memory variants of the device state build and their defaults before the benchmark: transpose by a stable radix sort, lock adds always, singleton counts by a map over columns, light rows in lane groups, counts by an atomic when not zero, one device allocation per array, no prefetch on the managed path",
+    "section": "9. Architecture and device",
+    "source": "m2/SPEC.md sections 4.9 and 4.10, tasks T7, T9, T10, T13, decisions 9.27 and 9.30; m2/DECISIONS.md rows 9.27 and 9.30; critique_performance.md findings 4 and 6; HISTORY Entry 87"
+   }
+  ],
+  "updates": [
+   {
+    "id": "AS-079",
+    "change": "The cap rule (AM-71; Entry 83 item 1, decided under A14, reversal: position 16 = today's engine): Assumption (probe result + rule + its gate with four audit additions), Set by (verbatim quote), Where (lines at 642c9b068), Switch replaced (designed `propagation_step_cap` = 16|64, not in code; constant still max_explicit_steps = 16 at rules_propagation.cpp:48, one-byte counter), Alternatives, Test at the end, State replaced, overview row."
+   },
+   {
+    "id": "AS-199",
+    "change": "Assumption: pointer to the order-of-sides rule and to the M2 gate's reading of 'smallest of three'; neos-1122047 is the one instance below 1e6 above the rule, in batch form only (ipp2-0041). Where: sources."
+   },
+   {
+    "id": "AS-200",
+    "change": "Spec decision 9.16 (the owner's point on the warm call, provisional): Assumption (what 'warm' means for the M2 measurements; HiGHS core seconds 2-6% below presolve seconds), Set by (decided under A14, stays on the owner's list, reversal `--warm 0`), Where, Switch (designed `--warm`, `--warm-check`, `GPRS_WARM`), State replaced, overview row."
+   },
+   {
+    "id": "AS-201",
+    "change": "Assumption: HiGHS with all cheap rules timed for the first time on ipp2-0041 (311.802 / 144.303 / 714.930 s against 168.772 / 32.296 / 638.717 s); sesia anomaly (50.7 s against 150.3 s and stock 65.3 s); stock HiGHS seconds. Where: sources."
+   },
+   {
+    "id": "AS-202",
+    "change": "Assumption only (facts of the run m0b: load, spread, position effect, reservation ended; the sentence 'slot a carries the timing run, running' no longer holds). State and overview row left to the draft that enters the node change of Entry 85."
+   },
+   {
+    "id": "AS-208",
+    "change": "Assumption (overhead columns designed by the spec: upload, device alloc/free, device, download, landing, host part, failed attempt, release, context, warm-up; 45-48% of the measured engine is overhead on ipp2-0041), Set by, Where (PARTS at overheads.py:40; seconds_state at presolve.hpp:586), Switch (designed report keys), State replaced, overview row."
+   },
+   {
+    "id": "AS-288",
+    "change": "Assumption: 'a failed allocation is a hard error' is not kept for the device state build (fallback to host, time only; D7 open). Where (phase_hashes at presolve.hpp:327), Switch (designed `result_t::build_hash`), State."
+   },
+   {
+    "id": "AS-290",
+    "change": "Spec decision 9.21 and two points decided by the plan: Assumption (M2 folds in the host's lane order, long rows in one block in today's order, term function and composition exist twice until M3, macro GPRS_HD carried by M2, 64-bit slot sum), Set by (decided under A14; reversal: drop the commit when M1's macro is merged), Where, Switch, State, overview row."
+   },
+   {
+    "id": "AS-292",
+    "change": "Spec decision 9.2 (exception to the review rule on uint16 counts, listed for the owner): Assumption, Set by (verbatim quote of Entry 87 item 4; note that 'the owner's review rule' is the spec's wording, the owner's word is 'Consider the review comments there too.'), Where (state.hpp:86-92; DESIGN.md lines 530-538), State replaced, overview row."
+   },
+   {
+    "id": "AS-302",
+    "change": "The standing directive: State (the device state build started, spec decided, part A on branches, nothing on the project branch; the exception 9.6 and the measured host part; time half also met by the batch form on ipp2-0041; no Stage 2 work started), Switch (designed `state_build` is neither the executor nor `device_min_nnz`; none in code), Where, overview row."
+   },
+   {
+    "id": "AS-304",
+    "change": "The milestone entry: Assumption (what M2 is per the spec; 46 findings, 2 blocking = one defect repaired; hook; 16 tasks; 18 rows of work not done where reports count 15; 1.8x expectation is arithmetic; stored figures are no gate base; staging transfers dropped), Set by (start decided under A14 in Entry 83 item 4; the 30 decisions under A14; 9.17, 9.20, 9.30 entered here with reversals), Where, Switch, Test at the end (campaign with device forced and option draw owed), State (started; decided, spec; part A on branches gpu-m2/*; T7, T8, T13, T15 left; gate T16 waits for the base commit), overview row."
+   },
+   {
+    "id": "AS-307",
+    "change": "Assumption: the M2 threshold is set with a 10% margin (decision 9.28), a departure by one step toward the host; the rule as it stands decides variant defaults. Set by, Where, State."
+   },
+   {
+    "id": "AS-308",
+    "change": "Spec decisions 9.15, 9.19, 9.26: Assumption (memory resource with host backend; huge pages by madvise, off by default; managed slab through a reserve; own memory over the CUDA runtime now, RMM inside cuOpt at M12; HMM not known), Set by with reversals, Where, Switch replaced (designed `state_options_t::memory_path`, `huge_pages`; not in code), State, overview row."
+   },
+   {
+    "id": "AS-383",
+    "change": "Assumption: reductions of the batch form of all seven families on ipp2-0041 (240: equals the Mac run on 240 of 240, 16 hashes; the 31 and the nine: 3 and 3 hashes, no status, no size; assertion build clean; what nobody ran). Where, State, overview row."
+   },
+   {
+    "id": "AS-385",
+    "change": "Spec decision 9.24 (the owner's point: the order against A9 and A12): Assumption, Set by (verbatim quote of Entry 87 item 1; stays on the owner's list), Where, State replaced (the device state build is the first milestone after M0 that has started), overview row."
+   },
+   {
+    "id": "AS-386",
+    "change": "Assumption: three families without rule work pay 0.43 s (the 240) and 3.7 s (the nine) for sorted lists on ipp2-0041; today's lists stay host work in M2. Where."
+   },
+   {
+    "id": "AS-398",
+    "change": "Assumption: M2 builds a device context that a caller can later hand in, creation seconds apart; ownership inside cuOpt and pools still not designed. Where, State."
+   },
+   {
+    "id": "AS-405",
+    "change": "Assumption: the per-instance bound of criterion 6 has no noise term; one engine side against itself fails it in 10 of 20 evaluations on stored m0b records; the confirmation rule is for the M2 gate only, the criterion is unchanged. Where."
+   },
+   {
+    "id": "AS-407",
+    "change": "Assumption (AM-70 (d): time half holds with margin for the batch form; sesia against HiGHS with all cheap rules named in the reports of M4, M5, M11; reductions half still in no script, Entry 82), Where (stage1_time_gate.py:39-40, :101, :111; docstring line 20 still names a file that does not exist), State."
+   },
+   {
+    "id": "AS-409",
+    "change": "Assumption (m0b figures per class as built and with the inline; a 1.10 ceiling would be missed; AM-41 stands; the run's half of [M3-T] is in; the redesign reading is not triggered), Set by (verbatim quote of Entry 83 item 2; reversal: the owner's answer to D10), Where, State replaced, overview row."
+   },
+   {
+    "id": "AS-412",
+    "change": "Assumption (off position 1.066 / 1.075 / 1.048; cause found: lost inline; 1.002 with it; two builds apart by 1.059 on the nine; from now the off position has a gate), Set by, Where, May change."
+   },
+   {
+    "id": "AS-413",
+    "change": "Assumption: the four decisions of Entry 83 and the thirty of Entry 87 with the entry that holds each; the three owner's points, two exceptions and one departure named; none of the 34 has a reversing setting in the code at 642c9b068. Where. (The total count over Entries 82-90 is left to the decisions draft.)"
+   },
+   {
+    "id": "AS-415",
+    "change": "Spec decision 9.22 and an audit finding: Assumption (the run and audit ran under the lock; the shared lock log lost three pairs of lines and holds 842 NUL bytes; the M2 gate uses the helper as it is, untimed campaigns take the lock in chunks, a run with a foreign GPU process is void), Set by, Where (with_node_lock.sh:32-33, :37)."
+   },
+   {
+    "id": "AS-420",
+    "change": "Assumption: strength verdicts of the batch form of all families on the 240, the 31 and the nine (ipp2-0041); pointer to the cap finding. Where."
+   },
+   {
+    "id": "AS-445",
+    "change": "Assumption: gate with CCCL 2.8.2 plus one build with 3.6.0 (9.20, entered in AS-304); macro carried by M2 (9.21, entered in AS-290); compile-command check is the only guard against a missing --fmad=false. Where (device/CMakeLists.txt:67, :72, :79)."
+   },
+   {
+    "id": "AS-448",
+    "change": "Assumption: the M2 gate is the first test of the identity rule inside a presolve call; nothing promised on input that is not well-formed. Where, Switch (designed `state_build` as forerunner of the executor), State."
+   },
+   {
+    "id": "AS-455",
+    "change": "Assumption: the M2 size switch is not `device_min_nnz`; only the crossover from upload plus device seconds is an input of this value. Where, Switch."
+   },
+   {
+    "id": "AS-459",
+    "change": "Spec decisions 9.8 and 9.9 (the owner's point D7, provisional): Assumption (size plan of M2's arrays, byte budget, fallback to host with reason in the report, switch to error, time only), Set by (verbatim quote of Entry 87 item 5; the sentence that HISTORY records no A14 decision no longer holds for M2), Where (presolve.hpp:499), Switch replaced (designed `on_device_failure` = host|error, `byte_budget`), State replaced, overview row."
+   },
+   {
+    "id": "AS-460",
+    "change": "Assumption: the spec's check against the owner's rule (what the host still does in a device state build and the kind of each reason; the work lists are the one item without a measured reason). Set by, Where, State, overview row."
+   },
+   {
+    "id": "AS-461",
+    "change": "Assumption: the M2 device context has the call site with an empty function; no self-test runs at the M2 gate. Where, State."
+   },
+   {
+    "id": "AS-465",
+    "change": "Spec decision 9.5: Assumption (`row_left` and `row_err` reserved as empty members, three names reserved in the device layout, no fill; the fill is carried to M3 by name), Set by (verbatim quote of Entry 87 item 8), Where, State, overview row."
+   },
+   {
+    "id": "AS-482",
+    "change": "Assumption (the run m0b reported; M2 started; two of three conditions of M4 and M5 met, [M3-T] waits for M3), Where, State (the sentence that no milestone after M0 has started no longer holds), overview row for the GPU half only."
+   },
+   {
+    "id": "AS-500",
+    "change": "Spec decision 9.4: Assumption (the base engine is one commit B; the gate runs on B with B's hashes taken in the same campaign; sets whose store only M1 writes are owed; the held band default, M1c and M1b are in neither the plan nor the spec), Set by, Where, Switch (five positions exist at presolve.hpp:445-465, `implied_band` held), State replaced, overview row."
+   },
+   {
+    "id": "AS-501",
+    "change": "The run is reported: Assumption (node, times, order of stages, what it gave, what the audit confirmed and its seven corrections, what was not checked or not run), Set by (the four decisions of Entry 83; unasked work is code of the two agents), Where, Switch, State replaced, overview row."
+   },
+   {
+    "id": "AS-502",
+    "change": "Assumption (class sums 0.105-0.195 and 0.097-0.163 for the batch form on ipp2-0041; no instance as slow), Where, State replaced, overview row."
+   },
+   {
+    "id": "AS-503",
+    "change": "Assumption (HiGHS with all cheap rules timed beside the engine; stock HiGHS runs; sesia's binding reference; pointer to AS-200 for 9.16), Where, State replaced, overview row."
+   },
+   {
+    "id": "AS-504",
+    "change": "Assumption: the batch form has the measured engine's sizes from 1e6 and leaves more on 12/30, 7/10, 4/9; the gate is still in no script. Where."
+   },
+   {
+    "id": "AS-505",
+    "change": "Assumption: the count carries over to the batch form by equal sizes (a deduction; no script counted it). Where."
+   },
+   {
+    "id": "AS-515",
+    "change": "Assumption: the counts recomputed from fresh node runs are the same; sums of nonzeros; HiGHS sizes reproduced on 240/31/9. Where."
+   },
+   {
+    "id": "AS-516",
+    "change": "Assumption: pointer to the measurement on another machine; two of its named limits are lifted there. Where."
+   },
+   {
+    "id": "AS-527",
+    "change": "Assumption (two items of 'Not measured' are measured by the run m0b; what stays; M2 is to take the device state build off the list), Where, State replaced, overview row."
+   },
+   {
+    "id": "AS-528",
+    "change": "Assumption: the run left 1.1 GB of source trees, scratch at 94%; the M2 gate writes small files only. Where."
+   },
+   {
+    "id": "AS-531",
+    "change": "Spec decision 9.5: Assumption (M2 does not decide Q4 and does not depend on it; compile-time guard at the rebase), Set by, Where, State replaced, overview row."
+   }
+  ],
+  "raw_items_mapped": "HISTORY Entry 83, decided under A14: 1 cap rule -> AS-079 (finding in gpu-m0b-cap); 2 no ceiling -> AS-409; 3 two rules of making -> gpu-off-position-gate and gpu-timed-order; 4 start of M2 -> AS-304 (also AS-302, AS-482). Lesson of Entry 83 -> gpu-off-position-gate.\n\nPLAN AM-70: items 1, 2 -> gpu-m0b-cost (AS-409, AS-412); item 3 -> gpu-m0b-highs (AS-407, AS-502, AS-199); item 4 -> AS-383, AS-420, AS-504, AS-505, AS-515; item 5 -> gpu-m0b-cap, AS-079; item 6 -> AS-501, gpu-m0b-conventions; item 7 -> gpu-m0b-highs, AS-201, AS-503; (a) -> AS-409; (b) -> gpu-off-position-gate; (c) -> gpu-timed-order; (d) -> AS-407, gpu-m0b-highs; (e) -> AS-482. AM-71 -> AS-079.\n\nm0b report, measure.assumptions 1-9: 1-5, 7, 8 -> gpu-m0b-conventions; 6 -> AS-412; 9 -> gpu-m0b-cap and AS-079 Switch.\nmeasure.unsure 1-8: 1 -> conventions, AS-202; 2 -> gpu-off-position-gate, AS-412; 3, 4 -> gpu-m0b-cap, conventions; 5 -> gpu-m0b-highs, AS-201; 6 -> gpu-m0b-highs; 7 -> not entered; 8 -> AS-386, gpu-m0b-cost.\nmeasure.not_done 1-7: 1, 4 -> AS-383, AS-501; 2, 3, 5 -> conventions, gpu-m0b-highs State; 6 -> not entered; 7 -> AS-528.\naudit.findings 1-11: 1, 7, 11 -> gpu-m0b-cap, AS-079; 2 -> gpu-off-position-gate, gpu-m0b-cost, AS-412; 3 -> gpu-m0b-cost; 4 -> gpu-timed-order; 5 -> gpu-m0b-cost, AS-386, AS-208; 6, 10 -> gpu-m0b-highs, AS-502, AS-503; 8 -> conventions, AS-501, AS-415; 9 -> gpu-m0b-cost, AS-409, AS-527.\naudit.confirmed 1-14 and not_checked 1-10 -> conventions (Test at the end), AS-501, AS-383, AS-420, AS-515. audit.unsure 1-8: 1 -> conventions; 2 -> gpu-timed-order; 3 -> gpu-m0b-cost (one pass per instance on the nine); 4 -> not entered; 5 -> conventions; 6 -> gpu-m0b-highs; 7 -> AS-415; 8 -> not entered.\n\nHISTORY Entry 87, numbered items: 1 -> AS-385; 2 -> gpu-m2-confirmation; 3 -> gpu-m2-host-part and gpu-m2-lists-host; 4 -> AS-292; 5 -> AS-459; 6 -> gpu-m2-size-switch; 7 -> AS-308 (9.19) and AS-304 (9.20); 8 -> AS-465, AS-531. 'Started' -> AS-304 State. Gate cannot run before the base commit -> AS-500.\n\nDECISIONS.md, the 30 rows: 9.1, 9.28 -> gpu-m2-size-switch (9.28 also AS-307); 9.2 -> AS-292; 9.3 -> gpu-m2-handmade; 9.4 -> AS-500; 9.5 -> AS-531, AS-465; 9.6 -> gpu-m2-lists-host (AS-460); 9.7 -> gpu-m2-host-part; 9.8, 9.9 -> AS-459 (AS-288); 9.10, 9.13, 9.25, 9.29 -> gpu-m2-gate-reading; 9.11 -> gpu-m2-confirmation (AS-405); 9.12 -> gpu-off-position-gate; 9.14 -> gpu-m2-host-arrays; 9.15, 9.19, 9.26 -> AS-308; 9.16 -> AS-200 (AS-503); 9.17, 9.20, 9.30 -> AS-304 (9.20 pointer in AS-445; 9.30 also gpu-m2-variants); 9.18 -> gpu-m2-array-type; 9.21 -> AS-290 (AS-445); 9.22 -> AS-415 (AS-528); 9.23 -> gpu-m2-ctor; 9.24 -> AS-385 (AS-482); 9.27 -> gpu-m2-variants. AS-413 carries the whole list.\n\nSpec, 'Decided by the plan, recorded here' (5): own threshold -> gpu-m2-size-switch, AS-455; exact int32 counts -> AS-292; long rows in today's order -> AS-290; self-test call site -> AS-461; row account reserved -> AS-465.\nSpec section 10, risks 1-16 and the 11 not-known items, the from-memory CUB statements, the unchecked list -> gpu-m2-spec-blind (risk 1 also AS-500; 3 also gpu-m2-confirmation; 5, 6 also gpu-m2-array-type; 8-10 also AS-308; 11 also AS-415; 12, 13 also AS-290).\nSpec section 8.1 (work M2 does not do) -> AS-304 (count), AS-465 (fill of the account), AS-398 (pools, context ownership), AS-304 Test at the end (campaign with device forced owed). Section 8.2 -> AS-460, gpu-m2-lists-host, gpu-m2-host-part. Section 3.7 -> AS-208. Section 3.4 -> AS-398, AS-461, AS-200.\nspec_workflow.json final.unsure 1-15: 1, 2 -> AS-500; 3-7, 12, 13 -> gpu-m2-spec-blind; 8 -> not entered; 9 -> gpu-m2-confirmation, gpu-m2-gate-reading; 10 -> not entered; 11 -> gpu-m2-handmade; 14 -> not entered; 15 -> gpu-m2-host-part. findings_rejected 1-7: 1 -> AS-304 (the repair of the blocking defect); 2 -> gpu-m2-confirmation; 3 -> gpu-m2-size-switch; 4 -> gpu-m2-lists-host; 5 -> gpu-m2-gate-reading; 6 -> AS-304, gpu-m2-variants; 7 -> gpu-m2-host-arrays.\nCritiques (46 findings): the counts and the blocking defect -> AS-304, gpu-m2-spec-blind; fidelity 1, 2 -> AS-500, gate-reading; 3 -> AS-413 form; 4 -> host-part, lists-host; 5 -> AS-465, AS-531; 6, 11 -> host-arrays; 7 -> AS-308; 8, 10, 15 -> gate-reading; 12 -> AS-304; 13 -> AS-290; 16 -> size-switch. Identity 2 -> AS-290; 3 -> array-type; 6, 7 -> gate-reading; 11 -> AS-448; 14 -> AS-445. Performance 2-4 -> host-arrays, variants, AS-208; 5 -> confirmation; 6 -> variants; 7 -> AS-200; 8, 15 -> size-switch; 9 -> AS-208; 11 -> off-position-gate, array-type; 12 -> AS-459; 14 -> AS-415. The scope files' open points (18 + 11 + 13) all reappear as decisions 9.x or as plan-decided points and are held by the items above.",
+  "not_entered": [
+   "Every result of part A of the device state build (branches gpu-m2/*, including the merge commit that HISTORY Entry 89 names): excluded by the task.",
+   "Step M1c of the numerical repair, the switches of M1 and M3 as such, and Entries 84, 86, 88, 89 and 90: other drafts. Only one sentence each in AS-482 and AS-500 says where the repair stands, because the base engine depends on it.",
+   "Entry 85 (both slots on viking-prod-218, 28 processes per slot, no campaign beside a timed run, the three-sided timed run): the decisions draft. AS-202 State and overview row, and the Entry 85 rules in AS-415, are left to it.",
+   "The free scratch space of Entry 89 (12 GB of 200 GB): not from Entries 83 or 87; AS-528 gets only the facts of the run m0b and of the spec.",
+   "Entry 82's corrections of earlier history statements: the decisions draft. Only the missing script for the reductions half is carried into AS-407 and AS-504.",
+   "Test-level details of the spec (tolerance cases 50, 1e20, 1e300; four unit models that are not well-formed; zero-length arrays; input views for a unified path; the split for parallel work; the 18-item attack plan): no choice that can be tested on its own.",
+   "Report housekeeping: measure.unsure 7 (first passes of the second series after untimed runs, ratios agree), measure.not_done 6, audit.unsure 4 and 8, final.unsure 8, 10 and 14.",
+   "A separate new entry for the cap switch, which AM-71 asks for 'when it is built': the switch is not built, and the rule is in AS-079.",
+   "An update of AS-384: no entry of the range adds a fact on where Stage 1 ends or on Stage 2.",
+   "HISTORY.md was not written (rule of the task)."
+  ],
+  "unsure": [
+   "The cap rule is drafted as an update of AS-079. If the assembler wants the rule as an entry of its own, the Assumption and Set by sentences of that update can be lifted into one.",
+   "Three decisions are entered as updates where the spec's task list plans new entries at build time: the warm call (9.16, in AS-200), the exact int32 counts (9.2, in AS-292) and the fold written twice (9.21, in AS-290). I judged that the existing entries hold those choices.",
+   "AS-500: the plan and the spec define the base engine with the repair's switches 'at their new defaults', while the head holds `implied_band` at today's position and M1c and M1b are named by neither. I recorded the tension and decided nothing; the repair draft may word the same fact differently.",
+   "The audit's figures with the forced inline (1.137, 1.277, the class values, 81 of 139) are copied from the report and AM-70. I did not recompute them from audit/rerun5.runs.csv and rerun6.runs.csv. The measurer's sums and ratios were checked against summary_tables.txt, time_tables.txt, reductions_tables.txt and cap_tables.txt; only B over T (1.176) is not in those tables and is the audit's quotient.",
+   "'251 distinct instances' behind 'two instances of 280' is my count (240 + 40 - 29). The reports say 280.",
+   "`candidate_of_finite_rest` has two call sites and no inlining attribute at 642c9b068 (implied.hpp:233, rules_propagation.cpp:118). Whether GCC inlines it there is not known; no node build of that commit has been timed. The draft states this as not looked at.",
+   "gpu-m2-handmade gives 146 text models at the head (84 + 47 + 15), where the register's opening speaks of 83 catalogue models and 46 critics' models. I counted files in the three directories and did not reconcile the two ways of counting.",
+   "The Set by of gpu-m2-spec-blind is 'design; the start of the implementation on it is taken as recommended'. Entry 87 lists the start under 'Started', not under 'Decided under A14'; the decision to start the milestone itself is Entry 83 item 4 (in AS-304).",
+   "Machine of the M2 gate: the spec says 'the node of slot a at the time of the gate' and was written knowing only that ipp2-0041 had ended. I did not write viking-prod-218 into the spec entries as the gate machine, because no source says the gate will run there.",
+   "The lead phrases and the form of the update bullets are my choice; the assembler may need to align them with the other three drafts."
+  ]
+ },
+ {
+  "file": "/private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/register_r5/m1m3/draft.md",
+  "summary": "Draft for HISTORY Entries 88 and 90 (milestones M1 and M3 of the numerical repair, their merge, the held default of the band, the check of both): 27 new entries and 53 updates, written against the code of 642c9b0680eb6e9851f1d2091a48e3e1eabde000 (rev-parse HEAD gave that commit). The file has a head with the conventions for the assembler (engine names, machine, lead phrases, form), Part 1 (new entries, each with Section, Source, the eight fields and an overview row; an index by section: 2: 3, 3: 4, 4: 2, 6: 6, 7: 2, 8: 10), Part 2 (updates with the exact sentences or replacement lines), Appendix A (13 places where reports, notes and code or stored tables disagree; the code and the tables hold) and Appendix B (the map of the 53 raw assumptions, counted by script: 13 + 7 + 9 + 8 = 37 of the four milestone reports, 4 of the merge's notes_need item 6, 9 of the hold, 3 entries that the verifier's notes_need item 4 asks for). Checked by script: every new entry has all eight fields, a Section, a Source and an overview row whose first cell is its title; all 107 cited paths under gpu_presolve exist in the worktree; every entry key that is cited is defined. Counts from the code, not from the reports: 851 tests and 67 pending (M2 38, M3 5, M4 12, M5 5, M6 6, M1b 1); 207 wrong engines in check/make_mutants.py (24 m1_*, 13 ib_*, fs_band); 20 pinned-only values (43 names with the table of 23). The four switches were checked in include/gprs/presolve.hpp (defaults row, row_judges, rest_only, and tolerance_share held), tools/option_flags.hpp (flags), tools/gprs_ident.cpp (--set numbers), tools/switch_values.hpp (pinned values) and at every reader in src/; the counters are in no hash (src/hash.cpp reads neither). Every figure is from the Mac; nothing was built or run; no project file was changed (the register equals its copy from before). One thing differs from the task text: HISTORY has grown an Entry 91 since the task was written, which records a build of the hold tip with GCC and CMake on the node viking-prod-218 with its unit tests; the draft states the state of Entry 90 (nothing on a node) and names Entry 91 as not covered.",
+  "new_entries": [
+   {
+    "key": "m1-defaults-moved",
+    "title": "The three switches of milestone M1 of the repair have the new position as their default although gate G3 misses one clause and two catalogue results turn WRONG; what is accepted is a list",
+    "section": "2. Defaults of the rules",
+    "source": "HISTORY Entry 88 (decision 1) and Entry 90 (correction of the range); REPAIR_DESIGN.md decision (a); m1_m3_workflow.json m1_impl gates/not_closed/unsure, m1_attack verdict/wrong_results 8, 9, 11/for_owner 1, integrate gates/open 5; m1m3_hold.json hold gates, verify merge_findings 8/open 2"
+   },
+   {
+    "key": "band-default-held",
+    "title": "The default of `implied_band` is held at `tolerance_share`, today's position, until milestone M2 of the repair is merged and the gates G3 and G4 of the band are run again",
+    "section": "2. Defaults of the rules",
+    "source": "HISTORY Entry 88 (decision 2, Started) and Entry 90; REPAIR_DESIGN.md decision (b) and the decisions at the check; m1_m3_workflow.json m3_impl not_closed 2-4/unsure 1/notes_need 4, m3_attack verdict/wrong_results 1-3/for_owner 1/assumptions 8, integrate gates/interactions 2, 4/open 1-4; m1m3_hold.json hold summary/changed/pin_equals_merged/assumptions 1, 2, 4, 8, verify verdict/hold_findings 1, 2, 9/pin_equals_merged/notes_need 4"
+   },
+   {
+    "key": "default-rule",
+    "title": "A default of the repair moves when its milestone adds, against the base, no result that is wrong by the exact judgement in the campaign's flag sets, `--skew --columns` among them; verdicts and results at the edge of the tolerance are listed and accepted one by one, and moves of kind are printed and listed",
+    "section": "2. Defaults of the rules",
+    "source": "HISTORY Entry 88 (decision 3, Findings, Lessons) and Entry 90 (decision 3, Findings); REPAIR_DESIGN.md decisions (c) and (e); m1m3_hold.json verify open 1/notes_need 1 and 4"
+   },
+   {
+    "key": "propagation-verdict",
+    "title": "Bound propagation and the bounds that become explicit give the verdict \"infeasible\" themselves where the tolerance of the column and that of the row both call a crossing infeasible: a departure of milestone M1 from the design text",
+    "section": "3. Tolerances, limits and numerical guards",
+    "source": "m1_m3_workflow.json m1_impl summary/code departure 1/assumptions 4/unsure 1/wrong_engines, m1_attack wrong_results 4; m1m3_hold.json verify open 3; HISTORY Entry 88 (What came back); REPAIR_DESIGN.md milestone M1 and \"M2, from the check\""
+   },
+   {
+    "key": "rest-floor",
+    "title": "The rest of an activity is summed by itself only when the error bound of the activity is above `tol.zero * tol.feasibility` (1e-15): a floor that the design does not have",
+    "section": "3. Tolerances, limits and numerical guards",
+    "source": "m1_m3_workflow.json m1_impl code departure 5/assumptions 7/not_done 3/unsure 4, m1_attack wrong_results 3/open 8; REPAIR_DESIGN.md F12"
+   },
+   {
+    "key": "no-value-integer",
+    "title": "A singleton row whose two rounded bounds leave an integer column no value gives the column the integer that leaves the row less violated, and the row is then judged in its own units",
+    "section": "3. Tolerances, limits and numerical guards",
+    "source": "m1_m3_workflow.json m1_impl code departure 3/assumptions 5/wrong_engines, m1_attack boundary_models family N; m1m3_hold.json verify open 3"
+   },
+   {
+    "key": "step-floor",
+    "title": "The floor of the improvement step of bound propagation keeps the old formula (`implied_tolerance`) in both positions of the band",
+    "section": "3. Tolerances, limits and numerical guards",
+    "source": "m1_m3_workflow.json m3_impl code departure 1/assumptions 2, m3_attack other_defects 5; REPAIR_DESIGN.md F10"
+   },
+   {
+    "key": "delete-unless-cross",
+    "title": "A singleton row is deleted before its bounds are written unless they can cross; the design writes the bounds first in every case",
+    "section": "4. Order of the rules, rounds, budgets, stopping",
+    "source": "m1_m3_workflow.json m1_impl code departure 2/wrong_engines; REPAIR_DESIGN.md milestone M1, F5"
+   },
+   {
+    "key": "lower-end-no-budget",
+    "title": "`lower_end_implied` can sum a row once more without spending budget and without counting it",
+    "section": "4. Order of the rules, rounds, budgets, stopping",
+    "source": "m1_m3_workflow.json integrate interactions 9; m1m3_hold.json verify merge_findings 9/open 6; REPAIR_DESIGN.md \"For every milestone, from the same check\" (4)"
+   },
+   {
+    "key": "guard-counters",
+    "title": "The guard counters of the repair are read from the result, enter no hash and no state, are 0 on the 257 real instances, and exist in two forms: `numeric_stats_t` printed as line NS and `band_refused` printed as line GC",
+    "section": "6. Measurement conventions and references",
+    "source": "m1_m3_workflow.json m1_impl switches/assumptions 11/gates, m3_impl switches/code departure 2/assumptions 4/unsure 7, integrate conflicts 5-8/interactions 6, 8/notes_need 6 (1); m1m3_hold.json verify merge_findings 3, 5/gates/open 6/not_done 9; REPAIR_DESIGN.md section 8 and \"For every milestone\" (5); HISTORY Entry 88"
+   },
+   {
+    "key": "hidden-or-lost",
+    "title": "A result that is right in the base and wrong with a milestone is triaged as \"lost\" or \"hidden\": re-judged with one switch moved back, and judged again without the row that the point misses",
+    "section": "6. Measurement conventions and references",
+    "source": "m1_m3_workflow.json m1_impl gates G3/not_done 5, m1_attack wrong_results 8, 9/assumptions 1-3/for_next_milestone 2, m3_impl assumptions 6, integrate gates G3/not_done 3, 4/notes_need 6 (3); m1m3_hold.json hold gates G3/assumptions 9; REPAIR_DESIGN.md \"For every milestone, from the two reviews\" (2)"
+   },
+   {
+    "key": "one-sided-wrong-engines",
+    "title": "Every rule of M1 and M3 has wrong engines, each caught by a named unit test; a rule with a lower and an upper branch gets a wrong engine per side; none was run through a campaign",
+    "section": "6. Measurement conventions and references",
+    "source": "m1_m3_workflow.json m1_impl wrong_engines/not_done 8, m1_attack wrong_results 2-5, 14/other_defects 2, 3, 5/open 7/for_next_milestone 3, m3_impl wrong_engines/not_done 3, m3_attack wrong_results 6, 8, integrate gates/interactions 7/open 6/not_done 2; m1m3_hold.json hold wrong_engines/assumptions 3/not_done 6, verify hold_findings 5, 6/not_done 6; REPAIR_DESIGN.md \"For every milestone\" (1), (6)"
+   },
+   {
+    "key": "flag-parser-test",
+    "title": "The flags of a switch of the repair get a line in one unit test of the flag parser: a parser that took `--implied-band` and set nothing passed all 846 tests",
+    "section": "6. Measurement conventions and references",
+    "source": "m1m3_hold.json verify merge_findings 4/hold_findings 2, 6/corrections 1/notes_need 3; HISTORY Entry 90 (What came back, Lessons); REPAIR_DESIGN.md \"For every milestone, from the same check\" (1)"
+   },
+   {
+    "key": "merge-check",
+    "title": "A merge of two attacked branches is checked by a verifier of its own before it reaches the project branch",
+    "section": "6. Measurement conventions and references",
+    "source": "HISTORY Entry 88 (decision 4, Started, Lessons) and Entry 90 (What came back, decision 1, Findings); m1_m3_workflow.json integrate summary/conflicts; m1m3_hold.json verify verdict/merge_findings 1-7, 10"
+   },
+   {
+    "key": "boundary-families",
+    "title": "The hand-made boundary models of the two reviews are judged in the ten option sets at the base and at the tip, and their counts of WRONG results are baselines for the next milestones",
+    "section": "6. Measurement conventions and references",
+    "source": "m1_m3_workflow.json m1_attack boundary_models/assumptions 7/open 4/for_next_milestone 9, m3_attack boundary_models/assumptions 5, integrate interactions 1; m1m3_hold.json hold not_done 2, verify not_done 11"
+   },
+   {
+    "key": "finding-257-silent",
+    "title": "Finding: the column rules of M1 and the band of M3 do nothing on the 257 real instances: all seven counters are 0 there and no instance changes in either position; everything known about them comes from random and planted models",
+    "section": "7. Findings that later choices rest on",
+    "source": "m1_m3_workflow.json gates G2 of m1_impl, m3_impl, integrate; new_position of both attackers; m3_impl unsure 6/for_next_milestone 12/notes_need 10; m1m3_hold.json hold gates G2/for_verifier 3, verify gates G2; HISTORY Entry 88 (decision 2) and Entry 90 (Findings)"
+   },
+   {
+    "key": "finding-uncover",
+    "title": "Finding: a repair that removes a tolerance taken in the wrong units uncovers defects that the tolerance hid, and the uncovered result can be worse in kind; M1 closes part of what M3 uncovers, and no result is wrong only with both",
+    "section": "7. Findings that later choices rest on",
+    "source": "m1_m3_workflow.json m1_impl summary/new_defects 2-5, m3_impl summary/not_closed 2-4/notes_need 2, 11, m3_attack verdict/new_position/other_defects 2, 6/assumptions 3, integrate interactions 1, 2, 4, 6; HISTORY Entry 88 (Findings)"
+   },
+   {
+    "key": "crossing-lost-optimum",
+    "title": "With `column_crossing` at `row_judges`, its default, 4 seeds of 6,000,030 skewed random models return a lost optimum where the base reports a wrong \"infeasible\"; the default stays, and the share of this switch in M1's gain was not measured",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "HISTORY Entry 90 (What came back, decision 2, Findings); REPAIR_DESIGN.md decision (d) and \"M2, from the check\"; CATALOGUE.md \"Updates from the check\"; m1m3_hold.json verify verdict/hold_findings 8, 10/gates G4/corrections 1/open 1, 3/not_done 8/notes_need 2-4"
+   },
+   {
+    "key": "b14-kept-row-scaled",
+    "title": "A singleton row that M1 keeps next to its bound is scaled by row tightening with a rounded side: 137,856 off in the units of the row at a bound of 2^53 + 2 (catalogue item B14)",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "CATALOGUE.md row B14; m1_m3_workflow.json m1_attack wrong_results 12/boundary_models family H/for_next_milestone 7/for_owner 5; REPAIR_DESIGN.md \"M4, from the two reviews\" (3); HISTORY Entry 88"
+   },
+   {
+    "key": "b15-band-times-growth",
+    "title": "The band of rounding of an implied bound times the growth of a chain and the scale of an alias is beyond the tolerance: 3.05e-5 at a bound of 2^26 and 3.8e-6 behind an alias of scale 2^23, in the base and with the band of rounding alike (catalogue item B15)",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "CATALOGUE.md row B15 and item B4 of the updates; m1_m3_workflow.json m3_attack verdict/wrong_results 4, 5/boundary_models/other_defects 4/assumptions 1, 5/open 1/for_owner 2; REPAIR_DESIGN.md \"M4, from the two reviews\" (1); HISTORY Entry 88 (decision 5)"
+   },
+   {
+    "key": "slack-at-tolerance",
+    "title": "The slack of the integer bound of a singleton row leaves the row 1.00024e-6 off at exactly the tolerance: the take is the tolerance plus the rounding of the quotient",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1_m3_workflow.json m1_attack wrong_results 7/boundary_models family S/open 6/for_next_milestone 6/for_owner 3, 6, integrate open 7; CATALOGUE.md \"B2, at exactly the tolerance\"; REPAIR_DESIGN.md \"M4, from the two reviews\" (4); HISTORY Entry 88"
+   },
+   {
+    "key": "verdict-after-m1",
+    "title": "With M1 the engine reports \"infeasible\" for a model that is infeasible in exact terms and has a point within 1e-6, about once in 240,000 plain planted models at the default options; the judge calls it WRONG, the design's rule that columns take nothing does not",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1_m3_workflow.json m1_impl new_defects 1, 4, 7/unsure 2/not_done 7/notes_need 4, m1_attack wrong_results 1, 8/open 2/for_owner 2, 6, m3_impl not_closed 2/new_defects 4/unsure 3, m3_attack wrong_results 9/open 4, integrate open 4, 5; m1m3_hold.json verify gates G3, G4/notes_need 2; CATALOGUE.md items \"Verdicts\" and \"The verdict class on planted models\""
+   },
+   {
+    "key": "empty-row-one-double",
+    "title": "The generic test of a row without a free entry reads the sum of its fixed terms as one double: with a fixed term of 1.8e11 to 2.6e14 a row that is 1.2e-5 to 7e-3 off is deleted; M1 judges only its own crossed singleton row on the exact residual",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1_m3_workflow.json m1_impl code departure 4/new_defects 3/assumptions 6/unsure 5/for_next_milestone 3/notes_need 7 (2), m1_attack wrong_results 6, 9, integrate open 5"
+   },
+   {
+    "key": "strengthened-row-ulp",
+    "title": "A row that row tightening strengthens a unit in the last place inward loses the optimum when it is read exactly: planted seed 22 model 5039 returns 2 for 1",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1_m3_workflow.json m3_impl new_defects 1/assumptions 7/unsure 4/for_next_milestone 5/notes_need 8, m3_attack for_next_milestone 1; m1m3_hold.json hold assumptions 6, verify hold_findings 3, 7"
+   },
+   {
+    "key": "structure-check-band-blind",
+    "title": "The structure check cannot tell the two positions of the band apart: its box test is 1e-5 relative and it reads no band",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1_m3_workflow.json m3_impl code departure 3/assumptions 3, m3_attack boundary_models (12)/other_defects 1/open 3/for_owner 3; REPAIR_DESIGN.md \"For every milestone, from the two reviews\" (4)"
+   },
+   {
+    "key": "test-of-no-switch",
+    "title": "The test `numeric_A5_skew_open_ends_4300500047988_rounding` passes in every position of the switches and on every wrong engine: it holds a case and tests no switch",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1m3_hold.json hold assumptions 7/tests, verify hold_findings 3/tests/open 5; REPAIR_DESIGN.md \"For every milestone, from the same check\" (3)"
+   },
+   {
+    "key": "merged-on-mac-results",
+    "title": "M1 and M3 of the repair with the held band default are on the project branch on results of the Mac: no node chain, no time gate G5, no node campaign, no build inside cuOpt",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "HISTORY Entry 88 (What came back, State) and Entry 90 (decision 1, Node, State); the not_done and open fields of all seven reports of m1_m3_workflow.json and m1m3_hold.json on G5, node, GCC and CMake"
+   }
+  ],
+  "updates": [
+   {
+    "id": "AS-466",
+    "change": "singleton_rounding is built: Assumption (the slack as built, the constant term_rounding_share 0.1, gates G1 to G4 and G5 not run, catalogue with the switch alone 543/206/124, what it closes, costs and leaves), Set by, Where at 642c9b068, Switch replaced (default row, column; flag, --set number, pinned value, choices_in_range, constants without option), Test at the end, State replaced, overview row"
+   },
+   {
+    "id": "AS-468",
+    "change": "column_crossing is built: Assumption (three sources, crossing_rounding_units 4, three departures from the entry's text, infinite crossing, counters, catalogue alone 526/206/141, what it closes and uncovers, the default stays by Entry 90), Set by, Where, Switch replaced, Alternatives, State replaced, overview row"
+   },
+   {
+    "id": "AS-469",
+    "change": "rest_error is built: Assumption (both readers under one switch, the floor, rest_sums only with knob k8, catalogue alone 593/128/152, 12 of 13 C1 seeds, allowance stays), Set by, Where, Switch replaced, Test at the end, State replaced, overview row"
+   },
+   {
+    "id": "AS-088",
+    "change": "implied_band is built with its default held: Assumption (two positions, readers, G1 and G2, catalogue 9 of 873, missed clauses, fixed point counts, findings ratios, bound of 0, units at a power of two), Set by, Where, first sentence of Switch replaced, Alternatives, May change, Test at the end, State replaced, overview row; title kept"
+   },
+   {
+    "id": "AS-463",
+    "change": "Assumption: first use of the rule on milestones that missed a clause (M1 moved, band held, the condition replaced by the new rule), the five pinned-only positions (20 values, 43 names), the tests that hold them; Where; Switch bracket replaced (five built); State replaced"
+   },
+   {
+    "id": "AS-464",
+    "change": "Assumption: the sentence of section 2.1 does not hold for a column restored as a difference of larger terms, the one departure of M1 from R3 (b), gates not all met; Switch (five switches in the code); State (S0, M1, M3 on the project branch, M3 held)"
+   },
+   {
+    "id": "AS-467",
+    "change": "Assumption: measured costs of propagation_rounding = column after M1 in both directions with their planted seeds; Where; State replaced"
+   },
+   {
+    "id": "AS-470",
+    "change": "Assumption: the 13th C1 seed traced as this source, the hand form of M1b and what it showed, the cost point of the second read; Switch last sentence replaced (the harness accepts M1b); Where; State replaced"
+   },
+   {
+    "id": "AS-070",
+    "change": "Assumption sentence, Switch replaced (singleton_rounding for the singleton row; propagation_rounding still designed), State replaced"
+   },
+   {
+    "id": "AS-078",
+    "change": "Switch replaced (rest_error and singleton_rounding in the code; M1b designed), State replaced"
+   },
+   {
+    "id": "AS-082",
+    "change": "Assumption sentence, Switch replaced (column_crossing for three sources; alias transfer and start step without a switch), State replaced"
+   },
+   {
+    "id": "AS-261",
+    "change": "Switch replaced, State replaced"
+   },
+   {
+    "id": "AS-341",
+    "change": "Assumption: a two-position option for the narrower band exists since 642c9b068; State replaced"
+   },
+   {
+    "id": "AS-440",
+    "change": "B2 closed at the default options by singleton_rounding = row, the new path after a zero-cost singleton column, what stays; Switch replaced; State replaced"
+   },
+   {
+    "id": "AS-524",
+    "change": "B12 repaired at the default options, the mirror with a lower bound and its test; Switch replaced; State replaced"
+   },
+   {
+    "id": "AS-424",
+    "change": "both_800068 (B8) closed at the default options by M1; State sentence"
+   },
+   {
+    "id": "AS-426",
+    "change": "one more pair of takers on one row (start step closing plus row tightening, knob k4) with its counts; State sentence"
+   },
+   {
+    "id": "AS-439",
+    "change": "the alias transfer keeps the column tolerance (constant transfer_crossing); the planted model 3.003e-4 off at the default options; Where, Switch sentence, State replaced"
+   },
+   {
+    "id": "AS-441",
+    "change": "one more form of B10 (A6 lost_head with the row rules off, 1.954e-14) with two pending tests for M6; State sentence"
+   },
+   {
+    "id": "AS-523",
+    "change": "the finding is traced to the side rounding of row tightening on a side that the alias batch rounded; Where, Switch replaced, State replaced; two pending tests for M2"
+   },
+   {
+    "id": "AS-353",
+    "change": "B4 with the band at rounding (tol in 8 sets, exact in 2) and as before at the held default; Switch replaced; State replaced"
+   },
+   {
+    "id": "AS-259",
+    "change": "12 of 13 C1 seeds closed by rest_error = rest_only, the 13th is M1b, runs without the allowance; Switch replaced; State sentence"
+   },
+   {
+    "id": "AS-402",
+    "change": "the allowance stays after M1 (one seed needs it), to go with M1b; State last sentence replaced"
+   },
+   {
+    "id": "AS-358",
+    "change": "lost_head with the skew limit off is exact with rest_only; the row without an entry with the row rules off; State sentence"
+   },
+   {
+    "id": "AS-437",
+    "change": "new models of class A4/A5 with their tests; three older tests no longer guard the fold; State sentence"
+   },
+   {
+    "id": "AS-479",
+    "change": "class A2 in the knob run with the band at rounding (3 of 20,000 models), no test"
+   },
+   {
+    "id": "AS-419",
+    "change": "cross-reference: the seven counters are 0 on the 257 and no instance changes"
+   },
+   {
+    "id": "AS-465",
+    "change": "five more points for M4 from the two reviews; State last sentence replaced (twelve pending tests)"
+   },
+   {
+    "id": "AS-471",
+    "change": "Test at the end: the planted model m_3002_17464 as a test of the verified transfer"
+   },
+   {
+    "id": "AS-472",
+    "change": "Test at the end: the tests that M2 owns (38 pending), what its gate reads, the band's gates after M2"
+   },
+   {
+    "id": "AS-474",
+    "change": "more models of the reader of F11 (a row scaled by 1000 whose tolerance is not scaled; the kept row at 2^53)"
+   },
+   {
+    "id": "AS-475",
+    "change": "the verdict class after M1 and with the band at rounding; one model and pending test for M5; five pending"
+   },
+   {
+    "id": "AS-477",
+    "change": "the hand form of the empty-row rule at extraction and what it breaks; six pending tests for M6; Where"
+   },
+   {
+    "id": "AS-482",
+    "change": "Assumption sentence on what the order showed; State sentence (state of HISTORY Entry 90)"
+   },
+   {
+    "id": "AS-500",
+    "change": "Switch (five positions exist; implied_band at today's position while held), Assumption sentence on the held default inside the base engine, State replaced"
+   },
+   {
+    "id": "AS-436",
+    "change": "State: S0, M1 and M3 on the project branch, M1c in integration, M1b and M2 not built; the sentence on the three models of the GPU plan's check is flagged as not reread"
+   },
+   {
+    "id": "AS-494",
+    "change": "Assumption: how M1, M3, the merge, the hold and the check read and met G1 to G5, which clauses are missed, what changed in the reading of the gates, the seeds of each work; Set by; Where; State replaced"
+   },
+   {
+    "id": "AS-404",
+    "change": "the exact reading is a step of gate G4 now; the verdict class reported apart; Where; Switch replaced; State replaced"
+   },
+   {
+    "id": "AS-495",
+    "change": "the two counter lines; the judge's reading of infeasible and of a lost optimum as what decided the gates; State sentence"
+   },
+   {
+    "id": "AS-496",
+    "change": "seven more results of the kind with their values; how the decisions treat them; State sentence"
+   },
+   {
+    "id": "AS-497",
+    "change": "runs of 1,000,000 models exist; what the knobs fire; the command compare; three tool defects and two stored tables that lack a line; Where; State replaced"
+   },
+   {
+    "id": "AS-498",
+    "change": "851 tests and 67 pending by milestone with the way there; what a pending test must do; how tests set the band; labels of reviewers are proposals (decided under A14, Entry 88, decision 5); Set by; Where; State replaced"
+   },
+   {
+    "id": "AS-499",
+    "change": "the reference tables of the project head (628/128/117 and 106/167/189) and with the band at rounding; Where"
+   },
+   {
+    "id": "AS-514",
+    "change": "the round's expectations for M1 and M3 against what was measured"
+   },
+   {
+    "id": "AS-413",
+    "change": "eight more decisions under A14 (Entries 88 and 90) with what reverses each; Where; Switch (four more reversing settings); the total count is left to the assembler"
+   },
+   {
+    "id": "AS-416",
+    "change": "how the merge of Entry 90 was checked (verifier, then the assistant's builds and tests, no run of the 240 by the assistant); State sentence"
+   },
+   {
+    "id": "AS-510",
+    "change": "cross-reference to the rule that a merge gets a verifier of its own"
+   },
+   {
+    "id": "AS-529",
+    "change": "cross-reference: the merge of M1 and M3 went onto the project branch on results of the Mac as well"
+   },
+   {
+    "id": "AS-226",
+    "change": "207 wrong engines at 642c9b068; one wrong engine per side"
+   },
+   {
+    "id": "AS-222",
+    "change": "cross-reference: the box tolerance of the structure check is wider than the band in either position"
+   },
+   {
+    "id": "AS-348",
+    "change": "Switch: 43 names (23 and 20); stored seeds draw what they drew and run with M1's new defaults"
+   },
+   {
+    "id": "AS-488",
+    "change": "the five other positions of the repair's switches as pinned-only values; the turned roles for the band; Switch count 43 (23 and 20)"
+   },
+   {
+    "id": "AS-481",
+    "change": "Switch: offset_low_dropped is a pinned value of gprs_fuzz since 642c9b068 (the old text says the campaign tool cannot set it); Where"
+   }
+  ],
+  "raw_items_mapped": "Counted by script: 53 raw items (m1_impl.assumptions 13, m1_attack.assumptions 7, m3_impl.assumptions 9, m3_attack.assumptions 8 = 37; integrate.notes_need item 6: 4 parts; hold.assumptions 9; verify has no assumptions field, its notes_need item 4 asks for 3 entries). The full map is Appendix B of the draft.\nm1_impl: 1 -> AS-466; 2 (share 0.1) -> AS-466; 3 (4 rounding units of a crossing) -> AS-468; 4 -> NEW propagation-verdict; 5 -> NEW no-value-integer; 6 -> NEW empty-row-one-double (and AS-468); 7 -> NEW rest-floor; 8 -> AS-469; 9 -> AS-439 (and AS-468, AS-082); 10 -> AS-468; 11 -> NEW guard-counters; 12 -> AS-470 and AS-498; 13 -> AS-402 (and AS-259, AS-469).\nm1_attack: 1 -> NEW hidden-or-lost (and AS-495); 2 -> hidden-or-lost; 3 -> hidden-or-lost (and verdict-after-m1); 4 -> AS-498; 5 -> AS-524; 6 -> AS-494; 7 -> NEW boundary-families (and AS-495).\nm3_impl: 1 -> AS-088 (and finding-257-silent); 2 -> NEW step-floor; 3 -> NEW structure-check-band-blind; 4 -> guard-counters; 5 -> AS-088; 6 -> hidden-or-lost; 7 -> AS-498 (and strengthened-row-ulp); 8 -> AS-494; 9 -> AS-463 and AS-348.\nm3_attack: 1 -> NEW b15-band-times-growth and AS-498; 2 -> AS-498 (and AS-472); 3 -> NEW finding-uncover (Set by); 4 -> AS-404; 5 -> b15-band-times-growth, boundary-families, AS-495; 6 -> AS-494; 7 -> AS-494; 8 -> NEW band-default-held.\nintegrate.notes_need 6: (1) -> guard-counters; (2) -> AS-498; (3) -> hidden-or-lost; (4) -> AS-494.\nhold: 1 -> band-default-held and AS-498; 2 -> band-default-held; 3 -> NEW one-sided-wrong-engines; 4 -> band-default-held; 5 -> AS-498; 6 -> AS-498 (and strengthened-row-ulp); 7 -> NEW test-of-no-switch; 8 (the comment is five lines) -> not entered as a choice, the comment is a place of band-default-held; 9 -> hidden-or-lost.\nverify.notes_need 4: held default -> band-default-held; the assumption behind rule (c) -> NEW default-rule (case against it: crossing-lost-optimum); judge.py reads a lost optimum as tol -> AS-496 (and AS-495).\nDefects and open points of the task: B14 -> NEW b14-kept-row-scaled (model results/numeric/m1/review/models/H_b4_a3_up.txt, M4, no test); B15 -> NEW b15-band-times-growth (models B4_band_chain_2p26.txt and UB1_band_chain_behind_an_alias.txt, label M4 a proposal, two pending tests); slack at exactly the tolerance -> NEW slack-at-tolerance (S_a10_at_up_low_in.txt, M4 or the owner, no test); alias transfer in column units at the defaults -> AS-439 (m_3002_17464.txt, M2, no test); verdict class -> NEW verdict-after-m1 and AS-475 (M5); lost optima that judge.py calls tol -> AS-496, AS-495, crossing-lost-optimum, band-default-held (M2); lower_end_implied without budget -> NEW lower-end-no-budget (M1b); the test that tests no switch -> NEW test-of-no-switch (A5_skew_open_ends_4300500047988.txt, M2). Further defects of the reports: two takes on one row -> AS-426; empty-row test as one double -> empty-row-one-double; strengthened row -> NEW strengthened-row-ulp; A2 in the knob run -> AS-479; new A4/A5 models -> AS-437; B10 forms -> AS-441 and AS-523; tool defects of campaign.py -> AS-497.\nDecisions under A14: Entry 88: 1 -> m1-defaults-moved; 2 -> band-default-held; 3 -> default-rule; 4 -> merge-check; 5 -> AS-498 (and b15-band-times-growth). Entry 90: 1 -> merged-on-mac-results (and merge-check, AS-416); 2 -> crossing-lost-optimum; 3 -> default-rule. All eight -> AS-413.",
+  "not_entered": [
+   "hold.assumptions item 8 (the comment at the field is five lines, not two or three): a length of a comment, no choice; the comment is cited as a place of band-default-held",
+   "Times of builds and campaigns on the Mac from the for_next_milestone fields (planning notes of the agents; no choice of the engine or of a measurement)",
+   "Notes on the shell guard of the harness, on zsh word splitting and on macOS diff3 (tool notes of the agents)",
+   "The remarks that the limit of 3 processes was passed for seconds by short single commands (a working note; no figure rests on it)",
+   "The remarks that skills/cuopt-skill-evolution is missing in the agents' checkouts",
+   "m1_impl unsure items 6 and 7 (the stored size of verdict files; a campaign run that was repeated after a second call overwrote its files)",
+   "Everything of step M1c (subtraction_shift, subtraction_rhs, --free-singletons) and of HISTORY Entries 89 and 91: outside this area; no code of 418f61c5a is cited",
+   "The seed-specific gate figure '--probing-wide 47 to 0' of the implementer of M1 has no entry of its own; it is item 4 of Appendix A"
+  ],
+  "unsure": [
+   "HISTORY.md has an Entry 91 (appended at 20:49 CET, after the task was written): a build of the hold tip ac40d4a39 and of the M1c tip with GCC 14.4.0 and CMake on the node viking-prod-218 (slot a) with the unit tests in both builds (846 tests, 0 failed, 63 pending), and a node cross check started. The task text says nothing of M1, M3 or M1c has run on a node, with GCC or with CMake. The draft states the state of Entry 90 and names Entry 91 as not covered (entry merged-on-mac-results, Appendix A item 11); the assembler has to decide whether the State lines stay at Entry 90.",
+   "default-rule is entered as a new entry in section 2 beside AS-463, not as an update of AS-463: AS-463 holds 'new position once the milestone has passed its gates', the new rule replaces that condition and has its own reversal. The assembler may prefer to fold it into AS-463.",
+   "band-default-held is a new entry beside AS-088 (which holds the band and its switch). Both use the same option; the hold is a decision of its own with an end condition (M2 merged, G3 and G4 rerun).",
+   "crossing-lost-optimum is placed in section 8 (a known defect, accepted and listed) with the decision that column_crossing stays in its Set by; it could also stand in section 2 as a default decision.",
+   "The corrected sentence of decision (a) in REPAIR_DESIGN.md says all points that M1 leaves off are 'hidden'; the stored triage of the merge and the README of the check have 8 hidden and 1 'lost' (1.2e-6, bound propagation off). The draft follows the stored tables; the repair design itself was not changed (not my file).",
+   "Catalogue row B14 and the repair design give the kept row that row tightening scales to milestone M4; the attacker's for_next_milestone item 7 lists its model under M6, and the implementer of M1 gives the scaled row to M2. The entries follow the catalogue (M4) and name the other readings.",
+   "HISTORY Entry 88, decision 5, names the reviewers' labels as proposals. I applied the same to the labels that the implementer of M3 and the merger gave (strengthened-row-ulp, AS-498) and marked that as the assistant's reading, not confirmed.",
+   "The reason 'a returned point with a worse objective is the smaller failure in the owner's end measure' of decision (d) is the assistant's reading of the owner's goal; the entry marks it as not confirmed.",
+   "AS-413: I list the eight decisions of Entries 88 and 90 and what reverses each; the total count of decisions under A14 (55 plus those of Entries 82 to 90) needs the other drafts.",
+   "AS-436: its sentence on the three models of the check of the GPU plan ('two are open, designed for milestones M1 and M2') was not reread against the engine of 642c9b068; the model given to M1 may be closed now.",
+   "Class A5 of the catalogue has no entry of its own in the register; I put the new A4/A5 models into AS-437 (the residue of a doubleton substitution) and the tests that M2 owns into AS-472. AS-403 (the skew options of the campaign tool) was left unchanged.",
+   "The share of each switch of M1 in the planted gain was not measured on campaigns by any report; the per-switch figures in the draft are of the catalogue (543/206/124, 526/206/141, 593/128/152) and of the re-judging (23 verdicts with singleton_rounding, 152 points with column_crossing).",
+   "Line numbers of result READMEs (m1m3/README.txt 228-232, m1m3_hold_review/README.txt 175-182, m1m3_hold/README.txt 52) were read from the files at 642c9b068; those of HISTORY.md are of the file with 6,349 lines and move if earlier entries are edited."
+  ]
+ },
+ {
+  "file": "/private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/register_r5/m1c/draft.md",
+  "summary": "The draft for HISTORY Entries 84 and 89 is written: 25 new entries (section 2: 1, section 3: 5, section 6: 7, section 7: 1, section 8: 11) and 32 updates of existing entries, about 31,700 words. Nothing was built or run; the register and every other file are unchanged.\n\nWhat I read: the register opening, its nine section headings and about 30 entries in full or by their Assumption, Switch and State; HISTORY Entries 82 to 90 in full; both reports field by field; catalogue row B13 and the section on step M1c; the repair design's additions. The project branch was read at 642c9b068 (rev-parse confirmed). Step M1c was read only with `git show 418f61c5a...:<path>`, and each line number of it names that commit.\n\nThe main points of the draft:\n- **B13 (AS-525 update):** the seed is traced, the class is wrong at the default options, and the repair is not on the project branch.\n- **`subtraction_shift`:** one entry for the arithmetic and its gates (state \"attacked, on branch review-numeric-m1c at 418f61c5a, not on the project branch\"), one for the default decision under A14 with its weak point and reversal.\n- **The `row_version` rule:** no switch on the branch; `subtraction_rhs` is decided and being built; the two open cases are entered.\n- **Classes N1 to N5, the default-option B10 and the reader:** one entry each, with model file, pending test and milestone. The M2 tag for N2 is a decision under A14; the M4 tags are marked \"taken as recommended\".\n- **Blind spots:** the untraced seeds, the structure-check failures with `--free-singletons`, and the sibling sites without a model.\n\nWhere a report and the code disagreed, the code holds and the draft says so:\n- The implementer's line numbers are those of 43a45e3db, not of the reviewed commit.\n- Three sibling sites have other lines at 642c9b068.\n- The attacker's test file has 9 regular and 3 pending tests, not 8 and 4.\n- The test of the pinned positions has another name at 642c9b068 than in the merge check's report.\n\nOne thing I found beyond the task: AS-046 and AS-369 give 8,916 subtractions on the 240, while step M1c and the stored node runs `s1c_m2` and `s1c_s0` give 15,734 (recounted by script). The AS-046 update states both; I did not trace the difference.\n\nCounts in the draft come from scripts (report field lengths, pinned values 20 and 16, tests per file).",
+  "new_entries": [
+   {
+    "key": "M1C-SHIFT",
+    "title": "The side shift of a row subtraction is the exact quotient rhs * target.first / equation.first, product first, carried as a pair and rounded once into each side (`subtraction_shift` = `exact`); the rounded factor times the right-hand side is the engine of the project branch",
+    "section": "3. Tolerances, limits and numerical guards",
+    "source": "m1c.json impl (summary, switches, code, gates, wrong_engines, assumptions 1, not_closed 5-7, unsure 5), attack (verdict, identity, new_position, boundary_models, assumptions 3, open 5-7), merge_check; triage_m2c2_seeds.json v1 verdicts 9-11; HISTORY Entry 84 decision 2, Entry 89"
+   },
+   {
+    "key": "M1C-RHS",
+    "title": "In the exact shift the right-hand side of the equation is read as a pair only where `row_version` of the equation is 0; an equation that the presolve has written gives the one double",
+    "section": "3. Tolerances, limits and numerical guards",
+    "source": "m1c.json impl assumptions 2; attack wrong_results 1-2, assumptions 2-3, open 2, for_owner 2 and 4; merge_check not_checked 5 and 10; HISTORY Entry 89 decision 2; REPAIR_DESIGN decisions (a), (c)"
+   },
+   {
+    "key": "M1C-DEFAULT",
+    "title": "The default of `subtraction_shift` is `exact`, although one class of models loses an optimum only with it: 63,814 of 3,000,000 free-singleton models fail only with `factor`, 111 only with `exact`",
+    "section": "2. Defaults of the rules",
+    "source": "m1c.json impl not_closed 1, unsure 1-2; attack verdict, generator, open 1, for_owner 1 and 6; merge_check verdict, disagreements 2 and 4; HISTORY Entry 89 decision 1; REPAIR_DESIGN decision (b)"
+   },
+   {
+    "key": "M1C-SAME",
+    "title": "Both positions of `subtraction_shift` make the same subtractions: the shift condition and every test before the shift read the rounded factor",
+    "section": "3. Tolerances, limits and numerical guards",
+    "source": "m1c.json impl code (departure 4), assumptions 3 and 4; attack identity, boundary_models, wrong_results 7"
+   },
+   {
+    "key": "M1C-RECORD",
+    "title": "The record of a row subtraction keeps the rounded factor in both positions; the factor as a pair is not built",
+    "section": "3. Tolerances, limits and numerical guards",
+    "source": "m1c.json impl code, sibling_sites 11, assumptions 4; attack new_position, assumptions 9; triage v1 corrections 7"
+   },
+   {
+    "key": "M1C-ODD",
+    "title": "A pair goes into a side through a sum of three with one rounding, the last sum rounded to odd, and not through `dd_residual`; on the exact path only",
+    "section": "3. Tolerances, limits and numerical guards",
+    "source": "m1c.json impl code (departure 3), wrong_engines, assumptions 5; attack wrong_results 6 and 8; merge_check tests"
+   },
+   {
+    "key": "M1C-FREE-SINGLETONS",
+    "title": "The generator flag `--free-singletons` draws the default-option forms of class B13: an equation and a row parallel to it up to singleton columns that are not scaled with the row; it draws no fixed column in both rows and no rounded target side, and it has not run on a node",
+    "section": "6. Measurement conventions and references",
+    "source": "m1c.json impl generator, gates, assumptions 7, for_next_milestone 4, 5, 7; attack generator, for_next_milestone 5; triage v1 additions 3; HISTORY Entry 84 decision 3"
+   },
+   {
+    "key": "M1C-COUNTERS",
+    "title": "The side shifts of the subtractions are counted on every run: `shifted` in both positions, and in the exact position how many sides differ from what the rounded factor would have left; the counts enter no hash and their cost is not timed",
+    "section": "6. Measurement conventions and references",
+    "source": "m1c.json impl code (departure 5), real_instances, assumptions 6, not_done 5; attack identity, open 7"
+   },
+   {
+    "key": "M1C-DEFAULT-VARIANTS",
+    "title": "\"At the default engine options\" in a campaign count of step M1c means the option variants 0 to 2 of a seed, three seeds in ten, which can still carry one changed setting of simple probing",
+    "section": "6. Measurement conventions and references",
+    "source": "m1c.json impl assumptions 8; attack assumptions 4; merge_check disagreements 4"
+   },
+   {
+    "key": "M1C-CLASSIFY",
+    "title": "A remaining campaign failure is named by the first rule family whose switch makes the oracle pass, in a fixed order; that is a reading aid and not a trace, and another order gives other counts",
+    "section": "6. Measurement conventions and references",
+    "source": "m1c.json impl generator, not_closed 3, assumptions 9, not_done 4; attack generator, assumptions 5, open 4"
+   },
+   {
+    "key": "M1C-REFERENCE",
+    "title": "What \"the exact side\" of a subtracted row is measured against: the side of the target less the right-hand side of the equation times t / e, with the fixed terms of both rows taken exactly, on the doubles of the model",
+    "section": "6. Measurement conventions and references",
+    "source": "m1c.json impl assumptions 1-2; attack new_position, assumptions 1, open 5-6; triage t1 residue_formula, v1 verdict 2 and corrections 5"
+   },
+   {
+    "key": "M1C-GATES-HOW",
+    "title": "How the gates of step M1c were run: on exports of commits behind the tips, on seeds of each agent's own, in campaigns cut into processes, with a planted base run on new seeds and a check tool without a solver; all on the Mac",
+    "section": "6. Measurement conventions and references",
+    "source": "m1c.json impl gates, wrong_engines, new_defects 8, assumptions 10-11, not_done 1, 3, 6; attack identity, evidence, assumptions 6-10; merge_check tests, disagreements 1 and 3, not_checked 1-9 and 11"
+   },
+   {
+    "key": "M1C-RULES",
+    "title": "Rules for every milestone from the triage of B13 and from step M1c: a negative result on severity is attacked by someone who did not build the first generator; a repair lists every operand; a repair made in a review is gated again; pair arithmetic is tested at the ends of the exponent range; a test of a repair must fail with the repair removed",
+    "section": "6. Measurement conventions and references",
+    "source": "HISTORY Entry 84 (Lesson), Entry 89 (Findings 1, Lessons 1-2); REPAIR_DESIGN 'For every milestone, from step M1c'; m1c.json attack wrong_results 2, 6, 7"
+   },
+   {
+    "key": "M1C-REAL",
+    "title": "Finding: on the 257 dump files no subtraction leaves a side that depends on the position of `subtraction_shift`; what is known of class B13 and of its siblings comes from random and constructed models",
+    "section": "7. Findings that later choices rest on",
+    "source": "m1c.json impl real_instances, gates (G2); attack new_position; merge_check identity"
+   },
+   {
+    "key": "M1C-READER",
+    "title": "Row tightening rounds a side with the tolerance in a row that it has scaled by up to 1000: any residue above 1e-9 in such a row becomes \"infeasible\" or a lost unit, and seven sources feed this one reader",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "triage v1 verdicts 4 and 8, corrections 2, additions 1, 2, 4, 7; m1c.json impl sibling_sites 6-7, attack other_defects 1-2, for_next_milestone 1-2; HISTORY Entry 84 and Entry 89 (Findings 3); REPAIR_DESIGN M4 items"
+   },
+   {
+    "key": "M1C-N1",
+    "title": "The value at which a singleton equation fixes its column is a rounded quotient, and row tightening reads what it leaves in another row: \"infeasible\" at the default options for a feasible model of 2 rows and 3 columns (class N1)",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1c.json impl sibling_sites 4, new_defects 1; attack generator; merge_check b13_models; CATALOGUE row N1"
+   },
+   {
+    "key": "M1C-N2",
+    "title": "The pivot of a free singleton column moves the cost into the row with a rounded quotient: a reduced optimum of -1.85e-9 for 0 at the default options (class N2); its repair is given to milestone M2",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1c.json impl sibling_sites 3, new_defects 3, unsure 4; HISTORY Entry 89 decision 3; REPAIR_DESIGN decision (d); CATALOGUE row N2"
+   },
+   {
+    "key": "M1C-N3",
+    "title": "A fixed term that a rebuild rounds into a large side is uncovered by the exact shift: the one class where the new default is worse than today's, 111 of 3,000,000 free-singleton models (class N3)",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1c.json impl sibling_sites 5, new_defects 4, not_closed 1; attack wrong_results 5 and 8, new_position; merge_check b13_models; HISTORY Entry 89; CATALOGUE row N3"
+   },
+   {
+    "key": "M1C-N4",
+    "title": "The fixed term of the target stays an entry of the row and is rounded when it leaves: wrong at the default options in both positions and in the engine before, and no shift repairs it (class N4)",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1c.json attack wrong_results 4, other_defects 1; merge_check b13_models; CATALOGUE row N4"
+   },
+   {
+    "key": "M1C-N5",
+    "title": "A target side that is the rounded multiple of the equation's side: the exact shift keeps the data's own rounding and row tightening reports \"infeasible\"; on the model only in the new position (class N5)",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1c.json attack wrong_results 3, generator; merge_check verdict, disagreements 2; HISTORY Entry 89; CATALOGUE row N5"
+   },
+   {
+    "key": "M1C-B10-DEFAULT",
+    "title": "At the default options the residue of an alias is a wrong status on ordinary data too: 7 x0 + 3 x1 = 70000001 next to a row with coefficients of 0.999 is reported infeasible; it is the largest class of the remaining free-singleton failures (catalogue class B10, milestone M2)",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1c.json impl sibling_sites 1-2, new_defects 2, not_closed 3-4; attack other_defects 5, for_next_milestone 4; triage t1 default_options, v1 additions 8-9; HISTORY Entry 84 ('Seen on the way'); REPAIR_DESIGN M2 items"
+   },
+   {
+    "key": "M1C-UNTRACED",
+    "title": "Untraced after step M1c: three seeds of the free-singleton campaign, the WRONG results of the classes tightening, propagation and none, and what the attacks on the default options did not cover",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1c.json impl new_defects 5-6, not_done 4, unsure 6, for_next_milestone 8; attack generator, open 4 and 6; triage t1 not_checked 9-11, v1 not_checked 2, 3, 10; REPAIR_DESIGN M1b's brief"
+   },
+   {
+    "key": "M1C-STRUCTURE",
+    "title": "With `--free-singletons` the structure check fails in its part postsolve on 77 to 265 results per 3,000,000 models, in both positions and all on models the oracle cannot decide; whether the engine or the check is at fault is open",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1c.json impl gates, not_closed 2, new_defects 7, unsure 3; attack other_defects 4, open 3; merge_check disagreements 3, not_checked 6; REPAIR_DESIGN M1b's brief"
+   },
+   {
+    "key": "M1C-SIBLINGS",
+    "title": "Places where a rounded quotient or product enters a side, a bound or the objective and no model shows what it costs: the objective offset of an alias, the scale of simple probing, the undo of an alias, the scaling of a row, the kept side of a merge with a fixed term",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "m1c.json impl sibling_sites 2 and 7-11, not_done 7; attack other_defects 1, for_next_milestone 3"
+   },
+   {
+    "key": "M1C-INTEGRATION",
+    "title": "Step M1c is gated on the Mac only and on the engine before M1 and M3; its integration was started on the tip of the band hold before that tip's verifier had ended, and both attacked branches were pushed to the fork as checkpoints",
+    "section": "8. Known defects and blind spots accepted for now",
+    "source": "HISTORY Entry 84 decision 1; Entry 89 decisions 4-6, Started, State; Entry 90 (Node, State); m1c.json merge_check trial_merge, impl not_done 1, 2, 10, attack open 7-8; REPAIR_DESIGN decision (e)"
+   }
+  ],
+  "updates": [
+   {
+    "id": "AS-525",
+    "change": "Assumption, Set by, Where, Alternatives, May change, Test: added the triage and its check (traced, catalogue class B13, residue formula, settings, rate, the refuted 'nothing fails at the default options' with the three default-option models and 657 + 196 of 70,678, decisions 1 and 4 of Entry 84). Switch and State replaced: no switch on the project branch (the repair is `subtraction_shift` on branch review-numeric-m1c); in the engine at the default options as well; traced. Overview cells given."
+   },
+   {
+    "id": "AS-438",
+    "change": "Assumption: the seed of its last sentence is traced and is no skewed core (B13); the exact shift does not change what the entry holds. State: one sentence. Where: sources."
+   },
+   {
+    "id": "AS-046",
+    "change": "Assumption: the subtraction's side shift leaves class B13; `subtraction_shift` on the branch; 15,734 / 15,742 subtractions on the 240 with 1,442 / 1,450 moved sides and 0 depending on the position; recount from stored node runs s1c_m2 and s1c_s0 (15,734); the entry's 8,916 / 8,924 does not agree and was not traced. Where: sources."
+   },
+   {
+    "id": "AS-087",
+    "change": "Assumption: none of the guards reads the rounding of the factor; the size guard bounds the residue at 1.11e-8; guards read the rounded factor in both positions; second use of the `row_version` test on the branch. Where: sources and places at 642c9b068."
+   },
+   {
+    "id": "AS-441",
+    "change": "Assumption: the four further seeds of m2c2 are confirmed as B10 (offsets, residue factor * 2^-49, no second defect, settings), the third way leaves 3.55e-9, one more seed 9800000008335, what that check did not do; pointer to the default-option entry. State: 'await the check of their chains' replaced by 'confirmed (Entry 84), six times in about 900 million models'. Overview State cell. Where: sources."
+   },
+   {
+    "id": "AS-522",
+    "change": "Assumption and State: the factor 5.6e8 bounds only the path through the row rules; through row tightening the same residue is wrong at the default options on ordinary data (pointer to M1C-B10-DEFAULT). Where: sources."
+   },
+   {
+    "id": "AS-492",
+    "change": "Assumption and Set by: the fifth seed is class B13 and gets no allowance (Entry 84, decision 4, quoted); the check again found more than the class. State: 'the triage of the five seeds is running' replaced by 'triaged (four B10, one B13)'. Overview State cell. Where: sources."
+   },
+   {
+    "id": "AS-513",
+    "change": "Assumption: the five failures of m2c2 are classified; B13 shows the limit of the finding; the flag `--free-singletons` exists on the branch and has not run on a node. State replaced: triaged; B10 has 6 failures in about 900 million models of profile parallel_scale. Overview State cell. Where: sources."
+   },
+   {
+    "id": "AS-491",
+    "change": "Assumption and State: the five failures of m2c2 are triaged (four B10, one B13). Only the part that waited for the triage; the `sw1` part is another draft's. Where: sources."
+   },
+   {
+    "id": "AS-508",
+    "change": "State: 'm2c2 ... in triage' replaced by 'all five triaged, each with a second agent that tried to refute it (Entry 84)'. Overview State cell. Where: sources."
+   },
+   {
+    "id": "AS-330",
+    "change": "Assumption: one more structure no campaign could draw (a singleton column not scaled with its row next to a non-double pair of rows); `--free-singletons` draws it and what it still lacks. Switch: the flag on the branch, not at 642c9b068. Where: sources."
+   },
+   {
+    "id": "AS-399",
+    "change": "Assumption: `--probing-wide` gives 48 oracle failures and 27 structure failures on 3,000,000 models (attacker, Mac), identical in the engine before and both positions. Where: sources."
+   },
+   {
+    "id": "AS-278",
+    "change": "Assumption: the oracle has a subtraction of its own with a rounded multiple and can misjudge a model of class B13; with `--free-singletons` it cannot decide 736,414 of 3,000,015 base models. Where: tests/oracle.cpp:773 and :787-788 at 642c9b068; sources."
+   },
+   {
+    "id": "AS-494",
+    "change": "Assumption and State: step M1c passed G1 to G4 on the Mac on the older flag sets, misses G4 as worded on its own flag set (111 of 3,000,000; structure failures not 0); G5 not run. Where: sources."
+   },
+   {
+    "id": "AS-495",
+    "change": "Assumption: item (3) decided how a default was read: 321 exact-only seeds judged 312 tol, 9 exact, none WRONG although the optimum is off by 1 to 3; the rule was raised and not touched. Where: sources."
+   },
+   {
+    "id": "AS-496",
+    "change": "Assumption and State: the default of `subtraction_shift` moved with 111 such lost optima per 3,000,000 free-singleton models, accepted and listed for M4; by this entry's rule they are defects to repair. Where: sources."
+   },
+   {
+    "id": "AS-084",
+    "change": "Assumption: the scale of at most 1000 with the side rounding at 1e-6 makes row tightening the reader of every residue above 1e-9 (pointer to M1C-READER). Where: rules_tightening.cpp:29 and :156-166 at 642c9b068; sources."
+   },
+   {
+    "id": "AS-474",
+    "change": "Assumption and Test at the end: function F11 has a second need (a side read in the scaled row); the exact prototype's bit turns the four default-option models right; M4 gets five pending tests and three scans from the step. Where: sources."
+   },
+   {
+    "id": "AS-477",
+    "change": "Assumption: the hand form of the empty-row rule at extraction does not close the default-option models of B13, turns seven judged results from exact to WRONG and two to tol, and with singleton rows changes 679 to 905 claimed fixed points per 3,000,000 models; M6's gate has to keep them. Where: sources."
+   },
+   {
+    "id": "AS-430",
+    "change": "Assumption: the same rounding acts below 1e8 (a term 0.501 into a side of 17640660), which the exact shift uncovers (pointer to M1C-N3). Where: sources."
+   },
+   {
+    "id": "AS-295",
+    "change": "Assumption: a fixed term is rounded when it leaves the row (N3, N4), and the absorb and the rebuild write a side without raising `row_version` (open case 1 of M1C-RHS). Where: state_storage.cpp:100-116 at 642c9b068; sources."
+   },
+   {
+    "id": "AS-463",
+    "change": "Assumption and Switch: `subtraction_shift` follows the default rule on its branch (pinned value `subtraction_shift_factor`); `subtraction_rhs` is the first switch with three positions; neither is in the code at 642c9b068. Where: sources."
+   },
+   {
+    "id": "AS-413",
+    "change": "Assumption: ten more decisions under A14 (four of Entry 84, six of Entry 89) with what reverses each and the entries that hold them. The total count is left to the assembler. Where: sources."
+   },
+   {
+    "id": "AS-482",
+    "change": "Assumption, Set by, State: step M1c is added to the order (built at once beside the attack on M1, merged after M1 and M3 and before M1b; Entry 84, decision 1, quoted); attacked and in integration by Entry 90. Where: sources."
+   },
+   {
+    "id": "AS-436",
+    "change": "Assumption: the seed that was in triage is B13, a defect at the default options; the step adds classes N1 to N5 and a default-option model of B10 to the catalogue; none repaired. Where: sources."
+   },
+   {
+    "id": "AS-498",
+    "change": "Assumption: step M1c adds 47 tests (7 pending: 5 for M4, 2 for M2) and 22 model files on its branch; 841 / 0 / 81 on the export, 893 / 0 / 70 on the trial merge; the attacker's count of 8 + 4 is 9 + 3 in the file. Where: sources."
+   },
+   {
+    "id": "AS-488",
+    "change": "Assumption: `pinned_only_values` has a sixteenth value `subtraction_shift_factor` on the branch and 20 values without it at 642c9b068; the two other positions of `subtraction_rhs` are to be pinned values. Where: sources."
+   },
+   {
+    "id": "AS-465",
+    "change": "Assumption: the account as designed does not book what the factor of a subtraction rounds away; step M1c removes that source, the account still has to serve the reader; M4 looks at the merge with a fixed term together with the `row_version` rule. Where: sources."
+   },
+   {
+    "id": "AS-523",
+    "change": "Assumption: its reader (row tightening in a scaled row) is named as one defect with many sources and given to M4; whether this model is one more source is still not traced. Where: sources."
+   },
+   {
+    "id": "AS-470",
+    "change": "Assumption: the brief of step M1b gets tool items from step M1c (trace the structure failures and three seeds; two more structures for the generator flag). Where: sources."
+   },
+   {
+    "id": "AS-472",
+    "change": "Assumption: M2 gets the default-option B10 model with its pending test, the pivot offset N2 (decided under A14) and the two pair functions of step M1c. Where: sources."
+   },
+   {
+    "id": "AS-528",
+    "change": "Assumption and State: by Entry 89 the scratch of viking-prod-218 has 12 GB free of 200 GB, a source tree of a tag takes about 300 MB, a `cuopt exec` takes several minutes (90,152 synced files), a sizing query over twenty trees took about ten minutes on that node. Where: sources."
+   }
+  ],
+  "raw_items_mapped": "IMPLEMENTER (m1c.json impl). assumptions: 1 -> M1C-SHIFT, M1C-REFERENCE; 2 -> M1C-RHS (the implementer's form is the position `single`); 3 -> M1C-SAME; 4 -> M1C-SAME (tests) and M1C-RECORD (record); 5 -> M1C-ODD; 6 -> M1C-COUNTERS; 7 -> M1C-FREE-SINGLETONS; 8 -> M1C-DEFAULT-VARIANTS; 9 -> M1C-CLASSIFY; 10 and 11 -> M1C-GATES-HOW. sibling_sites: 1 -> M1C-B10-DEFAULT; 2 -> M1C-SIBLINGS (a); 3 -> M1C-N2; 4 -> M1C-N1; 5 -> M1C-N3, updates AS-430 and AS-295; 6 -> M1C-READER, updates AS-084 and AS-474; 7 -> M1C-SIBLINGS (d); 8 -> M1C-SIBLINGS (b); 9 -> M1C-SIBLINGS (c); 10 -> M1C-SIBLINGS (e); 11 -> M1C-SIBLINGS (f, g), M1C-RECORD; 12 -> update AS-278. not_closed: 1 -> M1C-DEFAULT, M1C-N3; 2 -> M1C-STRUCTURE; 3 -> M1C-CLASSIFY, M1C-B10-DEFAULT, M1C-UNTRACED; 4 -> M1C-B10-DEFAULT; 5 and 6 -> M1C-SHIFT (2) and (4); 7 -> M1C-SHIFT (G4, skew failures 96, 1,155, 77). new_defects: 1 -> M1C-N1; 2 -> M1C-B10-DEFAULT; 3 -> M1C-N2; 4 -> M1C-N3; 5 and 6 -> M1C-UNTRACED; 7 -> M1C-STRUCTURE; 8 -> M1C-GATES-HOW (5). unsure: 1 -> M1C-DEFAULT; 2 -> M1C-DEFAULT, update AS-495; 3 -> M1C-STRUCTURE; 4 -> M1C-N2; 5 -> M1C-SHIFT (4); 6 -> M1C-UNTRACED (1). not_done: 1, 2, 10 -> M1C-INTEGRATION; 3, 6 -> M1C-GATES-HOW; 4 -> M1C-UNTRACED, M1C-STRUCTURE; 5 -> M1C-COUNTERS; 7 -> M1C-SIBLINGS; 8, 9 -> not entered (no choice). for_next_milestone: 1 -> M1C-B10-DEFAULT, update AS-472; 2 -> M1C-N1, M1C-N3, M1C-READER; 3 -> M1C-N2; 4 -> M1C-FREE-SINGLETONS, M1C-B10-DEFAULT, M1C-N3 (tests); 5 -> M1C-STRUCTURE, update AS-470; 6 -> M1C-INTEGRATION, M1C-GATES-HOW; 7 -> M1C-FREE-SINGLETONS; 8 -> M1C-UNTRACED, update AS-470. notes_need: 1, 2, 5 -> the N entries, AS-525, M1C-SHIFT; 3 -> this draft; 4 -> M1C-FREE-SINGLETONS (first form of the generator), M1C-GATES-HOW (knob run, campaign.py), update AS-278 (oracle against judge); 6 -> M1C-INTEGRATION.\n\nATTACKER (m1c.json attack). wrong_results: 1, 2 -> M1C-RHS; 3 -> M1C-N5; 4 -> M1C-N4; 5 -> M1C-N3; 6 -> M1C-ODD, M1C-RULES (4); 7 -> M1C-RULES (5), M1C-SAME; 8 -> M1C-ODD (21 constants), M1C-N3. boundary_models -> M1C-SHIFT (6), M1C-SAME. other_defects: 1 -> M1C-SIBLINGS (f), M1C-RHS, M1C-N4; 2 -> M1C-READER; 3 -> update AS-399; 4 -> M1C-STRUCTURE; 5 -> M1C-B10-DEFAULT. assumptions: 1 -> M1C-REFERENCE; 2 -> M1C-RHS; 3 -> M1C-SHIFT (3); 4 -> M1C-DEFAULT-VARIANTS; 5 -> M1C-CLASSIFY; 6, 7, 8, 9, 10 -> M1C-GATES-HOW (9 also M1C-RECORD). open: 1 -> M1C-DEFAULT; 2 -> M1C-RHS (open case 2); 3 -> M1C-STRUCTURE; 4 -> M1C-UNTRACED; 5 -> M1C-SHIFT (2); 6 -> M1C-SHIFT, M1C-UNTRACED (7); 7 -> M1C-SHIFT, M1C-COUNTERS, M1C-INTEGRATION; 8 -> M1C-INTEGRATION. for_next_milestone: 1, 2 -> M1C-READER and the N entries; 3 -> M1C-SIBLINGS (f), update AS-465; 4 -> M1C-B10-DEFAULT; 5 -> M1C-FREE-SINGLETONS; 6 -> update AS-498; 9 (a pending test counts as caught) -> M1C-GATES-HOW; 7, 8 and the rest of 9 -> not entered (tool notes). for_owner: 1 -> M1C-DEFAULT; 2 -> M1C-RHS; 3 -> this draft; 4 -> M1C-RHS; 5 -> M1C-INTEGRATION; 6 -> update AS-495, M1C-DEFAULT.\n\nMERGE CHECK. disagreements: 1 -> M1C-GATES-HOW (2); 2 -> M1C-N5; 3 -> M1C-STRUCTURE; 4 -> M1C-SHIFT, M1C-DEFAULT (reproduced figures). not_checked: 1, 4, 5, 6, 8, 9, 11 -> M1C-GATES-HOW (7); 2, 3 -> M1C-DEFAULT; 7 -> M1C-SHIFT, M1C-INTEGRATION; 10 -> M1C-RHS (open case 1). trial_merge -> M1C-INTEGRATION (the test of the pinned positions, the band interaction, 885 and 893 tests).\n\nTRIAGE (triage_m2c2_seeds.json). t1 summary, chain, residue_formula, settings_needed, wrong_by_exact_judgement, catalogue_class, minimal_models, rate -> update AS-525; default_options -> AS-525 (refuted) and M1C-B10-DEFAULT (side finding); repair_coverage -> AS-525, M1C-SHIFT (alternatives), updates AS-465 and AS-477; proposed_tests 1-7 -> superseded by the tests of step M1c (AS-525 Test), 8 -> AS-477; not_checked 1-4, 12 -> superseded by step M1c's gates (M1C-SHIFT), 5 -> AS-477, 6 -> AS-465, 7, 8 -> AS-525, 9-11 -> M1C-UNTRACED, 13 -> AS-441, 14 -> M1C-B10-DEFAULT. t2 seeds and summary -> update AS-441; not_checked 1, 6, 7, 9, 11 -> AS-441; 2-5, 8, 10, 12 -> not entered. v1 verdicts 1-8, 12, 13 -> AS-525; 9-11 -> M1C-SHIFT (alternatives), AS-477; 14 -> M1C-B10-DEFAULT. corrections 1-5, 10 -> AS-525, M1C-READER; 7 -> M1C-SHIFT; 9 -> M1C-RULES; 6, 8 -> not entered. additions 1-4 -> AS-525, M1C-READER, M1C-FREE-SINGLETONS; 5 -> AS-477; 6 -> M1C-SHIFT; 7 -> M1C-READER, AS-474; 8 -> AS-441; 9 -> M1C-B10-DEFAULT. not_checked 1 -> AS-525; 2, 3, 10 -> M1C-UNTRACED; 4 -> M1C-B10-DEFAULT; 5, 6 -> superseded by step M1c; 7 -> AS-477; 8 -> AS-465; 9 -> AS-525.\n\nCATALOGUE. Row B13 -> AS-525; 'B13 is repaired' -> M1C-SHIFT; fixed-column and merged-equation forms -> M1C-RHS; the reader -> M1C-READER; N1 to N5 -> their entries; B10 at the default options -> M1C-B10-DEFAULT; the flag and its figures -> M1C-FREE-SINGLETONS, M1C-DEFAULT; not traced (1), (2) -> M1C-UNTRACED; (3), (4) -> M1C-STRUCTURE; (5) -> update AS-399.\n\nREPAIR DESIGN. 'M1c, new' -> AS-525, M1C-SHIFT, M1C-FREE-SINGLETONS, update AS-482; 'M4 (F11), from the same check' -> M1C-READER, AS-474; 'M2, from the same check' -> M1C-B10-DEFAULT; decisions (a) -> M1C-SHIFT, M1C-RHS; (b) -> M1C-DEFAULT; (c) -> M1C-RHS; (d) -> M1C-N2; (e) -> M1C-INTEGRATION; 'M4, from step M1c' -> the N entries, M1C-READER, M1C-SIBLINGS; 'M2, from step M1c' -> M1C-B10-DEFAULT, M1C-N2, AS-472; 'M1b's brief' -> M1C-STRUCTURE, M1C-UNTRACED, M1C-FREE-SINGLETONS, AS-470; 'For every milestone, from step M1c' -> M1C-RULES.\n\nHISTORY. Entry 84 decisions: 1 -> M1C-INTEGRATION, AS-525, AS-482; 2 -> M1C-SHIFT; 3 -> M1C-FREE-SINGLETONS; 4 -> AS-492, AS-525; all four -> AS-413. Lesson -> M1C-RULES (1). 'Seen on the way' -> M1C-B10-DEFAULT. Entry 89 decisions: 1 -> M1C-DEFAULT; 2 -> M1C-RHS; 3 -> M1C-N2; 4, 5, 6 -> M1C-INTEGRATION; all six -> AS-413. Findings: 1 -> M1C-RULES (2); 2 -> M1C-RHS; 3 -> M1C-READER; 4 -> update AS-528. Lessons: 1 -> M1C-RULES (3); 2 -> M1C-RULES (4); 3 -> update AS-528. Started -> M1C-INTEGRATION.",
+  "not_entered": [
+   "HISTORY Entry 91 (appended while the draft was written): the node build check of commit 418f61c5a ended with 841 tests, 0 failed, 81 pending under gcc 14.4.0 and CMake on viking-prod-218, and a node cross check was started. It is outside Entries 82 to 90; the draft states the step as of Entry 90 and names Entry 91 once in its closing list.",
+   "The content of the integration of step M1c (the switch `subtraction_rhs` as built, the model of the absorbed row, the integration's gates): in work and not readable; M1C-RHS and M1C-INTEGRATION say so in their State.",
+   "impl.not_done items 8 and 9 (the notes were read-only for the step; no skill update proposed): no choice of the engine or of a measurement.",
+   "attack.for_next_milestone items 7 and 8 and the hook and git traps of item 9 (182 wrong engines find their text, a script that builds one, reusable review tools): tool notes without a choice. Only 'a pending test counts as caught when a wrong engine makes it pass' is entered.",
+   "The lists of the seven commits of the implementer and of the attacker (impl.notes_need item 4, attack.evidence): history, not an assumption.",
+   "Triage t2.not_checked items 2 to 5, 8, 10 and 12 (dd_residual not read, the stale term not printed, prototypes used as built, the judge's build, the option sweep on one order, the 232 option sets classified by records, the process limit): limits of that check's tools. Items 1, 6, 7, 9 and 11 are in the AS-441 update.",
+   "Triage v1 corrections 6 and 8 (a count that belongs to another row factor; 'tightening findings -2' is seed-specific): corrections of figures that the draft does not cite.",
+   "Triage t1.proposed_tests 1 to 7 as separate items: superseded by the unit tests of step M1c on its branch. Test 8 is in the AS-477 update.",
+   "A correction of the figure 8,916 / 8,924 in AS-046 and AS-369: the AS-046 update states the disagreement with 15,734; AS-369 is not touched, and nothing is marked 'corrected' because the cause is not known."
+  ],
+  "unsure": [
+   "Entry 91 contradicts the task's statement that nothing of M1c has run on a node, with GCC or with CMake. I kept the state of Entry 90 as the task sets the round; the assembler may want one sentence in M1C-INTEGRATION and M1C-SHIFT.",
+   "AS-046 and AS-369 say 8,916 subtractions on the 240 (8,924 primal-only). The stored node runs s1c_m2, s1c_s0, s1c_m2c and s1c_sw each give 15,734 on 15 instances (script recount), as does step M1c, and 15,734 + 852 is the 16,586 of AS-438. I do not know where 8,916 comes from.",
+   "M1C-B10-DEFAULT is a new entry and not an update of AS-522: it has its own model, pending test and reader (row tightening, not the row rules), but the source and the repair milestone are those of AS-441 and AS-522. The assembler may fold it into AS-522.",
+   "M1C-DEFAULT (section 2) and M1C-SHIFT (section 3) share one switch. I split them because the default decision has its own test (the lost optima of class N3 after M4); they could be one entry.",
+   "The Set by of M1C-SAME and M1C-RECORD: the implementer writes 'decided' and 'as decided', which point to the brief of the step. I could not read the brief, and Entry 84 lists no such decision, so both are marked 'code ... taken as recommended'.",
+   "The M4 tags of N1, N3, N4, N5 and of the reader, and the M1b brief for the untraced seeds and the structure failures, are in the repair design but not among the decisions under A14 of Entry 89 (only N2 to M2 is). I marked them 'taken as recommended', citing Entry 88, decision 5.",
+   "That all seeds failing only with `exact` (111, 97, 102) are class N3 is read from two traced seeds; the draft says so.",
+   "The figure '19,316 of the 63,814 at the default options' is the attacker's (for_owner item 1). It equals 21,019 minus 1,703, so it may be a net figure rather than a count of seeds that fail only with `factor`.",
+   "The flag name `--subtraction-rhs` and the position names unchanged_pair, single and pair come from HISTORY Entry 89 and the repair design, not from code.",
+   "M1C-N2 Switch: the design does not say whether `alias_arithmetic` of M2 covers the pivot offset or whether it gets a switch of its own.",
+   "Other drafts of this round probably also update AS-413, AS-463, AS-482, AS-491, AS-494, AS-495, AS-496, AS-498, AS-508, AS-513, AS-436, AS-488, AS-523 and AS-528. My sentences cover Entries 84 and 89 only; the decision total in AS-413 and the `sw1` parts of AS-491 and AS-508 are left to them.",
+   "The merge check's report names the test switch_table_positions_before_the_repair_are_pinned_only with five positions; at 642c9b068 the test is switch_table_other_positions_of_the_repair_are_pinned_only (tests/test_oracle_switch_table.cpp:465). I gave both names.",
+   "M1C-RULES and M1C-GATES-HOW hold rules of working and run conventions rather than engine choices. I placed them in section 6 as the register does for AS-226 and AS-494; the assembler may shorten or merge them.",
+   "Line numbers of the gprs_fuzz generator on the M1c branch are exact for the function starts and comments; I did not check the ends of every function body."
+  ]
+ }
+]

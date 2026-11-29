@@ -460,8 +460,11 @@ TESTS TO REWRITE. Not counted for this design. Read (GPU critique): 9 of 558 uni
   of the stored knob baseline by 7.08e-3 on a row whose side is 2.6e14); in the triage
   tables of the merge they are 9 results without a knob (two by 1.2e-6, seven by 9e-4: seed
   303 model 10510 in seven option sets, the default options among them) and 143 with the
-  knobs (1.03e-6 to 2.6e-5, 25 of them above 2e-6), all of the kind "hidden" (this sentence
-  was corrected after the check of the merge, which recounted the tables); these are on
+  knobs (1.03e-6 to 2.6e-5, 25 of them above 2e-6); of the 9, 8 are of the kind "hidden" and
+  1 is "lost" (1.2e-6, with bound propagation off; `results/numeric/m1m3/README.txt` and
+  `m1m3_hold_review/README.txt` on the project branch) (this sentence was corrected twice:
+  after the check of the merge, which recounted the tables, and after register round 5,
+  which found the one "lost"); these are on
   models for which the base's "infeasible" did not
   come from the row that the point misses (144 of 144 tested), and the verdicts are on
   models that are infeasible in exact terms; against that the models with a point off at the

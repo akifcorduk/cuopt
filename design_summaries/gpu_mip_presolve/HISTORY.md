@@ -6662,3 +6662,71 @@ B of the device state build (T7 implementer; branch `gpu-m2/t7`, last commit 22:
 generator fix (fixer; branch `gen-order`, last commit 22:09). Nodes: slot a ipp2-0050,
 slot b ipp2-0047, both up. Amendment A14 stays the rule for open points until the owner
 says otherwise; the owner's points are listed in the answer and are not decided by me.
+
+## Entry 96 — 2026-11-29 — Register round 5 has returned: 604 entries up to Entry 90; three statements of this history are wrong; the unit tests of the project head are being run with GCC
+
+Written at 22:20 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 95.
+
+### What came back (workflow `wf_a286f907-228`: four drafters, one assembler, one critic; none failed; about 1.6 hours)
+
+Reports: `stage1c_reports/register_r5/` (`drafts.json`, `assembled.json`, `checked.json`).
+The register `ASSUMPTIONS.md` has 604 entries (was 533): 71 new (section 2: 3, section 3:
+9, section 4: 2, section 6: 22, section 7: 6, section 8: 22, section 9: 7) and 118 older
+ones changed, 413 identical to the copy from before. The critic's verdict: right and
+complete up to Entry 90 as far as it could check; no entry damaged; all 34 numbered
+decisions under A14 of Entries 83 to 90 and all 30 decisions of the device spec have an
+entry; nothing in work is entered as built. It repaired 21 entries (twelve "Set by" lines
+without a reversal among them) and added one. 404 entries have no switch (226 "needs one",
+44 "not built", 134 other wordings); 200 name a setting. `checked.json` lists 35 decisions
+taken under A14 and 30 points that are the owner's.
+
+### Corrections of earlier entries (found by the critic, checked by me against its sources)
+
+- **Entry 88, decision 1**: the range "1.008e-6 to 1.907e-6" and "144 of 144 tested" are
+  of the seeds of the review of M1, not of the merge. In the merge's stored tables the
+  points that M1 leaves off are 9 results without a knob (two by 1.2e-6, seven by 9e-4:
+  seed 303 model 10510 in seven option sets, the default options among them) and 143 with
+  the knobs (1.03e-6 to 2.6e-5, 25 above 2e-6); of the 9, 8 are "hidden" and 1 is "lost".
+  Entry 90 said the repair design was corrected; its corrected sentence still called all of
+  them "hidden". The repair design now says 8 and 1.
+- **Entry 87**: "what M2 does not do (15 items ...)". The table of section 8.1 of the spec
+  has 18 rows and gives items to M5 and M7 as well; 15 is the length of a field of the
+  workflow report.
+- **Entry 83**: "(P always ran right after a HiGHS run)". It was 1,199 of 1,200 runs of
+  the first series only; in the two other series P does not run right after a HiGHS run.
+  No figure changes.
+
+### Confirmed for the register (entry AS-416 had only a task text as its source)
+
+Three slips of mine while I processed the return of M1 and M3 (before Entry 88 was
+written): I zipped the five report keys in the order of the script while the journal lists
+results in the order they finish; I wrote "17 items" for the reports' assumptions where a
+script counts 37; I attributed the figure "16,595 to 569 in 1,000,000" to M1 where it is
+the merged engine's (M1 alone: 8,285 to 331 in 500,000). Each was corrected before the
+snapshot or in the next one.
+
+A fourth, of this entry: I started the node build check with a full commit hash that I had
+typed, not read from `git rev-parse`. The fetch refused it ("not our ref") and nothing was
+built; the second start reads the hash from git.
+
+### Decided under A14
+
+1. **The unit tests of the project head run with GCC on the node now** (tag `nm_head`,
+   slot b, ipp2-0047). Entry 89, decision 6, said "before the merge"; what ran before the
+   merge was the hold tip (846 tests), and the branch moved while that check was still
+   watched. The engine sources are the same; the merge commit has five more tests. The
+   decision is not reworded; the check is repeated on the head.
+2. The critic's other open points go to the next register round as it lists them (the
+   entries that Entries 91 to 94 make stale; the count of subtractions 8,916 against
+   15,734 in two entries, not traced; the container names in three entries stay).
+
+### State
+
+Project branch `10a797db8` (pushed). Running: the integration of M1c; part B of the device
+state build (T7); the generator fix; the node build check of the head. The register is at
+Entry 90; the next round starts after the merge of M1c. Nodes: slot a ipp2-0050, slot b
+ipp2-0047.
