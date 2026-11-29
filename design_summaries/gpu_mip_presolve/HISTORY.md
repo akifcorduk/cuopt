@@ -6851,3 +6851,64 @@ Project branch `10a797db8`. The numerical repair, the random campaigns, the regi
 rounds and the gate machinery of the device spec are stopped by the owner's direction.
 Running: the two implementers. Next, when both are back: the filters as device kernels,
 then the hybrid timed against the CPU engine and HiGHS.
+
+## Entry 100 — 2026-11-29 — First hybrid numbers: the GPU state build is right on 284 MIPLIB dumps and its kernels take 0.13 s on the nine; host memory is the cost; the start filters remove 27% to 41% of the rule time
+
+Written at 23:45 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 99.
+
+### What came back (two single implementers; both were cut once by a network error and resumed)
+
+**`hybrid/step1`** (the device as the state source; README `gpu_presolve/results/hybrid/step1/`
+on the branch; node ipp2-0047, one H200, smallest of three alternating passes):
+- Results: status, sizes and hash equal the CPU tool in 852 of 852 comparisons (284 dumps:
+  the 240, the 35, the nine); every state built by the device; no fallback (after one fix:
+  the library bound of the radix sort).
+- Times at the default options: the nine 93.17 s on the CPU, 81.85 s hybrid (1.14 times);
+  the state build 35.20 s against 23.96 s. The kernels take 0.128 s for all nine; 91% of
+  the rest is the host creating and filling memory (4 KiB pages, zero fill, input copies).
+- With the existing switches for huge pages and untouched host arrays (nine, two passes):
+  CPU 68.37 s, hybrid 58.37 s; the state build 15.81 s against 5.78 s. Huge pages alone
+  take the CPU engine from 93.2 s to 68.4 s.
+- HiGHS (the project's Stage 1 reference build) on the same node, the 30 instances of the
+  240 from 1e6 nonzeros: 130.69 s against 14.16 s for the CPU engine. The nine on this node
+  were still running when I read the file; stored from another node: 578.7 s.
+
+**`hybrid/filters-host`** (start filters on the host; README
+`gpu_presolve/results/hybrid/filters/`; node ipp2-0050):
+- Filters for all eight built families; the engine starts each list from its filter with
+  `options_t::start_filters`; with the option off the engine is unchanged.
+- Reduced models identical on 256 of 257 Mac dumps and on 239 of 240 and 9 of 9 on the
+  node; neos-2075418-temuka differs because the filtered engine reaches rows that the
+  unfiltered one gives up on by its work budget.
+- Rule seconds: the nine 46.11 s to 33.66 s (27% gone); the 30 large of the 240 7.14 s to
+  4.20 s (41%). Computed on the host the filters cost 17.97 s on the nine, so they pay only
+  on the device. What stays is the work of the reductions (sesia 13.4 s, dlr2 9.8 s) and
+  rows that events list again (t11nonreg, hawaii).
+- Used 484,000 agent tokens.
+
+### What I did
+
+Merged both into `hybrid/main` (`bfa6706d1`, on the fork; one conflict in the tool's
+report, both blocks kept); both host builds pass 857 tests on the Mac. Started one
+implementer on `hybrid/step3`: the filters as device kernels from one source with the host
+(masks and keys bit-equal), fast memory as the hybrid's default, an option to skip the
+hash, and the timing of CPU default, CPU with huge pages and hybrid on the nine, the 35 and
+the 240.
+
+### What the numbers say for the next step
+
+By sum, the nine would be near 48 s with the device filters (93 s on the CPU at its
+defaults, 68 s with huge pages). To go further the reductions themselves have to run on
+the device before a host state exists: the bulk first rounds (row rules, dual fixing,
+propagation) and a compaction, so that the host builds and works on the reduced model
+only. That is the step after this one.
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `bfa6706d1` (fork). Running: the
+implementer of `hybrid/step3`; the implementer of step 1 finishes its HiGHS pass and
+report. Nodes: slot a ipp2-0050, slot b ipp2-0047.
