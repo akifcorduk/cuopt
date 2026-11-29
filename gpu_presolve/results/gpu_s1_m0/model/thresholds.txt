@@ -110,30 +110,30 @@ Seconds: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200). low / c
        the 240 (126 instances from 1e5 nonzeros)
        state MiB         n | copy created: pays low/cen/high, saved s | warm pool: pays low/cen/high, saved s | all-device s (central)
        4 to 8            8 |  0  0  0    0.001  0.000  0.000    |  1  0  0    0.003  0.000  0.000    | 0.036
-       8 to 16          33 |  1  1  1    0.373  0.220  0.144    |  2  1  1    0.388  0.226  0.147    | 0.509
-       16 to 32         30 |  0  0  0    0.000  0.000  0.000    |  2  0  0    0.015  0.000  0.000    | 0.298
-       32 to 64         23 |  0  0  0    0.000  0.000  0.000    |  1  0  0    0.014  0.000  0.000    | 0.420
-       64 to 128        19 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.397
-       from 128         13 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.629
-       copy created, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.5 -> 39.4 (8 / 2345)
+       8 to 16          33 |  1  1  1    0.373  0.220  0.144    |  2  1  1    0.387  0.225  0.147    | 0.507
+       16 to 32         30 |  0  0  0    0.000  0.000  0.000    |  1  0  0    0.006  0.000  0.000    | 0.292
+       32 to 64         23 |  0  0  0    0.000  0.000  0.000    |  1  0  0    0.014  0.000  0.000    | 0.419
+       64 to 128        19 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.384
+       from 128         13 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.626
+       copy created, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.2 -> 39.4 (8 / 2345)
        largest state where it pays: 12.6 MiB
-       warm pool, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.5 -> 34.1 (8 / 2345)
+       warm pool, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.2 -> 34.1 (8 / 2345)
        largest state where it pays: 12.6 MiB
        the 31 (26 instances from 1e5 nonzeros)
        state MiB         n | copy created: pays low/cen/high, saved s | warm pool: pays low/cen/high, saved s | all-device s (central)
        4 to 8            1 |  0  0  0    0.001  0.000  0.000    |  1  0  0    0.003  0.000  0.000    | 0.005
-       8 to 16           6 |  1  1  1    0.374  0.220  0.146    |  2  1  1    0.387  0.227  0.149    | 0.301
+       8 to 16           6 |  1  1  1    0.373  0.220  0.146    |  2  1  1    0.386  0.227  0.149    | 0.301
        16 to 32          4 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.036
        32 to 64          5 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.061
        64 to 128         3 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.055
        from 128          7 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.238
-       copy created, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.5 -> 39.1 (8 / 2345)
+       copy created, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.2 -> 39.1 (8 / 2345)
        largest state where it pays: 12.6 MiB
-       warm pool, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.5 -> 33.8 (8 / 2345)
+       warm pool, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.2 -> 33.8 (8 / 2345)
        largest state where it pays: 12.6 MiB
        the nine (9 instances from 1e5 nonzeros)
        state MiB         n | copy created: pays low/cen/high, saved s | warm pool: pays low/cen/high, saved s | all-device s (central)
-       from 128          9 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 6.470
+       from 128          9 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 6.469
        copy created, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): none
        largest state where it pays: 0.0 MiB
        warm pool, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): none

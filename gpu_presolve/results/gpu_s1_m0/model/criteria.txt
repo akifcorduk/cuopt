@@ -79,6 +79,27 @@ Host path = the batch prototype on the node (central), its low and high ends as 
   the nine R2 device from 2e5 nonzeros, no hand-back                  broken on  0 /  0 /  0   low: none
   the nine R3 device from 5e4 nonzeros, no hand-back                  broken on  0 /  0 /  0   low: none
 
+THE INSTANCES THAT AM-33 NAMES AND THOSE THAT DECIDE A THRESHOLD. MODEL, milliseconds, central (low .. high for the
+plan's rule). steps: device steps when every step runs on the device.
+set      instance                      nnz  steps |     today host path | no h.-back plan's rule (low..high)   rent/buy | today over the plan's rule
+the 240  neos-3656078-kumeu          59292    118 |      11.1      16.4 |       16.4      16.4 ( 16.8.. 13.2)       16.4 | 0.67
+the 240  ns1830653                  100933     18 |       6.5       6.9 |        4.8       7.2 (  9.6..  6.4)        4.8 | 0.91
+the 240  momentum1                  103191     59 |      20.3      29.0 |       15.7      33.5 ( 38.4.. 27.5)       15.7 | 0.61
+the 240  neos-827175                110790     25 |      14.5      22.7 |        8.1      18.3 ( 22.1.. 12.8)        8.1 | 0.79
+the 240  unitcal_7                  127595   2327 |      26.1      42.5 |      259.2      43.3 ( 50.3.. 35.0)       50.5 | 0.60
+the 240  neos-1122047               163640    145 |      96.2     264.5 |       23.5      56.4 ( 69.1.. 36.2)       23.5 | 1.71
+the 240  atlanta-ip                 257532     55 |      32.8      41.6 |       17.5      17.5 ( 29.0..  8.9)       17.5 | 1.88
+the 240  snp-02-004-104             463941    229 |     155.9     257.7 |       64.7      64.7 ( 89.5.. 30.1)       64.7 | 2.41
+the 240  irish-electricity          523257    240 |      77.7     108.8 |       51.5      51.5 ( 73.2.. 30.7)       75.2 | 1.51
+the 240  neos-2987310-joes          580291     59 |      40.7      44.0 |       15.9      15.9 ( 23.0.. 10.3)       15.9 | 2.56
+the 240  neos-5093327-huahum        784768     84 |     138.2     152.3 |       32.3      32.3 ( 50.4.. 15.6)       32.3 | 4.27
+the 240  neos-3555904-turama        793605     98 |     134.1     164.4 |       45.8      45.8 ( 70.1.. 21.0)       45.8 | 2.93
+the 31   piperout-d27               224457     39 |      20.6      24.2 |       13.5      26.0 ( 31.1.. 20.6)       13.5 | 0.79
+the nine neos-4332810-sesia       47513027     41 |   17413.9   32114.3 |      689.5     689.5 (1138.0..412.1)      689.5 | 25.26
+the nine dlr2                     78091589    113 |   15620.3   24412.5 |     1361.5    1361.5 (1731.6..771.4)     1361.5 | 11.47
+the nine hawaiiv10-130           183263061     93 |   16339.2   17079.0 |     1451.8    1451.8 (1947.3..986.0)     1451.8 | 11.25
+the nine neos-4535459-waipa      256963402    818 |   15130.9   15323.2 |     2098.8    2098.8 (2688.9..1423.6)     2098.8 | 7.21
+
 CRITERION 4 (AM-28): no threshold above the measured break-even of its family by more than a factor (proposal 2);
 the share of the rule work on the device per size class, every instance below 80% listed. MODEL and MEASURED.
 Thresholds against break-evens (thresholds.txt; break-even W = 8 per live listed line + entries):
@@ -119,8 +140,7 @@ Share of the rule work on the device per size class (work units of the step file
   R8, the 240: instances from 1e5 nonzeros below 80%: none
   R8, the 31: instances from 1e5 nonzeros below 80%: none
   R8, the nine: instances from 1e5 nonzeros below 80%: none
-The targets 95% from 2e5 nonzeros and 90% from device_min_nnz to 2e5 hold in the sum of each class under both rules,
-except the class 1e5 to 2e5 under the plan's rule (89.7% on the 240, 87.5% on the 31).
+The targets (95% from 2e5 nonzeros, 90% from device_min_nnz to 2e5) in the sum of a class are missed by: R0, the 240, 1e5 to 2e5: 89.7% against 90%; R0, the 31, 1e5 to 2e5: 87.5% against 90%.
 
 SIDE FINDING ON CRITERION 5 (host seconds outside the driver at most 10% of the hybrid time from 2e5 nonzeros;
 AM-30: hand-over seconds are host seconds and the landing is inside the bound). MODEL, central:

@@ -1,0 +1,62 @@
+Milestone M0 of the Stage 1 GPU plan, task M0-model (AM-33 (h) and M0 item 8). Branch m0/model, started from
+aa757b81f2c1a05e6bd080a2a7206d25fc6448b3. The branch adds gpu_presolve/tools/m0_model and this directory and
+changes no other file: the engine, its tests, the check tool and the device code are those of the project branch
+(git diff aa757b81f HEAD -- gpu_presolve/src gpu_presolve/include gpu_presolve/tests gpu_presolve/check
+gpu_presolve/device is empty), so its hashes are the stored ones. Nothing was built or run on a node or on the
+Mac by this task except the Python scripts below.
+
+Regenerate everything: gpu_presolve/tools/m0_model/run_all.sh (plain Python 3, a few seconds).
+
+Machine of the seconds. Every second in these files is of node viking-cr-194 (container 60e1dd75aaed, 28 CPUs of
+a shared Intel Xeon Platinum 8480CL, one NVIDIA H200, load 10 to 100 from other users), measured by the tasks
+prototype-node, device-steps and device-kernels, with two exceptions that every table marks:
+  - the allocation and the device seconds of the device state build come from stored runs on another shared
+    viking node with an H200 (results/stage1/device/state_build_m1); column 'stored s' of model_tables.txt
+    (0.12 of 2.9 modelled seconds on the 240, 0.14 of 6.5 on the nine);
+  - ratios of host probes on ipp2-0047 (EPYC 7413) are quoted beside the tables; no second of that machine
+    enters a figure.
+Engine seconds and HiGHS seconds that enter one ratio were timed on viking-cr-194 in the same alternating passes.
+Every figure of the model is a model: no step of the plan's engine has run on a device.
+
+inputs/                 copies of the result files of the other M0 tasks; inputs/PROVENANCE.txt names commit and path
+measured_inputs.txt     every input of the model with machine, instance set, kind (measured, recomputed from stored
+measured_inputs.json    data, old figure), the fitted line and its spread          (fit_inputs.py)
+model_tables.txt        part 1: per size class on the 240, the 31 and the nine: today's seconds, modelled hybrid
+                        seconds, factor, host seconds, copies, device seconds, share of the work on the device,
+                        at the low, central and high setting, for the plan's rule and seven variants (model.py)
+model_<set>_instances.csv   the same per instance for the plan's rule (R0) and for no hand-back (R1)
+model_checks.txt        the model against the 218 measured device steps and against the tables of the tasks
+                        (check_model.py)
+thresholds.txt          part 2: break-even of a step per family, the size from which the device pays, whether a
+thresholds.json         hand-back pays with the host copy counted, the forest threshold; with the instances that
+                        decide each                                                 (thresholds.py)
+gates.txt               part 3: the owner's gates against HiGHS on one machine, today and in the model, at the
+gates.json, gates_<set>.csv   lines 5e4, 1e5, 2e5 and 1e6 nonzeros; reductions against both HiGHS references (gates.py)
+criteria.txt            part 4: acceptance criteria 4, 6 and 7 against the measured model; the named instances
+criteria.json           (criteria.py)
+inventory.txt           part 5: code per milestone M1 to M12 (files, lines that change meaning, tests, wrong
+inventory.json          engines), the scratch code of M0 per milestone, and the measured numbers each milestone
+                        rests on; section G lists every block with its assignment   (inventory.py)
+
+Settings of the model. central: the fitted lines, calibrated to the summed measured seconds. low: the unfavourable
+end of the spread of the measurements (device lines at the 90% quantile of measured over line, copies and first
+touch at their 90% quantile, sweeps over the input size, the host path of the batch prototype times the rough
+factor of the family probes, parts without a measurement at the old figure). high: the favourable end (10%
+quantiles, the host path with batch rounds alone, parts without a measurement at a quarter of the old figure).
+
+What is measured and what is not (model.py, dev_step and costs, carry the same words on each line):
+  measured on a device   a propagation step in three forms and a row-rule step with the fold after it (218
+                         dumped steps, bit-equal to the host step); the fold, the tightening scan, the keys, sorts,
+                         buckets and one leader round of the parallel rows; mask compaction, status record,
+                         partition, rebuild, column merge; whole-state copies and the creation of host memory;
+                         the state build (stored runs)
+  measured on the host   today's engine and the batch prototype per instance, part and family; every step of the
+                         batch run; HiGHS on the same machine
+  a proxy                the edit of row tightening, the fixings of dual fixing, the merge and subtraction steps
+                         of the parallel rows (priced as the apply phases of a row-rule step); the start step, the
+                         switch to explicit bounds, the output (priced as the measured rebuild)
+  the old figure         the alias pipeline (doubleton rule), the singleton-column family, the sum hash on the
+                         device
+  not in any figure      the creation of the device context (0.68 s once per process in the stored runs); the
+                         adapter's conversions inside cuOpt; a second GPU type; long rows above 8,192 entries
+                         folded as one block (the model takes the chunk form of the task device-kernels)

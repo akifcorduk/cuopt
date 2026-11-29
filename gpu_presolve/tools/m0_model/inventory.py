@@ -519,7 +519,7 @@ RESTS = [
             "stored device state build (15 instances, H200): host over device without the download 4 to 45 times (22 to 45 from 1.6e7 nonzeros); upload at 9.8 GB/s; device 0.40 ms + 0.157 ns per nonzero + 0.089 ns per line.",
             "device-kernels: the fold of all rows in the host's lane order is bit-equal on 38,731,171 rows and costs 13.7 us + 0.0127 ns per nonzero; one block per row is too slow for rows above 8,192 entries (9.5 ms for one row of sesia), chunks change no hash on the 240.",
             "device-steps: whole-state copy down 16.8 GB/s and up 9.8 GB/s pageable, 55 GB/s pinned; creating host memory 0.43 s per GB (first touch), 0.31 s per GB (pinned).",
-            "model: a state build on the device pays in the sum from about 4e4 nonzeros (central), 1.3e5 (low).",
+            "model: with every step on the device the summed seconds of the 240 are smallest when the device is used from {size_central} nonzeros (central), {size_low} (low), {size_high} (high).",
         ],
     ),
     (
@@ -540,7 +540,7 @@ RESTS = [
             "prototype-node: reductions: 6 of 240 hashes, 2 of 31, 1 of 9 differ, no instance larger; today's order is much tighter on neos-1122047 (9,194 column bounds, 35,704 coefficients).",
             "prototype: AM-1 and AM-2 change no hash on the 240, the 31, the nine; the crossing models behave as AM-1 says; 0 oracle failures in 480,000 models per position.",
             "prototype-node: neos-1122047 uses 2.24 of its HiGHS allowance in batch form (0.82 today): the M4 gate names it rightly.",
-            "model: the break-even of a propagation step is 4,800 to 13,000 units of W, of a row-rule step 22,000 to 100,000.",
+            "model: the break-even of a propagation step is W = {be_prop} (step files, central) to {be_prop_paired} (dumped steps, both sides measured), of a row-rule step {be_rows} to {be_rows_paired}.",
         ],
     ),
     (
@@ -560,8 +560,8 @@ RESTS = [
             "device-steps: a launch with a wait 6.3 us, with a read-back 10.8 us; a CUDA graph saves 4.8 of 21.8 us and 0.4 with new node parameters; a resident kernel answers in 1.3 us.",
             "device-kernels: status record by reductions over all lines 52 us + 0.052 ns per line (2.4 to 2.9 ms on sesia and dlr2): the record has to come from the lists of the step.",
             "device-kernels: mask compaction 19 us + 0.002 ns per line; rebuild of both stores 173 us + 0.0925 ns per nonzero; column merge 106 us + 0.12 ns per moved entry, the whole store by the sort 63 us + 0.085 ns per nonzero.",
-            "device-steps: hand-over lines (see M2). model: from 1e6 nonzeros copies and first touch are 68% to 79% of the modelled hybrid with the result in host memory: delivery and the landing decide the factor there.",
-            "model: the hand-back as the plan triggers it (two low steps, up to 16 MiB) costs more than no hand-back; a rent-or-buy trigger pays (unitcal_7: 261 ms on the device, 42 ms on the host path).",
+            "device-steps: hand-over lines (see M2). model: from 1e6 nonzeros copies and first touch are {copies_lo}% to {copies_hi}% of the modelled hybrid with the result in host memory: delivery and the landing decide the factor there.",
+            "model: the hand-back as the plan triggers it (two low steps, up to 16 MiB) costs {plan_rule_s} s on the instances of the 240 from 1e5 nonzeros against {no_handback_s} s without a hand-back; unitcal_7 is the instance that needs one ({unitcal_dev} ms with every step on the device, {unitcal_host} ms on the host path).",
         ],
     ),
     (
@@ -609,13 +609,67 @@ RESTS = [
     (
         "M12",
         [
-            "model: device_min_nnz 1e5 is at the unfavourable end of the break-even (3.6e4 central, 1.3e5 low); T_down of propagation, parallel rows, doubleton and singleton columns are above twice their break-even.",
-            "prototype-node: from 1e6 nonzeros today's engine is at most 0.27 of the HiGHS Stage 1 reference and 0.36 of stock HiGHS on the same machine; the modelled hybrid at most 0.05.",
+            "model: device_min_nnz 1e5 is at the unfavourable end of the break-even ({size_central} central, {size_low} low); the provisional T_down is above twice the break-even (central) for: {above2}.",
+            "prototype-node: from 1e6 nonzeros today's engine is at most 0.27 of the HiGHS Stage 1 reference and 0.36 of stock HiGHS on the same machine; model: the hybrid at most {gate_low} (low setting).",
             "bits: cuOpt's CUDA flags need --fmad=false on every source that includes the engine's headers; with it the bit test passes under cuOpt's option list.",
             "not measured: a second GPU type, the adapter's conversions, a busy GPU, the managed path.",
         ],
     ),
 ]
+
+
+def model_numbers():
+    """Figures of the time model for section F, from the files the model wrote."""
+
+    def load(name):
+        with open(os.path.join(OUT, name)) as f:
+            return json.load(f)
+
+    t = load("thresholds.json")
+    c = load("criteria.json")
+    g = load("gates.json")
+    size = t["size"]["bench240"]
+    fam = t["family"]["bench240"]
+    shares = []
+    for k in c["parts"]["R1"]:
+        for cl in ("1e6 to 1e7", "from 1e7"):
+            p = c["parts"]["R1"][k].get(cl)
+            if p:
+                shares.append(
+                    100.0 * p["copies_and_first_touch"] / p["hybrid"]
+                )
+    grid = t["plan_rule_grid"]["bench240"]["central"]
+    u = c["named"]["bench240"]["unitcal_7"]
+    worst = 0.0
+    for k in g:
+        for ref in ("h1", "hs"):
+            d = g[k][ref]
+            # a line with the instances of the line before it is not repeated
+            e = d.get("1e+06") or d[sorted(d, key=float)[-1]]
+            worst = max(worst, e["low"]["largest_ratio"])
+    above = [
+        f
+        for f in fam
+        if fam[f]["provisional"] / max(1.0, fam[f]["break_even"]["central"])
+        > 2.0
+    ]
+    return dict(
+        size_central="%d" % size["central"]["no_hand_back"]["best"],
+        size_low="%d" % size["low"]["no_hand_back"]["best"],
+        size_high="%d" % size["high"]["no_hand_back"]["best"],
+        be_prop="%d" % fam["propagation"]["break_even"]["central"],
+        be_rows="%d" % fam["row_rules"]["break_even"]["central"],
+        be_prop_paired="%d" % t["paired"]["prop"]["threshold"],
+        be_rows_paired="%d" % t["paired"]["rows"]["threshold"],
+        copies_lo="%.0f" % min(shares),
+        copies_hi="%.0f" % max(shares),
+        plan_rule_s="%.3f" % grid["20000/200000/16 MiB"]["seconds"],
+        no_handback_s="%.3f" % grid["0/0/16 MiB"]["seconds"],
+        unitcal_dev="%.0f" % (u["R1"] * 1e3),
+        unitcal_host="%.0f" % (u["host_path"] * 1e3),
+        above2=", ".join(sorted(above)),
+        gate_low="%.2f" % worst,
+    )
 
 
 def blocks(path):
@@ -1062,10 +1116,15 @@ def main():
 
     # F. what each milestone rests on
     out.append("F. THE MEASURED NUMBERS OF M0 THAT EACH MILESTONE RESTS ON")
+    out.append(
+        "   ('model:' marks a figure of the time model of this task, model_tables.txt; every other figure is a measurement"
+    )
+    out.append("   of the M0 task named in front of it.)")
+    v = model_numbers()
     for m, items in RESTS:
         out.append("   %s" % m)
         for it in items:
-            out.append("      - " + it)
+            out.append("      - " + it.format(**v))
     out.append("")
 
     # G. the assignments

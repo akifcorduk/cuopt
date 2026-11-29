@@ -109,6 +109,8 @@ E. PER MILESTONE: files, lines that change meaning, tests, wrong engines
    M7 to M10 and M12: new device code and the adapter; no block of the engine is assigned to them.
 
 F. THE MEASURED NUMBERS OF M0 THAT EACH MILESTONE RESTS ON
+   ('model:' marks a figure of the time model of this task, model_tables.txt; every other figure is a measurement
+   of the M0 task named in front of it.)
    M1
       - bits: with contraction off the device returns the host's bits on 0 of 3,580,079,890 inputs that differ (21 header functions, two nodes, H200); with nvcc's default it fails on 11,646,216. So the shared value functions need no device copy.
       - bits: no 8-bit atomic, 16-bit only compare-and-swap; library sums of doubles are not the host's: masks and counts as AM-16 says, no library reduction.
@@ -118,7 +120,7 @@ F. THE MEASURED NUMBERS OF M0 THAT EACH MILESTONE RESTS ON
       - stored device state build (15 instances, H200): host over device without the download 4 to 45 times (22 to 45 from 1.6e7 nonzeros); upload at 9.8 GB/s; device 0.40 ms + 0.157 ns per nonzero + 0.089 ns per line.
       - device-kernels: the fold of all rows in the host's lane order is bit-equal on 38,731,171 rows and costs 13.7 us + 0.0127 ns per nonzero; one block per row is too slow for rows above 8,192 entries (9.5 ms for one row of sesia), chunks change no hash on the 240.
       - device-steps: whole-state copy down 16.8 GB/s and up 9.8 GB/s pageable, 55 GB/s pinned; creating host memory 0.43 s per GB (first touch), 0.31 s per GB (pinned).
-      - model: a state build on the device pays in the sum from about 4e4 nonzeros (central), 1.3e5 (low).
+      - model: with every step on the device the summed seconds of the 240 are smallest when the device is used from 36440 nonzeros (central), 131218 (low), 18200 (high).
    M3
       - probe-state (ipp2-0047): lazy fold with a mark per side 1.015 of the base on the 240, 1.040 on the 31, 1.028 on the nine, 0 hashes changed; a mark per row costs 1.270.
       - probe-state: ascending lists change 2 of 240 hashes, 1 of 31, 1 of 9 (neos-1122047, supportcase12, dlr2); by a mask scan 1.032, by a sort 1.098; unitcal_7 2.93 times.
@@ -131,7 +133,7 @@ F. THE MEASURED NUMBERS OF M0 THAT EACH MILESTONE RESTS ON
       - prototype-node: reductions: 6 of 240 hashes, 2 of 31, 1 of 9 differ, no instance larger; today's order is much tighter on neos-1122047 (9,194 column bounds, 35,704 coefficients).
       - prototype: AM-1 and AM-2 change no hash on the 240, the 31, the nine; the crossing models behave as AM-1 says; 0 oracle failures in 480,000 models per position.
       - prototype-node: neos-1122047 uses 2.24 of its HiGHS allowance in batch form (0.82 today): the M4 gate names it rightly.
-      - model: the break-even of a propagation step is 4,800 to 13,000 units of W, of a row-rule step 22,000 to 100,000.
+      - model: the break-even of a propagation step is W = 4839 (step files, central) to 13003 (dumped steps, both sides measured), of a row-rule step 22495 to 100225.
    M5
       - probe-families: leaders, the alias batch, the singleton family in two steps and the tightening step keep the geometric mean of rows, columns and nonzeros at 1.000000 on the 240, the 17, the 31 and the nine; hashes differ on 0, 8, 2 and 1 of 240.
       - probe-families: AM-5 needs a reservation on subtraction targets and the kept row among the rows whose fixed terms hold the tolerance.
@@ -143,8 +145,8 @@ F. THE MEASURED NUMBERS OF M0 THAT EACH MILESTONE RESTS ON
       - device-steps: a launch with a wait 6.3 us, with a read-back 10.8 us; a CUDA graph saves 4.8 of 21.8 us and 0.4 with new node parameters; a resident kernel answers in 1.3 us.
       - device-kernels: status record by reductions over all lines 52 us + 0.052 ns per line (2.4 to 2.9 ms on sesia and dlr2): the record has to come from the lists of the step.
       - device-kernels: mask compaction 19 us + 0.002 ns per line; rebuild of both stores 173 us + 0.0925 ns per nonzero; column merge 106 us + 0.12 ns per moved entry, the whole store by the sort 63 us + 0.085 ns per nonzero.
-      - device-steps: hand-over lines (see M2). model: from 1e6 nonzeros copies and first touch are 68% to 79% of the modelled hybrid with the result in host memory: delivery and the landing decide the factor there.
-      - model: the hand-back as the plan triggers it (two low steps, up to 16 MiB) costs more than no hand-back; a rent-or-buy trigger pays (unitcal_7: 261 ms on the device, 42 ms on the host path).
+      - device-steps: hand-over lines (see M2). model: from 1e6 nonzeros copies and first touch are 67% to 81% of the modelled hybrid with the result in host memory: delivery and the landing decide the factor there.
+      - model: the hand-back as the plan triggers it (two low steps, up to 16 MiB) costs 2.430 s on the instances of the 240 from 1e5 nonzeros against 2.264 s without a hand-back; unitcal_7 is the instance that needs one (259 ms with every step on the device, 42 ms on the host path).
    M7
       - device-steps: device step equals the host batch step on 0 of 182,772 arrays and values that differ (225 dumped steps, all passes).
       - device-steps: fixed cost of a row-rule step 34 to 51 us, of a propagation step 57 to 110 us (sweep), plus a fold of 12 to 49 us; device 0.05 to 0.13 ns per unit in propagation.
@@ -168,8 +170,8 @@ F. THE MEASURED NUMBERS OF M0 THAT EACH MILESTONE RESTS ON
       - no measurement of M0: the nine rules are not built. The ladder figures (AM-23) are HiGHS's.
       - probe-families and probe-state: the instance sets do not exercise the rare rules; each rule needs its own unit models and campaign profile.
    M12
-      - model: device_min_nnz 1e5 is at the unfavourable end of the break-even (3.6e4 central, 1.3e5 low); T_down of propagation, parallel rows, doubleton and singleton columns are above twice their break-even.
-      - prototype-node: from 1e6 nonzeros today's engine is at most 0.27 of the HiGHS Stage 1 reference and 0.36 of stock HiGHS on the same machine; the modelled hybrid at most 0.05.
+      - model: device_min_nnz 1e5 is at the unfavourable end of the break-even (36440 central, 131218 low); the provisional T_down is above twice the break-even (central) for: doubleton, parallel_rows, propagation, singleton_cols.
+      - prototype-node: from 1e6 nonzeros today's engine is at most 0.27 of the HiGHS Stage 1 reference and 0.36 of stock HiGHS on the same machine; model: the hybrid at most 0.04 (low setting).
       - bits: cuOpt's CUDA flags need --fmad=false on every source that includes the engine's headers; with it the bit test passes under cuOpt's option list.
       - not measured: a second GPU type, the adapter's conversions, a busy GPU, the managed path.
 

@@ -26,6 +26,7 @@ import model as M
 from m0_common import G, OUT, SETS, os, stored_summary
 
 LINES = (5e4, 1e5, 2e5, 1e6)
+KEY = {}  # the key numbers, written to gates.json
 
 
 def highs_sizes(key):
@@ -162,13 +163,25 @@ def report(key, rows, out):
                 "not faster than HiGHS | largest engine over HiGHS (instance) | sum engine s / sum HiGHS s",
             )
         )
+        seen = None
         for line in LINES:
             rs = [r for r in have if r["nnz"] >= line]
-            if not rs:
-                continue
+            if not rs or len(rs) == seen:
+                continue  # the same instances as the line before
+            seen = len(rs)
             for side, slab in SIDES:
                 bad = [r for r in rs if r[side] >= r[ref]]
                 worst = max(rs, key=lambda r: r[side] / r[ref])
+                KEY.setdefault(key, {}).setdefault(ref, {}).setdefault(
+                    "%g" % line, {}
+                )[side] = dict(
+                    n=len(rs),
+                    not_faster=[r["name"] for r in bad],
+                    largest_ratio=worst[side] / worst[ref],
+                    largest_ratio_instance=worst["name"],
+                    engine_seconds=sum(r[side] for r in rs),
+                    highs_seconds=sum(r[ref] for r in rs),
+                )
                 out.append(
                     "    %-10.0e %4d | %-28s | %3d %-40s | %.2f (%s) | %.3f / %.1f"
                     % (
@@ -251,13 +264,20 @@ def report(key, rows, out):
                 ),
             )
         )
+        seen = None
         for line in LINES:
             rs = [r for r in have if r["nnz"] >= line]
-            if not rs:
+            if not rs or len(rs) == seen:
                 continue
+            seen = len(rs)
             bad = [r for r in rs if more(r["red"], r[ref])]
             bad.sort(key=lambda r: -(r["red"]["nnz"] / max(1, r[ref]["nnz"])))
             nn = sum(1 for r in rs if r["red"]["nnz"] > r[ref]["nnz"])
+            KEY.setdefault(key, {}).setdefault(ref, {})["%g" % line] = dict(
+                n=len(rs),
+                engine_leaves_more=[r["name"] for r in bad],
+                more_nonzeros=nn,
+            )
             out.append(
                 "      from %-7.0e n %3d: the engine leaves more on %d (more nonzeros on %d); summed nonzeros engine %d, HiGHS %d (%.4f)"
                 % (
@@ -344,6 +364,9 @@ def main():
         write_csv(key, rows)
     with open(os.path.join(OUT, "gates.txt"), "w") as f:
         f.write("\n".join(out).rstrip("\n") + "\n")
+    with open(os.path.join(OUT, "gates.json"), "w") as f:
+        json.dump(KEY, f, indent=1, sort_keys=True)
+        f.write("\n")
     print("\n".join(out))
 
 

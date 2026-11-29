@@ -135,21 +135,6 @@ the nine (9 instances; 9 from 1e6 nonzeros)
     5e+04         9 | model, low                   |   0                                          | 0.03 (neos-4535459-waipa) | 8.745 / 535.8
     5e+04         9 | model, central               |   0                                          | 0.02 (neos-4535459-waipa) | 6.469 / 535.8
     5e+04         9 | model, high                  |   0                                          | 0.02 (neos-4535459-waipa) | 4.191 / 535.8
-    1e+05         9 | today's engine               |   0                                          | 0.25 (dlr2) | 82.059 / 535.8
-    1e+05         9 | batch prototype on the host  |   0                                          | 0.39 (dlr2) | 108.255 / 535.8
-    1e+05         9 | model, low                   |   0                                          | 0.03 (neos-4535459-waipa) | 8.745 / 535.8
-    1e+05         9 | model, central               |   0                                          | 0.02 (neos-4535459-waipa) | 6.469 / 535.8
-    1e+05         9 | model, high                  |   0                                          | 0.02 (neos-4535459-waipa) | 4.191 / 535.8
-    2e+05         9 | today's engine               |   0                                          | 0.25 (dlr2) | 82.059 / 535.8
-    2e+05         9 | batch prototype on the host  |   0                                          | 0.39 (dlr2) | 108.255 / 535.8
-    2e+05         9 | model, low                   |   0                                          | 0.03 (neos-4535459-waipa) | 8.745 / 535.8
-    2e+05         9 | model, central               |   0                                          | 0.02 (neos-4535459-waipa) | 6.469 / 535.8
-    2e+05         9 | model, high                  |   0                                          | 0.02 (neos-4535459-waipa) | 4.191 / 535.8
-    1e+06         9 | today's engine               |   0                                          | 0.25 (dlr2) | 82.059 / 535.8
-    1e+06         9 | batch prototype on the host  |   0                                          | 0.39 (dlr2) | 108.255 / 535.8
-    1e+06         9 | model, low                   |   0                                          | 0.03 (neos-4535459-waipa) | 8.745 / 535.8
-    1e+06         9 | model, central               |   0                                          | 0.02 (neos-4535459-waipa) | 6.469 / 535.8
-    1e+06         9 | model, high                  |   0                                          | 0.02 (neos-4535459-waipa) | 4.191 / 535.8
   against the stock HiGHS (same machine, same passes): 6 instances timed; not timed: dlr2, hawaiiv10-130, neos-4535459-waipa; at the time limit (HiGHS takes at least that long) on 4
     from nnz      n | side                         | not faster than HiGHS | largest engine over HiGHS (instance) | sum engine s / sum HiGHS s
     5e+04         6 | today's engine               |   0                                          | 0.36 (neos-4332810-sesia) | 34.969 / 699.9
@@ -157,32 +142,10 @@ the nine (9 instances; 9 from 1e6 nonzeros)
     5e+04         6 | model, low                   |   0                                          | 0.02 (neos-4332810-sesia) | 2.377 / 699.9
     5e+04         6 | model, central               |   0                                          | 0.01 (neos-4332810-sesia) | 1.556 / 699.9
     5e+04         6 | model, high                  |   0                                          | 0.01 (neos-4332810-sesia) | 1.010 / 699.9
-    1e+05         6 | today's engine               |   0                                          | 0.36 (neos-4332810-sesia) | 34.969 / 699.9
-    1e+05         6 | batch prototype on the host  |   0                                          | 0.66 (neos-4332810-sesia) | 51.441 / 699.9
-    1e+05         6 | model, low                   |   0                                          | 0.02 (neos-4332810-sesia) | 2.377 / 699.9
-    1e+05         6 | model, central               |   0                                          | 0.01 (neos-4332810-sesia) | 1.556 / 699.9
-    1e+05         6 | model, high                  |   0                                          | 0.01 (neos-4332810-sesia) | 1.010 / 699.9
-    2e+05         6 | today's engine               |   0                                          | 0.36 (neos-4332810-sesia) | 34.969 / 699.9
-    2e+05         6 | batch prototype on the host  |   0                                          | 0.66 (neos-4332810-sesia) | 51.441 / 699.9
-    2e+05         6 | model, low                   |   0                                          | 0.02 (neos-4332810-sesia) | 2.377 / 699.9
-    2e+05         6 | model, central               |   0                                          | 0.01 (neos-4332810-sesia) | 1.556 / 699.9
-    2e+05         6 | model, high                  |   0                                          | 0.01 (neos-4332810-sesia) | 1.010 / 699.9
-    1e+06         6 | today's engine               |   0                                          | 0.36 (neos-4332810-sesia) | 34.969 / 699.9
-    1e+06         6 | batch prototype on the host  |   0                                          | 0.66 (neos-4332810-sesia) | 51.441 / 699.9
-    1e+06         6 | model, low                   |   0                                          | 0.02 (neos-4332810-sesia) | 2.377 / 699.9
-    1e+06         6 | model, central               |   0                                          | 0.01 (neos-4332810-sesia) | 1.556 / 699.9
-    1e+06         6 | model, high                  |   0                                          | 0.01 (neos-4332810-sesia) | 1.010 / 699.9
   reductions (stored runs; the engine at its defaults against the stored HiGHS runs; 'leaves more' = more rows,
   columns or nonzeros than HiGHS). The batch order changes sizes on 2 of 240 instances (both smaller), on none of
   the 31 and the nine, so the modelled engine has today's sizes.
     against the HiGHS Stage 1 reference: 9 instances with a stored reduced model
       from 5e+04   n   9: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 521462905, HiGHS 616627388 (0.8457)
-      from 1e+05   n   9: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 521462905, HiGHS 616627388 (0.8457)
-      from 2e+05   n   9: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 521462905, HiGHS 616627388 (0.8457)
-      from 1e+06   n   9: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 521462905, HiGHS 616627388 (0.8457)
     against the stock HiGHS: 9 instances with a stored reduced model (1 of them stopped at HiGHS's time limit)
       from 5e+04   n   9: the engine leaves more on 8 (more nonzeros on 6); summed nonzeros engine 521462905, HiGHS 449607181 (1.1598)
-      from 1e+05   n   9: the engine leaves more on 8 (more nonzeros on 6); summed nonzeros engine 521462905, HiGHS 449607181 (1.1598)
-      from 2e+05   n   9: the engine leaves more on 8 (more nonzeros on 6); summed nonzeros engine 521462905, HiGHS 449607181 (1.1598)
-      from 1e+06   n   9: the engine leaves more on 8 (more nonzeros on 6); summed nonzeros engine 521462905, HiGHS 449607181 (1.1598)
-        the instances (engine nonzeros / HiGHS nonzeros): neos-4332810-sesia 937449 / 202093 (4.639); hawaiiv10-130 180919548 / 123181910 (1.469); t11nonreg 32435856 / 26047664 (1.245); dlr2 10899543 / 9104759 (1.197); neos-4535459-waipa 256962403 / 251791275 (1.021); usafa 3025062 / 2995720 (1.010); neos-3740487-motru 26433226 / 26433322 (1.000); a2864-99blp 1378816 / 1379436 (1.000)

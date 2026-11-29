@@ -179,6 +179,8 @@ def step_work_before(s):
 
 def dev_step(x, s, setting):
     """Device seconds of one step: (seconds, seconds of it that rest on an old figure or a proxy)."""
+    if s["work"] == 0:
+        return 0.0, 0.0  # an empty list: the driver launches nothing
     f = s["f"]
     fnd = s["findings"]
     has = 1.0 if fnd > 0 else 0.0

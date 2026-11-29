@@ -17,6 +17,26 @@ import model as M
 from m0_common import CLASSES, INP, OUT, SETS, cls, os, read_csv
 
 S3 = M.SETTINGS
+# the instances that AM-33 names, and those that decide a threshold here
+NAMED = (
+    "unitcal_7",
+    "momentum1",
+    "neos-827175",
+    "atlanta-ip",
+    "irish-electricity",
+    "snp-02-004-104",
+    "neos-3555904-turama",
+    "neos-5093327-huahum",
+    "neos-2987310-joes",
+    "neos-1122047",
+    "ns1830653",
+    "piperout-d27",
+    "neos-3656078-kumeu",
+    "neos-4535459-waipa",
+    "neos-4332810-sesia",
+    "dlr2",
+    "hawaiiv10-130",
+)
 RULES = (
     (
         "R0",
@@ -504,11 +524,23 @@ def criterion4(data, f, out):
                     or "none",
                 )
             )
+    missed = []
+    for tag in ("R0", "R8"):
+        for key in SETS:
+            for c in CLASSES:
+                a = f[tag].get((key, c, "central"))
+                if not a or not a["on_device"]:
+                    continue
+                share = 100.0 * a["work_dev"] / max(1, a["work"])
+                target = 90.0 if c == "1e5 to 2e5" else 95.0
+                if share < target:
+                    missed.append(
+                        "%s, %s, %s: %.1f%% against %.0f%%"
+                        % (tag, SETS[key]["label"], c, share, target)
+                    )
     out.append(
-        "The targets 95% from 2e5 nonzeros and 90% from device_min_nnz to 2e5 hold in the sum of each class under both rules,"
-    )
-    out.append(
-        "except the class 1e5 to 2e5 under the plan's rule (89.7% on the 240, 87.5% on the 31)."
+        "The targets (95%% from 2e5 nonzeros, 90%% from device_min_nnz to 2e5) in the sum of a class are missed by: %s."
+        % ("; ".join(missed) or "no class under either rule")
     )
     out.append("")
 
@@ -544,6 +576,61 @@ def criterion5(f, out):
     out.append("")
 
 
+def named_table(data, out):
+    out.append(
+        "THE INSTANCES THAT AM-33 NAMES AND THOSE THAT DECIDE A THRESHOLD. MODEL, milliseconds, central (low .. high for the"
+    )
+    out.append(
+        "plan's rule). steps: device steps when every step runs on the device."
+    )
+    out.append(
+        "%-8s %-22s %10s %6s | %9s %9s | %10s %22s %10s | %s"
+        % (
+            "set",
+            "instance",
+            "nnz",
+            "steps",
+            "today",
+            "host path",
+            "no h.-back",
+            "plan's rule (low..high)",
+            "rent/buy",
+            "today over the plan's rule",
+        )
+    )
+    seen = set()
+    for k in SETS:
+        for x in sorted(data[k], key=lambda x: x.nnz):
+            if x.name not in NAMED or x.name in seen:
+                continue
+            seen.add(x.name)
+            cs = {s: M.costs(x, s) for s in S3}
+            r = {
+                tag: M.run_policy(x, cs["central"], rule)["total"]
+                for tag, lab, rule in RULES
+            }
+            lo = M.run_policy(x, cs["low"], M.PLAN)["total"]
+            hi = M.run_policy(x, cs["high"], M.PLAN)["total"]
+            out.append(
+                "%-8s %-22s %10d %6d | %9.1f %9.1f | %10.1f %9.1f (%5.1f..%5.1f) %10.1f | %.2f"
+                % (
+                    SETS[k]["label"],
+                    x.name,
+                    x.nnz,
+                    sum(1 for s in cs["central"]["steps"] if s["d"] > 0),
+                    x.base * 1e3,
+                    cs["central"]["host_path"] * 1e3,
+                    r["R1"] * 1e3,
+                    r["R0"] * 1e3,
+                    lo * 1e3,
+                    hi * 1e3,
+                    r["R8"] * 1e3,
+                    x.base / r["R0"],
+                )
+            )
+    out.append("")
+
+
 def main():
     data = {k: M.load(k) for k in SETS}
     out = []
@@ -557,10 +644,46 @@ def main():
     host_path_table(out)
     f = criterion7(data, out)
     criterion6(data, out)
+    named_table(data, out)
     criterion4(data, f, out)
     criterion5(f, out)
     with open(os.path.join(OUT, "criteria.txt"), "w") as fh:
         fh.write("\n".join(out).rstrip("\n") + "\n")
+    # the key numbers, for inventory.py and for readers of tables
+    key = {"factor": {}, "parts": {}, "named": {}}
+    for rule in f:
+        for (k, c, s), a in f[rule].items():
+            key["factor"].setdefault(rule, {}).setdefault(k, {}).setdefault(
+                c, {}
+            )[s] = a["today"] / a["total"]
+            if s == "central":
+                key["parts"].setdefault(rule, {}).setdefault(k, {})[c] = dict(
+                    today=a["today"],
+                    hybrid=a["total"],
+                    host_executor=a["host"],
+                    copies_and_first_touch=a["xfer"],
+                    device=a["dev"],
+                    unmeasured=a["unmeasured"],
+                    stored_other_machine=a["stored"],
+                    work_on_device=a["work_dev"] / max(1, a["work"]),
+                )
+    for k in SETS:
+        for x in data[k]:
+            if x.name in NAMED:
+                c = M.costs(x, "central")
+                key["named"].setdefault(k, {})[x.name] = dict(
+                    nnz=x.nnz,
+                    today=x.base,
+                    host_path=c["host_path"],
+                    **{
+                        tag: M.run_policy(x, c, rule)["total"]
+                        for tag, lab, rule in RULES
+                    },
+                    steps=sum(1 for s in c["steps"] if s["work"] > 0),
+                )
+    with open(os.path.join(OUT, "criteria.json"), "w") as fh:
+        json.dump(key, fh, indent=1, sort_keys=True)
+        fh.write("\n")
     print("\n".join(out))
 
 
