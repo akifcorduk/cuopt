@@ -298,6 +298,26 @@ def dev_step(x, s, setting):
     )  # families without rule work: an empty list needs no device step
 
 
+STATE_ARRAYS = 49  # arrays of a whole-state hand-over in the task device-steps
+INPUT_ARRAYS = (
+    9  # row starts, indices, values, two sides, two bounds, cost, type
+)
+STACK_ARRAYS = 8  # record arrays per kind, the order array, the pool
+REDUCED_ARRAYS = 9  # the reduced model, as the input
+
+
+def copy(key, nbytes, arrays, setting):
+    """A copy between host and device.
+
+    The measured line is of a whole state of 49 arrays; its fixed part is
+    taken per array (0.99 ms down and 0.53 ms up for 49 arrays; the stored
+    state build uploads the 9 input arrays of a small model in 0.11 ms).
+    """
+    d = INPUTS[key]
+    m = {"low": d["q90"], "central": 1.0, "high": d["q10"]}[setting]
+    return (d["coef"][0] * arrays / STATE_ARRAYS + d["coef"][1] * nbytes) * m
+
+
 def costs(x, setting):
     """Everything the policies need for one instance at one setting."""
     c = {}
@@ -306,10 +326,12 @@ def costs(x, setting):
     )
     # device state build. Stored H200 runs: allocation and device seconds; this node: the upload line,
     # the fold of all rows, the two partitions
-    c["upload"] = L("handover_up_pageable", (1.0, up_bytes), setting)
+    c["upload"] = copy("handover_up_pageable", up_bytes, INPUT_ARRAYS, setting)
+    c["stored_other_machine"] = L("sb_alloc", (1.0, x.nnz), setting) + L(
+        "sb_device", (1.0, x.nnz, x.rows + x.cols), setting
+    )
     c["build"] = (
-        L("sb_alloc", (1.0, x.nnz), setting)
-        + L("sb_device", (1.0, x.nnz, x.rows + x.cols), setting)
+        c["stored_other_machine"]
         + L("k_fold_all", (1.0, x.nnz), setting)
         + L("k_partition_rows", (1.0, x.rows), setting)
         + L("k_partition_cols", (1.0, x.cols), setting)
@@ -326,7 +348,7 @@ def costs(x, setting):
         x.stack_bytes
     )  # measured size of the record stack of today's engine
     c["flush"] = (
-        L("handover_down_pageable", (1.0, rec_bytes), setting)
+        copy("handover_down_pageable", rec_bytes, STACK_ARRAYS, setting)
         + rec_bytes / GIB * touch(setting)
         if rec_bytes
         else 0.0
@@ -345,14 +367,14 @@ def costs(x, setting):
         INPUTS["sb_upload_bytes"]["coef"],
         (x.red["nnz"], x.red["rows"], x.red["cols"]),
     )
-    c["delivery"] = L(
-        "handover_down_pageable", (1.0, red_bytes), setting
+    c["delivery"] = copy(
+        "handover_down_pageable", red_bytes, REDUCED_ARRAYS, setting
     ) + red_bytes / GIB * touch(setting)
     c["unmeasured_fixed"] = c["hash"] + c["start"] + c["output"]
     B = state_bytes(dict(nnz=x.nnz, rows=x.rows, cols=x.cols))
     c["B"] = B
-    c["down"] = L("handover_down_pageable", (1.0, B), setting)
-    c["up"] = L("handover_up_pageable", (1.0, B), setting)
+    c["down"] = copy("handover_down_pageable", B, STATE_ARRAYS, setting)
+    c["up"] = copy("handover_up_pageable", B, STATE_ARRAYS, setting)
     c["create"] = B / GIB * touch(setting)
     hs = x.host_scale(setting)
     c["host_path"] = x.host_path(setting)
@@ -409,6 +431,7 @@ def run_policy(x, c, rule):
         switches=0,
         host_path=c["host_path"],
         on_device=0,
+        stored=0.0,
     )
     for s in c["steps"]:
         r["work"] += s["work"]
@@ -418,6 +441,7 @@ def run_policy(x, c, rule):
         r["total"] = r["host"]
         return r
     r["on_device"] = 1
+    r["stored"] = c["stored_other_machine"]
     r["dev"] += c["build"] + c["start"]
     r["xfer"] += c["upload"]
     r["unmeasured"] += c["start"]
@@ -425,7 +449,9 @@ def run_policy(x, c, rule):
     mirror = cap is None or c["B"] <= cap
     on = True
     low = 0
+    low_cost = 0.0
     created = False
+    rent = rule.get("rent")
     for s in c["steps"]:
         td = rule["t_down"].get(s["f"], 0.0)
         if s["work"] == 0:
@@ -436,9 +462,22 @@ def run_policy(x, c, rule):
         if on:
             if mirror and s["W"] < td:
                 low += 1
-                if low >= rule["low_steps"]:
+                if rent is None:
+                    go = low >= rule["low_steps"]
+                else:
+                    # rent or buy: the low steps since the last large step have cost the device
+                    # rent times the price of the hand-over (prices from the driver's own lines)
+                    price = c["down"] + (
+                        c["create"]
+                        if rule["copy"] == "created" and not created
+                        else 0.0
+                    )
+                    go = low_cost >= rent * price
+                    low_cost += s["d"]
+                if go:
                     on = False
                     low = 0
+                    low_cost = 0.0
                     r["switches"] += 1
                     r["xfer"] += c["down"]
                     if rule["copy"] == "created" and not created:
@@ -446,6 +485,7 @@ def run_policy(x, c, rule):
                         created = True
             else:
                 low = 0
+                low_cost = 0.0
         else:
             if s["W"] >= rule["t_up"]:
                 on = True
@@ -500,6 +540,7 @@ def aggregate(insts, setting, rule):
                 dev_steps=0,
                 host_steps=0,
                 on_device=0,
+                stored=0.0,
                 slow6=[],
                 slow_today=[],
             ),
@@ -511,6 +552,7 @@ def aggregate(insts, setting, rule):
             "host",
             "dev",
             "xfer",
+            "stored",
             "unmeasured",
             "work",
             "work_dev",
@@ -530,7 +572,7 @@ def aggregate(insts, setting, rule):
 
 
 HEAD = (
-    "%-11s %4s %8s | %-26s | %-23s | %-23s | %-23s | %-23s | %6s | %-23s | %s"
+    "%-11s %4s %8s | %-26s | %-23s | %-23s | %-23s | %-23s | %6s | %-23s | %8s | %s"
     % (
         "class",
         "n",
@@ -542,6 +584,7 @@ HEAD = (
         "device s",
         "work %",
         "unmeasured s",
+        "stored s",
         "criterion 6 broken, low/central/high",
     )
 )
@@ -560,6 +603,7 @@ def class_table(label, insts, rule, out):
         "work",
         "work_dev",
         "unmeasured",
+        "stored",
         "n",
     )
     tot = {s: {k: 0.0 for k in keys} for s in SETTINGS}
@@ -567,7 +611,7 @@ def class_table(label, insts, rule, out):
 
     def row(name, a, slow):
         return (
-            "%-11s %4d %8.3f | %8.3f %8.3f %8.3f | %7.2f %7.2f %7.2f | %7.3f %7.3f %7.3f | %7.3f %7.3f %7.3f | %7.3f %7.3f %7.3f | %6.1f | %7.3f %7.3f %7.3f | %s"
+            "%-11s %4d %8.3f | %8.3f %8.3f %8.3f | %7.2f %7.2f %7.2f | %7.3f %7.3f %7.3f | %7.3f %7.3f %7.3f | %7.3f %7.3f %7.3f | %6.1f | %7.3f %7.3f %7.3f | %8.3f | %s"
             % (
                 name,
                 a["central"]["n"],
@@ -593,6 +637,7 @@ def class_table(label, insts, rule, out):
                 a["low"]["unmeasured"],
                 a["central"]["unmeasured"],
                 a["high"]["unmeasured"],
+                a["central"]["stored"],
                 slow,
             )
         )
@@ -623,6 +668,19 @@ def rule_with(**kw):
     r = dict(PLAN)
     r.update(kw)
     return r
+
+
+# T_down per family at the break-even of thresholds.txt 1b (the 240, central), rounded
+BREAK_EVEN_W = dict(
+    row_rules=20000,
+    propagation=5000,
+    tightening=20000,
+    dual_fixing=20000,
+    parallel_rows=16000,
+    doubleton=85000,
+    singleton_cols=24000,
+)
+RENT = rule_with(cap=None, t_down=BREAK_EVEN_W, rent=1.0)
 
 
 def main():
@@ -660,6 +718,15 @@ def main():
     out.append(
         "criterion 6 broken: instances slower than the host path of the same engine by more than the larger of 5% and 2 ms."
     )
+    out.append(
+        "stored s: of the device seconds (central), the allocation and the device seconds of the state build, which come from"
+    )
+    out.append(
+        "stored runs on another shared viking node with an H200; every other second is of viking-cr-194. Not in any figure:"
+    )
+    out.append(
+        "the creation of the device context (0.68 s once per process in the stored runs)."
+    )
     out.append("")
     allres = {}
     data = {k: load(k) for k in SETS}
@@ -692,6 +759,10 @@ def main():
         (
             "R7 the plan's rule with a warm pool (the host copy is not created in the call)",
             rule_with(copy="warm"),
+        ),
+        (
+            "R8 hand-back by rent or buy: T_down at the break-even of each family (thresholds.txt 1b), the state goes down when the low steps since the last large step have cost the device the price of the hand-over; no size cap; copy created in the call",
+            RENT,
         ),
     ]
     for key in SETS:

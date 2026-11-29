@@ -1,0 +1,40 @@
+CHECKS OF THE TIME MODEL AGAINST ITS MEASUREMENTS (tools/m0_model/check_model.py). Node viking-cr-194.
+
+1. Dumped steps found again in the step files of the batch run: 218 of 218 (the others: an instance outside the three
+   sets, or a step of the run with AM-1 and AM-2 whose integers differ from the run without).
+   Model device seconds (step with its fold) against the measured ones, per family and size class:
+   family class       steps | measured s | model s low / central / high     | model over measured          | per step, central: q10, median, q90
+   prop   5e4 to 1e5     11 |   0.001149 |   0.001843   0.001224   0.000824 |     1.60     1.06     0.72 | 0.74 1.09 1.53
+   prop   1e5 to 2e5     16 |   0.001668 |   0.002642   0.001752   0.001172 |     1.58     1.05     0.70 | 0.89 1.07 1.36
+   prop   2e5 to 1e6     18 |   0.002516 |   0.003505   0.002294   0.001547 |     1.39     0.91     0.61 | 0.67 0.97 1.36
+   prop   1e6 to 1e7     54 |   0.014826 |   0.020113   0.013060   0.008887 |     1.36     0.88     0.60 | 0.65 0.92 1.38
+   prop   from 1e7       10 |   0.039487 |   0.064467   0.040983   0.027945 |     1.63     1.04     0.71 | 0.75 1.09 1.64
+   prop   all           109 |   0.059646 |   0.092569   0.059313   0.040376 |     1.55     0.99     0.68 | 0.68 0.98 1.49
+   rows   5e4 to 1e5     11 |   0.001259 |   0.002362   0.001313   0.000931 |     1.88     1.04     0.74 | 0.86 1.11 1.70
+   rows   1e5 to 2e5     14 |   0.001862 |   0.002953   0.001677   0.001183 |     1.59     0.90     0.64 | 0.65 1.12 1.46
+   rows   2e5 to 1e6     19 |   0.003467 |   0.005235   0.002813   0.002014 |     1.51     0.81     0.58 | 0.51 1.09 1.51
+   rows   1e6 to 1e7     55 |   0.012919 |   0.022720   0.011183   0.008211 |     1.76     0.87     0.64 | 0.49 1.15 1.27
+   rows   from 1e7       10 |   0.024132 |   0.055131   0.026654   0.019674 |     2.28     1.10     0.82 | 0.26 1.23 1.48
+   rows   all           109 |   0.043639 |   0.088401   0.043639   0.032013 |     2.03     1.00     0.73 | 0.49 1.13 1.46
+   The low setting covers the measured sum in every line where its ratio is at least 1; the high one lies below it.
+
+   Host seconds of the same steps: the model's (the step file's seconds scaled to the timed batch run, the whole
+   step with its list handling) against the measured FIND + APPLY and the measured whole call of the step tool:
+   prop    109 steps: model 9.9981 s, measured FIND + APPLY 8.3283 s, measured whole call 10.5915 s; model over FIND + APPLY per step: q10 0.94, median 1.21, q90 1.55
+   rows    109 steps: model 2.5700 s, measured FIND + APPLY 1.0454 s, measured whole call 2.9621 s; model over FIND + APPLY per step: q10 1.10, median 2.53, q90 4.64
+
+2. Host seconds of the steps against the timed seconds of the batch prototype per instance and family: largest
+   relative difference 2.10e-15 (they are scaled to it).
+
+3. Sums of the inputs against the tables of the tasks:
+   the 240  today 17.2371 s (table T1: 17.2371), batch prototype 21.2031 s (21.2031), steps 9799 (9799)
+   the 31   today 4.1975 s (table T1: 4.1975), batch prototype 5.3645 s (5.3645), steps 3240 (3240)
+   the nine today 82.0591 s (table T1: 82.0591), batch prototype 108.2553 s (108.2553), steps 1221 (1221)
+   device steps: summed sweep seconds 0.057607 (table F2 of the task: 0.057607), summed host FIND + APPLY of the
+   propagation steps 8.328339 (sums.txt: 8.328339), of the row-rule steps 1.045379 (1.045379), rows_cols 0.039624 (0.039624)
+   fold of all rows     refitted 13.7 us + 0.0127 ns per unit (table B of the task device-kernels: 13.7 us + 0.0127 ns)
+   tightening scan      refitted 22.1 us + 0.0140 ns per unit (table B of the task device-kernels: 22.1 us + 0.0140 ns)
+   parallel-rows step   refitted 177.2 us + 0.0188 ns per unit (table B of the task device-kernels: 177.2 us + 0.0188 ns)
+   status record        refitted 52.2 us + 0.0523 ns per unit (table B of the task device-kernels: 52.2 us + 0.0523 ns)
+   rebuild              refitted 172.7 us + 0.0925 ns per unit (table B of the task device-kernels: 172.7 us + 0.0925 ns)
+   subset fold          refitted 37.1 us + 0.0221 ns per unit (table B of the task device-kernels: 37.1 us + 0.022 ns)

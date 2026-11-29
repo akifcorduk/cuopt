@@ -1,0 +1,445 @@
+INVENTORY OF CODE PER MILESTONE M1 TO M12 (tools/m0_model/inventory.py), tree at aa757b81f
+Lines are text lines. 'Changes meaning' = lines of the top-level blocks (functions, structs) that a milestone has to
+rewrite or re-read, by the table in the script (a reading of the plan and its amendments; each assignment is listed
+in section G).
+
+A. THE ENGINE (src and include/gprs): 30 files, 9448 lines.
+   file                              lines  blocks  changed |    M1    M2    M3    M4    M5    M6   M11
+   include/gprs/assert.hpp              23       -        - | interface, touched by none (unchanged)
+   include/gprs/io.hpp                  31       -        - | interface, touched by none (unchanged)
+   include/gprs/numerics.hpp           163      16       63 |    63     0     0     0     0     0     0
+   include/gprs/postsolve.hpp          337       -        - | interface, touched by M5 (record kinds and their order)
+   include/gprs/presolve.hpp           564       -        - | interface, touched by M3 M4 M5 M6 (options (one switch per change), statistics, status record)
+   include/gprs/rules.hpp              679       -        - | interface, touched by M1 M4 M5 M6 (interfaces of the families: evaluation and application, steps, executors)
+   include/gprs/state.hpp              534       -        - | interface, touched by M2 M3 M5 (state_t: activities, masks, counters, line stores)
+   src/alias_forest.cpp                221       8      190 |    39     0     0     0   190     0     0
+   src/assert.cpp                       22       1        0 |     0     0     0     0     0     0     0
+   src/hash.cpp                        249       5      200 |     0     0   134     0    66     0     0
+   src/implied.hpp                     183      10       80 |    80     0    68     0     0     0     0
+   src/integral.hpp                    111       5       44 |    44     0    44     0     0     0     0
+   src/io.cpp                          136       6        0 |     0     0     0     0     0     0     0
+   src/postsolve.cpp                   514      26      268 |     0     0     0     0   268     0     0
+   src/presolve.cpp                    576      11      413 |     0    18   361   395   361   379     0
+   src/rules_bounds.cpp                 76       5       56 |    56     0    14    42     0     0     0
+   src/rules_doubleton.cpp             264       8      218 |   114     0   104     0   218     0     0
+   src/rules_dual_cols.cpp              31       3       11 |     0     0     0     0     0     0    11
+   src/rules_dual_fixing.cpp            70       3       49 |    45     0    45    49     0     0     0
+   src/rules_parallel_cols.cpp          31       3       11 |     0     0     0     0     0     0    11
+   src/rules_parallel_rows.cpp         891      26      768 |   335     0   483     0   659     0     0
+   src/rules_propagation.cpp           280       8      232 |   109     0    33   226     0     0     0
+   src/rules_rows.cpp                  280       9      225 |   175     0   162   225     0     0     0
+   src/rules_simple_probing.cpp         29       3        9 |     0     0     0     0     9     0     0
+   src/rules_singleton_cols.cpp        839      23      735 |   560     0   635     0   595     0     0
+   src/rules_tightening.cpp            353      13      287 |   223     0   259   201     0     0     0
+   src/saved_row.hpp                    72       3       32 |     0     0    16     0    16     0     0
+   src/state_build.cpp                 354      13      267 |     0   267   267     0     0     0     0
+   src/state_ops.cpp                   567      37      467 |     0     0   456     0   136     0     0
+   src/state_storage.cpp               968      24      845 |     0     0   773     0   845     0     0
+   sum of the sources                 7280             5470 |  1843   285  3854  1138  3363   379    22   (sources; a block can belong to several milestones)
+   interface files touched            2168             2114 |   679   534  1098  1243  2114  1243     0   (whole interface files)
+   Of 9448 engine lines, 5470 are in source blocks that at least one of M1 to M5 changes and 2114 in interface files they touch:
+   7584 lines (80%). The plan's figure was about 6,200 of 8,829 at an earlier commit.
+
+B. TESTS (tests/): 45 test files with 502 tests in 24596 lines, and 2680 lines of harness, oracle and support.
+   Test files by the milestone whose change they exercise (a file can serve several):
+   milestone  files  tests   lines
+   M1            16    238   10419
+   M2             2     14     864
+   M3            11     84    5153
+   M4            14    209    9117
+   M5            24    307   15160
+   none           7     45    2543   (oracle, io, point check: no engine order in them)
+   Unit tests of the 502 that failed under the scratch forms of M0 (they assert today's order, stored activities or
+   statistics; measured by the M0 tasks, not rerun here):
+   M3   activities as values, lazy fold                                                           26   (task probe-state, Mac)
+   M3   lists served in ascending index                                                            1   (task probe-state, Mac)
+   M3   row sums as lane folds; sorted storage                                                     0   (task probe-state, Mac)
+   M4   batch rounds of row rules and propagation with ascending lists (GPRS_BATCH 7, 31, 39)      7   (task prototype, Mac)
+   M4   row tightening as a step                                                                   1   (task probe-families, Mac)
+   M4   the cascade families as batch steps (the port, mode 232)                                   8   (task probe-families, Mac)
+   M5   parallel rows by leaders                                                                  12   (task probe-families, Mac)
+   M5   parallel rows by leaders with the repair's kept row                                       27   (task probe-families, Mac)
+   M5   alias batch                                                                                2   (task probe-families, Mac)
+   M5   singleton-column family in two steps                                                       3   (task probe-families, Mac)
+   M5   the four family probes together                                                           18   (task probe-families, Mac)
+
+C. WRONG ENGINES (check/make_mutants.py): 119, each one or a few exact text replacements in src/.
+   Replacements per file: rules_singleton_cols.cpp 55, rules_parallel_rows.cpp 17, postsolve.cpp 11, rules_doubleton.cpp 9, rules_rows.cpp 8, rules_dual_fixing.cpp 6, rules_propagation.cpp 6, state_ops.cpp 4, rules_tightening.cpp 4, presolve.cpp 4, alias_forest.cpp 3, state_storage.cpp 2, integral.hpp 2, implied.hpp 1
+   Wrong engines whose replaced text lies in a block that the milestone changes (they have to be anchored again):
+   M1    93
+   M2     1
+   M3    68
+   M4    23
+   M5    72
+   M6     3
+   In a block of at least one of M1 to M5: 109 of 119; in no changed block: 10 (cr_crush_swap, fc_first_row, fc_round, fs_shared, r_order, sw_band_units, sw_descending_coefficient, sw_one_sided_undo, zs_room, zs_undo).
+   The check tool itself (check/: 6,498 lines with the structure and crush checks) reads the state and the record
+   stack: structure_check.hpp (2,134 lines) and crush_check.hpp (542) follow M3 and M5.
+
+D. DEVICE CODE AT aa757b81f AND THE SCRATCH CODE OF M0 (lines; M6 to M10 write new code, no engine line changes meaning
+   beyond the step interface counted under M6 in section A).
+   exists   device/src/state_build.cu              961
+   exists   device/test/state_build_test.cpp       508
+   exists   device/bench/state_build_bench.cpp     816
+   exists   microbench/fixed_costs.cu             1593
+   exists   microbench/sweeps.cu                  2680
+   Scratch code of the M0 tasks that stands for a milestone (added lines against aa757b81f; not on the project branch):
+   M1   bits            4f51bfbec    3385  GPRS_HD on 21 value functions (numerics.hpp +25 -16, implied.hpp +4 -4, integral.hpp +6 -3); the self-test header 257 and its 5 tests 129; the device bit test 1,038 with 1,185 lines of cases, folds and host twins; compile checks 741
+   M3   probe-state     5a1d65328     711  four switches as probes: state_ops.cpp +72, state_storage.cpp +119, state.hpp +89, state_build.cpp +39, tightening +31, rows +15, parallel rows +17, singleton columns +12, others +75; probe.hpp and probe.cpp 242
+   M4   prototype       7b0660504    1912  batch rounds for two of the four cascade families: rules_rows_batch.cpp 446, rules_propagation_batch.cpp 387, batch_proto 183, hooks in presolve.cpp and the rule files 409; its tests 487
+   M5   probe-families  6c685e571    1935  leaders +410, alias batch +323, singleton steps +262, tightening step +60, the ports of the cascade rounds +563, driver +165, probe files 152
+   M6   prototype       7b0660504    1998  step files: step_dump.cpp 688, step_dump.hpp 333, the replay tool gprs_step 279; the trace 698
+   M6   device-kernels  d8ff363de    4725  kernels of the foundation among m0_kernels.cu 3,097 and m0_ops.hpp 613 (fold, subset fold, compaction, status record, partition, rebuild, column merge, sort), host twins m0_host.cpp 1,015
+   M7   device-steps    b6907c1ac    5031  a propagation step in three forms, the row-rule step with AM-1 and AM-2 and the fold: steps_core.hpp 1,774, steps_device.cu 1,046, driver, image and host executor 850; the bench 1,361
+   M8   device-kernels  d8ff363de       -  keys, two sorts, bucket bounds, one leader round (inside m0_kernels.cu; no application)
+   M9 (alias pipeline on the device), M10 (singleton columns and the saved-row pool), M11 (the nine rules) and M12
+   (adapter, thresholds) have no scratch code: the size of that work is not measured by M0.
+   The cuOpt adapter that M12 changes (device arrays in and out, the options of the hybrid rule, --fmad=false for
+   the device sources): cpp/src/presolve/gprs_presolve.cpp 398, cpp/src/presolve/gprs_presolve.hpp 85, cpp/src/presolve/CMakeLists.txt 46, cpp/tests/mip/gprs_presolve_test.cu 284; 813 lines.
+
+E. PER MILESTONE: files, lines that change meaning, tests, wrong engines
+         files   source lines  interface lines  test files  wrong engines  new code
+   M1       13           1843              679          16             93  shared headers of value functions; the audit; the self-test (AM-17)
+   M2        3            285              534           2              1  memory resource, device context; singleton counts and fold kernels in the device build
+   M3       18           3854             1098          11             68  six switches, each with its old position kept
+   M4        8           1138             1243          14             23  the step forms of four families (the scratch prototype of two is 1,912 lines)
+   M5       15           3363             2114          24             72  leaders, alias pipeline, two-step singleton family, record order, storage, output
+   M6        3            379             1243           0              3  device executor: step interface, storage, output, hash, record arrays, hybrid rule
+   M11       2             22                0           0              0  nine rules, each written once
+   M7 to M10 and M12: new device code and the adapter; no block of the engine is assigned to them.
+
+F. THE MEASURED NUMBERS OF M0 THAT EACH MILESTONE RESTS ON
+   M1
+      - bits: with contraction off the device returns the host's bits on 0 of 3,580,079,890 inputs that differ (21 header functions, two nodes, H200); with nvcc's default it fails on 11,646,216. So the shared value functions need no device copy.
+      - bits: no 8-bit atomic, 16-bit only compare-and-swap; library sums of doubles are not the host's: masks and counts as AM-16 says, no library reduction.
+      - prototype-node: the split build is 0.996 of the project branch on the 240 with the switch off (node viking-cr-194): a split into own source files costs nothing; the gate 'within 2% per size class' is reachable.
+      - probe-families: 12, 2, 3 and 1 unit tests assert today's visit order of the four structural forms; 7 under the batch rounds.
+   M2
+      - stored device state build (15 instances, H200): host over device without the download 4 to 45 times (22 to 45 from 1.6e7 nonzeros); upload at 9.8 GB/s; device 0.40 ms + 0.157 ns per nonzero + 0.089 ns per line.
+      - device-kernels: the fold of all rows in the host's lane order is bit-equal on 38,731,171 rows and costs 13.7 us + 0.0127 ns per nonzero; one block per row is too slow for rows above 8,192 entries (9.5 ms for one row of sesia), chunks change no hash on the 240.
+      - device-steps: whole-state copy down 16.8 GB/s and up 9.8 GB/s pageable, 55 GB/s pinned; creating host memory 0.43 s per GB (first touch), 0.31 s per GB (pinned).
+      - model: a state build on the device pays in the sum from about 4e4 nonzeros (central), 1.3e5 (low).
+   M3
+      - probe-state (ipp2-0047): lazy fold with a mark per side 1.015 of the base on the 240, 1.040 on the 31, 1.028 on the nine, 0 hashes changed; a mark per row costs 1.270.
+      - probe-state: ascending lists change 2 of 240 hashes, 1 of 31, 1 of 9 (neos-1122047, supportcase12, dlr2); by a mask scan 1.032, by a sort 1.098; unitcal_7 2.93 times.
+      - probe-state: 16 loops with 22 running sums; as lane folds 0 hashes change, 1.015; sorted storage (an emulation) 0 hashes, 1.005; all four together 1.069 (240), 1.102 (31), 1.072 (nine).
+      - probe-state: the largest column store is 2.051 times the input nonzeros (neos-950242); the reserve of plan_memory has to cover it.
+      - prototype-node (viking-cr-194): ascending lists by a sort of each taken list cost 1.140 on the 240, three families without rule work pay 0.70 s of it.
+      - probe-families: budgets between steps turn neos-2075418-temuka from unchanged to reduced and remove 16 stopped tightening calls (work +4.8%).
+   M4
+      - prototype-node (viking-cr-194): the batch prototype is 1.230 of today's engine on the 240 (1.35, 1.31, 1.55, 1.30, 1.24, 1.04 per class), 1.278 on the 31, 1.319 on the nine; batch rounds alone 1.127. The ceiling 1.10 is missed.
+      - prototype-node: reductions: 6 of 240 hashes, 2 of 31, 1 of 9 differ, no instance larger; today's order is much tighter on neos-1122047 (9,194 column bounds, 35,704 coefficients).
+      - prototype: AM-1 and AM-2 change no hash on the 240, the 31, the nine; the crossing models behave as AM-1 says; 0 oracle failures in 480,000 models per position.
+      - prototype-node: neos-1122047 uses 2.24 of its HiGHS allowance in batch form (0.82 today): the M4 gate names it rightly.
+      - model: the break-even of a propagation step is 4,800 to 13,000 units of W, of a row-rule step 22,000 to 100,000.
+   M5
+      - probe-families: leaders, the alias batch, the singleton family in two steps and the tightening step keep the geometric mean of rows, columns and nonzeros at 1.000000 on the 240, the 17, the 31 and the nine; hashes differ on 0, 8, 2 and 1 of 240.
+      - probe-families: AM-5 needs a reservation on subtraction targets and the kept row among the rows whose fixed terms hold the tolerance.
+      - probe-families: no instance set exercises AM-4, AM-10, the forcing-column reservation or a second leader round: their gates need unit tests and campaign profiles.
+      - probe-families: the four probes together cost about 1.02 on the 31 and 1.11 on the nine (one rough pass).
+      - prototype-node: undo and crush are at most 1.7% of the presolve seconds (dlr2); the record stack of the nine is 2.28 GB.
+      - probe-state: storage order as an emulation 1.005; the real row rewrite and column merge are not costed on the host.
+   M6
+      - device-steps: a launch with a wait 6.3 us, with a read-back 10.8 us; a CUDA graph saves 4.8 of 21.8 us and 0.4 with new node parameters; a resident kernel answers in 1.3 us.
+      - device-kernels: status record by reductions over all lines 52 us + 0.052 ns per line (2.4 to 2.9 ms on sesia and dlr2): the record has to come from the lists of the step.
+      - device-kernels: mask compaction 19 us + 0.002 ns per line; rebuild of both stores 173 us + 0.0925 ns per nonzero; column merge 106 us + 0.12 ns per moved entry, the whole store by the sort 63 us + 0.085 ns per nonzero.
+      - device-steps: hand-over lines (see M2). model: from 1e6 nonzeros copies and first touch are 68% to 79% of the modelled hybrid with the result in host memory: delivery and the landing decide the factor there.
+      - model: the hand-back as the plan triggers it (two low steps, up to 16 MiB) costs more than no hand-back; a rent-or-buy trigger pays (unitcal_7: 261 ms on the device, 42 ms on the host path).
+   M7
+      - device-steps: device step equals the host batch step on 0 of 182,772 arrays and values that differ (225 dumped steps, all passes).
+      - device-steps: fixed cost of a row-rule step 34 to 51 us, of a propagation step 57 to 110 us (sweep), plus a fold of 12 to 49 us; device 0.05 to 0.13 ns per unit in propagation.
+      - device-steps: the sweep over all columns is the fastest form on 98 of 109 propagation steps, the row-driven form on 7 (narrow lists on large models: neos-4535459-waipa has 802 such steps), the column-driven form on 4: H6 becomes a choice by cost lines.
+      - device-steps: one thread scanning a row of 65,600 entries costs 8.0 ms in a row-rule step (host 2.3 ms): H5's length cap or a group scan is needed.
+      - device-kernels: tightening scan 22.1 us + 0.0140 ns per nonzero, scale and divisor equal the host on all rows.
+   M8
+      - device-kernels: one parallel-rows step without application 177 us + 0.0188 ns per nonzero (196 us to 34 ms), equal to the host step; 11 to 908 times below the engine family's seconds.
+      - device-kernels: the radix sort gave the same output in three runs and the order of the state build's column store.
+      - probe-families: 0 of 361,094 buckets on the 240 and 0 of 638,966 on the nine needed a second leader round.
+      - not measured: the merge step and the subtraction step on the device.
+   M9
+      - nothing of the alias pipeline was run on a device in M0: the forest, the composition, the expansion and the ordered folds keep the old figures (2.0 ms per call with findings).
+      - device-kernels: the column merge and the sort (see M6).
+      - prototype-node: today's doubleton family costs 0.6 to 1.2 microseconds per alias on the node (the whole family).
+   M10
+      - nothing of the singleton-column family was run on a device in M0: old figure 0.7 ms per list with findings + 0.25 ns per work unit.
+      - prototype-node: dlr2 saves 55.4 million entries; its record stack is 1.53 GB; the first call holds 97.1% of the family's work on the nine.
+      - probe-families: the prefix of the saved-entry limit never bound on any set.
+   M11
+      - no measurement of M0: the nine rules are not built. The ladder figures (AM-23) are HiGHS's.
+      - probe-families and probe-state: the instance sets do not exercise the rare rules; each rule needs its own unit models and campaign profile.
+   M12
+      - model: device_min_nnz 1e5 is at the unfavourable end of the break-even (3.6e4 central, 1.3e5 low); T_down of propagation, parallel rows, doubleton and singleton columns are above twice their break-even.
+      - prototype-node: from 1e6 nonzeros today's engine is at most 0.27 of the HiGHS Stage 1 reference and 0.36 of stock HiGHS on the same machine; the modelled hybrid at most 0.05.
+      - bits: cuOpt's CUDA flags need --fmad=false on every source that includes the engine's headers; with it the bit test passes under cuOpt's option list.
+      - not measured: a second GPU type, the adapter's conversions, a busy GPU, the managed path.
+
+G. EVERY BLOCK AND ITS ASSIGNMENT (file, lines, length, milestones, head, reason)
+   include/gprs/numerics.hpp      22-  45   24  -            struct tolerances_t                                                    types
+   include/gprs/numerics.hpp      48-  54    7  M1           inline double two_sum(double a, double b, double& error)               host-and-device macro on the value functions (probed by the task bits)
+   include/gprs/numerics.hpp      57-  62    6  M1           inline double two_prod(double a, double b, double& error)              host-and-device macro on the value functions (probed by the task bits)
+   include/gprs/numerics.hpp      66-  69    4  -            struct dd_t                                                            types
+   include/gprs/numerics.hpp      71-  71    1  M1           inline double dd_value(dd_t s)                                         host-and-device macro on the value functions (probed by the task bits)
+   include/gprs/numerics.hpp      74-  81    8  M1           inline void dd_add_product(dd_t& s, double a, double b)                host-and-device macro on the value functions (probed by the task bits)
+   include/gprs/numerics.hpp      84-  91    8  M1           inline void dd_sub_product(dd_t& s, double a, double b)                host-and-device macro on the value functions (probed by the task bits)
+   include/gprs/numerics.hpp      94-  99    6  M1           inline dd_t dd_add(dd_t a, dd_t b)                                     host-and-device macro on the value functions (probed by the task bits)
+   include/gprs/numerics.hpp     104- 109    6  M1           inline double dd_residual(double side, dd_t s)                         host-and-device macro on the value functions (probed by the task bits)
+   include/gprs/numerics.hpp     111- 114    4  -            inline bool is_infinite_term(double a, double bound, const tolerances_ types
+   include/gprs/numerics.hpp     117- 120    4  M1           inline double min_activity_bound(double a, double lower, double upper) host-and-device macro on the value functions (probed by the task bits)
+   include/gprs/numerics.hpp     122- 125    4  M1           inline double max_activity_bound(double a, double lower, double upper) host-and-device macro on the value functions (probed by the task bits)
+   include/gprs/numerics.hpp     129- 132    4  M1           inline double activity_error(uint32_t updates, double max_term)        host-and-device macro on the value functions (probed by the task bits)
+   include/gprs/numerics.hpp     135- 138    4  -            inline double round_lower_integer(double lower, const tolerances_t& to types
+   include/gprs/numerics.hpp     140- 143    4  -            inline double round_upper_integer(double upper, const tolerances_t& to types
+   include/gprs/numerics.hpp     153- 161    9  M1           inline int32_t activity_lanes(int32_t n)                               host-and-device macro on the value functions (probed by the task bits)
+   src/alias_forest.cpp           20-  27    8  M5           int32_t find_root(std::vector<int32_t>& link, int32_t col)             forest as the minimum spanning forest under a unique key, levels, composition by level
+   src/alias_forest.cpp           29-  32    4  M1 M5        bool usable(double scale, double offset)                               value functions of an edge
+   src/alias_forest.cpp           35-  39    5  M1 M5        struct edge_map_t                                                      value functions of an edge
+   src/alias_forest.cpp           41-  70   30  M1 M5        edge_map_t read_edge(const state_t& st, const alias_edge_t& edge, bool value functions of an edge
+   src/alias_forest.cpp           74-  82    9  M5           void alias_forest_t::init(int32_t ncols)                               forest as the minimum spanning forest under a unique key, levels, composition by level
+   src/alias_forest.cpp           84- 105   22  M5           bool alias_forest_t::add_edge(const alias_edge_t& edge)                forest as the minimum spanning forest under a unique key, levels, composition by level
+   src/alias_forest.cpp          107- 208  102  M5           void alias_forest_t::freeze(const state_t& st, std::vector<alias_map_t forest as the minimum spanning forest under a unique key, levels, composition by level
+   src/alias_forest.cpp          210- 219   10  M5           void alias_forest_t::clear()                                           forest as the minimum spanning forest under a unique key, levels, composition by level
+   src/assert.cpp                 15-  20    6  -            void assert_fail(const char* condition, const char* file, int line)    unchanged
+   src/hash.cpp                   18-  31   14  M3           template <typename T> inline uint64_t word(T v)                        sum hash, step hashes over live slots (AM-18), hash_kind
+   src/hash.cpp                   37- 115   79  M3           struct hasher_t                                                        sum hash, step hashes over live slots (AM-18), hash_kind
+   src/hash.cpp                  119- 135   17  -            uint64_t model_hash(const model_t& model)                              unchanged
+   src/hash.cpp                  140- 180   41  M3           uint64_t state_hash(const state_t& st)                                 sum hash, step hashes over live slots (AM-18), hash_kind
+   src/hash.cpp                  182- 247   66  M5           uint64_t postsolve_hash(const postsolve_t& ps)                         records ordered by step, kind and unit
+   src/implied.hpp                27-  30    4  M1           inline double bound_rounding(double bound)                             host-and-device macro
+   src/implied.hpp                37-  40    4  M1           inline double implied_tolerance(const tolerances_t& tol, double bound) host-and-device macro
+   src/implied.hpp                44-  48    5  M1 M3        inline bool rest_finite(const activity_t& act, int32_t row, int64_t e) split from the state (AM-20); reads activities as values
+   src/implied.hpp                55-  62    8  -            struct candidate_t                                                     types
+   src/implied.hpp                67-  70    4  M1           inline bool side_readable(const tolerances_t& tol, double side)        host-and-device macro
+   src/implied.hpp                82- 114   33  M1 M3        inline bool candidate_of_finite_rest(const state_t& st, const toleranc split from the state (AM-20); reads activities as values
+   src/implied.hpp               120- 131   12  M1 M3        inline bool candidate(const state_t& st, const tolerances_t& tol, int3 split from the state (AM-20); reads activities as values
+   src/implied.hpp               136- 139    4  -            struct row_rest_t                                                      types
+   src/implied.hpp               144- 161   18  M1 M3        inline bool row_rest(const state_t& st, int32_t row, int64_t e, bool m split from the state (AM-20); reads activities as values
+   src/implied.hpp               169- 181   13  -            inline double candidate_slack(const candidate_t& k)                    types
+   src/integral.hpp               35-  39    5  M1 M3        struct integral_form_t                                                 split from the state (AM-20); row sum 16 (AM-13)
+   src/integral.hpp               42-  53   12  M1 M3        inline void integral_term( const tolerances_t& tol, double a, double b split from the state (AM-20); row sum 16 (AM-13)
+   src/integral.hpp               56-  64    9  M1 M3        inline void integral_side(const tolerances_t& tol, double a, double si split from the state (AM-20); row sum 16 (AM-13)
+   src/integral.hpp               72-  88   17  -            enum class drift_units_t : uint8_t                                     types
+   src/integral.hpp               92- 109   18  M1 M3        inline integral_form_t integral_for( const state_t& st, const toleranc split from the state (AM-20); row sum 16 (AM-13)
+   src/io.cpp                     21-  29    9  -            constexpr char magic[8] =                                              unchanged
+   src/io.cpp                     31-  37    7  -            bool little_endian()                                                   unchanged
+   src/io.cpp                     39-  44    6  -            template <typename T> bool read_array(FILE* file, std::vector<T>& data unchanged
+   src/io.cpp                     46-  50    5  -            template <typename T> bool write_array(FILE* file, const T* data, int6 unchanged
+   src/io.cpp                     54- 103   50  -            bool read_csr_dump(const std::string& path, model_t& model, std::strin unchanged
+   src/io.cpp                    105- 134   30  -            bool write_csr_dump(const std::string& path, const model_t& model, std unchanged
+   src/postsolve.cpp              17-  17    1  -            bool integral(double value)                                            undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp              20-  23    4  -            double preferred(double lower, double upper)                           undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp              27-  30    4  -            bool forcing_from_above(const postsolve_t& ps, const col_from_rows_rec undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp              35-  99   65  M5           bool from_rows_consistent(const postsolve_t& ps, const col_from_rows_r the consistency check of the stack runs after every step
+   src/postsolve.cpp             104- 168   65  M5           bool stack_consistent(const postsolve_t& ps)                           the consistency check of the stack runs after every step
+   src/postsolve.cpp             171- 174    4  M5           bool pushed_consistent(const postsolve_t& ps)                          the consistency check of the stack runs after every step
+   src/postsolve.cpp             178- 213   36  M5           void push_from_rows(postsolve_t& ps, col_from_rows_kind_t kind, bool d records ordered by step, kind and unit (AM-12)
+   src/postsolve.cpp             217- 230   14  -            dd_t rest_of(const postsolve_t& ps, const saved_row_t& row, const std: undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp             232- 236    5  -            dd_t rest_of(const postsolve_t& ps, const saved_row_t& row, const std: undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp             242- 277   36  -            void undo_interval(const postsolve_t& ps, const col_from_rows_record_t undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp             279- 314   36  -            void undo_from_rows(const postsolve_t& ps, const col_from_rows_record_ undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp             317- 321    5  -            double interval_violation(double lower, double v, double upper)        undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp             324- 329    6  -            double interval_violation(double lower, dd_t s, double upper)          undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp             332- 335    4  -            void raise(double& worst, double v)                                    undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp             339- 360   22  M5           void postsolve_t::init(const model_t& original)                        records ordered by step, kind and unit (AM-12)
+   src/postsolve.cpp             362- 371   10  M5           void postsolve_t::push_fixed_col(int32_t col, double value)            records ordered by step, kind and unit (AM-12)
+   src/postsolve.cpp             373- 388   16  M5           void postsolve_t::push_alias( int32_t col, int32_t rep, int32_t row, d records ordered by step, kind and unit (AM-12)
+   src/postsolve.cpp             390- 397    8  M5           void postsolve_t::push_parallel_row(int32_t removed_row, int32_t kept_ records ordered by step, kind and unit (AM-12)
+   src/postsolve.cpp             399- 406    8  M5           void postsolve_t::push_row_addition(int32_t row, int32_t equation_row, records ordered by step, kind and unit (AM-12)
+   src/postsolve.cpp             408- 413    6  M5           void postsolve_t::push_defined_col( int32_t col, double coefficient, d records ordered by step, kind and unit (AM-12)
+   src/postsolve.cpp             415- 428   14  M5           void postsolve_t::push_interval_cols(const std::vector<record_col_t>&  records ordered by step, kind and unit (AM-12)
+   src/postsolve.cpp             430- 443   14  M5           void postsolve_t::push_forcing_col(const record_col_t& col, const std: records ordered by step, kind and unit (AM-12)
+   src/postsolve.cpp             445- 469   25  -            void postsolve_t::postsolve(const std::vector<double>& x_reduced, std: undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp             471- 479    9  -            void postsolve_t::crush(const std::vector<double>& x_original, std::ve undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp             481- 506   26  -            point_check_t check_point(const model_t& model, const std::vector<doub undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/postsolve.cpp             508- 512    5  -            bool point_feasible(const point_check_t& check, const tolerances_t& to undo, crush and point check stay on the host (0.24% of the presolve seconds in the median on the 240, measured)
+   src/presolve.cpp               15-  29   15  -            const char* rule_name(int32_t rule)                                    names and helpers
+   src/presolve.cpp               31-  43   13  -            const char* sub_rule_name(int32_t sub)                                 names and helpers
+   src/presolve.cpp               45-  96   52  -            const char* column_count_name(int32_t counter)                         names and helpers
+   src/presolve.cpp               98- 111   14  -            const char* status_name(status_t status)                               names and helpers
+   src/presolve.cpp              131- 134    4  -            inline double seconds_since(engine_clock_t::time_point start)          names and helpers
+   src/presolve.cpp              137- 170   34  M4           bool start_step(state_t& st, postsolve_t& ps)                          the start step as a step
+   src/presolve.cpp              172- 178    7  -            bool same_model(const model_t& a, const model_t& b)                    names and helpers
+   src/presolve.cpp              180- 185    6  -            inline status_t ended_status(rule_outcome_t outcome)                   names and helpers
+   src/presolve.cpp              187- 191    5  -            struct sizes_t                                                         names and helpers
+   src/presolve.cpp              193- 553  361  M3 M4 M5 M6  struct engine_t                                                        budgets between steps; the cascade as loops of steps; structural families; the step interface with two executors and the hybrid rule
+   src/presolve.cpp              557- 574   18  M2 M6        result_t presolve(const model_t& model, const options_t& options)      size switch of the device build; device context and self-test (AM-17)
+   src/rules_bounds.cpp           15-  31   17  M1 M4        bound_change_t tighten_lower(state_t& st, postsolve_t& ps, int32_t col the combine rule against existing bounds (AM-3)
+   src/rules_bounds.cpp           33-  49   17  M1 M4        bound_change_t tighten_upper(state_t& st, postsolve_t& ps, int32_t col the combine rule against existing bounds (AM-3)
+   src/rules_bounds.cpp           51-  58    8  M1 M4        void fix_column(state_t& st, postsolve_t& ps, int32_t col, double valu the combine rule against existing bounds (AM-3)
+   src/rules_bounds.cpp           60-  64    5  M1 M3        bool activity_fresh(const state_t& st, const activity_t& act, int32_t  the refresh becomes a step of its own (AM-20); activities as values
+   src/rules_bounds.cpp           66-  74    9  M1 M3        bool refresh_activity(state_t& st, int32_t row)                        the refresh becomes a step of its own (AM-20); activities as values
+   src/rules_doubleton.cpp        20-  31   12  M3 M5        struct doubleton_t::work_t                                             list order and budget; the alias pipeline
+   src/rules_doubleton.cpp        44-  64   21  M1 M5        alias_edge_t read_edge(const state_t& st, int32_t row)                 the map as the unit (AM-20); transfer by the combine rule, a cut map is not applied (AM-4)
+   src/rules_doubleton.cpp        68- 102   35  M1 M5        rule_outcome_t transfer_bounds(state_t& st, postsolve_t& ps, const tol the map as the unit (AM-20); transfer by the combine rule, a cut map is not applied (AM-4)
+   src/rules_doubleton.cpp       104- 110    7  M1 M5        void set_root_slots(const state_t& st, int32_t root, std::vector<int64 substitution of all trees in one step by the ordered fold; rows rewritten; column merge
+   src/rules_doubleton.cpp       113- 156   44  M1 M5        void substitute(state_t& st, postsolve_t& ps, const tolerances_t& tol, substitution of all trees in one step by the ordered fold; rows rewritten; column merge
+   src/rules_doubleton.cpp       158- 164    7  M1 M5        int32_t tree_of(const alias_forest_t& forest, int32_t col)             substitution of all trees in one step by the ordered fold; rows rewritten; column merge
+   src/rules_doubleton.cpp       168- 168    1  M3 M5        doubleton_t::doubleton_t() : work(new work_t)                          list order and budget; the alias pipeline
+   src/rules_doubleton.cpp       172- 262   91  M3 M5        rule_result_t doubleton_t::run(state_t& st, work_budget_t& budget, pos list order and budget; the alias pipeline
+   src/rules_dual_cols.cpp        15-  18    4  M11          struct dual_cols_t::work_t                                             a stub at this commit
+   src/rules_dual_cols.cpp        20-  20    1  M11          dual_cols_t::dual_cols_t() : work(new work_t)                          a stub at this commit
+   src/rules_dual_cols.cpp        24-  29    6  M11          rule_result_t dual_cols_t::run(state_t& st, work_budget_t&, postsolve_ a stub at this commit
+   src/rules_dual_fixing.cpp      16-  18    3  M4           struct dual_fixing_t::work_t                                           step state
+   src/rules_dual_fixing.cpp      20-  20    1  M4           dual_fixing_t::dual_fixing_t() : work(new work_t)                      step state
+   src/rules_dual_fixing.cpp      24-  68   45  M1 M3 M4     rule_result_t dual_fixing_t::run(state_t& st, work_budget_t& budget, p evaluation split; list order; a map over columns as one step
+   src/rules_parallel_cols.cpp    15-  18    4  M11          struct parallel_cols_t::work_t                                         a stub at this commit
+   src/rules_parallel_cols.cpp    20-  20    1  M11          parallel_cols_t::parallel_cols_t() : work(new work_t)                  a stub at this commit
+   src/rules_parallel_cols.cpp    24-  29    6  M11          rule_result_t parallel_cols_t::run(state_t& st, work_budget_t&, postso a stub at this commit
+   src/rules_parallel_rows.cpp    34-  40    7  M1           inline uint64_t mix(uint64_t x)                                        value functions of the key and of the tests
+   src/rules_parallel_rows.cpp    42-  71   30  M1           inline uint64_t entry_hash(int32_t col, double normalised)             value functions of the key and of the tests
+   src/rules_parallel_rows.cpp    75-  78    4  M1           inline bool in_core(const state_t& st, int32_t col, bool near)         value functions of the key and of the tests
+   src/rules_parallel_rows.cpp    80-  83    4  M1           struct row_key_t                                                       value functions of the key and of the tests
+   src/rules_parallel_rows.cpp    87- 110   24  M1           row_key_t row_key(const state_t& st, int32_t row, bool near)           value functions of the key and of the tests
+   src/rules_parallel_rows.cpp   112- 116    5  M1           struct bucket_key_t                                                    value functions of the key and of the tests
+   src/rules_parallel_rows.cpp   118- 123    6  M1           inline bool operator<(const bucket_key_t& a, const bucket_key_t& b)    value functions of the key and of the tests
+   src/rules_parallel_rows.cpp   125- 128    4  M1           inline bool same_bucket(const bucket_key_t& a, const bucket_key_t& b)  value functions of the key and of the tests
+   src/rules_parallel_rows.cpp   145- 193   49  M5           void sort_keys(std::vector<bucket_key_t>& keys)                        stable radix sort on unique keys, bucket bounds
+   src/rules_parallel_rows.cpp   196- 206   11  M1 M3 M5     struct near_row_t                                                      pair as the unit (AM-20); row sums 14 and 15; comparison with a bucket leader
+   src/rules_parallel_rows.cpp   209- 213    5  M1 M3 M5     struct scattered_row_t                                                 pair as the unit (AM-20); row sums 14 and 15; comparison with a bucket leader
+   src/rules_parallel_rows.cpp   217- 232   16  M1 M3 M5     inline bool core_entry(const state_t& st, int64_t e, bool near, near_r pair as the unit (AM-20); row sums 14 and 15; comparison with a bucket leader
+   src/rules_parallel_rows.cpp   235- 258   24  M1 M3 M5     scattered_row_t scatter(const state_t& st, int32_t row, bool near, std pair as the unit (AM-20); row sums 14 and 15; comparison with a bucket leader
+   src/rules_parallel_rows.cpp   260- 265    6  M1 M3 M5     struct comparison_t                                                    pair as the unit (AM-20); row sums 14 and 15; comparison with a bucket leader
+   src/rules_parallel_rows.cpp   269- 305   37  M1 M3 M5     comparison_t compare(const state_t& st, const tolerances_t& tol, const pair as the unit (AM-20); row sums 14 and 15; comparison with a bucket leader
+   src/rules_parallel_rows.cpp   310- 313    4  M1           inline bool holds_tolerance(double size, const tolerances_t& tol)      value functions of the key and of the tests
+   src/rules_parallel_rows.cpp   317- 320    4  M1           inline bool keeps_sides(dd_t fixed_terms, const tolerances_t& tol)     value functions of the key and of the tests
+   src/rules_parallel_rows.cpp   324- 357   34  M1 M5        rule_outcome_t merge(state_t& st, postsolve_t& ps, const tolerances_t& merge step and subtraction step (AM-5): kept row of the repair, one pivot per target, reservation
+   src/rules_parallel_rows.cpp   359- 362    4  M1           inline bool is_equation(const state_t& st, int32_t row)                value functions of the key and of the tests
+   src/rules_parallel_rows.cpp   367- 371    5  M1           inline bool may_subtract(const state_t& st, const near_row_t& equation value functions of the key and of the tests
+   src/rules_parallel_rows.cpp   384- 391    8  M1           enum class subtraction_t : uint8_t                                     value functions of the key and of the tests
+   src/rules_parallel_rows.cpp   402- 494   93  M1 M5        subtraction_t subtract(state_t& st, postsolve_t& ps, const tolerances_ merge step and subtraction step (AM-5): kept row of the repair, one pivot per target, reservation
+   src/rules_parallel_rows.cpp   499- 511   13  M3 M5        struct row_record_t                                                    list order and budget; leader rounds, merge step, subtraction step
+   src/rules_parallel_rows.cpp   515- 703  189  M3 M5        struct parallel_rows_t::work_t                                         list order and budget; leader rounds, merge step, subtraction step
+   src/rules_parallel_rows.cpp   705- 705    1  M3 M5        parallel_rows_t::parallel_rows_t() : work(new work_t)                  list order and budget; leader rounds, merge step, subtraction step
+   src/rules_parallel_rows.cpp   709- 889  181  M3 M5        rule_result_t parallel_rows_t::run(state_t& st, work_budget_t& budget, list order and budget; leader rounds, merge step, subtraction step
+   src/rules_propagation.cpp      19-  31   13  M4           struct bound_propagation_t::work_t                                     step state
+   src/rules_propagation.cpp      33-  33    1  M4           bound_propagation_t::bound_propagation_t() : work(new work_t)          step state
+   src/rules_propagation.cpp      53-  58    6  M1           inline double improvement_step(const tolerances_t& tol, double bound)  value function
+   src/rules_propagation.cpp      60-  81   22  M4           struct context_t                                                       step state
+   src/rules_propagation.cpp      84- 152   69  M1 M4        rule_outcome_t propagate_entry(context_t& c, int32_t row, int64_t e, b evaluation split per entry (AM-20); Jacobi round, combine rule
+   src/rules_propagation.cpp     154- 187   34  M1 M4        rule_outcome_t propagate_side(context_t& c, int32_t row, bool upper_si evaluation split per entry (AM-20); Jacobi round, combine rule
+   src/rules_propagation.cpp     191- 223   33  M3 M4        rule_result_t bound_propagation_t::run(state_t& st, work_budget_t& bud list order, budget between steps; loop of steps
+   src/rules_propagation.cpp     225- 278   54  M4           rule_result_t bound_propagation_t::make_explicit(state_t& st, postsolv the switch to explicit bounds as a map over columns
+   src/rules_rows.cpp             17-  22    6  M4           struct row_rules_t::work_t                                             step state
+   src/rules_rows.cpp             24-  24    1  M4           row_rules_t::row_rules_t() : work(new work_t)                          step state
+   src/rules_rows.cpp             40-  53   14  M4           struct context_t                                                       step state
+   src/rules_rows.cpp             56-  73   18  M1 M3 M4     rule_outcome_t empty_row(context_t& c, int32_t row)                    evaluation split; row sums 5 to 7; candidates under the combine rule with the crossing rule (AM-1, AM-2)
+   src/rules_rows.cpp             75- 138   64  M1 M3 M4     rule_outcome_t singleton_row(context_t& c, int32_t row)                evaluation split; row sums 5 to 7; candidates under the combine rule with the crossing rule (AM-1, AM-2)
+   src/rules_rows.cpp            152- 190   39  M1 M3 M4     bool forcing_row(context_t& c, int32_t row, double gap, double error,  evaluation split; row sums 5 to 7; candidates under the combine rule with the crossing rule (AM-1, AM-2)
+   src/rules_rows.cpp            192- 233   42  M1 M4        rule_outcome_t visit_row(context_t& c, int32_t row)                    evaluation split; a step replaces the visit
+   src/rules_rows.cpp            237- 265   29  M3 M4        rule_result_t row_rules_t::run(state_t& st, work_budget_t& budget, pos list as a set served in ascending index, budget between steps; loop of steps
+   src/rules_rows.cpp            267- 278   12  M1 M3 M4     rule_result_t row_rules_t::remove_empty_rows(state_t& st, postsolve_t& evaluation split; row sums 5 to 7; candidates under the combine rule with the crossing rule (AM-1, AM-2)
+   src/rules_simple_probing.cpp   15-  17    3  M5           struct simple_probing_t::work_t                                        a stub at this commit; the rule (built at edd147a7e) goes through the alias pipeline
+   src/rules_simple_probing.cpp   19-  19    1  M5           simple_probing_t::simple_probing_t() : work(new work_t)                a stub at this commit; the rule (built at edd147a7e) goes through the alias pipeline
+   src/rules_simple_probing.cpp   23-  27    5  M5           rule_result_t simple_probing_t::run(state_t& st, work_budget_t&, posts a stub at this commit; the rule (built at edd147a7e) goes through the alias pipeline
+   src/rules_singleton_cols.cpp   25-  29    5  M3 M5        struct single_t                                                        list order and budget; loop of steps; family data that outlives a call (AM-36)
+   src/rules_singleton_cols.cpp   37-  73   37  M3 M5        struct singleton_cols_t::work_t                                        list order and budget; loop of steps; family data that outlives a call (AM-36)
+   src/rules_singleton_cols.cpp   77- 106   30  M3 M5        struct context_t                                                       list order and budget; loop of steps; family data that outlives a call (AM-36)
+   src/rules_singleton_cols.cpp  109- 118   10  M3 M5        struct row_scan_t                                                      list order and budget; loop of steps; family data that outlives a call (AM-36)
+   src/rules_singleton_cols.cpp  120- 152   33  M1 M3        row_scan_t scan(context_t& c, int32_t row)                             evaluation of the row unit; row sum 11; activities as values
+   src/rules_singleton_cols.cpp  156- 159    4  M1 M3        bool free_side_readable(const tolerances_t& tol, double side)          evaluation of the row unit; row sum 11; activities as values
+   src/rules_singleton_cols.cpp  164- 187   24  M1 M3        bool range_end(context_t& c, int32_t row, int64_t e, double side, bool evaluation of the row unit; row sum 11; activities as values
+   src/rules_singleton_cols.cpp  192- 205   14  M1 M3        bool lower_end_implied(const context_t& c, int32_t row, const single_t evaluation of the row unit; row sum 11; activities as values
+   src/rules_singleton_cols.cpp  212- 232   21  M1 M3        bool implied_free(context_t& c, int32_t row, const single_t& s, double evaluation of the row unit; row sum 11; activities as values
+   src/rules_singleton_cols.cpp  236- 249   14  M1 M3        double largest_continuous(context_t& c, int32_t row, int64_t slot)     evaluation of the row unit; row sum 11; activities as values
+   src/rules_singleton_cols.cpp  254- 317   64  M1 M3 M5     bool substitute(context_t& c, int32_t row, const single_t& s, double f row unit and column unit (AM-20); row sum 12; two steps per pass, cost folds, prefix rule (AM-10), reservation
+   src/rules_singleton_cols.cpp  321- 390   70  M1 M3 M5     bool pivot(context_t& c, int32_t row, const row_scan_t& scanned, const row unit and column unit (AM-20); row sum 12; two steps per pass, cost folds, prefix rule (AM-10), reservation
+   src/rules_singleton_cols.cpp  393- 406   14  M1 M3        double start_value(interval_start_t start, double lower, double upper) evaluation of the row unit; row sum 11; activities as values
+   src/rules_singleton_cols.cpp  413- 428   16  M1 M3        int64_t integral_singletons(const context_t& c, int32_t row, const row evaluation of the row unit; row sum 11; activities as values
+   src/rules_singleton_cols.cpp  434- 551  118  M1 M3 M5     bool zero_cost(context_t& c, int32_t row, const row_scan_t& scanned)   row unit and column unit (AM-20); row sum 12; two steps per pass, cost folds, prefix rule (AM-10), reservation
+   src/rules_singleton_cols.cpp  556- 567   12  M1 M5        void order_pivots(context_t& c)                                        the visit becomes two steps
+   src/rules_singleton_cols.cpp  572- 636   65  M1 M5        void visit(context_t& c, int32_t row)                                  the visit becomes two steps
+   src/rules_singleton_cols.cpp  639- 649   11  M1 M5        int32_t row_of_singleton(context_t& c, int32_t col)                    the visit becomes two steps
+   src/rules_singleton_cols.cpp  653- 664   12  M1 M5        void list_columns(context_t& c, int32_t row)                           the visit becomes two steps
+   src/rules_singleton_cols.cpp  670- 737   68  M1 M3 M5     bool forcing_column(context_t& c, int32_t col)                         row unit and column unit (AM-20); row sum 12; two steps per pass, cost folds, prefix rule (AM-10), reservation
+   src/rules_singleton_cols.cpp  741- 741    1  M3 M5        singleton_cols_t::singleton_cols_t() : work(new work_t)                list order and budget; loop of steps; family data that outlives a call (AM-36)
+   src/rules_singleton_cols.cpp  745- 745    1  M3 M5        void singleton_cols_t::bounds_became_explicit()                        list order and budget; loop of steps; family data that outlives a call (AM-36)
+   src/rules_singleton_cols.cpp  747- 837   91  M3 M5        rule_result_t singleton_cols_t::run(state_t& st, work_budget_t& budget list order and budget; loop of steps; family data that outlives a call (AM-36)
+   src/rules_tightening.cpp       18-  20    3  M4           struct row_tightening_t::work_t                                        step state
+   src/rules_tightening.cpp       22-  22    1  M4           row_tightening_t::row_tightening_t() : work(new work_t)                step state
+   src/rules_tightening.cpp       40-  51   12  M4           struct context_t                                                       step state
+   src/rules_tightening.cpp       55-  72   18  M1 M3        int64_t integral_denominator(double x, double eps, int64_t limit)      scale as least common multiple; row sum 9
+   src/rules_tightening.cpp       77-  80    4  M1 M3        bool holds_tolerance(double size, const tolerances_t& tol)             row sum 8; value functions
+   src/rules_tightening.cpp       82-  88    7  M4           struct row_scan_t                                                      step state
+   src/rules_tightening.cpp       90- 106   17  M1 M3        row_scan_t scan_row(const state_t& st, int32_t row)                    row sum 8; value functions
+   src/rules_tightening.cpp      111- 146   36  M1 M3        bool integral_factor( const context_t& c, int32_t row, double& scale,  scale as least common multiple; row sum 9
+   src/rules_tightening.cpp      150- 154    5  M4           struct rounded_side_t                                                  step state
+   src/rules_tightening.cpp      156- 166   11  M1 M3        rounded_side_t round_side( double side, dd_t fixed_terms, double scale row sum 8; value functions
+   src/rules_tightening.cpp      169- 252   84  M1 M3 M4     rule_outcome_t integer_row(context_t& c, int32_t row, row_scan_t scan) three stages (AM-20); row sum 10; strengthening in the next step (AM-11)
+   src/rules_tightening.cpp      260- 312   53  M1 M3 M4     void strengthen_row(context_t& c, int32_t row)                         three stages (AM-20); row sum 10; strengthening in the next step (AM-11)
+   src/rules_tightening.cpp      316- 351   36  M3 M4        rule_result_t row_tightening_t::run(state_t& st, work_budget_t& budget list order, budget between steps; loop of steps
+   src/saved_row.hpp              27-  42   16  M3           template <typename entry_t> inline dd_t scan_row(const state_t& st, in row sum 13 (AM-13)
+   src/saved_row.hpp              48-  51    4  -            inline double free_side(double side, dd_t fixed_terms)                 value function
+   src/saved_row.hpp              55-  70   16  M5           template <typename keep_t> inline saved_row_t save_row(const state_t&  saved-entry pool, prefix of the saved-entry limit (AM-10)
+   src/state_build.cpp            15-  45   31  -            bool well_formed(const model_t& model)                                 input check
+   src/state_build.cpp            47-  55    9  M2 M3        void activity_t::resize(int32_t nrows)                                 arrays moved in from the device build; counts of infinite terms capped at 2 (AM-16); masks (AM-16)
+   src/state_build.cpp            75-  97   23  M2 M3        GPRS_ALWAYS_INLINE void add_term(side_sum_t& side, dd_t& lane, double  the fold: one source for host and device kernels; rank of the single infinite entry (AM-19)
+   src/state_build.cpp            99- 113   15  M2 M3        GPRS_ALWAYS_INLINE void add_entry(const state_t& st, int64_t slot, sid the fold: one source for host and device kernels; rank of the single infinite entry (AM-19)
+   src/state_build.cpp           115- 125   11  M2 M3        GPRS_ALWAYS_INLINE void merge_lanes(dd_t* lane_min, dd_t* lane_max, in the fold: one source for host and device kernels; rank of the single infinite entry (AM-19)
+   src/state_build.cpp           132- 173   42  M2 M3        GPRS_ALWAYS_INLINE void fold_light_row(const state_t& st, int64_t begi the fold: one source for host and device kernels; rank of the single infinite entry (AM-19)
+   src/state_build.cpp           176- 209   34  M2 M3        void fold_heavy_row(state_t& st, int32_t row, side_sum_t& min_side, si the fold: one source for host and device kernels; rank of the single infinite entry (AM-19)
+   src/state_build.cpp           211- 214    4  M2 M3        inline bool light_row(const state_t& st, int32_t row)                  the fold: one source for host and device kernels; rank of the single infinite entry (AM-19)
+   src/state_build.cpp           216- 224    9  M2 M3        GPRS_ALWAYS_INLINE void store_side(activity_t& act, int32_t row, const the fold: one source for host and device kernels; rank of the single infinite entry (AM-19)
+   src/state_build.cpp           228- 242   15  M2 M3        GPRS_ALWAYS_INLINE void store_row_activity(state_t& st, int32_t row)   the fold: one source for host and device kernels; rank of the single infinite entry (AM-19)
+   src/state_build.cpp           246- 341   96  M2 M3        state_t::state_t(const model_t& model, const tolerances_t& tolerances) arrays moved in from the device build; counts of infinite terms capped at 2 (AM-16); masks (AM-16)
+   src/state_build.cpp           343- 350    8  M2 M3        void state_t::fold_row_activity(int32_t row, side_sum_t& min_side, sid the fold: one source for host and device kernels; rank of the single infinite entry (AM-19)
+   src/state_build.cpp           352- 352    1  M2 M3        void state_t::recompute_row_activity(int32_t row)                      the fold: one source for host and device kernels; rank of the single infinite entry (AM-19)
+   src/state_ops.cpp              18-  24    7  M3           inline void count_update(activity_t& act, int32_t row, double a, doubl activities as values: nothing is updated, sides are marked
+   src/state_ops.cpp              26-  40   15  M3           inline void remove_term( activity_t& act, int32_t row, int64_t slot, d activities as values: nothing is updated, sides are marked
+   src/state_ops.cpp              42-  55   14  M3           inline void add_term( activity_t& act, int32_t row, int64_t slot, doub activities as values: nothing is updated, sides are marked
+   src/state_ops.cpp              58-  63    6  M3           inline void remove_entry_terms( state_t& st, int32_t row, int64_t slot activities as values: nothing is updated, sides are marked
+   src/state_ops.cpp              65-  70    6  M3           inline void add_entry_terms( state_t& st, int32_t row, int64_t slot, d activities as values: nothing is updated, sides are marked
+   src/state_ops.cpp              72-  77    6  M3           inline bool side_stale(const state_t& st, const activity_t& act, int32 activities as values: nothing is updated, sides are marked
+   src/state_ops.cpp              79-  85    7  M3           inline void refresh_stale_activity(state_t& st, int32_t row)           activities as values: nothing is updated, sides are marked
+   src/state_ops.cpp              88-  99   12  M3           inline void change_locks(state_t& st, int32_t row, int32_t col, double a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             101- 106    6  M3           inline void note_row_tombstone(state_t& st, int32_t row)               rebuild decided on counters
+   src/state_ops.cpp             108- 113    6  M3           inline void note_col_tombstone(state_t& st, int32_t col)               rebuild decided on counters
+   src/state_ops.cpp             118- 132   15  M3           inline void note_singleton(state_t& st, int32_t col, int32_t change)   a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             134- 137    4  M3 M5        inline int32_t row_of(const state_t& st, int64_t row_slot)             marks; rows rewritten in the step, new entries merged into their columns
+   src/state_ops.cpp             141- 157   17  M3 M5        int64_t locate_entry(const state_t& st, int32_t row, int32_t col, int6 marks; rows rewritten in the step, new entries merged into their columns
+   src/state_ops.cpp             160- 165    6  -            inline double shifted_side(double side, double a, double b)            unchanged
+   src/state_ops.cpp             171- 197   27  M3 M5        void move_column_to_end(state_t& st, int32_t col)                      marks; rows rewritten in the step, new entries merged into their columns
+   src/state_ops.cpp             199- 219   21  M3           void set_col_bound(state_t& st, int32_t col, double old_bound, double  a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             222- 236   15  M3           void change_side_locks(state_t& st, int32_t row, bool is_lower, int32_ a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             240- 245    6  M3           double state_t::dead_fraction() const                                  rebuild decided on counters
+   src/state_ops.cpp             247- 250    4  M3 M5        int64_t state_t::find_entry(int32_t row, int32_t col) const            marks; rows rewritten in the step, new entries merged into their columns
+   src/state_ops.cpp             252- 256    5  -            bool state_t::implied_lower_valid(int32_t col) const                   unchanged
+   src/state_ops.cpp             258- 262    5  -            bool state_t::implied_upper_valid(int32_t col) const                   unchanged
+   src/state_ops.cpp             264- 271    8  M3           void state_t::set_col_lower(int32_t col, double lower)                 a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             273- 280    8  M3           void state_t::set_col_upper(int32_t col, double upper)                 a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             282- 319   38  M3           void state_t::fix_col(int32_t col, double value)                       a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             321- 327    7  M3           void state_t::remove_col(int32_t col)                                  a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             329- 334    6  M5           void state_t::set_cost(int32_t col, double value)                      the offset from per-column contributions
+   src/state_ops.cpp             336- 340    5  M5           void state_t::add_objective_offset(double a, double b)                 the offset from per-column contributions
+   src/state_ops.cpp             342- 348    7  -            void state_t::record_implied_lower(int32_t col, double lower, int32_t  unchanged
+   src/state_ops.cpp             350- 356    7  -            void state_t::record_implied_upper(int32_t col, double upper, int32_t  unchanged
+   src/state_ops.cpp             358- 391   34  M3           void state_t::delete_row(int32_t row)                                  a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             393- 404   12  M3           void state_t::set_row_lower(int32_t row, double lower)                 a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             406- 417   12  M3           void state_t::set_row_upper(int32_t row, double upper)                 a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             419- 437   19  M3           void state_t::shift_row_sides(int32_t row, double a, double b)         a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             439- 468   30  M3           void state_t::scale_row(int32_t row, double factor, bool integral)     a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             470- 490   21  M3           void state_t::set_coefficient(int64_t row_slot, double value)          a state operation marks the row sides instead of updating the activity
+   src/state_ops.cpp             492- 520   29  M3 M5        void state_t::delete_entry(int64_t row_slot)                           marks; rows rewritten in the step, new entries merged into their columns
+   src/state_ops.cpp             522- 565   44  M3 M5        void state_t::move_entry(int64_t row_slot, int32_t col, double value)  marks; rows rewritten in the step, new entries merged into their columns
+   src/state_storage.cpp          25-  41   17  M5           void compact_line(line_store_t& store, line_store_t& other, int32_t li line stores: rows rewritten in place, column merge
+   src/state_storage.cpp          43-  52   10  M5           void resize_lines(line_store_t& store, int32_t lines, int64_t slots)   line stores: rows rewritten in place, column merge
+   src/state_storage.cpp          54-  60    7  M5           inline void set_line(line_store_t& store, int32_t line, int64_t start, line stores: rows rewritten in place, column merge
+   src/state_storage.cpp          64-  78   15  M5           void state_t::compact_sparse_lines()                                   line stores: rows rewritten in place, column merge
+   src/state_storage.cpp         100- 119   20  M3 M5        bool move_fixed_terms(state_t& st, int32_t row, dd_t fixed_terms, doub row sums 1 and 2; absorption is part of the rebuild step
+   src/state_storage.cpp         122- 146   25  M3 M5        void absorb_row(state_t& st, int32_t row)                              row sums 1 and 2; absorption is part of the rebuild step
+   src/state_storage.cpp         150- 198   49  M3 M5        bool state_t::fixed_terms_absorbable() const                           row sums 1 and 2; absorption is part of the rebuild step
+   src/state_storage.cpp         200- 217   18  M3 M5        void state_t::absorb_fixed_terms()                                     row sums 1 and 2; absorption is part of the rebuild step
+   src/state_storage.cpp         222- 229    8  M5           inline void move_slot(line_store_t& store, line_store_t& other, int64_ line stores: rows rewritten in place, column merge
+   src/state_storage.cpp         231- 236    6  M5           void truncate(line_store_t& store, int64_t slots)                      line stores: rows rewritten in place, column merge
+   src/state_storage.cpp         241- 249    9  M5           bool lines_in_order(const line_store_t& store, int32_t lines)          line stores: rows rewritten in place, column merge
+   src/state_storage.cpp         255- 351   97  M3 M5        void state_t::rebuild()                                                row sum 3; rebuild on counters; rows in column order, column store by the sort
+   src/state_storage.cpp         353- 399   47  M3 M5        model_t extract_model(const state_t& st, std::vector<int32_t>& row_ori row sum 4; output without a sort
+   src/state_storage.cpp         403- 515  113  M3 M5        model_t reduced_model(const state_t& st, std::vector<int32_t>& row_ori row sum 4; output without a sort
+   src/state_storage.cpp         522- 533   12  -            __attribute__((format(printf, 1, 2))) #endif std::string describe(cons helpers of the check
+   src/state_storage.cpp         540- 540    1  -            inline bool same_bits(double a, double b)                              helpers of the check
+   src/state_storage.cpp         543- 572   30  M3 M5        std::string check_lines(const line_store_t& store, int32_t lines, cons the consistency check follows the state (no dead entry in a live row, activities as values)
+   src/state_storage.cpp         576- 651   76  M3 M5        std::string check_entries(const line_store_t& store, const line_store_ the consistency check follows the state (no dead entry in a live row, activities as values)
+   src/state_storage.cpp         653- 680   28  M3 M5        std::string check_frontier(const frontier_set_t& frontier, int32_t lis the consistency check follows the state (no dead entry in a live row, activities as values)
+   src/state_storage.cpp         691- 696    6  M3 M5        inline double proven_activity_error(uint32_t updates, double max_term) the consistency check follows the state (no dead entry in a live row, activities as values)
+   src/state_storage.cpp         698- 759   62  M3 M5        std::string check_activity( const state_t& st, const activity_t& act,  the consistency check follows the state (no dead entry in a live row, activities as values)
+   src/state_storage.cpp         761- 765    5  M3 M5        inline bool activity_empty(const activity_t& act, int32_t row)         the consistency check follows the state (no dead entry in a live row, activities as values)
+   src/state_storage.cpp         769- 960  192  M3 M5        std::string state_t::consistency_error()                               the consistency check follows the state (no dead entry in a live row, activities as values)
+   src/state_storage.cpp         962- 966    5  M3 M5        void state_t::check_consistency()                                      the consistency check follows the state (no dead entry in a live row, activities as values)

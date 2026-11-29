@@ -1,0 +1,134 @@
+ACCEPTANCE CRITERIA 4, 6 AND 7 AGAINST THE MEASURED MODEL (tools/m0_model/criteria.py)
+Seconds: node viking-cr-194. MEASURED = runs of M0; MODEL = model.py at low / central / high.
+
+CRITERION 7, 'the host path at most 1.10 times today's per size class'. MEASURED (no model): the batch prototype
+against the project branch's build on node viking-cr-194, alternating passes, sum of the smallest seconds.
+b7 = batch rounds for row rules and propagation with ascending lists (GPRS_BATCH=7); s7 = the same in the split
+build; b3 = batch rounds without the sorted lists (second series, the 240 only). Two of seven families converted.
+set       class          n   today s |      b7      s7      b3 | verdict against 1.10
+the 240   below 5e4     93     0.209 |   1.350   1.331   1.195 | not supported
+the 240   5e4 to 1e5    21     0.176 |   1.314   1.286   1.185 | not supported
+the 240   1e5 to 2e5    29     0.598 |   1.552   1.515   1.371 | not supported
+the 240   2e5 to 1e6    67     3.991 |   1.301   1.271   1.165 | not supported
+the 240   1e6 to 1e7    28     8.918 |   1.243   1.214   1.125 | not supported
+the 240   from 1e7       2     3.346 |   1.043   1.037   1.038 | within 1.10
+the 31    5e4 to 1e5     5     0.057 |   1.377   1.330       - | not supported
+the 31    1e5 to 2e5     6     0.084 |   1.469   1.455       - | not supported
+the 31    2e5 to 1e6    10     0.533 |   1.236   1.212       - | not supported
+the 31    1e6 to 1e7    10     3.523 |   1.278   1.247       - | not supported
+the nine  from 1e7       9    82.059 |   1.319   1.307       - | not supported
+The smallest measured ratio of any batch position, largest over the sets, per class: below 5e4 1.19, 5e4 to 1e5 1.33, 1e5 to 2e5 1.46, 2e5 to 1e6 1.21, 1e6 to 1e7 1.25, from 1e7 1.31
+A ceiling that the measured prototype meets in every class of every set would be 1.46 (two families converted,
+the other five and the state changes still to come: host probes 1.07 on the 240, 1.10 on the 31, 1.07 on the nine
+on ipp2-0047; the four family probes together 1.02 on the 31 and 1.11 on the nine, one rough pass).
+
+CRITERION 7, time against today's engine (proposals of the plan; AM-21, AM-22). MODEL. today over hybrid,
+low / central / high. Result in host memory (download and first touch counted) unless 'device arrays'.
+set       class          n | R0 plan's rule     | R1 no hand-back    | R8 rent or buy     | R6 device arrays   | proposed factor and verdict
+the 240   below 5e4     93 |  0.73  0.74  0.84 |  0.73  0.74  0.84 |  0.73  0.74  0.84 |  0.73  0.74  0.84 | host path (the device is not used): see the table above
+the 240   5e4 to 1e5    21 |  0.75  0.76  0.84 |  0.75  0.76  0.84 |  0.75  0.76  0.84 |  0.75  0.76  0.84 | host path (the device is not used): see the table above
+the 240   1e5 to 2e5    29 |  0.97  1.27  1.63 |  0.78  1.32  2.03 |  1.39  2.45  3.95 |  0.82  1.41  2.17 | 'not slower in the sum' (AM-21): plan's rule low 0.97, rent or buy low 1.39
+the 240   2e5 to 1e6    67 |  2.66  3.99  6.38 |  2.94  4.69  8.02 |  2.90  4.56  7.85 |  3.41  5.90 10.27 | proposed 1.5: supported in every setting (low setting, weakest rule: 2.66)
+the 240   1e6 to 1e7    28 |  7.29 11.08 17.02 |  7.29 11.08 17.02 |  7.29 11.08 17.02 | 11.26 22.45 32.65 | proposed 3.0: supported in every setting (low setting, weakest rule: 7.29)
+the 240   from 1e7       2 | 15.64 21.72 28.44 | 15.64 21.72 28.44 | 15.64 21.72 28.44 | 24.36 40.97 45.70 | proposed 4.0: supported in every setting (low setting, weakest rule: 15.64); device arrays proposed 5.0: supported (low 24.36)
+the 31    5e4 to 1e5     5 |  0.71  0.73  0.84 |  0.71  0.73  0.84 |  0.71  0.73  0.84 |  0.71  0.73  0.84 | host path (the device is not used): see the table above
+the 31    1e5 to 2e5     6 |  0.66  0.82  1.06 |  0.18  0.29  0.43 |  0.72  1.01  1.63 |  0.18  0.29  0.44 | 'not slower in the sum' (AM-21): plan's rule low 0.66, rent or buy low 0.72
+the 31    2e5 to 1e6    10 |  2.62  4.15  6.32 |  2.76  4.59  7.55 |  2.76  4.59  7.55 |  3.29  6.16 10.22 | proposed 1.5: supported in every setting (low setting, weakest rule: 2.62)
+the 31    1e6 to 1e7    10 |  8.02 12.29 18.54 |  8.02 12.29 18.54 |  8.02 12.29 18.54 | 12.31 24.82 34.88 | proposed 3.0: supported in every setting (low setting, weakest rule: 8.02)
+the nine  from 1e7       9 |  9.38 12.69 19.58 |  9.38 12.69 19.58 |  9.38 12.69 19.58 | 14.88 24.02 35.35 | proposed 4.0: supported in every setting (low setting, weakest rule: 9.38); device arrays proposed 5.0: supported (low 14.88)
+
+What the low setting supports per size class (today over hybrid, the weaker of R0 and R8, result in host memory; the
+smaller of the sets that hold the class):
+  below 5e4   0.73 (the 240, R0); every set and rule: the 240 R0 0.73, the 240 R8 0.73
+  5e4 to 1e5  0.71 (the 31, R0); every set and rule: the 240 R0 0.75, the 240 R8 0.75, the 31 R0 0.71, the 31 R8 0.71
+  1e5 to 2e5  0.66 (the 31, R0); every set and rule: the 240 R0 0.97, the 240 R8 1.39, the 31 R0 0.66, the 31 R8 0.72
+  2e5 to 1e6  2.62 (the 31, R0); every set and rule: the 240 R0 2.66, the 240 R8 2.90, the 31 R0 2.62, the 31 R8 2.76
+  1e6 to 1e7  7.29 (the 240, R0); every set and rule: the 240 R0 7.29, the 240 R8 7.29, the 31 R0 8.02, the 31 R8 8.02
+  from 1e7    9.38 (the nine, R0); every set and rule: the 240 R0 15.64, the 240 R8 15.64, the nine R0 9.38, the nine R8 9.38
+
+What the modelled seconds from 1e6 nonzeros consist of (central, no hand-back, result in host memory):
+  the 240  1e6 to 1e7  hybrid 0.805 s = copies and first touch 0.538 (67%) + device 0.265 (33%) + host executor 0.001; of the device seconds 0.120 rest on old figures or proxies
+  the 240  from 1e7    hybrid 0.154 s = copies and first touch 0.125 (81%) + device 0.029 (19%) + host executor 0.000; of the device seconds 0.004 rest on old figures or proxies
+  the 31   1e6 to 1e7  hybrid 0.287 s = copies and first touch 0.199 (69%) + device 0.087 (30%) + host executor 0.000; of the device seconds 0.037 rest on old figures or proxies
+  the nine from 1e7    hybrid 6.469 s = copies and first touch 5.089 (79%) + device 1.377 (21%) + host executor 0.002; of the device seconds 0.686 rest on old figures or proxies
+So from 1e6 nonzeros the factor is set by the copies (upload, record stack, reduced model, first touch of host
+memory: all measured on this node) and by the device state build (stored H200 runs), not by the cost of a step.
+
+CRITERION 6, no instance slower than the host path of the same engine by more than the larger of 5% and 2 ms. MODEL.
+Host path = the batch prototype on the node (central), its low and high ends as in model.py.
+  the 240  R0 the plan's rule (hand-back up to 16 MiB after 2 low steps) broken on 11 /  1 /  0   low: ns1830653 x1.36, leo1 x1.31, momentum1 x1.30, neos-1171448 x1.18, fiball x1.17, blp-ic98 x1.17, cmflsp50-24-8-8 x1.17, unitcal_7 x1.16
+                                                                      central: momentum1 x1.15
+  the 240  R1 no hand-back                                            broken on  2 /  1 /  1   low: unitcal_7 x9.58, ns1830653 x1.41
+                                                                      central: unitcal_7 x6.10
+  the 240  R8 hand-back by rent or buy                                broken on  2 /  1 /  0   low: ns1830653 x1.41, unitcal_7 x1.34
+                                                                      central: unitcal_7 x1.19
+  the 240  R2 device from 2e5 nonzeros, no hand-back                  broken on  0 /  0 /  0   low: none
+  the 240  R3 device from 5e4 nonzeros, no hand-back                  broken on 11 /  2 /  1   low: unitcal_7 x9.58, neos-3656078-kumeu x2.55, dws008-01 x2.22, piperout-27 x1.64, neos-3216931-puriri x1.56, cod105 x1.53, wachplan x1.50, air05 x1.47
+                                                                      central: unitcal_7 x6.10, neos-3656078-kumeu x1.67
+  the 31   R0 the plan's rule (hand-back up to 16 MiB after 2 low steps) broken on  4 /  0 /  0   low: ns1830653 x1.37, piperout-d27 x1.26, unitcal_7 x1.18, brazil3 x1.12
+  the 31   R1 no hand-back                                            broken on  2 /  1 /  1   low: unitcal_7 x9.72, ns1830653 x1.43
+                                                                      central: unitcal_7 x6.19
+  the 31   R8 hand-back by rent or buy                                broken on  2 /  1 /  0   low: ns1830653 x1.43, unitcal_7 x1.36
+                                                                      central: unitcal_7 x1.21
+  the 31   R2 device from 2e5 nonzeros, no hand-back                  broken on  0 /  0 /  0   low: none
+  the 31   R3 device from 5e4 nonzeros, no hand-back                  broken on  4 /  1 /  1   low: unitcal_7 x9.72, wachplan x1.50, ns1830653 x1.43, istanbul-no-cutoff x1.39
+                                                                      central: unitcal_7 x6.19
+  the nine R0 the plan's rule (hand-back up to 16 MiB after 2 low steps) broken on  0 /  0 /  0   low: none
+  the nine R1 no hand-back                                            broken on  0 /  0 /  0   low: none
+  the nine R8 hand-back by rent or buy                                broken on  0 /  0 /  0   low: none
+  the nine R2 device from 2e5 nonzeros, no hand-back                  broken on  0 /  0 /  0   low: none
+  the nine R3 device from 5e4 nonzeros, no hand-back                  broken on  0 /  0 /  0   low: none
+
+CRITERION 4 (AM-28): no threshold above the measured break-even of its family by more than a factor (proposal 2);
+the share of the rule work on the device per size class, every instance below 80% listed. MODEL and MEASURED.
+Thresholds against break-evens (thresholds.txt; break-even W = 8 per live listed line + entries):
+  threshold                provisional | break-even W, low/central/high | provisional over it    | verdict against the factor 2 | basis of the device side
+  T_down doubleton              200000 |     85696     85696     48204 |    2.3    2.3    4.1   | above 2 in: low, central, high | device side an old figure
+  T_down dual_fixing             20000 |     36352     18735     16160 |    0.6    1.1    1.2   | within 2 in every setting | launches and compaction measured, the map and the fixings a proxy
+  T_down parallel_rows          200000 |    344338     16464     16464 |    0.6   12.1   12.1   | above 2 in: central, high | the step without application measured, the application a proxy; low = old figure
+  T_down propagation             20000 |      8057      4839      3012 |    2.5    4.1    6.6   | above 2 in: low, central, high | device step measured
+  T_down row_rules               20000 |     71376     22495     10988 |    0.3    0.9    1.8   | within 2 in every setting | device step measured
+  T_down singleton_cols         200000 |     23718     23718      4360 |    8.4    8.4   45.9   | above 2 in: low, central, high | device side an old figure
+  T_down tightening              20000 |     47718     20976     12343 |    0.4    1.0    1.6   | within 2 in every setting | scan and fold measured, the edit a proxy
+  (break-evens of the step files of the 240: host seconds of the batch prototype on the node per step.)
+  Measured on both sides on the dumped steps (host FIND + APPLY only, so a lower host cost): propagation 13003
+  (provisional over it 1.5), row rules 100225, within 1% of the smallest sum from 11652 to 137052 (provisional over it 0.2).
+  device_min_nnz, provisional 100,000: the summed seconds of the 240 are smallest at 131218 (low), 36440 (central), 18200 (high);
+    central at 2e4 / 5e4 / 1e5 / 2e5: 2.661 / 2.684 / 2.776 / 3.252 s. Provisional over break-even: 0.8, 2.7, 5.5: within 2 in the
+    low setting, above 2 in the central and the high one (the device would pay from a smaller size than the threshold allows).
+  mirror_max_bytes, provisional 16 MiB: the largest state where the best single hand-back pays is 12.6 MiB (unitcal_7): within 2.
+    The trigger 'two low steps' is what fails: on the instances of the 240 from 1e5 nonzeros the plan's rule at its
+    provisional values costs 2.430 s against 2.264 s without any hand-back (central).
+  T_up and the forest thresholds: not measured by M0 (no return is priced against a measured large step; no device forest).
+
+Share of the rule work on the device per size class (work units of the step file), R0 the plan's rule | R8 rent or buy:
+  the 240  below 5e4   n  93     0.0% |   0.0%
+  the 240  5e4 to 1e5  n  21     0.0% |   0.0%
+  the 240  1e5 to 2e5  n  29    89.7% |  99.2%
+  the 240  2e5 to 1e6  n  67    99.1% | 100.0%
+  the 240  1e6 to 1e7  n  28   100.0% | 100.0%
+  the 240  from 1e7    n   2   100.0% | 100.0%
+  the 31   5e4 to 1e5  n   5     0.0% |   0.0%
+  the 31   1e5 to 2e5  n   6    87.5% |  94.0%
+  the 31   2e5 to 1e6  n  10    99.8% | 100.0%
+  the 31   1e6 to 1e7  n  10   100.0% | 100.0%
+  the nine from 1e7    n   9   100.0% | 100.0%
+  R0, the 240: instances from 1e5 nonzeros below 80%: blp-ic98 45.4% (191947 nnz), blp-ar98 47.1% (200601 nnz), germanrr 56.8% (175547 nnz), neos-1171448 66.4% (131859 nnz), momentum1 68.4% (103191 nnz), ns1830653 69.2% (100933 nnz), fiball 70.9% (104792 nnz), neos-827175 74.3% (110790 nnz), n2seq36q 79.1% (183292 nnz)
+  R0, the 31: instances from 1e5 nonzeros below 80%: ns1830653 69.2% (100933 nnz)
+  R0, the nine: instances from 1e5 nonzeros below 80%: none
+  R8, the 240: instances from 1e5 nonzeros below 80%: none
+  R8, the 31: instances from 1e5 nonzeros below 80%: none
+  R8, the nine: instances from 1e5 nonzeros below 80%: none
+The targets 95% from 2e5 nonzeros and 90% from device_min_nnz to 2e5 hold in the sum of each class under both rules,
+except the class 1e5 to 2e5 under the plan's rule (89.7% on the 240, 87.5% on the 31).
+
+SIDE FINDING ON CRITERION 5 (host seconds outside the driver at most 10% of the hybrid time from 2e5 nonzeros;
+AM-30: hand-over seconds are host seconds and the landing is inside the bound). MODEL, central:
+  the 240  2e5 to 1e6  result in host memory: host executor + copies and first touch = 30% of the hybrid; device arrays: 12%
+  the 240  1e6 to 1e7  result in host memory: host executor + copies and first touch = 67% of the hybrid; device arrays: 33%
+  the 240  from 1e7    result in host memory: host executor + copies and first touch = 81% of the hybrid; device arrays: 64%
+  the 31   2e5 to 1e6  result in host memory: host executor + copies and first touch = 36% of the hybrid; device arrays: 14%
+  the 31   1e6 to 1e7  result in host memory: host executor + copies and first touch = 70% of the hybrid; device arrays: 39%
+  the nine from 1e7    result in host memory: host executor + copies and first touch = 79% of the hybrid; device arrays: 60%
+With the landing inside the bound the 10% cannot hold: the upload of the input, the record stack and the reduced
+model are host time and are most of what is left once the rules run on the device.

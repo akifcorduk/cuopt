@@ -1,0 +1,221 @@
+THRESHOLDS OF THE HYBRID RULE FROM MEASURED BREAK-EVENS (tools/m0_model/thresholds.py)
+Seconds: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200). low / central / high as in model_tables.txt.
+
+1a. MEASURED, both sides, on the dumped states (218 steps: the ten named instances, five between 5e4 and
+    1e5, the 30 from 1e6, three of the nine; node viking-cr-194). Host = FIND + APPLY of the batch prototype,
+    one thread; device = the step (propagation: the faster of sweep and row-driven) plus the fold after it.
+    W = 8 per live listed row + entries of the listed rows (the hybrid rule's unit, known before the step).
+    propagation 109 steps: the host is faster on 13 (largest W 12340), the device on 96 (smallest W 1067).
+                threshold on W with the smallest summed seconds: 13003 (sum 0.059230 s; always device 0.059646 s; always host 8.328339 s;
+                the faster of the two each 0.058958 s). Provisional T_down 20,000 over this threshold: 1.5.
+                thresholds within 1% of the smallest sum: W from 0 to 13003.
+                steps nearest to the break-even (W, host us, device us): ex10 c1 s0 W 11652, 177, 156; irish-electricity c3 s1 W 1773, 239, 199; snp-02-004-104 c7 s102 W 1601, 79, 105; momentum1 c1 s0 W 10884, 141, 104; neos-1122047 c12 s45 W 10380, 71, 111; neos-3402294-bobin c11 s0 W 0, 40, 63
+    row rules   109 steps: the host is faster on 52 (largest W 4372798), the device on 57 (smallest W 22968).
+                threshold on W with the smallest summed seconds: 100225 (sum 0.041997 s; always device 0.043639 s; always host 1.045379 s;
+                the faster of the two each 0.039524 s). Provisional T_down 20,000 over this threshold: 0.2.
+                thresholds within 1% of the smallest sum: W from 11652 to 137052.
+                steps nearest to the break-even (W, host us, device us): bab2 c0 s0 W 2165686, 142, 147; neos-5093327-huahum c1 s0 W 662336, 106, 112; k1mushroom c1 s0 W 627617, 68, 72; neos-4647030-tutaki c0 s0 W 4020444, 70, 78; momentum1 c1 s0 W 100225, 441, 388; savsched1 c1 s0 W 5231, 153, 184
+
+1b. FROM THE STEP FILES OF THE BATCH RUN (every step of every instance; host seconds of the batch prototype on the
+    node, device seconds from the model's lines). Per family the threshold T on W such that steps below T on the host
+    and the others on the device give the smallest summed seconds, hand-overs not counted (the break-even of the
+    family). 'gain' is that sum against every step on the device: the most a hand-back could save for the family.
+    Device lines: row rules and propagation measured; tightening, dual fixing and parallel rows measured in parts;
+    doubleton and singleton columns are the old figures (marked *).
+    set       family            steps | break-even W  low / central / high | gain s        low / central / high | provisional T_down / break-even | instances with the largest gain (central)
+    the 240   row_rules          2387 |      71376      22495      10988 |     0.2846     0.2124     0.1365 |      0.3      0.9      1.8 | unitcal_7 0.1279, irish-electricity 0.0257, map16715-04 0.0044, map10 0.0044
+    the 240   propagation        1982 |       8057       4839       3012 |     0.1695     0.1056     0.0670 |      2.5      4.1      6.6 | unitcal_7 0.0565, lotsize 0.0086, milo-v12-6-r2-40-1 0.0046, tr12-30 0.0036
+    the 240   tightening         1112 |      47718      20976      12343 |     0.1380     0.0407     0.0355 |      0.4      1.0      1.6 | unitcal_7 0.0203, neos-1122047 0.0019, neos-3656078-kumeu 0.0013, snp-02-004-104 0.0005
+    the 240   dual_fixing        1096 |      36352      18735      16160 |     0.1445     0.0686     0.0415 |      0.6      1.1      1.2 | unitcal_7 0.0346, map16715-04 0.0059, map10 0.0059, neos-2987310-joes 0.0043
+    the 240   parallel_rows       464 |     344338      16464      16464 |     0.3413     0.0232     0.0142 |      0.6     12.1     12.1 | neos-3656078-kumeu 0.0013, neos-3046615-murg 0.0011, snp-02-004-104 0.0010, neos-5093327-huahum 0.0010
+    the 240   doubleton*          431 |      85696      85696      48204 |     0.1740     0.1728     0.0314 |      2.3      2.3      4.1 | neos-3555904-turama 0.0189, neos-5093327-huahum 0.0122, beasleyC3 0.0082, neos-3656078-kumeu 0.0064
+    the 240   singleton_cols*     577 |      23718      23718       4360 |     0.0719     0.0723     0.0123 |      8.4      8.4     45.9 | snp-02-004-104 0.0202, map16715-04 0.0033, map10 0.0033, neos-3656078-kumeu 0.0029
+    the 31    row_rules          1190 |      66361      66361      21760 |     0.1764     0.1338     0.0867 |      0.3      0.3      0.9 | unitcal_7 0.1277, supportcase12 0.0007, supportcase7 0.0007, brazil3 0.0006
+    the 31    propagation         761 |       4839       4839       2187 |     0.0920     0.0592     0.0381 |      4.1      4.1      9.1 | unitcal_7 0.0565, rd-rplusc-21 0.0004, radiationm18-12-05 0.0004, piperout-d27 0.0004
+    the 31    tightening          455 |      51763      27192      12540 |     0.0755     0.0228     0.0211 |      0.4      0.7      1.6 | unitcal_7 0.0202, neos-4306827-ravan 0.0007, istanbul-no-cutoff 0.0004, piperout-d27 0.0004
+    the 31    dual_fixing         431 |      44784      42560      40760 |     0.0725     0.0375     0.0226 |      0.4      0.5      0.5 | unitcal_7 0.0346, var-smallemery-m6j6 0.0008, rd-rplusc-21 0.0005, supportcase7 0.0004
+    the 31    parallel_rows        63 |     231163       1875       1875 |     0.0273     0.0012     0.0008 |      0.9    106.7    106.7 | sp98ar 0.0002, satellites2-60-fs 0.0002, istanbul-no-cutoff 0.0002, piperout-d27 0.0002
+    the 31    doubleton*           56 |      40104      40104       6168 |     0.0038     0.0038     0.0008 |      5.0      5.0     32.4 | piperout-d27 0.0022, unitcal_7 0.0002, neos-4306827-ravan 0.0002, istanbul-no-cutoff 0.0002
+    the 31    singleton_cols*      80 |      46963      46963       2852 |     0.0071     0.0072     0.0013 |      4.3      4.3     70.1 | brazil3 0.0015, piperout-d27 0.0010, savsched1 0.0008, rd-rplusc-21 0.0008
+    the nine  row_rules            58 |      18048      18048      18048 |     0.0012     0.0009     0.0006 |      1.1      1.1      1.1 | neos-4332810-sesia 0.0003, dlr2 0.0002, hawaiiv10-130 0.0002, t11nonreg 0.0001
+    the nine  propagation         948 |       8348       6332       2776 |     0.2128     0.1378     0.0904 |      2.4      3.2      7.2 | neos-4535459-waipa 0.1444, t11nonreg 0.0023, hawaiiv10-130 0.0007, dlr2 0.0004
+    the nine  tightening           47 |         48         48         48 |     0.0013     0.0010     0.0009 |    416.7    416.7    416.7 | neos-4332810-sesia 0.0006, dlr2 0.0004, hawaiiv10-130 0.0001
+    the nine  dual_fixing          32 |      59984      55872      55872 |     0.0032     0.0011     0.0007 |      0.3      0.4      0.4 | hawaiiv10-130 0.0009, usafa 0.0002, neos-4332810-sesia 0.0002, dlr2 0.0001
+    the nine  parallel_rows        22 |      86577      86577      86577 |     0.0150     0.0071     0.0049 |      2.3      2.3      2.3 | hawaiiv10-130 0.0069, neos-4332810-sesia 0.0002
+    the nine  doubleton*           19 |     165352     165352      10016 |     0.0024     0.0026     0.0000 |      1.2      1.2     20.0 | hawaiiv10-130 0.0021, t11nonreg 0.0015, neos-4332810-sesia 0.0001, neos-4535459-waipa 0.0001
+    the nine  singleton_cols*      28 |      63750      63750          0 |     0.0003     0.0004     0.0000 |      3.1      3.1 200000.0 | dlr2 0.0001, usafa 0.0001, neos-4535459-waipa 0.0001, neos-4332810-sesia 0.0000
+
+2. THE SIZE FROM WHICH THE DEVICE IS USED AT ALL (device_min_nnz). Per instance: the host path of the same engine
+   (the batch prototype on the node) against every step on the device, result in host memory, no hand-back.
+   the 240: instances where the device is faster than the host path / all; summed seconds host path -> device (central);
+   nonzeros          n | device faster low/cen/high | host path s -> device s    | today s
+   0e+00 to 2e+04   63 |      0      0      8   |     0.082 ->     0.304     | 0.060
+   2e+04 to 5e+04   30 |      4     15     25   |     0.200 ->     0.177     | 0.148
+   5e+04 to 1e+05   21 |      8     18     20   |     0.231 ->     0.139     | 0.176
+   1e+05 to 2e+05   29 |     27     28     28   |     0.929 ->     0.453     | 0.598
+   2e+05 to 5e+05   43 |     43     43     43   |     2.535 ->     0.455     | 1.937
+   5e+05 to 1e+06   24 |     24     24     24   |     2.656 ->     0.397     | 2.054
+   1e+06 to 1e+07   28 |     28     28     28   |    11.081 ->     0.805     | 8.918
+   from 1e7          2 |      2      2      2   |     3.490 ->     0.154     | 3.346
+   low     smallest summed seconds at device_min_nnz = 131218 (3.773 s); at 0: 4.721, 2e4: 4.216, 5e4: 4.100, 1e5: 4.083, 2e5: 4.265, 5e5: 6.110, 1e6: 8.203
+           with the rent-or-buy hand-back (3c): smallest at 79655 (3.729 s); at 0: 4.216, 2e4: 3.880, 5e4: 3.771, 1e5: 3.767, 2e5: 4.284, 5e5: 6.129, 1e6: 8.203
+           largest instances where the host path wins: wachplan 89361 nnz (host 6.5 ms, device 9.8 ms); neos-3216931-puriri 91691 nnz (host 8.7 ms, device 13.6 ms); trento1 93571 nnz (host 8.5 ms, device 9.9 ms); ns1830653 100933 nnz (host 7.1 ms, device 10.0 ms); unitcal_7 127595 nnz (host 43.3 ms, device 415.2 ms)
+           smallest instances where the device wins:   neos-1582420 24814 nnz (host 6.7 ms, device 6.7 ms); neos-2978193-inde 41600 nnz (host 6.5 ms, device 5.7 ms); neos-3004026-krka 41860 nnz (host 8.2 ms, device 6.0 ms); CMS750_4 44903 nnz (host 30.1 ms, device 11.6 ms); comp21-2idx 57301 nnz (host 8.2 ms, device 7.0 ms)
+   central smallest summed seconds at device_min_nnz = 36440 (2.636 s); at 0: 2.884, 2e4: 2.661, 5e4: 2.684, 1e5: 2.776, 2e5: 3.252, 5e5: 5.333, 1e6: 7.592
+           with the rent-or-buy hand-back (3c): smallest at 36440 (2.449 s); at 0: 2.637, 2e4: 2.475, 5e4: 2.495, 1e5: 2.591, 2e5: 3.276, 5e5: 5.356, 1e6: 7.592
+           largest instances where the host path wins: piperout-08 44959 nnz (host 9.7 ms, device 12.0 ms); piperout-27 54662 nnz (host 12.1 ms, device 12.7 ms); dws008-01 56400 nnz (host 8.2 ms, device 10.0 ms); neos-3656078-kumeu 59292 nnz (host 16.4 ms, device 27.4 ms); unitcal_7 127595 nnz (host 42.5 ms, device 259.2 ms)
+           smallest instances where the device wins:   rmatr100-p10 21877 nnz (host 3.1 ms, device 2.5 ms); neos-3083819-nubu 24048 nnz (host 6.7 ms, device 6.5 ms); neos-1582420 24814 nnz (host 6.6 ms, device 3.4 ms); supportcase18 28920 nnz (host 4.1 ms, device 2.5 ms); h80x6320d 31521 nnz (host 6.2 ms, device 3.4 ms)
+   high    smallest summed seconds at device_min_nnz = 18200 (1.690 s); at 0: 1.800, 2e4: 1.690, 5e4: 1.765, 1e5: 1.892, 2e5: 2.417, 5e5: 4.411, 1e6: 6.570
+           with the rent-or-buy hand-back (3c): smallest at 18200 (1.556 s); at 0: 1.644, 2e4: 1.557, 5e4: 1.632, 1e5: 1.759, 2e5: 2.428, 5e5: 4.422, 1e6: 6.570
+           largest instances where the host path wins: bppc4-08 23964 nnz (host 1.4 ms, device 1.8 ms); rocI-4-11 27383 nnz (host 6.2 ms, device 7.5 ms); peg-solitaire-a3 28387 nnz (host 3.6 ms, device 7.4 ms); neos-3656078-kumeu 59292 nnz (host 13.2 ms, device 13.4 ms); unitcal_7 127595 nnz (host 35.7 ms, device 175.5 ms)
+           smallest instances where the device wins:   cvs16r128-89 12528 nnz (host 2.0 ms, device 1.7 ms); reblock115 13724 nnz (host 1.9 ms, device 1.7 ms); fhnw-binpack4-48 17290 nnz (host 2.3 ms, device 1.9 ms); neos-3024952-loue 17310 nnz (host 2.1 ms, device 1.7 ms); qap10 18200 nnz (host 2.1 ms, device 1.7 ms)
+
+   the 31: instances where the device is faster than the host path / all; summed seconds host path -> device (central);
+   nonzeros          n | device faster low/cen/high | host path s -> device s    | today s
+   5e+04 to 1e+05    5 |      1      5      5   |     0.079 ->     0.034     | 0.057
+   1e+05 to 2e+05    6 |      4      5      5   |     0.124 ->     0.292     | 0.084
+   2e+05 to 5e+05    5 |      5      5      5   |     0.202 ->     0.044     | 0.170
+   5e+05 to 1e+06    5 |      5      5      5   |     0.457 ->     0.072     | 0.363
+   1e+06 to 1e+07   10 |     10     10     10   |     4.503 ->     0.287     | 3.523
+   low     smallest summed seconds at device_min_nnz = 133184 (0.835 s); at 0: 1.172, 2e4: 1.172, 5e4: 1.172, 1e5: 1.188, 2e5: 0.839, 5e5: 0.971, 1e6: 1.318
+           with the rent-or-buy hand-back (3c): smallest at 96149 (0.805 s); at 0: 0.815, 2e4: 0.815, 5e4: 0.815, 1e5: 0.831, 2e5: 0.839, 5e5: 0.971, 1e6: 1.318
+           largest instances where the host path wins: ns1208400 81746 nnz (host 9.1 ms, device 9.9 ms); wachplan 89361 nnz (host 6.5 ms, device 9.8 ms); trento1 93571 nnz (host 8.5 ms, device 9.9 ms); ns1830653 100933 nnz (host 7.0 ms, device 10.0 ms); unitcal_7 127595 nnz (host 42.7 ms, device 415.2 ms)
+           smallest instances where the device wins:   radiationm18-12-05 96149 nnz (host 44.7 ms, device 19.0 ms); supportcase40 104420 nnz (host 16.9 ms, device 9.7 ms); rmatr200-p5 113048 nnz (host 17.2 ms, device 7.3 ms); satellites2-60-fs 125048 nnz (host 22.3 ms, device 16.6 ms); brazil3 133184 nnz (host 20.3 ms, device 15.9 ms)
+   central smallest summed seconds at device_min_nnz = 133184 (0.595 s); at 0: 0.729, 2e4: 0.729, 5e4: 0.729, 1e5: 0.773, 2e5: 0.605, 5e5: 0.763, 1e6: 1.148
+           with the rent-or-buy hand-back (3c): smallest at 0 (0.520 s); at 0: 0.520, 2e4: 0.520, 5e4: 0.520, 1e5: 0.565, 2e5: 0.605, 5e5: 0.763, 1e6: 1.148
+           largest instances where the host path wins: unitcal_7 127595 nnz (host 41.9 ms, device 259.2 ms)
+           smallest instances where the device wins:   istanbul-no-cutoff 71477 nnz (host 11.1 ms, device 8.8 ms); ns1208400 81746 nnz (host 8.9 ms, device 4.6 ms); wachplan 89361 nnz (host 6.4 ms, device 4.6 ms); trento1 93571 nnz (host 8.3 ms, device 4.7 ms); radiationm18-12-05 96149 nnz (host 43.9 ms, device 11.2 ms)
+   high    smallest summed seconds at device_min_nnz = 133184 (0.428 s); at 0: 0.477, 2e4: 0.477, 5e4: 0.477, 1e5: 0.524, 2e5: 0.444, 5e5: 0.616, 1e6: 0.994
+           with the rent-or-buy hand-back (3c): smallest at 0 (0.333 s); at 0: 0.333, 2e4: 0.333, 5e4: 0.333, 1e5: 0.380, 2e5: 0.444, 5e5: 0.616, 1e6: 0.994
+           largest instances where the host path wins: unitcal_7 127595 nnz (host 33.0 ms, device 175.5 ms)
+           smallest instances where the device wins:   istanbul-no-cutoff 71477 nnz (host 10.3 ms, device 5.0 ms); ns1208400 81746 nnz (host 9.5 ms, device 3.1 ms); wachplan 89361 nnz (host 6.6 ms, device 3.2 ms); trento1 93571 nnz (host 7.6 ms, device 3.2 ms); radiationm18-12-05 96149 nnz (host 33.7 ms, device 6.5 ms)
+
+   Instances from the threshold that every-step-on-the-device makes slower than the host path by more than the larger
+   of 5% and 2 ms (criterion 6), low / central / high:
+   the 240  device_min_nnz   50000: 11 / 2 / 1   central: neos-3656078-kumeu (59292 nnz, x1.67), unitcal_7 (127595 nnz, x6.10)
+   the 240  device_min_nnz  100000: 2 / 1 / 1   central: unitcal_7 (127595 nnz, x6.10)
+   the 240  device_min_nnz  200000: 0 / 0 / 0   central: none
+   the 240  device_min_nnz  500000: 0 / 0 / 0   central: none
+   the 31   device_min_nnz   50000: 4 / 1 / 1   central: unitcal_7 (127595 nnz, x6.19)
+   the 31   device_min_nnz  100000: 2 / 1 / 1   central: unitcal_7 (127595 nnz, x6.19)
+   the 31   device_min_nnz  200000: 0 / 0 / 0   central: none
+   the 31   device_min_nnz  500000: 0 / 0 / 0   central: none
+
+3. DOES A HAND-BACK OF THE STATE TO THE HOST PAY? Measured: a whole-state copy down costs 0.99 ms + bytes at
+   16.8 GB/s into pageable memory that exists, up 0.53 ms + bytes at 9.8 GB/s; creating the host copy in the call
+   adds 0.43 s per GB (first touch; 0.25 to 0.45). State bytes = 40 per nonzero + 119 per row + 89 per column.
+   3a. The best single hand-back per instance (steps up to k on the device, then the state goes down and the host
+       finishes, output and hash included), against every step on the device. Instances from 1e5 nonzeros.
+       'pays' = saves more than the larger of 5% and 2 ms of the all-device seconds.
+       the 240 (126 instances from 1e5 nonzeros)
+       state MiB         n | copy created: pays low/cen/high, saved s | warm pool: pays low/cen/high, saved s | all-device s (central)
+       4 to 8            8 |  0  0  0    0.001  0.000  0.000    |  1  0  0    0.003  0.000  0.000    | 0.036
+       8 to 16          33 |  1  1  1    0.373  0.220  0.144    |  2  1  1    0.388  0.226  0.147    | 0.509
+       16 to 32         30 |  0  0  0    0.000  0.000  0.000    |  2  0  0    0.015  0.000  0.000    | 0.298
+       32 to 64         23 |  0  0  0    0.000  0.000  0.000    |  1  0  0    0.014  0.000  0.000    | 0.420
+       64 to 128        19 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.397
+       from 128         13 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.629
+       copy created, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.5 -> 39.4 (8 / 2345)
+       largest state where it pays: 12.6 MiB
+       warm pool, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.5 -> 34.1 (8 / 2345)
+       largest state where it pays: 12.6 MiB
+       the 31 (26 instances from 1e5 nonzeros)
+       state MiB         n | copy created: pays low/cen/high, saved s | warm pool: pays low/cen/high, saved s | all-device s (central)
+       4 to 8            1 |  0  0  0    0.001  0.000  0.000    |  1  0  0    0.003  0.000  0.000    | 0.005
+       8 to 16           6 |  1  1  1    0.374  0.220  0.146    |  2  1  1    0.387  0.227  0.149    | 0.301
+       16 to 32          4 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.036
+       32 to 64          5 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.061
+       64 to 128         3 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.055
+       from 128          7 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 0.238
+       copy created, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.5 -> 39.1 (8 / 2345)
+       largest state where it pays: 12.6 MiB
+       warm pool, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): unitcal_7 12.6 MiB 259.5 -> 33.8 (8 / 2345)
+       largest state where it pays: 12.6 MiB
+       the nine (9 instances from 1e5 nonzeros)
+       state MiB         n | copy created: pays low/cen/high, saved s | warm pool: pays low/cen/high, saved s | all-device s (central)
+       from 128          9 |  0  0  0    0.000  0.000  0.000    |  0  0  0    0.000  0.000  0.000    | 6.470
+       copy created, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): none
+       largest state where it pays: 0.0 MiB
+       warm pool, central, instances where it pays (state MiB, all-device ms -> with the hand-back ms, device steps before it / all): none
+       largest state where it pays: 0.0 MiB
+
+   3b. The plan's rule (two low steps -> down, return at 200,000) on a grid, summed seconds of the instances from
+       1e5 nonzeros; T_down of the cascade families / of the structural families; copy created in the call.
+       the 240, low: host path 21.418 s, today 16.853 s
+       T_down casc/struct              16 MiB              64 MiB             128 MiB              no cap   (seconds; instances slower than the host path by more than max(5%, 2 ms))
+       no hand-back               3.560 (  2)         3.560 (  2)         3.560 (  2)         3.560 (  2)
+       2000 / 20000               3.328 (  6)         3.970 (  6)         4.569 (  6)         5.276 (  6)
+       5000 / 50000               3.360 (  6)         4.050 (  6)         4.781 (  6)         5.716 (  6)
+       10000 / 100000             3.465 (  6)         4.349 (  6)         5.224 (  6)         6.271 (  6)
+       20000 / 200000             3.551 ( 11)         4.730 ( 11)         5.813 ( 11)         6.997 ( 11)
+       50000 / 500000             3.653 ( 14)         5.043 ( 14)         6.247 ( 14)         7.685 ( 14)
+       100000 / 1e+06             3.687 ( 14)         5.386 ( 16)         6.778 ( 16)         9.333 ( 16)
+       the 240, central: host path 20.690 s, today 16.853 s
+       T_down casc/struct              16 MiB              64 MiB             128 MiB              no cap   (seconds; instances slower than the host path by more than max(5%, 2 ms))
+       no hand-back               2.264 (  1)         2.264 (  1)         2.264 (  1)         2.264 (  1)
+       2000 / 20000               2.199 (  0)         2.863 (  0)         3.450 (  0)         4.119 (  0)
+       5000 / 50000               2.235 (  1)         2.952 (  1)         3.665 (  1)         4.554 (  1)
+       10000 / 100000             2.340 (  1)         3.246 (  1)         4.095 (  1)         5.094 (  1)
+       20000 / 200000             2.430 (  1)         3.631 (  1)         4.676 (  1)         5.805 (  1)
+       50000 / 500000             2.537 (  3)         3.946 (  3)         5.105 (  3)         6.476 (  3)
+       100000 / 1e+06             2.584 (  4)         4.291 (  4)         5.629 (  4)         8.056 (  4)
+       the 240, high: host path 18.978 s, today 16.853 s
+       T_down casc/struct              16 MiB              64 MiB             128 MiB              no cap   (seconds; instances slower than the host path by more than max(5%, 2 ms))
+       no hand-back               1.434 (  1)         1.434 (  1)         1.434 (  1)         1.434 (  1)
+       2000 / 20000               1.418 (  0)         1.954 (  0)         2.370 (  0)         2.825 (  0)
+       5000 / 50000               1.450 (  0)         2.037 (  0)         2.545 (  0)         3.155 (  0)
+       10000 / 100000             1.543 (  0)         2.277 (  0)         2.885 (  0)         3.588 (  0)
+       20000 / 200000             1.634 (  0)         2.600 (  1)         3.364 (  1)         4.168 (  1)
+       50000 / 500000             1.737 (  0)         2.889 (  1)         3.749 (  1)         4.746 (  1)
+       100000 / 1e+06             1.786 (  0)         3.190 (  1)         4.203 (  1)         5.938 (  1)
+       the 31, low: host path 5.392 s, today 4.140 s
+       T_down casc/struct              16 MiB              64 MiB             128 MiB              no cap   (seconds; instances slower than the host path by more than max(5%, 2 ms))
+       no hand-back               1.107 (  2)         1.107 (  2)         1.107 (  2)         1.107 (  2)
+       2000 / 20000               0.763 (  3)         0.862 (  3)         0.998 (  3)         1.079 (  3)
+       5000 / 50000               0.766 (  4)         0.889 (  4)         1.067 (  4)         1.262 (  4)
+       10000 / 100000             0.771 (  4)         0.938 (  4)         1.154 (  4)         1.383 (  4)
+       20000 / 200000             0.771 (  4)         0.995 (  4)         1.225 (  4)         1.588 (  4)
+       50000 / 500000             0.786 (  5)         1.035 (  5)         1.311 (  5)         1.835 (  5)
+       100000 / 1e+06             0.789 (  5)         1.070 (  6)         1.372 (  6)         1.895 (  6)
+       the 31, central: host path 5.286 s, today 4.140 s
+       T_down casc/struct              16 MiB              64 MiB             128 MiB              no cap   (seconds; instances slower than the host path by more than max(5%, 2 ms))
+       no hand-back               0.695 (  1)         0.695 (  1)         0.695 (  1)         0.695 (  1)
+       2000 / 20000               0.510 (  0)         0.606 (  0)         0.738 (  0)         0.816 (  0)
+       5000 / 50000               0.513 (  0)         0.632 (  0)         0.806 (  0)         0.991 (  0)
+       10000 / 100000             0.518 (  1)         0.679 (  1)         0.889 (  1)         1.106 (  1)
+       20000 / 200000             0.519 (  0)         0.733 (  0)         0.956 (  0)         1.299 (  0)
+       50000 / 500000             0.535 (  1)         0.775 (  1)         1.041 (  1)         1.535 (  1)
+       100000 / 1e+06             0.539 (  1)         0.811 (  1)         1.099 (  1)         1.593 (  1)
+       the 31, high: host path 4.701 s, today 4.140 s
+       T_down casc/struct              16 MiB              64 MiB             128 MiB              no cap   (seconds; instances slower than the host path by more than max(5%, 2 ms))
+       no hand-back               0.456 (  1)         0.456 (  1)         0.456 (  1)         0.456 (  1)
+       2000 / 20000               0.344 (  0)         0.415 (  0)         0.510 (  0)         0.564 (  0)
+       5000 / 50000               0.346 (  0)         0.437 (  0)         0.560 (  0)         0.687 (  0)
+       10000 / 100000             0.352 (  0)         0.477 (  0)         0.634 (  0)         0.791 (  0)
+       20000 / 200000             0.354 (  0)         0.518 (  0)         0.687 (  0)         0.939 (  0)
+       50000 / 500000             0.369 (  1)         0.560 (  1)         0.769 (  1)         1.133 (  1)
+       100000 / 1e+06             0.375 (  1)         0.595 (  1)         0.827 (  1)         1.190 (  1)
+
+   3c. Another trigger, rent or buy: T_down per family at its break-even (row rules 20,000, propagation 5,000,
+       tightening 20,000, dual fixing 20,000, parallel rows 16,000, doubleton 85,000, singleton columns 24,000); the
+       state goes down when the low steps since the last large step have cost the device 'rent' times the price of
+       the hand-over (copy down plus the creation of the host copy); no size cap; return at 200,000. The prices are
+       the driver's own lines in integers, so the rule reads nothing from the machine. Summed seconds of the
+       instances from 1e5 nonzeros (instances slower than the host path by more than max(5%, 2 ms)).
+       the 240  setting    no hand-back      rent 0.25       rent 0.5         rent 1         rent 2         rent 4 | instances that go down at rent 1 (state MiB, switches)
+                low          3.560 ( 2)     3.600 ( 2)     3.303 ( 2)     3.244 ( 2)     3.208 ( 2)     3.229 ( 2) | unitcal_7 (12.6, 7), neos-1122047 (13.2, 4), irish-electricity (37.0, 4)
+                central      2.264 ( 1)     2.357 ( 0)     2.134 ( 1)     2.078 ( 1)     2.057 ( 1)     2.076 ( 1) | unitcal_7 (12.6, 7), irish-electricity (37.0, 4)
+                high         1.434 ( 1)     1.414 ( 0)     1.316 ( 0)     1.302 ( 0)     1.298 ( 1)     1.311 ( 1) | unitcal_7 (12.6, 6), irish-electricity (37.0, 2)
+       the 31   setting    no hand-back      rent 0.25       rent 0.5         rent 1         rent 2         rent 4 | instances that go down at rent 1 (state MiB, switches)
+                low          1.107 ( 2)     0.759 ( 2)     0.750 ( 2)     0.750 ( 2)     0.756 ( 2)     0.776 ( 2) | unitcal_7 (12.6, 7)
+                central      0.695 ( 1)     0.493 ( 0)     0.488 ( 1)     0.486 ( 1)     0.488 ( 1)     0.507 ( 1) | unitcal_7 (12.6, 7)
+                high         0.456 ( 1)     0.319 ( 0)     0.315 ( 0)     0.312 ( 0)     0.319 ( 1)     0.333 ( 1) | unitcal_7 (12.6, 6)
+
+4. THE FOREST THRESHOLD (forest_device_min_edges, forest_level_cap). Nothing in M0 measures a device forest:
+   no Boruvka round, no composition by level, no expansion was run. What M0 gives is the host side on the node:
+   the 240  today's doubleton family: 0.583 s for 485837 aliases, 1200 ns per alias in the sum (median over instances 1861, tenth 496, nine tenths 86068); the whole family, not the forest alone.
+   the 31   today's doubleton family: 0.054 s for 47920 aliases, 1123 ns per alias in the sum (median over instances 4262, tenth 963, nine tenths 260865); the whole family, not the forest alone.
+   the nine today's doubleton family: 4.084 s for 7077830 aliases, 577 ns per alias in the sum (median over instances 83077, tenth 635, nine tenths 2611201); the whole family, not the forest alone.
+   The plan's figure for the forest part is 37 ns per alias (Mac, read); with about a millisecond of launches for a
+   device forest the break-even is near 27,000 edges (AM-26). Both figures are unmeasured on the node. The threshold
+   stays provisional until M9 measures a device forest.

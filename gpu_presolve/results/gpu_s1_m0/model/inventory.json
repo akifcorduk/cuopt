@@ -1,0 +1,575 @@
+{
+ "adapter_lines": 813,
+ "changed_source_lines": 5470,
+ "engine_lines": 9448,
+ "files": {
+  "include/gprs/assert.hpp": {
+   "header": true,
+   "lines": 23,
+   "ms": [],
+   "why": "unchanged"
+  },
+  "include/gprs/io.hpp": {
+   "header": true,
+   "lines": 31,
+   "ms": [],
+   "why": "unchanged"
+  },
+  "include/gprs/numerics.hpp": {
+   "blocks": 16,
+   "changed": 63,
+   "header": false,
+   "in_blocks": 103,
+   "lines": 163,
+   "per": {
+    "M1": 63,
+    "M11": 0,
+    "M2": 0,
+    "M3": 0,
+    "M4": 0,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "include/gprs/postsolve.hpp": {
+   "header": true,
+   "lines": 337,
+   "ms": [
+    "M5"
+   ],
+   "why": "record kinds and their order"
+  },
+  "include/gprs/presolve.hpp": {
+   "header": true,
+   "lines": 564,
+   "ms": [
+    "M3",
+    "M4",
+    "M5",
+    "M6"
+   ],
+   "why": "options (one switch per change), statistics, status record"
+  },
+  "include/gprs/rules.hpp": {
+   "header": true,
+   "lines": 679,
+   "ms": [
+    "M1",
+    "M4",
+    "M5",
+    "M6"
+   ],
+   "why": "interfaces of the families: evaluation and application, steps, executors"
+  },
+  "include/gprs/state.hpp": {
+   "header": true,
+   "lines": 534,
+   "ms": [
+    "M2",
+    "M3",
+    "M5"
+   ],
+   "why": "state_t: activities, masks, counters, line stores"
+  },
+  "src/alias_forest.cpp": {
+   "blocks": 8,
+   "changed": 190,
+   "header": false,
+   "in_blocks": 190,
+   "lines": 221,
+   "per": {
+    "M1": 39,
+    "M11": 0,
+    "M2": 0,
+    "M3": 0,
+    "M4": 0,
+    "M5": 190,
+    "M6": 0
+   }
+  },
+  "src/assert.cpp": {
+   "blocks": 1,
+   "changed": 0,
+   "header": false,
+   "in_blocks": 6,
+   "lines": 22,
+   "per": {
+    "M1": 0,
+    "M11": 0,
+    "M2": 0,
+    "M3": 0,
+    "M4": 0,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/hash.cpp": {
+   "blocks": 5,
+   "changed": 200,
+   "header": false,
+   "in_blocks": 217,
+   "lines": 249,
+   "per": {
+    "M1": 0,
+    "M11": 0,
+    "M2": 0,
+    "M3": 134,
+    "M4": 0,
+    "M5": 66,
+    "M6": 0
+   }
+  },
+  "src/implied.hpp": {
+   "blocks": 10,
+   "changed": 80,
+   "header": false,
+   "in_blocks": 105,
+   "lines": 183,
+   "per": {
+    "M1": 80,
+    "M11": 0,
+    "M2": 0,
+    "M3": 68,
+    "M4": 0,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/integral.hpp": {
+   "blocks": 5,
+   "changed": 44,
+   "header": false,
+   "in_blocks": 61,
+   "lines": 111,
+   "per": {
+    "M1": 44,
+    "M11": 0,
+    "M2": 0,
+    "M3": 44,
+    "M4": 0,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/io.cpp": {
+   "blocks": 6,
+   "changed": 0,
+   "header": false,
+   "in_blocks": 107,
+   "lines": 136,
+   "per": {
+    "M1": 0,
+    "M11": 0,
+    "M2": 0,
+    "M3": 0,
+    "M4": 0,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/postsolve.cpp": {
+   "blocks": 26,
+   "changed": 268,
+   "header": false,
+   "in_blocks": 448,
+   "lines": 514,
+   "per": {
+    "M1": 0,
+    "M11": 0,
+    "M2": 0,
+    "M3": 0,
+    "M4": 0,
+    "M5": 268,
+    "M6": 0
+   }
+  },
+  "src/presolve.cpp": {
+   "blocks": 11,
+   "changed": 413,
+   "header": false,
+   "in_blocks": 529,
+   "lines": 576,
+   "per": {
+    "M1": 0,
+    "M11": 0,
+    "M2": 18,
+    "M3": 361,
+    "M4": 395,
+    "M5": 361,
+    "M6": 379
+   }
+  },
+  "src/rules_bounds.cpp": {
+   "blocks": 5,
+   "changed": 56,
+   "header": false,
+   "in_blocks": 56,
+   "lines": 76,
+   "per": {
+    "M1": 56,
+    "M11": 0,
+    "M2": 0,
+    "M3": 14,
+    "M4": 42,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/rules_doubleton.cpp": {
+   "blocks": 8,
+   "changed": 218,
+   "header": false,
+   "in_blocks": 218,
+   "lines": 264,
+   "per": {
+    "M1": 114,
+    "M11": 0,
+    "M2": 0,
+    "M3": 104,
+    "M4": 0,
+    "M5": 218,
+    "M6": 0
+   }
+  },
+  "src/rules_dual_cols.cpp": {
+   "blocks": 3,
+   "changed": 11,
+   "header": false,
+   "in_blocks": 11,
+   "lines": 31,
+   "per": {
+    "M1": 0,
+    "M11": 11,
+    "M2": 0,
+    "M3": 0,
+    "M4": 0,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/rules_dual_fixing.cpp": {
+   "blocks": 3,
+   "changed": 49,
+   "header": false,
+   "in_blocks": 49,
+   "lines": 70,
+   "per": {
+    "M1": 45,
+    "M11": 0,
+    "M2": 0,
+    "M3": 45,
+    "M4": 49,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/rules_parallel_cols.cpp": {
+   "blocks": 3,
+   "changed": 11,
+   "header": false,
+   "in_blocks": 11,
+   "lines": 31,
+   "per": {
+    "M1": 0,
+    "M11": 11,
+    "M2": 0,
+    "M3": 0,
+    "M4": 0,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/rules_parallel_rows.cpp": {
+   "blocks": 26,
+   "changed": 768,
+   "header": false,
+   "in_blocks": 768,
+   "lines": 891,
+   "per": {
+    "M1": 335,
+    "M11": 0,
+    "M2": 0,
+    "M3": 483,
+    "M4": 0,
+    "M5": 659,
+    "M6": 0
+   }
+  },
+  "src/rules_propagation.cpp": {
+   "blocks": 8,
+   "changed": 232,
+   "header": false,
+   "in_blocks": 232,
+   "lines": 280,
+   "per": {
+    "M1": 109,
+    "M11": 0,
+    "M2": 0,
+    "M3": 33,
+    "M4": 226,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/rules_rows.cpp": {
+   "blocks": 9,
+   "changed": 225,
+   "header": false,
+   "in_blocks": 225,
+   "lines": 280,
+   "per": {
+    "M1": 175,
+    "M11": 0,
+    "M2": 0,
+    "M3": 162,
+    "M4": 225,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/rules_simple_probing.cpp": {
+   "blocks": 3,
+   "changed": 9,
+   "header": false,
+   "in_blocks": 9,
+   "lines": 29,
+   "per": {
+    "M1": 0,
+    "M11": 0,
+    "M2": 0,
+    "M3": 0,
+    "M4": 0,
+    "M5": 9,
+    "M6": 0
+   }
+  },
+  "src/rules_singleton_cols.cpp": {
+   "blocks": 23,
+   "changed": 735,
+   "header": false,
+   "in_blocks": 735,
+   "lines": 839,
+   "per": {
+    "M1": 560,
+    "M11": 0,
+    "M2": 0,
+    "M3": 635,
+    "M4": 0,
+    "M5": 595,
+    "M6": 0
+   }
+  },
+  "src/rules_tightening.cpp": {
+   "blocks": 13,
+   "changed": 287,
+   "header": false,
+   "in_blocks": 287,
+   "lines": 353,
+   "per": {
+    "M1": 223,
+    "M11": 0,
+    "M2": 0,
+    "M3": 259,
+    "M4": 201,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/saved_row.hpp": {
+   "blocks": 3,
+   "changed": 32,
+   "header": false,
+   "in_blocks": 36,
+   "lines": 72,
+   "per": {
+    "M1": 0,
+    "M11": 0,
+    "M2": 0,
+    "M3": 16,
+    "M4": 0,
+    "M5": 16,
+    "M6": 0
+   }
+  },
+  "src/state_build.cpp": {
+   "blocks": 13,
+   "changed": 267,
+   "header": false,
+   "in_blocks": 298,
+   "lines": 354,
+   "per": {
+    "M1": 0,
+    "M11": 0,
+    "M2": 267,
+    "M3": 267,
+    "M4": 0,
+    "M5": 0,
+    "M6": 0
+   }
+  },
+  "src/state_ops.cpp": {
+   "blocks": 37,
+   "changed": 467,
+   "header": false,
+   "in_blocks": 497,
+   "lines": 567,
+   "per": {
+    "M1": 0,
+    "M11": 0,
+    "M2": 0,
+    "M3": 456,
+    "M4": 0,
+    "M5": 136,
+    "M6": 0
+   }
+  },
+  "src/state_storage.cpp": {
+   "blocks": 24,
+   "changed": 845,
+   "header": false,
+   "in_blocks": 858,
+   "lines": 968,
+   "per": {
+    "M1": 0,
+    "M11": 0,
+    "M2": 0,
+    "M3": 773,
+    "M4": 0,
+    "M5": 845,
+    "M6": 0
+   }
+  }
+ },
+ "interface_lines_touched": 2114,
+ "milestones": {
+  "M1": {
+   "files": 13,
+   "interface_lines": 679,
+   "source_lines": 1843,
+   "test_files": 16,
+   "tests": 238,
+   "wrong_engines": 93
+  },
+  "M11": {
+   "files": 2,
+   "interface_lines": 0,
+   "source_lines": 22,
+   "test_files": 0,
+   "tests": 0,
+   "wrong_engines": 0
+  },
+  "M2": {
+   "files": 3,
+   "interface_lines": 534,
+   "source_lines": 285,
+   "test_files": 2,
+   "tests": 14,
+   "wrong_engines": 1
+  },
+  "M3": {
+   "files": 18,
+   "interface_lines": 1098,
+   "source_lines": 3854,
+   "test_files": 11,
+   "tests": 84,
+   "wrong_engines": 68
+  },
+  "M4": {
+   "files": 8,
+   "interface_lines": 1243,
+   "source_lines": 1138,
+   "test_files": 14,
+   "tests": 209,
+   "wrong_engines": 23
+  },
+  "M5": {
+   "files": 15,
+   "interface_lines": 2114,
+   "source_lines": 3363,
+   "test_files": 24,
+   "tests": 307,
+   "wrong_engines": 72
+  },
+  "M6": {
+   "files": 3,
+   "interface_lines": 1243,
+   "source_lines": 379,
+   "test_files": 0,
+   "tests": 0,
+   "wrong_engines": 3
+  }
+ },
+ "per_milestone_interface_lines": {
+  "M1": 679,
+  "M11": 0,
+  "M2": 534,
+  "M3": 1098,
+  "M4": 1243,
+  "M5": 2114,
+  "M6": 1243
+ },
+ "per_milestone_source_lines": {
+  "M1": 1843,
+  "M11": 22,
+  "M2": 285,
+  "M3": 3854,
+  "M4": 1138,
+  "M5": 3363,
+  "M6": 379
+ },
+ "tests": {
+  "files": 45,
+  "lines": 24596,
+  "per_milestone": {
+   "M1": [
+    16,
+    238,
+    10419
+   ],
+   "M11": [
+    0,
+    0,
+    0
+   ],
+   "M2": [
+    2,
+    14,
+    864
+   ],
+   "M3": [
+    11,
+    84,
+    5153
+   ],
+   "M4": [
+    14,
+    209,
+    9117
+   ],
+   "M5": [
+    24,
+    307,
+    15160
+   ],
+   "M6": [
+    0,
+    0,
+    0
+   ]
+  },
+  "tests": 502
+ },
+ "wrong_engines": {
+  "in_m1_to_m5": 109,
+  "per_milestone": {
+   "M1": 93,
+   "M11": 0,
+   "M2": 1,
+   "M3": 68,
+   "M4": 23,
+   "M5": 72,
+   "M6": 3
+  },
+  "total": 119
+ }
+}
