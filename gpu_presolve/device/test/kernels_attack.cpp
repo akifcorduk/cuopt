@@ -20,6 +20,7 @@
 //   kernels_attack repeat <n>          the heavy-row model n times, every launch compared
 //   kernels_attack big [<nonzeros> [<pattern>]]   one model above 2^31 nonzeros (default
 //                                      2.2e9) against the host state of the whole model
+//   kernels_attack fuzz <n> <seed>     n models of random shape
 //   kernels_attack burn <seconds>      the fold of the heavy-row model in a loop (a GPU load)
 //   kernels_attack selfcheck           the planted fault fold_merge_order must be reported in
 //                                      hi and lo and nowhere else
@@ -1281,7 +1282,7 @@ std::vector<double> parse_limits(const char* text)
 int main(int argc, char** argv)
 {
   if (argc < 2) {
-    fprintf(stderr, "usage: kernels_attack models|dumps|repeat|big|burn|selfcheck ...\n");
+    fprintf(stderr, "usage: kernels_attack models|dumps|repeat|big|fuzz|burn|selfcheck ...\n");
     return 2;
   }
   std::string mode = argv[1];
@@ -1381,6 +1382,32 @@ int main(int argc, char** argv)
     printf("big: device memory free at the end %.1f GB; host and device compared in %.0f s\n",
            (double)free_bytes / 1e9,
            seconds_now() - begin);
+  } else if (mode == "fuzz") {
+    // Random shapes: row and column counts, the lengths of the rows, the kinds of bounds and
+    // coefficients and the way the columns of a row are drawn all come from the seed.
+    int count           = argc > 2 ? atoi(argv[2]) : 200;
+    uint64_t seed       = argc > 3 ? strtoull(argv[3], nullptr, 10) : 1;
+    options.print_stats = false;
+    rng_t g(seed);
+    const int32_t sizes[] = {1, 2, 7, 33, 70, 300, 1100, 5000};
+    for (int k = 0; k < count; ++k) {
+      int32_t nrows = 1 + (int32_t)g.below((uint64_t)sizes[g.below(8)]);
+      int32_t ncols = 1 + (int32_t)g.below((uint64_t)sizes[g.below(8)]);
+      std::vector<int32_t> lengths;
+      int kinds = 1 + (int)g.below(6);
+      for (int l = 0; l < kinds; ++l) {
+        int32_t n = g.below(3) == 0 ? (int32_t)g.below(600) : border_lengths[g.below(17)];
+        lengths.push_back(n);
+      }
+      model_t model = random_model(seed * 1000003ull + (uint64_t)k,
+                                   nrows,
+                                   ncols,
+                                   lengths,
+                                   g.below(4) == 0 ? 0 : 1,
+                                   g.below(3) == 0 ? 0 : 1,
+                                   g.below(2) != 0);
+      run_model(tally, "fuzz/" + std::to_string(seed) + "/" + std::to_string(k), model, options);
+    }
   } else if (mode == "burn") {
     double seconds = argc > 2 ? atof(argv[2]) : 60.;
     model_t model  = heavy_rows(81, 20000, 70001);
