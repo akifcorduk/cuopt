@@ -1,0 +1,12 @@
+# id: B13 fixed column default decimal
+# class: B13
+# source: the review of step M1c (results/numeric/m1c/review), built by hand
+# note: T: 2 x0 + 2 x1 + 0.999 x2 + 0.999 x3 + 2 x4 = 40000000; E: 3 x0 + 3 x1 + 3 x4 = 60000000; x0 free, x1 integer in [0, 1], x2, x3 integer in [-1, 1], x4 fixed at 0.1. The right-hand side of E less its fixed term, 60000000 - 3 * 0.1, is no double; read as one double it is 3.0e-9 off, and the subtraction left 2 / 3 of that, -1.99e-9, as the side of T where the row has 0: reported infeasible at the default options with the exact shift of commit 43a45e3db, right with the rounded factor on this model (its two roundings offset). x0 = 19999999.9 with the others at 0 meets both rows
+M B13_fixed_column_default_decimal 5 2 0
+C -inf inf 0 0
+C 0 1 1 0
+C -1 1 1 -1
+C -1 1 1 -1
+C 0.1 0.1 0 0
+R 40000000 40000000 5 0 2 1 2 2 0.999 3 0.999 4 2
+R 60000000 60000000 3 0 3 1 3 4 3

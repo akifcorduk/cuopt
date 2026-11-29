@@ -66,12 +66,23 @@ SUBTRACT_SHIFT = "st.shift_row_sides(target.row, factor, rhs);"
 # the default): the a_sub_* engines that move the sides wrongly do so in
 # both positions of the option.
 SUBTRACT_EXACT = (
-    "st.shift_row_sides(target.row, "
-    "exact_shift(rhs, target.first, equation.first));"
+    "st.shift_row_sides(\n"
+    "        target.row,\n"
+    "        exact_shift(free_side_pair(st.row_upper[equation.row], "
+    "equation.fixed_terms),\n"
+    "                    target.first,\n"
+    "                    equation.first));"
 )
-SUBTRACT_EXACT_WITH = (
-    "st.shift_row_sides(target.row, "
-    "exact_shift(%s, target.first, equation.first));"
+# The right-hand side of that shift, a pair, and the two coefficients behind
+# it: the a_sub_* engines change one of the two and keep the call.
+SUBTRACT_PAIR = (
+    "free_side_pair(st.row_upper[equation.row], equation.fixed_terms)"
+)
+SUBTRACT_PAIR_OFF = (
+    "free_side_pair(st.row_upper[equation.row] - %s, equation.fixed_terms)"
+)
+SUBTRACT_RATIO = (
+    "                    target.first,\n                    equation.first));"
 )
 SUBTRACT_RECORD = "  ps.push_row_addition(target.row, equation.row, factor);\n"
 EXPLICIT_BOUND = "    bound        = is_upper ? bound + slack : bound - slack;"
@@ -390,8 +401,8 @@ MUTANTS = {
         ),
         (
             "rules_parallel_rows.cpp",
-            SUBTRACT_EXACT,
-            SUBTRACT_EXACT_WITH % "-rhs",
+            SUBTRACT_RATIO,
+            SUBTRACT_RATIO.replace("target.first", "-target.first"),
         ),
     ],
     # The sides of the row are not moved: off by the factor times the
@@ -405,8 +416,9 @@ MUTANTS = {
         (
             "rules_parallel_rows.cpp",
             SUBTRACT_EXACT,
-            "st.shift_row_sides(target.row, 0., "
-            "exact_shift(rhs, target.first, equation.first).hi);",
+            "st.shift_row_sides(target.row, 0., exact_shift("
+            + SUBTRACT_PAIR
+            + ", target.first, equation.first).hi);",
         ),
     ],
     # A wrong factor, 1.5 times the ratio of the first shared entries, in
@@ -472,8 +484,8 @@ MUTANTS = {
         ),
         (
             "rules_parallel_rows.cpp",
-            SUBTRACT_EXACT,
-            SUBTRACT_EXACT_WITH % "rhs - 1.",
+            SUBTRACT_PAIR,
+            SUBTRACT_PAIR_OFF % "1.",
         ),
     ],
     # ... off by a thousandth of the factor: 100 times the tolerance of the
@@ -486,8 +498,8 @@ MUTANTS = {
         ),
         (
             "rules_parallel_rows.cpp",
-            SUBTRACT_EXACT,
-            SUBTRACT_EXACT_WITH % "rhs - 1e-3",
+            SUBTRACT_PAIR,
+            SUBTRACT_PAIR_OFF % "1e-3",
         ),
     ],
     # The last entry that the two rows share stays in the row.
@@ -527,8 +539,10 @@ MUTANTS = {
     # the default-option models).
     "ss_factor_first": (
         "rules_parallel_rows.cpp",
-        SUBTRACT_EXACT,
-        "st.shift_row_sides(target.row, exact_shift(rhs, factor, 1.));",
+        SUBTRACT_RATIO,
+        SUBTRACT_RATIO.replace("target.first", "factor").replace(
+            "equation.first", "1."
+        ),
     ),
     # The shift goes into the lower side only: an equation becomes a range
     # (numeric_B13_min_3col_kept_side_is_zero,
@@ -554,6 +568,63 @@ MUTANTS = {
         "state_ops.cpp",
         "  if (error == 0. || bits % 2 == 1) { return sum; }",
         "  if (error == 0. || bits % 2 == 1 || true) { return sum; }",
+    ),
+    # The review of step M1c. The right-hand side of the equation less its
+    # fixed terms as one double, where the exact position reads it as a
+    # pair (free_side_pair): the exact position as commit 43a45e3db built
+    # it. With a column fixed at 0.1 in both rows the kept side is the
+    # rounding of that double times the factor where the row has 0
+    # (numeric_B13_fixed_column_default_decimal,
+    # numeric_B13_fixed_column_kept_side,
+    # numeric_B13_fixed_column_random_pairs_against_rationals).
+    "ss_rhs_double": (
+        "rules_parallel_rows.cpp",
+        "  return dd_t{high, sum_error + second_error};",
+        "  return dd_t{high, 0. * (sum_error + second_error)};",
+    ),
+    # The second part of that pair with the wrong sign: off by twice what
+    # the one double rounds away (the same three tests).
+    "ss_rhs_low_sign": (
+        "rules_parallel_rows.cpp",
+        "  return dd_t{high, sum_error + second_error};",
+        "  return dd_t{high, -(sum_error + second_error)};",
+    ),
+    # The quotient of the second part of the right-hand side is dropped
+    # where the two quotients are summed (the same three tests).
+    "ss_rhs_low_quotient": (
+        "rules_parallel_rows.cpp",
+        "  double high = two_sum(shift.hi, low.hi, error);",
+        "  double high = two_sum(shift.hi, 0. * low.hi, error);",
+    ),
+    # The shift as one double, the exact quotient rounded once, without
+    # its second part: exact wherever the quotient is a double, and off
+    # by the rounding of the shift elsewhere
+    # (numeric_B13_edge_a_quotient_that_is_no_double,
+    # numeric_B13_random_pairs_against_rationals).
+    "ss_single_shift": (
+        "rules_parallel_rows.cpp",
+        "  return dd_t{std::ldexp(high, exponent), "
+        "std::ldexp(low, exponent)};",
+        "  return dd_t{std::ldexp(high, exponent), "
+        "0. * std::ldexp(low, exponent)};",
+    ),
+    # The exact shift for the lower side and the rounded factor for the
+    # upper one: an equation becomes a range of the width of the residue
+    # or two sides that cross by it (numeric_B13_min_3col_kept_side_is_zero
+    # and the tests of the default-option models).
+    "ss_upper_factor": (
+        "rules_parallel_rows.cpp",
+        "      count_difference(st, target.row, lower, upper, factor, rhs, "
+        "stats);",
+        "      count_difference(st, target.row, lower, upper, factor, rhs, "
+        "stats);\n"
+        "      if (upper < inf) {\n"
+        "        dd_t product;\n"
+        "        product.hi = two_prod(factor, rhs, product.lo);\n"
+        "        st.row_upper[target.row] = std::fmax(\n"
+        "          lower > -inf ? st.row_lower[target.row] : -inf,\n"
+        "          dd_residual(upper, product));\n"
+        "      }",
     ),
     # Then the rounds on explicit bounds. Both restrict: a bound of the
     # reduced model that is tighter than the rows allow cuts feasible

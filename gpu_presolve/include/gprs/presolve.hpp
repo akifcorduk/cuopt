@@ -135,8 +135,11 @@ enum class interval_order_t : uint8_t { ascending, descending };
 // a double, the new side is the exact one rounded once: 0 where the side of the row is that
 // multiple of b, and the difference itself where that is a double. Where the quotient is no
 // double the pair is within 2^-104 (1 + 2^-50) of it, relatively, and the new side is the
-// nearest double of the side less that pair.
-// factor: by fl(t / e) * b, the factor as one rounded double. The engine before the option.
+// nearest double of the side less that pair. b itself is read as a pair where the side of
+// the equation less its fixed terms is no double (free_side_pair: a column fixed at 0.1 in
+// both rows); the shift is then within 2^-103 of the exact one.
+// factor: by fl(t / e) * b, the factor as one rounded double and b as one rounded double. The
+// engine before the option.
 // Where the row is the multiple of the equation, its new side is then -(fl(f) - f) * b in
 // place of 0: up to 2^-53 |f * b|, which is 1.1e-8 at the size limit of the step and not the
 // rounding of any side that the row has left. A rule that reads the row in other units takes

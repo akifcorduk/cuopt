@@ -514,6 +514,45 @@ dd_t exact_shift(double rhs, double numerator, double denominator)
   return dd_t{std::ldexp(high, exponent), std::ldexp(low, exponent)};
 }
 
+// side - (fixed.hi + fixed.lo) as a pair of doubles: the right-hand side of an equation less
+// its fixed terms, with what the one double dd_residual(side, fixed) rounds away. The first
+// part is that double, bit for bit; the second is zero wherever the difference is a double
+// (no fixed terms; integer terms next to an integer side). The three are summed without
+// rounding (two_sum) and only the two errors of the last two sums are added in doubles: the
+// pair is off the difference by at most 2^-53 of its second part.
+// A column that is fixed at 0.1 in an equation with the side 6e7 leaves a difference that no
+// double holds: the one double is 3.0e-9 off it, and a target that is 2 / 3 of the equation
+// kept that times 2 / 3 as its side where it has 0, the residue of class B13 again,
+// which row tightening reads in a row scaled by 1000 (test
+// numeric_B13_fixed_column_default_decimal).
+dd_t free_side_pair(double side, dd_t fixed)
+{
+  double first_error, second_error, sum_error;
+  double difference = two_sum(side, -fixed.hi, first_error);
+  double rest       = two_sum(first_error, -fixed.lo, second_error);
+  double high       = two_sum(difference, rest, sum_error);
+  return dd_t{high, sum_error + second_error};
+}
+
+// (rhs.hi + rhs.lo) * numerator / denominator as a pair: the shift of a subtraction whose
+// right-hand side is itself a pair (free_side_pair). With rhs.lo == 0 it is the shift of the
+// one double, bit for bit. Otherwise each part gives its quotient as a pair and the two are
+// summed: within 2^-103 of the exact shift, relative to it. It is then not the exact shift to
+// the last bit even where that is a double (the quotient of the first part alone is none);
+// what is left of a side that the exact shift cancels is below 2^-103 of the shift, 1e-23 at
+// the size limit of the step, where one double for the right-hand side left 1e-8.
+dd_t exact_shift(dd_t rhs, double numerator, double denominator)
+{
+  dd_t shift = exact_shift(rhs.hi, numerator, denominator);
+  if (rhs.lo == 0.) { return shift; }
+  dd_t low = exact_shift(rhs.lo, numerator, denominator);
+  double error;
+  double high = two_sum(shift.hi, low.hi, error);
+  double rest = error + (shift.lo + low.lo);
+  double sum  = high + rest;
+  return dd_t{sum, rest - (sum - high)};
+}
+
 // Books a subtraction whose sides, `lower` and `upper` before it, were moved by exact_shift:
 // whether a finite side is now another double than the rounded factor would have left
 // (state_t::shift_row_sides(row, factor, rhs)), and by how much.
@@ -754,8 +793,9 @@ struct cores_t {
 // passes a limit: the target as it was and the rows that went into it are off by it, and so
 // are the sides of the target. `used` gets that difference.
 // `shift` is options_t::subtraction_shift: the sides move by the right-hand side times the two
-// coefficients, product first (exact_shift), or by the rounded factor times the right-hand
-// side. It decides no test of the step, and `stats` counts what it changes.
+// coefficients, product first (exact_shift), with the right-hand side less its fixed terms as
+// a pair (free_side_pair), or by the rounded factor times that right-hand side as one double.
+// It decides no test of the step, and `stats` counts what it changes.
 subtraction_t subtract(state_t& st,
                        postsolve_t& ps,
                        const tolerances_t& tol,
@@ -877,7 +917,11 @@ subtraction_t subtract(state_t& st,
     if (shift == subtraction_shift_t::factor) {
       st.shift_row_sides(target.row, factor, rhs);
     } else {
-      st.shift_row_sides(target.row, exact_shift(rhs, target.first, equation.first));
+      st.shift_row_sides(
+        target.row,
+        exact_shift(free_side_pair(st.row_upper[equation.row], equation.fixed_terms),
+                    target.first,
+                    equation.first));
       count_difference(st, target.row, lower, upper, factor, rhs, stats);
     }
   }

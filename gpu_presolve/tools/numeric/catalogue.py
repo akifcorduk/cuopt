@@ -106,6 +106,7 @@ ADDED = [
     "B13_default_single_singleton_passes",
     "B13_cont_free_cost3",
     "B13_cont_boxneg_costm3",
+    "B13_fixed_column_default_decimal",
 ]
 
 

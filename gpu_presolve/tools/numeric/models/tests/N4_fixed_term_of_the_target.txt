@@ -1,0 +1,12 @@
+# id: N4 fixed term of the target
+# class: new
+# source: the review of step M1c (results/numeric/m1c/review), built by hand; the unit test numeric_fixed_term_of_the_target_at_a_subtraction
+# note: T: 28 x0 + 28 x1 + 1.251 x2 + 1.251 x3 + 28 x4 = 4501700; E: 82 x0 + 82 x1 + 82 x4 = 13183550; x4 fixed at 1000000.1. After the subtraction T has the side 28 * 1000000.1 next to its entry 28 x4; the product is no double and the side is stored 1.4e-9 off it; when the term leaves the row that rounding is the side where the row has 0, and row tightening reads it in the row scaled by 1000: infeasible at the default options in both positions of subtraction_shift and in the engine before the step. x0 = -839225.1 with the others at 0 meets both rows
+M N4_fixed_term_of_the_target 5 2 0
+C -inf inf 0 0
+C 0 1 1 0
+C -1 1 1 -1
+C -1 1 1 -1
+C 1000000.1 1000000.1 0 0
+R 4501700 4501700 5 0 28 1 28 2 1.251 3 1.251 4 28
+R 13183550 13183550 3 0 82 1 82 4 82
