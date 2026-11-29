@@ -123,6 +123,19 @@ model_t band_chain_behind_an_alias(double units)
                               {1. + 0x1p-13, 1. + 0x1p-13, {{2, 1.}, {4, 0x1p-14}, {5, 0x1p-14}}}});
 }
 
+// From the review of the milestone: the model that the presolve gets for seed 7701400149608
+// of gprs_fuzz --skew --columns, profile parallel_equations (offset -6). 2 x0 - 3 x2 + 3 x3 +
+// x4 = -1 next to 2 (1 + 2^-36) x0 - 3 x2 = -1 with binaries x0, x3, x4 and x2 <= 1: x0 = 1
+// would need x2 = 1 + 2^-35 / 3, so x0 = x3 = x4 = 0, x2 = 1/3 and the optimum is -16/3.
+model_t skew_columns_7701400149608()
+{
+  return numeric::make_model(
+    {{0., 1., 1, 0.}, {0., 1., 1, 1.}, {-3e19, 1., 0, 2.}, {0., 1., 1, -1.}, {0., 1., 1, 0.}},
+    {{-1., -1., {{0, 2.}, {2, -3.}, {3, 3.}, {4, 1.}}},
+     {-1., -1., {{0, 0x1.000000001p+1}, {2, -3.}}}},
+    -6.);
+}
+
 struct band_model_t {
   const char* name;
   model_t model;
@@ -282,8 +295,42 @@ GPRS_PENDING_TEST(numeric_band_of_rounding_times_the_growth_and_an_alias_scale,
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
-// The same model one unit in the last place inside: y leaves as well, and c passes its bound
-// by 9.5e-7, within the tolerance.
+// From the review of the milestone, gprs_fuzz --skew --columns: of the eight wrong results
+// that the band of rounding adds in 3,000,000 models of that flag set, the one that is left
+// when milestone M1 is merged in (class A4 of the catalogue). The alias x2 = fl(2 (1 + 2^-36)
+// / 3) x0 + fl(1/3) leaves -2^-35 x0 + 3 x3 + x4 = -2^-54 where the exact row has the side 0.
+// With the tolerance share a free singleton column leaves with that row (once x3 is 0 the row
+// gives x4 its bound 0 within 6e-17). With the band of rounding it stays, the residue is read
+// as exact, x0 >= 2^-19 becomes x0 >= 1, and the result is -4 with x2 1e-11 above its bound:
+// the optimum -16/3 is lost (the oracle of the campaign and its exact judge say so; judge.py
+// calls the point within the tolerance). The mechanism is read from the row and from the
+// results with a family off, not traced step by step: with the singleton columns off the
+// engine before the option gives -4 as well, and with bound propagation off both hand on an
+// infeasible reduced model. The side shift in double-double of M2 would leave the side 0.
+// Model file: tools/numeric/models/tests/A4_skew_columns_7701400149608.txt.
+GPRS_PENDING_TEST(numeric_A4_skew_columns_7701400149608, "M2", "A4 (new: a skewed row)")
+{
+  numeric::judged_t j = numeric::judge(skew_columns_7701400149608(), options_t());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-16/3", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-16/3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// The same with the band of the tolerance share, the engine before the option: -16/3.
+GPRS_TEST(numeric_A4_skew_columns_7701400149608_tolerance_share)
+{
+  options_t options;
+  options.implied_band = implied_band_t::tolerance_share;
+  numeric::judged_t j  = numeric::judge(skew_columns_7701400149608(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-16/3", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-16/3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// The chain behind an alias with the bound of y one unit in the last place inside: y leaves as
+// well, and c passes its bound by 9.5e-7, within the tolerance.
 GPRS_TEST(numeric_band_of_rounding_times_the_growth_and_an_alias_scale_one_unit)
 {
   numeric::judged_t j = numeric::judge(band_chain_behind_an_alias(1.), options_t());

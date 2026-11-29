@@ -245,6 +245,10 @@ times a growth of 512, a column 3.05e-5 beyond its bound; and
 `models/tests/UB1_band_chain_behind_an_alias.txt`: bounds of size 1, a growth of 512 and an
 alias of scale 2^23 behind it, 3.8e-6). Both are wrong in either position of `implied_band`
 and in the engine before the option; their tests are pending with the milestone that the
-review proposes (M4), which the design does not name.
+review proposes (M4), which the design does not name. The third model of that review,
+`models/tests/A4_skew_columns_7701400149608.txt`, is the model of a seed of
+`gprs_fuzz --skew --columns` on which the band of rounding loses the optimum -16/3 (a residue
+row of class A4 that a free singleton column no longer takes away; pending for M2, with a
+sibling that passes at the tolerance share).
 `tests/test_numeric_offset.cpp` has the offset pair (C2) writer by writer, and
 `tests/test_numeric_exact.cpp` the exact arithmetic itself.
