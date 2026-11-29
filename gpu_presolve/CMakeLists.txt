@@ -45,9 +45,14 @@ if(GPRS_ASSERT)
   target_compile_definitions(gprs_host PUBLIC GPRS_ASSERT=1)
 endif()
 
+# tests/test_memory.cpp starts threads. Where the C library keeps them in a library of its own
+# (glibc before 2.34, which is the sysroot of the compiler in the dev container), the link names
+# it; the library and the tools start no thread.
+find_package(Threads REQUIRED)
+
 add_executable(gprs_tests ${GPRS_TEST_SOURCES})
 target_compile_options(gprs_tests PRIVATE ${GPRS_WARNINGS})
-target_link_libraries(gprs_tests PRIVATE gprs_host)
+target_link_libraries(gprs_tests PRIVATE gprs_host Threads::Threads)
 
 add_executable(gprs_presolve tools/gprs_presolve.cpp)
 target_compile_options(gprs_presolve PRIVATE ${GPRS_WARNINGS})
