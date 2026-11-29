@@ -50,6 +50,16 @@ SPLIT = (
     "state_landing",
     "state_host",
 )
+# Of the object "state_build" of the device side.
+BYTES = (
+    "bytes_uploaded",
+    "bytes_downloaded",
+    "device_bytes_peak",
+    "device_bytes_planned",
+    "library_bytes",
+    "host_bytes",
+    "minor_faults",
+)
 
 
 def load(run):
@@ -248,6 +258,8 @@ def main():
         }
         for key in SPLIT:
             row[key] = outside[key]
+        for key in BYTES:
+            row[key] = device["state_build"][key]
         row["family"] = {
             name_: host["rules"][name_]["seconds"] for name_ in FAMILIES
         }
@@ -262,6 +274,7 @@ def main():
         + list(SPLIT)
         + ["context", "warm_up", "cpu_wall", "hybrid_wall", "built_by"]
         + ["host_passes", "device_passes"]
+        + list(BYTES)
     )
     with open(out / "timing.csv", "w", newline="") as f:
         w = csv.writer(f)
