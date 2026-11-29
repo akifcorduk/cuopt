@@ -31,6 +31,7 @@
 //   --parallel-side-share <x>           parallel_side_share
 //   --parallel-unequal-sides            parallel_unequal_sides on
 //   --parallel-skew-units <x>           parallel_skew_units
+//   --subtraction-shift <exact|factor>  subtraction_shift
 //   --offset-low <returned|dropped>     offset_low
 // A value <x> is read by std::atof: inf switches a limit off.
 
@@ -51,8 +52,12 @@ constexpr const char* switch_usage =
   "[--forcing-rounding-units <x>] [--side-guard-scale <x>] "
   "[--singleton-cols-early] [--alias-scale-limit <x>] [--probing-balance <x>] "
   "[--probing-slack <x>] [--parallel-keep-smaller-index] [--parallel-drift-share <x>] "
+  "[--subtraction-shift <exact|factor>] "
   "[--parallel-tolerance-share <x>] [--parallel-side-share <x>] [--parallel-unequal-sides] "
   "[--parallel-skew-units <x>] [--offset-low <returned|dropped>]";
+
+// The values of --subtraction-shift, in the order of subtraction_shift_t.
+constexpr const char* subtraction_shift_names[] = {"exact", "factor"};
 
 constexpr const char* growth_ratio_names[]    = {"all", "continuous", "integer-exempt"};
 constexpr const char* singleton_order_names[] = {
@@ -96,6 +101,13 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
   }
   if (flag("--singleton-cols-early")) {
     o.singleton_cols_early = true;
+    return 1;
+  }
+  if (flag("--subtraction-shift")) {
+    if (i + 1 >= argc) { return -1; }
+    int k = name_index(subtraction_shift_names, 2, argv[++i]);
+    if (k < 0) { return -1; }
+    o.subtraction_shift = (gprs::subtraction_shift_t)k;
     return 1;
   }
   if (flag("--parallel-keep-smaller-index")) {
@@ -217,6 +229,7 @@ inline void write_options(FILE* out, const gprs::options_t& o)
   number("parallel_side_share", o.parallel_side_share);
   flag("parallel_unequal_sides", o.parallel_unequal_sides);
   number("parallel_skew_units", o.parallel_skew_units);
+  name("subtraction_shift", subtraction_shift_names[(int)o.subtraction_shift]);
   name("offset_low", offset_low_names[(int)o.offset_low]);
   std::fprintf(out, "}");
 }

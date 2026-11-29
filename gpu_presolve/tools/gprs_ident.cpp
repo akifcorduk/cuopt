@@ -17,6 +17,8 @@
 // Built against a tree that has no such option, the tool says so once and leaves it out: an
 // engine with a later rule switched off and its options at the values of the behaviour before
 // can so be compared with the engine before.
+// subtraction_shift is such an option as well: subtraction_shift=1 is the rounded factor, the
+// engine before step M1c of the numerical repair.
 //
 // The identity tool: what a presolve result holds, printed so that two builds of the engine can
 // be compared model by model. One line per result: the hash of the input model, the options,
@@ -398,6 +400,7 @@ GPRS_IDENT_LATER_OPTION(parallel_side_share)
 GPRS_IDENT_LATER_OPTION(parallel_unequal_sides)
 GPRS_IDENT_LATER_OPTION(parallel_skew_units)
 GPRS_IDENT_LATER_OPTION(offset_low)
+GPRS_IDENT_LATER_OPTION(subtraction_shift)
 #undef GPRS_IDENT_LATER_OPTION
 
 // The options of --set.
@@ -421,6 +424,7 @@ const later_option_t later_options[] = {
    [](options_t& o, double v) { return set_parallel_unequal_sides(o, v, 0); }},
   {"parallel_skew_units", [](options_t& o, double v) { return set_parallel_skew_units(o, v, 0); }},
   {"offset_low", [](options_t& o, double v) { return set_offset_low(o, v, 0); }},
+  {"subtraction_shift", [](options_t& o, double v) { return set_subtraction_shift(o, v, 0); }},
 };
 constexpr int32_t later_option_count = sizeof(later_options) / sizeof(later_options[0]);
 

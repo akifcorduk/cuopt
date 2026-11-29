@@ -471,6 +471,77 @@ image_t image_of(double side,
   return image;
 }
 
+// rhs * numerator / denominator as a pair of doubles, hi + lo: what the subtraction of an
+// equation with the right-hand side rhs takes from the sides of a target, numerator and
+// denominator being the coefficients of the target and of the equation in their smallest core
+// column (options_t::subtraction_shift exact). None of the three is zero or infinite.
+// The product comes first, as in image_of, and the factor numerator / denominator is never
+// formed: a row that is the equation times that factor has the side rhs * numerator /
+// denominator, and the factor as one rounded double times rhs is off that side by the rounding
+// of the factor times rhs, which no side of the row holds.
+// The three are read as mantissas in [1/2, 1) and exponents, so that nothing underflows or
+// overflows before the last line. The product of two mantissas is read without rounding
+// (two_prod); its quotient by the third is rounded once; what that leaves, the remainder of
+// the division with the error of the product, is divided again for the low part; the two
+// parts are then put in order, the first the nearest double of their sum.
+// The pair is
+// - the quotient itself, as {quotient, 0}, wherever the quotient is a double: its first form
+//   is then at most one step of a double off it, the remainder is that step times the mantissa
+//   of the denominator, which is a double, and its quotient is the step. This is the row that
+//   is the equation times the factor (integer data whose multiple is an integer), and the
+//   factor that is a power of two;
+// - within 2^-104 of the quotient, relative to it, in every other case: the remainder is
+//   rounded where it is summed and where it is divided, each time at 2^-53 of a low part that
+//   is at most 2^-52 of the quotient. Measured and not proven: the pair is the quotient
+//   wherever the quotient is a finite binary number (results/numeric/m1c);
+// - off by up to 2^-1074 more where the quotient is no double and below 2^-969 in size: the
+//   last line then rounds a part that is subnormal.
+// A quotient beyond the largest double gives an infinite part. The size test of the step
+// (holds_tolerance of factor * rhs) lets a product that close to the largest double pass only
+// with tol.side_error at 0, and state_t::shift_row_sides asserts finite parts.
+dd_t exact_shift(double rhs, double numerator, double denominator)
+{
+  parts_t r = parts_of(rhs), n = parts_of(numerator), d = parts_of(denominator);
+  double product_error;
+  double product   = two_prod(r.mantissa, n.mantissa, product_error);
+  double quotient  = product / d.mantissa;
+  double remainder = std::fma(-quotient, d.mantissa, product) + product_error;
+  double rest      = remainder / d.mantissa;
+  double high      = quotient + rest;
+  double low       = rest - (high - quotient);
+  int exponent     = r.exponent + n.exponent - d.exponent;
+  return dd_t{std::ldexp(high, exponent), std::ldexp(low, exponent)};
+}
+
+// Books a subtraction whose sides, `lower` and `upper` before it, were moved by exact_shift:
+// whether a finite side is now another double than the rounded factor would have left
+// (state_t::shift_row_sides(row, factor, rhs)), and by how much.
+void count_difference(const state_t& st,
+                      int32_t row,
+                      double lower,
+                      double upper,
+                      double factor,
+                      double rhs,
+                      subtraction_stats_t& stats)
+{
+  dd_t product;
+  product.hi        = two_prod(factor, rhs, product.lo);
+  double difference = 0.;
+  bool at_zero      = false;
+  auto compare      = [&](double before, double now) {
+    double other = dd_residual(before, product);
+    if (now == other) { return; }
+    difference = std::fmax(difference, std::fabs(now - other));
+    at_zero    = at_zero || now == 0.;
+  };
+  if (lower > -inf) { compare(lower, st.row_lower[row]); }
+  if (upper < inf) { compare(upper, st.row_upper[row]); }
+  if (difference == 0.) { return; }
+  ++stats.differ;
+  stats.differ_at_zero += at_zero;
+  stats.max_difference = std::fmax(stats.max_difference, difference);
+}
+
 // What became of two parallel rows without singleton columns.
 enum class merge_t : uint8_t {
   made,
@@ -681,6 +752,9 @@ struct cores_t {
 // columns (core_drift), or when that difference, on top of what the target carries (`behind`),
 // passes a limit: the target as it was and the rows that went into it are off by it, and so
 // are the sides of the target. `used` gets that difference.
+// `shift` is options_t::subtraction_shift: the sides move by the right-hand side times the two
+// coefficients, product first (exact_shift), or by the rounded factor times the right-hand
+// side. It decides no test of the step, and `stats` counts what it changes.
 subtraction_t subtract(state_t& st,
                        postsolve_t& ps,
                        const tolerances_t& tol,
@@ -693,7 +767,9 @@ subtraction_t subtract(state_t& st,
                        double drift_limit,
                        carried_t behind,
                        const carried_t& limit,
-                       double& used)
+                       double& used,
+                       subtraction_shift_t shift,
+                       subtraction_stats_t& stats)
 {
   constexpr subtraction_t left = subtraction_t::left;
   gprs_assert(may_subtract(st, equation, target));
@@ -796,7 +872,13 @@ subtraction_t subtract(state_t& st,
     st.delete_entry(slots[k]);
   }
   if (factor * rhs != 0. && (lower > -inf || upper < inf)) {
-    st.shift_row_sides(target.row, factor, rhs);
+    ++stats.shifted;
+    if (shift == subtraction_shift_t::factor) {
+      st.shift_row_sides(target.row, factor, rhs);
+    } else {
+      st.shift_row_sides(target.row, exact_shift(rhs, target.first, equation.first));
+      count_difference(st, target.row, lower, upper, factor, rhs, stats);
+    }
   }
   ps.push_row_addition(target.row, equation.row, factor);
   return subtraction_t::made;
@@ -1173,7 +1255,9 @@ rule_result_t parallel_rows_t::run(state_t& st,
                                     opt.parallel_drift_share * tol.feasibility,
                                     w.carried[target.row],
                                     limit,
-                                    used);
+                                    used,
+                                    opt.subtraction_shift,
+                                    result.subtractions);
       if (step != subtraction_t::made) {
         result.limited = result.limited || step != subtraction_t::left;
         return false;

@@ -164,6 +164,32 @@ constexpr int32_t count              = 47;
 
 const char* column_count_name(int32_t counter);
 
+// What the parallel rows count of the side shifts of their subtractions (rules (e),
+// options_t::subtraction_shift), for one call (rule_result_t) and, summed and for the largest
+// value taken, over the calls of a presolve (result_t). They are read from the result and enter
+// no hash.
+struct subtraction_stats_t {
+  // Subtractions that moved a finite side of their target: those with a right-hand side of the
+  // equation other than zero. The same in both positions of the option.
+  int64_t shifted = 0;
+  // With subtraction_shift exact, of `shifted`: the subtractions that left a side of the target
+  // another double than the rounded factor would have (subtraction_shift factor), which is
+  // where a reduced model of the two positions can differ; of those, the ones in which a side
+  // is exactly zero now; and the largest difference of a side between the two. All 0 with
+  // subtraction_shift factor.
+  int64_t differ         = 0;
+  int64_t differ_at_zero = 0;
+  double max_difference  = 0.;
+
+  void add(const subtraction_stats_t& o)
+  {
+    shifted += o.shifted;
+    differ += o.differ;
+    differ_at_zero += o.differ_at_zero;
+    if (o.max_difference > max_difference) { max_difference = o.max_difference; }
+  }
+};
+
 // What the column rules count besides their findings, for one call (rule_result_t) and summed
 // or, for the two largest values, taken over the calls of a presolve (result_t).
 struct column_stats_t {
@@ -251,6 +277,8 @@ struct rule_result_t {
   // column keeps a row (see (g)).
   // The state is then no fixed point of the rules, although every list can be empty.
   bool limited = false;
+  // The side shifts of the subtractions of the parallel rows (subtraction_stats_t).
+  subtraction_stats_t subtractions;
 };
 
 // Contract of every family below:
@@ -524,7 +552,13 @@ struct doubleton_t {
 // equation's singleton column with -f times its coefficient there (move_entry), if it has one;
 // the other core entries of the target are deleted in storage order (delete_entry); the finite
 // sides of the target are shifted by f times the right-hand side of the equation less its fixed
-// terms (shift_row_sides), unless that is zero; the step is recorded (push_row_addition). No row
+// terms (shift_row_sides), unless that is zero, where the product of the rounded f and that
+// right-hand side decides what is zero. The shift is the right-hand side times the coefficient
+// of the target, divided by that of the equation, with the product first and as a pair of
+// doubles, so that a target that is f times the equation is left with the side 0
+// (options_t::subtraction_shift exact; with factor it is the rounded f times the right-hand
+// side, the engine before the option, which leaves the rounding of f times that side). The
+// step is recorded (push_row_addition) with the rounded f in both. No row
 // is deleted: the target is left with its own singleton columns and that of the equation, with
 // one or two entries or with a part of the entries it had, to the row rules and the doubleton
 // equations. The two rows have the same solutions before and after, integer columns or not.

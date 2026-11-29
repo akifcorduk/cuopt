@@ -126,6 +126,27 @@ enum class interval_start_t : uint8_t { lower, upper, nearest_zero, middle };
 // (the order of the record) or by decreasing index. Either fills what the row misses.
 enum class interval_order_t : uint8_t { ascending, descending };
 
+// How the subtraction of an equation from a row with a parallel core (rules.hpp (e)) moves the
+// sides of that row: by f * b, with b the right-hand side of the equation less its fixed terms
+// and f = t / e the ratio of the coefficients of the two rows in their smallest core column.
+// exact: by b * t / e, the product read without rounding and the quotient with its remainder,
+// as a pair of doubles that goes into each finite side with one rounding
+// (src/rules_parallel_rows.cpp, exact_shift; state_t::shift_row_sides). Wherever b * t / e is
+// a double, the new side is the exact one rounded once: 0 where the side of the row is that
+// multiple of b, and the difference itself where that is a double. Where the quotient is no
+// double the pair is within 2^-104 of it, relatively.
+// factor: by fl(t / e) * b, the factor as one rounded double. The engine before the option.
+// Where the row is the multiple of the equation, its new side is then -(fl(f) - f) * b in
+// place of 0: up to 2^-53 |f * b|, which is 1.1e-8 at the size limit of the step and not the
+// rounding of any side that the row has left. A rule that reads the row in other units takes
+// it for data. Row tightening scales the row by up to 1000 and rounds its side with the
+// feasibility tolerance in the scaled row: 2 x0 + 2 x1 + 0.999 x2 + 0.999 x3 = 2e7 next to
+// 3 x0 + 3 x1 = 3e7, with x0 free and integers x1 in [0, 1] and x2, x3 in [-1, 1], is reported
+// infeasible, and the point x0 = 1e7 meets both rows (class B13 of the numerical defects).
+// With f a double (equal rows, a ratio of 1 / 2) the two are one, to the last bit.
+// The two make the same subtractions and write the same record: only the sides differ.
+enum class subtraction_shift_t : uint8_t { exact, factor };
+
 // What the result says of the objective offset beyond the one double of the reduced model
 // (result_t::objective_offset_low). The state holds the offset as a compensated pair, and the
 // offset of the reduced model is the nearest double of it either way.
@@ -409,9 +430,15 @@ struct options_t {
   // The low part of the objective offset in the result (offset_low_t). Either value gives the
   // same reduced model, record stack and hashes: only result_t::objective_offset_low differs.
   offset_low_t offset_low = offset_low_t::returned;
+
+  // The numerical repair, step M1c: the side shift of a subtraction of the parallel rows
+  // (subtraction_shift_t). It adds nothing to the state and changes no record; the second
+  // value is the engine before the step.
+  subtraction_shift_t subtraction_shift = subtraction_shift_t::exact;
 };
 
-// The ranges that the contracts of forcing_rounding_units and side_guard_scale name.
+// The ranges that the contracts of forcing_rounding_units and side_guard_scale name, and a
+// value of subtraction_shift_t for subtraction_shift (a tool sets it from a number).
 // presolve() and the singleton-column rules require them. The defaults are in range with
 // every tolerance: a factor of 1 is the rule as it is, whatever tol.side_error and
 // tol.feasibility are.
@@ -420,7 +447,9 @@ inline bool choices_in_range(const options_t& opt)
   return opt.forcing_rounding_units >= 0. && opt.forcing_rounding_units <= 8. &&
          (opt.side_guard_scale == 1. ||
           (opt.side_guard_scale * opt.tol.feasibility >= 1e5 * opt.tol.side_error &&
-           8. * opt.side_guard_scale * rounding_unit <= opt.tol.side_error));
+           8. * opt.side_guard_scale * rounding_unit <= opt.tol.side_error)) &&
+         (opt.subtraction_shift == subtraction_shift_t::exact ||
+          opt.subtraction_shift == subtraction_shift_t::factor);
 }
 
 // A reduction of the column rules is tried when its switch is on and, in primal-only mode, when
@@ -497,6 +526,9 @@ struct result_t {
   // Of `rounds`: those after the switch to explicit bounds (bound_propagation_t::make_explicit).
   int32_t explicit_rounds = 0;
   int32_t rebuilds        = 0;
+  // What the subtractions of the parallel rows did to the sides of their targets
+  // (subtraction_stats_t), over the calls of the family, one that ended the presolve included.
+  subtraction_stats_t subtractions;
   // The presolve ended because nothing was left to do: the last round changed nothing, no call
   // of it stopped on its budget, no list of the cascade is left, no family reported limited
   // (rule_result_t::limited: a bound of a continuous column that has had its steps, a

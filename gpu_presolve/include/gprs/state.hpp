@@ -403,6 +403,12 @@ struct state_t {
   // Subtracts a * b from the finite sides of a live row, both at once, as a substitution or a
   // removed constant term requires (row_event::side). O(1).
   void shift_row_sides(int32_t row, double a, double b);
+  // The same with the amount as a pair of doubles that stands for their exact sum,
+  // shift.hi + shift.lo: each finite side becomes the nearest double of the side less that sum,
+  // with one rounding, whatever the sizes of the three are (the form above rounds twice). With
+  // shift.lo == 0 and shift.hi == a * b as one double the two forms give the same sides. The
+  // counters, the version and the event are those of the form above. O(1).
+  void shift_row_sides(int32_t row, dd_t shift);
 
   // The terms of the fixed columns leave their rows for the sides, as in rebuild() but without
   // a pass over the stores: every live entry of a fixed column is tombstoned in both stores; the

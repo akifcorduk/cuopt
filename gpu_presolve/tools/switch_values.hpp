@@ -232,6 +232,17 @@ const switch_value_t pinned_only_values[] = {
   {"parallel_side_share_0.5", [](gprs::options_t& o) { o.parallel_side_share = 0.5; }},
   {"parallel_skew_units_inf", [](gprs::options_t& o) { o.parallel_skew_units = gprs::inf; }},
   {"parallel_skew_units_4096", [](gprs::options_t& o) { o.parallel_skew_units = 4096.; }},
+  // The numerical repair, step M1c: the engine before the switch subtraction_shift, and not
+  // valid (class B13 of the catalogue of numerical defects). The subtraction of an equation
+  // moves the sides of its target by the rounded factor times the right-hand side and leaves
+  // the rounding of the factor times that side where the row has 0:
+  // 2 x0 + 2 x1 + 0.999 x2 + 0.999 x3 = 2e7 next to 3 x0 + 3 x1 = 3e7, with x0 free and
+  // integers x1 in [0, 1] and x2, x3 in [-1, 1], is reported infeasible at the default options
+  // with it, and the point x0 = 1e7 meets both rows (test
+  // numeric_B13_default_decimal_is_infeasible_with_the_rounded_factor). The generator draws
+  // such models with --free-singletons only (tools/gprs_fuzz.cpp).
+  {"subtraction_shift_factor",
+   [](gprs::options_t& o) { o.subtraction_shift = gprs::subtraction_shift_t::factor; }},
 };
 constexpr int32_t pinned_only_count = sizeof(pinned_only_values) / sizeof(pinned_only_values[0]);
 

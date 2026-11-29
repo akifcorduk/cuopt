@@ -127,10 +127,20 @@ void write_report(FILE* out,
                result.fixed_point ? "true" : "false",
                result.explicit_rounds,
                result.seconds_explicit);
+  // Of the subtractions: those that moved a side of their target and, with
+  // subtraction_shift exact, those of them whose side is another double than the rounded
+  // factor would have left, those of these with a side of exactly 0, and the largest
+  // difference of a side (subtraction_stats_t, rules.hpp).
   std::fprintf(out,
-               "  \"parallel_rows\": {\"merges\": %zu, \"subtractions\": %zu},\n",
+               "  \"parallel_rows\": {\"merges\": %zu, \"subtractions\": %zu, \"shifted\": %lld, "
+               "\"side_differs\": %lld, \"side_differs_at_zero\": %lld, "
+               "\"max_side_difference\": %.17g},\n",
                result.postsolve.parallel_rows.size(),
-               result.postsolve.row_additions.size());
+               result.postsolve.row_additions.size(),
+               (long long)result.subtractions.shifted,
+               (long long)result.subtractions.differ,
+               (long long)result.subtractions.differ_at_zero,
+               result.subtractions.max_difference);
   std::fprintf(out, "  \"dual_findings\": %lld,\n", (long long)result.dual_findings);
   std::fprintf(out, "  \"sub_rules\": {");
   for (int32_t s = 0; s < gprs::sub_rule::count; ++s) {

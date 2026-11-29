@@ -295,6 +295,7 @@ struct engine_t {
     if (r.columns.probing_max_scale > columns.probing_max_scale) {
       columns.probing_max_scale = r.columns.probing_max_scale;
     }
+    result.subtractions.add(r.subtractions);
     if (r.outcome != rule_outcome_t::ok) {
       outcome = r.outcome;
       return false;

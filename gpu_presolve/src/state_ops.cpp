@@ -9,6 +9,8 @@
 #include <gprs/state.hpp>
 
 #include <cmath>
+#include <cstdint>
+#include <cstring>
 #include <limits>
 
 namespace gprs {
@@ -162,6 +164,32 @@ inline double shifted_side(double side, double a, double b)
   dd_t product;
   product.hi = two_prod(a, b, product.lo);
   return dd_residual(side, product);
+}
+
+// a + b rounded to odd: the sum itself where it is a double, else the one of the two doubles
+// next to it whose last bit is set. A value that is rounded so can be rounded again, to
+// nearest and to fewer bits, as if it had not been rounded.
+inline double sum_to_odd(double a, double b)
+{
+  double error;
+  double sum = two_sum(a, b, error);
+  uint64_t bits;
+  std::memcpy(&bits, &sum, sizeof(bits));
+  if (error == 0. || bits % 2 == 1) { return sum; }
+  return std::nextafter(sum, error > 0. ? inf : -inf);
+}
+
+// side - (shift.hi + shift.lo) with one rounding: the nearest double of the sum of the three
+// as they are, by two exact sums and the sum of their errors rounded to odd (Boldo and
+// Melquiond, "Emulation of a FMA and correctly rounded sums: proved algorithms using rounding
+// to odd", 2008). No size of one against the others is assumed, and a side that is the pair
+// gives +0.
+inline double shifted_side(double side, dd_t shift)
+{
+  double low, error;
+  double high = two_sum(-shift.hi, -shift.lo, low);
+  double sum  = two_sum(side, high, error);
+  return sum + sum_to_odd(error, low);
 }
 
 constexpr int32_t min_moved_capacity = 4;
@@ -431,6 +459,27 @@ void state_t::shift_row_sides(int32_t row, double a, double b)
     gprs_assert(std::isfinite(row_upper[row]));
     ++side_changes;
   }
+  gprs_assert(!ordered || row_lower[row] <= row_upper[row]);
+  ++row_version[row];
+  row_frontier.push(row_event::side, row);
+}
+
+void state_t::shift_row_sides(int32_t row, dd_t shift)
+{
+  gprs_assert(row_alive[row]);
+  gprs_assert(std::isfinite(shift.hi) && std::isfinite(shift.lo));
+  bool ordered = row_lower[row] <= row_upper[row];
+  if (row_lower[row] > -inf) {
+    row_lower[row] = shifted_side(row_lower[row], shift);
+    gprs_assert(std::isfinite(row_lower[row]));
+    ++side_changes;
+  }
+  if (row_upper[row] < inf) {
+    row_upper[row] = shifted_side(row_upper[row], shift);
+    gprs_assert(std::isfinite(row_upper[row]));
+    ++side_changes;
+  }
+  // Both sides lose the same amount and each is rounded to nearest: their order stays.
   gprs_assert(!ordered || row_lower[row] <= row_upper[row]);
   ++row_version[row];
   row_frontier.push(row_event::side, row);
