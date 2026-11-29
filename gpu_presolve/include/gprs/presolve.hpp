@@ -134,7 +134,8 @@ enum class interval_order_t : uint8_t { ascending, descending };
 // (src/rules_parallel_rows.cpp, exact_shift; state_t::shift_row_sides). Wherever b * t / e is
 // a double, the new side is the exact one rounded once: 0 where the side of the row is that
 // multiple of b, and the difference itself where that is a double. Where the quotient is no
-// double the pair is within 2^-104 of it, relatively.
+// double the pair is within 2^-104 (1 + 2^-50) of it, relatively, and the new side is the
+// nearest double of the side less that pair.
 // factor: by fl(t / e) * b, the factor as one rounded double. The engine before the option.
 // Where the row is the multiple of the equation, its new side is then -(fl(f) - f) * b in
 // place of 0: up to 2^-53 |f * b|, which is 1.1e-8 at the size limit of the step and not the
@@ -143,7 +144,8 @@ enum class interval_order_t : uint8_t { ascending, descending };
 // feasibility tolerance in the scaled row: 2 x0 + 2 x1 + 0.999 x2 + 0.999 x3 = 2e7 next to
 // 3 x0 + 3 x1 = 3e7, with x0 free and integers x1 in [0, 1] and x2, x3 in [-1, 1], is reported
 // infeasible, and the point x0 = 1e7 meets both rows (class B13 of the numerical defects).
-// With f a double (equal rows, a ratio of 1 / 2) the two are one, to the last bit.
+// With f a power of two (equal rows, a ratio of 1 / 2) the two are one, to the last bit, and
+// so they are wherever f and f * b are doubles.
 // The two make the same subtractions and write the same record: only the sides differ.
 enum class subtraction_shift_t : uint8_t { exact, factor };
 

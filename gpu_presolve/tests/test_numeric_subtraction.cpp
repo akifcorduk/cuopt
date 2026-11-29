@@ -726,8 +726,10 @@ GPRS_TEST(numeric_B13_edge_an_equation_with_the_side_zero)
   }
 }
 
-// A factor that is a double (1 / 2, 1 / 4, 3 / 4, 1): the two positions give the same reduced
-// model, bit for bit, whatever the sides are, and nothing is counted as different.
+// A factor that is a power of two (1 / 2, 1 / 4, 1, -1 / 8): the two positions give the same
+// reduced model, bit for bit, whatever the sides and the right-hand side are, and nothing is
+// counted as different. So they do with the factor 3 / 4 on these right-hand sides; with a
+// factor that is a double and no power of two it holds where the product is a double.
 GPRS_TEST(numeric_B13_edge_a_factor_that_is_a_double)
 {
   const double factors[][2] = {{1., 2.}, {3., 6.}, {5., 20.}, {3., 4.}, {7., 7.}, {-1., 8.}};
@@ -802,7 +804,8 @@ GPRS_TEST(numeric_B13_edge_a_product_that_is_too_large)
 // them: where the row is the multiple of the equation, or that and a small offset, the
 // quotient is an integer and the kept side is the offset, exactly. Where the right-hand side
 // is one more, the quotient is no double: the kept side is then within half a step of its own
-// last place and 2^-104 of the quotient of the exact side (the bound of exact_shift).
+// last place and 2^-104 (1 + 2^-50) of the quotient of the exact side (the bound of
+// exact_shift).
 GPRS_TEST(numeric_B13_random_pairs_against_rationals)
 {
   rng_t rng{20261129};
@@ -833,10 +836,10 @@ GPRS_TEST(numeric_B13_random_pairs_against_rationals)
       }
     } else {
       nearest += kept == want.value();
-      rational_t off = (rational_t::of(kept) - want).abs();
-      double step    = std::nextafter(std::fabs(kept), inf) - std::fabs(kept);
-      rational_t bound =
-        rational_t::of(step) / rational_t(2) + shift.abs() * rational_t::of(0x1p-104);
+      rational_t off   = (rational_t::of(kept) - want).abs();
+      double step      = std::nextafter(std::fabs(kept), inf) - std::fabs(kept);
+      rational_t bound = rational_t::of(step) / rational_t(2) +
+                         shift.abs() * rational_t::of(0x1p-104 * (1. + 0x1p-50));
       if (!(off <= bound)) {
         report("the kept side " + std::to_string(kept) + " is off the exact one by " + off.text());
       }

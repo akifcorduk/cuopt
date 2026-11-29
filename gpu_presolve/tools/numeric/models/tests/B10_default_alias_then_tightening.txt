@@ -1,0 +1,11 @@
+# id: B10 default alias then tightening
+# class: B10
+# source: step M1c of the numerical repair, the survey of the sibling sites of the subtraction; the unit test numeric_B10_alias_side_then_row_tightening
+# note: 7 x0 + 3 x1 = 70000001 gives the alias x0 = -(3/7) x1 + 70000001/7; its rounded offset times 14 stays as the side of the second row, which row tightening scales by 1000: infeasible at the default options for a model with the optimum 0
+M B10_default_alias_then_tightening 4 2 0
+C -inf inf 0 0
+C 0 1 1 0
+C -1 1 1 -1
+C -1 1 1 -1
+R 70000001 70000001 2 0 7 1 3
+R 140000002 140000002 4 0 14 1 6 2 0.999 3 0.999

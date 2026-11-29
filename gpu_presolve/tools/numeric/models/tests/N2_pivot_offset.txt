@@ -1,0 +1,10 @@
+# id: N2 pivot offset
+# class: new
+# source: step M1c of the numerical repair, the survey of the sibling sites of the subtraction; the unit test numeric_offset_of_a_free_singleton_column_is_the_exact_one
+# note: the objective x + 2 y + 2 w - 33333333 is 0 at every point of 3 x + 6 y + 6 w = 99999999; the free singleton column x moves its cost into the offset as fl(1/3) * 99999999, and the reduced optimum is -1.85e-09
+M N2_pivot_offset 4 1 0
+C -inf inf 0 1
+C 0 1 1 2
+C 0 1 1 2
+C 1 1 1 -33333333
+R 99999999 99999999 3 0 3 1 6 2 6

@@ -490,10 +490,11 @@ image_t image_of(double side,
 //   of the denominator, which is a double, and its quotient is the step. This is the row that
 //   is the equation times the factor (integer data whose multiple is an integer), and the
 //   factor that is a power of two;
-// - within 2^-104 of the quotient, relative to it, in every other case: the remainder is
-//   rounded where it is summed and where it is divided, each time at 2^-53 of a low part that
-//   is at most 2^-52 of the quotient. Measured and not proven: the pair is the quotient
-//   wherever the quotient is a finite binary number (results/numeric/m1c);
+// - within 2^-104 (1 + 2^-50) of the quotient, relative to it, in every other case: the
+//   remainder is rounded where it is summed and where it is divided, each time at 2^-53 of a
+//   low part that is at most 2^-52 (1 + 2^-54) of the first quotient. Measured and not
+//   proven: the pair is the quotient wherever the quotient is a finite binary number
+//   (results/numeric/m1c);
 // - off by up to 2^-1074 more where the quotient is no double and below 2^-969 in size: the
 //   last line then rounds a part that is subnormal.
 // A quotient beyond the largest double gives an infinite part. The size test of the step

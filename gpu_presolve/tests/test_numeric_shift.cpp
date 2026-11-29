@@ -8,8 +8,13 @@
 // state_t::shift_row_sides(row, dd_t): the sides of a row less a pair of doubles, with one
 // rounding (step M1c of the numerical repair; the pair is the exact shift of a subtraction of
 // the parallel rows, src/rules_parallel_rows.cpp). Held against rationals.
-// And one model that the generator flag of that step found (gprs_fuzz --free-singletons):
-// the rounded value of a fixed continuous column, read by row tightening in the scaled row.
+// And three models of the sibling sites of that step, where another rounded quotient goes into
+// a side or into the objective; each is wrong at the default options, also in the engine
+// before the step, and pending with the milestone of the repair design that has it:
+// the rounded value of a fixed continuous column, read by row tightening in the scaled row
+// (found by the generator flag of the step, gprs_fuzz --free-singletons); the rounded offset
+// of a doubleton alias, read the same way; the rounded quotient of a free singleton column's
+// cost in the objective offset.
 
 #include "harness.hpp"
 #include "test_numeric_support.hpp"
@@ -178,4 +183,53 @@ GPRS_PENDING_TEST(numeric_fixed_value_then_row_tightening, "M4", "new: the value
   numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// The doubleton alias at the default options, also in the engine before the step:
+// 7 x0 + 3 x1 = 70000001 and 14 x0 + 6 x1 + 0.999 x2 + 0.999 x3 = 140000002, with x0 free,
+// x1 integer in [0, 1] and x2, x3 integer in [-1, 1] with the cost -1. The second row is twice
+// the first one and x2 + x3 = 0: the optimum is 0. The parallel rows leave the pair (the
+// factor is 2, above 1); the doubleton equations write x0 = -(3 / 7) x1 + 70000001 / 7, whose
+// scale and offset are no doubles, and the substitution leaves the rounding of the offset
+// times 14 as the side of the second row; row tightening scales that row by 1000 and rounds
+// the side with 1e-6: "infeasible". Class B10 of the numerical defects with the reader of
+// class B13: the answer to the question that the catalogue leaves to milestone M2 (does row
+// tightening amplify an alias residue in the same way: yes). The models of class B13 are such
+// models when the parallel rows are off (B13 default lost_optimum: -7 for -8).
+// Model file: tools/numeric/models/tests/B10_default_alias_then_tightening.txt.
+GPRS_PENDING_TEST(numeric_B10_alias_side_then_row_tightening, "M2", "B10")
+{
+  model_t m =
+    numeric::make_model({{-inf, inf, 0, 0.}, {0., 1., 1, 0.}, {-1., 1., 1, -1.}, {-1., 1., 1, -1.}},
+                        {{70000001., 70000001., {{0, 7.}, {1, 3.}}},
+                         {140000002., 140000002., {{0, 14.}, {1, 6.}, {2, 0.999}, {3, 0.999}}}});
+  numeric::judged_t j = numeric::judge(m, options_t());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// The objective offset of a free singleton column at the default options, also in the engine
+// before the step: 3 x + 6 y + 6 w = 99999999 with x free and the cost 1, binaries y and w
+// with the cost 2, and a column fixed at 1 with the cost -33333333. The objective is
+// x + 2 y + 2 w - 33333333 = 99999999 / 3 - 33333333 = 0 at every point. The singleton columns
+// take x with its row and move its cost into the offset as fl(1 / 3) * 99999999, the quotient
+// of the cost by the coefficient as one rounded double (src/rules_singleton_cols.cpp,
+// substitute): the reduced optimum is -1.8503716892048772e-09. The rounding of the factor
+// times a side again, here in the objective; the costs that the same quotient writes cancel
+// by tol.cancellation, the offset by nothing. The repair design names no milestone for it:
+// its rule for costs (F8) is in M2, which this test names.
+// Model file: tools/numeric/models/tests/N2_pivot_offset.txt.
+GPRS_PENDING_TEST(numeric_offset_of_a_free_singleton_column_is_the_exact_one,
+                  "M2",
+                  "new: the offset of a pivot")
+{
+  model_t m = numeric::make_model(
+    {{-inf, inf, 0, 1.}, {0., 1., 1, 2.}, {0., 1., 1, 2.}, {1., 1., 1, -33333333.}},
+    {{99999999., 99999999., {{0, 3.}, {1, 6.}, {2, 6.}}}});
+  numeric::judged_t j = numeric::judge(m, options_t());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+  GPRS_REQUIRE(j.carries && j.reduced.outcome == numeric::outcome_t::optimal);
+  GPRS_CHECK(j.reduced.value.is_zero());
 }
