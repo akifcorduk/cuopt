@@ -27,6 +27,10 @@ flags of the CMake project):
     B7    build m0b_proto, commit aec7746f6 (batch prototype), GPRS_BATCH=7
     F232  build m0b_probe with GPRS_PROBE=232: the batch rounds and lists of
           the prototype plus the tightening step (the nine only)
+    F15, F224  build m0b_probe with GPRS_PROBE=15 (the four structural families
+          as batch steps) and 224 (batch rounds of row rules and propagation,
+          ascending lists): mode 239 taken apart, in the sets bench240m, dev31m
+          and large9m, engine sides only, after the main series
 HiGHS sides (the stored tools and installs of $DEPS, seconds are the core
 seconds of the presolve):
     H1    the HiGHS Stage 1 reference: build diag2 with the switch set of the
@@ -81,6 +85,11 @@ ENGINE_SIDES = {
     "T": ("build/m0b_T/release/gprs_presolve", {}),
     "B7": ("build/m0b_proto/release/gprs_presolve", {"GPRS_BATCH": "7"}),
     "F232": ("build/m0b_probe/release/gprs_presolve", {"GPRS_PROBE": "232"}),
+    # Mode 239 taken apart (the sets with the suffix m): the four structural families alone
+    # (leaders, alias batch, singleton steps, tightening step) and the batch rounds of row
+    # rules and propagation with ascending lists alone.
+    "F15": ("build/m0b_probe/release/gprs_presolve", {"GPRS_PROBE": "15"}),
+    "F224": ("build/m0b_probe/release/gprs_presolve", {"GPRS_PROBE": "224"}),
     # The assertion build of B, for the untimed check mode only.
     "BA": ("build/m0b_probe/assert/gprs_presolve", {"GPRS_PROBE": "239"}),
 }
@@ -137,6 +146,40 @@ SETS = {
             "H1": "results/stage1/refs/stage1c",
             "HA": "results/stage1c/refs/cheap_dev",
         },
+    },
+    # Mode 239 taken apart, after the main series: engine sides only.
+    "bench240m": {
+        "testbed": "benchmark240.json",
+        "groups": ("main", "status"),
+        "where": None,
+        "dumps": "csr_dumps_bench",
+        "sides": ("P", "O", "F15", "F224", "B"),
+        "passes": 5,
+        "highs": {},
+        "stored": "results/bench240/s1c_m1sw/release_all/summary.json",
+        "stored_highs": {},
+    },
+    "dev31m": {
+        "testbed": "testbed.json",
+        "groups": ("main",),
+        "where": "dev",
+        "dumps": "csr_dumps_dev",
+        "sides": ("P", "O", "F15", "F224", "B"),
+        "passes": 5,
+        "highs": {},
+        "stored": "results/stage1/host/s1c_m1sw/release_dev/summary.json",
+        "stored_highs": {},
+    },
+    "large9m": {
+        "testbed": "testbed.json",
+        "groups": ("main",),
+        "where": "dev-large",
+        "dumps": "csr_dumps",
+        "sides": ("O", "F15", "F224", "B"),
+        "passes": 3,
+        "highs": {},
+        "stored": "results/stage1/host/s1c_m1sw/release_large/summary.json",
+        "stored_highs": {},
     },
     "status4": {
         "testbed": "testbed.json",

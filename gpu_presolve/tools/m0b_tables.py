@@ -32,12 +32,15 @@ from collections import defaultdict
 from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-SETS = ["bench240", "dev31", "large9", "status4"]
+SETS = ["bench240", "dev31", "large9", "status4", "bench240m", "dev31m", "large9m"]
 SET_NAME = {
     "bench240": "the 240",
     "dev31": "the 31",
     "large9": "the nine",
     "status4": "the four status instances",
+    "bench240m": "the 240, second series (mode 239 taken apart)",
+    "dev31m": "the 31, second series (mode 239 taken apart)",
+    "large9m": "the nine, second series (mode 239 taken apart)",
 }
 OUTSIDE = ["state", "start", "storage", "finish", "hash"]
 FAMILIES = [
@@ -53,7 +56,7 @@ FAMILIES = [
     "parallel_cols",
 ]
 PARTS = ["seconds"] + ["s_" + p for p in OUTSIDE + FAMILIES]
-ENGINE = ["P", "O", "B", "T", "B7", "F232"]
+ENGINE = ["P", "O", "B", "T", "B7", "F232", "F15", "F224"]
 HIGHS = ["H1", "HA", "HS", "HSL"]
 CLASSES = [
     (0, 5e4, "below 5e4"),
@@ -607,6 +610,49 @@ def time_tables(root, out_dir, table):
                 else:
                     line += "%11s" % "-"
             table.add(line)
+        if set_name == "bench240m":
+            mac = mac_runs()
+            for side, label in (("F15", "all4"), ("F224", "batch_rp"), ("B", "all_batch")):
+                ref = mac.get(label, {})
+                both = [n for n in names if side in minima[n] and n in ref]
+                same = [n for n in both if key_of(minima[n][side]["row"]) == ref[n]]
+                table.add(
+                    "  %s on this node against the Mac run of M0 (%s, label %s): %d of %d "
+                    "instances with equal status, sizes and hash"
+                    % (side, MAC_PROBE, label, len(same), len(both))
+                )
+        if set_name.endswith("m"):
+            for a, b in (("F15", "O"), ("F224", "O"), ("B", "O"), ("B", "F224"), ("O", "P"), ("B", "P")):
+                pair_table(
+                    table, "T8 %s" % SET_NAME[set_name], minima, names, nnz, a, b
+                )
+            apart = [s for s in ("P", "O", "F15", "F224", "B") if s in sides]
+            parts_table(
+                table,
+                "T8 %s" % SET_NAME[set_name],
+                minima,
+                names,
+                apart,
+                [("F15", "O"), ("F224", "O"), ("B", "O")],
+            )
+            large = [n for n in names if nnz[n] >= 1e6]
+            if large and len(large) != len(names):
+                parts_table(
+                    table,
+                    "T8 %s, from 1e6 nonzeros" % SET_NAME[set_name],
+                    minima,
+                    large,
+                    apart,
+                    [("F15", "O"), ("F224", "O"), ("B", "O")],
+                )
+            write_instances_csv(
+                os.path.join(out_dir, "time_%s_instances.csv" % set_name),
+                minima,
+                highs,
+                names,
+                nnz,
+            )
+            continue
         pair_table(table, "T1a %s" % SET_NAME[set_name], minima, names, nnz, "B", "P")
         pair_table(table, "T1b %s" % SET_NAME[set_name], minima, names, nnz, "B", "O")
         pair_table(table, "T1c %s" % SET_NAME[set_name], minima, names, nnz, "O", "P")
@@ -715,8 +761,8 @@ def load_stored_highs(stored, rel):
     return out
 
 
-def reductions(root, out_dir, stored, table):
-    """Questions 4 and 5."""
+def mac_runs():
+    """Return {label: {instance: (status, rows, cols, nnz, hash)}} of the Mac run of M0."""
     mac = defaultdict(dict)
     mac_path = PROJECT_DIR / MAC_PROBE
     if mac_path.is_file():
@@ -730,6 +776,12 @@ def reductions(root, out_dir, stored, table):
                         int(row["nnz"]),
                         row["hash"],
                     )
+    return mac
+
+
+def reductions(root, out_dir, stored, table):
+    """Questions 4 and 5."""
+    mac = mac_runs()
     large_rows = []
     for set_name in SETS:
         check = load_set(root, "check", set_name)
