@@ -1083,7 +1083,7 @@ model_t overflowing()
 
 // Outside the contract (release build only). kind 0: the entries of every row in random order;
 // 1: duplicate entries; 2: explicit zeros, also in columns with infinite bounds; 3: all three.
-model_t outside_contract(uint64_t seed, int kind)
+[[maybe_unused]] model_t outside_contract(uint64_t seed, int kind)
 {
   model_t m = random_model(seed, 3000, 2500, border_lengths, 1, 1, false);
   rng_t g(seed + 77);
