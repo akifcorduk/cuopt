@@ -11,8 +11,9 @@
 #   main    the merged engine against the base on the 1,000,000 models in ten option sets; on
 #           the first 300,000 of them the merged engine against each branch alone and each
 #           branch against the base
-#   s0      the six seeds of the stored baseline at the default options: the base against
-#           results/numeric/s0/planted (byte for byte), the merged engine against it
+#   s0      the six seeds of the stored baseline at the default options: the base and the
+#           merged engine in today's position against results/numeric/s0/planted (byte for
+#           byte), the merged engine as it is against it
 #   knobs41 the stored knob baseline (seed 41): the same against results/numeric/s0/planted_knobs
 #   knobs, k2   the merged engine against the base
 # With the third argument, triage_<part>.txt: the outputs <part>.<tag>.txt of turned_triage.py
@@ -55,9 +56,9 @@ pair main m3 new
 if [[ -d "$root/main_new" && -d "$root/main_base" ]]; then
   python3 "$points" "$root/main_new" "$root/main_base" > "$out/main_new_points.txt"
 fi
-stored() { # <part> <stored directory>: the base and the merged engine against the stored files
+stored() { # <part> <stored directory>: the base, today's position and the merged engine
   local part="$1" dir="$2" side name differ
-  for side in base new; do
+  for side in base today new; do
     if [[ ! -d "$root/${part}_$side" ]]; then continue; fi
     differ=0
     for name in "$dir"/seed_*.verdicts.txt "$dir"/seed_*.wrong.tsv; do

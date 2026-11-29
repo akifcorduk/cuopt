@@ -47,8 +47,14 @@ tests/       The unit tests of the merged tree.
   model_tests.tsv             unit_tests.py --table on the merged engine: 189 tests of the
                               table, 53 pending.
   numeric_tests.txt           gprs_tests numeric_ of the release build.
-  All tests: 838 in both builds, 0 failed, 58 pending (M2 34, M4 12, M5 5, M6 6, M1b 1); also
-  on a build from an export of the final commit. M1 alone: 808 and 55; M3 alone: 819 and 77.
+  All tests: 838 in both builds, 0 failed, 58 pending (M2 34, M4 12, M5 5, M6 6, M1b 1). M1
+  alone: 808 and 55; M3 alone: 819 and 77 (read from the two reviews).
+  The export check: build_host_local.sh on an export of the commit (git archive), both builds:
+  838 tests, 0 failed, 58 pending. With the tools and the release build of that export:
+  unit_tests.py gives the stored table of tests, judge.py catalogue gives catalogue/m1m3.tsv
+  byte for byte, judge_selftest.py passes (26 planted results), all 205 wrong engines find
+  their text, and gprs_fuzz gives the files of the --skew-singletons run of gates/fuzz byte for
+  byte.
   No test that passes on a branch fails on the merged tree. Three tests that M3 wrote as
   pending pass on the merged engine and are enabled: numeric_A5_skew_huge_equations_
   4300500178824 and numeric_A5_skew_open_ends_4300500047988 (written for M2; they pass through
@@ -246,13 +252,15 @@ planted/     Gate G3: the planted-class campaign under the exact judge
     crossings_explicit 154,293, band_refused 100,351 (75,299 results; M3 alone 100,314 in
     75,252, read), rest_sums 0 (these models have no bound that a rest sum needs).
   s0_*                        The six seeds of the stored baseline at the default options
-                              (100,000 models). The base driver under the tools of this tree
-                              gives the files of results/numeric/s0/planted byte for byte.
+                              (100,000 models). The base driver under the tools of this tree,
+                              and the merged engine in today's position (all seven counters
+                              0), give the files of results/numeric/s0/planted byte for byte.
                               The merged engine: WRONG 13,573 -> 8,893; right in the base and
                               wrong now 7 (1 of M1: seed 23 #14097; 6 of M3; triage_s0.txt).
   knobs41_*                   Seed 41, each knob at 0.25, default options, 20,000 models
-                              (results/numeric/s0/planted_knobs; the base driver gives its
-                              files byte for byte). WRONG 5,033 -> 4,016, models with a point
+                              (results/numeric/s0/planted_knobs; the base driver and today's
+                              position give its files byte for byte). WRONG 5,033 -> 4,016,
+                              models with a point
                               off 685 -> 262; right in the base and wrong now 12: the 9 of M1
                               alone and the 3 of M3 alone (triage_knobs41.txt).
   knobs_*                     Seeds 2001 and 2002, each knob at 0.25, the ten sets, 40,000
@@ -326,6 +334,15 @@ Interactions: what holds for both changes together and for neither alone, or the
     a singleton column no longer takes away reach the row rules).
   - The wrong engines: see gates/wrong_engines.txt for the tests that catch an engine on the
     merged tree and not on its branch.
+
+Not run: gate G5 (time on the node); anything on a node, with GCC or with CMake; the campaign
+  on the huge profiles without the oracle's allowance; the wrong engines through gprs_fuzz or
+  the planted campaign (each is held by named unit tests); the 164 wrong engines of the file
+  that belong to neither milestone; the two branches alone on the knob seeds (their own
+  stored tables are read); the flag sets of the two reviews beyond the nine of gates/fuzz;
+  the seeds of the reviews through gprs_fuzz (the model of the review of M3 is a unit test).
+  The limit of three processes: the campaigns ran with three; short single processes (a table
+  script, the judge on one model, the commit hooks) ran beside them at times.
 
 tools/       The scripts that wrote the files above. Each has its usage in its head.
   build_release.sh                       the release tools of an export (base, M1, M3)

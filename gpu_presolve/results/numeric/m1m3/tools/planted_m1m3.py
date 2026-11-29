@@ -3,12 +3,13 @@
 """Gate G3 of the merge of M1 and M3: the planted-class campaign per engine.
 
 Usage: planted_m1m3.py <gpu_presolve dir> <out root> <part>[,<part>...]
-                       <name>=<gprs_numeric> [<name>=<gprs_numeric> ...]
+                       <name>=<gprs_numeric>[@<flags>] ...
 
 Runs tools/numeric/campaign.py of the tree, three processes at a time, for
 each named engine (base: the driver of 2f83cdca4; new: the merged engine;
-m1, m3: the drivers of the two reviewed branches alone) into
-<out root>/<part>_<name>:
+m1, m3: the drivers of the two reviewed branches alone; today: the merged
+engine with the flags of today's position behind an @, which go to
+campaign.py --flags) into <out root>/<part>_<name>:
   main    1,000,000 models without a knob, at the default options, in
           primal-only mode and with each built family off in turn (--sets
           all): the six seeds of the baseline of S0 (11, 12 with 10,000
@@ -56,7 +57,8 @@ def main():
     jobs = []
     for part in parts:
         directory, seeds, sets, knobs = PARTS[part]
-        for name, driver in engines:
+        for name, spec in engines:
+            driver, _, flags = spec.partition("@")
             out = root / ("%s_%s" % (directory, name))
             for seed, count in seeds:
                 if (out / ("seed_%d.json" % seed)).exists():
@@ -65,6 +67,8 @@ def main():
                 command += [str(count), str(out), "--sets", sets]
                 if knobs:
                     command += ["--knobs", knobs]
+                if flags:
+                    command += ["--flags", flags]
                 jobs.append(command)
 
     def run(command):

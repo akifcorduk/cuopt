@@ -1,0 +1,18 @@
+seed	models	exact	tol	WRONG	not_judged	not_well_formed	handed_probe_ok	handed_probe_off_gt_2e-6	handed_probe_off_gt_1e-4	deferred_infeasible_reading_rows	deferred_infeasible_reading_all	deferred_infeasible_reading_none	point_off	point_off_le_1e-4	point_off_gt_1e-4	verdict_hard	verdict_soft	status_wrong	reduced_infeasible	reduced_unbounded	no_reading	other
+41	20000	8734	6233	5033	0	0	112	3	6	3	0	14	685	494	191	3115	1214	2	1	0	16	0
+knob k1: planted in 4977 models; results of those models: exact 2157, tol 1452, WRONG 1368, point_off 261, point_off_le_1e-4 169, point_off_gt_1e-4 92, verdict_hard 808, verdict_soft 296, no_reading 3
+knob k2: planted in 5056 models; results of those models: exact 2198, tol 1560, WRONG 1298, point_off 202, point_off_le_1e-4 137, point_off_gt_1e-4 65, verdict_hard 787, verdict_soft 301, status_wrong 1, no_reading 7
+knob k3: planted in 5022 models; results of those models: exact 1774, tol 1941, WRONG 1307, point_off 160, point_off_le_1e-4 117, point_off_gt_1e-4 43, verdict_hard 815, verdict_soft 318, status_wrong 2, reduced_infeasible 1, no_reading 11
+knob k4: planted in 4947 models; results of those models: exact 2090, tol 1571, WRONG 1286, point_off 290, point_off_le_1e-4 248, point_off_gt_1e-4 42, verdict_hard 759, verdict_soft 237
+knob k5: planted in 5060 models; results of those models: exact 2176, tol 1538, WRONG 1346, point_off 209, point_off_le_1e-4 155, point_off_gt_1e-4 54, verdict_hard 799, verdict_soft 332, no_reading 6
+knob k6: planted in 4987 models; results of those models: exact 2135, tol 1592, WRONG 1260, point_off 162, point_off_le_1e-4 114, point_off_gt_1e-4 48, verdict_hard 824, verdict_soft 268, reduced_infeasible 1, no_reading 5
+knob k7: planted in 5073 models; results of those models: exact 1481, tol 1229, WRONG 2363, point_off 79, point_off_le_1e-4 57, point_off_gt_1e-4 22, verdict_hard 1683, verdict_soft 600, no_reading 1
+knob k8: planted in 5016 models; results of those models: exact 2159, tol 1547, WRONG 1310, point_off 175, point_off_le_1e-4 122, point_off_gt_1e-4 53, verdict_hard 828, verdict_soft 301, no_reading 6
+counters of the numerical repair, sum (results with one): row_unit_bounds 0 (0), rows_kept 0 (0), crossings_row 0 (0), crossings_propagation 0 (0), crossings_explicit 0 (0), rest_sums 0 (0), band_refused 0 (0)
+guard row_unit_bounds: fired 0 times in 0 results; per set: default 0
+guard rows_kept: fired 0 times in 0 results; per set: default 0
+guard crossings_row: fired 0 times in 0 results; per set: default 0
+guard crossings_propagation: fired 0 times in 0 results; per set: default 0
+guard crossings_explicit: fired 0 times in 0 results; per set: default 0
+guard rest_sums: fired 0 times in 0 results; per set: default 0
+guard band_refused: fired 0 times in 0 results; per set: default 0
