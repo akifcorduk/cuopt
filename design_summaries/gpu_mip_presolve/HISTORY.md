@@ -5521,3 +5521,103 @@ UTC, release `--singletons` 10:25 UTC), the third runs; the reservation ends abo
 CET and will cut the assertion runs. The timing run of the batch engine on slot a is in
 its audit reruns (last at 10:58 UTC). Running besides: M1 and M3 of the numerical repair,
 the triage of the `m2c2` seeds.
+
+## Entry 83 — 2026-11-29 — The batch engine is timed on one node and audited: about 1.14 times the base on the 240 once a lost inline is restored (1.20 as built), far below HiGHS from 1e6 nonzeros; the cap rule is set
+
+Written at 12:08 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_2acea77f-42e`: one measurer, one auditor, none failed)
+
+The run `m0b` of amendment AM-42: mode `GPRS_PROBE=239` of the family-probe build (every
+family in batch form, on the old base `aa757b81f`) against that base (P), its own off
+position (O), today's engine (T) and HiGHS, on node ipp2-0041 in alternating passes, one
+process at a time, 04:40 to 09:55 UTC; then the audit's reruns, 10:06 to 10:58 UTC.
+
+| | the 240 | the 31 | the nine |
+|---|---|---|---|
+| batch form over its base, as built | 1.200 | 1.212 | 1.320 |
+| batch form over its own off position | 1.126 | 1.127 | 1.260 |
+| batch form over its base, lost inline restored (audit) | 1.137 | not run | 1.277 |
+| today's engine over that base | 1.021 | 1.011 | 1.004 |
+
+- **A build effect was inside the 1.20.** In the probe build the innermost function of
+  propagation has two callers and is no longer inlined; the off position was 1.066 times
+  the base with equal results and equal work counters. The auditor forced the inline
+  (one attribute): the off position is 1.002 and the batch form 1.137 on the 240.
+- **The size-class values are carried by single instances.** As built 1.169, 1.223,
+  1.435, 1.239, 1.192, 1.105; without neos-1122047 the third is 1.253, without CMS750_4
+  the first is 1.260. No class value is a ceiling.
+- **By instance:** neos-1122047 2.40 (2.17 with the inline), sesia 1.68, dlr2 1.57, about
+  a dozen at 1.35 to 1.50.
+- **Against HiGHS from 1e6 nonzeros:** no instance is as slow as HiGHS on any side. Class
+  sums of the batch form: 0.10 to 0.20 of the HiGHS Stage 1 reference, 0.10 to 0.16 of
+  HiGHS with all its cheap rules. Thinnest: sesia at 0.71 of HiGHS with all cheap rules
+  (0.55 of stock HiGHS, the audit's run). These times are **not at equal reductions**:
+  from 1e6 nonzeros the engine leaves more than HiGHS with all cheap rules on 12 of 30,
+  7 of 10 and 4 of 9 instances (today's engine on 9, 6 and 4); on sesia 2.3 times the
+  nonzeros.
+- **Below 1e6 nonzeros** one instance breaks the allowance 1.2 t + 0.02 s, in batch form
+  only: neos-1122047 (2.29 times it).
+- **Reductions of mode 239** on the 31 and the nine, where it had never run: 3 and 3
+  hashes differ from the off position, no status, no size; the assertion build is clean.
+- **The cap of explicit propagation steps** changes two instances of 280. On dlr2 a cap
+  of 64 removes the limited call in both orders: 27,353 nonzeros fewer for at most 1%
+  more seconds. On neos-1122047 it costs 2.4 times (today's order) and 2.9 times (batch
+  order). The measurer's reading "no cap makes the batch order as strong as today's" was
+  one-sided: from a cap of 256 the batch model is tighter on more bounds and coefficients
+  than it is weaker (at 16.6 times the seconds), and from there the work budget and the
+  round limit end the chain, not the cap.
+- **The audit** recomputed all tables from the raw records (44,123 cells, none differs)
+  and reran parts within 1%. It found a position effect of 0.007 on the ratios over P
+  (P always ran right after a HiGHS run).
+
+The M0 conclusion audit had proposed to redesign the host step form before M4 if a class
+is above about 1.5 or sesia comes near stock HiGHS. Neither is the case (largest class
+1.435 as built, 1.337 with the inline; sesia 0.55 of stock).
+
+### What I did with it
+
+- Report with the audit: `stage1_gpu_design/m0/m0b_batch_time.json`.
+- Result files of the run and of the audit on the project branch:
+  `gpu_presolve/results/gpu_s1_m0b/` (commit `d2e49ffc3`, pushed; results only). The
+  tools and the scratch switch stay on branch `m0b/batch-time` (`be859a0a2`).
+- `PLAN.md`: amendment AM-70 fills the blanks [m0b-1] to [m0b-7]; AM-71 sets the cap rule.
+
+### Decided under A14
+
+1. **The cap rule (AM-71).** M4 builds the cap as a result-changing option with the
+   positions 16 (today, the default until the gate) and 64 (the value to test). 64
+   becomes the default of an order when no instance of the 240 and the 40 gets larger,
+   dlr2 loses its limited call and the time gate from 1e6 nonzeros holds; neos-1122047's
+   seconds are reported, no gate. No non-constant rule is built for M4. Reason: 64 is the
+   smallest tested value that helps dlr2, and the first goal is the nonzero reduction;
+   the evidence is two instances on the old base, so the probe only chooses the value to
+   test. Reversal: the switch at 16.
+2. **No ceiling for the host path (AM-41 stands).** The run's half of the target [M3-T]
+   is in (about 1.14 and 1.28); the target is set after M3. Reversal: the owner's answer
+   to D10.
+3. **Two rules of making (AM-70 (b), (c)).** A hot function that gets a second caller
+   keeps its inlining, and the off position of a batch switch is gated at the base's time
+   within 2% per size class before the batch position is timed. In a timed comparison
+   each side follows each other side equally often, and no engine side alone runs right
+   after a HiGHS run. Reversal: none needed, no result changes.
+4. **M2 of the GPU plan (the device state build) starts** (AM-67, item 4): the timing
+   run has left slot a. Reversal: stop it; nothing of it is on the project branch.
+
+### Lesson
+
+A ratio against the base is only as good as the off position: O against P should have
+been the first number looked at, and its 6.6% with equal work counters was the sign of a
+build effect, which the measurer reported and did not chase. The auditor did, with one
+attribute. From now on the off position is gated before the on position is timed.
+
+### State
+
+Project branch `d2e49ffc3` (pushed). Running: M1 of the numerical repair under attack
+(M3 attacked), the verification of the triage of seed 7100182910335, campaign `sw1` on
+slot b. The nodes' reservation ends about 12:55 CET. Next: the brief of M2 of the GPU
+plan.
