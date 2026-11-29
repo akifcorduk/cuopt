@@ -1,0 +1,22 @@
+T1, the macro GPRS_HD on numerics.hpp: no host object changes its code.
+
+Mac (arm64, Apple clang 17, build_host_local.sh with JOBS=1), commit 5b1c27acb against
+c2450d1d1, the assertion and the release build:
+  794 tests, 0 failed, 74 pending in both builds, before and after.
+  85 objects per build: the bytes of the text section (otool -t) are the same in every object
+  of both builds. nm of Mach-O objects gives no sizes, so the bytes were compared instead of
+  `nm --size-sort`. The object files differ only in the path strings of the two source trees.
+
+Node viking-prod-218 (x86-64, g++ 14.4.0, the builds of tools/m2_build.sh), the build of
+5b1c27acb in $DEPS/build/m2_build against the build of 31811b637 in $DEPS/build/m2_kernels
+(the host sources of 31811b637 are those of c2450d1d1):
+  release: 88 objects, 11,576 symbols with a size: `nm --size-sort -S` gives the same sizes
+  and names in every object; the disassembly of .text is the same in every object.
+  assert: 88 objects, 11,609 symbols with a size: the same.
+  Left out of the lists: the string constants .LC*, which hold the path of the source tree
+  (src/m2_build against src/m2_kernels, two characters longer) and differ in 14 objects of the
+  release build and 26 of the assertion build for that reason.
+  gprs_tests: 794 tests, 0 failed, 74 pending in both builds.
+
+The header under nvcc 12.9.86: device/src/fold.cu includes it and is compiled with
+--fmad=false in every build of the project, and without it in the build of nofmad_ebefa790.log.
