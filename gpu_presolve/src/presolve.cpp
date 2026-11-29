@@ -10,6 +10,7 @@
 #include <gprs/presolve.hpp>
 #include <gprs/state_source.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <utility>
 
@@ -324,7 +325,8 @@ struct engine_t {
     work_budget_t budget             = make_budget(opt.budget[rule], st);
     sizes_t before                   = sizes();
     engine_clock_t::time_point begin = engine_clock_t::now();
-    rule_result_t r                  = family.run(st, budget, result.postsolve, opt);
+    if (opt.start_filters && result.stats[rule].calls == 0) { sort_start_list(rule); }
+    rule_result_t r = family.run(st, budget, result.postsolve, opt);
     if (result.stats[rule].calls == 0) { result.stats[rule].first_work = budget.used; }
     ++result.stats[rule].calls;
     result.stats[rule].work += budget.used;
@@ -334,6 +336,26 @@ struct engine_t {
     round_stopped = round_stopped || r.stopped;
     limited       = limited || r.limited;
     return true;
+  }
+
+  // With the start filters the list of a family holds, at its first call, the rows or columns
+  // of its filter and behind them those that events have listed since. The first call takes
+  // them in index order, the order in which it takes every row or column without the filters.
+  // The seconds are those of the family.
+  void sort_start_list(int32_t rule)
+  {
+    std::vector<int32_t>* list = nullptr;
+    switch (rule) {
+      case rule::dual_fixing: list = &st.col_frontier.list[col_list::dual_fixing]; break;
+      case rule::singleton_cols: list = &st.col_frontier.list[col_list::singleton_cols]; break;
+      case rule::simple_probing: list = &st.row_frontier.list[row_list::simple_probing]; break;
+      case rule::dual_cols:
+      case rule::parallel_cols: break;
+      default: list = &st.row_frontier.list[rule];
+    }
+    if (list != nullptr && !std::is_sorted(list->begin(), list->end())) {
+      std::sort(list->begin(), list->end());
+    }
   }
 
   // The family is switched on and its list holds a row or a column.
