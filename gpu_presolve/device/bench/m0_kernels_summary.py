@@ -1115,6 +1115,155 @@ def main():
         )
     )
 
+    # The ratios of table 9 per size class, and the steps of the parallel rows per size class.
+    rows = []
+    for label, low, high in SIZE_CLASSES:
+        members = [
+            n
+            for n in real
+            if low <= instances[n]["nnz"] < high
+            and rec(n, "5_model_size", "rebuild_total", "device")
+        ]
+        if not members:
+            continue
+        cascade, parallel, rebuild, steps = [], [], [], defaultdict(list)
+        for name in members:
+            info = instances[name]
+            work = info["nnz"] + 8 * info["rows"]
+            fold = rec(name, "1_fold", "all_rows", "groups+block")
+            scan = rec(name, "3_tightening_scan", "all_rows", "groups+block")
+            step = rec(name, "4_parallel_rows", "step_total", "device")
+            total = rec(name, "5_model_size", "rebuild_total", "device")
+            cascade.append(
+                (fold["best_s"] + scan["best_s"]) / (200e-6 + 0.25e-9 * work)
+            )
+            family = [
+                e["rules"]["parallel_rows"] for e in engines.get(name, [])
+            ]
+            if family:
+                parallel.append(
+                    step["best_s"]
+                    / (1.5e-3 + 0.30e-9 * family[0]["first_work"])
+                )
+            rebuild.append(total["best_s"] / (0.8e-3 + 0.6e-9 * info["nnz"]))
+            for what, variant in (
+                ("keys", "groups+block"),
+                ("select_keyed", "device"),
+                ("sort", "device"),
+                ("buckets", "device"),
+                ("leader_round", "device"),
+                ("step_total", "device"),
+            ):
+                steps[what].append(
+                    rec(name, "4_parallel_rows", what, variant)["best_s"]
+                )
+        rows.append(
+            [
+                label,
+                len(members),
+                "%.3f" % statistics.median(cascade),
+                "%.3f" % max(cascade),
+                "%.3f" % statistics.median(parallel) if parallel else "-",
+                "%.3f" % max(parallel) if parallel else "-",
+                "%.3f" % statistics.median(rebuild),
+                "%.3f" % max(rebuild),
+            ]
+            + [us(statistics.median(steps[w])) for w in steps]
+        )
+    out.append(
+        table(
+            "9b. Per size class: measured over the plan's price (median and largest over the "
+            "instances), and the median microseconds of the steps of the parallel rows",
+            [
+                "instances",
+                "count",
+                "fold+scan/price",
+                "max",
+                "parallel step/price",
+                "max",
+                "rebuild/price",
+                "max",
+                "keys us",
+                "select us",
+                "sort us",
+                "buckets us",
+                "leader us",
+                "step us",
+            ],
+            rows,
+        )
+    )
+
+    # The spread between the passes.
+    rows = []
+    for part, what, variant in (
+        ("1_fold", "all_rows", "groups+block"),
+        ("1_fold", "all_rows", "host"),
+        ("2_subset_fold", "rows_100", "compact+lists"),
+        ("2_subset_fold", "rows_100", "host"),
+        ("3_tightening_scan", "all_rows", "groups+block"),
+        ("3_tightening_scan", "all_rows_today", "host"),
+        ("4_parallel_rows", "step_total", "device"),
+        ("4_parallel_rows", "keys", "host"),
+        ("5_model_size", "status_record", "warp_shuffles"),
+        ("5_model_size", "compact_mask_rows_all", "select_flagged"),
+        ("5_model_size", "rebuild_total", "device"),
+        ("6_sort", "sort_pairs_unique_64_bit_keys", "device"),
+    ):
+        values = sorted(
+            r["worst_s"] / r["best_s"]
+            for r in (rec(n, part, what, variant) for n in real)
+            if r
+        )
+        if values:
+            rows.append(
+                [
+                    part,
+                    what,
+                    variant,
+                    len(values),
+                    "%.3f" % statistics.median(values),
+                    "%.3f" % values[int(0.9 * (len(values) - 1))],
+                    "%.3f" % values[-1],
+                ]
+            )
+    family = []
+    for name in real:
+        seconds = [
+            e["rules"]["parallel_rows"]["seconds"]
+            for e in engines.get(name, [])
+        ]
+        if len(seconds) > 1 and min(seconds) > 0:
+            family.append(max(seconds) / min(seconds))
+    if family:
+        family.sort()
+        rows.append(
+            [
+                "engine",
+                "parallel_rows family seconds",
+                "host",
+                len(family),
+                "%.3f" % statistics.median(family),
+                "%.3f" % family[int(0.9 * (len(family) - 1))],
+                "%.3f" % family[-1],
+            ]
+        )
+    out.append(
+        table(
+            "10. Spread between the passes (largest pass over smallest pass), over the instances",
+            [
+                "part",
+                "step",
+                "variant",
+                "instances",
+                "median",
+                "90%",
+                "largest",
+            ],
+            rows,
+        )
+    )
+
     # Checks with a difference.
     rows = []
     for name in names:
