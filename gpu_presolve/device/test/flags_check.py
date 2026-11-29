@@ -16,7 +16,10 @@ of a product and a sum into a fused multiply-add, on every side:
 and no source may have an option that changes arithmetic (the fast-math
 family, or contraction switched on again by a later option). A missing option
 shows in no comparison of arrays and can change bits by link order, so this
-check is the only guard.
+check is the only guard. Options that a compile line takes from a file (@file
+of the host compiler, --options-file of nvcc) are read from that file; a file
+that cannot be read is a finding. On x86-64 the last of -mfma and -mno-fma
+must be -mfma.
 
 Every entry of compile_commands.json is checked. With --sources (one path per
 line, written by CMakeLists.txt for the targets that got their options from
@@ -36,6 +39,7 @@ import os
 import platform
 import shlex
 import sys
+import tempfile
 
 # What a compiler may be told that changes the value of a floating-point
 # expression. The first four are the ones the M2 spec names; the others are
@@ -53,6 +57,7 @@ FORBIDDEN_HOST = {
     "-ffp-model=aggressive",
 }
 FORBIDDEN_NVCC = {"--use_fast_math", "-use_fast_math"}
+RESPONSE_OPTIONS = ("--options-file", "-optf")
 CUDA_SUFFIXES = (".cu",)
 CXX_SUFFIXES = (".cpp", ".cc", ".cxx")
 X86_64 = ("x86_64", "amd64")
@@ -63,6 +68,45 @@ def tokens_of(entry):
     if "arguments" in entry:
         return list(entry["arguments"])
     return shlex.split(entry["command"])
+
+
+def expanded(tokens, directory, found, depth=0):
+    """Return the arguments with every options file replaced by its content.
+
+    @file is the response file of the host compiler, --options-file (-optf)
+    the one of nvcc. What such a file holds is checked like the line itself;
+    a file that cannot be read is added to `found`.
+    """
+    out = []
+    k = 0
+    while k < len(tokens):
+        token = tokens[k]
+        names = None
+        if token.startswith("@") and len(token) > 1:
+            names = [token[1:]]
+        elif token in RESPONSE_OPTIONS and k + 1 < len(tokens):
+            names = tokens[k + 1].split(",")
+            k += 1
+        else:
+            for option in RESPONSE_OPTIONS:
+                if token.startswith(option + "="):
+                    names = token[len(option) + 1 :].split(",")
+        if names is None:
+            out.append(token)
+        for name in names or []:
+            try:
+                if depth >= 8:
+                    raise OSError("nested too deep")
+                with open(os.path.join(directory, name)) as f:
+                    inner = shlex.split(f.read())
+            except OSError:
+                found.append(
+                    "takes options from a file that cannot be read: %s" % name
+                )
+                continue
+            out.extend(expanded(inner, directory, found, depth + 1))
+        k += 1
+    return out
 
 
 def host_options(tokens, cuda):
@@ -106,21 +150,26 @@ def fmad_values(tokens):
     return values
 
 
-def problems_of(source, tokens, machine):
+def problems_of(source, tokens, machine, directory=""):
     """Return what is wrong with the compile line of one source."""
     cuda = source.endswith(CUDA_SUFFIXES)
     if not cuda and not source.endswith(CXX_SUFFIXES):
         return ["a source of a kind the check does not know"]
-    host = host_options(tokens, cuda)
     found = []
+    tokens = expanded(tokens, directory, found)
+    host = expanded(host_options(tokens, cuda), directory, found)
     contract = [o for o in host if o.startswith("-ffp-contract=")]
     side = "-Xcompiler=" if cuda else ""
     if not contract:
         found.append("lacks %s-ffp-contract=off" % side)
     elif any(o != "-ffp-contract=off" for o in contract):
         found.append("has %s" % ", ".join(sorted(set(contract))))
-    if machine.lower() in X86_64 and "-mfma" not in host:
-        found.append("lacks %s-mfma" % side)
+    if machine.lower() in X86_64:
+        fma = [o for o in host if o in ("-mfma", "-mno-fma")]
+        if "-mfma" not in fma:
+            found.append("lacks %s-mfma" % side)
+        elif fma[-1] != "-mfma":
+            found.append("has %s-mno-fma behind -mfma" % side)
     if cuda:
         fmad = fmad_values(tokens)
         if not fmad:
@@ -145,7 +194,9 @@ def check(entries, listed, machine):
             os.path.join(entry.get("directory", ""), entry["file"])
         )
         seen.add(source)
-        for problem in problems_of(source, tokens_of(entry), machine):
+        for problem in problems_of(
+            source, tokens_of(entry), machine, entry.get("directory", "")
+        ):
             lines.append("%s: %s" % (source, problem))
         if listed is not None and source not in listed:
             lines.append(
@@ -158,6 +209,26 @@ def check(entries, listed, machine):
     if not entries:
         lines.append("no compile line at all")
     return lines, seen
+
+
+def verdicts(cases):
+    """Return the number of made-up compile lines with a wrong verdict."""
+    wrong = 0
+    for source, line, machine, good in cases:
+        found = problems_of(source, line, machine)
+        if (not found) != good:
+            wrong += 1
+            print(
+                "FAIL %s on %s: %s, expected %s: %s"
+                % (
+                    source,
+                    machine,
+                    found or "accepted",
+                    "accepted" if good else "refused",
+                    " ".join(line),
+                )
+            )
+    return wrong
 
 
 def self_test():
@@ -222,22 +293,69 @@ def self_test():
         ("a.cpp", cxx + ["-ffp-contract=fast"], "x86_64", False),
         ("a.cpp", cxx + ["-fassociative-math"], "x86_64", False),
         ("a.f90", cxx, "x86_64", False),
+        ("a.cpp", cxx + ["-mno-fma"], "x86_64", False),
+        ("a.cpp", cxx + ["-mno-fma", "-mfma"], "x86_64", True),
+        ("a.cu", cuda + ["-Xcompiler=-mno-fma"], "x86_64", False),
     ]
-    wrong = 0
-    for source, line, machine, good in cases:
-        found = problems_of(source, line, machine)
-        if (not found) != good:
-            wrong += 1
-            print(
-                "FAIL %s on %s: %s, expected %s: %s"
-                % (
-                    source,
-                    machine,
-                    found or "accepted",
-                    "accepted" if good else "refused",
-                    " ".join(line),
-                )
-            )
+    # Options in a file: read like the line; a file that is not there is
+    # refused.
+    with tempfile.TemporaryDirectory() as directory:
+        files = {
+            "fast.rsp": "-O2 -ffast-math\n",
+            "good.rsp": "-ffp-contract=off\n-mfma\n",
+            "nvcc_fast.txt": "--use_fast_math\n",
+            "nvcc_good.txt": "--fmad=false -Xcompiler=-ffp-contract=off\n",
+            "nested.rsp": "@%s\n" % os.path.join(directory, "fast.rsp"),
+        }
+        for name, text in files.items():
+            with open(os.path.join(directory, name), "w") as f:
+                f.write(text)
+
+        def at(name):
+            return os.path.join(directory, name)
+
+        bare_cxx = without(without(cxx, "-ffp-contract=off"), "-mfma")
+        bare_cuda = without(
+            without(cuda, "--fmad=false"), "-Xcompiler=-ffp-contract=off"
+        )
+        cases += [
+            ("a.cpp", cxx + ["@" + at("fast.rsp")], "x86_64", False),
+            ("a.cpp", cxx + ["@" + at("nested.rsp")], "x86_64", False),
+            ("a.cpp", cxx + ["@" + at("missing.rsp")], "x86_64", False),
+            ("a.cpp", bare_cxx + ["@" + at("good.rsp")], "x86_64", True),
+            ("a.cpp", bare_cxx + ["@good.rsp"], "x86_64", False),
+            (
+                "a.cu",
+                cuda + ["--options-file", at("nvcc_fast.txt")],
+                "x86_64",
+                False,
+            ),
+            (
+                "a.cu",
+                cuda + ["-optf=" + at("nvcc_fast.txt")],
+                "x86_64",
+                False,
+            ),
+            (
+                "a.cu",
+                cuda + ["--options-file", at("missing.txt")],
+                "x86_64",
+                False,
+            ),
+            (
+                "a.cu",
+                bare_cuda + ["--options-file", at("nvcc_good.txt")],
+                "x86_64",
+                True,
+            ),
+            (
+                "a.cu",
+                cuda + ["-Xcompiler=@" + at("fast.rsp")],
+                "x86_64",
+                False,
+            ),
+        ]
+        wrong = verdicts(cases)
     here = os.path.realpath("a.cu")
     other = os.path.realpath("b.cu")
     entry = {"directory": "", "file": "a.cu", "arguments": cuda}
