@@ -134,8 +134,15 @@ class huge_page_memory_t final : public memory_resource_t {
     gprs_assert(bytes > 0);
     void* block = blocks_.take(bytes);
     if (block == nullptr) {
-      block = bytes >= huge_page_bytes ? map(round_up(bytes, huge_page_bytes))
-                                       : plain_host_memory().allocate(bytes);
+      if (bytes >= huge_page_bytes) {
+        // A size that passes the end of the address space when it is rounded up to whole huge
+        // pages cannot be had, as in reserve().
+        size_t mapped = round_up(bytes, huge_page_bytes);
+        if (mapped < bytes) { return nullptr; }
+        block = map(mapped);
+      } else {
+        block = plain_host_memory().allocate(bytes);
+      }
       if (block == nullptr) { return nullptr; }
       counters_.allocations.fetch_add(1, std::memory_order_relaxed);
     }
