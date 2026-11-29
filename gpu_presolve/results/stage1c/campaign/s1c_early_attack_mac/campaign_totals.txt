@@ -1,0 +1,14 @@
+  pin_release_plain        models  20160000 oracle failures 0 structure failures 0 second presolves 2271903 changed 0 results changed by the drawn values 439282
+  pin_release_singletons   models  20160000 oracle failures 0 structure failures 0 second presolves 2246900 changed 0 results changed by the drawn values 637247
+  pin_release_columns      models  20160000 oracle failures 0 structure failures 0 second presolves 2390581 changed 0 results changed by the drawn values 720601
+pin singleton_cols_early, release build: models 60480000, oracle failures 0, results with a reduced model 30058807, structure failures 0 (alone 0), missed 0, second presolves of a fixed point 6909384, changed 0, results changed by the drawn values 1797130; singleton_cols_early alone on 60480000 models (changed 1797130), among several on 0
+  pin_assert_plain         models   6720000 oracle failures 0 structure failures 0 second presolves 757755 changed 0 results changed by the drawn values 146635
+  pin_assert_singletons    models   6720000 oracle failures 0 structure failures 0 second presolves 748596 changed 0 results changed by the drawn values 212499
+  pin_assert_columns       models   6720000 oracle failures 0 structure failures 0 second presolves 796388 changed 0 results changed by the drawn values 239957
+pin singleton_cols_early, assertion build: models 20160000, oracle failures 0, results with a reduced model 10023033, structure failures 0 (alone 0), missed 0, second presolves of a fixed point 2302739, changed 0, results changed by the drawn values 599091; singleton_cols_early alone on 20160000 models (changed 599091), among several on 0
+  sw_release_plain         models   6720000 oracle failures 0 structure failures 0 second presolves 759109 changed 0 results changed by the drawn values 30354
+  sw_release_singletons    models   6720000 oracle failures 0 structure failures 0 second presolves 748958 changed 0 results changed by the drawn values 51557
+  sw_release_columns       models   6720000 oracle failures 0 structure failures 0 second presolves 796154 changed 0 results changed by the drawn values 73764
+--switches (option values drawn), release build: models 20160000, oracle failures 0, results with a reduced model 10021140, structure failures 0 (alone 0), missed 0, second presolves of a fixed point 2304221, changed 0, results changed by the drawn values 155675; singleton_cols_early alone on 717288 models (changed 21644), among several on 1811124
+FAIL, STRUCTURE-ONLY, MISSED or SECOND lines in the nine summaries: 0
+the same in the part files of the processes: 0

@@ -39,6 +39,10 @@
 //              forcing records, which are projections and no dual reductions. The saved row
 //              of an interval record has two finite sides; with
 //              options_t::zero_cost_one_sided it may have one.
+//              The rounding band that the stack names for the undo of a forcing record
+//              (postsolve_t::forcing_rounding_units) is one of the engine's option, from 0 to
+//              8 rounding units (choices_in_range): the postsolve part takes that band into
+//              what it lets the undo round by.
 //   types      A column that is integer in the original model is integer in the reduced model.
 //   The check variables are the reduced columns and, each with the bounds of its record as its
 //   box, the columns of the col_from_rows records: their values at a postsolved point are not
@@ -143,15 +147,43 @@
 //              record's columns. The second computation follows the two choices that the
 //              stack carries for its undo (postsolve_t::interval_descending,
 //              forcing_rounding_units). The value of an integer forcing column is a rounded
-//              sum, and the two computations sum in another order. With the band of 8 rounding
-//              units, which is also what the two sums can differ by, they must agree. With
-//              another band of the stack they can give neighbouring integers: where they do
-//              and the sum lies within forcing_rounding (or that band, if wider) of the
-//              integer between them, the value of postsolve() stands, and the rows and the
-//              bounds are tested with it. At each of the points every saved row of a defined
-//              or a forcing record holds at the postsolved point, that of an interval record
-//              where the rest of the row lies inside the sides of its snapshot, and the
-//              columns of interval and forcing records are inside their bounds.
+//              sum, and the two computations do not round one sum. The undo sums the saved
+//              row as it is stored, at the restored values of its columns; the second
+//              computation sums the anchor, into which the records after this one are
+//              composed. Such a record can give a column of the saved row a constant, or the
+//              variable of another column of the row. The side of the anchor then holds that
+//              constant, two entries can cancel, and a term that is zero in the one sum is two
+//              terms that cancel in the other. So the sums differ by the rounding of the
+//              composition, and each computation would take its band from its own terms. A
+//              side that is what a scaling left of a zero is the case in point: row tightening
+//              divides a row that holds entries of fixed columns by 3, and the side less
+//              those terms is -2^-54 where the row says 0. The undo reads it as it is and
+//              gives the column -1 where the other terms are zero; a constant of 3 in the
+//              anchor swallows it, and the second computation gives 0. Both are values of the
+//              row: the column is free at that end and has no cost.
+//              The two computations can therefore give neighbouring integers, with every band
+//              of the stack. Where they differ, the value of postsolve() stands under two
+//              conditions, and the rows and the bounds are then tested with it.
+//              It is the value of the rule on the saved rows as they are stored, to the last
+//              bit: the sums of the undo once more, in its order and with the numerics of the
+//              engine, at the postsolved values of the columns that the rows name
+//              (stored_forcing_value). An undo that rounds otherwise than the rule fails here
+//              as it did before: with another band than its stack names, to the other side,
+//              or a unit short.
+//              And the rule gives it for anchor sums that are moved by no more than the
+//              rounding of the two computations. With, per row, v the value that the anchor
+//              leaves the column, T the larger of the terms of the two sums, spread =
+//              forcing_rounding * T and band = the band of the stack times T, both over the
+//              coefficient, and for a column that is free to go down: the value is an integer
+//              from the floor of the smallest v - spread to the floor of the smallest
+//              v + spread plus the largest band of the rows that can be that smallest one,
+//              both ends capped by the bound of the column. A column that is free to go up
+//              has the mirror. A value outside fails: the saved rows and the anchors are then
+//              not one system within their rounding.
+//              At each of the points every saved row of a defined or a forcing record holds at
+//              the postsolved point, that of an interval record where the rest of the row lies
+//              inside the sides of its snapshot, and the columns of interval and forcing
+//              records are inside their bounds.
 //
 // Why bounds, rows, kept_rows, added_rows and columns hold, in both modes. No rule relaxes a
 // bound of a column that stays, and the bounds of a substituted column are transferred to its
@@ -254,9 +286,11 @@ constexpr double underflow_size = std::numeric_limits<double>::min();
 constexpr double integral_ratio = 1e-7;
 // Interval records that get a point of their own in the postsolve part.
 constexpr size_t max_replay_points = 8;
-// What the value that a row leaves an integer forcing column can differ by between two
-// summations, as a share of the terms it is computed from. The band of the undo itself is
-// postsolve_t::forcing_rounding_units, 8 rounding units as well by default.
+// What the value that a row leaves an integer forcing column can differ by between the two
+// computations of the postsolve part, as a share of the larger terms of the two: the undo sums
+// the saved row as it is stored, the check the anchor that the later records are composed into.
+// The band of the undo itself is postsolve_t::forcing_rounding_units, 8 rounding units as well
+// by default.
 constexpr double forcing_rounding = 8 * 0x1p-53;
 
 // The larger absolute value of the finite sides of an anchor; 0 without one.
@@ -438,6 +472,10 @@ inline bool compose_records(const gprs::model_t& model,
   };
   if (ps.ncols != model.ncols || ps.nrows != model.nrows) { return fail("sizes of the stack", 0); }
   if (ps.col_type != model.col_type) { return fail("column types of the stack", 0); }
+  // The range of the option that the engine writes it from; the other choices at their defaults.
+  gprs::options_t choices;
+  choices.forcing_rounding_units = ps.forcing_rounding_units;
+  if (!gprs::choices_in_range(choices)) { return fail("rounding band of the stack", 0); }
   if (primal_only && result.dual_findings != 0) {
     return fail("dual findings in a primal-only result:", result.dual_findings);
   }
@@ -1761,9 +1799,59 @@ inline double anchor_rest(const system_t& sys,
   return rest.value();
 }
 
+// The terms from which the undo of a forcing record computes the value that one saved row
+// leaves its column, at the point x that it restored: the side that bounds the column and the
+// saved entries as they are stored, which is what postsolve() takes its band of.
+inline double undo_terms(const gprs::postsolve_t& ps,
+                         const gprs::saved_row_t& row,
+                         double side,
+                         const std::vector<double>& x)
+{
+  double terms = std::fabs(side);
+  for (int64_t e = row.begin; e < row.end; ++e) {
+    terms += std::fabs(ps.saved_entries.value[e] * x[ps.saved_entries.col[e]]);
+  }
+  return terms;
+}
+
+// The value that the undo of a forcing record gives an integer column at the point x that it
+// restored, by the rule of postsolve.hpp on the saved rows as they are stored: the sums of the
+// undo in its order and with the numerics of the engine, so that a right undo gives this value
+// to the last bit. It decides what the composed computation cannot: which of two integers that
+// the rounding of the composition leaves open is the one of the rule.
+inline double stored_forcing_value(const gprs::postsolve_t& ps,
+                                   const gprs::col_from_rows_record_t& r,
+                                   const std::vector<double>& x)
+{
+  const gprs::record_col_t& col = ps.record_cols[r.cols_begin];
+  bool from_above               = forcing_from_above(ps, r);
+  double value                  = from_above ? col.upper : col.lower;
+  double rounding               = 0.;
+  for (int32_t k = r.rows_begin; k < r.rows_end; ++k) {
+    const gprs::saved_row_t& row = ps.saved_rows[k];
+    double a                     = ps.record_coefficients[r.coefficients + (k - r.rows_begin)];
+    double side                  = from_above == (a > 0) ? row.upper : row.lower;
+    gprs::dd_t rest;
+    double size = 0.;
+    for (int64_t e = row.begin; e < row.end; ++e) {
+      double b = ps.saved_entries.value[e], v = x[ps.saved_entries.col[e]];
+      gprs::dd_add_product(rest, b, v);
+      size += std::fabs(b * v);
+    }
+    double limit = gprs::dd_residual(side, rest) / a;
+    if (from_above ? limit < value : limit > value) {
+      value = limit;
+      rounding =
+        ps.forcing_rounding_units * gprs::rounding_unit * (std::fabs(side) + size) / std::fabs(a);
+    }
+  }
+  return from_above ? std::floor(value + rounding) : std::ceil(value - rounding);
+}
+
 // `engine` is the point that postsolve() gave for `point`, or null: an integer forcing column
-// whose value hangs on the last bit of its sum takes the value of the engine (the postsolve
-// part at the head of this file).
+// takes the value of the engine where that is the value of the rule on the saved rows and one
+// that the rule gives within the rounding of the two computations (the postsolve part at the
+// head of this file).
 inline void replay(const gprs::result_t& result,
                    const system_t& sys,
                    const std::vector<double>& point,
@@ -1773,6 +1861,9 @@ inline void replay(const gprs::result_t& result,
   const gprs::postsolve_t& ps = result.postsolve;
   at.value.assign(sys.nvars(), 0.);
   at.size.assign(sys.nvars(), 0.);
+  // By row of a forcing record: the least that a computation can find as its value, and the
+  // band of the undo there.
+  std::vector<double> least_of, band_of;
   for (int32_t k = 0; k < sys.reduced_cols; ++k) {
     bool integer = ps.integer_at(ps.col_origin[k], ps.order.size());
     at.value[k]  = integer ? std::round(point[k]) : point[k];
@@ -1832,37 +1923,58 @@ inline void replay(const gprs::result_t& result,
       }
     } else {
       bool from_above = forcing_from_above(ps, r);
-      double value    = from_above ? col.upper : col.lower;
+      double bound    = from_above ? col.upper : col.lower;
+      double value    = bound;
       double size     = 0.;
-      // What the value of the row that gives it can be off by; none for the bound. `rounding`
-      // is the band of the undo, `band` what two summations can differ by.
-      double rounding = 0., band = 0.;
+      // The band of the undo at the row that gives the value; none for the bound.
+      double rounding = 0.;
+      // With the sign that turns the column into one that is free to go down: the least and
+      // the most that a computation can find as the smallest value of a row.
+      double sign  = from_above ? 1. : -1.;
+      double least = gprs::inf, most = gprs::inf;
+      least_of.clear();
+      band_of.clear();
       for (int32_t j = 0; j < r.rows_end - r.rows_begin; ++j) {
-        double a       = ps.record_coefficients[r.coefficients + j];
-        double side    = from_above == (a > 0) ? sys.high[anchor + j] : sys.low[anchor + j];
-        double largest = std::fabs(side);
-        double limit   = (side - anchor_rest(sys, at, anchor + j, own, 1, largest)) / a;
+        const gprs::saved_row_t& row = ps.saved_rows[r.rows_begin + j];
+        double a                     = ps.record_coefficients[r.coefficients + j];
+        bool upper_side              = from_above == (a > 0);
+        double side                  = upper_side ? sys.high[anchor + j] : sys.low[anchor + j];
+        double largest               = std::fabs(side);
+        double limit = (side - anchor_rest(sys, at, anchor + j, own, 1, largest)) / a;
         raise_to(size, largest / std::fabs(a));
+        double terms = sys.side_parts[anchor + j];
+        for (int64_t e = sys.start[anchor + j]; e < sys.start[anchor + j + 1]; ++e) {
+          if (sys.var[e] != own) { terms += std::fabs(sys.value[e] * at.value[sys.var[e]]); }
+        }
         if (from_above ? limit < value : limit > value) {
-          double terms = sys.side_parts[anchor + j];
-          for (int64_t e = sys.start[anchor + j]; e < sys.start[anchor + j + 1]; ++e) {
-            if (sys.var[e] != own) { terms += std::fabs(sys.value[e] * at.value[sys.var[e]]); }
-          }
           value    = limit;
           rounding = ps.forcing_rounding_units * 0x1p-53 * terms / std::fabs(a);
-          // The two computations take the terms of the band from other sums as well.
-          band = std::fmax(forcing_rounding * terms / std::fabs(a), rounding);
         }
+        // The undo sums the saved row as it is stored, at the values that it restored.
+        if (engine) {
+          raise_to(terms, undo_terms(ps, row, upper_side ? row.upper : row.lower, *engine));
+        }
+        double spread = forcing_rounding * terms / std::fabs(a);
+        least_of.push_back(sign * limit - spread);
+        band_of.push_back(ps.forcing_rounding_units * 0x1p-53 * terms / std::fabs(a));
+        if (least_of.back() < least) { least = least_of.back(); }
+        if (sign * limit + spread < most) { most = sign * limit + spread; }
       }
       if (ps.integer_at(col.col, sys.position[n])) {
-        double sum    = from_above ? value + rounding : value - rounding;
-        value         = from_above ? std::floor(sum) : std::ceil(sum);
-        bool own_band = ps.forcing_rounding_units * 0x1p-53 == forcing_rounding;
-        if (engine && !own_band && std::fabs((*engine)[col.col] - value) == 1.) {
-          // The integer at which the rounding of the sum turns from one value to the other.
-          double other = (*engine)[col.col];
-          double turn  = from_above ? std::fmax(value, other) : std::fmin(value, other);
-          if (std::fabs(sum - turn) <= band) { value = other; }
+        value = from_above ? std::floor(value + rounding) : std::ceil(value - rounding);
+        if (engine && (*engine)[col.col] != value) {
+          // The widest band among the rows that a computation can find as the smallest one.
+          double reach = 0.;
+          for (size_t j = 0; j < least_of.size(); ++j) {
+            if (least_of[j] <= most) { raise_to(reach, band_of[j]); }
+          }
+          double other = sign * (*engine)[col.col];
+          double cap   = sign * bound;
+          if (other >= std::floor(std::fmin(cap, least)) &&
+              other <= std::floor(std::fmin(cap, most + reach)) &&
+              (*engine)[col.col] == stored_forcing_value(ps, r, *engine)) {
+            value = (*engine)[col.col];
+          }
         }
       }
       at.value[own] = value;

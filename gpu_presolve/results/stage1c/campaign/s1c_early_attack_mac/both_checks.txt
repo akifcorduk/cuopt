@@ -1,0 +1,43 @@
+Generated models through both structure checks on every result, run by the reviewer on
+the shared Mac, release build, one process each. new: check/structure_check.hpp of
+8050d29fe; old: that of 694a644bb, in its own namespace in the same binary (gprs_fuzz
+of 8050d29fe with that addition). Generator knobs on top of the profile and of --columns:
+p_continuous=0, p_forcing_col=1, max_forcing_cols=3, which draw the precondition (an
+integer forcing column) more often. residue: results with a forcing record of an integer
+column whose saved row has a side that is not zero and below 1e-9. relaxed: a feasible
+point of the reduced model postsolves to a point that the model rejects.
+
+default options (no --pin, no --switches), --columns, seeds 5400000000000 + 8400000 per profile:
+   models 100800000, oracle failures 0, structure failures: new 0, old 1; results that the old check fails and the new one passes 1 (of them relaxed 0, with an oracle failure 0), the reverse 0
+   second presolves of a fixed point 12072554, changed 0; results with a forcing record of an integer column 6078645, with a residue side 15773
+   OLD-ONLY-CLASS profile open_ends seed 5400002342511 variant 1: worst col 6 post 1 relaxed 0 oracle ok | [col 6 sides 0x0p+0 -0x1p-53 later alias 1 with offset 1 fixed 0]
+
+--pin singleton_cols_early, --columns, seeds 5300000000000 + 8400000 per profile:
+   models 100800000, oracle failures 3, structure failures: new 0, old 6; results that the old check fails and the new one passes 6 (of them relaxed 0, with an oracle failure 0), the reverse 0
+   second presolves of a fixed point 12071503, changed 0; results with a forcing record of an integer column 6065726, with a residue side 15989
+   OLD-ONLY-CLASS profile integer seed 5300007300202 variant 2 switches singleton_cols_early: worst col 5 post 0.0714286 relaxed 0 oracle ok | [col 5 sides -0x1p-54 later alias 1 with offset 1 fixed 0]
+   OLD-ONLY-CLASS profile integer seed 5300008034620 variant 0 switches singleton_cols_early: worst col 10 post 0.0833333 relaxed 0 oracle ok | [col 9 sides -0x1.4p+3 later alias 1 with offset 1 fixed 0] [col 10 sides -0x1p-54 later alias 1 with offset 1 fixed 0] [col 11 sides 0x1.2p+3 later alias 1 wi
+   OLD-ONLY-CLASS profile parallel seed 5300007852456 variant 6 switches singleton_cols_early: worst col 7 post 1 relaxed 0 oracle ok | [col 7 sides -0x1p-52 later alias 1 with offset 1 fixed 0]
+   OLD-ONLY-CLASS profile huge_parallel seed 5300003480284 variant 4 switches singleton_cols_early: worst col 6 post 1 relaxed 0 oracle ok | [col 6 sides 0x1.8p-53 later alias 1 with offset 1 fixed 0]
+   OLD-ONLY-CLASS profile huge_parallel seed 5300008192621 variant 1 switches singleton_cols_early: worst col 6 post 0.0833333 relaxed 0 oracle ok | [col 6 sides -0x1p-52 later alias 1 with offset 1 fixed 0]
+   OLD-ONLY-CLASS profile huge_equations seed 5300003480284 variant 4 switches singleton_cols_early: worst col 6 post 1 relaxed 0 oracle ok | [col 6 sides 0x1.8p-53 later alias 1 with offset 1 fixed 0]
+   FAIL profile default seed 5300006477578 variant 8 switches singleton_cols_early: feasible point {0., 0., 2., -12., 2e+20, 0., 2e+20, 0.} of the model has objective -13., its crushed point the higher 0.
+   FAIL profile integer seed 5300006477578 variant 8 switches singleton_cols_early: feasible point {0., 0., 2., -12., 2e+20, 0., 2e+20, 0.} of the model has objective -13., its crushed point the higher 0.
+   FAIL profile huge_equations seed 5300002070458 variant 8 switches singleton_cols_early: feasible point {1., -1e+20, 1., 9., 1e+20, 5., 0., -2.} of the model has objective -9., its crushed point the higher 3.
+
+The oracle failures of the pinned run are two models (one of them drawn by two profiles).
+Both fail in the same way at the default options, and the singleton-column rules make no
+finding on either: a feasible point with entries of 1e20 or 2e20 whose crushed point costs
+more, option variant 8, as the failures at huge points of the node campaigns.
+
+Wrong engines whose undo differs from the rule of postsolve.hpp only next to an integer, on
+6,000,000 such models each (--columns --pin singleton_cols_early, the knobs above, seeds
+78000000 + 500000 per profile):
+   right_engine       oracle failures 0 | structure failures old 0 new 0 | old_only 0 new_only 0
+   x_undo_abs_band    oracle failures 0 | structure failures old 208 new 208 | old_only 0 new_only 0
+   x_undo_tiny_side   oracle failures 0 | structure failures old 208 new 208 | old_only 0 new_only 0
+   x_undo_band_16     oracle failures 0 | structure failures old 0 new 0 | old_only 0 new_only 0
+   x_undo_no_band     oracle failures 0 | structure failures old 569 new 569 | old_only 0 new_only 0
+   fc_band_wide       oracle failures 0 | structure failures old 0 new 0 | old_only 0 new_only 0
+   x_undo_strict      oracle failures 0 | structure failures old 165298 new 165298 | old_only 0 new_only 0
+   fc_short           oracle failures 0 | structure failures old 360868 new 360868 | old_only 0 new_only 0

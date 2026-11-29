@@ -1,0 +1,10 @@
+2026-11-29 00:01:50 pin_release_plain: exit 0 in 158 s, first seed 4200000000000, seeds per profile 1680000, options: --pin singleton_cols_early
+2026-11-29 00:06:02 pin_release_singletons: exit 0 in 252 s, first seed 4201000000000, seeds per profile 1680000, options: --singletons --pin singleton_cols_early
+2026-11-29 00:10:20 pin_release_columns: exit 0 in 258 s, first seed 4202000000000, seeds per profile 1680000, options: --columns --pin singleton_cols_early
+2026-11-29 00:11:37 pin_assert_plain: exit 0 in 77 s, first seed 4203000000000, seeds per profile 560000, options: --pin singleton_cols_early
+2026-11-29 00:13:25 pin_assert_singletons: exit 0 in 108 s, first seed 4204000000000, seeds per profile 560000, options: --singletons --pin singleton_cols_early
+2026-11-29 00:15:10 pin_assert_columns: exit 0 in 105 s, first seed 4205000000000, seeds per profile 560000, options: --columns --pin singleton_cols_early
+2026-11-29 00:16:02 sw_release_plain: exit 0 in 52 s, first seed 4206000000000, seeds per profile 560000, options: --switches
+2026-11-29 00:17:20 sw_release_singletons: exit 0 in 78 s, first seed 4207000000000, seeds per profile 560000, options: --singletons --switches
+2026-11-29 00:18:43 sw_release_columns: exit 0 in 83 s, first seed 4208000000000, seeds per profile 560000, options: --columns --switches
+2026-11-29 00:18:43 done

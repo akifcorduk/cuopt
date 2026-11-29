@@ -1124,6 +1124,45 @@ MUTANTS = {
         "          ps.forcing_rounding_units * 1e-3 * "
         "(std::fabs(side) + size) / std::fabs(a);",
     ),
+    # The undo of an integer forcing column takes 64 rounding units as its
+    # band where the stack names 8: a value up to 64 units below an integer
+    # is rounded past its row. The postsolve part of the structure check,
+    # which lets its two computations differ by their rounding and asks
+    # for the value of the rule on the saved rows
+    # (e2e_forcing_value_past_the_rounding_of_its_row_fails).
+    "fc_band_wide": (
+        "postsolve.cpp",
+        "          ps.forcing_rounding_units * rounding_unit * "
+        "(std::fabs(side) + size) / std::fabs(a);",
+        "          64. * rounding_unit * "
+        "(std::fabs(side) + size) / std::fabs(a);",
+    ),
+    # The undo of an integer forcing column takes twice the band that the
+    # stack names, 16 rounding units at the defaults. That is inside what
+    # the postsolve part of the structure check lets its two computations
+    # differ by, so only the value of the rule on the saved rows tells it
+    # (e2e_forcing_value_between_the_band_and_the_window_is_that_of_the_rule;
+    # no other test and no campaign run of the review reached it).
+    "fc_band_double": (
+        "postsolve.cpp",
+        "          ps.forcing_rounding_units * rounding_unit * "
+        "(std::fabs(side) + size) / std::fabs(a);",
+        "          2. * ps.forcing_rounding_units * rounding_unit * "
+        "(std::fabs(side) + size) / std::fabs(a);",
+    ),
+    # The undo of an integer forcing column stops one unit before the value
+    # of the rule. The point is feasible and costs the same, so no other
+    # check sees it; the postsolve part of the structure check does, also
+    # where the row leaves the column an integer and its two computations
+    # may differ by a unit: the value must be that of the rule on the saved
+    # rows (e2e_forcing_value_of_the_rule_stands_and_no_other).
+    "fc_short": (
+        "postsolve.cpp",
+        "      value = from_above ? std::floor(value + rounding) : "
+        "std::ceil(value - rounding);",
+        "      value = from_above ? std::floor(value + rounding) - 1. : "
+        "std::ceil(value - rounding) + 1.;",
+    ),
     # The side guard of the family reads every side, whatever
     # side_guard_scale is (switches_side_guard_scale and the tests of
     # fs_guard, zs_guard and fc_guard).
