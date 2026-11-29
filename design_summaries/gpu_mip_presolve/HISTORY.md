@@ -5226,3 +5226,94 @@ None since Entry 60.
 
 - Running: M1 and M3 of the numerical repair; the timing run on slot a; campaign `m2c2`
   on slot b; the triage of seeds 7000268437029 and 7000272996995.
+
+
+## Entry 80 — 2026-11-29 — The other two campaign seeds are triaged: one is B10; the lost optimum is a new path of class A that the repair design does not cover
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_0e7c5b26-1ce`: per seed a triage and an agent that tried to refute it; report `stage1c_reports/m2/triage_m2c1_columns_seeds.json`)
+
+**Seed 7000268437029 (profile parallel_scale, variant 9): class B10, confirmed.**
+- The sub-form of seed 171201584049: every family on, the presolve ended after one round
+  (`max_rounds` = 1). Alias x0 = -(1/3) x5 + 37/3; the side of the row of factor 1,000,003
+  becomes -1000003 * 2^-49 = -1.78e-9 where the exact row has 0. 0.0018 of the tolerance;
+  the reduced point is the crushed optimum; only the oracle's 1e-9 objects.
+- It passes at the default options. It fails for half of the column orders and every row
+  order. It passes when no rebuild lies between the phases.
+- The checker added: at the default options the model is reported infeasible from a row
+  factor of 562,949,954 on. And at such factors no double point meets the row within 1e-6
+  in its units: with the repaired shift the engine ends reduced_to_empty and the oracle
+  fails the postsolved point. So my sentence of Entry 74 ("must end reduced_to_empty")
+  asked for something no engine can show to the oracle; it is corrected in the repair
+  design: M2's test is the exact side of the reduced row, the status there is M5's.
+- Closed by the exact side shift (M2) on the prototype. One more seed of the pattern at
+  the plain campaign options: 5550001336895.
+
+**Seed 7000272996995 (profile binary, variant 5): a lost optimum, new, catalogue A8.**
+- Optimum 3, engine 4. It needs the row rules off (variants 4 and 5) or a work budget of 0
+  for them; at the default options it passes in all 240 row and column orders.
+- The chain, traced by both agents to the last bit: the bound 3e19 of a continuous column
+  becomes 1, but the activity of its row keeps the largest term 9e19 for its error bound;
+  bound propagation moves a bound outward by that stale error (4.07e-12); coefficient
+  strengthening puts it into a coefficient 4/3 + 1.63e-11; the doubleton substitution
+  leaves a row whose coefficient and side are two doubles 2^-52 apart; bound propagation
+  reads x1 <= 0.99998635 from it and rounds to 0. The source is A6's, the reader A4's, and
+  no parallel rows take part, so the skew limit does not act.
+- The exact judge calls the result "within tolerance" (the lost point has slack 0 on its
+  row); in the exact and in the relaxed reading the optimum is lost. The structure check
+  does not see it.
+- What closes it, on prototypes: the high-precision map in the coefficient and the side
+  shift together (M2). M1 does not: its rule for the error of an activity (F12) fires only
+  when the column's own term is the largest, and here the 9e19 is history.
+- **M2 does not close the class.** With 7 in place of 4 in the model the difference comes
+  from the rounding of coefficient strengthening, which the row account books (M4): 33 of
+  59 models of a small family stay wrong after M2, and one stays wrong on every prototype.
+- Without a huge bound the same models are right today only because of
+  `tol.cancellation`, which M2 retires.
+- A second generated model of the mechanism from the checker's own search (seed
+  4410019694754). Rate: 1 in 1.5 billion on the node; 0 in 40 million twice on the Mac.
+- One side argument of the triage was wrong and the checker corrected it (the default
+  options are not saved by `tol.cancellation`; the row rules delete the kept row).
+
+### What I did with it
+
+- Catalogue: new entry A8; B10 extended (third seed, the factor limit, seed 5550001336895).
+  Files: `numeric_defects/models/a8_m2c1/` and `b10_m2c1_columns/`.
+- `REPAIR_DESIGN.md`, section "Additions from triage": a new step M1b; what M2's gate has
+  to run from this family; that M2 does not close the class; the correction of the factor
+  sentence; "row rules off", a work budget of 0 and one round as three settings for every
+  test of a residue row.
+
+### Decided under A14
+
+- **M1b is added to the repair**, after M1 and M3 are integrated and before M2: a side of
+  an activity whose largest term has left the sum is summed again before a rule takes a
+  candidate from it, behind a switch whose other position is today's. Reason: the design
+  left this source uncovered, it is the first link of a lost optimum, and M2 and M4 only
+  cut the chain later. Its cost is not measured; the time gate decides. Reversal: the
+  switch. Under the GPU plan's recomputed activities the source cannot exist.
+- A lost optimum that the judge calls "within tolerance" counts as a defect to repair.
+  Reason: the engine did not take a tolerance on a row there; it implied a bound from a
+  difference that is rounding only, which the contract forbids. Reversal: accept the
+  judge's verdict and leave the seed to the oracle allowance.
+- No oracle allowance for either seed.
+
+### Lessons
+
+- Three different settings leave a row that the row rules would have cleaned: the family
+  off, its budget at 0, one round. A campaign reaches all three; a hand test of a residue
+  row has to run all three.
+- Each of the three checkers found something the triage had not asked (row order and
+  factor; column order and rebuild; the family of neighbours that survive the repair). A
+  triage without a second agent would have put all three seeds down as closed by M2.
+
+### State (07:10)
+
+- Running: M1 and M3 of the numerical repair; the timing run on slot a; campaign `m2c2`
+  on slot b.
+- Due: M1b and M2 of the repair after the integration; the register round for Entries 67
+  to 80; a fair lock helper; M2 of the GPU plan after the timing run; the timed passes for
+  S0.

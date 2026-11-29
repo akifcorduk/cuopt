@@ -1,0 +1,81 @@
+## VF9=0 options: --variant 7000268437029 --draw 7000268437029
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=0 options: --set max_rounds=1
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=0 options: --off row_rules
+STATUS reduced rounds 3 fixed_point 1 dual_findings 1 | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  row 2: -3.0000000000000053 (-0x1.800000000000cp+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=0 options: 
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 0 rows, 0 columns, 0 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+ORACLE ok
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=1 options: --variant 7000268437029 --draw 7000268437029
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -9.8607908975465934e-26 (-0x1.e8486p-84) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -9.8607908975465934e-26 (-0x1.e8486p-84)
+ORACLE ok
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=1 options: --set max_rounds=1
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -9.8607908975465934e-26 (-0x1.e8486p-84) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -9.8607908975465934e-26 (-0x1.e8486p-84)
+ORACLE ok
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=1 options: --off row_rules
+STATUS reduced rounds 3 fixed_point 1 dual_findings 1 | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: -9.8607908975465934e-26 (-0x1.e8486p-84) <= <= -9.8607908975465934e-26 (-0x1.e8486p-84)
+  row 2: -3 (-0x1.8p+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE ok
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=1 options: 
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 0 rows, 0 columns, 0 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+ORACLE ok
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=2 options: --variant 7000268437029 --draw 7000268437029
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: 0 (0x0p+0) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= 0 (0x0p+0)
+ORACLE ok
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=2 options: --set max_rounds=1
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: 0 (0x0p+0) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= 0 (0x0p+0)
+ORACLE ok
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=2 options: --off row_rules
+STATUS reduced rounds 3 fixed_point 1 dual_findings 1 | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 2: -3 (-0x1.8p+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE ok
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671
+## VF9=2 options: 
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 0 rows, 0 columns, 0 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+ORACLE ok
+BACK (12.333333333333334, 9, -11, 0, 1, 0, 0, 0) in model: row 1.7763621684707687e-09 bound 0 int 0 obj -56.666666666666671

@@ -1,0 +1,14 @@
+# verifier's model: the bound x2 <= 1 is found only after the bounds are explicit (through x1 <= 1 from rows 2 and 3)
+# r0: 4 x0 - 4 x2 <= 0 ; r1: -x0 - 4 x1 + 3 x2 = -2 ; r2: x1 - 4 q <= 1 ; r3: q + p <= 1
+# cols: x0 bin, x1 int [0, 3e19], x2 cont (-inf, 3e19], q cont [0, 3e19], p cont [1, 5]
+nrows 4 ncols 5
+row_start 0 2 5 7 9
+col_index 0 2 0 1 2 1 3 3 4
+value 4 -4 -1 -4 3 1 -4 1 1
+row_lower -inf -2 -inf -inf
+row_upper 0 -2 1 1
+col_lower 0 0 -inf 0 1
+col_upper 1 3e19 3e19 3e19 5
+cost -1 0 0 0 -1
+col_type 1 1 0 0 0
+offset 0

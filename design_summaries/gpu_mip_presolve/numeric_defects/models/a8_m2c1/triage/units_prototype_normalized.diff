@@ -1,0 +1,1177 @@
+diff -ru a/src/alias_apply.hpp b/src/alias_apply.hpp
+--- a/src/alias_apply.hpp	2026-11-28 23:10:51
++++ b/src/alias_apply.hpp	2026-11-29 00:40:46
+@@ -40,6 +40,30 @@
+   // outside the maps of one root.
+   std::vector<int64_t> root_slot;
+ 
++  // Units repair, the dry pass of apply_aliases. By map: the map is not applied. By row: the
++  // index of its scratch entry, -1 without one; the maps of the batch that name the row.
++  std::vector<uint8_t> refused;
++  // By column: its map of this batch is refused, so the maps below it are.
++  std::vector<uint8_t> refused_col;
++  std::vector<int32_t> scratch_of;
++  std::vector<int32_t> maps_of_row;
++  struct scratch_t {
++    int32_t row;
++    // Over the whole batch: what the accepted maps add to row_side_off, and the mass.
++    double off;
++    double mass;
++    // Per root: 0 not read, 1 the row has an entry of the root with the value sum, 2 it has none.
++    uint8_t state;
++    double sum;
++  };
++  std::vector<scratch_t> scratch;
++  struct undo_t {
++    int32_t index;
++    scratch_t before;
++  };
++  std::vector<undo_t> undo;
++  int64_t refusals = 0;
++
+   // Before the first edge of a call. O(rows + columns) once, else O(1).
+   void init(const state_t& st)
+   {
+@@ -47,7 +71,10 @@
+     if (root_slot.size() != (size_t)st.nrows) {
+       root_slot.assign(st.nrows, -1);
+       open_edges.assign(st.nrows, 0);
++      scratch_of.assign(st.nrows, -1);
++      maps_of_row.assign(st.nrows, 0);
+     }
++    if (refused_col.size() != (size_t)st.ncols) { refused_col.assign(st.ncols, 0); }
+   }
+ 
+   // alias_forest_t::add_edge: false, with nothing added, when the two columns are connected.
+@@ -78,27 +105,42 @@
+   return col;
+ }
+ 
+-// The bounds of map.col as explicit bounds of the root, which is live or was fixed by an earlier
+-// map of the batch.
+-inline rule_outcome_t transfer_bounds(state_t& st,
+-                                      postsolve_t& ps,
+-                                      const tolerances_t& tol,
+-                                      const alias_map_t& map)
++// The bounds of map.col in the units of the root, rounded for an integer root.
++inline void transferred(
++  const state_t& st, const tolerances_t& tol, const alias_map_t& map, double& lower, double& upper)
+ {
+   int32_t root = map.root;
+-  gprs_assert(st.col_status[root] != col_status_t::removed);
+-  double lower = (st.col_lower[map.col] - map.offset) / map.scale;
+-  double upper = (st.col_upper[map.col] - map.offset) / map.scale;
++  lower        = (st.col_lower[map.col] - map.offset) / map.scale;
++  upper        = (st.col_upper[map.col] - map.offset) / map.scale;
+   if (map.scale < 0) { std::swap(lower, upper); }
+   if (st.is_integer(root)) {
+     // An integer root is rounded here with the tolerance in the units of the column: a value of
+     // the root that the rounding of tighten_lower / tighten_upper would let through moves the
+     // column by |scale| times the distance to its bound.
+     double slack = tol.feasibility / std::fmax(1., std::fabs(map.scale));
++    if (tol.on(numsw::transfer_units)) {
++      // The row of the map leaves: a move of the root by d moves it by child_coef * |scale| * d,
++      // and it has only what it has not given away already.
++      double left = tol.on(numsw::owed) ? st.tolerance_left(map.row) : tol.feasibility;
++      slack = left / std::fmax(1., std::fabs(map.scale) * std::fmax(1., map.child_coef));
++    }
+     double error = transfer_error_units * rounding_unit;
+     if (std::isfinite(lower)) { lower = std::ceil(lower - slack - error * std::fabs(lower)); }
+     if (std::isfinite(upper)) { upper = std::floor(upper + slack + error * std::fabs(upper)); }
+   }
++}
++
++// The bounds of map.col as explicit bounds of the root, which is live or was fixed by an earlier
++// map of the batch.
++inline rule_outcome_t transfer_bounds(state_t& st,
++                                      postsolve_t& ps,
++                                      const tolerances_t& tol,
++                                      const alias_map_t& map)
++{
++  int32_t root = map.root;
++  gprs_assert(st.col_status[root] != col_status_t::removed);
++  double lower, upper;
++  transferred(st, tol, map, lower, upper);
+   if (lower > -inf) {
+     if (st.is_live(root)) {
+       if (tighten_lower(st, ps, root, lower).outcome != rule_outcome_t::ok) {
+@@ -148,16 +190,27 @@
+     int64_t slot = st.csc.twin[p];
+     double a     = st.csc.value[p];
+     double moved = a * map.scale;
+-    if (map.offset != 0.) { st.shift_row_sides(row, a, map.offset); }
++    if (map.offset != 0.) { st.shift_row_sides(row, a, map.offset, map.offset_error); }
+     int64_t at = root_slot[row];
+     if (at < 0) {
+       st.move_entry(slot, root, moved);
+       root_slot[row] = slot;
+       continue;
+     }
+-    double old = st.csr.value[at];
+-    double sum = old + moved;
+-    if (std::fabs(sum) <= tol.cancellation * (std::fabs(old) + std::fabs(moved))) {
++    double old  = st.csr.value[at];
++    double sum  = old + moved;
++    double mass = std::fabs(old) + std::fabs(moved);
++    if (tol.on(numsw::row_mass)) {
++      // Against everything that entered a coefficient of the row. The dry pass has refused the
++      // map of a sum that is rounding and cannot be dropped within the tolerance.
++      mass              = std::fmax(mass, st.row_mass[row]);
++      st.row_mass[row] = mass;
++      if (sum != 0. && std::fabs(sum) <= tol.cancellation * mass && tol.on(numsw::side_off)) {
++        st.row_side_off[row] +=
++          std::fabs(sum) * std::fmax(std::fabs(st.col_lower[root]), std::fabs(st.col_upper[root]));
++      }
++    }
++    if (std::fabs(sum) <= tol.cancellation * mass) {
+       st.delete_entry(at);
+       root_slot[row] = -1;
+     } else {
+@@ -189,6 +242,177 @@
+ // when transferred bounds cross; the state is then not used again.
+ // The work, the entries of the substituted columns and of their roots, is not spent here: the
+ // caller spends it when it collects an edge, where it tests its budget.
++// The smallest size of a coefficient of the row in a live integer column other than the two
++// named ones, and at most 1: a move of the row by d moves such a column by d over it.
++inline double integer_unit(const state_t& st, int32_t row, int32_t skip_a, int32_t skip_b)
++{
++  double unit = 1.;
++  for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
++    if (!st.csr.live(e)) { continue; }
++    int32_t col = st.csr.index[e];
++    if (col == skip_a || col == skip_b || !st.is_live(col) || !st.is_integer(col)) { continue; }
++    unit = std::fmin(unit, std::fabs(st.csr.value[e]));
++  }
++  return unit;
++}
++
++// The dry pass of the units repair over the maps [begin, end) of one root: which of them are
++// not applied. It reads the state and changes the scratch of the batch only. A map is refused
++// - when the bounds it transfers cross those of the root and of the maps before it by more
++//   than the rows of the maps tolerate, each in its own units (numsw::transfer_units);
++// - when a shift would leave a side off by more than tol.side_share of the tolerance, with
++//   what the side is off by already (numsw::side_off);
++// - when a sum of two coefficients is rounding of what entered the coefficients of the row
++//   and the term cannot be dropped within the drift share of the tolerance, in the units of
++//   the row and of its integer columns (numsw::row_mass).
++// fix_value: with crossing bounds that the rows tolerate, the value at which the root is fixed.
++struct group_plan_t {
++  bool fix         = false;
++  double fix_value = 0.;
++};
++
++inline group_plan_t plan_group(const state_t& st,
++                               const tolerances_t& tol,
++                               alias_batch_t& batch,
++                               size_t begin,
++                               size_t end)
++{
++  int32_t root      = batch.maps[begin].root;
++  double feas       = tol.feasibility;
++  bool integer_root = st.is_integer(root);
++  double reach      = std::fmax(std::fabs(st.col_lower[root]), std::fabs(st.col_upper[root]));
++  group_plan_t plan;
++  // The scratch of the rows as the roots before left it: a pass that refuses a map starts
++  // again from there, since the row of that map stays and the maps before it were planned as
++  // if it left.
++  std::vector<alias_batch_t::undo_t>& touched = batch.undo;
++  for (bool again = true; again;) {
++    again = false;
++    for (size_t u = touched.size(); u-- > 0;) {
++      batch.scratch[touched[u].index] = touched[u].before;
++    }
++    touched.clear();
++    for (size_t k = begin; k < end; ++k) {
++      if (!batch.refused[k]) { ++batch.maps_of_row[batch.maps[k].row]; }
++    }
++    auto leaves = [&](int32_t row) {
++      return batch.maps_of_row[row] != 0 && batch.maps_of_row[row] == batch.open_edges[row];
++    };
++    double lower = st.col_lower[root], upper = st.col_upper[root];
++    double soft_lower = lower, soft_upper = upper;
++    for (size_t k = begin; k < end && !again; ++k) {
++      if (batch.refused[k]) { continue; }
++      const alias_map_t& map = batch.maps[k];
++      // A map below a refused one goes with it: its row is an identity only once its parent
++      // is substituted, and a row that stays holds within its own tolerance, not within that
++      // of the rows below it.
++      bool refuse = batch.refused_col[map.parent] != 0;
++      if (!refuse && tol.on(numsw::transfer_units)) {
++        double low, up;
++        transferred(st, tol, map, low, up);
++        // A move of the root by d moves the row of the map by this much times d.
++        double unit  = map.child_coef * std::fabs(map.scale);
++        double slack = integer_root ? 0. : feas / unit;
++        double new_lower = std::fmax(lower, low), new_upper = std::fmin(upper, up);
++        double new_soft_lower = std::fmax(soft_lower, low - slack);
++        double new_soft_upper = std::fmin(soft_upper, up + slack);
++        if (new_lower > new_upper && !(new_soft_lower <= new_soft_upper)) {
++          refuse = true;
++        } else {
++          lower = new_lower, upper = new_upper;
++          soft_lower = new_soft_lower, soft_upper = new_soft_upper;
++        }
++      }
++      for (int64_t p = st.csc.begin(map.col); p < st.csc.end(map.col) && !refuse; ++p) {
++        if (!st.csc.live(p)) { continue; }
++        int32_t row = st.csc.index[p];
++        if (leaves(row)) { continue; }
++        double a = st.csc.value[p];
++        if (batch.scratch_of[row] < 0) {
++          batch.scratch_of[row] = batch.scratch.size();
++          batch.scratch.push_back({row, st.row_side_off[row], st.row_mass[row], 0, 0.});
++        }
++        alias_batch_t::scratch_t& s = batch.scratch[batch.scratch_of[row]];
++        if (s.state == 0) {
++          touched.push_back({batch.scratch_of[row], s});
++          int64_t at = batch.root_slot[row];
++          s.state    = at >= 0 ? 1 : 2;
++          s.sum      = at >= 0 ? st.csr.value[at] : 0.;
++        }
++        bool has_side = st.row_lower[row] > -inf || st.row_upper[row] < inf;
++        if (map.offset != 0. && has_side && tol.on(numsw::side_off)) {
++          double size = std::fabs(a * map.offset);
++          if (st.row_lower[row] > -inf) { size = std::fmax(size, std::fabs(st.row_lower[row])); }
++          if (st.row_upper[row] < inf) { size = std::fmax(size, std::fabs(st.row_upper[row])); }
++          // What the shift can round away, at most, and what the offset is off by.
++          bool exact = map.offset_error == 0. && size <= 0x1p52 && a == std::round(a) &&
++                       map.offset == std::round(map.offset) &&
++                       (st.row_lower[row] == -inf || st.row_lower[row] == std::round(st.row_lower[row])) &&
++                       (st.row_upper[row] == inf || st.row_upper[row] == std::round(st.row_upper[row]));
++          if (!exact) {
++            s.off += 2. * rounding_unit * size + std::fabs(a) * map.offset_error;
++            if (s.off > tol.side_share * feas) { refuse = true; }
++          }
++        }
++        double moved = a * map.scale;
++        if (s.state == 2) {
++          s.state = 1;
++          s.sum   = moved;
++          continue;
++        }
++        double old = s.sum, sum = old + moved;
++        double mass = std::fabs(old) + std::fabs(moved);
++        if (!tol.on(numsw::row_mass)) {
++          if (std::fabs(sum) <= tol.cancellation * mass) {
++            s.state = 2;
++          } else {
++            s.sum = sum;
++          }
++          continue;
++        }
++        mass   = std::fmax(mass, s.mass);
++        s.mass = mass;
++        if (sum == 0.) {
++          s.state = 2;
++        } else if (std::fabs(sum) <= tol.cancellation * mass) {
++          double drift = std::fabs(sum) * reach;
++          double unit  = integer_unit(st, row, root, map.col);
++          if (!(drift <= tol.integral_drift_share * feas * unit) ||
++              (tol.on(numsw::side_off) && s.off + drift > tol.side_share * feas)) {
++            refuse = true;
++          } else {
++            s.off += drift;
++            s.state = 2;
++          }
++        } else {
++          s.sum = sum;
++        }
++      }
++      if (refuse) {
++        batch.refused[k]           = 1;
++        batch.refused_col[map.col] = 1;
++        ++batch.refusals;
++        again = true;
++      }
++    }
++    for (size_t k = begin; k < end; ++k) {
++      batch.maps_of_row[batch.maps[k].row] = 0;
++    }
++    if (!again && lower > upper) {
++      plan.fix       = true;
++      plan.fix_value = upper >= soft_lower ? upper
++                       : lower <= soft_upper ? lower
++                                             : 0.5 * (soft_lower + soft_upper);
++    }
++  }
++  // The rows keep what the maps of this root add; the coefficient of the next root is another.
++  for (const alias_batch_t::undo_t& u : touched) {
++    batch.scratch[u.index].state = 0;
++  }
++  touched.clear();
++  return plan;
++}
++
+ inline rule_outcome_t apply_aliases(state_t& st,
+                                     postsolve_t& ps,
+                                     const tolerances_t& tol,
+@@ -198,19 +422,55 @@
+                                     rule_result_t& result)
+ {
+   batch.forest.freeze(st, batch.maps);
+-  for (const alias_map_t& map : batch.maps) {
++  bool units = tol.on(numsw::row_mass) || tol.on(numsw::side_off) || tol.on(numsw::transfer_units);
++  std::vector<group_plan_t> plans;
++  batch.refused.assign(batch.maps.size(), 0);
++  if (units) {
++    for (size_t k = 0; k < batch.maps.size();) {
++      size_t end = k;
++      while (end < batch.maps.size() && batch.maps[end].root == batch.maps[k].root) {
++        ++end;
++      }
++      set_root_slots(st, batch.maps[k].root, batch.root_slot, true);
++      plans.push_back(plan_group(st, tol, batch, k, end));
++      set_root_slots(st, batch.maps[k].root, batch.root_slot, false);
++      k = end;
++    }
++    for (const alias_batch_t::scratch_t& s : batch.scratch) {
++      batch.scratch_of[s.row] = -1;
++    }
++    batch.scratch.clear();
++    for (size_t k = 0; k < batch.maps.size(); ++k) {
++      batch.refused_col[batch.maps[k].col] = 0;
++    }
++  }
++  for (size_t k = 0; k < batch.maps.size(); ++k) {
++    const alias_map_t& map = batch.maps[k];
++    if (batch.refused[k]) {
++      result.limited = true;
++      continue;
++    }
+     gprs_assert(batch.open_edges[map.row] > 0);
+     if (--batch.open_edges[map.row] == 0) { st.delete_row(map.row); }
+   }
+   rule_outcome_t outcome = rule_outcome_t::ok;
+   size_t k               = 0;
++  size_t group           = 0;
+   while (k < batch.maps.size() && outcome == rule_outcome_t::ok) {
+     int32_t root = batch.maps[k].root;
+     bool marked  = false;
++    if (units && plans[group].fix && st.is_live(root)) {
++      // Bounds that cross within the tolerances of their rows: the root goes to the value
++      // that every one of them tolerates.
++      fix_column(st, ps, root, plans[group].fix_value);
++    }
++    bool planned_fix = units && plans[group].fix;
++    ++group;
+     for (; k < batch.maps.size() && batch.maps[k].root == root; ++k) {
+       const alias_map_t& map = batch.maps[k];
++      if (batch.refused[k]) { continue; }
+       gprs_assert(st.is_live(map.col));
+-      outcome = transfer_bounds(st, ps, tol, map);
++      outcome = planned_fix ? rule_outcome_t::ok : transfer_bounds(st, ps, tol, map);
+       if (outcome != rule_outcome_t::ok) { break; }
+       if (st.is_live(root)) {
+         if (!marked) {
+diff -ru a/src/alias_forest.cpp b/src/alias_forest.cpp
+--- a/src/alias_forest.cpp	2026-11-28 23:10:51
++++ b/src/alias_forest.cpp	2026-11-29 00:40:45
+@@ -36,6 +36,10 @@
+   bool admissible;
+   double scale;
+   double offset;
++  // The two quotients as rounded.
++  double scale_error  = 0.;
++  double offset_error = 0.;
++  double child_coef   = 1.;
+ };
+ 
+ edge_map_t read_edge(const state_t& st, const alias_edge_t& edge, bool child_is_a)
+@@ -47,6 +51,13 @@
+   edge_map_t map;
+   map.scale  = -parent_coef / child_coef;
+   map.offset = edge.rhs / child_coef;
++  map.child_coef = std::fabs(child_coef);
++  if (std::fma(map.scale, child_coef, parent_coef) != 0.) {
++    map.scale_error = rounding_unit * std::fabs(map.scale);
++  }
++  if (std::fma(map.offset, child_coef, -edge.rhs) != 0.) {
++    map.offset_error = rounding_unit * std::fabs(map.offset);
++  }
+   if (st.is_integer(child)) {
+     double scale = std::round(map.scale), offset = std::round(map.offset);
+     // The rounded map leaves (child_coef * scale + parent_coef) * x[parent] =
+@@ -63,6 +74,7 @@
+       drift_within(st.tol, st.tol.integral_drift_share, child_coef, form, drift_units_t::row);
+     map.scale  = scale;
+     map.offset = offset;
++    map.scale_error = map.offset_error = 0.;
+   } else {
+     map.admissible = usable(map.scale, map.offset);
+   }
+@@ -141,7 +153,7 @@
+   // Code of the edge towards the parent in the current walk, at the column; -1 for a root.
+   std::vector<int32_t> up(n);
+   std::vector<int32_t> score(n);
+-  std::vector<double> scale(n), offset(n);
++  std::vector<double> scale(n), offset(n), offset_error(n);
+   std::vector<int32_t> walk, roots;
+   depth.assign(n, 0);
+   for (int32_t start = 0; start < n; ++start) {
+@@ -185,6 +197,7 @@
+       int32_t root = roots[r];
+       scale[root]  = 1.;
+       offset[root] = 0.;
++      offset_error[root] = 0.;
+       walk.assign(1, root);
+       for (size_t head = 0; head < walk.size(); ++head) {
+         int32_t u = walk[head];
+@@ -201,7 +214,18 @@
+             roots.push_back(v);
+             continue;
+           }
+-          maps.push_back(alias_map_t{touched[v], touched[root], edge.row, scale[v], offset[v]});
++          {
++            // The composition as rounded: the product, the sum, and what the two parts were
++            // off by before.
++            double product_error, sum_error;
++            double product = two_prod(map.scale, offset[u], product_error);
++            two_sum(product, map.offset, sum_error);
++            offset_error[v] = std::fabs(map.scale) * offset_error[u] + map.offset_error +
++                              map.scale_error * std::fabs(offset[u]) + std::fabs(product_error) +
++                              std::fabs(sum_error);
++          }
++          maps.push_back(alias_map_t{touched[v], touched[root], edge.row, scale[v], offset[v],
++                                     offset_error[v], map.child_coef, touched[u]});
+           depth[v] = depth[u] + 1;
+           walk.push_back(v);
+         }
+diff -ru a/src/implied.hpp b/src/implied.hpp
+--- a/src/implied.hpp	2026-11-28 23:10:51
++++ b/src/implied.hpp	2026-11-29 00:27:10
+@@ -105,10 +105,43 @@
+     ++updates;
+   }
+   k.error = activity_error(updates, act.max_term[row]);
++  if (infinite == 0 && tol.on(numsw::own_term)) {
++    // The error bound counts the term that was taken out. Where that term is the largest of
++    // the activity and the bound is more than the rounding of the candidate, the rest is
++    // summed by itself: its error is that of its own terms.
++    double own = upper_side ? min_activity_bound(k.a, st.col_lower[col], st.col_upper[col])
++                            : max_activity_bound(k.a, st.col_lower[col], st.col_upper[col]);
++    double residual = dd_residual(k.side, k.rest);
++    if (std::fabs(k.a * own) >= act.max_term[row] &&
++        k.error > candidate_rounding_units * rounding_unit * std::fabs(residual)) {
++      dd_t rest;
++      double max_term = 0.;
++      uint32_t terms  = 0;
++      for (int64_t s = st.csr.begin(row); s < st.csr.end(row); ++s) {
++        if (!st.csr.live(s) || s == e) { continue; }
++        int32_t j    = st.csr.index[s];
++        double value = st.csr.value[s];
++        double bound = upper_side ? min_activity_bound(value, st.col_lower[j], st.col_upper[j])
++                                  : max_activity_bound(value, st.col_lower[j], st.col_upper[j]);
++        dd_add_product(rest, value, bound);
++        max_term = std::fmax(max_term, std::fabs(value * bound));
++        ++terms;
++      }
++      k.rest  = rest;
++      k.error = activity_error(terms, max_term);
++    }
++  }
+   if (k.error > tol.activity_error_share * tol.feasibility * std::fabs(k.a)) {
+     guarded = true;
+     return false;
+   }
++  // The side is off by a known amount: no candidate for a coefficient that is small against
++  // it, and no fresh sum helps (guarded stays).
++  double side_off = st.row_side_off[row];
++  if (side_off != 0.) {
++    k.error += side_off;
++    if (k.error > tol.activity_error_share * tol.feasibility * std::fabs(k.a)) { return false; }
++  }
+   k.bound = dd_residual(k.side, k.rest) / k.a;
+   return std::isfinite(k.bound);
+ }
+@@ -155,8 +188,28 @@
+     gprs_assert(!is_infinite_term(a, own, st.tol));
+     dd_sub_product(rest.sum, a, own);
+     ++updates;
++    if (st.tol.on(numsw::own_term) && std::fabs(a * own) >= act.max_term[row] &&
++        activity_error(updates, act.max_term[row]) >
++          candidate_rounding_units * rounding_unit * std::fabs(dd_value(rest.sum))) {
++      dd_t sum;
++      double max_term = 0.;
++      uint32_t terms  = 0;
++      for (int64_t s = st.csr.begin(row); s < st.csr.end(row); ++s) {
++        if (!st.csr.live(s) || s == e) { continue; }
++        int32_t j    = st.csr.index[s];
++        double value = st.csr.value[s];
++        double bound = minimum ? min_activity_bound(value, st.col_lower[j], st.col_upper[j])
++                               : max_activity_bound(value, st.col_lower[j], st.col_upper[j]);
++        dd_add_product(sum, value, bound);
++        max_term = std::fmax(max_term, std::fabs(value * bound));
++        ++terms;
++      }
++      rest.sum   = sum;
++      rest.error = activity_error(terms, max_term) + st.row_side_off[row];
++      return true;
++    }
+   }
+-  rest.error = activity_error(updates, act.max_term[row]);
++  rest.error = activity_error(updates, act.max_term[row]) + st.row_side_off[row];
+   return true;
+ }
+ 
+diff -ru a/src/presolve.cpp b/src/presolve.cpp
+--- a/src/presolve.cpp	2026-11-28 23:10:51
++++ b/src/presolve.cpp	2026-11-29 00:19:25
+@@ -142,6 +142,7 @@
+     double upper = st.row_upper[i];
+     if (lower <= upper) { continue; }
+     if (lower - upper > feasibility) { return false; }
++    if (st.tol.on(numsw::owed)) { st.row_owed[i] = lower - upper; }
+     st.set_row_lower(i, upper);
+   }
+   for (int32_t j = 0; j < st.ncols; ++j) {
+diff -ru a/src/rules_parallel_rows.cpp b/src/rules_parallel_rows.cpp
+--- a/src/rules_parallel_rows.cpp	2026-11-28 23:10:51
++++ b/src/rules_parallel_rows.cpp	2026-11-29 00:24:56
+@@ -585,7 +585,14 @@
+     bool for_now = !lacks && (!is_zero(kept.fixed_terms) || !is_zero(removed.fixed_terms));
+     return for_now ? merge_t::left_for_now : merge_t::left;
+   }
+-  if (!(behind.owed + used <= limit.owed)) { return merge_t::left_for_now; }
++  if (tol.on(numsw::owed)) {
++    // With one budget for every family: a step that takes nothing is made whatever the row
++    // owes, and one that takes something gets the share of what the row has left.
++    double room = limit.owed / tol.feasibility * std::fmax(0., tol.feasibility - behind.owed);
++    if (used > 0. && !(used <= room)) { return merge_t::left_for_now; }
++  } else if (!(behind.owed + used <= limit.owed)) {
++    return merge_t::left_for_now;
++  }
+   after.owed = behind.owed + used;
+   // The images that the kept row takes as its sides; a closed crossing leaves it its own.
+   bool takes_lower = new_lower != kept_lower && new_lower == lower.value;
+@@ -593,7 +600,19 @@
+   if (takes_lower || takes_upper) {
+     double rounding = std::fmax(takes_lower ? lower.error : 0., takes_upper ? upper.error : 0.);
+     after.side_off  = (behind.side_off + drift) / scale + rounding;
+-    if (!(after.side_off <= limit.side_off)) {
++    double unit     = 1.;
++    if (tol.on(numsw::par_units) && after.side_off > 0.) {
++      // A column of the kept row reads the side divided by its coefficient, and an integer
++      // one is rounded there.
++      for (int64_t e = st.csr.begin(kept.row); e < st.csr.end(kept.row); ++e) {
++        if (!st.csr.live(e)) { continue; }
++        int32_t col = st.csr.index[e];
++        if (st.is_live(col) && st.is_integer(col)) {
++          unit = std::fmin(unit, std::fabs(st.csr.value[e]));
++        }
++      }
++    }
++    if (!(after.side_off <= limit.side_off * unit)) {
+       bool for_now = behind.side_off > 0. || drift > 0. ||
+                      (takes_lower && lower.rounded_by_fixed_terms) ||
+                      (takes_upper && upper.rounded_by_fixed_terms);
+@@ -725,9 +744,18 @@
+     budget.spend(csr.used[cores.other]);
+     double drift = core_drift(
+       st, cores.scattered, cores.other, equation_is_scattered, equation.first, target.first);
+-    if (!(drift <= drift_limit)) { return subtraction_t::left_to_the_bounds; }
+-    if (!(behind.owed + drift <= limit.owed) ||
+-        (behind.side_off > 0. && !(behind.side_off + drift <= limit.side_off))) {
++    double unit = 1.;
++    if (tol.on(numsw::par_units)) {
++      unit = std::fmin(unit, target.single_min);
++      if (equation.singles == 1) { unit = std::fmin(unit, std::fabs(value)); }
++    }
++    if (!(drift <= drift_limit * unit)) { return subtraction_t::left_to_the_bounds; }
++    bool over = !(behind.owed + drift <= limit.owed);
++    if (tol.on(numsw::owed)) {
++      double room = limit.owed / tol.feasibility * std::fmax(0., tol.feasibility - behind.owed);
++      over        = drift > 0. && !(drift <= room);
++    }
++    if (over || (behind.side_off > 0. && !(behind.side_off + drift <= limit.side_off))) {
+       return subtraction_t::left_to_the_bounds;
+     }
+     used = drift;
+@@ -1021,6 +1049,19 @@
+   const list_mask_t own_list       = list_bit(row_list::parallel_rows);
+   const list_mask_t singleton_list = list_bit(row_list::singletons);
+   rule_result_t result;
++  // Units repair: what a row carries is the state's, which every family reads and writes.
++  const bool shared = tol.on(numsw::owed);
++  auto carried_of   = [&](int32_t row) {
++    return shared ? carried_t{st.row_owed[row], st.row_side_off[row]} : w.carried[row];
++  };
++  auto set_carried = [&](int32_t row, const carried_t& value) {
++    if (shared) {
++      st.row_owed[row]     = value.owed;
++      st.row_side_off[row] = value.side_off;
++    } else {
++      w.carried[row] = value;
++    }
++  };
+ 
+   // A row of row_list::singletons has another core than the one its key was taken from, with
+   // the entries and the version it had: its key goes and the row is read again. The event
+@@ -1104,8 +1145,8 @@
+                              kept,
+                              removed,
+                              drift,
+-                             w.carried[removed.row],
+-                             w.carried[kept.row],
++                             carried_of(removed.row),
++                             carried_of(kept.row),
+                              limit,
+                              opt.parallel_unequal_sides,
+                              after);
+@@ -1117,9 +1158,10 @@
+           result.limited = result.limited || step == merge_t::left_for_now;
+           return false;
+         }
+-        carried_t& stays = w.carried[kept.row];
+-        stays.owed       = std::fmax(stays.owed, after.owed);
+-        stays.side_off   = std::fmax(stays.side_off, after.side_off);
++        carried_t stays = carried_of(kept.row);
++        stays.owed      = std::fmax(stays.owed, after.owed);
++        stays.side_off  = std::fmax(stays.side_off, after.side_off);
++        set_carried(kept.row, stays);
+         w.drop(removed.row);
+         // A column that only the two rows held is a singleton column of the kept row now.
+         if (core_changed(kept.row)) { w.drop(kept.row); }
+@@ -1146,7 +1188,7 @@
+                                     cores_t{w.coefficient, other.row, c.identical},
+                                     mine_is_equation,
+                                     opt.parallel_drift_share * tol.feasibility,
+-                                    w.carried[target.row],
++                                    carried_of(target.row),
+                                     limit,
+                                     used);
+       if (step != subtraction_t::made) {
+@@ -1156,11 +1198,13 @@
+       // The target row of the model, and the rows that went into it, are held by the new target
+       // and the equation together from here on. The equation takes over what they owe, and
+       // the new target, which keeps no core, is given no further share.
+-      carried_t& of_target   = w.carried[target.row];
+-      carried_t& of_equation = w.carried[equation.row];
+-      of_equation.owed       = std::fmax(of_equation.owed, of_target.owed + used);
+-      of_target.owed         = std::fmax(of_target.owed + used, limit.owed);
++      carried_t of_target   = carried_of(target.row);
++      carried_t of_equation = carried_of(equation.row);
++      of_equation.owed      = std::fmax(of_equation.owed, of_target.owed + used);
++      of_target.owed        = std::fmax(of_target.owed + used, limit.owed);
+       of_target.side_off += used;
++      set_carried(target.row, of_target);
++      set_carried(equation.row, of_equation);
+       w.drop(target.row);
+       // The singleton column of the equation has a second entry, and a column that only the
+       // two rows held is a singleton column of the equation now.
+diff -ru a/src/rules_propagation.cpp b/src/rules_propagation.cpp
+--- a/src/rules_propagation.cpp	2026-11-28 23:10:51
++++ b/src/rules_propagation.cpp	2026-11-29 00:42:11
+@@ -86,6 +86,8 @@
+   state_t& st = c.st;
+   candidate_t k;
+   if (!candidate_of_finite_rest(st, c.tol, row, e, upper_side, k, c.guarded)) {
++    // Refused for what the side is off by, which a presolve of the reduced model does not know.
++    if (st.row_side_off[row] != 0. && !c.guarded) { c.result.limited = true; }
+     return rule_outcome_t::ok;
+   }
+   int32_t col   = st.csr.index[e];
+@@ -141,9 +143,25 @@
+   if (!pending) { return rule_outcome_t::ok; }
+   // The integer rounding allows for the feasibility tolerance only, which is less than the
+   // rounding of the candidate from about 1e10 on.
+-  double rounding       = st.is_integer(col) ? bound_rounding(bound) : 0.;
+-  bound_change_t change = is_upper ? tighten_upper(st, c.ps, col, bound + rounding)
+-                                   : tighten_lower(st, c.ps, col, bound - rounding);
++  double rounding = st.is_integer(col) ? bound_rounding(bound) : 0.;
++  double value    = is_upper ? bound + rounding : bound - rounding;
++  double a_size   = std::fabs(k.a);
++  if (c.tol.on(numsw::prop_crossing)) {
++    // A candidate beyond the opposite bound: the row is the judge, in its own units. Within
++    // its tolerance the column goes to that bound; the row rules report a row that is beyond.
++    double opposite = is_upper ? st.col_lower[col] : st.col_upper[col];
++    double crossing = is_upper ? opposite - value : value - opposite;
++    if (crossing > 0.) {
++      if (a_size * crossing > c.tol.feasibility + k.error) { return rule_outcome_t::infeasible; }
++      value = opposite;
++    }
++  }
++  if (st.is_integer(col) && c.tol.on(numsw::prop_rounding)) {
++    double slack = c.tol.feasibility / std::fmax(1., a_size);
++    value        = is_upper ? std::floor(value + slack) : std::ceil(value - slack);
++  }
++  bound_change_t change =
++    is_upper ? tighten_upper(st, c.ps, col, value) : tighten_lower(st, c.ps, col, value);
+   if (change.changed) {
+     c.budget.spend(st.csc.used[col]);
+     c.finding();
+diff -ru a/src/rules_rows.cpp b/src/rules_rows.cpp
+--- a/src/rules_rows.cpp	2026-11-28 23:10:51
++++ b/src/rules_rows.cpp	2026-11-29 00:43:57
+@@ -60,8 +60,8 @@
+   }
+   c.budget.spend(st.csr.used[row]);
+   double value = dd_value(constant);
+-  if (value > st.row_upper[row] + c.tol.feasibility ||
+-      value < st.row_lower[row] - c.tol.feasibility) {
++  double allowed = c.tol.feasibility + st.row_side_off[row];
++  if (value > st.row_upper[row] + allowed || value < st.row_lower[row] - allowed) {
+     return rule_outcome_t::infeasible;
+   }
+   st.delete_row(row);
+@@ -101,6 +101,28 @@
+     if (std::isfinite(lower)) { lower -= bound_rounding_units * rounding_unit * std::fabs(lower); }
+     if (std::isfinite(upper)) { upper += bound_rounding_units * rounding_unit * std::fabs(upper); }
+   }
++  double side_off = st.row_side_off[row];
++  if (side_off != 0.) {
++    // A coefficient that is small against what the side is off by gives no integer bound: the
++    // row stays. A continuous bound is moved outward by it.
++    if (st.is_integer(col)) {
++      if (side_off > c.tol.activity_error_share * c.tol.feasibility * std::fabs(a)) {
++        c.result.limited = true;
++        return rule_outcome_t::ok;
++      }
++    }
++    lower -= side_off / std::fabs(a);
++    upper += side_off / std::fabs(a);
++  }
++  if (st.is_integer(col) && c.tol.on(numsw::row_rounding)) {
++    // The row leaves: the rounding takes its tolerance in the units of the row, and of the
++    // tolerance only what the row has left.
++    double left  = c.tol.on(numsw::owed) ? st.tolerance_left(row) : c.tol.feasibility;
++    if (left < c.tol.feasibility) { c.result.limited = true; }
++    double slack = left / std::fmax(1., std::fabs(a));
++    if (std::isfinite(lower)) { lower = std::ceil(lower - slack); }
++    if (std::isfinite(upper)) { upper = std::floor(upper + slack); }
++  }
+   // The row passed the infeasibility test in its own units. With |a| < 1 the same violation is
+   // larger in the units of the column, where tighten_lower / tighten_upper would reject it.
+   double magnitude = std::fabs(a);
+@@ -116,6 +138,12 @@
+     return rule_outcome_t::infeasible;
+   }
+ 
++  if (c.tol.on(numsw::bound_units)) {
++    bool bounds_lower = a > 0 ? st.row_lower[row] > -inf : st.row_upper[row] < inf;
++    bool bounds_upper = a > 0 ? st.row_upper[row] < inf : st.row_lower[row] > -inf;
++    if (bounds_lower) { st.lower_unit[col] = std::fmax(st.lower_unit[col], std::fabs(a)); }
++    if (bounds_upper) { st.upper_unit[col] = std::fmax(st.upper_unit[col], std::fabs(a)); }
++  }
+   st.delete_row(row);
+   c.finding();
+   bound_change_t change = tighten_lower(st, c.ps, col, lower);
+@@ -158,6 +186,14 @@
+   }
+   c.budget.spend(st.csr.used[row]);
+   if (!forcing(c.tol, entries, gap, error, at_minimum)) { return false; }
++  if (c.tol.on(numsw::owed) && st.row_owed[row] != 0.) {
++    // An activity beyond the side is a take on top of what the row owes.
++    double taken = at_minimum ? -gap : gap;
++    if (taken > 0. && !(taken + error <= st.tolerance_left(row))) {
++      c.result.limited = true;
++      return false;
++    }
++  }
+ 
+   st.delete_row(row);
+   c.finding();
+@@ -184,8 +220,11 @@
+   bool max_finite = st.max_act.inf_count[row] == 0;
+   dd_t min_sum{st.min_act.hi[row], st.min_act.lo[row]};
+   dd_t max_sum{st.max_act.hi[row], st.max_act.lo[row]};
+-  double min_error = st.min_activity_error(row);
+-  double max_error = st.max_activity_error(row);
++  double side_off  = st.row_side_off[row];
++  double min_error = st.min_activity_error(row) + side_off;
++  double max_error = st.max_activity_error(row) + side_off;
++  // What a deletion within the tolerance may still take of the row.
++  double take = c.tol.on(numsw::owed) ? std::fmax(0., feas - st.row_owed[row]) : feas;
+   // upper - minimum activity and lower - maximum activity, where both are finite.
+   double upper_gap = upper < inf && min_finite ? dd_residual(upper, min_sum) : inf;
+   double lower_gap = lower > -inf && max_finite ? dd_residual(lower, max_sum) : -inf;
+@@ -195,13 +234,21 @@
+   }
+ 
+   bool upper_redundant =
+-    upper == inf || (max_finite && dd_residual(upper, max_sum) >= max_error - feas);
++    upper == inf || (max_finite && dd_residual(upper, max_sum) >= max_error - take);
+   bool lower_redundant =
+-    lower == -inf || (min_finite && dd_residual(lower, min_sum) <= feas - min_error);
++    lower == -inf || (min_finite && dd_residual(lower, min_sum) <= take - min_error);
+   if (upper_redundant && lower_redundant) {
+     st.delete_row(row);
+     c.finding();
+     return rule_outcome_t::ok;
++  }
++  if (take < feas || side_off != 0.) {
++    // Left only for what the row carries, which a presolve of the reduced model does not know.
++    bool upper_plain = upper == inf || (max_finite && dd_residual(upper, max_sum) >=
++                                                        st.max_activity_error(row) - feas);
++    bool lower_plain = lower == -inf || (min_finite && dd_residual(lower, min_sum) <=
++                                                         feas - st.min_activity_error(row));
++    if (upper_plain && lower_plain) { c.result.limited = true; }
+   }
+ 
+   if (st.row_free_size[row] == 1) { return singleton_row(c, row); }
+diff -ru a/src/rules_simple_probing.cpp b/src/rules_simple_probing.cpp
+--- a/src/rules_simple_probing.cpp	2026-11-28 23:10:51
++++ b/src/rules_simple_probing.cpp	2026-11-29 00:40:46
+@@ -222,6 +222,15 @@
+       !forcing(c.tol, at_max, -g.high, g.high_error, false)) {
+     return probe_t::no;
+   }
++  if (c.tol.on(numsw::owed)) {
++    // An activity that does not reach the side is a take, on top of what the row owes.
++    double left = st.tolerance_left(row);
++    double low  = std::fmax(-g.low, 0.), high = std::fmax(-g.high, 0.);
++    if ((low > 0. && low + g.low_error > left) || (high > 0. && high + g.high_error > left)) {
++      c.result.limited = true;
++      return probe_t::no;
++    }
++  }
+   if (!units) { return probe_t::unit_refused; }
+   if (!in_range) { return probe_t::scale_refused; }
+   // The forcing test lets a continuous column sit off its bound by the rounding of the row, and
+diff -ru a/src/rules_singleton_cols.cpp b/src/rules_singleton_cols.cpp
+--- a/src/rules_singleton_cols.cpp	2026-11-28 23:10:51
++++ b/src/rules_singleton_cols.cpp	2026-11-29 00:44:33
+@@ -40,6 +40,9 @@
+   // By column: what the free singleton columns substituted so far can multiply a deviation of
+   // the reduced point by before it reaches the column. It holds no fact about a type.
+   std::vector<double> growth;
++  // Units repair: the same factor for the band of the implied-bound test, which counts the
++  // bounds of a restored column in the units of the rows that became them.
++  std::vector<double> band_growth;
+   // By row: the pass over the lists that last visited it.
+   std::vector<uint32_t> stamp;
+   uint32_t pass = 0;
+@@ -214,17 +217,29 @@
+   const state_t& st = c.st;
+   double lower = st.col_lower[s.col], upper = st.col_upper[s.col];
+   candidate_t k;
+-  c.upper_end = true;
++  // A column restored after this one multiplies what it passes its bound by with the growth
++  // factor that earlier substitutions gave it: the band is taken in the units of that column.
++  double growth = c.tol.on(numsw::band_growth) ? std::fmax(1., c.w.band_growth[s.col]) : 1.;
++  bool units    = c.tol.on(numsw::bound_units);
++  c.upper_end   = true;
+   if (upper < inf) {
++    double shrink = units ? growth * st.upper_unit[s.col] : growth;
+     if (!range_end(c, row, s.slot, side, s.a > 0, k)) { return false; }
+-    if (!(k.bound + candidate_slack(k) <= upper + implied_tolerance(c.tol, upper))) {
++    if (!(k.bound + candidate_slack(k) <= upper + implied_tolerance(c.tol, upper) / shrink)) {
++      if (shrink > 1. && k.bound + candidate_slack(k) <= upper + implied_tolerance(c.tol, upper)) {
++        c.result.limited = true;
++      }
+       return false;
+     }
+   }
+   c.upper_end = false;
+   if (lower > -inf) {
++    double shrink = units ? growth * st.lower_unit[s.col] : growth;
+     if (!range_end(c, row, s.slot, side, s.a < 0, k)) { return false; }
+-    if (!(k.bound - candidate_slack(k) >= lower - implied_tolerance(c.tol, lower))) {
++    if (!(k.bound - candidate_slack(k) >= lower - implied_tolerance(c.tol, lower) / shrink)) {
++      if (shrink > 1. && k.bound - candidate_slack(k) >= lower - implied_tolerance(c.tol, lower)) {
++        c.result.limited = true;
++      }
+       return false;
+     }
+   }
+@@ -309,6 +324,25 @@
+       if (reached > c.w.growth[pool.col[e]]) { c.w.growth[pool.col[e]] = reached; }
+     }
+   }
++  {
++    // What this column passes a bound by reaches the rows that became that bound times their
++    // unit; the columns of its row pass that on times their ratio.
++    double own = c.w.band_growth[col];
++    if (std::isfinite(lower) || std::isfinite(upper)) {
++      double unit = 1.;
++      if (c.tol.on(numsw::bound_units)) {
++        if (std::isfinite(lower)) { unit = std::fmax(unit, st.lower_unit[col]); }
++        if (std::isfinite(upper)) { unit = std::fmax(unit, st.upper_unit[col]); }
++      }
++      own = std::fmax(own, unit);
++    }
++    if (own > 0.) {
++      for (int64_t e = saved.begin; e < saved.end; ++e) {
++        double reached = own * (std::fabs(pool.value[e]) / size);
++        if (reached > c.w.band_growth[pool.col[e]]) { c.w.band_growth[pool.col[e]] = reached; }
++      }
++    }
++  }
+   double factor = growth * (largest_other / size);
+   if (factor > c.result.columns.max_growth) { c.result.columns.max_growth = factor; }
+   c.result.columns.saved_entries += saved.end - saved.begin;
+@@ -750,6 +784,7 @@
+                                     const options_t& opt)
+ {
+   work_t& w = *work;
++  if (w.band_growth.size() != (size_t)st.ncols) { w.band_growth.assign(st.ncols, 0.); }
+   if (w.growth.size() != (size_t)st.ncols) {
+     w.growth.assign(st.ncols, 0.);
+     w.taken.assign(st.ncols, 0);
+diff -ru a/src/rules_tightening.cpp b/src/rules_tightening.cpp
+--- a/src/rules_tightening.cpp	2026-11-28 23:10:51
++++ b/src/rules_tightening.cpp	2026-11-29 00:40:59
+@@ -109,7 +109,7 @@
+ // common divisor; rounding is set when a product is not an integer exactly. False when the row
+ // has no such factor within the limits above.
+ bool integral_factor(
+-  const context_t& c, int32_t row, double& scale, int64_t& divisor, bool& rounding)
++  const context_t& c, int32_t row, double& scale, int64_t& divisor, bool& rounding, double& drift)
+ {
+   const state_t& st = c.st;
+   int64_t product   = 1;
+@@ -123,7 +123,7 @@
+   scale        = product;
+   divisor      = 0;
+   rounding     = false;
+-  double drift = 0.;
++  drift        = 0.;
+   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
+     if (!st.csr.live(e)) { continue; }
+     int32_t col = st.csr.index[e];
+@@ -148,6 +148,8 @@
+ // One side of the free part of an integer row: scaled to integral coefficients, rounded within
+ // the feasibility tolerance of that row, divided by the gcd and rounded again, exactly.
+ struct rounded_side_t {
++  // Units repair: what the first rounding gave away of the scaled side.
++  double taken = 0.;
+   double value = 0.;
+   bool exact   = true;   // the scaled side is small enough for an exact division
+   bool moved   = false;  // by more than the tolerance
+@@ -159,6 +161,7 @@
+   rounded_side_t r;
+   double scaled   = dd_residual(side, fixed_terms) * scale;
+   double integral = is_lower ? std::ceil(scaled - feas) : std::floor(scaled + feas);
++  r.taken         = std::fmax(0., is_lower ? scaled - integral : integral - scaled);
+   r.exact         = std::fabs(integral) <= max_exact_side;
+   r.value         = is_lower ? std::ceil(integral / divisor) : std::floor(integral / divisor);
+   r.moved         = std::fabs(r.value * divisor - scaled) > feas;
+@@ -173,7 +176,16 @@
+   int64_t divisor;
+   bool rounding;
+   c.budget.spend(2 * (int64_t)st.csr.used[row]);
+-  if (!integral_factor(c, row, scale, divisor, rounding)) { return rule_outcome_t::ok; }
++  double drift;
++  if (!integral_factor(c, row, scale, divisor, rounding, drift)) { return rule_outcome_t::ok; }
++  // The rounding of the sides and the drift of the coefficients share what the row has left
++  // of its tolerance.
++  double feas = c.tol.feasibility;
++  if (c.tol.on(numsw::owed)) {
++    feas = std::fmin(feas, st.tolerance_left(row)) - drift;
++    if (feas < c.tol.feasibility) { c.result.limited = true; }
++    if (!(feas >= 0.)) { return rule_outcome_t::ok; }
++  }
+ 
+   bool has_lower = st.row_lower[row] > -inf;
+   bool has_upper = st.row_upper[row] < inf;
+@@ -189,10 +201,10 @@
+   }
+   rounded_side_t low, up;
+   if (has_lower) {
+-    low = round_side(st.row_lower[row], scan.fixed_terms, scale, divisor, true, c.tol.feasibility);
++    low = round_side(st.row_lower[row], scan.fixed_terms, scale, divisor, true, feas);
+   }
+   if (has_upper) {
+-    up = round_side(st.row_upper[row], scan.fixed_terms, scale, divisor, false, c.tol.feasibility);
++    up = round_side(st.row_upper[row], scan.fixed_terms, scale, divisor, false, feas);
+   }
+   bool round_sides = low.exact && up.exact;
+   if (round_sides && has_lower && has_upper && low.value > up.value) {
+@@ -207,6 +219,10 @@
+       c.budget.spend(st.csr.used[row]);
+       scan = scan_row(st, row);
+     }
++  }
++  if (c.tol.on(numsw::owed) && (drift > 0. || (round_sides && (low.taken > 0. || up.taken > 0.)))) {
++    double taken = drift + (round_sides ? std::fmax(low.taken, up.taken) : 0.);
++    st.row_owed[row] += taken / (double)divisor;
+   }
+   if (!round_sides) { return rule_outcome_t::ok; }
+ 
+diff -ru a/src/state_build.cpp b/src/state_build.cpp
+--- a/src/state_build.cpp	2026-11-28 23:10:51
++++ b/src/state_build.cpp	2026-11-29 00:43:57
+@@ -312,6 +312,11 @@
+   row_alive.assign(nrows, 1);
+   row_free_size = csr.size;
+   row_version.assign(nrows, 0);
++  row_side_off.assign(nrows, 0.);
++  row_owed.assign(nrows, 0.);
++  row_mass.assign(nrows, 0.);
++  lower_unit.assign(ncols, 1.);
++  upper_unit.assign(ncols, 1.);
+   row_singletons.assign(nrows, 0);
+   for (int32_t j = 0; j < ncols; ++j) {
+     if (csc.size[j] == 1) { ++row_singletons[csc.index[csc.start[j]]]; }
+diff -ru a/src/state_ops.cpp b/src/state_ops.cpp
+--- a/src/state_ops.cpp	2026-11-28 23:10:51
++++ b/src/state_ops.cpp	2026-11-29 00:24:56
+@@ -164,6 +164,18 @@
+   return dd_residual(side, product);
+ }
+ 
++// What shifted_side rounds away: the last addition of dd_residual and the difference before it.
++inline double shifted_side_rounding(double side, double a, double b)
++{
++  dd_t product;
++  product.hi = two_prod(a, b, product.lo);
++  double error, last;
++  double d    = two_sum(side, -product.hi, error);
++  double tail = error - product.lo;
++  two_sum(d, tail, last);
++  return std::fabs(last) + rounding_unit * std::fabs(tail);
++}
++
+ constexpr int32_t min_moved_capacity = 4;
+ 
+ // Moves the live entries of a column, in order, to the end of the CSC store, where the column
+@@ -416,11 +428,19 @@
+   row_frontier.push(row_event::side, row);
+ }
+ 
+-void state_t::shift_row_sides(int32_t row, double a, double b)
++void state_t::shift_row_sides(int32_t row, double a, double b, double b_error)
+ {
+   gprs_assert(row_alive[row]);
+   gprs_assert(std::isfinite(a * b));
+   bool ordered = row_lower[row] <= row_upper[row];
++  if (tol.on(numsw::side_off)) {
++    double rounding = 0.;
++    if (row_lower[row] > -inf) { rounding = shifted_side_rounding(row_lower[row], a, b); }
++    if (row_upper[row] < inf) {
++      rounding = std::fmax(rounding, shifted_side_rounding(row_upper[row], a, b));
++    }
++    row_side_off[row] += rounding + std::fabs(a) * b_error;
++  }
+   if (row_lower[row] > -inf) {
+     row_lower[row] = shifted_side(row_lower[row], a, b);
+     gprs_assert(std::isfinite(row_lower[row]));
+@@ -449,6 +469,20 @@
+     csr.value[e]           = value;
+     csc.value[csr.twin[e]] = value;
+     if (is_live(csr.index[e])) { col_frontier.push(col_event::entries, csr.index[e]); }
++  }
++  if (tol.numeric != 0) {
++    // The units of the row change: an error of a side and the mass of its sums scale with it,
++    // and of the tolerance that is left the row keeps the part that is no larger in the units
++    // of the rows it stands for.
++    double rounding = 0.;
++    for (double side : {row_lower[row], row_upper[row]}) {
++      if (!std::isinf(side) && std::fma(side, factor, -(side * factor)) != 0.) {
++        rounding = std::fmax(rounding, rounding_unit * std::fabs(side * factor));
++      }
++    }
++    row_side_off[row] = row_side_off[row] * factor + rounding;
++    row_mass[row] *= factor;
++    if (factor < 1.) { row_owed[row] = tol.feasibility - (tol.feasibility - row_owed[row]) * factor; }
+   }
+   if (row_lower[row] > -inf) {
+     row_lower[row] *= factor;
+diff -ru a/include/gprs/numerics.hpp b/include/gprs/numerics.hpp
+--- a/include/gprs/numerics.hpp	2026-11-28 23:10:51
++++ b/include/gprs/numerics.hpp	2026-11-29 00:43:57
+@@ -9,6 +9,7 @@
+ 
+ #include <cmath>
+ #include <cstdint>
++#include <cstdlib>
+ #include <limits>
+ 
+ // Every translation unit that includes this file is compiled with -ffp-contract=off: the only
+@@ -19,7 +20,43 @@
+ constexpr double inf           = std::numeric_limits<double>::infinity();
+ constexpr double rounding_unit = 0x1p-53;
+ 
++// Prototype of the units repair: one bit per change, read once from GPRS_NUM (0: the engine as
++// it is). The design gives each an option of its own.
++namespace numsw {
++constexpr uint32_t row_rounding   = 1;    // singleton row: integer rounding in row units
++constexpr uint32_t prop_rounding  = 2;    // propagation: integer rounding in row units
++constexpr uint32_t prop_crossing  = 4;    // propagation: crossing verdict in row units
++constexpr uint32_t row_mass       = 8;    // cancellation against the mass of the row
++constexpr uint32_t side_off       = 16;   // the error of a side is carried and read
++constexpr uint32_t transfer_units = 32;   // alias transfer: crossing in row units, cut maps
++constexpr uint32_t owed           = 64;   // one tolerance budget per row
++constexpr uint32_t band_growth    = 128;  // band of the implied-bound test over the growth
++constexpr uint32_t par_units      = 256;  // parallel rows: shares in integer-column units
++constexpr uint32_t own_term       = 512;  // the error of a rest does not count the own term
++constexpr uint32_t bound_units    = 1024; // a bound keeps the unit of the row that became it
++inline uint32_t experiment()
++{
++  static const uint32_t bits = [] {
++    const char* text = std::getenv("GPRS_X");
++    return text ? (uint32_t)std::strtoul(text, nullptr, 0) : 0u;
++  }();
++  return bits;
++}
++inline uint32_t from_env()
++{
++  static const uint32_t bits = [] {
++    const char* text = std::getenv("GPRS_NUM");
++    return text ? (uint32_t)std::strtoul(text, nullptr, 0) : 0u;
++  }();
++  return bits;
++}
++}  // namespace numsw
++
+ struct tolerances_t {
++  uint32_t numeric = numsw::from_env();
++  bool on(uint32_t bit) const { return (numeric & bit) != 0; }
++  // Share of the feasibility tolerance that the error of a stored side may reach (numsw::side_off).
++  double side_share = 0.1;
+   double feasibility = 1e-6;
+   double dual        = 1e-7;
+   double zero        = 1e-9;
+diff -ru a/include/gprs/postsolve.hpp b/include/gprs/postsolve.hpp
+--- a/include/gprs/postsolve.hpp	2026-11-28 23:10:51
++++ b/include/gprs/postsolve.hpp	2026-11-29 00:40:45
+@@ -286,6 +286,12 @@
+   int32_t row;
+   double scale;
+   double offset;
++  // Units repair: what the offset can be off by, and the size of the coefficient of col in
++  // the edge row (a move of the root by d moves that row by child_coef * |scale| * d).
++  double offset_error = 0.;
++  double child_coef   = 1.;
++  // The column that the edge row ties col to: the root or a column with a map before this one.
++  int32_t parent = -1;
+ };
+ 
+ // The doubleton equations of one batch as a spanning forest over the columns. Per-column arrays
+diff -ru a/include/gprs/state.hpp b/include/gprs/state.hpp
+--- a/include/gprs/state.hpp	2026-11-28 23:10:51
++++ b/include/gprs/state.hpp	2026-11-29 00:43:57
+@@ -277,6 +277,25 @@
+   // Singleton columns of the row: live columns whose one live entry lies in it. 0 for a deleted
+   // row. A listed row without one costs the singleton-column rules a visit and no scan.
+   std::vector<int32_t> row_singletons;
++  // Units repair. row_side_off: what the stored sides can be off the sides they stand for,
++  // either way, in the units of the row (rounding of shifts, dropped rounding terms, images).
++  // row_owed: the tolerance that has been taken for the row and the rows it stands for; a test
++  // that takes more has feasibility - row_owed left, in the units of the row as it is.
++  // row_mass: the largest |old| + |moved| of a sum that a substitution formed in the row.
++  std::vector<double> row_side_off;
++  std::vector<double> row_owed;
++  std::vector<double> row_mass;
++  // By column: the largest size of a coefficient of the column in a row that left the model
++  // for the lower / the upper bound (a singleton row), at least 1: a move of the column past
++  // that bound by d moves such a row by that much times d.
++  std::vector<double> lower_unit;
++  std::vector<double> upper_unit;
++  // What a take on the row has left: the tolerance less what the row owes and is off by.
++  double tolerance_left(int32_t row) const
++  {
++    double left = tol.feasibility - row_owed[row] - row_side_off[row];
++    return left > 0. ? left : 0.;
++  }
+   activity_t min_act;
+   activity_t max_act;
+ 
+@@ -402,7 +421,7 @@
+ 
+   // Subtracts a * b from the finite sides of a live row, both at once, as a substitution or a
+   // removed constant term requires (row_event::side). O(1).
+-  void shift_row_sides(int32_t row, double a, double b);
++  void shift_row_sides(int32_t row, double a, double b, double b_error = 0.);
+ 
+   // The terms of the fixed columns leave their rows for the sides, as in rebuild() but without
+   // a pass over the stores: every live entry of a fixed column is tombstoned in both stores; the

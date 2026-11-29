@@ -1,0 +1,75 @@
+## seed 
+status reduced_to_empty hash dca58777b5fff685 stack af6d8261c33f0611 rounds 5 fixed_point 1 dual_findings 2 | findings row_rules 1 propagation 5 tightening 2 doubleton 1 dual_fixing 2
+reduced: outcome 0 objective 3 x
+verdict ok
+   assert build: verdict ok
+## seed --off row_rules
+status reduced hash 6981d6558a5ddb86 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+   assert build: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## seed --primal-only 1 --off row_rules
+status reduced hash a9ecf9a80087b3d9 stack 4a8dc1425af66fdc rounds 4 fixed_point 1 dual_findings 0 | findings propagation 6 tightening 1 doubleton 1
+reduced: outcome 0 objective 3 x 1
+verdict ok
+   assert build: verdict ok
+## seed --only propagation,tightening,doubleton
+status reduced hash a9ecf9a80087b3d9 stack 4a8dc1425af66fdc rounds 4 fixed_point 1 dual_findings 0 | findings propagation 6 tightening 1 doubleton 1
+reduced: outcome 0 objective 3 x 1
+verdict ok
+   assert build: verdict ok
+## seed --variant 7000272996995
+status reduced hash 6981d6558a5ddb86 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+   assert build: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## min3 
+status reduced_to_empty hash a66645755871e592 stack 81c7e4dc1932811d rounds 4 fixed_point 1 dual_findings 1 | findings row_rules 1 propagation 4 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective -1 x
+verdict ok
+   assert build: verdict ok
+## min3 --off row_rules
+status reduced hash f8386ed20aec144d stack 1f1d7df4f1def227 rounds 4 fixed_point 1 dual_findings 0 | findings propagation 5 tightening 2 doubleton 1
+reduced: outcome 0 objective 0 x
+verdict FAIL: the reduced optimum is 0., the base optimum -1.
+   assert build: verdict FAIL: the reduced optimum is 0., the base optimum -1.
+## min3 --primal-only 1 --off row_rules
+status reduced hash f8386ed20aec144d stack 1f1d7df4f1def227 rounds 4 fixed_point 1 dual_findings 0 | findings propagation 5 tightening 2 doubleton 1
+reduced: outcome 0 objective 0 x
+verdict FAIL: the reduced optimum is 0., the base optimum -1.
+   assert build: verdict FAIL: the reduced optimum is 0., the base optimum -1.
+## min3 --only propagation,tightening,doubleton
+status reduced hash f8386ed20aec144d stack 1f1d7df4f1def227 rounds 4 fixed_point 1 dual_findings 0 | findings propagation 5 tightening 2 doubleton 1
+reduced: outcome 0 objective 0 x
+verdict FAIL: the reduced optimum is 0., the base optimum -1.
+   assert build: verdict FAIL: the reduced optimum is 0., the base optimum -1.
+## min3 --variant 7000272996995
+status reduced hash f8386ed20aec144d stack 1f1d7df4f1def227 rounds 4 fixed_point 1 dual_findings 0 | findings propagation 5 tightening 2 doubleton 1
+reduced: outcome 0 objective 0 x
+verdict FAIL: the reduced optimum is 0., the base optimum -1.
+   assert build: verdict FAIL: the reduced optimum is 0., the base optimum -1.
+## bound2 
+status reduced_to_empty hash a66645755871e592 stack d7da4b80c0c42747 rounds 3 fixed_point 1 dual_findings 1 | findings row_rules 1 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective -1 x
+verdict ok
+   assert build: verdict ok
+## bound2 --off row_rules
+status reduced hash 87763369392b0ac1 stack 97c27cfa2de31ab5 rounds 3 fixed_point 1 dual_findings 0 | findings propagation 1 tightening 2 doubleton 1
+reduced: outcome 0 objective 0 x
+verdict FAIL: the reduced optimum is 0., the base optimum -1.
+   assert build: verdict FAIL: the reduced optimum is 0., the base optimum -1.
+## bound2 --primal-only 1 --off row_rules
+status reduced hash 87763369392b0ac1 stack 97c27cfa2de31ab5 rounds 3 fixed_point 1 dual_findings 0 | findings propagation 1 tightening 2 doubleton 1
+reduced: outcome 0 objective 0 x
+verdict FAIL: the reduced optimum is 0., the base optimum -1.
+   assert build: verdict FAIL: the reduced optimum is 0., the base optimum -1.
+## bound2 --only propagation,tightening,doubleton
+status reduced hash 87763369392b0ac1 stack 97c27cfa2de31ab5 rounds 3 fixed_point 1 dual_findings 0 | findings propagation 1 tightening 2 doubleton 1
+reduced: outcome 0 objective 0 x
+verdict FAIL: the reduced optimum is 0., the base optimum -1.
+   assert build: verdict FAIL: the reduced optimum is 0., the base optimum -1.
+## bound2 --variant 7000272996995
+status reduced hash 87763369392b0ac1 stack 97c27cfa2de31ab5 rounds 3 fixed_point 1 dual_findings 0 | findings propagation 1 tightening 2 doubleton 1
+reduced: outcome 0 objective 0 x
+verdict FAIL: the reduced optimum is 0., the base optimum -1.
+   assert build: verdict FAIL: the reduced optimum is 0., the base optimum -1.

@@ -1,0 +1,24 @@
+3-column model (U = 3e19), row 0 = a x0 - a x2 <= 0; row rules off  [and the engine at the defaults]
+   a      engine      exact 128   exact 200   units 517   units 16    units 2047  engine default
+   1      ok          ok          ok          ok          ok          ok          ok
+   2      ok          ok          ok          ok          ok          ok          ok
+   3      FAIL        ok          ok          FAIL        ok          ok          ok
+   4      FAIL        ok          ok          FAIL        ok          ok          ok
+   5      FAIL        ok          ok          FAIL        ok          ok          ok
+   6      FAIL        ok          ok          FAIL        ok          ok          ok
+   7      FAIL        FAIL        FAIL        FAIL        ok          ok          ok
+   8      FAIL        ok          ok          FAIL        ok          ok          ok
+   9      ok          ok          ok          ok          ok          ok          ok
+   10     FAIL        ok          ok          FAIL        ok          ok          ok
+   11     FAIL        ok          ok          FAIL        ok          ok          ok
+   12     FAIL        ok          ok          FAIL        ok          ok          ok
+seed model with row 0 = a x0 + a x1 - a x3 <= 0; options of the seed (variant 5)
+   a      engine      exact 128   exact 200   units 517   units 16    units 2047  engine default
+   1      ok          ok          ok          ok          ok          ok          ok
+   2      ok          ok          ok          ok          ok          ok          ok
+   3      FAIL        ok          ok          FAIL        ok          ok          ok
+   4      FAIL        ok          ok          FAIL        ok          ok          ok
+   5      FAIL        ok          ok          FAIL        ok          ok          ok
+   6      FAIL        ok          ok          FAIL        ok          ok          ok
+   7      FAIL        ok          ok          FAIL        ok          ok          ok
+   8      FAIL        ok          ok          FAIL        ok          ok          ok

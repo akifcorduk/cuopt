@@ -1,0 +1,1 @@
+models 60000000 | oracle failures 0: of this kind 0, other 0 | reduced models outside the oracle class (no failure of the campaign tool) 311

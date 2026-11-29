@@ -1,0 +1,8 @@
+options (default) : 240 orders
+    240 x reduced_to_empty | verdict ok
+options --off row_rules : 240 orders
+    240 x reduced | verdict FAIL: the reduced optimum is 4., the base optimum 3.
+   failing: rows [(0, 1), (1, 0)] ; column orders 120
+options --variant 7000272996995 : 240 orders
+    240 x reduced | verdict FAIL: the reduced optimum is 4., the base optimum 3.
+   failing: rows [(0, 1), (1, 0)] ; column orders 120

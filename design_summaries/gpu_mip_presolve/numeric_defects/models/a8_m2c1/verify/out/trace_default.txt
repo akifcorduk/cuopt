@@ -1,0 +1,456 @@
+  [state start] offset 0
+    row 0: -inf <= +4[0x1p+2] x0 +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+3 lo 0x0p+0 inf 1 max_term 4 updates 2 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-inf, inf]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: row_rules
+     row_rules row 0: upper_gap inf lower_gap -inf min_error 0 max_error 9.86076e-32 redundant 0 1
+     row_rules row 1: upper_gap inf lower_gap -9e+19 min_error 1.47911e-31 max_error 4.43734e-12 redundant 0 0
+   -> findings 0 records 0
+  [state row_rules] offset 0
+    row 0: -inf <= +4[0x1p+2] x0 +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+3 lo 0x0p+0 inf 1 max_term 4 updates 2 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-inf, inf]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: propagation
+     prop row 0 x3 upper side: a -0x1p+2 side 0x0p+0 rest hi 0x0p+0 lo 0x0p+0 error 0 (updates 2 max_term 0) candidate -0 [-0x0p+0] slack 0
+     prop row 1 x3 upper side: a 0x1.8p+1 side -0x1p+1 rest hi -0x1.4p+2 lo 0x0p+0 error 1.47911e-31 (updates 3 max_term 4) candidate 1 [0x1p+0] slack 0
+     prop row 1 x1 lower side: a -0x1p+0 side -0x1p+1 rest hi 0x1.38400eca364ap+66 lo 0x1p+2 error 5.54668e-12 (updates 4 max_term 9e+19) candidate 9e+19 [0x1.38400eca364ap+66] slack 39974
+     tighten_upper x1 asked 9.0000000000000033e+19 [0x1.38400eca364a2p+66] -> 9.0000000000000033e+19 (now [0, 1])
+     prop row 1 x2 lower side: a -0x1p+2 side -0x1p+1 rest hi 0x1.38400eca364ap+66 lo 0x1p+2 error 5.54668e-12 (updates 4 max_term 9e+19) candidate 2.25e+19 [0x1.38400eca364ap+64] slack 9993.51
+     tighten_upper x2 asked 2.2500000000000008e+19 [0x1.38400eca364a2p+64] -> 2.2500000000000008e+19 (now [0, 1])
+     prop row 1 x3 lower side: a 0x1.8p+1 side -0x1p+1 rest hi 0x0p+0 lo 0x1p+2 error 5.54668e-12 (updates 4 max_term 9e+19) candidate -2 [-0x1p+1] slack 0
+     prop row 1 x4 lower side: a 0x1p+2 side -0x1p+1 rest hi 0x1.38400eca364ap+66 lo 0x0p+0 error 5.54668e-12 (updates 4 max_term 9e+19) candidate -2.25e+19 [-0x1.38400eca364ap+64] slack 9992.51
+     tighten_lower x4 asked -2.2500000000000008e+19 [-0x1.38400eca364a2p+64] -> -2.2500000000000008e+19 (now [0, 1])
+   -> findings 0 records 2
+  [state propagation] offset 0
+    row 0: -inf <= +4[0x1p+2] x0 +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+3 lo 0x0p+0 inf 1 max_term 4 updates 2 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: tightening
+   -> findings 0 records 0
+  [state tightening] offset 0
+    row 0: -inf <= +4[0x1p+2] x0 +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+3 lo 0x0p+0 inf 1 max_term 4 updates 2 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: dual_fixing
+     fix x0 = 0
+   -> findings 1 records 0
+  [state dual_fixing] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+2 lo 0x0p+0 inf 1 max_term 4 updates 4 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: row_rules
+     row_rules row 0: upper_gap inf lower_gap -inf min_error 0 max_error 1.97215e-31 redundant 0 1
+   -> findings 0 records 0
+  [state row_rules] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+2 lo 0x0p+0 inf 1 max_term 4 updates 4 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: propagation
+     prop row 0 x3 upper side: a -0x1p+2 side 0x0p+0 rest hi 0x0p+0 lo 0x0p+0 error 0 (updates 2 max_term 0) candidate -0 [-0x0p+0] slack 0
+   -> findings 0 records 0
+  [state propagation] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+2 lo 0x0p+0 inf 1 max_term 4 updates 4 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: tightening
+   -> findings 0 records 0
+  [state tightening] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+2 lo 0x0p+0 inf 1 max_term 4 updates 4 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: parallel_rows
+   -> findings 0 records 0
+  [state parallel_rows] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+2 lo 0x0p+0 inf 1 max_term 4 updates 4 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: doubleton
+   -> findings 0 records 0
+  [state doubleton] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+2 lo 0x0p+0 inf 1 max_term 4 updates 4 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: simple_probing
+   -> findings 0 records 0
+  [state simple_probing] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+2 lo 0x0p+0 inf 1 max_term 4 updates 4 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: singleton_cols
+   -> findings 0 records 0
+  [state singleton_cols] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+2 lo 0x0p+0 inf 1 max_term 4 updates 4 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: dual_cols
+   -> findings 0 records 0
+  [state dual_cols] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+2 lo 0x0p+0 inf 1 max_term 4 updates 4 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 1: parallel_cols
+   -> findings 0 records 0
+  [state parallel_cols] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 1 max_term 0 updates 2 | max_act hi 0x1p+2 lo 0x0p+0 inf 1 max_term 4 updates 4 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 1 max_term 4 updates 3 | max_act hi 0x1.38400eca364ap+66 lo 0x1p+2 inf 0 max_term 9e+19 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-inf (-inf), 3e+19 (0x1.a055690d9db8p+64)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== make_explicit
+     tighten_lower x3 asked -0 [-0x0p+0] -> -0 (now [-inf, 3e+19])
+     tighten_upper x3 asked 1 [0x1p+0] -> 1 (now [-0, 3e+19])
+   -> findings 2
+  [state make_explicit] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi -0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 3 | max_act hi 0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 5 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 0 max_term 4 updates 4 | max_act hi 0x1.8p+1 lo 0x1p+2 inf 0 max_term 9e+19 updates 6 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-0 (-0x0p+0), 1 (0x1p+0)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 3: row_rules
+     row_rules row 0: upper_gap 4 lower_gap -inf min_error 1.47911e-31 max_error 2.46519e-31 redundant 0 1
+     refresh_activity row 1: summed again
+     row_rules row 1: upper_gap 3 lower_gap -9 min_error 1.97215e-31 max_error 1.97215e-31 redundant 0 0
+   -> findings 0 records 0
+  [state row_rules] offset 0
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi -0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 3 | max_act hi 0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 5 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2 +3[0x1.8p+1] x3 +4[0x1p+2] x4 <= -2[-0x1p+1]
+      min_act hi -0x1.4p+2 lo 0x0p+0 inf 0 max_term 4 updates 4 | max_act hi 0x1.cp+2 lo 0x0p+0 inf 0 max_term 4 updates 4 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [-0 (-0x0p+0), 1 (0x1p+0)] cost 0 implied [-0, 1]
+    col 4 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 implied [-inf, inf]
+== round 3: propagation
+     prop row 1 x1 upper side: a -0x1p+0 side -0x1p+1 rest hi -0x1p+2 lo 0x0p+0 error 2.46519e-31 (updates 4 max_term 4) candidate -2 [-0x1p+1] slack 0
+     tighten_lower x1 asked -2.0000000000000009 [-0x1.0000000000002p+1] -> -2 (now [0, 1])
+     prop row 1 x2 upper side: a -0x1p+2 side -0x1p+1 rest hi -0x1p+0 lo 0x0p+0 error 2.46519e-31 (updates 4 max_term 4) candidate 0.25 [0x1p-2] slack 0
+     tighten_lower x2 asked 0.24999999999999989 [0x1.ffffffffffffcp-3] -> 1 (now [0, 1])
+     fix x2 = 1
+     prop row 1 x3 upper side: a 0x1.8p+1 side -0x1p+1 rest hi -0x1.4p+2 lo 0x0p+0 error 2.46519e-31 (updates 4 max_term 4) candidate 1 [0x1p+0] slack 0
+     prop row 1 x4 upper side: a 0x1p+2 side -0x1p+1 rest hi -0x1.4p+2 lo 0x0p+0 error 2.46519e-31 (updates 4 max_term 4) candidate 0.75 [0x1.8p-1] slack 0
+     tighten_upper x4 asked 0.75000000000000033 [0x1.8000000000003p-1] -> 0 (now [0, 1])
+     fix x4 = 0
+     prop row 1 x1 lower side: a -0x1p+0 side -0x1p+1 rest hi -0x1p+0 lo 0x0p+0 error 4.43734e-31 (updates 8 max_term 4) candidate 1 [0x1p+0] slack 0
+     tighten_upper x1 asked 1.0000000000000004 [0x1.0000000000002p+0] -> 1 (now [0, 1])
+     prop row 1 x3 lower side: a 0x1.8p+1 side -0x1p+1 rest hi -0x1p+2 lo 0x0p+0 error 4.43734e-31 (updates 8 max_term 4) candidate 0.66666666666666663 [0x1.5555555555555p-1] slack 2.96059e-16
+     tighten_lower x3 asked 0.6666666666666663 [0x1.5555555555552p-1] -> 0.6666666666666663 (now [-0, 1])
+     prop row 0 x1 upper side: a 0x1p+2 side 0x0p+0 rest hi -0x1p+2 lo 0x0p+0 error 1.97215e-31 (updates 3 max_term 4) candidate 1 [0x1p+0] slack 0
+     tighten_upper x1 asked 1.0000000000000004 [0x1.0000000000002p+0] -> 1 (now [0, 1])
+     prop row 0 x3 upper side: a -0x1p+2 side 0x0p+0 rest hi 0x0p+0 lo 0x0p+0 error 1.97215e-31 (updates 3 max_term 4) candidate -0 [-0x0p+0] slack 0
+     prop row 1 x1 upper side: a -0x1p+0 side -0x1p+1 rest hi -0x1.0000000000002p+1 lo -0x1p-52 error 3.45127e-31 (updates 6 max_term 4) candidate -1.1102230246251565e-15 [-0x1.4p-50] slack 0
+     tighten_lower x1 asked -1.1102230246251569e-15 [-0x1.4000000000002p-50] -> -0 (now [0, 1])
+     prop row 1 x3 upper side: a 0x1.8p+1 side -0x1p+1 rest hi -0x1.4p+2 lo 0x0p+0 error 3.45127e-31 (updates 6 max_term 4) candidate 1 [0x1p+0] slack 0
+     prop row 1 x1 lower side: a -0x1p+0 side -0x1p+1 rest hi -0x1p+0 lo 0x0p+0 error 4.43734e-31 (updates 8 max_term 4) candidate 1 [0x1p+0] slack 0
+     tighten_upper x1 asked 1.0000000000000004 [0x1.0000000000002p+0] -> 1 (now [0, 1])
+     prop row 1 x3 lower side: a 0x1.8p+1 side -0x1p+1 rest hi -0x1p+2 lo 0x0p+0 error 4.43734e-31 (updates 8 max_term 4) candidate 0.66666666666666663 [0x1.5555555555555p-1] slack 2.96059e-16
+   -> findings 3 records 1
+  [state propagation] offset 4
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +4[0x1p+2] x1 -4[-0x1p+2] x3 <= 0[0x0p+0]
+      min_act hi -0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 3 | max_act hi 0x1.555555555555cp+0 lo 0x0p+0 inf 0 max_term 4 updates 7 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2(fixed) +3[0x1.8p+1] x3 +4[0x1p+2] x4(fixed) <= -2[-0x1p+1]
+      min_act hi -0x1.8000000000002p+1 lo -0x1p-52 inf 0 max_term 4 updates 6 | max_act hi -0x1p+0 lo 0x0p+0 inf 0 max_term 4 updates 8 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 fixed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 3: tightening
+     strengthen row 0: side 0x0p+0 act hi 0x1.555555555555cp+0 lo 0x0p+0 d 1.3333333333333348 [0x1.555555555555cp+0] error 3.45127e-31 (updates 7 max_term 4) magnitude 1.3333333333333348 [0x1.555555555555cp+0]
+     strengthen row 0: new side -2.6666666666666652 [-0x1.5555555555552p+1]
+     strengthen row 0: side -0x1.5555555555552p+1 act hi -0x1.5555555555548p+0 lo 0x0p+0 d 1.3333333333333348 [0x1.555555555555cp+0] error 4.43734e-31 (updates 9 max_term 4) magnitude 1.3333333333333348 [0x1.555555555555cp+0]
+   -> findings 2 records 0
+  [state tightening] offset 4
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +1.3333333333333348[0x1.555555555555cp+0] x1 -4[-0x1p+2] x3 <= -2.6666666666666652[-0x1.5555555555552p+1]
+      min_act hi -0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 5 | max_act hi -0x1.5555555555548p+0 lo 0x0p+0 inf 0 max_term 4 updates 9 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2(fixed) +3[0x1.8p+1] x3 +4[0x1p+2] x4(fixed) <= -2[-0x1p+1]
+      min_act hi -0x1.8000000000002p+1 lo -0x1p-52 inf 0 max_term 4 updates 6 | max_act hi -0x1p+0 lo 0x0p+0 inf 0 max_term 4 updates 8 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 fixed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 3: dual_fixing
+   -> findings 0 records 0
+  [state dual_fixing] offset 4
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +1.3333333333333348[0x1.555555555555cp+0] x1 -4[-0x1p+2] x3 <= -2.6666666666666652[-0x1.5555555555552p+1]
+      min_act hi -0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 5 | max_act hi -0x1.5555555555548p+0 lo 0x0p+0 inf 0 max_term 4 updates 9 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2(fixed) +3[0x1.8p+1] x3 +4[0x1p+2] x4(fixed) <= -2[-0x1p+1]
+      min_act hi -0x1.8000000000002p+1 lo -0x1p-52 inf 0 max_term 4 updates 6 | max_act hi -0x1p+0 lo 0x0p+0 inf 0 max_term 4 updates 8 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 fixed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 3: row_rules
+     row_rules row 1: upper_gap 1.0000000000000011 lower_gap -1 min_error 2.95823e-31 max_error 3.9443e-31 redundant 0 0
+     row_rules row 0: upper_gap 1.3333333333333348 lower_gap -inf min_error 2.46519e-31 max_error 4.43734e-31 redundant 0 1
+   -> findings 0 records 0
+  [state row_rules] offset 4
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +1.3333333333333348[0x1.555555555555cp+0] x1 -4[-0x1p+2] x3 <= -2.6666666666666652[-0x1.5555555555552p+1]
+      min_act hi -0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 5 | max_act hi -0x1.5555555555548p+0 lo 0x0p+0 inf 0 max_term 4 updates 9 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2(fixed) +3[0x1.8p+1] x3 +4[0x1p+2] x4(fixed) <= -2[-0x1p+1]
+      min_act hi -0x1.8000000000002p+1 lo -0x1p-52 inf 0 max_term 4 updates 6 | max_act hi -0x1p+0 lo 0x0p+0 inf 0 max_term 4 updates 8 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 fixed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 3: propagation
+     prop row 0 x1 upper side: a 0x1.555555555555cp+0 side -0x1.5555555555552p+1 rest hi -0x1p+2 lo 0x0p+0 error 2.95823e-31 (updates 5 max_term 4) candidate 1 [0x1p+0] slack 0
+     tighten_upper x1 asked 1.0000000000000004 [0x1.0000000000002p+0] -> 1 (now [0, 1])
+     prop row 0 x3 upper side: a -0x1p+2 side -0x1.5555555555552p+1 rest hi 0x0p+0 lo 0x0p+0 error 2.95823e-31 (updates 5 max_term 4) candidate 0.6666666666666663 [0x1.5555555555552p-1] slack 0
+   -> findings 0 records 0
+  [state propagation] offset 4
+    row 0: -inf <= +4[0x1p+2] x0(fixed) +1.3333333333333348[0x1.555555555555cp+0] x1 -4[-0x1p+2] x3 <= -2.6666666666666652[-0x1.5555555555552p+1]
+      min_act hi -0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 5 | max_act hi -0x1.5555555555548p+0 lo 0x0p+0 inf 0 max_term 4 updates 9 | size 3
+    row 1: -2 <= -1[-0x1p+0] x1 -4[-0x1p+2] x2(fixed) +3[0x1.8p+1] x3 +4[0x1p+2] x4(fixed) <= -2[-0x1p+1]
+      min_act hi -0x1.8000000000002p+1 lo -0x1p-52 inf 0 max_term 4 updates 6 | max_act hi -0x1p+0 lo 0x0p+0 inf 0 max_term 4 updates 8 | size 4
+    col 0 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 fixed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+  [state rebuild] offset 4
+    row 0: -inf <= +1.3333333333333348[0x1.555555555555cp+0] x1 -4[-0x1p+2] x3 <= -2.6666666666666652[-0x1.5555555555552p+1]
+      min_act hi -0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 2 | max_act hi -0x1.5555555555548p+0 lo 0x0p+0 inf 0 max_term 2.66667 updates 2 | size 2
+    row 1: 2 <= -1[-0x1p+0] x1 +3[0x1.8p+1] x3 <= 2[0x1p+1]
+      min_act hi 0x1.ffffffffffff6p-1 lo 0x0p+0 inf 0 max_term 2 updates 2 | max_act hi 0x1.8p+1 lo 0x0p+0 inf 0 max_term 3 updates 2 | size 2
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 3: parallel_rows
+   -> findings 0 records 0
+  [state parallel_rows] offset 4
+    row 0: -inf <= +1.3333333333333348[0x1.555555555555cp+0] x1 -4[-0x1p+2] x3 <= -2.6666666666666652[-0x1.5555555555552p+1]
+      min_act hi -0x1p+2 lo 0x0p+0 inf 0 max_term 4 updates 2 | max_act hi -0x1.5555555555548p+0 lo 0x0p+0 inf 0 max_term 2.66667 updates 2 | size 2
+    row 1: 2 <= -1[-0x1p+0] x1 +3[0x1.8p+1] x3 <= 2[0x1p+1]
+      min_act hi 0x1.ffffffffffff6p-1 lo 0x0p+0 inf 0 max_term 2 updates 2 | max_act hi 0x1.8p+1 lo 0x0p+0 inf 0 max_term 3 updates 2 | size 2
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 live cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 3: doubleton
+     alias x3 = 0x1.5555555555555p-2 x1 + 0x1.5555555555555p-1 (row 1): transfer bounds of x3 [0x1.5555555555552p-1, 0x1p+0] -> root raw [-9.9920072216264089e-16, 1.0000000000000002]
+     tighten_lower x1 asked -0 [-0x0p+0] -> -0 (now [0, 1])
+     tighten_upper x1 asked 1 [0x1p+0] -> 1 (now [0, 1])
+     substitute in row 0: old 0x1.555555555555cp+0 moved -0x1.5555555555555p+0 sum 1.5543122344752192e-15 [0x1.cp-50]; test |sum| <= 2.66667e-12: dropped; sides now [-inf, 1.3322676295501878e-15 [0x1.8p-50]]
+   -> findings 1 records 0
+  [state doubleton] offset 4
+    row 0: -inf <= <= 1.3322676295501878e-15[0x1.8p-50]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 4 updates 4 | max_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 2.66667 updates 4 | size 0
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+  [state rebuild] offset 4
+    row 0: -inf <= <= 1.3322676295501878e-15[0x1.8p-50]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 0 updates 0 | max_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 0 updates 0 | size 0
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 3: simple_probing
+   -> findings 0 records 0
+  [state simple_probing] offset 4
+    row 0: -inf <= <= 1.3322676295501878e-15[0x1.8p-50]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 0 updates 0 | max_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 0 updates 0 | size 0
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 3: singleton_cols
+   -> findings 0 records 0
+  [state singleton_cols] offset 4
+    row 0: -inf <= <= 1.3322676295501878e-15[0x1.8p-50]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 0 updates 0 | max_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 0 updates 0 | size 0
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 3: dual_cols
+   -> findings 0 records 0
+  [state dual_cols] offset 4
+    row 0: -inf <= <= 1.3322676295501878e-15[0x1.8p-50]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 0 updates 0 | max_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 0 updates 0 | size 0
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 3: parallel_cols
+   -> findings 0 records 0
+  [state parallel_cols] offset 4
+    row 0: -inf <= <= 1.3322676295501878e-15[0x1.8p-50]
+      min_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 0 updates 0 | max_act hi 0x0p+0 lo 0x0p+0 inf 0 max_term 0 updates 0 | size 0
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 4: row_rules
+     row_rules row 0: empty row deleted (value 0, sides [-inf, 1.3322676295501878e-15])
+   -> findings 1 records 0
+  [state row_rules] offset 4
+    row 0 deleted
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 4: propagation
+   -> findings 0 records 0
+  [state propagation] offset 4
+    row 0 deleted
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 4: tightening
+   -> findings 0 records 0
+  [state tightening] offset 4
+    row 0 deleted
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 4: dual_fixing
+     fix x1 = 1
+   -> findings 1 records 0
+  [state dual_fixing] offset 3
+    row 0 deleted
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 fixed int: [1 (0x1p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 4: parallel_rows
+   -> findings 0 records 0
+  [state parallel_rows] offset 3
+    row 0 deleted
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 fixed int: [1 (0x1p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+== round 4: doubleton
+   -> findings 0 records 0
+  [state doubleton] offset 3
+    row 0 deleted
+    row 1 deleted
+    col 0 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 implied [-inf, inf]
+    col 1 fixed int: [1 (0x1p+0), 1 (0x1p+0)] cost -1 implied [-inf, inf]
+    col 2 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 4 implied [-inf, inf]
+    col 3 removed cont: [0.6666666666666663 (0x1.5555555555552p-1), 1 (0x1p+0)] cost 0 implied [0.6666666666666663, 1]
+    col 4 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 implied [-inf, inf]
+status reduced_to_empty hash dca58777b5fff685 stack af6d8261c33f0611 rounds 5 fixed_point 1 dual_findings 2 | findings row_rules 1 propagation 5 tightening 2 doubleton 1 dual_fixing 2
+base: outcome 0 objective 3 x 0 1 1 1 0
+reduced: outcome 0 objective 3 x
+postsolved: 0 1 1 1 0 | objective 3 row_violation 0 bound_violation 0
+verdict ok

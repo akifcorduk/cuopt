@@ -1,0 +1,9 @@
+3 3 0
+4 4 3 0 3 1 3 2 1
+4 4 2 0 3 1 3
+11 inf 1 1 -1
+-inf inf 0 0
+-11 -8 0 1
+0 1 0 1
+# row scales: 1,1000003,1
+# 57 runs of the driver; rows 3, columns 3, nonzeros 6

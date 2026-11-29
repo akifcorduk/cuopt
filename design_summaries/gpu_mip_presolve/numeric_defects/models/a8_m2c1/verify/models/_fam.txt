@@ -1,0 +1,11 @@
+nrows 2 ncols 2
+row_start 0 2 4
+col_index 0 1 0 1
+value 66.0 -66.0 -1 60
+row_lower -inf 59
+row_upper 0 59
+col_lower 0 0.9833333333292654
+col_upper 1 1
+cost -1 0
+col_type 1 0
+offset 0

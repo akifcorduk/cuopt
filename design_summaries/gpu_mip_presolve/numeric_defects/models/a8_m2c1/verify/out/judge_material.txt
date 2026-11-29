@@ -1,0 +1,3 @@
+seed 7000272996995: exact optimal 3 | relaxed 3 | tightened 4 | engine point objective 4, row violation 1.11e-16, bound violation 0 | witness reading 4 -> tol
+3-column model: exact optimal -1 | relaxed -1 | tightened 0 | engine point objective 0, row violation 1.11e-16, bound violation 0 | witness reading 0 -> tol
+found by my search: exact optimal -7 | relaxed -28000003/4000000 | tightened -5 | engine point objective -45035996273704961/9007199254740992, row violation 1.11e-16, bound violation 0 | witness reading -45035996273704961/9007199254740992 -> tol

@@ -1,0 +1,25 @@
+== GPRS_LEDGER=0: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 sing
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 sing
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 sing
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0
+== GPRS_LEDGER=1: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 sing
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 sing
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 sing
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0
+== GPRS_LEDGER_WIDEN=1: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 5 x 2 nnz 3
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0
+== GPRS_LEDGER_GATE=0: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 sing
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 sing
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 sing
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0
+== GPRS_LEDGER_CLOSE=1: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 sing
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 sing
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 sing
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0

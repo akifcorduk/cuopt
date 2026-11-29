@@ -1,0 +1,37 @@
+== generator flags: '--probing --columns'
+6 8 0
+-inf 3 3 1 2 2 2 4 2
+4 4 3 0 3 2 3 5 1
+   ...
+# row scales: 262144 1 1000003 3 1 1
+   variant options + draw: status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 p
+   variant options       : status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 p
+== generator flags: '--columns'
+6 8 0
+-inf 3 3 1 2 2 2 4 2
+4 4 3 0 3 2 3 5 1
+   ...
+# row scales: 128 1 256 1 1 1
+   variant options + draw: status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0
+   variant options       : status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0
+== generator flags: '--probing'
+9 4 0
+-1 -1 2 1 2 2 2
+-1 -1 2 0 3 2 3
+   ...
+# row scales: 262144 1 1000003 3 1 1 1 1 1
+   variant options + draw: status infeasible oracle ok | findings row_rules 3 propagation 0 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_col
+   variant options       : status infeasible oracle ok | findings row_rules 3 propagation 0 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_col
+== generator flags: ''
+6 4 0
+-1 -1 2 1 2 2 2
+-1 -1 2 0 3 2 3
+   ...
+# row scales: 1 1 64 1 1 1
+   variant options + draw: status infeasible oracle ok | findings row_rules 3 propagation 0 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_col
+   variant options       : status infeasible oracle ok | findings row_rules 3 propagation 0 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_col
+== model of --columns alone vs --probing --columns
+16c16
+< # row scales: 128 1 256 1 1 1
+---
+> # row scales: 262144 1 1000003 3 1 1

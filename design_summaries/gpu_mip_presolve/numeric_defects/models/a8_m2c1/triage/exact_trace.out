@@ -1,0 +1,80 @@
+MODEL (exact): min 2 x0 - x1 + 4 x2;  row0: 4 x0 + 4 x1 - 4 x3 <= 0;  row1: -x1 - 4 x2 + 3 x3 + 4 x4 = -2;
+  x0, x1, x2, x4 binary; x3 continuous, x3 <= 3e19 (no lower bound)
+
+STEP 1 (round 1, bound propagation, records only): x3 >= 0 from row 0 (min of x0 + x1), x3 <= 1 from row 1
+  exact: row0 gives x3 >= x0 + x1 >= 0; row1 gives 3 x3 = -2 + x1 + 4 x2 - 4 x4 <= 3. Both exact.
+STEP 2 (round 1, dual fixing): x0 = 0 (cost 2 > 0, no row holds it from below). Exact: every optimal point has x0 = 0.
+STEP 3 (make_explicit): x3 in [0, 1] explicit. The maximum activity of row 1 loses the term 3 * 3e19 = 9e19
+  and gets 3 * 1; the stored sum is exact (hi 3, lo 4 = 7), but max_term of that side stays 9e19.
+  9e19 = 3 * 3e19                    9e+19                      0x1.38400eca364a0p+66    exact 90000000000000000000 = 90000000000000000000 | double - exact = 0
+STEP 4 (round 3, bound propagation on row 1): x2 >= (1 - (-2))/... exact: -4 x2 <= -2 - min(-x1 + 3 x3 + 4 x4) = -1,
+  x2 >= 1/4, rounded up: x2 = 1 (exact). Then 4 x4 <= 2 + x1 - 3 x3 <= 3, x4 <= 3/4: x4 = 0 (exact).
+STEP 5 (same call, row 1, lower side -2 with the maximum activity): the lower bound of x3.
+  candidate 2/3                      0.6666666666666666         0x1.5555555555555p-1     exact 2/3 = 0.66666666666666662966 | double - exact = -3.70074e-17
+  error bound of the rest            1.2202692127637526e-11     0x1.ad5814560aa5cp-37     = 11 * 2^-106 * 9e19 (activity_error, max_term 9e19); the true error of the stored sum is 0
+  candidate_slack                    4.067860102019075e-12      0x1.1e400d8eb1c3dp-38     = 4 u |2/3| + error / 3 (implied.hpp:169-181)
+  lower bound of x3 written          0.6666666666625988         0x1.555555554c635p-1     exact 2/3 = 0.66666666666666662966 | double - exact = -4.06789e-12
+  delta = 2/3 - L = 4.067894169660728e-12 (exact rational 109921/27021597764222976)
+  A weaker bound than the row gives: valid for every point of the model. No point is lost here.
+  With the row rules on, row 1 is summed again before this call (rules_rows.cpp:178): the error bound is
+    lower bound at the defaults      0.6666666666666663         0x1.5555555555552p-1     exact 2/3 = 0.66666666666666662966 | double - exact = -3.70074e-16
+
+STEP 6 (round 3, row tightening, coefficient strengthening of row 0: 4 x1 - 4 x3 <= 0 over x3 >= L):
+  max activity M = 4 - 4 L           1.333333333349605          0x1.5555555567396p+0     exact 3002399751616971/2251799813685248 = 1.33333333334960491 | double - exact = 0
+  new coefficient of x1              1.333333333349605          0x1.5555555567396p+0     exact 3002399751616971/2251799813685248 = 1.33333333334960491 | double - exact = 0
+  new upper side                     -2.666666666650395         -0x1.555555554c635p+1    exact -6004799503124021/2251799813685248 = -2.66666666665039509 | double - exact = 0
+  exact for the bound L: (4/3 + 4 delta) x1 - 4 x3 <= -8/3 + 4 delta. At x1 = 1 it says x3 >= 1 (as row 0 did),
+  at x1 = 0 it says x3 >= L. Valid for every point of the model. With the bound 2/3 it would be 4/3 x1 - 4 x3 <= -8/3.
+
+STEP 7 (round 3, doubleton equation row 1: -x1 + 3 x3 = 2): x3 = s x1 + o, substituted into row 0
+  scale s                            0.3333333333333333         0x1.5555555555555p-2     exact 1/3 = 0.33333333333333331483 | double - exact = -1.85037e-17
+  offset o                           0.6666666666666666         0x1.5555555555555p-1     exact 2/3 = 0.66666666666666662966 | double - exact = -3.70074e-17
+  coefficient of x1 left             1.627165069351122e-11      0x1.1e41000000000p-36    exact 109921/6755399441055744 = 1.6271576678642912021e-11 | double - exact = 7.40149e-17  (alias_apply.hpp:158-164)
+  upper side left                    1.6271428648906294e-11     0x1.1e40000000000p-36    exact 109921/6755399441055744 = 1.6271576678642912021e-11 | double - exact = -1.4803e-16  (shift_row_sides)
+  both doubles are the exact results for the ROUNDED map (no rounding in the two operations):
+    c = 4 delta + (4/3) 2^-54  : True
+    t = 4 delta - (4/3) 2^-53  : True
+    c - t = 2^-52              : True (2.22e-16)
+  cancellation test (tol.cancellation 1e-12): |c| = 1.627e-11 against 1e-12 * (|a'| + |4 s|) = 2.667e-12: kept
+  EXACT READING of the model: with the map of the equation, x3 = x1/3 + 2/3, the row is 4 delta x1 <= 4 delta,
+    that is x1 <= 1: nothing is cut. The engine's row is c x1 <= t with c > t: it excludes x1 = 1.
+    In the units of the row x1 = 1 is off by c - t = 2.22e-16 (1e-6 is the tolerance): rounding of the map.
+  FIRST STEP WHOSE RESULT NO EXACT READING GIVES: this row (it is the exact row only for the rounded map,
+    and the rounded map is not the equation: at x1 = 1 it gives x3 = 1 - 2^-54).
+  transfer of the bounds of x3 to x1 (alias_apply.hpp:90-100):
+      lower of x1 from L             -1.220357148667972e-11     -0x1.ad60000000000p-37   exact -109921/9007199254740992 = -1.2203682508982183208e-11 | double - exact = 1.11022e-16  ceil(lo - 1e-6 - ...) = 0: no change
+      upper of x1 from 1             1.0000000000000002         0x1.0000000000001p+0     exact 1 = 1 | double - exact = 2.22045e-16  floor(hi + 1e-6 + ...) = 1: no change
+
+STEP 8 (round 4, bound propagation on row 0: c x1 <= t, x1 integer in [0, 1]):
+  candidate upper bound of x1        0.999986353898009          0x1.fffe361ce05fdp-1     exact 73280/73281 = 0.99998635389800905049 | double - exact = 1.67698e-17
+    exact for the model: 4 delta / (4 delta) = 1
+    round_upper_integer: floor(0.99998635389800905 + 4u|.| + 1e-6) = 0  -> x1 <= 0, x1 fixed at 0 (numerics.hpp:140, rules_bounds.cpp:36-49)
+    1 - candidate = 1.36461e-05 in the units of the column (tolerance there 1e-6); in the units of the row: 2.22e-16
+  THE LOST POINT: x1 = 1 (with x3 = 1, x2 = 1, x0 = x4 = 0, objective 3) is cut by this fixing.
+
+JUDGE (exact.py of the material, rational branch and bound)
+  exact model:          optimal 3 at [0.0, 1.0, 1.0, 1.0, 0.0]
+  relaxed by 1e-6:      optimal 3 at [0.0, 1.0, 1.0, 1.0000003333333334, 0.0]
+  tightened by 1e-6:    optimal 4 at [0.0, 0.0, 1.0, 0.6666666666666666, 0.0]
+  engine's point (0, 0, 1, fl(2/3), 0): objective 4, row violation 1.11e-16 (row 1), bound violation 0
+  witness reading of the engine's point (sides moved to its activities by at most 1e-6): optimal 4 at [0.0, 0.0, 1.0, 0.6666666666666666, 0.0]
+    its rows: row0 upper -9.9999999999999995e-07, row1 [-2, -2]; x3 upper 3e+19
+  base optimum (0, 1, 1, 1, 0): objective 3, row violation 0, bound violation 0; slack of row 0: 0, row 1 is an equation
+  a reading that loses it must move a side inward: row 0 '<= 0' read as '<= -e' with e > 0 gives (8/3)(x1 - 1) <= -e.
+    row 0 upper side -1e-06: optimal 4 at [0.0, 0.0, 1.0, 0.6666666666666666, 0.0]
+    row 0 upper side -2.22e-16: optimal 4 at [0.0, 0.0, 1.0, 0.6666666666666666, 0.0]
+    row 0 upper side -1e-30: optimal 4 at [0.0, 0.0, 1.0, 0.6666666666666666, 0.0]
+  the engine's model before step 8 (c x1 <= t, x1 binary, cost -1, offset 4):
+    exact: optimal 4 at [0.0] | relaxed by 1e-6: optimal 3 at [1.0]
+    x1 = 1 violates its row by 2.22e-16 (within 1e-6 in the units of the row by a factor of 4.5e+09)
+
+STORED MODEL AFTER EACH STEP (columns x0..x4 of the model; exact | relaxed by 1e-6)
+  after step 3 (x0 = 0, x3 in [0, 1])                        optimal 3 at [0.0, 1.0, 1.0, 1.0, 0.0] | optimal 3 at [0.0, 1.0, 1.0, 0.99999975, 0.0]
+  after step 5 (x2 = 1, x4 = 0, x3 >= L)                     optimal 3 at [0.0, 1.0, 1.0, 1.0, 0.0] | optimal 3 at [0.0, 1.0, 1.0, 0.99999975, 0.0]
+  after step 6 (row 0 strengthened)                          optimal 3 at [0.0, 1.0, 1.0, 1.0, 0.0] | optimal 3 at [0.0, 1.0, 1.0, 0.99999975, 0.0]
+  after step 7 (x3 substituted; only x1 left)                optimal 4 at [0.0] | optimal 3 at [1.0]
+    the same with the map of the equation (exact)            optimal 3 at [1.0] | optimal 3 at [1.0]
+    the same with both numbers rounded once (1.6271576678642912e-11) optimal 3 at [1.0] | optimal 3 at [1.0]
+  after step 8 (x1 = 0)                                      optimal 4 at [0.0] | optimal 4 at [0.0]
+  the engine's row after step 7 is the exact row of the model whose row 1 reads -x1 - 4 x2 + 3 x3 + 4 x4 = -2 with
+  the map x3 = s x1 + o: at x1 = 1 that equation is off by 3 (s + o) - 3 = -1.67e-16 in the units of row 1.

@@ -1,0 +1,50 @@
+## release --switches
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 single
+exit 
+## release without --switches
+FAIL profile parallel_scale seed 7000268437029 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 single
+## assert --switches
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 single
+exit 
+## assert without --switches
+FAIL profile parallel_scale seed 7000268437029 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 single
+## release GPRS_FUZZ_OFF=row_rules
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 0 propagation 2 tightening 4 doubleton 1 parallel_rows
+## release GPRS_FUZZ_OFF=propagation
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows
+## release GPRS_FUZZ_OFF=tightening
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows
+## release GPRS_FUZZ_OFF=doubleton
+models 1 mutated 0 reduced 1 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 2 tightening 0 doubleton 0 parallel_rows
+## release GPRS_FUZZ_OFF=parallel_rows
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows
+## release GPRS_FUZZ_OFF=dual_fixing
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows
+## release GPRS_FUZZ_OFF=simple_probing
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows
+## release GPRS_FUZZ_OFF=singleton_cols
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows
+## release GPRS_FUZZ_OFF=dual_cols
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows
+## release GPRS_FUZZ_OFF=parallel_cols
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows
+## release without --probing
+models 1 mutated 0 reduced 1 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 single
+## release without --columns
+models 1 mutated 0 reduced 0 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 3 propagation 0 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 0 simple_probing 0 single
+## release, all 15 profiles, this seed
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+models 15 mutated 0 reduced 5 failures 1 reduced-outside-class 0 base-outside-class 2 | findings row_rules 22 propagation 20 tightening 7 doubleton 1 parallel_rows 1 dual_fixing 5 simple_probing 0 sin

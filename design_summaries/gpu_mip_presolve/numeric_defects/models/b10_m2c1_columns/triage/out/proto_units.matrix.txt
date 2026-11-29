@@ -1,0 +1,26 @@
+== GPRS_NUM=0: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+== GPRS_NUM=517: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+== GPRS_NUM=16: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+== GPRS_NUM=2047: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+== GPRS_NUM=2047, failing options: reduced model
+REDUCED MODEL: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0 (model row 2): -1.7763621684707687e-09 (-0x1.e8486p-30) <= -1000003 (-0x1.e8486p+19) y0 -3000009 (-0x1.6e3648p+21) y1 <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  col 0 (model x5) int: [0 (0x0p+0), 1 (0x1p+0)] cost -1.3333333333333335 (-0x1.5555555555556p+0)
+  col 1 (model x6) int: [0 (0x0p+0), 1 (0x1p+0)] cost -3 (-0x1.8p+1)
+RECORDS in order (6)

@@ -1,0 +1,128 @@
+## ledger [] --variant 7000268437029 --draw 7000268437029
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## ledger [] --set max_rounds=1
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## ledger [] --off row_rules
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  row 2: -3.0000000000000053 (-0x1.800000000000cp+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## ledger [GPRS_LEDGER=0] --variant 7000268437029 --draw 7000268437029
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## ledger [GPRS_LEDGER=0] --set max_rounds=1
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## ledger [GPRS_LEDGER=0] --off row_rules
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  row 2: -3.0000000000000053 (-0x1.800000000000cp+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## ledger [GPRS_LEDGER_WIDEN=1] --variant 7000268437029 --draw 7000268437029
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.8207712226825379e-08 (-0x1.38ce5d8p-26) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= 1.4654987889883841e-08 (0x1.f78aa3p-27)
+ORACLE ok
+## ledger [GPRS_LEDGER_WIDEN=1] --set max_rounds=1
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.8207712226825379e-08 (-0x1.38ce5d8p-26) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= 1.4654987889883841e-08 (0x1.f78aa3p-27)
+ORACLE ok
+## ledger [GPRS_LEDGER_WIDEN=1] --off row_rules
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: -1.8207712226825379e-08 (-0x1.38ce5d8p-26) <= <= 1.4654987889883841e-08 (0x1.f78aa3p-27)
+  row 2: -3.0000000000000546 (-0x1.800000000007bp+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE ok
+## ledger [GPRS_LEDGER_STATS=1] --variant 7000268437029 --draw 7000268437029
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## ledger [GPRS_LEDGER_STATS=1] --set max_rounds=1
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## ledger [GPRS_LEDGER_STATS=1] --off row_rules
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  row 2: -3.0000000000000053 (-0x1.800000000000cp+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=0] --variant 7000268437029 --draw 7000268437029
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=0] --set max_rounds=1
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=0] --off row_rules
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  row 2: -3.0000000000000053 (-0x1.800000000000cp+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=517] --variant 7000268437029 --draw 7000268437029
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=517] --set max_rounds=1
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=517] --off row_rules
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  row 2: -3.0000000000000053 (-0x1.800000000000cp+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=16] --variant 7000268437029 --draw 7000268437029
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=16] --set max_rounds=1
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=16] --off row_rules
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  row 2: -3.0000000000000053 (-0x1.800000000000cp+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=2047] --variant 7000268437029 --draw 7000268437029
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=2047] --set max_rounds=1
+REDUCED: 1 rows, 2 columns, 2 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+  row 0: -1.7763621684707687e-09 (-0x1.e8486p-30) <= [x0 * -1000003 (-0x1.e8486p+19)] [x1 * -3000009 (-0x1.6e3648p+21)] <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## units [GPRS_NUM=2047] --off row_rules
+REDUCED: 5 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0: -inf (-inf) <= [x0 * 1 (0x1p+0)] [x1 * 1 (0x1p+0)] <= 12 (0x1.8p+3)
+  row 1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  row 2: -3.0000000000000053 (-0x1.800000000000cp+1) <= <= inf (inf)
+  row 3: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 4: -12 (-0x1.8p+3) <= [x0 * -1 (-0x1p+0)] <= inf (inf)
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal

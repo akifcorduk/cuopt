@@ -1,0 +1,5 @@
+  the prototype's form: side after the shift minus fl(a * offset_low) = 0  (a * offset_low = -1.7763621684707687e-09 )
+== 11. the reading of the model within the tolerance that has the postsolved point (sides of rows 1, 2 moved to its activity)
+  sides moved by [(1, 1.7763568394002505e-15), (2, 1.7763621684707687e-09)] (row units)
+  optimum of that reading: -56.66666666666667 at x0 = 12.333333333333334 x5, x6 = 0 0 ; equals the postsolved point: True
+  its objective minus the engine's reduced offset -56.666666666666671 (as a double): 3.552713678800501e-15

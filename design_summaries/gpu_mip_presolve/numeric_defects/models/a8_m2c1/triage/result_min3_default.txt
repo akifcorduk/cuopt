@@ -1,0 +1,39 @@
+model (2 rows, 3 columns, 5 nonzeros):
+    row 0: -inf <= +4 x0 -4 x2 <= 0
+    row 1: -2 <= -1 x0 -4 x1 +3 x2 <= -2
+    x0 in [0, 1] int cost -1
+    x1 in [0, 1] int cost 0
+    x2 in [-inf, 3e+19] cont cost 0
+    objective_offset 0
+options: enabled row_rules=1 propagation=1 tightening=1 doubleton=1 parallel_rows=1 dual_fixing=1 simple_probing=1 singleton_cols=1 dual_cols=1 parallel_cols=1
+         sub_enabled free_singleton=1 zero_cost_singleton=1 forcing_column=1 free_singleton_dual=1 parallel_dominance=1 dual_bound=1 lock_alias=1 parallel_merge=1
+         primal_only=0 merge_integers=1 max_rounds=20 max_cascade_passes=100 rebuild_dead=0.25 rebuild_fixed=0.25 parallel_bucket_limit=4
+         alias_scale_limit=1e+06 probing_balance=1 probing_slack=1 pivot_growth_limit=1000 saved_row_factor=4 side_guard_scale=1 growth_ratio=0 singleton_order=0 interval_start=0 interval_order=0 forcing_rounding_units=8 singleton_cols_early=0 dual_integer_pivots=1 primal_projections=0 zero_cost_one_sided=0 zero_cost_whole_row=0
+         parallel: skew_units=64 drift_share=0.1 tolerance_share=0.9 side_share=0.1
+         budgets: row_rules{16,2,100000} propagation{16,2,100000} tightening{16,2,100000} doubleton{16,4,100000} parallel_rows{8,8,100000} dual_fixing{4,2,100000} simple_probing{4,2,100000} singleton_cols{8,4,100000} dual_cols{8,4,100000} parallel_cols{8,8,100000}
+status reduced_to_empty rounds 4 explicit_rounds 3 fixed_point 1 dual_findings 1 hash a66645755871e592 stack_hash 81c7e4dc1932811d
+findings: start 0 row_rules 1 propagation 4 tightening 2 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+calls: row_rules 4 propagation 4 tightening 3 doubleton 3 parallel_rows 3 dual_fixing 3 simple_probing 2 singleton_cols 2 dual_cols 2 parallel_cols 2
+reduced model (0 rows, 0 columns), indices of the input model:
+    objective_offset -1
+nrows 0
+ncols 0
+row_start 0
+col_index
+value
+row_lower
+row_upper
+col_lower
+col_upper
+cost
+col_type
+objective_offset -1
+postsolve records (3):
+    fixed_col x1 = 1 (0x1p+0)
+    alias x2 = 0.33333333333333331 (0x1.5555555555555p-2) * x0 + 0.66666666666666663 (0x1.5555555555555p-1), row 1, origin 0
+    fixed_col x0 = 1 (0x1p+0)
+base: outcome 0 objective -1 x 1 1 1
+base optimum crushed: row violation 0 bound violation 0 integrality 0 objective -1
+reduced: outcome 0 objective -1 x
+reduced optimum postsolved: x 1 1 1 | row violation 0 bound violation 0 objective -1
+oracle: ok

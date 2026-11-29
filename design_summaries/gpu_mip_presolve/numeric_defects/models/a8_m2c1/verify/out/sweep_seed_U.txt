@@ -1,0 +1,16 @@
+seed model, U = 1e15, options of the seed: verdict ok
+seed model, U = 3e18, options of the seed: verdict ok
+seed model, U = 4e18, options of the seed: verdict ok
+seed model, U = 4.5e18, options of the seed: verdict ok
+seed model, U = 4.8e18, options of the seed: verdict ok
+seed model, U = 5e18, options of the seed: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+seed model, U = 5.2e18, options of the seed: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+seed model, U = 5.5e18, options of the seed: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+seed model, U = 6e18, options of the seed: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+seed model, U = 8e18, options of the seed: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+seed model, U = 1e19, options of the seed: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+seed model, U = 3e19, options of the seed: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+seed model, U = 3.33e19, options of the seed: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+seed model, U = 3.34e19, options of the seed: verdict ok
+seed model, U = 4e19, options of the seed: verdict ok
+seed model, U = 1e20, options of the seed: verdict ok

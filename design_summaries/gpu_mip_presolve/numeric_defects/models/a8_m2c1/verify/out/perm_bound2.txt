@@ -1,0 +1,5 @@
+options (default) : 4 orders
+      4 x reduced_to_empty | verdict ok
+options --off row_rules : 4 orders
+      4 x reduced | verdict FAIL: the reduced optimum is 0., the base optimum -1
+   failing: rows [(0, 1), (1, 0)] ; column orders 2

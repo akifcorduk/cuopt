@@ -1,0 +1,55 @@
+## seed 171201584049 --columns, variant options (no draw)
+OPTIONS max_rounds 1 max_cascade_passes 1 parallel_bucket_limit 1 pivot_growth_limit 1 saved_row_factor 0 early 0 primal_only 0 alias_scale_limit 1e+06 probing_balance 1 probing_slack 1 merge_integers 1 rebuild 0.25 0.25 feas 1e-06 zero 1e-09 canc 1e-12 | enabled row_rules=1 propagation=1 tightening=1 doubleton=1 parallel_rows=1 dual_fixing=1 simple_probing=1 singleton_cols=1 dual_cols=1 parallel_cols=1 | sub 1 1 1 1 1 1 1 1 | drawn
+  row 0: 12 (0x1.8p+3) <= [x0 * -3 (-0x1.8p+1)] [x2 * 1 (0x1p+0)] [x4 * -1 (-0x1p+0)] [x6 * -1 (-0x1p+0)] <= inf (inf)
+STATUS reduced rounds 1 fixed_point 0 dual_findings 1 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+REDUCED: 1 rows, 2 columns, 1 nonzeros, offset 9.9999999999999982 (0x1.3ffffffffffffp+3)
+  row 0: 1.7763550630434111e-09 (0x1.e847ep-30) <= [x1 * -999999 (-0x1.e847ep+19)] <= inf (inf)
+  col 0: int [0 (0x0p+0), 1 (0x1p+0)] cost 6 (0x1.8p+2)
+  col 1: int [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+RECORD alias x2 = -2 (-0x1p+1) * x3 + 2 (0x1p+1) row 3 origin 0
+RECORD alias x0 = -0.66666666666666663 (-0x1.5555555555555p-1) * x3 + -5.6666666666666661 (-0x1.6aaaaaaaaaaaap+2) row 2 origin 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+BACK (-5.6666666666666661, 1, 2, 0, 7, 0, 0, -2) in model: row 1.7763550630434111e-09 bound 0 int 0 obj 9.9999999999999982
+[alias] edge row 2: 3 x0 + -1 x2 = -19 (-0x1.3p+4)
+[alias] edge row 3: 1 x2 + 2 x3 = 2 (0x1p+1)
+[alias] map x2 = -2 (-0x1p+1) * x3 + 2 (0x1p+1), row 3
+[alias] map x0 = -0.66666666666666663 (-0x1.5555555555555p-1) * x3 + -5.6666666666666661 (-0x1.6aaaaaaaaaaaap+2), row 2
+[alias] transfer to root x3: -0 (-0x0p+0) .. 1 (0x1p+0); root has 0 .. 1
+[shift] row 0: sides 18999981 (0x1.21eaadp+24) inf (inf) minus 999999 (0x1.e847ep+19) * 2 (0x1p+1)
+[shift] row 0: new sides 16999983 (0x1.03662fp+24) inf (inf)
+[alias] substitute x2 in row 0: a 999999 (0x1.e847ep+19), a * scale -1999998 (-0x1.e847ep+20)
+[shift] row 1: sides 155648 (0x1.3p+17) inf (inf) minus 8192 (0x1p+13) * 2 (0x1p+1)
+[shift] row 1: new sides 139264 (0x1.1p+17) inf (inf)
+[alias] substitute x2 in row 1: a 8192 (0x1p+13), a * scale -16384 (-0x1p+14)
+[alias] cost of root x3: 0 + -2 * scale = 4 (0x1p+2)
+[alias] transfer to root x3: -inf (-inf) .. 3 (0x1.8p+1); root has 0 .. 1
+[shift] row 0: sides 16999983 (0x1.03662fp+24) inf (inf) minus -2999997 (-0x1.6e35e8p+21) * -5.6666666666666661 (-0x1.6aaaaaaaaaaaap+2)
+[shift] row 0: new sides 1.7763550630434111e-09 (0x1.e847ep-30) inf (inf)
+[alias] substitute x0 in row 0: a -2999997 (-0x1.6e35e8p+21), a * scale 1999998 (0x1.e847ep+20)
+[shift] row 1: sides 139264 (0x1.1p+17) inf (inf) minus -24576 (-0x1.8p+14) * -5.6666666666666661 (-0x1.6aaaaaaaaaaaap+2)
+[shift] row 1: new sides 1.4551915228366852e-11 (0x1p-36) inf (inf)
+[alias] substitute x0 in row 1: a -24576 (-0x1.8p+14), a * scale 16384 (0x1p+14)
+[alias] cost of root x3: 4 + -3 * scale = 6 (0x1.8p+2)
+[rounds] ended after round 1 (max_rounds 1), settled 0
+## seed 171201584049 defaults 
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 2 | findings row_rules 4 propagation 2 tightening 0 doublet
+ORACLE ok
+## seed 171201584049 defaults --set max_rounds=1
+STATUS reduced rounds 1 fixed_point 0 dual_findings 1 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 para
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## seed 171201584049 defaults --off row_rules
+STATUS reduced rounds 3 fixed_point 1 dual_findings 2 | findings row_rules 0 propagation 3 tightening 0 doubleton 2 para
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## seed 171201584049 variant, off row_rules: ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## seed 171201584049 variant, off propagation: ORACLE ok
+## seed 171201584049 variant, off tightening: ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## seed 171201584049 variant, off doubleton: ORACLE ok
+## seed 171201584049 variant, off parallel_rows: ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## seed 171201584049 variant, off dual_fixing: ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## own F9 sketch on seed 171201584049
+VF9=0: ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+VF9=1: ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+VF9=2: ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## exact prototype on seed 171201584049
+GPRS_EXACT=0: ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+GPRS_EXACT=128: ORACLE ok

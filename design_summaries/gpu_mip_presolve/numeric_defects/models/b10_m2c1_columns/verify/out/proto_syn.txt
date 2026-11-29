@@ -1,0 +1,6 @@
+synthesis F6 GPRS_SYN=0 [--variant 7000268437029 --draw 7000268437029]: RESULT reduced FAIL
+synthesis F6 GPRS_SYN=0 [--set max_rounds=1]: RESULT reduced FAIL
+synthesis F6 GPRS_SYN=0 [--off row_rules]: RESULT reduced FAIL
+synthesis F6 GPRS_SYN=3 [--variant 7000268437029 --draw 7000268437029]: RESULT reduced FAIL
+synthesis F6 GPRS_SYN=3 [--set max_rounds=1]: RESULT reduced FAIL
+synthesis F6 GPRS_SYN=3 [--off row_rules]: RESULT reduced FAIL

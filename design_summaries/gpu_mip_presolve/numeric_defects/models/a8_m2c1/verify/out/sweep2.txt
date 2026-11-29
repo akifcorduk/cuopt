@@ -1,0 +1,50 @@
+B'. factor f1 on the equation with U = 3e19 / f1, so that the term stays 9e19 (row rules off | default)
+   f1 = 1         U = 3e+19     FAIL | ok
+   f1 = 2         U = 1.5e+19   ok | ok
+   f1 = 3         U = 1e+19     ok | ok
+   f1 = 4         U = 7.5e+18   ok | ok
+   f1 = 5         U = 6e+18     ok | ok
+   f1 = 7         U = 4.29e+18  ok | ok
+   f1 = 8         U = 3.75e+18  ok | ok
+   f1 = 10        U = 3e+18     ok | ok
+   f1 = 100       U = 3e+17     ok | ok
+   f1 = 1000      U = 3e+16     ok | ok
+   f1 = 12345     U = 2.43e+15  ok | ok
+   f1 = 65537     U = 4.58e+14  ok | ok
+   f1 = 1e+06     U = 3e+13     ok | ok
+   f1 = 1.04858e+06 U = 2.86e+13  ok | ok
+   f1 = 0.5       U = 6e+19     FAIL | ok
+   f1 = 0.25      U = 1.2e+20   FAIL | ok
+   f1 = 0.000976562 U = 3.07e+22  ok | ok
+C'. factor f0 < 1 on the inequality, with the parallel rows off as well (row rules off, parallel rows off | row rules off)
+   f0 = 0.5       FAIL | ok
+   f0 = 0.25      FAIL | ok
+   f0 = 0.000976562 FAIL | ok
+   f0 = 0.75      FAIL | FAIL
+   f0 = 0.9       FAIL | FAIL
+E. mirrored column (y = -x2 with lower bound -3e19): 4 x0 + 4 y <= 0; -x0 - 4 x1 - 3 y = -2 (row rules off | default)
+   FAIL | ok
+F. the 2 by 2 form with the bound given: 4 x0 - 4 x1 <= 0; -x0 + m x1 = m - 1; x1 in [(m-1)/m - delta, 1]; delta = 4.0679e-12 (row rules off | default)
+   m in 2..40: fail with the row rules off: [3] ; fail at the defaults: []
+G. the 2 by 2 form, m = 3, delta swept (row rules off | default)
+   delta = 0         ok | ok
+   delta = 1e-16     ok | ok
+   delta = 3.7e-16   ok | ok
+   delta = 1e-15     ok | ok
+   delta = 1e-14     ok | ok
+   delta = 1e-13     ok | ok
+   delta = 5e-13     ok | ok
+   delta = 6e-13     ok | ok
+   delta = 7e-13     FAIL | ok
+   delta = 1e-12     FAIL | ok
+   delta = 4.0679e-12 FAIL | ok
+   delta = 1e-11     FAIL | ok
+   delta = 3e-11     FAIL | ok
+   delta = 5e-11     FAIL | ok
+   delta = 5.5e-11   FAIL | ok
+   delta = 6e-11     ok | ok
+   delta = 1e-10     ok | ok
+   delta = 1e-09     ok | ok
+   delta = 1e-07     ok | ok
+   delta = 1e-06     ok | ok
+   delta = 0.001     ok | ok

@@ -1,0 +1,15 @@
+== min_3col (row scales 1, 1000003)
+--defaults --max-rounds 1        | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 
+--variant 7000268437029 --draw 7000268437029 | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 
+--defaults --off row_rules       | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 
+--defaults                       | status reduced_to_empty oracle ok | findings row_rules 3 propagation 0 tightening 0 doubleton 1 parallel_rows 
+== minimal (row scales 1, 1000003)
+--defaults --max-rounds 1        | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 
+--variant 7000268437029 --draw 7000268437029 | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 
+--defaults --off row_rules       | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 
+--defaults                       | status reduced_to_empty oracle ok | findings row_rules 2 propagation 0 tightening 0 doubleton 1 parallel_rows 
+== min_3nnz (row scales 1, 1000003)
+--defaults --max-rounds 1        | status reduced_to_empty oracle ok | findings row_rules 5 propagation 0 tightening 0 doubleton 0 parallel_rows 
+--variant 7000268437029 --draw 7000268437029 | status reduced_to_empty oracle ok | findings row_rules 5 propagation 0 tightening 0 doubleton 0 parallel_rows 
+--defaults --off row_rules       | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 
+--defaults                       | status reduced_to_empty oracle ok | findings row_rules 5 propagation 0 tightening 0 doubleton 0 parallel_rows 

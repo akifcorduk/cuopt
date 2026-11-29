@@ -1,0 +1,15 @@
+# smallest form found: 2 rows, 3 columns, 5 nonzeros
+# row0: 4 x0 - 4 x2 <= 0 ; row1: -x0 - 4 x1 + 3 x2 = -2 ; x0, x1 binary, x2 continuous <= 3e19
+# (x0 is x1 of the seed model, x1 is its x2, x2 is its x3)
+nrows 2
+ncols 3
+row_start 0 2 5
+col_index 0 2 0 1 2
+value 4 -4 -1 -4 3
+row_lower -inf -2
+row_upper 0 -2
+col_lower 0 0 -inf
+col_upper 1 1 3e+19
+cost -1 0 0
+col_type 1 1 0
+objective_offset 0

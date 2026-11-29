@@ -1,0 +1,46 @@
+OPTIONS (differences from options_t() are marked *)
+  enabled: row_rules=1 propagation=1 tightening=1 doubleton=1 parallel_rows=1 dual_fixing=1 simple_probing=1 singleton_cols=1 dual_cols=1 parallel_cols=1
+  sub_enabled: free_singleton=1 zero_cost_singleton=1 forcing_column=1 free_singleton_dual=1 parallel_dominance=1 dual_bound=1 lock_alias=1 parallel_merge=1
+  primal_only=0 merge_integers=1 dual_integer_pivots=1 primal_projections=1*
+  alias_scale_limit=1e+06 probing_balance=1 probing_slack=0 max_rounds=1 max_cascade_passes=1 parallel_bucket_limit=1
+  rebuild_dead_fraction=0.25 rebuild_fixed_fraction=0.25 pivot_growth_limit=1 saved_row_factor=0 growth_ratio=2 singleton_order=0 interval_start=0 interval_order=0 forcing_rounding_units=8 side_guard_scale=1 singleton_cols_early=0 zero_cost_one_sided=0 zero_cost_whole_row=1
+  tol: feasibility=1e-06 zero=1e-09 cancellation=1e-12 side_error=1e-14 integrality=1e-05
+  budgets: row_rules={16,2,100000} propagation={16,2,100000} tightening={16,2,100000} doubleton={16,4,100000} parallel_rows={8,8,100000} dual_fixing={4,2,100000} simple_probing={4,2,100000} singleton_cols={8,4,100000} dual_cols={8,4,100000} parallel_cols={8,8,100000}
+  drawn switches: primal_projections growth_ratio_continuous growth_ratio_integer_exempt zero_cost_whole_row probing_slack_0 parallel_tolerance_share_0.5
+MODEL (what presolve() gets): 5 rows, 8 columns, 18 nonzeros, offset -1 (-0x1p+0)
+  row 0: 11999988 (0x1.6e35e8p+23) <= -2999997 (-0x1.6e35e8p+21) y0 +999999 (0x1.e847ep+19) y2 -999999 (-0x1.e847ep+19) y4 -999999 (-0x1.e847ep+19) y6 <= inf (inf)
+  row 1: 98304 (0x1.8p+16) <= -24576 (-0x1.8p+14) y0 +8192 (0x1p+13) y2 -8192 (-0x1p+13) y4 <= inf (inf)
+  row 2: -12 (-0x1.8p+3) <= +3 (0x1.8p+1) y0 -1 (-0x1p+0) y2 +1 (0x1p+0) y4 <= -12 (-0x1.8p+3)
+  row 3: -1 (-0x1p+0) <= -3 (-0x1.8p+1) y1 +1 (0x1p+0) y2 +2 (0x1p+1) y3 +3 (0x1.8p+1) y5 <= -1 (-0x1p+0)
+  row 4: -inf (-inf) <= -24576 (-0x1.8p+14) y0 +8192 (0x1p+13) y2 -8192 (-0x1p+13) y4 -16384 (-0x1p+14) y7 <= inf (inf)
+  col 0 cont: [-8 (-0x1p+3), inf (inf)] cost -3 (-0x1.8p+1)
+  col 1 int: [1 (0x1p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+  col 2 int: [-0.5 (-0x1p-1), 2 (0x1p+1)] cost -2 (-0x1p+1)
+  col 3 int: [0 (0x0p+0), 2 (0x1p+1)] cost 0 (0x0p+0)
+  col 4 int: [7 (0x1.cp+2), 7 (0x1.cp+2)] cost 0 (0x0p+0)
+  col 5 int: [0 (0x0p+0), 1 (0x1p+0)] cost -1 (-0x1p+0)
+  col 6 int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+  col 7 int: [-2 (-0x1p+1), -1 (-0x1p+0)] cost 0 (0x0p+0)
+  row scales: 999999 8192 1 1 8192
+RESULT: status reduced, rounds 1, explicit rounds 0, rebuilds 3, fixed_point 0, dual_findings 1, start findings 3
+  findings (calls): row_rules 2 (1) propagation 2 (1) tightening 0 (1) doubleton 2 (1) parallel_rows 0 (1) dual_fixing 1 (1) simple_probing 0 (1) singleton_cols 0 (1) dual_cols 0 (1) parallel_cols 0 (1)
+REDUCED MODEL: 1 rows, 2 columns, 1 nonzeros, offset 9.9999999999999982 (0x1.3ffffffffffffp+3)
+  row 0 (model row 0): 1.7763550630434111e-09 (0x1.e847ep-30) <= -999999 (-0x1.e847ep+19) y1 <= inf (inf)
+  col 0 (model x3) int: [0 (0x0p+0), 1 (0x1p+0)] cost 6 (0x1.8p+2)
+  col 1 (model x6) int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+RECORDS in order (6)
+  [0] fixed x1 = 1 (0x1p+0)
+  [1] fixed x4 = 7 (0x1.cp+2)
+  [2] fixed x5 = 0 (0x0p+0)
+  [3] fixed x7 = -2 (-0x1p+1)
+  [4] alias x2 = -2 (-0x1p+1) * x3 + 2 (0x1p+1), row 3, origin doubleton
+  [5] alias x0 = -0.66666666666666663 (-0x1.5555555555555p-1) * x3 + -5.6666666666666661 (-0x1.6aaaaaaaaaaaap+2), row 2, origin doubleton
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal
+  base model: optimal, objective 10
+  base optimal point (base columns): -5.666666666666667 1 2 0 7 0 0 -2
+  in the model: row violation 8.8817841970012523e-16, bound violation 0, objective 10
+  crushed (reduced columns): 0 0
+  in the reduced model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective 9.9999999999999982
+  postsolved again (model columns): -5.6666666666666661 1 2 0 7 0 0 -2
+  postsolved point in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective 9.9999999999999982
+  reduced model (oracle, solve_tolerance 1e-09): infeasible

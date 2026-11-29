@@ -1,0 +1,25 @@
+## GPRS_EXACT=128 
+status reduced hash 3f9287c1090625ae stack 8578da9f00154474 rounds 4 fixed_point 1 dual_findings 1 | findings propagation 5 tightening 2 doubleton 1 dual_fixing 1
+  row 0: -inf <= +1.6271576678642912e-11 (0x1.1e40aaaaaaaabp-36) x0 <= 1.6271576678642912e-11 (0x1.1e40aaaaaaaabp-36)
+reduced: outcome 0 objective 3 x 1
+verdict ok
+## GPRS_EXACT=128 VX_NO_COEF_LOW=1
+status reduced hash 0af3025a83dcf936 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+  row 0: -inf <= <= 1.6271576678642912e-11 (0x1.1e40aaaaaaaabp-36)
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## GPRS_EXACT=128 VX_NO_SIDE_LOW=1
+status reduced hash 6981d6558a5ddb86 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+  row 0: -inf <= <= 1.6271428648906294e-11 (0x1.1e4p-36)
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## GPRS_EXACT=128 VX_NO_COEF_LOW=1 VX_NO_SIDE_LOW=1
+status reduced hash 6981d6558a5ddb86 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+  row 0: -inf <= <= 1.6271428648906294e-11 (0x1.1e4p-36)
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## GPRS_EXACT=128 VX_NO_ZERO=1
+status reduced hash 3f9287c1090625ae stack 8578da9f00154474 rounds 4 fixed_point 1 dual_findings 1 | findings propagation 5 tightening 2 doubleton 1 dual_fixing 1
+  row 0: -inf <= +1.6271576678642912e-11 (0x1.1e40aaaaaaaabp-36) x0 <= 1.6271576678642912e-11 (0x1.1e40aaaaaaaabp-36)
+reduced: outcome 0 objective 3 x 1
+verdict ok

@@ -1,0 +1,16 @@
+upper 1        row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 1.3322676295501878e-15
+upper 1e6      row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 1.3322676295501878e-15
+upper 1e15     row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 1.7763568394002505e-15
+upper 1e17     row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 4.0412118096355698e-14
+upper 1e18     row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 3.9568348597640579e-13
+upper 2e18     row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 7.9003470432326139e-13
+upper 3e18     row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 1.184385922670117e-12
+upper 5e18     row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 1.9735324485736783e-12
+upper 8e18     row_rules off: oracle: FAIL: the reduced optimum is 0., the base optimum -1.  | defaults: oracle: ok |     row 0: -inf <= <= 3.1565861036142451e-12
+upper 1e19     row_rules off: oracle: FAIL: the reduced optimum is 0., the base optimum -1.  | defaults: oracle: ok |     row 0: -inf <= <= 3.9452885403079563e-12
+upper 2e19     row_rules off: oracle: FAIL: the reduced optimum is 0., the base optimum -1.  | defaults: oracle: ok |     row 0: -inf <= <= 7.8896889021962124e-12
+upper 3e19     row_rules off: oracle: FAIL: the reduced optimum is 0., the base optimum -1.  | defaults: oracle: ok |     row 0: -inf <= <= 1.1834089264084469e-11
+upper 3.3e19   row_rules off: oracle: FAIL: the reduced optimum is 0., the base optimum -1.  | defaults: oracle: ok |     row 0: -inf <= <= 1.3017587008334885e-11
+upper 3.4e19   row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 1.3322676295501878e-15
+upper 1e20     row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 1.3322676295501878e-15
+upper inf      row_rules off: oracle: ok                                                     | defaults: oracle: ok |     row 0: -inf <= <= 1.3322676295501878e-15

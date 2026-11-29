@@ -1,0 +1,16 @@
+## [] --variant 7000268437029 --draw 7000268437029: RESULT reduced FAIL
+## [VM6=1] --variant 7000268437029 --draw 7000268437029: RESULT reduced FAIL
+## [VF9=1] --variant 7000268437029 --draw 7000268437029: RESULT reduced ok
+## [VF9=1 VM6=1] --variant 7000268437029 --draw 7000268437029: RESULT reduced ok
+## [] --set max_rounds=1: RESULT reduced FAIL
+## [VM6=1] --set max_rounds=1: RESULT reduced FAIL
+## [VF9=1] --set max_rounds=1: RESULT reduced ok
+## [VF9=1 VM6=1] --set max_rounds=1: RESULT reduced ok
+## [] --off row_rules: RESULT reduced FAIL
+## [VM6=1] --off row_rules: RESULT reduced ok
+## [VF9=1] --off row_rules: RESULT reduced ok
+## [VF9=1 VM6=1] --off row_rules: RESULT reduced ok
+[] RESULT reduced FAIL
+[VM6=1] RESULT reduced_to_empty ok
+[] RESULT reduced FAIL
+[VM6=1] RESULT reduced FAIL

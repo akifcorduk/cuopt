@@ -1,0 +1,9 @@
+lower bound of x1 0.66666666666259877  defaults: oracle: ok                                                   findings: start 0 row_rules 1 propagation 0 tightening 2 doubleton 1 parallel_rows 0 dual_fixing 1
+lower bound of x1 0.66666666666370811  defaults: oracle: ok                                                   findings: start 0 row_rules 1 propagation 0 tightening 2 doubleton 1 parallel_rows 0 dual_fixing 1
+lower bound of x1 0.6666666666         defaults: oracle: ok                                                   findings: start 0 row_rules 1 propagation 0 tightening 2 doubleton 1 parallel_rows 0 dual_fixing 1
+lower bound of x1 0.666666666          defaults: oracle: ok                                                   findings: start 0 row_rules 1 propagation 0 tightening 2 doubleton 1 parallel_rows 0 dual_fixing 1
+lower bound of x1 0.66666666           defaults: oracle: ok                                                   findings: start 0 row_rules 1 propagation 0 tightening 2 doubleton 1 parallel_rows 0 dual_fixing 1
+lower bound of x1 0.6666666666666      defaults: oracle: ok                                                   findings: start 0 row_rules 1 propagation 0 tightening 2 doubleton 1 parallel_rows 0 dual_fixing 1
+lower bound of x1 0.66666666666666     defaults: oracle: ok                                                   findings: start 0 row_rules 1 propagation 0 tightening 2 doubleton 1 parallel_rows 0 dual_fixing 1
+lower bound of x1 0.6                  defaults: oracle: ok                                                   findings: start 0 row_rules 1 propagation 0 tightening 2 doubleton 1 parallel_rows 0 dual_fixing 1
+lower bound of x1 0                    defaults: oracle: ok                                                   findings: start 0 row_rules 1 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 1

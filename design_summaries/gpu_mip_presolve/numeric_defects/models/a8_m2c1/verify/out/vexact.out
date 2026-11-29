@@ -1,0 +1,36 @@
+A. The model, exactly
+  exact                                                      optimum 3 at (0, 1, 1, 1, 0)
+  relaxed by 1e-6                                            optimum 3 at (0, 1, 1, 0.99999974999999997, 0)
+  tightened by 1e-6                                          optimum 4 at (0, 0, 1, 2/3, 0)
+  engine's point (0,0,1,fl(2/3),0): row 1 off by -1.11e-16, row 0 activity -2.6666666666666665
+  witness reading of the engine's point (judge's rule)       optimum 4 at (0, 0, 1, 0.66666666666666663, 0)
+  row 0 read as <= -1e-06                                    optimum 4 at (0, 0, 1, 2/3, 0)
+  row 0 read as <= -2.22e-16                                 optimum 4 at (0, 0, 1, 2/3, 0)
+  row 0 read as <= -1e-30                                    optimum 4 at (0, 0, 1, 2/3, 0)
+
+B. The steps, doubles recomputed and their exact values
+  3 * U = 9e+19; counted as infinite: False
+  x2 >= 1/4 -> 1; x4 <= 3/4 -> 0 (exact, integer rounding of 1/4 and 3/4)
+  candidate x3 >= 0x1.5555555555555p-1 = 0.66666666666666663 (exact 2/3, diff 3.7e-17)
+  error bound 1.22027e-11 (true error of the stored sum: 0); slack 4.06786e-12; bound L = 0x1.555555554c635p-1 = 0.66666666666259877
+  d = 2/3 - L = 109921/27021597764222976 = 4.06789e-12  (outward: the bound is weaker than the row gives, valid)
+  stored model after round-3 propagation                     optimum 3 at (0, 1, 1, 1, 0)
+  strengthen row 0: magnitude 0x1.5555555567396p+0 = 1.3333333333496049; exact 4 - 4L = 4/3 + 4d: True
+  new side -0x1.555555554c635p+1 = -2.6666666666503951; exact -4L = -8/3 + 4d: True
+  stored model after strengthening                           optimum 3 at (0, 1, 1, 1, 0)
+    x1 = 0: old row: x3 >= 0 (with the bound: x3 >= 0.66666666666259877); new row: x3 >= 0.66666666666259877
+    x1 = 1: old row: x3 >= 1 (with the bound: x3 >= 1); new row: x3 >= 1
+  map: s = 0x1.5555555555555p-2 (1/3 - 1.85e-17), o = 0x1.5555555555555p-1 (2/3 - 3.7e-17)
+  c = M - 4 s = 0x1.1e41000000000p-36 = 1.6271650693511219e-11 (double op exact: True)
+  t = side + 4 o = 0x1.1e40000000000p-36 = 1.6271428648906294e-11 (double op exact: True)
+  exact with the equation's map (1/3, 2/3): coefficient = side = 4d = 1.6271576678642912e-11
+  c - 4d = 1/13510798882111488 (= 4/3 * 2^-54: True); t - 4d = -1/6755399441055744 (= -4/3 * 2^-53: True); c - t = 2^-52
+  cancellation test: |c| = 1.63e-11 <= 2.67e-12 ? False
+  stored model after the substitution (c x1 <= t), offset 4  optimum 4 at (0)
+  the same with the equation's exact map (4d x1 <= 4d)       optimum 3 at (1)
+  the stored row relaxed by 1e-6 (c x1 <= t + 1e-6)          optimum 3 at (1)
+  x1 = 1 violates the stored row by c - t = 2.22e-16 (row units); as a bound: x1 <= t/c = 73280/73281 = 0.99998635389800905, 1 - t/c = 1.36461e-05
+  propagation: candidate 0x1.fffe361ce05fdp-1 = 0.99998635389800905; asked 0.99998635389800949; floor(asked + 1e-6) = 0
+  window of a residue c' with rounding 2^-52 that the integer rounding turns into 0: 2^-52 / c' > 1e-6 <=> c' < 2.22e-10; kept by the cancellation test: c' > 2.67e-12
+  3 (s + o) - 3 = -1.67e-16: the row 1 that the stored map stands for, at x1 = 1
+  fl(s + o) = 0x1.0000000000000p+0: the postsolve of x1 = 1 would give x3 = 1

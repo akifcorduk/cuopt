@@ -1,0 +1,88 @@
+[rows] visit row 0 free 3: sides -inf (-inf) 786432 (0x1.8p+19)
+[rows] visit row 1 free 3: sides 4 (0x1p+2) 4 (0x1p+2)
+[rows] visit row 2 free 3: sides 4000012 (0x1.e8486p+21) 4000012 (0x1.e8486p+21)
+[rows] visit row 3 free 2: sides 9 (0x1.2p+3) inf (inf)
+[rows] visit row 4 free 2: sides 11 (0x1.6p+3) 11 (0x1.6p+3)
+[rows] forcing row 4 at maximum: gap 0 (0x0p+0) error 2.71e-31
+[bound] fix col 2 = -11 (-0x1.6p+3)
+[bound] fix col 3 = 0 (0x0p+0)
+[rows] visit row 5 free 2: sides -3 (-0x1.8p+1) inf (inf)
+[rows] redundant row 5: sides -3 inf, activity 3 .. inf
+[rows] visit row 0 free 2: sides -inf (-inf) 786432 (0x1.8p+19)
+[rows] redundant row 0: sides -inf 786432, activity -inf .. -524288
+[rows] visit row 1 free 2: sides 4 (0x1p+2) 4 (0x1p+2)
+[rows] visit row 2 free 2: sides 4000012 (0x1.e8486p+21) 4000012 (0x1.e8486p+21)
+[rows] visit row 3 free 1: sides 9 (0x1.2p+3) inf (inf)
+[rows] singleton row 3: col 0 a 9 bounds from the row 12 (0x1.8p+3) .. inf (inf)
+[bound] lower of col 0: -inf -> 12 (0x1.8p+3), upper inf
+[rows] visit row 1 free 2: sides 4 (0x1p+2) 4 (0x1p+2)
+[rows] visit row 2 free 2: sides 4000012 (0x1.e8486p+21) 4000012 (0x1.e8486p+21)
+[call] round 1 row_rules: findings 7 stopped 0 limited 0 outcome 0
+[call] round 1 propagation: findings 0 stopped 0 limited 0 outcome 0
+[call] round 1 tightening: findings 0 stopped 0 limited 0 outcome 0
+[bound] fix col 1 = 9 (0x1.2p+3)
+[bound] fix col 4 = 1 (0x1p+0)
+[bound] fix col 7 = 0 (0x0p+0)
+[call] round 1 dual_fixing: findings 3 stopped 0 limited 0 outcome 0
+[phase] end of phase, rebuild 0
+[state] after end_phase: live rows 2 cols 3, offset -32 (-0x1p+5 + 0x0p+0)
+[state]   row 1: 4 (0x1p+2) <= 3 x0 3 x2(fixed) 1 x5 <= 4 (0x1p+2)
+[state]   row 2: 4000012 (0x1.e8486p+21) <= 3000009 x0 3000009 x2(fixed) -3000009 x6 <= 4000012 (0x1.e8486p+21)
+[state]   col 0 cont: [12, inf] cost -2 (-0x1p+1) implied [12.333333333333329 (0x1.8aaaaaaaaaaa8p+3), 12.333333333333339 (0x1.8aaaaaaaaaaaep+3)]
+[state]   col 5 int: [0, 1] cost -2 (-0x1p+1) implied [-inf (-inf), inf (inf)]
+[state]   col 6 int: [0, 1] cost -3 (-0x1.8p+1) implied [-inf (-inf), inf (inf)]
+[call] round 1 singleton_cols: findings 0 stopped 0 limited 0 outcome 0
+[phase] end of phase, rebuild 0
+[state] after end_phase: live rows 2 cols 3, offset -32 (-0x1p+5 + 0x0p+0)
+[state]   row 1: 4 (0x1p+2) <= 3 x0 3 x2(fixed) 1 x5 <= 4 (0x1p+2)
+[state]   row 2: 4000012 (0x1.e8486p+21) <= 3000009 x0 3000009 x2(fixed) -3000009 x6 <= 4000012 (0x1.e8486p+21)
+[state]   col 0 cont: [12, inf] cost -2 (-0x1p+1) implied [12.333333333333329 (0x1.8aaaaaaaaaaa8p+3), 12.333333333333339 (0x1.8aaaaaaaaaaaep+3)]
+[state]   col 5 int: [0, 1] cost -2 (-0x1p+1) implied [-inf (-inf), inf (inf)]
+[state]   col 6 int: [0, 1] cost -3 (-0x1.8p+1) implied [-inf (-inf), inf (inf)]
+[call] round 1 parallel_rows: findings 0 stopped 0 limited 0 outcome 0
+[phase] end of phase, rebuild 0
+[state] after end_phase: live rows 2 cols 3, offset -32 (-0x1p+5 + 0x0p+0)
+[state]   row 1: 4 (0x1p+2) <= 3 x0 3 x2(fixed) 1 x5 <= 4 (0x1p+2)
+[state]   row 2: 4000012 (0x1.e8486p+21) <= 3000009 x0 3000009 x2(fixed) -3000009 x6 <= 4000012 (0x1.e8486p+21)
+[state]   col 0 cont: [12, inf] cost -2 (-0x1p+1) implied [12.333333333333329 (0x1.8aaaaaaaaaaa8p+3), 12.333333333333339 (0x1.8aaaaaaaaaaaep+3)]
+[state]   col 5 int: [0, 1] cost -2 (-0x1p+1) implied [-inf (-inf), inf (inf)]
+[state]   col 6 int: [0, 1] cost -3 (-0x1.8p+1) implied [-inf (-inf), inf (inf)]
+[alias] edge row 1: 3 x0 + 1 x5 = 37 (0x1.28p+5)
+[alias] edge row 2: 3000009 x0 + -3000009 x6 = 37000111 (0x1.1a49d78p+25)
+[alias] map x0 = -0.33333333333333331 (-0x1.5555555555555p-2) * x5 + 12.333333333333334 (0x1.8aaaaaaaaaaabp+3), row 1
+[alias] transfer to root x5: -inf (-inf) .. 1 (0x1p+0); root has 0 .. 1
+[shift] row 2: sides 4000012 (0x1.e8486p+21) 4000012 (0x1.e8486p+21) minus 3000009 (0x1.6e3648p+21) * 12.333333333333334 (0x1.8aaaaaaaaaaabp+3)
+[shift] row 2: new sides -33000099 (-0x1.f78aa3p+24) -33000099 (-0x1.f78aa3p+24)
+[alias] substitute x0 in row 2: a 3000009 (0x1.6e3648p+21), a * scale -1000003 (-0x1.e8486p+19)
+[alias] cost of root x5: -2 + -2 * scale = -1.3333333333333335 (-0x1.5555555555556p+0)
+[call] round 1 doubleton: findings 1 stopped 0 limited 0 outcome 0
+[phase] end of phase, rebuild 0
+[state] after end_phase: live rows 1 cols 2, offset -56.666666666666671 (-0x1.c555555555556p+5 + 0x1p-48)
+[state]   row 2: -33000099 (-0x1.f78aa3p+24) <= -1000003 x5 3000009 x2(fixed) -3000009 x6 <= -33000099 (-0x1.f78aa3p+24)
+[state]   col 5 int: [0, 1] cost -1.3333333333333335 (-0x1.5555555555556p+0) implied [-inf (-inf), inf (inf)]
+[state]   col 6 int: [0, 1] cost -3 (-0x1.8p+1) implied [-inf (-inf), inf (inf)]
+[call] round 1 simple_probing: findings 0 stopped 0 limited 0 outcome 0
+[phase] end of phase, rebuild 0
+[state] after end_phase: live rows 1 cols 2, offset -56.666666666666671 (-0x1.c555555555556p+5 + 0x1p-48)
+[state]   row 2: -33000099 (-0x1.f78aa3p+24) <= -1000003 x5 3000009 x2(fixed) -3000009 x6 <= -33000099 (-0x1.f78aa3p+24)
+[state]   col 5 int: [0, 1] cost -1.3333333333333335 (-0x1.5555555555556p+0) implied [-inf (-inf), inf (inf)]
+[state]   col 6 int: [0, 1] cost -3 (-0x1.8p+1) implied [-inf (-inf), inf (inf)]
+[call] round 1 dual_cols: findings 0 stopped 0 limited 0 outcome 0
+[phase] end of phase, rebuild 0
+[state] after end_phase: live rows 1 cols 2, offset -56.666666666666671 (-0x1.c555555555556p+5 + 0x1p-48)
+[state]   row 2: -33000099 (-0x1.f78aa3p+24) <= -1000003 x5 3000009 x2(fixed) -3000009 x6 <= -33000099 (-0x1.f78aa3p+24)
+[state]   col 5 int: [0, 1] cost -1.3333333333333335 (-0x1.5555555555556p+0) implied [-inf (-inf), inf (inf)]
+[state]   col 6 int: [0, 1] cost -3 (-0x1.8p+1) implied [-inf (-inf), inf (inf)]
+[call] round 1 parallel_cols: findings 0 stopped 0 limited 0 outcome 0
+[phase] end of phase, rebuild 0
+[state] after end_phase: live rows 1 cols 2, offset -56.666666666666671 (-0x1.c555555555556p+5 + 0x1p-48)
+[state]   row 2: -33000099 (-0x1.f78aa3p+24) <= -1000003 x5 3000009 x2(fixed) -3000009 x6 <= -33000099 (-0x1.f78aa3p+24)
+[state]   col 5 int: [0, 1] cost -1.3333333333333335 (-0x1.5555555555556p+0) implied [-inf (-inf), inf (inf)]
+[state]   col 6 int: [0, 1] cost -3 (-0x1.8p+1) implied [-inf (-inf), inf (inf)]
+[rounds] ended after round 1 (max_rounds 1), settled 0
+[extract] remove_empty_rows
+[extract] fixed_point 0
+[state] before extraction: live rows 1 cols 2, offset -56.666666666666671 (-0x1.c555555555556p+5 + 0x1p-48)
+[state]   row 2: -33000099 (-0x1.f78aa3p+24) <= -1000003 x5 3000009 x2(fixed) -3000009 x6 <= -33000099 (-0x1.f78aa3p+24)
+[state]   col 5 int: [0, 1] cost -1.3333333333333335 (-0x1.5555555555556p+0) implied [-inf (-inf), inf (inf)]
+[state]   col 6 int: [0, 1] cost -3 (-0x1.8p+1) implied [-inf (-inf), inf (inf)]

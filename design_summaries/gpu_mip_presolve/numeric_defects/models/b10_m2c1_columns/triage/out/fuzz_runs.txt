@@ -1,0 +1,19 @@
+== assertion build, the campaign options
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+  model_t base;
+== release build, without --switches
+FAIL profile parallel_scale seed 7000268437029 variant 9: the reduced model is infeasible, the base model is optimal
+  model_t base;
+== release, --switches, GPRS_FUZZ_OFF per family
+row_rules        FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+propagation      FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+tightening       FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+doubleton        models 1 mutated 0 reduced 1 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 7 propagation 2 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 3 simple_probing 0 single
+parallel_rows    FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+dual_fixing      FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+simple_probing   FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+singleton_cols   FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+dual_cols        FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+parallel_cols    FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal
+== release, --pin singleton_cols_early / --table 17
+FAIL profile parallel_scale seed 7000268437029 variant 9 switches singleton_cols_early: the reduced model is infeasible, the base model is optimal

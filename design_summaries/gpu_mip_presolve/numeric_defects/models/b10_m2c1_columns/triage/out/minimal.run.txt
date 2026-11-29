@@ -1,0 +1,22 @@
+MODEL (what presolve() gets): 2 rows, 2 columns, 4 nonzeros, offset 0 (0x0p+0)
+  row 0: 37 (0x1.28p+5) <= +3 (0x1.8p+1) y0 +1 (0x1p+0) y1 <= 37 (0x1.28p+5)
+  row 1: 37000111 (0x1.1a49d78p+25) <= +3000009 (0x1.6e3648p+21) y0 +2000006 (0x1.e8486p+20) y1 <= 37000111 (0x1.1a49d78p+25)
+  col 0 cont: [-inf (-inf), inf (inf)] cost 0 (0x0p+0)
+  col 1 int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+  row scales: 1 1000003
+RESULT: status reduced, rounds 1, explicit rounds 0, rebuilds 2, fixed_point 0, dual_findings 0, start findings 0
+  findings (calls): row_rules 0 (1) propagation 0 (1) tightening 0 (1) doubleton 1 (1) parallel_rows 0 (1) dual_fixing 0 (1) simple_probing 0 (1) singleton_cols 0 (1) dual_cols 0 (1) parallel_cols 0 (1)
+REDUCED MODEL: 1 rows, 1 columns, 1 nonzeros, offset 0 (0x0p+0)
+  row 0 (model row 1): -1.7763621684707687e-09 (-0x1.e8486p-30) <= +1000003 (0x1.e8486p+19) y0 <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  col 0 (model x1) int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+RECORDS in order (1)
+  [0] alias x0 = -0.33333333333333331 (-0x1.5555555555555p-2) * x1 + 12.333333333333334 (0x1.8aaaaaaaaaaabp+3), row 0, origin doubleton
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal
+  base model: optimal, objective 0
+  base optimal point (base columns): 12.333333333333334 0
+  in the model: row violation 1.7763621684707687e-09, bound violation 0, objective 0
+  crushed (reduced columns): 0
+  in the reduced model: row violation 1.7763621684707687e-09, bound violation 0, integrality 0, objective 0
+  postsolved again (model columns): 12.333333333333334 0
+  postsolved point in the model: row violation 1.7763621684707687e-09, bound violation 0, integrality 0, objective 0
+  reduced model (oracle, solve_tolerance 1e-09): infeasible

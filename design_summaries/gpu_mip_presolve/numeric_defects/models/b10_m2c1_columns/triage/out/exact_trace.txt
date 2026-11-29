@@ -1,0 +1,57 @@
+== 0. the model that presolve() got (rows scaled by {262144, 1, 1000003, 3, 1, 1})
+  exact: optimal, objective -170/3 (-56.666666666666664), point ['37/3', '9', '-11', '0', '1', '0', '0', '0']
+  relaxed by 1e-6: optimal -56.666666666667332; tightened by 1e-6: optimal
+== 1. round 1, row rules (7 findings; every value an integer, exact)
+  r4: -x2 - x3 = 11 with x2 in [-11, -8], x3 in [0, 1]: largest activity 11 + 0 = 11 = the side: forcing row, x2 = -11, x3 = 0, row deleted
+  r5: -2 x1 - 2 x2 - x7 >= -3 with x2 = -11, x1 <= 9, x7 <= 1: smallest activity -18 + 22 - 1 = 3 >= -3: redundant, deleted
+  r0: 524288 (x1 + x2 + x4) <= 786432: largest activity 524288 (9 - 11 + 1) = -524288: redundant, deleted
+  r3: 9 x0 + 9 x2 >= 9 with x2 = -11: singleton row, x0 >= (9 + 99) / 9 = 12, deleted
+== 2. bound propagation (no finding): implied bounds of the continuous x0 are recorded, not written
+  x0 <= (4 + 33 - 0) / 3 from r1     double 12.333333333333334       = 0x1.8aaaaaaaaaaabp+3       exact 37/3   [double - exact = 1/1688849860263936 = 5.92119e-16]
+  x0 >= (4000012 + 33000099) / 3000009 (r2) double 12.333333333333334       = 0x1.8aaaaaaaaaaabp+3       exact 37/3   [double - exact = 1/1688849860263936 = 5.92119e-16]
+  recorded: implied upper 12.333333333333339 from r1, implied lower 12.333333333333329 from r2 (moved outward); x5 <= 1 and x6 >= -1/3 change nothing
+== 3. dual fixing (3 findings, exact): x1 = 9 (cost -2, its rows r0 and r5 are deleted), x4 = 1 (cost -3, r0 deleted), x7 = 0 (cost 0, r5 deleted)
+  objective offset -11 - 18 - 3 = -32
+== 4. end of phase, rebuild: the terms of the fixed x2 = -11 go into the sides (exact)
+  r1: 4 - 3 (-11)                    double 37.0                     = 0x1.2800000000000p+5       exact 37
+  r2: 4000012 - 3000009 (-11)        double 37000111.0               = 0x1.1a49d78000000p+25      exact 37000111
+  state: r1: 3 x0 + x5 = 37; r2: 3000009 x0 - 3000009 x6 = 37000111; x0 continuous in [12, inf), x5, x6 binary
+== 5. singleton columns (early, the drawn switch) and parallel rows: no finding
+== 6. doubleton equations (1 finding)
+  edges: r1 (x0, x5) and r2 (x0, x6). x0 is continuous and x5, x6 are integer: an edge is admissible only with x0 as the child.
+  The tree x5 - x0 - x6 is hung from x5 (integer, smaller index); r1 gives the map of x0, r2 would make x6 a child of a continuous column and stays a row.
+  map scale  = -1 / 3                double -0.3333333333333333      = -0x1.5555555555555p-2      exact -1/3   [double - exact = 1/54043195528445952 = 1.85037e-17]
+  map offset = 37 / 3                double 12.333333333333334       = 0x1.8aaaaaaaaaaabp+3       exact 37/3   [double - exact = 1/1688849860263936 = 5.92119e-16]
+  THE FIRST STEP THAT NO EXACT READING OF THE MODEL GIVES: 37/3 is no double; the stored offset is 37/3 + 2^-49 / 3 (and the scale -1/3 + 2^-54 / 3).
+  r1 is deleted. Bounds of x0 to the root x5:
+  x5 <= (12 - offset) / scale        double 1.0000000000000018       = 0x1.0000000000008p+0       exact 1   [double - exact = 1/562949953421312 = 1.77636e-15]
+  rounded with the slack 1e-6: floor(1.0000000000000018 + 1e-6) = 1, the bound that x5 has (exact: 1)
+  substitution of x0 in r2 (a = 3000009):
+  coefficient of x5: a * scale       double -1000003.0               = -0x1.e848600000000p+19     exact -1000003
+  a * offset = 20829210764033374765635/562949953421312 exactly (two_prod: hi 37000111.0, lo 1.7763621684707687e-09)
+  side of r2: 37000111 - a * offset  double -1.7763621684707687e-09  = -0x1.e848600000000p-30     exact 0   [double - exact = -1000003/562949953421312 = -1.77636e-09]
+  The shift itself is exact for the stored offset: 37000111 - 3000009 (37/3 + 2^-49 / 3) = -1000003 * 2^-49 = -1.7763621684707687e-09.
+  With the offset 37/3 the row is 0 = -1000003 x5 - 3000009 x6. The stored row is that row with both sides moved by -1.77636e-09,
+  which is 0.00178 of the feasibility tolerance in the units of the row (1.78e-15 in the units of the base row, the factor 1000003 removed).
+  cost of x5: -2 + (-2) scale        double -1.3333333333333335      = -0x1.5555555555556p+0      exact -4/3   [double - exact = -1/6755399441055744 = -1.4803e-16]
+  objective offset -32 + (-2) offset double -56.66666666666667       = -0x1.c555555555556p+5      exact -170/3   [double - exact = -1/211106232532992 = -4.73695e-15]
+== 7. simple probing, dual columns, parallel columns: no finding. The round had findings and max_rounds is 1: the rounds end.
+  make_explicit: no finding. Not a fixed point, row rules on: remove_empty_rows finds no empty row (r2 has two entries). Extraction.
+== 8. the reduced model, exactly
+  row: -1000003/562949953421312 <= -1000003 y0 -3000009 y1 <= -1000003/562949953421312; columns [('0', '1', 'int', -1.3333333333333335), ('0', '1', 'int', -3.0)]; offset -56.66666666666667
+  exact:            infeasible
+  relaxed by 1e-6:  optimal -56.666666666666671 at ['0', '0'] (exact optimum of the model -170/3 = -56.666666666666664, difference -4.74e-15)
+  relaxed by 1e-8:  optimal -56.666666666666671 at ['0', '0'] (exact optimum of the model -170/3 = -56.666666666666664, difference -4.74e-15)
+  relaxed by 1e-9:  infeasible
+  smallest relaxation with a point: 1000003 * 2^-49 = 1.7763621684707687e-09 (relaxed by that: optimal; by 1e-30 less: infeasible)
+  the campaign oracle tests this row with solve_tolerance * max(1, sum |a x|, |side|) = 1e-9 at y = (0, 0): 1.776e-9 > 1e-9, 'infeasible'
+  row factor from which a residue f * 2^-49 passes 1e-9: f > 562949.95 (the factors of the generator above it: 999999, 1000003, 2^20)
+== 9. the optimum of the model in the reduced model, and back
+  crushed exact optimum: y = (x5, x6) = (0, 0): row violation 1000003/562949953421312 = 1.7763621684707687e-09, bound violation 0, objective -3987562170067627/70368744177664 = -56.666666666666671
+  postsolved (x0 = scale * 0 + offset = 12.333333333333334): largest row violation in the model 1000003/562949953421312 = 1.77636e-09 (row 2), bound 0, objective -15950248680270507/281474976710656 = -56.666666666666671
+  witness reading (every side moved to the value of that point, by at most 1e-6): optimal -56.666666666666671; the point's objective -56.666666666666671
+  no double x0 satisfies r2 better: 3000009 x0 = 37000111 has the solution 37/3; the two doubles next to it leave 1.77636e-09 and 3.55272e-09
+== 10. verdicts
+  design round's exact judge (repro/tools/judge.py): 'reduced model infeasible, the model relaxed by 1e-6 has a point' -> WRONG (exact reading of the reduced doubles)
+  contract (CATALOGUE.md): the reduced model has the point (0, 0) within 0.00178 of the tolerance; it postsolves to the optimal point of the model, objective kept;
+                           'infeasible' means beyond the tolerance, and no row or bound is beyond 1.78e-9: right within the tolerance

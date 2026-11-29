@@ -1,0 +1,9 @@
+seed 5550001336895 (own sample, plain campaign options --switches --probing --columns, profile parallel_scale), options of the seed:
+engine: RESULT reduced FAIL
+engine, defaults: RESULT reduced_to_empty ok
+engine, defaults, row rules off: RESULT reduced FAIL
+exact prototype GPRS_EXACT=0: RESULT reduced FAIL
+exact prototype GPRS_EXACT=128: RESULT reduced ok
+own sketch [VM6=1]: RESULT reduced ok
+own sketch [VF9=1]: RESULT reduced ok
+own sketch [VF9=2]: RESULT reduced ok

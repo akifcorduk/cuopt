@@ -1,0 +1,44 @@
+## GPRS_EXACT=0
+status reduced hash 6981d6558a5ddb86 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## GPRS_EXACT=1
+status reduced hash 30543486228b4ddc stack a5710f6f84d81540 rounds 3 fixed_point 1 dual_findings 1 | findings propagation 2 dual_fixing 1
+reduced: outcome 0 objective 3 x 1 1 1 0
+verdict ok
+## GPRS_EXACT=2
+status reduced hash 6981d6558a5ddb86 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## GPRS_EXACT=4
+status reduced hash 6981d6558a5ddb86 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## GPRS_EXACT=8
+status reduced hash 6981d6558a5ddb86 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## GPRS_EXACT=16
+status reduced hash 6981d6558a5ddb86 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## GPRS_EXACT=64
+status reduced hash 6981d6558a5ddb86 stack 93b0bf359e8a76ea rounds 5 fixed_point 1 dual_findings 1 | findings propagation 6 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective 4 x
+verdict FAIL: the reduced optimum is 4., the base optimum 3.
+## GPRS_EXACT=128
+status reduced hash 3f9287c1090625ae stack 8578da9f00154474 rounds 4 fixed_point 1 dual_findings 1 | findings propagation 5 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective 3 x 1
+verdict ok
+## GPRS_EXACT=200
+status reduced hash 3f9287c1090625ae stack 8578da9f00154474 rounds 4 fixed_point 1 dual_findings 1 | findings propagation 5 tightening 2 doubleton 1 dual_fixing 1
+reduced: outcome 0 objective 3 x 1
+verdict ok
+## GPRS_EXACT=201
+status reduced hash 30543486228b4ddc stack a5710f6f84d81540 rounds 3 fixed_point 1 dual_findings 1 | findings propagation 2 dual_fixing 1
+reduced: outcome 0 objective 3 x 1 1 1 0
+verdict ok
+## GPRS_EXACT=255
+status reduced hash 30543486228b4ddc stack a5710f6f84d81540 rounds 3 fixed_point 1 dual_findings 1 | findings propagation 2 dual_fixing 1
+reduced: outcome 0 objective 3 x 1 1 1 0
+verdict ok

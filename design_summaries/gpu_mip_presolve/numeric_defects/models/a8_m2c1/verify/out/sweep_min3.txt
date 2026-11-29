@@ -1,0 +1,75 @@
+A. upper bound U of the continuous column (row rules off | default)
+   U = 1        3U = 3         ok | ok
+   U = 1e6      3U = 3e+06     ok | ok
+   U = 1e12     3U = 3e+12     ok | ok
+   U = 1e15     3U = 3e+15     ok | ok
+   U = 1e17     3U = 3e+17     ok | ok
+   U = 1e18     3U = 3e+18     ok | ok
+   U = 3e18     3U = 9e+18     ok | ok
+   U = 4e18     3U = 1.2e+19   ok | ok
+   U = 5e18     3U = 1.5e+19   ok | ok
+   U = 5.5e18   3U = 1.65e+19  ok | ok
+   U = 6e18     3U = 1.8e+19   ok | ok
+   U = 7e18     3U = 2.1e+19   FAIL | ok
+   U = 8e18     3U = 2.4e+19   FAIL | ok
+   U = 1e19     3U = 3e+19     FAIL | ok
+   U = 2e19     3U = 6e+19     FAIL | ok
+   U = 3e19     3U = 9e+19     FAIL | ok
+   U = 3.3e19   3U = 9.9e+19   FAIL | ok
+   U = 3.33e19  3U = 9.99e+19  FAIL | ok
+   U = 3.34e19  3U = 1e+20     ok | ok
+   U = 3.4e19   3U = 1.02e+20  ok | ok
+   U = 4e19     3U = 1.2e+20   ok | ok
+   U = 1e20     3U = 3e+20     ok | ok
+   U = 1e22     3U = 3e+22     ok | ok
+   U = inf      3U = inf       ok | ok
+B. factor on row 1 (the equation), U = 3e19 (row rules off | default)
+   f1 = 1         FAIL | ok
+   f1 = 2         ok | ok
+   f1 = 3         ok | ok
+   f1 = 4         ok | ok
+   f1 = 5         ok | ok
+   f1 = 7         ok | ok
+   f1 = 8         ok | ok
+   f1 = 10        ok | ok
+   f1 = 100       ok | ok
+   f1 = 1000      ok | ok
+   f1 = 12345     ok | ok
+   f1 = 65537     ok | ok
+   f1 = 1e+06     ok | ok
+   f1 = 1.04858e+06 ok | ok
+   f1 = 0.5       FAIL | ok
+   f1 = 0.25      FAIL | ok
+   f1 = 0.000976562 FAIL | ok
+C. factor on row 0 (the inequality), U = 3e19 (row rules off | default)
+   f0 = 1         FAIL | ok
+   f0 = 2         FAIL | ok
+   f0 = 3         FAIL | ok
+   f0 = 4         FAIL | ok
+   f0 = 5         FAIL | ok
+   f0 = 7         FAIL | ok
+   f0 = 8         FAIL | ok
+   f0 = 10        FAIL | ok
+   f0 = 100       FAIL | ok
+   f0 = 1000      FAIL | ok
+   f0 = 12345     FAIL | ok
+   f0 = 65537     FAIL | ok
+   f0 = 1e+06     FAIL | ok
+   f0 = 1.04858e+06 FAIL | ok
+   f0 = 0.5       ok | ok
+   f0 = 0.25      ok | ok
+   f0 = 0.000976562 ok | ok
+D. coefficient m of the continuous column in the equation: -x0 - 4 x1 + m x2 = -2, U = 9e19 / m (row rules off | default)
+   m = 1   ok | ok
+   m = 2   ok | ok
+   m = 3   FAIL | ok
+   m = 4   ok | ok
+   m = 5   ok | ok
+   m = 6   ok | ok
+   m = 7   ok | ok
+   m = 8   ok | ok
+   m = 9   ok | ok
+   m = 10  ok | ok
+   m = 11  ok | ok
+   m = 12  ok | ok
+   m = 13  ok | ok

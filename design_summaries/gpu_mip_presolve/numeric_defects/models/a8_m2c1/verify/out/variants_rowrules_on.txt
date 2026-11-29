@@ -1,0 +1,85 @@
+## seed (row rules ON)
+   --budget-tiny 0: status reduced_to_empty hash dca58777b5fff685 stack af6d8261 verdict ok 
+   --budget-tiny 1: status reduced_to_empty hash dca58777b5fff685 stack af6d8261 verdict ok 
+   --max-rounds 1: status reduced hash 30543486228b4ddc stack a5710f6f84d81540  verdict ok 
+   --max-rounds 2: status reduced hash 30543486228b4ddc stack a5710f6f84d81540  verdict ok 
+   --max-rounds 3: status reduced hash bf3c3b737eaf098d stack 059a02e6d35fc16b  verdict ok 
+   --max-rounds 4: status reduced_to_empty hash dca58777b5fff685 stack af6d8261 verdict ok 
+   --max-rounds 1 --max-cascade-passes 1: status reduced hash 30543486228b4ddc stack a5710f6f84d81540  verdict ok 
+   --max-rounds 2 --max-cascade-passes 1: status reduced hash 30543486228b4ddc stack a5710f6f84d81540  verdict ok 
+   --max-rounds 3 --max-cascade-passes 1: status reduced hash bf3c3b737eaf098d stack 059a02e6d35fc16b  verdict ok 
+   --max-rounds 4 --max-cascade-passes 1: status reduced_to_empty hash dca58777b5fff685 stack af6d8261 verdict ok 
+   --max-rounds 5 --max-cascade-passes 1: status reduced_to_empty hash dca58777b5fff685 stack af6d8261 verdict ok 
+   --max-rounds 6 --max-cascade-passes 1: status reduced_to_empty hash dca58777b5fff685 stack af6d8261 verdict ok 
+   --max-rounds 4 --max-cascade-passes 2: status reduced_to_empty hash dca58777b5fff685 stack af6d8261 verdict ok 
+   --rebuild 0: status reduced_to_empty hash dca58777b5fff685 stack af6d8261 verdict ok 
+   --rebuild 2: status reduced_to_empty hash dca58777b5fff685 stack af6d8261 verdict ok 
+   --primal-only 1: status reduced hash bf3c3b737eaf098d stack caefb7018944f7e6  verdict ok 
+## min3 (row rules ON)
+   --budget-tiny 0: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --budget-tiny 1: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 1: status reduced hash e173454102d01bc2 stack bef108a91f93b755  verdict ok 
+   --max-rounds 2: status reduced hash 14c2cbbe26e3037f stack 44e703141bd8a6ab  verdict ok 
+   --max-rounds 3: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 4: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 1 --max-cascade-passes 1: status reduced hash e173454102d01bc2 stack bef108a91f93b755  verdict ok 
+   --max-rounds 2 --max-cascade-passes 1: status reduced hash 14c2cbbe26e3037f stack 44e703141bd8a6ab  verdict ok 
+   --max-rounds 3 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 4 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 5 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 6 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 4 --max-cascade-passes 2: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --rebuild 0: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --rebuild 2: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --primal-only 1: status reduced hash 14c2cbbe26e3037f stack 44e703141bd8a6ab  verdict ok 
+## bound2 (row rules ON)
+   --budget-tiny 0: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --budget-tiny 1: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --max-rounds 1: status reduced hash cea79f0d8bcc7617 stack 6464e4ad199b4c55  verdict ok 
+   --max-rounds 2: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --max-rounds 3: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --max-rounds 4: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --max-rounds 1 --max-cascade-passes 1: status reduced hash cea79f0d8bcc7617 stack 6464e4ad199b4c55  verdict ok 
+   --max-rounds 2 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --max-rounds 3 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --max-rounds 4 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --max-rounds 5 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --max-rounds 6 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --max-rounds 4 --max-cascade-passes 2: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --rebuild 0: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --rebuild 2: status reduced_to_empty hash a66645755871e592 stack d7da4b80 verdict ok 
+   --primal-only 1: status reduced hash 14c2cbbe26e3037f stack 9f619ff93447cc13  verdict ok 
+## found (row rules ON)
+   --budget-tiny 0: status reduced_to_empty hash a2395c8b1216afdf stack 5c76437b verdict ok 
+   --budget-tiny 1: status reduced hash 01015bf7a8fa67f9 stack 539b98969a4b213e  verdict ok 
+   --max-rounds 1: status reduced hash fbd0d0f524c02dba stack 5951ec6297cbb858  verdict ok 
+   --max-rounds 2: status reduced hash fbd0d0f524c02dba stack 5951ec6297cbb858  verdict ok 
+   --max-rounds 3: status reduced hash fc5fdd6af7d0fd83 stack 5421310ec554d423  verdict ok 
+   --max-rounds 4: status reduced_to_empty hash a2395c8b1216afdf stack 5c76437b verdict ok 
+   --max-rounds 1 --max-cascade-passes 1: status reduced hash fbd0d0f524c02dba stack 5951ec6297cbb858  verdict ok 
+   --max-rounds 2 --max-cascade-passes 1: status reduced hash fbd0d0f524c02dba stack 5951ec6297cbb858  verdict ok 
+   --max-rounds 3 --max-cascade-passes 1: status reduced hash fc5fdd6af7d0fd83 stack 5421310ec554d423  verdict ok 
+   --max-rounds 4 --max-cascade-passes 1: status reduced_to_empty hash a2395c8b1216afdf stack 5c76437b verdict ok 
+   --max-rounds 5 --max-cascade-passes 1: status reduced_to_empty hash a2395c8b1216afdf stack 5c76437b verdict ok 
+   --max-rounds 6 --max-cascade-passes 1: status reduced_to_empty hash a2395c8b1216afdf stack 5c76437b verdict ok 
+   --max-rounds 4 --max-cascade-passes 2: status reduced_to_empty hash a2395c8b1216afdf stack 5c76437b verdict ok 
+   --rebuild 0: status reduced_to_empty hash a2395c8b1216afdf stack 5c76437b verdict ok 
+   --rebuild 2: status reduced_to_empty hash a2395c8b1216afdf stack 5c76437b verdict ok 
+   --primal-only 1: status reduced hash fc5fdd6af7d0fd83 stack 5421310ec554d423  verdict ok 
+## min3_a7 (row rules ON)
+   --budget-tiny 0: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --budget-tiny 1: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 1: status reduced hash cc2acc378f77c53d stack bef108a91f93b755  verdict ok 
+   --max-rounds 2: status reduced hash 14c2cbbe26e3037f stack 44e703141bd8a6ab  verdict ok 
+   --max-rounds 3: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 4: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 1 --max-cascade-passes 1: status reduced hash cc2acc378f77c53d stack bef108a91f93b755  verdict ok 
+   --max-rounds 2 --max-cascade-passes 1: status reduced hash 14c2cbbe26e3037f stack 44e703141bd8a6ab  verdict ok 
+   --max-rounds 3 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 4 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 5 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 6 --max-cascade-passes 1: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --max-rounds 4 --max-cascade-passes 2: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --rebuild 0: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --rebuild 2: status reduced_to_empty hash a66645755871e592 stack 81c7e4dc verdict ok 
+   --primal-only 1: status reduced hash 14c2cbbe26e3037f stack 44e703141bd8a6ab  verdict ok 

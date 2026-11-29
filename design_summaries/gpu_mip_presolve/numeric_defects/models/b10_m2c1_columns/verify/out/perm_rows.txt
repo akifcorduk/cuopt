@@ -1,0 +1,7 @@
+rows orders 720 | failing:
+       720  reduced FAIL [FAIL: the reduced model is infeasible, the base model is optimal]   e.g. order (0, 1, 2, 3, 4, 5)
+    reduced shape    720  ('1 rows', (('-1.7763621684707687e-09', '-1.7763621684707687e-09'),))
+rows orders 720 | defaults:
+       720  reduced_to_empty ok   e.g. order (0, 1, 2, 3, 4, 5)
+rows orders 720 | defaults-row_rules:
+       720  reduced FAIL [FAIL: the reduced model is infeasible, the base model is optimal]   e.g. order (0, 1, 2, 3, 4, 5)

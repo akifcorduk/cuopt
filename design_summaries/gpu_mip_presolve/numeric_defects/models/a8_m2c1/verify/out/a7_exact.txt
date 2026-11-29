@@ -1,0 +1,7 @@
+3-column model with 7 in row 0, values of my trace (row rules off):
+  exact strengthened coefficient 7 - 7L = 2.3333333333540431376, stored M = 2.3333333333540431376, M - (7 - 7L) = -1.11e-16 (stored coefficient is below the exact one)
+  exact new side -7L = -4.6666666666459564183, stored = -4.6666666666459573065, stored - exact = -5.55e-16
+  stored row M x0 - 7 x2 <= side at x0 = 1 asks x2 >= (M - side)/7 = 1 +6.34e-17 ; x2 <= 1: the point x0 = 1 is cut in the stored model
+  at x0 = 0 the stored row asks x2 >= 0.66666666666370822 (bound L = 0.66666666666370811)
+  with the exact map: coefficient 2.0709804241884438e-11, side 2.0709360152674588e-11, c - t = 4.44e-16, 1 - t/c = 2.14e-05
+seed (4 in row 0): M = 4 - 4L and side = -4L are exact doubles, so M - side = 4 exactly and the stored row keeps x1 = 1

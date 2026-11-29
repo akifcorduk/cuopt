@@ -1,0 +1,12 @@
+# the triage's smallest model, typed from its JSON
+nrows 2 ncols 3
+row_start 0 2 5
+col_index 0 2 0 1 2
+value 4 -4 -1 -4 3
+row_lower -inf -2
+row_upper 0 -2
+col_lower 0 0 -inf
+col_upper 1 1 3e19
+cost -1 0 0
+col_type 1 1 0
+offset 0

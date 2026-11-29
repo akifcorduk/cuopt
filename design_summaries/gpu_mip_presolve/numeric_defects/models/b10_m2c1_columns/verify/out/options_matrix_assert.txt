@@ -1,0 +1,161 @@
+#### defaults and one setting on the defaults
+## 
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --set max_rounds=1
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --set max_rounds=2
+STATUS reduced_to_empty rounds 2 fixed_point 0 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --set max_cascade_passes=2
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --set parallel_bucket_limit=1
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --set pivot_growth_limit=1
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --set saved_row_factor=0
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --set early=1
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --set primal_only=1
+STATUS reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+#### failing options (variant + draw), one setting back
+## --variant 7000268437029 --draw 7000268437029
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --set max_rounds=2
+STATUS reduced_to_empty rounds 2 fixed_point 0 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --variant 7000268437029 --draw 7000268437029 --set max_rounds=20
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --variant 7000268437029 --draw 7000268437029 --set max_cascade_passes=100
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --set max_cascade_passes=1
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --set parallel_bucket_limit=4
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --set pivot_growth_limit=1000
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --set saved_row_factor=4
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --set early=0
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --set primal_only=1
+STATUS reduced rounds 1 fixed_point 0 dual_findings 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --set rebuild=0
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --set rebuild=2
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+#### families off under the failing options
+## --variant 7000268437029 --draw 7000268437029 --off row_rules
+STATUS reduced rounds 1 fixed_point 0 dual_findings 1 | findings row_rules 0 propagation 2 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --off propagation
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --off tightening
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --off doubleton
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 2 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --variant 7000268437029 --draw 7000268437029 --off parallel_rows
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --off dual_fixing
+STATUS reduced rounds 1 fixed_point 0 dual_findings 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --off simple_probing
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --off singleton_cols
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --off dual_cols
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --variant 7000268437029 --draw 7000268437029 --off parallel_cols
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+#### families off under defaults + max_rounds 1
+## --set max_rounds=1 --off row_rules
+STATUS reduced rounds 1 fixed_point 0 dual_findings 1 | findings row_rules 0 propagation 2 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --set max_rounds=1 --off propagation
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --set max_rounds=1 --off tightening
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --set max_rounds=1 --off doubleton
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 2 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --set max_rounds=1 --off parallel_rows
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --set max_rounds=1 --off dual_fixing
+STATUS reduced rounds 1 fixed_point 0 dual_findings 0 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --set max_rounds=1 --off simple_probing
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --set max_rounds=1 --off singleton_cols
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --set max_rounds=1 --off dual_cols
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --set max_rounds=1 --off parallel_cols
+STATUS reduced rounds 1 fixed_point 0 dual_findings 3 | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+#### families off under defaults
+## --off row_rules
+STATUS reduced rounds 3 fixed_point 1 dual_findings 1 | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE FAIL: the reduced model is infeasible, the base model is optimal
+## --off propagation
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --off tightening
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --off doubleton
+STATUS reduced_to_empty rounds 4 fixed_point 1 dual_findings 3 | findings row_rules 12 propagation 2 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --off parallel_rows
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --off dual_fixing
+STATUS reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --off simple_probing
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --off singleton_cols
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --off dual_cols
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok
+## --off parallel_cols
+STATUS reduced_to_empty rounds 3 fixed_point 1 dual_findings 3 | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+ORACLE ok

@@ -1,0 +1,35 @@
+== GPRS_EXACT=0: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 paral
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+== GPRS_EXACT=128: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 5 x 2 nnz 3
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+== GPRS_EXACT=200: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 5 x 2 nnz 3
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+== GPRS_EXACT=201: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 5 x 2 nnz 3
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+== GPRS_EXACT=255: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 5 x 2 nnz 3
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+== GPRS_EXACT=1279: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 7 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 2 nnz 2
+status reduced oracle ok | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 5 x 2 nnz 3
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+== GPRS_EXACT=1535: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 1 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 1 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0
+status reduced oracle ok | findings row_rules 0 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 5 x 2 nnz 3
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 0 x 0 nnz 0

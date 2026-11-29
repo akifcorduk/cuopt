@@ -1,0 +1,72 @@
+  STATE input: live rows 2, live cols 2, free nnz 4, fixed nnz 0, offset hi 0 lo 0
+    r0: 37 (0x1.28p+5) <= +3 (0x1.8p+1) x0 +1 (0x1p+0) x1 <= 37 (0x1.28p+5)   | free size 2, min act 0 (inf 1), max act 1 (inf 1)
+    r1: 37000111 (0x1.1a49d78p+25) <= +3000009 (0x1.6e3648p+21) x0 +2000006 (0x1.e8486p+20) x1 <= 37000111 (0x1.1a49d78p+25)   | free size 2, min act 0 (inf 1), max act 2000006 (inf 1)
+    x0 live cont: [-inf (-inf), inf (inf)] cost 0 (0x0p+0)
+    x1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+START STEP
+  STATE after the start step: live rows 2, live cols 2, free nnz 4, fixed nnz 0, offset hi 0 lo 0
+    r0: 37 (0x1.28p+5) <= +3 (0x1.8p+1) x0 +1 (0x1p+0) x1 <= 37 (0x1.28p+5)   | free size 2, min act 0 (inf 1), max act 1 (inf 1)
+    r1: 37000111 (0x1.1a49d78p+25) <= +3000009 (0x1.6e3648p+21) x0 +2000006 (0x1.e8486p+20) x1 <= 37000111 (0x1.1a49d78p+25)   | free size 2, min act 0 (inf 1), max act 2000006 (inf 1)
+    x0 live cont: [-inf (-inf), inf (inf)] cost 0 (0x0p+0)
+    x1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+ROUND 1
+  round 1: CALL row_rules
+  round 1: row_rules returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL propagation
+    candidate r0 (upper side 37 (0x1.28p+5)) x0 <=: (side - rest) / a, rest hi 0 (0x0p+0) lo 0 (0x0p+0), a 3 (0x1.8p+1): 12.333333333333334 (0x1.8aaaaaaaaaaabp+3); bounds [-inf, inf]
+      record_implied_upper x0 <= 12.333333333333339 (0x1.8aaaaaaaaaaaep+3) from r0
+    candidate r0 (lower side 37 (0x1.28p+5)) x0 >=: (side - rest) / a, rest hi 1 (0x1p+0) lo 0 (0x0p+0), a 3 (0x1.8p+1): 12 (0x1.8p+3); bounds [-inf, inf]
+      record_implied_lower x0 >= 12 (0x1.8p+3) from r0
+    candidate r1 (upper side 37000111 (0x1.1a49d78p+25)) x0 <=: (side - rest) / a, rest hi 0 (0x0p+0) lo 0 (0x0p+0), a 3000009 (0x1.6e3648p+21): 12.333333333333334 (0x1.8aaaaaaaaaaabp+3); bounds [-inf, inf]
+    candidate r1 (lower side 37000111 (0x1.1a49d78p+25)) x0 >=: (side - rest) / a, rest hi 2000006 (0x1.e8486p+20) lo 0 (0x0p+0), a 3000009 (0x1.6e3648p+21): 11.666666666666666 (0x1.7555555555555p+3); bounds [-inf, inf]
+  round 1: propagation returned findings 0 records 2 outcome 0 stopped 0 limited 0
+  round 1: CALL tightening
+  round 1: tightening returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL dual_fixing
+  round 1: dual_fixing returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL parallel_rows
+  round 1: parallel_rows returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL doubleton
+    read_edge r0: side 37 (0x1.28p+5) less fixed terms (hi 0 (0x0p+0) lo 0 (0x0p+0)) = rhs 37 (0x1.28p+5)
+    read_edge r1: side 37000111 (0x1.1a49d78p+25) less fixed terms (hi 0 (0x0p+0) lo 0 (0x0p+0)) = rhs 37000111 (0x1.1a49d78p+25)
+    edge r0: 3 (0x1.8p+1) x0 + 1 (0x1p+0) x1 = 37 (0x1.28p+5)
+    map x0 = -0.33333333333333331 (-0x1.5555555555555p-2) * x1 + 12.333333333333334 (0x1.8aaaaaaaaaaabp+3)  (row r0)
+      delete_row r0: sides [37 (0x1.28p+5), 37 (0x1.28p+5)]
+    transfer_bounds x0 [-inf, inf] -> root x1 (int): raw [-inf (-inf), inf (inf)], root bounds [0, 1]
+    transfer_bounds: integer root, slack 9.9999999999999995e-07 (0x1.0c6f7a0b5ed8dp-20): rounded [-inf, inf]
+    substitute x0 in r1: a 3000009 (0x1.6e3648p+21), moved = a * scale = -1000003 (-0x1.e8486p+19)
+      shift_row_sides r1 by -(3000009 (0x1.6e3648p+21)) * (12.333333333333334 (0x1.8aaaaaaaaaaabp+3)): lower 37000111 (0x1.1a49d78p+25) -> -1.7763621684707687e-09 (-0x1.e8486p-30), upper 37000111 (0x1.1a49d78p+25) -> -1.7763621684707687e-09 (-0x1.e8486p-30)
+    substitute: root entry 2000006 (0x1.e8486p+20) + moved = 1000003 (0x1.e8486p+19); cancellation limit 3.0000090000000001e-06 (0x1.92a7863b410a9p-19)
+      set_coefficient r1 x1: 2000006 (0x1.e8486p+20) -> 1000003 (0x1.e8486p+19)
+      delete_entry r1 x0 (was 3000009 (0x1.6e3648p+21))
+      remove_col x0
+  round 1: doubleton returned findings 1 records 0 outcome 0 stopped 0 limited 0
+  STATE doubleton: live rows 1, live cols 1, free nnz 1, fixed nnz 0, offset hi 0 lo 0
+    r0 deleted
+    r1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= +1000003 (0x1.e8486p+19) x1 <= -1.7763621684707687e-09 (-0x1.e8486p-30)   | free size 1, min act 0 (inf 0), max act 1000003 (inf 0)
+    x0 removed cont: [-inf (-inf), inf (inf)] cost 0 (0x0p+0) implied lower 12 from r0 (void) implied upper 12.333333333333339 from r0 (void)
+    x1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+  end of phase: rebuild
+    rebuild
+  STATE after rebuild: live rows 1, live cols 1, free nnz 1, fixed nnz 0, offset hi 0 lo 0
+    r0 deleted
+    r1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= +1000003 (0x1.e8486p+19) x1 <= -1.7763621684707687e-09 (-0x1.e8486p-30)   | free size 1, min act 0 (inf 0), max act 1000003 (inf 0)
+    x0 removed cont: [-inf (-inf), inf (inf)] cost 0 (0x0p+0) implied lower 12 from r0 (void) implied upper 12.333333333333339 from r0 (void)
+    x1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+  round 1: CALL simple_probing
+  round 1: simple_probing returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL singleton_cols
+  round 1: singleton_cols returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL dual_cols
+  round 1: dual_cols returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL parallel_cols
+  round 1: parallel_cols returned findings 0 records 0 outcome 0 stopped 0 limited 0
+MAKE EXPLICIT
+  make_explicit findings 0
+END OF ROUNDS: settled 0 limited 0 fixed_terms_matter 0 absorbable 1 fixed_point 0 row_rules on 1
+  STATE before the extraction: live rows 1, live cols 1, free nnz 1, fixed nnz 0, offset hi 0 lo 0
+    r0 deleted
+    r1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= +1000003 (0x1.e8486p+19) x1 <= -1.7763621684707687e-09 (-0x1.e8486p-30)   | free size 1, min act 0 (inf 0), max act 1000003 (inf 0)
+    x0 removed cont: [-inf (-inf), inf (inf)] cost 0 (0x0p+0) implied lower 12 from r0 (void) implied upper 12.333333333333339 from r0 (void)
+    x1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+EXTRACTION (reduced_model)

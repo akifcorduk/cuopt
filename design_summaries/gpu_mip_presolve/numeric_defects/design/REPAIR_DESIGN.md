@@ -362,7 +362,11 @@ TESTS TO REWRITE. Not counted for this design. Read (GPU critique): 9 of 558 uni
   stays open there; (2) a correctly rounded coefficient of the root can still leave a residue
   (seed 8200053763836 passes at bit 128 only by sign and size): the test must hold the exact
   side, not the oracle's verdict; (3) at the default options the minimal model with a row
-  factor from 7e8 on is reported infeasible today and must end reduced_to_empty.
+  factor from 7e8 on is reported infeasible today; with the exact shift the side is 0 and the
+  engine ends reduced_to_empty, but from a factor of about 5.6e8 no double point meets that row
+  within 1e-6 in its units and the campaign's oracle fails the postsolved point. M2's test is
+  the exact side of the reduced row; the status at such factors belongs to M5 (corrected
+  after the triage of seed 7000268437029).
   Test models: the seeds 7000069906455, 163040003575, 8200038275735, 9100027299655,
   8200053763836, 171201584049, and `models/b10_m2c1/triage/models/m2c1_minimal.txt` with the
   factors 1,000,003 and 1e9, in the row orders that fail.
@@ -373,3 +377,30 @@ TESTS TO REWRITE. Not counted for this design. Read (GPU critique): 9 of 558 uni
   before M1 of the repair closes.
 - **M2, from the review of the option draw**: model scale_range_2p36 (catalogue B11: the
   scale of a probing alias is the rounded range of its column) as a test of the edge test.
+
+- **M1b, new, from the triage of the lost optimum of campaign `m2c1`** (seed 7000272996995,
+  catalogue A8; `../../stage1c_reports/m2/triage_m2c1_columns_seeds.json`, files in
+  `../models/a8_m2c1/`): the design does not cover one source. The error bound of an activity
+  counts max_term, and max_term can be the term of a bound that has since moved (3e19 became
+  1): the sum no longer holds the term, the error bound still does. Bound propagation is the
+  one reader that does not sum a row again before its test, so it moves a bound outward by a
+  stale error; F12 does not fire, because the column's own term is not the largest. The
+  "Per defect" line for A6 ("the source of the chain goes with F12") does not hold for this
+  path. Repair to build after M1 and M3 are integrated and before M2: a side whose largest
+  term has left the sum is summed again before a rule takes a candidate from it (the form the
+  row rules have at rules_rows.cpp:178), behind a switch whose other position is today's. A
+  one-line sketch of it closes the seed model, min3, min3_a7 and the checker's second model,
+  and not bound2 (the bound given in the model), which needs M2 or M4. Its cost is not
+  measured; gate G5 decides. Under the GPU plan's recomputed activities a stale term cannot
+  exist, so this is a repair of today's incremental form.
+- **M2, from the same triage**: the high-precision map has to act in the coefficient and in
+  the side shift together (each alone leaves the seed wrong). M2 retires tol.cancellation;
+  without a huge bound the models of this family are right today only by that test
+  (`../models/a8_m2c1/verify/models/seed_U1.txt` fails with tol.cancellation at 1e-17): M2's
+  gate runs the family (`_fam.txt`, `min3.txt`, `seed_U1.txt`) with the row rules off and
+  with a work budget of 0 for them. M2 does not close the class: the rounding of coefficient
+  strengthening (model `min3_a7.txt`, 33 of 59 models of the 2 by 2 family) is M4's; the model
+  a = 8.8, m = 8 stayed wrong on every prototype and is M4's by the design text only.
+- **For every milestone**: "the row rules off" is not the only way to a state the row rules
+  would have cleaned: a work budget of 0 for them, and max_rounds = 1, do the same with the
+  family on. Tests of residue rows run in all three settings.

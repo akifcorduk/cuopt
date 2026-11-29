@@ -1,0 +1,21 @@
+GPRS_EXACT=0    minimal   --defaults --max-rounds 1    | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+GPRS_EXACT=0    minimal   --defaults --off row_rules   | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+GPRS_EXACT=0    min_3col  --defaults --max-rounds 1    | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+GPRS_EXACT=0    min_3col  --defaults --off row_rules   | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+GPRS_EXACT=0    min_3nnz  --defaults --max-rounds 1    | status reduced_to_empty oracle ok | findings row_rules 5 propagation 0 tightening 0 double
+GPRS_EXACT=0    min_3nnz  --defaults --off row_rules   | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+GPRS_EXACT=128  minimal   --defaults --max-rounds 1    | status reduced oracle ok | findings row_rules 0 propagation 0 tightening 0 doubleton 1 par
+GPRS_EXACT=128  minimal   --defaults --off row_rules   | status reduced oracle ok | findings row_rules 0 propagation 1 tightening 0 doubleton 1 par
+GPRS_EXACT=128  min_3col  --defaults --max-rounds 1    | status reduced oracle ok | findings row_rules 0 propagation 0 tightening 0 doubleton 1 par
+GPRS_EXACT=128  min_3col  --defaults --off row_rules   | status reduced oracle ok | findings row_rules 0 propagation 2 tightening 0 doubleton 1 par
+GPRS_EXACT=128  min_3nnz  --defaults --max-rounds 1    | status reduced_to_empty oracle ok | findings row_rules 5 propagation 0 tightening 0 double
+GPRS_EXACT=128  min_3nnz  --defaults --off row_rules   | status reduced oracle ok | findings row_rules 0 propagation 1 tightening 0 doubleton 1 par
+== GPRS_EXACT=128, minimal model, max_rounds 1: reduced model
+REDUCED MODEL: 1 rows, 1 columns, 1 nonzeros, offset 0 (0x0p+0)
+  row 0 (model row 1): 0 (0x0p+0) <= +1000003 (0x1.e8486p+19) y0 <= 0 (0x0p+0)
+  col 0 (model x1) int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+RECORDS in order (1)
+== the other three seeds of the pattern at GPRS_EXACT=128 (their seed options)
+163040003575: status reduced oracle ok | findings row_rules 0 propagation 
+171201584049: status reduced oracle ok | findings row_rules 2 propagation 
+7000069906455: status reduced oracle ok | findings row_rules 0 propagation 

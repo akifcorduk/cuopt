@@ -1,0 +1,10 @@
+GPRS_FUZZ_OFF=row_rules       LIST: the reduced optimum is 4., the base optimum 3. models 1 failures 1 
+GPRS_FUZZ_OFF=propagation     models 1 failures 0 
+GPRS_FUZZ_OFF=tightening      models 1 failures 0 
+GPRS_FUZZ_OFF=doubleton       models 1 failures 0 
+GPRS_FUZZ_OFF=parallel_rows   LIST: the reduced optimum is 4., the base optimum 3. models 1 failures 1 
+GPRS_FUZZ_OFF=dual_fixing     models 1 failures 0 
+GPRS_FUZZ_OFF=simple_probing  LIST: the reduced optimum is 4., the base optimum 3. models 1 failures 1 
+GPRS_FUZZ_OFF=singleton_cols  LIST: the reduced optimum is 4., the base optimum 3. models 1 failures 1 
+GPRS_FUZZ_OFF=dual_cols       LIST: the reduced optimum is 4., the base optimum 3. models 1 failures 1 
+GPRS_FUZZ_OFF=parallel_cols   LIST: the reduced optimum is 4., the base optimum 3. models 1 failures 1 

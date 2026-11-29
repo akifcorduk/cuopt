@@ -1,0 +1,22 @@
+the model is the seed's with the factor of base row 2 replaced (the other factors as drawn: 262144, 1, f, 3, 1, 1)
+f =              1  f*2^-49 = 1.7764e-15 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =              2  f*2^-49 = 3.5527e-15 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =              3  f*2^-49 = 5.3291e-15 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =            256  f*2^-49 = 4.5475e-13 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =           1024  f*2^-49 = 1.8190e-12 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =         262144  f*2^-49 = 4.6566e-10 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =         562949  f*2^-49 = 1.0000e-09 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =         562950  f*2^-49 = 1.0000e-09 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =         999999  f*2^-49 = 1.7764e-09 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =        1000003  f*2^-49 = 1.7764e-09 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =        1048576  f*2^-49 = 1.8626e-09 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =        1048577  f*2^-49 = 1.8626e-09 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =       10000000  f*2^-49 = 1.7764e-08 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =      100000000  f*2^-49 = 1.7764e-07 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =      562949953  f*2^-49 = 1.0000e-06 | failing: reduced ok sides [('0', '0')] | defaults: reduced_to_empty ok | defaults+max_rounds=1: reduced ok | defaults-row_rules: reduced ok
+f =      562949954  f*2^-49 = 1.0000e-06 | failing: reduced FAIL sides [('0', '0')] | defaults: reduced_to_empty FAIL | defaults+max_rounds=1: reduced FAIL | defaults-row_rules: reduced FAIL
+f =      700000000  f*2^-49 = 1.2434e-06 | failing: reduced FAIL sides [('0', '0')] | defaults: reduced_to_empty FAIL | defaults+max_rounds=1: reduced FAIL | defaults-row_rules: reduced FAIL
+f =     1000000000  f*2^-49 = 1.7764e-06 | failing: reduced FAIL sides [('0', '0')] | defaults: reduced_to_empty FAIL | defaults+max_rounds=1: reduced FAIL | defaults-row_rules: reduced FAIL
+f =     1000000007  f*2^-49 = 1.7764e-06 | failing: reduced FAIL sides [('0', '0')] | defaults: reduced_to_empty FAIL | defaults+max_rounds=1: reduced FAIL | defaults-row_rules: reduced FAIL
+f =    10000000000  f*2^-49 = 1.7764e-05 | failing: reduced FAIL sides [('0', '0')] | defaults: reduced_to_empty FAIL | defaults+max_rounds=1: reduced FAIL | defaults-row_rules: reduced FAIL
+f =  1000000000000  f*2^-49 = 1.7764e-03 | failing: reduced FAIL sides [('0', '0')] | defaults: reduced_to_empty FAIL | defaults+max_rounds=1: reduced FAIL | defaults-row_rules: reduced FAIL

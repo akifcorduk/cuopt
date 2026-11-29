@@ -1,0 +1,22 @@
+RESULT: status reduced_to_empty, rounds 3, explicit rounds 0, rebuilds 4, fixed_point 1, dual_findings 3, start findings 0
+  findings (calls): row_rules 10 (2) propagation 0 (2) tightening 0 (2) doubleton 1 (2) parallel_rows 0 (2) dual_fixing 3 (2) simple_probing 0 (1) singleton_cols 0 (2) dual_cols 0 (2) parallel_cols 0 (2)
+REDUCED MODEL: 0 rows, 0 columns, 0 nonzeros, offset -56.666666666666671 (-0x1.c555555555556p+5)
+RECORDS in order (8)
+  [0] fixed x2 = -11 (-0x1.6p+3)
+  [1] fixed x3 = 0 (0x0p+0)
+  [2] fixed x1 = 9 (0x1.2p+3)
+  [3] fixed x4 = 1 (0x1p+0)
+  [4] fixed x7 = 0 (0x0p+0)
+  [5] alias x0 = -0.33333333333333331 (-0x1.5555555555555p-2) * x5 + 12.333333333333334 (0x1.8aaaaaaaaaaabp+3), row 1, origin doubleton
+  [6] fixed x5 = 0 (0x0p+0)
+  [7] fixed x6 = 0 (0x0p+0)
+ORACLE: ok
+  base model: optimal, objective -56.666666666666671
+  base optimal point (base columns): 12.333333333333334 9 -11 0 1 0 0 0
+  in the model: row violation 1.7763621684707687e-09, bound violation 0, objective -56.666666666666671
+  crushed (reduced columns):
+  in the reduced model: row violation 0, bound violation 0, integrality 0, objective -56.666666666666671
+  postsolved again (model columns): 12.333333333333334 9 -11 0 1 0 0 0
+  postsolved point in the model: row violation 1.7763621684707687e-09, bound violation 0, integrality 0, objective -56.666666666666671
+  reduced model (oracle, solve_tolerance 1e-09): optimal, objective -56.666666666666671
+  reduced optimal point:

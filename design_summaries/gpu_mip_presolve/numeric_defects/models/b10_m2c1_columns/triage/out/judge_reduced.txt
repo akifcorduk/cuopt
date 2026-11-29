@@ -1,0 +1,13 @@
+model seed.model.txt: exact optimal -56.666666666666664 | relaxed 1e-6 optimal -56.666666666667332
+reduced seed.reduced.txt:                            exact infeasible | relaxed 1e-9 infeasible | relaxed 1e-6 optimal -56.666666666666671
+    row 0: -1.7763621684707687e-09 <= -1000003 y0 -3000009 y1 <= -1.7763621684707687e-09
+reduced proto_exact128.reduced.txt:                  exact optimal -56.666666666666671 | relaxed 1e-9 optimal -56.666666666666671 | relaxed 1e-6 optimal -56.666666666666671 | exact reduced optimum - exact optimum = -4.74e-15
+    row 0: 0 <= -1000003 y0 -3000009 y1 <= 0
+reduced proto_exact128.rowrules_off.reduced.txt:     exact optimal -56.666666666666671 | relaxed 1e-9 optimal -56.666666666666671 | relaxed 1e-6 optimal -56.666666666666671 | exact reduced optimum - exact optimum = -4.74e-15
+    row 0: -inf <= +1 y0 +1 y1 <= 12
+    row 1: 0 <= (empty) <= 0
+    row 2: -3 <= (empty) <= inf
+    row 3: 0 <= (empty) <= 0
+    row 4: -12 <= -1 y0 <= inf
+reduced proto_ledger_widen.reduced.txt:              exact optimal -56.666666666666671 | relaxed 1e-9 optimal -56.666666666666671 | relaxed 1e-6 optimal -56.666666666666671 | exact reduced optimum - exact optimum = -4.74e-15
+    row 0: -1.8207712226825379e-08 <= -1000003 y0 -3000009 y1 <= 1.4654987889883841e-08

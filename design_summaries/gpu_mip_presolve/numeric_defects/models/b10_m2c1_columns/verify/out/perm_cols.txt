@@ -1,0 +1,10 @@
+cols orders 4001 | failing:
+      2026  reduced ok   e.g. order (0, 7, 4, 3, 6, 1, 5, 2)
+      1975  reduced FAIL [FAIL: the reduced model is infeasible, the base model is optimal]   e.g. order (0, 1, 2, 3, 4, 5, 6, 7)
+    reduced shape   2026  ('1 rows', (('-1.7763568394002505e-15', '-1.7763568394002505e-15'),))
+    reduced shape   1975  ('1 rows', (('-1.7763621684707687e-09', '-1.7763621684707687e-09'),))
+cols orders 4001 | defaults:
+      4001  reduced_to_empty ok   e.g. order (0, 1, 2, 3, 4, 5, 6, 7)
+cols orders 4001 | defaults-row_rules:
+      2026  reduced ok   e.g. order (0, 7, 4, 3, 6, 1, 5, 2)
+      1975  reduced FAIL [FAIL: the reduced model is infeasible, the base model is optimal]   e.g. order (0, 1, 2, 3, 4, 5, 6, 7)

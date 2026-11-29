@@ -1,0 +1,31 @@
+== synthesis F6 scratch (f6_alias_apply.diff, f6_rules_rows.diff), GPRS_SYN=0: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows
+== synthesis F6 scratch (f6_alias_apply.diff, f6_rules_rows.diff), GPRS_SYN=3: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows
+== OWN sketch of M6's empty-row rule at extraction, GPRS_M6_SKETCH=0: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows
+== OWN sketch of M6's empty-row rule at extraction, GPRS_M6_SKETCH=1: failing options | defaults + max_rounds 1 | defaults + row_rules off | defaults
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 7 
+status reduced oracle ok | findings row_rules 3 propagation 4 tightening 4 doubleton 1 parallel_rows 0 dual_fi
+status reduced_to_empty oracle ok | findings row_rules 10 propagation 0 tightening 0 doubleton 1 parallel_rows
+== M6 sketch on, defaults + row_rules off: reduced model
+REDUCED MODEL: 2 rows, 2 columns, 3 nonzeros, offset -35.666666666666671 (-0x1.1d55555555556p+5)
+  row 0 (model row 0): -inf (-inf) <= +1 (0x1p+0) y0 +1 (0x1p+0) y1 <= 12 (0x1.8p+3)
+  row 1 (model row 5): -12 (-0x1.8p+3) <= -1 (-0x1p+0) y0 <= inf (inf)
+  col 0 (model x1) int: [-inf (-inf), 9 (0x1.2p+3)] cost -2 (-0x1p+1)
+  col 1 (model x4) int: [0 (0x0p+0), 1 (0x1p+0)] cost -3 (-0x1.8p+1)
+RECORDS in order (6)
+== M6 sketch on, the other seeds of the pattern at their seed options
+163040003575: status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings ro
+171201584049: status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings ro
+7000069906455: status reduced oracle ok | findings row_rules 3 propagation 3 tightening 0 doubleton 1 parallel_rows

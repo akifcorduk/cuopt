@@ -1,0 +1,8 @@
+seed row rules off engine: verdict FAIL: the reduced optimum is 4., the base optimum 3.
+seed row rules off VREFRESH=1: verdict ok
+min3 row rules off engine: verdict FAIL: the reduced optimum is 0., the base optimum -1.
+min3 row rules off VREFRESH=1: verdict ok
+min3_a7 row rules off engine: verdict FAIL: the reduced optimum is 0., the base optimum -1.
+min3_a7 row rules off VREFRESH=1: verdict ok
+bound2 row rules off engine: verdict FAIL: the reduced optimum is 0., the base optimum -1.
+bound2 row rules off VREFRESH=1: verdict FAIL: the reduced optimum is 0., the base optimum -1.

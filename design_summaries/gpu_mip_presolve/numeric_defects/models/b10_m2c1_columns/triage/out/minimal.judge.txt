@@ -1,0 +1,3 @@
+model minimal.model.txt: exact optimal 0 | relaxed 1e-6 optimal 0
+reduced minimal.reduced.txt:                         exact infeasible | relaxed 1e-9 infeasible | relaxed 1e-6 optimal 0
+    row 0: -1.7763621684707687e-09 <= +1000003 y0 <= -1.7763621684707687e-09
