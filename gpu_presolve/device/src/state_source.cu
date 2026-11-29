@@ -13,6 +13,7 @@
 #include <gprs/device/state_build.hpp>
 
 #include <optional>
+#include <utility>
 
 namespace gprs {
 namespace device {
@@ -79,7 +80,29 @@ bool state_source_t::build(const model_t& model,
                            built_arrays_t& out,
                            state_build_report_t& report)
 {
-  return build_state(context, model, options.tol, on_pinned(options.state), variants, out, report);
+  job           = filter_job_t();
+  bool computes = options.start_filters && options.filter_source == filter_source_t::device;
+  if (computes) {
+    job.probing_balance = options.probing_balance;
+    job.near            = options.near_parallel_rows;
+    job.families        = filtered_families(options);
+  }
+  return build_state(context,
+                     model,
+                     options.tol,
+                     on_pinned(options.state),
+                     variants,
+                     out,
+                     report,
+                     computes ? &job : nullptr);
+}
+
+bool state_source_t::take_start_filters(start_filters_t& filters)
+{
+  if (!job.delivered) { return false; }
+  filters = std::move(job.filters);
+  job     = filter_job_t();
+  return true;
 }
 
 double warm_up(state_source_t& source, const state_options_t& options)
@@ -91,9 +114,14 @@ double warm_up(state_source_t& source, const state_options_t& options)
   o.state                   = options;
   o.state.state_build       = state_build_t::device;
   o.state.on_device_failure = device_failure_t::host;
+  // With the kernels and the sorts of the start filters.
+  o.start_filters = true;
+  o.filter_source = filter_source_t::device;
   std::optional<state_t> state;
   state_build_report_t report;
   build_call_state(model, o, &source, state, report);
+  start_filters_t filters;
+  source.take_start_filters(filters);
   state.reset();
   return seconds_since(begin);
 }

@@ -186,6 +186,12 @@ enum class host_arrays_t : uint8_t { zero_filled = 0, prefault = 1, untouched = 
 // What a call does when the state source cannot build the state: go on with a state built by
 // the host, or return status_t::failed.
 enum class device_failure_t : uint8_t { host = 0, error = 1 };
+// Who computes the start filters (options_t::start_filters).
+//   host:   the host, on the state as built (src/filters.cpp);
+//   device: the state source of the call inside its state build, when it built the state and
+//           can give them; the host otherwise (no source, a state built by the host, a source
+//           that gives none). Both give the same masks and keys: time only.
+enum class filter_source_t : uint8_t { host = 0, device = 1 };
 
 // The options of the state build. Time only: every value gives the same result bits. Nothing
 // here is read from the machine except by memory_path = automatic, which reads one device
@@ -467,6 +473,16 @@ struct options_t {
   // those of rows whose candidates beat no bound. result_t::seconds_filter is the time of the
   // filters.
   bool start_filters = false;
+  // Who computes them (filter_source_t). Time only.
+  filter_source_t filter_source = filter_source_t::device;
+  // With start filters of the state source: the host computes its filters as well and
+  // result_t::filter_differences says where the two differ (a check; it costs the seconds of
+  // the host filters, which are no part of seconds_filter).
+  bool check_filters = false;
+
+  // result_t::hash, the hash of the reduced model: a verification aid that costs 4 to 5% of a
+  // call. Off: the hash is 0 and seconds_hash is 0.
+  bool result_hash = true;
 
   // The low part of the objective offset in the result (offset_low_t). Either value gives the
   // same reduced model, record stack and hashes: only result_t::objective_offset_low differs.
@@ -663,6 +679,25 @@ struct result_t {
   std::array<uint8_t, rule::count> filtered      = {};
   std::array<double, rule::count> filter_seconds = {};
   std::array<int64_t, rule::count> filter_listed = {};
+  // The start filters came from the state source (options_t::filter_source). Their seconds are
+  // then parts of seconds_state and of no part of state_build: seconds_filter_device (the
+  // kernels and sorts) and seconds_filter_download (the masks and keys to the host), with
+  // seconds_filter their sum; seconds_filter_sort and filter_seconds are 0.
+  bool filters_from_device        = false;
+  double seconds_filter_device    = 0.;
+  double seconds_filter_download  = 0.;
+  int64_t filter_bytes_downloaded = 0;
+  // options_t::check_filters with filters of the state source: the check ran, where they
+  // differ from the host's (by family: rows or columns whose bit of the family's list differs;
+  // rows and columns with another difference of their lists; rows whose key of the parallel
+  // rows differs; positions of the sorted keys that differ), and the seconds of the host
+  // filters and of the comparison, a part of `seconds` and of no other item.
+  bool filters_checked                                = false;
+  std::array<int64_t, rule::count> filter_differences = {};
+  int64_t filter_differences_other                    = 0;
+  int64_t filter_differences_keys                     = 0;
+  int64_t filter_differences_sorted                   = 0;
+  double seconds_filter_check                         = 0.;
 };
 
 // Runs the Stage 1 host engine on a well_formed model.

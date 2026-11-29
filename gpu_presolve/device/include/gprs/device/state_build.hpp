@@ -14,10 +14,12 @@
 #include <gprs/device/layout.hpp>
 #include <gprs/device/memory.hpp>
 #include <gprs/device/variants.hpp>
+#include <gprs/filters.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/state.hpp>
 #include <gprs/state_source.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -46,10 +48,34 @@ struct state_build_bytes_t {
 };
 
 // The size plan of build_state(): a function of the sizes, the path (pinned or managed, not
-// automatic), the variants and the library version the code was compiled with. Nothing is read
-// from the machine. The peak is never below the device bytes a build measures.
-state_build_bytes_t state_build_bytes(
-  int32_t nrows, int32_t ncols, int64_t nnz, memory_path_t path, const build_variants_t& variants);
+// automatic), the variants, whether the build computes the start filters, and the library
+// version the code was compiled with. Nothing is read from the machine. The peak is never below
+// the device bytes a build measures.
+state_build_bytes_t state_build_bytes(int32_t nrows,
+                                      int32_t ncols,
+                                      int64_t nnz,
+                                      memory_path_t path,
+                                      const build_variants_t& variants,
+                                      bool filters = false);
+
+// The start filters (gprs/filters.hpp) as a part of a state build: computed by kernels on the
+// device arrays right after the activities exist, with the tests of the host
+// (src/filter_tests.hpp), so that the masks and the keys are the host's bit for bit; only they
+// are copied to the host. In: what the tests read of the options of the call. Out: `filters`
+// (row_lists, col_lists, and with the family of the parallel rows keys, near, key_hash,
+// key_length and sorted_keys; filtered; from_device and its seconds and bytes) when
+// `delivered`. Not delivered: the build does not deliver the activities, the locks or the
+// column counts (build_variants_t::groups), or the device had no memory for the filters or a
+// sort asked for more than its bound; the state is built all the same, and the caller
+// computes the filters on the host.
+struct filter_job_t {
+  double probing_balance = 1.;
+  bool near              = true;
+  // start_filters_t::filtered of the call (filtered_families).
+  std::array<uint8_t, rule::count> families = {};
+  start_filters_t filters;
+  bool delivered = false;
+};
 
 // The groups of built_group that build_state() delivers for these variants on this path
 // (pinned or managed): variants.groups without the two groups of the host part when the host
@@ -74,13 +100,16 @@ uint32_t delivered_groups(memory_path_t path, const build_variants_t& variants);
 // calls a state source. With transpose_t::cusparse the nonzeros must fit an int.
 // singletons_t::in_fold counts in the fold only when the activities are delivered too; the
 // singleton counts alone come from the map over the columns.
+// With `filters` the build computes the start filters as well (filter_job_t); their seconds
+// are in filters->filters and in no part of the report.
 bool build_state(context_t& context,
                  const model_t& model,
                  const tolerances_t& tol,
                  const state_options_t& options,
                  const build_variants_t& variants,
                  built_arrays_t& out,
-                 state_build_report_t& report);
+                 state_build_report_t& report,
+                 filter_job_t* filters = nullptr);
 
 // The device as the state source of presolve(): build_state() on the context, on the pinned
 // path unless options.state.memory_path asks for the managed one (automatic is pinned here).
@@ -90,14 +119,17 @@ class state_source_t final : public gprs::state_source_t {
   explicit state_source_t(context_t& context,
                           const build_variants_t& variants = build_variants_t());
   memory_resource_t& host_arrays(const state_options_t& options) override;
+  // With options.start_filters and filter_source device the build computes the start filters.
   bool build(const model_t& model,
              const options_t& options,
              built_arrays_t& out,
              state_build_report_t& report) override;
+  bool take_start_filters(start_filters_t& filters) override;
 
  private:
   context_t& context;
   build_variants_t variants;
+  filter_job_t job;
 };
 
 // One state build of a fixed generated model (about 4e5 nonzeros, rows of every length class

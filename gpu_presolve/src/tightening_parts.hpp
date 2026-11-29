@@ -16,7 +16,6 @@
 
 #include <cmath>
 #include <cstdint>
-#include <numeric>
 
 namespace gprs {
 namespace tighten_parts {
@@ -35,7 +34,7 @@ constexpr double max_exact_side = 0x1p52;
 
 // Denominator q <= limit of a continued-fraction convergent of x >= 0 with x * q integral
 // within eps, or 0 when there is none.
-inline int64_t integral_denominator(double x, double eps, int64_t limit)
+GPRS_HD inline int64_t integral_denominator(double x, double eps, int64_t limit)
 {
   double rest      = x - std::floor(x);
   int64_t previous = 0, q = 1;
@@ -57,20 +56,35 @@ inline int64_t integral_denominator(double x, double eps, int64_t limit)
 // A side or a fixed term of this size is stored, as one double, with an error far below the
 // feasibility tolerance (2^-53 / side_error of it). Above it the error can exceed the tolerance,
 // and an edit that writes such a value changes the row by more than it proves.
-inline bool holds_tolerance(double size, const tolerances_t& tol)
+GPRS_HD inline bool holds_tolerance(double size, const tolerances_t& tol)
 {
   return size * tol.side_error <= tol.feasibility;
+}
+
+// The greatest common divisor of a >= 0 and b >= 0, not both 0; what std::gcd gives, as a
+// function that a device kernel can call.
+GPRS_HD inline int64_t common_divisor(int64_t a, int64_t b)
+{
+  while (b != 0) {
+    int64_t rest = a % b;
+    a            = b;
+    b            = rest;
+  }
+  return a;
 }
 
 // Factor scale / divisor that turns the free coefficients of the row into integers without a
 // common divisor; rounding is set when a product is not an integer exactly. False when the row
 // has no such factor within the limits above.
-inline bool integral_factor(const state_t& st,
-                            const tolerances_t& tol,
-                            int32_t row,
-                            double& scale,
-                            int64_t& divisor,
-                            bool& rounding)
+// `st` is a state_t or a view of its arrays with the same names (filter_view_t,
+// src/filter_tests.hpp), which a device kernel passes.
+template <typename state_like_t>
+GPRS_HD inline bool integral_factor(const state_like_t& st,
+                                    const tolerances_t& tol,
+                                    int32_t row,
+                                    double& scale,
+                                    int64_t& divisor,
+                                    bool& rounding)
 {
   int64_t product = 1;
   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
@@ -98,9 +112,9 @@ inline bool integral_factor(const state_t& st,
       rounding = true;
       drift += delta * std::fmax(std::fabs(st.col_lower[col]), std::fabs(st.col_upper[col]));
     }
-    divisor = std::gcd(divisor, (int64_t)std::fabs(nearest));
+    divisor = common_divisor(divisor, (int64_t)std::fabs(nearest));
   }
-  gprs_assert(divisor >= 1);
+  gprs_hd_assert(divisor >= 1);
   // Infinite when a rounded coefficient belongs to a column without a finite bound.
   return drift <= coefficient_rounding_share * tol.feasibility;
 }
@@ -113,7 +127,7 @@ struct rounded_side_t {
   bool moved   = false;  // by more than the tolerance
 };
 
-inline rounded_side_t round_side(
+GPRS_HD inline rounded_side_t round_side(
   double side, dd_t fixed_terms, double scale, int64_t divisor, bool is_lower, double feas)
 {
   rounded_side_t r;

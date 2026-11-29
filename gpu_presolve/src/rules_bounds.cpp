@@ -5,6 +5,8 @@
  */
 /* clang-format on */
 
+#include "implied.hpp"
+
 #include <gprs/assert.hpp>
 #include <gprs/rules.hpp>
 
@@ -59,8 +61,7 @@ void fix_column(state_t& st, postsolve_t& ps, int32_t col, double value)
 
 bool activity_fresh(const state_t& st, const activity_t& act, int32_t row)
 {
-  // A summation counts one update per finite term.
-  return act.updates[row] + act.inf_count[row] == (uint32_t)st.csr.size[row];
+  return summed_activity(st, act, row);
 }
 
 bool refresh_activity(state_t& st, int32_t row)

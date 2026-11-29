@@ -49,7 +49,7 @@ struct forcing_entries_t {
 
 // The part of the test that needs no entry: no set of entries is forcing with a gap beyond the
 // feasibility tolerance.
-inline bool forcing_possible(const tolerances_t& tol, double gap, double error)
+GPRS_HD inline bool forcing_possible(const tolerances_t& tol, double gap, double error)
 {
   return std::fabs(gap) + error <= tol.feasibility;
 }

@@ -5,222 +5,56 @@
  */
 /* clang-format on */
 
-#include "forcing.hpp"
-#include "implied.hpp"
+#include "filter_tests.hpp"
 #include "parallel_key.hpp"
-#include "tightening_parts.hpp"
 
 #include <gprs/assert.hpp>
 #include <gprs/filters.hpp>
 #include <gprs/rules.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 
 namespace gprs {
 
+// The tests are those of src/filter_tests.hpp on the view of the state: the functions that the
+// device kernels call as well.
 namespace start_filter {
-
-namespace {
-
-// refresh_activity would sum the row again before a family tests it: what the family then
-// reads is not what the state holds, so the row is listed. No row of a freshly built state.
-inline bool sums_again(const state_t& st, int32_t row)
-{
-  double limit = st.tol.zero * st.tol.feasibility;
-  return (st.min_activity_error(row) > limit && !activity_fresh(st, st.min_act, row)) ||
-         (st.max_activity_error(row) > limit && !activity_fresh(st, st.max_act, row));
-}
-
-// The candidate of one side of the row for the column of its live entry e changes a bound:
-// propagate_entry (src/rules_propagation.cpp) without its writes.
-inline bool candidate_counts(const state_t& st, int32_t row, int64_t e, bool upper_side)
-{
-  const tolerances_t& tol = st.tol;
-  candidate_t k;
-  bool guarded = false;
-  if (!candidate_of_finite_rest(st, tol, row, e, upper_side, k, guarded)) {
-    // The family sums an activity that is not fresh again and asks once more.
-    return guarded && !activity_fresh(st, upper_side ? st.min_act : st.max_act, row);
-  }
-  int32_t col   = st.csr.index[e];
-  bool is_upper = (st.csr.value[e] > 0) == upper_side;
-  double bound  = k.bound;
-  if (st.is_integer(col)) {
-    double rounding = bound_rounding(bound);
-    return is_upper ? round_upper_integer(bound + rounding, tol) < st.col_upper[col]
-                    : round_lower_integer(bound - rounding, tol) > st.col_lower[col];
-  }
-  double slack = candidate_slack(k);
-  bound        = is_upper ? bound + slack : bound - slack;
-  double step  = improvement_step(tol, bound);
-  return is_upper ? bound < st.col_upper[col] - step : bound > st.col_lower[col] + step;
-}
-
-inline bool side_counts(const state_t& st, int32_t row, bool upper_side)
-{
-  const tolerances_t& tol = st.tol;
-  double side             = upper_side ? st.row_upper[row] : st.row_lower[row];
-  if (std::isinf(side) || std::fabs(side) * tol.side_error > tol.feasibility) { return false; }
-  const activity_t& act = upper_side ? st.min_act : st.max_act;
-  if (act.inf_count[row] > 1) { return false; }
-  const line_store_t& csr = st.csr;
-  if (act.inf_count[row] == 1) {
-    int64_t e = act.inf_slot[row];
-    return st.is_live(csr.index[e]) && candidate_counts(st, row, e, upper_side);
-  }
-  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
-    if (!csr.live(e) || !st.is_live(csr.index[e])) { continue; }
-    if (candidate_counts(st, row, e, upper_side)) { return true; }
-  }
-  return false;
-}
-
-// integer_row (src/rules_tightening.cpp) would edit the row or report it infeasible. The row
-// has no term of a fixed column.
-inline bool integer_row_counts(const state_t& st, int32_t row)
-{
-  using namespace tighten_parts;
-  const tolerances_t& tol = st.tol;
-  double scale;
-  int64_t divisor;
-  bool rounding;
-  if (!integral_factor(st, tol, row, scale, divisor, rounding)) { return false; }
-  if (scale != 1. || divisor != 1 || rounding) { return true; }
-  double lower = st.row_lower[row], upper = st.row_upper[row];
-  bool has_lower = lower > -inf, has_upper = upper < inf;
-  rounded_side_t low, up;
-  if (has_lower) { low = round_side(lower, dd_t(), scale, divisor, true, tol.feasibility); }
-  if (has_upper) { up = round_side(upper, dd_t(), scale, divisor, false, tol.feasibility); }
-  if (!low.exact || !up.exact) { return false; }
-  if (has_lower && has_upper && low.value > up.value) { return true; }
-  return (has_lower && low.value != lower) || (has_upper && up.value != upper);
-}
-
-// strengthen_row (src/rules_tightening.cpp) finds a coefficient to reduce.
-inline bool strengthening_counts(const state_t& st, int32_t row)
-{
-  const tolerances_t& tol = st.tol;
-  bool upper_side         = st.row_upper[row] < inf;
-  if (upper_side == (st.row_lower[row] > -inf)) { return false; }
-  if (sums_again(st, row)) { return true; }
-  const activity_t& act = upper_side ? st.max_act : st.min_act;
-  if (act.inf_count[row] != 0) { return false; }
-  double side  = upper_side ? st.row_upper[row] : st.row_lower[row];
-  double error = activity_error(act.updates[row], act.max_term[row]);
-  double d     = dd_residual(side, dd_t{act.hi[row], act.lo[row]});
-  if (upper_side) { d = -d; }
-  if (!(d - error > tol.feasibility)) { return false; }
-  double threshold        = d + error + tol.feasibility;
-  const line_store_t& csr = st.csr;
-  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
-    if (!csr.live(e)) { continue; }
-    int32_t col = csr.index[e];
-    if (st.is_live(col) && st.is_integer(col) && std::fabs(csr.value[e]) > threshold) {
-      return true;
-    }
-  }
-  return false;
-}
-
-}  // namespace
 
 bool row_rules(const state_t& st, int32_t row)
 {
-  if (!st.row_alive[row]) { return false; }
-  if (st.row_free_size[row] <= 1 || sums_again(st, row)) { return true; }
-  const tolerances_t& tol = st.tol;
-  double lower            = st.row_lower[row];
-  double upper            = st.row_upper[row];
-  double feas             = tol.feasibility;
-  bool min_finite         = st.min_act.inf_count[row] == 0;
-  bool max_finite         = st.max_act.inf_count[row] == 0;
-  dd_t min_sum{st.min_act.hi[row], st.min_act.lo[row]};
-  dd_t max_sum{st.max_act.hi[row], st.max_act.lo[row]};
-  double min_error = st.min_activity_error(row);
-  double max_error = st.max_activity_error(row);
-  double upper_gap = upper < inf && min_finite ? dd_residual(upper, min_sum) : inf;
-  double lower_gap = lower > -inf && max_finite ? dd_residual(lower, max_sum) : -inf;
-  // Infeasible.
-  if (upper_gap < -(feas + min_error) || lower_gap > feas + max_error) { return true; }
-  // Redundant.
-  bool upper_redundant =
-    upper == inf || (max_finite && dd_residual(upper, max_sum) >= max_error - feas);
-  bool lower_redundant =
-    lower == -inf || (min_finite && dd_residual(lower, min_sum) <= feas - min_error);
-  if (upper_redundant && lower_redundant) { return true; }
-  // Forcing: what the test asks of the gap before it reads an entry.
-  return (upper_gap < inf && forcing_possible(tol, upper_gap, min_error)) ||
-         (lower_gap > -inf && forcing_possible(tol, lower_gap, max_error));
+  return filter_test::row_rules(filter_view(st, options_t()), row);
 }
 
 bool propagation(const state_t& st, int32_t row)
 {
-  if (!st.row_alive[row]) { return false; }
-  return side_counts(st, row, true) || side_counts(st, row, false);
+  return filter_test::propagation(filter_view(st, options_t()), row);
 }
 
 bool tightening(const state_t& st, int32_t row)
 {
-  if (!st.row_alive[row]) { return false; }
-  const line_store_t& csr = st.csr;
-  int32_t free_entries    = 0;
-  bool all_integer        = true;
-  bool has_fixed          = false;
-  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
-    if (!csr.live(e)) { continue; }
-    int32_t col = csr.index[e];
-    if (st.is_live(col)) {
-      ++free_entries;
-      all_integer = all_integer && st.is_integer(col);
-    } else {
-      has_fixed = true;
-    }
-  }
-  if (free_entries == 0) { return false; }
-  // The family reads the sides of such a row less the term: no row of a freshly built state.
-  if (has_fixed) { return true; }
-  return (all_integer && integer_row_counts(st, row)) || strengthening_counts(st, row);
+  return filter_test::tightening(filter_view(st, options_t()), row);
 }
 
 bool doubleton(const state_t& st, int32_t row)
 {
-  double rhs = st.row_upper[row];
-  return st.row_alive[row] && st.row_free_size[row] == 2 && st.row_lower[row] == rhs &&
-         std::isfinite(rhs);
+  return filter_test::doubleton(filter_view(st, options_t()), row);
 }
 
 bool simple_probing(const state_t& st, const options_t& opt, int32_t row)
 {
-  if (!st.row_alive[row]) { return false; }
-  double side = st.row_upper[row];
-  if (st.row_free_size[row] < 3 || st.row_lower[row] != side || !side_readable(opt.tol, side)) {
-    return false;
-  }
-  const activity_t& min = st.min_act;
-  const activity_t& max = st.max_act;
-  if (min.inf_count[row] != 0 || max.inf_count[row] != 0) { return false; }
-  if (sums_again(st, row)) { return true; }
-  dd_t ends      = dd_add(dd_t{min.hi[row], min.lo[row]}, dd_t{max.hi[row], max.lo[row]});
-  double balance = dd_residual(2. * side, ends);
-  double error   = st.min_activity_error(row) + st.max_activity_error(row);
-  return std::fabs(balance) - error <= opt.probing_balance * opt.tol.feasibility;
+  return filter_test::simple_probing(filter_view(st, opt), row);
 }
 
 bool dual_fixing(const state_t& st, int32_t col)
 {
-  if (!st.is_live(col)) { return false; }
-  double cost = st.cost[col];
-  return (cost >= 0 && st.down_locks[col] == 0) || (cost <= 0 && st.up_locks[col] == 0);
+  return filter_test::dual_fixing(filter_view(st, options_t()), col);
 }
 
 bool singleton_cols(const state_t& st, int32_t col)
 {
-  if (!st.is_live(col)) { return false; }
-  if (st.csc.size[col] == 1) { return true; }
-  if (st.cost[col] != 0.) { return false; }
-  return (st.down_locks[col] == 0 && st.col_lower[col] == -inf && st.up_locks[col] >= 1) ||
-         (st.up_locks[col] == 0 && st.col_upper[col] == inf && st.down_locks[col] >= 1);
+  return filter_test::singleton_cols(filter_view(st, options_t()), col);
 }
 
 }  // namespace start_filter
@@ -255,21 +89,19 @@ void map_filter(
 
 // The keys of the rows as parallel_rows_t::work_t::key_rows sets them at the first call, their
 // order, and on the list every row that shares a bucket.
-void parallel_rows_filter(start_filters_t& f, const state_t& st, bool near)
+void parallel_rows_filter(start_filters_t& f, const filter_view_t& view)
 {
   using namespace parallel_key;
   filter_clock_t::time_point begin = filter_clock_t::now();
   f.keys                           = true;
-  f.near                           = near;
-  f.key_hash.assign(st.nrows, 0);
-  f.key_length.assign(st.nrows, 0);
+  f.near                           = view.near;
+  f.key_hash.assign(view.nrows, 0);
+  f.key_length.assign(view.nrows, 0);
   std::vector<start_key_t>& keys = f.sorted_keys;
   keys.clear();
-  for (int32_t row = 0; row < st.nrows; ++row) {
-    if (!st.row_alive[row] || st.row_free_size[row] < 2) { continue; }
-    row_key_t key = row_key(st, row, near);
-    // A core of one entry has no partner.
-    if (key.length < 2) { continue; }
+  for (int32_t row = 0; row < view.nrows; ++row) {
+    row_key_t key = filter_test::start_key(view, row);
+    if (key.length == 0) { continue; }
     f.key_hash[row]   = key.hash;
     f.key_length[row] = key.length;
     keys.push_back(start_key_t{key.hash, key.length, row});
@@ -296,50 +128,124 @@ void parallel_rows_filter(start_filters_t& f, const state_t& st, bool near)
 
 }  // namespace
 
+std::array<uint8_t, rule::count> filtered_families(const options_t& opt)
+{
+  std::array<uint8_t, rule::count> filtered = {};
+  uint32_t families                         = filter_families(opt);
+  for (int32_t r = 0; r < rule::count; ++r) {
+    filtered[r] = (families >> r) & 1;
+  }
+  return filtered;
+}
+
 start_filters_t start_filters(const state_t& st, const options_t& opt)
 {
   start_filters_t f;
   f.row_lists.assign(st.nrows, row_event::construction);
   f.col_lists.assign(st.ncols, col_event::locks);
-  const std::array<bool, rule::count>& on = opt.enabled;
-  if (on[rule::row_rules]) {
-    map_filter(f, f.row_lists, rule::row_rules, row_list::row_rules, [&st](int32_t row) {
-      return start_filter::row_rules(st, row);
+  const filter_view_t view = filter_view(st, opt);
+  uint32_t families        = filter_families(opt);
+  auto on                  = [families](int32_t rule) { return ((families >> rule) & 1) != 0; };
+  if (on(rule::row_rules)) {
+    map_filter(f, f.row_lists, rule::row_rules, row_list::row_rules, [&view](int32_t row) {
+      return filter_test::row_rules(view, row);
     });
   }
-  if (on[rule::propagation]) {
-    map_filter(f, f.row_lists, rule::propagation, row_list::propagation, [&st](int32_t row) {
-      return start_filter::propagation(st, row);
+  if (on(rule::propagation)) {
+    map_filter(f, f.row_lists, rule::propagation, row_list::propagation, [&view](int32_t row) {
+      return filter_test::propagation(view, row);
     });
   }
-  if (on[rule::tightening]) {
-    map_filter(f, f.row_lists, rule::tightening, row_list::tightening, [&st](int32_t row) {
-      return start_filter::tightening(st, row);
+  if (on(rule::tightening)) {
+    map_filter(f, f.row_lists, rule::tightening, row_list::tightening, [&view](int32_t row) {
+      return filter_test::tightening(view, row);
     });
   }
-  if (on[rule::doubleton]) {
-    map_filter(f, f.row_lists, rule::doubleton, row_list::doubleton, [&st](int32_t row) {
-      return start_filter::doubleton(st, row);
+  if (on(rule::doubleton)) {
+    map_filter(f, f.row_lists, rule::doubleton, row_list::doubleton, [&view](int32_t row) {
+      return filter_test::doubleton(view, row);
     });
   }
-  if (on[rule::parallel_rows]) { parallel_rows_filter(f, st, opt.near_parallel_rows); }
-  if (on[rule::simple_probing]) {
+  if (on(rule::parallel_rows)) { parallel_rows_filter(f, view); }
+  if (on(rule::simple_probing)) {
     map_filter(
-      f, f.row_lists, rule::simple_probing, row_list::simple_probing, [&st, &opt](int32_t row) {
-        return start_filter::simple_probing(st, opt, row);
+      f, f.row_lists, rule::simple_probing, row_list::simple_probing, [&view](int32_t row) {
+        return filter_test::simple_probing(view, row);
       });
   }
-  if (on[rule::dual_fixing] && !opt.primal_only) {
-    map_filter(f, f.col_lists, rule::dual_fixing, col_list::dual_fixing, [&st](int32_t col) {
-      return start_filter::dual_fixing(st, col);
+  if (on(rule::dual_fixing)) {
+    map_filter(f, f.col_lists, rule::dual_fixing, col_list::dual_fixing, [&view](int32_t col) {
+      return filter_test::dual_fixing(view, col);
     });
   }
-  if (on[rule::singleton_cols]) {
-    map_filter(f, f.col_lists, rule::singleton_cols, col_list::singleton_cols, [&st](int32_t col) {
-      return start_filter::singleton_cols(st, col);
-    });
+  if (on(rule::singleton_cols)) {
+    map_filter(
+      f, f.col_lists, rule::singleton_cols, col_list::singleton_cols, [&view](int32_t col) {
+        return filter_test::singleton_cols(view, col);
+      });
   }
   return f;
+}
+
+filter_differences_t compare_start_filters(const start_filters_t& a, const start_filters_t& b)
+{
+  filter_differences_t d;
+  // By list: the family whose filter it is, or -1.
+  std::array<int32_t, row_list::count> row_family;
+  std::array<int32_t, col_list::count> col_family;
+  row_family.fill(-1);
+  col_family.fill(-1);
+  for (int32_t r : {rule::row_rules,
+                    rule::propagation,
+                    rule::tightening,
+                    rule::doubleton,
+                    rule::parallel_rows}) {
+    row_family[r] = r;
+  }
+  row_family[row_list::simple_probing] = rule::simple_probing;
+  col_family[col_list::dual_fixing]    = rule::dual_fixing;
+  col_family[col_list::singleton_cols] = rule::singleton_cols;
+  auto lists                           = [&d](const std::vector<list_mask_t>& x,
+                    const std::vector<list_mask_t>& y,
+                    const int32_t* family,
+                    int32_t n_lists) {
+    if (x.size() != y.size()) {
+      d.other_lists += std::max(x.size(), y.size());
+      return;
+    }
+    for (size_t i = 0; i < x.size(); ++i) {
+      list_mask_t differ = x[i] ^ y[i];
+      if (differ == 0) { continue; }
+      bool other = (differ >> n_lists) != 0;
+      for (int32_t l = 0; l < n_lists; ++l) {
+        if (!((differ >> l) & 1)) { continue; }
+        if (family[l] >= 0) {
+          ++d.lists[family[l]];
+        } else {
+          other = true;
+        }
+      }
+      d.other_lists += other;
+    }
+  };
+  lists(a.row_lists, b.row_lists, row_family.data(), row_list::count);
+  lists(a.col_lists, b.col_lists, col_family.data(), col_list::count);
+  if (a.keys != b.keys || a.near != b.near || a.key_hash.size() != b.key_hash.size() ||
+      a.key_length.size() != b.key_length.size()) {
+    d.keys += std::max(a.key_hash.size(), b.key_hash.size()) + 1;
+  } else {
+    for (size_t i = 0; i < a.key_hash.size(); ++i) {
+      d.keys += a.key_hash[i] != b.key_hash[i] || a.key_length[i] != b.key_length[i];
+    }
+  }
+  size_t shared = std::min(a.sorted_keys.size(), b.sorted_keys.size());
+  d.sorted_keys += std::max(a.sorted_keys.size(), b.sorted_keys.size()) - shared;
+  for (size_t i = 0; i < shared; ++i) {
+    const start_key_t& x = a.sorted_keys[i];
+    const start_key_t& y = b.sorted_keys[i];
+    d.sorted_keys += x.hash != y.hash || x.length != y.length || x.row != y.row;
+  }
+  return d;
 }
 
 void apply_start_filters(state_t& st, const start_filters_t& filters)
@@ -348,6 +254,28 @@ void apply_start_filters(state_t& st, const start_filters_t& filters)
               filters.col_lists.size() == (size_t)st.ncols);
   st.row_frontier.init(row_list::count, filters.row_lists);
   st.col_frontier.init(col_list::count, filters.col_lists);
+}
+
+void count_listed(start_filters_t& filters, const state_t& st)
+{
+  const frontier_set_t& rows = st.row_frontier;
+  const frontier_set_t& cols = st.col_frontier;
+  for (int32_t r : {rule::row_rules,
+                    rule::propagation,
+                    rule::tightening,
+                    rule::doubleton,
+                    rule::parallel_rows}) {
+    if (filters.filtered[r]) { filters.listed[r] = rows.list[r].size(); }
+  }
+  if (filters.filtered[rule::simple_probing]) {
+    filters.listed[rule::simple_probing] = rows.list[row_list::simple_probing].size();
+  }
+  if (filters.filtered[rule::dual_fixing]) {
+    filters.listed[rule::dual_fixing] = cols.list[col_list::dual_fixing].size();
+  }
+  if (filters.filtered[rule::singleton_cols]) {
+    filters.listed[rule::singleton_cols] = cols.list[col_list::singleton_cols].size();
+  }
 }
 
 }  // namespace gprs

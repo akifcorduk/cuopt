@@ -633,6 +633,8 @@ int64_t minor_faults()
 
 }  // namespace
 
+bool state_source_t::take_start_filters(start_filters_t&) { return false; }
+
 bool build_call_state(const model_t& model,
                       const options_t& options,
                       state_source_t* source,
@@ -730,23 +732,53 @@ result_t presolve(const model_t& model, const options_t& options, state_source_t
   {
     engine_t engine(options, *state, result, start);
     if (options.start_filters) {
-      engine_clock_t::time_point filter_begin = engine_clock_t::now();
-      start_filters_t filters                 = start_filters(*state, options);
-      result.seconds_filter                   = seconds_since(filter_begin);
-      result.seconds_filter_sort              = filters.seconds_sort;
-      result.filtered                         = filters.filtered;
-      result.filter_seconds                   = filters.seconds;
-      result.filter_listed                    = filters.listed;
-      engine_clock_t::time_point apply_begin  = engine_clock_t::now();
+      start_filters_t filters;
+      bool from_device = options.filter_source == filter_source_t::device && source != nullptr &&
+                         result.state_build.built_by == built_by_t::device &&
+                         source->take_start_filters(filters);
+      if (from_device) {
+        gprs_assert(filters.from_device && filters.row_lists.size() == (size_t)state->nrows &&
+                    filters.col_lists.size() == (size_t)state->ncols);
+        result.filters_from_device     = true;
+        result.seconds_filter_device   = filters.seconds_device;
+        result.seconds_filter_download = filters.seconds_download;
+        result.filter_bytes_downloaded = filters.bytes_downloaded;
+        result.seconds_filter          = filters.seconds_device + filters.seconds_download;
+        // They ran inside the state build and are an item of their own, as the host's are.
+        result.seconds_state -= result.seconds_filter;
+        if (options.check_filters) {
+          engine_clock_t::time_point check_begin = engine_clock_t::now();
+          start_filters_t by_host                = start_filters(*state, options);
+          filter_differences_t d                 = compare_start_filters(filters, by_host);
+          result.filters_checked                 = true;
+          result.filter_differences              = d.lists;
+          result.filter_differences_other        = d.other_lists;
+          result.filter_differences_keys         = d.keys;
+          result.filter_differences_sorted       = d.sorted_keys;
+          result.seconds_filter_check            = seconds_since(check_begin);
+        }
+      } else {
+        engine_clock_t::time_point filter_begin = engine_clock_t::now();
+        filters                                 = start_filters(*state, options);
+        result.seconds_filter                   = seconds_since(filter_begin);
+        result.seconds_filter_sort              = filters.seconds_sort;
+        result.filter_seconds                   = filters.seconds;
+      }
+      engine_clock_t::time_point apply_begin = engine_clock_t::now();
       apply_start_filters(*state, filters);
+      if (from_device) { count_listed(filters, *state); }
+      result.filtered      = filters.filtered;
+      result.filter_listed = filters.listed;
       if (filters.keys) { engine.parallel_rows.seed(*state, options, filters); }
       result.seconds_filter_apply = seconds_since(apply_begin);
     }
-    result.status                         = engine.run(model);
-    engine_clock_t::time_point hash_begin = engine_clock_t::now();
-    result.hash                           = model_hash(result.reduced);
-    result.seconds_hash                   = seconds_since(hash_begin);
-    result.seconds                        = seconds_since(start);
+    result.status = engine.run(model);
+    if (options.result_hash) {
+      engine_clock_t::time_point hash_begin = engine_clock_t::now();
+      result.hash                           = model_hash(result.reduced);
+      result.seconds_hash                   = seconds_since(hash_begin);
+    }
+    result.seconds = seconds_since(start);
   }
   engine_clock_t::time_point release_begin = engine_clock_t::now();
   state.reset();

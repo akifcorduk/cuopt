@@ -21,3 +21,11 @@ namespace gprs {
 // as used in a build without assertions.
 #define gprs_assert(condition) (false ? (void)(condition) : (void)0)
 #endif
+
+// gprs_assert in a function that a device kernel calls as well (GPRS_HD, numerics.hpp): checked
+// by the host code of the function, nothing in its device code.
+#if defined(__CUDA_ARCH__)
+#define gprs_hd_assert(condition) ((void)0)
+#else
+#define gprs_hd_assert(condition) gprs_assert(condition)
+#endif

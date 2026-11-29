@@ -21,6 +21,7 @@
 #pragma once
 
 #include <gprs/device/variants.hpp>
+#include <gprs/filters.hpp>
 #include <gprs/numerics.hpp>
 #include <gprs/state.hpp>
 
@@ -47,6 +48,7 @@ struct activity_out_t {
 bool singletons_kernel_built();
 bool fold_kernel_built();
 bool fills_kernel_built();
+bool filters_kernel_built();
 
 // singletons_t::column_map: zeroes row_singletons (nrows elements) and adds 1 for every column
 // with csc_size_d == 1 at the row of its entry, csc_index[csc_start_d[column]].
@@ -119,6 +121,76 @@ void launch_fills(void* stream,
                   const int64_t* row_start,
                   const int32_t* csc_size_d,
                   const derived_out_t& out);
+
+// The start filters (gprs/filters.hpp) of a state right after its build.
+// What the tests read of the options of a call: the tolerances, options_t::probing_balance and
+// near_parallel_rows, and the families that have a filter (bit r: rule r).
+struct filter_settings_t {
+  tolerances_t tol;
+  double probing_balance = 1.;
+  bool near              = true;
+  uint32_t families      = 0;
+};
+
+// The device arrays of the tests. Read: the inputs of the model (row_start with nrows + 1
+// elements), csc_size_d, both activities and the locks, as the build left them. Scratch that
+// the launch fills with what a fresh state holds: row_size (the entries of a row: csr.used,
+// csr.size and row_free_size), row_alive (1), col_status (live). Written: row_lists and
+// col_lists, one mask per row and per column, and with the family of the parallel rows key_hash
+// and key_length per row (0 and 0 for a row without a key).
+struct filter_arrays_t {
+  const int64_t* row_start;
+  const int32_t* col;
+  const double* value;
+  const double* row_lower;
+  const double* row_upper;
+  const double* col_lower;
+  const double* col_upper;
+  const double* cost;
+  const uint8_t* col_type;
+  const int32_t* csc_size_d;
+  activity_out_t min_act;
+  activity_out_t max_act;
+  const int32_t* down_locks;
+  const int32_t* up_locks;
+  int32_t* row_size;
+  uint8_t* row_alive;
+  col_status_t* col_status;
+  list_mask_t* row_lists;
+  list_mask_t* col_lists;
+  uint64_t* key_hash;
+  int32_t* key_length;
+};
+
+// The maps over the rows and the columns: one thread per row or column evaluates the tests of
+// the host (src/filter_tests.hpp of the host project). row_lists gets the lists of every row
+// but for row_list::parallel_rows, whose bit is clear when the family has a filter
+// (launch_sorted_keys sets it).
+void launch_filter_tests(void* stream,
+                         int32_t nrows,
+                         int32_t ncols,
+                         const filter_settings_t& settings,
+                         const filter_arrays_t& arrays);
+
+// position[i] = i for the nrows rows.
+void launch_row_positions(void* stream, int32_t nrows, uint32_t* position);
+
+// gathered[k] = key_hash[order[k]].
+void launch_gather_hash(
+  void* stream, int32_t nrows, const uint32_t* order, const uint64_t* key_hash, uint64_t* gathered);
+
+// From the rows in the order of their keys (hash, length, row; sorted_hash is the hash of
+// sorted_row): sorted_keys[k] is the key at position k; the rows without a key come first, and
+// *first_key is the position of the first key (nrows without one); a row whose bucket (equal
+// hash and length) holds another row gets the bit of row_list::parallel_rows in row_lists.
+void launch_sorted_keys(void* stream,
+                        int32_t nrows,
+                        const uint64_t* sorted_hash,
+                        const uint32_t* sorted_row,
+                        const int32_t* key_length,
+                        start_key_t* sorted_keys,
+                        int64_t* first_key,
+                        list_mask_t* row_lists);
 
 }  // namespace device
 }  // namespace gprs

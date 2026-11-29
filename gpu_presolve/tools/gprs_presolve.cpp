@@ -8,7 +8,8 @@
 // gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>]
 //               [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>]
 //               [--saved-row-factor <x>] [--integral-drift-share <x>] [--left]
-//               [--start-filters] [the flags of option_flags.hpp]
+//               [--start-filters] [--filter-source <host|device>] [--check-filters]
+//               [--no-hash] [--no-huge-pages] [the flags of option_flags.hpp]
 // Reads a GPRSCSR1 dump, runs the presolve, prints sizes before and after, seconds and the
 // determinism hash of the reduced model, and writes the same as JSON.
 // --off takes the name of a rule family (rule_name) or of a reduction of the column rules
@@ -33,6 +34,19 @@
 // their results into lists and buckets ("apply_seconds"), and per family with a filter its
 // seconds and the rows or columns on its start list. These seconds are parts of "seconds" and
 // of no other item.
+// --filter-source: who computes the start filters (options_t::filter_source): the host, or
+// the device inside its state build when it builds the state (the default; a tool without a
+// device and a state built by the host have the host's). "filters" says who did ("source"),
+// and for the device the seconds of its kernels ("device_seconds") and of the copies of the
+// masks and keys to the host ("download_seconds"), whose sum is "seconds"; with a device these
+// are no part of the state seconds. --check-filters: with filters of the device the host
+// computes its own as well and "check" counts where the two differ (by family, "other" lists,
+// "keys" and "sorted_keys" of the parallel rows; all zero when they are equal).
+// --no-hash: options_t::result_hash off: the hash of the reduced model is not computed
+// ("hash" is 0, and so are its seconds).
+// A tool with a device (GPRS_WITH_DEVICE) has the fast memory of the hybrid path as its
+// default: --huge-pages and --host-arrays untouched; --no-huge-pages and --host-arrays
+// zero_filled give the defaults of the host tool back.
 // --left: what the singleton-column rules leave. The reduced model is presolved once more with
 // the same options and one round, in which the family is called once and serves every column:
 // "left" holds the counters of that call, so its refusals are the singleton columns of the
@@ -131,12 +145,39 @@ void write_report(FILE* out,
   std::fprintf(out, "},\n");
   std::fprintf(out, "  \"hash\": \"%016llx\",\n", (unsigned long long)result.hash);
   std::fprintf(out,
-               "  \"filters\": {\"on\": %s, \"seconds\": %.6f, \"sort_seconds\": %.6f, "
-               "\"apply_seconds\": %.6f, \"families\": {",
+               "  \"filters\": {\"on\": %s, \"source\": \"%s\", \"seconds\": %.6f, "
+               "\"sort_seconds\": %.6f, \"device_seconds\": %.6f, \"download_seconds\": %.6f, "
+               "\"bytes_downloaded\": %lld, \"apply_seconds\": %.6f, ",
                options.start_filters ? "true" : "false",
+               !options.start_filters       ? "none"
+               : result.filters_from_device ? "device"
+                                            : "host",
                result.seconds_filter,
                result.seconds_filter_sort,
+               result.seconds_filter_device,
+               result.seconds_filter_download,
+               (long long)result.filter_bytes_downloaded,
                result.seconds_filter_apply);
+  if (result.filters_checked) {
+    std::fprintf(out, "\"check\": {\"seconds\": %.6f, ", result.seconds_filter_check);
+    int64_t differences = result.filter_differences_other + result.filter_differences_keys +
+                          result.filter_differences_sorted;
+    for (int32_t r = 0; r < gprs::rule::count; ++r) {
+      if (!result.filtered[r]) { continue; }
+      differences += result.filter_differences[r];
+      std::fprintf(
+        out, "\"%s\": %lld, ", gprs::rule_name(r), (long long)result.filter_differences[r]);
+    }
+    std::fprintf(out,
+                 "\"other\": %lld, \"keys\": %lld, \"sorted_keys\": %lld, \"equal\": %s}, ",
+                 (long long)result.filter_differences_other,
+                 (long long)result.filter_differences_keys,
+                 (long long)result.filter_differences_sorted,
+                 differences == 0 ? "true" : "false");
+  } else {
+    std::fprintf(out, "\"check\": null, ");
+  }
+  std::fprintf(out, "\"families\": {");
   const char* filter_separator = "";
   for (int32_t r = 0; r < gprs::rule::count; ++r) {
     if (!result.filtered[r]) { continue; }
@@ -286,7 +327,9 @@ int usage()
                "usage: gprs_presolve <model.csr> [--json <file>] [--primal-only] "
                "[--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] "
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
-               "[--integral-drift-share <x>] [--left] [--start-filters] %s %s\n",
+               "[--integral-drift-share <x>] [--left] [--start-filters] "
+               "[--filter-source <host|device>] [--check-filters] [--no-hash] "
+               "[--no-huge-pages] %s %s\n",
                gprs_tools::switch_usage,
                gprs_tools::state_usage);
   return 2;
@@ -298,6 +341,11 @@ int main(int argc, char** argv)
 {
   std::string path, json_path;
   gprs::options_t options;
+#ifdef GPRS_WITH_DEVICE
+  // The fast memory of the hybrid path.
+  options.state.huge_pages  = true;
+  options.state.host_arrays = gprs::host_arrays_t::untouched;
+#endif
   bool left = false;
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
@@ -309,6 +357,17 @@ int main(int argc, char** argv)
       left = true;
     } else if (arg == "--start-filters") {
       options.start_filters = true;
+    } else if (arg == "--filter-source" && i + 1 < argc) {
+      std::string source = argv[++i];
+      if (source != "host" && source != "device") { return usage(); }
+      options.filter_source =
+        source == "host" ? gprs::filter_source_t::host : gprs::filter_source_t::device;
+    } else if (arg == "--check-filters") {
+      options.check_filters = true;
+    } else if (arg == "--no-hash") {
+      options.result_hash = false;
+    } else if (arg == "--no-huge-pages") {
+      options.state.huge_pages = false;
     } else if (arg == "--json" && i + 1 < argc) {
       json_path = argv[++i];
     } else if (arg == "--primal-only") {
@@ -347,6 +406,14 @@ int main(int argc, char** argv)
   }
   if (path.empty()) { return usage(); }
 #ifdef GPRS_WITH_DEVICE
+  // Page-locked host arrays are no huge pages: the default gives way to the flag.
+  bool huge_pages_asked = false;
+  for (int i = 1; i < argc; ++i) {
+    huge_pages_asked = huge_pages_asked || !std::strcmp(argv[i], "--huge-pages");
+  }
+  if (options.state.host_arrays == gprs::host_arrays_t::locked && !huge_pages_asked) {
+    options.state.huge_pages = false;
+  }
   const char* refused = gprs_tools::state_flags_error(options, true);
 #else
   const char* refused = gprs_tools::state_flags_error(options, false);

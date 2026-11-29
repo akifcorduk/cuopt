@@ -340,6 +340,52 @@ size_t segmented_sort_bound(size_t nnz, size_t ncols, size_t position_bytes)
 
 size_t csr2csc_bound(size_t nnz, size_t ncols) { return nnz * 17 + ncols * 8 + mebibyte; }
 
+// The blocks of the filter phase (the start filters, gprs/filters.hpp), in the order in which
+// they are taken: the constants of a fresh state that the tests read, the masks and the keys
+// that go to the host, and the buffers of the two sorts of the keys of the parallel rows.
+enum filter_block_t : int {
+  fb_row_size = 0,
+  fb_row_alive,
+  fb_col_status,
+  fb_row_lists,
+  fb_col_lists,
+  // From here on: only with the family of the parallel rows.
+  fb_key_hash,
+  fb_key_length,
+  fb_position,
+  fb_sorted_length,
+  fb_order,
+  fb_gathered,
+  fb_sorted_hash,
+  fb_sorted_keys,
+  fb_first_key,
+  fb_count
+};
+
+void filter_block_bytes(size_t rows, size_t cols, size_t bytes[fb_count])
+{
+  bytes[fb_row_size]      = rows * sizeof(int32_t);
+  bytes[fb_row_alive]     = rows;
+  bytes[fb_col_status]    = cols;
+  bytes[fb_row_lists]     = rows * sizeof(list_mask_t);
+  bytes[fb_col_lists]     = cols * sizeof(list_mask_t);
+  bytes[fb_key_hash]      = rows * sizeof(uint64_t);
+  bytes[fb_key_length]    = rows * sizeof(int32_t);
+  bytes[fb_position]      = rows * sizeof(uint32_t);
+  bytes[fb_sorted_length] = rows * sizeof(int32_t);
+  bytes[fb_order]         = rows * sizeof(uint32_t);
+  bytes[fb_gathered]      = rows * sizeof(uint64_t);
+  bytes[fb_sorted_hash]   = rows * sizeof(uint64_t);
+  bytes[fb_sorted_keys]   = rows * sizeof(start_key_t);
+  bytes[fb_first_key]     = sizeof(int64_t);
+}
+
+// The two radix sorts of the keys: pairs of a 32-bit length and a row, then of a 64-bit hash
+// and a row. Not read off the library for the second: the buffers of the pairs and a margin.
+size_t length_sort_bound(size_t rows) { return radix_sort_bound(rows, sizeof(uint32_t)); }
+
+size_t hash_sort_bound(size_t rows) { return rows * 12 + rows + 16 * mebibyte; }
+
 struct plan_t {
   int32_t nrows = 0;
   int32_t ncols = 0;
@@ -355,7 +401,12 @@ struct plan_t {
   bool in_fold        = false;  // row_singletons by the fold
   bool run_fold       = false;
   bool run_fills      = false;
+  bool run_filters    = false;  // the start filters, after the fold
   size_t fold_scratch = 0;
+  // The blocks of the filter phase, each rounded, and the bounds of its two sorts.
+  size_t filter_blocks       = 0;
+  size_t length_sort_library = 0;
+  size_t hash_sort_library   = 0;
   // The bounds of the library calls of the transpose phase; 0 for a call that is not made.
   size_t scan_library      = 0;
   size_t transpose_library = 0;
@@ -378,8 +429,12 @@ struct plan_t {
   }
 };
 
-plan_t make_plan(
-  int32_t nrows, int32_t ncols, int64_t nnz, memory_path_t path, const build_variants_t& variants)
+plan_t make_plan(int32_t nrows,
+                 int32_t ncols,
+                 int64_t nnz,
+                 memory_path_t path,
+                 const build_variants_t& variants,
+                 bool filters)
 {
   gprs_assert(path == memory_path_t::pinned || path == memory_path_t::managed);
   gprs_assert(nrows >= 0 && ncols >= 0 && nnz >= 0);
@@ -406,6 +461,8 @@ plan_t make_plan(
   p.run_locks     = locks;
   p.run_fold      = acts;
   p.run_fills     = derived;
+  // The tests read the activities, the locks and the column counts on the device.
+  p.run_filters = filters && filters_kernel_built() && acts && locks && p.run_counts;
   // Without an entry cuSPARSE has nothing to convert: the counts and the starts come from the
   // scan, as for the radix sort.
   p.transpose = variants.transpose == transpose_t::cusparse && nnz == 0 ? transpose_t::radix_sort
@@ -419,7 +476,7 @@ plan_t make_plan(
   if (p.run_transpose || acts || derived || copies) { set(id_t::in_row_start, role_t::input); }
   if (p.run_counts || acts || copies) { set(id_t::in_col, role_t::input); }
   if (p.run_transpose || acts || copies) { set(id_t::in_value, role_t::input); }
-  if (locks || copies) {
+  if (locks || copies || p.run_filters) {
     set(id_t::in_row_lower, role_t::input);
     set(id_t::in_row_upper, role_t::input);
   }
@@ -427,7 +484,7 @@ plan_t make_plan(
     set(id_t::in_col_lower, role_t::input);
     set(id_t::in_col_upper, role_t::input);
   }
-  if (copies) {
+  if (copies || p.run_filters) {
     set(id_t::in_cost, role_t::input);
     set(id_t::in_col_type, role_t::input);
   }
@@ -473,6 +530,15 @@ plan_t make_plan(
   }
   if (locks) { set(id_t::finite_sides, role_t::temporary); }
   if (acts) { set(id_t::fold_scratch, role_t::temporary); }
+  if (p.run_filters) {
+    size_t bytes[fb_count];
+    filter_block_bytes((size_t)nrows, columns, bytes);
+    for (size_t block : bytes) {
+      p.filter_blocks += image_rounded(block);
+    }
+    p.length_sort_library = length_sort_bound((size_t)nrows);
+    p.hash_sort_library   = hash_sort_bound((size_t)nrows);
+  }
   if (variants.small_library_bound) {
     p.scan_library      = p.scan_library ? 1 : 0;
     p.transpose_library = p.transpose_library ? 1 : 0;
@@ -508,7 +574,13 @@ state_build_bytes_t bytes_of(const plan_t& p)
   bool fold_is_larger      = phase_scratch[1] > phase_scratch[0] + transpose_library;
   b.scratch                = phase_scratch[fold_is_larger];
   b.library                = fold_is_larger ? 0 : transpose_library;
-  b.peak                   = b.inputs + b.outputs + b.device_only + b.scratch + b.library;
+  // The filter phase comes after the fold has given its scratch back.
+  size_t filter_library = image_rounded(p.length_sort_library) + image_rounded(p.hash_sort_library);
+  if (p.run_filters && p.filter_blocks + filter_library > b.scratch + b.library) {
+    b.scratch = p.filter_blocks;
+    b.library = filter_library;
+  }
+  b.peak = b.inputs + b.outputs + b.device_only + b.scratch + b.library;
   return b;
 }
 
@@ -804,6 +876,148 @@ struct interval_t {
   }
 };
 
+// The start filters of the state on the device, after the fold: the maps of the tests, the two
+// stable sorts of the keys of the parallel rows (by length, then by hash: the order by hash,
+// length and row), and the copies of the masks and keys to the host. Its blocks are taken
+// after those of the fold went back and go back before it returns. Without the memory for
+// them, or with a sort that asks for more than its bound, nothing is delivered and the build
+// goes on.
+void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
+{
+  using id_t                   = image_array_t;
+  const plan_t& p              = b.plan;
+  image_memory_t& mem          = b.mem;
+  clock_type::time_point begin = clock_type::now();
+  size_t temporaries           = mem.mark();
+  start_filters_t& f           = job.filters;
+  f                            = start_filters_t();
+  job.delivered                = false;
+  filter_settings_t settings;
+  settings.tol             = tol;
+  settings.probing_balance = job.probing_balance;
+  settings.near            = job.near;
+  for (int32_t r = 0; r < rule::count; ++r) {
+    if (job.families[r]) { settings.families |= 1u << r; }
+  }
+  bool keys   = (settings.families >> rule::parallel_rows) & 1;
+  size_t rows = (size_t)p.nrows;
+  size_t cols = (size_t)p.ncols;
+  try {
+    size_t bytes[fb_count];
+    void* block[fb_count];
+    filter_block_bytes(rows, cols, bytes);
+    for (int k = 0; k < fb_count; ++k) {
+      block[k] = nullptr;
+      if (!keys && k >= fb_key_hash) { continue; }
+      if (!mem.allocate_device(bytes[k], block[k])) {
+        throw build_failure_t{fallback_t::device_memory};
+      }
+    }
+    filter_arrays_t a;
+    a.row_start            = b.at<int64_t>(id_t::in_row_start);
+    a.col                  = b.at<int32_t>(id_t::in_col);
+    a.value                = b.at<double>(id_t::in_value);
+    a.row_lower            = b.at<double>(id_t::in_row_lower);
+    a.row_upper            = b.at<double>(id_t::in_row_upper);
+    a.col_lower            = b.at<double>(id_t::in_col_lower);
+    a.col_upper            = b.at<double>(id_t::in_col_upper);
+    a.cost                 = b.at<double>(id_t::in_cost);
+    a.col_type             = b.at<uint8_t>(id_t::in_col_type);
+    a.csc_size_d           = b.at<int32_t>(id_t::csc_size_d);
+    a.min_act              = activity_out(b, id_t::min_hi);
+    a.max_act              = activity_out(b, id_t::max_hi);
+    a.down_locks           = b.at<int32_t>(id_t::down_locks);
+    a.up_locks             = b.at<int32_t>(id_t::up_locks);
+    a.row_size             = (int32_t*)block[fb_row_size];
+    a.row_alive            = (uint8_t*)block[fb_row_alive];
+    a.col_status           = (col_status_t*)block[fb_col_status];
+    a.row_lists            = (list_mask_t*)block[fb_row_lists];
+    a.col_lists            = (list_mask_t*)block[fb_col_lists];
+    a.key_hash             = (uint64_t*)block[fb_key_hash];
+    a.key_length           = (int32_t*)block[fb_key_length];
+    uint32_t* position     = (uint32_t*)block[fb_position];
+    int32_t* sorted_length = (int32_t*)block[fb_sorted_length];
+    uint32_t* order        = (uint32_t*)block[fb_order];
+    uint64_t* gathered     = (uint64_t*)block[fb_gathered];
+    uint64_t* sorted_hash  = (uint64_t*)block[fb_sorted_hash];
+    start_key_t* sorted    = (start_key_t*)block[fb_sorted_keys];
+    int64_t* first_key     = (int64_t*)block[fb_first_key];
+    launch_filter_tests(b.stream, p.nrows, p.ncols, settings, a);
+    if (keys && p.nrows > 0) {
+      launch_row_positions(b.stream, p.nrows, position);
+      // A row has at most one entry per column.
+      int end_bit = p.ncols > 0 ? 32 - __builtin_clz(p.ncols) : 1;
+      cub_call(b, p.length_sort_library, [&](void* temp, size_t& temp_bytes) {
+        return cub::DeviceRadixSort::SortPairs(temp,
+                                               temp_bytes,
+                                               (const int32_t*)a.key_length,
+                                               sorted_length,
+                                               (const uint32_t*)position,
+                                               order,
+                                               (int64_t)p.nrows,
+                                               0,
+                                               end_bit,
+                                               b.stream);
+      });
+      launch_gather_hash(b.stream, p.nrows, order, a.key_hash, gathered);
+      // The rows in the order of their keys go back into `position`.
+      cub_call(b, p.hash_sort_library, [&](void* temp, size_t& temp_bytes) {
+        return cub::DeviceRadixSort::SortPairs(temp,
+                                               temp_bytes,
+                                               (const uint64_t*)gathered,
+                                               sorted_hash,
+                                               (const uint32_t*)order,
+                                               position,
+                                               (int64_t)p.nrows,
+                                               0,
+                                               64,
+                                               b.stream);
+      });
+      launch_sorted_keys(
+        b.stream, p.nrows, sorted_hash, position, a.key_length, sorted, first_key, a.row_lists);
+    }
+    b.wait();
+    f.seconds_device = seconds_since(begin);
+
+    clock_type::time_point download_begin = clock_type::now();
+    int64_t first                         = p.nrows;
+    if (keys && p.nrows > 0) {
+      CUDA_CHECK(cudaMemcpy(&first, first_key, sizeof(first), cudaMemcpyDeviceToHost));
+    }
+    auto to_host = [&](const void* device_block, void* host, size_t n) {
+      if (n == 0) { return; }
+      CUDA_CHECK(cudaMemcpyAsync(host, device_block, n, cudaMemcpyDeviceToHost, b.stream));
+      f.bytes_downloaded += (int64_t)n;
+    };
+    f.row_lists.resize(rows);
+    f.col_lists.resize(cols);
+    to_host(a.row_lists, f.row_lists.data(), rows * sizeof(list_mask_t));
+    to_host(a.col_lists, f.col_lists.data(), cols * sizeof(list_mask_t));
+    if (keys) {
+      f.keys = true;
+      f.near = job.near;
+      f.key_hash.resize(rows);
+      f.key_length.resize(rows);
+      f.sorted_keys.resize(rows - (size_t)first);
+      to_host(a.key_hash, f.key_hash.data(), rows * sizeof(uint64_t));
+      to_host(a.key_length, f.key_length.data(), rows * sizeof(int32_t));
+      to_host(sorted + first, f.sorted_keys.data(), f.sorted_keys.size() * sizeof(start_key_t));
+    }
+    b.wait();
+    mem.release_to(temporaries);
+    f.filtered         = job.families;
+    f.from_device      = true;
+    f.seconds_download = seconds_since(download_begin);
+    job.delivered      = true;
+  } catch (const build_failure_t&) {
+    cudaGetLastError();
+    CUDA_CHECK(cudaStreamSynchronize(b.stream));
+    cudaGetLastError();
+    mem.release_to(temporaries);
+    f = start_filters_t();
+  }
+}
+
 // Every array of `out` empty again, on its resource.
 void clear(built_arrays_t& out)
 {
@@ -870,10 +1084,14 @@ uint32_t delivered_groups(memory_path_t path, const build_variants_t& variants)
   return groups;
 }
 
-state_build_bytes_t state_build_bytes(
-  int32_t nrows, int32_t ncols, int64_t nnz, memory_path_t path, const build_variants_t& variants)
+state_build_bytes_t state_build_bytes(int32_t nrows,
+                                      int32_t ncols,
+                                      int64_t nnz,
+                                      memory_path_t path,
+                                      const build_variants_t& variants,
+                                      bool filters)
 {
-  return bytes_of(make_plan(nrows, ncols, nnz, path, variants));
+  return bytes_of(make_plan(nrows, ncols, nnz, path, variants, filters));
 }
 
 bool build_state(context_t& context,
@@ -882,12 +1100,15 @@ bool build_state(context_t& context,
                  const state_options_t& options,
                  const build_variants_t& variants,
                  built_arrays_t& out,
-                 state_build_report_t& report)
+                 state_build_report_t& report,
+                 filter_job_t* filters)
 {
-  using id_t                  = image_array_t;
-  memory_path_t path          = context.resolve(options.memory_path);
-  image_memory_t& mem         = context.memory(path);
-  plan_t plan                 = make_plan(model.nrows, model.ncols, model.nnz(), path, variants);
+  using id_t          = image_array_t;
+  memory_path_t path  = context.resolve(options.memory_path);
+  image_memory_t& mem = context.memory(path);
+  plan_t plan =
+    make_plan(model.nrows, model.ncols, model.nnz(), path, variants, filters != nullptr);
+  if (filters != nullptr) { filters->delivered = false; }
   state_build_bytes_t planned = bytes_of(plan);
   gprs_assert(out.groups == 0);
   gprs_assert(path != memory_path_t::managed ||
@@ -935,6 +1156,9 @@ bool build_state(context_t& context,
   build_t b(context, mem, plan);
   image_counters_t counters_begin = mem.counters();
   bool begun                      = false;
+  // The calls of the runtime that allocate and free for the start filters: their seconds are
+  // the filters'.
+  double filter_alloc = 0., filter_free = 0.;
   try {
     // The one block of a build holds its device blocks: on the managed path the arrays of the
     // state are counted in the plan and are no part of it.
@@ -1086,6 +1310,14 @@ bool build_state(context_t& context,
       report.seconds_device = interval.seconds();
     }
 
+    if (plan.run_filters) {
+      image_counters_t before = mem.counters();
+      run_filters(b, tol, *filters);
+      image_counters_t after = mem.counters();
+      filter_alloc           = after.seconds_alloc - before.seconds_alloc;
+      filter_free            = after.seconds_free - before.seconds_free;
+    }
+
     // Download. The arrays that no kernel writes are copied out of their blocks: the first
     // ncols elements of the two device-only blocks, and the copies of the input. Then every
     // output is brought to the host: a copy on the pinned path, the wait on the managed path.
@@ -1124,6 +1356,10 @@ bool build_state(context_t& context,
     }
     if (begun) { mem.end_build(); }
     clear(out);
+    if (filters != nullptr) {
+      filters->filters   = start_filters_t();
+      filters->delivered = false;
+    }
     gprs_assert(mem.device_bytes_now() == 0);
     report.fallback          = failure.reason;
     report.library_bytes     = (int64_t)b.library_bytes;
@@ -1137,10 +1373,12 @@ bool build_state(context_t& context,
   mem.end_build();
   gprs_assert(mem.device_bytes_now() == 0);
   image_counters_t counters_end = mem.counters();
-  report.seconds_device_alloc   = counters_end.seconds_alloc - counters_begin.seconds_alloc;
-  report.seconds_device_free    = counters_end.seconds_free - counters_begin.seconds_free;
-  report.device_bytes_peak      = (int64_t)mem.device_bytes_peak();
-  report.library_bytes          = (int64_t)b.library_bytes;
+  report.seconds_device_alloc =
+    counters_end.seconds_alloc - counters_begin.seconds_alloc - filter_alloc;
+  report.seconds_device_free =
+    counters_end.seconds_free - counters_begin.seconds_free - filter_free;
+  report.device_bytes_peak = (int64_t)mem.device_bytes_peak();
+  report.library_bytes     = (int64_t)b.library_bytes;
   gprs_assert(mem.device_bytes_peak() <= planned.peak);
   out.groups = plan.groups;
   return true;

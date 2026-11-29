@@ -57,7 +57,8 @@ set(GPRS_DEVICE_SOURCES
     src/state_source.cu
     src/singletons.cu
     src/fold.cu
-    src/fills.cu)
+    src/fills.cu
+    src/filters.cu)
 
 # The tests: test/<name>.cpp is the executable <name> and the CTest <name>.
 set(GPRS_DEVICE_TESTS

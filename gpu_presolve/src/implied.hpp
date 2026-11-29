@@ -24,7 +24,7 @@ namespace gprs {
 // units of its size in all.
 constexpr double candidate_rounding_units = 4.;
 
-inline double bound_rounding(double bound)
+GPRS_HD inline double bound_rounding(double bound)
 {
   return candidate_rounding_units * rounding_unit * std::fabs(bound);
 }
@@ -34,7 +34,7 @@ inline double bound_rounding(double bound)
 // tolerance and which is another one in every presolve. A bound of a column counts as implied
 // by a row when the candidate of the row is within this of it, so that the test gives one
 // answer before and after the candidate has become the explicit bound.
-inline double implied_tolerance(const tolerances_t& tol, double bound)
+GPRS_HD inline double implied_tolerance(const tolerances_t& tol, double bound)
 {
   return 2. * (bound_rounding(bound) + tol.activity_error_share * tol.feasibility);
 }
@@ -42,7 +42,7 @@ inline double implied_tolerance(const tolerances_t& tol, double bound)
 // What a bound of a continuous column must improve on to count: implied_bound_step feasibility
 // tolerances, or as many times what a bound of its size loses when it is stored, and never less
 // than two candidates of one bound can differ by (implied_tolerance).
-inline double improvement_step(const tolerances_t& tol, double bound)
+GPRS_HD inline double improvement_step(const tolerances_t& tol, double bound)
 {
   double step =
     tol.implied_bound_step * std::fmax(tol.feasibility, tol.side_error * std::fabs(bound));
@@ -74,7 +74,7 @@ struct candidate_t {
 // A side that a bound is derived from: finite, and of a size whose rounding stays below the
 // feasibility tolerance (tolerances_t::side_error). A side beyond it holds little or nothing of
 // a small term: 3 next to the term of a column that was fixed at 1e20 and absorbed.
-inline bool side_readable(const tolerances_t& tol, double side)
+GPRS_HD inline bool side_readable(const tolerances_t& tol, double side)
 {
   return !std::isinf(side) && std::fabs(side) * tol.side_error <= tol.feasibility;
 }
@@ -89,28 +89,31 @@ inline bool side_readable(const tolerances_t& tol, double side)
 // The innermost step of bound propagation. It is written out, and takes the tolerances of its
 // caller, because composed of row_rest and with the test of candidate() it made that family 4%
 // slower on the largest local instance.
-inline bool candidate_of_finite_rest(const state_t& st,
-                                     const tolerances_t& tol,
-                                     int32_t row,
-                                     int64_t e,
-                                     bool upper_side,
-                                     candidate_t& k,
-                                     bool& guarded)
+// `st` is a state_t or a view of its arrays with the same names (filter_view_t,
+// src/filter_tests.hpp), which a device kernel passes.
+template <typename state_like_t>
+GPRS_HD inline bool candidate_of_finite_rest(const state_like_t& st,
+                                             const tolerances_t& tol,
+                                             int32_t row,
+                                             int64_t e,
+                                             bool upper_side,
+                                             candidate_t& k,
+                                             bool& guarded)
 {
-  const activity_t& act = upper_side ? st.min_act : st.max_act;
-  int32_t infinite      = act.inf_count[row];
-  gprs_assert(st.csr.live(e));
-  gprs_assert(infinite == 0 || (infinite == 1 && act.inf_slot[row] == e));
+  const auto& act  = upper_side ? st.min_act : st.max_act;
+  int32_t infinite = act.inf_count[row];
+  gprs_hd_assert(st.csr.live(e));
+  gprs_hd_assert(infinite == 0 || (infinite == 1 && act.inf_slot[row] == e));
   int32_t col = st.csr.index[e];
   k.a         = st.csr.value[e];
   k.side      = upper_side ? st.row_upper[row] : st.row_lower[row];
-  gprs_assert(side_readable(tol, k.side));
+  gprs_hd_assert(side_readable(tol, k.side));
   k.rest           = dd_t{act.hi[row], act.lo[row]};
   uint32_t updates = act.updates[row];
   if (infinite == 0) {
     double own = upper_side ? min_activity_bound(k.a, st.col_lower[col], st.col_upper[col])
                             : max_activity_bound(k.a, st.col_lower[col], st.col_upper[col]);
-    gprs_assert(!is_infinite_term(k.a, own, tol));
+    gprs_hd_assert(!is_infinite_term(k.a, own, tol));
     dd_sub_product(k.rest, k.a, own);
     ++updates;
   }
@@ -121,6 +124,14 @@ inline bool candidate_of_finite_rest(const state_t& st,
   }
   k.bound = dd_residual(k.side, k.rest) / k.a;
   return std::isfinite(k.bound);
+}
+
+// The activity is as its last summation left it: a summation counts one update per finite term.
+// `st` as for candidate_of_finite_rest.
+template <typename state_like_t, typename activity_like_t>
+GPRS_HD inline bool summed_activity(const state_like_t& st, const activity_like_t& act, int32_t row)
+{
+  return act.updates[row] + act.inf_count[row] == (uint32_t)st.csr.size[row];
 }
 
 // The candidate of a side of the row for the column of any live entry e: false as well when
@@ -176,7 +187,7 @@ inline bool row_rest(const state_t& st, int32_t row, int64_t e, bool minimum, ro
 // is the candidate moved outward by it, so that the bound holds for every point of the row: a
 // bound that is a rounding step too tight cuts a point off, and a row with a large coefficient
 // of the column carries that on, multiplied (131072 twice turns one step into 4e-6).
-inline double candidate_slack(const candidate_t& k)
+GPRS_HD inline double candidate_slack(const candidate_t& k)
 {
   // dd_residual(k.side, k.rest), with what its two additions round away.
   double carry, tail_rounding, residual_rounding;

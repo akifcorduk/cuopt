@@ -10,6 +10,7 @@
 // How presolve() reaches a state build that is not the host's: a hook of the host library that
 // the device library fills. The host library never calls the device library.
 
+#include <gprs/filters.hpp>
 #include <gprs/memory.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/state.hpp>
@@ -34,6 +35,11 @@ class state_source_t {
                      const options_t& options,
                      built_arrays_t& out,
                      state_build_report_t& report) = 0;
+  // The start filters (gprs/filters.hpp) of the state that the last build() made, when
+  // options.start_filters was on with filter_source device and the source computed them: moved
+  // into `filters` (from_device set, `filtered` set, `listed` not), once. False: the source has
+  // none, and the caller computes them.
+  virtual bool take_start_filters(start_filters_t& filters);
 };
 
 // The state of a call, built as presolve() builds it: by `source` when it is not null and

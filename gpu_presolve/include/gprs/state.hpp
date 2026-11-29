@@ -199,7 +199,7 @@ struct frontier_set_t {
   bool empty(int32_t l) const { return list[l].empty(); }
 };
 
-constexpr list_mask_t list_bit(int32_t list) { return 1 << list; }
+GPRS_HD constexpr list_mask_t list_bit(int32_t list) { return 1 << list; }
 
 // Consumers of changed rows.
 namespace row_list {

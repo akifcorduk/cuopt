@@ -30,7 +30,7 @@ namespace parallel_key {
 // their hash only when a coefficient lies on a rounding boundary.
 constexpr int32_t hash_mantissa_bits = 20;
 
-inline uint64_t mix(uint64_t x)
+GPRS_HD inline uint64_t mix(uint64_t x)
 {
   x += 0x9e3779b97f4a7c15ull;
   x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ull;
@@ -38,7 +38,7 @@ inline uint64_t mix(uint64_t x)
   return x ^ (x >> 31);
 }
 
-inline uint64_t entry_hash(int32_t col, double normalised)
+GPRS_HD inline uint64_t entry_hash(int32_t col, double normalised)
 {
   // The fields of a double.
   constexpr int32_t fraction_bits = 52, sign_bit = 63, exponent_values = 2048;
@@ -71,7 +71,10 @@ inline uint64_t entry_hash(int32_t col, double normalised)
 
 // A singleton column is a live column with one live entry. With `near` set, the core of a row
 // is its free entries outside singleton columns; without it, all its free entries.
-inline bool in_core(const state_t& st, int32_t col, bool near)
+// `st` is a state_t or a view of its arrays with the same names (filter_view_t,
+// src/filter_tests.hpp), which a device kernel passes; the same for row_key.
+template <typename state_like_t>
+GPRS_HD inline bool in_core(const state_like_t& st, int32_t col, bool near)
 {
   return !near || st.csc.size[col] > 1;
 }
@@ -83,11 +86,12 @@ struct row_key_t {
 
 // Hash and number of the core entries. The hash is a sum over them, so the storage order does
 // not enter; a multiple of the row has the same normalised coefficients.
-inline row_key_t row_key(const state_t& st, int32_t row, bool near)
+template <typename state_like_t>
+GPRS_HD inline row_key_t row_key(const state_like_t& st, int32_t row, bool near)
 {
-  const line_store_t& csr = st.csr;
-  int32_t first           = st.ncols;
-  double first_value      = 0.;
+  const auto& csr    = st.csr;
+  int32_t first      = st.ncols;
+  double first_value = 0.;
   row_key_t key;
   for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
     if (!csr.live(e)) { continue; }

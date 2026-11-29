@@ -14,7 +14,9 @@
 
 #include <gprs/filters.hpp>
 #include <gprs/presolve.hpp>
+#include <gprs/state_source.hpp>
 
+#include <utility>
 #include <vector>
 
 using namespace gprs;
@@ -276,4 +278,100 @@ GPRS_TEST(start_filters_same_reduced_model_on_small_models)
     }
   }
   GPRS_CHECK_EQ(different, 0);
+}
+
+namespace {
+
+// A state source without a device that gives start filters: it builds no array (the host
+// derives every group) and hands over the filters of the host, changed by `spoil`.
+class giving_source_t final : public state_source_t {
+ public:
+  memory_resource_t& host_arrays(const state_options_t&) override { return plain_host_memory(); }
+
+  bool build(const model_t& model,
+             const options_t& options,
+             built_arrays_t& out,
+             state_build_report_t&) override
+  {
+    out.groups = 0;
+    has        = options.start_filters && options.filter_source == filter_source_t::device;
+    if (has) {
+      state_t st(model, options.tol);
+      filters                  = start_filters(st, options);
+      filters.from_device      = true;
+      filters.seconds_device   = 0.25;
+      filters.seconds_download = 0.125;
+      filters.listed.fill(0);
+      if (spoil && !filters.row_lists.empty()) {
+        filters.row_lists[0] ^= list_bit(row_list::propagation);
+      }
+    }
+    return true;
+  }
+
+  bool take_start_filters(start_filters_t& out) override
+  {
+    if (!has) { return false; }
+    out = std::move(filters);
+    has = false;
+    return true;
+  }
+
+  start_filters_t filters;
+  bool has   = false;
+  bool spoil = false;
+};
+
+}  // namespace
+
+GPRS_TEST(start_filters_of_the_state_source_are_used_and_checked)
+{
+  model_t model = small_model();
+  options_t options;
+  options.start_filters     = true;
+  options.state.state_build = state_build_t::device;
+  result_t by_host          = presolve(model, options);
+  GPRS_CHECK(!by_host.filters_from_device);
+
+  giving_source_t source;
+  options.check_filters = true;
+  result_t by_source    = presolve(model, options, &source);
+  GPRS_CHECK(by_source.filters_from_device);
+  GPRS_CHECK(by_source.filters_checked);
+  GPRS_CHECK_EQ(by_source.seconds_filter, 0.375);
+  GPRS_CHECK_EQ(by_source.hash, by_host.hash);
+  GPRS_CHECK_EQ(by_source.filter_differences_other + by_source.filter_differences_keys +
+                  by_source.filter_differences_sorted,
+                (int64_t)0);
+  for (int32_t r = 0; r < rule::count; ++r) {
+    GPRS_CHECK_EQ(by_source.filter_differences[r], (int64_t)0);
+    GPRS_CHECK_EQ(by_source.filtered[r], by_host.filtered[r]);
+    GPRS_CHECK_EQ(by_source.filter_listed[r], by_host.filter_listed[r]);
+  }
+
+  // A wrong bit is counted for its family.
+  source.spoil    = true;
+  result_t spoilt = presolve(model, options, &source);
+  GPRS_CHECK_EQ(spoilt.filter_differences[rule::propagation], (int64_t)1);
+  GPRS_CHECK_EQ(spoilt.filter_differences[rule::row_rules], (int64_t)0);
+
+  // filter_source host: the source is not asked.
+  source.spoil          = false;
+  options.filter_source = filter_source_t::host;
+  result_t asked_host   = presolve(model, options, &source);
+  GPRS_CHECK(!asked_host.filters_from_device);
+  GPRS_CHECK_EQ(asked_host.hash, by_host.hash);
+}
+
+GPRS_TEST(result_hash_can_be_switched_off)
+{
+  model_t model = small_model();
+  options_t options;
+  result_t with       = presolve(model, options);
+  options.result_hash = false;
+  result_t without    = presolve(model, options);
+  GPRS_CHECK(with.hash != 0);
+  GPRS_CHECK_EQ(without.hash, (uint64_t)0);
+  GPRS_CHECK_EQ(without.seconds_hash, 0.);
+  GPRS_CHECK_EQ(model_hash(without.reduced), with.hash);
 }

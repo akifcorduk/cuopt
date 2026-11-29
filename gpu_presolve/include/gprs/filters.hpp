@@ -118,11 +118,50 @@ struct start_filters_t {
 
   // By family (rule::): it has a filter in this call, the seconds of its filter, and the rows
   // or columns on its start list. seconds_sort is the part of the parallel rows that sorts.
+  // Filters of the state source (from_device) have no seconds by family and `listed` is set by
+  // count_listed().
   std::array<uint8_t, rule::count> filtered = {};
   std::array<double, rule::count> seconds   = {};
   std::array<int64_t, rule::count> listed   = {};
   double seconds_sort                       = 0.;
+
+  // The state source of the call computed them on the device, inside its state build
+  // (options_t::filter_source): the seconds of its kernels and sorts, of the copies of the
+  // masks and keys to the host with the making of these arrays, and the bytes of those copies.
+  bool from_device         = false;
+  double seconds_device    = 0.;
+  double seconds_download  = 0.;
+  int64_t bytes_downloaded = 0;
 };
+
+// Where two sets of start filters of one state differ: by family (rule::) the rows or columns
+// whose bit of the family's list differs; the rows and columns with another difference in
+// their lists; the rows whose key of the parallel rows differs; the positions of sorted_keys
+// that differ, a difference of the two lengths included.
+struct filter_differences_t {
+  std::array<int64_t, rule::count> lists = {};
+  int64_t other_lists                    = 0;
+  int64_t keys                           = 0;
+  int64_t sorted_keys                    = 0;
+
+  bool none() const
+  {
+    int64_t sum = other_lists + keys + sorted_keys;
+    for (int64_t n : lists) {
+      sum += n;
+    }
+    return sum == 0;
+  }
+};
+
+filter_differences_t compare_start_filters(const start_filters_t& a, const start_filters_t& b);
+
+// The families that have a filter with these options, as start_filters_t::filtered.
+std::array<uint8_t, rule::count> filtered_families(const options_t& opt);
+
+// Sets filters.listed of the families that have a filter from the lists of the state, right
+// after apply_start_filters(st, filters). O(1).
+void count_listed(start_filters_t& filters, const state_t& st);
 
 // The filters of every family that is switched on, on a freshly built state.
 // O(nonzeros + rows * log(rows)).
