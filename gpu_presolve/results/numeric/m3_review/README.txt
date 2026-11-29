@@ -161,6 +161,11 @@ models/      Boundary models of the review (make_models.py writes them, every nu
                                 doubles, and the model is no longer reduced at all (base:
                                 empty). A reduction left undone, nothing wrong.
   tiny_exact                    bounds of 2^-1000: taken, exact.
+  huge_bound_wide, huge_bound_side   bounds of 3e19 far outside what the row gives: taken,
+                                exact; a bound of 1e15 that a side of 1e15 gives exactly: the
+                                side is not read, the model stays as it is, in all three.
+  integer_decimal               an integer column in 0.1 x + 0.2 y + 0.3 z = 0.6 (no point as
+                                doubles): the same result within the tolerance in all three.
   A4_skew_columns_7701400149608   the model that the presolve gets for that seed of gprs_fuzz
                                 --skew --columns (tools/trace_model.py from the trace of
                                 attack_dump), judged in the ten sets (judged_A4_skew_columns.

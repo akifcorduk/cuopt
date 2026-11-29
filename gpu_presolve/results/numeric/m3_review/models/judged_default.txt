@@ -308,3 +308,36 @@
 --- tip, implied_band tolerance_share
    exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
    default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.77e-06 (1 points)
+=========== huge_bound_wide
+--- base
+   exact: optimal -4 | relaxed by 1e-6: optimal -4.0000010000000001 | tightened by 1e-6: optimal -4
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -4 | row 0 bound 0 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -4 | relaxed by 1e-6: optimal -4.0000010000000001 | tightened by 1e-6: optimal -4
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -4 | row 0 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -4 | relaxed by 1e-6: optimal -4.0000010000000001 | tightened by 1e-6: optimal -4
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -4 | row 0 bound 0 (1 points)
+=========== huge_bound_side
+--- base
+   exact: optimal 999999999999996.5 | relaxed by 1e-6: optimal 999999999999996.5 | tightened by 1e-6: optimal 999999999999996.5
+   default              exact unchanged                reduced 1 rows 3 cols: optimal 999999999999996.5 | row 0 bound 0 (7 points)
+--- tip, implied_band rounding
+   exact: optimal 999999999999996.5 | relaxed by 1e-6: optimal 999999999999996.5 | tightened by 1e-6: optimal 999999999999996.5
+   default              exact unchanged                reduced 1 rows 3 cols: optimal 999999999999996.5 | row 0 bound 0 (7 points)
+--- tip, implied_band tolerance_share
+   exact: optimal 999999999999996.5 | relaxed by 1e-6: optimal 999999999999996.5 | tightened by 1e-6: optimal 999999999999996.5
+   default              exact unchanged                reduced 1 rows 3 cols: optimal 999999999999996.5 | row 0 bound 0 (7 points)
+=========== integer_decimal
+--- base
+   exact: infeasible | relaxed by 1e-6: optimal -6 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -6 | row 2.78e-17 bound 0 (1 points)
+        - reduced model: optimal -6, exact: infeasible
+--- tip, implied_band rounding
+   exact: infeasible | relaxed by 1e-6: optimal -6 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -6 | row 2.78e-17 bound 0 (1 points)
+        - reduced model: optimal -6, exact: infeasible
+--- tip, implied_band tolerance_share
+   exact: infeasible | relaxed by 1e-6: optimal -6 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -6 | row 2.78e-17 bound 0 (1 points)
+        - reduced model: optimal -6, exact: infeasible
