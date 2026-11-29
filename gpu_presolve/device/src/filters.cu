@@ -85,6 +85,7 @@ __global__ void row_constants_kernel(int64_t nrows,
                                      int32_t* row_size,
                                      uint8_t* row_alive,
                                      uint32_t* row_flags,
+                                     unsigned long long* row_divisor,
                                      bool keys,
                                      unsigned long long* key_first,
                                      int32_t* key_length,
@@ -92,9 +93,10 @@ __global__ void row_constants_kernel(int64_t nrows,
 {
   int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
   if (i >= nrows) { return; }
-  row_size[i]  = (int32_t)(row_start[i + 1] - row_start[i]);
-  row_alive[i] = 1;
-  row_flags[i] = 0;
+  row_size[i]    = (int32_t)(row_start[i + 1] - row_start[i]);
+  row_alive[i]   = 1;
+  row_flags[i]   = 0;
+  row_divisor[i] = 0;
   if (keys) {
     key_first[i]  = ~0ull;
     key_length[i] = 0;
@@ -109,6 +111,7 @@ __global__ void entry_scan_kernel(filter_view_t view,
                                   uint32_t families,
                                   int64_t nnz,
                                   uint32_t* row_flags,
+                                  unsigned long long* row_divisor,
                                   unsigned long long* key_first,
                                   int32_t* key_length)
 {
@@ -123,8 +126,22 @@ __global__ void entry_scan_kernel(filter_view_t view,
     row              = next_line(start, view.nrows, row, e);
     int64_t part_end = start[row + 1] < end ? start[row + 1] : end;
     if (entry_families != 0) {
-      uint32_t flags = filter_test::entry_flags(view, entry_families, row, e, part_end);
+      int64_t divisor;
+      uint32_t flags = filter_test::entry_flags(view, entry_families, row, e, part_end, divisor);
       if (flags != 0) { atomicOr(&row_flags[row], flags); }
+      // The gcd of the row: the cell goes from 0 down the divisors of what the parts give.
+      if (divisor != 0) {
+        unsigned long long* cell = &row_divisor[row];
+        unsigned long long old   = *cell;
+        while (true) {
+          unsigned long long merged =
+            (unsigned long long)tighten_parts::common_divisor((int64_t)old, divisor);
+          if (merged == old) { break; }
+          unsigned long long seen = atomicCAS(cell, old, merged);
+          if (seen == old) { break; }
+          old = seen;
+        }
+      }
     }
     if (keys) {
       parallel_key::core_scan_t scan = parallel_key::scan_core(view, row, e, part_end, view.near);
@@ -174,14 +191,16 @@ __global__ void col_constants_kernel(int64_t ncols, col_status_t* col_status)
 __global__ void row_filters_kernel(filter_view_t view,
                                    uint32_t families,
                                    const uint32_t* row_flags,
+                                   const uint64_t* row_divisor,
                                    list_mask_t* row_lists,
                                    uint64_t* key_hash,
                                    int32_t* key_length)
 {
   int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
   if (i >= view.nrows) { return; }
-  int32_t row    = (int32_t)i;
-  row_lists[row] = filter_test::row_start_lists(view, families, row, row_flags[row]);
+  int32_t row = (int32_t)i;
+  row_lists[row] =
+    filter_test::row_start_lists(view, families, row, row_flags[row], (int64_t)row_divisor[row]);
   if ((families >> rule::parallel_rows) & 1) {
     parallel_key::row_key_t key =
       filter_test::start_key_of(view, row, key_length[row], key_hash[row]);
@@ -308,13 +327,20 @@ void launch_filter_tests(void* stream_handle,
       a.row_size,
       a.row_alive,
       a.row_flags,
+      (unsigned long long*)a.row_divisor,
       keys,
       (unsigned long long*)a.key_first,
       a.key_length,
       (unsigned long long*)a.key_hash);
     if (nnz > 0) {
       entry_scan_kernel<<<walk_blocks_for(nnz), block_dim, 0, stream>>>(
-        view, settings.families, nnz, a.row_flags, (unsigned long long*)a.key_first, a.key_length);
+        view,
+        settings.families,
+        nnz,
+        a.row_flags,
+        (unsigned long long*)a.row_divisor,
+        (unsigned long long*)a.key_first,
+        a.key_length);
       if (keys) {
         entry_hash_kernel<<<walk_blocks_for(nnz), block_dim, 0, stream>>>(
           view,
@@ -325,7 +351,7 @@ void launch_filter_tests(void* stream_handle,
       }
     }
     row_filters_kernel<<<blocks_for(nrows), block_dim, 0, stream>>>(
-      view, settings.families, a.row_flags, a.row_lists, a.key_hash, a.key_length);
+      view, settings.families, a.row_flags, a.row_divisor, a.row_lists, a.key_hash, a.key_length);
   }
   if (ncols > 0) {
     col_filters_kernel<<<blocks_for(ncols), block_dim, 0, stream>>>(

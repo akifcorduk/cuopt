@@ -348,6 +348,7 @@ enum filter_block_t : int {
   fb_row_alive,
   fb_col_status,
   fb_row_flags,
+  fb_row_divisor,
   fb_row_lists,
   fb_col_lists,
   // From here on: only with the family of the parallel rows.
@@ -370,6 +371,7 @@ void filter_block_bytes(size_t rows, size_t cols, size_t bytes[fb_count])
   bytes[fb_row_alive]     = rows;
   bytes[fb_col_status]    = cols;
   bytes[fb_row_flags]     = rows * sizeof(uint32_t);
+  bytes[fb_row_divisor]   = rows * sizeof(uint64_t);
   bytes[fb_row_lists]     = rows * sizeof(list_mask_t);
   bytes[fb_col_lists]     = cols * sizeof(list_mask_t);
   bytes[fb_key_hash]      = rows * sizeof(uint64_t);
@@ -936,6 +938,7 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
     a.row_alive            = (uint8_t*)block[fb_row_alive];
     a.col_status           = (col_status_t*)block[fb_col_status];
     a.row_flags            = (uint32_t*)block[fb_row_flags];
+    a.row_divisor          = (uint64_t*)block[fb_row_divisor];
     a.key_first            = (uint64_t*)block[fb_key_first];
     a.row_lists            = (list_mask_t*)block[fb_row_lists];
     a.col_lists            = (list_mask_t*)block[fb_col_lists];
