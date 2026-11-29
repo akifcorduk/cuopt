@@ -51,7 +51,8 @@ Two things the verdicts do not say, both found by the review of milestone S0:
   one). It shows as `exact` -> `tol` in `judge.py compare`, in the notes of crushed points, in
   the unit tests (`expect_reduced_optimum`) and in the oracle of the campaign. A rule that
   called it wrong would also call wrong five results of seed 11 of the planted models whose
-  undo rounds a column through an alias of scale 1e10.
+  undo rounds a column through an alias of scale 1e8 to 1e10 (an equation with the
+  coefficients 1e6 or 1e4 and 1e-4).
 
 The option sets of a model: `default`, `primal` (primal-only mode), `off_<family>` for each of
 the eight families that are built, and the model's own sets (O lines of its file).
