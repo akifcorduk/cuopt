@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <gprs/device/variants.hpp>
 #include <gprs/state.hpp>
 
 #include <cstddef>
@@ -17,23 +18,6 @@
 namespace gprs {
 namespace device {
 
-// How the entries are brought into column order. The host has the entries of a column in
-// increasing CSR position, which is increasing row order; radix_sort and scatter_sort give that
-// order by construction, cusparse only as far as the library keeps doing what it does today.
-enum class transpose_t : int {
-  // cusparseCsr2cscEx2 with the entry positions as its values. 32-bit sizes. cusparse.h says
-  // nothing about the order inside a column: it has been the order of a stable sort in every
-  // run (also with unsorted rows and duplicate entries), which is observed, not promised. The
-  // first build of a process pays about 20 ms for the handle and the kernels of the library.
-  cusparse = 0,
-  // cub::DeviceRadixSort of the entry positions by column, which is documented as stable.
-  radix_sort = 1,
-  // One integer cursor per column hands out the slots (order inside a column depends on thread
-  // timing), then cub::DeviceSegmentedSort orders the positions inside each column. With a
-  // CCCL before 3 the sort takes int sizes, so the nonzeros must fit an int.
-  scatter_sort = 2
-};
-
 // How an array moves between a std::vector and the device.
 enum class transfer_t : int {
   // cudaMemcpy on the memory of the vector.
@@ -42,17 +26,6 @@ enum class transfer_t : int {
   pinned = 1,
   // Through two pinned chunks: the host copies one while the device transfers the other.
   pinned_chunked = 2
-};
-
-// A wrong result on purpose, made on the device after the build, to see that a comparison
-// with the host notices it.
-enum class fault_t : int {
-  none = 0,
-  // The first two entries of the first column that has two change places, with their twins: a
-  // column-wise copy of the same matrix in another order.
-  reverse_column = 1,
-  // The first column with an up-lock has one less.
-  drop_lock = 2
 };
 
 const char* name(transpose_t transpose);
