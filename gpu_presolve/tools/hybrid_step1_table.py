@@ -435,6 +435,41 @@ def main():
                     % (label, cpu, once, ratio(cpu, once))
                 )
 
+    # The sums of each pass, over the instances with a good run of both sides
+    # in every pass: how far the passes are apart.
+    text.append(
+        "\nSums per pass (seconds; instances with both sides in every pass):"
+    )
+    spread = []
+    for set_name in sets:
+        for label, low in (("from %d" % args.large, args.large), ("all", 0)):
+            group = [
+                sides
+                for (s, _), sides in sorted(data.items())
+                if s == set_name
+                and all(
+                    result_of(r) is not None for r in sides.get("host", [])
+                )
+                and all(
+                    result_of(r) is not None for r in sides.get("device", [])
+                )
+                and len(sides.get("host", [])) == len(passes)
+                and len(sides.get("device", [])) == len(passes)
+                and sides["host"][0]["original"]["nnz"] >= low
+            ]
+            if not group:
+                continue
+            row = ["%s %s (%d)" % (set_name, label, len(group))]
+            for index in range(len(passes)):
+                cpu = sum(g["host"][index]["seconds"] for g in group)
+                hybrid = sum(g["device"][index]["seconds"] for g in group)
+                row += ["%.3f" % cpu, "%.3f" % hybrid, ratio(cpu, hybrid)]
+            spread.append(row)
+    spread_header = ["set"]
+    for k in passes:
+        spread_header += ["CPU p%d" % k, "hybrid p%d" % k, "speedup"]
+    text.append(text_table(spread_header, spread))
+
     # Rule families of the CPU engine.
     short = [name[:9] for name in FAMILIES]
     family_header = (
