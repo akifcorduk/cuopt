@@ -1,0 +1,31 @@
+the Mac before against the Mac after
+  gprs_ident: 16200 and 16200 chunk lines (1,000 models each), 16200 equal, 0 differ
+    SHA-256 of ident_chunks.txt: equal
+  gprs_fuzz: 18 files (the output and the exit code of 9 sets), 18 with equal SHA-256
+  EQUAL
+the Mac before against the node before
+  gprs_ident: 16200 and 16200 chunk lines (1,000 models each), 15120 equal, 1080 differ
+    differ in profile scale_chain: 1080 lines
+    in 54 of 54 runs (first seed, mode, set)
+    SHA-256 of ident_chunks.txt: not equal
+  gprs_fuzz columns.txt: SHA-256 not equal; 10 and 10 lines, 5 differ
+  gprs_fuzz plain.txt: SHA-256 not equal; 10 and 10 lines, 5 differ
+  gprs_fuzz probing_switches.txt: SHA-256 not equal; 11 and 11 lines, 7 differ
+  gprs_fuzz probing_wide.txt: SHA-256 not equal; 10 and 10 lines, 5 differ
+  gprs_fuzz singletons.txt: SHA-256 not equal; 10 and 10 lines, 5 differ
+  gprs_fuzz skew.txt: SHA-256 not equal; 75 and 75 lines, 5 differ
+  gprs_fuzz skew_columns.txt: SHA-256 not equal; 90 and 90 lines, 5 differ
+  gprs_fuzz skew_kept.txt: SHA-256 not equal; 70 and 70 lines, 5 differ
+  gprs_fuzz skew_singletons.txt: SHA-256 not equal; 167 and 167 lines, 5 differ
+  gprs_fuzz: 18 files (the output and the exit code of 9 sets), 9 with equal SHA-256
+  NOT EQUAL
+the Mac before against the node after
+  gprs_ident: 16200 and 16200 chunk lines (1,000 models each), 16200 equal, 0 differ
+    SHA-256 of ident_chunks.txt: equal
+  gprs_fuzz: 18 files (the output and the exit code of 9 sets), 18 with equal SHA-256
+  EQUAL
+the Mac after against the node after
+  gprs_ident: 16200 and 16200 chunk lines (1,000 models each), 16200 equal, 0 differ
+    SHA-256 of ident_chunks.txt: equal
+  gprs_fuzz: 18 files (the output and the exit code of 9 sets), 18 with equal SHA-256
+  EQUAL

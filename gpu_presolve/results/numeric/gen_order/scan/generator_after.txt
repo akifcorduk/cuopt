@@ -1,0 +1,130 @@
+drawing functions and lambdas (27):
+  add_singletons (tools/gprs_fuzz.cpp:395)
+  add_singletons (tools/gprs_ident.cpp:488)
+  chance (tests/oracle.cpp:46)
+  code (tools/gprs_numeric.cpp:285)
+  draw_line_bounds (tests/oracle.cpp:76)
+  draw_switches (tools/switch_values.hpp:304)
+  enumerated_lower (tests/oracle.cpp:64)
+  gen (tools/gprs_numeric.cpp:156)
+  generate (tests/oracle.cpp:170)
+  gprs_fuzz_main (tools/gprs_fuzz.cpp:743)
+  huge_bound (tests/oracle.cpp:62)
+  main (tools/gprs_ident.cpp:682)
+  main (tools/gprs_numeric.cpp:629)
+  next (tests/oracle.cpp:24)
+  nonzero (tests/oracle.cpp:53)
+  operator() (tests/oracle.cpp:374)
+  operator() (tools/scale_cases.hpp:154)
+  options (tools/gprs_numeric.cpp:611)
+  own_set (tools/gprs_numeric.cpp:386)
+  run (tools/gprs_numeric.cpp:424)
+  scale_chain_case (tools/scale_cases.hpp:134)
+  scale_pair_case (tools/scale_cases.hpp:52)
+  seed_case (tools/gprs_numeric.cpp:142)
+  skew_rows (tools/gprs_fuzz.cpp:470)
+  uniform (tests/oracle.cpp:33)
+  variant (tools/gprs_fuzz.cpp:629)
+  variant (tools/gprs_ident.cpp:546)
+
+expressions with two or more operands that hold a draw site (19):
+  SEQUENCED   tests/oracle.cpp:215  ConditionalOperator, in generate
+      rng.chance(o.p_zero_cost) ? 0. : nonzero(rng, o.max_coefficient)
+  SEQUENCED   tests/oracle.cpp:332  ConditionalOperator, in generate
+      rng.chance(p_no_cost) ? 0. : nonzero(rng, o.max_coefficient)
+  SEQUENCED   tests/oracle.cpp:425  ConditionalOperator, in generate
+      rng.chance(0.5) ? inf : rng.uniform(-o.max_side, o.max_side)
+  SEQUENCED   tools/gprs_fuzz.cpp:427  ConditionalOperator, in add_singletons
+      rng.chance(0.4) ? 0. : rng.uniform(-3, 3)
+  SEQUENCED   tools/gprs_fuzz.cpp:431  ConditionalOperator, in add_singletons
+      rng.chance(0.3) ? -INFINITY : rng.uniform(-3, 3)
+  SEQUENCED   tools/gprs_fuzz.cpp:432  ConditionalOperator, in add_singletons
+      rng.chance(0.4) ? INFINITY : (std::isinf(lower) ? 0. : lower) + g.max_width + 1 + rng.uniform(0, 6)
+  SEQUENCED   tools/gprs_fuzz.cpp:567  ConditionalOperator, in skew_rows
+      rng.chance(0.4) ? 0. : rng.uniform(-3, 3)
+  SEQUENCED   tools/gprs_fuzz.cpp:869  ConditionalOperator, in gprs_fuzz_main
+      pairs ? scale_pair_case(seed) : chains ? scale_chain_case(seed, accepted, taken) : oracle::generate(seed, generator)
+  SEQUENCED   tools/gprs_fuzz.cpp:870  ConditionalOperator, in gprs_fuzz_main
+      chains ? scale_chain_case(seed, accepted, taken) : oracle::generate(seed, generator)
+  SEQUENCED   tools/gprs_ident.cpp:520  ConditionalOperator, in add_singletons
+      rng.chance(0.4) ? 0. : rng.uniform(-3, 3)
+  SEQUENCED   tools/gprs_ident.cpp:524  ConditionalOperator, in add_singletons
+      rng.chance(0.3) ? -INFINITY : rng.uniform(-3, 3)
+  SEQUENCED   tools/gprs_ident.cpp:525  ConditionalOperator, in add_singletons
+      rng.chance(0.4) ? INFINITY : (std::isinf(lower) ? 0. : lower) + g.max_width + 1 + rng.uniform(0, 6)
+  SEQUENCED   tools/gprs_ident.cpp:735  ConditionalOperator, in main
+      pairs ? gprs_tools::scale_pair_case(seed) : chains ? gprs_tools::scale_chain_case(seed, accepted, taken) : oracle::generate(seed, generator)
+  SEQUENCED   tools/gprs_ident.cpp:736  ConditionalOperator, in main
+      chains ? gprs_tools::scale_chain_case(seed, accepted, taken) : oracle::generate(seed, generator)
+  SEQUENCED   tools/scale_cases.hpp:67  InitListExpr, in scale_pair_case
+      {0., (double)rng.uniform(-1, 1), (double)rng.uniform(-1, 1)}
+  SEQUENCED   tools/scale_cases.hpp:148  InitListExpr, in scale_chain_case
+      {(double)rng.uniform(-1, 1), (double)rng.uniform(-1, 1)}
+  SEQUENCED   tools/scale_cases.hpp:213  ConditionalOperator, in scale_chain_case
+      rng.chance(0.5) ? std::ldexp(1., rng.uniform(0, 20)) : small_factors[rng.uniform(0, 10)]
+  SEQUENCED   tools/scale_cases.hpp:215  ConditionalOperator, in scale_chain_case
+      rng.chance(0.5) ? std::ldexp(1., rng.uniform(0, 20)) : small_factors[rng.uniform(0, 10)]
+  SEQUENCED   tools/scale_cases.hpp:216  ConditionalOperator, in scale_chain_case
+      rng.chance(0.2) ? 0. : steps[rng.uniform(0, 3)]
+  by class: SEQUENCED 19
+
+full expressions with two or more draw sites (21):
+  SEQUENCED   tests/oracle.cpp:215  2 sites, in generate
+      base.cost[j] = rng.chance(o.p_zero_cost) ? 0. : nonzero(rng, o.max_coefficient)
+  SEQUENCED   tests/oracle.cpp:332  2 sites, in generate
+      rng.chance(p_no_cost) ? 0. : nonzero(rng, o.max_coefficient)
+  SEQUENCED   tests/oracle.cpp:425  2 sites, in generate
+      rng.chance(0.5) ? inf : rng.uniform(-o.max_side, o.max_side)
+  SEQUENCED   tools/gprs_fuzz.cpp:427  2 sites, in add_singletons
+      rng.chance(0.4) ? 0. : rng.uniform(-3, 3)
+  SEQUENCED   tools/gprs_fuzz.cpp:431  2 sites, in add_singletons
+      rng.chance(0.3) ? -INFINITY : rng.uniform(-3, 3)
+  SEQUENCED   tools/gprs_fuzz.cpp:432  2 sites, in add_singletons
+      rng.chance(0.4) ? INFINITY : (std::isinf(lower) ? 0. : lower) + g.max_width + 1 + rng.uniform(0, 6)
+  SEQUENCED   tools/gprs_fuzz.cpp:567  2 sites, in skew_rows
+      rng.chance(0.4) ? 0. : rng.uniform(-3, 3)
+  SEQUENCED   tools/gprs_fuzz.cpp:869  3 sites, in gprs_fuzz_main
+      pairs ? scale_pair_case(seed) : chains ? scale_chain_case(seed, accepted, taken) : oracle::generate(seed, generator)
+  SEQUENCED   tools/gprs_ident.cpp:520  2 sites, in add_singletons
+      rng.chance(0.4) ? 0. : rng.uniform(-3, 3)
+  SEQUENCED   tools/gprs_ident.cpp:524  2 sites, in add_singletons
+      rng.chance(0.3) ? -INFINITY : rng.uniform(-3, 3)
+  SEQUENCED   tools/gprs_ident.cpp:525  2 sites, in add_singletons
+      rng.chance(0.4) ? INFINITY : (std::isinf(lower) ? 0. : lower) + g.max_width + 1 + rng.uniform(0, 6)
+  SEQUENCED   tools/gprs_ident.cpp:735  3 sites, in main
+      pairs ? gprs_tools::scale_pair_case(seed) : chains ? gprs_tools::scale_chain_case(seed, accepted, taken) : oracle::generate(seed, generator)
+  SEQUENCED   tools/scale_cases.hpp:67  2 sites, in scale_pair_case
+      b.cost = {0., (double)rng.uniform(-1, 1), (double)rng.uniform(-1, 1)}
+  SEQUENCED   tools/scale_cases.hpp:148  2 sites, in scale_chain_case
+      b.cost = {(double)rng.uniform(-1, 1), (double)rng.uniform(-1, 1)}
+  SEQUENCED   tools/scale_cases.hpp:213  3 sites, in scale_chain_case
+      rng.chance(0.5) ? std::ldexp(1., rng.uniform(0, 20)) : small_factors[rng.uniform(0, 10)]
+  SEQUENCED   tools/scale_cases.hpp:215  3 sites, in scale_chain_case
+      rng.chance(0.5) ? std::ldexp(1., rng.uniform(0, 20)) : small_factors[rng.uniform(0, 10)]
+  SEQUENCED   tools/scale_cases.hpp:216  2 sites, in scale_chain_case
+      rng.chance(0.2) ? 0. : steps[rng.uniform(0, 3)]
+  NESTED      tools/scale_cases.hpp:222  2 sites, in scale_chain_case
+      add_row(of_lower, from, rng.chance(0.3) ? from + 5. : inf)
+  NESTED      tools/scale_cases.hpp:224  2 sites, in scale_chain_case
+      add_row(of_upper, rng.chance(0.3) ? to - 5. : -inf, to)
+  NESTED      tools/scale_cases.hpp:233  2 sites, in scale_chain_case
+      add_row(factor, from, rng.chance(0.3) ? from + 5. : inf)
+  NESTED      tools/scale_cases.hpp:247  2 sites, in scale_chain_case
+      add_row(factor, rng.chance(0.3) ? to - 5. : -inf, crosses ? to : to + 1.)
+  by class: NESTED 4, SEQUENCED 17
+
+escapes (0):
+
+conversions of a floating-point value to an integer in drawing functions (3):
+  CONVERSION tests/oracle.cpp:295  to int32_t in generate: (o.max_coefficient / largest)
+  CONVERSION tests/oracle.cpp:381  to int32_t in operator(): std::clamp(act_min, -limit, limit)
+  CONVERSION tests/oracle.cpp:382  to int32_t in operator(): std::clamp(act_max, -limit, limit)
+
+calls of uniform, chance and next per file: reached on the tree, found in the text
+  tests/oracle.cpp                               93   93
+  tools/gprs_fuzz.cpp                            26   26
+  tools/gprs_ident.cpp                           17   17
+  tools/scale_cases.hpp                          53   53
+  tools/switch_values.hpp                         3    3
+
+RESULT: 0 unsequenced, 0 sequenced since C++17 only, 0 unknown, 0 escapes, 0 files whose counts differ

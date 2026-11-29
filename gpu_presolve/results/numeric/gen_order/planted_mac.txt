@@ -1,0 +1,8 @@
+python 3.14.4 seed 11 knobs none models 10000 sha256 4fe8f21f0c1cefad60b7d781d3a01ec97e6abdb03d3bcab4084a6a6beaaccc23
+python 3.14.4 seed 11 knobs k1,k2,k3,k4,k5,k6,k7,k8 models 10000 sha256 7658b1bd24ef02b6b7d3675b2a334d15c0a414c4ecc366dc0d707702c27dde6f
+python 3.14.4 seed 23 knobs none models 10000 sha256 1fcb22700e1b6df08c8d889c9307e4a49cb5bbc36be4b2edafa423191d9b2707
+python 3.14.4 seed 23 knobs k1,k2,k3,k4,k5,k6,k7,k8 models 10000 sha256 cc9416e7b5b6b1a6f29ec080010f1036808cada4a37e7086c2f9d52ba5a9b133
+python 3.14.4 seed 3002 knobs none models 10000 sha256 908c86d59bcae823506831f1f9fb3cabb45bf5e1f358f2b10075a465d0cdecb4
+python 3.14.4 seed 3002 knobs k1,k2,k3,k4,k5,k6,k7,k8 models 10000 sha256 c8f8c08b4135f249e13cf426451a83b765d1240e7edae12bc723bf1af44267f8
+python 3.14.4 seed 3009 knobs none models 10000 sha256 2dfc13ff024510f8d65d2eb925bb1a4593eb19195eb251ac1b3d005d663e36ca
+python 3.14.4 seed 3009 knobs k1,k2,k3,k4,k5,k6,k7,k8 models 10000 sha256 343dab7202b14127611a0d63b23152582ce1849fe94ca14e403507af9cd1b16e

@@ -1,0 +1,81 @@
+files read: 6826
+
+failure lines by directory, verdict and profile:
+  results/stage1c/campaign/s1c_switch_table_attack  ACCEPTED scale_chain: 48 lines, 45 seeds, 370000000000 to 372000000141
+  results/stage1c/campaign/s1c_switch_table_attack  SIDES scale_pair: 24 lines, 24 seeds, 370000000007 to 372000000141
+  results/stage1c/campaign/s1c_switch_table_mac  ACCEPTED scale_chain: 34 lines, 34 seeds, 8213200000 to 177006450119
+  results/stage1c/campaign/s1c_switch_table_mac  SIDES scale_pair: 17 lines, 17 seeds, 8213200040 to 177004650150
+  in all: 123 lines, 113 distinct seeds
+  scale_chain: 79 distinct seeds
+  scale_pair: 41 distinct seeds
+  by presolve and values that the line names:
+    41 lines: parallel rows alone switches parallel_keep_smaller_index
+    41 lines: parallel rows alone switches parallel_unequal_sides
+    41 lines: switches parallel_keep_smaller_index
+
+other lines that name a profile next to a long number (15; left out: 79 chunk lines of gprs_ident, 383 tally lines of campaign summaries):
+  results/stage1c/campaign/s1c_switch_table_mac/README.txt:148: repro.txt: single seeds. scale_pair seed 8213200040 with parallel_keep_smaller_index (sides,
+  results/stage1c/campaign/s1c_switch_table_mac/README.txt:149: 1.6e-3) and at the defaults (passes); scale_chain seed 8213200000 with
+  results/stage1c/campaign/s1c_switch_table_mac/repro.txt:1: == parallel_keep_smaller_index: profile scale_pair, seed 8213200040
+  results/stage1c/campaign/s1c_switch_table_mac/repro.txt:37: == parallel_keep_smaller_index: profile scale_chain, seed 8213200000
+  results/stage1c/campaign/s1c_switch_table_mac/repro.txt:73: == parallel_unequal_sides: profile scale_chain, seed 8214300025
+  results/stage1c/campaign/s1c_switch_table_mac/tools/run_all.sh:100: echo "== parallel_keep_smaller_index: profile scale_pair, seed 8213200040"
+  results/stage1c/campaign/s1c_switch_table_mac/tools/run_all.sh:101: "$fuzz" 8213200040 1 --profile scale_pair --pin parallel_keep_smaller_index
+  results/stage1c/campaign/s1c_switch_table_mac/tools/run_all.sh:103: "$fuzz" 8213200040 1 --profile scale_pair
+  results/stage1c/campaign/s1c_switch_table_mac/tools/run_all.sh:104: echo "== parallel_keep_smaller_index: profile scale_chain, seed 8213200000"
+  results/stage1c/campaign/s1c_switch_table_mac/tools/run_all.sh:105: "$fuzz" 8213200000 1 --profile scale_chain --pin parallel_keep_smaller_index
+  results/stage1c/campaign/s1c_switch_table_mac/tools/run_all.sh:107: "$fuzz" 8213200000 1 --profile scale_chain
+  results/stage1c/campaign/s1c_switch_table_mac/tools/run_all.sh:108: echo "== parallel_unequal_sides: profile scale_chain, seed 8214300025"
+  results/stage1c/campaign/s1c_switch_table_mac/tools/run_all.sh:109: "$fuzz" 8214300025 1 --profile scale_chain --pin parallel_unequal_sides
+  results/stage1c/campaign/s1c_switch_table_mac/tools/run_all.sh:111: "$fuzz" 8214300025 1 --profile scale_chain
+  results/numeric/node_cross/ident_x1/mac_chunks.txt:276: 13 scale_pair 5500000015000 560fcmodels 300000
+
+files that name a failing seed outside a failure line:
+  results/stage1c/campaign/s1c_switch_table_attack/tools/run_attack.sh: 370000000000
+  results/stage1c/campaign/s1c_switch_table_mac/README.txt: 8213200000 8213200040 8214300025
+  results/stage1c/campaign/s1c_switch_table_mac/repro.txt: 8213200000 8213200040 8214300025
+  results/stage1c/campaign/s1c_switch_table_mac/tools/run_all.sh: 8213200000 8213200040 8214300025
+  in all: 4 files
+
+tallies of the verdicts sides and accepted, by directory: tally lines, and those with a failure count above zero:
+  design_summaries/gpu_mip_presolve/numeric_defects/design/material/inventory/commit_models/gpu_presolve/results/stage1c/attack_extreme_seeds/part5/campaign   24    0
+  design_summaries/gpu_mip_presolve/numeric_defects/models/a8_m2c1/triage/rate    4    0
+  design_summaries/gpu_mip_presolve/numeric_defects/models/b10_m2c1/triage/rate   16    0
+  design_summaries/gpu_mip_presolve/numeric_defects/models/b10_m2c1/verify/out    8    0
+  design_summaries/gpu_mip_presolve/numeric_defects/models/b10_m2c1_columns/verify/rate    4    0
+  design_summaries/gpu_mip_presolve/numeric_defects/models/m2c2/b10_check/out   16    0
+  design_summaries/gpu_mip_presolve/numeric_defects/models/m2c2/triage/out/fuzz   36    0
+  design_summaries/gpu_mip_presolve/numeric_defects/models/m2c2/verify/out/equal    4    0
+  design_summaries/gpu_mip_presolve/numeric_defects/models/m2c2/verify/out/fuzz   24    0
+  design_summaries/gpu_mip_presolve/numeric_defects/models/m2c2/verify/rate    4    0
+  results/numeric/m1/gates/campaign                                  32    0
+  results/numeric/m1/gates/campaign_huge_no_allowance                24    0
+  results/numeric/m3/gates/campaign_assert                           16    0
+  results/numeric/m3/gates/campaign_release                          36    0
+  results/numeric/node_cross/nm_hold_x1/parts                        66    0
+  results/numeric/s0/gates/campaign                                  16    0
+  results/numeric/s0/gates/campaign_huge_profiles                    24    0
+  results/numeric/s0/review/campaign                                 16    0
+  results/stage1c/attack_extreme_seeds/part5/campaign                24    0
+  results/stage1c/campaign/s1c_m2c_m2c1                              12    0
+  results/stage1c/campaign/s1c_sw_m2c2                               22    0
+  results/stage1c/campaign/s1c_sw_sw1                                12    0
+  results/stage1c/campaign/s1c_switch_table_attack/switches          48    0
+  results/stage1c/campaign/s1c_switch_table_mac                      16    3  FAILURES
+  results/stage1c/campaign/s1c_switch_table_mac/switches             24    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/assert_columns    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/assert_plain    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/assert_probing    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/assert_probing_columns    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/assert_probing_singletons    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/assert_singletons    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/release_columns    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/release_plain    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/release_probing    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/release_probing_columns    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/release_probing_singletons    6    0
+  results/stage1c/campaign/s1c_switch_table_mac/switches/release_singletons    6    0
+  results/stage1c/integrate_triage/part5/campaign                    24    0
+  results/stage1c/integrate_triage/part5/skew                        12    0
+  results/stage1c/triage_extreme_seeds/campaign                      24    0
+  in all: 660 tally lines in 40 directories, 3 of them with a failure, in 1 directories

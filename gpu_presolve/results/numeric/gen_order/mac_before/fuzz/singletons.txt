@@ -1,0 +1,9 @@
+models 300000 mutated 180399 reduced 153002 failures 0 reduced-outside-class 1 base-outside-class 40032 | findings row_rules 481129 propagation 232818 tightening 68254 doubleton 22158 parallel_rows 52382 dual_fixing 283513 simple_probing 48 singleton_cols 19453 dual_cols 0 parallel_cols 0
+structure carried 161195 failed 0 alone 0 missed 0 missed_no_model 0 worst 8.53048e-07 both 0 undecided 0 rows 243926 kept 174239 parallel 29771 untested 1193 subtracted 1671 added 1905 added_tested 1490 added_untested 3 multiplier 3.00001e+06 missed_relaxed 0
+crush results 122267 with_dual 77955 points 4419386 skipped 0 dual_findings 288450 second 62181 changed 0
+columns free_singleton 5870 6083 free_singleton_dual 4707 4937 zero_cost_singleton 5380 5391 forcing_column 2960 3042 | records defined 5870 defined_dual 4707 interval 5380 forcing 2960 | box_tested 13715 snapshot_tested 5338 snapshot_untested 1 limited 358
+probing results 24 aliases 48 without_row 0 | rows 24 deleted 24 cut 0 | connected 0 unit_refused 296 scale_refused 0 narrow_refused 0 size_refused 0 | deep_batches 20 depth 2 | slack_refused 0
+numeric row_unit_bounds 0 0 rows_kept 520 615 crossings_row 5021 5021 crossings_propagation 0 0 crossings_explicit 0 0 rest_sums 5821 10442
+guards band_refused 0 results 0
+sides results 50454 points 142128 failed 0 worst 0
+accepted models 27121 infeasible 0 exact 9296 rejected 0

@@ -1,0 +1,59 @@
+The Mac, 10a797db8 (before), build_host_local.sh, assertion build and release build:
+  851 tests, 0 failed, 67 pending
+  851 tests, 0 failed, 67 pending
+The Mac, 40cfa89b9, assertion build and release build:
+  853 tests, 0 failed, 67 pending
+  853 tests, 0 failed, 67 pending
+  pass generator_models_of_a_seed_are_the_stored_ones
+  pass generator_models_of_the_identity_tool_are_those_of_the_campaign_tool
+  pass generator_models_of_a_seed_are_the_stored_ones
+  pass generator_models_of_the_identity_tool_are_those_of_the_campaign_tool
+The lines pass, pending and FAIL of the two Mac runs, without the two new tests:
+  equal (1704 lines of the two builds)
+The node, tools/node_build_check.sh, tag gen_fix (the log lines):
+  2026-11-29 21:01:57 start, pid 8793, host 31b69eb9a26a, load 4.47 3.84 3.04, c++ (conda-forge gcc 14.4.0-7) 14.4.0, cmake version 4.4.4, jobs 8
+  2026-11-29 21:02:35 gen_fix: source 40cfa89b956744c74239ee8982b2a7c26f3bc109 The generator draws in one order with every compiler: scale_chain_case
+  2026-11-29 21:03:28 gen_fix release: tests exit 0 after 53 s: 853 tests, 0 failed, 67 pending
+  2026-11-29 21:04:23 gen_fix assert: tests exit 0 after 55 s: 853 tests, 0 failed, 67 pending
+  2026-11-29 21:04:23 ENDED failed: none
+  2026-11-29 21:09:33 start, pid 10515, host 31b69eb9a26a, load 3.57 5.28 4.34, c++ (conda-forge gcc 14.4.0-7) 14.4.0, cmake version 4.4.4, jobs 8
+  2026-11-29 21:09:39 gen_fix: source dcaadb5db9b98bb8f7051fea28967bbe30bd9d4b Generator check: file order by bytes, and the scripts of the comparison
+  2026-11-29 21:10:03 gen_fix release: tests exit 0 after 24 s: 853 tests, 0 failed, 67 pending
+  2026-11-29 21:10:31 gen_fix assert: tests exit 0 after 28 s: 853 tests, 0 failed, 67 pending
+  2026-11-29 21:10:31 ENDED failed: none
+The test against a generator that draws the steps first. The Mac, sources of 10a797db8
+with the two draws swapped into two statements (release):
+    tests/test_generator_models.cpp:331: profile scale_chain, no flag: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:331: profile scale_chain, --columns: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:331: profile scale_chain, --singletons: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:331: profile scale_chain, --probing: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:331: profile scale_chain, --probing-wide: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:331: profile scale_chain, --skew: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:331: profile scale_chain, --skew-singletons: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:331: profile scale_chain, --skew-kept: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:331: profile scale_chain, --skew --columns: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:331: profile scale_chain, --skew --columns --singletons: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:331: profile scale_chain, --skew-kept --columns: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+  FAIL generator_models_of_a_seed_are_the_stored_ones
+  pass generator_models_of_the_identity_tool_are_those_of_the_campaign_tool
+  2 tests, 1 failed
+The node, the test file of gen_fix built against tools/scale_cases.hpp of 10a797db8 and
+the objects of the gen_fix release build (exit code 1):
+    tests/test_generator_models.cpp:333: profile scale_chain, no flag: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:333: profile scale_chain, --columns: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:333: profile scale_chain, --singletons: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:333: profile scale_chain, --probing: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:333: profile scale_chain, --probing-wide: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:333: profile scale_chain, --skew: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:333: profile scale_chain, --skew-singletons: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:333: profile scale_chain, --skew-kept: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:333: profile scale_chain, --skew --columns: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:333: profile scale_chain, --skew --columns --singletons: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+    tests/test_generator_models.cpp:333: profile scale_chain, --skew-kept --columns: the models of the seeds are not the stored ones (hash 826784e5f7a682b8, stored f3d20f14d105fab4); see the top of this file
+  FAIL generator_models_of_a_seed_are_the_stored_ones
+  pass generator_models_of_the_identity_tool_are_those_of_the_campaign_tool
+  2 tests, 1 failed
+The test built against the unchanged sources of 10a797db8 on the Mac (release):
+  pass generator_models_of_a_seed_are_the_stored_ones
+  pass generator_models_of_the_identity_tool_are_those_of_the_campaign_tool
+  2 tests, 0 failed

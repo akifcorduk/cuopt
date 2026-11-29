@@ -563,7 +563,8 @@ def main():
         for key, function in unit["functions"].items():
             name = function.get("name", "?")
             if key in drawing:
-                names[key] = "%s (%s)" % (
+                # By place: two tools have functions of one name.
+                names[where(function.get("_begin"), root)] = "%s (%s)" % (
                     name,
                     show(where(function.get("_begin"), root)),
                 )

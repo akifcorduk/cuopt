@@ -1,0 +1,89 @@
+LIST default 5500000003621 1: the reduced optimum is -5., the base optimum -7.
+FAIL profile default seed 5500000003621 variant 1: the reduced optimum is -5., the base optimum -7.
+  model_t base;
+  base.nrows = 4;
+  base.ncols = 6;
+  base.row_start = {0, 4, 6, 10, 12};
+  base.col_index = {0, 1, 2, 3, 0, 1, 0, 1, 4, 5, 0, 1};
+  base.value = {2., -2., 2., -1., 2., -3., 2., -1., -3., 2., 2., -2.};
+  base.row_lower = {3., 0., -inf, 3.};
+  base.row_upper = {3., inf, 3., 3.};
+  base.col_lower = {-2., -inf, 0., 0., 3., -2.};
+  base.col_upper = {0., inf, 1., 1., 4., -1.};
+  base.cost = {1., 0., -1., -2., -2., -3.};
+  base.col_type = {1, 0, 1, 1, 1, 1};
+  base.objective_offset = 0.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1., 1., 1., 1.},
+    {1., 1., 1., 1., 1., 1.});
+
+LIST default 5500000010795 5: the reduced optimum is -20., the base optimum -21.
+FAIL profile default seed 5500000010795 variant 5: the reduced optimum is -20., the base optimum -21.
+  model_t base;
+  base.nrows = 3;
+  base.ncols = 2;
+  base.row_start = {0, 2, 4, 6};
+  base.col_index = {0, 1, 0, 1, 0, 1};
+  base.value = {1., 1., 1., 1., 2., 2.};
+  base.row_lower = {12., 12., 12.};
+  base.row_upper = {12., 12., inf};
+  base.col_lower = {9., 0.};
+  base.col_upper = {1e+21, 1.};
+  base.cost = {-2., -3.};
+  base.col_type = {0, 1};
+  base.objective_offset = 4.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1., 1., 1.},
+    {1., 1.});
+
+LIST equations 5500000001578 8: the reduced optimum is -17., the base optimum -23.
+FAIL profile equations seed 5500000001578 variant 8: the reduced optimum is -17., the base optimum -23.
+
+LIST equations 5500000007618 8: presolve returned infeasible, the base model is optimal
+FAIL profile equations seed 5500000007618 variant 8: presolve returned infeasible, the base model is optimal
+
+LIST equations 5500000012167 7: the reduced optimum is 3., the base optimum 1.
+FAIL profile equations seed 5500000012167 variant 7: the reduced optimum is 3., the base optimum 1.
+
+LIST parallel 5500000010795 5: the reduced optimum is -20., the base optimum -21.
+FAIL profile parallel seed 5500000010795 variant 5: the reduced optimum is -20., the base optimum -21.
+
+LIST parallel 5500000011773 3: feasible point {0., -1., 1., -1., 0., 0., -12., 1.} of the model has objective 6., its crushed point 4.
+LIST parallel 5500000016198 8: the reduced optimum is -6., the base optimum -6.6666666666666661
+LIST binary 5500000009380 0: the reduced optimum is -2., the base optimum -4.
+LIST parallel_equations 5500000001835 5: presolve returned infeasible, the base model is optimal
+LIST parallel_equations 5500000009821 1: the reduced optimum is 6., the base optimum 4.
+LIST parallel_equations 5500000015747 7: the reduced optimum is 8., the base optimum 6.
+LIST bounded_continuous 5500000011418 8: the reduced optimum is -4., the base optimum -5.
+LIST bounded_continuous 5500000018815 5: feasible point {1., 3., 0., 0.} of the model has objective 3., its crushed point 0.
+LIST huge_parallel 5500000014164 4: feasible point {1., -0.5, -1., 0., 0., 0., 0.} of the model has objective 8.5, its crushed point 7.5
+LIST huge_equations 5500000000491 1: the reduced optimum is 0., the base optimum -2.
+LIST huge_equations 5500000002048 8: the reduced optimum is -2., the base optimum -5.333333333333333
+LIST huge_equations 5500000002487 7: presolve returned infeasible, the base model is optimal
+models 300000 mutated 0 reduced 161622 failures 18 reduced-outside-class 0 base-outside-class 40000 | findings row_rules 511922 propagation 258579 tightening 80036 doubleton 22788 parallel_rows 50234 dual_fixing 330131 simple_probing 108 singleton_cols 32667 dual_cols 0 parallel_cols 0
+structure carried 169627 failed 0 alone 0 missed 15 missed_no_model 3 worst 8.53048e-07 both 0 undecided 0 rows 255538 kept 194361 parallel 29735 untested 1174 subtracted 1055 added 1159 added_tested 846 added_untested 1 multiplier 2e+06 missed_relaxed 0
+crush results 130731 with_dual 84252 points 4891339 skipped 0 dual_findings 336421 second 63848 changed 0
+columns free_singleton 8861 9345 free_singleton_dual 5994 6290 zero_cost_singleton 5698 5708 forcing_column 10023 11324 | records defined 8861 defined_dual 5994 interval 5698 forcing 10023 | box_tested 18316 snapshot_tested 5617 snapshot_untested 4 limited 357
+probing results 54 aliases 108 without_row 0 | rows 54 deleted 54 cut 0 | connected 0 unit_refused 315 scale_refused 0 narrow_refused 0 size_refused 0 | deep_batches 37 depth 2 | slack_refused 0
+numeric row_unit_bounds 0 0 rows_kept 942 1052 crossings_row 5702 5702 crossings_propagation 26 26 crossings_explicit 14 14 rest_sums 8483 14619
+guards band_refused 0 results 0
+sides results 50454 points 142128 failed 0 worst 0
+accepted models 27121 infeasible 0 exact 9296 rejected 0
+skew models 45083 rows 70401 singleton_cols 0
+  1 x feasible point {0., -1., 1., -1., 0., 0., -12.,
+  1 x feasible point {1., -0.5, -1., 0., 0., 0., 0.} o
+  1 x feasible point {1., 3., 0., 0.} of the model has
+  3 x presolve returned infeasible, the base model is
+  1 x the reduced optimum is -17., the base optimum -2
+  1 x the reduced optimum is -2., the base optimum -4.
+  1 x the reduced optimum is -2., the base optimum -5.
+  2 x the reduced optimum is -20., the base optimum -2
+  1 x the reduced optimum is -4., the base optimum -5.
+  1 x the reduced optimum is -5., the base optimum -7.
+  1 x the reduced optimum is -6., the base optimum -6.
+  1 x the reduced optimum is 0., the base optimum -2.
+  1 x the reduced optimum is 3., the base optimum 1.
+  1 x the reduced optimum is 6., the base optimum 4.
+  1 x the reduced optimum is 8., the base optimum 6.

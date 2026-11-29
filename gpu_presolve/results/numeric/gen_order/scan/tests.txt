@@ -1,0 +1,62 @@
+tools/draw_order_scan.py on 33 test sources (those that name rng_t or generate), each
+together with tests/oracle.cpp. The test sources are no part of the generator of the
+campaign models; this list is for information and nothing in them was changed.
+
+expressions of test sources with two or more operands that hold a draw site and whose
+order is not fixed in every C++ (SINCE_CXX17 8, UNSEQUENCED 13):
+  SINCE_CXX17 tests/test_doubleton_rule.cpp:256  BinaryOperator =, in random_model
+      rows[i][rng.in(0, ncols - 1)] = rng.coefficient()
+  SINCE_CXX17 tests/test_doubleton_rule.cpp:261  BinaryOperator =, in random_model
+      rows[i][rng.in(0, ncols - 1)] = rng.coefficient()
+  SINCE_CXX17 tests/test_e2e_check_structure.cpp:775  BinaryOperator =, in gprs_test_e2e_structure_search_stays_above_the_largest_value
+      row.a[rng.uniform(0, n - 1)] = value()
+  SINCE_CXX17 tests/test_parallel_rows.cpp:1619  BinaryOperator =, in bucket_model
+      p[rng.in(0, ncols - 1)] = rng.coefficient()
+  SINCE_CXX17 tests/test_parallel_rows.cpp:1631  CompoundAssignOperator *=, in bucket_model
+      row[rng.in(0, ncols - 1)] *= 1. + step * rng.in(1, 4)
+  SINCE_CXX17 tests/test_parallel_rows.cpp:1633  BinaryOperator =, in bucket_model
+      row[rng.in(0, ncols - 1)] = rng.in(1, 3)
+  SINCE_CXX17 tests/test_parallel_rows.cpp:1658  BinaryOperator =, in near_model
+      p[rng.in(0, shared - 1)] = rng.coefficient()
+  SINCE_CXX17 tests/test_parallel_rows.cpp:1676  CompoundAssignOperator *=, in near_model
+      rows[i][rng.in(0, shared - 1)] *= 1. + 1e-8 * rng.in(1, 4)
+  UNSEQUENCED tests/test_columns_probing.cpp:780  CallExpr, in gprs_test_columns_probing_generator_knob
+      GPRS_CHECK_EQ
+  UNSEQUENCED tests/test_columns_shared.cpp:334  BinaryOperator *, in gprs_test_columns_rest_sum_is_a_fresh_sum_without_the_term
+      (rng.chance(0.5) ? 1. : -1.) * (0.1 + real())
+  UNSEQUENCED tests/test_doubleton_rule.cpp:229  BinaryOperator *, in coefficient
+      (chance(0.5) ? -1. : 1.) * in(1, 3)
+  UNSEQUENCED tests/test_e2e_planted.cpp:182  BinaryOperator *, in operator()
+      rng.uniform(1, 3) * (rng.chance(0.5) ? 1. : -1.)
+  UNSEQUENCED tests/test_e2e_planted.cpp:203  CXXOperatorCallExpr, in generate
+      add(continuous[rng.next() % continuous.size()], -rng.pick({0.5, 0.75, 0.9, 0.99, 0.25, 1.}))
+  UNSEQUENCED tests/test_e2e_planted.cpp:205  CXXOperatorCallExpr, in generate
+      add(rng.uniform(0, n - 1), rng.chance(0.7) ? 1. : coefficient())
+  UNSEQUENCED tests/test_e2e_planted.cpp:206  CXXOperatorCallExpr, in generate
+      add(rng.uniform(0, n - 1), rng.chance(0.7) ? -1. : coefficient())
+  UNSEQUENCED tests/test_e2e_planted.cpp:210  CXXOperatorCallExpr, in generate
+      add(integers[rng.next() % integers.size()], rng.chance(0.5) ? -big : big)
+  UNSEQUENCED tests/test_e2e_planted.cpp:211  CXXOperatorCallExpr, in generate
+      add(rng.uniform(0, n - 1), coefficient())
+  UNSEQUENCED tests/test_e2e_planted.cpp:215  CXXOperatorCallExpr, in generate
+      add(rng.uniform(0, n - 1), coefficient())
+  UNSEQUENCED tests/test_oracle_columns.cpp:84  CallExpr, in gprs_test_oracle_columns_knobs_are_off_by_default
+      GPRS_CHECK
+  UNSEQUENCED tests/test_oracle_columns.cpp:93  CallExpr, in gprs_test_oracle_columns_knobs_are_off_by_default
+      GPRS_CHECK
+  UNSEQUENCED tests/test_parallel_rows.cpp:210  BinaryOperator *, in coefficient
+      (chance(0.5) ? -1. : 1.) * in(1, 3)
+
+test sources where the scan is not complete (calls of uniform, chance and next reached
+on the tree, found in the text): 11
+  tests/test_bounds_tighten.cpp           0    8
+  tests/test_doubleton_rule.cpp          32   11
+  tests/test_e2e_planted.cpp             54   47
+  tests/test_parallel_rows.cpp          116   32
+  tests/test_propagation_bounds.cpp       0    1
+  tests/test_rows_rules.cpp               0    1
+  tests/test_state_accuracy.cpp           0    3
+  tests/test_state_fold.cpp               0    4
+  tests/test_state_random.cpp             0   10
+  tests/test_state_reduced.cpp            0    2
+  tests/test_tightening_rows.cpp          0    1

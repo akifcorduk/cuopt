@@ -1,0 +1,97 @@
+drawing functions and lambdas (5):
+  cases (tools/draw_order_planted.cc:43)
+  draw (tools/draw_order_planted.cc:36)
+  operator() (tools/draw_order_planted.cc:58)
+  operator() (tools/draw_order_planted.cc:78)
+  two (tools/draw_order_planted.cc:39)
+
+expressions with two or more operands that hold a draw site (17):
+  UNSEQUENCED tools/draw_order_planted.cc:49  BinaryOperator -, in cases
+      rng.uniform(0, 3) - rng.uniform(0, 3)
+  UNSEQUENCED tools/draw_order_planted.cc:50  CallExpr, in cases
+      take(rng.uniform(0, 3), rng.uniform(0, 5))
+  UNSEQUENCED tools/draw_order_planted.cc:51  CallExpr, in cases
+      take(two(rng), 2 * two(rng))
+  UNSEQUENCED tools/draw_order_planted.cc:52  CXXConstructExpr, in cases
+      p(rng.uniform(0, 3), rng.uniform(0, 5))
+  UNSEQUENCED tools/draw_order_planted.cc:53  BinaryOperator +, in cases
+      v[rng.uniform(0, 4)] + v[5 + rng.uniform(0, 4)]
+  UNSEQUENCED tools/draw_order_planted.cc:54  BinaryOperator <, in cases
+      rng.uniform(0, 9) < rng.uniform(0, 9)
+  UNSEQUENCED tools/draw_order_planted.cc:55  CallExpr, in cases
+      std::max(rng.uniform(0, 3), rng.uniform(0, 3))
+  UNSEQUENCED tools/draw_order_planted.cc:56  CXXMemberCallExpr, in cases
+      v.insert(v.begin() + rng.uniform(0, 3), rng.uniform(0, 3))
+  UNSEQUENCED tools/draw_order_planted.cc:59  BinaryOperator *, in cases
+      side() * side()
+  UNSEQUENCED tools/draw_order_planted.cc:60  BinaryOperator +, in cases
+      take(side(), 1) + (rng.chance(0.3) ? 1 : 0)
+  UNSEQUENCED tools/draw_order_planted.cc:62  BinaryOperator +, in cases
+      d.draw() * 10 + d.draw()
+  SINCE_CXX17 tools/draw_order_planted.cc:64  BinaryOperator =, in cases
+      v[rng.uniform(0, 9)] = rng.uniform(0, 5)
+  SINCE_CXX17 tools/draw_order_planted.cc:65  BinaryOperator <<, in cases
+      rng.uniform(0, 1) << rng.uniform(0, 1)
+  SEQUENCED   tools/draw_order_planted.cc:67  CXXConstructExpr, in cases
+      q{rng.uniform(0, 3), rng.uniform(0, 5)}
+  SEQUENCED   tools/draw_order_planted.cc:68  InitListExpr, in cases
+      {rng.uniform(0, 3), rng.uniform(0, 5)}
+  SEQUENCED   tools/draw_order_planted.cc:69  BinaryOperator &&, in cases
+      rng.chance(0.5) && rng.chance(0.5)
+  SEQUENCED   tools/draw_order_planted.cc:70  ConditionalOperator, in cases
+      rng.chance(0.5) ? rng.uniform(0, 1) : rng.uniform(2, 3)
+  by class: SEQUENCED 4, SINCE_CXX17 2, UNSEQUENCED 11
+
+full expressions with two or more draw sites (18):
+  UNSEQUENCED tools/draw_order_planted.cc:49  2 sites, in cases
+      sum += rng.uniform(0, 3) - rng.uniform(0, 3)
+  UNSEQUENCED tools/draw_order_planted.cc:50  2 sites, in cases
+      sum += take(rng.uniform(0, 3), rng.uniform(0, 5))
+  UNSEQUENCED tools/draw_order_planted.cc:51  2 sites, in cases
+      sum += take(two(rng), 2 * two(rng))
+  UNSEQUENCED tools/draw_order_planted.cc:52  2 sites, in cases
+      p(rng.uniform(0, 3), rng.uniform(0, 5))
+  UNSEQUENCED tools/draw_order_planted.cc:53  2 sites, in cases
+      sum += v[rng.uniform(0, 4)] + v[5 + rng.uniform(0, 4)]
+  UNSEQUENCED tools/draw_order_planted.cc:54  2 sites, in cases
+      rng.uniform(0, 9) < rng.uniform(0, 9)
+  UNSEQUENCED tools/draw_order_planted.cc:55  2 sites, in cases
+      sum += std::max(rng.uniform(0, 3), rng.uniform(0, 3))
+  UNSEQUENCED tools/draw_order_planted.cc:56  2 sites, in cases
+      v.insert(v.begin() + rng.uniform(0, 3), rng.uniform(0, 3))
+  UNSEQUENCED tools/draw_order_planted.cc:59  2 sites, in cases
+      sum += side() * side()
+  UNSEQUENCED tools/draw_order_planted.cc:60  2 sites, in cases
+      sum += take(side(), 1) + (rng.chance(0.3) ? 1 : 0)
+  UNSEQUENCED tools/draw_order_planted.cc:62  2 sites, in cases
+      sum += d.draw() * 10 + d.draw()
+  SINCE_CXX17 tools/draw_order_planted.cc:64  2 sites, in cases
+      v[rng.uniform(0, 9)] = rng.uniform(0, 5)
+  SINCE_CXX17 tools/draw_order_planted.cc:65  2 sites, in cases
+      sum += rng.uniform(0, 1) << rng.uniform(0, 1)
+  SEQUENCED   tools/draw_order_planted.cc:67  2 sites, in cases
+      q{rng.uniform(0, 3), rng.uniform(0, 5)}
+  SEQUENCED   tools/draw_order_planted.cc:68  2 sites, in cases
+      {rng.uniform(0, 3), rng.uniform(0, 5)}
+  SEQUENCED   tools/draw_order_planted.cc:69  2 sites, in cases
+      sum += rng.chance(0.5) && rng.chance(0.5)
+  SEQUENCED   tools/draw_order_planted.cc:70  3 sites, in cases
+      sum += rng.chance(0.5) ? rng.uniform(0, 1) : rng.uniform(2, 3)
+  NESTED      tools/draw_order_planted.cc:72  2 sites, in cases
+      sum += rng.uniform(rng.uniform(0, 1), 5)
+  by class: NESTED 1, SEQUENCED 4, SINCE_CXX17 2, UNSEQUENCED 11
+
+escapes (3):
+  ESCAPE tools/draw_order_planted.cc:76  the drawing lambda side is named and not called
+  ESCAPE tools/draw_order_planted.cc:77  the drawing function two is named and not called
+  ESCAPE tools/draw_order_planted.cc:78  a drawing lambda that no variable holds
+
+conversions of a floating-point value to an integer in drawing functions (1):
+  CONVERSION tools/draw_order_planted.cc:80  to int in cases: (rng.uniform(0, 3) * 1.5)
+
+calls of uniform, chance and next per file: reached on the tree, found in the text
+  tools/draw_order_planted.cc                    37   37
+
+RESULT: 11 unsequenced, 2 sequenced since C++17 only, 0 unknown, 3 escapes, 0 files whose counts differ
+
+EXPECT: 21 marked lines, 0 lines differ

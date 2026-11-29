@@ -4,7 +4,7 @@
 
 """Stored failing seeds of the profiles scale_chain and scale_pair.
 
-  stored_seeds.py <results dir> [<catalogue file or dir> ...]
+  stored_seeds.py [--skip <text>] <results dir> [<catalogue file or dir> ...]
 
 Reads every text file below the directories given and lists the lines that
 name a seed of one of the two profiles as a failure of a campaign tool:
@@ -22,6 +22,9 @@ seeds it names (in its name or in its text).
 
 The failure lines are also counted by what they name behind the variant: the
 presolve that was judged and the values that were pinned or drawn.
+
+--skip leaves out every file whose path holds the text (the directory of this
+script's own output, which names the seeds again).
 
 A campaign prints a failure line for the first failures of a process only, so
 the script also reads the tallies of the verdicts that judge the two profiles
@@ -44,9 +47,9 @@ CHUNK = re.compile(r"^\d+ scale_(chain|pair) \d+ [0-9a-f]{16}$")
 TALLY = re.compile(r"(side points \(profiles|accepted points \(profile)")
 # The tallies of the verdicts sides and accepted, with their failure counts.
 COUNTS = [
-    re.compile(r"^sides results \d+ points \d+ failed (\d+)"),
+    re.compile(r"\bsides results \d+ points \d+ failed (\d+)"),
     re.compile(
-        r"^accepted models \d+ infeasible (\d+) exact \d+ rejected (\d+)"
+        r"\baccepted models \d+ infeasible (\d+) exact \d+ rejected (\d+)"
     ),
     re.compile(
         r"side points \(profiles .* results with a point that failed (\d+)"
@@ -69,6 +72,10 @@ def files_below(top):
 
 def main():
     tops = sys.argv[1:]
+    skip = None
+    if len(tops) >= 2 and tops[0] == "--skip":
+        skip = tops[1]
+        tops = tops[2:]
     if not tops:
         sys.exit(__doc__)
     groups = {}
@@ -86,6 +93,8 @@ def main():
     tallies = {}
     for top in tops:
         for path in files_below(top):
+            if skip and skip in path:
+                continue
             try:
                 with open(path, encoding="utf-8") as f:
                     lines = f.read().split("\n")
@@ -190,15 +199,20 @@ def main():
     print("  in all: %d files" % count)
     print()
     print(
-        "tallies of the verdicts sides and accepted, by directory with a failure count above zero:"
+        "tallies of the verdicts sides and accepted, by directory: tally lines, and those "
+        "with a failure count above zero:"
     )
     lines = sum(tally[0] for tally in tallies.values())
     for folder in sorted(tallies):
-        if tallies[folder][1] > 0:
-            print(
-                "  %s: %d of %d tally lines"
-                % (folder, tallies[folder][1], tallies[folder][0])
+        print(
+            "  %-64s %4d %4d%s"
+            % (
+                folder,
+                tallies[folder][0],
+                tallies[folder][1],
+                "  FAILURES" if tallies[folder][1] > 0 else "",
             )
+        )
     print(
         "  in all: %d tally lines in %d directories, %d of them with a failure, in %d directories"
         % (
