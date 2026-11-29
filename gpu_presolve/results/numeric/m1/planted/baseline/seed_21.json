@@ -1,0 +1,54 @@
+{
+ "by_knob": {},
+ "count": 20000,
+ "flags": [],
+ "guards": {
+  "crossings_explicit": [
+   37,
+   67
+  ],
+  "crossings_propagation": [
+   486,
+   517
+  ],
+  "crossings_row": [
+   2635,
+   2798
+  ],
+  "rest_sums": [
+   0,
+   0
+  ],
+  "row_unit_bounds": [
+   416,
+   416
+  ],
+  "rows_kept": [
+   19,
+   19
+  ]
+ },
+ "kinds": {
+  "no_reading": 7,
+  "point_off": 11,
+  "point_off_gt_1e-4": 5,
+  "point_off_le_1e-4": 6,
+  "status_wrong": 1,
+  "verdict_hard": 900,
+  "verdict_soft": 882
+ },
+ "knobs": {},
+ "planted": {},
+ "seed": 21,
+ "sets": "default",
+ "tally": {
+  "WRONG": 1801,
+  "deferred_infeasible_reading_none": 5,
+  "deferred_infeasible_reading_rows": 1,
+  "exact": 12612,
+  "handed_probe_off_gt_1e-4": 1,
+  "handed_probe_ok": 34,
+  "not_judged": 1,
+  "tol": 5586
+ }
+}

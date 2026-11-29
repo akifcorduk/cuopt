@@ -215,6 +215,11 @@ planted/     Gate G3: the planted-class campaign under the exact judge
                             results), crossings_row (1,145), crossings_propagation (131),
                             crossings_explicit (3) and rows_kept (3); k8 fires rest_sums
                             (1,710 results, the only source of it).
+  baseline/, baseline_knobs/
+                            The per-model verdicts of the branch on the seeds of the stored
+                            baseline (the files of results/numeric/s0/planted and
+                            planted_knobs, written by the branch): what a later milestone
+                            compares with, model by model (tools/planted_compare.py).
   knobs_40000_sets.txt, knobs_40000_totals.tsv, knobs_40000_against_base.txt,
   regressed_knobs.txt       The eight knobs at 0.25 in the ten option sets: seeds 2001 and
                             2002, 40,000 models, 400,000 results, the base and the branch.
