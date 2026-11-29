@@ -12,7 +12,7 @@
 #include <limits>
 
 // Every translation unit that includes this file is compiled with -ffp-contract=off, and a CUDA
-// source with --fmad=false as well: the only fused multiply-add is the explicit one in two_prod.
+// source with --fmad=false as well: a product and a sum are fused only by an explicit std::fma.
 
 // On a function of values (numbers in, numbers out) that the device executor calls as well.
 // Empty in a host build; under nvcc the function is compiled for the host and for the device.
