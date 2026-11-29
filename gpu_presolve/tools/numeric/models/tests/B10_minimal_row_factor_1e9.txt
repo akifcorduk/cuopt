@@ -1,0 +1,10 @@
+# id: B10 minimal model of campaign seed 7000069906455, row factor 1e9
+# class: B10
+# source: numeric_defects/models/b10_m2c1/triage/models/m2c1_minimal.txt (3 x0 + 11 x1 = 26; 3 x0 + 12 x1 >= 27; x0 free, x1 binary) with its second row times 1e9, as oracle::make_case scales it; the unit test numeric_B10_minimal_factor_1e9_row_rules_off
+# note: the exact point is x0 = 5, x1 = 1; the alias x0 = fl(-11/3) x1 + fl(26/3) shifts the side of the second row to 1e9 + 1.79e-6
+M B10_minimal_row_factor_1e9 2 2 0.0
+C -inf inf 0 0.0
+C 0.0 1.0 1 0.0
+R 26.0 26.0 2 0 3.0 1 11.0
+R 27000000000.0 inf 2 0 3000000000.0 1 12000000000.0
+O rows_off off row_rules

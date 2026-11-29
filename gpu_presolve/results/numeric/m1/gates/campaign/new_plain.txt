@@ -1,0 +1,12 @@
+models 3000000 reduced 1559400 oracle failures 0 reduced outside the oracle class 0 base outside 400000
+structure check: results with a reduced model 1637265 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 8.64049e-07
+rows: left the model 2630139 kept 1593254 kept and not tested 57551 | results with a subtraction 452 rows made of equations 475 tested with an equation 216 not tested 1 largest multiplier of an equation 3072
+crush test: results 1232228 of them with a dual finding 699657 points crushed 30725892 points left out 0 dual findings 2246594 | second presolves of a fixed point 627780 changed 0
+singleton columns, results and findings: free_singleton 24586 24861 free_singleton_dual 29202 30049 zero_cost_singleton 46041 46056 forcing_column 16624 16931
+results with a record: defined 24586 defined by a dual rule 29202 interval 46041 forcing 16624 | boxes tested 72000 snapshots tested 45896 not tested 6 results with limited 3087
+simple probing: results with an alias 182 aliases 368 without a row 0 | rows in a batch 182 deleted 182 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 864 scale limit 0 range of rounding size 0 size of an offset 0 | calls with an alias depth above 1: 112 largest depth 2 | rows left for the slack of a continuous column: 0
+side points (profiles scale_pair, scale_chain): results 502695 points 1419528 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 269761 reported infeasible 0 with an exact point 93256 rejected by the reduced model 0
+findings: row_rules 5770006 propagation 2057473 tightening 542928 doubleton 200979 parallel_rows 534652 dual_fixing 2216545 simple_probing 368 singleton_cols 117897 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 4122 5289 crossings_row 81969 81969 crossings_propagation 85824 158820 crossings_explicit 10365 10584 rest_sums 48764 87782

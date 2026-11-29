@@ -130,6 +130,27 @@ EXPLICIT = [
         [DEFAULT],
         "optimum points",
     ),
+    # With the row rules off, milestone M1 turns these two from exact to
+    # WRONG for the judge (found by its catalogue gate). With rest_error =
+    # rest_only the two rows are no longer skewed and are merged, the alias
+    # of the equation leaves a row -2 x2 + 2 x3 = -2 + 1.95e-14, and once
+    # its columns are fixed the row has no entry and no rule that is on
+    # deletes it: the reduced model is one empty row that is 1.95e-14 off,
+    # infeasible as written. At the defaults the empty-row rule deletes it
+    # and the result is exact. The empty-row rule at extraction whatever
+    # the switches are (M6) closes it, as it does for class B10.
+    (
+        "A6_lost_head",
+        "catalogue/A6_lost_head",
+        [("off_row_rules", "off row_rules")],
+        "feasible optimum points",
+    ),
+    (
+        "A6_lost_head_b",
+        "catalogue/A6_lost_head_b",
+        [("off_row_rules", "off row_rules")],
+        "feasible optimum points",
+    ),
     ("A7_a_side60", "catalogue/A7_a_side60", [DEFAULT], "optimum points"),
     ("A7_a_sub60", "catalogue/A7_a_sub60", [DEFAULT], "optimum points"),
     (
@@ -225,6 +246,27 @@ EXPLICIT = [
             "own:seed_dbl_off",
         ],
         "feasible optimum points",
+    ),
+    # The minimal model of campaign seed 7000069906455 (3 x0 + 11 x1 = 26;
+    # 3 x0 + 12 x1 >= 27; x0 free, x1 binary; the point x0 = 5, x1 = 1)
+    # with its second row times 1e9. The alias x0 = fl(-11/3) x1 + fl(26/3)
+    # of the doubleton equation shifts the side of that row by
+    # 3e9 * fl(26/3), which is 1e9 * 2^-49 = 1.79e-6 off: the row becomes
+    # 1e9 x1 >= 1e9 + 1.79e-6, beyond the tolerance in its own units. At
+    # the defaults the row rules report it infeasible. With the row rules
+    # off, row tightening (round_side) reads that side as it is stored:
+    # 1.79e-6 above the integer 1e9 is more than the tolerance in the units
+    # of the row with integral coefficients, so the side becomes 1e9 + 1,
+    # the division by the gcd 1e9 makes it 2, and with x1 fixed at 1 the
+    # reduced model is the row 0 >= 1. Row tightening takes no tolerance
+    # there; the wrong number is the shifted side. Traced in M1, whose
+    # three switches do not reach it: the side shift of the alias batch is
+    # M2 (F9 of the design).
+    (
+        "B10_minimal_factor_1e9",
+        "tests/B10_minimal_row_factor_1e9",
+        [DEFAULT, ("row_rules_off", "off row_rules")],
+        "feasible points",
     ),
     (
         "side_off_5923523",
@@ -361,6 +403,8 @@ PENDING.update(
         "A2_decimal_c_one_batch": ("M2", "A2"),
         "A3_a_sub68": ("M4", "A3"),
         "A3_a_sub68_off_parallel_rows": ("M2", "A3"),
+        "A6_lost_head_off_row_rules": ("M6", "B10"),
+        "A6_lost_head_b_off_row_rules": ("M6", "B10"),
         "A4_reg1_parallel_off": ("M2", "A4"),
         "A7_a_side60": ("M4", "A7"),
         "A7_a_sub60": ("M4", "A7"),
@@ -377,6 +421,8 @@ PENDING.update(
         "B9_tiny_830892": ("M2", "B9"),
         "B9_tiny_830892_four": ("M2", "B9"),
         "B10_seed_163040003575": ("M6", "B10"),
+        "B10_minimal_factor_1e9": ("M2", "B10"),
+        "B10_minimal_factor_1e9_row_rules_off": ("M2", "B10"),
         "side_off_5923523_skew_limit_off": ("M5", "side_off_5923523"),
         "kept_off_A_40": ("M6", "kept_off_A_40"),
         "kept_off_A_958": ("M6", "kept_off_A_958"),

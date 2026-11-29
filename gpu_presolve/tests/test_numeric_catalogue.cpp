@@ -317,6 +317,19 @@ model_t model_B10_seed_163040003575()
      {-6., -6., {{0, -3.}, {1, 1.}, {3, 3.}, {5, 2.}}}});
 }
 
+// B10 minimal model of campaign seed 7000069906455, row factor 1e9.
+// numeric_defects/models/b10_m2c1/triage/models/m2c1_minimal.txt (3 x0 + 11 x1 = 26; 3 x0 +
+// 12 x1 >= 27; x0 free, x1 binary) with its second row times 1e9, as oracle::make_case
+// scales it; the unit test numeric_B10_minimal_factor_1e9_row_rules_off (the exact point is
+// x0 = 5, x1 = 1; the alias x0 = fl(-11/3) x1 + fl(26/3) shifts the side of the second row
+// to 1e9 + 1.79e-6)
+model_t model_B10_minimal_row_factor_1e9()
+{
+  return numeric::make_model(
+    {{-inf, inf, 0, 0.}, {0., 1., 1, 0.}},
+    {{26., 26., {{0, 3.}, {1, 11.}}}, {27000000000., inf, {{0, 3000000000.}, {1, 12000000000.}}}});
+}
+
 // extra parallel_rows/side_off_5923523.
 // numeric_defects/models/parallel_rows/side_off_5923523.txt
 model_t model_extra_parallel_rows_side_off_5923523()
@@ -1480,6 +1493,38 @@ GPRS_TEST(numeric_A6_lost_head_b)
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
+// A6 lost_head [A6], options: off row_rules.
+// Exact: optimal -10; relaxed by 1e-6: optimal -10.
+// Today: status reduced, reduced model 1 rows 0 cols: infeasible; over 0 postsolved points
+// row 0, bound 0.
+// Fails today: the reduced model is infeasible; reduced model infeasible, exact optimal -10.
+GPRS_PENDING_TEST(numeric_A6_lost_head_off_row_rules, "M6", "B10")
+{
+  options_t options;
+  options.enabled[rule::row_rules] = false;
+  numeric::judged_t j              = numeric::judge(model_A6_lost_head(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A6 lost_head_b [A6], options: off row_rules.
+// Exact: optimal -10; relaxed by 1e-6: optimal -10.
+// Today: status reduced, reduced model 1 rows 0 cols: infeasible; over 0 postsolved points
+// row 0, bound 0.
+// Fails today: the reduced model is infeasible; reduced model infeasible, exact optimal -10.
+GPRS_PENDING_TEST(numeric_A6_lost_head_b_off_row_rules, "M6", "B10")
+{
+  options_t options;
+  options.enabled[rule::row_rules] = false;
+  numeric::judged_t j              = numeric::judge(model_A6_lost_head_b(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
 // A7 a_side60 [A7], options: the defaults.
 // Exact: optimal -402653184; relaxed by 1e-6: optimal -402653184.
 // Today: status reduced, reduced model 1 rows 2 cols: optimal -402653183; over 5 postsolved
@@ -1828,6 +1873,36 @@ GPRS_TEST(numeric_B10_seed_163040003575_seed_dbl_off)
   numeric::expect_exact(j, numeric::outcome_t::optimal, "4", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_reduced_optimum(j, "4", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// B10 minimal model of campaign seed 7000069906455, row factor 1e9 [B10], options: the
+// defaults.
+// Exact: optimal 0; relaxed by 1e-6: optimal 0.
+// Today: status infeasible.
+// Fails today: status infeasible.
+GPRS_PENDING_TEST(numeric_B10_minimal_factor_1e9, "M2", "B10")
+{
+  options_t options;
+  numeric::judged_t j = numeric::judge(model_B10_minimal_row_factor_1e9(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// B10 minimal model of campaign seed 7000069906455, row factor 1e9 [B10], options: off
+// row_rules.
+// Exact: optimal 0; relaxed by 1e-6: optimal 0.
+// Today: status reduced, reduced model 1 rows 0 cols: infeasible; over 0 postsolved points
+// row 0, bound 0.
+// Fails today: the reduced model is infeasible.
+GPRS_PENDING_TEST(numeric_B10_minimal_factor_1e9_row_rules_off, "M2", "B10")
+{
+  options_t options;
+  options.enabled[rule::row_rules] = false;
+  numeric::judged_t j              = numeric::judge(model_B10_minimal_row_factor_1e9(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 

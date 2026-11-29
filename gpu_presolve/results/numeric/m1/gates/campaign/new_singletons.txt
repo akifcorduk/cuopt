@@ -1,0 +1,12 @@
+models 3000000 reduced 1562325 oracle failures 0 reduced outside the oracle class 14 base outside 400272
+structure check: results with a reduced model 1641998 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 8.63758e-07
+rows: left the model 2456954 kept 1790875 kept and not tested 55976 | results with a subtraction 17581 rows made of equations 19866 tested with an equation 14937 not tested 244 largest multiplier of an equation 3145730
+crush test: results 1231310 of them with a dual finding 788246 points crushed 44344358 points left out 0 dual findings 2996617 | second presolves of a fixed point 626436 changed 0
+singleton columns, results and findings: free_singleton 60091 62220 free_singleton_dual 47792 49904 zero_cost_singleton 53499 53589 forcing_column 32002 32809
+results with a record: defined 60091 defined by a dual rule 47792 interval 53499 forcing 32002 | boxes tested 138633 snapshots tested 52881 not tested 30 results with limited 3533
+simple probing: results with an alias 327 aliases 657 without a row 0 | rows in a batch 327 deleted 327 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 3022 scale limit 1 range of rounding size 0 size of an offset 2 | calls with an alias depth above 1: 213 largest depth 2 | rows left for the slack of a continuous column: 0
+side points (profiles scale_pair, scale_chain): results 503351 points 1418345 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 270751 reported infeasible 0 with an exact point 92384 rejected by the reduced model 0
+findings: row_rules 4906885 propagation 2704190 tightening 731655 doubleton 223900 parallel_rows 520702 dual_fixing 2946713 simple_probing 657 singleton_cols 198522 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 5527 6502 crossings_row 49364 49364 crossings_propagation 124174 284506 crossings_explicit 18740 19064 rest_sums 60228 110928
