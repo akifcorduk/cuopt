@@ -317,7 +317,9 @@ enum class role_t : uint8_t {
 // 256 bytes, and for the cuSPARSE of that toolkit (sizes of 0 to 4.4e9 elements):
 //   the exclusive scan of n elements asks about n / 48 bytes plus at most 1,279;
 //   the radix sort of n pairs with a 32-bit key asks for one byte up to 4,096 pairs with a
-//   32-bit value, and otherwise for n * (4 + bytes of a value) plus at most 2,072,959;
+//   32-bit value, and otherwise for n * (4 + bytes of a value) plus at most 2,072,959 at the
+//   sizes read then; square47 (27,329,856 pairs, 32-bit values) asks for 4,294,143 beyond the
+//   buffers, so the bound allows half a byte per pair on top;
 //   the segmented sort of n keys in s segments asks for at most n * bytes of a key + 8 * s +
 //   s / 144 plus 16,639;
 //   cusparseCsr2cscEx2 asks for at most 16.12 * n + 8 * columns plus 121,343.
@@ -328,7 +330,7 @@ size_t scan_bound(size_t elements) { return elements / 32 + 4096; }
 
 size_t radix_sort_bound(size_t nnz, size_t position_bytes)
 {
-  return nnz * (4 + position_bytes) + 4 * mebibyte;
+  return nnz * (4 + position_bytes) + nnz / 2 + 4 * mebibyte;
 }
 
 size_t segmented_sort_bound(size_t nnz, size_t ncols, size_t position_bytes)
