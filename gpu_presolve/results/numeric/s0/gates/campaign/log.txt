@@ -1,0 +1,10 @@
+03:48:29 start
+03:48:47 release_plain: exit 0 in 18 s, first seed 4100000000000, seeds per profile 200001, flags '', models 3000015 reduced 1545770 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+03:49:16 release_columns: exit 0 in 29 s, first seed 4100100000000, seeds per profile 200001, flags '--columns', models 3000015 reduced 1622359 oracle failures 0 reduced outside the oracle class 16 base outside 400031
+03:49:44 release_singletons: exit 0 in 28 s, first seed 4100200000000, seeds per profile 200001, flags '--singletons', models 3000015 reduced 1541206 oracle failures 0 reduced outside the oracle class 4 base outside 400282
+03:50:07 release_probing_switches: exit 0 in 23 s, first seed 4100300000000, seeds per profile 200001, flags '--probing --switches', models 3000015 reduced 1309537 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+03:50:15 assert_plain: exit 0 in 8 s, first seed 4100400000000, seeds per profile 66669, flags '', models 1000035 reduced 514320 oracle failures 0 reduced outside the oracle class 0 base outside 133338
+03:50:27 assert_columns: exit 0 in 12 s, first seed 4100500000000, seeds per profile 66669, flags '--columns', models 1000035 reduced 540712 oracle failures 0 reduced outside the oracle class 4 base outside 133349
+03:50:39 assert_singletons: exit 0 in 12 s, first seed 4100600000000, seeds per profile 66669, flags '--singletons', models 1000035 reduced 513193 oracle failures 0 reduced outside the oracle class 3 base outside 133444
+03:50:51 assert_probing_switches: exit 0 in 12 s, first seed 4100700000000, seeds per profile 66669, flags '--probing --switches', models 1000035 reduced 437104 oracle failures 0 reduced outside the oracle class 0 base outside 133338
+03:50:51 end

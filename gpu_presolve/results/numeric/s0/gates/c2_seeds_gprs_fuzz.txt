@@ -1,0 +1,72 @@
+tip_release | open_ends 403349198  | exit 0 | oracle failures 0 |
+tip_release | huge_parallel 1000074524938  | exit 0 | oracle failures 0 |
+tip_release | huge_equations 1000149468558 --singletons | exit 0 | oracle failures 0 |
+tip_release | open_ends 1000110929538 --singletons | exit 0 | oracle failures 0 |
+tip_release | equations 1000118664898 --singletons | exit 0 | oracle failures 0 |
+tip_release | huge_parallel 1000209869848 --columns | exit 0 | oracle failures 0 |
+tip_release | huge_parallel 1000242124018 --columns | exit 0 | oracle failures 0 |
+tip_release | huge_parallel 1000342975398  | exit 0 | oracle failures 0 |
+tip_release | huge_equations 1000409012258 --singletons | exit 0 | oracle failures 0 |
+tip_release | huge_parallel 1000409012258 --singletons | exit 0 | oracle failures 0 |
+tip_release | open_ends 1000407955258 --singletons | exit 0 | oracle failures 0 |
+tip_release | huge_equations 2000441508493 --singletons --switches | exit 0 | oracle failures 0 |
+tip_release | huge_equations 2000221017098 --columns --switches | exit 0 | oracle failures 0 |
+tip_release | huge_equations 2000282741238 --columns --switches | exit 0 | oracle failures 0 |
+tip_release | huge_equations 2000054779158 --switches | exit 0 | oracle failures 0 |
+tip_release | huge_parallel 2000054779158 --switches | exit 0 | oracle failures 0 |
+tip_release | huge_parallel 2000078578158 --switches | exit 0 | oracle failures 0 |
+tip_release: 0 of 17 seeds fail
+tip_assert | open_ends 403349198  | exit 0 | oracle failures 0 |
+tip_assert | huge_parallel 1000074524938  | exit 0 | oracle failures 0 |
+tip_assert | huge_equations 1000149468558 --singletons | exit 0 | oracle failures 0 |
+tip_assert | open_ends 1000110929538 --singletons | exit 0 | oracle failures 0 |
+tip_assert | equations 1000118664898 --singletons | exit 0 | oracle failures 0 |
+tip_assert | huge_parallel 1000209869848 --columns | exit 0 | oracle failures 0 |
+tip_assert | huge_parallel 1000242124018 --columns | exit 0 | oracle failures 0 |
+tip_assert | huge_parallel 1000342975398  | exit 0 | oracle failures 0 |
+tip_assert | huge_equations 1000409012258 --singletons | exit 0 | oracle failures 0 |
+tip_assert | huge_parallel 1000409012258 --singletons | exit 0 | oracle failures 0 |
+tip_assert | open_ends 1000407955258 --singletons | exit 0 | oracle failures 0 |
+tip_assert | huge_equations 2000441508493 --singletons --switches | exit 0 | oracle failures 0 |
+tip_assert | huge_equations 2000221017098 --columns --switches | exit 0 | oracle failures 0 |
+tip_assert | huge_equations 2000282741238 --columns --switches | exit 0 | oracle failures 0 |
+tip_assert | huge_equations 2000054779158 --switches | exit 0 | oracle failures 0 |
+tip_assert | huge_parallel 2000054779158 --switches | exit 0 | oracle failures 0 |
+tip_assert | huge_parallel 2000078578158 --switches | exit 0 | oracle failures 0 |
+tip_assert: 0 of 17 seeds fail
+base_20f600536 | open_ends 403349198  | exit 0 | oracle failures 0 |
+base_20f600536 | huge_parallel 1000074524938  | exit 0 | oracle failures 0 |
+base_20f600536 | huge_equations 1000149468558 --singletons | exit 0 | oracle failures 0 |
+base_20f600536 | open_ends 1000110929538 --singletons | exit 0 | oracle failures 0 |
+base_20f600536 | equations 1000118664898 --singletons | exit 0 | oracle failures 0 |
+base_20f600536 | huge_parallel 1000209869848 --columns | exit 0 | oracle failures 0 |
+base_20f600536 | huge_parallel 1000242124018 --columns | exit 0 | oracle failures 0 |
+base_20f600536 | huge_parallel 1000342975398  | exit 0 | oracle failures 0 |
+base_20f600536 | huge_equations 1000409012258 --singletons | exit 0 | oracle failures 0 |
+base_20f600536 | huge_parallel 1000409012258 --singletons | exit 0 | oracle failures 0 |
+base_20f600536 | open_ends 1000407955258 --singletons | exit 0 | oracle failures 0 |
+base_20f600536 | huge_equations 2000441508493 --singletons --switches | exit 0 | oracle failures 0 |
+base_20f600536 | huge_equations 2000221017098 --columns --switches | exit 0 | oracle failures 0 |
+base_20f600536 | huge_equations 2000282741238 --columns --switches | exit 0 | oracle failures 0 |
+base_20f600536 | huge_equations 2000054779158 --switches | exit 0 | oracle failures 0 |
+base_20f600536 | huge_parallel 2000054779158 --switches | exit 0 | oracle failures 0 |
+base_20f600536 | huge_parallel 2000078578158 --switches | exit 0 | oracle failures 0 |
+base_20f600536: 0 of 17 seeds fail
+engine_897d43eb0 | open_ends 403349198  | exit 1 | oracle failures 1 | FAIL profile open_ends seed 403349198 variant 8: feasible point {0., 0., -3e+19, 3., -3e+19, -1., 0.} of the model has objective -1., its crushed point the high
+engine_897d43eb0 | huge_parallel 1000074524938  | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 1000074524938 variant 8: feasible point {0., 1e+21, 17., -10., 1e+21, -0.} of the model has objective -39., its crushed point th
+engine_897d43eb0 | huge_equations 1000149468558 --singletons | exit 1 | oracle failures 1 | FAIL profile huge_equations seed 1000149468558 variant 8: feasible point {-3., 0., 4e+19, 0., 4e+19, -1.} of the model has objective -8., its crushed point the
+engine_897d43eb0 | open_ends 1000110929538 --singletons | exit 1 | oracle failures 1 | FAIL profile open_ends seed 1000110929538 variant 8: feasible point {-1e+20, -4., 0., 1e+20, 0.} of the model has objective -16., its crushed point the higher -
+engine_897d43eb0 | equations 1000118664898 --singletons | exit 1 | oracle failures 1 | FAIL profile equations seed 1000118664898 variant 8: feasible point {0., 4e+19, 0., 0., 3., 4e+19, 0., 3.} of the model has objective 2., its crushed point the
+engine_897d43eb0 | huge_parallel 1000209869848 --columns | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 1000209869848 variant 8: feasible point {-3., -2e+20, 0., 0., 0., 2., -1e+20, 1.} of the model has objective -1., its crushed po
+engine_897d43eb0 | huge_parallel 1000242124018 --columns | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 1000242124018 variant 8: feasible point {0., 0., 2., 2e+20, 0., -1., 2e+20} of the model has objective -3., its crushed point th
+engine_897d43eb0 | huge_parallel 1000342975398  | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 1000342975398 variant 8: feasible point {5., -1e+22, -11., -3., 1e+22, 0., 0.} of the model has objective 16., its crushed point
+engine_897d43eb0 | huge_equations 1000409012258 --singletons | exit 1 | oracle failures 1 | FAIL profile huge_equations seed 1000409012258 variant 8: feasible point {-2., -2e+20, -2., -3., 1., 2e+20, 1.} of the model has objective -16., its crushed poi
+engine_897d43eb0 | huge_parallel 1000409012258 --singletons | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 1000409012258 variant 8: feasible point {-2., -2e+20, -2., -3., 1., 2e+20, 1.} of the model has objective -16., its crushed poin
+engine_897d43eb0 | open_ends 1000407955258 --singletons | exit 1 | oracle failures 1 | FAIL profile open_ends seed 1000407955258 variant 8: feasible point {-1., -2., 11., -29296875000000000., 0., 0., 3e+19, -2., 2.} of the model has objective -7.,
+engine_897d43eb0 | huge_equations 2000441508493 --singletons --switches | exit 1 | oracle failures 1 | FAIL profile huge_equations seed 2000441508493 variant 3 switches interval_order_descending: feasible point {1.0230000000000001e+25, -3., 1., 0., -3., 1.0230000
+engine_897d43eb0 | huge_equations 2000221017098 --columns --switches | exit 1 | oracle failures 1 | FAIL profile huge_equations seed 2000221017098 variant 8: feasible point {-4., 2e+20, 0., -6., 0., 2e+20, -2., 0., 0.} of the model has objective -1., its crush
+engine_897d43eb0 | huge_equations 2000282741238 --columns --switches | exit 1 | oracle failures 1 | FAIL profile huge_equations seed 2000282741238 variant 8 switches order_zero_cost_first: feasible point {2., 2e+20, -1., 2e+20, 0., -2., 0.} of the model has ob
+engine_897d43eb0 | huge_equations 2000054779158 --switches | exit 1 | oracle failures 1 | FAIL profile huge_equations seed 2000054779158 variant 8 switches primal_projections: feasible point {4e+19, 0., -3., -2e+20, 7., -0., -4e+19} of the model has
+engine_897d43eb0 | huge_parallel 2000054779158 --switches | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 2000054779158 variant 8 switches primal_projections: feasible point {4e+19, 0., -3., -2e+20, 7., -0., -4e+19} of the model has o
+engine_897d43eb0 | huge_parallel 2000078578158 --switches | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 2000078578158 variant 8 switches no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units
+engine_897d43eb0: 17 of 17 seeds fail

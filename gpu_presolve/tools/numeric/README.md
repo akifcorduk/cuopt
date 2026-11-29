@@ -163,7 +163,15 @@ The table is in `unit_tests.py`: `EXPLICIT` and `CRITICS` (the tests that the de
 with their checks), and `PENDING` (test name to milestone and catalogue id). The script judges
 every test with `judge.py` and stops when the table and the engine disagree. A milestone that
 repairs a defect takes its tests out of `PENDING` and writes the files again; a test that then
-still fails, or a pending one that passes, stops the script with its name.
+still fails, or a pending one that passes, stops the script with its name. The files as they
+are committed have passed the clang-format hook of the repository, so a file that the script
+has just written differs from the committed one in its line breaks until it is committed.
+
+A seed's options in a written test are every field of `options_t` that differs from the
+default (`gprs_numeric code` and `options`): an option that a later milestone adds has to be
+added to `options_code` of `tools/gprs_numeric.cpp`. The option sets `variant` and `switches`
+of a model file are drawn by `tools/gprs_fuzz.cpp` when the judge runs, so they follow that
+file (a longer table of switches draws other choices for a seed); the written tests do not.
 
 Hand-written, in `tests/test_numeric_more.cpp`: the two models of `huge_knob` (C2), the undo of
 an integer forcing column at a residue side (D2) and the scan of 200 offsets of S4.

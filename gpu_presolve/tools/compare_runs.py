@@ -6,7 +6,8 @@ Usage: compare_runs.py <run a> <run b> [--ignore KEY[,KEY]]
 
 A run is a directory with a summary.json, or such a file. Two runs are one
 when every instance has, in both, the same status, reduced sizes, hash of
-the reduced model, rounds, rebuilds, fixed-point flag, rounds on explicit
+the reduced model, the objective offset as its pair (high and low part),
+rounds, rebuilds, fixed-point flag, rounds on explicit
 bounds, dual findings, findings per reduction, column statistics, the
 statistics of simple probing, counts of records and of objective nonzeros,
 and the same calls, work, first work, findings, records and removals of the
@@ -28,6 +29,7 @@ KEYS = (
     "status",
     "reduced",
     "hash",
+    "objective_offset",
     "rounds",
     "rebuilds",
     "fixed_point",

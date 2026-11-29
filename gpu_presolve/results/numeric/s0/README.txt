@@ -87,3 +87,53 @@ tests/       The unit tests of the models (tests/test_numeric_*.cpp), release an
   pending_mechanism.txt     the pending mechanism of tests/harness.hpp on a four-line program:
                             a pending test that fails does not fail the run, one that passes
                             does, and a run that names tests prints what a pending test sees.
+
+gates/       The gates of S0, run on the Mac with at most 3 processes.
+  identity_240_and_17.txt   G1. tools/run_engine.py --set all --reps 1 --jobs 3 on the 240
+                            benchmark dumps (testbed/benchmark240.json) and on the 17 local
+                            dumps, default options and --primal-only, release build: the
+                            engine of 20f600536, the branch with --offset-low dropped and the
+                            branch as it is (returned); then tools/compare_runs.py.
+                            Dropped against 20f600536: 0 of 240 and 0 of 17 instances differ,
+                            in both modes. Returned against 20f600536: the same. The report
+                            has two new fields: "objective_offset" (high and low), which
+                            run_engine.py now copies and compare_runs.py compares where both
+                            runs have it, and "offset_low" in "options". Returned against
+                            dropped differs in the low part alone: it is not zero on 18 of the
+                            240 at the defaults (13 in primal-only mode) and on 1 of the 17
+                            (unitcal_7), 3.5e-18 to 5.7e-8, the rounding of a sum of terms
+                            that are no integers.
+  c2_seeds_gprs_fuzz.txt    the 17 campaign seeds of class C2 through gprs_fuzz: the branch
+                            passes all 17 in the release and in the assertion build, without
+                            the allowance offset_rounding. For comparison: the tool of
+                            20f600536 (with the allowance) passes all 17, the tool of
+                            897d43eb0 (no allowance, no pair) fails all 17, each with the
+                            message of the campaign. With offset_low dropped the oracle of the
+                            branch fails 16 of them again (tests/test_numeric_seeds.cpp); the
+                            17th, seed 2000441508493, lost nothing: its failure was the
+                            oracle's own sum.
+  campaign/                 tools/run_campaign.sh with 3 processes, GPRS_FUZZ_SHOW=5, gprs_fuzz
+                            of the branch: 3,000,015 models per flag set in the release build
+                            and 1,000,035 in the assertion build, flag sets none, --columns,
+                            --singletons, --probing --switches (log.txt has the first seed of
+                            each): 16,000,200 models, 0 oracle failures, 0 structure
+                            failures, 0 of 3,272,415 second presolves of a fixed point
+                            changed.
+  campaign_huge_profiles/   more than the gate asks: the three profiles in which the seeds of
+                            C2 were found (open_ends, huge_parallel, huge_equations), each
+                            without a flag and with --singletons, --columns and --switches,
+                            20,000,000 models per run, release build, 2 processes: 240,000,000
+                            models, 0 oracle failures, 0 structure failures, 0 of 28,686,128
+                            second presolves changed. Nothing that the removed allowance hid.
+  wrong_engines.txt         the seven wrong engines of S0 (check/make_mutants.py, ol_*), each
+                            as a release build of the library and the tests: the totals of
+                            gprs_tests and the tests that fail. ol_dropped, ol_sign and
+                            ol_always fail 24 tests each (16 of the 17 C2 seeds under the
+                            oracle, the two models of huge_knob, five of tests/
+                            test_numeric_offset.cpp, oracle_offset_of_the_reduced_model_is_a_
+                            pair), ol_state_lo 1, ol_fixed_col 22, ol_alias 2,
+                            ol_free_singleton 1. No pending test changes in any of them.
+             Not stored: tools/run_ident.sh of the branch against the library of 20f600536
+             on 480,000 random models (plain, --singletons, --columns, --probing; default
+             and primal-only; 4,000 seeds per profile from 4400000000), with --set
+             offset_low=1 on the side of the branch and without: no line differs.
