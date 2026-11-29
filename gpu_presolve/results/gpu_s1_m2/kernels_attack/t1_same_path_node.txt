@@ -1,0 +1,8 @@
+numerics.hpp lines that differ: 42
+before release: gprs_tests exit 0: 794 tests, 0 failed, 74 pending
+after_ release: gprs_tests exit 0: 794 tests, 0 failed, 74 pending
+release: 88 objects; disassembly with relocations equal in 88; whole file equal (directory name replaced) in 88; code differs in:
+before assert: gprs_tests exit 0: 794 tests, 0 failed, 74 pending
+after_ assert: gprs_tests exit 0: 794 tests, 0 failed, 74 pending
+assert: 88 objects; disassembly with relocations equal in 88; whole file equal (directory name replaced) in 88; code differs in:
+100M

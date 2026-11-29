@@ -1,0 +1,17 @@
+2026-11-29T16:27:42Z start on 25e7dbe2cfdb, GPU NVIDIA H200, GPU-6131babb-de15-a005-cd00-d15dca1e909a
+2026-11-29T16:29:30Z models_assert.log: exit 0: models: 130 models, 3364 launches, 789171960 rows folded, 48640 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+2026-11-29T16:32:07Z models_release_oddlimits.log: exit 0: models: 134 models, 5596 launches, 1315766568 rows folded, 82064 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+2026-11-29T16:32:43Z dumps_release_limits50_0_bench.log: exit 0: dumps: 240 models, 13920 launches, 655206288 rows folded, 184320 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:33:04Z dumps_assert_bench.log: exit 0: dumps: 240 models, 7200 launches, 327603144 rows folded, 94080 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:33:39Z dumps_release_limits50_0_dev.log: exit 0: dumps: 35 models, 2030 launches, 1094803344 rows folded, 26880 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:33:59Z dumps_assert_dev.log: exit 0: dumps: 35 models, 1050 launches, 547401672 rows folded, 13720 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:36:02Z dumps_release_limits50_0_big.log: exit 0: dumps: 9 models, 522 launches, 1681013088 rows folded, 6912 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:37:13Z dumps_assert_big.log: exit 0: dumps: 9 models, 270 launches, 840506544 rows folded, 3528 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:37:34Z dumps_cccl3_bench.log: exit 0: dumps: 240 models, 7200 launches, 327603144 rows folded, 94080 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:37:38Z models_cccl3_part.log: exit 0: models: 5 models, 130 launches, 5232 rows folded, 1880 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:37:48Z repeat_alone.log: exit 0: repeat: 2 models, 2000 launches, 18460800 rows folded, 25616 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:38:04Z repeat_load.log: exit 0: repeat: 2 models, 2000 launches, 18460800 rows folded, 25616 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:38:18Z repeat_two_a.log: exit 0: repeat: 2 models, 2000 launches, 18460800 rows folded, 25616 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:38:18Z repeat_two_b.log: exit 0: repeat: 2 models, 2000 launches, 18460800 rows folded, 25616 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:44:53Z burn: burn: 59206 rounds of 8 folds of 35550297 nonzeros in 420 s
+2026-11-29T16:44:53Z ALL DONE

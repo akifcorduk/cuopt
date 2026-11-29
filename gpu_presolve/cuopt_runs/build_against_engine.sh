@@ -7,21 +7,25 @@
 #   1. The cuOpt adapter: the target NUMOPT_INTERNAL_TEST in the cuOpt build tree of this
 #      worktree (cpp/build), which takes the engine sources from gpu_presolve/, and the gprs
 #      tests of that binary.
-#   2. The device code (gpu_presolve/device) of the engine version <tag>, against the release
-#      library that tools/stage1c_engine_runs.sh built for that tag, and its tests.
+#   2. The device code (gpu_presolve/device) of the engine version <tag>, twice: against the
+#      release library that tools/stage1c_engine_runs.sh built for that tag, and with
+#      -DGPRS_ASSERT=ON against its assertion library; the tests of both by CTest, and
+#      state_build_test --memory (the build while another allocation holds the device memory)
+#      where the device project of <tag> does not have it among its CTests yet.
 # The synced tree must hold the engine of <tag>.
 #
 # Start it detached from the worktree root, inside the dev container:
 #   setsid nohup bash gpu_presolve/cuopt_runs/build_against_engine.sh <tag> \
 #     > /dev/null 2>&1 < /dev/null &
-# Logs: $DEPS/results/stage1c/dependents/<tag>/<step>.log; steps.log has one line per step;
-# ENDED lists the failed steps (empty: none).
+# Logs: $DEPS/results/stage1c/dependents/<tag>/<step>.log (another directory with the
+# environment variable GPRS_DEPENDENTS_OUT); steps.log has one line per step; ENDED lists the
+# failed steps (empty: none).
 
 set -u -o pipefail
 
 TAG=${1:?usage: build_against_engine.sh <tag>}
 DEPS=/home/scratch.acoerduek_sw/gpu_presolve_deps
-OUT=$DEPS/results/stage1c/dependents/$TAG
+OUT=${GPRS_DEPENDENTS_OUT:-$DEPS/results/stage1c/dependents/$TAG}
 SRC=$DEPS/src/$TAG
 BUILD=$DEPS/build/$TAG
 mkdir -p "$OUT"
@@ -44,12 +48,23 @@ if run adapter_build ninja -C cpp/build -j 24 NUMOPT_INTERNAL_TEST; then
   TEST=$(find cpp/build -name NUMOPT_INTERNAL_TEST -type f -perm -u+x | head -1)
   run adapter_tests "$TEST" --gtest_filter='*gprs*'
 fi
-if run device_configure cmake -S "$SRC/gpu_presolve/device" -B "$BUILD/device" -G Ninja \
-  -DGPRS_HOST_LIBRARY="$BUILD/release/libgprs_host.a"; then
-  if run device_build cmake --build "$BUILD/device" -j 16; then
-    run device_tests ctest --test-dir "$BUILD/device" --output-on-failure
+
+# device <step prefix> <build directory> <host library> <cmake arguments>...
+device() {
+  local name=$1 dir=$2 library=$3
+  shift 3
+  run "${name}_configure" cmake -S "$SRC/gpu_presolve/device" -B "$dir" -G Ninja \
+    -DGPRS_HOST_LIBRARY="$library" "$@" || return 1
+  run "${name}_build" cmake --build "$dir" -j 16 || return 1
+  run "${name}_tests" ctest --test-dir "$dir" --output-on-failure
+  # The memory test is a CTest of the device project from M2 of the GPU plan on.
+  if ! ctest --test-dir "$dir" -N | grep -q state_build_test_memory; then
+    run "${name}_memory" "$dir/state_build_test" --memory
   fi
-fi
+}
+
+device device "$BUILD/device" "$BUILD/release/libgprs_host.a"
+device device_assert "$BUILD/device_assert" "$BUILD/assert/libgprs_host.a" -DGPRS_ASSERT=ON
 
 echo "$FAILED" > "$OUT/ENDED"
 [ -z "$FAILED" ]

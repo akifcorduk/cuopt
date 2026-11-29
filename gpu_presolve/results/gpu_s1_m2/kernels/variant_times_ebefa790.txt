@@ -1,0 +1,45 @@
+instances: 252 (an instance that is in several sets is counted once)
+
+nonzeros < 1e5: 114 instances, 2973540 nonzeros in all
+  fold groups/atomic            sum     4.040 ms  (1.00 of groups/atomic)  fastest of the four without in_fold on 68
+  fold groups/tree              sum     3.946 ms  (0.98 of groups/atomic)  fastest of the four without in_fold on 68
+  fold threads/atomic           sum     6.781 ms  (1.68 of groups/atomic)  fastest of the four without in_fold on 6
+  fold threads/tree             sum     6.854 ms  (1.70 of groups/atomic)  fastest of the four without in_fold on 2
+  fold groups/atomic/in_fold    sum     4.151 ms  (1.03 of groups/atomic)
+  fold groups/tree/in_fold      sum     4.173 ms  (1.03 of groups/atomic)
+  fold threads/atomic/in_fold   sum     6.969 ms  (1.73 of groups/atomic)
+  fold threads/tree/in_fold     sum     6.889 ms  (1.71 of groups/atomic)
+  singletons column_map sum 1.071 ms; in_fold costs the fold 0.111 ms more; fills sum 1.081 ms
+
+nonzeros 1e5..1e6: 98 instances, 35291171 nonzeros in all
+  fold groups/atomic            sum     5.215 ms  (1.00 of groups/atomic)  fastest of the four without in_fold on 60
+  fold groups/tree              sum     5.187 ms  (0.99 of groups/atomic)  fastest of the four without in_fold on 50
+  fold threads/atomic           sum     9.533 ms  (1.83 of groups/atomic)  fastest of the four without in_fold on 4
+  fold threads/tree             sum     9.506 ms  (1.82 of groups/atomic)  fastest of the four without in_fold on 2
+  fold groups/atomic/in_fold    sum     5.505 ms  (1.06 of groups/atomic)
+  fold groups/tree/in_fold      sum     5.401 ms  (1.04 of groups/atomic)
+  fold threads/atomic/in_fold   sum     9.903 ms  (1.90 of groups/atomic)
+  fold threads/tree/in_fold     sum     9.762 ms  (1.87 of groups/atomic)
+  singletons column_map sum 1.113 ms; in_fold costs the fold 0.290 ms more; fills sum 1.117 ms
+
+nonzeros 1e6..1e7: 29 instances, 76002679 nonzeros in all
+  fold groups/atomic            sum     4.982 ms  (1.00 of groups/atomic)  fastest of the four without in_fold on 12
+  fold groups/tree              sum     4.620 ms  (0.93 of groups/atomic)  fastest of the four without in_fold on 16
+  fold threads/atomic           sum     7.626 ms  (1.53 of groups/atomic)  fastest of the four without in_fold on 2
+  fold threads/tree             sum     7.345 ms  (1.47 of groups/atomic)  fastest of the four without in_fold on 1
+  fold groups/atomic/in_fold    sum     5.310 ms  (1.07 of groups/atomic)
+  fold groups/tree/in_fold      sum     4.833 ms  (0.97 of groups/atomic)
+  fold threads/atomic/in_fold   sum     8.162 ms  (1.64 of groups/atomic)
+  fold threads/tree/in_fold     sum     7.644 ms  (1.53 of groups/atomic)
+  singletons column_map sum 0.396 ms; in_fold costs the fold 0.328 ms more; fills sum 0.467 ms
+
+nonzeros >= 1e7: 11 instances, 775179771 nonzeros in all
+  fold groups/atomic            sum    22.557 ms  (1.00 of groups/atomic)  fastest of the four without in_fold on 6
+  fold groups/tree              sum    21.851 ms  (0.97 of groups/atomic)  fastest of the four without in_fold on 3
+  fold threads/atomic           sum    30.779 ms  (1.36 of groups/atomic)  fastest of the four without in_fold on 2
+  fold threads/tree             sum    30.148 ms  (1.34 of groups/atomic)  fastest of the four without in_fold on 0
+  fold groups/atomic/in_fold    sum    29.175 ms  (1.29 of groups/atomic)
+  fold groups/tree/in_fold      sum    25.733 ms  (1.14 of groups/atomic)
+  fold threads/atomic/in_fold   sum    37.870 ms  (1.68 of groups/atomic)
+  fold threads/tree/in_fold     sum    34.363 ms  (1.52 of groups/atomic)
+  singletons column_map sum 1.632 ms; in_fold costs the fold 6.618 ms more; fills sum 1.373 ms

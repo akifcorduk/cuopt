@@ -1,0 +1,2 @@
+dev (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+bench (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures

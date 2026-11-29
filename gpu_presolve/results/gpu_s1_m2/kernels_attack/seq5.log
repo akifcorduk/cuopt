@@ -1,0 +1,14 @@
+2026-11-29T17:19:07Z start; driver of b70b90dea6a191af8f26394f820e6d95be8049c7 on the builds of 793ede65fb3da8f246f6cf06200c676d8df6f4f1
+2026-11-29T17:19:16Z underflow_device.log: exit 0: models: 1 models, 26 launches, 2280 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:19:19Z underflow_device_assert.log: exit 0: models: 1 models, 26 launches, 2280 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:19:22Z underflow_device_cccl3.log: exit 0: models: 1 models, 26 launches, 2280 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:19:43Z no fmad: build exit 0; compile lines of the library with --fmad=false: 0
+2026-11-29T17:19:47Z nofmad5_underflow.log: exit 0: models: 1 models, 26 launches, 2280 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:21:35Z nofmad5_models.log: exit 0: models: 135 models, 3494 launches, 789462240 rows folded, 50520 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+2026-11-29T17:21:44Z nofmad5_fuzz.log: exit 0: fuzz: 500 models, 13000 launches, 4023240 rows folded, 188000 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:22:04Z nofmad5_dumps_bench.log: exit 0: dumps: 240 models, 7200 launches, 327603144 rows folded, 94080 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+seq5.sh: line 35: /nofmad5_fold_test.log: Permission denied
+seq5.sh: line 35: /nofmad5_fold_test.log: Permission denied
+tail: cannot open 'nofmad5_fold_test.log' for reading: No such file or directory
+2026-11-29T17:22:04Z no fmad: fold_test of the kernels track:
+2026-11-29T17:22:04Z ALL DONE

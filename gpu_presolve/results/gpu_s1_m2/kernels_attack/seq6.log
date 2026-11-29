@@ -1,0 +1,29 @@
+2026-11-29T17:30:13Z start; NVIDIA (R) Compute Sanitizer; driver of 40f36a0cc225fb85f7e56fee1cccb903f1ccf4f7 on the release build of 793ede65
+2026-11-29T17:30:15Z memcheck planted_short_row_start: exit 6, 2 s:  ERROR SUMMARY: 3 errors;
+========= Invalid __global__ read of size 4 bytes
+=========     Access at 0x7233e7600008 is out of bounds
+2026-11-29T17:30:16Z memcheck planted_short_row_start_lengths: exit 6, 1 s:  ERROR SUMMARY: 3 errors;
+2026-11-29T17:30:17Z memcheck empty: exit 0, 1 s:  ERROR SUMMARY: 0 errors; models: 6 models, 156 launches, 120264 rows folded, 2256 checks, 0 differ; host states with a NaN 0, checks th
+2026-11-29T17:30:18Z memcheck dense: exit 0, 1 s:  ERROR SUMMARY: 0 errors; models: 4 models, 104 launches, 134424 rows folded, 1504 checks, 0 differ; host states with a NaN 0, checks th
+2026-11-29T17:30:20Z memcheck lengths_all_kinds: exit 0, 2 s:  ERROR SUMMARY: 0 errors; models: 1 models, 26 launches, 1584 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that d
+2026-11-29T17:30:22Z memcheck lengths_finite_wild: exit 0, 1 s:  ERROR SUMMARY: 0 errors; models: 1 models, 26 launches, 1584 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that d
+2026-11-29T17:30:22Z memcheck cancel: exit 0, 0 s:  ERROR SUMMARY: 0 errors; models: 1 models, 26 launches, 3456 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that d
+2026-11-29T17:30:23Z memcheck underflow: exit 0, 1 s:  ERROR SUMMARY: 0 errors; models: 1 models, 26 launches, 2280 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that d
+2026-11-29T17:30:25Z memcheck singleton: exit 0, 2 s:  ERROR SUMMARY: 0 errors; models: 2 models, 52 launches, 48432 rows folded, 752 checks, 0 differ; host states with a NaN 0, checks that
+2026-11-29T17:30:29Z memcheck border_51: exit 0, 4 s:  ERROR SUMMARY: 0 errors; models: 27 models, 702 launches, 331776 rows folded, 10152 checks, 0 differ; host states with a NaN 0, checks
+2026-11-29T17:30:31Z memcheck outside: exit 0, 2 s:  ERROR SUMMARY: 0 errors; models: 4 models, 104 launches, 288000 rows folded, 1504 checks, 0 differ; host states with a NaN 0, checks th
+2026-11-29T17:30:34Z memcheck heavy: exit 0, 3 s:  ERROR SUMMARY: 0 errors; models: 2 models, 52 launches, 103200 rows folded, 752 checks, 0 differ; host states with a NaN 0, checks that
+2026-11-29T17:30:38Z memcheck infinite: exit 0, 4 s:  ERROR SUMMARY: 0 errors; models: 1 models, 26 launches, 73824 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that
+2026-11-29T17:30:45Z memcheck fuzz: exit 0, 7 s:  ERROR SUMMARY: 0 errors; fuzz: 200 models, 5200 launches, 2134512 rows folded, 75200 checks, 0 differ; host states with a NaN 0, checks
+2026-11-29T17:30:52Z racecheck dense: exit 0, 7 s:  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings); models: 4 models, 104 launches, 134424 rows folded, 1504 checks, 0 differ; host states with a NaN 0, checks th
+2026-11-29T17:30:55Z racecheck lengths_all_kinds: exit 0, 3 s:  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings); models: 1 models, 26 launches, 1584 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that d
+2026-11-29T17:30:57Z racecheck cancel: exit 0, 2 s:  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings); models: 1 models, 26 launches, 3456 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that d
+2026-11-29T17:30:59Z racecheck underflow: exit 0, 2 s:  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings); models: 1 models, 26 launches, 2280 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that d
+2026-11-29T17:31:37Z racecheck border_51: exit 0, 38 s:  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings); models: 27 models, 702 launches, 331776 rows folded, 10152 checks, 0 differ; host states with a NaN 0, checks
+2026-11-29T17:32:35Z racecheck fuzz: exit 0, 58 s:  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings); fuzz: 60 models, 1560 launches, 450432 rows folded, 22560 checks, 0 differ; host states with a NaN 0, checks t
+2026-11-29T17:32:36Z synccheck dense: exit 0, 1 s:  ERROR SUMMARY: 0 errors; models: 4 models, 104 launches, 134424 rows folded, 1504 checks, 0 differ; host states with a NaN 0, checks th
+2026-11-29T17:32:37Z synccheck lengths_all_kinds: exit 0, 1 s:  ERROR SUMMARY: 0 errors; models: 1 models, 26 launches, 1584 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that d
+2026-11-29T17:32:41Z synccheck border_102: exit 0, 4 s:  ERROR SUMMARY: 0 errors; models: 27 models, 702 launches, 663552 rows folded, 10152 checks, 0 differ; host states with a NaN 0, checks
+2026-11-29T17:32:41Z synccheck underflow: exit 0, 0 s:  ERROR SUMMARY: 0 errors; models: 1 models, 26 launches, 2280 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that d
+2026-11-29T17:32:44Z synccheck fuzz: exit 0, 3 s:  ERROR SUMMARY: 0 errors; fuzz: 60 models, 1560 launches, 568680 rows folded, 22560 checks, 0 differ; host states with a NaN 0, checks t
+2026-11-29T17:32:44Z ALL DONE

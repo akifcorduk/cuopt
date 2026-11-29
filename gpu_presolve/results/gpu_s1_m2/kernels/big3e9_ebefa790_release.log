@@ -1,0 +1,11 @@
+--big: 2938 copies of a block of 30020 rows and 1021278 entries: 88198760 rows, 3000514764 nonzeros
+--big: rows that start above slot 2^31 with one, two and more infinite terms: minimum 1070470, 1239975, 21325065; maximum 994485, 1208245, 21432780
+ok   --big, groups/atomic: 0.123 s for the launch (0.04 ns per nonzero), 14 arrays compared
+ok   --big, groups/tree: 0.123 s for the launch (0.04 ns per nonzero), 14 arrays compared
+ok   --big, threads/atomic: 0.380 s for the launch (0.13 ns per nonzero), 14 arrays compared
+ok   --big, threads/tree: 0.378 s for the launch (0.13 ns per nonzero), 14 arrays compared
+ok   --big, groups/atomic/in_fold: 0.126 s for the launch (0.04 ns per nonzero), 14 arrays compared
+ok   --big, groups/tree/in_fold: 0.126 s for the launch (0.04 ns per nonzero), 14 arrays compared
+ok   --big, threads/atomic/in_fold: 0.393 s for the launch (0.13 ns per nonzero), 14 arrays compared
+ok   --big, threads/tree/in_fold: 0.393 s for the launch (0.13 ns per nonzero), 14 arrays compared
+--big: 8 launches, 115 arrays compared, 0 differ, 0 failures; 44.5 GB on the device

@@ -1,0 +1,22 @@
+ok   an array has its length and a device pointer
+ok   a new array is poisoned
+ok   a new array has its guard
+ok   an upload comes back
+ok   an uploaded array is not poisoned
+ok   equal arrays compare equal
+ok   two changed elements are counted and the first is named
+ok   another length is reported
+ok   a result is found by its name
+ok   a move takes the block
+ok   one byte written behind an array is reported
+ok   a NaN is reported although the bits are equal
+ok   an array of length 0 is a null pointer and equals an empty host array
+ok   the device model has the sizes of the model
+ok   the device model holds the model
+ok   csc_size_d and csc_start_d have ncols + 1 elements, the last 0 and the nonzeros
+ok   csc_index is the state's
+ok   launch_singletons: the outputs equal the host state
+ok   launch_fold: the outputs equal the host state
+ok   launch_fold: nothing written behind the scratch
+ok   launch_fills: the outputs equal the host state
+device_arrays_test: 0 failures

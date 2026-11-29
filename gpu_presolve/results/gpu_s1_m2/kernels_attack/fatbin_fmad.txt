@@ -1,0 +1,3 @@
+fold.cu: .nv_fatbin 106032 bytes; two compiles with --fmad=false: identical; with against without --fmad=false: identical
+singletons.cu: .nv_fatbin 4384 bytes; two compiles with --fmad=false: identical; with against without --fmad=false: identical
+fills.cu: .nv_fatbin 8544 bytes; two compiles with --fmad=false: identical; with against without --fmad=false: identical

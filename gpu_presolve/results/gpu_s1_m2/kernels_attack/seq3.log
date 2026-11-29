@@ -1,0 +1,17 @@
+2026-11-29T16:44:55Z start; driver and scripts of 190a49bac3d5c3bddf99125697b7f9d481004a74
+2026-11-29T16:45:07Z flags_tamper with the repaired check: flags_tamper: 23 cases, 0 not as expected
+2026-11-29T16:45:07Z self-test of the repaired check: exit 0: flags_check self-test: 36 compile lines and 6 lists, 0 wrong verdicts
+2026-11-29T16:45:07Z the repaired check on the build device: exit 0: flags_check: 20 sources for x86_64, 0 findings
+2026-11-29T16:45:07Z the repaired check on the build device_assert: exit 0: flags_check: 20 sources for x86_64, 0 findings
+2026-11-29T16:45:08Z the repaired check on the build device_cccl3: exit 0: flags_check: 20 sources for x86_64, 0 findings
+2026-11-29T16:46:33Z link order: exit 0: 40 lines
+2026-11-29T16:46:35Z PTX of fold.cu: with --fmad=false 4432 lines, 40 fma.rn.f64, 0 mul.f64; default 4432 lines, 40 fma.rn.f64, 80 mul.f64; files differ
+2026-11-29T16:46:56Z no fmad: build exit 0; compile lines of the library with --fmad=false: 0
+2026-11-29T16:48:47Z models_nofmad.log: exit 0: models: 134 models, 3468 launches, 789459960 rows folded, 50144 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+2026-11-29T16:49:08Z dumps_nofmad_bench.log: exit 0: dumps: 240 models, 7200 launches, 327603144 rows folded, 94080 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:49:27Z dumps_nofmad_dev.log: exit 0: dumps: 35 models, 1050 launches, 547401672 rows folded, 13720 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:50:37Z dumps_nofmad_big.log: exit 0: dumps: 9 models, 270 launches, 840506544 rows folded, 3528 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:50:37Z no fmad: the flags check of the commit under review: exit 1: flags_check: 20 sources for x86_64, 8 findings
+2026-11-29T16:54:46Z big_release.log: exit 0: big: 1 models, 10 launches, 67266920 rows folded, 136 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:59:13Z big_assert.log: exit 0: big: 1 models, 10 launches, 70330064 rows folded, 136 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:59:13Z ALL DONE

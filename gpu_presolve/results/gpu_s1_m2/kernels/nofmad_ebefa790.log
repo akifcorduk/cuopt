@@ -1,0 +1,4 @@
+fold_test: 32 models with 1106715 rows, 4656 launches, 65136 arrays compared, 0 differ, 0 failures
+singletons_test: 25 models, 375 launches, 4350 arrays compared, 0 differ, 0 failures
+dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+0% tests passed, 1 tests failed out of 1

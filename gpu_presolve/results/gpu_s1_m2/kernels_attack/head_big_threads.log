@@ -1,0 +1,8 @@
+kernels_attack big: device memory free 149.6 GB of 150.2 GB, assertions off
+big: the model of 2700000012 nonzeros was made in 103 s
+big: 14704871 rows begin at a slot of 2^31 or above; the lane groups of the rows up to 64 entries take 2264094656 threads (2^31 is 2147483648)
+model big/2700000012: 71856982 rows, 3000 columns, 2700000012 nonzeros, longest row 2000, rows by class 332508 111581 110451 110586 110763 70638757 442336
+  limit 1e+20: 71638177 rows with an infinite term, largest count 869, largest slot sum 2289762865811, sides with a slot sum above 2^32: 124457953
+  big/2700000012: 136 checks, 0 differ
+big: device memory free at the end 149.2 GB; host and device compared in 338 s
+big: 1 models, 10 launches, 574855856 rows folded, 136 checks, 0 differ; host states with a NaN 0, checks that differ there 0

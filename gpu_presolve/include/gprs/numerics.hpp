@@ -11,8 +11,16 @@
 #include <cstdint>
 #include <limits>
 
-// Every translation unit that includes this file is compiled with -ffp-contract=off: the only
-// fused multiply-add is the explicit one in two_prod.
+// Every translation unit that includes this file is compiled with -ffp-contract=off, and a CUDA
+// source with --fmad=false as well: a product and a sum are fused only by an explicit std::fma.
+
+// On a function of values (numbers in, numbers out) that the device executor calls as well.
+// Empty in a host build; under nvcc the function is compiled for the host and for the device.
+#if defined(__CUDACC__)
+#define GPRS_HD __host__ __device__
+#else
+#define GPRS_HD
+#endif
 
 namespace gprs {
 
@@ -45,7 +53,7 @@ struct tolerances_t {
 };
 
 // s = fl(a + b) and error = (a + b) - s, exactly.
-inline double two_sum(double a, double b, double& error)
+GPRS_HD inline double two_sum(double a, double b, double& error)
 {
   double s = a + b;
   double z = s - a;
@@ -54,7 +62,7 @@ inline double two_sum(double a, double b, double& error)
 }
 
 // p = fl(a * b) and error = a * b - p, exactly.
-inline double two_prod(double a, double b, double& error)
+GPRS_HD inline double two_prod(double a, double b, double& error)
 {
   double p = a * b;
   error    = std::fma(a, b, -p);
@@ -68,11 +76,11 @@ struct dd_t {
   double lo = 0.;
 };
 
-inline double dd_value(dd_t s) { return s.hi + s.lo; }
+GPRS_HD inline double dd_value(dd_t s) { return s.hi + s.lo; }
 
 // What dd_value leaves of s: (s.hi + s.lo) - dd_value(s), exactly. The pair dd_value(s),
 // dd_low(s) is the value of s in two doubles, the first the nearest double.
-inline double dd_low(dd_t s)
+GPRS_HD inline double dd_low(dd_t s)
 {
   double error;
   two_sum(s.hi, s.lo, error);
@@ -80,7 +88,7 @@ inline double dd_low(dd_t s)
 }
 
 // s += a * b. The product must be finite.
-inline void dd_add_product(dd_t& s, double a, double b)
+GPRS_HD inline void dd_add_product(dd_t& s, double a, double b)
 {
   double product_error, sum_error;
   double p = two_prod(a, b, product_error);
@@ -90,7 +98,7 @@ inline void dd_add_product(dd_t& s, double a, double b)
 }
 
 // s -= a * b. The product must be finite.
-inline void dd_sub_product(dd_t& s, double a, double b)
+GPRS_HD inline void dd_sub_product(dd_t& s, double a, double b)
 {
   double product_error, sum_error;
   double p = two_prod(a, b, product_error);
@@ -100,7 +108,7 @@ inline void dd_sub_product(dd_t& s, double a, double b)
 }
 
 // a + b; the merge step of the activity tree.
-inline dd_t dd_add(dd_t a, dd_t b)
+GPRS_HD inline dd_t dd_add(dd_t a, dd_t b)
 {
   double error;
   double t = two_sum(a.hi, b.hi, error);
@@ -110,43 +118,43 @@ inline dd_t dd_add(dd_t a, dd_t b)
 // side - s as one double, for a finite side (an infinite one gives NaN). An implied bound is
 // dd_residual(side, activity without the column's own term) / a, never
 // (side - activity) / a + own bound.
-inline double dd_residual(double side, dd_t s)
+GPRS_HD inline double dd_residual(double side, dd_t s)
 {
   double error;
   double d = two_sum(side, -s.hi, error);
   return d + (error - s.lo);
 }
 
-inline bool is_infinite_term(double a, double bound, const tolerances_t& tol)
+GPRS_HD inline bool is_infinite_term(double a, double bound, const tolerances_t& tol)
 {
   return !(std::fabs(a * bound) <= tol.infinite_term);
 }
 
 // The bound of a column with coefficient a that enters the minimum / maximum activity of a row.
-inline double min_activity_bound(double a, double lower, double upper)
+GPRS_HD inline double min_activity_bound(double a, double lower, double upper)
 {
   return a > 0 ? lower : upper;
 }
 
-inline double max_activity_bound(double a, double lower, double upper)
+GPRS_HD inline double max_activity_bound(double a, double lower, double upper)
 {
   return a > 0 ? upper : lower;
 }
 
 // Bound of the error of a compensated activity after `updates` added terms of absolute value at
 // most max_term.
-inline double activity_error(uint32_t updates, double max_term)
+GPRS_HD inline double activity_error(uint32_t updates, double max_term)
 {
   return updates * rounding_unit * rounding_unit * max_term;
 }
 
 // Bounds of an integer column implied by a real lower / upper bound.
-inline double round_lower_integer(double lower, const tolerances_t& tol)
+GPRS_HD inline double round_lower_integer(double lower, const tolerances_t& tol)
 {
   return std::ceil(lower - tol.feasibility);
 }
 
-inline double round_upper_integer(double upper, const tolerances_t& tol)
+GPRS_HD inline double round_upper_integer(double upper, const tolerances_t& tol)
 {
   return std::floor(upper + tol.feasibility);
 }
@@ -159,7 +167,7 @@ inline double round_upper_integer(double upper, const tolerances_t& tol)
 constexpr int32_t max_light_row      = 64;
 constexpr int32_t max_activity_lanes = 256;
 
-inline int32_t activity_lanes(int32_t n)
+GPRS_HD inline int32_t activity_lanes(int32_t n)
 {
   if (n > max_light_row) { return max_activity_lanes; }
   int32_t lanes = 1;

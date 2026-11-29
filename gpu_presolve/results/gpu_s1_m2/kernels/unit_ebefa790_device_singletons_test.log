@@ -1,0 +1,27 @@
+ok   singleton columns: 9 rows, 3000 columns, 1907 nonzeros, 477 singleton columns
+     a planted singleton in the first row: reported in row_singletons, element 0
+ok   no rows, no columns: 0 rows, 0 columns, 0 nonzeros, 0 singleton columns
+ok   rows, no columns: 3 rows, 0 columns, 0 nonzeros, 0 singleton columns
+ok   columns, no rows: 0 rows, 3 columns, 0 nonzeros, 0 singleton columns
+ok   rows and columns, no entry: 5 rows, 7 columns, 0 nonzeros, 0 singleton columns
+ok   one entry: 1 rows, 1 columns, 1 nonzeros, 1 singleton columns
+ok   one dense row of 1,000: every column a singleton: 1 rows, 1000 columns, 1000 nonzeros, 1000 singleton columns
+ok   one dense column of 1,000: 1000 rows, 1 columns, 1000 nonzeros, 0 singleton columns
+ok   dense 37 x 41: 37 rows, 41 columns, 1517 nonzeros, 0 singleton columns
+ok   every column a singleton, 5,000 rows: 5000 rows, 10000 columns, 10000 nonzeros, 10000 singleton columns
+ok   row lengths at the borders: 48 rows, 70001 columns, 608042 nonzeros, 0 singleton columns
+ok   400 heavy rows: 400 rows, 6000 columns, 322143 nonzeros, 19 singleton columns
+ok   mixed rows, 255 columns: 300 rows, 255 columns, 2238 nonzeros, 3 singleton columns
+ok   mixed rows, 256 columns: 300 rows, 256 columns, 2263 nonzeros, 5 singleton columns
+ok   mixed rows, 257 columns: 300 rows, 257 columns, 2409 nonzeros, 0 singleton columns
+ok   mixed rows, 511 columns: 300 rows, 511 columns, 2480 nonzeros, 42 singleton columns
+ok   mixed rows, 512 columns: 300 rows, 512 columns, 2352 nonzeros, 41 singleton columns
+ok   mixed rows, 513 columns: 300 rows, 513 columns, 2384 nonzeros, 27 singleton columns
+ok   mixed rows, 1023 columns: 300 rows, 1023 columns, 1927 nonzeros, 298 singleton columns
+ok   mixed rows, 1024 columns: 300 rows, 1024 columns, 3534 nonzeros, 127 singleton columns
+ok   mixed rows, 1025 columns: 300 rows, 1025 columns, 2970 nonzeros, 173 singleton columns
+ok   mixed rows, 4095 columns: 300 rows, 4095 columns, 2970 nonzeros, 1473 singleton columns
+ok   mixed rows, 4096 columns: 300 rows, 4096 columns, 2655 nonzeros, 1376 singleton columns
+ok   mixed rows, 4097 columns: 300 rows, 4097 columns, 3171 nonzeros, 1333 singleton columns
+ok   mixed rows, 524,288 columns: 40000 rows, 524288 columns, 361975 nonzeros, 173634 singleton columns
+singletons_test: 25 models, 375 launches, 4350 arrays compared, 0 differ, 0 failures

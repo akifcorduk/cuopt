@@ -1,0 +1,35 @@
+ok   no rows, no columns: 0 rows, 0 columns, 0 nonzeros
+ok   rows, no columns: 3 rows, 0 columns, 0 nonzeros
+ok   columns, no rows: 0 rows, 3 columns, 0 nonzeros
+ok   rows and columns, no entry: 5 rows, 7 columns, 0 nonzeros
+ok   5,000 empty rows: 5000 rows, 3 columns, 0 nonzeros
+ok   one entry: 1 rows, 1 columns, 1 nonzeros
+ok   one dense row of 1,000: 1 rows, 1000 columns, 1000 nonzeros
+ok   one dense column of 1,000: 1000 rows, 1 columns, 1000 nonzeros
+ok   dense 37 x 41: 37 rows, 41 columns, 1517 nonzeros
+ok   dense 20 x 300, heavy rows only: 20 rows, 300 columns, 6000 nonzeros
+ok   row lengths at the borders: 48 rows, 70001 columns, 608042 nonzeros
+ok   one row of 3,000,000 entries: 4 rows, 3000000 columns, 3000074 nonzeros
+     infinite terms: 8 rows with a slot sum above 2^32, the largest 100781700000
+ok   infinite terms: 0 to 100,000 per row and side: 28 rows, 400004 columns, 1138252 nonzeros
+ok   column kinds and bounds at the limits: 740 rows, 43 columns, 9818 nonzeros
+ok   cancelling sums and extreme magnitudes: 153 rows, 4206 columns, 23115 nonzeros
+ok   singleton columns: 9 rows, 3000 columns, 1907 nonzeros
+ok   400 heavy rows: 400 rows, 6000 columns, 329505 nonzeros
+ok   mixed rows, 1: 1 rows, 400 columns, 25 nonzeros
+ok   mixed rows, 31: 31 rows, 400 columns, 277 nonzeros
+ok   mixed rows, 32: 32 rows, 400 columns, 121 nonzeros
+ok   mixed rows, 33: 33 rows, 400 columns, 181 nonzeros
+ok   mixed rows, 1023: 1023 rows, 400 columns, 7982 nonzeros
+ok   mixed rows, 1024: 1024 rows, 400 columns, 9606 nonzeros
+ok   mixed rows, 1025: 1025 rows, 400 columns, 9128 nonzeros
+ok   mixed rows, 2047: 2047 rows, 400 columns, 18576 nonzeros
+ok   mixed rows, 2049: 2049 rows, 400 columns, 17593 nonzeros
+ok   mixed rows, 33000: 33000 rows, 400 columns, 291753 nonzeros
+ok   mixed rows, 1,049,601 (more than one group of tiles): 1049601 rows, 5000 columns, 9457643 nonzeros
+     the models outside the contract are not folded in an assertion build: the host state asserts well_formed
+     overflow: a limit of infinity gives NaN in lo of all 3 rows, reported in every variant
+     fault fold_merge_order on rows of 5 to 64 entries: seen in hi and lo of both sides only
+     fault fold_merge_order on rows of 65 to 2,000 entries: seen in hi and lo of both sides only
+ok   400 heavy rows, 100 launches of every variant: 400 rows, 6000 columns, 334762 nonzeros
+fold_test: 29 models with 1097715 rows, 4440 launches, 62085 arrays compared, 0 differ, 0 failures
