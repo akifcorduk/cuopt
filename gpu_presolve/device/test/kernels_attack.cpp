@@ -275,7 +275,10 @@ struct image_t {
     host_csc_size.push_back(0);
     host_csc_start.assign(st.csc.start.begin(), st.csc.start.end());
     host_csc_start.push_back(nnz);
-    row_start.make((size_t)(nrows + 1) * sizeof(int64_t));
+    // KERNELS_ATTACK_SHORT=1: row_start is one element short on the device, so that a kernel
+    // reads behind it. The memory checker must report that; it is the proof that it can.
+    size_t short_by = getenv("KERNELS_ATTACK_SHORT") != nullptr ? 1 : 0;
+    row_start.make((size_t)(nrows + 1 - short_by) * sizeof(int64_t));
     row_start.upload(model.row_start.data());
     col.make((size_t)nnz * sizeof(int32_t));
     col.upload(model.col_index.data());
