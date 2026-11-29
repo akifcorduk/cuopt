@@ -110,6 +110,7 @@ def run_many(path, todo, jobs):
             with lock:
                 f.write(json.dumps(record) + "\n")
                 f.flush()
+                m0b_time.append_compact(path, record)
             return "error" in record
 
         with ThreadPoolExecutor(jobs) as pool:
@@ -241,6 +242,7 @@ def timed_runs(args):
             record = one_run(*entry)
             f.write(json.dumps(record) + "\n")
             f.flush()
+            m0b_time.append_compact(path, record)
     m0b_time.say("cap time: done, load %.2f %.2f %.2f" % os.getloadavg())
     return 0
 

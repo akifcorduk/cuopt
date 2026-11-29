@@ -167,6 +167,135 @@ SETS = {
 ENGINE_KILL_AFTER = 1800.0
 
 
+OUTSIDE = ["state", "start", "storage", "finish", "hash"]
+FAMILIES = [
+    "row_rules",
+    "propagation",
+    "tightening",
+    "doubleton",
+    "parallel_rows",
+    "dual_fixing",
+    "simple_probing",
+    "singleton_cols",
+    "dual_cols",
+    "parallel_cols",
+]
+COMPACT = (
+    ["set", "pass", "instance", "side", "cap", "rep", "start", "load1", "wall", "error"]
+    + ["status", "rows0", "cols0", "nnz0", "rows", "cols", "nnz", "hash", "rounds"]
+    + ["rebuilds", "fixed_point", "explicit_rounds", "seconds"]
+    + ["s_" + part for part in OUTSIDE]
+    + ["s_" + family for family in FAMILIES]
+    + ["s_other"]
+    + ["calls_" + family for family in FAMILIES]
+    + ["work_" + family for family in FAMILIES]
+    + ["findings_" + family for family in FAMILIES]
+    + ["stopped", "limited", "limited_propagation", "counters"]
+    + ["read_seconds", "presolve_seconds", "core_seconds", "reached_time_limit"]
+    + ["time_limit"]
+)
+
+
+def compact_row(record):
+    """Return the line of a record in the compact table (the columns of COMPACT)."""
+    row = {
+        "set": record.get("set", ""),
+        "pass": record.get("pass", ""),
+        "instance": record["instance"],
+        "side": record["side"],
+        "cap": record.get("cap", ""),
+        "rep": record.get("rep", ""),
+        "start": record.get("start", ""),
+        "load1": "%.2f" % record["load"][0] if record.get("load") else "",
+        "wall": "%.3f" % record["wall"] if "wall" in record else "",
+        "error": (record.get("error") or "").replace("\n", " | ").replace(",", ";")[-200:],
+    }
+    report = record.get("report")
+    if report is not None:
+        row.update(
+            {
+                "status": report["status"],
+                "rows0": report["original"]["rows"],
+                "cols0": report["original"]["cols"],
+                "nnz0": report["original"]["nnz"],
+                "rows": report["reduced"]["rows"],
+                "cols": report["reduced"]["cols"],
+                "nnz": report["reduced"]["nnz"],
+                "hash": report["hash"],
+                "rounds": report.get("rounds", ""),
+                "rebuilds": report.get("rebuilds", ""),
+                "fixed_point": int(bool(report.get("fixed_point"))),
+                "explicit_rounds": (report.get("explicit") or {}).get("rounds", ""),
+                "seconds": "%.6f" % report["seconds"],
+            }
+        )
+        for part in OUTSIDE:
+            row["s_" + part] = "%.6f" % report["seconds_outside_rules"].get(part, 0.0)
+        other = 0.0
+        for family, stats in report["rules"].items():
+            if family in FAMILIES:
+                row["s_" + family] = "%.6f" % stats["seconds"]
+                row["calls_" + family] = stats["calls"]
+                row["work_" + family] = stats["work"]
+                row["findings_" + family] = stats["findings"]
+            else:
+                other += stats["seconds"]
+        row["s_other"] = "%.6f" % other
+        counters = report.get("probe") or {}
+        if counters:
+            row["stopped"] = sum(v for k, v in counters.items() if k.startswith("stopped_"))
+            row["limited"] = sum(v for k, v in counters.items() if k.startswith("limited_"))
+            row["limited_propagation"] = counters.get("limited_propagation", 0)
+            row["counters"] = " ".join(
+                "%s=%s" % (k, v)
+                for k, v in sorted(counters.items())
+                if k.startswith(("stopped_", "limited_"))
+            )
+    elif "presolve_seconds" in record:
+        row.update(
+            {
+                "status": record.get("status") or "",
+                "rows": record.get("rows"),
+                "cols": record.get("cols"),
+                "nnz": record.get("nnz"),
+                "read_seconds": record.get("read_seconds"),
+                "presolve_seconds": record.get("presolve_seconds"),
+                "core_seconds": record.get("core_seconds"),
+                "reached_time_limit": int(bool(record.get("reached_time_limit"))),
+                "time_limit": record.get("time_limit"),
+            }
+        )
+    return ",".join("" if row.get(k) is None else str(row.get(k, "")) for k in COMPACT)
+
+
+def append_compact(path, record):
+    """Append the compact line of a record to the table beside the records."""
+    table = Path(str(path)[: -len(".jsonl")] + ".csv")
+    new = not table.exists()
+    with open(table, "a") as f:
+        if new:
+            f.write(",".join(COMPACT) + "\n")
+        f.write(compact_row(record) + "\n")
+
+
+def compact(args):
+    """Write the compact table of a file of records again (m0b_time.py compact --file <jsonl>)."""
+    path = Path(args.file)
+    table = Path(str(path)[: -len(".jsonl")] + ".csv")
+    lines = [",".join(COMPACT)]
+    with open(path) as f:
+        for line in f:
+            try:
+                lines.append(compact_row(json.loads(line)))
+            except ValueError:
+                continue
+    tmp = table.with_suffix(".csv.tmp")
+    tmp.write_text("\n".join(lines) + "\n")
+    os.replace(tmp, table)
+    print("%s: %d lines" % (table, len(lines) - 1))
+    return 0
+
+
 def cpus():
     """Return the CPUs this process may run on."""
     try:
@@ -491,6 +620,7 @@ def chunk(args):
             f.write(json.dumps(record) + "\n")
             f.flush()
             os.fsync(f.fileno())
+            append_compact(path, record)
             done[entry] = record
             ran += 1
     left = [e for e in plan if e not in done]
@@ -546,6 +676,7 @@ def check(args):
             with lock:
                 f.write(json.dumps(record) + "\n")
                 f.flush()
+                append_compact(path, record)
             return "error" in record
 
         with ThreadPoolExecutor(args.jobs) as pool:
@@ -648,8 +779,9 @@ def drive(args):
 def main():
     """Parse the command line and run the mode."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("mode", choices=["drive", "chunk", "plan", "check"])
-    parser.add_argument("--set", required=True, choices=sorted(SETS))
+    parser.add_argument("mode", choices=["drive", "chunk", "plan", "check", "compact"])
+    parser.add_argument("--set", choices=sorted(SETS))
+    parser.add_argument("--file", help="of the mode compact: a file of records")
     parser.add_argument("--only")
     parser.add_argument("--sides")
     parser.add_argument("--out")
@@ -668,6 +800,10 @@ def main():
     parser.add_argument("--retry-errors", action="store_true")
     parser.add_argument("--no-lock", action="store_true")
     args = parser.parse_args()
+    if args.mode == "compact":
+        return compact(args)
+    if not args.set:
+        parser.error("--set is required")
     modes = {"drive": drive, "chunk": chunk, "plan": show_plan, "check": check}
     return modes[args.mode](args)
 
