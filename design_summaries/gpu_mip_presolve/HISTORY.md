@@ -4926,3 +4926,44 @@ None since Entry 60.
 - Running: the triage of seeds 7000268437029 and 7000272996995 (the lost optimum); the
   timing run on slot a; the campaign sequence and the node chain `s1c_sw` on slot b; S0
   of the numerical repair (attacker); the plan amendments after M0.
+
+
+## Entry 75 — 2026-11-29 — The merged option draw is node-verified (tag `s1c_sw`); the second campaign is switched to the new tool
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### Node chain `s1c_sw` of `afffe2113` (ipp2-0047, slot b, 10.5 minutes beside the campaign; without timing, the solver check and the nine)
+
+- 588 tests pass in the release and in the assertion build under CMake.
+- Against tag `s1c_m2c`: status, sizes, hash and every count equal on 240 of 240
+  benchmark instances and 31 of 31 testbed instances (`analysis/stage1c_identity.py`;
+  its exit code is 1 only because the nine were left out).
+- Structure and crush check: 0 failures on the 240, the 31 and the 3 status instances.
+- Stored: `f59695381` on `feat/gpu-presolve` (8 summary files), pushed.
+
+### The campaigns on slot b
+
+- `m2c1`, assertion build without a profile option: 749,999,580 models, exit 0 (1,287 s).
+  Its two other assertion runs are running.
+- A detached script (`$DEPS/results/stage1c/takeover_m2c2.sh`, log beside it) waits for
+  the end of `m2c1`, stops the `m2c2` of the old sequence (tool of `s1c_m2c`, table of
+  17) and runs with the tool of `s1c_sw` (table of 23): `m2c2` (`--switches`, first seed
+  7100000000000, the planned seeds) and then `sw1` (`--switches --probing`, first seed
+  7200000000000). Results under `$DEPS/results/campaign/s1c_sw/`.
+- The reservation ends about 12:55; what is not finished then is restarted after the next
+  reservation with the missing runs only.
+
+### Lesson
+
+- `grep` on the node's `engine_runs.log` now says "binary file matches" (a task wrote
+  bytes that are no text) and prints only the lines before them: the chain watcher showed
+  a stale last step beside CHAIN_ENDED. Read that log with `grep -a`; the watchers get
+  the flag.
+
+### State (06:12)
+
+- Running: the timing run on slot a; on slot b the campaign (assertion runs of `m2c1`,
+  then `m2c2` and `sw1` with the new tool); the triage of seeds 7000268437029 and
+  7000272996995; S0 of the numerical repair (attacker); the plan amendments after M0.
