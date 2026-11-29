@@ -12,6 +12,7 @@
 #include "../src/saved_row.hpp"
 #include "harness.hpp"
 #include "test_engine_support.hpp"
+#include "test_rows_support.hpp"
 
 #include <gprs/state.hpp>
 
@@ -136,6 +137,27 @@ GPRS_TEST(columns_implied_band)
   tol.activity_error_share = 1.;
   GPRS_CHECK_EQ(implied_band(implied_band_t::rounding, tol, 1.), 0x1p-50);
   GPRS_CHECK_EQ(implied_band(implied_band_t::tolerance_share, tol, 1.), 2. * (0x1p-51 + 1e-3));
+}
+
+// The step that a bound of a continuous column must improve on in bound propagation keeps its
+// floor, what two candidates of one bound can differ by (implied_tolerance), in both positions
+// of options_t::implied_band: the option is the band of a test of the singleton-column rules,
+// and the floor is no band. With tol.implied_bound_step at 0 the floor is the whole step: a
+// candidate 1e-7 inside the bound is recorded and is no improvement of the bound, one 3e-7
+// inside is.
+GPRS_TEST(columns_implied_band_is_no_step_of_bound_propagation)
+{
+  for (implied_band_t band : {implied_band_t::rounding, implied_band_t::tolerance_share}) {
+    rule_test::fixture_t f({{0., 5., false}, {0., 5., false}},
+                           {{{{0, 1.}}, -inf, 5. - 1e-7}, {{{1, 1.}}, -inf, 5. - 3e-7}});
+    f.opt.implied_band           = band;
+    f.opt.tol.implied_bound_step = 0.;
+    bound_propagation_t rule;
+    GPRS_CHECK_EQ(rule.run(f.st, f.budget, f.ps, f.opt).records, 2);
+    GPRS_CHECK_EQ(rule.make_explicit(f.st, f.ps, f.opt).findings, 1);
+    GPRS_CHECK_EQ(f.st.col_upper[0], 5.);
+    GPRS_CHECK_EQ(f.st.col_upper[1], 5. - 3e-7);
+  }
 }
 
 // The error guard: a coefficient so small that the error bound of the rest, divided by it,

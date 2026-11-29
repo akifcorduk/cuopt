@@ -76,6 +76,10 @@ OFFSET_LOW = (
     "opt.offset_low == offset_low_t::returned ? "
     "dd_low(st.objective_offset) : 0.;"
 )
+IMPLIED_BAND = (
+    "  return band == implied_band_t::rounding ? 2. * bound_rounding(bound)\n"
+    "                                          : implied_tolerance(tol, bound);"
+)
 
 # name: (file, text, replacement), or a list of them
 MUTANTS = {
@@ -765,17 +769,22 @@ MUTANTS = {
         "  integral_form_t f;\n  integral_side(tol, a, side, f);\n",
         "  integral_form_t f;\n  (void)side;\n",
     ),
-    # A band of 1e-3 in place of implied_tolerance. The box part of the
+    # A band of 1e-3 in place of implied_band. The box part of the
     # structure check; the oracle.
     "fs_band": [
         (
             "rules_singleton_cols.cpp",
-            "<= upper + implied_tolerance(c.tol, upper))) {",
+            "  implied_band_t band = c.opt.implied_band;\n  candidate_t k;",
+            "  candidate_t k;",
+        ),
+        (
+            "rules_singleton_cols.cpp",
+            "<= upper + implied_band(band, c.tol, upper))) {",
             "<= upper + 1e-3)) {",
         ),
         (
             "rules_singleton_cols.cpp",
-            ">= lower - implied_tolerance(c.tol, lower))) {",
+            ">= lower - implied_band(band, c.tol, lower))) {",
             ">= lower - 1e-3)) {",
         ),
     ],
@@ -1784,6 +1793,95 @@ MUTANTS = {
         "rules_singleton_cols.cpp",
         "    st.add_objective_offset(q, free_side);",
         "    st.objective_offset.hi += q * free_side;",
+    ),
+    # The numerical repair, milestone M3: the band of the implied-bound
+    # test (options_t::implied_band, src/implied.hpp implied_band). The
+    # tests are numeric_B4_band_chain, numeric_UB1_band_times_alias_scale,
+    # numeric_BCH6_band_chain_of_six, numeric_XL1_band_after_singleton and
+    # numeric_band_bound (the five models of the milestone), those of
+    # tests/test_numeric_band.cpp, columns_implied_band and the two tests
+    # columns_singleton_needs_implied_bounds (the tolerance share) and
+    # columns_singleton_needs_implied_bounds_within_rounding.
+    # The wrong engine that the design names: the band with the tolerance
+    # share although the option says rounding, the engine before the
+    # option.
+    "ib_share": (
+        "implied.hpp",
+        IMPLIED_BAND,
+        "  return band == implied_band_t::rounding ? "
+        "implied_tolerance(tol, bound)\n"
+        "                                          "
+        ": implied_tolerance(tol, bound);",
+    ),
+    # The band of rounding in both positions: the switch has lost the
+    # engine before it (columns_singleton_needs_implied_bounds,
+    # numeric_band_models_with_the_tolerance_share).
+    "ib_no_share": (
+        "implied.hpp",
+        IMPLIED_BAND,
+        "  (void)tol;\n  (void)band;\n  return 2. * bound_rounding(bound);",
+    ),
+    # The two positions swapped.
+    "ib_swapped": (
+        "implied.hpp",
+        "  return band == implied_band_t::rounding ? "
+        "2. * bound_rounding(bound)",
+        "  return band != implied_band_t::rounding ? "
+        "2. * bound_rounding(bound)",
+    ),
+    # A band of 800 rounding units of the bound in place of 8: no share of
+    # the tolerance, and no rounding of the bound either
+    # (columns_implied_band; a bound 6 units inside what the row gives in
+    # columns_singleton_needs_implied_bounds_within_rounding).
+    "ib_wide": (
+        "implied.hpp",
+        "  return band == implied_band_t::rounding ? "
+        "2. * bound_rounding(bound)",
+        "  return band == implied_band_t::rounding ? "
+        "200. * bound_rounding(bound)",
+    ),
+    # One end of the range keeps the tolerance share whatever the option
+    # is: the end at the lower bound (B4 band_chain, band_bound), the end
+    # at the upper bound (XL1).
+    "ib_lower_end": (
+        "rules_singleton_cols.cpp",
+        ">= lower - implied_band(band, c.tol, lower))) {",
+        ">= lower - implied_tolerance(c.tol, lower))) {",
+    ),
+    "ib_upper_end": (
+        "rules_singleton_cols.cpp",
+        "<= upper + implied_band(band, c.tol, upper))) {",
+        "<= upper + implied_tolerance(c.tol, upper))) {",
+    ),
+    # The guard counter band_refused, which the campaign gate of the
+    # milestone reads: counted for every refusal of the band, also where
+    # the tolerance share refuses as well; and counted without the test of
+    # the other end (columns_singleton_needs_implied_bounds_within_rounding
+    # has both cases; numeric_band_models_fire_the_guard the count itself).
+    "ib_count_all": [
+        (
+            "rules_singleton_cols.cpp",
+            "      c.in_share = k.bound + candidate_slack(k) <= "
+            "upper + implied_tolerance(c.tol, upper);",
+            "      c.in_share = true;",
+        ),
+        (
+            "rules_singleton_cols.cpp",
+            "      c.in_share = k.bound - candidate_slack(k) >= "
+            "lower - implied_tolerance(c.tol, lower);",
+            "      c.in_share = true;",
+        ),
+    ],
+    "ib_count_one_end": (
+        "rules_singleton_cols.cpp",
+        "      (!c.upper_end || lower_end_implied(c, row, s, side, "
+        "implied_band_t::tolerance_share));",
+        "      (!c.upper_end || true);",
+    ),
+    "ib_count_none": (
+        "rules_singleton_cols.cpp",
+        "    c.count(column_count::band_refused, share);",
+        "    (void)share;",
     ),
 }
 
