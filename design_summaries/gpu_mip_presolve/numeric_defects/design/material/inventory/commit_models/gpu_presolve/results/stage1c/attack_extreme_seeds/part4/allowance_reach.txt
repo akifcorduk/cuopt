@@ -1,0 +1,24 @@
+== allow_stats 5000000000 100000 (plain)
+models 1300000 base_optimal 601760 with_reduced_model 627092
+allowance over the old tolerance, above: 0.001 1 10 1000 1e+06 1e+09
+slack_in_objective (models with an optimum): 4441 22 0 0 0 0
+  largest 1.03538e-08, largest ratio 5.91646 at profile huge_parallel seed 5000034274
+offset_rounding (results with a reduced model): 158 154 140 129 121 106
+  of them with an optimal base model: 0 0 0 0 0 0
+  largest 4.1943e+06, largest ratio with an optimum 3.55271e-06 at profile parallel seed 5000083929
+== allow_stats 5000000000 100000 (sing)
+models 1300000 base_optimal 598962 with_reduced_model 626030
+allowance over the old tolerance, above: 0.001 1 10 1000 1e+06 1e+09
+slack_in_objective (models with an optimum): 4718 31 0 0 0 0
+  largest 1.18329e-08, largest ratio 7.39557 at profile open_ends seed 5000096641
+offset_rounding (results with a reduced model): 262 253 228 215 200 178
+  of them with an optimal base model: 0 0 0 0 0 0
+  largest 4.1943e+06, largest ratio with an optimum 3.55271e-06 at profile default seed 5000053415
+== allow_stats 5000000000 100000 (cols)
+models 1300000 base_optimal 636715 with_reduced_model 667101
+allowance over the old tolerance, above: 0.001 1 10 1000 1e+06 1e+09
+slack_in_objective (models with an optimum): 7097 25 0 0 0 0
+  largest 1.18329e-08, largest ratio 5.91646 at profile huge_parallel seed 5000021766
+offset_rounding (results with a reduced model): 320 306 275 261 237 205
+  of them with an optimal base model: 0 0 0 0 0 0
+  largest 8.38861e+06, largest ratio with an optimum 3.55271e-06 at profile integer seed 5000024408

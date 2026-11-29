@@ -1,0 +1,1272 @@
+diff -ru tree/gpu_presolve/include/gprs/rules.hpp proto/gpu_presolve/include/gprs/rules.hpp
+--- tree/gpu_presolve/include/gprs/rules.hpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/include/gprs/rules.hpp	2026-11-29 00:15:57
+@@ -841,8 +841,12 @@
+ // included; one that crosses it by less is set to the opposite bound. When lower == upper
+ // afterwards the column is fixed and recorded (fix_column), so col_status tells the caller.
+ // O(csc.used[col]) when the state changes, O(1) otherwise.
+-bound_change_t tighten_lower(state_t& st, postsolve_t& ps, int32_t col, double lower);
+-bound_change_t tighten_upper(state_t& st, postsolve_t& ps, int32_t col, double upper);
++// PROTOTYPE (design-ledger): slack >= 0 is the tolerance of the integer rounding, in the units
++// of the column; below 0 it is the feasibility tolerance.
++bound_change_t tighten_lower(
++  state_t& st, postsolve_t& ps, int32_t col, double lower, double slack = -1.);
++bound_change_t tighten_upper(
++  state_t& st, postsolve_t& ps, int32_t col, double upper, double slack = -1.);
+ 
+ // Fixes a live column at a finite value inside its bounds, integral for an integer column, and
+ // records it (state_t::fix_col, postsolve_t::push_fixed_col). O(csc.used[col]).
+diff -ru tree/gpu_presolve/include/gprs/state.hpp proto/gpu_presolve/include/gprs/state.hpp
+--- tree/gpu_presolve/include/gprs/state.hpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/include/gprs/state.hpp	2026-11-29 01:08:53
+@@ -242,6 +242,46 @@
+ constexpr list_mask_t sparse  = 1 << col_list::compaction;
+ }  // namespace col_event
+ 
++// PROTOTYPE (design-ledger): the account of what the reductions have taken.
++struct ledger_t {
++  bool on = false;
++  // The most that a row or bound of the model may be off by: the feasibility tolerance.
++  double cap = 0.;
++  // A sum of a substitution whose term over the bounds of its column is at most this, in the
++  // units of its row, is dropped and paid for.
++  double drop = 0.;
++  // A sum below this share of its two terms is a cancelled entry.
++  double theta = 0x1p-10;
++  bool redundant_gain = false;
++  bool relaxed_box    = true;
++  bool gate           = true;
++  bool unit_rounding  = true;
++  // 0: an empty row that the account can neither take nor prove is infeasible; 1: deleted.
++  int zone_accept = 0;
++  // A crossing within the tolerance is closed when the account pays it; off: only a crossing of
++  // rounding size is closed, any other leaves both constraints in the model.
++  bool close = false;
++  // The sides of a row of the reduced model are moved outward by what the row is off by.
++  bool widen = false;
++  int64_t clamped = 0, unclamped = 0, close_refused = 0, frozen = 0, unabsorbable = 0;
++  // A row that was left with a crossing that is neither closed nor proven stays as it is.
++  bool freeze = true;
++  // A pair of rows is compared for a proof of infeasibility only.
++  bool prove_only = false;
++  // Bound candidates are moved outward by what their row is off by.
++  bool outward_on = true;
++  // What a crossing of rounding size is, next to the values that cross.
++  static double close_rounding(double a, double b)
++  {
++    double size = std::fabs(a) > std::fabs(b) ? std::fabs(a) : std::fabs(b);
++    return 8. * 0x1p-53 * size;
++  }
++  int64_t dropped = 0, cancelled = 0, dirty = 0, gate_refused = 0, take_refused = 0;
++  int64_t transfer_cut = 0, band_refused = 0, zone = 0, unproven = 0, outward = 0;
++  int64_t slack_changed = 0, closures = 0, noise_charges = 0;
++  double max_off = 0., max_owed = 0., max_col_gain = 0.;
++};
++
+ // The presolve state shared by the host engine and the GPU engine. Rows and columns keep the
+ // indices of the input model for the whole presolve; extract_model renumbers at the end.
+ // Rules read the arrays and change the state only through the member functions, which keep
+@@ -259,6 +299,53 @@
+   int32_t nrows;
+   int32_t ncols;
+   tolerances_t tol;
++
++  // PROTOTYPE (design-ledger). By row: what the rows of the model that the row stands for are
++  // off by at most when the row holds (their units); what its stored sides and entries differ
++  // by, either way, from what they stand for (its units); units of those rows per unit of the
++  // row; the row holds an entry that is rounding next to a column without finite bounds.
++  // By column: the same for what its bounds stand for.
++  ledger_t ledger;
++  std::vector<double> row_owed;
++  std::vector<double> row_off;
++  std::vector<double> row_gain;
++  std::vector<uint8_t> row_dirty;
++  std::vector<double> col_owed;
++  std::vector<double> col_gain;
++  void ledger_init()
++  {
++    row_owed.assign(nrows, 0.);
++    row_off.assign(nrows, 0.);
++    row_gain.assign(nrows, 1.);
++    row_dirty.assign(nrows, 0);
++    col_owed.assign(ncols, 0.);
++    col_gain.assign(ncols, 1.);
++  }
++  // The row moves by `amount`, in its units, either way: noise.
++  void charge_noise(int32_t row, double amount)
++  {
++    row_off[row] += amount;
++    row_owed[row] += row_gain[row] * amount;
++    ++ledger.noise_charges;
++    if (row_off[row] > ledger.max_off) { ledger.max_off = row_off[row]; }
++    if (row_owed[row] > ledger.max_owed) { ledger.max_owed = row_owed[row]; }
++  }
++  // Whether the row can pay `amount`, in its units, on top of what it owes.
++  bool can_take(int32_t row, double amount) const
++  {
++    return row_owed[row] + row_gain[row] * amount <= ledger.cap;
++  }
++  void take(int32_t row, double amount)
++  {
++    row_owed[row] += row_gain[row] * amount;
++    if (row_owed[row] > ledger.max_owed) { ledger.max_owed = row_owed[row]; }
++  }
++  // What the row has left, in its units.
++  double left(int32_t row) const
++  {
++    double rest = ledger.cap - row_owed[row];
++    return rest > 0. ? rest / row_gain[row] : 0.;
++  }
+ 
+   line_store_t csr;
+   line_store_t csc;
+diff -ru tree/gpu_presolve/src/alias_apply.hpp proto/gpu_presolve/src/alias_apply.hpp
+--- tree/gpu_presolve/src/alias_apply.hpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/alias_apply.hpp	2026-11-29 00:40:33
+@@ -29,6 +29,11 @@
+ // their error is allowed for when the bound of an integer root is rounded.
+ constexpr double transfer_error_units = 4.;
+ 
++// PROTOTYPE (design-ledger): rounding units of its size that a shifted side is off by (the
++// offset, the product, the difference), and of its two terms that a combined coefficient is.
++constexpr double side_noise_units        = 4.;
++constexpr double coefficient_noise_units = 8.;
++
+ // The batch of one call. The arrays by row live for the whole presolve.
+ struct alias_batch_t {
+   alias_forest_t forest;
+@@ -39,6 +44,10 @@
+   // CSR slot of the entry of the root being substituted in each row, -1 without one. All -1
+   // outside the maps of one root.
+   std::vector<int64_t> root_slot;
++  // PROTOTYPE (design-ledger): by map of the last batch, the map was not applied because the
++  // crossing of a transferred bound does not fit the account; the rows of those maps.
++  std::vector<uint8_t> cut;
++  std::vector<int32_t> cut_rows;
+ 
+   // Before the first edge of a call. O(rows + columns) once, else O(1).
+   void init(const state_t& st)
+@@ -148,7 +157,19 @@
+     int64_t slot = st.csc.twin[p];
+     double a     = st.csc.value[p];
+     double moved = a * map.scale;
+-    if (map.offset != 0.) { st.shift_row_sides(row, a, map.offset); }
++    if (map.offset != 0.) {
++      st.shift_row_sides(row, a, map.offset);
++      if (st.ledger.on) {
++        // The offset is a rounded quotient and the new side a rounded difference.
++        double size = 0.;
++        if (st.row_lower[row] > -inf) { size = std::fabs(st.row_lower[row]); }
++        if (st.row_upper[row] < inf) { size = std::fmax(size, std::fabs(st.row_upper[row])); }
++        if (st.row_lower[row] > -inf || st.row_upper[row] < inf) {
++          size = std::fmax(size, std::fabs(a * map.offset));
++          st.charge_noise(row, side_noise_units * rounding_unit * size);
++        }
++      }
++    }
+     int64_t at = root_slot[row];
+     if (at < 0) {
+       st.move_entry(slot, root, moved);
+@@ -157,7 +178,35 @@
+     }
+     double old = st.csr.value[at];
+     double sum = old + moved;
+-    if (std::fabs(sum) <= tol.cancellation * (std::fabs(old) + std::fabs(moved))) {
++    bool gone  = std::fabs(sum) <= tol.cancellation * (std::fabs(old) + std::fabs(moved));
++    if (st.ledger.on) {
++      // A sum is zero when it is zero, when its term over the bounds of the root is within what
++      // the row is off by already plus the rounding of this step, or below the floor; the row
++      // pays the term. A sum that stays and is far below its two terms carries their rounding:
++      // the row pays it over the bounds of the root, or is marked where the root has none.
++      double size  = std::fabs(old) + std::fabs(moved);
++      double reach = std::fmax(std::fabs(st.col_lower[root]), std::fabs(st.col_upper[root]));
++      double delta = coefficient_noise_units * rounding_unit * size;
++      gone         = sum == 0.;
++      if (!gone && std::isfinite(reach)) {
++        double term = std::fabs(sum) * reach;
++        if (term <= st.row_off[row] + delta * reach || term <= st.ledger.drop) {
++          gone = true;
++          st.charge_noise(row, term);
++          ++st.ledger.dropped;
++        }
++      }
++      if (!gone && std::fabs(sum) < st.ledger.theta * size) {
++        ++st.ledger.cancelled;
++        if (std::isfinite(reach)) {
++          st.charge_noise(row, delta * reach);
++        } else if (!st.row_dirty[row]) {
++          st.row_dirty[row] = 1;
++          ++st.ledger.dirty;
++        }
++      }
++    }
++    if (gone) {
+       st.delete_entry(at);
+       root_slot[row] = -1;
+     } else {
+@@ -198,7 +247,68 @@
+                                     rule_result_t& result)
+ {
+   batch.forest.freeze(st, batch.maps);
+-  for (const alias_map_t& map : batch.maps) {
++  batch.cut.assign(batch.maps.size(), 0);
++  batch.cut_rows.clear();
++  // What each map pays for a crossing that is closed, in the units of its column's creditors.
++  std::vector<double> paid(batch.maps.size(), 0.);
++  if (st.ledger.on) {
++    // The transfers of every root on its bounds as they will be: a bound of a column that
++    // crosses the bounds of its root is closed onto the bound of the root only when the column
++    // can pay the crossing times |scale| and what its bounds stand for; else the map is not
++    // applied, its row and its column stay, and the row rules read that row in its own units.
++    size_t at = 0;
++    while (at < batch.maps.size()) {
++      int32_t root = batch.maps[at].root;
++      double low = st.col_lower[root], up = st.col_upper[root];
++      for (; at < batch.maps.size() && batch.maps[at].root == root; ++at) {
++        const alias_map_t& map = batch.maps[at];
++        double lower           = (st.col_lower[map.col] - map.offset) / map.scale;
++        double upper           = (st.col_upper[map.col] - map.offset) / map.scale;
++        if (map.scale < 0) { std::swap(lower, upper); }
++        double raw_lower = lower, raw_upper = upper;
++        bool integer = st.is_integer(root);
++        if (integer) {
++          double slack = tol.feasibility / std::fmax(1., std::fabs(map.scale));
++          double error = transfer_error_units * rounding_unit;
++          if (std::isfinite(lower)) { lower = std::ceil(lower - slack - error * std::fabs(lower)); }
++          if (std::isfinite(upper)) { upper = std::floor(upper + slack + error * std::fabs(upper)); }
++        }
++        double rate = std::fabs(map.scale) * st.col_gain[map.col];
++        double cost = 0.;
++        bool fits   = true;
++        if (lower > up) {
++          double crossing = raw_lower - up;
++          fits = !integer && crossing <= tol.feasibility &&
++                 (st.ledger.close || crossing <= ledger_t::close_rounding(raw_lower, up)) &&
++                 st.col_owed[map.col] + rate * crossing <= st.ledger.cap;
++          cost  = rate * crossing;
++          lower = up;
++        }
++        if (fits && upper < low) {
++          double crossing = low - raw_upper;
++          fits = !integer && crossing <= tol.feasibility &&
++                 (st.ledger.close || crossing <= ledger_t::close_rounding(raw_upper, low)) &&
++                 st.col_owed[map.col] + rate * crossing <= st.ledger.cap;
++          cost  = std::fmax(cost, rate * crossing);
++          upper = low;
++        }
++        if (!fits || lower > upper) {
++          batch.cut[at] = 1;
++          batch.cut_rows.push_back(map.row);
++          ++st.ledger.transfer_cut;
++          if (st.ledger.freeze) { st.row_dirty[map.row] = 2; }
++          continue;
++        }
++        if (cost > 0.) { ++st.ledger.closures; }
++        paid[at] = cost;
++        if (lower > low) { low = lower; }
++        if (upper < up) { up = upper; }
++      }
++    }
++  }
++  for (size_t at = 0; at < batch.maps.size(); ++at) {
++    const alias_map_t& map = batch.maps[at];
++    if (batch.cut[at]) { continue; }
+     gprs_assert(batch.open_edges[map.row] > 0);
+     if (--batch.open_edges[map.row] == 0) { st.delete_row(map.row); }
+   }
+@@ -209,9 +319,18 @@
+     bool marked  = false;
+     for (; k < batch.maps.size() && batch.maps[k].root == root; ++k) {
+       const alias_map_t& map = batch.maps[k];
++      if (batch.cut[k]) { continue; }
+       gprs_assert(st.is_live(map.col));
+       outcome = transfer_bounds(st, ps, tol, map);
+       if (outcome != rule_outcome_t::ok) { break; }
++      if (st.ledger.on) {
++        // The bounds of the root stand for those of the column from here on.
++        double rate = std::fabs(map.scale) * st.col_gain[map.col];
++        if (rate > st.col_gain[root]) { st.col_gain[root] = rate; }
++        double owed = st.col_owed[map.col] + paid[k];
++        if (owed > st.col_owed[root]) { st.col_owed[root] = owed; }
++        if (st.col_gain[root] > st.ledger.max_col_gain) { st.ledger.max_col_gain = st.col_gain[root]; }
++      }
+       if (st.is_live(root)) {
+         if (!marked) {
+           set_root_slots(st, root, batch.root_slot, true);
+@@ -221,6 +340,26 @@
+       } else {
+         double lower = st.col_lower[map.col], upper = st.col_upper[map.col];
+         double value = map.scale * st.col_lower[root] + map.offset;
++        double beyond = std::fmax(0., std::fmax(lower - value, value - upper));
++        if (st.ledger.on && beyond > 0. && !st.is_integer(map.col) &&
++            beyond > ledger_t::close_rounding(value, value < lower ? lower : upper)) {
++          // The image is outside the bounds of the column by more than rounding. Moved into
++          // them, the row of the map, which is deleted, is off by that times its coefficient.
++          // The bound gives when it can pay: the column is fixed at its image.
++          if (beyond <= tol.feasibility &&
++              st.col_owed[map.col] + st.col_gain[map.col] * beyond <= st.ledger.cap) {
++            ++st.ledger.unclamped;
++            if (value < lower) {
++              st.set_col_lower(map.col, value);
++            } else {
++              st.set_col_upper(map.col, value);
++            }
++            lower = st.col_lower[map.col];
++            upper = st.col_upper[map.col];
++          } else {
++            ++st.ledger.clamped;
++          }
++        }
+         if (value < lower) { value = lower; }
+         if (value > upper) { value = upper; }
+         fix_column(st, ps, map.col, value);
+diff -ru tree/gpu_presolve/src/implied.hpp proto/gpu_presolve/src/implied.hpp
+--- tree/gpu_presolve/src/implied.hpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/implied.hpp	2026-11-29 01:08:53
+@@ -160,6 +160,37 @@
+   return true;
+ }
+ 
++// PROTOTYPE (design-ledger): the row is off by more than the tolerance at every point of the
++// bounds, whatever its sides are off by and whatever the bounds of its continuous columns have
++// left: infeasible is said on this and on nothing less. O(1) unless the row is beyond the
++// tolerance, then O(csr.used[row]).
++inline bool proven_infeasible(const state_t& st, int32_t row)
++{
++  double feas   = st.tol.feasibility;
++  double beyond = 0.;
++  double lower = st.row_lower[row], upper = st.row_upper[row];
++  if (upper < inf && st.min_act.inf_count[row] == 0) {
++    double gap = dd_residual(upper, dd_t{st.min_act.hi[row], st.min_act.lo[row]});
++    beyond     = std::fmax(beyond, -gap - st.min_activity_error(row));
++  }
++  if (lower > -inf && st.max_act.inf_count[row] == 0) {
++    double gap = dd_residual(lower, dd_t{st.max_act.hi[row], st.max_act.lo[row]});
++    beyond     = std::fmax(beyond, gap - st.max_activity_error(row));
++  }
++  if (!(beyond > feas) || st.row_dirty[row] == 1) { return false; }
++  beyond -= st.row_off[row];
++  if (st.ledger.relaxed_box) {
++    for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
++      if (!st.csr.live(e)) { continue; }
++      int32_t col = st.csr.index[e];
++      if (!st.is_live(col) || st.is_integer(col)) { continue; }
++      double rest = st.ledger.cap - st.col_owed[col];
++      if (rest > 0.) { beyond -= std::fabs(st.csr.value[e]) * rest / st.col_gain[col]; }
++    }
++  }
++  return st.row_gain[row] * beyond > feas;
++}
++
+ // What the true quotient can lie beyond the candidate by: nothing when the residual and the
+ // division are exact for the stored sum (a candidate of 8 is 8, whatever the history of the
+ // sum), else their rounding and the error bound of the activity. A bound of a continuous column
+diff -ru tree/gpu_presolve/src/presolve.cpp proto/gpu_presolve/src/presolve.cpp
+--- tree/gpu_presolve/src/presolve.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/presolve.cpp	2026-11-29 00:44:49
+@@ -8,6 +8,9 @@
+ #include <gprs/assert.hpp>
+ #include <gprs/presolve.hpp>
+ 
++#include <cstdio>
++#include <cstdlib>
++
+ #include <chrono>
+ 
+ namespace gprs {
+@@ -143,6 +146,7 @@
+     if (lower <= upper) { continue; }
+     if (lower - upper > feasibility) { return false; }
+     st.set_row_lower(i, upper);
++    if (st.ledger.on) { st.take(i, lower - upper); }
+   }
+   for (int32_t j = 0; j < st.ncols; ++j) {
+     double old_lower = st.col_lower[j];
+@@ -157,6 +161,13 @@
+       if (lower - upper > feasibility) { return false; }
+       lower = upper;
+     }
++    if (st.ledger.on) {
++      // What the bounds as they are now are looser than those of the model by.
++      double taken = 0.;
++      if (std::isfinite(old_lower)) { taken = std::fmax(taken, old_lower - lower); }
++      if (std::isfinite(old_upper)) { taken = std::fmax(taken, upper - old_upper); }
++      if (taken > st.col_owed[j]) { st.col_owed[j] = taken; }
++    }
+     // The state takes a bound only if lower <= upper holds afterwards, and the new lower bound
+     // can lie above the old upper one (old bounds that cross, or [1.2, 1.9999999] of an integer
+     // column, which becomes [2, 2]): the lower bound goes below the old upper bound first.
+@@ -513,6 +524,15 @@
+     result.seconds_explicit = seconds_since(explicit_begin);
+     result.fixed_point      = settled && !limited && !out_of_time && !fixed_terms_matter() &&
+                          !cascade_pending() && !waiting(rule::doubleton) && !column_rules_waiting();
++    // PROTOTYPE (design-ledger): a reduction that only the account left undone is one that a
++    // presolve of the reduced model, which starts with empty accounts, can make.
++    {
++      const ledger_t& l = st.ledger;
++      if (l.frozen || l.dirty || l.transfer_cut || l.close_refused || l.take_refused ||
++          l.gate_refused || l.band_refused || l.zone || l.unproven) {
++        result.fixed_point = false;
++      }
++    }
+ 
+     if (opt.enabled[rule::row_rules]) {
+       if (result.fixed_point) {
+@@ -526,6 +546,7 @@
+     }
+ 
+     engine_clock_t::time_point finish_begin = engine_clock_t::now();
++    if (st.fixed_nnz > 0 && !st.fixed_terms_absorbable()) { ++st.ledger.unabsorbable; }
+     result.reduced = reduced_model(st, result.postsolve.row_origin, result.postsolve.col_origin);
+     ++result.rebuilds;
+     // The state has no reader from here on but the last phase hash and the assertions.
+@@ -577,9 +598,45 @@
+   result.postsolve.interval_descending    = options.interval_order == interval_order_t::descending;
+   result.postsolve.forcing_rounding_units = options.forcing_rounding_units;
+   state_t st(model, options.tol);
++  // PROTOTYPE (design-ledger): the switches come from the environment.
++  {
++    auto env = [](const char* name, double fallback) {
++      const char* v = std::getenv(name);
++      return v ? std::atof(v) : fallback;
++    };
++    st.ledger.on             = env("GPRS_LEDGER", 1.) != 0.;
++    st.ledger.cap            = options.tol.feasibility;
++    st.ledger.drop           = env("GPRS_LEDGER_DROP", 1e-3) * options.tol.feasibility;
++    st.ledger.theta          = env("GPRS_LEDGER_THETA", 0x1p-10);
++    st.ledger.redundant_gain = env("GPRS_LEDGER_REDUNDANT", 0.) != 0.;
++    st.ledger.relaxed_box    = env("GPRS_LEDGER_RELAXED", 1.) != 0.;
++    st.ledger.gate           = env("GPRS_LEDGER_GATE", 1.) != 0.;
++    st.ledger.unit_rounding  = env("GPRS_LEDGER_UNITS", 1.) != 0.;
++    st.ledger.zone_accept    = (int)env("GPRS_LEDGER_ZONE", 0.);
++    st.ledger.close          = env("GPRS_LEDGER_CLOSE", 0.) != 0.;
++    st.ledger.widen          = env("GPRS_LEDGER_WIDEN", 0.) != 0.;
++    st.ledger.freeze         = env("GPRS_LEDGER_FREEZE", 1.) != 0.;
++    st.ledger.outward_on     = env("GPRS_LEDGER_OUT", 1.) != 0.;
++    st.ledger_init();
++  }
+   result.seconds_state = seconds_since(start);
+   engine_t engine(options, st, result, start);
+   result.status                         = engine.run(model);
++  if (std::getenv("GPRS_LEDGER_STATS")) {
++    const ledger_t& l = st.ledger;
++    std::fprintf(stderr,
++                 "LEDGER on %d dropped %lld cancelled %lld dirty %lld gate_refused %lld "
++                 "take_refused %lld transfer_cut %lld band_refused %lld zone %lld unproven %lld "
++                 "outward %lld slack_changed %lld closures %lld noise_charges %lld max_off %.3g "
++                 "max_owed %.3g max_col_gain %.3g clamped %lld unclamped %lld close_refused %lld frozen %lld unabsorbable %lld\n",
++                 (int)l.on, (long long)l.dropped, (long long)l.cancelled, (long long)l.dirty,
++                 (long long)l.gate_refused, (long long)l.take_refused, (long long)l.transfer_cut,
++                 (long long)l.band_refused, (long long)l.zone, (long long)l.unproven,
++                 (long long)l.outward, (long long)l.slack_changed, (long long)l.closures,
++                 (long long)l.noise_charges, l.max_off, l.max_owed, l.max_col_gain,
++                 (long long)l.clamped, (long long)l.unclamped, (long long)l.close_refused,
++                 (long long)l.frozen, (long long)l.unabsorbable);
++  }
+   engine_clock_t::time_point hash_begin = engine_clock_t::now();
+   result.hash                           = model_hash(result.reduced);
+   result.seconds_hash                   = seconds_since(hash_begin);
+diff -ru tree/gpu_presolve/src/rules_bounds.cpp proto/gpu_presolve/src/rules_bounds.cpp
+--- tree/gpu_presolve/src/rules_bounds.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/rules_bounds.cpp	2026-11-29 00:28:00
+@@ -12,16 +12,27 @@
+ 
+ namespace gprs {
+ 
+-bound_change_t tighten_lower(state_t& st, postsolve_t& ps, int32_t col, double lower)
++bound_change_t tighten_lower(state_t& st, postsolve_t& ps, int32_t col, double lower, double slack)
+ {
+   gprs_assert(st.is_live(col));
+   gprs_assert(!std::isnan(lower));
+-  if (st.is_integer(col)) { lower = round_lower_integer(lower, st.tol); }
++  if (st.is_integer(col)) {
++    lower = slack >= 0. ? std::ceil(lower - slack) : round_lower_integer(lower, st.tol);
++  }
+   if (!(lower > st.col_lower[col])) { return {}; }
+   double upper = st.col_upper[col];
+   if (lower == inf || lower - upper > st.tol.feasibility) {
++    // The crossing is in the units of the column: the row that gave the bound decides in its own.
++    if (st.ledger.on && lower != inf) {
++      ++st.ledger.unproven;
++      return {};
++    }
+     return {rule_outcome_t::infeasible, false};
+   }
++  if (st.ledger.on && !st.ledger.close && lower > upper + ledger_t::close_rounding(lower, upper)) {
++    ++st.ledger.close_refused;
++    return {};
++  }
+   if (lower >= upper) {
+     fix_column(st, ps, col, upper);
+   } else {
+@@ -30,15 +41,25 @@
+   return {rule_outcome_t::ok, true};
+ }
+ 
+-bound_change_t tighten_upper(state_t& st, postsolve_t& ps, int32_t col, double upper)
++bound_change_t tighten_upper(state_t& st, postsolve_t& ps, int32_t col, double upper, double slack)
+ {
+   gprs_assert(st.is_live(col));
+   gprs_assert(!std::isnan(upper));
+-  if (st.is_integer(col)) { upper = round_upper_integer(upper, st.tol); }
++  if (st.is_integer(col)) {
++    upper = slack >= 0. ? std::floor(upper + slack) : round_upper_integer(upper, st.tol);
++  }
+   if (!(upper < st.col_upper[col])) { return {}; }
+   double lower = st.col_lower[col];
+   if (upper == -inf || lower - upper > st.tol.feasibility) {
++    if (st.ledger.on && upper != -inf) {
++      ++st.ledger.unproven;
++      return {};
++    }
+     return {rule_outcome_t::infeasible, false};
++  }
++  if (st.ledger.on && !st.ledger.close && upper < lower - ledger_t::close_rounding(lower, upper)) {
++    ++st.ledger.close_refused;
++    return {};
+   }
+   if (upper <= lower) {
+     fix_column(st, ps, col, lower);
+diff -ru tree/gpu_presolve/src/rules_doubleton.cpp proto/gpu_presolve/src/rules_doubleton.cpp
+--- tree/gpu_presolve/src/rules_doubleton.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/rules_doubleton.cpp	2026-11-29 00:40:33
+@@ -55,6 +55,23 @@
+   return edge;
+ }
+ 
++// PROTOTYPE (design-ledger): the alias of `col` with this offset leaves every row of the column
++// readable: the term of the offset and every finite side that takes it are of a size whose
++// rounding stays below the tolerance (side_readable), as simple probing asks (offset_fits).
++bool alias_fits(const state_t& st, int32_t col, double offset)
++{
++  if (offset == 0.) { return true; }
++  double limit = st.tol.feasibility / st.tol.side_error;
++  for (int64_t p = st.csc.begin(col); p < st.csc.end(col); ++p) {
++    if (!st.csc.live(p)) { continue; }
++    int32_t row = st.csc.index[p];
++    if (!(std::fabs(st.csc.value[p] * offset) <= limit)) { return false; }
++    if (st.row_lower[row] > -inf && std::fabs(st.row_lower[row]) > limit) { return false; }
++    if (st.row_upper[row] < inf && std::fabs(st.row_upper[row]) > limit) { return false; }
++  }
++  return true;
++}
++
+ }  // namespace
+ 
+ doubleton_t::doubleton_t() : work(new work_t) {}
+@@ -86,8 +103,19 @@
+     budget.spend(line_visit_work);
+     double rhs = st.row_upper[row];
+     if (st.row_free_size[row] != 2 || st.row_lower[row] != rhs || !std::isfinite(rhs)) { continue; }
++    if (st.ledger.on && st.row_dirty[row]) {
++      result.limited = true;
++      continue;
++    }
+     alias_edge_t edge = read_edge(st, row);
+     budget.spend((int64_t)st.csr.used[row] + st.csc.size[edge.col_a] + st.csc.size[edge.col_b]);
++    if (st.ledger.on && st.ledger.gate &&
++        (!alias_fits(st, edge.col_a, edge.rhs / edge.a) ||
++         !alias_fits(st, edge.col_b, edge.rhs / edge.b))) {
++      ++st.ledger.gate_refused;
++      result.limited = true;
++      continue;
++    }
+     if (!w.batch.add(edge)) { w.cycle_rows.push_back(row); }
+   }
+   for (; next < w.rows.size(); ++next) {
+@@ -110,6 +138,14 @@
+     }
+     for (const alias_edge_t& edge : forest.edges) {
+       if (st.row_alive[edge.row] && w.tree_has_map[tree_of(forest, edge.col_a)]) {
++        bool cut = false;
++        for (int32_t row : w.batch.cut_rows) {
++          cut = cut || row == edge.row;
++        }
++        if (cut) {
++          result.limited = true;
++          continue;
++        }
+         st.row_frontier.push(own_list, edge.row);
+       }
+     }
+diff -ru tree/gpu_presolve/src/rules_parallel_rows.cpp proto/gpu_presolve/src/rules_parallel_rows.cpp
+--- tree/gpu_presolve/src/rules_parallel_rows.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/rules_parallel_rows.cpp	2026-11-29 01:08:53
+@@ -554,7 +554,31 @@
+     double least = scale * (crossing - error - ahead.side_off) - behind.side_off - drift;
+     if (least > beyond) { return merge_t::infeasible; }
+     double off = (scale * (crossing + error) + drift) * (1. + crossing_error_units * rounding_unit);
+-    if (!(off <= tol.feasibility)) { return merge_t::left_for_now; }
++    // PROTOTYPE (design-ledger): a pair that is left with a crossing that is neither closed nor
++    // proven stays in the model as it is: no rule deletes or substitutes either row.
++    auto freeze = [&]() {
++      if (st.ledger.on && st.ledger.freeze) {
++        st.row_dirty[kept.row]    = 2;
++        st.row_dirty[removed.row] = 2;
++        ++st.ledger.frozen;
++      }
++    };
++    if (!(off <= tol.feasibility)) {
++      freeze();
++      return merge_t::left_for_now;
++    }
++    if (st.ledger.on && !st.ledger.close) {
++      // PROTOTYPE (design-ledger): only a crossing of rounding size is closed.
++      double size = std::fmax(std::fabs(kept_lower) < inf ? std::fabs(kept_lower) : 0.,
++                              std::fabs(kept_upper) < inf ? std::fabs(kept_upper) : 0.);
++      double rounding = scale * (2. * error + ahead.side_off + 16. * rounding_unit * size) +
++                        behind.side_off + drift;
++      if (!(scale * crossing <= rounding)) {
++        ++st.ledger.close_refused;
++        freeze();
++        return merge_t::left_for_now;
++      }
++    }
+     used = std::fmax(used, off);
+     return merge_t::made;
+   };
+@@ -585,6 +609,7 @@
+     bool for_now = !lacks && (!is_zero(kept.fixed_terms) || !is_zero(removed.fixed_terms));
+     return for_now ? merge_t::left_for_now : merge_t::left;
+   }
++  if (st.ledger.prove_only) { return merge_t::left_for_now; }
+   if (!(behind.owed + used <= limit.owed)) { return merge_t::left_for_now; }
+   after.owed = behind.owed + used;
+   // The images that the kept row takes as its sides; a closed crossing leaves it its own.
+@@ -681,6 +706,7 @@
+ {
+   constexpr subtraction_t left = subtraction_t::left;
+   gprs_assert(may_subtract(st, equation, target));
++  if (st.ledger.prove_only) { return left; }
+   const line_store_t& csr = st.csr;
+   double factor           = target.first / equation.first;
+   if (!std::isfinite(factor) || factor == 0.) { return left; }
+@@ -1081,8 +1107,34 @@
+ 
+     // The reduction of a pair with parallel cores. False when the pair is left alone, which
+     // counts as not parallel towards the limit.
++    // PROTOTYPE (design-ledger): what a row carries is in the state, where every family pays
++    // into it and reads it.
++    auto carried_of = [&](int32_t r) {
++      return st.ledger.on ? carried_t{st.row_owed[r], st.row_off[r]} : w.carried[r];
++    };
+     auto reduce = [&](const comparison_t& c) {
+       const near_row_t& other = c.other;
++      bool held = st.ledger.on && (st.row_dirty[row] || st.row_dirty[other.row]);
++      if (held && (st.row_dirty[row] == 1 || st.row_dirty[other.row] == 1)) { return false; }
++      // A row that is parallel to a row that stays as it is stays as well: what the two differ
++      // by within the tolerance is left to the solver, not to an alias of one of them. The pair
++      // is still compared for a proof of infeasibility.
++      struct held_t {
++        state_t& st;
++        rule_result_t& result;
++        int32_t a, b;
++        bool on;
++        ~held_t()
++        {
++          if (!on) { return; }
++          st.ledger.prove_only = false;
++          if (!st.row_dirty[a] || !st.row_dirty[b]) { ++st.ledger.frozen; }
++          if (!st.row_dirty[a]) { st.row_dirty[a] = 2; }
++          if (!st.row_dirty[b]) { st.row_dirty[b] = 2; }
++          result.limited = true;
++        }
++      } hold{st, result, row, other.row, held};
++      if (held) { st.ledger.prove_only = true; }
+       if (s.self.singles == 0 && other.singles == 0) {
+         bool keep_listed          = first_is_kept(s.self, other, opt.parallel_keep_larger);
+         const near_row_t& kept    = keep_listed ? s.self : other;
+@@ -1104,8 +1156,8 @@
+                              kept,
+                              removed,
+                              drift,
+-                             w.carried[removed.row],
+-                             w.carried[kept.row],
++                             carried_of(removed.row),
++                             carried_of(kept.row),
+                              limit,
+                              opt.parallel_unequal_sides,
+                              after);
+@@ -1120,6 +1172,15 @@
+         carried_t& stays = w.carried[kept.row];
+         stays.owed       = std::fmax(stays.owed, after.owed);
+         stays.side_off   = std::fmax(stays.side_off, after.side_off);
++        if (st.ledger.on) {
++          int32_t k = kept.row, r = removed.row;
++          st.row_owed[k] = std::fmax(st.row_owed[k], after.owed);
++          st.row_off[k]  = std::fmax(st.row_off[k], after.side_off);
++          st.row_gain[k] =
++            std::fmax(st.row_gain[k], st.row_gain[r] * std::fabs(removed.first / kept.first));
++          if (st.row_owed[k] > st.ledger.max_owed) { st.ledger.max_owed = st.row_owed[k]; }
++          if (st.row_off[k] > st.ledger.max_off) { st.ledger.max_off = st.row_off[k]; }
++        }
+         w.drop(removed.row);
+         // A column that only the two rows held is a singleton column of the kept row now.
+         if (core_changed(kept.row)) { w.drop(kept.row); }
+@@ -1146,7 +1207,7 @@
+                                     cores_t{w.coefficient, other.row, c.identical},
+                                     mine_is_equation,
+                                     opt.parallel_drift_share * tol.feasibility,
+-                                    w.carried[target.row],
++                                    carried_of(target.row),
+                                     limit,
+                                     used);
+       if (step != subtraction_t::made) {
+@@ -1161,6 +1222,13 @@
+       of_equation.owed       = std::fmax(of_equation.owed, of_target.owed + used);
+       of_target.owed         = std::fmax(of_target.owed + used, limit.owed);
+       of_target.side_off += used;
++      if (st.ledger.on) {
++        int32_t t = target.row, q = equation.row;
++        st.row_owed[q] = std::fmax(st.row_owed[q], st.row_owed[t] + used);
++        st.row_owed[t] = std::fmax(st.row_owed[t] + used, limit.owed);
++        st.row_off[t] += used;
++        if (st.row_off[t] > st.ledger.max_off) { st.ledger.max_off = st.row_off[t]; }
++      }
+       w.drop(target.row);
+       // The singleton column of the equation has a second entry, and a column that only the
+       // two rows held is a singleton column of the equation now.
+diff -ru tree/gpu_presolve/src/rules_propagation.cpp proto/gpu_presolve/src/rules_propagation.cpp
+--- tree/gpu_presolve/src/rules_propagation.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/rules_propagation.cpp	2026-11-29 01:08:53
+@@ -92,10 +92,13 @@
+   bool is_upper = (st.csr.value[e] > 0) == upper_side;
+   bool pending  = false;
+   double bound  = k.bound;
++  // PROTOTYPE (design-ledger): what the row is off by, in the units of the column.
++  double outward = st.ledger.on && st.ledger.outward_on ? st.row_off[row] / std::fabs(k.a) : 0.;
++  if (outward > 0.) { ++st.ledger.outward; }
+   if (st.is_integer(col)) {
+     pending = true;
+   } else {
+-    double slack = candidate_slack(k);
++    double slack = candidate_slack(k) + outward;
+     bound        = is_upper ? bound + slack : bound - slack;
+     double step  = improvement_step(c.tol, bound);
+     bool lost    = false;
+@@ -141,9 +144,41 @@
+   if (!pending) { return rule_outcome_t::ok; }
+   // The integer rounding allows for the feasibility tolerance only, which is less than the
+   // rounding of the candidate from about 1e10 on.
+-  double rounding       = st.is_integer(col) ? bound_rounding(bound) : 0.;
+-  bound_change_t change = is_upper ? tighten_upper(st, c.ps, col, bound + rounding)
+-                                   : tighten_lower(st, c.ps, col, bound - rounding);
++  double rounding  = st.is_integer(col) ? bound_rounding(bound) + outward : 0.;
++  double int_slack = -1.;
++  if (st.ledger.on && st.ledger.unit_rounding && st.is_integer(col)) {
++    // The tolerance of the rounding in the tighter of the units of the column and of the row.
++    double feas = c.tol.feasibility;
++    int_slack   = std::fmin(feas, st.left(row) / std::fabs(k.a));
++    double b    = is_upper ? bound + rounding : bound - rounding;
++    double now  = is_upper ? std::floor(b + int_slack) : std::ceil(b - int_slack);
++    double old  = is_upper ? std::floor(b + feas) : std::ceil(b - feas);
++    if (now != old && (is_upper ? now < st.col_upper[col] : now > st.col_lower[col])) {
++      ++st.ledger.slack_changed;
++    }
++  }
++  double b = is_upper ? bound + rounding : bound - rounding;
++  if (st.ledger.on) {
++    // A candidate beyond the opposite bound: the column is fixed at that bound when the row,
++    // which stays, is then off by no more than it has left (or by rounding only); else the
++    // bound is left alone and the row rules read the row in its own units.
++    double opposite = is_upper ? st.col_lower[col] : st.col_upper[col];
++    double crossing = is_upper ? opposite - b : b - opposite;
++    if (crossing > 0.) {
++      double allowed = st.ledger.close ? st.left(row) / std::fabs(k.a)
++                                       : outward + ledger_t::close_rounding(b, opposite);
++      if (!(crossing <= allowed)) {
++        if (proven_infeasible(st, row)) { return rule_outcome_t::infeasible; }
++        ++st.ledger.close_refused;
++        if (st.ledger.freeze) { st.row_dirty[row] = 2; }
++        return rule_outcome_t::ok;
++      }
++      ++st.ledger.closures;
++      b = opposite;
++    }
++  }
++  bound_change_t change =
++    is_upper ? tighten_upper(st, c.ps, col, b, int_slack) : tighten_lower(st, c.ps, col, b, int_slack);
+   if (change.changed) {
+     c.budget.spend(st.csc.used[col]);
+     c.finding();
+@@ -158,6 +193,7 @@
+   if (std::isinf(side) || std::fabs(side) * c.tol.side_error > c.tol.feasibility) {
+     return rule_outcome_t::ok;
+   }
++  if (st.ledger.on && st.row_dirty[row]) { return rule_outcome_t::ok; }
+   const activity_t& act = upper_side ? st.min_act : st.max_act;
+   // A second time when the error guard dropped a candidate and the activity was not fresh: its
+   // error bound then counted a term that the sum no longer holds.
+diff -ru tree/gpu_presolve/src/rules_rows.cpp proto/gpu_presolve/src/rules_rows.cpp
+--- tree/gpu_presolve/src/rules_rows.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/rules_rows.cpp	2026-11-29 01:08:53
+@@ -6,6 +6,7 @@
+ /* clang-format on */
+ 
+ #include "forcing.hpp"
++#include "implied.hpp"
+ 
+ #include <gprs/assert.hpp>
+ #include <gprs/presolve.hpp>
+@@ -60,8 +61,21 @@
+   }
+   c.budget.spend(st.csr.used[row]);
+   double value = dd_value(constant);
+-  if (value > st.row_upper[row] + c.tol.feasibility ||
+-      value < st.row_lower[row] - c.tol.feasibility) {
++  if (st.ledger.on) {
++    // The row is deleted when it can pay what it is off by, infeasible when it is off by more
++    // than the tolerance whatever its sides are off by, and one of the two by the switch
++    // between them.
++    double beyond = std::fmax(0., std::fmax(value - st.row_upper[row], st.row_lower[row] - value));
++    if (!st.can_take(row, beyond)) {
++      if (st.row_gain[row] * (beyond - st.row_off[row]) > c.tol.feasibility) {
++        return rule_outcome_t::infeasible;
++      }
++      ++st.ledger.zone;
++      if (!st.ledger.zone_accept) { return rule_outcome_t::infeasible; }
++    }
++    st.take(row, beyond);
++  } else if (value > st.row_upper[row] + c.tol.feasibility ||
++             value < st.row_lower[row] - c.tol.feasibility) {
+     return rule_outcome_t::infeasible;
+   }
+   st.delete_row(row);
+@@ -69,6 +83,90 @@
+   return rule_outcome_t::ok;
+ }
+ 
++// PROTOTYPE (design-ledger). lower and upper are the candidates of the row for the column, an
++// integer one already moved outward by its rounding. The bounds are moved outward by what the
++// row is off by; an integer bound is rounded with the tolerance in the tighter of the units of
++// the column and of the row, the row having only what it has left; a bound that crosses the
++// opposite bound of the column is closed onto it when the row can pay the crossing in its own
++// units. Else the row stays. The bounds of the column stand for the row afterwards.
++rule_outcome_t singleton_row_ledger(
++  context_t& c, int32_t row, int32_t col, double a, double lower, double upper)
++{
++  state_t& st      = c.st;
++  double magnitude = std::fabs(a);
++  double raw_lower = lower, raw_upper = upper;
++  double outward = st.ledger.outward_on ? st.row_off[row] / magnitude : 0.;
++  if (std::isfinite(lower)) { lower -= outward; }
++  if (std::isfinite(upper)) { upper += outward; }
++  double rest = st.left(row) / magnitude;
++  if (st.is_integer(col)) {
++    double slack = st.ledger.unit_rounding
++                     ? std::fmin(c.tol.feasibility, std::fmax(0., rest - outward))
++                     : c.tol.feasibility;
++    if (std::isfinite(lower)) { lower = std::ceil(lower - slack); }
++    if (std::isfinite(upper)) { upper = std::floor(upper + slack); }
++  }
++  double col_lower = st.col_lower[col], col_upper = st.col_upper[col];
++  // What the bounds that hold afterwards are looser than the candidates by, in column units.
++  double taken = 0.;
++  if (lower > col_upper) {
++    double crossing = raw_lower - col_upper;
++    double allowed  =
++      st.ledger.close ? rest : outward + ledger_t::close_rounding(raw_lower, col_upper);
++    if (!(crossing <= allowed)) {
++      ++st.ledger.close_refused;
++      if (st.ledger.freeze) { st.row_dirty[row] = 2; }
++      return rule_outcome_t::ok;
++    }
++    ++st.ledger.closures;
++    lower = col_upper;
++  }
++  if (upper < col_lower) {
++    double crossing = col_lower - raw_upper;
++    double allowed  =
++      st.ledger.close ? rest : outward + ledger_t::close_rounding(raw_upper, col_lower);
++    if (!(crossing <= allowed)) {
++      ++st.ledger.close_refused;
++      if (st.ledger.freeze) { st.row_dirty[row] = 2; }
++      return rule_outcome_t::ok;
++    }
++    ++st.ledger.closures;
++    upper = col_lower;
++  }
++  if (lower > upper) {
++    ++st.ledger.unproven;
++    return rule_outcome_t::ok;
++  }
++  if (std::isfinite(raw_lower)) {
++    taken = std::fmax(taken, raw_lower - std::fmax(lower, col_lower));
++  }
++  if (std::isfinite(raw_upper)) {
++    taken = std::fmax(taken, std::fmin(upper, col_upper) - raw_upper);
++  }
++  st.take(row, magnitude * std::fmax(0., taken));
++  double rate = st.row_gain[row] * magnitude;
++  if (rate > st.col_gain[col]) { st.col_gain[col] = rate; }
++  if (st.row_owed[row] > st.col_owed[col]) { st.col_owed[col] = st.row_owed[row]; }
++  if (st.col_gain[col] > st.ledger.max_col_gain) { st.ledger.max_col_gain = st.col_gain[col]; }
++
++  st.delete_row(row);
++  c.finding();
++  bound_change_t change = tighten_lower(st, c.ps, col, lower, 0.);
++  if (change.outcome != rule_outcome_t::ok) { return change.outcome; }
++  if (change.changed) {
++    c.budget.spend(st.csc.used[col]);
++    c.finding();
++  }
++  if (!st.is_live(col)) { return rule_outcome_t::ok; }
++  change = tighten_upper(st, c.ps, col, upper, 0.);
++  if (change.outcome != rule_outcome_t::ok) { return change.outcome; }
++  if (change.changed) {
++    c.budget.spend(st.csc.used[col]);
++    c.finding();
++  }
++  return rule_outcome_t::ok;
++}
++
+ rule_outcome_t singleton_row(context_t& c, int32_t row)
+ {
+   state_t& st = c.st;
+@@ -101,6 +199,7 @@
+     if (std::isfinite(lower)) { lower -= bound_rounding_units * rounding_unit * std::fabs(lower); }
+     if (std::isfinite(upper)) { upper += bound_rounding_units * rounding_unit * std::fabs(upper); }
+   }
++  if (st.ledger.on) { return singleton_row_ledger(c, row, col, a, lower, upper); }
+   // The row passed the infeasibility test in its own units. With |a| < 1 the same violation is
+   // larger in the units of the column, where tighten_lower / tighten_upper would reject it.
+   double magnitude = std::fabs(a);
+@@ -141,7 +240,9 @@
+ bool forcing_row(context_t& c, int32_t row, double gap, double error, bool at_minimum)
+ {
+   state_t& st = c.st;
+-  if (!forcing_possible(c.tol, gap, error)) { return false; }
++  // PROTOTYPE (design-ledger): what the row is off by counts as error of the activity.
++  double off = st.ledger.on ? st.row_off[row] : 0.;
++  if (!forcing_possible(c.tol, gap, error + off)) { return false; }
+   forcing_entries_t entries;
+   c.work.cols.clear();
+   c.work.values.clear();
+@@ -157,7 +258,24 @@
+     entries.add(a, c.work.values.back(), !st.is_integer(col));
+   }
+   c.budget.spend(st.csr.used[row]);
+-  if (!forcing(c.tol, entries, gap, error, at_minimum)) { return false; }
++  if (!forcing(c.tol, entries, gap, error + off, at_minimum)) { return false; }
++  if (st.ledger.on) {
++    double slack = at_minimum ? gap : -gap;
++    // A continuous column sits off its bound by the slack and by what the row is off by.
++    if (entries.continuous && off > 0. &&
++        slack + off > error + forcing_rounding_units * rounding_unit * entries.smallest_term) {
++      return false;
++    }
++    // An activity beyond the side: the row is deleted with that violation.
++    double beyond = std::fmax(0., -slack) + error;
++    if (slack < 0. || off > 0.) {
++      if (!st.can_take(row, beyond)) {
++        ++st.ledger.take_refused;
++        return false;
++      }
++      st.take(row, beyond);
++    }
++  }
+ 
+   st.delete_row(row);
+   c.finding();
+@@ -190,7 +308,18 @@
+   double upper_gap = upper < inf && min_finite ? dd_residual(upper, min_sum) : inf;
+   double lower_gap = lower > -inf && max_finite ? dd_residual(lower, max_sum) : -inf;
+ 
+-  if (upper_gap < -(feas + min_error) || lower_gap > feas + max_error) {
++  if (st.ledger.on) {
++    // PROTOTYPE (design-ledger): infeasible is said when it is proven; a row that is beyond the
++    // tolerance without a proof stays as it is, and so does a row that was left for a crossing
++    // or holds an entry of rounding size.
++    if (proven_infeasible(st, row)) { return rule_outcome_t::infeasible; }
++    if (st.row_dirty[row]) { return rule_outcome_t::ok; }
++    if (upper_gap < -(feas + min_error) || lower_gap > feas + max_error) {
++      ++st.ledger.unproven;
++      if (st.ledger.freeze) { st.row_dirty[row] = 2; }
++      return rule_outcome_t::ok;
++    }
++  } else if (upper_gap < -(feas + min_error) || lower_gap > feas + max_error) {
+     return rule_outcome_t::infeasible;
+   }
+ 
+@@ -198,6 +327,27 @@
+     upper == inf || (max_finite && dd_residual(upper, max_sum) >= max_error - feas);
+   bool lower_redundant =
+     lower == -inf || (min_finite && dd_residual(lower, min_sum) <= feas - min_error);
++  if (upper_redundant && lower_redundant && st.ledger.on) {
++    // What the row can be off by where it is deleted: it pays, or stays.
++    double beyond = 0.;
++    if (upper < inf) { beyond = std::fmax(beyond, max_error - dd_residual(upper, max_sum)); }
++    if (lower > -inf) { beyond = std::fmax(beyond, dd_residual(lower, min_sum) + min_error); }
++    if (!st.can_take(row, beyond)) {
++      ++st.ledger.take_refused;
++      upper_redundant = false;
++    } else {
++      st.take(row, beyond);
++      if (st.ledger.redundant_gain) {
++        for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
++          if (!st.csr.live(e)) { continue; }
++          int32_t col = st.csr.index[e];
++          if (!st.is_live(col)) { continue; }
++          double rate = st.row_gain[row] * std::fabs(st.csr.value[e]);
++          if (rate > st.col_gain[col]) { st.col_gain[col] = rate; }
++        }
++      }
++    }
++  }
+   if (upper_redundant && lower_redundant) {
+     st.delete_row(row);
+     c.finding();
+diff -ru tree/gpu_presolve/src/rules_simple_probing.cpp proto/gpu_presolve/src/rules_simple_probing.cpp
+--- tree/gpu_presolve/src/rules_simple_probing.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/rules_simple_probing.cpp	2026-11-29 00:18:03
+@@ -224,6 +224,17 @@
+   }
+   if (!units) { return probe_t::unit_refused; }
+   if (!in_range) { return probe_t::scale_refused; }
++  // PROTOTYPE (design-ledger): the row is deleted off by a gap at each value of the binary.
++  if (st.ledger.on) {
++    double beyond =
++      std::fmax(std::fabs(g.low) + g.low_error, std::fabs(g.high) + g.high_error);
++    if (g.low != 0. || g.high != 0. || st.row_off[row] > 0.) {
++      if (!st.can_take(row, beyond)) {
++        ++st.ledger.take_refused;
++        return probe_t::slack_refused;
++      }
++    }
++  }
+   // The forcing test lets a continuous column sit off its bound by the rounding of the row, and
+   // a bound of such a column is itself rounded. Fixed at the bound, that is rounding. As an
+   // alias it is the scale that carries it: where the range of the column, or of its term, is
+@@ -300,6 +311,7 @@
+   if (st.row_free_size[row] < 3 || st.row_lower[row] != side || !side_readable(c.tol, side)) {
+     return;
+   }
++  if (st.ledger.on && st.row_dirty[row]) { return; }
+   const activity_t& min = st.min_act;
+   const activity_t& max = st.max_act;
+   if (min.inf_count[row] != 0 || max.inf_count[row] != 0) { return; }
+diff -ru tree/gpu_presolve/src/rules_singleton_cols.cpp proto/gpu_presolve/src/rules_singleton_cols.cpp
+--- tree/gpu_presolve/src/rules_singleton_cols.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/rules_singleton_cols.cpp	2026-11-29 00:40:46
+@@ -211,20 +211,36 @@
+ // and at which end.
+ bool implied_free(context_t& c, int32_t row, const single_t& s, double side)
+ {
+-  const state_t& st = c.st;
++  state_t& st  = c.st;
+   double lower = st.col_lower[s.col], upper = st.col_upper[s.col];
+   candidate_t k;
++  // PROTOTYPE (design-ledger): the row is off by something, and the band by which the value can
++  // pass a bound is what the bounds of the column have left, in the units of the column.
++  double outward = st.ledger.on && st.ledger.outward_on ? st.row_off[row] / std::fabs(s.a) : 0.;
++  double rest    = inf;
++  if (st.ledger.on) {
++    if (st.row_dirty[row]) { return false; }
++    rest = std::fmax(0., st.ledger.cap - st.col_owed[s.col]) / st.col_gain[s.col];
++  }
+   c.upper_end = true;
+   if (upper < inf) {
+     if (!range_end(c, row, s.slot, side, s.a > 0, k)) { return false; }
+-    if (!(k.bound + candidate_slack(k) <= upper + implied_tolerance(c.tol, upper))) {
++    double end = k.bound + candidate_slack(k) + outward;
++    if (!(end <= upper + implied_tolerance(c.tol, upper))) { return false; }
++    if (!(end <= upper + rest)) {
++      ++st.ledger.band_refused;
++      c.result.limited = true;
+       return false;
+     }
+   }
+   c.upper_end = false;
+   if (lower > -inf) {
+     if (!range_end(c, row, s.slot, side, s.a < 0, k)) { return false; }
+-    if (!(k.bound - candidate_slack(k) >= lower - implied_tolerance(c.tol, lower))) {
++    double end = k.bound - candidate_slack(k) - outward;
++    if (!(end >= lower - implied_tolerance(c.tol, lower))) { return false; }
++    if (!(end >= lower - rest)) {
++      ++st.ledger.band_refused;
++      c.result.limited = true;
+       return false;
+     }
+   }
+@@ -307,6 +323,14 @@
+     for (int64_t e = saved.begin; e < saved.end; ++e) {
+       double reached = growth * (std::fabs(pool.value[e]) / size);
+       if (reached > c.w.growth[pool.col[e]]) { c.w.growth[pool.col[e]] = reached; }
++      if (st.ledger.on) {
++        // The bounds of the columns that stay stand for those of the removed column.
++        int32_t other = pool.col[e];
++        double rate   = std::fmax(growth, st.col_gain[col]) * (std::fabs(pool.value[e]) / size);
++        if (rate > st.col_gain[other]) { st.col_gain[other] = rate; }
++        if (st.col_owed[col] > st.col_owed[other]) { st.col_owed[other] = st.col_owed[col]; }
++        if (rate > st.ledger.max_col_gain) { st.ledger.max_col_gain = rate; }
++      }
+     }
+   }
+   double factor = growth * (largest_other / size);
+@@ -574,6 +598,7 @@
+   state_t& st = c.st;
+   if (c.w.stamp[row] == c.w.pass) { return; }
+   c.w.stamp[row] = c.w.pass;
++  if (st.ledger.on && st.row_dirty[row]) { return; }
+   if (st.row_singletons[row] == 0) {
+     c.count(column_count::rows_without_singleton);
+     return;
+@@ -688,6 +713,7 @@
+   int64_t slots = st.csc.used[col];
+   for (int64_t p = st.csc.begin(col); p < st.csc.end(col); ++p) {
+     if (!st.csc.live(p)) { continue; }
++    if (st.ledger.on && st.row_dirty[st.csc.index[p]]) { return true; }
+     rows.push_back(st.csc.index[p]);
+     values.push_back(st.csc.value[p]);
+     slots += 2 * (int64_t)st.csr.used[st.csc.index[p]];
+diff -ru tree/gpu_presolve/src/rules_tightening.cpp proto/gpu_presolve/src/rules_tightening.cpp
+--- tree/gpu_presolve/src/rules_tightening.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/rules_tightening.cpp	2026-11-29 00:40:33
+@@ -109,7 +109,7 @@
+ // common divisor; rounding is set when a product is not an integer exactly. False when the row
+ // has no such factor within the limits above.
+ bool integral_factor(
+-  const context_t& c, int32_t row, double& scale, int64_t& divisor, bool& rounding)
++  const context_t& c, int32_t row, double& scale, int64_t& divisor, bool& rounding, double& drift)
+ {
+   const state_t& st = c.st;
+   int64_t product   = 1;
+@@ -123,7 +123,7 @@
+   scale        = product;
+   divisor      = 0;
+   rounding     = false;
+-  double drift = 0.;
++  drift        = 0.;
+   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
+     if (!st.csr.live(e)) { continue; }
+     int32_t col = st.csr.index[e];
+@@ -151,17 +151,25 @@
+   double value = 0.;
+   bool exact   = true;   // the scaled side is small enough for an exact division
+   bool moved   = false;  // by more than the tolerance
++  double taken = 0.;     // what the first rounding took of the tolerance, in the scaled row
+ };
+ 
+-rounded_side_t round_side(
+-  double side, dd_t fixed_terms, double scale, int64_t divisor, bool is_lower, double feas)
++// PROTOTYPE (design-ledger): slack is what the first rounding may take, feas with the ledger off.
++rounded_side_t round_side(double side,
++                          dd_t fixed_terms,
++                          double scale,
++                          int64_t divisor,
++                          bool is_lower,
++                          double feas,
++                          double slack)
+ {
+   rounded_side_t r;
+   double scaled   = dd_residual(side, fixed_terms) * scale;
+-  double integral = is_lower ? std::ceil(scaled - feas) : std::floor(scaled + feas);
++  double integral = is_lower ? std::ceil(scaled - slack) : std::floor(scaled + slack);
+   r.exact         = std::fabs(integral) <= max_exact_side;
+   r.value         = is_lower ? std::ceil(integral / divisor) : std::floor(integral / divisor);
+   r.moved         = std::fabs(r.value * divisor - scaled) > feas;
++  r.taken         = std::fmax(0., is_lower ? scaled - integral : integral - scaled);
+   return r;
+ }
+ 
+@@ -172,8 +180,15 @@
+   double scale;
+   int64_t divisor;
+   bool rounding;
++  double drift;
+   c.budget.spend(2 * (int64_t)st.csr.used[row]);
+-  if (!integral_factor(c, row, scale, divisor, rounding)) { return rule_outcome_t::ok; }
++  if (!integral_factor(c, row, scale, divisor, rounding, drift)) { return rule_outcome_t::ok; }
++  // PROTOTYPE (design-ledger): the rounding of the side and the drift share what the row has
++  // left, in the units of the row scaled to integers.
++  double slack = c.tol.feasibility;
++  if (st.ledger.on) {
++    slack = std::fmin(slack, std::fmax(0., (st.left(row) - st.row_off[row]) * scale - drift));
++  }
+ 
+   bool has_lower = st.row_lower[row] > -inf;
+   bool has_upper = st.row_upper[row] < inf;
+@@ -189,19 +204,26 @@
+   }
+   rounded_side_t low, up;
+   if (has_lower) {
+-    low = round_side(st.row_lower[row], scan.fixed_terms, scale, divisor, true, c.tol.feasibility);
++    low = round_side(
++      st.row_lower[row], scan.fixed_terms, scale, divisor, true, c.tol.feasibility, slack);
+   }
+   if (has_upper) {
+-    up = round_side(st.row_upper[row], scan.fixed_terms, scale, divisor, false, c.tol.feasibility);
++    up = round_side(
++      st.row_upper[row], scan.fixed_terms, scale, divisor, false, c.tol.feasibility, slack);
+   }
+   bool round_sides = low.exact && up.exact;
+   if (round_sides && has_lower && has_upper && low.value > up.value) {
++    if (st.ledger.on && slack < c.tol.feasibility) {
++      ++st.ledger.unproven;
++      return rule_outcome_t::ok;
++    }
+     return rule_outcome_t::infeasible;
+   }
+ 
+   if (scale != 1. || divisor != 1 || rounding) {
+     c.budget.spend(st.csr.used[row]);
+     st.scale_row(row, scale / divisor, true);
++    if (st.ledger.on && drift > 0.) { st.charge_noise(row, drift / divisor); }
+     c.finding();
+     if (scan.has_fixed) {
+       c.budget.spend(st.csr.used[row]);
+@@ -230,6 +252,9 @@
+                                 c.tol.feasibility);
+   }
+   gprs_assert(new_lower <= new_upper);
++  if (st.ledger.on && (new_lower != lower || new_upper != upper)) {
++    st.take(row, std::fmax(has_lower ? low.taken : 0., has_upper ? up.taken : 0.) / divisor);
++  }
+   // The order keeps lower <= upper between the two calls.
+   if (new_upper >= upper) {
+     if (new_upper != upper) {
+@@ -262,6 +287,7 @@
+   state_t& st     = c.st;
+   bool upper_side = st.row_upper[row] < inf;
+   if (upper_side == (st.row_lower[row] > -inf)) { return; }
++  if (st.ledger.on && st.row_dirty[row]) { return; }
+   if (refresh_activity(st, row)) { c.budget.spend(st.csr.used[row]); }
+   const activity_t& act = upper_side ? st.max_act : st.min_act;
+   if (act.inf_count[row] != 0) { return; }
+@@ -340,7 +366,7 @@
+       budget.spend(line_visit_work + st.csr.used[row]);
+       row_scan_t scan = scan_row(st, row);
+       if (scan.free_entries == 0) { continue; }
+-      if (scan.all_integer) {
++      if (scan.all_integer && !(st.ledger.on && st.row_dirty[row])) {
+         result.outcome = integer_row(c, row, scan);
+         if (result.outcome != rule_outcome_t::ok) { return result; }
+       }
+diff -ru tree/gpu_presolve/src/state_ops.cpp proto/gpu_presolve/src/state_ops.cpp
+--- tree/gpu_presolve/src/state_ops.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/state_ops.cpp	2026-11-29 00:12:55
+@@ -460,6 +460,10 @@
+     gprs_assert(std::isfinite(row_upper[row]));
+     ++side_changes;
+   }
++  if (ledger.on) {
++    row_off[row] *= factor;
++    row_gain[row] /= factor;
++  }
+   coefficient_changes += csr.size[row];
+   slot_visits += 2 * (int64_t)csr.used[row];
+   recompute_row_activity(row);
+diff -ru tree/gpu_presolve/src/state_storage.cpp proto/gpu_presolve/src/state_storage.cpp
+--- tree/gpu_presolve/src/state_storage.cpp	2026-11-28 23:10:51
++++ proto/gpu_presolve/src/state_storage.cpp	2026-11-29 00:28:00
+@@ -502,6 +502,10 @@
+         model.value[e]     = unsorted[e - start].second;
+       }
+     }
++    if (st.ledger.on && st.ledger.widen && st.row_off[i] > 0.) {
++      if (lower > -inf) { lower -= st.row_off[i]; }
++      if (upper < inf) { upper += st.row_off[i]; }
++    }
+     row_origin[rows]      = i;
+     model.row_start[rows] = start;
+     model.row_lower[rows] = lower;

@@ -1,0 +1,34 @@
+C1 a2 open_ends 5302642968 --singletons
+C1 a3 huge_parallel 10100538218 -
+C1 n1 dense 1000003670828 -
+C1 n2 huge_parallel 1000052005627 -
+C1 n3 huge_equations 1000052005627 -
+C1 n4 dense 1000070054017 -
+C1 m4 open_ends 1000294564032 --columns
+C1 m6 bounded_continuous 1000427998608 --singletons
+C2 b open_ends 403349198 -
+C2 n5 huge_parallel 1000074524938 -
+C2 n6 huge_equations 1000149468558 --singletons
+C2 n7 open_ends 1000110929538 --singletons
+C2 n8 equations 1000118664898 --singletons
+C2 m1 huge_parallel 1000209869848 --columns
+C2 m3 huge_parallel 1000242124018 --columns
+C2 m5 huge_parallel 1000342975398 -
+C2 m7 huge_equations 1000409012258 --singletons
+C2 m8 huge_parallel 1000409012258 --singletons
+C2 m9 open_ends 1000407955258 --singletons
+X n9 huge_parallel 1000130321033 --singletons
+X a1 huge_parallel 32077278 --singletons
+A6 m2 huge_parallel 1000213883241 --columns
+C1 s1 binary 2000288957215 --columns --switches
+C1 s2 huge_parallel 2000219054768 --columns --switches
+C1 s3 huge_parallel 2000290657558 --columns --switches
+C1 s4 huge_equations 2000046240541 --switches
+C1 s5 binary 2000143400775 --singletons --switches
+C2 s6 huge_equations 2000441508493 --singletons --switches
+C2 s7 huge_equations 2000221017098 --columns --switches
+C2 s8 huge_equations 2000282741238 --columns --switches
+C2 s9 huge_equations 2000054779158 --switches
+C2 s10 huge_parallel 2000054779158 --switches
+C2 s11 huge_parallel 2000078578158 --switches
+B10 p1 parallel_scale 163040003575 --switches --probing --singletons

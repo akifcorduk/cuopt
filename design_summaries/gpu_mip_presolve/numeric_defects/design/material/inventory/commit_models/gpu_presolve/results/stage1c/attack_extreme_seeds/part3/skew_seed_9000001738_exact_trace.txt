@@ -1,0 +1,29 @@
+== engine head, profile parallel_equations seed 9000001738 --skew (variant 8), model skew_seed_9000001738_parallel_equations.txt
+step  1 start_step         findings  -1 exact optimum -8 (-8) at {1: 0}, 1 feasible assignments
+    row 0: 5 <= +3 x0 +3 x1 <= 5
+    row 1: 5 <= +3 x0 +3.0000000000327418 x1 <= 5
+    row 2: -5 <= -3 x0 -3.0000000000218279 x1 <= inf
+    x0 live cont [0, inf] cost -3
+    x1 live int [0, 1] cost 0
+      point {1: 0} x0 in [1.6666666666666667, 1.6666666666666667] (width 0)
+step  6 parallel_rows      findings   0 exact optimum -8 (-8) at {1: 0}, 1 feasible assignments
+    row 0: 5 <= +3 x0 +3 x1 <= 5
+    row 1: 5 <= +3 x0 +3.0000000000327418 x1 <= 5
+    row 2: -5 <= -3 x0 -3.0000000000218279 x1 <= inf
+    x0 live cont [0, inf] cost -3
+    x1 live int [0, 1] cost 0
+      point {1: 0} x0 in [1.6666666666666667, 1.6666666666666667] (width 0)
+step  7 doubleton          findings   1 exact optimum infeasible at {}, 0 feasible assignments
+    row 1: -2.2204460492503131e-16 <= +3.2741809263825417e-11 x1 <= -2.2204460492503131e-16
+    row 2: 2.2204460492503131e-16 <= -2.1827872842550278e-11 x1 <= inf
+    x1 live int [0, 1] cost 3
+    alias x0 = -1 x1 + 1.6666666666666667 (row 0)
+step 13 row_rules          findings   1 exact optimum infeasible at {}, 0 feasible assignments
+    row 2: 2.2204460492503131e-16 <= -2.1827872842550278e-11 x1 <= inf
+    x1 live int [0, 1] cost 3
+    alias x0 = -1 x1 + 1.6666666666666667 (row 0)
+step 14 propagation        findings   0 exact optimum infeasible at {}, 0 feasible assignments
+    row 2: 2.2204460492503131e-16 <= -2.1827872842550278e-11 x1 <= inf
+    x1 live int [0, 1] cost 3
+    alias x0 = -1 x1 + 1.6666666666666667 (row 0)
+result: {'result': 'infeasible', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 0, 'oracle_ok': False, 'oracle': 'presolve returned infeasible, the base model is optimal'}

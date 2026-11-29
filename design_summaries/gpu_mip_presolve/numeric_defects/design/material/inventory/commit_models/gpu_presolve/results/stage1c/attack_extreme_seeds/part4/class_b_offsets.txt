@@ -1,0 +1,12 @@
+b open_ends 403349198 - | state offset (-9e+19, -10) | as one double -9e+19 | lost -10 | half a unit 8192 | within: True | status reduced, oracle ok True
+n5 huge_parallel 1000074524938 - | state offset (-3e+21, -9) | as one double -3e+21 | lost -9 | half a unit 262144 | within: True | status reduced, oracle ok True
+n6 huge_equations 1000149468558 --singletons | state offset (-8e+19, -6) | as one double -8e+19 | lost -6 | half a unit 8192 | within: True | status reduced, oracle ok True
+n7 open_ends 1000110929538 --singletons | state offset (-1e+20, -12) | as one double -1e+20 | lost -12 | half a unit 8192 | within: True | status reduced, oracle ok True
+n8 equations 1000118664898 --singletons | state offset (-8e+19, -4) | as one double -8e+19 | lost -4 | half a unit 8192 | within: True | status reduced, oracle ok True
+m1 huge_parallel 1000209869848 --columns | state offset (-2e+20, -5) | as one double -2e+20 | lost -5 | half a unit 16384 | within: True | status reduced, oracle ok True
+m3 huge_parallel 1000242124018 --columns | state offset (-2e+20, -4) | as one double -2e+20 | lost -4 | half a unit 16384 | within: True | status reduced, oracle ok True
+m5 huge_parallel 1000342975398 - | state offset (-1e+22, -10) | as one double -1e+22 | lost -10 | half a unit 1.04858e+06 | within: True | status reduced, oracle ok True
+m7 huge_equations 1000409012258 --singletons | state offset (-2e+20, -10) | as one double -2e+20 | lost -10 | half a unit 16384 | within: True | status reduced, oracle ok True
+m8 huge_parallel 1000409012258 --singletons | state offset (-2e+20, -10) | as one double -2e+20 | lost -10 | half a unit 16384 | within: True | status reduced, oracle ok True
+m9 open_ends 1000407955258 --singletons | state offset (-3e+19, -11) | as one double -3e+19 | lost -11 | half a unit 2048 | within: True | status reduced, oracle ok True
+n9 huge_parallel 1000130321033 --singletons | state offset (-1.6666666666666665, -5.5511151231257827e-17) | as one double -1.6666666666666665 | lost -5.55112e-17 | half a unit 1.11022e-16 | within: True | status reduced, oracle ok True

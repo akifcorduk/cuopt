@@ -1,0 +1,153 @@
+--- /private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/numeric_design/repro/src897/gpu_presolve/src/alias_apply.hpp	2026-11-28 23:10:51
++++ /private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/numeric_design/synthesis/tree/gpu_presolve/src/alias_apply.hpp	2026-11-29 02:30:03
+@@ -20,6 +20,8 @@
+ #include <gprs/state.hpp>
+ 
+ #include <cmath>
++#include <cstdio>
++#include <cstdlib>
+ #include <utility>
+ #include <vector>
+ 
+@@ -80,6 +82,43 @@
+ 
+ // The bounds of map.col as explicit bounds of the root, which is live or was fixed by an earlier
+ // map of the batch.
++
++// SYNTHESIS SCRATCH (numeric_design/synthesis): counters and a repair of the transfer, switched by
++// the environment variable GPRS_SYN (bit 1: a transferred bound of a continuous root is moved
++// inward until the image of the root's bound under the stored map lies inside the child's bound;
++// bit 2: an integer root is rounded with rounding only and the rounded value is verified by its
++// image). GPRS_SYN_COUNT=1 prints the counters at exit. Not project code.
++struct syn_counts_t {
++  long long transfers = 0, cont_bounds = 0, cont_fail = 0, cont_fail_offset = 0, cont_repaired = 0,
++            cont_unrepaired = 0, int_bounds = 0, int_tol_used = 0, int_fail = 0, int_stepped = 0;
++  double worst_units = 0., worst_abs = 0.;
++};
++inline syn_counts_t& syn_counts()
++{
++  static syn_counts_t c;
++  return c;
++}
++inline int syn_mode()
++{
++  static const int m = [] {
++    const char* t = std::getenv("GPRS_SYN");
++    if (std::getenv("GPRS_SYN_COUNT")) {
++      std::atexit([] {
++        const syn_counts_t& c = syn_counts();
++        std::fprintf(stderr,
++                     "SYN transfers %lld cont_bounds %lld cont_fail %lld cont_fail_offset %lld "
++                     "cont_repaired %lld cont_unrepaired %lld int_bounds %lld int_tol_used %lld "
++                     "int_fail %lld int_stepped %lld worst_units %.3g worst_abs %.3g\n",
++                     c.transfers, c.cont_bounds, c.cont_fail, c.cont_fail_offset, c.cont_repaired,
++                     c.cont_unrepaired, c.int_bounds, c.int_tol_used, c.int_fail, c.int_stepped,
++                     c.worst_units, c.worst_abs);
++      });
++    }
++    return t ? std::atoi(t) : 0;
++  }();
++  return m;
++}
++
+ inline rule_outcome_t transfer_bounds(state_t& st,
+                                       postsolve_t& ps,
+                                       const tolerances_t& tol,
+@@ -90,14 +129,92 @@
+   double lower = (st.col_lower[map.col] - map.offset) / map.scale;
+   double upper = (st.col_upper[map.col] - map.offset) / map.scale;
+   if (map.scale < 0) { std::swap(lower, upper); }
++  int syn = syn_mode();
++  syn_counts_t& sc = syn_counts();
++  ++sc.transfers;
++  double cl = st.col_lower[map.col], cu = st.col_upper[map.col];
++  // The child's bound that a bound of the root stands for, and whether the image of the root's
++  // bound under the map (the arithmetic of the undo) keeps it, within `units` rounding units of
++  // that bound.
++  auto holds = [&](double r, bool is_lower, double units) {
++    double c      = map.scale * r + map.offset;
++    bool at_lower = (map.scale > 0) == is_lower;
++    return at_lower ? c >= cl - units * rounding_unit * std::fabs(cl)
++                    : c <= cu + units * rounding_unit * std::fabs(cu);
++  };
++  auto miss = [&](double r, bool is_lower) {
++    double c      = map.scale * r + map.offset;
++    bool at_lower = (map.scale > 0) == is_lower;
++    double b      = at_lower ? cl : cu;
++    double d      = at_lower ? b - c : c - b;
++    if (d > sc.worst_abs) { sc.worst_abs = d; }
++    double un = d / (rounding_unit * std::fmax(std::fabs(b), 1e-300));
++    if (un > sc.worst_units) { sc.worst_units = un; }
++  };
+   if (st.is_integer(root)) {
+-    // An integer root is rounded here with the tolerance in the units of the column: a value of
+-    // the root that the rounding of tighten_lower / tighten_upper would let through moves the
+-    // column by |scale| times the distance to its bound.
+     double slack = tol.feasibility / std::fmax(1., std::fabs(map.scale));
+     double error = transfer_error_units * rounding_unit;
+-    if (std::isfinite(lower)) { lower = std::ceil(lower - slack - error * std::fabs(lower)); }
+-    if (std::isfinite(upper)) { upper = std::floor(upper + slack + error * std::fabs(upper)); }
++    double l0 = lower, u0 = upper;
++    double slack_lower = slack, slack_upper = slack;
++    if (syn & 2) {
++      // Rounding of each candidate only: the operands of (bound - offset) / scale.
++      double from_lower = map.scale > 0 ? cl : cu, from_upper = map.scale > 0 ? cu : cl;
++      slack_lower = 4. * rounding_unit * std::fmax(std::fabs(map.offset), std::fabs(from_lower)) /
++                    std::fabs(map.scale);
++      slack_upper = 4. * rounding_unit * std::fmax(std::fabs(map.offset), std::fabs(from_upper)) /
++                    std::fabs(map.scale);
++    }
++    if (std::isfinite(lower)) { lower = std::ceil(lower - slack_lower - error * std::fabs(lower)); }
++    if (std::isfinite(upper)) { upper = std::floor(upper + slack_upper + error * std::fabs(upper)); }
++    if (std::isfinite(l0)) {
++      ++sc.int_bounds;
++      if (lower != std::ceil(l0 - error * std::fabs(l0))) { ++sc.int_tol_used; }
++      if (!holds(lower, true, 4.)) {
++        ++sc.int_fail;
++        miss(lower, true);
++        if (syn & 2) {
++          lower += 1.;
++          ++sc.int_stepped;
++        }
++      }
++    }
++    if (std::isfinite(u0)) {
++      ++sc.int_bounds;
++      if (upper != std::floor(u0 + error * std::fabs(u0))) { ++sc.int_tol_used; }
++      if (!holds(upper, false, 4.)) {
++        ++sc.int_fail;
++        miss(upper, false);
++        if (syn & 2) {
++          upper -= 1.;
++          ++sc.int_stepped;
++        }
++      }
++    }
++  } else {
++    auto verify = [&](double& r, bool is_lower) {
++      if (!std::isfinite(r)) { return; }
++      ++sc.cont_bounds;
++      if (holds(r, is_lower, 0.)) { return; }
++      ++sc.cont_fail;
++      if (map.offset != 0.) { ++sc.cont_fail_offset; }
++      miss(r, is_lower);
++      if (!(syn & 1)) { return; }
++      bool at_lower = (map.scale > 0) == is_lower;
++      double b      = at_lower ? cl : cu;
++      double step   = 4. * rounding_unit * std::fmax(std::fabs(b), std::fabs(map.offset)) /
++                    std::fabs(map.scale);
++      for (int k = 0; k < 4; ++k) {
++        r = is_lower ? r + step : r - step;
++        if (holds(r, is_lower, 0.)) {
++          ++sc.cont_repaired;
++          return;
++        }
++        step *= 2.;
++      }
++      ++sc.cont_unrepaired;
++    };
++    verify(lower, true);
++    verify(upper, false);
+   }
+   if (lower > -inf) {
+     if (st.is_live(root)) {

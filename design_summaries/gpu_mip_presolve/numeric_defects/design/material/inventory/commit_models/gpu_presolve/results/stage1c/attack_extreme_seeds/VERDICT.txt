@@ -1,0 +1,54 @@
+Verdict of the attack on the triage of the campaign seeds (6cfddea0e, four commits on ff6af6000)
+
+May it be merged: not as a whole.
+- 3b535f870 (a skewed pair of parallel rows leaves the kept row as it is) and d11c511b2 (the
+  oracle) may be merged: that is the commit d11c511b2. Checked on this machine: 504 tests in
+  both builds, the 22 seeds in both builds, identical to 6cfddea0e and to ff6af6000 on the
+  257 local dumps (part5/state_without_the_subtraction_limit.txt, part1/).
+- de07247da (an equation is not subtracted from a row with a skewed core) should not be
+  merged as it is. It makes the engine lose an optimum on a model on which fa8430e24,
+  ff6af6000 and d11c511b2 are right (part5/models/reg1.txt, two rows, default options: "the
+  reduced optimum is 4., the base optimum -1."). In the campaign with --skew-singletons it
+  turns 46 results that pass without it into results that are wrong in exact arithmetic (31
+  of 10,500,000 release models, 15 of 3,900,000 assertion models) and prevents none. Its own
+  test model is the one case where it helps, and that model is lost by the three earlier
+  engines. Which of the two losses to ship is the owner's decision. Both have one cause.
+- 6cfddea0e (evidence files) belongs to de07247da where it reports runs of that engine.
+
+The trace of the lost optimum stands (part2/): the merge of the two rows is the first step
+after which the stored model has another optimum. The outward move of the bound and the
+strengthened coefficient follow their rules and keep every point.
+
+What the triage has wrong or leaves out
+1. The limit does not make pairs below it safe. A pair skewed by 60 units loses an optimum
+   through a side that the kept row takes (part2/models/a_side60.txt, default options, also
+   on fa8430e24 and ff6af6000), and one through a subtraction (a_sub60.txt). The condition
+   is units * 2^-53 * |bound of an integer column| above 1e-6 next to a small coefficient:
+   bounds from 1.4e8 at 64 units, from 2.25e6 at 4,000 (a_side3000.txt loses at 4,000). The
+   value 4,000 that the triage calls defensible is not.
+2. The loss is not closed outside the parallel rows. What reads a coefficient that should
+   cancel is the doubleton substitution with bound propagation, a forcing row or a singleton
+   row behind it, and that path is open in the engine since M1 (part3/):
+   two_stage_b.txt, clean data, default options: optimum -3, engine 0;
+   decimal_c.txt, the coefficients -1.00001, 1, 0.00001: optimum -3, engine 0;
+   a_sub68.txt: a cancelled coefficient of 7.5e-15 on a column with a range of 1e7;
+   328 results in 43,200,000 campaign models with skewed rows at the default limit, 82 of
+   them with default options (part5/).
+   AS-358 has its trace. It does not have its cause closed.
+3. The knob that the triage proposes cannot judge the limit. The base model without the skew
+   sides with the engine that merges and subtracts skewed rows; an engine that reads its
+   model exactly fails where it is right. With the limit the campaign has more failures than
+   without it. The failures have to be judged in exact arithmetic on the model that the
+   presolve got (tools/classify.py).
+4. The allowances of the oracle are justified and lose no wrong engine of make_mutants.py,
+   and two of them are loose: an engine that moves a bound outward by twice the rule passes
+   the eight seeds, and an offset one double below passes the eleven (part4/).
+
+The value 64 (part 6): I would ship 64 for the merge. On the 257 dumps and on 9,000,000
+random models 64, 4,000 and no limit give the same reductions; 0 costs 15 reductions in the
+random models and none on the dumps. The engine's own rounding gives pairs between 4 and 64
+units (39 in 9,000,000 models) and none between 64 and 4,000. A larger value buys nothing
+that was measured and widens point 1. For the subtraction the limit should not ship before
+the cause of point 2 is repaired, at any value.
+
+For the owner: see the report of this work (the fields open and for_owner).

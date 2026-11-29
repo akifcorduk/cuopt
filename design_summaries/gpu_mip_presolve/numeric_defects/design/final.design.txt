@@ -1,0 +1,92 @@
+ROWS TAKE, COLUMNS DO NOT. One repair of the numerical defects of the gprs Stage 1 engine (synthesis, 2026-11-29)
+
+Symbols: feas = tol.feasibility = 1e-6; u = 2^-53. Paths are relative to gpu_presolve/, line numbers are those of the git archive of 897d43eb0. M = measured by me in this step. R = read from the named step. "The 240" are the local benchmark dumps, "the 17" the local dumps, both on the Mac.
+
+1. THE RULE (one page)
+
+R1 Three amounts are told apart. Rounding: what one double operation lost. Noise: what the stored sides and entries of a row differ by, either way, from what the row stands for; it is booked. Tolerance: a decision that leaves a row of the model violated at points the reduced model admits; it is taken.
+
+R2 Rows take. A tolerance is taken only on a row, by a rule that owns the row, in the units of that row, out of what the row has left. Every row carries row_left (starts at feas) and row_err (starts at 0), both in the row's current units. A reduction that leaves the row violated by g > 0 at admitted points needs g + e + row_err <= row_left, e being the error bound of the activity it read. A reduction with g <= 0 takes nothing and always passes. No rule takes a tolerance in another way. tol.feasibility is read only by the account functions and the start step; a test over the source enforces it.
+
+R3 Columns do not. Nothing is taken in the units of a column. (a) An integer bound from a row is rounded with a slack in the units of that row. (b) A candidate that crosses the opposite bound by more than that bound's own rounding (4u of the larger) is never closed and never a verdict in column units: the column goes to the opposite bound, which is a weaker valid bound, the source row stays, and the row rules decide it in the row's units. (c) A bound moved through an alias is verified with the formula the undo uses; an integer root is rounded with the rounding of its candidate only; a map whose transferred box crosses is not applied, and no map below it is. (d) The band of the implied-bound test is the bound's own rounding, 8u|bound|.
+
+R4 Noise is read. Every rounded write of a side or a coefficient adds its size to row_err. Every test on a row uses its activity error plus row_err. Every bound derived from a row moves outward by row_err / |a|. A write that would lift row_err above noise_share (0.1) of row_left is not made.
+
+R5 Coefficients. A coefficient written by a substitution is one sum over all terms of the step, with maps in double-double, rounded once. It is zero when the sum is exactly zero. It is rounding of what entered it when |sum| <= u times the summed sizes of its terms: then it is dropped and |sum| times the reach of its column is booked as noise; if that cannot be booked the entry stays, the row is marked dirty, and no rule reads a dirty row. Any larger sum is a real coefficient and stays, whatever its size. tol.cancellation retires.
+
+R6 Verdict. "Infeasible" is said only by a test that can know it for the model: the start step, and a row that no reduction changed over bounds as given. Any other contradiction stays in the reduced model as the row that shows it, also when the row is empty, and the result counts it. (Policy; today's row-unit verdict is the other position.)
+
+R7 Report. The result carries row_left and row_err of the reduced rows (they are also an input of a second call), the kept contradictions, the low part of the objective offset, and the largest factors by which a reduced point's deviation is multiplied in the undo.
+
+2. WHY IT HOLDS
+
+2.1 A bound of a column is never relaxed beyond its own rounding, and 4u|b| times any coefficient is rounding of that row's term. So a row that left the model is violated at a postsolved point by its own takes and noise only, which the account keeps at or below feas. No account for bounds is needed.
+2.2 A row that stays after a take is read exactly afterwards. A substitution or a pivot through it holds exactly in the undo. A merge and a subtraction hand the account on (4.9, 4.10). scale_row scales both values.
+2.3 The list of takers is the inventory's TAKES table, not the list of models (section 6), and R2's source test keeps a new rule from taking outside the account.
+
+3. DATA
+
+3.1 State (include/gprs/state.hpp, state_t): row_left, row_err (one double per row), row_flags (one byte per row: dirty), col_flags (one byte per column: lower_given, upper_given, cleared at the first tightening; only for R6). They replace parallel_rows_t::work_t::carried (src/rules_parallel_rows.cpp:480-493, 829). They enter state_hash (src/hash.cpp:140-177) in the new position only. 17 bytes per row, 1 per column.
+3.2 Alias batch: alias_map_t gets scale_lo and offset_lo for the batch only. The alias record and src/postsolve.cpp:464 do not change: the undo keeps the rounded map, and F6 verifies against exactly that formula.
+3.3 result_t: row_left, row_err of the reduced rows; contradictions (count, worst gap, row); objective_offset_low; bound_gain_max, alias_scale_max, growth_max; limited. options_t: the switches, and row_left / row_err as optional input.
+3.4 No record changes. Optional (D2): the saved row of a forcing column stores row_err.
+
+4. ARITHMETIC (value functions, one order)
+
+F1 avail(r) = row_left[r] - row_err[r].
+F2 take(r, g, e): g <= 0 passes. Else g + e <= avail(r); a row that stays gets row_left -= g + e.
+F3 Integer slack of a singleton row (the row leaves): max(4u|b|, min(feas, (avail(r) - e) / |a|)). The row leaves with the bound only when 4u|a b| <= noise_share * row_left; else it stays. Charged: |a| times what the written bound is looser than the candidate.
+F4 Propagation (the row stays): candidate outward by candidate_slack plus row_err / |a|; guard activity error + row_err <= activity_error_share * feas * |a|; integer slack by the switch propagation_rounding.
+F5 Crossing: c = unrounded candidate minus opposite bound. c <= 4u max(|.|): fixed as today. Else, in the caller: |a| c beyond the row's tolerance is the row's matter (R6); within it the column goes to the opposite bound and the row is listed for the row rules. The caller deletes its source only after the bound function reported "written".
+F6 Transfer of a child bound b to the root: r = (b - offset) / scale from the double-double map, rounded to nearest. Verify with the undo's arithmetic: fl(scale * r + offset) keeps b. If not, r moves inward by 4u max(|b|, |offset|) / |scale|, doubled up to three times; if the move exceeds inward_cap (0.01 feas in child units) the map is refused. Integer root: k = ceil or floor of r with the slack 4u max(|b|, |offset|) / |scale| + 4u|r| (per bound, the operands of that candidate), then the image of k must keep b within 4u|b|, else k moves one step inward.
+F7 Transfer pass per root, maps in ascending key, before any row is deleted: the running box of the root is cut by each verified box; a map whose box misses the running box by more than 4u is refused with every map below it in the tree.
+F8 Coefficient cell (row, root): terms = the old entry and a_k * scale_k for the children of the root in the row, ascending column index; v = their double-double sum, T = the sum of their sizes. v = 0: deleted. |v| <= zero_units * u * T (zero_units 1): dropped if row_err + |v| * reach stays within noise_share * row_left, else kept and dirty. Costs follow the same rule; what a dropped cost can move the objective by is summed into the result.
+F9 Side shift of a row in a step: side' = side - sum a_k * offset_k in the same fold, one rounding per side; row_err += the computed rounding (the two_sum residual) plus the tail. A map is refused when its prefix in any row of its column, every earlier map counted whether applied or not, would lift row_err above noise_share * row_left (the rule of AM-6). Before the account exists (milestone M2) the flat form is used: offset_fits of src/rules_simple_probing.cpp:113-159 for both columns of an edge.
+F10 Band: implied_tolerance = 2 * bound_rounding(bound) (src/implied.hpp:37-40); the candidate is moved outward by candidate_slack before the comparison, as today (src/rules_singleton_cols.cpp:220, 227).
+F11 Row tightening, in the scaled row: drift (noise) and the first side rounding (take) share avail(r) times the factor. scale_row with factor f: row_left *= |f|, row_err = row_err * |f| + rounding of the scaled sides.
+F12 Rest of a row without the own term: when the column's own term is the largest of the activity and the error bound exceeds the rounding of the candidate, the rest is summed by itself (one masked lane fold).
+
+5. WHAT EACH FAMILY CHANGES
+
+(a) Row rules, src/rules_rows.cpp. empty_row (53-70): deleted by F2; a constant beyond the sides that cannot be taken leaves the row; no verdict from an account that ran out. visit_row (173-214): errors plus row_err; redundancy (197-204) by F2; the verdict at 193 goes through R6. singleton_row (72-135): F3; the closure of 106-112 for any |a|, as a take in row units; delete_row (119) moves behind the bound writes; line 115 is no verdict. forcing_row (141-171) and src/forcing.hpp:75-83: an activity beyond the side is a take; both tests use error + row_err.
+(b) Bound propagation, src/rules_propagation.cpp propagate_entry (84-152), src/implied.hpp:82-114: F4, F5, F12. make_explicit (225-278) through the same bound function.
+(c) Row tightening, src/rules_tightening.cpp: integral_factor (111-146) returns its drift; round_side (156-166) takes the shared slack of F11 in place of feas at 161; strengthen_row (260-312) takes nothing and books the rounding of its new side and coefficient.
+(d) Doubleton equations and aliases. src/rules_doubleton.cpp run (64-122): an edge is collected only if the equation's side lies inside its activity range within rounding (else it is a row for the row rules) and F9's size test passes. src/alias_forest.cpp read_edge (41-70), freeze (184-208): maps in double-double; integer edges read row avail (src/integral.hpp:42-64, 81-88). src/alias_apply.hpp: transfer_bounds (83-121) by F6; apply_aliases (192-234) runs F7 first and deletes rows of accepted maps only (today 201-204 deletes first); substitute (136-180) by F8 and F9 in place of the test at 160 and 173; a child of a fixed root is fixed at its image only when the image keeps its bounds within 4u, else its map is refused and its row is a singleton row (today 222-226 moves it into its bounds).
+(e) Parallel rows, src/rules_parallel_rows.cpp: merge (521-608), subtract (668-780) and run read and write row_left and row_err where they used carried (1107-1108, 1120-1122, 1159-1163). 4.9 Merge of removed p into kept q: row_left[q] = min(row_left[q], row_left[p] - used). 4.10 Subtraction: the equation takes over, the target keeps only the rounding share, the drift goes into row_err of the target, as today. Drift and image rounding are noise, so every later reader moves outward by them. parallel_skew_units of the tip stays.
+(f) Dual fixing, src/rules_dual_fixing.cpp:38-58: no change. A dirty row is not read, and F12 keeps bounds outward by rounding only.
+(g) Simple probing, src/rules_simple_probing.cpp probe (173-252): the larger gap of the two conditional rows is a take (after 221-224); collect (296-366) skips dirty rows. The guard of fe29e2b87 is not needed.
+(h) Singleton columns, src/rules_singleton_cols.cpp: implied_free (212-232) with F10; the integer pivot (356-364) reads avail; the new sides of the zero-cost rule (465-494) book their rounding.
+Start step, src/presolve.cpp:137-170: a closed crossing of sides is a take on that row. Bounds of the model keep their own tolerance in their own units.
+Extraction, src/state_storage.cpp:100-119, 480-482, src/presolve.cpp:520-529: a fixed term whose rounding the row cannot book stays as a fixed column of the reduced model; the empty-row rule runs whatever the switches are; rows with a kept contradiction are returned; the offset is returned as two doubles (397, 513).
+Driver: a refusal by an account that would pass with a fresh account sets limited (the precise form: compare with the outcome at row_left = feas, row_err = 0).
+Undo: unchanged.
+
+6. THE TAKERS, FROM THE INVENTORY
+
+T1 start-step sides: F2. T2 start-step bounds: own units, unchanged. T3 tighten_lower / tighten_upper: no tolerance left in it. T4 empty row, T6 redundant row, T8 forcing row, T18 probing gaps: F2. T5 infeasible row: R6. T7 singleton row: F3. T9, T10 propagation: F4, F5. T11 integral scaling: F11. T12 strengthening: noise only. T13 integer alias edge, T20 integer pivot: avail of the row. T14 alias transfer: F6, F7. T15, T16, T17 parallel rows: state arrays, drift as noise. T19 band: F10. T21 readable side: replaced by F9 in every writer, the doubleton rule and the row rules included. T22, T24: unchanged. T23 undo: unchanged. Drops D1 to D3: F8. D4, D5: row_err. D6: F11. D7: T13. D8: F3.
+
+7. BATCH FORM AND THE GPU PLAN
+
+Per new cell: who writes, how units of one step combine, what FIND reads.
+- row_err: written by the fold of the row in a substitution step (the same ordered fold as the side shift, K2), or by the one unit that owns the row (tightening, merge, scale). FIND reads the value of the step start. It is one more sum for the table of AM-13.
+- row_left: written only by the unit that owns the row in the step (a row rule visits a row once; a merge claims both rows). No atomic.
+- row_flags, col_flags: stores of a constant (AM-16 form).
+- F3, F4, F10: per candidate from values of the step start; this is the source-dependent slack AM-2 asks for.
+- F5 replaces the exception of AM-1 (the verdict in column units for propagation) and the tolerance of AM-3: one crossing rule for every source.
+- F6, F7: the ordered fold over the maps of one root that the plan has; the refusal mark goes down the tree level by level. AM-4 changes: the maps below a refused map are not applied (M: the chain model a - 1e4 r = 0, r - c = 0, 1e4 c - d = 0 fails the structure check in every prototype; R: 119 of 27,000,000 random results in the units step). The refused rows are found again in the next round, where the edge test of (d) separates them without any stored mark.
+- F8: one sum and one test per cell; no map is refused for one cell (keep and mark dirty), so the substitution stays one pass.
+What gets harder: the two arrays are history; they go into the step hash, into the dumps of M0, and across a re-entry (AM-37); every later rule that writes a side or takes a tolerance has to call the same two functions.
+
+8. TESTS, JUDGE, CAMPAIGN (common gates of every milestone)
+
+G1 Switches in today's position: reduced-model hash equal on 240 of 240 and 17 of 17; all unit tests pass in both builds.
+G2 New position: on the 240 no status changes, fixed points 234 of 240, every hash that differs is listed with the counter that explains it, the sum of reduced nonzeros is at most today's plus 100, and the geometric mean of HiGHS ladder reference over engine nonzeros stays at or above 1.0020 (today 1.00207 over 237 instances, R: cost critique). On the 17: sizes equal to today's, fixed points 17 of 17.
+G3 The planted-class campaign under the exact judge (the generator of the validity critique, moved into tools/, with the knobs below), at least 1,000,000 models at default options and with every family off in turn: no point off by more than feas from a family the milestone touches; no model that today's engine gets right turns wrong; every guard counter of the milestone fired at least 100 times; every wrong engine of the milestone is caught by a named unit test and by the campaign.
+G4 gprs_fuzz of the tip, 3,000,000 models per flag set (none, --columns, --singletons, --probing --switches, --skew, --skew-singletons, --skew-kept): no new oracle failure, 0 structure failures, 0 second presolves that change a fixed point with the accounts passed back in, findings per family at least 99% of today's unless a counter explains the rest, reported per profile.
+G5 Time on the node, three alternating passes, per size class: at most 1.02 of the build before the milestone, propagation at most 1.03; all milestones together at most 1.05 of today's engine. A row with empty accounts takes today's path after one test per row visit.
+Knobs: (k1) singleton and propagation rows with |a| from 1e-7 to 1e7 and sides at an integer plus d, d or |a| d from 0.1 to 3 feas; (k2) a singleton or redundant row with |a| up to 1e6, then an alias (scale 1e-3 to 1e7, offset up to 1e8) to an integer or continuous root, or a chain of free singleton columns; (k3) coefficients that cancel through doubleton equations and a third row to k rounding units, k from 0 to 4096, in one and in two stages, in one and in two batches, and decimals; (k4) several takers on one row; (k5) sides, offsets and fixed terms from 1e8 to 1e12; (k6) the --skew options of the tip; (k7) gaps spread over several rows, bounds from rows with small coefficients, contradictions inside alias trees; (k8) bounds of 1e19 to 1e22 with costs.
+Judge: the exact rational judge of the reproduction step with two additions: it reads reduced rows within the reported row_err, and it reports a kept contradiction as its own outcome, not as "exact".
+
+9. WHAT I DID AND DID NOT DO
+
+Done (M): reran the validity critique's models, the chain model and the zone model; ran the catalogue judge, 10,000 planted models, the 240 and the 17 and 3,000,000 random models on switch sets of the existing prototypes that hold only the stateless parts; built F6 in a scratch copy and ran it on the same sets. Not done: the combined design is not built; nothing on a node or a device; no timing; no --skew campaign; no HiGHS run; the unit tests were not run on the scratch copy; the claims of the critiques on time, on the ledger's random-model losses and on the units design's fixed-point flags are read, not rerun.

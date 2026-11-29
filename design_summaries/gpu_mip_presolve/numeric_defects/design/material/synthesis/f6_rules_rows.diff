@@ -1,0 +1,36 @@
+--- /private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/numeric_design/repro/src897/gpu_presolve/src/rules_rows.cpp	2026-11-28 23:10:51
++++ /private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/numeric_design/synthesis/tree/gpu_presolve/src/rules_rows.cpp	2026-11-29 02:37:18
+@@ -12,6 +12,8 @@
+ #include <gprs/rules.hpp>
+ 
+ #include <cmath>
++#include <cstdio>
++#include <cstdlib>
+ #include <vector>
+ 
+ namespace gprs {
+@@ -94,6 +96,24 @@
+   }
+   if (st.row_upper[row] < inf) {
+     (a > 0 ? upper : lower) = dd_residual(st.row_upper[row], fixed_terms) / a;
++  }
++  // SYNTHESIS SCRATCH counter: integer singleton rows whose own rounding, in the units of the
++  // row, is above a tenth of the tolerance (4u |a b| > 0.1 feas).
++  if (st.is_integer(col) && std::getenv("GPRS_SYN_COUNT")) {
++    static long long seen = 0, large = 0;
++    static bool registered = false;
++    if (!registered) {
++      registered = true;
++      std::atexit([] {});
++    }
++    ++seen;
++    double size = 0.;
++    if (std::isfinite(lower)) { size = std::fabs(a * lower); }
++    if (std::isfinite(upper)) { size = std::fmax(size, std::fabs(a * upper)); }
++    if (4. * rounding_unit * size > 0.1 * c.tol.feasibility) {
++      ++large;
++      std::fprintf(stderr, "SYNROW large_singleton a %.17g size %.17g\n", a, size);
++    }
+   }
+   // An integer bound is moved outward by its own rounding error, or an integer point that meets
+   // the row exactly would be cut off.

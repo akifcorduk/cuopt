@@ -1,0 +1,15 @@
+d11c511b2 (3b535f870 and d11c511b2 on ff6af6000: the limit of the merge and the oracle,
+without the limit of the subtraction), from an archive export of the commit, on this machine.
+build_host_local.sh, assertion build then release build: 504 tests, 0 failed;504 tests, 0 failed;
+  (504 = the 505 of 6cfddea0e less near_skewed_core_is_not_subtracted, which de07247da adds)
+the 22 seeds of the triage, release and assertion build: runs 44 failed 0
+identity with 6cfddea0e on the 257 dumps, default options (status, sizes, reduced-model hash,
+  fixed-point flag, rounds): 257 dumps, 5 fields each, 0 differ
+models (trace build, default options, the model as its own base model):
+  lost_model: {"result":"reduced","rows":3,"cols":4,"nnz":8,"dual_findings":1,"oracle_ok":true,"oracle":""}
+  lost_head_model: {"result":"reduced","rows":3,"cols":4,"nnz":8,"dual_findings":1,"oracle_ok":true,"oracle":""}
+  reg1: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":1,"oracle_ok":true,"oracle":""}
+  k211590: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":3,"oracle_ok":true,"oracle":""}
+  sub_skew_of_the_triage: {"result":"reduced_to_empty","rows":0,"cols":0,"nnz":0,"dual_findings":2,"oracle_ok":false,"oracle":"the reduced optimum is -199.05699999999999, the base optimum -200.05699999999999"}
+campaign with the skew options: its engine is that of the wrong engine ps_subtracts_skewed,
+  see README.txt section 5 and wrong_engines_of_the_limit.txt

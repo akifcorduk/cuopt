@@ -1,0 +1,32 @@
+TOP KEYS: ['verdict', 'commit', 'branch', 'changed', 'conflicts', 'wrong_results', 'identity', 'evidence', 'reductions', 'timing', 'open', 'for_owner']
+
+===== /wrong_results =====
+[
+ "Known class of the base engine (crush failure at a feasible point with entries of 1e19 to 1e23; named class (b) in the reports), one new seed, open, not of the merge. Release campaign, no profile option, --switches, profile huge_parallel, seed 82001192258, variant 8 (tiny budgets), drawn value growth_ratio_integer_exempt: 'feasible point {-1e+22, 0., 0., 3., 1e+22, -3.} of the model has objective -6., its crushed point the higher 0.' The structure check missed it. I reran the seed: identical failure with and without --switches in both builds of the merged engine, in both builds of d0b01d5e8, and in the release builds of 97e798e44 and ff6af6000. Findings on it: row rules 2, propagation 2, dual fixing 1; none of the parallel rows, simple probing or the singleton columns.",
+ "No other wrong result in my runs: 162,000,000 release and 72,000,000 assertion campaign models, the check tool on the 17 and the 240 local dumps, 558 tests in both builds.",
+ "Known from the reports and not seen in my runs, still open: the base's objective differences of about 1.1e-9 (class (a)); the doubleton substitution that reports models with sides of 5e10 to 9e10 infeasible (parallel-row attack, wrong_results item 8); the base's singleton row with a coefficient of 1e7 (--probing-wide, not part of a campaign)."
+]
+
+===== /open =====
+[
+ "Not run: anything on the node, anything with a solver (352 verdicts skipped on the 17, 4,320 on the 240), the testbed instances, the two instances above 1e7 nonzeros, solution quality for any assumption.",
+ "The known base failures stay open: the crush failures at points with entries of 1e19 to 1e23 (new seed 82001192258) and the objective differences of about 1.1e-9.",
+ "The engine before the parallel-row repair cannot be recovered exactly by options: work units, the exact side image with its limits and the crossing in the units of the removed row have no switch. The forcing-row repair has no switch either.",
+ "From the parallel-row attack, not touched here: the doubleton substitution has no limit on the size of the row it writes into; with unequal pairs left it can meet rows with sides above 1e10. No campaign of mine failed on it.",
+ "Wrong engines: I reran 18 lines with my build. The full tables (159 through the tests, 77 through the campaign) are the first agent's; their sources are byte-identical with the tree and the 18 reruns agree.",
+ "Not run: sanitizers, --probing-wide, pinned switch values (--pin), the identity tool with eight variants on the 240 in the assertion build for e1 and e2 (run in release; the base setting ran in both builds).",
+ "The meeting of simple probing and the parallel rows on random models is not measured apart from the repair's own effect.",
+ "tools/ident_pairs.py is new and unreviewed. It is a comparison tool, not engine code.",
+ "No HISTORY.md and no ASSUMPTIONS.md entry (task rules). The new options of the two later works and the base setting of identity (b) are not in the register. Not pushed.",
+ "A072b69c5 (doubleton budget repair) is not in this commit."
+]
+
+===== /for_owner =====
+[
+ "Forcing-row repair (458a03aef, Stage 1 code), kept as delegated. It changes no result I measured. 240 local dumps (default, primal-only, and with --parallel-unequal-sides) and 17 local dumps: the merged engine with simple probing off equals the parallel-row repair alone, which lacks the forcing repair, in every compared field on every instance. Identity tool: 0 of 3,840 lines on the 240 and 0 of 272 on the 17 differ; 0 of 4,200 chunk hashes on 4,200,000 random models per build. It has no option, so the engine before it cannot be recovered by a switch.",
+ "New default of the parallel rows. On the 240 it changes two instances, in both modes: momentum1 (another row is kept; sizes equal, other reduced model) and rocII-5-11 (9 merges fewer; 3 rows and 15 nonzeros more). Nothing on the 17. By option on the 240: --parallel-unequal-sides alone gives rocII-5-11 the sizes of before (12,860 rows, 134,280 nonzeros); --parallel-keep-smaller-index alone makes momentum1 larger than both (24,272 rows, 3,603 columns, 62,083 nonzeros against 24,254 / 3,597 / 62,041) and gives rocII-5-11 12,862 rows and 134,288 nonzeros. All five options at the values of before give the reduced model of before on 240 of 240 and 17 of 17. On random models it changes 10,990 of 3,360,000 models of the twelve older profiles beyond work units.",
+ "Doubleton budget repair a072b69c5, left out as delegated. Not measured here.",
+ "Time: +2.2% and +2.7% on the 240 local dumps against d0b01d5e8, good to about one point. Simple probing alone was reported at +2.2%. Whether that is acceptable is yours.",
+ "Whether tools/ident_pairs.py stays on the branch. It classes how two builds differ line by line; the base-setting figures of identity (b) on random models come from it.",
+ "Putting the commit on the project branch needs a merge with aa757b81f (clean by git merge-tree) and then the node verification. I did neither, by the rules of the task."
+]

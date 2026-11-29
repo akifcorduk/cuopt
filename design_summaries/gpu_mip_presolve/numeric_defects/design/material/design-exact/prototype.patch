@@ -1,0 +1,1181 @@
+diff -ruN orig/gpu_presolve/src/alias_apply.hpp tree/gpu_presolve/src/alias_apply.hpp
+--- orig/gpu_presolve/src/alias_apply.hpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/alias_apply.hpp	2026-11-29 00:32:33
+@@ -19,7 +19,11 @@
+ #include <gprs/rules.hpp>
+ #include <gprs/state.hpp>
+ 
++#include "exact_mode.hpp"
++
+ #include <cmath>
++#include <cstdio>
++#include <cstdlib>
+ #include <utility>
+ #include <vector>
+ 
+@@ -39,6 +43,9 @@
+   // CSR slot of the entry of the root being substituted in each row, -1 without one. All -1
+   // outside the maps of one root.
+   std::vector<int64_t> root_slot;
++  // PROTOTYPE: by row, the sum of the sizes of the terms that entered the coefficient of the
++  // root in the batch, its own size first.
++  std::vector<double> root_terms;
+ 
+   // Before the first edge of a call. O(rows + columns) once, else O(1).
+   void init(const state_t& st)
+@@ -46,6 +53,7 @@
+     if (forest.link.size() != (size_t)st.ncols) { forest.init(st.ncols); }
+     if (root_slot.size() != (size_t)st.nrows) {
+       root_slot.assign(st.nrows, -1);
++      root_terms.assign(st.nrows, 0.);
+       open_edges.assign(st.nrows, 0);
+     }
+   }
+@@ -80,6 +88,61 @@
+ 
+ // The bounds of map.col as explicit bounds of the root, which is live or was fixed by an earlier
+ // map of the batch.
++// The bounds of map.col as bounds of the root, rounded for an integer root.
++inline void transferred_bounds(const state_t& st,
++                               const tolerances_t& tol,
++                               const alias_map_t& map,
++                               double& lower,
++                               double& upper)
++{
++  int32_t root = map.root;
++  lower = (st.col_lower[map.col] - map.offset) / map.scale;
++  upper = (st.col_upper[map.col] - map.offset) / map.scale;
++  if (map.scale < 0) { std::swap(lower, upper); }
++  if (st.is_integer(root)) {
++    double slack = tol.feasibility / std::fmax(1., std::fabs(map.scale));
++    if (exact::on(exact::int_round)) {
++      slack = 4. * rounding_unit * std::fabs(map.offset / map.scale);
++    }
++    double error = 4. * rounding_unit;
++    if (std::isfinite(lower)) { lower = std::ceil(lower - slack - error * std::fabs(lower)); }
++    if (std::isfinite(upper)) { upper = std::floor(upper + slack + error * std::fabs(upper)); }
++  }
++}
++
++// PROTOTYPE: marks the maps whose transferred bounds cross the bounds that the root has
++// when their turn comes by more than rounding. Such a map is not applied: its row and its
++// column stay, and the row rules read the row in its own units.
++inline void mark_cut_maps(const state_t& st,
++                          const tolerances_t& tol,
++                          const std::vector<alias_map_t>& maps,
++                          std::vector<uint8_t>& refused)
++{
++  refused.assign(maps.size(), 0);
++  if (!exact::on(exact::crossing)) { return; }
++  auto beyond = [](double low, double up) {
++    return low - up > 4. * rounding_unit * std::fmax(std::fabs(low), std::fabs(up));
++  };
++  size_t k = 0;
++  while (k < maps.size()) {
++    int32_t root = maps[k].root;
++    double low = st.col_lower[root], up = st.col_upper[root];
++    for (; k < maps.size() && maps[k].root == root; ++k) {
++      double lower, upper;
++      transferred_bounds(st, tol, maps[k], lower, upper);
++      if (std::isnan(lower) || std::isnan(upper) || beyond(lower, up) || beyond(low, upper)) {
++        refused[k] = 1;
++        exact::bump(exact::count::map_refused);
++        continue;
++      }
++      // As tighten_lower and tighten_upper: a crossing of rounding size fixes the root at
++      // the bound it has.
++      if (lower > low) { low = lower >= up ? up : lower; }
++      if (upper < up) { up = upper <= low ? low : upper; }
++    }
++  }
++}
++
+ inline rule_outcome_t transfer_bounds(state_t& st,
+                                       postsolve_t& ps,
+                                       const tolerances_t& tol,
+@@ -95,6 +158,9 @@
+     // the root that the rounding of tighten_lower / tighten_upper would let through moves the
+     // column by |scale| times the distance to its bound.
+     double slack = tol.feasibility / std::fmax(1., std::fabs(map.scale));
++    if (exact::on(exact::int_round)) {
++      slack = 4. * rounding_unit * std::fabs(map.offset / map.scale);
++    }
+     double error = transfer_error_units * rounding_unit;
+     if (std::isfinite(lower)) { lower = std::ceil(lower - slack - error * std::fabs(lower)); }
+     if (std::isfinite(upper)) { upper = std::floor(upper + slack + error * std::fabs(upper)); }
+@@ -123,11 +189,14 @@
+ inline void set_root_slots(const state_t& st,
+                            int32_t root,
+                            std::vector<int64_t>& root_slot,
+-                           bool set)
++                           bool set,
++                           std::vector<double>* root_terms = nullptr)
+ {
+   const line_store_t& csc = st.csc;
+   for (int64_t p = csc.begin(root); p < csc.end(root); ++p) {
+-    if (csc.live(p)) { root_slot[csc.index[p]] = set ? csc.twin[p] : -1; }
++    if (!csc.live(p)) { continue; }
++    root_slot[csc.index[p]] = set ? csc.twin[p] : -1;
++    if (root_terms) { (*root_terms)[csc.index[p]] = set ? std::fabs(csc.value[p]) : 0.; }
+   }
+ }
+ 
+@@ -138,7 +207,8 @@
+                        const tolerances_t& tol,
+                        const alias_map_t& map,
+                        alias_origin_t origin,
+-                       std::vector<int64_t>& root_slot)
++                       std::vector<int64_t>& root_slot,
++                       std::vector<double>& root_terms)
+ {
+   int32_t col = map.col, root = map.root;
+   // move_entry can reallocate the arrays of the CSC: every access goes through st.csc.
+@@ -148,16 +218,69 @@
+     int64_t slot = st.csc.twin[p];
+     double a     = st.csc.value[p];
+     double moved = a * map.scale;
+-    if (map.offset != 0.) { st.shift_row_sides(row, a, map.offset); }
++    double moved_low = 0.;
++    if (exact::on(exact::cancel)) {
++      double error;
++      moved     = two_prod(a, map.scale, error);
++      moved_low = error + a * map.scale_low;
++    }
++    if (map.offset != 0.) {
++      st.shift_row_sides(row, a, map.offset);
++      if (exact::on(exact::cancel) && map.offset_low != 0.) {
++        // The low part of the offset: below a rounding unit of a * offset.
++        double low = a * map.offset_low;
++        if (st.row_lower[row] > -inf && st.row_lower[row] - low != st.row_lower[row]) {
++          st.row_lower[row] -= low;
++        }
++        if (st.row_upper[row] < inf && st.row_upper[row] - low != st.row_upper[row]) {
++          st.row_upper[row] -= low;
++        }
++        // A side that is rounding of what entered it is zero.
++        double noise = 2. * rounding_unit * std::fabs(a * map.offset);
++        if (noise > exact::noise_cap) { noise = 0.; }
++        if (st.row_lower[row] > -inf && std::fabs(st.row_lower[row]) <= noise) { st.row_lower[row] = 0.; }
++        if (st.row_upper[row] < inf && std::fabs(st.row_upper[row]) <= noise) { st.row_upper[row] = 0.; }
++      }
++    }
+     int64_t at = root_slot[row];
+     if (at < 0) {
+       st.move_entry(slot, root, moved);
+       root_slot[row] = slot;
++      root_terms[row] = std::fabs(moved);
+       continue;
+     }
+     double old = st.csr.value[at];
+     double sum = old + moved;
+-    if (std::fabs(sum) <= tol.cancellation * (std::fabs(old) + std::fabs(moved))) {
++    bool zero  = std::fabs(sum) <= tol.cancellation * (std::fabs(old) + std::fabs(moved));
++    if (exact::on(exact::cancel)) {
++      double error;
++      double high = two_sum(old, moved, error);
++      double exact_sum = high + (error + moved_low);
++      if (exact_sum != sum) { exact::bump(exact::count::sum_changed); }
++      sum  = exact_sum;
++      // Zero when it is zero, or the rounding of the two terms as they were given.
++      // The terms that entered the coefficient in this batch, not the last two alone.
++      root_terms[row] += std::fabs(moved);
++      zero = std::fabs(sum) <= rounding_unit * root_terms[row];
++      // Below what the double-double arithmetic of the maps resolves: zero.
++      bool resolved = std::fabs(sum) > 0x1p-90 * root_terms[row];
++      if (!resolved) { sum = 0.; }
++      if (zero && sum != 0.) {
++        // Rounding of its terms. Dropped where that moves the row by less than the cap over
++        // the bounds of the root; kept as it is otherwise (the design refuses the map).
++        double reach = std::fmax(std::fabs(st.col_lower[root]), std::fabs(st.col_upper[root]));
++        if (std::getenv("GPRS_EXACT_DEBUG")) {
++          std::fprintf(stderr, "NOISE old %.17g a %.17g scale %.17g low %.3g moved %.17g sum %.3g terms %.3g root [%g, %g] int %d child int %d plain %.3g\n",
++                       old, a, map.scale, map.scale_low, moved, sum, root_terms[row], st.col_lower[root], st.col_upper[root], (int)st.is_integer(root), (int)st.is_integer(col), old + a * map.scale);
++        }
++        if (std::fabs(sum) * reach <= exact::noise_cap) {
++          exact::bump(exact::count::noise_dropped);
++        } else {
++          zero = false;
++        }
++      }
++    }
++    if (zero) {
+       st.delete_entry(at);
+       root_slot[row] = -1;
+     } else {
+@@ -198,8 +321,12 @@
+                                     rule_result_t& result)
+ {
+   batch.forest.freeze(st, batch.maps);
+-  for (const alias_map_t& map : batch.maps) {
++  std::vector<uint8_t> refused;
++  mark_cut_maps(st, tol, batch.maps, refused);
++  for (size_t m = 0; m < batch.maps.size(); ++m) {
++    const alias_map_t& map = batch.maps[m];
+     gprs_assert(batch.open_edges[map.row] > 0);
++    if (refused[m]) { continue; }
+     if (--batch.open_edges[map.row] == 0) { st.delete_row(map.row); }
+   }
+   rule_outcome_t outcome = rule_outcome_t::ok;
+@@ -209,15 +336,16 @@
+     bool marked  = false;
+     for (; k < batch.maps.size() && batch.maps[k].root == root; ++k) {
+       const alias_map_t& map = batch.maps[k];
++      if (refused[k]) { continue; }
+       gprs_assert(st.is_live(map.col));
+       outcome = transfer_bounds(st, ps, tol, map);
+       if (outcome != rule_outcome_t::ok) { break; }
+       if (st.is_live(root)) {
+         if (!marked) {
+-          set_root_slots(st, root, batch.root_slot, true);
++          set_root_slots(st, root, batch.root_slot, true, &batch.root_terms);
+           marked = true;
+         }
+-        substitute(st, ps, tol, map, origin, batch.root_slot);
++        substitute(st, ps, tol, map, origin, batch.root_slot, batch.root_terms);
+       } else {
+         double lower = st.col_lower[map.col], upper = st.col_upper[map.col];
+         double value = map.scale * st.col_lower[root] + map.offset;
+@@ -228,7 +356,7 @@
+       ++result.findings;
+       budget.found();
+     }
+-    if (marked) { set_root_slots(st, root, batch.root_slot, false); }
++    if (marked) { set_root_slots(st, root, batch.root_slot, false, &batch.root_terms); }
+   }
+   return outcome;
+ }
+diff -ruN orig/gpu_presolve/src/alias_forest.cpp tree/gpu_presolve/src/alias_forest.cpp
+--- orig/gpu_presolve/src/alias_forest.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/alias_forest.cpp	2026-11-29 00:16:14
+@@ -13,6 +13,8 @@
+ #include <cmath>
+ #include <utility>
+ 
++#include "exact_mode.hpp"
++
+ namespace gprs {
+ 
+ namespace {
+@@ -36,8 +38,27 @@
+   bool admissible;
+   double scale;
+   double offset;
++  double scale_low  = 0.;
++  double offset_low = 0.;
+ };
+ 
++// numerator / denominator as a double-double: quotient + low.
++inline double quotient_dd(double numerator, double denominator, double& low)
++{
++  double q = numerator / denominator;
++  low      = std::isfinite(q) ? std::fma(-q, denominator, numerator) / denominator : 0.;
++  return q;
++}
++
++// (a + a_low) * (b + b_low) as a double-double.
++inline double product_dd(double a, double a_low, double b, double b_low, double& low)
++{
++  double error;
++  double p = two_prod(a, b, error);
++  low      = error + (a * b_low + a_low * b);
++  return p;
++}
++
+ edge_map_t read_edge(const state_t& st, const alias_edge_t& edge, bool child_is_a)
+ {
+   int32_t child      = child_is_a ? edge.col_a : edge.col_b;
+@@ -47,6 +68,10 @@
+   edge_map_t map;
+   map.scale  = -parent_coef / child_coef;
+   map.offset = edge.rhs / child_coef;
++  if (exact::on(exact::cancel) && !st.is_integer(child)) {
++    map.scale  = quotient_dd(-parent_coef, child_coef, map.scale_low);
++    map.offset = quotient_dd(edge.rhs, child_coef, map.offset_low);
++  }
+   if (st.is_integer(child)) {
+     double scale = std::round(map.scale), offset = std::round(map.offset);
+     // The rounded map leaves (child_coef * scale + parent_coef) * x[parent] =
+@@ -142,6 +167,7 @@
+   std::vector<int32_t> up(n);
+   std::vector<int32_t> score(n);
+   std::vector<double> scale(n), offset(n);
++  std::vector<double> scale_low(n, 0.), offset_low(n, 0.);
+   std::vector<int32_t> walk, roots;
+   depth.assign(n, 0);
+   for (int32_t start = 0; start < n; ++start) {
+@@ -197,11 +223,23 @@
+           up[v]                    = code ^ 1;
+           scale[v]                 = map.scale * scale[u];
+           offset[v]                = map.scale * offset[u] + map.offset;
++          if (exact::on(exact::cancel)) {
++            double low, product_low, sum_error;
++            double s = product_dd(map.scale, map.scale_low, scale[u], scale_low[u], low);
++            scale[v]     = s + low;
++            scale_low[v] = std::isfinite(scale[v]) ? (s - scale[v]) + low : 0.;
++            double p = product_dd(map.scale, map.scale_low, offset[u], offset_low[u], product_low);
++            double o = two_sum(p, map.offset, sum_error);
++            double tail = sum_error + product_low + map.offset_low;
++            offset[v]     = o + tail;
++            offset_low[v] = std::isfinite(offset[v]) ? (o - offset[v]) + tail : 0.;
++          }
+           if (!map.admissible || !usable(scale[v], offset[v])) {
+             roots.push_back(v);
+             continue;
+           }
+-          maps.push_back(alias_map_t{touched[v], touched[root], edge.row, scale[v], offset[v]});
++          maps.push_back(alias_map_t{touched[v], touched[root], edge.row, scale[v], offset[v],
++                                     scale_low[v], offset_low[v]});
+           depth[v] = depth[u] + 1;
+           walk.push_back(v);
+         }
+diff -ruN orig/gpu_presolve/src/exact_mode.hpp tree/gpu_presolve/src/exact_mode.hpp
+--- orig/gpu_presolve/src/exact_mode.hpp	1970-01-01 01:00:00
++++ tree/gpu_presolve/src/exact_mode.hpp	2026-11-29 00:35:55
+@@ -0,0 +1,125 @@
++// PROTOTYPE of the design "take nothing" (numeric_design/design-exact). Not project code.
++// The switches are read once from the environment variable GPRS_EXACT (a bit mask), so that one
++// binary runs every position. 0 is the engine of 897d43eb0.
++
++#pragma once
++
++#include <gprs/numerics.hpp>
++#include <gprs/state.hpp>
++
++#include <cmath>
++#include <cstdint>
++#include <cstdlib>
++
++namespace gprs {
++namespace exact {
++
++constexpr uint32_t int_round   = 1;    // integer bounds: rounding in the units of the row
++constexpr uint32_t redundant   = 2;    // redundant rows: gap within the rounding of the row
++constexpr uint32_t forcing_gap = 4;    // forcing rows, simple probing: gap within rounding
++constexpr uint32_t crossing    = 8;    // crossings closed within rounding only; cut maps stay
++constexpr uint32_t tightening  = 16;   // integral coefficients, sides, alias ratios: rounding
++constexpr uint32_t parallel    = 32;   // parallel rows: multiples within rounding, no closing
++constexpr uint32_t band        = 64;   // implied-bound test: band of rounding only
++constexpr uint32_t cancel      = 128;  // substitution: double-double maps, zero by rounding
++constexpr uint32_t final_pass  = 256;  // one pass of the row rules with the tolerance at the end
++constexpr uint32_t red_zero    = 512;  // with `redundant`: no rounding allowance at all
++constexpr uint32_t verdict     = 1024; // infeasible only when the relaxed model has no point
++
++inline uint32_t read_mask()
++{
++  const char* text = std::getenv("GPRS_EXACT");
++  return text ? (uint32_t)std::strtoul(text, nullptr, 0) : 0u;
++}
++
++inline uint32_t mask()
++{
++  static const uint32_t m = read_mask();
++  return m;
++}
++
++inline bool on(uint32_t bit) { return (mask() & bit) != 0; }
++
++// Set while the final pass runs: the row rules then take the tolerance, once per row.
++inline bool& tolerant_now()
++{
++  static bool flag = false;
++  return flag;
++}
++
++namespace count {
++constexpr int red_refused    = 0;   // redundant by the tolerance, not within rounding
++constexpr int red_rounding   = 1;   // redundant with a positive gap within rounding
++constexpr int int_tighter    = 2;   // integer bound one tighter than the rounding by tolerance
++constexpr int int_looser     = 3;   // integer bound one looser
++constexpr int forcing_refused = 4;
++constexpr int cross_cut      = 5;   // a bound that crosses within the tolerance is left
++constexpr int map_refused    = 6;   // alias map not applied: its transferred bound crosses
++constexpr int coef_refused   = 7;   // integral scaling refused: coefficient beyond rounding
++constexpr int side_tighter   = 8;   // rounded side of an integer row differs from today's
++constexpr int alias_refused  = 9;   // integer alias refused: ratio or side beyond rounding
++constexpr int par_refused    = 10;  // parallel pair left: beyond rounding
++constexpr int band_refused   = 11;  // implied-free test fails with the band of rounding
++constexpr int probe_refused  = 12;
++constexpr int noise_dropped  = 13;  // coefficient that is rounding of its terms, not zero
++constexpr int sum_changed    = 14;  // written sum differs from the plain sum
++constexpr int final_rows     = 15;  // rows that the final pass deleted
++constexpr int final_bounds   = 16;  // bounds that the final pass wrote
++constexpr int sing_left      = 17;  // singleton row left: crossing or empty range in tolerance
++constexpr int empty_left     = 18;
++constexpr int n              = 19;
++}  // namespace count
++
++inline int64_t* counters()
++{
++  static int64_t c[count::n] = {};
++  return c;
++}
++
++inline void bump(int k, int64_t by = 1) { counters()[k] += by; }
++
++inline const char* count_name(int k)
++{
++  static const char* names[count::n] = {
++    "red_refused", "red_rounding", "int_tighter", "int_looser", "forcing_refused", "cross_cut",
++    "map_refused", "coef_refused", "side_tighter", "alias_refused", "par_refused", "band_refused",
++    "probe_refused", "noise_dropped", "sum_changed", "final_rows", "final_bounds", "sing_left",
++    "empty_left"};
++  return names[k];
++}
++
++// What may be treated as rounding at all, in the units of a row: beyond it a quantity is kept
++// as it is, whatever it is the rounding of.
++constexpr double noise_cap = 1e-9;
++
++// Rounding units of the size of a row that one test may take.
++constexpr double row_units = 4.;
++
++// The rounding of a row in its own units: row_units rounding units of its largest finite side
++// plus its terms (their number times the largest), plus what its sides are known to be off by.
++inline double row_rounding(const state_t& st, int32_t row)
++{
++  double side = 0.;
++  if (std::isfinite(st.row_lower[row])) { side = std::fabs(st.row_lower[row]); }
++  if (std::isfinite(st.row_upper[row])) { side = std::fmax(side, std::fabs(st.row_upper[row])); }
++  double term = std::fmax(st.min_act.max_term[row], st.max_act.max_term[row]);
++  return row_units * rounding_unit * (side + st.csr.size[row] * term) + st.row_side_err[row];
++}
++
++// What a test may take of a row as rounding: its rounding, and never more than this share of
++// the tolerance in absolute terms.
++constexpr double take_cap = 1e-8;
++
++inline double row_take(const state_t& st, int32_t row)
++{
++  return std::fmin(row_rounding(st, row), take_cap);
++}
++
++// The rounding of the row is within the cap: a bound or a side may be rounded on it.
++inline bool row_readable(const state_t& st, int32_t row)
++{
++  return row_rounding(st, row) <= take_cap;
++}
++
++}  // namespace exact
++}  // namespace gprs
+diff -ruN orig/gpu_presolve/src/implied.hpp tree/gpu_presolve/src/implied.hpp
+--- orig/gpu_presolve/src/implied.hpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/implied.hpp	2026-11-29 00:16:14
+@@ -16,6 +16,8 @@
+ #include <gprs/numerics.hpp>
+ #include <gprs/state.hpp>
+ 
++#include "exact_mode.hpp"
++
+ #include <cmath>
+ 
+ namespace gprs {
+@@ -36,6 +38,7 @@
+ // answer before and after the candidate has become the explicit bound.
+ inline double implied_tolerance(const tolerances_t& tol, double bound)
+ {
++  if (exact::on(exact::band)) { return 2. * bound_rounding(bound); }
+   return 2. * (bound_rounding(bound) + tol.activity_error_share * tol.feasibility);
+ }
+ 
+diff -ruN orig/gpu_presolve/src/integral.hpp tree/gpu_presolve/src/integral.hpp
+--- orig/gpu_presolve/src/integral.hpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/integral.hpp	2026-11-29 00:16:14
+@@ -17,6 +17,8 @@
+ #include <gprs/numerics.hpp>
+ #include <gprs/state.hpp>
+ 
++#include "exact_mode.hpp"
++
+ #include <cmath>
+ 
+ namespace gprs {
+@@ -49,6 +51,17 @@
+     f.integral = false;
+     return;
+   }
++  if (exact::on(exact::tightening)) {
++    double low;
++    double product = two_prod(a, nearest, low);
++    double off     = std::fabs((product - b) + low);
++    if (off > 4. * rounding_unit * std::fabs(b)) {
++      exact::bump(exact::count::alias_refused);
++      f.integral = false;
++      return;
++    }
++    delta = off / std::fabs(a);
++  }
+   if (delta != 0.) { f.drift += delta * std::fmax(std::fabs(lower), std::fabs(upper)); }
+ }
+ 
+@@ -60,6 +73,15 @@
+   f.side_error   = std::fabs(a * nearest - side);
+   if (!(std::fabs(ratio - nearest) <= tol.zero) || !(f.side_error <= tol.feasibility)) {
+     f.integral = false;
++  }
++  if (f.integral && exact::on(exact::tightening)) {
++    double low;
++    double product = two_prod(a, nearest, low);
++    f.side_error   = std::fabs((product - side) + low);
++    if (f.side_error > 8. * rounding_unit * std::fmax(std::fabs(side), std::fabs(a))) {
++      exact::bump(exact::count::alias_refused);
++      f.integral = false;
++    }
+   }
+ }
+ 
+diff -ruN orig/gpu_presolve/src/presolve.cpp tree/gpu_presolve/src/presolve.cpp
+--- orig/gpu_presolve/src/presolve.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/presolve.cpp	2026-11-29 00:45:16
+@@ -8,7 +8,10 @@
+ #include <gprs/assert.hpp>
+ #include <gprs/presolve.hpp>
+ 
++#include "exact_mode.hpp"
++
+ #include <chrono>
++#include <cstdlib>
+ 
+ namespace gprs {
+ 
+@@ -509,6 +512,28 @@
+       }
+       absorb_fixed_terms();
+       renewed = cascade_pending() || waiting(rule::parallel_rows) || column_rules_waiting();
++    }
++    // PROTOTYPE: the one place with a tolerance. One call of the row rules on every live row
++    // takes the tolerance (redundant rows, forcing rows, integer bounds of singleton rows in
++    // the units of the row); the rounds that follow take nothing.
++    if (exact::on(exact::final_pass) && !out_of_time && opt.enabled[rule::row_rules]) {
++      for (int32_t row = 0; row < st.nrows; ++row) {
++        if (st.row_alive[row]) {
++          st.row_frontier.push(list_bit(row_list::row_rules) | list_bit(row_list::tightening), row);
++        }
++      }
++      int64_t before         = result.stats[rule::row_rules].findings + result.stats[rule::tightening].findings;
++      exact::tolerant_now()  = true;
++      bool went              = call(rule::tightening, tightening) && call(rule::row_rules, row_rules);
++      exact::tolerant_now()  = false;
++      if (!went && outcome != rule_outcome_t::ok) { return ended_status(outcome); }
++      int64_t after = result.stats[rule::row_rules].findings + result.stats[rule::tightening].findings;
++      if (went && after > before) {
++        exact::bump(exact::count::final_bounds, after - before);
++        // GPRS_EXACT_OUTPUT_ONLY: the pass is the last thing before the output, no round follows.
++        if (!std::getenv("GPRS_EXACT_OUTPUT_ONLY")) { rounds(); }
++        if (outcome != rule_outcome_t::ok) { return ended_status(outcome); }
++      }
+     }
+     result.seconds_explicit = seconds_since(explicit_begin);
+     result.fixed_point      = settled && !limited && !out_of_time && !fixed_terms_matter() &&
+diff -ruN orig/gpu_presolve/src/rules_bounds.cpp tree/gpu_presolve/src/rules_bounds.cpp
+--- orig/gpu_presolve/src/rules_bounds.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/rules_bounds.cpp	2026-11-29 00:35:55
+@@ -8,6 +8,8 @@
+ #include <gprs/assert.hpp>
+ #include <gprs/rules.hpp>
+ 
++#include "exact_mode.hpp"
++
+ #include <cmath>
+ 
+ namespace gprs {
+@@ -19,9 +21,16 @@
+   if (st.is_integer(col)) { lower = round_lower_integer(lower, st.tol); }
+   if (!(lower > st.col_lower[col])) { return {}; }
+   double upper = st.col_upper[col];
+-  if (lower == inf || lower - upper > st.tol.feasibility) {
++  if (lower == inf || (lower - upper > st.tol.feasibility &&
++                       !exact::on(exact::verdict))) {
+     return {rule_outcome_t::infeasible, false};
+   }
++  if ((((exact::on(exact::crossing) || exact::on(exact::verdict)) && !exact::tolerant_now()) ||
++       (exact::on(exact::verdict) && lower - upper > st.tol.feasibility)) &&
++      lower - upper > 4. * rounding_unit * std::fmax(std::fabs(lower), std::fabs(upper))) {
++    exact::bump(exact::count::cross_cut);
++    return {};
++  }
+   if (lower >= upper) {
+     fix_column(st, ps, col, upper);
+   } else {
+@@ -37,8 +46,15 @@
+   if (st.is_integer(col)) { upper = round_upper_integer(upper, st.tol); }
+   if (!(upper < st.col_upper[col])) { return {}; }
+   double lower = st.col_lower[col];
+-  if (upper == -inf || lower - upper > st.tol.feasibility) {
++  if (upper == -inf || (lower - upper > st.tol.feasibility &&
++                        !exact::on(exact::verdict))) {
+     return {rule_outcome_t::infeasible, false};
++  }
++  if ((((exact::on(exact::crossing) || exact::on(exact::verdict)) && !exact::tolerant_now()) ||
++       (exact::on(exact::verdict) && lower - upper > st.tol.feasibility)) &&
++      lower - upper > 4. * rounding_unit * std::fmax(std::fabs(lower), std::fabs(upper))) {
++    exact::bump(exact::count::cross_cut);
++    return {};
+   }
+   if (upper <= lower) {
+     fix_column(st, ps, col, lower);
+diff -ruN orig/gpu_presolve/src/rules_parallel_rows.cpp tree/gpu_presolve/src/rules_parallel_rows.cpp
+--- orig/gpu_presolve/src/rules_parallel_rows.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/rules_parallel_rows.cpp	2026-11-29 00:35:55
+@@ -9,6 +9,8 @@
+ #include <gprs/presolve.hpp>
+ #include <gprs/rules.hpp>
+ 
++#include "exact_mode.hpp"
++
+ #include <algorithm>
+ #include <array>
+ #include <cmath>
+@@ -303,6 +305,10 @@
+     if (!scattered_is_smaller) { std::swap(a, b); }
+     double off = std::fabs(b - result.ratio * a);
+     if (!(off <= tol.zero * std::fabs(b))) { return result; }
++    if (exact::on(exact::parallel) && off > 4. * rounding_unit * std::fabs(b)) {
++      exact::bump(exact::count::par_refused);
++      return result;
++    }
+     identical = identical && off == 0.;
+   }
+   result.parallel  = true;
+@@ -549,12 +555,21 @@
+   // Without a crossing the removed row is off by the rounding of its images and the drift.
+   double used   = scale * std::fmax(lower.error, upper.error) + drift;
+   double beyond = tol.feasibility + std::fmax(0., tol.feasibility - limit.owed);
++  if (exact::on(exact::parallel)) { beyond = tol.feasibility + limit.owed; }
++  // No row of the model relaxed by the tolerance is met: both rows moved by it.
++  if (exact::on(exact::verdict)) { beyond = 2. * tol.feasibility + limit.owed; }
+   // What is done with two sides that cross by `crossing`, in the units of the kept row.
+   auto closes = [&](double crossing, double error) {
+     double least = scale * (crossing - error - ahead.side_off) - behind.side_off - drift;
+     if (least > beyond) { return merge_t::infeasible; }
+     double off = (scale * (crossing + error) + drift) * (1. + crossing_error_units * rounding_unit);
+     if (!(off <= tol.feasibility)) { return merge_t::left_for_now; }
++    if (exact::on(exact::parallel) &&
++        !(off <= 8. * rounding_unit * scale *
++                   std::fmax(std::fabs(kept_lower), std::fabs(kept_upper)) + drift)) {
++      exact::bump(exact::count::par_refused);
++      return merge_t::left;
++    }
+     used = std::fmax(used, off);
+     return merge_t::made;
+   };
+@@ -1016,8 +1031,9 @@
+   gprs_assert(w.near == near);
+   if (w.coefficient.size() != (size_t)st.ncols) { w.coefficient.assign(st.ncols, 0.); }
+   const tolerances_t& tol = opt.tol;
+-  const carried_t limit{opt.parallel_tolerance_share * tol.feasibility,
+-                        opt.parallel_side_share * tol.feasibility};
++  const bool strict_rows = exact::on(exact::parallel);
++  const carried_t limit{(strict_rows ? 1e-3 : opt.parallel_tolerance_share) * tol.feasibility,
++                        (strict_rows ? 1e-4 : opt.parallel_side_share) * tol.feasibility};
+   const list_mask_t own_list       = list_bit(row_list::parallel_rows);
+   const list_mask_t singleton_list = list_bit(row_list::singletons);
+   rule_result_t result;
+@@ -1092,7 +1108,7 @@
+         if (!c.identical) {
+           budget.spend(st.csr.used[other.row]);
+           drift = core_drift(st, w.coefficient, other.row, keep_listed, kept.first, removed.first);
+-          if (!(drift <= opt.parallel_drift_share * tol.feasibility)) {
++          if (!(drift <= (strict_rows ? 1e-4 : opt.parallel_drift_share) * tol.feasibility)) {
+             result.limited = true;
+             return false;
+           }
+@@ -1145,7 +1161,7 @@
+                                     w.slots,
+                                     cores_t{w.coefficient, other.row, c.identical},
+                                     mine_is_equation,
+-                                    opt.parallel_drift_share * tol.feasibility,
++                                    (strict_rows ? 1e-4 : opt.parallel_drift_share) * tol.feasibility,
+                                     w.carried[target.row],
+                                     limit,
+                                     used);
+diff -ruN orig/gpu_presolve/src/rules_propagation.cpp tree/gpu_presolve/src/rules_propagation.cpp
+--- orig/gpu_presolve/src/rules_propagation.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/rules_propagation.cpp	2026-11-29 00:16:14
+@@ -5,6 +5,7 @@
+  */
+ /* clang-format on */
+ 
++#include "exact_mode.hpp"
+ #include "implied.hpp"
+ 
+ #include <gprs/assert.hpp>
+@@ -142,6 +143,19 @@
+   // The integer rounding allows for the feasibility tolerance only, which is less than the
+   // rounding of the candidate from about 1e10 on.
+   double rounding       = st.is_integer(col) ? bound_rounding(bound) : 0.;
++  if (exact::on(exact::int_round) && st.is_integer(col)) {
++    double slack = rounding + exact::row_rounding(st, row) / std::fabs(k.a);
++    double today = is_upper ? round_upper_integer(bound + rounding, c.tol)
++                            : round_lower_integer(bound - rounding, c.tol);
++    double strict = is_upper ? std::floor(bound + slack) : std::ceil(bound - slack);
++    if (strict != today) {
++      bool better = is_upper ? strict < st.col_upper[col] : strict > st.col_lower[col];
++      bool tighter = is_upper ? strict < today : strict > today;
++      if (better || !tighter) { exact::bump(tighter ? exact::count::int_tighter : exact::count::int_looser); }
++    }
++    bound    = strict;
++    rounding = 0.;
++  }
+   bound_change_t change = is_upper ? tighten_upper(st, c.ps, col, bound + rounding)
+                                    : tighten_lower(st, c.ps, col, bound - rounding);
+   if (change.changed) {
+diff -ruN orig/gpu_presolve/src/rules_rows.cpp tree/gpu_presolve/src/rules_rows.cpp
+--- orig/gpu_presolve/src/rules_rows.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/rules_rows.cpp	2026-11-29 00:35:55
+@@ -5,6 +5,7 @@
+  */
+ /* clang-format on */
+ 
++#include "exact_mode.hpp"
+ #include "forcing.hpp"
+ 
+ #include <gprs/assert.hpp>
+@@ -60,6 +61,30 @@
+   }
+   c.budget.spend(st.csr.used[row]);
+   double value = dd_value(constant);
++  if (exact::on(exact::verdict)) {
++    // PROTOTYPE: the constant against the sides. Deleted within the rounding of the row; in
++    // the final pass within the tolerance less what the sides are known to be off by.
++    // Infeasible only beyond the tolerance of the relaxed model (sides and the bound of every
++    // column moved by the tolerance); between the two the row stays.
++    double off = std::fmax(value - st.row_upper[row], st.row_lower[row] - value);
++    double size = 0., reach = 2.;
++    for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
++      if (!st.csr.live(e)) { continue; }
++      size = std::fmax(size, std::fabs(st.csr.value[e] * st.col_lower[st.csr.index[e]]));
++      reach += std::fabs(st.csr.value[e]);
++    }
++    if (std::isfinite(st.row_lower[row])) { size = std::fmax(size, std::fabs(st.row_lower[row])); }
++    if (std::isfinite(st.row_upper[row])) { size = std::fmax(size, std::fabs(st.row_upper[row])); }
++    double rounding = exact::row_units * rounding_unit * size * (st.csr.size[row] + 1) + st.row_side_err[row];
++    double known    = rounding;
++    rounding        = std::fmin(rounding, exact::take_cap);
++    double allowed  = exact::tolerant_now() ? std::fmax(rounding, c.tol.feasibility - known) : rounding;
++    if (off > c.tol.feasibility * reach + known) { return rule_outcome_t::infeasible; }
++    if (off > allowed) {
++      exact::bump(exact::count::empty_left);
++      return rule_outcome_t::ok;
++    }
++  } else
+   if (value > st.row_upper[row] + c.tol.feasibility ||
+       value < st.row_lower[row] - c.tol.feasibility) {
+     return rule_outcome_t::infeasible;
+@@ -101,15 +126,63 @@
+     if (std::isfinite(lower)) { lower -= bound_rounding_units * rounding_unit * std::fabs(lower); }
+     if (std::isfinite(upper)) { upper += bound_rounding_units * rounding_unit * std::fabs(upper); }
+   }
++  double magnitude = std::fabs(a);
++  bool strict      = !exact::tolerant_now();
++  bool no_verdict  = exact::on(exact::verdict);
++  const double given_lower = lower, given_upper = upper;
++  // PROTOTYPE: an integer bound is rounded from a value within the rounding of the row,
++  // divided by |a|; in the final pass within what is left of the tolerance of the row.
++  if (exact::on(exact::int_round) && st.is_integer(col)) {
++    double take = exact::row_rounding(st, row);
++    if (!exact::row_readable(st, row)) {
++      // The rounding of the row is beyond what may be taken: the row stays.
++      exact::bump(exact::count::sing_left);
++      return rule_outcome_t::ok;
++    }
++    if (!strict) { take = std::fmax(take, std::fmin(c.tol.feasibility, c.tol.feasibility * magnitude)); }
++    double slack = take / magnitude;
++    double old_lower = round_lower_integer(lower, c.tol), old_upper = round_upper_integer(upper, c.tol);
++    double new_lower = std::isfinite(lower) ? std::ceil(lower - slack) : lower;
++    double new_upper = std::isfinite(upper) ? std::floor(upper + slack) : upper;
++    if (new_lower > new_upper && !(old_lower > old_upper)) {
++      exact::bump(exact::count::sing_left);
++      return rule_outcome_t::ok;
++    }
++    if (new_lower != old_lower) { exact::bump(new_lower > old_lower ? exact::count::int_tighter : exact::count::int_looser); }
++    if (new_upper != old_upper) { exact::bump(new_upper < old_upper ? exact::count::int_tighter : exact::count::int_looser); }
++    lower = new_lower;
++    upper = new_upper;
++  }
+   // The row passed the infeasibility test in its own units. With |a| < 1 the same violation is
+   // larger in the units of the column, where tighten_lower / tighten_upper would reject it.
+-  double magnitude = std::fabs(a);
+-  if (lower > st.col_upper[col] && magnitude * (lower - st.col_upper[col]) <= c.tol.feasibility) {
++  double closing = c.tol.feasibility;
++  if (exact::on(exact::crossing) && strict) { closing = exact::row_take(st, row); }
++  if (lower > st.col_upper[col] && magnitude * (lower - st.col_upper[col]) <= closing) {
+     lower = st.col_upper[col];
+   }
+-  if (upper < st.col_lower[col] && magnitude * (st.col_lower[col] - upper) <= c.tol.feasibility) {
++  if (upper < st.col_lower[col] && magnitude * (st.col_lower[col] - upper) <= closing) {
+     upper = st.col_lower[col];
+   }
++  if ((((exact::on(exact::crossing) || exact::on(exact::int_round)) && strict) || no_verdict) &&
++      (lower > upper || lower - st.col_upper[col] > closing / magnitude ||
++       st.col_lower[col] - upper > closing / magnitude)) {
++    // Bounds that cross beyond rounding. Where the reading of today finds a value, the row
++    // stays as it is; where it finds none, the row is infeasible as today.
++    double feas = c.tol.feasibility;
++    double tl = given_lower, tu = given_upper;
++    if (tl > st.col_upper[col] && magnitude * (tl - st.col_upper[col]) <= feas) { tl = st.col_upper[col]; }
++    if (tu < st.col_lower[col] && magnitude * (st.col_lower[col] - tu) <= feas) { tu = st.col_lower[col]; }
++    if (st.is_integer(col)) {
++      tl = round_lower_integer(tl, c.tol);
++      tu = round_upper_integer(tu, c.tol);
++    }
++    bool none = tl > tu || tl - st.col_upper[col] > feas || st.col_lower[col] - tu > feas;
++    if (!none || exact::on(exact::verdict)) {
++      exact::bump(exact::count::sing_left);
++      return rule_outcome_t::ok;
++    }
++    return rule_outcome_t::infeasible;
++  }
+   // tighten_lower can fix the column at its upper bound, after which the upper bound from the
+   // row cannot be applied: a row that leaves no integer between its bounds is caught here.
+   if (st.is_integer(col) && round_lower_integer(lower, c.tol) > round_upper_integer(upper, c.tol)) {
+@@ -158,6 +231,11 @@
+   }
+   c.budget.spend(st.csr.used[row]);
+   if (!forcing(c.tol, entries, gap, error, at_minimum)) { return false; }
++  if (exact::on(exact::forcing_gap) && !exact::tolerant_now() &&
++      !(std::fabs(gap) + error <= exact::row_take(st, row))) {
++    exact::bump(exact::count::forcing_refused);
++    return false;
++  }
+ 
+   st.delete_row(row);
+   c.finding();
+@@ -191,6 +269,21 @@
+   double lower_gap = lower > -inf && max_finite ? dd_residual(lower, max_sum) : -inf;
+ 
+   if (upper_gap < -(feas + min_error) || lower_gap > feas + max_error) {
++    if (exact::on(exact::verdict)) {
++      // PROTOTYPE: infeasible only when the row misses its side by more than the relaxed
++      // model allows: the side and the bound of every column moved by the tolerance. Inside
++      // that the row stays as it is and no rule reads it.
++      double reach = 2.;
++      for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
++        if (st.csr.live(e)) { reach += std::fabs(st.csr.value[e]); }
++      }
++      c.budget.spend(st.csr.used[row]);
++      double margin = feas * reach + exact::row_rounding(st, row);
++      if (!(upper_gap < -(margin + min_error) || lower_gap > margin + max_error)) {
++        exact::bump(exact::count::empty_left);
++        return rule_outcome_t::ok;
++      }
++    }
+     return rule_outcome_t::infeasible;
+   }
+ 
+@@ -198,7 +291,21 @@
+     upper == inf || (max_finite && dd_residual(upper, max_sum) >= max_error - feas);
+   bool lower_redundant =
+     lower == -inf || (min_finite && dd_residual(lower, min_sum) <= feas - min_error);
++  if (exact::on(exact::redundant) && !exact::tolerant_now() && upper_redundant &&
++      lower_redundant) {
++    double take = exact::on(exact::red_zero) ? 0. : exact::row_take(st, row);
++    bool up  = upper == inf || dd_residual(upper, max_sum) >= max_error - take;
++    bool low = lower == -inf || dd_residual(lower, min_sum) <= take - min_error;
++    if (!(up && low)) {
++      exact::bump(exact::count::red_refused);
++      upper_redundant = false;
++    } else if ((upper != inf && dd_residual(upper, max_sum) < 0.) ||
++               (lower != -inf && dd_residual(lower, min_sum) > 0.)) {
++      exact::bump(exact::count::red_rounding);
++    }
++  }
+   if (upper_redundant && lower_redundant) {
++    if (exact::tolerant_now()) { exact::bump(exact::count::final_rows); }
+     st.delete_row(row);
+     c.finding();
+     return rule_outcome_t::ok;
+diff -ruN orig/gpu_presolve/src/rules_simple_probing.cpp tree/gpu_presolve/src/rules_simple_probing.cpp
+--- orig/gpu_presolve/src/rules_simple_probing.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/rules_simple_probing.cpp	2026-11-29 00:35:55
+@@ -6,6 +6,7 @@
+ /* clang-format on */
+ 
+ #include "alias_apply.hpp"
++#include "exact_mode.hpp"
+ #include "forcing.hpp"
+ #include "implied.hpp"
+ 
+@@ -221,6 +222,13 @@
+   if (!forcing(c.tol, at_min, g.low, g.low_error, true) ||
+       !forcing(c.tol, at_max, -g.high, g.high_error, false)) {
+     return probe_t::no;
++  }
++  if (exact::on(exact::forcing_gap)) {
++    double take = exact::row_take(st, row);
++    if (!(std::fabs(g.low) + g.low_error <= take) || !(std::fabs(g.high) + g.high_error <= take)) {
++      exact::bump(exact::count::probe_refused);
++      return probe_t::no;
++    }
+   }
+   if (!units) { return probe_t::unit_refused; }
+   if (!in_range) { return probe_t::scale_refused; }
+diff -ruN orig/gpu_presolve/src/rules_singleton_cols.cpp tree/gpu_presolve/src/rules_singleton_cols.cpp
+--- orig/gpu_presolve/src/rules_singleton_cols.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/rules_singleton_cols.cpp	2026-11-29 00:16:14
+@@ -344,6 +344,22 @@
+   if (!std::isfinite(q) || (q == 0.) != (cost == 0.) || !std::isfinite(q * free_side)) {
+     return false;
+   }
++  if (exact::on(exact::band) && !implied_free(c, row, s, side)) {
++    // Would the band of today have passed?
++    candidate_t k;
++    bool wide = true;
++    double lower = st.col_lower[s.col], upper = st.col_upper[s.col];
++    double share = 2. * c.tol.activity_error_share * c.tol.feasibility;
++    if (upper < inf) {
++      wide = range_end(c, row, s.slot, side, s.a > 0, k) &&
++             k.bound + candidate_slack(k) <= upper + implied_tolerance(c.tol, upper) + share;
++    }
++    if (wide && lower > -inf) {
++      wide = range_end(c, row, s.slot, side, s.a < 0, k) &&
++             k.bound - candidate_slack(k) >= lower - implied_tolerance(c.tol, lower) - share;
++    }
++    if (wide) { exact::bump(exact::count::band_refused); }
++  }
+   if (!implied_free(c, row, s, side)) {
+     c.result.columns.free_singleton_rejected_explicit += c.w.explicit_bounds;
+     if (!equation) {
+diff -ruN orig/gpu_presolve/src/rules_tightening.cpp tree/gpu_presolve/src/rules_tightening.cpp
+--- orig/gpu_presolve/src/rules_tightening.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/rules_tightening.cpp	2026-11-29 00:35:55
+@@ -9,7 +9,11 @@
+ #include <gprs/presolve.hpp>
+ #include <gprs/rules.hpp>
+ 
++#include "exact_mode.hpp"
++
+ #include <cmath>
++#include <cstdio>
++#include <cstdlib>
+ #include <numeric>
+ #include <vector>
+ 
+@@ -58,7 +62,8 @@
+   int64_t previous = 0, q = 1;
+   while (true) {
+     double scaled = x * q;
+-    if (std::fabs(scaled - std::round(scaled)) <= eps) { return q; }
++    double allowed = eps < 0. ? 4. * rounding_unit * std::fabs(scaled) : eps;
++    if (std::fabs(scaled - std::round(scaled)) <= allowed) { return q; }
+     rest         = 1. / rest;
+     double digit = std::floor(rest);
+     rest -= digit;
+@@ -116,7 +121,16 @@
+   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
+     if (!st.csr.live(e) || !st.is_live(st.csr.index[e])) { continue; }
+     int64_t q =
+-      integral_denominator(std::fabs(st.csr.value[e]) * product, c.tol.zero, max_integral_scale);
++      integral_denominator(std::fabs(st.csr.value[e]) * product,
++                           (exact::on(exact::tightening) && !exact::tolerant_now()) ? -1. : c.tol.zero,
++                           max_integral_scale);
++    if (q == 0 && (exact::on(exact::tightening) && !exact::tolerant_now()) &&
++        integral_denominator(std::fabs(st.csr.value[e]) * product, c.tol.zero, max_integral_scale) != 0) {
++      exact::bump(exact::count::coef_refused);
++      if (std::getenv("GPRS_EXACT_DEBUG")) {
++        std::fprintf(stderr, "DENOM a %.17g product %lld\n", st.csr.value[e], (long long)product);
++      }
++    }
+     if (q == 0 || product * q > max_integral_scale) { return false; }
+     product *= q;
+   }
+@@ -131,6 +145,21 @@
+     double scaled  = st.csr.value[e] * scale;
+     double nearest = std::round(scaled);
+     double delta   = std::fabs(scaled - nearest);
++    if ((exact::on(exact::tightening) && !exact::tolerant_now())) {
++      // The product without rounding: a * scale = scaled + low.
++      double low;
++      two_prod(st.csr.value[e], scale, low);
++      delta = std::fabs((scaled - nearest) + low);
++      if (delta > 4. * rounding_unit * std::fabs(nearest)) {
++        if (delta <= c.tol.zero) {
++          exact::bump(exact::count::coef_refused);
++          if (std::getenv("GPRS_EXACT_DEBUG")) {
++            std::fprintf(stderr, "COEF a %.17g scale %.17g nearest %.17g delta %.3g units %.3g\n", st.csr.value[e], scale, nearest, delta, delta / (rounding_unit * std::fabs(nearest)));
++          }
++        }
++        return false;
++      }
++    }
+     if (delta > c.tol.zero || nearest == 0. || std::fabs(nearest) > max_integral_coefficient) {
+       return false;
+     }
+@@ -154,11 +183,29 @@
+ };
+ 
+ rounded_side_t round_side(
+-  double side, dd_t fixed_terms, double scale, int64_t divisor, bool is_lower, double feas)
++  double side, dd_t fixed_terms, double scale, int64_t divisor, bool is_lower, double feas,
++  double row_take = -1.)
+ {
+   rounded_side_t r;
+   double scaled   = dd_residual(side, fixed_terms) * scale;
+   double integral = is_lower ? std::ceil(scaled - feas) : std::floor(scaled + feas);
++  if ((exact::on(exact::tightening) && !exact::tolerant_now()) && row_take > -2.) {
++    double fixed  = std::fabs(dd_value(fixed_terms));
++    // Relative to the side alone (the first form, kept for the measurement), or the rounding
++    // of the row: a side of -3.5e-18 next to coefficients of size 1 is zero.
++    double take   = 4. * rounding_unit * (std::fabs(side) + fixed) * scale;
++    if (row_take >= 0. && !std::getenv("GPRS_EXACT_SIDE_ALONE")) { take = row_take * scale; }
++    double strict = is_lower ? std::ceil(scaled - take) : std::floor(scaled + take);
++    if (strict != integral) {
++      exact::bump(exact::count::side_tighter);
++      if (std::getenv("GPRS_EXACT_DEBUG")) {
++        std::fprintf(stderr, "SIDE lower %d side %.17g fixed %.17g scale %.17g scaled %.17g today %.17g strict %.17g take %.3g\n",
++                     (int)is_lower, side, dd_value(fixed_terms), scale, scaled, integral, strict, take);
++      }
++    }
++    integral = strict;
++    feas     = std::fmax(take, 0.);
++  }
+   r.exact         = std::fabs(integral) <= max_exact_side;
+   r.value         = is_lower ? std::ceil(integral / divisor) : std::floor(integral / divisor);
+   r.moved         = std::fabs(r.value * divisor - scaled) > feas;
+@@ -187,15 +234,42 @@
+     if (has_upper) { size = std::fmax(size, std::fabs(st.row_upper[row])); }
+     if (!holds_tolerance(size * (scale / divisor), c.tol)) { return rule_outcome_t::ok; }
+   }
++  // PROTOTYPE: the rounding of the row in its units: row_units rounding units of its sides, its
++  // fixed terms and its terms, a term being at least one step of its integer column.
++  double row_take = -1.;
++  if ((exact::on(exact::tightening) && !exact::tolerant_now())) {
++    double largest = 0.;
++    for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
++      if (st.csr.live(e) && st.is_live(st.csr.index[e])) {
++        largest = std::fmax(largest, std::fabs(st.csr.value[e]));
++      }
++    }
++    double term = std::fmax(largest, std::fmax(st.min_act.max_term[row], st.max_act.max_term[row]));
++    double side = scan.fixed_size;
++    if (has_lower) { side = std::fmax(side, std::fabs(st.row_lower[row])); }
++    if (has_upper) { side = std::fmax(side, std::fabs(st.row_upper[row])); }
++    row_take = exact::row_units * rounding_unit * (side + st.csr.size[row] * term) + st.row_side_err[row];
++  }
+   rounded_side_t low, up;
+   if (has_lower) {
+-    low = round_side(st.row_lower[row], scan.fixed_terms, scale, divisor, true, c.tol.feasibility);
++    low = round_side(st.row_lower[row], scan.fixed_terms, scale, divisor, true, c.tol.feasibility, row_take);
+   }
+   if (has_upper) {
+-    up = round_side(st.row_upper[row], scan.fixed_terms, scale, divisor, false, c.tol.feasibility);
++    up = round_side(st.row_upper[row], scan.fixed_terms, scale, divisor, false, c.tol.feasibility, row_take);
+   }
+   bool round_sides = low.exact && up.exact;
++  // A row whose rounding is beyond the cap keeps its sides.
++  if (row_take > exact::take_cap) { round_sides = false; }
+   if (round_sides && has_lower && has_upper && low.value > up.value) {
++    if (row_take >= 0.) {
++      // Strict rounding leaves no integer between the sides. With the rounding of today?
++      rounded_side_t l = round_side(st.row_lower[row], scan.fixed_terms, scale, divisor, true, c.tol.feasibility, -2.);
++      rounded_side_t u = round_side(st.row_upper[row], scan.fixed_terms, scale, divisor, false, c.tol.feasibility, -2.);
++      if (!(l.value > u.value)) {
++        exact::bump(exact::count::sing_left);
++        return rule_outcome_t::ok;
++      }
++    }
+     return rule_outcome_t::infeasible;
+   }
+ 
+diff -ruN orig/gpu_presolve/src/state_build.cpp tree/gpu_presolve/src/state_build.cpp
+--- orig/gpu_presolve/src/state_build.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/state_build.cpp	2026-11-29 00:16:14
+@@ -312,6 +312,7 @@
+   row_alive.assign(nrows, 1);
+   row_free_size = csr.size;
+   row_version.assign(nrows, 0);
++  row_side_err.assign(nrows, 0.);
+   row_singletons.assign(nrows, 0);
+   for (int32_t j = 0; j < ncols; ++j) {
+     if (csc.size[j] == 1) { ++row_singletons[csc.index[csc.start[j]]]; }
+diff -ruN orig/gpu_presolve/src/state_ops.cpp tree/gpu_presolve/src/state_ops.cpp
+--- orig/gpu_presolve/src/state_ops.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/state_ops.cpp	2026-11-29 00:16:14
+@@ -421,6 +421,12 @@
+   gprs_assert(row_alive[row]);
+   gprs_assert(std::isfinite(a * b));
+   bool ordered = row_lower[row] <= row_upper[row];
++  {
++    double size = std::fabs(a * b);
++    if (row_lower[row] > -inf) { size = std::fmax(size, std::fabs(row_lower[row])); }
++    if (row_upper[row] < inf) { size = std::fmax(size, std::fabs(row_upper[row])); }
++    row_side_err[row] += 2. * rounding_unit * size;
++  }
+   if (row_lower[row] > -inf) {
+     row_lower[row] = shifted_side(row_lower[row], a, b);
+     gprs_assert(std::isfinite(row_lower[row]));
+@@ -449,6 +455,12 @@
+     csr.value[e]           = value;
+     csc.value[csr.twin[e]] = value;
+     if (is_live(csr.index[e])) { col_frontier.push(col_event::entries, csr.index[e]); }
++  }
++  {
++    double size = 0.;
++    if (row_lower[row] > -inf) { size = std::fabs(row_lower[row]); }
++    if (row_upper[row] < inf) { size = std::fmax(size, std::fabs(row_upper[row])); }
++    row_side_err[row] = (row_side_err[row] + rounding_unit * size) * factor;
+   }
+   if (row_lower[row] > -inf) {
+     row_lower[row] *= factor;
+diff -ruN orig/gpu_presolve/src/state_storage.cpp tree/gpu_presolve/src/state_storage.cpp
+--- orig/gpu_presolve/src/state_storage.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/src/state_storage.cpp	2026-11-29 00:16:14
+@@ -108,6 +108,9 @@
+     two_sum(*side, -fixed_terms.hi, error);
+     double moved = dd_residual(*side, fixed_terms);
+     gprs_assert(std::isfinite(moved));
++    if (error != 0. || fixed_terms.lo != 0.) {
++      st.row_side_err[row] += 2. * rounding_unit * std::fmax(std::fabs(*side), fixed_size);
++    }
+     double nearest = std::round(moved);
+     plain          = plain && error == 0. && std::fabs(*side) <= plain_size &&
+             std::fabs(moved) <= plain_size &&
+diff -ruN orig/gpu_presolve/include/gprs/postsolve.hpp tree/gpu_presolve/include/gprs/postsolve.hpp
+--- orig/gpu_presolve/include/gprs/postsolve.hpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/include/gprs/postsolve.hpp	2026-11-29 00:16:14
+@@ -286,6 +286,9 @@
+   int32_t row;
+   double scale;
+   double offset;
++  // PROTOTYPE: scale + scale_low and offset + offset_low are the map without rounding.
++  double scale_low  = 0.;
++  double offset_low = 0.;
+ };
+ 
+ // The doubleton equations of one batch as a spanning forest over the columns. Per-column arrays
+diff -ruN orig/gpu_presolve/include/gprs/state.hpp tree/gpu_presolve/include/gprs/state.hpp
+--- orig/gpu_presolve/include/gprs/state.hpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/include/gprs/state.hpp	2026-11-29 00:16:14
+@@ -274,6 +274,9 @@
+   // delete_row (a deleted source row voids the record) or rebuild (a fixed term moves into the
+   // sides, the constraint stays the same).
+   std::vector<uint32_t> row_version;
++  // PROTOTYPE: bound of what the rounding of shifts, scalings and absorbed terms has
++  // moved the sides of the row by, in its units.
++  std::vector<double> row_side_err;
+   // Singleton columns of the row: live columns whose one live entry lies in it. 0 for a deleted
+   // row. A listed row without one costs the singleton-column rules a visit and no scan.
+   std::vector<int32_t> row_singletons;
+--- orig/gpu_presolve/tools/gprs_presolve.cpp	2026-11-28 23:10:51
++++ tree/gpu_presolve/tools/gprs_presolve.cpp	2026-11-29 00:16:14
+@@ -32,6 +32,8 @@
+ // Exit code 0 when the presolve ran, 1 when the dump cannot be read, 2 on a usage error.
+ 
+ #include "option_flags.hpp"
++
++#include "../src/exact_mode.hpp"
+ 
+ #include <gprs/io.hpp>
+ #include <gprs/presolve.hpp>
+@@ -297,6 +299,12 @@
+   }
+ 
+   gprs::result_t result = gprs::presolve(model, options);
++  // PROTOTYPE: the counters of the switches, before any second presolve.
++  std::fprintf(stderr, "EXACT mask %u", gprs::exact::mask());
++  for (int k = 0; k < gprs::exact::count::n; ++k) {
++    std::fprintf(stderr, " %s %lld", gprs::exact::count_name(k), (long long)gprs::exact::counters()[k]);
++  }
++  std::fprintf(stderr, "\n");
+   gprs::result_t again;
+   left = left &&
+          (result.status == gprs::status_t::reduced || result.status == gprs::status_t::unchanged);

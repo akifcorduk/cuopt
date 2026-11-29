@@ -1,0 +1,358 @@
+Attack on the merge of the three works of Stage 1c (switches of M1, simple probing M2, parallel-row repair)
+Commit under attack: 2f4e9b40898dd6fa3cde0ac24077b4ed301851f4 (branch stage1c-m2-merged-4)
+Attack branch: review-stage1c-m2-merged-4
+Parents: fa8430e24 (common base), d0b01d5e8 (switches, "sw"), 97e798e44 (simple probing, "sp"),
+ff6af6000 (parallel-row repair, "pr").
+Machine: the Mac, shared; at most 3 jobs of this attack at a time.
+Scratch: /private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/s1c_m2_merge4_attack
+(export/ the git archive of each commit, build/ my builds, logs/, an/, runs/, known/, camp/,
+ident/, x/, mutants/). The scripts of this attack are in tools/ next to this file.
+Notes are written part by part, so that a cut costs one part.
+
+PART 1. Build from a clean export (done)
+- git archive of 2f4e9b408 into the scratch directory, gpu_presolve only; 177 files outside
+  results/, the same count as git ls-tree. build_host_local.sh on that copy, not on a worktree.
+- 558 tests, 0 failed, in the assertion build and in the release build.
+- The same for the parents, each from its own git archive: base 473, sw 502, sp 507, pr 495
+  tests, 0 failed, both builds.
+- Test names: the union of the three parents is 559 names; the merged binary has 558. The one
+  that is missing is parallel_keeps_smaller_index, which pr removed itself (it is in sw and sp,
+  which have it from the base, and not in pr).
+- Not built: CMake (no cmake on this machine). CMakeLists.txt is the one of sw and takes the
+  sources by glob.
+
+PART 2. Lost or doubled changes (done)
+Script tools/lines.py, on the exported trees, every file outside results/: for every distinct
+line L of a file, expected count in the merged file = base + sum over the works (work - base).
+It also merges the works file by file with git merge-file and compares.
+- 48 files were changed by a work: 35 by one, 6 by two, 7 by three. Added lines 10,018,
+  removed 545 (summed over the works).
+- Engine code (src/, include/): every line count is the expected one, with one exception:
+  src/forcing.hpp has two comment lines more than sp (the note that the constant
+  forcing_rounding_units is not options_t::forcing_rounding_units). No line lost, none doubled.
+  Every source of src/ equals the file of exactly one work, except src/presolve.cpp (sw and
+  sp) and the comment of forcing.hpp.
+- src/presolve.cpp, read: book() has the counters of sw and the statistics of sp, each once.
+  rounds() is that of sw (flag early before the parallel rows; the phase after simple probing
+  only when it is off). sp changed nothing in rounds(): the base already called the then empty
+  family simple_probing there. presolve() asserts choices_in_range and writes the two stack
+  fields. column_count_name is there once.
+- include/gprs/presolve.hpp, rules.hpp, postsolve.hpp: equal to the automatic three-way merge,
+  no conflict. options_t: alias_scale_limit, probing_balance, probing_slack (sp) behind
+  lock_alias_row_limit; parallel_keep_larger, parallel_drift_share, parallel_tolerance_share,
+  parallel_side_share, parallel_unequal_sides (pr) behind near_parallel_rows; the 11 fields of
+  sw at the end behind phase_hashes. Every default is that of its work. choices_in_range and
+  sub_rule_active are those of sw; choices_in_range tests forcing_rounding_units and
+  side_guard_scale only, none of the 8 options of sp and pr. column_stats_t has the fields of
+  sp and, last, counts of sw.
+- Tests, check/: every file equals the automatic merge (tests/oracle.hpp by hand, both blocks
+  of knobs kept, counts as expected).
+- 13 files changed by more than one work: 7 equal the automatic merge, 6 by hand
+  (check/make_mutants.py, src/presolve.cpp, tests/oracle.hpp, tools/gprs_fuzz.cpp,
+  tools/gprs_presolve.cpp, tools/run_campaign.sh). Their report says the same.
+- Tools restructured by hand beyond a merge (commit fb0ec32e3): tools/gprs_fuzz.cpp (the two
+  model generators of pr moved to the new tools/scale_cases.hpp, text unchanged up to
+  "inline"; every other line of each work is in the merged file, except the lines that
+  another work changed: usage, the failure lines with the drawn values, the exit code);
+  tools/option_flags.hpp (the 8 flags of sp and pr moved here from tools/gprs_presolve.cpp);
+  tools/gprs_ident.cpp (--off, --set, the later options through functions that do nothing on
+  an older tree); tools/compare_runs.py, reduce_summary.py, run_ident.sh (a field, two
+  families, two environment variables).
+- tools/tables.py: profiles(), add_singletons, with_columns, with_probing and variant of
+  tools/gprs_ident.cpp equal those of tools/gprs_fuzz.cpp after dropping the qualifier and
+  the setter functions. switch_values equals that of sw (17 entries). The 12 profiles of sw
+  and sp are a prefix of the merged 15; the 15 of pr are the merged 15. variant is that of sp.
+- check/make_mutants.py: all 159 apply (exit 0). tools/mutant_sets.py: 99 base + 20 sw + 24
+  sp + 16 pr; every engine of every parent is in the merged table, each parent's order kept.
+  Where an engine's change differs from a parent's, it is the text of the work that owns the
+  file: the parallel-row engines have pr's text, the doubleton and forcing ones sp's
+  (alias_apply.hpp, forcing.hpp), zs_cost, zs_int, zs_guard sw's.
+- The engines whose text is in a file of two works: m_primal, sw_early, sw_stack_choices
+  (src/presolve.cpp). No wrong engine edits a public header.
+- A seam of names that compiles: options_t::forcing_rounding_units (sw, band of the undo of a
+  forcing column, 0 to 8) and the constant forcing_rounding_units of src/forcing.hpp (sp,
+  forcing test of the row rules and of simple probing). No source reads one for the other.
+- What the tools accept and choices_in_range does not test: any double, nan and negative
+  numbers included, for the 6 numeric options of sp and pr.
+
+PART 3. The identity matrix, with my builds and my scripts (done)
+Dumps: tools/run_dumps.sh (tools/run_engine.py of the exported tree, one process), compared by
+tools/dump_matrix.py and tools/cmp_runs.py in every field that both summaries report, times
+left out. Random models: tools/ident_matrix.sh (the tree's tools/gprs_ident.cpp built against
+the headers and my library of each engine), every pair of lines compared and classed by
+tools/ident_stream.py; totals by tools/ident_total.py. Seeds 137e9 (release), 139e9
+(assertion); theirs were 91e9.
+- My builds of the parents give the stored runs in every field on all 240: d0b01d5e8 =
+  s1c_m1_mac (130 fields), 97e798e44 = s1c_m2_mac (144), ff6af6000 = s1c_prow2_mac default and
+  unequal (130).
+- Merged at the defaults, 240, default and primal-only: equal to their stored s1c_m2_merged
+  runs. Against simple probing alone (stored s1c_m2_mac and my run): 2 of 240 differ, momentum1
+  and rocII-5-11 (rocII-5-11 12,863 rows and 134,295 nonzeros against 12,860 and 134,280, 86
+  merges against 95). Against the parallel-row repair alone: 8 differ in the model
+  (academictimetablesmall, bab2, bab6, brazil3, cryptanalysiskb128n5obj14 and obj16,
+  highschool1-aigio, neos-1445765). 17: 0 differ from simple probing alone, brazil3 from the
+  repair alone. The assertion build equals the release build in all 216 fields of the tool's
+  result (240 default, 17 both modes and the four settings).
+- Merged with simple probing off against ff6af6000 with it off: 0 of 240 and 0 of 17 differ in
+  any field, both modes.
+- The setting they call the base's behaviour (--off simple_probing --parallel-keep-smaller-index
+  --parallel-drift-share inf --parallel-tolerance-share inf --parallel-side-share inf
+  --parallel-unequal-sides) against stored s1c_m1_mac, 240, both modes: status, hash, sizes,
+  flag, rounds, rebuilds and every count equal on all 240. Not equal, as they report: the
+  calls of the switched-off family on all 240 (0 against the calls of the empty family), the
+  work of the parallel rows on momentum1 and rocII-5-11 and its first work on rocII-5-11.
+  Against my run of d0b01d5e8 with the family switched off there as well: only those work
+  figures. 17: no field differs. So the statement holds for every field but work units.
+- Random models, 15 profiles x 35,000 seeds x 4 kinds x 2 modes = 4,200,000 lines per
+  comparison and build:
+    e1 merged and 97e798e44, both with the parallel rows off:      0 differ (release), 0 (assertion)
+    e2 merged and ff6af6000, both with simple probing off:         0, 0
+    e6 merged and d0b01d5e8, both families off:                    0, 0
+    e3 merged at the base setting and d0b01d5e8 (family off):      535,978 release, 534,032 assertion
+       release: work of the parallel rows only 329,365; status 134,997; record stack 53,262;
+       reduced model 18,353; calls 1. Beyond work units by profile: scale_chain 191,440,
+       scale_pair 15,096, parallel_scale 56, the twelve older profiles 20 of 3,360,000 (9 with
+       --columns, 6 without a profile option, 4 with --probing, 1 with --singletons, all in
+       default mode; their 14 were all in --columns). In the ones I read the merged engine
+       leaves a pair that the base merges; one ends with another status that carries a model.
+    e5 merged with the five limits at the base values and 97e798e44: the same counts beyond work.
+    e4a merged and 97e798e44 at the defaults: 536,846 (reduced model 230,513, status 110,482,
+       record stack 60,666, work only 135,184, calls 1).
+    e4b merged and ff6af6000 at the defaults: 1,274,798 (work only 1,190,722, calls 72,083,
+       status 8,015, reduced model 3,085, record stack 865, flags 21, findings 7).
+  Their counts (other seeds) are of the same size in every class.
+- First run of e3 compared merged with the family off against d0b01d5e8 with it on: the option
+  mask of the line differs then. Rerun with the family off on both sides; the first run is in
+  ident/release_first_e3 and is not used.
+
+PART 4. The known models (done)
+Each review's own frame, built against my library of the merged engine and of that review's
+final engine (tools/cc.sh), outputs compared byte by byte.
+- Parallel-row attack: its probe.cpp on the 15 model files of s1c_prow_attack/models and on
+  s1c_m2_merge/probe/side_no_multiple.txt (the same file), 6 option sets (parallel rows alone,
+  alone with unequal sides, all rules, primal-only, all rules without simple probing, alone at
+  the base values), both builds: 192 pairs of outputs, 0 differ from ff6af6000. As its report
+  says: side_no_multiple, decimal3 (both orders), exact3 reduced to one row; chain3 infeasible;
+  edge_5475757 and side_off_5923523 with the pair left; dbl_3461_two and dbl_35265 infeasible
+  with all rules (not repaired, the doubleton substitution); kept_off_A_40 and _958 as there.
+  Seen and shared with ff6af6000: edge_5475757 with all rules on has 4 of 4 tested points off
+  by 1.000000e-06 (the doubleton substitution takes the pair that the parallel rows left).
+- Simple-probing validity review: bigterm.py, errterm.py (the two models), bigterm_row.py,
+  errterm_row.py, both builds: equal to 97e798e44; simple probing does not fire, optimum 0
+  and -1. slack_probe.py, the family of 1,500: equal to 97e798e44 in both builds; simple
+  probing fires on 252, an exact point is lost on 0 with the rows read with 1e-6 and on 20
+  with 1e-9 (the review's 284 was one commit before its forcing-row repair; not rechecked).
+  forcing_row_slack.cpp: base, d0b01d5e8 and ff6af6000 report infeasible; 97e798e44 and the
+  merged engine return a model (reduced_to_empty with the defaults, unchanged with the row
+  rules alone).
+- Switches review: its probe.cpp on its 7 model files, 16 option sets, both builds: 224 pairs,
+  0 differ from d0b01d5e8. forcing_units with only the forcing column: k = 50000000 at 8 units
+  and the point is feasible; --forcing-rounding-units 64 and 9 and --side-guard-scale 0.0001
+  and 12 are refused (exit 2). band_chain5: y stays, row violation 9.5e-7, feasible.
+  band_chain (the base behaviour that review left to the owner): x = 500, 1.5e-4 above its
+  bound, as in d0b01d5e8.
+- The 41 stored runs of the switches (s1c_m1_switches), each with the base setting and its own
+  arguments on the 240: 41 of 41 equal in every stored field on all 240. On the 17 against my
+  build of d0b01d5e8 with the same arguments: equal but for the calls of the switched-off
+  family, the work of the parallel rows and the list of options. The 41 settings with both
+  later works on, 240: every instance of every run returns a model (0 failures in 41 runs).
+  All 228 runs of the dumps ended with exit 0.
+
+PART 5. Interplay (done; the exact frames of the other reviews at larger size are still running)
+Campaigns, all with my seeds (theirs were 75e9 to 91e9), judged by the oracle, the structure
+check, the second presolve, the side points and the accepted points; tools/camp_total.py.
+- A, the tree's gprs_fuzz with --switches, six kinds (none, --singletons, --columns, --probing,
+  --probing --columns, --probing --singletons), 15 profiles. Release 63,000,000 models (seeds
+  113e9): 0 oracle failures, 0 structure failures of 31,987,451 results, 0 of 12,589,318 second
+  presolves changed, 0 of 10,578,255 side results failed, 0 of 5,685,136 accepted presolves
+  infeasible or rejected; 332,572 results with a probing alias. Assertion 31,500,000 (127e9):
+  0 failures of any check (6,295,779 second presolves, 5,288,703 side results, 2,841,746
+  accepted presolves), every process finished.
+- X, tools/make_xfuzz.py: the tree's gprs_fuzz with one more flag, --later, which draws the
+  options of simple probing and of the parallel-row repair at their ends (alias_scale_limit 0,
+  1, inf; probing_balance 0, 2; probing_slack 0, inf; parallel_keep_larger off; the three
+  shares at 0 and inf, parallel_tolerance_share also 1; parallel_unequal_sides;
+  near_parallel_rows off; forcing_rounding_units 8 with side_guard_scale 11, and 0 with 0.001,
+  the ends that choices_in_range takes): one alone (4 seeds in 10), one with one value of
+  switch_values (3 in 10), every one with 0.25 and every switch value with 0.2 (2 in 10).
+  With --switches, six kinds. Release 27,000,000 models (151e9; 24,284,145 with a later value),
+  assertion 18,000,000 (157e9): 0 oracle failures, 0 structure failures, 0 of 5,357,665 and
+  3,572,401 second presolves changed, 0 accepted presolves infeasible or rejected. Side points
+  of scale_pair failed on 6,161 of 4,533,197 results (release) and 4,039 of 3,020,184
+  (assertion): every one with a measurement value drawn, none with restrictions only, none
+  without a later value; all 72 printed lines have parallel_keep_smaller_index, the kept row of
+  the base, which is the defect that the repair of the parallel rows exists for.
+- Y, --bad: negative and not-a-number values of the six numeric options of sp and pr, which
+  no contract names and choices_in_range does not test. Release 5,400,000, assertion
+  3,600,000, four kinds: 0 failures of any check, no assertion, every process finished.
+- P, the tree's gprs_fuzz with --pin for singleton_cols_early, primal_projections,
+  no_dual_integer_pivots, zero_cost_one_sided, zero_cost_whole_row, each with --probing and
+  with --probing --columns: release 13,500,000, assertion 9,000,000: 0 failures of any check.
+- Exact arithmetic, tiny models (tools/interplay.py with the frame of the simple-probing
+  review and the driver of tools/make_xdriver.py, 29 option sets: the two later rules alone
+  and together, singleton_cols_early, primal_projections, dual_integer_pivots off, the
+  zero-cost options, the ends of the ranges, the limits tight, loose and at the base values):
+  family gap (a probing equation with a gap of 0.3 to 0.95 of the forcing tolerance and one to
+  three parallel rows whose sides cross by parts of the tolerance), 2,475 models, assertion
+  build. In the sets with all rules: no model is wrong only with both later rules on. 5 models
+  fail also with both later rules off (as d0b01d5e8), 2 have a point off beyond 1.02e-6 also
+  with both off, 9 only in a measurement mode (the base's kept row, the base values). 4 have a
+  point off by 1.2e-6 to 2.55e-6 only in the set of simple probing, parallel rows, doubleton
+  and row rules alone; the one I traced (seed 830892) is off by the same 2.55e-6 without
+  simple probing and in fa8430e24 with row rules, doubleton and parallel rows alone: the
+  base's. The other three were not traced.
+- The all-rules family B of the parallel-row attack (bcheck2.py, the 40,000 models from seed 1
+  of its report): my build of ff6af6000 gives its counts (1 point off only with the removed
+  rows in the model, 22 + 1 wrong infeasible verdicts, 108 + 14 others); the merged engine
+  gives the same eleven counts.
+
+A ROW THAT SIMPLE PROBING AND THE PARALLEL ROWS BOTH TAKE FROM (wrong result, found by hand)
+- models/stack_c.txt: E: 2 p + x1 + x2 = 2 and E2: 2 p + x1 + x2 >= 2 + 8e-7; p and x2 binary,
+  x1 in [0, 1 - 9.5e-7]; costs 1, 0.25, 0.125. The parallel rows remove E2 into E: sides that
+  cross by 8e-7, inside the share 0.9 of the tolerance. Simple probing takes E: with p = 0 the
+  others are at their upper bounds and miss the side by 9.5e-7, which the forcing test passes
+  (no exact point; the convention that the validity review of simple probing names). The
+  aliases x1 = (1 - 9.5e-7)(1 - p), x2 = 1 - p replace the row. The reduced point p = 0 (the
+  optimum) stands for x1 = 1 - 9.5e-7, x2 = 1: E is off by 9.5e-7, E2 by 1.75e-6.
+  fa8430e24, d0b01d5e8, ff6af6000: right (E stays, 3 columns, 1 row). 97e798e44 and 2f4e9b408:
+  the point is off by 1.75e-6, with the defaults, in primal-only mode and with the two rules
+  alone, both builds; the structure check is silent. With the parallel rows off: right.
+  So it is new on the project branch with simple probing, it is in 97e798e44 alone with the
+  parallel rows of the base, and the merge does not add to it: the repaired parallel rows
+  close no pair that the base does not close. Neither review could see it: the review of
+  simple probing judged the row that is taken, which stays within the tolerance, and the
+  attack on the parallel rows bounded what the merges take from a row (0.9 of the tolerance,
+  the rest for rounding) in a tree without simple probing.
+- models/stack_a.txt, the same without costs on x1 and x2: every engine is off by 1.75e-6,
+  fa8430e24 included, where the tightening of the side and the zero-cost singleton column take
+  the kept row. So the class (the closing of the parallel rows plus the tolerance that a later
+  rule takes on the kept row) is the base's; simple probing is one more rule in it.
+- On real instances (a scratch copy of the engine that prints every row simple probing takes,
+  tools/instr_build.sh, instr_run.py): 240 local dumps, default mode: 25,771 rows taken on 8
+  instances, 1,386 of them the kept row of a parallel record (academictimetablesmall 162,
+  cryptanalysiskb128n5obj14 and obj16 612 each), none of the 25,771 with a gap beyond its error
+  bound. 17 local dumps: 5,216 rows (brazil3), no kept row, no gap.
+- Repaired on this branch (the commit "Simple probing: a kept row of the parallel rows is
+  taken only without a gap"), for the path through simple probing only: a row that a
+  parallel-row record names as its kept row is taken only when both gaps are zero within
+  their error bounds and 8 rounding units of the step of the binary; otherwise it is left and
+  the call reports limited (the reduced model does not hold what the row stands for). Option
+  probing_kept_row_gaps (off; --probing-kept-row-gaps) takes it as before; counter
+  probing_kept_refused; wrong engine sp_kept_gap. Test
+  columns_probing_merged_gap_on_a_kept_row: without the lines that name the option and the
+  counter it fails on 2f4e9b408 in both builds (a point off by 1.75e-6 in three option sets);
+  the wrong engine fails it. 560 tests in both builds. 240 and 17 local dumps, default and
+  primal-only: every one of the 216 fields of the tool's result equals 2f4e9b408, work units
+  included. Campaign of the repaired engine with --switches, five kinds: release 15,000,000
+  (163e9), assertion 7,500,000 (167e9): the guard fired on no model (the generator draws no
+  probing row with a gap), 0 failures but one oracle failure that is not the guard's (below).
+  Interplay judge on the gap family with the repaired engine: simple probing takes a row on
+  135 models in the default set where the engine before took one on 189; the classes of the
+  failures are the same but for the measurement modes (2 for 6, 0 for 1).
+  stack_a stays off by 1.75e-6 in default mode (the base's path).
+  Not covered by the guard: the target and the equation of a subtraction (they owe up to the
+  drift share, 0.1 of the tolerance; by argument a gap on such a row gives 1.1 tolerances; no
+  model built), and every other rule that takes a tolerance on a kept row (the base's class).
+
+ONE CAMPAIGN FAILURE, OF THE BASE ENGINE
+- Release campaign of the repaired engine, --switches --probing --singletons, profile
+  parallel_scale, seed 163040003575, variant 5: "the reduced model is infeasible, the base
+  model is optimal". Identical on 2f4e9b408 in both builds, with and without --switches, with
+  simple probing off and with the parallel rows off; gone with the doubleton family off. Only
+  the merged tool draws the model (profile of pr, option of sp). Through a driver with the
+  options of the seed (doubleton, dual fixing, simple probing, singleton and parallel columns
+  on, primal-only): identical in fa8430e24 (both builds), d0b01d5e8, 97e798e44, ff6af6000 and
+  the merged engine. The doubleton alias x3 = -x1/3 - 8.6666666666666661 leaves the sides
+  -1.78e-15 and, in the row of scale 1000003, -1.78e-9 on rows that hold only an integer
+  column; the row rules, which would remove them, are off in that variant, and the oracle
+  reads a row with a relative 1e-9. With all rules every engine returns the optimum 4.
+
+PART 6. Wrong engines
+- All 159 of the merged tree apply (PART 2). The three whose text is in src/presolve.cpp, the
+  only source of two works, release build, tests and 1,200,000 campaign models each
+  (tools/mutants.py, seeds 171e9): m_primal 21 tests fail, oracle 46,150, structure 51,542;
+  sw_early 1 test (switches_singleton_cols_early), campaign silent; sw_stack_choices 1 test
+  (switches_undo_choices_reach_the_stack), campaign silent. The two sw engines are caught by
+  tests only, as the switches work reports.
+- All 159 through the tests, release build: 154 with a failing test in the output, 5 where the
+  test binary ends with signal 11 before a FAIL line (fs_fixed, fs_side, sp_edge_order,
+  sp_start_bound, sw_one_sided_off). Their table says the same. (My runner reads the output
+  through a pipe and lost the lines of 9 engines that crash after their failing tests; those 9
+  were run again into a file.) The campaign of the other 156 engines was not rerun by me.
+
+PART 5, continued: the exact frames of the reviews at larger size
+- Simple-probing review, sp_exact.py engine, 6,000 seeds from 700,000 (4,970 models with a
+  candidate, 18,328 postsolved and 18,328 crushed points, 8 option sets): merged 0 failures,
+  97e798e44 0 failures; assertion build of the merged engine, 3,000 seeds from 710,000: 0.
+- Switches review, engine_check2.py, generator b (the choices of the switches in 40 to 44
+  option sets), 2,000 seeds from 3,000,000: merged 1,318 models, 0 failures; d0b01d5e8 0;
+  assertion build, seeds from 3,010,000: 1,320 models, 0 failures. Generator a, 2,000 models
+  each: merged 0 failures, d0b01d5e8 0, assertion build of the merged engine 0.
+- Parallel-row attack, pfuzz.py family A (parallel rows alone), 20,000 models from seed
+  9,100,001, my build of ff6af6000: no removed row off, no wrong infeasible verdict (21 kept
+  rows off, the base's class of a side that takes up a fixed term). The merged engine: see
+  the end of this file.
+- tools/interplay.py, family both (singleton columns and parallel rows, 2,496 models,
+  assertion build): 3 models fail also with both later rules off, 4 have a point off also
+  with both off (largest 1.54e-3), 1 only in a measurement mode, 1 only in the set of the
+  four families alone (not traced; the like one of the gap family is the base's), and 1 fails
+  with the parallel rows off as well and not with simple probing off: seed 800068, below.
+  Family sing (singleton columns alone, 1,600 models, release build): 0 failures.
+- Not run: pfuzz.py families A and S on the merged engine, sp_exact.py perturb (the chain was
+  still running when the report was written).
+
+A SECOND MODEL OF SIMPLE PROBING ALONE (wrong result, open, not of the merge)
+- models/both_800068.txt (found by tools/interplay.py, family both, seed 800068): among its
+  rows 8 x1 >= 2.4e-6 and -4.5 x0 + 1.5 x1 + x4 = 0 with binaries x0, x1 and x4 in [2e-7, 3].
+  The base removes the first row with x1 >= 3e-7 rounded to 0 (its tolerance on the bound of
+  an integer column; 8 x1 >= 2.4e-6 alone, with a cost on x1, is reduced to x1 = 0 by
+  fa8430e24 and by the merged engine, the row off by 2.4e-6). In the model that is harmless,
+  because the equation has no exact point with x0 = 0 and x1 = 1 with x0 = 1. Simple probing
+  takes the equation with the gap of 2e-7 at x0 = 0 (x1 = x0, x4 = 2.9999998 x0 + 2e-7), and
+  the reduced point x0 = 0 stands for x1 = 0: the first row is off by 2.4e-6.
+  fa8430e24, d0b01d5e8, ff6af6000: no tested point fails. 97e798e44, the merged engine and
+  this branch: 2 of 2 tested points off by 2.4e-6. No parallel row is in it.
+- With stack_c it is one cause: simple probing takes a gap within the tolerance (a value of
+  the binary without an exact point stays), on top of a tolerance that a rule of the base
+  has taken elsewhere (the closing of two parallel rows; the rounding of an integer bound of
+  a singleton row). The guard of this branch closes the first path only. Taking no gap beyond
+  rounding in simple probing would close both; on the 240 and the 17 local dumps no taken row
+  has a gap (25,771 and 5,216 rows). That changes a convention of the design of simple
+  probing and several of its tests: the owner's decision, not built.
+
+PART 7. Check tool, clean build of this branch, time
+- gprs_check of the exported tree against my release library and the stock HiGHS library of
+  the audit, no solver (time limits 0). 17 local dumps, default and primal-only, 2 cost
+  variants, 4 pushed points: 34 results, 980 verdicts pass, 352 skipped, 0 fail. 240 local
+  dumps, both modes per dump: 240 results, exit code 0 on all, 5,040 pass, 4,320 skipped,
+  0 fail.
+- This branch from a git archive of its head: 560 tests, 0 failed, both builds; all 160 wrong
+  engines apply; stack_c right in both builds and both modes.
+- Time, tools/time_multi.py, 240 local dumps, release builds, one process, three alternating
+  passes, minimum per instance summed, load average 5.6 to 6.8 (other agents and one job of
+  mine): d0b01d5e8 8.067 s, the merged engine 8.255 s (+2.3%), this branch 8.258 s (+2.4%).
+  Simple probing 0.129 s; parallel rows +4.1% and +3.5%; doubleton +3.9%; parts that no work
+  touched between -1.1% and +1.1% (storage +4.0%). Work units of every family: this branch
+  equals the merged engine (parallel rows 599,236,821 against 592,354,408 before; simple
+  probing 116,688,390). One run; good to about one point.
+- pfuzz.py family A on the merged engine, the same 20,000 models: the five counts of
+  ff6af6000 (0 removed rows off, 0 wrong infeasible verdicts). With simple probing next to the
+  parallel rows, assertion build, 20,000 more models: 0 removed rows off, 0 wrong verdicts.
+
+WHAT I DID NOT DO
+- Nothing on the node, nothing with a solver, no testbed instances, no instance above 1e7
+  nonzeros, no CMake build, no sanitizer run.
+- The campaign of the wrong engines beyond the three in src/presolve.cpp. --probing-wide.
+- The identity tool with eight option variants on the dumps (tools/gprs_ident.cpp dump); the
+  dumps were compared through the tool's result in every field instead.
+- No reduced summaries of my runs are stored: they equal the stored ones of the merge commit.
+- No HISTORY.md and no ASSUMPTIONS.md entry (task rules). Not pushed. Not merged with
+  aa757b81f.
+- review-stage1c-m2-worth-2-doubleton (a072b69c5) is not in the merge and not in this branch.
+
+FOR THE NODE VERIFICATION
+- tools/node_campaign.sh is the file of the switches work: its kinds are plain, singletons and
+  columns. Simple probing gets its rows from --probing, which has to be passed as a gprs_fuzz
+  option in a call of its own (it then applies to all three kinds). Without it the campaign
+  on the node reaches simple probing on about 1 result in 20,000 (528 of 10,500,000 here;
+  114,841 with --probing).

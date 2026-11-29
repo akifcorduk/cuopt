@@ -1,0 +1,66 @@
+== models/probe1.txt on the engine of 97e798e44 (trace build, default options): exact optimum of the stored model after each step
+step  1 start_step         findings  -1 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0, 5: 0}, 3 feasible assignments
+step  2 row_rules          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0, 5: 0}, 3 feasible assignments
+step  3 propagation        findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0, 5: 0}, 3 feasible assignments
+step  4 tightening         findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0, 5: 0}, 3 feasible assignments
+step  5 dual_fixing        findings   1 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step  6 row_rules          findings   2 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step  7 propagation        findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step  8 tightening         findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step  9 dual_fixing        findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 10 parallel_rows      findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 11 doubleton          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 12 simple_probing     findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 13 singleton_cols     findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 14 dual_cols          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 15 parallel_cols      findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 16 make_explicit      findings   1 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 17 row_rules          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 18 propagation        findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 19 tightening         findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 20 simple_probing     findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 21 singleton_cols     findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 22 dual_cols          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+step 23 parallel_cols      findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 1, 4: 0}, 2 feasible assignments
+result: {'result': 'reduced', 'rows': 2, 'cols': 5, 'nnz': 7, 'dual_findings': 1, 'oracle_ok': True, 'oracle': ''}
+== models/probe2.txt on the engine of 97e798e44 (trace build, default options): exact optimum of the stored model after each step
+step  1 start_step         findings  -1 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0, 4: 0}, 2 feasible assignments
+step  2 row_rules          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0, 4: 0}, 2 feasible assignments
+step  3 propagation        findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0, 4: 0}, 2 feasible assignments
+step  4 tightening         findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0, 4: 0}, 2 feasible assignments
+step  5 dual_fixing        findings   1 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step  6 row_rules          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step  7 propagation        findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step  8 tightening         findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step  9 parallel_rows      findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 10 doubleton          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 11 simple_probing     findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 12 singleton_cols     findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 13 dual_cols          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 14 parallel_cols      findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 15 make_explicit      findings   2 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 16 row_rules          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 17 propagation        findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 18 tightening         findings   1 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 19 dual_fixing        findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 20 row_rules          findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 21 propagation        findings   0 exact optimum -2 (-2) at {0: 1, 2: 1, 3: 0}, 2 feasible assignments
+step 22 parallel_rows      findings   1 exact optimum 0 (0) at {0: 0, 2: 1, 3: 0}, 1 feasible assignments
+step 23 rebuild            findings  -1 exact optimum 0 (0) at {0: 0, 2: 1, 3: 0}, 1 feasible assignments
+step 24 doubleton          findings   1 exact optimum 0 (0) at {0: 0, 2: 1, 3: 0}, 1 feasible assignments
+step 25 rebuild            findings  -1 exact optimum 0 (0) at {0: 0, 2: 1, 3: 0}, 1 feasible assignments
+step 26 simple_probing     findings   0 exact optimum 0 (0) at {0: 0, 2: 1, 3: 0}, 1 feasible assignments
+step 27 singleton_cols     findings   0 exact optimum 0 (0) at {0: 0, 2: 1, 3: 0}, 1 feasible assignments
+step 28 dual_cols          findings   0 exact optimum 0 (0) at {0: 0, 2: 1, 3: 0}, 1 feasible assignments
+step 29 parallel_cols      findings   0 exact optimum 0 (0) at {0: 0, 2: 1, 3: 0}, 1 feasible assignments
+step 30 row_rules          findings   4 exact optimum 0 (0) at {}, 1 feasible assignments
+step 31 propagation        findings   0 exact optimum 0 (0) at {}, 1 feasible assignments
+step 32 tightening         findings   0 exact optimum 0 (0) at {}, 1 feasible assignments
+step 33 dual_fixing        findings   0 exact optimum 0 (0) at {}, 1 feasible assignments
+step 34 rebuild            findings  -1 exact optimum 0 (0) at {}, 1 feasible assignments
+step 35 parallel_rows      findings   0 exact optimum 0 (0) at {}, 1 feasible assignments
+step 36 doubleton          findings   0 exact optimum 0 (0) at {}, 1 feasible assignments
+step 37 singleton_cols     findings   0 exact optimum 0 (0) at {}, 1 feasible assignments
+step 38 dual_cols          findings   0 exact optimum 0 (0) at {}, 1 feasible assignments
+step 39 parallel_cols      findings   0 exact optimum 0 (0) at {}, 1 feasible assignments
+result: {'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 1, 'oracle_ok': False, 'oracle': 'the reduced optimu

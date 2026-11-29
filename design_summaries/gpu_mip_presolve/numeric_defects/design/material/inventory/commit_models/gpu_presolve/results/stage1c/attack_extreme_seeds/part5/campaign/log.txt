@@ -1,0 +1,14 @@
+release.skew.64 exit 1 22:03:46
+release.skew.inf exit 1 22:06:25
+release.skew-singletons.64 exit 1 22:09:37
+release.skew-singletons.inf exit 1 22:13:08
+release.skew-kept.64 exit 1 22:16:07
+release.skew-kept.inf exit 1 22:18:47
+release finished
+assert.skew.64 exit 1 22:24:10
+assert.skew.inf exit 1 22:25:34
+assert.skew-singletons.64 exit 1 22:27:08
+assert.skew-singletons.inf exit 1 22:28:39
+assert.skew-kept.64 exit 1 22:29:57
+assert.skew-kept.inf exit 1 22:31:13
+assert finished

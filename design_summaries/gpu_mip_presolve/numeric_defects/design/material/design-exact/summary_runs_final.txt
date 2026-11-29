@@ -1,0 +1,120 @@
+=== THE 240 ===
+mask 1: status differs []; hash differs on 1; rows -25 cols -11 nnz -125 (of 10430429 9389683 100393441); geomean nnz ratio 0.999996 over 240
+   counters: {'int_tighter': 33}
+     rocII-5-11 rows -25 cols -11 nnz -125
+mask 2: status differs []; hash differs on 1; rows +17 cols +0 nnz +34 (of 10430429 9389683 100393441); geomean nnz ratio 1.000002 over 240
+   counters: {'red_refused': 22, 'red_rounding': 258}
+     momentum1 rows +17 cols +0 nnz +34
+mask 4: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 10430429 9389683 100393441); geomean nnz ratio 1.000000 over 240
+   counters: {}
+mask 8: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 10430429 9389683 100393441); geomean nnz ratio 1.000000 over 240
+   counters: {}
+mask 16: status differs []; hash differs on 6; rows +7 cols +4 nnz +14 (of 10430429 9389683 100393441); geomean nnz ratio 1.000001 over 240
+   counters: {'coef_refused': 605, 'alias_refused': 8}
+     lectsched-5-obj rows +7 cols +4 nnz +14
+   same sizes, other hash: ['neos-2746589-doon', 'ns1208400', 'physiciansched3-3', 's100', 's250r10'] 5
+mask 32: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 10430429 9389683 100393441); geomean nnz ratio 1.000000 over 240
+   counters: {}
+mask 64: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 10430429 9389683 100393441); geomean nnz ratio 1.000000 over 240
+   counters: {}
+mask 128: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 10430429 9389683 100393441); geomean nnz ratio 1.000000 over 240
+   counters: {'sum_changed': 2}
+mask 255: status differs []; hash differs on 8; rows +8 cols -5 nnz -59 (of 10430429 9389683 100393441); geomean nnz ratio 1.000000 over 240
+   counters: {'red_refused': 22, 'red_rounding': 258, 'int_tighter': 33, 'coef_refused': 605, 'alias_refused': 1, 'par_refused': 18, 'sum_changed': 2}
+     lectsched-5-obj rows +16 cols +6 nnz +32
+     momentum1 rows +17 cols +0 nnz +34
+     rocII-5-11 rows -25 cols -11 nnz -125
+   same sizes, other hash: ['neos-2746589-doon', 'ns1208400', 'physiciansched3-3', 's100', 's250r10'] 5
+mask 514: status differs []; hash differs on 55; rows +379005 cols +22010 nnz +1302048 (of 10430429 9389683 100393441); geomean nnz ratio 1.019119 over 240
+   counters: {'red_refused': 1307055}
+     30n20b8 rows +1 cols +0 nnz +2
+     academictimetablesmall rows +80 cols +0 nnz +160
+     app1-1 rows +1 cols +0 nnz +48
+     app1-2 rows +6 cols +0 nnz +294
+     atlanta-ip rows +42 cols +0 nnz +438
+     bnatt400 rows +7 cols +0 nnz +14
+     brazil3 rows +112 cols +56 nnz +262
+     co-100 rows +280 cols +0 nnz +383438
+     comp21-2idx rows +33 cols +22 nnz +88
+     cryptanalysiskb128n5obj14 rows +1984 cols +0 nnz +4436
+     cryptanalysiskb128n5obj16 rows +1984 cols +0 nnz +4436
+     ex10 rows +1260 cols +0 nnz +15244
+     ex9 rows +1300 cols +0 nnz +11612
+     fast0507 rows +5 cols +0 nnz +947
+     fhnw-binpack4-4 rows +45 cols +0 nnz +90
+     gfd-schedulen180f7d50m30k18 rows +28445 cols +0 nnz +56900
+     irish-electricity rows +66 cols +0 nnz +1190
+     istanbul-no-cutoff rows +358 cols +0 nnz +716
+     lectsched-5-obj rows +670 cols +645 nnz +1762
+     map10 rows +14257 cols +6581 nnz +30423
+     map16715-04 rows +14257 cols +6581 nnz +30423
+     momentum1 rows +73 cols +0 nnz +184
+     neos-2987310-joes rows +104 cols +0 nnz +2808
+     neos-3402294-bobin rows +266112 cols +0 nnz +532224
+     neos-3402454-bohle rows +264 cols +0 nnz +528
+     neos-3656078-kumeu rows +27 cols +0 nnz +54
+     neos-4532248-waihi rows +31 cols +0 nnz +3491
+     ns1830653 rows +10 cols +1 nnz +96
+     peg-solitaire-a3 rows +15 cols +0 nnz +30
+     physiciansched3-3 rows +416 cols +206 nnz +1462
+     physiciansched6-2 rows +2460 cols +234 nnz +5376
+     piperout-08 rows +102 cols +0 nnz +225
+     piperout-27 rows +109 cols +0 nnz +232
+     radiationm18-12-05 rows +1935 cols +1290 nnz +5160
+     radiationm40-10-02 rows +8355 cols +5570 nnz +22280
+     rail507 rows +4 cols +0 nnz +940
+     rd-rplusc-21 rows +133 cols +1 nnz +266
+     rocI-4-11 rows +13 cols +0 nnz +26
+     rocII-5-11 rows +256 cols +0 nnz +891
+     savsched1 rows +4 cols +4 nnz +21
+     ... 12 more
+   same sizes, other hash: ['neos-3555904-turama', 's100', 's250r10'] 3
+mask 1024: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 10430429 9389683 100393441); geomean nnz ratio 1.000000 over 240
+   counters: {}
+mask 1279: status differs []; hash differs on 8; rows +8 cols -5 nnz -59 (of 10430429 9389683 100393441); geomean nnz ratio 1.000000 over 240
+   counters: {'red_refused': 22, 'red_rounding': 258, 'int_tighter': 33, 'coef_refused': 605, 'alias_refused': 1, 'par_refused': 18, 'sum_changed': 2}
+     lectsched-5-obj rows +16 cols +6 nnz +32
+     momentum1 rows +17 cols +0 nnz +34
+     rocII-5-11 rows -25 cols -11 nnz -125
+   same sizes, other hash: ['neos-2746589-doon', 'ns1208400', 'physiciansched3-3', 's100', 's250r10'] 5
+mask 1535: status differs ['neos-2075418-temuka']; hash differs on 3; rows -25 cols -11 nnz -125 (of 10430429 9389683 100393441); geomean nnz ratio 0.999996 over 240
+   counters: {'red_refused': 22, 'red_rounding': 258, 'int_tighter': 33, 'coef_refused': 605, 'alias_refused': 1, 'par_refused': 18, 'sum_changed': 2, 'final_rows': 17, 'final_bounds': 120070}
+     rocII-5-11 rows -25 cols -11 nnz -125
+   same sizes, other hash: ['momentum1'] 1
+=== THE 17 ===
+mask 1: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {}
+mask 2: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {'red_rounding': 5}
+mask 4: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {}
+mask 8: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {}
+mask 16: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {}
+mask 32: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {}
+mask 64: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {}
+mask 128: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {}
+mask 255: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {'red_rounding': 5}
+mask 514: status differs []; hash differs on 10; rows +3988 cols +1372 nnz +66413 (of 1264178 761373 6360038); geomean nnz ratio 1.126873 over 17
+   counters: {'red_refused': 51246}
+     brazil3 rows +112 cols +56 nnz +262
+     fhnw-binpack4-4 rows +45 cols +0 nnz +90
+     istanbul-no-cutoff rows +358 cols +0 nnz +716
+     ns1830653 rows +10 cols +1 nnz +96
+     piperout-d27 rows +21 cols +9 nnz +144
+     radiationm18-12-05 rows +1935 cols +1290 nnz +5160
+     rd-rplusc-21 rows +133 cols +1 nnz +266
+     uccase9 rows +25 cols +14 nnz +314
+     unitcal_7 rows +667 cols +1 nnz +1335
+     wachplan rows +682 cols +0 nnz +58030
+mask 1024: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {}
+mask 1279: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {'red_rounding': 5}
+mask 1535: status differs []; hash differs on 0; rows +0 cols +0 nnz +0 (of 1264178 761373 6360038); geomean nnz ratio 1.000000 over 17
+   counters: {'red_rounding': 5}

@@ -4462,3 +4462,93 @@ None since Entry 60.
 - My first launch of this workflow did not name the commit in the agent's `git checkout`
   line; a fresh worktree can stand on another commit. Stopped within a minute, corrected,
   relaunched. No branch or worktree was left behind.
+
+
+## Entry 70 — 2026-11-29 — The design round for the numerical repair is back: one design, "rows take, columns do not"; its first milestone is started
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### The design round (workflow `wf_bec50fd1-609`, nine agents, 3 h 30 min, read-only on the project)
+
+- Parts: an inventory of every tolerance, rounding, drop and exact reading of the engine
+  with file and line (24 takes, 23 writes, 10 drops, 15 reads, 16 carries; 19 of the
+  catalogue's chains traced on a hooked build); a reproduction of every catalogued model
+  under an exact rational judge (83 models, 873 results over option sets: the engine is
+  wrong on 174, on 20 at default options); three designs with prototypes (an account of
+  what each row owes; no gap beyond rounding; the smallest change in the right units);
+  three critics (validity, cost, fit with the GPU plan), who built their own models and a
+  generator for the class; one synthesis, which reran the critics' models and measured
+  parts of the prototypes alone.
+- The critics' rankings disagree by lens: validity puts the exact design first, cost and
+  the way there put the units design first. The full prototypes cost 11% to 38% in time
+  on the 240 on the Mac, with propagation at 1.33 to 1.44; the designers had reported
+  "no cost" to "+4%".
+- The synthesis, **"rows take, columns do not"**: a tolerance is taken only on a row, by a
+  rule that owns the row, in the row's units, out of one account per row (two values and
+  one byte per row). Nothing is taken in the units of a column: an integer bound from a
+  row is rounded with a slack in that row's units; a candidate that crosses the opposite
+  bound goes to that bound and the source row stays and is judged in its units; a bound
+  moved through an alias is verified with the formula of the undo; the band of the
+  implied-bound test is the bound's own rounding. A coefficient written by a substitution
+  is one double-double sum over all terms, zero only when it is exactly zero or within
+  one rounding unit of the summed terms; `tol.cancellation` retires.
+- What the synthesis measured on parts (Mac, the 240 and the 17 as local dumps): the
+  column rules, the band and the double-double maps give the engine's hash on 240 of 240
+  and 17 of 17; the transfer verification changes 1 hash (rocI-4-11, equal sizes); on
+  10,000 planted models of the class, points off by more than 1e-6 go from 161 (engine)
+  to 6 with the stateless column rules and to 2 with the alias part as well. No figure is
+  of the combined design: it is not built.
+- Milestones: S0 (judge, generator, every model as a test, the offset as a pair), M1
+  (columns exact, no state), M2 (the alias batch), M3 (the band), M4 (the row account),
+  M5 (who says "infeasible"; kept contradictions), M6 (extraction and undo), M7 (node
+  campaign). 18 switches. Open after it: the verdict class (a model within the tolerance
+  whose reduced model has one row beyond it), reduced points that are only within the
+  solver's tolerance, A2 across two batches, sides above 1e8.
+- Stored: `numeric_defects/design/REPAIR_DESIGN.md` (the synthesis with my decisions at
+  the top), `final.json`, `designs.json`, `critiques.json`, `inventory.json`,
+  `repro.json`, and `material/` (376 scripts, models, prototype patches and READMEs of
+  the round, 2.3 MB, copied from the scratch directory).
+
+### Decided under A14
+
+1. The repair is built to this design. Reason: it is the only one whose column rules
+   remove the sources instead of listing them, its stateless half measured free on the
+   257 real instances, and the parts that cost time or reductions in the prototypes
+   (strict takes on rows, closings at rounding size, column accounts) are left out.
+2. S0, then M1 and M3, then M2 are built now on the host, before milestone M1 of the GPU
+   plan. They add no state, and they close the defects that reach clean models at default
+   options (two_stage_b loses its optimum today). M4 adds history per row, which the GPU
+   plan's state has none of: it enters the plan as an amendment and is built with the
+   plan's state milestone; M6 with it; M7 at the end.
+3. M5 is neither built nor decided: today's verdict in row units stays. What "infeasible"
+   means and what cuOpt does with a contradicting row are the owner's (the synthesis's
+   decisions 1 and 2).
+4. A2 across two batches: the exact reading of the doubles is accepted.
+5. `propagation_rounding` stays at today's position (column units).
+6. Every new switch keeps today's position in the code through its gate (the gate is an
+   identity run in that position). Retiring a position that is not valid is decided
+   before the device port.
+7. The oracle allowance `offset_rounding` goes in S0, `slack_in_objective` in M1 if the
+   seeds pass without it.
+- Reversal of 1 and 2: each milestone is a set of switches whose other position is
+  today's engine.
+
+### Started
+
+- Workflow `wf_cce465ce-9ee` (task `w2bo2vyjh`), milestone S0, branch `numeric-s0` from
+  `20f600536`: the result returns the objective offset as a pair (closes class C2 and
+  removes one oracle allowance); the exact judge, its driver and the planted-class
+  generator move into the repository; every catalogued model and every model of the
+  critics becomes a unit test with its exact value, pending until its milestone (a
+  pending test that passes fails the run); baselines of the planted campaign. Then an
+  attacker who recomputes every expected value in rationals. No rule changes.
+- S0 does not touch the option draw of the campaign tool: the workflow of Entry 69 is
+  appending to that table.
+
+### State (03:40)
+
+- Running: S0 of the numerical repair; the option draw of the campaign; the three node
+  measurement agents of M0; the node campaign `m2c1` on slot b.
+- Due: the review of the M0 report; the register round for Entries 67 to 70.

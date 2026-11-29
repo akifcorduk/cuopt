@@ -1,0 +1,421 @@
+{
+ "summary": "ONE DESIGN: \"rows take, columns do not\". The frame is the exact design's reading of columns and coefficients, with the tolerance left in the rounds as today but taken only by row rules out of one account per row (the ledger's row account without its column accounts and without its closing policy), and with the stateless repairs of the units design merged first. Per row two values and one byte; per column nothing for the repair itself.\n\nWHY THIS FRAME. The validity critique ranks the exact reading first. I reran its models: S1, S1c, S1r, S1r2, UB1, BCH6, XL1, LD1, LD2 are wrong in ledger or units and right in the exact prototype. The exact design's cost and its failures come from its other half (strict takes on rows, final pass, verdict rule as built), not from its column rules: measured by me, the exact prototype with only crossings cut, band of rounding and double-double maps (GPRS_EXACT=200) gives the engine's hash on 240 of 240 benchmark dumps and 17 of 17 local dumps, 0 oracle failures and 0 changed second presolves in 3,000,000 random models. With the verdict rule (1279) it has 39 oracle failures in the same 3,000,000 (confirms the cost critique's fatal defect).\n\nWHAT I CHECKED MYSELF (Mac, at most 2 jobs; work files /private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/numeric_design/synthesis, README.txt there). (1) The validity critique's model batches, the chain model of the GPU critique and the ledger's zone model: all reproduce. (2) The stateless parts alone on the 83 catalogue models (873 results, exact judge): engine 174 wrong (20 at defaults); units switches 1+4+512: 127 (13); exact mask 201: 85 (11). (3) 10,000 planted models of the validity critique's generator: points off by more than 1e-6: engine 161, units 1+4+512: 6, exact mask 201: 2. (4) One repair that no design had: the transfer of bounds through an alias verified by the undo formula, built in a scratch copy of 897d43eb0. It closes S1, S1c, S1r, S1r2 and S4 (S4 was wrong in all three prototypes), changes 1 hash and no size on the 257 dumps, and adds no failure in 2 x 3,000,000 random models. Two first forms of its integer slack failed 6 of 3,000,000 models each.\n\nWHAT IS NOT DONE. The combined design is not built: every figure is of a part. No node, no device, no timing by me, no --skew campaign, no HiGHS run. The verdict class (a model within the tolerance called infeasible after exact steps) is not closed by an account; the design stops asserting and hands the contradiction on, which is the owner's first decision.",
+ "design": "ROWS TAKE, COLUMNS DO NOT. One repair of the numerical defects of the gprs Stage 1 engine (synthesis, 2026-11-29)\n\nSymbols: feas = tol.feasibility = 1e-6; u = 2^-53. Paths are relative to gpu_presolve/, line numbers are those of the git archive of 897d43eb0. M = measured by me in this step. R = read from the named step. \"The 240\" are the local benchmark dumps, \"the 17\" the local dumps, both on the Mac.\n\n1. THE RULE (one page)\n\nR1 Three amounts are told apart. Rounding: what one double operation lost. Noise: what the stored sides and entries of a row differ by, either way, from what the row stands for; it is booked. Tolerance: a decision that leaves a row of the model violated at points the reduced model admits; it is taken.\n\nR2 Rows take. A tolerance is taken only on a row, by a rule that owns the row, in the units of that row, out of what the row has left. Every row carries row_left (starts at feas) and row_err (starts at 0), both in the row's current units. A reduction that leaves the row violated by g > 0 at admitted points needs g + e + row_err <= row_left, e being the error bound of the activity it read. A reduction with g <= 0 takes nothing and always passes. No rule takes a tolerance in another way. tol.feasibility is read only by the account functions and the start step; a test over the source enforces it.\n\nR3 Columns do not. Nothing is taken in the units of a column. (a) An integer bound from a row is rounded with a slack in the units of that row. (b) A candidate that crosses the opposite bound by more than that bound's own rounding (4u of the larger) is never closed and never a verdict in column units: the column goes to the opposite bound, which is a weaker valid bound, the source row stays, and the row rules decide it in the row's units. (c) A bound moved through an alias is verified with the formula the undo uses; an integer root is rounded with the rounding of its candidate only; a map whose transferred box crosses is not applied, and no map below it is. (d) The band of the implied-bound test is the bound's own rounding, 8u|bound|.\n\nR4 Noise is read. Every rounded write of a side or a coefficient adds its size to row_err. Every test on a row uses its activity error plus row_err. Every bound derived from a row moves outward by row_err / |a|. A write that would lift row_err above noise_share (0.1) of row_left is not made.\n\nR5 Coefficients. A coefficient written by a substitution is one sum over all terms of the step, with maps in double-double, rounded once. It is zero when the sum is exactly zero. It is rounding of what entered it when |sum| <= u times the summed sizes of its terms: then it is dropped and |sum| times the reach of its column is booked as noise; if that cannot be booked the entry stays, the row is marked dirty, and no rule reads a dirty row. Any larger sum is a real coefficient and stays, whatever its size. tol.cancellation retires.\n\nR6 Verdict. \"Infeasible\" is said only by a test that can know it for the model: the start step, and a row that no reduction changed over bounds as given. Any other contradiction stays in the reduced model as the row that shows it, also when the row is empty, and the result counts it. (Policy; today's row-unit verdict is the other position.)\n\nR7 Report. The result carries row_left and row_err of the reduced rows (they are also an input of a second call), the kept contradictions, the low part of the objective offset, and the largest factors by which a reduced point's deviation is multiplied in the undo.\n\n2. WHY IT HOLDS\n\n2.1 A bound of a column is never relaxed beyond its own rounding, and 4u|b| times any coefficient is rounding of that row's term. So a row that left the model is violated at a postsolved point by its own takes and noise only, which the account keeps at or below feas. No account for bounds is needed.\n2.2 A row that stays after a take is read exactly afterwards. A substitution or a pivot through it holds exactly in the undo. A merge and a subtraction hand the account on (4.9, 4.10). scale_row scales both values.\n2.3 The list of takers is the inventory's TAKES table, not the list of models (section 6), and R2's source test keeps a new rule from taking outside the account.\n\n3. DATA\n\n3.1 State (include/gprs/state.hpp, state_t): row_left, row_err (one double per row), row_flags (one byte per row: dirty), col_flags (one byte per column: lower_given, upper_given, cleared at the first tightening; only for R6). They replace parallel_rows_t::work_t::carried (src/rules_parallel_rows.cpp:480-493, 829). They enter state_hash (src/hash.cpp:140-177) in the new position only. 17 bytes per row, 1 per column.\n3.2 Alias batch: alias_map_t gets scale_lo and offset_lo for the batch only. The alias record and src/postsolve.cpp:464 do not change: the undo keeps the rounded map, and F6 verifies against exactly that formula.\n3.3 result_t: row_left, row_err of the reduced rows; contradictions (count, worst gap, row); objective_offset_low; bound_gain_max, alias_scale_max, growth_max; limited. options_t: the switches, and row_left / row_err as optional input.\n3.4 No record changes. Optional (D2): the saved row of a forcing column stores row_err.\n\n4. ARITHMETIC (value functions, one order)\n\nF1 avail(r) = row_left[r] - row_err[r].\nF2 take(r, g, e): g <= 0 passes. Else g + e <= avail(r); a row that stays gets row_left -= g + e.\nF3 Integer slack of a singleton row (the row leaves): max(4u|b|, min(feas, (avail(r) - e) / |a|)). The row leaves with the bound only when 4u|a b| <= noise_share * row_left; else it stays. Charged: |a| times what the written bound is looser than the candidate.\nF4 Propagation (the row stays): candidate outward by candidate_slack plus row_err / |a|; guard activity error + row_err <= activity_error_share * feas * |a|; integer slack by the switch propagation_rounding.\nF5 Crossing: c = unrounded candidate minus opposite bound. c <= 4u max(|.|): fixed as today. Else, in the caller: |a| c beyond the row's tolerance is the row's matter (R6); within it the column goes to the opposite bound and the row is listed for the row rules. The caller deletes its source only after the bound function reported \"written\".\nF6 Transfer of a child bound b to the root: r = (b - offset) / scale from the double-double map, rounded to nearest. Verify with the undo's arithmetic: fl(scale * r + offset) keeps b. If not, r moves inward by 4u max(|b|, |offset|) / |scale|, doubled up to three times; if the move exceeds inward_cap (0.01 feas in child units) the map is refused. Integer root: k = ceil or floor of r with the slack 4u max(|b|, |offset|) / |scale| + 4u|r| (per bound, the operands of that candidate), then the image of k must keep b within 4u|b|, else k moves one step inward.\nF7 Transfer pass per root, maps in ascending key, before any row is deleted: the running box of the root is cut by each verified box; a map whose box misses the running box by more than 4u is refused with every map below it in the tree.\nF8 Coefficient cell (row, root): terms = the old entry and a_k * scale_k for the children of the root in the row, ascending column index; v = their double-double sum, T = the sum of their sizes. v = 0: deleted. |v| <= zero_units * u * T (zero_units 1): dropped if row_err + |v| * reach stays within noise_share * row_left, else kept and dirty. Costs follow the same rule; what a dropped cost can move the objective by is summed into the result.\nF9 Side shift of a row in a step: side' = side - sum a_k * offset_k in the same fold, one rounding per side; row_err += the computed rounding (the two_sum residual) plus the tail. A map is refused when its prefix in any row of its column, every earlier map counted whether applied or not, would lift row_err above noise_share * row_left (the rule of AM-6). Before the account exists (milestone M2) the flat form is used: offset_fits of src/rules_simple_probing.cpp:113-159 for both columns of an edge.\nF10 Band: implied_tolerance = 2 * bound_rounding(bound) (src/implied.hpp:37-40); the candidate is moved outward by candidate_slack before the comparison, as today (src/rules_singleton_cols.cpp:220, 227).\nF11 Row tightening, in the scaled row: drift (noise) and the first side rounding (take) share avail(r) times the factor. scale_row with factor f: row_left *= |f|, row_err = row_err * |f| + rounding of the scaled sides.\nF12 Rest of a row without the own term: when the column's own term is the largest of the activity and the error bound exceeds the rounding of the candidate, the rest is summed by itself (one masked lane fold).\n\n5. WHAT EACH FAMILY CHANGES\n\n(a) Row rules, src/rules_rows.cpp. empty_row (53-70): deleted by F2; a constant beyond the sides that cannot be taken leaves the row; no verdict from an account that ran out. visit_row (173-214): errors plus row_err; redundancy (197-204) by F2; the verdict at 193 goes through R6. singleton_row (72-135): F3; the closure of 106-112 for any |a|, as a take in row units; delete_row (119) moves behind the bound writes; line 115 is no verdict. forcing_row (141-171) and src/forcing.hpp:75-83: an activity beyond the side is a take; both tests use error + row_err.\n(b) Bound propagation, src/rules_propagation.cpp propagate_entry (84-152), src/implied.hpp:82-114: F4, F5, F12. make_explicit (225-278) through the same bound function.\n(c) Row tightening, src/rules_tightening.cpp: integral_factor (111-146) returns its drift; round_side (156-166) takes the shared slack of F11 in place of feas at 161; strengthen_row (260-312) takes nothing and books the rounding of its new side and coefficient.\n(d) Doubleton equations and aliases. src/rules_doubleton.cpp run (64-122): an edge is collected only if the equation's side lies inside its activity range within rounding (else it is a row for the row rules) and F9's size test passes. src/alias_forest.cpp read_edge (41-70), freeze (184-208): maps in double-double; integer edges read row avail (src/integral.hpp:42-64, 81-88). src/alias_apply.hpp: transfer_bounds (83-121) by F6; apply_aliases (192-234) runs F7 first and deletes rows of accepted maps only (today 201-204 deletes first); substitute (136-180) by F8 and F9 in place of the test at 160 and 173; a child of a fixed root is fixed at its image only when the image keeps its bounds within 4u, else its map is refused and its row is a singleton row (today 222-226 moves it into its bounds).\n(e) Parallel rows, src/rules_parallel_rows.cpp: merge (521-608), subtract (668-780) and run read and write row_left and row_err where they used carried (1107-1108, 1120-1122, 1159-1163). 4.9 Merge of removed p into kept q: row_left[q] = min(row_left[q], row_left[p] - used). 4.10 Subtraction: the equation takes over, the target keeps only the rounding share, the drift goes into row_err of the target, as today. Drift and image rounding are noise, so every later reader moves outward by them. parallel_skew_units of the tip stays.\n(f) Dual fixing, src/rules_dual_fixing.cpp:38-58: no change. A dirty row is not read, and F12 keeps bounds outward by rounding only.\n(g) Simple probing, src/rules_simple_probing.cpp probe (173-252): the larger gap of the two conditional rows is a take (after 221-224); collect (296-366) skips dirty rows. The guard of fe29e2b87 is not needed.\n(h) Singleton columns, src/rules_singleton_cols.cpp: implied_free (212-232) with F10; the integer pivot (356-364) reads avail; the new sides of the zero-cost rule (465-494) book their rounding.\nStart step, src/presolve.cpp:137-170: a closed crossing of sides is a take on that row. Bounds of the model keep their own tolerance in their own units.\nExtraction, src/state_storage.cpp:100-119, 480-482, src/presolve.cpp:520-529: a fixed term whose rounding the row cannot book stays as a fixed column of the reduced model; the empty-row rule runs whatever the switches are; rows with a kept contradiction are returned; the offset is returned as two doubles (397, 513).\nDriver: a refusal by an account that would pass with a fresh account sets limited (the precise form: compare with the outcome at row_left = feas, row_err = 0).\nUndo: unchanged.\n\n6. THE TAKERS, FROM THE INVENTORY\n\nT1 start-step sides: F2. T2 start-step bounds: own units, unchanged. T3 tighten_lower / tighten_upper: no tolerance left in it. T4 empty row, T6 redundant row, T8 forcing row, T18 probing gaps: F2. T5 infeasible row: R6. T7 singleton row: F3. T9, T10 propagation: F4, F5. T11 integral scaling: F11. T12 strengthening: noise only. T13 integer alias edge, T20 integer pivot: avail of the row. T14 alias transfer: F6, F7. T15, T16, T17 parallel rows: state arrays, drift as noise. T19 band: F10. T21 readable side: replaced by F9 in every writer, the doubleton rule and the row rules included. T22, T24: unchanged. T23 undo: unchanged. Drops D1 to D3: F8. D4, D5: row_err. D6: F11. D7: T13. D8: F3.\n\n7. BATCH FORM AND THE GPU PLAN\n\nPer new cell: who writes, how units of one step combine, what FIND reads.\n- row_err: written by the fold of the row in a substitution step (the same ordered fold as the side shift, K2), or by the one unit that owns the row (tightening, merge, scale). FIND reads the value of the step start. It is one more sum for the table of AM-13.\n- row_left: written only by the unit that owns the row in the step (a row rule visits a row once; a merge claims both rows). No atomic.\n- row_flags, col_flags: stores of a constant (AM-16 form).\n- F3, F4, F10: per candidate from values of the step start; this is the source-dependent slack AM-2 asks for.\n- F5 replaces the exception of AM-1 (the verdict in column units for propagation) and the tolerance of AM-3: one crossing rule for every source.\n- F6, F7: the ordered fold over the maps of one root that the plan has; the refusal mark goes down the tree level by level. AM-4 changes: the maps below a refused map are not applied (M: the chain model a - 1e4 r = 0, r - c = 0, 1e4 c - d = 0 fails the structure check in every prototype; R: 119 of 27,000,000 random results in the units step). The refused rows are found again in the next round, where the edge test of (d) separates them without any stored mark.\n- F8: one sum and one test per cell; no map is refused for one cell (keep and mark dirty), so the substitution stays one pass.\nWhat gets harder: the two arrays are history; they go into the step hash, into the dumps of M0, and across a re-entry (AM-37); every later rule that writes a side or takes a tolerance has to call the same two functions.\n\n8. TESTS, JUDGE, CAMPAIGN (common gates of every milestone)\n\nG1 Switches in today's position: reduced-model hash equal on 240 of 240 and 17 of 17; all unit tests pass in both builds.\nG2 New position: on the 240 no status changes, fixed points 234 of 240, every hash that differs is listed with the counter that explains it, the sum of reduced nonzeros is at most today's plus 100, and the geometric mean of HiGHS ladder reference over engine nonzeros stays at or above 1.0020 (today 1.00207 over 237 instances, R: cost critique). On the 17: sizes equal to today's, fixed points 17 of 17.\nG3 The planted-class campaign under the exact judge (the generator of the validity critique, moved into tools/, with the knobs below), at least 1,000,000 models at default options and with every family off in turn: no point off by more than feas from a family the milestone touches; no model that today's engine gets right turns wrong; every guard counter of the milestone fired at least 100 times; every wrong engine of the milestone is caught by a named unit test and by the campaign.\nG4 gprs_fuzz of the tip, 3,000,000 models per flag set (none, --columns, --singletons, --probing --switches, --skew, --skew-singletons, --skew-kept): no new oracle failure, 0 structure failures, 0 second presolves that change a fixed point with the accounts passed back in, findings per family at least 99% of today's unless a counter explains the rest, reported per profile.\nG5 Time on the node, three alternating passes, per size class: at most 1.02 of the build before the milestone, propagation at most 1.03; all milestones together at most 1.05 of today's engine. A row with empty accounts takes today's path after one test per row visit.\nKnobs: (k1) singleton and propagation rows with |a| from 1e-7 to 1e7 and sides at an integer plus d, d or |a| d from 0.1 to 3 feas; (k2) a singleton or redundant row with |a| up to 1e6, then an alias (scale 1e-3 to 1e7, offset up to 1e8) to an integer or continuous root, or a chain of free singleton columns; (k3) coefficients that cancel through doubleton equations and a third row to k rounding units, k from 0 to 4096, in one and in two stages, in one and in two batches, and decimals; (k4) several takers on one row; (k5) sides, offsets and fixed terms from 1e8 to 1e12; (k6) the --skew options of the tip; (k7) gaps spread over several rows, bounds from rows with small coefficients, contradictions inside alias trees; (k8) bounds of 1e19 to 1e22 with costs.\nJudge: the exact rational judge of the reproduction step with two additions: it reads reduced rows within the reported row_err, and it reports a kept contradiction as its own outcome, not as \"exact\".\n\n9. WHAT I DID AND DID NOT DO\n\nDone (M): reran the validity critique's models, the chain model and the zone model; ran the catalogue judge, 10,000 planted models, the 240 and the 17 and 3,000,000 random models on switch sets of the existing prototypes that hold only the stateless parts; built F6 in a scratch copy and ran it on the same sets. Not done: the combined design is not built; nothing on a node or a device; no timing; no --skew campaign; no HiGHS run; the unit tests were not run on the scratch copy; the claims of the critiques on time, on the ledger's random-model losses and on the units design's fixed-point flags are read, not rerun.",
+ "per_defect": [
+  {
+   "id": "A1",
+   "closed": "yes",
+   "how": "F8 with double-double maps: the first stage leaves -2^-17 exactly, the second gives 0. Measured by me on the exact prototype with only the stateless bits (GPRS_EXACT=201): optimum -3 in all 10 option sets (engine: wrong in 9). Milestone M2.",
+   "test": "numeric_A1_two_stage_b: reduced optimum -3 at defaults and with each family off; fails today with 0."
+  },
+  {
+   "id": "A2",
+   "closed": "partly",
+   "how": "In one batch the sum -6.55e-17 is within u times the summed terms and is dropped (F8): -3, the value as written; the judge calls that 'within tolerance' because the doubles read exactly give 0. With the two substitutions in two batches the engine gives the exact reading of the doubles (0). Which sentence of the contract wins there is the owner's decision.",
+   "test": "numeric_A2_decimal_c_one_batch: -3; numeric_A2_two_batches documents the value the owner chooses."
+  },
+  {
+   "id": "A3",
+   "closed": "yes",
+   "how": "Second path (parallel rows off): the coefficient 68 * 2^-53 is real and is kept (F8); measured on the exact prototype. First path (defaults): the drift of the subtraction is noise in row_err of the target, and the singleton row moves the bound of t outward by row_err / |a| before it rounds; the ledger step measured -10200 with that outward move (read). Milestones M2 and M4.",
+   "test": "numeric_A3_a_sub68: -10200 at defaults and with parallel_rows off; fails today with -10199."
+  },
+  {
+   "id": "A4",
+   "closed": "yes",
+   "how": "Double-double maps and the booked side rounding: measured by me at GPRS_EXACT=201, exact in all option sets (engine: 4 for -1 with the parallel rows off). The guard of F4 (activity error + row_err <= 0.1 feas |a|) refuses the candidate over 7.3e-12 as a second line (units step, read). M2, M4.",
+   "test": "numeric_A4_reg1_parallel_off: -1; fails today with 4."
+  },
+  {
+   "id": "A5",
+   "closed": "partly",
+   "how": "Seeds 20000361780 and 9000001738: exact with the double-double fold (measured, mask 201). Seed 20000017657: closed by the crossing in row units (F5); measured by me with the units switch 4 alone. Seed 20000211590 with parallel rows off: by the outward move (read, ledger). Not run by anyone: the --skew campaign with 328 wrong of 43.2 million; it is the gate of M2.",
+   "test": "numeric_A5_seed_20000361780 (4/3), _9000001738 at its seed options (-8), _20000017657 (11): none may report infeasible; then the --skew campaign."
+  },
+  {
+   "id": "A6",
+   "closed": "yes",
+   "how": "The source of the chain goes with F12 (rest without the own term): measured by me with the units switch 512 alone, lost_head -8 becomes -10. The merge of rows that are parallel only within tol.zero books its drift in row_err, and the forcing test reads it (M4). Open inside it: the stateless alias part alone makes lost_head_b wrong (-8, measured at mask 201), so M2 is gated on lost_head_b staying right behind M1.",
+   "test": "numeric_A6_lost_head and _lost_head_b: -10; lost_head fails today with -8."
+  },
+  {
+   "id": "A7",
+   "closed": "partly",
+   "how": "a_sub60 as A3 (read: ledger -10200). a_side60 by design: the side taken in the merge carries 2.6e-9 in row_err and the reader of t moves outward by row_err / |a| = 2.7e-6. No prototype shows it: the ledger prototype stays at -402653183, the units prototype refuses the merge, the exact prototype refuses the pair. If the outward move does not reach it, the fallback is to leave the pair.",
+   "test": "numeric_A7_a_side60: -402653184; numeric_A7_a_sub60: -10200; both fail today by one unit."
+  },
+  {
+   "id": "B1",
+   "closed": "partly",
+   "how": "No wrong point in either order: the edge whose transferred box crosses is no alias (F7), the row stays and is judged in its units. Large row first: the forcing take of 5e-7 ends the model. Large row second: the kept row is 5e-3 beyond its side; today's row-unit verdict says infeasible (measured at mask 201) until the verdict rule R6 (M5) hands the row on. The result depends on the row order.",
+   "test": "numeric_B1_alias_both_orders: no postsolved point off by more than 1e-6 in either order; second order fails today with 0.005."
+  },
+  {
+   "id": "B2",
+   "closed": "yes",
+   "how": "F3: the slack of a singleton row is min(feas, avail / |a|). Measured by me with the units switches 1+4+512 and at mask 201: 3 on both models with 1e4 (engine 2 with a row 0.004 off). M1.",
+   "test": "numeric_B2_int_singleton_1e4: optimum 3; fails today with 2."
+  },
+  {
+   "id": "B3",
+   "closed": "yes",
+   "how": "Already repaired (ff6af6000). Unchanged; its carried data moves into the state arrays.",
+   "test": "The existing tests of the parallel-row repair, run with row_account on."
+  },
+  {
+   "id": "B4",
+   "closed": "yes",
+   "how": "F10: the band is the bound's own rounding. Measured at mask 201: no bound violation (engine 1.5e-4). M3.",
+   "test": "numeric_B4_band_chain: no bound off by more than 1e-6; fails today with 1.5e-4."
+  },
+  {
+   "id": "B5",
+   "closed": "yes",
+   "how": "dbl_3461_two: exact with the double-double fold (measured, mask 201). dbl_35265: the size test of F9 refuses a shift into sides of 5e10 to 9e10; the ledger step measured both right with that gate and wrong without it (read). M2.",
+   "test": "numeric_B5_dbl_3461_two: -0.1 and not infeasible; numeric_B5_dbl_35265: no status infeasible; both fail today."
+  },
+  {
+   "id": "B6",
+   "closed": "yes",
+   "how": "One account per row: the closing of the pair leaves row_left = 2e-7, the probing gap of 9.5e-7 is refused (F2). Ledger and units steps measured 8e-7 for 1.75e-6 (read; verdicts rerun by the validity critique). M4.",
+   "test": "numeric_B6_stack_c: no point off by more than 1e-6; fails today with 1.75e-6."
+  },
+  {
+   "id": "B7",
+   "closed": "yes",
+   "how": "As B6: side rounding of row tightening, redundancy, the zero-cost path and probing read the same row_left. M4.",
+   "test": "numeric_B7_stack_a: no point off by more than 1e-6, also with simple_probing off; fails today with 1.75e-6."
+  },
+  {
+   "id": "B8",
+   "closed": "yes",
+   "how": "F3 gives x1 >= 1 from 8 x1 >= 2.4e-6. Measured by me (units 1+4+512, mask 201): -7 exact. M1.",
+   "test": "numeric_B8_both_800068: -7; fails today with -11.9999996."
+  },
+  {
+   "id": "B9",
+   "closed": "partly",
+   "how": "edge_5475757: the shifts book their rounding in row_err, so the stored crossing 9.9999999985e-7 can no longer be taken; the empty row stays and is counted (by design, not measured in this form). Tiny model of seed 830892 with three and four families: the integer root is rounded with rounding only (F6); the units step measured the map refused (read). At defaults its status 'infeasible' stays until M5.",
+   "test": "numeric_B9_edge_5475757: status reduced with the empty row kept; numeric_B9_tiny_830892: no point off by more than 1e-6 with three families; both fail today."
+  },
+  {
+   "id": "B10",
+   "closed": "yes",
+   "how": "The side -1.78e-9 is within the booked row_err; the empty-row rule runs at extraction whatever the switches are and deletes the row; the judge reads reduced rows within the reported row_err. M4 and M6. Not built by anyone.",
+   "test": "numeric_B10_seed_163040003575 at its seed options: reduced model optimal with 4; fails today (reduced model infeasible)."
+  },
+  {
+   "id": "C1",
+   "closed": "partly",
+   "how": "F12 removes the source: the units step has 12 of 13 seeds exact with the unrepaired oracle (read); my run of the catalogue with the switch alone agrees on the listed seeds. Seed 1000427998608 at its own options stays 2.2e-9 off, not traced.",
+   "test": "The 13 seeds with the oracle of 897d43eb0 (no allowance); 12 pass after M1."
+  },
+  {
+   "id": "C2",
+   "closed": "yes",
+   "how": "The result returns the low part of the state's compensated offset (src/state_storage.cpp:397, 513). All three designs propose it, none built it. It needs no other part and goes first (S0).",
+   "test": "The 17 seeds and the two models of models/huge_knob with the oracle of 897d43eb0 reading the pair; all fail today."
+  },
+  {
+   "id": "D1",
+   "closed": "yes",
+   "how": "Closed as a defect of the check (f45394ad4). No engine change in this design.",
+   "test": "The existing tests of the repaired check."
+  },
+  {
+   "id": "D2",
+   "closed": "no",
+   "how": "The saved row of an integer forcing column would store its row_err and the undo's band would include it. It changes postsolved points and stacks, no reduced model. Left to the owner (M6, optional).",
+   "test": "A record with a residue side of -2^-54: the undo gives the largest value the row allows."
+  },
+  {
+   "id": "S1 (validity critique: bound of a deleted row, then an integer root)",
+   "closed": "yes",
+   "how": "F6. Measured by me in the scratch copy: S1, S1c, S1r, S1r2 wrong at GPRS_SYN=0 (row off by 0.004, 0.004, 0.002, 1.4e-6), exact at GPRS_SYN=3.",
+   "test": "numeric_S1_gain_then_int_root: optimum 3; fails today with 2."
+  },
+  {
+   "id": "S4 (validity critique: transfer rounding next to an offset)",
+   "closed": "yes",
+   "how": "F6, the image of the root's bound under the undo formula keeps the child's bound. Measured by me: row off by 1.39e-3 in the engine and in all three prototypes, 0 in the scratch copy.",
+   "test": "numeric_S4_transfer_rounding and a scan of 200 offsets: no row off by more than 1e-6."
+  },
+  {
+   "id": "UB1, XL1 (L1), BCH6, band_bound (band next to a gain or in a chain)",
+   "closed": "yes",
+   "how": "F10. My rerun: engine and units wrong on UB1 (bound 0.006) and XL1 (row 0.0015), engine, ledger and units wrong on BCH6 (1.14e-6); the exact prototype is right on all, and its band alone changes no hash on the 257.",
+   "test": "One unit test per model; each fails today."
+  },
+  {
+   "id": "X2 (L3) and X3 (L4)",
+   "closed": "yes",
+   "how": "X2: side rounding and drift share avail (F11); ledger and units steps measured 51 for 50 (rerun by me: exact). X3: F5; my rerun: engine infeasible, the others 5e-7 off.",
+   "test": "numeric_X2_tightening_shared: 51; numeric_X3_propagation_crossing: not infeasible; both fail today."
+  },
+  {
+   "id": "LD1, LD2 (a real coefficient of a few rounding units dropped)",
+   "closed": "yes",
+   "how": "F8 keeps every sum above u times its terms. My rerun: engine 1.55e-6 and 1.09e-6 off, ledger 3.11e-6 and 2.18e-6, exact prototype exact with the model fully reduced, units leaves the model unchanged.",
+   "test": "numeric_LD1, numeric_LD2: exact optimum and no row off by more than 1e-6; fail today."
+  },
+  {
+   "id": "chain model (GPU critique: a tolerance inside an alias tree)",
+   "closed": "yes",
+   "how": "F7 refuses the subtree and the edge test keeps the crossing edge out of the next forest; the forcing take on the kept row then ends the model with one row 5e-7 off. By design; the units step measured the subtree rule on 36,000,000 random results (read).",
+   "test": "numeric_subtree_chain in 11 option sets: structure check silent; fails today in 2 sets."
+  },
+  {
+   "id": "kept_off_A_40, kept_off_A_958 (fixed term out of a side of 5.8e11)",
+   "closed": "no",
+   "how": "Wrong in every prototype in every option set (rerun by me). The extraction guard of M6 keeps the fixed column in the reduced model. Design only.",
+   "test": "Both models: no row off by more than 1e-6; fail today with 1.77e-5 and 9.36e-5."
+  },
+  {
+   "id": "VD1, VS1, side_off_5923523 (a model within the tolerance called infeasible)",
+   "closed": "partly",
+   "how": "With R6 the engine no longer says infeasible; it returns the row and its gap. The solver then decides on a row that is beyond 1e-6. A proof for changed rows needs an account of what a tolerant reading can still move each bound by, which this design does not have.",
+   "test": "No status infeasible on these models; the reduced model holds the contradicting row and the result counts it."
+  }
+ ],
+ "milestones": [
+  {
+   "name": "S0 Base, judge, offset pair",
+   "content": "Rebase on the branch tip (20f600536 when I read it; 897d43eb0 is an ancestor; the engine differs in rules_parallel_rows.cpp +35, presolve.hpp, rules.hpp). The exact judge of the reproduction step and the planted-class generator move into tests/ and tools/ with the knobs k1 to k8 and one counter per guard. Every catalogue model and the new models (S1, S1c, S1r, S4, UB1, BCH6, L1, X2, X3, LD1, LD2, the chain, VS1, VD1, T4, the zone model) become unit tests with their exact expected value. The switches go into options_t, tools/option_flags.hpp and draw_switches, never into the environment. result_t gets objective_offset_low (closes C2), contradictions and limited.",
+   "gate": "Every new test fails on today's engine for the reason the catalogue names. The C2 seeds pass the oracle of 897d43eb0 with the offset pair. G1. The planted-class campaign reproduces today's rates (measured by me on 10,000 models: 161 points off, 766 hard verdicts)."
+  },
+  {
+   "name": "M1 Columns exact, no state",
+   "content": "singleton_rounding = row (F3 without the account: min(feas, feas / |a|)); column_crossing = row_judges (F5; delete_row behind the bound writes; no verdict in column units for any source); rest_error = rest_only (F12). propagation_rounding stays at column. Closes B2, B8, X3, three A5 seeds, A6 lost_head, probe2, 12 of 13 C1 seeds.",
+   "gate": "G1 to G5. Expected from parts: no hash change on the 257 (read: units step, all switches, sizes equal); catalogue at defaults 20 wrong to 13 and over all option sets 174 to 127 (measured by me, units switches 1+4+512); planted models 161 points off to 6 per 10,000 and no more hard verdicts than today (669 against 766, measured). Wrong engines: slack in column units; closure in column units; source deleted before the bound is written; rest error with the own term."
+  },
+  {
+   "name": "M2 The alias batch",
+   "content": "Edge test at collection; maps in double-double; the transfer pass F6 and F7 before any row is deleted, with the subtree rule; substitution in the fold form F8 and F9 with the flat size test and the dirty byte; the child of a fixed root is not moved into its bounds. AM-4 of the plan is amended. Closes A1, A2 in one batch, A3 second path, A4, the other A5 seeds, B1 as a wrong point, B5, S1, S4, the chain, LD1, LD2, two_stage_a.",
+   "gate": "G1 to G5. The --skew campaign of the tip in both positions: none of the 328 wrong results of 43.2 million with the doubleton equations as first step. lost_head_b stays right (it turns wrong with the stateless alias part alone, measured at mask 201). Expected from parts: transfer verification 1 hash (rocI-4-11, equal sizes) and none on the 17; fold and band 0 hashes (both measured by me). Doubleton findings per profile; profiles with sides above 1e8 may lose them (read: -13.8% over all profiles for the flat gate in the ledger prototype). Wrong engines: integer-root slack 0; one slack from both child bounds (each failed 6 of 3,000,000 random models here); maps below a refused map applied; zero test against the last two terms; a map without its low part."
+  },
+  {
+   "name": "M3 The band",
+   "content": "implied_band = rounding (F10). Closes B4, band_bound, L1, UB1, BCH6.",
+   "gate": "G1 to G5. Expected: 0 hashes on the 257 and singleton-column findings not below today's on random models (measured by me inside mask 200: 117,702 against 117,675). Guard counter band_refused fired by knob k2. Wrong engine: the band with the tolerance share."
+  },
+  {
+   "name": "M4 The row account",
+   "content": "row_left, row_err and row_flags in the state and in the hash, returned and accepted as input; carried of the parallel rows removed; every taker of section 6 through take(); every writer books noise; readers move outward by row_err / |a|; F9 replaces the flat size test; the precise limited flag; the source test of R2. Closes B6, B7, X2, T4, B9 edge, A3 first path, A7, and B10 with M6.",
+   "gate": "G1 to G5. On the 257: 0 refusals by the account (read: ledger and units steps), fixed points 234 of 240 and 17 of 17 (the units prototype lost 50 and 6 with coarse flags), value-only hash changes listed (13 | 1 in the ledger step, 3 | 0 in the units step). Knob k4 fires take_refused. a_side60 gives -402653184 or the pair is left. Sweep: every noise charge times 100 changes no size on the 257 (read for the ledger prototype: true at 100, not at 1e4). Wrong engines: a taker that does not pay (four of them); a zero take that is refused; scale_row without the rescaling; noise not booked in a shift; outward move with the wrong sign; a verdict from an account that ran out."
+  },
+  {
+   "name": "M5 Verdict and kept contradictions (policy, owner)",
+   "content": "verdict = proven (R6 with col_flags and row_version); start_crossing up to 2 feas at the midpoint; the cuOpt adapter is told about kept contradictions. Closes the status part of B1, B5 dbl_35265, B9 tiny, side_off_5923523, VD1, VS1.",
+   "gate": "G1 to G5. On the planted models: 0 statuses 'infeasible' for a model that has a point with every row within feas; the count of reduced models handed on with a contradiction is reported next to today's (measured today: 15 per 10,000). No model that is infeasible in exact terms comes back without the contradicting row (the exact prototype lost them: 39 oracle failures in 3,000,000 random models, measured). The status instances of the testbed are run."
+  },
+  {
+   "name": "M6 Extraction and undo",
+   "content": "Fixed columns stay when their term cannot leave a side; the empty-row rule at extraction whatever the switches are; reduced_sides stays at stored; optional: the saved row of a forcing column stores row_err (D2). Closes kept_off_A_40, kept_off_A_958, B10.",
+   "gate": "G1 to G5. On the 257 no fixed term stays (read: counter 0 in the ledger step). Knob k5 fires the guard."
+  },
+  {
+   "name": "M7 Node campaign and the end of the switches",
+   "content": "The two node campaigns of 5.4 billion models repeated with the tip's oracle, the knobs k1 to k8 and every switch in both positions; the 240, the 31 and the status instances on the node with times; the end test over solution quality for the switches that change a reduced model on a real instance.",
+   "gate": "0 wrong results under the exact judge on the sampled small models; no new oracle or structure failure; time within G5 on the node; each switch either decided by the end test or retired by the owner's rule for switches the end test cannot see."
+  }
+ ],
+ "switches": [
+  {
+   "option": "singleton_rounding",
+   "default": "row",
+   "other": "column (today)",
+   "what": "Slack of the integer bound of a singleton row: min(feas, avail / |a|) with the row leaving only when it can pay, or feas in column units. M1."
+  },
+  {
+   "option": "propagation_rounding",
+   "default": "column (today)",
+   "other": "row",
+   "what": "Slack of an integer candidate of propagation while the row stays: feas, or min(feas, feas / |a|). Row gives a stronger model on rocII-5-11 (-125 nonzeros, measured at mask 201) at a margin of 4.2e-16 (read). Owner's decision."
+  },
+  {
+   "option": "column_crossing",
+   "default": "row_judges",
+   "other": "column_tolerance (today)",
+   "what": "A candidate that crosses the opposite bound: the column goes to that bound and the source row decides in its units, or closing and verdict in column units (src/rules_bounds.cpp:22-26, 40-44). M1."
+  },
+  {
+   "option": "rest_error",
+   "default": "rest_only",
+   "other": "with_own_term (today)",
+   "what": "Error bound of an activity less one term: summed over the rest when the own term is the largest, or counting the own term. M1."
+  },
+  {
+   "option": "alias_transfer",
+   "default": "verified",
+   "other": "plain (today)",
+   "what": "Edge test, transfer pass before deletion, verification by the undo formula, integer root with rounding only, subtree refusal; or src/alias_apply.hpp:83-121 and 201-226 as they are. With inward_cap (0.01 feas). M2."
+  },
+  {
+   "option": "alias_arithmetic",
+   "default": "fold",
+   "other": "plain (today)",
+   "what": "Double-double maps, one sum per cell, zero by rounding with zero_units (1), dirty rows; or plain maps with tol.cancellation against the last two terms (src/alias_apply.hpp:160, 173). M2."
+  },
+  {
+   "option": "alias_size_test",
+   "default": "on",
+   "other": "off (today for the doubleton rule)",
+   "what": "A shift whose rounding the row cannot hold refuses the map: flat (sizes up to feas / tol.side_error) in M2, by the account (F9) from M4."
+  },
+  {
+   "option": "implied_band",
+   "default": "rounding",
+   "other": "tolerance_share (today)",
+   "what": "Band of the implied-bound test: 8u|bound|, or 2 (4u|bound| + 0.1 feas) (src/implied.hpp:37-40). M3."
+  },
+  {
+   "option": "row_account",
+   "default": "on",
+   "other": "off (today)",
+   "what": "row_left and row_err in the state for every family, or the carried data private to the parallel rows. With take_share (1.0; 0 gives the 'take nothing' engine for comparisons) and noise_share (0.1). M4."
+  },
+  {
+   "option": "tightening_share",
+   "default": "shared",
+   "other": "separate (today)",
+   "what": "Side rounding and drift of row tightening share one slack, or feas and 0.1 feas side by side. M4."
+  },
+  {
+   "option": "verdict",
+   "default": "owner decides; recommended proven",
+   "other": "row_units (today)",
+   "what": "Infeasible only from the start step and from an unchanged row over bounds as given, other contradictions kept and counted; or the row-unit verdict on any row. With verdict_reading = relaxed | hard for the margin of the unchanged row. M5."
+  },
+  {
+   "option": "start_crossing",
+   "default": "midpoint",
+   "other": "tolerance (today)",
+   "what": "Crossed sides of a model row between feas and 2 feas are closed at the midpoint as a take, or are infeasible above feas. M5."
+  },
+  {
+   "option": "extraction_guard",
+   "default": "on",
+   "other": "off (today)",
+   "what": "A fixed term that a side cannot hold stays as a fixed column; the empty-row rule runs at extraction whatever the switches are. M6."
+  },
+  {
+   "option": "offset_low",
+   "default": "returned",
+   "other": "dropped (today)",
+   "what": "The low part of the compensated objective offset in the result. S0."
+  },
+  {
+   "option": "reduced_sides",
+   "default": "stored",
+   "other": "widened",
+   "what": "Reduced rows as stored with row_err reported, or sides moved outward by row_err (read: 3,339 equations of the 240 become ranges in the ledger prototype)."
+  },
+  {
+   "option": "saved_row_band",
+   "default": "plain (today)",
+   "other": "with_err",
+   "what": "The undo of an integer forcing column reads the saved side as stored, or within the row_err stored with it (D2). Owner's decision."
+  },
+  {
+   "option": "parallel_skew_units (exists at the tip)",
+   "default": "64",
+   "other": "off",
+   "what": "Limit on skewed parallel pairs. It stays; with row_account on, the drift below the limit is booked and read."
+  },
+  {
+   "option": "parallel_tolerance_share, parallel_side_share, parallel_drift_share, pivot_growth_limit (exist)",
+   "default": "today's values",
+   "other": "today's other positions",
+   "what": "Keep their meaning; the shares are shares of row_left."
+  }
+ ],
+ "cost": "Every figure names its set and its source. No figure is of the combined design; it is not built.\n\nREDUCTIONS, the 240 benchmark dumps | the 17 local dumps (engine at 897d43eb0: 10,430,429 rows, 9,389,683 columns, 100,393,441 nonzeros | 6,360,038 nonzeros).\n- Column rules and substitution of M2 and M3 (crossings cut with cut maps, band of rounding, double-double maps with zero by rounding; exact prototype, GPRS_EXACT=200), measured by me: hash equal to the engine on 240 of 240 | 17 of 17. Two sums differ from the plain sum.\n- The same plus integer bounds in row units for propagation as well (mask 201), measured by me: 1 hash, rocII-5-11 -25 rows, -11 columns, -125 nonzeros | 0. This is the position propagation_rounding = row, not the default.\n- Transfer verification F6 (scratch copy of the engine), measured by me: switch off equals the engine on all 257; on: 1 hash (rocI-4-11, equal sizes) | 0; no status change; fixed points 234 of 240 | 17 of 17. Counters: 768,603 | 57,057 transfers; 143,929 | 5,342 finite bounds to a continuous root, of which the image misses the child's bound in 2 | 1 (at most 2 rounding units); 1,294,721 | 103,719 bounds to an integer root, the tolerance slack decides none.\n- Integer singleton rows whose own rounding is above 0.1 feas in row units (the rows F3 would leave): 0 | 0, measured by me.\n- M1 in the units prototype (all 11 switches): sizes equal on the 257, 3 hashes differ in values (read: units step, confirmed by the cost critique).\n- M4 in the prototypes: the ledger's accounts refuse nothing on the 257 and the 17 momentum1 rows with gaps up to 1e-6 stay deleted (read); the units budget costs nothing once a zero take always passes (its first form cost 193,883 nonzeros; read).\n- Against HiGHS: the geometric mean of ladder reference over engine nonzeros is 1.00207 over 237 instances for the engine and for every prototype (read: cost critique). None of the parts above moves a size, so none moves it.\nThese sets hold almost no event of the class (read: reproduction step), so equal sizes there say little about models that do.\n\nCATALOGUE, 83 models, 873 results, exact judge, measured by me. Wrong over all option sets (at defaults): engine 174 (20); units rest error alone 167 (18); units crossing in row units alone 160 (18); units 1+4+512 (M1): 127 (13); with the transfer switch: 114 (12); exact mask 201 (M2 + M3 + strict integer rounding): 85 (11); transfer verification alone: 174 (20), it closes models outside the catalogue. Full prototypes for comparison (rerun by the validity critique): ledger 28 (2), exact 1279: 31 (3), units 48 (4).\n\nPLANTED CLASS, 10,000 models of the validity critique's generator (seed 11), default options, exact judge, measured by me. Points off by more than 1e-6 / 'infeasible' for a model with every row within 1e-6: engine 161 / 766; exact mask 200: 145 / 1,027; exact mask 201: 2 / 1,897; units 1+4+512: 6 / 669; units all: 4 / 643; ledger: 3 / 436; ledger with closings by account: 4 / 451; exact 1279: 3 / 1,158. The verdict column is what M5 is for.\n\nRANDOM MODELS of the 897 generator, 3,000,000 per run, measured by me. Engine: 0 oracle failures, 0 structure failures, doubleton findings 199,765. Exact mask 200: 0 oracle failures, 3 structure failures (not traced), 0 of 625,118 second presolves changed, doubleton 199,814, parallel rows 534,604 against 534,603. Exact mask 201: 0, 3, 959 changed. Exact 1279: 39, 77, 1,109 changed. Transfer verification on: 0 failures without flag and 1 with --columns (the engine's known seed 7302593), findings equal to the engine's.\nRead, not rerun: the ledger's proposed defaults lose 27% of the doubleton findings and 25% of the fixed points on this generator (closing at rounding size, freeze, flat gate); the units prototype loses under 1% of the findings and 4% to 6% of the fixed-point flags. This design takes neither the freeze nor the closing at rounding size; it keeps the size test, whose share of that loss was 13.8%.\n\nTIME. Not measured by me. Read (cost critique, the 240, minimum of three passes, one process): ledger 1.115, units 1.16, exact 1.27 strict of the engine's 7.95 s, with propagation at 1.33 to 1.44. The parts taken here put on the propagation path one load per row visit and one division where row_err is not zero; under 1% of the rows carry an account (read). The gate is 1.02 per milestone and 1.05 in all, on the node.\n\nMEMORY. 17 bytes per row, 1 byte per column, 16 bytes per alias map inside a batch. Recomputed from the design.\n\nTESTS TO REWRITE. Not counted for this design. Read (GPU critique): 9 of 558 unit tests fail in the units prototype, 25 in the ledger, 57 to 67 in the exact prototype; 5 to 18 of 159 wrong engines lose their text anchor.",
+ "rejected": [
+  "Column accounts (col_owed, col_gain of the ledger; bound units and band_growth of the units design). The exact column rules need none, and every model that needed them passes on the exact prototype (rerun by me). They are history per column, and the validity critique found six uncharged paths in a few hours. The largest factor is reported as a number, not kept as state.",
+  "Closing only at rounding size with frozen rows as the default (ledger). Read: -27% doubleton findings, -15% parallel-row findings, -25% fixed points on random models. Closings stay takes of a row rule in row units.",
+  "The ledger's proof F15, its zone verdict and its absolute drop floor. F15 calls VD1 and VS1 infeasible (rerun); the zone calls a feasible model infeasible at the defaults (rerun: seed 24 #2600, right with GPRS_LEDGER_ZONE=1). An account that ran out never gives a verdict.",
+  "The ledger's drop rule F3 that lets what a row is off by pay for a further drop. Rerun: LD1 is 3.11e-6 off, worse than the engine (1.55e-6). A drop is rounding of the summed terms or nothing.",
+  "Integer cells for the accounts (ledger). Noise is summed in the ordered fold of the row, which the plan already has; the take is written by the one unit that owns the row.",
+  "Strict takes in the rounds with one final pass (exact design). Read: stricter than HiGHS in five rules, 1.27 to 1.38 in time, a new driver phase, and the pass returns momentum1 only at the full tolerance. Measured by me: its row-unit rounding by the row's rounding changes 959 of 625,144 second presolves.",
+  "The exact design's verdict rule as built. Measured: 39 oracle failures in 3,000,000 random models; the bound functions return 'no change' after the caller deleted its source.",
+  "The alias record with low parts and a changed undo (exact design). 15 files read the record. The low parts stay in the batch; the transfer is verified against the undo as it is.",
+  "Refusing a map for a rounding sum (exact design: two folds and a stop of the root). The entry is kept and the row marked dirty: one pass.",
+  "Parallel rows within 4 rounding units (exact design). Read: -12.5% parallel-row findings on random models. The drift is booked and read instead.",
+  "Cancellation against the mass of the row with a refused map, and unit(row) from the integer columns that are in the row today (units design). Rerun: LD1 to LD3 stay unreduced, A3 keeps 2 rows and 3 columns, and UC3 (an integer reader behind a continuous alias) loses the optimum.",
+  "The group rule that picks one root value for all maps, and the restart loop of plan_group (units design). The result depends on the order of the roots; it is not a step.",
+  "The flat limit de07247da on subtractions (already rejected) and the guard fe29e2b87 for probing on a kept row (the row account makes it one case of F2). The skew limit 3b535f870 stays as a limit; it is not the repair.",
+  "Redundancy with no allowance. Read: +1,302,048 nonzeros on the 240 (ratio 1.019), +66,413 on the 17.",
+  "A side rounded relative to the side alone. Read: lectsched-5-obj is then reported infeasible.",
+  "A share of 0.9 on every take. Read: 10 rows of momentum1 stay. The guarantee is kept by counting row_err inside the take.",
+  "Sides of the reduced rows widened by default. Read: 3,339 equations of the 240 become ranges.",
+  "Two first forms of my own integer-root slack in F6 (no slack; one slack from the larger of both child bounds). Each failed 6 of 3,000,000 random models."
+ ],
+ "defects_taken": [
+  "Validity, ledger and units: the integer root of a transfer is rounded in column units next to a bound that stands for a row. Rerun: S1 row off by 0.004 in engine, ledger and units. Taken: F6.",
+  "Validity, all three: the rounding of a transferred bound next to an offset times the coefficient of a deleted row (S4). Rerun: 1.39e-3 in every binary. Taken: F6, built and measured.",
+  "Validity, ledger: noise without a cap and a drop rule that feeds on it. Rerun: LD1, LD2. Taken: F8.",
+  "Validity, ledger: F15 is no proof; the zone gives a verdict. Rerun: VD1, VS1, the zone model. Taken: R6; an empty account never gives a verdict.",
+  "Validity, exact: the verdict rule loses kept contradictions; the closure rests on parts that are not built; the final pass stacks (X2 is 1.04e-6 off again at mask 1535, rerun). Taken: no final pass; callers keep their source; R6 only with its gate.",
+  "Validity, exact: the prototype says infeasible more often than the engine. Rerun: T2 and T3 infeasible; 1,158 hard verdicts against 766 on 10,000 planted models. Taken: takes stay in the rounds.",
+  "Validity, units: bound units are written by singleton rows only and read by the band only; the band is divided and never paid. Rerun: UB1 0.006, XL1 0.0015, BCH6 1.14e-6. Taken: F10 in place of both.",
+  "Validity, units: the integer alias edge does not read the shared budget (T4). Taken: T13 and T20 read avail of the row.",
+  "Validity, minor: a strengthened row written one unit in the last place inward. Not rerun. Taken: the rounding of the new side is booked in row_err and the judge reads within it.",
+  "Validity: derive the takers from the inventory, and gate every milestone on a campaign under the exact judge. Taken: section 6 and gate G3.",
+  "Cost, exact, fatal: wrong results on random models with the verdict rule. Rerun: 39 oracle failures and 77 structure failures in 3,000,000.",
+  "Cost, exact: false fixed-point flags. Rerun: 0 at mask 200, 959 at mask 201. Taken: the accounts are an input of a second call and a refusal by an account reports limited.",
+  "Cost, ledger: the proposed defaults lose a quarter of the doubleton reductions on random models; the cheap position is unsafe through the zone. First read (two critiques and the designer's file agree), second rerun. Taken: no freeze, closings by account, the size test stays and is sized by what the row can pay.",
+  "Cost, all three: time on the propagation path was under-reported. Read. Taken: one test per row visit for a clean row, and gate G5.",
+  "Cost, units: 50 of 240 and 6 of 17 fixed-point flags lost by coarse flags. Read. Taken: the precise flag is part of M4 and its gate.",
+  "Cost: the only real-instance change (rocII-5-11) hangs on 4.2e-16. Read. Taken: propagation_rounding stays at column until the owner decides.",
+  "GPU, all: a tolerance taken at one level of an alias tree is multiplied by the rows below. Rerun: the chain model fails the structure check in engine, ledger and units (2 sets) and in the exact prototype (10 of 11 sets). Taken: subtree refusal and the edge test; AM-4 amended.",
+  "GPU, all: no design was stated as batch steps. Taken: section 7 gives writer, combine rule and FIND read per new cell; the alias rules are stated once in the fold form.",
+  "GPU, all: the base moved and the --skew campaign was run on no prototype. Checked: the tip is 20f600536. Taken: S0 and the gate of M2.",
+  "GPU, ledger: A1 is closed by the order of substitutions and by the floor in the batch form. Read, not rerun. Taken: the fold form with double-double maps, which closes A1 without an account (measured).",
+  "GPU, ledger: its own guards are never reached by the generator; the judge comes last; the milestones depend on each other. Read. Taken: counters with a 'fired' gate, the judge first, stateless milestones first.",
+  "GPU, exact: the central refusal needs two folds; the final pass is a process global. Taken: neither is in the design.",
+  "GPU, units: refusals depend on the order of the roots; family data stays outside the state; no rule for a new family. Taken: the prefix rule of AM-6 for F9, carried moves into the state, and R2 is the sentence a new rule signs.",
+  "GPU, all: the switches are read from the environment in every prototype. Taken: options_t and draw_switches in S0."
+ ],
+ "defects_open": [
+  "The verdict class. A model that has a point with every row within 1e-6 can become a reduced model whose one row is beyond 1e-6, because exact steps put the gaps of several rows into one (VS1) or because a bound came from a row with a small coefficient (VD1). R6 stops the engine from saying infeasible; the solver then does. A proof for changed rows needs a value per bound for what a tolerant reading can still move it by. Not designed.",
+  "Reduced points that are only within the solver's tolerance. Rerun: the optimum of the relaxed reduced model of L1 postsolves 0.01 off a model row. The contract speaks of feasible points only. The design reports the largest factor and limits nothing.",
+  "A2 with the two substitutions in two batches: the engine gives the exact reading of the doubles (0), not the value as written (-3).",
+  "B1 depends on the row order: one order ends empty with 5e-7, the other hands on a row that is 5e-3 beyond its side.",
+  "A7 a_side60 is closed by design only; no prototype shows the outward move reaching it.",
+  "A6: the stateless alias part alone turns lost_head_b wrong (measured at mask 201). It is expected to stay right behind the rest-error switch and the booked merge drift; that combination is not measured.",
+  "The A5 class as a whole: the --skew campaign (328 wrong of 43.2 million) was run on no prototype and not by me.",
+  "C1 seed 1000427998608 at its own options: 2.2e-9 off after the remedy, not traced.",
+  "D2: the undo of an integer forcing column at a residue side stops one unit early. Feasible, same objective. Optional in M6.",
+  "Sides above 1e8: such rows stay exact and take nothing; kept_off_A_40 and kept_off_A_958 are closed only by the extraction guard, which nobody built.",
+  "The activity error is an estimate, not a proven bound (src/state_storage.cpp:682-696). R2 is only as strict as it. It stays until the plan's fold gives the bound.",
+  "The exact prototype at mask 200 has 3 structure failures in 3,000,000 random models (engine 0). Not traced. The design's rule that a caller keeps its source until the bound is written is the suspected repair, not a shown one.",
+  "Every later rule (the nine column rules, Stage 2) has to book noise and take through the account. That work is not counted.",
+  "Time, unit tests to rewrite and wrong-engine anchors of the combined design are not measured."
+ ],
+ "decisions": [
+  "1. What 'infeasible' means and who says it. Facts: the contract has two sentences that disagree on a model that is infeasible in exact terms and has a point within 1e-6. Today's engine says infeasible for 766 of 10,000 planted models that have a point with every row within 1e-6 (measured); no prototype is below 436. Recommendation: verdict = proven (start step, unchanged row over bounds as given), every other contradiction returned as a kept row with its gap. It costs no reduction on a feasible model.",
+  "2. What cuOpt does with a kept contradiction. Facts: the reduced model then holds a row that is beyond 1e-6; a solver at 1e-6 will call it infeasible unless its bound tolerance absorbs the gap. Recommendation: pass it to the solver and log the count and the worst gap; no threshold in the adapter.",
+  "3. A2: does a coefficient that cancels as written but not as doubles count as zero across two batches? Facts: in one batch the design gives -3 (as written), across two batches 0 (the doubles read exactly); making both -3 needs a remembered mass per row and refuses maps on real data (LD1 to LD3 stay unreduced in the units prototype). Recommendation: accept the exact reading across batches.",
+  "4. propagation_rounding: column (today) or row. Facts: row gives -125 nonzeros on rocII-5-11 and nothing else on the 257 (measured); the 22 candidates are 4.2e-16 inside 1e-6 in row units and HiGHS takes none of them (read). Recommendation: stay at column; first run the crush check with the stored MIPLIB points of rocII-5-11 and supportcase33 under the row position.",
+  "5. The guarantee. Facts: with row_err counted inside every take the bound is 1e-6; a flat share of 0.9 costs 10 rows on momentum1 (read). Recommendation: take_share 1.0 with row_err counted.",
+  "6. Switches the end test cannot see. Facts: every part measured here gives equal reduced models on the 257 except propagation_rounding; an end test over solution quality compares equal models. Recommendation: such a switch is decided by the planted-class campaign under the exact judge and its old position is retired at its milestone gate.",
+  "7. The accounts as part of the interface. Facts: row_left and row_err cannot be derived from the reduced model; without them a second presolve or a later phase takes the tolerance again and the fixed-point check fails (959 of 625,144 in the exact prototype's row rounding, measured). Recommendation: return them and accept them as input; bind every later rule to the two account functions.",
+  "8. D2, the undo of an integer forcing column at a residue side. Facts: feasible, same objective, 15,773 of 100.8 million generated models, none on the 240 (catalogue). Recommendation: store row_err with the saved row and let it enter the band, in M6.",
+  "9. Solver-tolerance points. Facts: a reduced point 1e-6 off a bound can be 0.01 off a model row after the undo (rerun on L1); only a value per bound would limit it. Recommendation: report the largest factor, limit nothing now.",
+  "10. Order of work against the GPU plan. Facts: S0 to M3 add no state and can go in before the plan's M1; M4 adds two arrays and one byte per row that the plan must hash, dump and hand across phases; AM-1, AM-3 and AM-4 change. Recommendation: S0 to M3 now, M4 together with the plan's state milestone."
+ ],
+ "unsure": [
+  "The combined design is not built. Each figure is of a part in one of four code bases (engine, three prototypes, my scratch copy). Parts can interact: the stateless alias part alone turns lost_head_b wrong.",
+  "My measurements of the stateless parts use the prototypes' switch sets as stand-ins: exact mask 200 and 201 for M2 and M3, units switches 1+4+512 for M1. They are not the design's exact rules. Mask 201 rounds propagation in row units, which the design does not do by default; the exact prototype cuts a crossing where the design moves the column to the opposite bound.",
+  "F6 is built only in the form 'verify and move inward'. The edge test at collection, the subtree refusal, inward_cap and the refusal of a map are not in the scratch copy. The unit tests were not run on it.",
+  "The claim that no account for bounds is needed rests on my argument in section 2 and on the exact prototype passing the validity critique's models. A campaign with knob k2 has to show it. The band still accepts the candidate's own slack, which for rows with terms near 1e20 is not rounding of the bound.",
+  "The 3 structure failures of the exact prototype at mask 200 are not traced. I assume the cause is a caller that deletes its source before a cut bound; if it is something else, M1 or M2 carries it.",
+  "That the changed second presolves at mask 201 come from the slack reading the row's booked rounding is my inference from mask 200 against 201; not traced.",
+  "The verdicts exact, tol and WRONG are those of the reproduction step's judge with its witness reading. I used it as it is.",
+  "The planted campaign is 10,000 models of one seed at default options. Its rates compare binaries; they are not rates for real instances.",
+  "zero_units = 1, noise_share = 0.1, inward_cap = 0.01 feas and the 4u and 8u constants are choices. None is proven. The ledger's sweep (every noise charge times 100 changes nothing on the 257) is read, for its formulas, not for mine.",
+  "The line numbers are those of the archive of 897d43eb0 as the inventory gives them; I checked the ones in alias_apply.hpp, rules_bounds.cpp, rules_rows.cpp, forcing.hpp, implied.hpp, the merge and the custody lines of rules_parallel_rows.cpp and postsolve.cpp:464, not all of them.",
+  "Time, the ledger's and units' random-model losses, the fixed-point flags of the units prototype, the HiGHS ladder figure and the rocII margin are read from the critiques, not rerun.",
+  "The branch tip read 20f600536 in this step, two commits past the tip the critiques name. I ran only reading git commands."
+ ]
+}

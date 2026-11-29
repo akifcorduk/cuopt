@@ -1,0 +1,72 @@
+== engine fa84, model two_stage_b
+step  1 start_step         findings  -1 exact optimum -3 (-3) at {0: -3, 2: -3, 3: 1, 4: 0}, 4 feasible assignments
+    row 0: 0 <= +1 x0 -49 x1 <= 0
+    row 1: 0 <= +1 x0 -1 x2 <= 0
+    row 2: -2 <= -1.0000076293945312 x0 +49 x1 +7.62939453125e-06 x2 -2 x3 +2 x4 <= -2
+    x0 live int [-3, 0] cost 1
+    x1 live cont [-1, 1] cost 0
+    x2 live int [-3, 0] cost 0
+    x3 live int [0, 1] cost 0
+    x4 live int [0, 1] cost 0
+step  7 doubleton          findings   2 exact optimum 0 (0) at {0: 0, 3: 1, 4: 0}, 1 feasible assignments
+    row 2: -2 <= -1.1102230246251565e-16 x0 -2 x3 +2 x4 <= -2
+    x0 live int [-3, 0] cost 1
+    x3 live int [0, 1] cost 0
+    x4 live int [0, 1] cost 0
+    alias x1 = 0.020408163265306121 x0 + 0 (row 0)
+    alias x2 = 1 x0 + 0 (row 1)
+step 13 row_rules          findings   4 exact optimum 0 (0) at {}, 1 feasible assignments
+    x0 fixed int [0, 0] cost 1
+    x3 fixed int [1, 1] cost 0
+    x4 fixed int [0, 0] cost 0
+    alias x1 = 0.020408163265306121 x0 + 0 (row 0)
+    alias x2 = 1 x0 + 0 (row 1)
+result: {'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 0, 'oracle_ok': False, 'oracle': 'the reduced optimum is 0., the base optimum -3.'}
+== engine ff6a, model two_stage_b
+step  1 start_step         findings  -1 exact optimum -3 (-3) at {0: -3, 2: -3, 3: 1, 4: 0}, 4 feasible assignments
+    row 0: 0 <= +1 x0 -49 x1 <= 0
+    row 1: 0 <= +1 x0 -1 x2 <= 0
+    row 2: -2 <= -1.0000076293945312 x0 +49 x1 +7.62939453125e-06 x2 -2 x3 +2 x4 <= -2
+    x0 live int [-3, 0] cost 1
+    x1 live cont [-1, 1] cost 0
+    x2 live int [-3, 0] cost 0
+    x3 live int [0, 1] cost 0
+    x4 live int [0, 1] cost 0
+step  7 doubleton          findings   2 exact optimum 0 (0) at {0: 0, 3: 1, 4: 0}, 1 feasible assignments
+    row 2: -2 <= -1.1102230246251565e-16 x0 -2 x3 +2 x4 <= -2
+    x0 live int [-3, 0] cost 1
+    x3 live int [0, 1] cost 0
+    x4 live int [0, 1] cost 0
+    alias x1 = 0.020408163265306121 x0 + 0 (row 0)
+    alias x2 = 1 x0 + 0 (row 1)
+step 13 row_rules          findings   4 exact optimum 0 (0) at {}, 1 feasible assignments
+    x0 fixed int [0, 0] cost 1
+    x3 fixed int [1, 1] cost 0
+    x4 fixed int [0, 0] cost 0
+    alias x1 = 0.020408163265306121 x0 + 0 (row 0)
+    alias x2 = 1 x0 + 0 (row 1)
+result: {'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 0, 'oracle_ok': False, 'oracle': 'the reduced optimum is 0., the base optimum -3.'}
+== engine head, model two_stage_b
+step  1 start_step         findings  -1 exact optimum -3 (-3) at {0: -3, 2: -3, 3: 1, 4: 0}, 4 feasible assignments
+    row 0: 0 <= +1 x0 -49 x1 <= 0
+    row 1: 0 <= +1 x0 -1 x2 <= 0
+    row 2: -2 <= -1.0000076293945312 x0 +49 x1 +7.62939453125e-06 x2 -2 x3 +2 x4 <= -2
+    x0 live int [-3, 0] cost 1
+    x1 live cont [-1, 1] cost 0
+    x2 live int [-3, 0] cost 0
+    x3 live int [0, 1] cost 0
+    x4 live int [0, 1] cost 0
+step  7 doubleton          findings   2 exact optimum 0 (0) at {0: 0, 3: 1, 4: 0}, 1 feasible assignments
+    row 2: -2 <= -1.1102230246251565e-16 x0 -2 x3 +2 x4 <= -2
+    x0 live int [-3, 0] cost 1
+    x3 live int [0, 1] cost 0
+    x4 live int [0, 1] cost 0
+    alias x1 = 0.020408163265306121 x0 + 0 (row 0)
+    alias x2 = 1 x0 + 0 (row 1)
+step 13 row_rules          findings   4 exact optimum 0 (0) at {}, 1 feasible assignments
+    x0 fixed int [0, 0] cost 1
+    x3 fixed int [1, 1] cost 0
+    x4 fixed int [0, 0] cost 0
+    alias x1 = 0.020408163265306121 x0 + 0 (row 0)
+    alias x2 = 1 x0 + 0 (row 1)
+result: {'result': 'reduced_to_empty', 'rows': 0, 'cols': 0, 'nnz': 0, 'dual_findings': 0, 'oracle_ok': False, 'oracle': 'the reduced optimum is 0., the base optimum -3.'}

@@ -1,0 +1,15 @@
+names: candidates entries own_largest own_largest_entries moves moves_entries moves_continuous moves_continuous_entries guarded path path_entries path_continuous path_continuous_entries
+257 dumps (240 benchmark + 17 local), default options: 188036737 687828153761 73559051 274701325448 5161294 23586955 647907 2705514 0 0 0 0 0
+work of bound propagation on the 257 dumps (budget units of the engine): 355431428
+random models, 15 profiles x 100,000 seeds from 13000000000, no option (1,500,000 models): 7535704 20733596 2337245 6098974 352036 778510 274483 573640 53 40845 110178 29498 78434
+
+finite bounds of huge size on the 257 dumps (count_bounds.cpp):
+atlanta-ip.csr: finite bounds of size >= 1e9 105 (integer 105), >= 1e12 0, >= 1e15 0, >= 1e18 0 | finite terms >= 1e9 549, >= 1e15 0
+mas74.csr: finite bounds of size >= 1e9 1 (integer 0), >= 1e12 1, >= 1e15 0, >= 1e18 0 | finite terms >= 1e9 12, >= 1e15 0
+mas76.csr: finite bounds of size >= 1e9 1 (integer 0), >= 1e12 1, >= 1e15 0, >= 1e18 0 | finite terms >= 1e9 11, >= 1e15 0
+roll3000.csr: finite bounds of size >= 1e9 1 (integer 0), >= 1e12 0, >= 1e15 0, >= 1e18 0 | finite terms >= 1e9 2, >= 1e15 0
+dumps 257 columns 13221458 nonzeros 159136640
+finite bounds of size >= 1e+09: 108 (integer columns 105) in 4 dumps; finite terms |a * bound| >= 1e+09: 574
+finite bounds of size >= 1e+12: 2 (integer columns 0) in 2 dumps; finite terms |a * bound| >= 1e+12: 23
+finite bounds of size >= 1e+15: 0 (integer columns 0) in 0 dumps; finite terms |a * bound| >= 1e+15: 0
+finite bounds of size >= 1e+18: 0 (integer columns 0) in 0 dumps; finite terms |a * bound| >= 1e+18: 0
