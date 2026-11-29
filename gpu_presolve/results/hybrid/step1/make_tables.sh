@@ -48,6 +48,10 @@ for d in "$H"/*/; do
   [ -f "$d/summary.csv" ] && cp "$d/summary.csv" "$OUT/highs/$(basename "$d").csv"
 done
 cp "$R/m2_hy1.txt" "$OUT/build_m2_hy1.txt"
-grep -h "tests passed\|Test *#\|: end, exit\|: start" "$R/after1.log" \
-  "$DEPS/build/m2_hy1/device.tests.log" 2> /dev/null > "$OUT/node_runs_log.txt"
+{
+  echo "== the three passes of both tools (started by hand with the command of the step main)"
+  cat "$R/time1.log"
+  echo "== node_runs.sh $TAG pages highs240 ctest highs9"
+  grep -h "tests passed\|Test *#\|: end, exit\|: start\|pass [0-9] done\|all steps" "$R/after1.log"
+} > "$OUT/node_runs_log.txt" 2> /dev/null
 ls -R "$OUT" | head -40
