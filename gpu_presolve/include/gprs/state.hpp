@@ -360,6 +360,11 @@ struct state_t {
   array_t<int32_t> row_singletons;
   activity_t min_act;
   activity_t max_act;
+  // The row account of amendment AM-53 of the GPU plan: reserved by its milestone M2, empty,
+  // and not final before the question Q4 of AM-68 is settled. No fill, no switch and no entry
+  // in a hash: its milestone M3 fills the two at the state build, behind the switch row_account.
+  array_t<double> row_left;
+  array_t<double> row_err;
 
   array_t<double> col_lower;
   array_t<double> col_upper;

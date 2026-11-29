@@ -10,6 +10,7 @@
 
 #include <gprs/array.hpp>
 #include <gprs/state.hpp>
+#include <gprs/state_compare.hpp>
 
 #include <cmath>
 #include <cstring>
@@ -219,66 +220,31 @@ model_t small_model(uint64_t seed, int32_t nrows, int32_t ncols)
   return state_test::random_model(rng, o);
 }
 
-// Calls visit(array) for every array of the stores, of the rows and of the columns of a state.
-template <typename F>
-void for_each_array(state_t& st, F&& visit)
-{
-  for (line_store_t* store : {&st.csr, &st.csc}) {
-    visit(store->start);
-    visit(store->used);
-    visit(store->capacity);
-    visit(store->size);
-    visit(store->index);
-    visit(store->value);
-    visit(store->twin);
-  }
-  visit(st.row_lower);
-  visit(st.row_upper);
-  visit(st.row_alive);
-  visit(st.row_free_size);
-  visit(st.row_version);
-  visit(st.row_singletons);
-  for (activity_t* act : {&st.min_act, &st.max_act}) {
-    visit(act->hi);
-    visit(act->lo);
-    visit(act->inf_count);
-    visit(act->inf_slot);
-    visit(act->max_term);
-    visit(act->updates);
-  }
-  visit(st.col_lower);
-  visit(st.col_upper);
-  visit(st.cost);
-  visit(st.col_type);
-  visit(st.col_status);
-  visit(st.down_locks);
-  visit(st.up_locks);
-  visit(st.implied_lower);
-  visit(st.implied_upper);
-  visit(st.implied_lower_row);
-  visit(st.implied_upper_row);
-  visit(st.implied_lower_version);
-  visit(st.implied_upper_version);
-}
-
+// Counts the arrays of a state that are on its memory resource (array_t) and those of them that
+// are on another resource than `memory`; the masks and the lists are vectors.
 struct on_memory_t {
   const memory_resource_t* memory;
   int32_t arrays = 0;
   int32_t others = 0;
   template <typename T>
-  void operator()(const array_t<T>& a)
+  void operator()(const char*, const array_t<T>& a)
   {
     ++arrays;
     others += &a.memory() != memory;
   }
+  template <typename T>
+  void operator()(const char*, const std::vector<T>&)
+  {
+  }
 };
 
-// Arrays of the state that are not on `memory`, of 45.
-int32_t arrays_elsewhere(state_t& st, const memory_resource_t& memory)
+// Arrays of the state that are not on `memory`, of the 45 that a build fills and the two
+// reserved ones.
+int32_t arrays_elsewhere(const state_t& st, const memory_resource_t& memory)
 {
   on_memory_t count{&memory};
-  for_each_array(st, count);
-  GPRS_CHECK_EQ(count.arrays, 45);
+  for_each_state_array(st, count);
+  GPRS_CHECK_EQ(count.arrays, state_arrays + reserved_state_arrays);
   return count.others;
 }
 

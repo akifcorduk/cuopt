@@ -18,9 +18,11 @@
 
 namespace gprs {
 
-// The arrays of state_t that are on its memory resource: for_each_state_array visits them
-// first, in the order of state.hpp.
+// The arrays of state_t that a state build fills, all on its memory resource:
+// for_each_state_array visits them first, in the order of state.hpp.
 constexpr int32_t state_arrays = 45;
+// The arrays that are reserved and empty (the row account): visited next.
+constexpr int32_t reserved_state_arrays = 2;
 
 namespace detail {
 
@@ -84,19 +86,22 @@ void visit_state_arrays(State& st, F& visit)
   visit("implied_upper_row", st.implied_upper_row);
   visit("implied_lower_version", st.implied_lower_version);
   visit("implied_upper_version", st.implied_upper_version);
+  visit("row_left", st.row_left);
+  visit("row_err", st.row_err);
   visit_frontier(st.row_frontier, "row_frontier", visit);
   visit_frontier(st.col_frontier, "col_frontier", visit);
 }
 
 }  // namespace detail
 
-// Calls visit(name, array) for every array member of a state: the state_arrays arrays on its
-// memory resource (array_t), then of each of the two frontiers the mask (a vector) and every
-// list (a vector). `name` is the member as the source writes it ("csc.twin",
-// "row_frontier.list[3]") and is valid during the call only. This is the one list of the array
-// members of state_t: a member that is added to state_t gets its line here, or in the scalars of
-// compare_states (state_compare.cpp does not compile until it has one of the two).
-// Not visited: lane_scratch, whose content is no part of a state.
+// Calls visit(name, array) for every array member of a state: the state_arrays arrays that a
+// build fills and the reserved_state_arrays reserved ones, all on its memory resource
+// (array_t), then of each of the two frontiers the mask (a vector) and every list (a vector).
+// `name` is the member as the source writes it ("csc.twin", "row_frontier.list[3]") and is valid
+// during the call only. This is the one list of the array members of state_t: a member that is
+// added to state_t gets its line here, or in the scalars of compare_states (state_compare.cpp does
+// not compile until it has one of the two). Not visited: lane_scratch, whose content is no part of
+// a state.
 template <typename F>
 void for_each_state_array(state_t& st, F&& visit)
 {

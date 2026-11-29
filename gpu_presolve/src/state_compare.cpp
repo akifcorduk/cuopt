@@ -20,7 +20,7 @@ namespace gprs {
 // of compare_states below, or a sentence there why it is not compared; then the size here is
 // set. A member of tolerances_t or of frontier_set_t counts in the same way.
 // The size is that of a platform with 8-byte pointers on which a std::vector is three of them.
-static_assert(sizeof(void*) != 8 || sizeof(std::vector<int32_t>) != 24 || sizeof(state_t) == 1728,
+static_assert(sizeof(void*) != 8 || sizeof(std::vector<int32_t>) != 24 || sizeof(state_t) == 1792,
               "state_t has changed: compare the new member in state_compare.hpp or "
               "state_compare.cpp, then set the size here");
 

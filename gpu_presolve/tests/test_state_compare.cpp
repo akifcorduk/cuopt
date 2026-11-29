@@ -38,9 +38,10 @@ model_t mixed_model(uint64_t seed, int32_t nrows = 23, int32_t ncols = 31)
   return model;
 }
 
-// The lists of today's state: 45 arrays, the mask and the 11 lists of the rows, the mask and
-// the 5 lists of the columns.
-constexpr int32_t listed_arrays = state_arrays + 1 + row_list::count + 1 + col_list::count;
+// The lists of today's state: 45 arrays that a build fills, the two reserved ones, the mask and
+// the 11 lists of the rows, the mask and the 5 lists of the columns.
+constexpr int32_t resource_arrays = state_arrays + reserved_state_arrays;
+constexpr int32_t listed_arrays   = resource_arrays + 1 + row_list::count + 1 + col_list::count;
 
 struct names_t {
   std::vector<std::string> names;
@@ -184,16 +185,18 @@ GPRS_TEST(state_compare_list_of_arrays)
   GPRS_CHECK_EQ(unique.size(), names.names.size());
   int32_t floating = 0;
   for (int32_t k = 0; k < listed_arrays; ++k) {
-    GPRS_CHECK(names.on_resource[k] == (k < state_arrays));
+    GPRS_CHECK(names.on_resource[k] == (k < resource_arrays));
     floating += names.floating[k];
   }
-  GPRS_CHECK_EQ(floating, 15);
+  GPRS_CHECK_EQ(listed_arrays, 65);
+  GPRS_CHECK_EQ(floating, 17);
   GPRS_CHECK(names.names[0] == "csr.start" && names.names[13] == "csc.twin");
   GPRS_CHECK(names.names[44] == "implied_upper_version");
-  GPRS_CHECK(names.names[45] == "row_frontier.pending" && is_mask(names.names[45]));
-  GPRS_CHECK(names.names[46] == "row_frontier.list[0]");
-  GPRS_CHECK(names.names[57] == "col_frontier.pending" && is_mask(names.names[57]));
-  GPRS_CHECK(names.names[62] == "col_frontier.list[4]");
+  GPRS_CHECK(names.names[45] == "row_left" && names.names[46] == "row_err");
+  GPRS_CHECK(names.names[47] == "row_frontier.pending" && is_mask(names.names[47]));
+  GPRS_CHECK(names.names[48] == "row_frontier.list[0]");
+  GPRS_CHECK(names.names[59] == "col_frontier.pending" && is_mask(names.names[59]));
+  GPRS_CHECK(names.names[64] == "col_frontier.list[4]");
   // The visit of a state that may change reaches the arrays themselves.
   first_array_t first;
   for_each_state_array(st, first);
@@ -250,8 +253,9 @@ GPRS_TEST(state_compare_finds_one_changed_element)
       change_element_t changer{target};
       for_each_state_array(other, changer);
       if (changer.changed < 0) {
-        // Only lists are empty after a build: five of the rows and one of the columns.
-        GPRS_CHECK(target > state_arrays && names.sizes[target] == 0);
+        // Empty after a build: the two reserved arrays, five lists of the rows and one of the
+        // columns.
+        GPRS_CHECK(target >= state_arrays && names.sizes[target] == 0);
         ++empty;
         continue;
       }
@@ -276,7 +280,7 @@ GPRS_TEST(state_compare_finds_one_changed_element)
         GPRS_CHECK(state_hash(other) != base_hash);
       }
     }
-    GPRS_CHECK_EQ(empty, 6);
+    GPRS_CHECK_EQ(empty, 8);
   }
 }
 
@@ -313,7 +317,7 @@ GPRS_TEST(state_compare_reports_a_nan)
   names_t names    = names_of(base);
   int32_t floating = 0;
   for (int32_t target = 0; target < listed_arrays; ++target) {
-    if (!names.floating[target]) { continue; }
+    if (!names.floating[target] || names.sizes[target] == 0) { continue; }
     ++floating;
     // The same NaN in both states: no byte differs, and it is a failure all the same.
     state_t a(base), b(base);
@@ -414,6 +418,39 @@ GPRS_TEST(state_compare_scalars)
   std::string report;
   GPRS_CHECK(compare_states(base, same, report) && report.empty());
   GPRS_CHECK_EQ(state_hash(base), state_hash(same));
+}
+
+GPRS_TEST(state_compare_row_account_is_reserved)
+{
+  tolerances_t tol;
+  model_t model = mixed_model(8);
+  state_t base(model, tol, huge_page_host_memory());
+  // The members exist, are empty and live where the state lives.
+  GPRS_CHECK(base.row_left.empty() && base.row_err.empty());
+  GPRS_CHECK(&base.row_left.memory() == base.memory && &base.row_err.memory() == base.memory);
+  GPRS_CHECK(base.consistency_error().empty());
+  uint64_t hash = state_hash(base);
+  for (int32_t which = 0; which < 2; ++which) {
+    state_t other(base);
+    GPRS_CHECK(other.row_left.empty() && &other.row_left.memory() == base.memory);
+    array_t<double>& array = which == 0 ? other.row_left : other.row_err;
+    // The size check accepts no element and refuses any other length.
+    array.resize(1);
+    GPRS_CHECK(other.consistency_error() == "an array of the row account is not empty");
+    array.resize(model.nrows);
+    GPRS_CHECK(other.consistency_error() == "an array of the row account is not empty");
+    // The comparison knows the two; no hash does before they are filled.
+    state_comparison_t result = compare_states(base, other);
+    GPRS_CHECK(!result.equal);
+    GPRS_REQUIRE(result.differences.size() == 1);
+    GPRS_CHECK(result.differences[0].name == (which == 0 ? "row_left" : "row_err"));
+    GPRS_CHECK(result.differences[0].length_a == 0 &&
+               result.differences[0].length_b == model.nrows);
+    GPRS_CHECK_EQ(state_hash(other), hash);
+    array.clear();
+    GPRS_CHECK(other.consistency_error().empty());
+    GPRS_CHECK(compare_states(base, other).equal);
+  }
 }
 
 GPRS_TEST(state_compare_after_operations)
