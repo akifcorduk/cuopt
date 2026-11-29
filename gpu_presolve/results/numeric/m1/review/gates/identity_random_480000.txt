@@ -1,0 +1,9 @@
+random_default_plain: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_singletons: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_columns: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_probing: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_plain: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_singletons: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_columns: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_probing: lines       60, differing 0, a: models 60000 , b: models 60000
+exit 0

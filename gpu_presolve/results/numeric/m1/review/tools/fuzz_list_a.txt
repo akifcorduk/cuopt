@@ -1,0 +1,20 @@
+plain|7300000000000|-|
+columns|7300100000000|-|--columns
+singletons|7300200000000|-|--singletons
+probing_switches|7300300000000|-|--probing --switches
+skew|7300400000000|-|--skew
+skew_singletons|7300500000000|-|--skew-singletons
+skew_kept|7300600000000|-|--skew-kept
+probing_wide|7300700000000|-|--probing-wide
+switches|7300800000000|-|--switches
+probing|7300900000000|-|--probing
+columns_singletons|7301000000000|-|--columns --singletons
+columns_switches|7301100000000|-|--columns --switches
+singletons_switches|7301200000000|-|--singletons --switches
+skew_switches|7301300000000|-|--skew --switches
+skew_singletons_columns|7301400000000|-|--skew-singletons --columns
+skew_kept_switches|7301500000000|-|--skew-kept --switches
+wide_switches|7301600000000|-|--probing-wide --switches
+wide_columns_singletons|7301700000000|-|--probing-wide --columns --singletons
+skew_unlimited|7301800000000|-|--skew --parallel-skew-units inf
+all_flags|7301900000000|-|--probing --columns --singletons --switches

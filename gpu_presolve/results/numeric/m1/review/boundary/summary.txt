@@ -1,0 +1,51 @@
+Boundary models of the review of milestone M1 (tools/boundary_models.py writes them, tools/
+judge_dir.py judges a directory with the exact judge, tools/table_compare.py compares two
+tables). Each model in the ten option sets of the judge (default, primal-only, each of the
+eight families off), with the engine of the base (2f83cdca4) and of the tip (0ae6401af).
+
+  S  550 models: the integer bound of a singleton row, a x >= a k + d and the upper side, |a|
+     from 1e-9 to 1e15 (with 1 - 2^-53, 1 and 1 + 2^-52), d from half a tolerance to three in
+     the units of the row, one double beside the term and beside the tolerance; inside the box
+     of the column, with the column ending at k, and with a second column that is fixed.
+  H  180 models: singleton rows of an integer column with bounds of 225179981 and 225179982
+     (the size at which the row stays for a coefficient of 1), 1e9, 2^53, 2^53 + 2, 1e15, 3e19
+     and 1e22, coefficients 1, 3, 1e-5 and 1e5: both sides, an equation, and catalogue B12 and
+     its mirror with these numbers.
+  N  84 models: a bound next to a half, a x = a (k + 1/2 + e), |a| from 1e-7 to 1.
+  C  187 models: a crossing within the tolerance of the row, at it and beyond it, from a
+     singleton row, from bound propagation, through a doubleton equation, and between two
+     singleton rows of unequal size in both orders.
+  T  32 models: the rest of an activity with an own term of 3e15 to 1e22 (the bound comes from
+     the singleton row after dual fixing in these models, so they do not reach rest_error).
+
+family S, 5500 results: base exact 2361, tol 2295, WRONG 844 (at the defaults 221, 242, 87); tip exact 3007, tol 2295, WRONG 198 (at the defaults 288, 242, 20)
+  base -> tip: WRONG -> WRONG 198, WRONG -> exact 646, exact -> exact 2361, tol -> tol 2295; right in the base and WRONG at the tip: 0
+family H, 1800 results: base exact 922, tol 168, WRONG 710 (at the defaults 76, 20, 84); tip exact 1562, tol 168, WRONG 70 (at the defaults 152, 20, 8)
+  base -> tip: WRONG -> WRONG 70, WRONG -> exact 640, exact -> exact 922, tol -> tol 168; right in the base and WRONG at the tip: 0
+family N, 840 results: base exact 423, tol 216, WRONG 201 (at the defaults 42, 24, 18); tip exact 458, tol 360, WRONG 22 (at the defaults 42, 40, 2)
+  base -> tip: WRONG -> WRONG 22, WRONG -> exact 35, WRONG -> tol 144, exact -> exact 423, tol -> tol 216; right in the base and WRONG at the tip: 0
+family C, 1870 results: base exact 484, tol 512, WRONG 874 (at the defaults 41, 58, 88); tip exact 539, tol 644, WRONG 687 (at the defaults 41, 74, 72)
+  base -> tip: WRONG -> WRONG 687, WRONG -> exact 55, WRONG -> tol 132, exact -> exact 484, tol -> tol 512; right in the base and WRONG at the tip: 0
+family T, 320 results: base exact 320, tol 0, WRONG 0 (at the defaults 32, 0, 0); tip exact 320, tol 0, WRONG 0 (at the defaults 32, 0, 0)
+  base -> tip: exact -> exact 320; right in the base and WRONG at the tip: 0
+
+No result of the 1,033 models is right in the base and wrong at the tip.
+
+What stays wrong at the tip, at the defaults:
+  S  20 results: 19 points off by 1e-6 plus rounding, where the row is off by the tolerance to
+     its last digits (side = term + 1e-6 as a double, or one double beside it): the largest is
+     1.00024e-6 (models/S_a10_at_up_low_in.txt: 1e6 x >= 2000000.0000010002, x >= 2; the slack
+     feas / |a| is taken from the rounded quotient). The same in the base. And one "infeasible"
+     for a row 1.5e-6 off whose column may pass its bound by the tolerance in the judge's
+     reading (the verdict in row units; M5's).
+  N  2 results: 2e-6 x = 7e-6 (x = 3.5 exactly, each neighbour 1e-6 off): "infeasible", the
+     residual 9.9999999999999996e-7 against the tolerance as a double, 9.99999999999999955e-7.
+     The same in the base.
+  H  8 results, all with a bound of 2^53 + 2: the row stays, and row tightening then scales it
+     with a rounded side (models/H_b4_a3_up.txt: 1e5 x <= 9.007199254740994e20 becomes
+     x <= 9007199254740996, 137856 off in the units of the row; the base is 337856 off). The
+     rounding of a scaled side at 1e21 is one double; it is not M1's (F11 of the design).
+  C  72 results, all "infeasible" as in the base: a row beyond the tolerance in its units whose
+     columns may pass their bounds in the judge's reading (M5), the alias transfer in column
+     units (M2), and two singleton rows of unequal size with the small one first (the bound of
+     a deleted row with a small coefficient; M5's VD1).

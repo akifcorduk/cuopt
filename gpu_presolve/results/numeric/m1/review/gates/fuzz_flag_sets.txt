@@ -1,0 +1,195 @@
+== all_flags
+  base: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 578903, changed 0
+  branch: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 578869, changed 0
+  oracle failures seed by seed: in both 0, only in the base 0, only in the branch 0
+  findings: row_rules 4479956 -> 4542851 (1.0140), propagation 3844634 -> 3844223 (0.9999), tightening 810320 -> 810374 (1.0001), doubleton 277307 -> 277366 (1.0002), parallel_rows 504634 -> 504646 (1.0000), dual_fixing 2944348 -> 2944106 (0.9999), simple_probing 49248 -> 49239 (0.9998), singleton_cols 382421 -> 382564 (1.0004), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 8246, crossings_row 46809, crossings_propagation 0, crossings_explicit 8, rest_sums 214814
+== columns
+  base: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 638977, changed 0
+  branch: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 638894, changed 0
+  oracle failures seed by seed: in both 0, only in the base 0, only in the branch 0
+  findings: row_rules 5019573 -> 5104020 (1.0168), propagation 2575288 -> 2575078 (0.9999), tightening 745053 -> 745086 (1.0000), doubleton 228756 -> 228791 (1.0002), parallel_rows 516591 -> 516614 (1.0000), dual_fixing 3323043 -> 3322589 (0.9999), simple_probing 1010 -> 1008 (0.9980), singleton_cols 328368 -> 328712 (1.0010), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 10929, crossings_row 57401, crossings_propagation 0, crossings_explicit 10, rest_sums 147908
+== columns_singletons
+  base: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 641844, changed 0
+  branch: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 641795, changed 0
+  oracle failures seed by seed: in both 0, only in the base 0, only in the branch 0
+  findings: row_rules 4152562 -> 4197936 (1.0109), propagation 2927729 -> 2927324 (0.9999), tightening 833687 -> 833728 (1.0000), doubleton 216812 -> 216832 (1.0001), parallel_rows 499923 -> 499937 (1.0000), dual_fixing 4121359 -> 4120945 (0.9999), simple_probing 1268 -> 1266 (0.9984), singleton_cols 424044 -> 424365 (1.0008), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 11801, crossings_row 30954, crossings_propagation 0, crossings_explicit 9, rest_sums 170667
+== columns_switches
+  base: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 637140, changed 0
+  branch: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 637095, changed 0
+  oracle failures seed by seed: in both 0, only in the base 0, only in the branch 0
+  findings: row_rules 5021843 -> 5105273 (1.0166), propagation 2570397 -> 2570098 (0.9999), tightening 746440 -> 746535 (1.0001), doubleton 220399 -> 220438 (1.0002), parallel_rows 516233 -> 516262 (1.0001), dual_fixing 3317231 -> 3316791 (0.9999), simple_probing 1068 -> 1062 (0.9944), singleton_cols 340962 -> 341300 (1.0010), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 10568, crossings_row 56582, crossings_propagation 0, crossings_explicit 12, rest_sums 147991
+== plain
+  base: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 624567, changed 0
+  branch: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 624550, changed 0
+  oracle failures seed by seed: in both 0, only in the base 0, only in the branch 0
+  findings: row_rules 5602413 -> 5723461 (1.0216), propagation 1852558 -> 1852412 (0.9999), tightening 528811 -> 528839 (1.0001), doubleton 200987 -> 201017 (1.0001), parallel_rows 535023 -> 535071 (1.0001), dual_fixing 2188391 -> 2188224 (0.9999), simple_probing 302 -> 300 (0.9934), singleton_cols 117610 -> 117716 (1.0009), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 5248, crossings_row 81907, crossings_propagation 0, crossings_explicit 8, rest_sums 85483
+== probing
+  base: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 566047, changed 0
+  branch: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 566033, changed 0
+  oracle failures seed by seed: in both 0, only in the base 0, only in the branch 0
+  findings: row_rules 5902243 -> 6056514 (1.0261), propagation 2458163 -> 2457964 (0.9999), tightening 531076 -> 531137 (1.0001), doubleton 268357 -> 268383 (1.0001), parallel_rows 537522 -> 537555 (1.0001), dual_fixing 1377661 -> 1377572 (0.9999), simple_probing 73712 -> 73718 (1.0001), singleton_cols 112346 -> 112410 (1.0006), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 3499, crossings_row 113650, crossings_propagation 0, crossings_explicit 8, rest_sums 123743
+== probing_switches
+  base: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 562656, changed 0
+  branch: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 562652, changed 0
+  oracle failures seed by seed: in both 0, only in the base 0, only in the branch 0
+  findings: row_rules 5897710 -> 6051686 (1.0261), propagation 2459448 -> 2459252 (0.9999), tightening 531838 -> 531896 (1.0001), doubleton 259817 -> 259857 (1.0002), parallel_rows 536657 -> 536685 (1.0001), dual_fixing 1374754 -> 1374680 (0.9999), simple_probing 66380 -> 66379 (1.0000), singleton_cols 119940 -> 120002 (1.0005), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 3461, crossings_row 113047, crossings_propagation 0, crossings_explicit 12, rest_sums 125928
+== probing_wide
+  base: models 2999970, oracle failures 45 (listed 45), structure failures 16, second presolves 564795, changed 0
+  branch: models 2999970, oracle failures 5 (listed 5), structure failures 0, second presolves 564770, changed 0
+  oracle failures seed by seed: in both 5, only in the base 40, only in the branch 0
+    in both, 2: optimal point: reduced point {#, #, #, #, #, #, #} postsolves to {#
+    in both, 2: feasible point #: reduced point {#, #, #} postsolves to {#, #, #, #, #},
+    in both, 1: feasible point #: reduced point {#, #, #, #} postsolves to {#, #, #, #, #
+    only in the base, 34: the reduced model is optimal, the base model is infeasible
+    only in the base, 6: the reduced optimum is #, the base optimum #
+  findings: row_rules 5903334 -> 6056460 (1.0259), propagation 2441060 -> 2440871 (0.9999), tightening 534399 -> 534428 (1.0001), doubleton 266965 -> 267017 (1.0002), parallel_rows 537246 -> 537263 (1.0000), dual_fixing 1383262 -> 1383176 (0.9999), simple_probing 73953 -> 73951 (1.0000), singleton_cols 111293 -> 111361 (1.0006), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 98, rows_kept 3309, crossings_row 113044, crossings_propagation 0, crossings_explicit 9, rest_sums 122725
+== singletons
+  base: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 622032, changed 0
+  branch: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 621986, changed 0
+  oracle failures seed by seed: in both 0, only in the base 0, only in the branch 0
+  findings: row_rules 4739496 -> 4812820 (1.0155), propagation 2313538 -> 2313442 (1.0000), tightening 680662 -> 680726 (1.0001), doubleton 221245 -> 221284 (1.0002), parallel_rows 521057 -> 521089 (1.0001), dual_fixing 2862890 -> 2862709 (0.9999), simple_probing 665 -> 665 (1.0000), singleton_cols 195688 -> 195810 (1.0006), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 6708, crossings_row 49499, crossings_propagation 0, crossings_explicit 8, rest_sums 107231
+== singletons_switches
+  base: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 619848, changed 0
+  branch: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 619812, changed 0
+  oracle failures seed by seed: in both 0, only in the base 0, only in the branch 0
+  findings: row_rules 4744791 -> 4818403 (1.0155), propagation 2317093 -> 2316931 (0.9999), tightening 683955 -> 684017 (1.0001), doubleton 213630 -> 213663 (1.0002), parallel_rows 520247 -> 520260 (1.0000), dual_fixing 2842906 -> 2842758 (0.9999), simple_probing 654 -> 654 (1.0000), singleton_cols 203957 -> 204054 (1.0005), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 6449, crossings_row 49713, crossings_propagation 0, crossings_explicit 4, rest_sums 106107
+== skew
+  base: models 2999970, oracle failures 106 (listed 106), structure failures 0, second presolves 623756, changed 0
+  branch: models 2999970, oracle failures 85 (listed 85), structure failures 0, second presolves 623725, changed 0
+  oracle failures seed by seed: in both 85, only in the base 21, only in the branch 0
+    in both, 52: the reduced optimum is #, the base optimum #
+    in both, 12: feasible point {#, #} of the model has objective #, its crushed point #
+    in both, 4: feasible point {#, #, #, #, #} of the model has objective #, its crushed point #
+    in both, 4: feasible point {#, #, #, #} of the model has objective #, its crushed point #
+    in both, 3: feasible point {#, #, #, #, #, #} of the model has objective #, its crushed point #
+    in both, 3: presolve returned infeasible, the base model is optimal
+    only in the base, 18: presolve returned infeasible, the base model is optimal
+    only in the base, 3: presolve returned infeasible, the base model is unbounded
+  findings: row_rules 5588118 -> 5709404 (1.0217), propagation 1866713 -> 1866724 (1.0000), tightening 564423 -> 564468 (1.0001), doubleton 204825 -> 204845 (1.0001), parallel_rows 517840 -> 517861 (1.0000), dual_fixing 2191161 -> 2190978 (0.9999), simple_probing 265 -> 265 (1.0000), singleton_cols 114810 -> 114906 (1.0008), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 5291, crossings_row 82036, crossings_propagation 143, crossings_explicit 61, rest_sums 85404
+== skew_kept
+  base: models 2999970, oracle failures 86 (listed 86), structure failures 0, second presolves 624464, changed 0
+  branch: models 2999970, oracle failures 62 (listed 62), structure failures 0, second presolves 624439, changed 0
+  oracle failures seed by seed: in both 62, only in the base 24, only in the branch 0
+    in both, 39: the reduced optimum is #, the base optimum #
+    in both, 6: feasible point {#, #} of the model has objective #, its crushed point #
+    in both, 4: presolve returned infeasible, the base model is optimal
+    in both, 4: feasible point {#, #, #, #} of the model has objective #, its crushed point #
+    in both, 4: feasible point {#, #, #} of the model has objective #, its crushed point #
+    in both, 2: feasible point {#, #, #, #, #} of the model has objective #, its crushed point #
+    only in the base, 22: presolve returned infeasible, the base model is optimal
+    only in the base, 1: the reduced optimum is #, the base optimum #
+    only in the base, 1: presolve returned infeasible, the base model is unbounded
+  findings: row_rules 5600515 -> 5721483 (1.0216), propagation 1866822 -> 1866789 (1.0000), tightening 568839 -> 568905 (1.0001), doubleton 204112 -> 204164 (1.0003), parallel_rows 516810 -> 516832 (1.0000), dual_fixing 2196583 -> 2196404 (0.9999), simple_probing 309 -> 309 (1.0000), singleton_cols 114291 -> 114414 (1.0011), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 5328, crossings_row 82025, crossings_propagation 117, crossings_explicit 79, rest_sums 84616
+== skew_kept_switches
+  base: models 2999970, oracle failures 96 (listed 96), structure failures 0, second presolves 621373, changed 0
+  branch: models 2999970, oracle failures 80 (listed 80), structure failures 0, second presolves 621351, changed 0
+  oracle failures seed by seed: in both 80, only in the base 16, only in the branch 0
+    in both, 50: the reduced optimum is #, the base optimum #
+    in both, 10: feasible point {#, #} of the model has objective #, its crushed point #
+    in both, 4: feasible point {#, #, #, #, #, #, #} of the model has objective #, its crushed point #
+    in both, 4: feasible point {#, #, #, #, #} of the model has objective #, its crushed point #
+    in both, 3: feasible point {#, #, #} of the model has objective #, its crushed point #
+    in both, 3: presolve returned infeasible, the base model is optimal
+    only in the base, 16: presolve returned infeasible, the base model is optimal
+  findings: row_rules 5596846 -> 5717583 (1.0216), propagation 1868998 -> 1868946 (1.0000), tightening 571102 -> 571164 (1.0001), doubleton 197999 -> 198046 (1.0002), parallel_rows 517132 -> 517147 (1.0000), dual_fixing 2186756 -> 2186582 (0.9999), simple_probing 304 -> 304 (1.0000), singleton_cols 120359 -> 120444 (1.0007), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 5285, crossings_row 81944, crossings_propagation 108, crossings_explicit 69, rest_sums 84345
+== skew_singletons
+  base: models 2999970, oracle failures 1198 (listed 1198), structure failures 0, second presolves 621525, changed 0
+  branch: models 2999970, oracle failures 863 (listed 863), structure failures 0, second presolves 621649, changed 0
+  oracle failures seed by seed: in both 863, only in the base 335, only in the branch 0
+    in both, 521: the reduced optimum is #, the base optimum #
+    in both, 69: presolve returned infeasible, the base model is optimal
+    in both, 63: the reduced model is infeasible, the base model is optimal
+    in both, 56: feasible point {#, #, #} of the model has objective #, its crushed point #
+    in both, 46: feasible point {#, #, #, #} of the model has objective #, its crushed point #
+    in both, 42: feasible point {#, #, #, #, #} of the model has objective #, its crushed point #
+    only in the base, 324: presolve returned infeasible, the base model is optimal
+    only in the base, 11: presolve returned infeasible, the base model is unbounded
+  findings: row_rules 5500884 -> 5620901 (1.0218), propagation 1920795 -> 1921683 (1.0005), tightening 559339 -> 559427 (1.0002), doubleton 202225 -> 202260 (1.0002), parallel_rows 490773 -> 490797 (1.0000), dual_fixing 2275947 -> 2276007 (1.0000), simple_probing 232 -> 232 (1.0000), singleton_cols 112988 -> 113104 (1.0010), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 5524, crossings_row 80848, crossings_propagation 664, crossings_explicit 18, rest_sums 86180
+== skew_singletons_columns
+  base: models 2999970, oracle failures 760 (listed 760), structure failures 0, second presolves 636539, changed 0
+  branch: models 2999970, oracle failures 553 (listed 553), structure failures 0, second presolves 636566, changed 0
+  oracle failures seed by seed: in both 553, only in the base 207, only in the branch 0
+    in both, 295: the reduced optimum is #, the base optimum #
+    in both, 83: the reduced model is infeasible, the base model is optimal
+    in both, 65: presolve returned infeasible, the base model is optimal
+    in both, 21: feasible point {#, #, #, #} of the model has objective #, its crushed point #
+    in both, 11: feasible point {#, #, #, #, #} of the model has objective #, its crushed point #
+    in both, 11: feasible point {#, #, #, #, #, #, #, #, #, #} of the model has objective #, its crushed point #
+    only in the base, 198: presolve returned infeasible, the base model is optimal
+    only in the base, 9: presolve returned infeasible, the base model is unbounded
+  findings: row_rules 4877602 -> 4959601 (1.0168), propagation 2645190 -> 2645734 (1.0002), tightening 780723 -> 780844 (1.0002), doubleton 222762 -> 222800 (1.0002), parallel_rows 477217 -> 477236 (1.0000), dual_fixing 3404296 -> 3404116 (0.9999), simple_probing 960 -> 954 (0.9938), singleton_cols 327258 -> 327684 (1.0013), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 10534, crossings_row 55304, crossings_propagation 438, crossings_explicit 46, rest_sums 151037
+== skew_switches
+  base: models 2999970, oracle failures 123 (listed 123), structure failures 0, second presolves 621078, changed 0
+  branch: models 2999970, oracle failures 93 (listed 93), structure failures 0, second presolves 621054, changed 0
+  oracle failures seed by seed: in both 93, only in the base 30, only in the branch 0
+    in both, 55: the reduced optimum is #, the base optimum #
+    in both, 10: feasible point {#, #} of the model has objective #, its crushed point #
+    in both, 8: presolve returned infeasible, the base model is optimal
+    in both, 7: feasible point {#, #, #} of the model has objective #, its crushed point #
+    in both, 5: feasible point {#, #, #, #} of the model has objective #, its crushed point #
+    in both, 2: feasible point {#, #, #, #} of the model crushes to {#, #}, infeasible for the reduced model: row violation #
+    only in the base, 29: presolve returned infeasible, the base model is optimal
+    only in the base, 1: presolve returned infeasible, the base model is unbounded
+  findings: row_rules 5600413 -> 5721157 (1.0216), propagation 1866093 -> 1866074 (1.0000), tightening 564741 -> 564801 (1.0001), doubleton 197389 -> 197421 (1.0002), parallel_rows 516638 -> 516661 (1.0000), dual_fixing 2186500 -> 2186394 (1.0000), simple_probing 322 -> 322 (1.0000), singleton_cols 119303 -> 119402 (1.0008), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 5185, crossings_row 81827, crossings_propagation 142, crossings_explicit 58, rest_sums 84861
+== skew_unlimited
+  base: models 2999970, oracle failures 111 (listed 111), structure failures 0, second presolves 625784, changed 0
+  branch: models 2999970, oracle failures 86 (listed 86), structure failures 0, second presolves 625768, changed 0
+  oracle failures seed by seed: in both 86, only in the base 25, only in the branch 0
+    in both, 59: the reduced optimum is #, the base optimum #
+    in both, 12: feasible point {#, #} of the model has objective #, its crushed point #
+    in both, 7: presolve returned infeasible, the base model is optimal
+    in both, 4: feasible point {#, #, #, #} of the model has objective #, its crushed point #
+    in both, 2: feasible point {#, #, #, #, #} of the model has objective #, its crushed point #
+    in both, 1: feasible point {#, #, #, #, #} of the model has objective #, its crushed po
+    only in the base, 24: presolve returned infeasible, the base model is optimal
+    only in the base, 1: presolve returned infeasible, the base model is unbounded
+  findings: row_rules 5607541 -> 5727958 (1.0215), propagation 1863933 -> 1863876 (1.0000), tightening 563631 -> 563697 (1.0001), doubleton 204165 -> 204204 (1.0002), parallel_rows 523545 -> 523570 (1.0000), dual_fixing 2189406 -> 2189254 (0.9999), simple_probing 356 -> 356 (1.0000), singleton_cols 115814 -> 115923 (1.0009), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 5194, crossings_row 81416, crossings_propagation 105, crossings_explicit 64, rest_sums 84527
+== switches
+  base: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 622985, changed 0
+  branch: models 2999970, oracle failures 0 (listed 0), structure failures 0, second presolves 622964, changed 0
+  oracle failures seed by seed: in both 0, only in the base 0, only in the branch 0
+  findings: row_rules 5596381 -> 5716206 (1.0214), propagation 1855558 -> 1855428 (0.9999), tightening 526232 -> 526273 (1.0001), doubleton 195155 -> 195192 (1.0002), parallel_rows 534978 -> 535009 (1.0001), dual_fixing 2201046 -> 2200853 (0.9999), simple_probing 356 -> 356 (1.0000), singleton_cols 123266 -> 123386 (1.0010), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 0, rows_kept 5144, crossings_row 81111, crossings_propagation 0, crossings_explicit 10, rest_sums 84986
+== wide_columns_singletons
+  base: models 2999970, oracle failures 18 (listed 18), structure failures 3, second presolves 580073, changed 0
+  branch: models 2999970, oracle failures 6 (listed 6), structure failures 0, second presolves 580023, changed 0
+  oracle failures seed by seed: in both 6, only in the base 12, only in the branch 0
+    in both, 2: feasible point #: reduced point {#, #, #, #, #, #, #} postsolves to {#, #, #,
+    in both, 1: feasible point #: reduced point {#, #, #, #} postsolves to {#, #, #, #, #}, i
+    in both, 1: optimal point: reduced point {#, #, #} postsolves to {#, #, #, #, #, #
+    in both, 1: optimal point: reduced point {#, #, #, #, #, #} postsolves to {#, #, #, #,
+    in both, 1: optimal point: reduced point {#, #, #, #} postsolves to {#, #, #, #, #},
+    only in the base, 10: the reduced model is optimal, the base model is infeasible
+    only in the base, 1: feasible point #: reduced point {#, #, #, #} postsolves to {#, #, #, #, #, #, #, #, #, #, #, #},
+    only in the base, 1: the reduced optimum is #, the base optimum #
+  findings: row_rules 4479881 -> 4543886 (1.0143), propagation 3841348 -> 3840973 (0.9999), tightening 807123 -> 807131 (1.0000), doubleton 286355 -> 286374 (1.0001), parallel_rows 504263 -> 504272 (1.0000), dual_fixing 2944529 -> 2944246 (0.9999), simple_probing 53577 -> 53559 (0.9997), singleton_cols 367043 -> 367236 (1.0005), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 44, rows_kept 8531, crossings_row 47750, crossings_propagation 0, crossings_explicit 6, rest_sums 211540
+== wide_switches
+  base: models 2999970, oracle failures 57 (listed 57), structure failures 22, second presolves 561707, changed 0
+  branch: models 2999970, oracle failures 1 (listed 1), structure failures 0, second presolves 561680, changed 0
+  oracle failures seed by seed: in both 1, only in the base 56, only in the branch 0
+    in both, 1: feasible point #: reduced point {#, #, #, #, #, #} postsolves to {#, #, #, #
+    only in the base, 48: the reduced model is optimal, the base model is infeasible
+    only in the base, 4: the reduced optimum is #, the base optimum #
+    only in the base, 2: the reduced model is unbounded, the base model is infeasible
+    only in the base, 1: feasible point #: reduced point {#} postsolves to {#, #}, infeasible for the model: row violation #, bound vio
+    only in the base, 1: optimal point: reduced point {} postsolves to {#, #}, infeasible for the model: row violation #, bound violati
+  findings: row_rules 5898242 -> 6050851 (1.0259), propagation 2439770 -> 2439590 (0.9999), tightening 532407 -> 532475 (1.0001), doubleton 260648 -> 260701 (1.0002), parallel_rows 535592 -> 535626 (1.0001), dual_fixing 1377075 -> 1376987 (0.9999), simple_probing 67114 -> 67107 (0.9999), singleton_cols 118961 -> 119014 (1.0004), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  counters of the branch: row_unit_bounds 141, rows_kept 3533, crossings_row 112433, crossings_propagation 0, crossings_explicit 13, rest_sums 124061

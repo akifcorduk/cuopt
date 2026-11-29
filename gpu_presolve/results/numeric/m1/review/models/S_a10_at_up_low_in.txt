@@ -1,0 +1,6 @@
+# id: S_a10_at_up_low_in
+# class: boundary
+# note: a = 1000000.0, side 2000000.0000010002 for the term 2000000.0
+M S_a10_at_up_low_in 1 1 0.0
+C 0.0 10.0 1 1.0
+R 2000000.0000010002 inf 1 0 1000000.0
