@@ -1,0 +1,8 @@
+2026-11-29T04:27:30Z start on e2920f2e3635, 48 CPUs, load 3.37 3.02 3.03, 44 jobs, g++ (conda-forge gcc 14.4.0-7) 14.4.0
+2026-11-29T04:27:52Z P release: built aa757b81f2c1a05e6bd080a2a7206d25fc6448b3 in 3 s, binary 90d7e073e7f6
+2026-11-29T04:28:15Z probe release: built 6c685e571e5151b9d5e464062439322810bb53c0 in 3 s, binary d15ee10b7794
+2026-11-29T04:28:18Z probe assert: built 6c685e571e5151b9d5e464062439322810bb53c0 in 3 s, binary 593bdb88296d
+2026-11-29T04:28:42Z T release: built 1913c9b88a9061802893a6fb0751915f25757fa3 in 3 s, binary 4a5ad7eb8c1b
+2026-11-29T04:29:09Z proto release: built aec7746f6afc4ae196028d836dfd232d6683d325 in 4 s, binary d1f2cd11c128
+2026-11-29T04:29:12Z cap release: built 1fbbaeaab504c799aeace5a34a055bc7f6229b74 in 3 s, binary 0d9227a1a8aa
+2026-11-29T04:29:12Z end, failed 0, load 6.26 4.07 3.40

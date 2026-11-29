@@ -1,0 +1,40 @@
+6c685e571e5151b9d5e464062439322810bb53c0
+82:inline bool candidate_of_finite_rest(const state_t& st,
+82:__attribute__((always_inline)) inline bool candidate_of_finite_rest(const state_t& st,
+130:  return candidate_of_finite_rest(st, tol, row, e, upper_side, k, guarded);
+82c82
+< inline bool candidate_of_finite_rest(const state_t& st,
+---
+> __attribute__((always_inline)) inline bool candidate_of_finite_rest(const state_t& st,
+2.1M	/home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0b_audinl
+build exit 0
+[23/25] Linking CXX static library libgprs_host.a
+[24/25] Linking CXX executable gprs_presolve
+-rwxr-xr-x 1 acoerduek acoerduek 379096 Nov 29 10:33 /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0b_audinl/release/gprs_presolve
+a829ebddba3564ae
+"command": "/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -ISRC/gpu_presolve/include -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma
+"command": "/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -ISRC/gpu_presolve/include -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma
+"command": "/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -ISRC/gpu_presolve/include -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma
+"command": "/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -ISRC/gpu_presolve/include -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma
+0000000000000000 000000000000002e t gprs::bound_propagation_t::run(gprs::state_t&, gprs::work_budget_t&, gprs::postsolve_t&, gprs::options_t const&) [clone .cold]
+0000000000000000 0000000000000484 t gprs::(anonymous namespace)::collect_entry(gprs::(anonymous namespace)::context_t&, int, long, bool)
+0000000000000000 0000000000000612 T gprs::bound_propagation_t::run(gprs::state_t&, gprs::work_budget_t&, gprs::postsolve_t&, gprs::options_t const&)
+0000000000000000 000000000000073a t gprs::(anonymous namespace)::propagate_entry(gprs::(anonymous namespace)::context_t&, int, long, bool)
+neos-1122047 O: probe 0a9f445dd91f6f86 inl 0a9f445dd91f6f86 | B: probe 5d1258d5ff58626a inl 5d1258d5ff58626a
+unitcal_7 O: probe c5aec2e0a6ce9d0f inl c5aec2e0a6ce9d0f | B: probe c5aec2e0a6ce9d0f inl c5aec2e0a6ce9d0f
+supportcase12 O: probe 938ae09f3c29e3a4 inl 938ae09f3c29e3a4 | B: probe 8616e635e209bcfb inl 8616e635e209bcfb
+== lock lines of today from 04:25 (all works)
+2026-11-29 06:16:08 e2920f2e3635 [lock:m0b-batch-time-cap] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0b_cap/gpu_presolve/tools/m0b_cap.py timed-run
+2026-11-29 06:29:11 e2920f2e3635 [lock:m0b-batch-time-cap] end, exit 0
+2026-11-29 10:06:16 e2920f2e3635 [lock:m0b-audit] start: python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0b/audit/audit_rerun.py, load 3.41 3.11 3.49
+2026-11-29 10:16:52 e2920f2e3635 [lock:m0b-audit] end, exit 0
+2026-11-29 10:19:59 e2920f2e3635 [lock:m0b-audit] start: python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0b/audit/audit_rerun2.py, load 3.53 3.58 3.64
+2026-11-29 10:32:27 e2920f2e3635 [lock:m0b-audit] end, exit 0
+-- m0b-batch-time holds: count, hosts, first, last, longest gap between an end and the next start
+lines 70 starts 35 ends 35 hosts ['e2920f2e3635'] tags ['[lock:m0b-batch-time-cap]', '[lock:m0b-batch-time]']
+first 2026-11-29 04:40:40 last 2026-11-29 09:55:51
+gaps end->start: n 34 max 361.0 over 60 s: [361.0]
+holds: n 35 max 1547.0
+-- lines of other works between 04:25 and 10:40 by host (count)
+     52 61531c899557
+== date Sun Nov 29 10:33:18 UTC 2026 load 4.40 4.11 3.89 2/1507 36382

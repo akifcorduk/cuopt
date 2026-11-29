@@ -1,0 +1,207 @@
+== date Sun Nov 29 10:19:41 UTC 2026 load 3.29 3.54 3.63 2/1512 35712
+== compile audit_dump
+-rw-r--r-- 1 acoerduek acoerduek 697682 Nov 29 04:29 /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m0b_cap/release/libgprs_host.a
+-rwxr-xr-x 1 acoerduek acoerduek 398440 Nov 29 10:19 /tmp/m0b_audit/audit_dump
+mode 0 cap 16 status reduced rows 57609 cols 5082 nnz 163116 hash 0a9f445dd91f6f86
+mode 239 cap 16 status reduced rows 57607 cols 5082 nnz 163112 hash 5d1258d5ff58626a
+mode 239 cap 256 status reduced rows 57607 cols 5082 nnz 163112 hash 04a4f735acd7247b
+mode 239 cap 4294967295 status reduced rows 57607 cols 5082 nnz 163112 hash e21f4ef9bd1224a2
+mode 0 cap 256 status reduced rows 57607 cols 5082 nnz 163112 hash 89f44da3855f2db6
+mode 0 cap 4294967295 status reduced rows 57607 cols 5082 nnz 163112 hash 89f44da3855f2db6
+mode 239 cap 64 status reduced rows 57607 cols 5082 nnz 163112 hash 12d61526054302e4
+mode 239 cap 32 status reduced rows 57607 cols 5082 nnz 163112 hash b1eb50dca406862f
+== compare (A against B; own script)
+O16_vs_B16 {'A': (57609, 5082, 163116), 'B': (57607, 5082, 163112), 'hashA': '0a9f445dd91f6f86', 'hashB': '5d1258d5ff58626a', 'cols': {'lowerA': 4822, 'lowerB': 0, 'upperA': 4372, 'upperB': 405, 'lower_round': 0, 'upper_round': 0, 'cols_only_A': 0, 'type_differs': 0, 'cost_differs': 0, 'cols_common': 5082, 'cols_any_bound_A': 4959, 'cols_any_bound_B': 405, 'cols_only_B': 0}, 'rows': {'rows_common': 57607, 'rows_only_A': 2, 'rows_same': 21659, 'coef_smaller_A': 35704, 'coef_smaller_B': 244, 'coef_round': 0, 'coef_sign': 0, 'entries_only_A': 0, 'entries_only_B': 0, 'side_lowerA': 0, 'side_lowerB': 0, 'side_upperA': 0, 'side_upperB': 0, 'rows_coef_differ': 35948, 'rows_only_B': 0}}
+O16_vs_B32 {'A': (57609, 5082, 163116), 'B': (57607, 5082, 163112), 'hashA': '0a9f445dd91f6f86', 'hashB': 'b1eb50dca406862f', 'cols': {'lowerA': 4674, 'lowerB': 0, 'upperA': 3859, 'upperB': 919, 'lower_round': 0, 'upper_round': 0, 'cols_only_A': 0, 'type_differs': 0, 'cost_differs': 0, 'cols_common': 5082, 'cols_any_bound_A': 4959, 'cols_any_bound_B': 919, 'cols_only_B': 0}, 'rows': {'rows_common': 57607, 'rows_only_A': 2, 'rows_same': 19791, 'coef_smaller_A': 35668, 'coef_smaller_B': 2148, 'coef_round': 0, 'coef_sign': 0, 'entries_only_A': 0, 'entries_only_B': 0, 'side_lowerA': 0, 'side_lowerB': 0, 'side_upperA': 0, 'side_upperB': 0, 'rows_coef_differ': 37816, 'rows_only_B': 0}}
+O16_vs_B64 {'A': (57609, 5082, 163116), 'B': (57607, 5082, 163112), 'hashA': '0a9f445dd91f6f86', 'hashB': '12d61526054302e4', 'cols': {'lowerA': 4366, 'lowerB': 0, 'upperA': 3032, 'upperB': 1746, 'lower_round': 0, 'upper_round': 0, 'cols_only_A': 0, 'type_differs': 0, 'cost_differs': 0, 'cols_common': 5082, 'cols_any_bound_A': 4959, 'cols_any_bound_B': 1746, 'cols_only_B': 0}, 'rows': {'rows_common': 57607, 'rows_only_A': 2, 'rows_same': 16567, 'coef_smaller_A': 35668, 'coef_smaller_B': 5372, 'coef_round': 0, 'coef_sign': 0, 'entries_only_A': 0, 'entries_only_B': 0, 'side_lowerA': 0, 'side_lowerB': 0, 'side_upperA': 0, 'side_upperB': 0, 'rows_coef_differ': 41040, 'rows_only_B': 0}}
+O16_vs_B256 {'A': (57609, 5082, 163116), 'B': (57607, 5082, 163112), 'hashA': '0a9f445dd91f6f86', 'hashB': '04a4f735acd7247b', 'cols': {'lowerA': 2416, 'lowerB': 0, 'upperA': 0, 'upperB': 4875, 'lower_round': 0, 'upper_round': 0, 'cols_only_A': 0, 'type_differs': 0, 'cost_differs': 0, 'cols_common': 5082, 'cols_any_bound_A': 2416, 'cols_any_bound_B': 4875, 'cols_only_B': 0}, 'rows': {'rows_common': 57607, 'rows_only_A': 2, 'rows_same': 9807, 'coef_smaller_A': 3509, 'coef_smaller_B': 44291, 'coef_round': 0, 'coef_sign': 0, 'entries_only_A': 0, 'entries_only_B': 0, 'side_lowerA': 0, 'side_lowerB': 0, 'side_upperA': 0, 'side_upperB': 0, 'rows_coef_differ': 47800, 'rows_only_B': 0}}
+O16_vs_B0 {'A': (57609, 5082, 163116), 'B': (57607, 5082, 163112), 'hashA': '0a9f445dd91f6f86', 'hashB': 'e21f4ef9bd1224a2', 'cols': {'lowerA': 646, 'lowerB': 0, 'upperA': 0, 'upperB': 4875, 'lower_round': 0, 'upper_round': 0, 'cols_only_A': 0, 'type_differs': 0, 'cost_differs': 0, 'cols_common': 5082, 'cols_any_bound_A': 646, 'cols_any_bound_B': 4875, 'cols_only_B': 0}, 'rows': {'rows_common': 57607, 'rows_only_A': 2, 'rows_same': 9977, 'coef_smaller_A': 821, 'coef_smaller_B': 46809, 'coef_round': 0, 'coef_sign': 0, 'entries_only_A': 0, 'entries_only_B': 0, 'side_lowerA': 0, 'side_lowerB': 0, 'side_upperA': 0, 'side_upperB': 0, 'rows_coef_differ': 47630, 'rows_only_B': 0}}
+O256_vs_B256 {'A': (57607, 5082, 163112), 'B': (57607, 5082, 163112), 'hashA': '89f44da3855f2db6', 'hashB': '04a4f735acd7247b', 'cols': {'lowerA': 2416, 'lowerB': 0, 'upperA': 0, 'upperB': 0, 'lower_round': 0, 'upper_round': 0, 'cols_only_A': 0, 'type_differs': 0, 'cost_differs': 0, 'cols_common': 5082, 'cols_any_bound_A': 2416, 'cols_any_bound_B': 0, 'cols_only_B': 0}, 'rows': {'rows_common': 57607, 'rows_only_A': 0, 'rows_same': 34982, 'coef_smaller_A': 22625, 'coef_smaller_B': 0, 'coef_round': 0, 'coef_sign': 0, 'entries_only_A': 0, 'entries_only_B': 0, 'side_lowerA': 0, 'side_lowerB': 0, 'side_upperA': 0, 'side_upperB': 0, 'rows_coef_differ': 22625, 'rows_only_B': 0}}
+O0_vs_B0 {'A': (57607, 5082, 163112), 'B': (57607, 5082, 163112), 'hashA': '89f44da3855f2db6', 'hashB': 'e21f4ef9bd1224a2', 'cols': {'lowerA': 646, 'lowerB': 0, 'upperA': 353, 'upperB': 0, 'lower_round': 0, 'upper_round': 0, 'cols_only_A': 0, 'type_differs': 0, 'cost_differs': 0, 'cols_common': 5082, 'cols_any_bound_A': 999, 'cols_any_bound_B': 0, 'cols_only_B': 0}, 'rows': {'rows_common': 57607, 'rows_only_A': 0, 'rows_same': 48917, 'coef_smaller_A': 8690, 'coef_smaller_B': 0, 'coef_round': 0, 'coef_sign': 0, 'entries_only_A': 0, 'entries_only_B': 0, 'side_lowerA': 0, 'side_lowerB': 0, 'side_upperA': 0, 'side_upperB': 0, 'rows_coef_differ': 8690, 'rows_only_B': 0}}
+O16_vs_O256 {'A': (57609, 5082, 163116), 'B': (57607, 5082, 163112), 'hashA': '0a9f445dd91f6f86', 'hashB': '89f44da3855f2db6', 'cols': {'lowerA': 0, 'lowerB': 0, 'upperA': 0, 'upperB': 4875, 'lower_round': 0, 'upper_round': 0, 'cols_only_A': 0, 'type_differs': 0, 'cost_differs': 0, 'cols_common': 5082, 'cols_any_bound_A': 0, 'cols_any_bound_B': 4875, 'cols_only_B': 0}, 'rows': {'rows_common': 57607, 'rows_only_A': 2, 'rows_same': 10396, 'coef_smaller_A': 0, 'coef_smaller_B': 47211, 'coef_round': 0, 'coef_sign': 0, 'entries_only_A': 0, 'entries_only_B': 0, 'side_lowerA': 0, 'side_lowerB': 0, 'side_upperA': 0, 'side_upperB': 0, 'rows_coef_differ': 47211, 'rows_only_B': 0}}
+== measurer's tool on the same pairs
+{'mode_a': 0, 'mode_b': 239, 'cap_a': 16, 'cap_b': 256, 'hash': ['0a9f445dd91f6f86', '04a4f735acd7247b'], 'rows_only_a': 2, 'rows_only_b': 0, 'coefficients_smaller_in_a': 3509, 'coefficients_smaller_in_b': 44291, 'col_lower': {'tighter_a': 2416, 'tighter_b': 0, 'rounding': 0}, 'col_upper': {'tighter_a': 0, 'tighter_b': 4875, 'rounding': 0}}
+{'mode_a': 0, 'mode_b': 239, 'cap_a': 16, 'cap_b': 4294967295, 'hash': ['0a9f445dd91f6f86', 'e21f4ef9bd1224a2'], 'rows_only_a': 2, 'rows_only_b': 0, 'coefficients_smaller_in_a': 821, 'coefficients_smaller_in_b': 46809, 'col_lower': {'tighter_a': 646, 'tighter_b': 0, 'rounding': 0}, 'col_upper': {'tighter_a': 0, 'tighter_b': 4875, 'rounding': 0}}
+== builds: commits, flags, checksums
+m0b_P/release commit aa757b81f2c1a05e6bd080a2a7206d25fc6448b3 recorded sha 90d7e073e7f6945e now 90d7e073e7f6945e mtime 2026-11-29T04:27:52Z src HEAD aa757b81f2c1 dirty 0
+CMAKE_BUILD_TYPE:STRING= CMAKE_CXX_COMPILER:FILEPATH=/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ CMAKE_CXX_FLAGS:STRING=-fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG GPRS_ASSERT:BOOL=OFF 
+    73 compile commands, 1 distinct flag lines:
+       e1af2fd985 /opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ X -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma 
+m0b_probe/release commit 6c685e571e5151b9d5e464062439322810bb53c0 recorded sha d15ee10b7794d75a now d15ee10b7794d75a mtime 2026-11-29T04:28:15Z src HEAD 6c685e571e51 dirty 0
+CMAKE_BUILD_TYPE:STRING= CMAKE_CXX_COMPILER:FILEPATH=/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ CMAKE_CXX_FLAGS:STRING=-fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG GPRS_ASSERT:BOOL=OFF 
+    74 compile commands, 1 distinct flag lines:
+       e1af2fd985 /opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ X -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma 
+m0b_probe/assert commit 6c685e571e5151b9d5e464062439322810bb53c0 recorded sha 593bdb88296dbf3f now 593bdb88296dbf3f mtime 2026-11-29T04:28:18Z src HEAD 6c685e571e51 dirty 0
+CMAKE_BUILD_TYPE:STRING= CMAKE_CXX_COMPILER:FILEPATH=/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ CMAKE_CXX_FLAGS:STRING=-fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG GPRS_ASSERT:BOOL=ON 
+    74 compile commands, 1 distinct flag lines:
+       653f27f30c /opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -DGPRS_ASSERT=1 X -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma 
+m0b_T/release commit 1913c9b88a9061802893a6fb0751915f25757fa3 recorded sha 4a5ad7eb8c1b0ae8 now 4a5ad7eb8c1b0ae8 mtime 2026-11-29T04:28:42Z src HEAD 1913c9b88a90 dirty 0
+CMAKE_BUILD_TYPE:STRING= CMAKE_CXX_COMPILER:FILEPATH=/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ CMAKE_CXX_FLAGS:STRING=-fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG GPRS_ASSERT:BOOL=OFF 
+    78 compile commands, 1 distinct flag lines:
+       e1af2fd985 /opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ X -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma 
+m0b_proto/release commit aec7746f6afc4ae196028d836dfd232d6683d325 recorded sha d1f2cd11c128cc7c now d1f2cd11c128cc7c mtime 2026-11-29T04:29:09Z src HEAD aec7746f6afc dirty 0
+CMAKE_BUILD_TYPE:STRING= CMAKE_CXX_COMPILER:FILEPATH=/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ CMAKE_CXX_FLAGS:STRING=-fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG GPRS_ASSERT:BOOL=OFF 
+    80 compile commands, 1 distinct flag lines:
+       e1af2fd985 /opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ X -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma 
+m0b_cap/release commit 1fbbaeaab504c799aeace5a34a055bc7f6229b74 recorded sha 0d9227a1a8aa9641 now 0d9227a1a8aa9641 mtime 2026-11-29T04:29:12Z src HEAD f683f2ec25cc dirty 0
+CMAKE_BUILD_TYPE:STRING= CMAKE_CXX_COMPILER:FILEPATH=/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ CMAKE_CXX_FLAGS:STRING=-fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG GPRS_ASSERT:BOOL=OFF 
+    75 compile commands, 1 distinct flag lines:
+       e1af2fd985 /opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ X -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma 
+== link line of gprs_presolve (probe build)
+# Link build statements for EXECUTABLE target gprs_presolve
+# Link the executable gprs_presolve
+build gprs_presolve: CXX_EXECUTABLE_LINKER__gprs_presolve_Release CMakeFiles/gprs_presolve.dir/tools/gprs_presolve.cpp.o | libgprs_host.a || libgprs_host.a
+  DEP_FILE = CMakeFiles/gprs_presolve.dir/link.d
+  LINK_FLAGS = -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/opt/conda/envs/cuopt_dev/lib -Wl,-rpath-link,/opt/conda/envs/cuopt_dev/lib -L/opt/conda/envs/cuopt_dev/lib  -L/opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib -L/opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib/stubs -Wl,--dependency-file=CMakeFiles/gprs_presolve.dir/link.d
+== symbols of the propagation unit, P and probe
+-- m0b_P
+0000000000000000 0000000000000045 T gprs::bound_propagation_t::bound_propagation_t()
+0000000000000000 0000000000000045 T gprs::bound_propagation_t::bound_propagation_t()
+0000000000000000 0000000000000062 T gprs::bound_propagation_t::~bound_propagation_t()
+0000000000000000 0000000000000062 T gprs::bound_propagation_t::~bound_propagation_t()
+0000000000000000 0000000000000116 W void std::vector<int, std::allocator<int> >::_M_realloc_append<int const&>(int const&)
+0000000000000000 0000000000000121 W std::vector<unsigned char, std::allocator<unsigned char> >::_M_fill_assign(unsigned long, unsigned char const&)
+0000000000000000 0000000000000409 T gprs::bound_propagation_t::make_explicit(gprs::state_t&, gprs::postsolve_t&, gprs::options_t const&)
+0000000000000000 0000000000000533 T gprs::bound_propagation_t::run(gprs::state_t&, gprs::work_budget_t&, gprs::postsolve_t&, gprs::options_t const&)
+0000000000000000 000000000000074b t gprs::(anonymous namespace)::propagate_entry(gprs::(anonymous namespace)::context_t&, int, long, bool)
+-- m0b_probe
+0000000000000000 0000000000000072 T gprs::bound_propagation_t::bound_propagation_t()
+0000000000000000 0000000000000072 T gprs::bound_propagation_t::bound_propagation_t()
+0000000000000000 0000000000000073 t void std::__final_insertion_sort<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__ops::_Iter_less_iter>(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__ops::_Iter_less_iter) [clone .isra.0]
+0000000000000000 0000000000000081 T gprs::bound_propagation_t::wave_apply(gprs::state_t&, gprs::work_budget_t&, gprs::postsolve_t&, gprs::options_t const&, gprs::rule_result_t&)
+0000000000000000 0000000000000098 T gprs::bound_propagation_t::wave_find(gprs::state_t&, gprs::work_budget_t&, gprs::postsolve_t&, gprs::options_t const&, gprs::rule_result_t&, std::vector<unsigned char, std::allocator<unsigned char> > const&)
+0000000000000000 00000000000000b8 t void std::__insertion_sort<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__ops::_Iter_less_iter>(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__ops::_Iter_less_iter) [clone .isra.0]
+0000000000000000 0000000000000116 W void std::vector<int, std::allocator<int> >::_M_realloc_append<int const&>(int const&)
+0000000000000000 0000000000000121 W std::vector<unsigned char, std::allocator<unsigned char> >::_M_fill_assign(unsigned long, unsigned char const&)
+0000000000000000 000000000000013a T gprs::bound_propagation_t::~bound_propagation_t()
+0000000000000000 000000000000013a T gprs::bound_propagation_t::~bound_propagation_t()
+0000000000000000 000000000000015c W gprs::frontier_set_t::take(int, std::vector<int, std::allocator<int> >&)
+0000000000000000 0000000000000164 t void std::__adjust_heap<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, long, int, __gnu_cxx::__ops::_Iter_less_iter>(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, long, long, int, __gnu_cxx::__ops::_Iter_less_iter) [clone .isra.0]
+0000000000000000 00000000000001ba t gprs::(anonymous namespace)::batch_apply(gprs::(anonymous namespace)::context_t&)
+0000000000000000 00000000000001bf t void std::__introsort_loop<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, long, __gnu_cxx::__ops::_Iter_less_iter>(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, __gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, long, __gnu_cxx::__ops::_Iter_less_iter) [clone .isra.0]
+0000000000000000 00000000000001dd t gprs::(anonymous namespace)::collect_side(gprs::(anonymous namespace)::context_t&, int, bool)
+0000000000000000 0000000000000217 t gprs::candidate_of_finite_rest(gprs::state_t const&, gprs::tolerances_t const&, int, long, bool, gprs::candidate_t&, bool&) [clone .isra.0]
+0000000000000000 00000000000002fa t gprs::(anonymous namespace)::batch_find(gprs::(anonymous namespace)::context_t&, std::vector<unsigned char, std::allocator<unsigned char> > const*)
+0000000000000000 0000000000000352 W std::vector<double, std::allocator<double> >::_M_fill_assign(unsigned long, double const&)
+0000000000000000 0000000000000362 t gprs::(anonymous namespace)::collect_entry(gprs::(anonymous namespace)::context_t&, int, long, bool)
+0000000000000000 00000000000003e4 t gprs::(anonymous namespace)::apply_best(gprs::(anonymous namespace)::context_t&, int, bool, double, int, unsigned int)
+0000000000000000 0000000000000409 T gprs::bound_propagation_t::make_explicit(gprs::state_t&, gprs::postsolve_t&, gprs::options_t const&)
+0000000000000000 0000000000000447 W std::vector<int, std::allocator<int> >::_M_fill_assign(unsigned long, int const&)
+0000000000000000 0000000000000447 W std::vector<unsigned int, std::allocator<unsigned int> >::_M_fill_assign(unsigned long, unsigned int const&)
+0000000000000000 0000000000000612 T gprs::bound_propagation_t::run(gprs::state_t&, gprs::work_budget_t&, gprs::postsolve_t&, gprs::options_t const&)
+0000000000000000 0000000000000621 t gprs::(anonymous namespace)::propagate_entry(gprs::(anonymous namespace)::context_t&, int, long, bool)
+== HiGHS builds
+total 208
+drwxr-xr-x  3 acoerduek acoerduek  4096 Nov 26 21:57 .
+drwxr-xr-x 45 acoerduek acoerduek  8192 Nov 29 05:29 ..
+-rw-r--r--  1 acoerduek acoerduek 36816 Nov 26 21:57 .ninja_deps
+-rw-r--r--  1 acoerduek acoerduek   170 Nov 26 21:57 .ninja_log
+-rw-r--r--  1 acoerduek acoerduek 16836 Nov 26 21:57 CMakeCache.txt
+drwxr-xr-x  6 acoerduek acoerduek  4096 Nov 26 21:57 CMakeFiles
+-rwxr-xr-x  1 acoerduek acoerduek 93944 Nov 26 21:57 baseline_tool
+-rw-r--r--  1 acoerduek acoerduek 24556 Nov 26 21:57 build.ninja
+-rw-r--r--  1 acoerduek acoerduek  2258 Nov 26 21:57 cmake_install.cmake
+CMAKE_BUILD_TYPE:STRING= CMAKE_CXX_COMPILER:FILEPATH=/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ CMAKE_CXX_FLAGS:STRING=-fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include 
+build convert_test csr_dumps csr_dumps_bench csr_dumps_dev highs highs_diag2_install highs_diag2_src highs_diag3_install highs_diag3_src highs_diag_install highs_diag_src highs_stock_install miplib_extra miplib_solutions preflight results solutions solutions_bench solutions_external src state_build_m1_review state_build_m1_scratch 
+/home/scratch.acoerduek_sw/gpu_presolve_deps/build/highs_diag2
+CMAKE_BUILD_TYPE:STRING=Release CMAKE_CXX_COMPILER:FILEPATH=/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ CMAKE_CXX_FLAGS:STRING=-fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include 
+== lock log, today, lock lines not of m0b-batch-time and first/last of it
+grep: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/stage1c/engine_runs.log: binary file matches
+2026-11-29 03:26:11 60e1dd75aaed [lock:audit-m] start: bash /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_device.sh bits_run1, load 30.77 30.54 29.16
+2026-11-29 03:27:46 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:28:06 60e1dd75aaed [lock:audit-m] start: bash /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_device.sh bits_run2, load 30.87 30.70 29.39
+2026-11-29 03:28:37 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:28:43 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host.py pass large 5, load 31.02 30.77 29.46
+2026-11-29 03:28:57 60e1dd75aaed [lock:audit-m] waiting for the lock (60e1dd75aaed 123390)
+2026-11-29 03:29:06 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:29:27 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host.py pass sesia 1, load 30.91 30.78 29.53
+2026-11-29 03:30:20 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:30:27 60e1dd75aaed [lock:audit-m] start: bash /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_device.sh kernels1, load 31.00 30.84 29.63
+2026-11-29 03:30:34 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:30:40 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host.py pass sesia 2, load 30.77 30.80 29.63
+2026-11-29 03:30:54 60e1dd75aaed [lock:audit-m] waiting for the lock (60e1dd75aaed 125076)
+2026-11-29 03:31:33 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:31:54 60e1dd75aaed [lock:audit-m] start: bash /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_device.sh kernels2, load 30.22 30.65 29.67
+2026-11-29 03:32:12 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:32:32 60e1dd75aaed [lock:audit-m] start: bash /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_device.sh kernels3, load 29.95 30.53 29.67
+2026-11-29 03:33:03 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:33:23 60e1dd75aaed [lock:audit-m] start: bash /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_device.sh kernels4, load 29.90 30.43 29.69
+2026-11-29 03:34:06 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:35:19 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host2.py pass small2 1, load 29.58 30.19 29.70
+2026-11-29 03:35:22 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:35:42 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host2.py pass small2 2, load 29.72 30.18 29.70
+2026-11-29 03:35:46 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:36:06 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host2.py pass small2 3, load 30.02 30.21 29.73
+2026-11-29 03:36:10 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:36:30 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host2.py pass small2 4, load 30.18 30.23 29.75
+2026-11-29 03:36:33 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:36:54 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host2.py pass small2 5, load 30.41 30.28 29.78
+2026-11-29 03:36:57 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:37:17 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host2.py pass large2 1, load 30.33 30.27 29.79
+2026-11-29 03:37:56 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:38:16 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host2.py pass large2 2, load 30.79 30.43 29.88
+2026-11-29 03:38:54 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:39:14 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host2.py pass large2 3, load 30.75 30.49 29.93
+2026-11-29 03:39:52 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:40:12 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host2.py pass large2 4, load 30.72 30.55 29.99
+2026-11-29 03:40:50 60e1dd75aaed [lock:audit-m] end, exit 0
+2026-11-29 03:41:10 60e1dd75aaed [lock:audit-m] start: /opt/conda/envs/cuopt_dev/bin/python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m/src/aud_host2.py pass large2 5, load 30.83 30.63 30.06
+2026-11-29 03:41:48 60e1dd75aaed [lock:audit-m] end, exit 0
+grep: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/stage1c/engine_runs.log: binary file matches
+-- count of m0b-batch-time lock lines: 5
+grep: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/stage1c/engine_runs.log: binary file matches
+-- other lines of today 04:25 to 10:00 that are not lock lines (count and sample)
+grep: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/stage1c/engine_runs.log: binary file matches
+6
+grep: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/stage1c/engine_runs.log: binary file matches
+2026-11-29 04:58:46 61531c899557 [s1c_sw] start, pid 5434, load 45.12 45.55 44.31, commit afffe2113d05f255a646848d95d5648195662ecb, base s1c_m2c, off: none, skip: timing check_solver large
+2026-11-29 04:58:46 61531c899557 [s1c_sw] step source: start, load 45.12 45.55 44.31
+2026-11-29 04:59:17 61531c899557 [s1c_sw] step source: end, exit 0
+2026-11-29 04:59:17 61531c899557 [s1c_sw] step build: start, load 46.00 45.75 44.41
+2026-11-29 05:01:38 61531c899557 [s1c_sw] step build: end, exit 0
+grep: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/stage1c/engine_runs.log: binary file matches
+2026-11-29 04:59:17 61531c899557 [s1c_sw] step build: start, load 46.00 45.75 44.41
+2026-11-29 05:01:38 61531c899557 [s1c_sw] step build: end, exit 0
+2026-11-29 05:01:38 61531c899557 [s1c_sw] step assert_all: start, load 50.01 48.09 45.52
+== other files of today in results/stage1c
+-- takeover_m2c2.log
+TAKEOVER start 2026-11-29 05:12:20 61531c899557
+TAKEOVER m2c1 done seen 2026-11-29 06:01:41
+TAKEOVER old m2c2 stopped, gprs_fuzz left: 0
+SEQ_DONE s1c_sw m2c2 2026-11-29 09:14:58
+-- seq_s1c_m2c_r2.log
+SEQ start 2026-11-29 04:02:25 61531c899557
+SEQ_DONE m2c1 2026-11-29 06:01:25
+-- takeover_m2c2.sh
+#!/bin/bash
+# Waits until the old campaign sequence has ended m2c1, stops its m2c2 (old tool, table of 17)
+# and runs m2c2 with the tool of tag s1c_sw (table of 23): same seeds, same size.
+D=/home/scratch.acoerduek_sw/gpu_presolve_deps
+L=$D/results/stage1c/seq_s1c_m2c_r2.log
+W=/home/scratch.acoerduek_sw/cuopt_dev/.wt/gpu-presolve
+echo "TAKEOVER start $(date +%F\ %T) $(hostname)"
+while ! grep -q "^SEQ_DONE m2c1" "$L"; do sleep 20; done
+echo "TAKEOVER m2c1 done seen $(date +%F\ %T)"
+pkill -f "SEQ_DONE m2c[2]"
+sleep 1
+pkill -f "node_campaign.sh s1c_m2c m2c[2]"
+pkill -f "campaign/s1c_m2c/m2c[2]"
+sleep 1
+pkill -f "build/s1c_m2c/release/gprs_fuz[z]"
+pkill -f "build/s1c_m2c/assert/gprs_fuz[z]"
+sleep 3
+echo "TAKEOVER old m2c2 stopped, gprs_fuzz left: $(pgrep -c gprs_fuzz)"
+cd "$W" || exit 2
+bash gpu_presolve/tools/node_campaign.sh s1c_sw m2c2 7100000000000 100000000 44 --switches
+echo "SEQ_DONE s1c_sw m2c2 $(date +%F\ %T)"
+bash gpu_presolve/tools/node_campaign.sh s1c_sw sw1 7200000000000 100000000 44 --switches --probing
+echo "SEQ_DONE s1c_sw sw1 $(date +%F\ %T)"
+== processes in the container
+    PID ELAPSED %CPU COMMAND         COMMAND
+  35709      18  0.1 bash            bash audit_step2.sh
+      1   22826  0.0 bash            /bin/bash
+  35680      18  0.0 bash            bash -c source /opt/conda/etc/profile.d/conda.sh && conda activate cuopt_dev && cd /home/scratch.acoerduek_sw/cuopt_dev/.wt
+  35964       0  0.0 ps              ps -eo pid,etimes,pcpu,comm,args --sort=-pcpu
+  35965       0  0.0 cut             cut -c1-160
+  35966       0  0.0 head            head -15
+== date Sun Nov 29 10:19:59 UTC 2026 load 3.53 3.58 3.64 2/1515 35968

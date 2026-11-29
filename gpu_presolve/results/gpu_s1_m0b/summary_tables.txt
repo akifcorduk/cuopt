@@ -1,0 +1,148 @@
+Summed smallest seconds per set and size class, node ipp2-0041, alternating passes, one process at a time (tools/m0b_time.py). P = aa757b81f, O = 6c685e571 with GPRS_PROBE unset, B = the same build with GPRS_PROBE=239, T = 1913c9b88, B7 = aec7746f6 with GPRS_BATCH=7, F232, F15, F224 = 6c685e571 with GPRS_PROBE=232, 15, 224; H1 = HiGHS Stage 1 reference, HA = HiGHS with all its cheap rules (core seconds).
+
+the 240 (240 instances; passes: P 5, O 5, B 5, T 5, H1 5, HA 5)
+  class          n        P        O        B        T       H1       HA
+  below 5e4     93    0.282    0.303    0.330    0.293    1.299    1.585
+  5e4 to 1e5    21    0.235    0.252    0.287    0.235    1.474    2.025
+  1e5 to 2e5    29    0.782    0.850    1.123    0.799    3.603    4.899
+  2e5 to 1e6    67    4.954    5.286    6.139    5.039   34.697  142.713
+  1e6 to 1e7    28   10.348   11.053   12.336   10.651   95.128  127.620
+  from 1e7       2    3.095    3.247    3.420    3.088   32.571   32.960
+  all          240   19.697   20.990   23.634   20.105  168.772  311.802
+  from 1e6      30   13.444   14.299   15.756   13.739  127.699  160.579
+  ratios               B/P     B/O     O/P     T/P    P/H1    B/H1    T/H1    P/HA    B/HA    T/HA
+  below 5e4          1.169   1.090   1.072   1.039   0.217   0.254   0.226   0.178   0.208   0.185
+  5e4 to 1e5         1.223   1.137   1.075   1.003   0.159   0.195   0.160   0.116   0.142   0.116
+  1e5 to 2e5         1.435   1.320   1.087   1.021   0.217   0.312   0.222   0.160   0.229   0.163
+  2e5 to 1e6         1.239   1.162   1.067   1.017   0.143   0.177   0.145   0.035   0.043   0.035
+  1e6 to 1e7         1.192   1.116   1.068   1.029   0.109   0.130   0.112   0.081   0.097   0.083
+  from 1e7           1.105   1.053   1.049   0.998   0.095   0.105   0.095   0.094   0.104   0.094
+  all                1.200   1.126   1.066   1.021   0.117   0.140   0.119   0.063   0.076   0.064
+  from 1e6           1.172   1.102   1.064   1.022   0.105   0.123   0.108   0.084   0.098   0.086
+  B/P on the 139 instances of at least 10 ms in P: above 1.10: 117, above 1.25: 46, above 1.50: 2, above 2.00: 1; the ten largest: neos-1122047 2.40, proteindesign121hz512p9 1.50, neos-4300652-rahue 1.48, unitcal_7 1.47, radiationm18-12-05 1.47, snp-02-004-104 1.47, radiationm40-10-02 1.46, proteindesign122trx11p8 1.44, thor50dday 1.42, map16715-04 1.41
+  B/O on the 140 instances of at least 10 ms in O: above 1.10: 70, above 1.25: 22, above 1.50: 1, above 2.00: 1; the ten largest: neos-1122047 2.12, map16715-04 1.39, radiationm18-12-05 1.39, neos-4300652-rahue 1.39, map10 1.39, radiationm40-10-02 1.37, snp-02-004-104 1.37, unitcal_7 1.37, thor50dday 1.36, proteindesign121hz512p9 1.34
+  T/P on the 139 instances of at least 10 ms in P: above 1.10: 6, above 1.25: 2, above 1.50: 1, above 2.00: 0; the ten largest: highschool1-aigio 1.75, brazil3 1.35, bab2 1.13, bab6 1.13, cryptanalysiskb128n5obj14 1.12, cryptanalysiskb128n5obj16 1.10, physiciansched6-2 1.08, academictimetablesmall 1.06, netdiversion 1.05, piperout-27 1.04
+  P against H1, from 1e6 nonzeros (30): largest 0.273 (supportcase22), not faster on 0; below 1e6 (210): above 1.2 t(H1) + 0.02 s on 0
+  B against H1, from 1e6 nonzeros (30): largest 0.348 (neos-5104907-jarama), not faster on 0; below 1e6 (210): above 1.2 t(H1) + 0.02 s on 1 (neos-1122047 0.2984 s against 0.0919 s, 2.29 of the allowance)
+  T against H1, from 1e6 nonzeros (30): largest 0.300 (highschool1-aigio), not faster on 0; below 1e6 (210): above 1.2 t(H1) + 0.02 s on 0
+  P against HA, from 1e6 nonzeros (30): largest 0.250 (supportcase22), not faster on 0; below 1e6 (210): not faster on 1 (neos-1122047 1.29)
+  B against HA, from 1e6 nonzeros (30): largest 0.323 (neos-5104907-jarama), not faster on 0; below 1e6 (210): not faster on 1 (neos-1122047 3.10)
+  T against HA, from 1e6 nonzeros (30): largest 0.248 (supportcase22), not faster on 0; below 1e6 (210): not faster on 1 (neos-1122047 1.33)
+
+the 31 (31 instances; passes: P 5, O 5, B 5, T 5, H1 5, HA 5)
+  class          n        P        O        B        T       H1       HA
+  5e4 to 1e5     5    0.076    0.081    0.099    0.076    0.340    0.386
+  1e5 to 2e5     6    0.115    0.122    0.148    0.124    0.534    0.623
+  2e5 to 1e6    10    0.690    0.725    0.801    0.697    5.523  106.022
+  1e6 to 1e7    10    4.156    4.484    5.054    4.197   25.898   37.272
+  all           31    5.036    5.413    6.103    5.093   32.296  144.303
+  from 1e6      10    4.156    4.484    5.054    4.197   25.898   37.272
+  ratios               B/P     B/O     O/P     T/P    P/H1    B/H1    T/H1    P/HA    B/HA    T/HA
+  5e4 to 1e5         1.310   1.217   1.076   0.998   0.223   0.292   0.222   0.196   0.257   0.196
+  1e5 to 2e5         1.292   1.219   1.060   1.076   0.215   0.278   0.232   0.184   0.238   0.198
+  2e5 to 1e6         1.161   1.105   1.051   1.010   0.125   0.145   0.126   0.007   0.008   0.007
+  1e6 to 1e7         1.216   1.127   1.079   1.010   0.160   0.195   0.162   0.111   0.136   0.113
+  all                1.212   1.127   1.075   1.011   0.156   0.189   0.158   0.035   0.042   0.035
+  from 1e6           1.216   1.127   1.079   1.010   0.160   0.195   0.162   0.111   0.136   0.113
+  B/P on the 28 instances of at least 10 ms in P: above 1.10: 21, above 1.25: 9, above 1.50: 0, above 2.00: 0; the ten largest: radiationm18-12-05 1.49, unitcal_7 1.46, supportcase19 1.34, neos-5116085-kenana 1.34, neos-5114902-kasavu 1.33, satellites2-60-fs 1.29, supportcase40 1.29, neos-4306827-ravan 1.25, neos-5052403-cygnet 1.25, supportcase6 1.24
+  B/O on the 28 instances of at least 10 ms in O: above 1.10: 15, above 1.25: 2, above 1.50: 0, above 2.00: 0; the ten largest: radiationm18-12-05 1.39, unitcal_7 1.38, supportcase40 1.25, neos-5114902-kasavu 1.24, supportcase19 1.23, neos-5116085-kenana 1.23, supportcase12 1.22, neos-4306827-ravan 1.21, satellites2-60-fs 1.17, rmatr200-p5 1.13
+  T/P on the 28 instances of at least 10 ms in P: above 1.10: 2, above 1.25: 1, above 1.50: 0, above 2.00: 0; the ten largest: brazil3 1.35, bab6 1.12, sorrell3 1.03, neos-5116085-kenana 1.03, neos-4306827-ravan 1.02, supportcase40 1.02, supportcase42 1.02, rmatr200-p5 1.02, satellites2-60-fs 1.02, unitcal_7 1.02
+  P against H1, from 1e6 nonzeros (10): largest 0.247 (neos-4647030-tutaki), not faster on 0; below 1e6 (21): above 1.2 t(H1) + 0.02 s on 0
+  B against H1, from 1e6 nonzeros (10): largest 0.273 (supportcase19), not faster on 0; below 1e6 (21): above 1.2 t(H1) + 0.02 s on 0
+  T against H1, from 1e6 nonzeros (10): largest 0.245 (neos-4647030-tutaki), not faster on 0; below 1e6 (21): above 1.2 t(H1) + 0.02 s on 0
+  P against HA, from 1e6 nonzeros (10): largest 0.185 (splice1k1), not faster on 0; below 1e6 (21): not faster on 0
+  B against HA, from 1e6 nonzeros (10): largest 0.223 (supportcase19), not faster on 0; below 1e6 (21): not faster on 0
+  T against HA, from 1e6 nonzeros (10): largest 0.184 (splice1k1), not faster on 0; below 1e6 (21): not faster on 0
+
+the nine (9 instances; passes: P 3, O 3, B 3, T 3, B7 3, F232 3, H1 2, HA 2)
+  class          n        P        O        B        T       B7     F232       H1       HA
+  from 1e7       9   88.389   92.596  116.677   88.747  118.070  111.509  638.717  714.930
+  all            9   88.389   92.596  116.677   88.747  118.070  111.509  638.717  714.930
+  ratios               B/P     B/O     O/P     T/P    B7/P  F232/P  F232/O B7/F232    P/H1    B/H1    T/H1    P/HA    B/HA    T/HA
+  from 1e7           1.320   1.260   1.048   1.004   1.336   1.262   1.204   1.059   0.138   0.183   0.139   0.124   0.163   0.124
+  all                1.320   1.260   1.048   1.004   1.336   1.262   1.204   1.059   0.138   0.183   0.139   0.124   0.163   0.124
+  B/P on the 9 instances of at least 10 ms in P: above 1.10: 5, above 1.25: 2, above 1.50: 2, above 2.00: 0; the ten largest: neos-4332810-sesia 1.68, dlr2 1.57, t11nonreg 1.21, square47 1.11, usafa 1.11, hawaiiv10-130 1.09, a2864-99blp 1.09, neos-3740487-motru 1.06, neos-4535459-waipa 1.01
+  B/O on the 9 instances of at least 10 ms in O: above 1.10: 4, above 1.25: 2, above 1.50: 2, above 2.00: 0; the ten largest: neos-4332810-sesia 1.60, dlr2 1.54, t11nonreg 1.12, a2864-99blp 1.11, square47 1.06, usafa 1.04, neos-4535459-waipa 1.01, hawaiiv10-130 0.99, neos-3740487-motru 0.99
+  T/P on the 9 instances of at least 10 ms in P: above 1.10: 0, above 1.25: 0, above 1.50: 0, above 2.00: 0; the ten largest: neos-3740487-motru 1.02, usafa 1.01, neos-4332810-sesia 1.01, dlr2 1.01, neos-4535459-waipa 1.00, hawaiiv10-130 1.00, a2864-99blp 0.99, square47 0.99, t11nonreg 0.99
+  P against H1, from 1e6 nonzeros (9): largest 0.240 (dlr2), not faster on 0
+  B against H1, from 1e6 nonzeros (9): largest 0.378 (dlr2), not faster on 0
+  T against H1, from 1e6 nonzeros (9): largest 0.242 (dlr2), not faster on 0
+  P against HA, from 1e6 nonzeros (9): largest 0.421 (neos-4332810-sesia), not faster on 0
+  B against HA, from 1e6 nonzeros (9): largest 0.708 (neos-4332810-sesia), not faster on 0
+  T against HA, from 1e6 nonzeros (9): largest 0.427 (neos-4332810-sesia), not faster on 0
+  per instance:
+  instance                      nnz        P        O        B        T       B7     F232       H1       HA
+  usafa                    16485102    2.018    2.146    2.230    2.047    2.302    2.182   15.384   25.047
+  a2864-99blp              20078717    1.375    1.349    1.492    1.365    1.389    1.476   29.709   30.947
+  neos-3740487-motru       26433474    4.307    4.620    4.553    4.373    4.878    4.437   30.932   33.286
+  square47                 27329856    2.073    2.156    2.293    2.058    2.287    2.271   22.015   22.706
+  t11nonreg                46841437    6.768    7.295    8.159    6.704    8.359    8.175   50.594   84.108
+  neos-4332810-sesia       47513027   21.340   22.409   35.903   21.635   36.646   33.379  150.301   50.716
+  dlr2                     78091589   17.065   17.494   26.860   17.154   26.658   24.525   71.002   76.212
+  hawaiiv10-130           183263061   17.579   19.290   19.171   17.538   19.578   19.094  161.693  274.646
+  neos-4535459-waipa      256963402   15.865   15.838   16.015   15.872   15.975   15.970  107.087  117.261
+  HS dlr2: core 229.5 s, read 101.9 s, reached its limit: no; P 17.065, B 26.860, T 17.154
+  HS hawaiiv10-130: core 243.0 s, read 135.2 s, reached its limit: yes; P 17.579, B 19.171, T 17.538
+  HS neos-4535459-waipa: core 259.5 s, read 150.8 s, reached its limit: yes; P 15.865, B 16.015, T 15.872
+  HSL dlr2: core 229.0 s, read 101.9 s, reached its limit: no; P 17.065, B 26.860, T 17.154
+  HSL neos-4535459-waipa: core 518.0 s, read 149.4 s, reached its limit: no; P 15.865, B 16.015, T 15.872
+
+the 240, second series (240 instances; passes: P 5, O 5, B 5, F15 5, F224 5)
+  class          n        P        O        B      F15     F224
+  below 5e4     93    0.280    0.299    0.329    0.288    0.345
+  5e4 to 1e5    21    0.234    0.251    0.287    0.258    0.283
+  1e5 to 2e5    29    0.779    0.848    1.122    0.882    1.100
+  2e5 to 1e6    67    4.943    5.278    6.136    5.496    5.963
+  1e6 to 1e7    28   10.261   11.065   12.360   11.457   12.037
+  from 1e7       2    3.073    3.245    3.407    3.352    3.318
+  all          240   19.569   20.987   23.640   21.733   23.045
+  from 1e6      30   13.334   14.311   15.767   14.809   15.355
+  ratios               B/P     B/O     O/P   F15/O  F224/O
+  below 5e4          1.178   1.102   1.069   0.965   1.154
+  5e4 to 1e5         1.228   1.140   1.077   1.025   1.125
+  1e5 to 2e5         1.439   1.323   1.088   1.041   1.297
+  2e5 to 1e6         1.241   1.162   1.068   1.041   1.130
+  1e6 to 1e7         1.205   1.117   1.078   1.035   1.088
+  from 1e7           1.108   1.050   1.056   1.033   1.022
+  all                1.208   1.126   1.072   1.036   1.098
+  from 1e6           1.182   1.102   1.073   1.035   1.073
+  B/P on the 139 instances of at least 10 ms in P: above 1.10: 115, above 1.25: 52, above 1.50: 2, above 2.00: 1; the ten largest: neos-1122047 2.39, proteindesign121hz512p9 1.51, radiationm18-12-05 1.47, snp-02-004-104 1.47, unitcal_7 1.46, radiationm40-10-02 1.46, proteindesign122trx11p8 1.46, neos-4300652-rahue 1.45, neos-5188808-nattai 1.45, neos-848589 1.42
+  B/O on the 141 instances of at least 10 ms in O: above 1.10: 74, above 1.25: 23, above 1.50: 1, above 2.00: 1; the ten largest: neos-1122047 2.14, map10 1.39, radiationm40-10-02 1.39, radiationm18-12-05 1.38, neos-4300652-rahue 1.38, unitcal_7 1.38, map16715-04 1.37, snp-02-004-104 1.36, proteindesign121hz512p9 1.35, thor50dday 1.34
+
+the 31, second series (31 instances; passes: P 5, O 5, B 5, F15 5, F224 5)
+  class          n        P        O        B      F15     F224
+  5e4 to 1e5     5    0.075    0.081    0.099    0.085    0.097
+  1e5 to 2e5     6    0.115    0.122    0.149    0.127    0.147
+  2e5 to 1e6    10    0.686    0.722    0.795    0.743    0.779
+  1e6 to 1e7    10    4.132    4.476    5.057    4.631    4.963
+  all           31    5.008    5.401    6.101    5.587    5.986
+  from 1e6      10    4.132    4.476    5.057    4.631    4.963
+  ratios               B/P     B/O     O/P   F15/O  F224/O
+  5e4 to 1e5         1.307   1.214   1.077   1.047   1.199
+  1e5 to 2e5         1.298   1.228   1.057   1.044   1.206
+  2e5 to 1e6         1.160   1.102   1.053   1.029   1.079
+  1e6 to 1e7         1.224   1.130   1.083   1.035   1.109
+  all                1.218   1.130   1.079   1.034   1.108
+  from 1e6           1.224   1.130   1.083   1.035   1.109
+  B/P on the 28 instances of at least 10 ms in P: above 1.10: 21, above 1.25: 8, above 1.50: 0, above 2.00: 0; the ten largest: unitcal_7 1.47, radiationm18-12-05 1.46, supportcase19 1.35, neos-5114902-kasavu 1.35, neos-5116085-kenana 1.34, supportcase40 1.32, satellites2-60-fs 1.30, neos-5052403-cygnet 1.25, neos-4306827-ravan 1.24, supportcase12 1.23
+  B/O on the 28 instances of at least 10 ms in O: above 1.10: 16, above 1.25: 3, above 1.50: 0, above 2.00: 0; the ten largest: unitcal_7 1.40, radiationm18-12-05 1.37, supportcase40 1.31, neos-5114902-kasavu 1.25, neos-5116085-kenana 1.24, supportcase19 1.23, supportcase12 1.20, neos-4306827-ravan 1.19, satellites2-60-fs 1.19, brazil3 1.12
+
+the nine, second series (9 instances; passes: O 3, B 3, F15 3, F224 3)
+  class          n        O        B      F15     F224
+  from 1e7       9   92.398  116.508  101.402  111.407
+  all            9   92.398  116.508  101.402  111.407
+  ratios               B/O   F15/O  F224/O
+  from 1e7           1.261   1.097   1.206
+  all                1.261   1.097   1.206
+  B/O on the 9 instances of at least 10 ms in O: above 1.10: 3, above 1.25: 2, above 1.50: 2, above 2.00: 0; the ten largest: neos-4332810-sesia 1.60, dlr2 1.53, t11nonreg 1.12, a2864-99blp 1.09, square47 1.06, usafa 1.04, neos-4535459-waipa 1.01, hawaiiv10-130 1.00, neos-3740487-motru 0.99
+  per instance:
+  instance                      nnz        O        B      F15     F224
+  usafa                    16485102    2.136    2.224    2.192    2.195
+  a2864-99blp              20078717    1.361    1.490    1.492    1.359
+  neos-3740487-motru       26433474    4.588    4.559    4.764    4.442
+  square47                 27329856    2.169    2.291    2.239    2.215
+  t11nonreg                46841437    7.295    8.151    7.299    8.138
+  neos-4332810-sesia       47513027   22.327   35.811   27.117   33.403
+  dlr2                     78091589   17.459   26.797   21.206   24.571
+  hawaiiv10-130           183263061   19.233   19.186   19.315   19.192
+  neos-4535459-waipa      256963402   15.831   15.998   15.778   15.892

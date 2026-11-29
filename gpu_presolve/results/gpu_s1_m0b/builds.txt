@@ -1,0 +1,26 @@
+node ipp2-0041 (slot a), container e2920f2e3635, 48 CPUs: AMD EPYC 7413 24-Core Processor
+compiler: g++ (conda-forge gcc 14.4.0-7) 14.4.0; cmake 4.4.4; ninja 1.13.2
+memory: 251 GB
+
+engine builds (tools/m0b_build.sh; target gprs_presolve; no tests built or run):
+  m0b_P/release commit aa757b81f2c1a05e6bd080a2a7206d25fc6448b3 gprs_presolve sha256 90d7e073e7f6945e2114df0285403b651627e83bb10119b9251a9997b749fea3
+  m0b_probe/release commit 6c685e571e5151b9d5e464062439322810bb53c0 gprs_presolve sha256 d15ee10b7794d75a2b34daa44f2e5b68aa420ef351d5dc0d8adcf33862f7dafc
+  m0b_probe/assert commit 6c685e571e5151b9d5e464062439322810bb53c0 gprs_presolve sha256 593bdb88296dbf3fd87a0265e5d5718b8e651c25e09003e81e4b35a393d67f4e
+  m0b_T/release commit 1913c9b88a9061802893a6fb0751915f25757fa3 gprs_presolve sha256 4a5ad7eb8c1b0ae8d74a354b5b4e91b14cca1a19b3ef6c8a8891fdd31c907d63
+  m0b_proto/release commit aec7746f6afc4ae196028d836dfd232d6683d325 gprs_presolve sha256 d1f2cd11c128cc7c81d8a8231cd1374ea857b442817e51a6e76a4f43938fcdf4
+  m0b_cap/release commit 1fbbaeaab504c799aeace5a34a055bc7f6229b74 gprs_presolve sha256 0d9227a1a8aa9641ae9af1fb91056f64ecc838819256d99d3a463db73c821c10
+
+compile line of src/presolve.cpp, build m0b_P release:
+/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++ -I/home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0b_P/gpu_presolve/include -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /opt/conda/envs/cuopt_dev/include  -I/opt/conda/envs/cuopt_dev/targets/x86_64-linux/include -O2 -std=c++17 -Wall -Wextra -Werror -ffp-contract=off -mfma -o CMakeFiles/gprs_host.dir/src/presolve.cpp.o -c /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m0b_P/gpu_presolve/src/presolve.cpp
+
+the same line with the paths of the build removed is equal in every release build:
+      5 0b9fc50a77778687
+
+HiGHS tools (stored builds of the scratch, not rebuilt):
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/build/baseline_diag2/baseline_tool sha256 49759d8fa5ad6d87141b0084018b15827c6a4b5b22985d3b0d24ddb5b9e5d9e3 2026-11-26 21:57:12
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/build/baseline_stock/baseline_tool sha256 ee6fd862a7d5e2fbf1c567f0b3d0006886da5f937a0d5264cde222b5b3ed594a 2026-11-26 19:17:12
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/highs_diag2_install/lib/libhighs.so.1.16.0 sha256 54c891e379fad7d407e0d3e5935e5bd62d8590862f7b7fb69fefdfed37451692 2026-11-26 21:57:02; compiler strings: GCC: (conda-forge gcc 14.4.0-7) 14.4.0;
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/highs_stock_install/lib/libhighs.so.1.16.0 sha256 04ae4ed9d0f43cbf3106358e62df2a4c8963cc84b8c433aa0da66e861dd689d0 2026-11-26 15:37:59; compiler strings: GCC: (conda-forge gcc 14.4.0-7) 14.4.0;
+
+CPU use of the host while a timed run is going (two reads of /proc/stat one second apart):
+  busy 253 of 4794 ticks at 04:45:04, load 4.12 5.64 5.74

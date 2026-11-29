@@ -1,0 +1,11 @@
+2026-11-29T04:31:59Z stage check: start on ipp2-0041 (e2920f2e3635), 48 CPUs, load 2.93 3.50 3.29
+2026-11-29T04:32:00Z check dev31: 124 runs, 6 jobs, load 2.93 3.50 3.29
+2026-11-29T04:32:00Z check large9: 54 runs, 6 jobs, load 2.93 3.50 3.29
+2026-11-29T04:32:00Z check bench240: 960 runs, 12 jobs, load 2.93 3.50 3.29
+2026-11-29T04:32:00Z check status4: 16 runs, 4 jobs, load 2.93 3.50 3.29
+2026-11-29T04:32:07Z check dev31: 124 runs, 0 with an error, load 9.32 4.85 3.73
+2026-11-29T04:32:19Z check bench240: 960 runs, 0 with an error, load 13.04 5.80 4.05
+2026-11-29T04:32:22Z check status4: 16 runs, 0 with an error, load 13.51 6.02 4.13
+2026-11-29T04:34:20Z check large9: 54 runs, 0 with an error, load 12.89 8.39 5.24
+2026-11-29T04:34:20Z stage check: exit code 0, load 12.89 8.39 5.24
+2026-11-29T04:34:20Z end, failed 0
