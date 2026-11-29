@@ -1,0 +1,56 @@
+branch | open_ends 5302642968 --singletons | exit 0 | oracle failures 0 |
+branch | huge_parallel 10100538218  | exit 0 | oracle failures 0 |
+branch | dense 1000003670828  | exit 0 | oracle failures 0 |
+branch | huge_parallel 1000052005627  | exit 0 | oracle failures 0 |
+branch | huge_equations 1000052005627  | exit 0 | oracle failures 0 |
+branch | dense 1000070054017  | exit 0 | oracle failures 0 |
+branch | open_ends 1000294564032 --columns | exit 0 | oracle failures 0 |
+branch | bounded_continuous 1000427998608 --singletons | exit 0 | oracle failures 0 |
+branch | binary 2000288957215 --columns --switches --table 17 | exit 0 | oracle failures 0 |
+branch | huge_parallel 2000219054768 --columns --switches --table 17 | exit 0 | oracle failures 0 |
+branch | huge_parallel 2000290657558 --columns --switches --table 17 | exit 0 | oracle failures 0 |
+branch | huge_equations 2000046240541 --switches --table 17 | exit 0 | oracle failures 0 |
+branch | binary 2000143400775 --singletons --switches --table 17 | exit 0 | oracle failures 0 |
+branch: 0 of 13 seeds fail
+branch_without_allowance | open_ends 5302642968 --singletons | exit 0 | oracle failures 0 |
+branch_without_allowance | huge_parallel 10100538218  | exit 0 | oracle failures 0 |
+branch_without_allowance | dense 1000003670828  | exit 0 | oracle failures 0 |
+branch_without_allowance | huge_parallel 1000052005627  | exit 0 | oracle failures 0 |
+branch_without_allowance | huge_equations 1000052005627  | exit 0 | oracle failures 0 |
+branch_without_allowance | dense 1000070054017  | exit 0 | oracle failures 0 |
+branch_without_allowance | open_ends 1000294564032 --columns | exit 0 | oracle failures 0 |
+branch_without_allowance | bounded_continuous 1000427998608 --singletons | exit 1 | oracle failures 1 | FAIL profile bounded_continuous seed 1000427998608 variant 8: the reduced optimum is 1.999999997781327, the base optimum 2.
+branch_without_allowance | binary 2000288957215 --columns --switches --table 17 | exit 0 | oracle failures 0 |
+branch_without_allowance | huge_parallel 2000219054768 --columns --switches --table 17 | exit 0 | oracle failures 0 |
+branch_without_allowance | huge_parallel 2000290657558 --columns --switches --table 17 | exit 0 | oracle failures 0 |
+branch_without_allowance | huge_equations 2000046240541 --switches --table 17 | exit 0 | oracle failures 0 |
+branch_without_allowance | binary 2000143400775 --singletons --switches --table 17 | exit 0 | oracle failures 0 |
+branch_without_allowance: 1 of 13 seeds fail
+base | open_ends 5302642968 --singletons | exit 0 | oracle failures 0 |
+base | huge_parallel 10100538218  | exit 0 | oracle failures 0 |
+base | dense 1000003670828  | exit 0 | oracle failures 0 |
+base | huge_parallel 1000052005627  | exit 0 | oracle failures 0 |
+base | huge_equations 1000052005627  | exit 0 | oracle failures 0 |
+base | dense 1000070054017  | exit 0 | oracle failures 0 |
+base | open_ends 1000294564032 --columns | exit 0 | oracle failures 0 |
+base | bounded_continuous 1000427998608 --singletons | exit 0 | oracle failures 0 |
+base | binary 2000288957215 --columns --switches --table 17 | exit 0 | oracle failures 0 |
+base | huge_parallel 2000219054768 --columns --switches --table 17 | exit 0 | oracle failures 0 |
+base | huge_parallel 2000290657558 --columns --switches --table 17 | exit 0 | oracle failures 0 |
+base | huge_equations 2000046240541 --switches --table 17 | exit 0 | oracle failures 0 |
+base | binary 2000143400775 --singletons --switches --table 17 | exit 0 | oracle failures 0 |
+base: 0 of 13 seeds fail
+base_without_allowance | open_ends 5302642968 --singletons | exit 1 | oracle failures 1 | FAIL profile open_ends seed 5302642968 variant 8: the reduced optimum is -1.1093365115399934e-09, the base optimum 0.
+base_without_allowance | huge_parallel 10100538218  | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 10100538218 variant 8: the reduced optimum is 0.99999999889066382, the base optimum 1.
+base_without_allowance | dense 1000003670828  | exit 1 | oracle failures 1 | FAIL profile dense seed 1000003670828 variant 8: the reduced optimum is 0.33333333210073723, the base optimum 0.33333333333333348
+base_without_allowance | huge_parallel 1000052005627  | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 1000052005627 variant 7: the reduced optimum is -1.0000000011093362, the base optimum -1.
+base_without_allowance | huge_equations 1000052005627  | exit 1 | oracle failures 1 | FAIL profile huge_equations seed 1000052005627 variant 7: the reduced optimum is -1.0000000011093362, the base optimum -1.
+base_without_allowance | dense 1000070054017  | exit 1 | oracle failures 1 | FAIL profile dense seed 1000070054017 variant 7: the reduced optimum is -1.8488932607141351e-09, the base optimum 0.
+base_without_allowance | open_ends 1000294564032 --columns | exit 1 | oracle failures 1 | FAIL profile open_ends seed 1000294564032 variant 2: the reduced optimum is -1.4791147195936105e-09, the base optimum 0.
+base_without_allowance | bounded_continuous 1000427998608 --singletons | exit 1 | oracle failures 1 | FAIL profile bounded_continuous seed 1000427998608 variant 8: the reduced optimum is 1.999999997781327, the base optimum 2.
+base_without_allowance | binary 2000288957215 --columns --switches --table 17 | exit 1 | oracle failures 1 | FAIL profile binary seed 2000288957215 variant 5 switches no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_orde
+base_without_allowance | huge_parallel 2000219054768 --columns --switches --table 17 | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 2000219054768 variant 8: the reduced optimum is 0.99999999815110674, the base optimum 1.
+base_without_allowance | huge_parallel 2000290657558 --columns --switches --table 17 | exit 1 | oracle failures 1 | FAIL profile huge_parallel seed 2000290657558 variant 8 switches growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early: the reduced op
+base_without_allowance | huge_equations 2000046240541 --switches --table 17 | exit 1 | oracle failures 1 | FAIL profile huge_equations seed 2000046240541 variant 1 switches interval_order_descending: the reduced optimum is -1.4791152747051228e-09, the base optimum 0.
+base_without_allowance | binary 2000143400775 --singletons --switches --table 17 | exit 1 | oracle failures 1 | FAIL profile binary seed 2000143400775 variant 5 switches growth_ratio_continuous: the reduced optimum is 1.3333333313611804, the base optimum 1.3333333333333333
+base_without_allowance: 13 of 13 seeds fail

@@ -13,7 +13,7 @@ without_column_crossing [--column-crossing column-tolerance]: 83 models, 873 res
 without_rest_error [--rest-error with-own-term]: 83 models, 873 results: exact 552, tol 206, WRONG 115 | at the defaults: exact 48, tol 23, WRONG 12
 
 == the models of the critics: 46 models, 462 results
-critics_m1 []: 46 models, 462 results: exact 109, tol 167, WRONG 186 | at the defaults: exact 7, tol 18, WRONG 21
+critics_m1 []: 46 models, 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21
 critics_today [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term]: 46 models, 462 results: exact 94, tol 149, WRONG 219 | at the defaults: exact 6, tol 16, WRONG 24
 
 == the catalogue, the switches in today's position against S0 (tip.tsv)
@@ -77,17 +77,14 @@ models with a changed verdict: 14
 == the models of the critics of the branch against S0 (critics_tip.tsv): every result
 == that changes is in diff_s0_m1_critics.txt
 before: 462 results: exact 94, tol 149, WRONG 219
-after: 462 results: exact 109, tol 167, WRONG 186
-WRONG -> exact: 15
+after: 462 results: exact 106, tol 167, WRONG 189
+WRONG -> exact: 12
 WRONG -> tol: 18
-same verdict, another line (status, reduced model, violations or notes): 10
+same verdict, another line (status, reduced model, violations or notes): 9
 results whose verdict gets worse: 0
-models with a changed verdict: 8
+models with a changed verdict: 5
   P1_X3: default WRONG->tol, primal WRONG->tol, off_row_rules WRONG->exact, off_tightening WRONG->tol, off_doubleton WRONG->tol, off_parallel_rows WRONG->tol, off_dual_fixing WRONG->tol, off_simple_probing WRONG->tol, off_singleton_cols WRONG->tol
   P2_half: default WRONG->tol, primal WRONG->tol, off_row_rules WRONG->exact, off_tightening WRONG->tol, off_doubleton WRONG->tol, off_parallel_rows WRONG->tol, off_dual_fixing WRONG->tol, off_simple_probing WRONG->tol, off_singleton_cols WRONG->tol
   P3_half_cont: primal WRONG->tol, off_dual_fixing WRONG->tol
-  VD1_small_row_bound_then_cross: off_row_rules WRONG->exact
-  VD1b_other_order: off_row_rules WRONG->exact
-  VD2_two_cols: off_row_rules WRONG->exact
   XU_int_hole: off_row_rules WRONG->exact
   RHO_24_3557: default WRONG->exact, primal WRONG->exact, off_propagation WRONG->exact, off_tightening WRONG->exact, off_doubleton WRONG->exact, off_parallel_rows WRONG->exact, off_dual_fixing WRONG->exact, off_simple_probing WRONG->exact, off_singleton_cols WRONG->exact

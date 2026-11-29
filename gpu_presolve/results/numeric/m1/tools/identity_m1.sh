@@ -6,9 +6,11 @@
 # Gates G1 and G2 of milestone M1 on the 240 benchmark dumps and the 17 local dumps, default
 # options and primal-only mode: the engine of the base (2f83cdca4), the branch with its three
 # switches in today's position (G1: identical) and the branch as it is (G2).
-# tools/run_engine.py with --reps 1 --jobs 3, then tools/compare_runs.py.
+# tools/run_engine.py with --reps 1 --jobs 3 (IDENT_JOBS names another count), then
+# tools/compare_runs.py.
 set -uo pipefail
 tree="$1"; base="$2"; new="$3"; out="$4"
+jobs="${IDENT_JOBS:-3}"
 # The two dump directories of this Mac; BENCH_DUMPS and LOCAL_DUMPS name others.
 bench="${BENCH_DUMPS:-/private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/csr_dumps_bench}"
 local_dumps="${LOCAL_DUMPS:-/Users/acoerduek/Documents/workspace/cuopt-wt/gpu-presolve/gpu_presolve/local_dumps}"
@@ -28,11 +30,11 @@ run() { # <name> <tool> <set: 240|17> [tool args]
   local t0=$SECONDS
   if [[ "$which" == 240 ]]; then
     python3 "$tree/tools/run_engine.py" --tool "$tool" --dumps "$bench" --out "$out/$name" --set all \
-      --testbed "$tree/testbed/benchmark240.json" --reps 1 --jobs 3 ${args[@]+"${args[@]}"} \
+      --testbed "$tree/testbed/benchmark240.json" --reps 1 --jobs "$jobs" ${args[@]+"${args[@]}"} \
       > "$out/$name.txt" 2>&1
   else
     python3 "$tree/tools/run_engine.py" --tool "$tool" --dumps "$local_dumps" --out "$out/$name" --set all \
-      --testbed "$tree/testbed/testbed.json" --only "$names" --reps 1 --jobs 3 ${args[@]+"${args[@]}"} \
+      --testbed "$tree/testbed/testbed.json" --only "$names" --reps 1 --jobs "$jobs" ${args[@]+"${args[@]}"} \
       > "$out/$name.txt" 2>&1
   fi
   echo "$name: exit $? in $((SECONDS - t0)) s; $(tail -1 "$out/$name.txt")" >> "$log"

@@ -158,30 +158,6 @@ P3_half_cont | off_dual_fixing
     worst row        -  ->  6e-07
     worst bound      -  ->  0
     structure silent -  ->  1
-VD1_small_row_bound_then_cross | off_row_rules
-    status           infeasible  ->  reduced
-    verdict          WRONG  ->  exact
-    reduced          -  ->  2 rows 0 cols
-    reduced exact    -  ->  infeasible
-    worst row        -  ->  0
-    worst bound      -  ->  0
-    structure silent -  ->  1
-VD1b_other_order | off_row_rules
-    status           infeasible  ->  reduced
-    verdict          WRONG  ->  exact
-    reduced          -  ->  2 rows 0 cols
-    reduced exact    -  ->  infeasible
-    worst row        -  ->  0
-    worst bound      -  ->  0
-    structure silent -  ->  1
-VD2_two_cols | off_row_rules
-    status           infeasible  ->  reduced
-    verdict          WRONG  ->  exact
-    reduced          -  ->  2 rows 0 cols
-    reduced exact    -  ->  infeasible
-    worst row        -  ->  0
-    worst bound      -  ->  0
-    structure silent -  ->  1
 XU_int_hole | off_row_rules
     status           infeasible  ->  reduced
     verdict          WRONG  ->  exact
@@ -325,11 +301,4 @@ RHO_24_3557 | off_singleton_cols
     worst row        1.19209e-06  ->  -
     worst bound      0  ->  -
     structure silent 1  ->  -
-fz_7202714 | off_row_rules
-    status           infeasible  ->  reduced
-    reduced          -  ->  1 rows 0 cols
-    reduced exact    -  ->  infeasible
-    worst row        -  ->  0
-    worst bound      -  ->  0
-    structure silent -  ->  1
-462 results in both tables, 43 differ, 33 of them in the verdict; 0 results in one table only
+462 results in both tables, 39 differ, 30 of them in the verdict; 0 results in one table only

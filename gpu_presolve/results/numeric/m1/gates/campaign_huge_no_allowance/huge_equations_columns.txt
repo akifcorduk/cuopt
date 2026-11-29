@@ -1,0 +1,12 @@
+models 20000000 reduced 9905648 oracle failures 0 reduced outside the oracle class 18 base outside 0
+structure check: results with a reduced model 10405043 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 6.65656e-12
+rows: left the model 14789306 kept 5930585 kept and not tested 108561 | results with a subtraction 136931 rows made of equations 146381 tested with an equation 89704 not tested 174 largest multiplier of an equation 3072
+crush test: results 10214503 of them with a dual finding 7104868 points crushed 349069724 points left out 0 dual findings 26987008 | second presolves of a fixed point 2363783 changed 0
+singleton columns, results and findings: free_singleton 1425705 1550528 free_singleton_dual 323260 334279 zero_cost_singleton 96485 97408 forcing_column 415614 440485
+results with a record: defined 1425705 defined by a dual rule 323260 interval 96485 forcing 415614 | boxes tested 2901846 snapshots tested 95106 not tested 35 results with limited 3091
+simple probing: results with an alias 6359 aliases 12835 without a row 0 | rows in a batch 6380 deleted 6380 left with a cut edge 0
+rows left: columns connected 4 bounds one apart, not 0 and 1: 42909 scale limit 4 range of rounding size 20 size of an offset 124 | calls with an alias depth above 1: 3553 largest depth 2 | rows left for the slack of a continuous column: 0
+side points (profiles scale_pair, scale_chain): results 0 points 0 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 0 reported infeasible 0 with an exact point 0 rejected by the reduced model 0
+findings: row_rules 36078336 propagation 19907022 tightening 3536857 doubleton 2273928 parallel_rows 632513 dual_fixing 26652729 simple_probing 12835 singleton_cols 2422700 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 199880 218014 crossings_row 889999 889999 crossings_propagation 0 0 crossings_explicit 0 0 rest_sums 2500224 4536357

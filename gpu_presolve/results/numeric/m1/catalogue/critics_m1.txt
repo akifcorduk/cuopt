@@ -230,7 +230,8 @@
         - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.999): against rules.hpp (a)
    primal               WRONG infeasible
         - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.999): against rules.hpp (a)
-   off_row_rules        exact reduced                  reduced 2 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+   off_row_rules        WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.999): against rules.hpp (a)
    off_propagation      WRONG infeasible
         - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.999): against rules.hpp (a)
    off_tightening       WRONG infeasible
@@ -245,14 +246,15 @@
         - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.999): against rules.hpp (a)
    off_singleton_cols   WRONG infeasible
         - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.999): against rules.hpp (a)
-   default: WRONG | exact with one family off: row_rules | within the tolerance with one family off: none
+   default: WRONG | exact with one family off: none | within the tolerance with one family off: none
 == VD1b_other_order [VD1b] (x <= 0.9995 (row); 1e-3 x >= 1e-3)
    exact: infeasible | relaxed by 1e-6: optimal 0.999 | tightened by 1e-6: infeasible
    default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99950000000000006 | row 5e-07 bound 0 (1 points)
         - reduced model: optimal 0.99950000000000006, exact: infeasible
    primal               tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99950000000000006 | row 5e-07 bound 0 (1 points)
         - reduced model: optimal 0.99950000000000006, exact: infeasible
-   off_row_rules        exact reduced                  reduced 2 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+   off_row_rules        WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.999): against rules.hpp (a)
    off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99950000000000006 | row 5e-07 bound 0 (1 points)
         - reduced model: optimal 0.99950000000000006, exact: infeasible
    off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99950000000000006 | row 5e-07 bound 0 (1 points)
@@ -267,14 +269,15 @@
         - reduced model: optimal 0.99950000000000006, exact: infeasible
    off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0.99950000000000006 | row 5e-07 bound 0 (1 points)
         - reduced model: optimal 0.99950000000000006, exact: infeasible
-   default: tol | exact with one family off: row_rules | within the tolerance with one family off: propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols
+   default: tol | exact with one family off: none | within the tolerance with one family off: propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols
 == VD2_two_cols [VD2] (1e-3 x >= 1e-3; x + y <= 0.9995, y >= 0)
    exact: infeasible | relaxed by 1e-6: optimal 0.99899899999999997 | tightened by 1e-6: infeasible
    default              WRONG infeasible
         - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.99899899999999997): against rules.hpp (a)
    primal               WRONG infeasible
         - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.99899899999999997): against rules.hpp (a)
-   off_row_rules        exact reduced                  reduced 2 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+   off_row_rules        WRONG infeasible
+        - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.99899899999999997): against rules.hpp (a)
    off_propagation      WRONG infeasible
         - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.99899899999999997): against rules.hpp (a)
    off_tightening       WRONG infeasible
@@ -289,7 +292,7 @@
         - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.99899899999999997): against rules.hpp (a)
    off_singleton_cols   WRONG infeasible
         - infeasible in exact terms, but the model relaxed by 1e-6 has a point (optimal 0.99899899999999997): against rules.hpp (a)
-   default: WRONG | exact with one family off: row_rules | within the tolerance with one family off: none
+   default: WRONG | exact with one family off: none | within the tolerance with one family off: none
 == LD1_drop_7units_reach1e9 [LD1] (c - p = 0; -p + (1 + 7*2^-52) c + z <= 5; p, c in [0, 1e9])
    exact: optimal -1000000004.9999985 | relaxed by 1e-6: optimal -1000000005.0000014 | tightened by 1e-6: optimal -1000000004.9999964
    default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -1000000005 | row 1.55e-06 bound 0 (1 points)
@@ -978,7 +981,7 @@
    exact: infeasible | relaxed by 1e-6: infeasible | tightened by 1e-6: infeasible
    default              exact infeasible
    primal               exact infeasible
-   off_row_rules        exact reduced                  reduced 1 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+   off_row_rules        exact infeasible
    off_propagation      exact infeasible
    off_tightening       exact infeasible
    off_doubleton        exact infeasible
@@ -988,4 +991,4 @@
    off_singleton_cols   exact infeasible
    seedopt              exact infeasible
    default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
-46 models, 462 results: exact 109, tol 167, WRONG 186 | at the defaults: exact 7, tol 18, WRONG 21
+46 models, 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21

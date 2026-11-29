@@ -1,0 +1,2 @@
+1 results right in the base and wrong in the new run, of 6 seeds
+seed 23 model 14097 | default | verdict_hard | now WRONG | singleton_rounding at column: exact | column_crossing at column_tolerance: WRONG | rest_error at with_own_term: WRONG

@@ -1,0 +1,12 @@
+models 20000000 reduced 10716652 oracle failures 0 reduced outside the oracle class 0 base outside 0
+structure check: results with a reduced model 11214094 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 3.23557e-11
+rows: left the model 19878735 kept 4403524 kept and not tested 128517 | results with a subtraction 4141 rows made of equations 4681 tested with an equation 2643 not tested 3 largest multiplier of an equation 3072
+crush test: results 11075814 of them with a dual finding 7375595 points crushed 261908029 points left out 0 dual findings 23624441 | second presolves of a fixed point 2587193 changed 0
+singleton columns, results and findings: free_singleton 298919 302898 free_singleton_dual 243911 251090 zero_cost_singleton 81192 81560 forcing_column 145416 147258
+results with a record: defined 298919 defined by a dual rule 243911 interval 81192 forcing 145416 | boxes tested 921780 snapshots tested 81049 not tested 8 results with limited 1039
+simple probing: results with an alias 537 aliases 1077 without a row 0 | rows in a batch 537 deleted 537 left with a cut edge 0
+rows left: columns connected 2 bounds one apart, not 0 and 1: 4544 scale limit 0 range of rounding size 0 size of an offset 8 | calls with an alias depth above 1: 334 largest depth 2 | rows left for the slack of a continuous column: 0
+side points (profiles scale_pair, scale_chain): results 0 points 0 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 0 reported infeasible 0 with an exact point 0 rejected by the reduced model 0
+findings: row_rules 42608304 propagation 12113424 tightening 4268053 doubleton 1140780 parallel_rows 1733229 dual_fixing 23373351 simple_probing 1077 singleton_cols 782806 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 179933 248774 crossings_row 586027 586027 crossings_propagation 0 0 crossings_explicit 0 0 rest_sums 1537615 2801034

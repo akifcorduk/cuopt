@@ -1,0 +1,64 @@
+25 seeds (1001 to 1025), 500000 models, option sets: default, primal, off_row_rules, off_propagation, off_tightening, off_doubleton, off_parallel_rows, off_dual_fixing, off_simple_probing, off_singleton_cols
+== default
+  base: exact 308349, tol 124597, WRONG 67053, not judged 1; wrong by kind: no_reading 117, point_off 8285, point_off_gt_1e-4 3282, point_off_le_1e-4 5003, reduced_infeasible 1, status_wrong 23, verdict_hard 37004, verdict_soft 21623
+  new: exact 315484, tol 140390, WRONG 44125, not judged 1; wrong by kind: no_reading 176, point_off 326, point_off_gt_1e-4 125, point_off_le_1e-4 201, reduced_infeasible 1, status_wrong 23, verdict_hard 21824, verdict_soft 21775
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 22928
+== primal
+  base: exact 309750, tol 120913, WRONG 69335, not judged 2; wrong by kind: no_reading 142, point_off 9456, point_off_gt_1e-4 3829, point_off_le_1e-4 5627, reduced_infeasible 1, status_wrong 22, verdict_hard 38095, verdict_soft 21619
+  new: exact 317696, tol 137956, WRONG 44346, not judged 2; wrong by kind: no_reading 203, point_off 445, point_off_gt_1e-4 196, point_off_le_1e-4 249, reduced_infeasible 1, status_wrong 22, verdict_hard 21911, verdict_soft 21764
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 24989
+== off_row_rules
+  base: exact 437625, tol 11415, WRONG 50960, not judged 0; wrong by kind: no_reading 63, point_off 922, point_off_gt_1e-4 335, point_off_le_1e-4 587, reduced_infeasible 247, status_wrong 2, verdict_hard 40273, verdict_soft 9453
+  new: exact 468512, tol 11485, WRONG 20003, not judged 0; wrong by kind: no_reading 63, point_off 922, point_off_gt_1e-4 335, point_off_le_1e-4 587, reduced_infeasible 247, status_wrong 2, verdict_hard 11912, verdict_soft 6857
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 30957
+== off_propagation
+  base: exact 320351, tol 113484, WRONG 66164, not judged 1; wrong by kind: no_reading 28, point_off 9320, point_off_gt_1e-4 3607, point_off_le_1e-4 5713, reduced_infeasible 13, status_wrong 22, verdict_hard 36682, verdict_soft 20099
+  new: exact 327793, tol 118673, WRONG 53533, not judged 1; wrong by kind: no_reading 28, point_off 839, point_off_gt_1e-4 238, point_off_le_1e-4 601, reduced_infeasible 13, status_wrong 22, verdict_hard 32283, verdict_soft 20348
+  right in the base and wrong in the new run: 10 (verdict_hard 9, verdict_soft 1); wrong in the base and right in the new run: 12641
+    seed 1002 model 13162: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 1007 model 4363: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 1007 model 15979: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 1010 model 8832: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 1014 model 14693: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 1017 model 1372: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 1018 model 3997: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 1020 model 10083: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 1024 model 800: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 1024 model 6458: verdict_soft, status infeasible, worst row -, bound -, planted -
+== off_tightening
+  base: exact 309817, tol 122695, WRONG 67483, not judged 5; wrong by kind: no_reading 94, point_off 8950, point_off_gt_1e-4 3558, point_off_le_1e-4 5392, reduced_infeasible 1, status_wrong 23, verdict_hard 36799, verdict_soft 21616
+  new: exact 317538, tol 138570, WRONG 43888, not judged 4; wrong by kind: no_reading 153, point_off 324, point_off_gt_1e-4 125, point_off_le_1e-4 199, reduced_infeasible 1, status_wrong 23, verdict_hard 21620, verdict_soft 21767
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 23595
+== off_doubleton
+  base: exact 310601, tol 123934, WRONG 65464, not judged 1; wrong by kind: no_reading 155, point_off 7897, point_off_gt_1e-4 3098, point_off_le_1e-4 4799, reduced_infeasible 14, verdict_hard 35971, verdict_soft 21427
+  new: exact 317654, tol 141328, WRONG 41017, not judged 1; wrong by kind: no_reading 217, point_off 162, point_off_gt_1e-4 51, point_off_le_1e-4 111, reduced_infeasible 14, verdict_hard 19043, verdict_soft 21581
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 24447
+== off_parallel_rows
+  base: exact 308369, tol 124570, WRONG 67060, not judged 1; wrong by kind: no_reading 117, point_off 8283, point_off_gt_1e-4 3282, point_off_le_1e-4 5001, reduced_infeasible 1, status_wrong 23, verdict_hard 37012, verdict_soft 21624
+  new: exact 315503, tol 140363, WRONG 44133, not judged 1; wrong by kind: no_reading 176, point_off 325, point_off_gt_1e-4 125, point_off_le_1e-4 200, reduced_infeasible 1, status_wrong 23, verdict_hard 21832, verdict_soft 21776
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 22927
+== off_dual_fixing
+  base: exact 309197, tol 121443, WRONG 69358, not judged 2; wrong by kind: no_reading 138, point_off 9569, point_off_gt_1e-4 3869, point_off_le_1e-4 5700, reduced_infeasible 1, status_wrong 22, verdict_hard 38013, verdict_soft 21615
+  new: exact 317168, tol 138431, WRONG 44399, not judged 2; wrong by kind: no_reading 198, point_off 523, point_off_gt_1e-4 227, point_off_le_1e-4 296, reduced_infeasible 1, status_wrong 22, verdict_hard 21892, verdict_soft 21763
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 24959
+== off_simple_probing
+  base: exact 308350, tol 124596, WRONG 67053, not judged 1; wrong by kind: no_reading 117, point_off 8285, point_off_gt_1e-4 3282, point_off_le_1e-4 5003, reduced_infeasible 1, status_wrong 23, verdict_hard 37004, verdict_soft 21623
+  new: exact 315485, tol 140389, WRONG 44125, not judged 1; wrong by kind: no_reading 176, point_off 326, point_off_gt_1e-4 125, point_off_le_1e-4 201, reduced_infeasible 1, status_wrong 23, verdict_hard 21824, verdict_soft 21775
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 22928
+== off_singleton_cols
+  base: exact 308860, tol 124039, WRONG 67100, not judged 1; wrong by kind: no_reading 115, point_off 8232, point_off_gt_1e-4 3260, point_off_le_1e-4 4972, reduced_infeasible 1, status_wrong 23, verdict_hard 37097, verdict_soft 21632
+  new: exact 315989, tol 139889, WRONG 44121, not judged 1; wrong by kind: no_reading 175, point_off 286, point_off_gt_1e-4 105, point_off_le_1e-4 181, reduced_infeasible 1, status_wrong 23, verdict_hard 21855, verdict_soft 21781
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 22979
+== wrong results of the new run with a point off, by set and what was planted
+  default: -: 326
+  off_doubleton: -: 162
+  off_dual_fixing: -: 523
+  off_parallel_rows: -: 325
+  off_propagation: -: 839
+  off_row_rules: -: 922
+  off_simple_probing: -: 326
+  off_singleton_cols: -: 286
+  off_tightening: -: 324
+  primal: -: 445
+== counters of the numerical repair in the new run: sum (results with one)
+  crossings_explicit 76644 (65268), crossings_propagation 126883 (119191), crossings_row 606561 (573625), rest_sums 0 (0), row_unit_bounds 96958 (96703), rows_kept 3950 (3950)

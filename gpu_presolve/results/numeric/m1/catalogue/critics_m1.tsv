@@ -111,7 +111,7 @@ P3_half_cont	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	6
 P3_half_cont	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	6e-07	0	1	1
 VD1_small_row_bound_then_cross	default	infeasible	WRONG	-	-	-	-	-	-	-
 VD1_small_row_bound_then_cross	primal	infeasible	WRONG	-	-	-	-	-	-	-
-VD1_small_row_bound_then_cross	off_row_rules	reduced	exact	2 rows 0 cols	infeasible	-	0	0	0	1
+VD1_small_row_bound_then_cross	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
 VD1_small_row_bound_then_cross	off_propagation	infeasible	WRONG	-	-	-	-	-	-	-
 VD1_small_row_bound_then_cross	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
 VD1_small_row_bound_then_cross	off_doubleton	infeasible	WRONG	-	-	-	-	-	-	-
@@ -121,7 +121,7 @@ VD1_small_row_bound_then_cross	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
 VD1_small_row_bound_then_cross	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
 VD1b_other_order	default	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
 VD1b_other_order	primal	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
-VD1b_other_order	off_row_rules	reduced	exact	2 rows 0 cols	infeasible	-	0	0	0	1
+VD1b_other_order	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
 VD1b_other_order	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
 VD1b_other_order	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
 VD1b_other_order	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
@@ -131,7 +131,7 @@ VD1b_other_order	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 0
 VD1b_other_order	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
 VD2_two_cols	default	infeasible	WRONG	-	-	-	-	-	-	-
 VD2_two_cols	primal	infeasible	WRONG	-	-	-	-	-	-	-
-VD2_two_cols	off_row_rules	reduced	exact	2 rows 0 cols	infeasible	-	0	0	0	1
+VD2_two_cols	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
 VD2_two_cols	off_propagation	infeasible	WRONG	-	-	-	-	-	-	-
 VD2_two_cols	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
 VD2_two_cols	off_doubleton	infeasible	WRONG	-	-	-	-	-	-	-
@@ -452,7 +452,7 @@ subtree_b	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -0.00500
 subtree_b	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
 fz_7202714	default	infeasible	exact	-	-	-	-	-	-	-
 fz_7202714	primal	infeasible	exact	-	-	-	-	-	-	-
-fz_7202714	off_row_rules	reduced	exact	1 rows 0 cols	infeasible	-	0	0	0	1
+fz_7202714	off_row_rules	infeasible	exact	-	-	-	-	-	-	-
 fz_7202714	off_propagation	infeasible	exact	-	-	-	-	-	-	-
 fz_7202714	off_tightening	infeasible	exact	-	-	-	-	-	-	-
 fz_7202714	off_doubleton	infeasible	exact	-	-	-	-	-	-	-

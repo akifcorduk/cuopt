@@ -1,0 +1,11 @@
+2 seeds (2001 to 2002), 40000 models
+default: exact 18063, tol 13970, WRONG 7967, not judged 0; wrong by kind: no_reading 30, point_off 545, point_off_gt_1e-4 54, point_off_le_1e-4 491, reduced_infeasible 2, status_wrong 3, verdict_hard 4912, verdict_soft 2475
+primal: exact 18165, tol 13698, WRONG 8137, not judged 0; wrong by kind: no_reading 37, point_off 703, point_off_gt_1e-4 86, point_off_le_1e-4 617, reduced_infeasible 3, status_wrong 3, verdict_hard 4917, verdict_soft 2474
+off_row_rules: exact 30711, tol 3652, WRONG 5637, not judged 0; wrong by kind: no_reading 16, point_off 1217, point_off_gt_1e-4 741, point_off_le_1e-4 476, reduced_infeasible 49, status_wrong 1, verdict_hard 2908, verdict_soft 1446
+off_propagation: exact 19192, tol 12345, WRONG 8463, not judged 0; wrong by kind: no_reading 20, point_off 549, point_off_gt_1e-4 60, point_off_le_1e-4 489, reduced_infeasible 8, status_wrong 3, verdict_hard 5518, verdict_soft 2365
+off_tightening: exact 18939, tol 13220, WRONG 7837, not judged 4; wrong by kind: no_reading 29, point_off 435, point_off_gt_1e-4 52, point_off_le_1e-4 383, reduced_infeasible 3, status_wrong 3, verdict_hard 4900, verdict_soft 2467
+off_doubleton: exact 19605, tol 12797, WRONG 7598, not judged 0; wrong by kind: no_reading 18, point_off 485, point_off_gt_1e-4 31, point_off_le_1e-4 454, verdict_hard 4637, verdict_soft 2458
+off_parallel_rows: exact 18303, tol 13823, WRONG 7874, not judged 0; wrong by kind: no_reading 31, point_off 449, point_off_gt_1e-4 53, point_off_le_1e-4 396, status_wrong 3, verdict_hard 4917, verdict_soft 2474
+off_dual_fixing: exact 18132, tol 13727, WRONG 8141, not judged 0; wrong by kind: no_reading 36, point_off 710, point_off_gt_1e-4 86, point_off_le_1e-4 624, reduced_infeasible 2, status_wrong 3, verdict_hard 4917, verdict_soft 2473
+off_simple_probing: exact 18165, tol 13945, WRONG 7890, not judged 0; wrong by kind: no_reading 30, point_off 499, point_off_gt_1e-4 54, point_off_le_1e-4 445, reduced_infeasible 2, status_wrong 3, verdict_hard 4881, verdict_soft 2475
+off_singleton_cols: exact 18403, tol 13601, WRONG 7996, not judged 0; wrong by kind: no_reading 51, point_off 541, point_off_gt_1e-4 54, point_off_le_1e-4 487, reduced_infeasible 12, status_wrong 3, verdict_hard 4914, verdict_soft 2475
