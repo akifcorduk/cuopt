@@ -16,6 +16,7 @@
 #include <gprs/device/variants.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/state.hpp>
+#include <gprs/state_source.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -80,6 +81,29 @@ bool build_state(context_t& context,
                  const build_variants_t& variants,
                  built_arrays_t& out,
                  state_build_report_t& report);
+
+// The device as the state source of presolve(): build_state() on the context, on the pinned
+// path unless options.state.memory_path asks for the managed one (automatic is pinned here).
+// The context outlives the source and every state built through it.
+class state_source_t final : public gprs::state_source_t {
+ public:
+  explicit state_source_t(context_t& context,
+                          const build_variants_t& variants = build_variants_t());
+  memory_resource_t& host_arrays(const state_options_t& options) override;
+  bool build(const model_t& model,
+             const options_t& options,
+             built_arrays_t& out,
+             state_build_report_t& report) override;
+
+ private:
+  context_t& context;
+  build_variants_t variants;
+};
+
+// One state build of a fixed generated model (about 4e5 nonzeros, rows of every length class
+// of the fold) through `source`, thrown away, so that the kernels and library calls of a build
+// are loaded before the first timed one. Returns its seconds, the making of the model included.
+double warm_up(state_source_t& source, const state_options_t& options);
 
 }  // namespace device
 }  // namespace gprs

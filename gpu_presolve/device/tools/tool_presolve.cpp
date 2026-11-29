@@ -5,7 +5,112 @@
  */
 /* clang-format on */
 
-// gprs::tool_presolve(): the presolve call of a host tool with the device behind it (task T8
-// of the M2 spec).
-// Created empty by the build rules (task T12 of the M2 spec), so that the source list of
-// CMakeLists.txt is complete; task T8 writes it.
+// gprs::tool_presolve(): the presolve call of a host tool with the device behind it. Compiled
+// without the renaming of tools/presolve_call.hpp.
+
+#include <gprs/device/context.hpp>
+#include <gprs/device/state_build.hpp>
+#include <gprs/presolve.hpp>
+#include <gprs/state_compare.hpp>
+#include <gprs/state_source.hpp>
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <optional>
+#include <string>
+
+namespace gprs {
+
+result_t tool_presolve(const model_t& model, const options_t& options);
+const char* tool_device_report();
+
+namespace {
+
+// The device of the process: made at the first call, alive until the process ends.
+struct tool_device_t {
+  device::context_t context;
+  device::state_source_t source;
+  double warm_up_seconds = 0.;
+  long long calls = 0, device_builds = 0, fallbacks = 0;
+
+  tool_device_t() : source(context) {}
+};
+
+tool_device_t* tool_device = nullptr;
+std::string report_text;
+
+}  // namespace
+
+result_t tool_presolve(const model_t& model, const options_t& options)
+{
+  options_t o       = options;
+  const char* build = std::getenv("GPRS_STATE_BUILD");
+  if (build != nullptr) {
+    if (!std::strcmp(build, "auto")) {
+      o.state.state_build = state_build_t::automatic;
+    } else if (!std::strcmp(build, "host")) {
+      o.state.state_build = state_build_t::host;
+    } else if (!std::strcmp(build, "device")) {
+      o.state.state_build = state_build_t::device;
+    } else {
+      std::fprintf(stderr, "GPRS_STATE_BUILD=%s: auto, host or device\n", build);
+      std::exit(2);
+    }
+  }
+  if (o.state.state_build == state_build_t::host) { return presolve(model, o, nullptr); }
+  if (tool_device == nullptr) {
+    tool_device                  = new tool_device_t;
+    tool_device->warm_up_seconds = device::warm_up(tool_device->source, o.state);
+  }
+  if (std::getenv("GPRS_STATE_COMPARE") != nullptr) {
+    // The state as the device builds it against the state as the host builds it, array by
+    // array, before the call: one line per array that differs.
+    options_t host_options         = o;
+    host_options.state.state_build = state_build_t::host;
+    std::optional<state_t> by_host, by_device;
+    state_build_report_t host_report, device_report;
+    build_call_state(model, host_options, nullptr, by_host, host_report);
+    build_call_state(model, o, &tool_device->source, by_device, device_report);
+    std::string differences;
+    bool equal = compare_states(*by_host, *by_device, differences);
+    std::fprintf(stderr,
+                 "state compare: %s, built by %s\n%s",
+                 equal ? "equal" : "DIFFERENT",
+                 device_report.built_by == built_by_t::device ? "device" : "host",
+                 differences.c_str());
+  }
+  result_t result = presolve(model, o, &tool_device->source);
+  ++tool_device->calls;
+  tool_device->device_builds += result.state_build.built_by == built_by_t::device;
+  tool_device->fallbacks += result.state_build.built_by == built_by_t::host_after_device;
+  return result;
+}
+
+const char* tool_device_report()
+{
+  if (tool_device == nullptr) {
+    report_text = ", \"device\": null";
+    return report_text.c_str();
+  }
+  const device::context_info_t& info = tool_device->context.info();
+  char text[512];
+  std::snprintf(text,
+                sizeof(text),
+                ", \"device\": {\"context_seconds\": %.6f, \"warm_up_seconds\": %.6f, "
+                "\"gpu\": \"%s\", \"gpu_memory_bytes\": %zu, \"cuda_runtime\": %d, \"cub\": %d, "
+                "\"calls\": %lld, \"device_builds\": %lld, \"fallbacks\": %lld}",
+                info.context_seconds,
+                tool_device->warm_up_seconds,
+                info.gpu_name.c_str(),
+                info.gpu_memory_bytes,
+                info.cuda_runtime_version,
+                info.cub_version,
+                tool_device->calls,
+                tool_device->device_builds,
+                tool_device->fallbacks);
+  report_text = text;
+  return report_text.c_str();
+}
+
+}  // namespace gprs

@@ -123,7 +123,11 @@ void write_report(FILE* out,
   gprs_tools::write_state_seconds(out, result);
   std::fprintf(out, "},\n");
   std::fprintf(out, "  \"hash\": \"%016llx\",\n", (unsigned long long)result.hash);
+#ifdef GPRS_WITH_DEVICE
+  gprs_tools::write_state_build(out, options, result, gprs::tool_device_report());
+#else
   gprs_tools::write_state_build(out, options, result);
+#endif
   if (result.status == gprs::status_t::infeasible ||
       result.status == gprs::status_t::unbounded_or_infeasible) {
     std::fprintf(out, "  \"objective_offset\": null,\n");
@@ -314,7 +318,11 @@ int main(int argc, char** argv)
     }
   }
   if (path.empty()) { return usage(); }
+#ifdef GPRS_WITH_DEVICE
+  const char* refused = gprs_tools::state_flags_error(options, true);
+#else
   const char* refused = gprs_tools::state_flags_error(options, false);
+#endif
   if (refused != nullptr) {
     std::fprintf(stderr, "%s\n", refused);
     return usage();

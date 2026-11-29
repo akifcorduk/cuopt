@@ -7,7 +7,29 @@
 
 // Included first (compiler option -include) in the sources of a host tool that the device
 // project builds with the device behind its presolve calls (gprs_presolve_device,
-// gprs_ident_device): task T8 of the M2 spec declares gprs::tool_presolve() here and renames the
-// calls. Created empty by the build rules (task T12).
+// gprs_ident_device): the calls presolve(model, options) of the tool become
+// gprs::tool_presolve(model, options), defined in device/tools/tool_presolve.cpp.
 
 #pragma once
+
+#include <gprs/presolve.hpp>
+
+namespace gprs {
+
+// gprs::presolve(model, options, source) with the device as the source. The first call that is
+// not a host build makes the one device context of the process and runs the warm-up build;
+// their seconds are in no figure of a result.
+// Where the environment has GPRS_STATE_BUILD (auto, host or device), it replaces
+// options.state.state_build, so that a tool without the flags can be forced. With
+// GPRS_STATE_COMPARE set, the state of the call is first built by the host and by the device
+// and compared array by array (compare_states), with the result on the error output.
+result_t tool_presolve(const model_t& model, const options_t& options);
+
+// Further content of the object "state_build" of a report, with a comma in front: the seconds
+// of the context and of the warm-up, the GPU and the library versions, and the calls of this
+// process by who built the state. Valid until the next call.
+const char* tool_device_report();
+
+}  // namespace gprs
+
+#define presolve(...) tool_presolve(__VA_ARGS__)

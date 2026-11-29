@@ -5,7 +5,98 @@
  */
 /* clang-format on */
 
-// The device as the state source of presolve(), and the warm-up (sections 3.4 and 3.6 of the
-// M2 spec).
-// Created empty by the build rules (task T12 of the M2 spec), so that the source list of
-// CMakeLists.txt is complete; task T8 writes it.
+// The device as the state source of presolve(), and the warm-up.
+
+#include "runtime.hpp"
+
+#include <gprs/assert.hpp>
+#include <gprs/device/state_build.hpp>
+
+#include <optional>
+
+namespace gprs {
+namespace device {
+
+namespace {
+
+// automatic is the pinned path here: the hybrid prototype runs on it.
+state_options_t on_pinned(const state_options_t& options)
+{
+  state_options_t o = options;
+  if (o.memory_path == memory_path_t::automatic) { o.memory_path = memory_path_t::pinned; }
+  return o;
+}
+
+// Rows of 1 to 64 entries in every light class of the fold, rows above 64 entries and two
+// rows above 8,192; finite and infinite bounds; both column types.
+model_t warm_up_model()
+{
+  const int32_t ncols     = 16384;
+  const int32_t lengths[] = {1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 100, 300, 1000, 3000, 9000};
+  const int32_t rows_of[] = {
+    512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 64, 64, 64, 64, 2};
+  const int32_t length_set = sizeof(lengths) / sizeof(lengths[0]);
+  model_t m;
+  m.ncols = ncols;
+  m.row_start.push_back(0);
+  for (int32_t k = 0; k < length_set; ++k) {
+    for (int32_t r = 0; r < rows_of[k]; ++r) {
+      int32_t first = (int32_t)(((int64_t)m.nrows * 37) % (ncols - lengths[k]));
+      for (int32_t e = 0; e < lengths[k]; ++e) {
+        m.col_index.push_back(first + e);
+        m.value.push_back((e % 2 == 0 ? 1. : -1.) * (1 + (first + e) % 7));
+      }
+      m.row_start.push_back((int64_t)m.col_index.size());
+      m.row_lower.push_back(m.nrows % 4 == 0 ? -inf : 0.);
+      m.row_upper.push_back(m.nrows % 3 == 0 ? inf : 10.);
+      ++m.nrows;
+    }
+  }
+  for (int32_t j = 0; j < ncols; ++j) {
+    m.col_lower.push_back(j % 5 == 0 ? -inf : 0.);
+    m.col_upper.push_back(j % 3 == 0 ? inf : 10.);
+    m.cost.push_back(j % 2);
+    m.col_type.push_back(j % 2);
+  }
+  return m;
+}
+
+}  // namespace
+
+state_source_t::state_source_t(context_t& context_, const build_variants_t& variants_)
+  : context(context_), variants(variants_)
+{
+}
+
+memory_resource_t& state_source_t::host_arrays(const state_options_t& options)
+{
+  state_options_t o = on_pinned(options);
+  return context.memory(o.memory_path).host_arrays(o);
+}
+
+bool state_source_t::build(const model_t& model,
+                           const options_t& options,
+                           built_arrays_t& out,
+                           state_build_report_t& report)
+{
+  return build_state(context, model, options.tol, on_pinned(options.state), variants, out, report);
+}
+
+double warm_up(state_source_t& source, const state_options_t& options)
+{
+  clock_type::time_point begin = clock_type::now();
+  model_t model                = warm_up_model();
+  gprs_assert(well_formed(model));
+  options_t o;
+  o.state                   = options;
+  o.state.state_build       = state_build_t::device;
+  o.state.on_device_failure = device_failure_t::host;
+  std::optional<state_t> state;
+  state_build_report_t report;
+  build_call_state(model, o, &source, state, report);
+  state.reset();
+  return seconds_since(begin);
+}
+
+}  // namespace device
+}  // namespace gprs
