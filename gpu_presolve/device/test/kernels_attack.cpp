@@ -1097,6 +1097,60 @@ model_t heavy_rows(uint64_t seed, int32_t nrows, int32_t max_length)
   return b.m;
 }
 
+// Rows whose products underflow to -0 or +0, alone and next to one ordinary term: the host
+// forms hi + a * b in two steps, and (+0) + (-0) is +0. A kernel that fuses the product and
+// the sum gets -0 from a negative product that underflows, so this model is where a device
+// source compiled without --fmad=false can show in an array.
+// part 0: every term underflows to -0; 1: to +0; 2: both signs; 3: -0 and one ordinary term;
+// 4: products that are the smallest denormal or half of it.
+model_t underflowing(uint64_t seed)
+{
+  rng_t g(seed);
+  builder_t b;
+  const int32_t ncols = 4000;
+  for (int32_t j = 0; j < ncols; ++j) {
+    switch (j % 4) {
+      case 0: b.column(1e-200, 1e-200, (int)g.below(2)); break;
+      case 1: b.column(-1e-200, -1e-200, 0); break;
+      case 2: b.column(1e-200, 3e-200, 0); break;
+      default: b.column(0.25, 0.5, 1); break;
+    }
+  }
+  const int32_t lengths[] = {
+    1, 2, 3, 4, 5, 8, 9, 16, 17, 32, 33, 64, 65, 128, 255, 256, 257, 513, 999};
+  for (int part = 0; part < 5; ++part) {
+    for (int32_t n : lengths) {
+      int32_t begin = (int32_t)g.below((uint64_t)(ncols / 4 - n + 1));
+      for (int32_t k = 0; k < n; ++k) {
+        // Columns of kind 0 (fixed at 1e-200) unless said otherwise.
+        int32_t column = 4 * (begin + k);
+        double a       = -1e-200;
+        switch (part) {
+          case 0: break;
+          case 1: a = 1e-200; break;
+          case 2:
+            a = g.below(2) != 0 ? 1e-200 : -1e-200;
+            column += (int32_t)g.below(3);
+            break;
+          case 3:
+            if (k == n / 2) {
+              column += 3;
+              a = g.below(2) != 0 ? 3. : -3.;
+            }
+            break;
+          default:
+            column += 3;
+            a = (g.below(2) != 0 ? 1. : -1.) * (g.below(2) != 0 ? tiny : 2. * tiny);
+            break;
+        }
+        b.entry(column, a);
+      }
+      b.end_row();
+    }
+  }
+  return b.m;
+}
+
 // A sum that overflows with the limit at the largest double: the host state has a NaN.
 model_t overflowing()
 {
@@ -1229,6 +1283,7 @@ void hand_made(tally_t& tally, const run_options_t& options, const std::string& 
     }
   }
   if (wanted(only, "heavy")) { run("heavy/4000_rows", heavy_rows(51, 4000, 70001)); }
+  if (wanted(only, "underflow")) { run("underflow/zero_products", underflowing(55)); }
   if (wanted(only, "overflow")) {
     run_options_t wide = options;
     wide.limits        = {1.7976931348623157e308};
