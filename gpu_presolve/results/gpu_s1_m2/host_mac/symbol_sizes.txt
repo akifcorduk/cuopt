@@ -1,0 +1,309 @@
+Sizes of the functions of the release objects src_*.o (Mach-O arm64: distance to the
+next symbol), compared by name (symsizes.py). Listed: every function whose size
+differs at all and every function that exists on one side only.
+== base -> t3
+src_alias_forest.o: text 6804 -> 6804 bytes (+0), 17 functions, 0 listed
+src_assert.o: text 64 -> 64 bytes (+0), 1 functions, 0 listed
+src_hash.o: text 6804 -> 6820 bytes (+16), 5 functions, 1 listed
+    gprs::state_hash(gprs::state_t const&): 2704 -> 2720 (+16)
+src_io.o: text 4540 -> 4540 bytes (+0), 20 functions, 0 listed
+src_postsolve.o: text 9108 -> 9108 bytes (+0), 38 functions, 0 listed
+src_presolve.o: text 12080 -> 13072 bytes (+992), 27 functions, 4 listed
+    ___clang_call_terminate: None -> 16
+    gprs::activity_t::~activity_t(): None -> 320
+    gprs::line_store_t::~line_store_t(): 144 -> 368 (+224)
+    gprs::state_t::~state_t(): 752 -> 1184 (+432)
+src_rules_bounds.o: text 700 -> 700 bytes (+0), 5 functions, 0 listed
+src_rules_doubleton.o: text 5480 -> 5480 bytes (+0), 17 functions, 0 listed
+src_rules_dual_cols.o: text 496 -> 496 bytes (+0), 3 functions, 0 listed
+src_rules_dual_fixing.o: text 1424 -> 1424 bytes (+0), 8 functions, 0 listed
+src_rules_parallel_cols.o: text 496 -> 496 bytes (+0), 3 functions, 0 listed
+src_rules_parallel_rows.o: text 21384 -> 21384 bytes (+0), 34 functions, 0 listed
+src_rules_propagation.o: text 4016 -> 4016 bytes (+0), 12 functions, 0 listed
+src_rules_rows.o: text 4196 -> 4196 bytes (+0), 13 functions, 0 listed
+src_rules_simple_probing.o: text 16848 -> 16848 bytes (+0), 28 functions, 0 listed
+src_rules_singleton_cols.o: text 27132 -> 27132 bytes (+0), 40 functions, 0 listed
+src_rules_tightening.o: text 3852 -> 3852 bytes (+0), 8 functions, 0 listed
+src_state_build.o: text 22616 -> 33044 bytes (+10428), 70 functions, 51 listed
+    ___clang_call_terminate: None -> 16
+    gprs::activity_t::activity_t(gprs::activity_t const&): None -> 620
+    gprs::activity_t::operator=(gprs::activity_t&&): None -> 476
+    gprs::activity_t::resize(int): 300 -> 608 (+308)
+    gprs::activity_t::~activity_t(): 128 -> 320 (+192)
+    gprs::array_t<double>::move_to_block(unsigned long): None -> 232
+    gprs::array_t<double>::replace_block(unsigned long): None -> 172
+    gprs::array_t<double>::~array_t(): None -> 80
+    gprs::array_t<gprs::col_status_t>::replace_block(unsigned long): None -> 172
+    gprs::array_t<gprs::col_status_t>::~array_t(): None -> 80
+    gprs::array_t<gprs::col_type_t>::move_to_block(unsigned long): None -> 232
+    gprs::array_t<gprs::col_type_t>::replace_block(unsigned long): None -> 172
+    gprs::array_t<gprs::col_type_t>::~array_t(): None -> 80
+    gprs::array_t<int>::move_to_block(unsigned long): None -> 232
+    gprs::array_t<int>::replace_block(unsigned long): None -> 172
+    gprs::array_t<int>::~array_t(): None -> 80
+    gprs::array_t<long long>::move_to_block(unsigned long): None -> 232
+    gprs::array_t<long long>::replace_block(unsigned long): None -> 172
+    gprs::array_t<long long>::~array_t(): None -> 80
+    gprs::array_t<unsigned char>::replace_block(unsigned long): None -> 172
+    gprs::array_t<unsigned char>::~array_t(): None -> 80
+    gprs::array_t<unsigned int>::move_to_block(unsigned long): None -> 232
+    gprs::array_t<unsigned int>::replace_block(unsigned long): None -> 172
+    gprs::array_t<unsigned int>::~array_t(): None -> 80
+    gprs::frontier_set_t::frontier_set_t(gprs::frontier_set_t const&): None -> 308
+    gprs::line_store_t::line_store_t(gprs::line_store_t const&): None -> 724
+    gprs::line_store_t::operator=(gprs::line_store_t&&): None -> 548
+    gprs::line_store_t::~line_store_t(): 144 -> 368 (+224)
+    gprs::state_t::operator=(gprs::state_t const&): None -> 76
+    gprs::state_t::operator=(gprs::state_t&&): None -> 2200
+    gprs::state_t::state_t(gprs::model_t const&, gprs::tolerances_t const&): 6648 -> 128 (-6520)
+    gprs::state_t::state_t(gprs::model_t const&, gprs::tolerances_t const&, gprs::memory_resource_t&): None -> 8068
+    gprs::state_t::state_t(gprs::state_t const&): None -> 2484
+    gprs::state_t::~state_t(): None -> 1184
+    std::__1::__exception_guard_exceptions<std::__1::_AllocatorDestroyRangeReverse<std::__1::allocator<std::__1::vector<int, std::__1::allocator<int>>>, s: None -> 108
+    std::__1::__exception_guard_exceptions<std::__1::vector<std::__1::vector<int, std::__1::allocator<int>>, std::__1::allocator<std::__1::vector<int, std: None -> 132
+    std::__1::vector<double, std::__1::allocator<double>>::__append(unsigned long): 288 -> None
+    std::__1::vector<double, std::__1::allocator<double>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<double, std::__1::allocator<double>>::assign(unsigned long, double const&): 476 -> None
+    std::__1::vector<gprs::col_status_t, std::__1::allocator<gprs::col_status_t>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<gprs::col_type_t, std::__1::allocator<gprs::col_type_t>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<int, std::__1::allocator<int>>* std::__1::__uninitialized_allocator_copy_impl[abi:ne200100]<std::__1::allocator<std::__1::vector<int,: None -> 236
+    std::__1::vector<int, std::__1::allocator<int>>::assign(unsigned long, int const&): 672 -> None
+    std::__1::vector<long long, std::__1::allocator<long long>>::__append(unsigned long): 288 -> None
+    std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>::assign(unsigned long, unsigned char const&): 252 -> None
+    std::__1::vector<unsigned int, std::__1::allocator<unsigned int>>::__append(unsigned long): 288 -> None
+    std::__1::vector<unsigned int, std::__1::allocator<unsigned int>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<unsigned int, std::__1::allocator<unsigned int>>::assign(unsigned long, unsigned int const&): 672 -> None
+    void std::__1::vector<double, std::__1::allocator<double>>::__assign_with_size[abi:ne200100]<double*, double*>(double*, double*, long): 308 -> None
+    void std::__1::vector<long long, std::__1::allocator<long long>>::__assign_with_size[abi:ne200100]<std::__1::__wrap_iter<long long const*>, std::__1::: 536 -> None
+src_state_ops.o: text 11532 -> 11208 bytes (-324), 38 functions, 12 listed
+    ___clang_call_terminate: None -> 16
+    gprs::array_t<double>::move_to_block(unsigned long): None -> 232
+    gprs::array_t<int>::move_to_block(unsigned long): None -> 232
+    gprs::array_t<long long>::move_to_block(unsigned long): None -> 232
+    gprs::state_t::delete_entry(long long): 1084 -> 1080 (-4)
+    gprs::state_t::move_entry(long long, int, double): 1864 -> 2016 (+152)
+    gprs::state_t::set_coefficient(long long, double): 808 -> 804 (-4)
+    std::__1::vector<double, std::__1::allocator<double>>::__append(unsigned long): 288 -> None
+    std::__1::vector<double, std::__1::allocator<double>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<int, std::__1::allocator<int>>::__append(unsigned long, int const&): 564 -> None
+    std::__1::vector<long long, std::__1::allocator<long long>>::__append(unsigned long): 288 -> None
+    std::__1::vector<long long, std::__1::allocator<long long>>::__throw_length_error[abi:ne200100](): 20 -> None
+src_state_storage.o: text 22408 -> 23824 bytes (+1416), 43 functions, 10 listed
+    ___clang_call_terminate: None -> 16
+    gprs::(anonymous namespace)::truncate(gprs::line_store_t&, long long): 164 -> 328 (+164)
+    gprs::array_t<double>::move_to_block(unsigned long): None -> 232
+    gprs::array_t<int>::move_to_block(unsigned long): None -> 232
+    gprs::array_t<long long>::move_to_block(unsigned long): None -> 232
+    gprs::line_store_t::operator=(gprs::line_store_t&&): 404 -> 548 (+144)
+    gprs::line_store_t::~line_store_t(): 144 -> 368 (+224)
+    gprs::state_t::absorb_fixed_terms(): 768 -> 756 (-12)
+    gprs::state_t::consistency_error(): 3892 -> 3908 (+16)
+    gprs::state_t::rebuild(): 1904 -> 2072 (+168)
+all: text 181980 -> 194508 bytes (+12528)
+== t3 -> t5
+src_alias_forest.o: text 6804 -> 6804 bytes (+0), 17 functions, 0 listed
+src_assert.o: text 64 -> 64 bytes (+0), 1 functions, 0 listed
+src_hash.o: text 6820 -> 6820 bytes (+0), 5 functions, 0 listed
+src_io.o: text 4540 -> 4540 bytes (+0), 20 functions, 0 listed
+src_memory.o: text 3844 -> 3844 bytes (+0), 28 functions, 0 listed
+src_postsolve.o: text 9108 -> 9108 bytes (+0), 38 functions, 0 listed
+src_presolve.o: text 13072 -> 15192 bytes (+2120), 30 functions, 4 listed
+    gprs::build_call_state(gprs::model_t const&, gprs::options_t const&, gprs::state_source_t*, std::__1::optional<gprs::state_t>&, gprs::state_build_repo: None -> 848
+    gprs::built_arrays_t::~built_arrays_t(): None -> 976
+    gprs::presolve(gprs::model_t const&, gprs::options_t const&): 3500 -> 8 (-3492)
+    gprs::presolve(gprs::model_t const&, gprs::options_t const&, gprs::state_source_t*): None -> 3788
+src_rules_bounds.o: text 700 -> 700 bytes (+0), 5 functions, 0 listed
+src_rules_doubleton.o: text 5480 -> 5480 bytes (+0), 17 functions, 0 listed
+src_rules_dual_cols.o: text 496 -> 496 bytes (+0), 3 functions, 0 listed
+src_rules_dual_fixing.o: text 1424 -> 1424 bytes (+0), 8 functions, 0 listed
+src_rules_parallel_cols.o: text 496 -> 496 bytes (+0), 3 functions, 0 listed
+src_rules_parallel_rows.o: text 21384 -> 21384 bytes (+0), 34 functions, 0 listed
+src_rules_propagation.o: text 4016 -> 4016 bytes (+0), 12 functions, 0 listed
+src_rules_rows.o: text 4196 -> 4196 bytes (+0), 13 functions, 0 listed
+src_rules_simple_probing.o: text 16848 -> 16848 bytes (+0), 28 functions, 0 listed
+src_rules_singleton_cols.o: text 27132 -> 27132 bytes (+0), 40 functions, 0 listed
+src_rules_tightening.o: text 3852 -> 3852 bytes (+0), 8 functions, 0 listed
+src_state_build.o: text 33044 -> 37880 bytes (+4836), 60 functions, 5 listed
+    gprs::built_arrays_t::built_arrays_t(gprs::memory_resource_t&): None -> 644
+    gprs::built_arrays_t::~built_arrays_t(): None -> 976
+    gprs::state_t::state_t(gprs::model_t const&, gprs::tolerances_t const&, gprs::memory_resource_t&): 8068 -> 1440 (-6628)
+    gprs::state_t::state_t(gprs::model_t const&, gprs::tolerances_t const&, gprs::memory_resource_t&, gprs::built_arrays_t&&): None -> 9536
+    void std::__1::vector<long long, std::__1::allocator<long long>>::__assign_with_size[abi:ne200100]<long long*, long long*>(long long*, long long*, lon: None -> 308
+src_state_ops.o: text 11208 -> 11208 bytes (+0), 33 functions, 0 listed
+src_state_storage.o: text 23824 -> 23824 bytes (+0), 43 functions, 0 listed
+all: text 198352 -> 205308 bytes (+6956)
+== t5 -> t6
+src_alias_forest.o: text 6804 -> 6804 bytes (+0), 17 functions, 0 listed
+src_assert.o: text 64 -> 64 bytes (+0), 1 functions, 0 listed
+src_hash.o: text 6820 -> 6820 bytes (+0), 5 functions, 0 listed
+src_io.o: text 4540 -> 4540 bytes (+0), 20 functions, 0 listed
+src_memory.o: text 3844 -> 3844 bytes (+0), 28 functions, 0 listed
+src_postsolve.o: text 9108 -> 9108 bytes (+0), 38 functions, 0 listed
+src_presolve.o: text 15192 -> 15288 bytes (+96), 30 functions, 1 listed
+    gprs::state_t::~state_t(): 1184 -> 1280 (+96)
+src_rules_bounds.o: text 700 -> 700 bytes (+0), 5 functions, 0 listed
+src_rules_doubleton.o: text 5480 -> 5480 bytes (+0), 17 functions, 0 listed
+src_rules_dual_cols.o: text 496 -> 496 bytes (+0), 3 functions, 0 listed
+src_rules_dual_fixing.o: text 1424 -> 1424 bytes (+0), 8 functions, 0 listed
+src_rules_parallel_cols.o: text 496 -> 496 bytes (+0), 3 functions, 0 listed
+src_rules_parallel_rows.o: text 21384 -> 21384 bytes (+0), 34 functions, 0 listed
+src_rules_propagation.o: text 4016 -> 4016 bytes (+0), 12 functions, 0 listed
+src_rules_rows.o: text 4196 -> 4196 bytes (+0), 13 functions, 0 listed
+src_rules_simple_probing.o: text 16848 -> 16848 bytes (+0), 28 functions, 0 listed
+src_rules_singleton_cols.o: text 27132 -> 27132 bytes (+0), 40 functions, 0 listed
+src_rules_tightening.o: text 3852 -> 3852 bytes (+0), 8 functions, 0 listed
+src_state_build.o: text 37880 -> 38372 bytes (+492), 60 functions, 4 listed
+    gprs::state_t::operator=(gprs::state_t&&): 2200 -> 2368 (+168)
+    gprs::state_t::state_t(gprs::model_t const&, gprs::tolerances_t const&, gprs::memory_resource_t&, gprs::built_arrays_t&&): 9536 -> 9580 (+44)
+    gprs::state_t::state_t(gprs::state_t const&): 2484 -> 2668 (+184)
+    gprs::state_t::~state_t(): 1184 -> 1280 (+96)
+src_state_compare.o: text 9228 -> 9268 bytes (+40), 24 functions, 1 listed
+    void gprs::for_each_state_array<gprs::(anonymous namespace)::collect_t>(gprs::state_t const&, gprs::(anonymous namespace)::collect_t&&): 1220 -> 1260 (+40)
+src_state_ops.o: text 11208 -> 11208 bytes (+0), 33 functions, 0 listed
+src_state_storage.o: text 23824 -> 23880 bytes (+56), 43 functions, 1 listed
+    gprs::state_t::consistency_error(): 3908 -> 3964 (+56)
+all: text 214536 -> 215220 bytes (+684)
+== t6 -> final
+src_alias_forest.o: text 6804 -> 6804 bytes (+0), 17 functions, 0 listed
+src_assert.o: text 64 -> 64 bytes (+0), 1 functions, 0 listed
+src_hash.o: text 6820 -> 6820 bytes (+0), 5 functions, 0 listed
+src_io.o: text 4540 -> 4540 bytes (+0), 20 functions, 0 listed
+src_memory.o: text 3844 -> 3844 bytes (+0), 28 functions, 0 listed
+src_postsolve.o: text 9108 -> 9108 bytes (+0), 38 functions, 0 listed
+src_presolve.o: text 15288 -> 15288 bytes (+0), 30 functions, 0 listed
+src_rules_bounds.o: text 700 -> 700 bytes (+0), 5 functions, 0 listed
+src_rules_doubleton.o: text 5480 -> 5480 bytes (+0), 17 functions, 0 listed
+src_rules_dual_cols.o: text 496 -> 496 bytes (+0), 3 functions, 0 listed
+src_rules_dual_fixing.o: text 1424 -> 1424 bytes (+0), 8 functions, 0 listed
+src_rules_parallel_cols.o: text 496 -> 496 bytes (+0), 3 functions, 0 listed
+src_rules_parallel_rows.o: text 21384 -> 21384 bytes (+0), 34 functions, 0 listed
+src_rules_propagation.o: text 4016 -> 4016 bytes (+0), 12 functions, 0 listed
+src_rules_rows.o: text 4196 -> 4196 bytes (+0), 13 functions, 0 listed
+src_rules_simple_probing.o: text 16848 -> 16848 bytes (+0), 28 functions, 0 listed
+src_rules_singleton_cols.o: text 27132 -> 27132 bytes (+0), 40 functions, 0 listed
+src_rules_tightening.o: text 3852 -> 3852 bytes (+0), 8 functions, 0 listed
+src_state_build.o: text 38372 -> 38392 bytes (+20), 60 functions, 5 listed
+    gprs::array_t<double>::move_to_block(unsigned long): 232 -> 236 (+4)
+    gprs::array_t<gprs::col_type_t>::move_to_block(unsigned long): 232 -> 236 (+4)
+    gprs::array_t<int>::move_to_block(unsigned long): 232 -> 236 (+4)
+    gprs::array_t<long long>::move_to_block(unsigned long): 232 -> 236 (+4)
+    gprs::array_t<unsigned int>::move_to_block(unsigned long): 232 -> 236 (+4)
+src_state_compare.o: text 9268 -> 9268 bytes (+0), 24 functions, 0 listed
+src_state_ops.o: text 11208 -> 11220 bytes (+12), 33 functions, 3 listed
+    gprs::array_t<double>::move_to_block(unsigned long): 232 -> 236 (+4)
+    gprs::array_t<int>::move_to_block(unsigned long): 232 -> 236 (+4)
+    gprs::array_t<long long>::move_to_block(unsigned long): 232 -> 236 (+4)
+src_state_storage.o: text 23880 -> 23892 bytes (+12), 43 functions, 3 listed
+    gprs::array_t<double>::move_to_block(unsigned long): 232 -> 236 (+4)
+    gprs::array_t<int>::move_to_block(unsigned long): 232 -> 236 (+4)
+    gprs::array_t<long long>::move_to_block(unsigned long): 232 -> 236 (+4)
+all: text 215220 -> 215264 bytes (+44)
+== base -> final
+src_alias_forest.o: text 6804 -> 6804 bytes (+0), 17 functions, 0 listed
+src_assert.o: text 64 -> 64 bytes (+0), 1 functions, 0 listed
+src_hash.o: text 6804 -> 6820 bytes (+16), 5 functions, 1 listed
+    gprs::state_hash(gprs::state_t const&): 2704 -> 2720 (+16)
+src_io.o: text 4540 -> 4540 bytes (+0), 20 functions, 0 listed
+src_postsolve.o: text 9108 -> 9108 bytes (+0), 38 functions, 0 listed
+src_presolve.o: text 12080 -> 15288 bytes (+3208), 30 functions, 8 listed
+    ___clang_call_terminate: None -> 16
+    gprs::activity_t::~activity_t(): None -> 320
+    gprs::build_call_state(gprs::model_t const&, gprs::options_t const&, gprs::state_source_t*, std::__1::optional<gprs::state_t>&, gprs::state_build_repo: None -> 848
+    gprs::built_arrays_t::~built_arrays_t(): None -> 976
+    gprs::line_store_t::~line_store_t(): 144 -> 368 (+224)
+    gprs::presolve(gprs::model_t const&, gprs::options_t const&): 3500 -> 8 (-3492)
+    gprs::presolve(gprs::model_t const&, gprs::options_t const&, gprs::state_source_t*): None -> 3788
+    gprs::state_t::~state_t(): 752 -> 1280 (+528)
+src_rules_bounds.o: text 700 -> 700 bytes (+0), 5 functions, 0 listed
+src_rules_doubleton.o: text 5480 -> 5480 bytes (+0), 17 functions, 0 listed
+src_rules_dual_cols.o: text 496 -> 496 bytes (+0), 3 functions, 0 listed
+src_rules_dual_fixing.o: text 1424 -> 1424 bytes (+0), 8 functions, 0 listed
+src_rules_parallel_cols.o: text 496 -> 496 bytes (+0), 3 functions, 0 listed
+src_rules_parallel_rows.o: text 21384 -> 21384 bytes (+0), 34 functions, 0 listed
+src_rules_propagation.o: text 4016 -> 4016 bytes (+0), 12 functions, 0 listed
+src_rules_rows.o: text 4196 -> 4196 bytes (+0), 13 functions, 0 listed
+src_rules_simple_probing.o: text 16848 -> 16848 bytes (+0), 28 functions, 0 listed
+src_rules_singleton_cols.o: text 27132 -> 27132 bytes (+0), 40 functions, 0 listed
+src_rules_tightening.o: text 3852 -> 3852 bytes (+0), 8 functions, 0 listed
+src_state_build.o: text 22616 -> 38392 bytes (+15776), 74 functions, 55 listed
+    ___clang_call_terminate: None -> 16
+    gprs::activity_t::activity_t(gprs::activity_t const&): None -> 620
+    gprs::activity_t::operator=(gprs::activity_t&&): None -> 476
+    gprs::activity_t::resize(int): 300 -> 608 (+308)
+    gprs::activity_t::~activity_t(): 128 -> 320 (+192)
+    gprs::array_t<double>::move_to_block(unsigned long): None -> 236
+    gprs::array_t<double>::replace_block(unsigned long): None -> 172
+    gprs::array_t<double>::~array_t(): None -> 80
+    gprs::array_t<gprs::col_status_t>::replace_block(unsigned long): None -> 172
+    gprs::array_t<gprs::col_status_t>::~array_t(): None -> 80
+    gprs::array_t<gprs::col_type_t>::move_to_block(unsigned long): None -> 236
+    gprs::array_t<gprs::col_type_t>::replace_block(unsigned long): None -> 172
+    gprs::array_t<gprs::col_type_t>::~array_t(): None -> 80
+    gprs::array_t<int>::move_to_block(unsigned long): None -> 236
+    gprs::array_t<int>::replace_block(unsigned long): None -> 172
+    gprs::array_t<int>::~array_t(): None -> 80
+    gprs::array_t<long long>::move_to_block(unsigned long): None -> 236
+    gprs::array_t<long long>::replace_block(unsigned long): None -> 172
+    gprs::array_t<long long>::~array_t(): None -> 80
+    gprs::array_t<unsigned char>::replace_block(unsigned long): None -> 172
+    gprs::array_t<unsigned char>::~array_t(): None -> 80
+    gprs::array_t<unsigned int>::move_to_block(unsigned long): None -> 236
+    gprs::array_t<unsigned int>::replace_block(unsigned long): None -> 172
+    gprs::array_t<unsigned int>::~array_t(): None -> 80
+    gprs::built_arrays_t::built_arrays_t(gprs::memory_resource_t&): None -> 644
+    gprs::built_arrays_t::~built_arrays_t(): None -> 976
+    gprs::frontier_set_t::frontier_set_t(gprs::frontier_set_t const&): None -> 308
+    gprs::line_store_t::line_store_t(gprs::line_store_t const&): None -> 724
+    gprs::line_store_t::operator=(gprs::line_store_t&&): None -> 548
+    gprs::line_store_t::~line_store_t(): 144 -> 368 (+224)
+    gprs::state_t::operator=(gprs::state_t const&): None -> 76
+    gprs::state_t::operator=(gprs::state_t&&): None -> 2368
+    gprs::state_t::state_t(gprs::model_t const&, gprs::tolerances_t const&): 6648 -> 128 (-6520)
+    gprs::state_t::state_t(gprs::model_t const&, gprs::tolerances_t const&, gprs::memory_resource_t&): None -> 1440
+    gprs::state_t::state_t(gprs::model_t const&, gprs::tolerances_t const&, gprs::memory_resource_t&, gprs::built_arrays_t&&): None -> 9580
+    gprs::state_t::state_t(gprs::state_t const&): None -> 2668
+    gprs::state_t::~state_t(): None -> 1280
+    std::__1::__exception_guard_exceptions<std::__1::_AllocatorDestroyRangeReverse<std::__1::allocator<std::__1::vector<int, std::__1::allocator<int>>>, s: None -> 108
+    std::__1::__exception_guard_exceptions<std::__1::vector<std::__1::vector<int, std::__1::allocator<int>>, std::__1::allocator<std::__1::vector<int, std: None -> 132
+    std::__1::vector<double, std::__1::allocator<double>>::__append(unsigned long): 288 -> None
+    std::__1::vector<double, std::__1::allocator<double>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<double, std::__1::allocator<double>>::assign(unsigned long, double const&): 476 -> None
+    std::__1::vector<gprs::col_status_t, std::__1::allocator<gprs::col_status_t>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<gprs::col_type_t, std::__1::allocator<gprs::col_type_t>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<int, std::__1::allocator<int>>* std::__1::__uninitialized_allocator_copy_impl[abi:ne200100]<std::__1::allocator<std::__1::vector<int,: None -> 236
+    std::__1::vector<int, std::__1::allocator<int>>::assign(unsigned long, int const&): 672 -> None
+    std::__1::vector<long long, std::__1::allocator<long long>>::__append(unsigned long): 288 -> None
+    std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>::assign(unsigned long, unsigned char const&): 252 -> None
+    std::__1::vector<unsigned int, std::__1::allocator<unsigned int>>::__append(unsigned long): 288 -> None
+    std::__1::vector<unsigned int, std::__1::allocator<unsigned int>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<unsigned int, std::__1::allocator<unsigned int>>::assign(unsigned long, unsigned int const&): 672 -> None
+    void std::__1::vector<double, std::__1::allocator<double>>::__assign_with_size[abi:ne200100]<double*, double*>(double*, double*, long): 308 -> None
+    void std::__1::vector<long long, std::__1::allocator<long long>>::__assign_with_size[abi:ne200100]<long long*, long long*>(long long*, long long*, lon: None -> 308
+    void std::__1::vector<long long, std::__1::allocator<long long>>::__assign_with_size[abi:ne200100]<std::__1::__wrap_iter<long long const*>, std::__1::: 536 -> None
+src_state_ops.o: text 11532 -> 11220 bytes (-312), 38 functions, 12 listed
+    ___clang_call_terminate: None -> 16
+    gprs::array_t<double>::move_to_block(unsigned long): None -> 236
+    gprs::array_t<int>::move_to_block(unsigned long): None -> 236
+    gprs::array_t<long long>::move_to_block(unsigned long): None -> 236
+    gprs::state_t::delete_entry(long long): 1084 -> 1080 (-4)
+    gprs::state_t::move_entry(long long, int, double): 1864 -> 2016 (+152)
+    gprs::state_t::set_coefficient(long long, double): 808 -> 804 (-4)
+    std::__1::vector<double, std::__1::allocator<double>>::__append(unsigned long): 288 -> None
+    std::__1::vector<double, std::__1::allocator<double>>::__throw_length_error[abi:ne200100](): 20 -> None
+    std::__1::vector<int, std::__1::allocator<int>>::__append(unsigned long, int const&): 564 -> None
+    std::__1::vector<long long, std::__1::allocator<long long>>::__append(unsigned long): 288 -> None
+    std::__1::vector<long long, std::__1::allocator<long long>>::__throw_length_error[abi:ne200100](): 20 -> None
+src_state_storage.o: text 22408 -> 23892 bytes (+1484), 43 functions, 10 listed
+    ___clang_call_terminate: None -> 16
+    gprs::(anonymous namespace)::truncate(gprs::line_store_t&, long long): 164 -> 328 (+164)
+    gprs::array_t<double>::move_to_block(unsigned long): None -> 236
+    gprs::array_t<int>::move_to_block(unsigned long): None -> 236
+    gprs::array_t<long long>::move_to_block(unsigned long): None -> 236
+    gprs::line_store_t::operator=(gprs::line_store_t&&): 404 -> 548 (+144)
+    gprs::line_store_t::~line_store_t(): 144 -> 368 (+224)
+    gprs::state_t::absorb_fixed_terms(): 768 -> 756 (-12)
+    gprs::state_t::consistency_error(): 3892 -> 3964 (+72)
+    gprs::state_t::rebuild(): 1904 -> 2072 (+168)
+all: text 181980 -> 202152 bytes (+20172)

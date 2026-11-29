@@ -1,0 +1,12 @@
+Unit tests on the Mac (Apple clang 17, arm64, build_host_local.sh, JOBS=2), per build log:
+base: assert: 794 tests, 0 failed, 74 pending; release: 794 tests, 0 failed, 74 pending
+t2: assert: 805 tests, 0 failed, 74 pending; release: 805 tests, 0 failed, 74 pending
+t3: assert: 816 tests, 0 failed, 74 pending; release: 816 tests, 0 failed, 74 pending
+t4: assert: 823 tests, 0 failed, 74 pending; release: 823 tests, 0 failed, 74 pending
+t5: assert: 831 tests, 0 failed, 74 pending; release: 831 tests, 0 failed, 74 pending
+t6: assert: 832 tests, 0 failed, 74 pending; release: 832 tests, 0 failed, 74 pending
+final: assert: 832 tests, 0 failed, 74 pending; release: 832 tests, 0 failed, 74 pending
+final, -fsanitize=undefined with assertions, -O1: 832 tests, 0 failed, 74 pending; sanitizer reports: 0
+base is 68e68fe5e; t2 to t6 are the commits of the tasks T2 to T6; final is the commit
+after T6 (guard bytes in the array tests) on branch gpu-m2/host. The address sanitizer
+of this toolchain hangs at start-up on this macOS and was not run.

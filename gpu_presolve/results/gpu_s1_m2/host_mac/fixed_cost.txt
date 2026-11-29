@@ -1,0 +1,21 @@
+The fixed cost of the state path on the smallest models, Mac, release, tree of T6 (9d33640d0)
+against the base 68e68fe5e. One process per line, 20,000 repetitions, the smallest of seven
+rounds, sides in the order base, mine, mine, base. "state" is the construction and destruction
+of state_t(model, tol); "presolve" is a whole call of presolve(model, options).
+
+markshare_4_0 (4 rows, 34 columns, 123 nonzeros)
+  base: state 2.494 us, presolve 13.063 us
+  mine: state 2.653 us, presolve 13.633 us
+  mine: state 2.621 us, presolve 13.500 us
+  base: state 2.476 us, presolve 12.537 us
+pk1 (45 rows, 86 columns, 915 nonzeros)
+  base: state 6.609 us, presolve 25.733 us
+  mine: state 7.051 us, presolve 26.837 us
+  mine: state 7.064 us, presolve 27.027 us
+  base: state 6.624 us, presolve 25.981 us
+
+So about 0.15 to 0.45 us more per state and 0.8 to 1.0 us more per call (4% to 6% of a call of
+13 to 26 us). One getrusage call, of which build_call_state makes two for the page-fault
+counter, takes 0.183 us on this machine (1,000,000 calls in a loop). In the series over the 240
+(timing.txt) the state seconds of the class below 5e4 nonzeros are 1.013 to 1.028 of the base in
+the four series, and the whole-call seconds of that class 0.988 to 1.006.
