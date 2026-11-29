@@ -1,0 +1,264 @@
+{
+ "summary": "The activity fold of all rows in the host's lane order costs 13.7 us + 0.0127 ns per nonzero on the device (fit over 50 instances: the 31, the nine, ten of the 240; node viking-cr-194, one H200, five passes), against 5.0 ns per nonzero for the engine's fold on the same machine in the same runs. It is bit-equal to the engine's activities on all 38,731,171 rows in every pass and variant (hi, lo, largest term, count capped at 2, rank of the single infinite entry), and on a special model with signed zeros, subnormals, infinities, 2^52, cancellation and rows of 0 to 2,000,000 entries with up to 70,000 infinite terms. No comparison failed: 19,873 comparisons with host results in 252 runs. Long rows are the one bad figure: one block of 256 threads per row takes 1.3 to 2.5 ns per entry, so 1.59 ms for a row of a million entries (special model) and 9.48 ms for the row of 3,732,481 entries of neos-4332810-sesia, which is 93% of that instance's fold; in chunks of 8,192 entries that row takes 54 us. The chunk order changes the stored words of 7 of 3,725 long rows on the 50 instances (all in bab6) and hi + lo of none; as a host probe it changes 81 of 2,589 long rows of the 240 at the state build and none of the 240 hashes (Mac). The fold of a marked subset costs 37.1 us + 0.022 ns per work unit (entries + 8 per row); the engine's fold costs 2.56 ns per unit, so the break-even is near 14,600 units. The scan of row tightening costs 22.1 us + 0.0140 ns per nonzero (host today: median 3.35 ns per nonzero); scale and divisor equal the host on all rows and today's search along the row on 24,267,984 integer rows. One parallel-rows step (keys, two stable sorts, bucket bounds, one leader round, no application) costs 177 us + 0.0188 ns per nonzero: 196 us in the median below 2e5 nonzeros, 2.1 ms on the nine, 11 to 908 times below the engine family's seconds of the same pass. Parts that grow with the model: mask compaction 19 us + 0.002 ns per line, the reductions of a status record 52 us + 0.052 ns per line (2.4 to 2.9 ms on sesia and dlr2 with 4e7 lines), partition by class 29 us + 0.011 ns per line, a rebuild of both stores 173 us + 0.0925 ns per nonzero (29.7 ms on waipa). A merge of k new entries per column costs about 100 us up to 1,000 entries and then about 0.09 ns per moved entry; the sort of the whole store wins only when the touched columns hold about the whole store, or below about 4e5 nonzeros. The radix sort gave the same output in three runs in every process and the order of the state build's column store; the header says it is stable and says nothing about GPU types. Against the plan's prices the three row maps have slopes of 0.010 to 0.019 ns per nonzero where the model assumes 0.25 ns per work unit; fold plus scan is 0.13 to 0.20 of one cascade step's price in the median, the parallel-rows step 0.05 to 0.11, the rebuild 0.16 to 0.22. The engine is unchanged: the branch gives the stored hashes on 240 of 240 local dumps. Not covered: candidates and applications, a second GPU type, HiGHS.",
+ "commit": "d8ff363deed6ede28586a5da1888a6238a8a47e4",
+ "branch": "m0/device-kernels-2 (local, in /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-7); pushed to the fork as origin refs/heads/m0/device-kernels",
+ "figures": [
+  {
+   "what": "Fold of all rows, device (lane groups up to 64 entries, one block of 256 above), fit seconds = fixed + slope * nnz",
+   "value": "13.7 us + 0.0127 ns/nnz; with counts by one atomic when nonzero 13.2 us + 0.0102; one thread per row up to 64: 29.7 us + 0.0132. Median ns/nnz by size class: 0.139 (below 2e5), 0.043 (2e5 to 1e6), 0.057 (1e6 to 1e7), 0.024 (the nine); largest 0.312",
+   "instance_set": "50 instances: the 31, the nine, ten of the 240",
+   "machine": "node viking-cr-194 (container 60e1dd75aaed, Xeon 8480CL, nproc 28, load 10 to 100, median 25; H200 143 GB), five passes, smallest",
+   "kind": "measured",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-7/gpu_presolve/results/gpu_s1_m0/device-kernels/node_b8e8cec67992/tables.txt (tables 1, 7)"
+  },
+  {
+   "what": "Engine's fold of all rows on the host (state_t::fold_row_activity), same runs",
+   "value": "5.0 ns/nnz (fit); 4.28 to 7.57 per instance; host over device 16 to 728 times",
+   "instance_set": "50 instances: the 31, the nine, ten of the 240",
+   "machine": "node viking-cr-194, one host thread, five passes, smallest",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (tables 1, 7)"
+  },
+  {
+   "what": "Bit equality of the device fold with the engine's state",
+   "value": "0 of 38,731,171 rows differ per pass and variant (3 variants, 5 passes); subset folds: 0 of 12,809,700 marked rows differ, 0 of 542,103,723 other rows touched (pass 1 counts); special model (125,737 rows, 49,882,954 nnz): 0 differ",
+   "instance_set": "50 instances and the special model",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/checks.json, special.log"
+  },
+  {
+   "what": "Fold per length class, fit fixed + slope",
+   "value": "lane groups, classes 0 to 5: 8.3 to 9.1 us + 0.015 to 0.018 ns/nnz; one thread per row: 8.4 to 31.4 us + 0.035 to 0.123; class 6 (65 to 8,192): block 12.8 us + 0.0160, atomic counts 10.5 us + 0.0105; class 7: about 30 us fixed, 0.006 to 1.27 ns/nnz",
+   "instance_set": "50 instances",
+   "machine": "node viking-cr-194, five passes",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (table 1b)"
+  },
+  {
+   "what": "Longest row alone, one block of 256 threads",
+   "value": "1,000,000 entries: 1,591 us; 2,000,000: 3,952 us; 100,000: 127.5 us (special model); sesia 3,732,481 entries: 9,483 us; usafa 194,469: 238.5 us; dlr2 141,121: 178.3 us. In chunks of 8,192: sesia 53.5 us, special 2e6 41.5 us, usafa 25.1 us",
+   "instance_set": "the nine and the special model",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (tables 1c, 4b)"
+  },
+  {
+   "what": "Order by chunks against the engine's order",
+   "value": "device: words differ on 7 of 3,725 rows above 8,192 entries (all in bab6), hi + lo on 0. Host probe: 81 of 2,589 long rows change words at the state build, hi + lo on 0; 240 of 240 hashes and statistics equal with the switch on and off",
+   "instance_set": "device: 11 of the 50 instances with long rows; host probe: the 240 (local dumps)",
+   "machine": "device: node viking-cr-194; host probe: Mac",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/checks.json; .../device-kernels/mac/long_row_chunks_probe/"
+  },
+  {
+   "what": "Fold of a marked subset of rows (compaction by class, read-back, two launches)",
+   "value": "37.1 us + 0.022 ns * (entries + 8 * rows); engine fold on the host 2.56 ns per unit; break-even about 14,600 units. Compaction alone 23 to 35 us. Flag test over all lines: 11 to 29 us below 1e7 nnz, 138 to 624 us on the nine",
+   "instance_set": "50 instances, 100 to 1,000,000 marked rows, 138 points",
+   "machine": "node viking-cr-194, five passes",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (table 2)"
+  },
+  {
+   "what": "Scan of row tightening over all rows",
+   "value": "device 22.1 us + 0.0140 ns/nnz (median by size class 0.234, 0.093, 0.057, 0.033 ns/nnz; largest 0.49); host today's form 0.55 to 9.8 ns/nnz, median 3.35; host lane form 3.06 ns/nnz (fit)",
+   "instance_set": "50 instances",
+   "machine": "node viking-cr-194, five passes",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (tables 3, 3b, 7)"
+  },
+  {
+   "what": "Scale and divisor of the scan",
+   "value": "device against host map: 0 of 38,731,171 rows differ, all other outputs equal in bits too; least common multiple against today's search: 0 of 24,267,984 integer rows (node) and 0 of 8,771,418 (Mac, the 240); rounded sides with lane sums against running sums: 0 of 24,262,830",
+   "instance_set": "50 instances (node); the 240 (Mac)",
+   "machine": "node viking-cr-194; Mac",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/checks.json; .../mac/host_check_240_summary.txt"
+  },
+  {
+   "what": "One parallel-rows step on the input matrix (no application)",
+   "value": "177 us + 0.0188 ns/nnz; median 196 us (below 2e5), 229 us, 372 us, 2,118 us (the nine); parts in the median below 2e5: keys 17, select 27, sorts 123, buckets 34, leader round 16 us. sesia 34.1 ms (keys 30.8 ms; 1.03 ms with its two long rows in chunks)",
+   "instance_set": "50 instances",
+   "machine": "node viking-cr-194, five passes",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (tables 4, 9b)"
+  },
+  {
+   "what": "Engine family parallel_rows, seconds of all its calls in the same pass, over the device step",
+   "value": "11 to 908 times; on the nine: usafa 364 ms / 2.1 ms, sesia 3.00 s / 34 ms, dlr2 2.29 s / 5.5 ms, hawaii 3.09 s / 3.4 ms, waipa 1.54 s / 3.5 ms. Other work on another state: orientation only",
+   "instance_set": "50 instances",
+   "machine": "node viking-cr-194, release build s1c_m1sw in alternating passes",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (table 4), engine.csv"
+  },
+  {
+   "what": "Parts that grow with the model, fits fixed + slope",
+   "value": "mask compaction (select) 19.2 us + 0.0021 ns/line; by class 21.7 us + 0.0111; status record 52.2 us + 0.0523 ns/line (with atomics inside a block 111.7 us + 0.0628); partition by class 29 us + 0.0108 ns/line; rebuild: rows 47.5 us + 0.0337 ns/nnz, column store 62.7 us + 0.0533, total 172.7 us + 0.0925",
+   "instance_set": "50 instances",
+   "machine": "node viking-cr-194, five passes",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (tables 5, 5b)"
+  },
+  {
+   "what": "Status record and rebuild on the nine",
+   "value": "status: sesia 2,872 us, dlr2 2,363 us, motru 726 us, the others 59 to 260 us; rebuild total: 1.7 ms (usafa) to 15.4 ms (hawaii) and 29.7 ms (waipa)",
+   "instance_set": "the nine",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (table 5)"
+  },
+  {
+   "what": "Merge of k new entries into the column store",
+   "value": "per column: 86 to 107 us for k = 100, then about 0.09 ns per moved entry (waipa k = 1e6: 15.6 ms, 165.6 million moved); whole store by the sort: 73 us (unitcal_7) to 35.2 ms (waipa), flat in k. Whole over per column: 329 (waipa, k = 100) down to 0.9 to 2.3 at k = 1e6; below about 4e5 nnz the whole sort is cheaper at any k",
+   "instance_set": "50 instances, k = 100 to 1e6",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (table 5c)"
+  },
+  {
+   "what": "cub::DeviceRadixSort::SortPairs over all entries",
+   "value": "unique 64-bit keys: 89.9 us + 0.0689 ns/nnz; column keys as the state build calls it: 34.0 us + 0.0246 ns/nnz; 0 positions differ between three runs and against the column store (2.2e9 positions per pass)",
+   "instance_set": "50 instances",
+   "machine": "node viking-cr-194, CUB 2.8.2",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (table 6), checks.json"
+  },
+  {
+   "what": "Measured over the plan's prices (model.py: cascade step 200 us + 0.25 ns/unit, parallel rows 1.5 ms + 0.30 ns/unit, rebuild 0.8 ms + 0.6 ns/nnz)",
+   "value": "fold + scan over one cascade step of W = nnz + 8 rows: median 0.165, 0.148, 0.200, 0.132 by size class, largest 1.30; parallel step: 0.110, 0.100, 0.072, 0.050, largest 0.24; rebuild: 0.218, 0.204, 0.180, 0.155, largest 0.51",
+   "instance_set": "50 instances",
+   "machine": "node viking-cr-194 against the model's constants",
+   "kind": "recomputed",
+   "where": ".../node_b8e8cec67992/tables.txt (tables 9, 9b)"
+  },
+  {
+   "what": "Spread between the five passes (largest over smallest)",
+   "value": "device kernels: median 1.01 to 1.03, largest 1.03 to 1.08 for whole kernels, 1.2 to 1.5 for steps of 20 to 40 us; host loops: median 1.01 to 1.04, largest 1.41",
+   "instance_set": "50 instances",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": ".../node_b8e8cec67992/tables.txt (table 10)"
+  },
+  {
+   "what": "Engine unchanged",
+   "value": "240 of 240 instances equal the stored Mac run and the stored node run (hash, sizes, statistics); 507 tests pass in both builds; the branch changes nothing under src, include, tests, tools beyond commit 4f51bfbec",
+   "instance_set": "the 240 (local dumps)",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": ".../device-kernels/mac/engine_240_against_stored_mac_run.txt"
+  },
+  {
+   "what": "Host side of the benchmark against the engine",
+   "value": "fold map equals the engine's state on 13,650,131 rows; copies of row_key, integral_denominator (302,533,898 calls) and round_side (15,757,842) equal the engine's; 2,589 rows above 8,192 entries in 22 instances",
+   "instance_set": "the 240 (local dumps)",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": ".../device-kernels/mac/host_check_240_summary.txt"
+  }
+ ],
+ "tables": "All seconds: node viking-cr-194 (container 60e1dd75aaed, Xeon Platinum 8480CL, nproc 28, one-minute load 10 to 100, median 25), one H200 143 GB, nvcc 12.9.86, CUB 2.8.2. Five alternating passes with the engine s1c_m1sw. Smallest of the passes. Measured.\n\nA. Per size class (median over the instances)\nsize class     n   fold us  fold ns/nnz  host fold ns/nnz  scan us  scan ns/nnz  host scan today ns/nnz  keys us  parallel step us\nbelow 2e5      14  17.0     0.139        4.64              24.7     0.234        2.02                    16.7     196\n2e5 to 1e6     17  25.2     0.043        4.95              47.6     0.093        3.41                    27.5     229\n1e6 to 1e7     10  120.5    0.057        4.94              163.1    0.057        3.27                    143.0    372\nthe nine       9   1130.7   0.024        5.17              2012.7   0.033        6.75                    1480.3   2118\n\nB. Fits seconds = fixed + slope * units over the 50 instances\nkernel                                   fixed us  slope\nfold, lane groups + block                13.7      0.0127 ns/nnz\nfold, counts by atomic in the block      13.2      0.0102 ns/nnz\nfold, one thread per row + block         29.7      0.0132 ns/nnz\nfold, engine on the host                 -         5.01 ns/nnz\nsubset fold, compaction + lists          37.1      0.022 ns per (entry + 8 per row)\nsubset fold, engine on the host          -         2.56 ns per (entry + 8 per row)\ntightening scan, lane groups + block     22.1      0.0140 ns/nnz\ntightening scan, host today              15.2      0.84 ns/nnz\nkeys, lane groups + block                13.6      0.0184 ns/nnz\nkeys, host                               157.6     8.12 ns/nnz\nparallel-rows step                       177.2     0.0188 ns/nnz\nmask compaction, all rows                19.2      0.0021 ns/line\nmask compaction by class                 21.7      0.0111 ns/line\nstatus record, warp shuffles             52.2      0.0523 ns/line\nstatus record, atomics in the block      111.7     0.0628 ns/line\npartition by class                       29        0.0108 ns/line\nrebuild rows / column store / total      47.5 / 62.7 / 172.7   0.0337 / 0.0533 / 0.0925 ns/nnz\nsort pairs, unique 64-bit keys           89.9      0.0689 ns/nnz\nsort pairs, column keys                  34.0      0.0246 ns/nnz\n\nC. Fold per length class (fit fixed us + slope ns/nnz)\nclass (entries)   lane groups     one thread per row\n0 (0-2)           8.3 + 0.0179    8.4 + 0.0348\n1 (3-4)           8.4 + 0.0170    9.3 + 0.0390\n2 (5-8)           8.6 + 0.0153    11.3 + 0.0486\n3 (9-16)          8.8 + 0.0174    14.4 + 0.0690\n4 (17-32)         9.0 + 0.0178    23.6 + 0.0884\n5 (33-64)         9.1 + 0.0181    31.4 + 0.1227\n6 (65-8,192)      block 12.8 + 0.0160; block with atomic counts 10.5 + 0.0105\n7 (above 8,192)   block: about 30 us fixed, 0.006 to 1.27 ns/nnz (latency of the longest row); chunks 0.007 to 0.23\nScan: classes 0-5 lane groups 11.3 + 0.0443, threads 12.5 + 0.0400 (up to 1.30 ns/nnz); class 6 block 15.7 + 0.0112; class 7 block 42.5 + 0.0226 (up to 6.7 ns/nnz).\n\nD. The nine (microseconds unless said)\ninstance   rows        cols        nnz          longest row  fold    longest row block / chunks  scan    keys (long rows in chunks)  step    engine family ms (calls)  status  rebuild\nusafa      1,377,561   228,648     16,485,102   194,469      737     238.5 / 25.1                2,914   1,480 (534)                 2,118   363.8 (2)                 174     1,722\na2864      22,117      200,787     20,078,717   11,811       481     27.8 / 27.4                 759     361 (379)                   550     9.7 (1)                   59      1,964\nmotru      4,936,372   1,689,612   26,433,474   6,511        1,131   19.9 / -                    954     803                         1,752   640.9 (2)                 726     3,203\nsquare47   61,591      95,030      27,329,856   27,434       174     43.1 / 24.8                 738     368 (351)                   458     49.9 (1)                  67      2,457\nt11nonreg  27,375      4,596,905   46,841,437   33,167       430     50.3 / 25.2                 1,115   667 (637)                   1,201   911.4 (3)                 260     3,846\nsesia      19,912,111  20,682,487  47,513,027   3,732,481    10,179  9,483 / 53.5                9,933   30,766 (1,029)              34,109  3,001.7 (3)               2,872   6,633\ndlr2       7,132,926   38,868,107  78,091,589   141,121      2,390   178.3 / 25.3                2,113   2,324 (1,515)               5,486   2,290.8 (4)               2,363   7,392\nhawaii     1,388,052   685,130     183,263,061  3,655        3,989   14.8 / -                    6,032   2,996                       3,408   3,092.5 (4)               190     15,381\nwaipa      163,001     961,401     256,963,402  1,604        3,788   12.5 / -                    2,013   3,318                       3,536   1,537.8 (2)               92      29,746\nMask compaction over all rows: 23 to 62 us; partition of rows 32 to 223 us, of columns 33 to 436 us.\n\nE. Rows above 8,192 entries: one block per row against one block per chunk of 8,192 (us)\ninstance       long rows  their nnz    fold block  fold chunks  keys block  keys chunks  scan block\nsesia          2          7,464,962    9,479       96.5         30,265      169          6,372\nusafa          1          194,469      238.5       25.0         843         53           1,306\ndlr2           7          630,141      285.5       33.8         720         62           160\nbab6           8          500,128      84.8        25.1         281         54           573\nsquare47       1,360      23,958,160   142.7       175.6        324         281          660\nt11nonreg      1,726      23,076,090   198.3       203.6        392         325          703\nspecial model  312        39,549,053   4,389       296          16,733      546          14,073\n\nF. Fold of a marked subset, median us (compaction + lists / flag test over all lines / engine fold on the host)\nrows       below 2e5          2e5 to 1e6         1e6 to 1e7          the nine\n100        34 / 12 / 3        37 / 16 / 7        38 / 29 / 39        55 / 138 / 55\n1,000      36 / 14 / 21       38 / 18 / 57       44 / 33 / 483       72 / 158 / 833\n10,000     33 / 12 / 146      40 / 23 / 474      45 / 43 / 1,215     115 / 241 / 6,903\n100,000    -                  46 / 22 / 1,218    94 / 87 / 3,952     198 / 317 / 14,755\n1,000,000  -                  -                  -                   712 / 624 / 87,094\n\nG. Merge of k new entries, us (per column / whole store by the sort; passes 1 and 2)\ninstance (nnz)        k=100           k=10,000        k=1,000,000\nunitcal_7 (1.3e5)     86 / 73         168 / 74        -\ncygnet (4.9e6)        103 / 444       287 / 446       -\nusafa (1.6e7)         100 / 1,483     256 / 1,489     1,892 / 1,713\nsesia (4.8e7)         102 / 5,024     197 / 5,031     1,120 / 5,304\nhawaii (1.8e8)        106 / 14,682    466 / 14,693    11,580 / 14,974\nwaipa (2.6e8)         107 / 35,214    475 / 35,205    15,597 / 35,418\n\nH. Measured over the plan's prices, median per size class (largest)\nsize class   fold + scan / cascade step   parallel step / price   rebuild / price\nbelow 2e5    0.165 (0.253)                0.110 (0.148)           0.218 (0.512)\n2e5 to 1e6   0.148 (0.817)                0.100 (0.137)           0.204 (0.307)\n1e6 to 1e7   0.200 (1.303)                0.072 (0.177)           0.180 (0.251)\nthe nine     0.132 (0.516)                0.050 (0.244)           0.155 (0.226)",
+ "answers": [
+  "1 (fold of all rows): bit-equal to the host for every row (0 of 38,731,171 rows differ in each of five passes and three variants, plus the special model); 13.7 us + 0.0127 ns per nonzero, 0.006 to 0.31 ns per nonzero per instance. The longest rows alone are slow as feared: 1.59 ms per million entries on the special model and 9.48 ms for sesia's row of 3.7 million entries.",
+  "1 (order by chunks): chunks of 8,192 entries bring sesia's row to 54 us and the two-million row to 41 us. On the host it is the same work plus one tree per chunk; it changes the stored words of 81 of 2,589 long rows of the 240 and 7 of 3,725 on the 50 instances, hi + lo of none, and none of the 240 hashes (Mac probe behind GPRS_PROBE_LONG_ROW_CHUNKS).",
+  "2 (subset fold): 37.1 us + 0.022 ns per (entry + 8 per row) with the list compacted by class; the compaction is 23 to 35 us of it. Testing the flag over all lines is cheaper below 1e7 nonzeros (11 to 43 us) and dearer on the nine (138 to 624 us).",
+  "3 (tightening scan): 22.1 us + 0.0140 ns per nonzero as a map by length class (lane groups 11.3 us + 0.044 ns/nnz, block 15.7 us + 0.011); scale and divisor equal the host on all rows, and the least-common-multiple scale equals today's search on all 24,267,984 integer rows.",
+  "4 (parallel rows): keys as an integer sum, two stable radix sorts on (length, row) and (hash), bucket bounds by a running maximum, one leader round: 196 us to 34 ms per instance (table D), 177 us + 0.0188 ns per nonzero in the fit, equal to the host step in keys, order, leaders and every pair. The engine family of the same pass takes 11 to 908 times as long, for all its calls and with its applications.",
+  "5 (parts that grow with the model): compaction 19 us + 0.002 ns per line; the status reductions 52 us + 0.052 ns per line; partition by class 29 us + 0.011 ns per line; a per-column merge about 100 us plus 0.09 ns per moved entry against 0.08 to 0.14 ns per nonzero for the sort of the whole store; a rebuild of both stores 173 us + 0.0925 ns per nonzero. Table D has the nine with their line counts.",
+  "6 (radix sort): the result was the same in three runs of every process in five passes and equal to the column store, for unique 64-bit keys and for the state build's column keys. The header (CUB 2.8.2, cub/device/device_radix_sort.cuh) says 'DeviceRadixSort is stable' and nothing about GPU types; the tuning header picks another algorithm path per architecture, but a stable sort of integer keys has one result.",
+  "7 (review rules of PR 2372): counts are separate uint16 arrays, counted in the scan; the variant with one integer atomic per thread only when its count is not zero was benchmarked against counts through the tree and is faster (class 6: 10.5 us + 0.0105 against 12.8 us + 0.0160 ns/nnz). The instances and the special model have integer and continuous columns; every variant (lane groups, one thread per row, block, atomic counts, chunks, two status kernels) was timed and checked before any choice.",
+  "Prices: per work unit the three row maps cost 0.010 to 0.019 ns per nonzero in the fit, against 0.25 ns assumed; fixed costs are 8 to 13 us per launch, 14 to 22 us for a full sweep, 37 us for a list step, 177 us for the parallel-rows step, 173 us for a rebuild. Tables B, C and H give them by length class and instance size."
+ ],
+ "consequences": [
+  "AM-33 (b), AM-21, AM-22: the device cost per work unit of the fold, the scan and the keys is 0.010 to 0.019 ns per nonzero (fit), at most 0.31, 0.49 and 0.65 ns per nonzero on one instance. The model's 0.25 ns (0.5 pessimistic, 1.0 harsh) is 13 to 25 times above the fits for these kernels; the candidate and apply kernels are not in this figure.",
+  "Section 4 and H3: a full-sweep row map has 14 to 22 us of fixed cost and a list step 37 us, against 200 us priced for a cascade step; fold plus scan take 13% to 20% of that price in the median. The break-even of a list fold against the host is about 14,600 work units, so the provisional T_down of 20,000 is in the right range for the fold part.",
+  "Section 3.7: the parallel-rows step without application costs 0.2 ms fixed (the two sorts are 123 us of it) and is 5% to 11% of the model's 1.5 ms + 0.30 ns per unit in the median, 24% at most.",
+  "Section 3.13: a rebuild of both stores costs 173 us + 0.0925 ns per nonzero against 0.8 ms + 0.6 ns in the model; the column store by the radix sort costs 63 us + 0.053 ns per nonzero against Stage 0's 467 us + 0.279.",
+  "Question 12 of the old section 14 (AM-39 lists it as an M0 measurement): one block per row is too slow for long rows (1.3 to 2.5 ns per entry; sesia pays 9.5 ms per fold, 30 ms per key pass and 6.4 ms per scan for two rows). The order by chunks removes it and changed no hash on the 240, so long_row_order = chunks can be decided now, with its hash gate, before M3 fixes the host fold.",
+  "Section 6 and PER_PART 7: integer reductions over long rows (the key) can use chunks with the bits of the lane form (measured: equal keys, 179 times faster on sesia); only the sums need the order decision.",
+  "AM-33 (e) and section 3.12: a status record made by reductions over all lines costs 52 us + 0.052 ns per line, 2.4 to 2.9 ms on sesia and dlr2. The record has to come from the lists of the step, or the price of a step on models with tens of millions of lines is this scan and not the 13.8 us read-back.",
+  "Section 6 (work lists): compaction costs 19 to 62 us at any size; the flag test over all lines is cheaper below about 1e7 nonzeros and 2 to 4 times dearer on the nine. Both forms are needed, chosen by line count.",
+  "Section 3.13 and AM-35 (the share that triggers a full re-sort): the per-column merge wins until the touched columns hold about all nonzeros (ratio 0.9 to 2.3 at k = 1e6); below about 4e5 nonzeros the whole sort is cheaper at any k. The threshold should be on moved entries, near the size of the store, not on a small share.",
+  "Section 7 item 9: the atomic count of PR 2372 is the faster form in block kernels and can be the default there.",
+  "Stage 0's finding that lane groups lose on the nine (1.14 times one thread per row) is not confirmed on index-order storage with scheduling lists: lane groups are faster in every class and on the nine (median 0.024 against 0.034 ns per nonzero).",
+  "AM-13: with the lane form the rounded sides equalled today's running sums on all 24,262,830 integer rows of the 50 instances, and the least-common-multiple scale equalled today's search on 24,267,984 (node) and 8,771,418 (Mac, the 240) rows. Both switches look hash-neutral at the state build; the host cost of the lane form is not settled (my generic host map is 3 times today's scan).",
+  "Nothing measured here stops M1 to M5. The time model (AM-33 (h)) should take the fits of table B and add a per-row latency term for rows above 8,192 entries."
+ ],
+ "not_done": [
+  "No candidate kernel and no apply, mask-update or record kernel: those belong to AM-33 (a); the per-unit figures cover fold, scan and keys only.",
+  "The parallel-rows step has no application: no merge of sides, no deletion, no kept-row reduction of AM-5, no subtraction step, and one leader round only.",
+  "The scan stops before the edit: no scale_row writes through the twins, no side writes, no coefficient strengthening.",
+  "The rebuild compacts and transposes; it does not fold fixed terms into the sides and touches no record stack.",
+  "No lane-group or chunk form of the pair comparison and no chunk form of the scan's integer parts; the scan and the pair kernel use one block per long row.",
+  "No status record built from lists; only the scan over all lines was measured.",
+  "The per-column merge gives a moved column exact capacity at the tail; no slack policy and no compaction of the tail were measured.",
+  "One GPU type (H200) and one compiler set; nothing inside cuOpt's build, whose RAPIDS copy of CUB is another directory.",
+  "No HiGHS timing and no ratio against stored seconds of ipp2-0043; the only host seconds used are those of the same passes.",
+  "The device chunk fold was not compared word by word with the host probe. The counts agree on the six instances both saw (bab6 7 of 8, five others 0).",
+  "No entry in HISTORY.md or ASSUMPTIONS.md (not mine to change) and no skill proposal (skills/cuopt-skill-evolution is not in this tree).",
+  "A locked command reached about five minutes for waipa in pass 1 (with the heavy comparisons); later passes were shorter."
+ ],
+ "unsure": [
+  "The machine was shared (load 10 to 100). Device kernels spread by 1.03 to 1.08 between passes, steps of 20 to 40 us by up to 1.5, host loops by up to 1.41; ratios against the host carry that.",
+  "The fixed costs are intercepts of fits with relative weights (8 to 14 us per kernel); single-row launches on the special model gave 7.2 to 7.6 us, one run.",
+  "The kernels are first versions. The status kernel (0.052 ns per line) and the generic block kernel (64-byte lanes through the tree) can probably be made faster; the slopes are upper figures for the design, not floors.",
+  "The engine family's seconds are for all its calls on states after other rules, with applications; the factor against my step is orientation, not a speed-up.",
+  "The special model is not the same on the Mac and on the node: its generator calls the random source inside function arguments, whose order differs between clang and g++. The node's model is the one run on the device.",
+  "Why the sort of column keys reaches 0.025 ns per pair: I did not read whether CUB skips digit passes that hold one value.",
+  "The merge comparisons ran for every k on instances up to 2e7 nonzeros in every pass, and on the larger ones in pass 1 only.",
+  "The binary ran from commit b8e8cec67992; the driver that ran the passes is the one of commit 108c47b10 (only the script differs). The lock starved the driver for up to 14 minutes at a time; the five passes ran between 22:15 and 01:42 UTC on one machine.",
+  "sysconf reports 224 CPUs in the container, nproc 28; machine.json holds the first.",
+  "Table G is from passes 1 and 2; the five-pass values are in tables.txt and differ by a few percent at most."
+ ],
+ "assumptions": [
+  {
+   "assumption": "Columns with lower == upper are taken as fixed in the benchmark state, as the start step would leave them, so that the scan and the keys see fixed terms.",
+   "switch": "None in the tool; one line in host_prepare (m0_host.cpp) derives the status.",
+   "alternative": "All columns live, as the engine's state is right after construction; the scan would then fold no fixed term."
+  },
+  {
+   "assumption": "The sums of the scan (fixed terms, their size, the drift) use the lane form by slot position.",
+   "switch": "row_sums = running | lanes (AM-13).",
+   "alternative": "Running sums by one owner thread with a length cap; the device kernel would differ, the measured sides did not."
+  },
+  {
+   "assumption": "The scale of an integer row is the least common multiple of per-entry denominators.",
+   "switch": "scale_search = sequential | lcm (plan section 11).",
+   "alternative": "Today's search along the row, which is sequential inside a row."
+  },
+  {
+   "assumption": "Rows above 8,192 entries can be folded in chunks of 8,192 entries (chunk j to lane j mod 256, then the tree).",
+   "switch": "long_row_order = lanes | chunks; host probe GPRS_PROBE_LONG_ROW_CHUNKS (patch in results/gpu_s1_m0/device-kernels/mac/long_row_chunks_probe).",
+   "alternative": "Today's lane order with one block per row: 1.3 to 2.5 ns per entry of the longest row in every fold."
+  },
+  {
+   "assumption": "Buckets are (hash, length), ordered by two stable sorts, and one leader round compares every row with the smallest row of its bucket by bisection in the leader's row.",
+   "switch": "parallel_pairing (plan section 11); the sort form is a variant inside the step.",
+   "alternative": "One sort on a mixed 64-bit key; a merge walk of the two rows; more leader rounds."
+  },
+  {
+   "assumption": "A column that receives entries moves to the tail of the store with exactly its new size.",
+   "switch": "None yet; a capacity policy of the column store.",
+   "alternative": "Twice the capacity as the host does today, which makes later merges into the same column cheaper and the store larger."
+  },
+  {
+   "assumption": "The work of a row map over all rows is W = nonzeros + 8 * rows when compared with the model's price; the work of the parallel rows is the engine's first_work.",
+   "switch": "The work function of AM-14.",
+   "alternative": "The engine's own charges per family, which are higher per nonzero (tightening charges up to 3 per entry), so the measured share of the price would be smaller."
+  },
+  {
+   "assumption": "A mask is one byte per line for compaction and one 32-bit word of list bits per line for the status reductions.",
+   "switch": "AM-16 names both forms.",
+   "alternative": "One byte array per list; the status scan would read more bytes per line."
+  },
+  {
+   "assumption": "A time is the wall clock from before the first launch to after cudaDeviceSynchronize, read-backs included, with buffers and CUB temporary storage allocated before.",
+   "switch": "None; the harness of m0_kernels.cu.",
+   "alternative": "Allocation inside the step, which Stage 0 priced at about 245 us per fresh device allocation."
+  },
+  {
+   "assumption": "The engine's state built from this branch (the project branch plus the GPRS_HD macros of M0-bits) is the reference of the activities.",
+   "switch": "None; the 240 hashes equal the stored runs.",
+   "alternative": "The library of build/s1c_m1sw on the node."
+  }
+ ]
+}

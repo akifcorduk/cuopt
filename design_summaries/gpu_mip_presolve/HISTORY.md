@@ -4647,3 +4647,102 @@ None since Entry 60.
 - Running: the campaign sequence on slot b; the triage of the failing seed; S0 of the
   numerical repair (attacker); the option draw (attacker); the M0 report.
 - Due: the review of the M0 report; the register round for Entries 67 to 71.
+
+
+## Entry 72 — 2026-11-29 — M0 of the GPU plan is back: go on with named changes; the host-path ceiling is refuted; the one missing timing run is started
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_1b0da8f9-132`, eleven tasks, 4.0 million tokens of agents, 7 h 7 min)
+
+- The report with my decisions on top: `stage1_gpu_design/M0_REPORT.md`. Task results:
+  `stage1_gpu_design/m0/*.json` (bits, prototype, prototype_node, device_steps,
+  device_kernels, probe_state, probe_families, model, audit_measurements,
+  audit_conclusions, report). Branches `m0/*` on the fork; `m0/prototype-reruns`
+  (`b4850f8c5`) holds 44 result files that a task had left uncommitted.
+- Verdict of the report and of both audits: go on with named changes, nothing to redesign.
+- Identity (measured): 0 of 3,580,079,890 generated inputs differ between host and device
+  with contraction off (two H200 nodes); with nvcc's default contraction 11,646,216 of
+  358,007,989 differ, as they must. 0 of 182,772 compared arrays and values differ on 225
+  real device steps. Not the host's bits by nature: the bits of a NaN; fmax and fmin of two
+  zeros of opposite sign.
+- Host path (measured, node viking-cr-194, alternating passes): the batch prototype with
+  two of seven families takes 1.230 times the engine of the day on the 240, 1.278 on the
+  31, 1.319 on the nine. The plan's ceiling was 1.10 (from 1.12 on the Mac). Sorted lists
+  alone cost 1.140, batch rounds alone 1.127. The complete batch engine was never timed.
+- State without history (measured, node ipp2-0047): activities as values with a mark per
+  side 1.015 on the 240 and 0 hashes changed on any set; with a mark per row 1.270.
+- Device steps (measured, viking-cr-194, H200): a step has a fixed cost of 35 to 110
+  microseconds; propagation pays on the device from 8,800 to 13,500 work units with the
+  fold counted; the first propagation step of three of the nine is 108 to 329 times
+  faster than the host's.
+- Time model (a model, not a measurement): 10.7 times today's engine for 1e6 to 1e7
+  nonzeros and 12.5 on the nine with the result in host memory; copies and first touch of
+  host memory are 67% to 79% of those seconds.
+- The owner's gate for large instances: in time it is met without a device (from 1e6
+  nonzeros the engine takes at most 0.27 of the seconds of the HiGHS Stage 1 reference
+  today and 0.39 in batch form). In reductions against HiGHS with all its cheap rules the
+  measured engine leaves more on 12 of 30 large instances of the 240.
+
+### What I checked myself
+
+- Recomputed from the per-instance tables of the node task: 1.230, the six class ratios,
+  1.278, 1.319; the HiGHS ratios 0.27 and 0.39, 0.21 and 0.30, 0.25 and 0.39; the 114
+  instances below 1e5 nonzeros (0.384 s to 0.513 s); neos-1122047 at 3.23 times the
+  reference. All equal to the report.
+- Reductions against HiGHS with all cheap rules from 1e6 nonzeros, from the stored runs on
+  the 240: 12 of 30 for the measured engine (`s1c_m1sw`), as reported; **9 of 30 for
+  today's engine** (`s1c_m2c`): simple probing and the repaired parallel rows took three
+  instances off that list.
+- Not checked by me: device seconds, the model, the probes (two audits recomputed them).
+
+### Findings on the measurement itself
+
+- Every figure is of `aa757b81f`; the branch has moved 53 commits. The third explicit
+  fused multiply-add (`rules_parallel_rows.cpp:451`, Entry 69) is in no bit test.
+- The audit corrected two readings: the device side of the break-evens left the fold out;
+  the fitted kernel lines are 2.6 to 3.2 times below the summed seconds.
+- viking-cr-194 is gone: 176 GB of step files in its container are lost (results stored).
+- The node scratch is 93% full (186 of 200 GB, 25 GB of them this project); the large
+  scratch is not mounted in the containers.
+- The lock helper is not fair: waits of 12 to 34 minutes while another work held it again
+  and again. To repair before two works share a node again.
+
+### Decided under A14 (the text is in `M0_REPORT.md`, points 1 to 12)
+
+1. Go on in this frame.
+2. The ceiling "host path at most 1.10 times today's" is withdrawn as a gate; the host path
+   is reported per class; the hard bound is the owner's rule from 1e6 nonzeros (the host
+   path alone faster than HiGHS). A target comes after the complete batch engine is timed.
+   Reversal: put a number back. D10 stays with the owner.
+3. The complete scratch batch engine is timed now, with the probe of the propagation cap.
+4. Activities recomputed with a mark per side; long rows in chunks of 8,192 as a switch.
+5. The list form of M3 costs what the list holds; its gate is a strength report.
+6. No two-way hand-back in M7; thresholds per family, provisional.
+7. Criterion 5 restated; delivery measured first in M6.
+8. `device_min_nnz` 100,000 and the acceptance factors stay provisional.
+9. Reductions from 1e6 nonzeros are tested per instance against HiGHS with all its cheap
+   rules at M11 (my reading, not confirmed).
+10. Both contraction options on every source that includes an engine header; no stored NaN.
+11. Order: the stateless milestones of the numerical repair first; M1 of the GPU plan from
+    the head after them; M2 of the GPU plan when the timing run has left slot a.
+12. The report's 25 plan changes become amendments AM-40 on before M1 of the GPU plan.
+
+### Started
+
+- Workflow `wf_2acea77f-42e` (task `wcjrht2i8`) on slot a (ipp2-0041, alone on the node):
+  the family-probe build with `GPRS_PROBE=239` against the engine it was built on, against
+  today's engine and against HiGHS (Stage 1 reference and all cheap rules), alternating
+  passes, five on the 240 and the 31, three on the nine; the reductions of mode 239 on the
+  31 and the nine (never run); the cap of explicit propagation steps (16, 32, 64, 256,
+  none) on neos-1122047, dlr2, supportcase12 and unitcal_7; then an auditor with its own
+  reruns. Branch `m0b/batch-time`.
+
+### State (05:40)
+
+- Running: the timing run on slot a; the campaign sequence on slot b; the triage of seed
+  7000069906455; S0 of the numerical repair (attacker); the option draw (attacker).
+- Due: the amendments AM-40 on in `PLAN.md`; the register round for Entries 67 to 72; a
+  fair lock helper.

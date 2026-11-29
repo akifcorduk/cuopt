@@ -1,0 +1,130 @@
+{
+ "summary": "Audit of the seven M0 measurement tasks and the model. No measured figure was found wrong in substance: every main table I recomputed from the stored result files came out as reported, my reruns on the node reproduced host and device seconds, and no bit comparison failed, including on inputs the tasks did not use. The findings are about what some figures are taken to mean. Two are serious, the rest minor.\n\nNode of every audit timing: viking-cr-194 (container 60e1dd75aaed), 28 CPUs, one H200 143,771 MiB, load 29.6 to 31.2, 2026-11-29 03:18 to 03:42 UTC, all under the lock (39 holds, longest 95 s, no other work on the lock).\n\nSerious:\n- **device-steps break-evens**: the device side leaves out the fold, while the host step includes its activity update. With the fold, the propagation break-even is 8,838 to 13,469 work units, not 6,849 to 9,559. T_down 20,000 is then 1.5 to 2.3 times above it, not 2.1 to 2.9.\n- **device-kernels cost lines**: the fitted lines for fold, scan, keys and the parallel-rows step understate the measured seconds by 2.6 to 3.2 times in the sum. The model uses them uncalibrated; its totals move only 3%, but the parallel-rows break-even rests on a line that is 2.75 times low.\n\nMinor:\n- The model's \"0.99 / 1.00 against the measured steps\" is in-sample; held-out halves come out at 0.83 to 1.50.\n- The model's hybrid seconds include a stored device state build from another machine, against its own statement that no such second enters a ratio.\n- Five other comparisons put seconds of two machines side by side.\n- probe-state ratios are against a base 1.9% slower than the project build (1.090 and 1.120 against the project build, not 1.069 and 1.102).\n- The prototype report names a commit that is not the branch tip, and its worktree holds 44 uncommitted rerun files.\n- Three per-instance or per-class host ratios of small instances came out 5 to 7% above the task's.\n\nWhat I ran:\n- Mac: seven release builds from the committed trees, each on 40 of the 240 local dumps with every switch off (stored hashes on all), and the switches on (the reported differences on that sample).\n- Node: host timings on 19 instances (five alternating passes, HiGHS Stage 1 reference in the same passes), the probe builds on 18 instances, 16 step files re-timed in three passes, my own comparison program on 20 real step files and 5 of my own special model, the bit test rebuilt from source with other seeds and with contraction on, and the kernel bench on 8 instances.\n\nFiles: /private/tmp/claude-502/-Users-acoerduek--claude-spares-spare-bsnTJo/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/gpu_s1_m0/audit-measurements (sources in node/, fetched node results in node_results/). On the node: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0/audit-m (3.9 MB) and build/m0_audit-m (20 MB). I changed no branch and no worktree.",
+ "findings": [
+  {
+   "title": "Break-evens of the device step leave the fold out of the device side",
+   "task": "devSteps",
+   "verdict": "inconsistent",
+   "severity": "serious",
+   "evidence": "steps_table.py (break_even_values) takes seconds.step for a and b; that is the step without the fold of the marked rows. The host side (FIND + APPLY of the batch prototype) updates the activities. Recomputed by me from the 218 json files (measured by the task, node viking-cr-194): propagation sweep break-even per class 9,049 / 6,849 / 9,559 / 8,947 / 7,603 as reported; with the fold of the same repetitions 10,464 / 8,839 / 13,469 / 9,944 / 8,838. Row rules (rows_cols) 35,557 / 142,691 / 126,594 / 76,888 / 261,369 / 57,262 become 45,551 / 162,869 / 176,701 / 107,882 / 349,356 / 73,291. The host is faster on 13 (not 12) of 109 propagation steps and on 52 (not 48) of 109 row-rule steps. T_down 20,000 is then 1.5 to 2.3 times above the propagation break-even, not 2.1 to 2.9; the model task has 13,003 on the same data. Second point: the host side is the batch prototype, which costs 10.38 ns per work unit in propagation on the 240 against 6.55 ns for today's loop (prototype-node T4b, same node), so '108 to 329 times' is against the prototype, not today's engine.",
+   "repair": "Restate table E and section 4 of sums.txt with step plus fold on the device side, and write next to every host-over-device factor that the host is the batch prototype's step."
+  },
+  {
+   "title": "Fitted cost lines of the row maps understate the measured seconds; the model uses them uncalibrated",
+   "task": "devKernels, model",
+   "verdict": "unsupported",
+   "severity": "serious",
+   "evidence": "Recomputed from records.csv (50 instances, node viking-cr-194, smallest of five passes): the fits reproduce exactly (fold 13.7 us + 0.0127 ns per nonzero, and the others). But they are least squares of the relative error. Summed measured over summed line: fold 2.56 (1.66 without neos-4332810-sesia; 3.78 in the class 1e6 to 1e7), tightening scan 2.65 (1.91; 4.01), keys 3.15 (1.08), parallel-rows step 2.75 (1.32). Median measured over line 1.42, 1.52, 1.14, 1.20; 90% quantile 4.4, 7.3, 3.9, 2.5. Rebuild and status record fit (1.08, 1.11). The consequence 'the model's 0.25 ns is 13 to 25 times above the fits' is 1.8 to 10 times against the task's own medians per class (0.139, 0.043, 0.057, 0.024 ns per nonzero). In the model, fit_inputs.py takes the kernel lines with calibrate=False (k_fold_all sum ratio 2.56, k_par_step 2.75, k_scan_short 1.36, k_subset_fold 1.32). I reran model.py with these lines scaled to their measured sums: central factor of the class 1e6 to 1e7 on the 240 goes from 11.08 to 10.74. Totals move 3%, but the break-even of parallel rows (16,464, 'T_down 12 times above') rests on a line that is 2.75 times low in the sum.",
+   "repair": "Quote medians per size class or a line calibrated to the summed seconds, with a separate term for rows above 8,192 entries. Calibrate the kernel lines in the model as the step lines are, and recompute the parallel-rows break-even."
+  },
+  {
+   "title": "'The model reproduces the 218 measured device steps' is an in-sample figure",
+   "task": "model",
+   "verdict": "unsupported",
+   "severity": "minor",
+   "evidence": "The step lines are fitted and then calibrated to the summed measured seconds of the same 218 steps (fit_inputs.py, step_line), so 0.99 and 1.00 follow by construction. Refit by me with the task's own fit function: trained on half of the instances, the other half is predicted at 1.01 and 1.22 of its summed seconds (propagation) and at 0.83 and 1.50 (row rules). With one size class left out: 0.83 to 1.32 (propagation), 0.79 to 1.37 (row rules). The low setting (90% quantile, 1.36 to 2.28 per class) covers this.",
+   "repair": "Report the held-out error beside the in-sample one, and read the central setting as plus or minus 20 to 50% on device-step seconds."
+  },
+  {
+   "title": "Seconds of another machine are inside every modelled factor from 1e5 nonzeros",
+   "task": "model",
+   "verdict": "inconsistent",
+   "severity": "minor",
+   "evidence": "model.py says 'No second of another machine enters a ratio'. costs() adds c['stored_other_machine'] (allocation and device seconds of the state build, fitted on results/stage1/device/state_build_m1/*.review.json) to the hybrid seconds, which are the denominator of every factor. The stored files hold no host name (checked: no viking or ipp2 string in the directory). Size: 0.122 of 2.943 s on the 240, 0.143 of 6.469 s on the nine (model, central). This stored figure is what replaces today's host state build, 7.25 of 17.24 s on the 240 and 33.9 of 82.1 s on the nine (measured, viking-cr-194). The summary discloses the 2 to 4%.",
+   "repair": "Time the device state build on viking-cr-194 in one series with the engine (the bench exists), or mark every factor from 1e5 nonzeros as built on seconds of two machines."
+  },
+  {
+   "title": "Other comparisons of seconds across machines",
+   "task": "protoNode, probesFamilies, devSteps, devKernels, probesState",
+   "verdict": "inconsistent",
+   "severity": "minor",
+   "evidence": "(1) prototype-node, large9_extra_tables TABLE 6: 887 lists at 'one fixed device step of 85 microseconds' give 0.075 s against 85.85 engine seconds; the 85 us is a stored H200 figure of another node, the engine seconds are of viking-cr-194. (2) probe-families: '3,723 steps, 0.37 to 0.93 s of 19.47 node seconds': the plan's modelled step cost times Mac step counts, against stored node seconds of an earlier machine. (3) device-steps consequences: launch 6.3 us against the plan's 9.0, read-back 10.8 against 13.8, host 8.3 to 12.3 ns per unit against the plan's 4.5 to 5.0; the plan's figures are of other machines. (4) device-kernels tables 9 and 9b ('measured over the plan's prices') and '63 us + 0.053 ns against Stage 0's 467 us + 0.279'. (5) probe-state: the CPU type of ipp2-0043 is read from base seconds of two machines (19.840 s against 19.929 s). Ratios taken inside one machine and then set side by side (1.12 Mac against 1.23 node, sort 1.098 on ipp2-0043) are not in this list.",
+   "repair": "Label each as a comparison across machines, or measure the reference on the same node in the same series. For (1) the task's own measured fixed cost on viking-cr-194 (57 to 110 us) can replace the 85 us."
+  },
+  {
+   "title": "Probe ratios are against a base that is slower than the project branch's build",
+   "task": "probesState",
+   "verdict": "incomplete",
+   "severity": "minor",
+   "evidence": "Recomputed from the reduced json files (node ipp2-0047, three passes): unpatched over probe base 0.981 on the 240 and 0.984 on the 31. Against the project branch's build the four changes together cost 1.069 / 0.981 = 1.090 on the 240 and 1.102 / 0.984 = 1.120 on the 31; the nine have no unpatched run. My rerun on viking-cr-194 (18 instances, three per size class of the 240 plus usafa, five alternating passes, load 30): probe base over project build 1.012, all four over probe base 1.053, over the project build 1.066; the task's ratio on the same 18 instances is 1.045.",
+   "repair": "State both ratios. For the 1.10 ceiling of criterion 7 use the one against the project branch's build."
+  },
+  {
+   "title": "Reported commit is not the branch tip; uncommitted reruns in the worktree; one lock hold over five minutes",
+   "task": "proto",
+   "verdict": "inconsistent",
+   "severity": "minor",
+   "evidence": "The report names a384aa272. origin m0/prototype is at 7b06605042ad, two commits later, with other engine sources (batch rounds in files of their own); both trees give the stored hashes with the switch off on my 40 dumps. The worktree wf_1b0da8f9-132-4 holds 44 modified, uncommitted result files (reruns at 7b0660504). I compared the 16 run CSVs with HEAD: every cell outside the seconds columns is equal; trace_bench240_instances.csv differs in 479 cells that I did not classify. The timing table is in the branch now as node/time240_369727fc9.txt; its run held the lock for 334 s (lock log 20:06:12 to 20:11:46 UTC); it is consistent with prototype-node (1.233 against 1.230).",
+   "repair": "Commit or discard the reruns, and name 7b0660504 as the state of the branch."
+  },
+  {
+   "title": "Special model of the step test had 65,600 infinite terms, not 65,536 or 65,537",
+   "task": "devSteps",
+   "verdict": "incomplete",
+   "severity": "minor",
+   "evidence": "step_special.cpp builds one row of 65,600 entries with unbounded columns. A count kept in 16 bits would wrap to 64 and still be capped to 2, so that row cannot see such a defect. My model (aud_special.cpp) has rows with exactly 1, 2, 65,535, 65,536 and 65,537 infinite terms on each side, rows of 22 lengths around every class border, upper candidates +0 and -0, and equal candidates from two rows in both orders. Result on the H200: 0 values differ in all 5 step files and all forms, by the task's comparison and by mine. The gap is closed; no defect.",
+   "repair": "Add the three counts to step_special.cpp."
+  },
+  {
+   "title": "Result files of the bit test do not carry the machine",
+   "task": "bits",
+   "verdict": "risk",
+   "severity": "minor",
+   "evidence": "value_bits_test*.json holds the GPU name but no host. info.txt of node_7f83b7c5a654 names container 60e1dd75aaed (viking-cr-194), while driver.log puts the eight bit-test runs of that commit on 94f8d6209d22 (ipp2-0047) between 19:34 and 19:38 UTC; only the note in summary.json says so. The runs with the checksum that mixes every bit (commit 8a13b16c6) are all of viking-cr-194. The count '0 of 3,580,079,890 on two nodes' holds for the word-by-word comparison.",
+   "repair": "Write host name and load into every result json."
+  },
+  {
+   "title": "Seconds of the family probes are one rough pass",
+   "task": "probesFamilies",
+   "verdict": "risk",
+   "severity": "minor",
+   "evidence": "The answers quote 1.02 (the 31), 1.11 (the nine), 1.20 and 1.28 (fused) from one pass with 3 to 6 instances at a time under load 5 to 54; the task says so. Recomputed from runs.csv: equal. My rerun on viking-cr-194 (18 instances of the 240 plus usafa, five alternating passes, one process, load 30): GPRS_PROBE=15 over the probe build's base 1.038 in the sum; per class 0.76, 1.09, 1.07, 1.06, 1.06, 1.03 (the first is CMS750_4 at 0.52); probe base over the project build 1.019. Not in conflict with the rough figures, but no decision should rest on them.",
+   "repair": "Time the four probes and the fused form in alternating passes before any of them enters a ceiling."
+  },
+  {
+   "title": "Three host ratios of small instances not reproduced within the stated 3%",
+   "task": "protoNode",
+   "verdict": "risk",
+   "severity": "minor",
+   "evidence": "My rerun (node viking-cr-194, five alternating passes, load 30.3 to 31.2), GPRS_BATCH=7 over the project build: unitcal_7 1.74 (per pass 1.74 to 1.92) against 1.63; neos-1122047 2.90 (2.68 to 2.91) against 2.75 (the task's second series has 2.88); the class 1e5 to 2e5 on three instances 2.40 against 2.27. Base seconds of these instances were 6 to 9% below the task's (unitcal_7 0.0238 against 0.0261 s). The other classes agree: 1.41 against 1.37, 1.53 against 1.52, 1.66 against 1.64, 1.45 against 1.47, 1.67 against 1.67 on the same instances; sesia 1.83 against 1.84. Every conclusion keeps its direction.",
+   "repair": "State a spread per instance for instances below 0.1 s, about 10% of the base seconds between series."
+  }
+ ],
+ "confirmed": [
+  "Off position of every switch (Mac, measured): release gprs_presolve built by me from the committed tree of aa757b81f, m0/bits 4f51bfbec (same engine tree as m0/device-kernels), m0/prototype a384aa272 (same tree as m0/prototype-node), m0/prototype 7b0660504, m0/probe-state 5a1d65328, m0/probe-families 6c685e571, m0/device-steps b6907c1ac. Each gives status, hash, sizes, rounds and every count of the stored node run, and status and hash of the stored Mac run, on 40 of 40 of the 240 local dumps (30 chosen because a switch changes them, 10 at random). probe-families adds one key 'probe'; primal-only also 40 of 40. m0/model has the engine tree of aa757b81f.",
+  "Long-row chunk probe (Mac): the stored patch applied to the bits tree; switch off and on both give the stored hashes on 30 of 30 dumps, 21 of them with rows above 8,192 entries.",
+  "Switches on, the 40 dumps (Mac, counts): GPRS_BATCH=7, 15, 31 change app1-2, momentum1 (24,254 to 24,189 rows), neos-1122047 (57,609 to 57,607), satellites2-40, satellites2-60-fs, supportcase12. Probe-state: scan and sort change neos-1122047 and supportcase12; lazy, lazyrow, lanes, sorted change none. Probe-families: 1 none; 2 atlanta-ip, binkar10_1, cbs-cta, rail01; 4 supportcase12, supportcase7; 8 neos-2075418-temuka unchanged to reduced; 4104 none; 248 lectsched-5-obj 61 rows larger; 16385 momentum1, rocII-5-11. All as reported.",
+  "prototype-node tables recomputed from time_*_runs.csv: the 240 base 17.2371 s, b7 21.2031 s (1.230), classes 1.350, 1.314, 1.552, 1.301, 1.243, 1.043, per pass 1.217 to 1.250; the 31 1.278; the nine 1.319; second series 1.140, 1.127, 1.238. HiGHS gate: no instance from 1e6 not faster; largest 0.27 and 0.39 (Stage 1 reference), 0.36 and 0.66 (stock, sesia); neos-1122047 0.82 and 2.24 of its allowance. Step counts 9,799 / 3,240 / 1,221 and the undo sums. All equal to the report.",
+  "Host timing rerun (node viking-cr-194, 28 CPUs, load 30.3 to 31.2, five alternating passes, sides turning, one process, under the lock): 18 instances, three per size class, plus sesia with two passes. Base seconds 0.89 to 1.01 of the task's. Off over base 1.01 to 1.06. Hashes of off equal base on 18 of 18 and stable over the passes. HiGHS Stage 1 reference on five instances in the same passes: core seconds 0.91 to 0.98 of the task's; neos-1122047 base over HiGHS 1.17 (task 1.18), batch over HiGHS 3.40 (3.23).",
+  "device-steps recomputed from the 225 json files: 1,094 form runs, 57,768 compared, 0 differ; replay 0 differ; table E reproduced to the digit; fastest form sweep 98, row-driven 7, column-driven 4. Host over device sums are the same in pass 1 and pass 2 (propagation 1e6 to 1e7: 114.5 and 116.9) although pass 1 ran at load up to 93.",
+  "Method of device-steps and device-kernels, read in the source: every step form ends with a synchronous read-back before the timer stops; the fold is timed with a device wait; the state is restored outside the timed region; the kernel bench waits before the start and after the run of every repetition.",
+  "Device steps re-timed (node viking-cr-194, H200, load 30.6 to 30.8, 16 step files up to 2e5 nonzeros, three passes, 30 repetitions): host 0.96 to 1.03 of the task's smallest, device forms 0.94 to 1.00, fold 0.97 to 1.01; mocks and hand-overs of three instances equal within 0.2 us and 3%.",
+  "Own comparison program (aud_cmp.cpp, own reader of the step file; device arrays against after/ and reduce/ of the file; fold against the engine's fold of every live row with a changed column bound) on the H200: 20 real step files (unitcal_7, momentum1, neos-1122047, atlanta-ip, radiationm18-12-05, neos-827175, air05, supportcase12, neos-5104907-jarama) and 5 files of my special model, every form and both launch variants: 0 values differ, 0 arrays missing.",
+  "Bit test rebuilt by me from the node's source tree (commit 2d7960142; test sources equal to 8a13b16c6): seeds 4711 and 918273 give 0 of 358,007,989 inputs that differ each, fold 0 of 3,040 rows. The build with nvcc's default contraction fails as required: 11,653,512 inputs, 6,545,605 in header functions, self-test mask 224. Patched fold lengths (26 lengths from 6 to 200,000, counts of infinite terms 0 to 3, 65,535 to 65,538, 131,070, n): 0 of 1,880 rows (33,590,440 entries) differ in both device forms, two seeds. Stored counts recomputed from the task's json files: equal.",
+  "device-kernels: fits recomputed from records.csv (equal); checks.json 19,873 comparisons, 0 failed. Rerun on viking-cr-194 (8 instances, two passes): 807 records, median 1.003 of the task's smallest; 17 more than 10% outside the task's range, all mask compactions of about 20 us and all faster; 80 to 99 checks per run, 0 required failed; sesia's long row 9,488 us as one block, 53.6 us in chunks.",
+  "probe-state and probe-families tables recomputed from the reduced json and runs.csv: every ratio, per-pass range, class figure, hash count, geometric mean and work ratio equal to the reports.",
+  "Model: run_all.sh in a scratch copy regenerates every table byte for byte except the inventory (it needs the git tree); the copied inputs equal the tasks' files; the reductions gate from stored runs gives 0 / 12 / 22 of 30 from 1e6 nonzeros.",
+  "Lock log of 2026-11-28 and 29: no two holds overlap; holds over 300 s: prototype 2 (longest 337 s), prototype-node 1 (467 s)."
+ ],
+ "not_checked": [
+  "Unit tests (502, 507, 508), the random-model campaigns, the oracle runs, the assertion builds and the unit-test counts under switches: not rerun.",
+  "Step replays and the Mac-against-node digests of the prototype task, the trace reproduction, the strength tables, the undo and crush timings: not rerun.",
+  "Device steps of the nine and of the 30 beyond supportcase12 and jarama: no rerun; the three of the nine rest on the task's single pass (host 3 repetitions, device 10).",
+  "Stock HiGHS timings, HiGHS on the nine, and the stored HiGHS reductions beyond the count of instances.",
+  "The full 240 for the off positions (40 dumps per build), and the 17, the 31 and the nine for hashes.",
+  "bits: the atomics table, the library reductions, the link-order check, the cuOpt option builds, the self-test cost, the Mac-against-node host comparison; whether the 32 cases cover all 21 header functions.",
+  "device-kernels: the special model run (--special) and the Mac host checks on the 240; subset fold, merge and partition figures only through the rerun sample.",
+  "Model: thresholds, criteria and inventory beyond regeneration; the fit of the copy lines; the rent-or-buy variant.",
+  "The five wrong step variants (Mac host loop) and the earlier kernel layouts of device-steps.",
+  "probe-state and probe-families timings on ipp2-0047 itself; only their ratios on viking-cr-194 on 18 instances."
+ ],
+ "unsure": [
+  "Whether the fold belongs to the device side of a break-even in every case: a step without a changed bound still pays 12 us for the selection, a host step without a finding pays nothing for activities. I counted the fold of the same repetitions.",
+  "My probe ratios are of viking-cr-194 (Xeon 8480CL, load 30); the task's are of ipp2-0047 (EPYC 7413, load 3 to 4). They agree within 5% per instance except unitcal_7 (3.54 against 3.02), which may be the machine.",
+  "The audit comparison program drives the device through the task's executor and image layout; an error in make_image that is the same on both sides would not show. The reference of the fold is the engine's own function.",
+  "The step file sizes of my special model differ between Mac and node (prop.c0.s0: 35.4 MB on the first Mac run, 37.7 MB on the node after I changed one side); I did not compare the two files.",
+  "The fixed cost per size class of device-steps rests on 1 to 4 steps per class with at most 2,000 work units; my rerun confirms those steps, not the class figure.",
+  "My own two node drivers made each other wait on the lock (the host series stood still for six minutes behind the device series); no other work was on the lock, so no timing was disturbed.",
+  "I left 22 small temporary directories /tmp/audit_m_* in the container and removed my step files (171 MB) from its /tmp."
+ ]
+}

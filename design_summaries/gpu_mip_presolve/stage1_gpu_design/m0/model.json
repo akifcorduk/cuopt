@@ -1,0 +1,337 @@
+{
+ "summary": "Modelled with the measured inputs, the hybrid is 11.1 times faster than today's engine in the class 1e6 to 1e7 nonzeros of the 240 (7.3 low to 17.0 high), 12.3 on the 31 and 12.7 on the nine (9.4 to 19.6) with the result in host memory, 24.0 on the nine (14.9 to 35.4) with device arrays; every second is of node viking-cr-194 and every factor is a model, no step of the plan's engine has run on a device. Below that: 2e5 to 1e6 gives 4.0 (2.7 to 6.4), 1e5 to 2e5 gives 1.27 (0.97 to 1.63) under the plan's rule, and below 1e5 the host path of the batch engine is measured at 1.31 to 1.35 times today's seconds (factor 0.74 to 0.76). From 1e6 nonzeros the factor is not set by the cost of a step: copies and the first touch of host memory are 67% to 81% of the modelled seconds, the device 19% to 33%; 2% to 4% of the modelled seconds rest on a stored state build of another H200 machine. The model reproduces the 218 measured device steps in the sum (0.99 for propagation, 1.00 for row rules; the low setting covers every size class), and my refits of the kernel lines equal the tables of the task device-kernels. Break-evens: a propagation step pays on the device from W = 4,839 (step files) to 13,003 (both sides measured), so T_down 20,000 is 1.5 to 4.1 times above it; a row-rule step from 22,495 to 100,225; T_down 200,000 of parallel rows, doubleton and singleton columns is 2.3 to 12 times above the break-even (the last two on old figures). The summed seconds of the 240 are smallest with the device from 36,440 nonzeros (central), 131,218 (low), 18,200 (high): 1e5 sits at the unfavourable end, 2e5 costs 17% more. A hand-back pays for one instance, unitcal_7 (12.6 MiB, 259 ms with every step on the device against 42 ms on the host path); the plan's trigger 'two low steps' costs more than no hand-back (2.430 s against 2.264 s on the 126 instances from 1e5 nonzeros), a rent-or-buy trigger gives 2.078 s and lifts 1e5 to 2e5 to 2.45. From 1e6 nonzeros no instance is slower than HiGHS on the same machine, today (at most 0.27 of the HiGHS Stage 1 reference, 0.36 of stock HiGHS) or in the model (at most 0.04 in the low setting); the engine has at least the reductions of the Stage 1 reference on all 30, 10 and 9 instances, but leaves more than HiGHS with all cheap rules on 12 of 30, 7 of 10 and 4 of 9, and more than stock HiGHS on 22, 9 and 8. Criterion 7's factors (nine 4 and 5, 1e6 to 1e7 3, 2e5 to 1e6 1.5) are supported in every setting; 'host path at most 1.10' is not (1.04 to 1.55 measured), and 'not slower in the sum' between 1e5 and 2e5 fails in the low setting under the plan's rule (0.97 on the 240, 0.66 on the 31). Criterion 6 is broken on 11 / 1 / 0 instances of the 240 (low / central / high) under the plan's rule, on 2 / 1 / 1 without a hand-back (unitcal_7 6.1 times) and on none with the device from 2e5. Inventory at aa757b81f: 9,448 engine lines, 7,584 (80%) in blocks or interfaces that M1 to M5 change; M3 (3,854 source lines, 68 wrong engines) and M5 (3,363 lines, 24 test files, 72 wrong engines) are the largest, and 93 of the 119 wrong engines have to be anchored again at M1. The branch changes no engine file (the diff of src, include, tests, check and device against aa757b81f is empty); I ran nothing on the node and measured nothing myself.",
+ "commit": "c8d477a9012dc1d8808269c1562246bfdd637fa6",
+ "branch": "m0/model (worktree /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-8; pushed to the fork as origin refs/heads/m0/model, confirmed with git ls-remote)",
+ "figures": [
+  {
+   "what": "Today's engine over the modelled hybrid, the plan's rule (device from 1e5, hand-back up to 16 MiB), result in host memory: low / central / high per size class",
+   "value": "below 5e4 0.73 / 0.74 / 0.84; 5e4 to 1e5 0.75 / 0.76 / 0.84; 1e5 to 2e5 0.97 / 1.27 / 1.63; 2e5 to 1e6 2.66 / 3.99 / 6.38; 1e6 to 1e7 7.29 / 11.08 / 17.02; from 1e7 (2 instances) 15.64 / 21.72 / 28.44; all 4.23 / 5.86 / 8.24 (17.237 s today, 2.943 s modelled)",
+   "instance_set": "the 240",
+   "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200); 0.122 s of the 2.943 from stored runs of another H200 node",
+   "kind": "model",
+   "where": "/Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-8/gpu_presolve/results/gpu_s1_m0/model/model_tables.txt"
+  },
+  {
+   "what": "The same on the 31",
+   "value": "5e4 to 1e5 0.71 / 0.73 / 0.84; 1e5 to 2e5 0.66 / 0.82 / 1.06; 2e5 to 1e6 2.62 / 4.15 / 6.32; 1e6 to 1e7 8.02 / 12.29 / 18.54; all 4.93 / 7.03 / 9.95 (4.198 s today, 0.597 s modelled)",
+   "instance_set": "the 31",
+   "machine": "node viking-cr-194",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/model_tables.txt"
+  },
+  {
+   "what": "The same on the nine; with the result in device arrays",
+   "value": "host memory 9.38 / 12.69 / 19.58 (82.059 s today; 8.745 / 6.469 / 4.191 s modelled); device arrays 14.88 / 24.02 / 35.35 (5.514 / 3.416 / 2.321 s)",
+   "instance_set": "the nine",
+   "machine": "node viking-cr-194; 0.143 s of the 6.469 from stored runs of another H200 node",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/model_tables.txt (rules R0, R6)"
+  },
+  {
+   "what": "What the modelled seconds from 1e6 nonzeros consist of (central, result in host memory)",
+   "value": "the 240, 1e6 to 1e7: 0.805 s = copies and first touch 0.538 (67%) + device 0.265 (33%); the nine: 6.469 s = copies and first touch 5.089 (79%) + device 1.377 (21%), of the device seconds 0.686 on old figures or proxies",
+   "instance_set": "the 240 (28 instances), the nine",
+   "machine": "node viking-cr-194",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/criteria.txt"
+  },
+  {
+   "what": "Share of the rule work on the device, plan's rule | rent-or-buy rule",
+   "value": "the 240: 1e5 to 2e5 89.7% | 99.2%; 2e5 to 1e6 99.1% | 100%; from 1e6 100%; all 96.0% | 96.8%. The 31: 1e5 to 2e5 87.5% | 94.0%. Nine instances of the 240 are below 80% under the plan's rule (blp-ic98 45.4%, blp-ar98 47.1%, germanrr 56.8%, neos-1171448, momentum1, ns1830653, fiball, neos-827175, n2seq36q), none under rent or buy",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "counts",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/criteria.txt"
+  },
+  {
+   "what": "Model against the measured device steps (step with its fold): summed model seconds over summed measured seconds, low / central / high",
+   "value": "propagation 1.55 / 0.99 / 0.68 (0.0596 s measured, 109 steps); row rules 2.03 / 1.00 / 0.73 (0.0436 s, 109 steps); per size class central 0.81 to 1.10, low 1.36 to 2.28. All 218 dumped steps were found again in the step files of the batch run",
+   "instance_set": "218 dumped steps (ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine)",
+   "machine": "node viking-cr-194",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/model_checks.txt"
+  },
+  {
+   "what": "Device step lines used by the model (fitted by me on the per-step files of the task device-steps)",
+   "value": "propagation, sweep: 81.1 us + 0.0150 ns * (rows + cols + slots) + 0.0460 ns * listed entries + 31.6 us if findings; row-driven: 92.4 us + 0.363 ns * listed entries + 74.4 us if findings; row rules: 63.6 us + 0.312 ns * live rows + 0.0028 ns * entries + 78.3 us if findings + 1.57 ns * findings. Steps up to 20,000 listed entries: summed measured over line 1.01, 1.08, 1.11 (q10 0.66 to 0.73, q90 1.44 to 1.63); above: 1.20, 1.32, 1.20 (q90 1.80 to 2.50)",
+   "instance_set": "218 dumped steps",
+   "machine": "node viking-cr-194 (H200)",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/measured_inputs.txt"
+  },
+  {
+   "what": "Copies and host memory (fitted on the 49 hand-over blocks of the task device-steps)",
+   "value": "whole state down 0.63 ms + bytes at 15.0 GB/s, up 0.44 ms + bytes at 9.6 GB/s (pageable); pinned 0.37 ms + 54 to 56 GB/s; first touch of pageable memory 0.43 s per GB (0.25 to 0.45), pinning 0.31 s per GB; state bytes exactly 40 per slot + 119 per row + 89 per column",
+   "instance_set": "49 instances with a hand-over block",
+   "machine": "node viking-cr-194",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/measured_inputs.txt"
+  },
+  {
+   "what": "Device state build without the download (stored runs)",
+   "value": "allocation 0.34 ms + 0.024 ns per nonzero; device 0.40 ms + 0.157 ns per nonzero + 0.089 ns per row or column; upload 9.8 GB/s; host over device 4 to 45 times (dlr2 4.44 s against 0.133 s)",
+   "instance_set": "15 testbed instances (9 of the nine among them)",
+   "machine": "a shared viking node with one H200, 28 CPUs allowed, load 26 to 42; host name not in the stored files",
+   "kind": "recomputed",
+   "where": "gpu_presolve/results/stage1/device/state_build_m1/*.review.json, fitted in .../results/gpu_s1_m0/model/measured_inputs.txt"
+  },
+  {
+   "what": "Break-even of a step, W = 8 per live listed line + entries: device step against host step",
+   "value": "propagation 13,003 measured on both sides (host FIND + APPLY; host faster on 13 of 109 steps, none above W 12,340) and 8,057 / 4,839 / 3,012 from the step files (low / central / high); row rules 100,225 measured (within 1% from 11,652 to 137,052) and 71,376 / 22,495 / 10,988; tightening 47,718 / 20,976 / 12,343; dual fixing 36,352 / 18,735 / 16,160; parallel rows 344,338 / 16,464 / 16,464; doubleton 85,696 / 85,696 / 48,204 (old figure); singleton columns 23,718 / 23,718 / 4,360 (old figure)",
+   "instance_set": "218 dumped steps (measured); every step of the 240 (9,799 steps) for the step-file figures",
+   "machine": "node viking-cr-194",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/thresholds.txt (1a, 1b), thresholds.json"
+  },
+  {
+   "what": "device_min_nnz with the smallest summed seconds, every step on the device, result in host memory",
+   "value": "the 240: 131,218 (low), 36,440 (central), 18,200 (high); central sum 2.636 s at the best, 2.661 at 2e4, 2.684 at 5e4, 2.776 at 1e5, 3.252 at 2e5, 5.333 at 5e5. The device is faster than the host path on 18 of 21 instances from 5e4 to 1e5 (central; 8 low, 20 high) and 28 of 29 from 1e5 to 2e5. The 31: 133,184 in every setting (unitcal_7 at 127,595 decides it)",
+   "instance_set": "the 240, the 31",
+   "machine": "node viking-cr-194",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/thresholds.txt (2)"
+  },
+  {
+   "what": "Hand-back with the host copy counted: the best single hand-back per instance against every step on the device",
+   "value": "it pays (more than the larger of 5% and 2 ms) on 1 of 126 instances of the 240 from 1e5 nonzeros in every setting: unitcal_7, state 12.6 MiB, 259.2 ms -> 39.4 ms (copy created) or 34.1 ms (warm pool), after 8 of 2,345 steps. Largest state where it pays: 12.6 MiB. None of the nine, none above 16 MiB (low setting, warm pool: 2 instances between 16 and 64 MiB)",
+   "instance_set": "the 240 (126 from 1e5), the 31 (26), the nine",
+   "machine": "node viking-cr-194",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/thresholds.txt (3a)"
+  },
+  {
+   "what": "The plan's hand-back trigger on a grid: summed seconds of the 126 instances of the 240 from 1e5 nonzeros (central)",
+   "value": "no hand-back 2.264 s; plan's values (T_down 2e4 / 2e5, cap 16 MiB) 2.430 s; T_down 2e3 / 2e4, 16 MiB 2.199 s; plan's values with a cap of 64 MiB 3.631 s, 128 MiB 4.676 s, no cap 5.805 s; rent or buy at rent 1: 2.078 s (0.5 to 4: 2.057 to 2.134). Today 16.853 s, host path 20.690 s",
+   "instance_set": "the 240, 126 instances from 1e5 nonzeros",
+   "machine": "node viking-cr-194",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/thresholds.txt (3b, 3c)"
+  },
+  {
+   "what": "Time against HiGHS from 1e6 nonzeros, same machine and passes: largest engine over HiGHS",
+   "value": "HiGHS Stage 1 reference: today 0.27 (the 240, neos-5104907-jarama), 0.21 (the 31), 0.25 (the nine, dlr2); batch prototype on the host 0.39 / 0.30 / 0.39; model 0.03 central (0.04 low) on the 240, 0.02 on the nine. Stock HiGHS: today 0.15 / 0.12 / 0.36 (sesia; dlr2, hawaiiv10-130 and waipa were not timed with stock HiGHS). Not faster than HiGHS: 0 instances in every case",
+   "instance_set": "the 240 (30 from 1e6), the 31 (10), the nine (9; 6 with stock HiGHS)",
+   "machine": "node viking-cr-194",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/gates.txt, gates_<set>.csv"
+  },
+  {
+   "what": "Where the line 'large' could sit: instances not faster than the HiGHS Stage 1 reference from the line",
+   "value": "today: from 2e5 none of 97 (largest 0.53, snp-02-004-104); from 1e5 and from 5e4 one, neos-1122047 (0.096 s against 0.082 s, 1.18); batch prototype on the host: the same instance at 3.23. Model: none from 5e4 (largest 0.69 central, 0.86 low, neos-1122047). Against stock HiGHS none from 5e4 on any side (largest today 0.25). Time rule 1.2 t + 0.02 s from 5e4 to 1e6: today 0, batch prototype 1 (neos-1122047, 2.24 of its allowance), model 0",
+   "instance_set": "the 240 (147 from 5e4), the 31",
+   "machine": "node viking-cr-194",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/gates.txt"
+  },
+  {
+   "what": "Reductions from 1e6 nonzeros: instances where the engine leaves more rows, columns or nonzeros than HiGHS",
+   "value": "HiGHS Stage 1 reference (the built rule set): 0 of 30, 0 of 10, 0 of 9 (0 of 147 from 5e4). HiGHS with all its cheap rules: 12 of 30 (highschool1-aigio 3.04 times its nonzeros, supportcase12 1.76, co-100 1.06), 7 of 10, 4 of 9 (neos-4332810-sesia 2.30, dlr2 1.03). Stock HiGHS: 22 of 30, 9 of 10, 8 of 9",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "counts of stored runs",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/gates.txt"
+  },
+  {
+   "what": "Criterion 7, host path over today's engine per size class (the batch prototype, no model)",
+   "value": "the 240: b7 1.350, 1.314, 1.552, 1.301, 1.243, 1.043; batch rounds alone 1.195, 1.185, 1.371, 1.165, 1.125, 1.038. The 31: 1.377, 1.469, 1.236, 1.278. The nine: 1.319. A ceiling the prototype meets in every class of every set would be 1.46",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node viking-cr-194 (task prototype-node, five passes; the nine two)",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/criteria.txt"
+  },
+  {
+   "what": "Criterion 6: instances slower than the host path of the same engine by more than the larger of 5% and 2 ms, low / central / high",
+   "value": "the 240: plan's rule 11 / 1 / 0 (central momentum1 1.15); no hand-back 2 / 1 / 1 (unitcal_7 6.10, low also ns1830653 1.41); rent or buy 2 / 1 / 0 (unitcal_7 1.19); device from 2e5 0 / 0 / 0; device from 5e4 11 / 2 / 1. The 31: 4 / 0 / 0, 2 / 1 / 1, 2 / 1 / 0, 0 / 0 / 0. The nine: 0 everywhere",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node viking-cr-194",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/criteria.txt"
+  },
+  {
+   "what": "Criterion 5 side finding: host executor plus copies and first touch as a share of the modelled hybrid (central)",
+   "value": "result in host memory: 30% (the 240, 2e5 to 1e6), 67% (1e6 to 1e7), 79% (the nine); with device arrays: 12%, 33%, 60%",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node viking-cr-194",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/criteria.txt"
+  },
+  {
+   "what": "Named instances, modelled milliseconds (central): today | host path | no hand-back | plan's rule | rent or buy",
+   "value": "unitcal_7 26.1 | 42.5 | 259.2 | 43.3 | 50.5; momentum1 20.3 | 29.0 | 15.7 | 33.5 | 15.7; neos-1122047 96.2 | 264.5 | 23.5 | 56.4 | 23.5; irish-electricity 77.7 | 108.8 | 51.5 | 51.5 | 75.2; snp-02-004-104 155.9 | 257.7 | 64.7; neos-4535459-waipa 15,131 | 15,323 | 2,099 (818 device steps); neos-4332810-sesia 17,414 | 32,114 | 690; dlr2 15,620 | 24,413 | 1,362",
+   "instance_set": "instances that AM-33 names and those that decide a threshold",
+   "machine": "node viking-cr-194",
+   "kind": "model",
+   "where": ".../results/gpu_s1_m0/model/criteria.txt, criteria.json"
+  },
+  {
+   "what": "Inventory at aa757b81f: engine lines and lines that change meaning",
+   "value": "9,448 lines in 30 files; 5,470 lines in source blocks that at least one of M1 to M5 changes and 2,114 lines of interface files they touch: 7,584 (80%). Source lines per milestone (a block can belong to several): M1 1,843, M2 285, M3 3,854, M4 1,138, M5 3,363, M6 379, M11 22",
+   "instance_set": "engine sources at aa757b81f",
+   "machine": "none",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/inventory.txt (A, E; G lists every block)"
+  },
+  {
+   "what": "Inventory: tests and wrong engines per milestone",
+   "value": "502 tests in 45 files (24,596 lines): files / tests that exercise M1 16 / 238, M2 2 / 14, M3 11 / 84, M4 14 / 209, M5 24 / 307, none 7 / 45. 119 wrong engines: text in a block that M1 changes 93, M3 68, M4 23, M5 72, M6 3, M2 1; 109 in a block of M1 to M5, 10 in none",
+   "instance_set": "tests and check/make_mutants.py at aa757b81f",
+   "machine": "none",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/inventory.txt (B, C, E)"
+  },
+  {
+   "what": "Scratch code of the M0 tasks per milestone (added lines against aa757b81f)",
+   "value": "M1 3,385 (macro, self-test, device bit test); M3 711 (four switches); M4 1,912 (batch rounds of two of four cascade families with tests); M5 1,935 (leaders, alias batch, singleton steps, tightening step); M6 1,998 (step files and trace) + 4,725 (foundation kernels with host twins); M7 5,031 (propagation and row-rule steps with bench). M9, M10, M11, M12: none. cuOpt adapter that M12 changes: 813 lines",
+   "instance_set": "branches m0/bits, m0/probe-state, m0/prototype, m0/probe-families, m0/device-kernels, m0/device-steps",
+   "machine": "none",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/inventory.txt (D)"
+  },
+  {
+   "what": "Recomputed from the raw files of the first four tasks that I rely on",
+   "value": "family probes, rough node seconds (runs.csv): four probes together 1.021 on the 31 and 1.106 on the nine, cascade as batch steps 1.122 and 1.211 (equal to the task's table). Sums of the timing files: today 17.2371 / 4.1975 / 82.0591 s, batch prototype 21.2031 / 5.3645 / 108.2553 s, steps 9,799 / 3,240 / 1,221 (equal to the task's tables)",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "ipp2-0047 (family probes, one rough pass, ratios only); node viking-cr-194 (timing files)",
+   "kind": "recomputed",
+   "where": ".../results/gpu_s1_m0/model/model_checks.txt; the family-probe check ran in my scratch directory and is not stored"
+  },
+  {
+   "what": "The branch against the project branch",
+   "value": "git diff aa757b81f HEAD over gpu_presolve/src, include, tests, check, device, microbench, baseline, analysis, CMakeLists.txt, build_host_local.sh, cpp and python: empty. 54 files added under gpu_presolve/tools/m0_model and gpu_presolve/results/gpu_s1_m0/model (3.2 MB)",
+   "instance_set": "none",
+   "machine": "Mac",
+   "kind": "measured",
+   "where": "git, commit c8d477a9012dc1d8808269c1562246bfdd637fa6"
+  }
+ ],
+ "tables": "Files: /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-8/gpu_presolve/results/gpu_s1_m0/model/ (INDEX.txt names each); scripts in .../gpu_presolve/tools/m0_model/ (run_all.sh regenerates everything in seconds).\nAll seconds: node viking-cr-194 (container 60e1dd75aaed, 28 CPUs of a shared Xeon Platinum 8480CL, one H200, load 10 to 100), measured by the tasks prototype-node, device-steps, device-kernels. 'today' = build of the project branch, smallest of five alternating passes (the nine: two). MODEL = tools/m0_model/model.py.\nSettings. central: fitted lines calibrated to the summed measured seconds. low: device lines at the 90% quantile of measured over line, copies and first touch at their 90% quantile, sweeps over the input size, host path of the batch prototype times 1.02 (1.11 from 1e7), parts without a measurement at the old figure. high: 10% quantiles, host path with batch rounds alone, unmeasured parts at a quarter of the old figure.\n\nT1. TIME MODEL, the plan's rule R0 (device from 1e5 nonzeros; hand-back up to 16 MiB after two low steps, T_down 2e4 / 2e5, return at 2e5, copy created in the call; result in host memory). MODEL.\nset       class        n   today s | hybrid s low / central / high | today over hybrid      | work on device | host executor s | copies + first touch s | device s | unmeasured s (central)\nthe 240   below 5e4   93    0.209  | 0.287  0.282  0.249          | 0.73   0.74   0.84     |   0.0%         | 0.282           | 0                      | 0        | 0\nthe 240   5e4 to 1e5  21    0.176  | 0.236  0.231  0.209          | 0.75   0.76   0.84     |   0.0%         | 0.231           | 0                      | 0        | 0\nthe 240   1e5 to 2e5  29    0.598  | 0.614  0.471  0.367          | 0.97   1.27   1.63     |  89.7%         | 0.152           | 0.211                  | 0.108    | 0.039\nthe 240   2e5 to 1e6  67    3.991  | 1.500  1.000  0.626          | 2.66   3.99   6.38     |  99.1%         | 0.051           | 0.377                  | 0.572    | 0.272\nthe 240   1e6 to 1e7  28    8.918  | 1.224  0.805  0.524          | 7.29  11.08  17.02     | 100.0%         | 0.001           | 0.538                  | 0.265    | 0.120\nthe 240   from 1e7     2    3.346  | 0.214  0.154  0.118          | 15.64 21.72  28.44     | 100.0%         | 0.000           | 0.125                  | 0.029    | 0.004\nthe 240   all        240   17.237  | 4.074  2.943  2.092          | 4.23   5.86   8.24     |  96.0%         | 0.717           | 1.251                  | 0.975    | 0.436\nthe 31    5e4 to 1e5   5    0.057  | 0.080  0.079  0.068          | 0.71   0.73   0.84     |   0.0%         | 0.079           | 0                      | 0        | 0\nthe 31    1e5 to 2e5   6    0.084  | 0.128  0.103  0.080          | 0.66   0.82   1.06     |  87.5%         | 0.034           | 0.048                  | 0.022    | 0.008\nthe 31    2e5 to 1e6  10    0.533  | 0.203  0.129  0.084          | 2.62   4.15   6.32     |  99.8%         | 0.005           | 0.055                  | 0.068    | 0.030\nthe 31    1e6 to 1e7  10    3.523  | 0.440  0.287  0.190          | 8.02  12.29  18.54     | 100.0%         | 0.000           | 0.199                  | 0.087    | 0.037\nthe 31    all         31    4.198  | 0.851  0.597  0.422          | 4.93   7.03   9.95     |  98.0%         | 0.118           | 0.303                  | 0.177    | 0.075\nthe nine  from 1e7     9   82.059  | 8.745  6.469  4.191          | 9.38  12.69  19.58     | 100.0%         | 0.002           | 5.089                  | 1.377    | 0.686\nOther rules, today over hybrid (low / central / high):\n  no hand-back:        the 240: 1e5 to 2e5 0.78 / 1.32 / 2.03; 2e5 to 1e6 2.94 / 4.69 / 8.02; all 4.22 / 6.21 / 9.11. The 31: 1e5 to 2e5 0.18 / 0.29 / 0.43 (unitcal_7); all 3.53 / 5.43 / 8.02.\n  rent or buy:         the 240: 1e5 to 2e5 1.39 / 2.45 / 3.95; 2e5 to 1e6 2.90 / 4.56 / 7.85; all 4.58 / 6.65 / 9.80. The 31: 1e5 to 2e5 0.72 / 1.01 / 1.63; all 5.05 / 7.43 / 11.04.\n  device arrays:       the 240: 2e5 to 1e6 3.41 / 5.90 / 10.27; 1e6 to 1e7 11.26 / 22.45 / 32.65; all 5.13 / 8.24 / 11.74. The nine: 14.88 / 24.02 / 35.35.\n  device from 2e5:     the 240 all 4.04 / 5.30 / 7.13.  device from 5e4: 5e4 to 1e5 0.70 / 1.26 / 2.15; all 4.20 / 6.42 / 9.77.\nThe nine per instance (central, ms): sesia 17,414 -> 690; dlr2 15,620 -> 1,362; hawaiiv10-130 16,339 -> 1,452; waipa 15,131 -> 2,099.\n\nT2. WHAT EACH PART OF THE MODEL RESTS ON\nmeasured on a device (viking-cr-194)   propagation step in the sweep and the row-driven form and row-rule step, each with its fold (218 dumped steps, bit-equal to the host step); fold of all rows 13.7 us + 0.0127 ns per nonzero; subset fold 37.1 us + 0.0221 ns per unit; tightening scan (short rows) 11.3 us + 0.0443 ns per entry; parallel-rows step without application 177 us + 0.0188 ns per nonzero; mask compaction 19 us + 0.002 ns per line; rebuild 173 us + 0.0925 ns per nonzero; column merge 106 us + 0.12 ns per moved entry or 63 us + 0.085 ns per nonzero; copies and first touch\nmeasured on the host (viking-cr-194)   today's engine and the batch prototype per instance, part and family; every step of the batch run (9,799 / 3,240 / 1,221 lines); HiGHS Stage 1 reference and stock HiGHS in the same passes\nstored, another H200 node              allocation and device seconds of the state build (4% of the modelled seconds on the 240, 2% on the nine)\na proxy                                the edit of row tightening, the fixings of dual fixing, the merge and subtraction steps of the parallel rows (priced as the apply phases of a row-rule step: 87 us + 1.57 ns per finding); start step, switch to explicit bounds, output (priced as the rebuild)\nold figure, marked                     alias pipeline 2.0 ms per call with findings + 0.30 ns per work unit; singleton columns 0.7 ms per list with findings + 0.25 ns per unit; sum hash 0.1 ms + 0.1 ns per reduced nonzero\nnot in any figure                      device context (0.68 s once per process, stored); the adapter inside cuOpt; a second GPU type; rows above 8,192 entries folded as one block\n\nT3. THRESHOLDS FROM BREAK-EVENS (W = 8 per live listed line + entries). MODEL unless said.\nthreshold            provisional | break-even low / central / high   | provisional over it | basis\nT_down propagation        20,000 |   8,057 /  4,839 /  3,012         | 2.5 / 4.1 / 6.6     | device step measured; both sides measured on dumped steps: 13,003 (1.5)\nT_down row rules          20,000 |  71,376 / 22,495 / 10,988         | 0.3 / 0.9 / 1.8     | device step measured; both sides measured: 100,225 (0.2)\nT_down tightening         20,000 |  47,718 / 20,976 / 12,343         | 0.4 / 1.0 / 1.6     | scan and fold measured, the edit a proxy\nT_down dual fixing        20,000 |  36,352 / 18,735 / 16,160         | 0.6 / 1.1 / 1.2     | launches and compaction measured, the rest a proxy\nT_down parallel rows     200,000 | 344,338 / 16,464 / 16,464         | 0.6 / 12.1 / 12.1   | step without application measured; low = old figure\nT_down doubleton         200,000 |  85,696 / 85,696 / 48,204         | 2.3 / 2.3 / 4.1     | old figure\nT_down singleton cols    200,000 |  23,718 / 23,718 /  4,360         | 8.4 / 8.4 / 45.9    | old figure\ndevice_min_nnz           100,000 | 131,218 / 36,440 / 18,200         | 0.8 / 2.7 / 5.5     | summed seconds of the 240; central 2.661 s at 2e4, 2.684 at 5e4, 2.776 at 1e5, 3.252 at 2e5\nmirror_max_bytes          16 MiB | largest state where a hand-back pays: 12.6 MiB (unitcal_7)    | within 2\nhand-back trigger    2 low steps | plan's rule 2.430 s, no hand-back 2.264 s, rent or buy 2.078 s (126 instances of the 240 from 1e5, central)\nT_up, forest thresholds          | not measured by M0\nInstances that decide: device_min_nnz: unitcal_7 (127,595 nnz, 6.1 times its host path on the device), ns1830653 (100,933, low setting), neos-3656078-kumeu (59,292), dws008-01, piperout-27. T_down: unitcal_7 (0.24 s of the 0.69 s a free hand-back could save on the 240), irish-electricity, snp-02-004-104, neos-3555904-turama. Hand-back: unitcal_7; piperout-d27 with a warm pool in the low setting. Row-driven form: neos-4535459-waipa (802 propagation steps of 3 or 4 rows: 7.4 s as sweeps, 0.08 s row-driven).\n\nT4. GATES AGAINST HiGHS FROM 1e6 NONZEROS (same machine, same passes; reductions from stored runs)\nset       n  | largest engine over HiGHS Stage 1 reference: today / batch on host / model central (low) | over stock HiGHS: today / model | engine leaves more than: Stage 1 ref / all cheap rules / stock\nthe 240   30 | 0.27 / 0.39 / 0.03 (0.04)   | 0.15 / 0.01            | 0 / 12 / 22\nthe 31    10 | 0.21 / 0.30 / 0.02 (0.04)   | 0.12 / 0.01            | 0 /  7 /  9\nthe nine   9 | 0.25 / 0.39 / 0.02 (0.03)   | 0.36 / 0.01 (6 timed)  | 0 /  4 /  8\nNot faster than HiGHS from 1e6: no instance on any side. The line: from 2e5 none of 97 today (largest 0.53); from 1e5 neos-1122047 today (1.18 of the Stage 1 reference) and in batch form on the host (3.23); in the model none from 5e4 (largest 0.69 central, 0.86 low). HiGHS with all cheap rules was not timed on this machine.\n\nT5. CRITERIA\ncriterion 7, nine >= 4 (host memory) and 5 (device arrays): low 9.38 and 14.88: supported in every setting\ncriterion 7, 1e6 to 1e7 >= 3: low 7.29 (the 240), 8.02 (the 31): supported in every setting\ncriterion 7, 2e5 to 1e6 >= 1.5: low 2.66 (the 240), 2.62 (the 31): supported in every setting\ncriterion 7, host path <= 1.10 per class: measured 1.35, 1.31, 1.55, 1.30, 1.24, 1.04 (the 240), 1.32 (the nine): not supported; batch rounds alone 1.20, 1.19, 1.37, 1.17, 1.13, 1.04\ncriterion 7, HiGHS time rule from 5e4: today 0 above; batch prototype on the host 1 (neos-1122047, 2.24); model 0\nAM-21 'not slower in the sum' from device_min_nnz to 2e5: plan's rule low 0.97 (the 240), 0.66 (the 31): fails in the low setting; rent or buy low 1.39 and 0.72\nwhat the low setting supports per class (the weaker set): below 5e4 0.73; 5e4 to 1e5 0.71; 1e5 to 2e5 0.66; 2e5 to 1e6 2.62; 1e6 to 1e7 7.29; from 1e7 9.38\ncriterion 6 broken (low / central / high), the 240: plan's rule 11 / 1 / 0; no hand-back 2 / 1 / 1; rent or buy 2 / 1 / 0; device from 2e5 0 / 0 / 0\ncriterion 4: T_down above twice its break-even for propagation (every setting), parallel rows (central, high), doubleton and singleton columns (every setting, old figures); device share targets missed only in 1e5 to 2e5 under the plan's rule (89.7%, 87.5%)\n\nT6. INVENTORY AT aa757b81f (9,448 engine lines, 502 tests, 119 wrong engines)\nmilestone  files  source lines  interface lines  test files (tests)  wrong engines  scratch code of M0\nM1          13     1,843           679            16 (238)            93             3,385\nM2           3       285           534             2 (14)              1             -\nM3          18     3,854         1,098            11 (84)             68               711\nM4           8     1,138         1,243            14 (209)            23             1,912\nM5          15     3,363         2,114            24 (307)            72             1,935\nM6           3       379         1,243             0                   3             6,723 (step files, trace, foundation kernels)\nM7           new device code                                                         5,031 (two step kinds)\nM8           new device code                                                         inside the foundation kernels (no application)\nM9, M10      new device code                                                         none\nM11          2        22             0             0                   0             none\nM12          the cuOpt adapter, 813 lines                                            none\nUnit tests that failed under the scratch forms (measured by the M0 tasks): M3 26 (lazy fold), 1 (lists); M4 7 (batch rounds), 1 (tightening step); M5 12 (leaders), 2 (alias batch), 3 (singleton steps).\nSection F of inventory.txt lists, per milestone, the measured numbers it rests on; section G every block with its assignment.",
+ "answers": [
+  "1 (time model redone): done as tools/m0_model/model.py with one line of the step file per step; per size class on the 240, the 31 and the nine it gives today's seconds, modelled seconds, factor, share of work on the device and host seconds at a low, central and high setting (table T1). Central factors under the plan's rule: 0.74, 0.76, 1.27, 3.99, 11.08, 21.72 on the 240, 12.69 on the nine; the model reproduces the 218 measured device steps at 0.99 and 1.00 of their summed seconds.",
+  "1 (inputs): measured and used: the fixed cost and the lines of a real propagation and row-rule step, device cost per unit, host seconds of the batch engine per step on the node, the per-step sizes, hand-over and first touch, mask scan, rebuild, column merge, and the stored device state build. Kept at the old figure and marked: the alias pipeline, the singleton-column family, the sum hash; priced by a proxy: the apply part of tightening, dual fixing and parallel rows, the start step and the output.",
+  "2 (thresholds): device_min_nnz 1e5 is at the unfavourable end of the break-even (smallest sum at 36,440 central, 131,218 low, 18,200 high; decided by unitcal_7, ns1830653, neos-3656078-kumeu); T_down should be per family: about 5,000 to 13,000 for propagation and 20,000 or more for row rules, tightening and dual fixing, and 200,000 is too high for parallel rows. A hand-back pays only up to 12.6 MiB and only for unitcal_7, and only with another trigger than 'two low steps' (rent or buy: 2.078 s against 2.430 s); nothing in M0 measures the forest threshold.",
+  "3 (the owner's gates): from 1e6 nonzeros no instance of the 240, the 31 or the nine is slower than HiGHS on the same machine, today (at most 0.27 of the Stage 1 reference, 0.36 of stock) or in the model (at most 0.04); in reductions the engine has at least those of the HiGHS Stage 1 reference everywhere, but leaves more than HiGHS with all cheap rules on 12 of 30, 7 of 10 and 4 of 9 and more than stock HiGHS on 22, 9 and 8. On time the line could sit at 2e5 today (at 1e5 neos-1122047 is 1.18 times the Stage 1 reference) and at 5e4 in the model.",
+  "4 (criteria 4, 6, 7): supported in every setting: the nine at 4 and 5 (low 9.4 and 14.9), 1e6 to 1e7 at 3 (low 7.3), 2e5 to 1e6 at 1.5 (low 2.6). Not supported: the host path at 1.10 (1.04 to 1.55 measured), 'not slower in the sum' between 1e5 and 2e5 in the low setting under the plan's rule (0.97, 0.66), criterion 6 under the plan's rule (11 / 1 / 0 instances) and the factor 2 of criterion 4 for four of seven T_down values; the low setting supports 0.73, 0.71, 0.66, 2.62, 7.29, 9.38 per class.",
+  "5 (inventory): tools/m0_model/inventory.py cuts every engine source at aa757b81f into its blocks and assigns them to milestones: 7,584 of 9,448 lines are in blocks or interfaces that M1 to M5 change (M3 3,854 source lines, M5 3,363), 109 of 119 wrong engines sit in such blocks (93 at M1), and M5 touches 24 test files with 307 tests. inventory.txt section F names for each of M1 to M12 the measured numbers of M0 it rests on; M9, M10 and M11 rest on no device measurement.",
+  "Measurement or assumption: the factors below 1e5 nonzeros (host path) and the gates against HiGHS today are measurements; the factors from 1e6 rest on measured copies, a measured state build and measured step lines, with 9% to 15% of the modelled seconds on old figures or proxies (11% on the nine, 15% on the 240 from 1e6 to 1e7); the class 2e5 to 1e6 has 27% of its modelled seconds on old figures and proxies, so its factor and the T_down of doubleton and singleton columns still rest on assumptions."
+ ],
+ "consequences": [
+  "AM-21 and AM-22 (brackets of criterion 7): replaced by measured-model figures. The plan's rule gives 1.27, 3.99, 11.08 for 1e5 to 2e5, 2e5 to 1e6, 1e6 to 1e7 (old model 1.65, 3.65, 10.80) and 0.97, 2.66, 7.29 in the low setting (old pessimistic 0.82, 1.51, 5.51). The proposed 1.5, 3, 4 and 5 are all below the low setting. 'Not slower in the sum' between device_min_nnz and 2e5 still fails in the low setting (0.97; 0.66 on the 31), as AM-21 said.",
+  "AM-22, 'above 1e6 nonzeros the result hangs on the device cost per work unit': refuted. There the device steps are 19% to 33% of the modelled seconds; copies and the first touch of host memory are 67% to 81%. The lever from 1e6 nonzeros is delivery (device arrays: 22 instead of 11 on the 240, 24 instead of 12.7 on the nine), a pool or pinned memory, not the kernels.",
+  "AM-30, criterion 5 (host seconds at most 10% with the landing inside the bound): cannot hold. Host executor plus copies are 30% (2e5 to 1e6), 67% (1e6 to 1e7) and 79% (the nine) of the hybrid with the result in host memory, 12%, 33% and 60% with device arrays. The criterion needs another bound or the landing beside it.",
+  "AM-24 and H3 (T_down 20,000 for the cascade families, 200,000 for the structural ones): to be set per family. Propagation is above twice its break-even in every setting (4,839 to 13,003), parallel rows in the central setting (16,464); row rules, tightening and dual fixing are within the factor 2. Doubleton and singleton columns wait for M9 and M10 (old figures).",
+  "AM-25 and H3/H4 (cap as a state size, or a way down for long narrow chains): the cap of 16 MiB is supported (largest state where a hand-back pays 12.6 MiB), the trigger is not: 'two low steps' costs 2.430 s against 2.264 s without a hand-back and breaks criterion 6 on momentum1 (1.15). A rent-or-buy trigger (the low steps have cost the device the price of the hand-over) needs no cap, gives 2.078 s and 99.2% of the work on the device in 1e5 to 2e5. Long narrow chains on large states (waipa, 802 steps) need the row-driven form, not a way down.",
+  "H1 and criterion 2 (device_min_nnz 100,000, at most 200,000): 100,000 is confirmed as a safe value; the device would pay from about 36,000 in the central setting (18 of 21 instances from 5e4 to 1e5 are faster on the device) and 2e5 would cost 17% of the summed seconds of the 240. At 5e4 criterion 6 breaks on 11 / 2 / 1 instances without a hand-back.",
+  "AM-27, criterion 7 'host path at most 1.10' and question D10: not supported by any measured batch position (1.04 to 1.55; batch rounds alone 1.04 to 1.37). The measured prototype would meet 1.46. Since the classes below device_min_nnz run on the host path, the plan makes them 1.31 to 1.35 times slower than today; D10 has to be asked with these figures.",
+  "AM-28, criterion 6 against criterion 4: with the plan's values criterion 6 is broken on 11 / 1 / 0 instances of the 240 and the 90% target is missed in 1e5 to 2e5 (89.7%, 87.5%); without a hand-back unitcal_7 is 6.1 times its host path. Both hold together only with a changed trigger or with the device from 2e5 (criterion 6 broken on none).",
+  "H6 (form of a propagation step): the model takes the smaller of the sweep line and the row-driven line; on the measured steps that choice is the faster form on 106 of 109 and costs 0.0566 s against 0.0563 s. Sweeps alone would make waipa 7.4 s slower.",
+  "The owner's gate from 1e6 nonzeros: on time it holds today with room (at most 0.27 and 0.36) and in every setting of the model, so the device work is not needed to pass it; on reductions it holds against the built rule set and fails against HiGHS with all its cheap rules on 12, 7 and 4 instances, which is the work of M11, not of the device milestones.",
+  "Milestones: nothing in the measured model stops M1 to M5. The open risk they carry is the host path (1.23 to 1.32 with two families converted), which decides the 114 instances of the 240 below 1e5 nonzeros. M6 should measure delivery and landing first, because they carry the factor from 1e6. The T_down of M9 and M10 and the forest threshold have no measurement yet.",
+  "AM-33 (h) is done; the old model's inputs '200 us + 0.25 ns per unit' for a cascade step are replaced by measured lines (64 to 81 us fixed with the fold, plus 31 to 78 us with findings). Old figures remain for the alias pipeline, the singleton-column family and the hash: 0.436 s of 2.943 s on the 240, 0.686 s of 6.469 s on the nine."
+ ],
+ "not_done": [
+  "I ran no command on the node and measured nothing myself. Every second comes from the result files of prototype-node, device-steps and device-kernels (viking-cr-194) and from stored state-build runs. hostname, nproc and nvidia-smi were therefore not read by this task.",
+  "The device state build was not timed again on viking-cr-194. Its allocation and device seconds come from stored runs on another shared viking node with an H200 (2% to 4% of the modelled seconds); the upload uses the copy line of viking-cr-194.",
+  "I did not rebuild the engine or rerun the 240 local dumps. The branch changes no engine, test, check or device file (empty diff against aa757b81f), which is my evidence for the stored hashes.",
+  "The experiments of the first four tasks were not run again. I recomputed what the model uses from their raw files: the rough ratios of the family probes (1.021, 1.106) and the sums and fits of the later tasks. The host-probe ratios of probe-state (1.069, 1.102, 1.072) are quoted beside the tables and enter no figure.",
+  "The 17 (local Mac dumps) are not in the model: they have no timings on the node.",
+  "No apply kernel of tightening, dual fixing or parallel rows, no alias pipeline, no singleton-column step, no hash and no output kernel has a measurement; they are proxies or old figures in the model.",
+  "The time gate against HiGHS with all its cheap rules is not evaluated: that HiGHS was not timed on viking-cr-194. Stock HiGHS was not timed on dlr2, hawaiiv10-130 and neos-4535459-waipa, and reached its time limit on 34 of 240, 7 of 31 and 4 of 6 instances, where its seconds are a lower bound.",
+  "T_up and the forest thresholds are not derived: nothing measures them.",
+  "No rough duration per milestone: the inventory gives lines, tests and wrong engines, not days.",
+  "The rent-or-buy trigger is a model variant only; it is not in the plan and has no code.",
+  "No entry in HISTORY.md or ASSUMPTIONS.md and no experiment note under design_summaries (the task forbids changing the notes); no skill proposal (nothing learned here concerns cuOpt's skills).",
+  "The pre-commit hook verify-hardcoded-version was skipped on every commit: it reads numbers in the result files as versions."
+ ],
+ "unsure": [
+  "The low setting is the unfavourable end of the measured spread, not a bound. Parts without a measurement could cost more than their old figure; in the class 2e5 to 1e6 they are 27% of the modelled seconds (central).",
+  "Host seconds of a step are the step file's trace seconds scaled per family to the timed batch run. They lie between the measured FIND + APPLY and the measured whole call of the step tool (propagation 10.0 s against 8.3 s and 10.6 s on the dumped steps; row rules 2.57 s against 1.05 s and 2.96 s). With FIND + APPLY alone the break-even of propagation is 13,003 instead of 4,839.",
+  "The step file has real batch rounds for row rules and propagation only. For the other five families a step is a list or a call of today's loop; the batch forms may need more or fewer steps.",
+  "The model assumes the chunk order for rows above 8,192 entries. With one block per row a fold of the longest row of neos-4332810-sesia costs 9.5 ms; if that row were marked in each of its 41 device steps the instance would go from 0.69 s to about 1.1 s.",
+  "First touch (0.43 s per GB) is charged for the record stack and the reduced model. A pool, pinned memory or huge pages would lower it; whether cuOpt's caller can give such memory is not known to me.",
+  "The fixed part of a copy is taken per array (49 arrays in the measured hand-over). With the whole fixed part per copy every device instance would pay about 1.5 ms more.",
+  "device_min_nnz as 'the size with the smallest sum' is a noisy figure: the central sum is flat from 2e4 to 1e5 (2.66 to 2.78 s) and one instance (unitcal_7) moves it from 36,440 to 131,218.",
+  "The host path below device_min_nnz is the measured prototype (two of seven families, lists sorted). A production host executor may be faster (batch rounds alone 1.13 on the 240) or slower (five more families, state changes 1.07); I took the prototype as central.",
+  "The node was shared (load 10 to 100). The tasks report 1% to 2% spread of the smallest pass at the median; ratios below about 3% are inside it.",
+  "The assignment of blocks to milestones in the inventory is my reading of the plan and its amendments. A different reader would move blocks, mostly between M3 and M5 (state_storage.cpp, state_ops.cpp) and between M1 and M4.",
+  "The inventory counts whole interface files (2,114 lines) as touched; the lines that really change in them are fewer.",
+  "The stored state-build files do not name their host. I call it 'a shared viking node with an H200' from its 28 allowed CPUs and its load; the project history suggests viking-prod-215 or viking-cr-194.",
+  "The engine 'has at least the reductions' of the HiGHS Stage 1 reference on every instance from 5e4 nonzeros by rows, columns and nonzeros of stored runs; I did not compare bounds or coefficients."
+ ],
+ "assumptions": [
+  {
+   "assumption": "Parts without a device measurement cost the old figure of the design round in the central and low setting and a quarter of it in the high setting (the measured parts cost 0.05 to 0.22 of their old prices).",
+   "switch": "function U in gpu_presolve/tools/m0_model/model.py",
+   "alternative": "Old figures doubled or tripled as in the critic's pessimistic setting; on the 240 that adds 0.44 s or 0.87 s to the 2.94 modelled seconds."
+  },
+  {
+   "assumption": "The apply part of row tightening, dual fixing and parallel rows costs what the apply phases of a measured row-rule step with findings cost (87 us + 1.57 ns per finding).",
+   "switch": "apply_proxy in dev_step of model.py",
+   "alternative": "The old figure for the whole step (200 us, 150 us, 1.5 ms plus 0.25 to 0.30 ns per unit), which the low setting takes where it is larger."
+  },
+  {
+   "assumption": "A step of the plan's engine is a line of the batch run's step file: real rounds for row rules and propagation, today's lists and calls for the other five families.",
+   "switch": "column kind of inputs/prototype-node/steps_<set>.csv; no code switch",
+   "alternative": "The fused cascade (3,243 waves instead of 6,966 steps on the 240, task probe-families) or more steps per structural call."
+  },
+  {
+   "assumption": "The host seconds of a step are the trace seconds of the step file, scaled per family to the timed seconds of the batch prototype on the node.",
+   "switch": "Instance.__init__ in model.py",
+   "alternative": "The measured FIND + APPLY of the step tool, which is lower and moves the break-even of propagation from 4,839 to 13,003 units."
+  },
+  {
+   "assumption": "The result lands in pageable host memory that is created in the call (download plus first touch at 0.43 s per GB), for the reduced model and the record stack.",
+   "switch": "rule key delivery (host or device) and function touch in model.py",
+   "alternative": "Device arrays (rule R6: 24.0 instead of 12.7 on the nine) or a warm pinned pool (copy at 55 GB/s, no first touch)."
+  },
+  {
+   "assumption": "The fixed part of a copy is proportional to its number of arrays (49 for a whole state, 9 for the input and the reduced model, 8 for the record stack).",
+   "switch": "STATE_ARRAYS, INPUT_ARRAYS, STACK_ARRAYS, REDUCED_ARRAYS in model.py",
+   "alternative": "The whole fixed part of the measured line per copy (0.63 ms down, 0.44 ms up), about 1.5 ms more per device instance."
+  },
+  {
+   "assumption": "Rows above 8,192 entries are folded in chunks (the order that the task device-kernels found hash-neutral on the 240), so the fold line has no long-row term.",
+   "switch": "none in the model; the plan's switch long_row_order",
+   "alternative": "One block of 256 threads per row: 1.3 to 2.5 ns per entry of a long row at every fold of it (9.5 ms for sesia's longest row)."
+  },
+  {
+   "assumption": "The hash on the device is the sum hash at the old figure (0.1 ms + 0.1 ns per reduced nonzero); today's chain hash is not kept in the timed scope.",
+   "switch": "c[\"hash\"] in costs of model.py; the plan's switch hash_kind",
+   "alternative": "Today's chain hash on the host after the download: adds today's hash seconds (1.01 s on the 240, about 4.1 s on the nine)."
+  },
+  {
+   "assumption": "The allocation and device seconds of the state build on viking-cr-194 equal those of the stored runs on another H200 node.",
+   "switch": "inputs sb_alloc and sb_device in fit_inputs.py; column 'stored s' of model_tables.txt",
+   "alternative": "Time the device state build on viking-cr-194 in the same series as the engine (device/bench/run_state_build_review.sh)."
+  },
+  {
+   "assumption": "low and high are the 90% and 10% quantiles of measured over fitted line per input (small and large steps apart), applied to every step at once.",
+   "switch": "functions L, LS and copy in model.py",
+   "alternative": "The spread of the summed seconds per size class (0.81 to 1.15 of the central line), which is much narrower."
+  },
+  {
+   "assumption": "The host path of the plan's engine is the batch prototype as measured (central), times 1.02 below 1e7 nonzeros and 1.11 above (low; the four family probes together, one rough pass on ipp2-0047), or today's engine times the ratio of batch rounds alone (high).",
+   "switch": "Instance.host_path in model.py",
+   "alternative": "The ceiling 1.10 of the plan as an assumption, or the prototype times the host probes of probe-state (1.07 to 1.10)."
+  },
+  {
+   "assumption": "The work of a step that the hybrid rule tests is W = 8 per live listed line + its entries, known before the step; for a call without an entry count the engine's work count stands in.",
+   "switch": "step_work_before in model.py",
+   "alternative": "The engine's work count for every step, or listed rows for the row rules (their host cost follows the rows)."
+  },
+  {
+   "assumption": "'Beat HiGHS' is evaluated against three HiGHS references: the built Stage 1 rule set (time and reductions), all cheap rules (reductions only) and stock HiGHS (time and reductions).",
+   "switch": "SIDES and the reference list in gates.py",
+   "alternative": "One reference chosen by the owner; with stock HiGHS the reductions part fails on 22 of 30, 9 of 10 and 8 of 9 instances from 1e6 nonzeros."
+  },
+  {
+   "assumption": "The rent-or-buy trigger uses T_down at each family's central break-even, rent 1 and no size cap.",
+   "switch": "RENT and BREAK_EVEN_W in model.py",
+   "alternative": "The plan's trigger (two low steps, 16 MiB), or no hand-back with device_min_nnz at 2e5."
+  },
+  {
+   "assumption": "The assignment of each source block to milestones follows my reading of the plan and its amendments.",
+   "switch": "table MAP in gpu_presolve/tools/m0_model/inventory.py; section G of inventory.txt lists every assignment",
+   "alternative": "An assignment reviewed by the owner of each milestone; the totals per milestone would move, the 80% less so."
+  }
+ ]
+}

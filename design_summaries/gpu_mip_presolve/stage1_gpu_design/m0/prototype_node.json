@@ -1,0 +1,348 @@
+{
+ "summary": "On the node the batch prototype (GPRS_BATCH=7, two of seven families converted) takes 1.230 times the project branch's engine on the 240 (21.20 s against 17.24 s, five alternating passes, 1.217 to 1.250 per pass), 1.278 on the 31 and 1.319 on the nine (108.26 s against 82.06 s, two passes); the Mac figure of the plan was 1.12. Per size class on the 240 it is 1.35, 1.31, 1.55, 1.30, 1.24 and 1.04, so the proposed ceiling of 1.10 is missed in every class below 1e7 nonzeros. A second series on the 240 takes the cost apart: ascending lists alone (bit 4) 1.140, batch rounds alone (bits 1 and 2) 1.127, both 1.238; three families that do no rule work pay 0.70 s of the 3.97 s for sorted lists. On the nine the cost sits in two instances: neos-4332810-sesia 17.4 to 32.1 s (1.84) and dlr2 15.6 to 24.4 s (1.56). With every switch off, status, hash, sizes and every count equal the stored runs of the project branch on 240 of 240, 31 of 31, 4 of 4 status instances and 9 of 9, in the release and in the assertion build on the node, and on 240 of 240 on the Mac; 508 tests pass in the release, assertion and trace builds on the node. HiGHS was timed on the same machine: no instance from 1e6 nonzeros is as slow as HiGHS in any position (largest engine over HiGHS Stage 1 reference: base 0.27, batch 0.39), and below 1e6 one instance breaks 1.2 t + 0.02 s in batch form, neos-1122047 (0.2645 s against 0.0818 s, 2.24 times its allowance; base 0.82). Reductions of the batch form: 2 of 31 hashes and 1 of 9 differ (dlr2), no size differs, fixed points, stopped and limited calls are unchanged, and AM-1 plus AM-2 change no count on any set. Strength: the batch model is the tighter one on 6 of the 7 instances that differ; today's order is much tighter on neos-1122047 (4,822 lower bounds, 4,372 upper bounds, 35,704 coefficients). The instrumented run on the nine exists now: the later calls of sesia are wide (13 million row-rule units and 13.9 million dual fixings at chain level 1), those of dlr2 are wide except one propagation call with a chain of 48. Undo and crush are small: on the nine crush 0.008 s and postsolve 0.41 s next to 84.6 s of presolve (dlr2 0.27 s, 1.7%), on the 240 0.005 s and 0.024 s next to 17.9 s. The step file for the time model has 9,799 steps on the 240, 3,240 on the 31 and 1,221 on the nine; the 240 file equals a Mac run in every count. The machine is viking-cr-194 (28 CPUs, shared, load 15 to 43 in the engine series); no second of another machine is used in a ratio. Results are in /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-5/gpu_presolve/results/gpu_s1_m0/prototype-node.",
+ "commit": "aec7746f6afc4ae196028d836dfd232d6683d325",
+ "branch": "m0/prototype-node-2 (pushed to the fork as m0/prototype-node)",
+ "figures": [
+  {
+   "what": "Batch prototype (GPRS_BATCH=7) over the project branch's engine, total seconds, sum of the smallest of five passes",
+   "value": "1.230 (21.2031 s against 17.2371 s); per pass 1.217 to 1.250; spread of the base pass sums 2.2%",
+   "instance_set": "the 240",
+   "machine": "node viking-cr-194, 28 CPUs, load 16.5 to 42.6",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T1, T2)"
+  },
+  {
+   "what": "The same per size class (below 5e4, 5e4 to 1e5, 1e5 to 2e5, 2e5 to 1e6, 1e6 to 1e7, above 1e7)",
+   "value": "1.350, 1.314, 1.552, 1.301, 1.243, 1.043",
+   "instance_set": "the 240 (93, 21, 29, 67, 28, 2 instances)",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T1)"
+  },
+  {
+   "what": "Batch prototype with AM-1 and AM-2 (GPRS_BATCH=31) over base",
+   "value": "1.236 on the 240, 1.279 on the 31, 1.326 on the nine",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T1)"
+  },
+  {
+   "what": "Batch prototype over base",
+   "value": "1.278 (5.3645 s against 4.1975 s); per pass 1.275 to 1.295; classes 1.377, 1.469, 1.236, 1.278",
+   "instance_set": "the 31",
+   "machine": "node viking-cr-194, load 23.4 to 30.8, five passes",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (the 31, T1, T2)"
+  },
+  {
+   "what": "Batch prototype over base",
+   "value": "1.319 (108.2553 s against 82.0591 s); per pass 1.314 and 1.320",
+   "instance_set": "the nine",
+   "machine": "node viking-cr-194, load 14.8 to 39.6, two passes",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (the nine, T1, T2)"
+  },
+  {
+   "what": "Largest slowdowns of the batch form on the nine",
+   "value": "neos-4332810-sesia 17.41 to 32.11 s (1.84), dlr2 15.62 to 24.41 s (1.56), t11nonreg 1.19, usafa 1.13, the other five at most 1.05",
+   "instance_set": "the nine",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_large9_instances.csv"
+  },
+  {
+   "what": "The batch position taken apart: ascending lists alone (GPRS_BATCH=4), batch rounds alone (3), both (7), over base",
+   "value": "1.140, 1.127, 1.238 (18.90, 18.68, 20.52 s against 16.58 s); batch rounds alone per class 1.195, 1.185, 1.371, 1.165, 1.125, 1.038",
+   "instance_set": "the 240, second series",
+   "machine": "node viking-cr-194, load 29.8 to 31.1, five passes",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (second series, T1, T3)"
+  },
+  {
+   "what": "Seconds of three families without rule work (simple_probing, dual_cols, parallel_cols), base to batch",
+   "value": "0.028 to 0.728 s on the 240 (of 3.97 s more in all); 0.157 to 5.51 s on the nine (of 26.2 s more)",
+   "instance_set": "the 240, the nine",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T3)"
+  },
+  {
+   "what": "Seconds per family, batch over base",
+   "value": "the 240: row rules 1.82, propagation 1.85, tightening 1.15, doubleton 1.22, parallel rows 1.07, dual fixing 2.71, singleton columns 2.24. The nine: 2.20, 2.11, 1.26, 1.21, 1.06, 2.65, 1.84, storage 1.41",
+   "instance_set": "the 240, the nine",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T3)"
+  },
+  {
+   "what": "Switch-off position of the prototype build over the project branch's build; the build with the batch rounds in own source files (task prototype, 7b0660504), off and batch",
+   "value": "off 1.021 (propagation 1.201); split build off 0.996, batch 1.206 on the 240; 1.001 and 1.307 on the nine",
+   "instance_set": "the 240, the nine",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T1, T3, sides off, s0, s7)"
+  },
+  {
+   "what": "Switch off against the stored runs of the project branch: instances equal in status, hash, sizes and every count",
+   "value": "release build 240 of 240, 31 of 31, 4 of 4, 9 of 9; assertion build 240 of 240, 31 of 31, 4 of 4, 9 of 9 (the nine against the stored release run); Mac release 240 of 240",
+   "instance_set": "the 240, the 31, the four status instances, the nine",
+   "machine": "node viking-cr-194; Mac for the last",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (H), asserts/*_compare.txt, mac_bench240_off_compare.txt"
+  },
+  {
+   "what": "Tests",
+   "value": "508 tests, 0 failed in the release, assertion and trace builds on the node; 508, 0 failed in the assertion and release builds on the Mac",
+   "instance_set": "unit tests",
+   "machine": "node viking-cr-194 and Mac",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/logs/build.log, logs/node1.log"
+  },
+  {
+   "what": "neos-1122047 against the HiGHS Stage 1 reference, same machine and passes",
+   "value": "base 0.0962 s, batch 0.2645 s, HiGHS core 0.0818 s; share of the allowance 1.2 t + 0.02 s: base 0.82, batch 2.24; against stock HiGHS (0.3805 s) 0.20 and 0.55",
+   "instance_set": "the 240 (one instance)",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T7), time_bench240_instances.csv"
+  },
+  {
+   "what": "Instances from 1e6 nonzeros where the engine is not faster than HiGHS; largest engine over HiGHS (Stage 1 reference)",
+   "value": "none in any position; largest ratio base 0.27 and batch 0.39 (the 240, neos-5104907-jarama), 0.21 and 0.30 (the 31), 0.25 and 0.39 (the nine, dlr2)",
+   "instance_set": "the 240 (30 instances), the 31 (10), the nine (9)",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T7 h1)"
+  },
+  {
+   "what": "The same against stock HiGHS (limit 10 s on the 240 and the 31; 60, 100 or 200 s on six of the nine)",
+   "value": "none; largest ratio base 0.15 and batch 0.24 (the 240, neos-3402294-bobin); neos-4332810-sesia 0.36 and 0.66 (stock 48.4 s)",
+   "instance_set": "the 240, the 31, six of the nine",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T7 hs)"
+  },
+  {
+   "what": "Instances below 1e6 nonzeros above 1.2 t(HiGHS) + 0.02 s",
+   "value": "base 0 of 210 and 0 of 21; batch 1 of 210 (neos-1122047) and 0 of 21 against the Stage 1 reference; 0 against stock HiGHS",
+   "instance_set": "the 240, the 31",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T7)"
+  },
+  {
+   "what": "HiGHS Stage 1 reference, core seconds, sum",
+   "value": "141.54 s (the 240, three passes), 26.26 s (the 31), 535.80 s (the nine, one run each); reduced models equal the stored references on 240, 31 and 9",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node viking-cr-194",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T7 h1)"
+  },
+  {
+   "what": "Reductions of the batch form against the switch-off position",
+   "value": "the 31: 2 hashes differ, 0 sizes, rounds 100 to 100, fixed points 30 to 30, stopped 0, limited 0. The nine: 1 hash (dlr2), 0 sizes, rounds 31 to 30, fixed points 7 to 7, stopped 0, limited 2 to 2. The 240: 6 hashes, 2 sizes, rows 10,472,693 to 10,472,626, rounds 707 to 705",
+   "instance_set": "the 31, the nine, the 240",
+   "machine": "node viking-cr-194 (counts)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/reductions_tables.txt, reductions_<set>.csv"
+  },
+  {
+   "what": "AM-1 and AM-2 on (31) against the batch form (7)",
+   "value": "0 instances with another hash or count on 240, 31, 4 and 9",
+   "instance_set": "the 240, the 31, the four status instances, the nine",
+   "machine": "node viking-cr-194 (counts)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/reductions_tables.txt, time_tables.txt (H)"
+  },
+  {
+   "what": "Strength of the two reduced models of neos-1122047",
+   "value": "today's order tighter: lower bound on 4,822 columns (batch 0), upper bound on 4,372 (batch 405); 35,948 rows with other coefficients, 35,704 entries smaller today, 244 smaller in batch; tightening findings 71,994 to 7,238; not a fixed point either way",
+   "instance_set": "the 240 (one instance)",
+   "machine": "node viking-cr-194 and Mac (counts, equal)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/strength/bench240/neos-1122047.0_7.json"
+  },
+  {
+   "what": "Strength of the two reduced models of dlr2",
+   "value": "batch tighter: upper bound on 8,634 columns (today 3); all 3,248,731 rows equal in entries and sides",
+   "instance_set": "the nine (one instance)",
+   "machine": "node viking-cr-194 (counts)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/strength/large9/dlr2.0_7.json"
+  },
+  {
+   "what": "Crush and postsolve of one point next to the presolve (sum of the smallest seconds)",
+   "value": "the 240: crush 0.0048 s, postsolve 0.0236 s, presolve 17.90 s. The 31: 0.0022, 0.0089, 4.42 s. The nine: 0.0077, 0.4066, 84.56 s; dlr2 postsolve 0.274 s (1.7% of its presolve), sesia 0.093 s",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node viking-cr-194, load 25 to 33",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/undo_tables.txt, undo_<set>.csv"
+  },
+  {
+   "what": "Records and saved entries of the record stack",
+   "value": "the 240: 3,007,801 records, 949,957 saved entries, 78 MB. The nine: 52,636,450 records, 71,027,977 saved entries, 2.28 GB; dlr2 29,423,095 and 55,386,532",
+   "instance_set": "the 240, the nine",
+   "machine": "node viking-cr-194 (counts)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/undo_tables.txt, undo_<set>.csv"
+  },
+  {
+   "what": "Width on the nine: share of the units at chain level 1 per family (row rules, propagation, tightening, doubleton, parallel rows, dual fixing, singleton columns)",
+   "value": "98.2%, 44.4%, 100%, 100%, 100%, 100%, 39.2%; longest chain 57, 799, 2, 1, 1, 1, 5",
+   "instance_set": "the nine",
+   "machine": "node viking-cr-194 (counts)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/trace/large9_tables.txt (TABLE 2a, 3a, 3b)"
+  },
+  {
+   "what": "Share of the work of a family in its first call and in the first list of that call, on the nine",
+   "value": "first call: row rules 54.5%, propagation 65.0%, tightening 77.9%, doubleton 98.9%, parallel rows 95.6%, dual fixing 53.9%, singleton columns 97.1%; first list: 48.6%, 64.6%, 67.6%, -, -, -, 52.2%",
+   "instance_set": "the nine",
+   "machine": "node viking-cr-194 (counts)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/trace/large9_width.txt, large9_tables.txt (TABLE 1)"
+  },
+  {
+   "what": "The same on the 31; width",
+   "value": "first call 65.8%, 64.5%, 68.0%, 96.8%, 89.1%, 93.2%, 71.1%; level 1 share 20.4%, 79.5%, 100%, 100%, 100%, 100%, 99.4%; longest chain 32, 141, 2, 1, 1, 1, 4",
+   "instance_set": "the 31",
+   "machine": "node viking-cr-194 (counts)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/trace/dev31_width.txt, dev31_tables.txt"
+  },
+  {
+   "what": "Steps of the batch run in the step file",
+   "value": "the 240: 9,799 (2,420 row-rule rounds, 2,142 propagation rounds; unitcal_7 alone 2,345). The 31: 3,240. The nine: 1,221 (61 and 951 rounds; 802 of them on neos-4535459-waipa). 0 calls whose steps do not add up; the 240 file equals a Mac run in every cell but the seconds",
+   "instance_set": "the 240, the 31, the nine",
+   "machine": "node viking-cr-194; Mac for the comparison",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/steps/steps_<set>.csv, steps_<set>_summary.txt, steps_tail.txt"
+  },
+  {
+   "what": "Host nanoseconds per work unit, base (row rules, propagation, tightening, doubleton, parallel rows, dual fixing, singleton columns)",
+   "value": "the 240: 3.58, 6.55, 2.26, 5.75, 3.03, 0.86, 1.70. The nine: 3.47, 6.36, 2.16, 11.04, 4.55, 1.71, 3.34. Batch form, the 240: 6.44, 10.38, 2.60, 7.03, 3.23, 2.35, 3.80",
+   "instance_set": "the 240, the nine",
+   "machine": "node viking-cr-194 (Xeon Platinum 8480CL)",
+   "kind": "measured",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/time_tables.txt (T4b)"
+  },
+  {
+   "what": "Lists of today's order on the nine that take the host less than one fixed device step of 85 microseconds",
+   "value": "887 lists (82.5%), 0.0025 host seconds; at one step each 0.075 s against 85.85 engine seconds",
+   "instance_set": "the nine",
+   "machine": "node viking-cr-194 (host seconds); the 85 microseconds are a stored H200 figure",
+   "kind": "recomputed",
+   "where": "gpu_presolve/results/gpu_s1_m0/prototype-node/trace/large9_extra_tables.txt (TABLE 6)"
+  }
+ ],
+ "tables": "All files below are under /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_1b0da8f9-132-5/gpu_presolve/results/gpu_s1_m0/prototype-node (branch m0/prototype-node on the fork, commit aec7746f6).\nMachine of every second below: node viking-cr-194 (container 60e1dd75aaed), 28 CPUs of a shared Xeon Platinum 8480CL, measured, one process at a time, alternating passes. Seconds = sum over the instances of the smallest of the passes.\nSides: base = project branch's build (s1c_m1sw); off = prototype build, GPRS_BATCH unset; b7 = GPRS_BATCH=7; b31 = with AM-1 and AM-2; s0, s7 = build of the task prototype at 7b0660504 (batch rounds in own source files), off and 7; b4 = ascending lists alone; b3 = batch rounds without them.\n\nA. Seconds per size class (ratio to base in brackets)\nthe 240, five passes, load 16.5 to 42.6\nclass        n    base      off             b7              b31             s0              s7\nbelow 5e4    93   0.2086    0.2125 (1.019)  0.2816 (1.350)  0.2829 (1.356)  0.2065 (0.990)  0.2776 (1.331)\n5e4 to 1e5   21   0.1759    0.1806 (1.027)  0.2313 (1.314)  0.2342 (1.331)  0.1762 (1.002)  0.2263 (1.286)\n1e5 to 2e5   29   0.5984    0.6111 (1.021)  0.9288 (1.552)  0.9390 (1.569)  0.5931 (0.991)  0.9065 (1.515)\n2e5 to 1e6   67   3.9910    4.0417 (1.013)  5.1908 (1.301)  5.2003 (1.303)  3.9407 (0.987)  5.0744 (1.271)\n1e6 to 1e7   28   8.9175    9.1718 (1.029)  11.0806 (1.243) 11.1359 (1.249) 8.9023 (0.998)  10.8302 (1.214)\nabove 1e7    2    3.3458    3.3896 (1.013)  3.4899 (1.043)  3.5174 (1.051)  3.3535 (1.002)  3.4703 (1.037)\nall          240  17.2371   17.6074 (1.021) 21.2031 (1.230) 21.3097 (1.236) 17.1722 (0.996) 20.7854 (1.206)\nper pass, b7 over base: 1.222 1.217 1.227 1.227 1.250; s7: 1.206 1.196 1.199 1.202 1.203; off: 1.015 to 1.032; s0: 0.992 to 1.009. Base pass sums 17.61 to 18.01 (+2.2%).\nthe 31, five passes, load 23.4 to 30.8\n5e4 to 1e5   5    0.0571    0.0572 (1.001)  0.0786 (1.377)  0.0789 (1.382)  0.0553 (0.969)  0.0759 (1.330)\n1e5 to 2e5   6    0.0843    0.0861 (1.020)  0.1239 (1.469)  0.1246 (1.478)  0.0853 (1.011)  0.1227 (1.455)\n2e5 to 1e6   10   0.5331    0.5462 (1.025)  0.6590 (1.236)  0.6514 (1.222)  0.5348 (1.003)  0.6462 (1.212)\n1e6 to 1e7   10   3.5231    3.6404 (1.033)  4.5030 (1.278)  4.5125 (1.281)  3.5196 (0.999)  4.3931 (1.247)\nall          31   4.1975    4.3298 (1.032)  5.3645 (1.278)  5.3674 (1.279)  4.1950 (0.999)  5.2379 (1.248)\nper pass, b7 over base 1.275 to 1.295. Base pass sums 4.24 to 4.40 (+4.0%).\nthe nine, two passes, load 14.8 to 39.6\nabove 1e7    9    82.0591   83.0120 (1.012) 108.2553 (1.319) 108.7790 (1.326) 82.1443 (1.001) 107.2735 (1.307)\nper pass, b7 over base 1.314 and 1.320.\n\nB. The batch position taken apart (the 240, second series, five passes, load 29.8 to 31.1)\nclass        base      b4 (lists)       b3 (rounds)      b7\nbelow 5e4    0.2012    0.2483 (1.234)   0.2404 (1.195)   0.2768 (1.375)\n5e4 to 1e5   0.1690    0.2015 (1.193)   0.2003 (1.185)   0.2232 (1.321)\n1e5 to 2e5   0.5683    0.7192 (1.266)   0.7790 (1.371)   0.9030 (1.589)\n2e5 to 1e6   3.7015    4.3755 (1.182)   4.3134 (1.165)   4.8910 (1.321)\n1e6 to 1e7   8.6222    9.9798 (1.157)   9.7020 (1.125)   10.7588 (1.248)\nabove 1e7    3.3153    3.3733 (1.018)   3.4411 (1.038)   3.4702 (1.047)\nall          16.5775   18.8976 (1.140)  18.6763 (1.127)  20.5230 (1.238)\nfamily           base     b4       b3       b7\nrow_rules        0.6819   1.334    1.599    1.813\npropagation      2.1389   1.278    1.787    1.847\ntightening       1.3001   1.147    1.004    1.152\ndoubleton        0.5888   1.224    0.998    1.227\nparallel_rows    1.7539   1.068    1.001    1.063\ndual_fixing      0.0846   2.728    1.024    2.747\nsingleton_cols   0.2088   2.174    1.016    2.281\nsimple_probing   0.0082   22.97    1.010    23.34\ndual_cols        0.0086   28.44    1.041    30.96\nparallel_cols    0.0083   29.53    1.030    32.14\nneos-1122047: base 0.0903, b4 0.1234 (1.37), b3 0.2238 (2.48), b7 0.2603 (2.88).\n\nC. Seconds per family, main series (base seconds, then b7 over base; s7 where it differs)\nfamily           the 240 base  b7      s7       the nine base  b7      s7\nstate            7.2533        0.989            33.9032        0.996\nstorage          0.9952        1.014            3.7157         1.406\nrow_rules        0.7047        1.819   1.845    2.3201         2.202   2.259\npropagation      2.1655        1.851   1.639    6.5676         2.107   1.915\ntightening       1.3141        1.149            4.5021         1.256\ndoubleton        0.6337        1.220            4.0882         1.212\nparallel_rows    1.7966        1.065            11.9174        1.059\ndual_fixing      0.0883        2.714            1.6522         2.648\nsingleton_cols   0.2158        2.241            4.6649         1.839\nthree families without rule work  0.0276 -> 0.7280 s      0.1566 -> 5.5062 s\nPropagation per class on the 240 (b7 over base): 2.04, 1.95, 2.38, 2.02, 1.76, 1.56; row rules: 2.51, 2.12, 2.78, 2.21, 2.02, 1.08.\n\nD. The nine per instance (seconds; HiGHS core seconds on the same machine, one run each)\ninstance             nnz          base     b7       s7       HiGHS S1 ref  stock HiGHS        base/S1  b7/S1\nusafa                16,485,102   1.584    1.792    1.748    11.78         26.56              0.13     0.15\na2864-99blp          20,078,717   1.686    1.641    1.652    24.93         above 60 (84.7)    0.07     0.07\nneos-3740487-motru   26,433,474   5.137    5.388    5.324    33.52         above 60           0.15     0.16\nsquare47             27,329,856   2.258    2.336    2.295    22.50         above 60           0.10     0.10\nt11nonreg            46,841,437   6.891    8.170    8.004    44.76         above 100 (416.8)  0.15     0.18\nneos-4332810-sesia   47,513,027   17.414   32.114   32.019   110.62        48.42              0.16     0.29\ndlr2                 78,091,589   15.620   24.412   24.475   62.78         not run            0.25     0.39\nhawaiiv10-130        183,263,061  16.339   17.079   16.406   136.63        not run            0.12     0.13\nneos-4535459-waipa   256,963,402  15.131   15.323   15.350   88.29         not run            0.17     0.17\nsesia per family, base -> b7: propagation 1.05 -> 5.37 (no finding in any call), row rules 1.00 -> 2.63, singleton columns 0.59 -> 2.48, dual fixing 0.83 -> 1.70, the three families without work 0.08 -> 3.52.\n\nE. The instances that AM-33 names (the 240; base seconds, ratios b7 and s7 over base)\nunitcal_7 0.0261 1.63 1.64 | momentum1 0.0203 1.43 1.40 | neos-827175 0.0145 1.56 1.47 | atlanta-ip 0.0328 1.27 1.23 | irish-electricity 0.0777 1.40 1.39 | snp-02-004-104 0.1559 1.65 1.60 | neos-3555904-turama 0.1341 1.23 1.21 | neos-5093327-huahum 0.1382 1.10 1.11 | neos-2987310-joes 0.0407 1.08 1.04 | neos-1122047 0.0962 2.75 2.66\nOf the 127 instances of at least 10 ms, 103 are above 1.10 times base with b7 (94 with s7).\n\nF. HiGHS time rule, same machine and passes (engine total seconds over HiGHS core seconds)\nset       HiGHS            from 1e6: not faster (base / b7)   largest ratio (base / b7)   below 1e6: above 1.2 t + 0.02 (base / b7)\nthe 240   Stage 1 ref      0 of 30 / 0 of 30                   0.27 / 0.39                 0 of 210 / 1 of 210 (neos-1122047)\nthe 240   stock, 10 s      0 of 30 / 0 of 30                   0.15 / 0.24                 0 of 210 / 0 of 210\nthe 31    Stage 1 ref      0 of 10 / 0 of 10                   0.21 / 0.30                 0 of 21 / 0 of 21\nthe 31    stock, 10 s      0 of 10 / 0 of 10                   0.12 / 0.17                 0 of 21 / 0 of 21\nthe nine  Stage 1 ref      0 of 9 / 0 of 9                     0.25 / 0.39                 -\nthe nine  stock (six)      0 of 6 / 0 of 6                     0.36 / 0.66                 -\nShare of the allowance used below 1e6 (Stage 1 ref, the 240): neos-1122047 base 0.82, b7 2.24; snp-02-004-104 0.42, 0.69; app1-2 0.29, 0.40; every other instance below 0.40.\nStock HiGHS reached its limit in every run on 34 of 240, 7 of 31 and 4 of 6 instances; there the ratio is an upper bound.\n\nG. Switch off against the stored runs (instances equal in status / hash / sizes / every count)\nset                 release build, node   assertion build, node              Mac release\nthe 240             240 / 240 / 240 / 240   240 / 240 / 240 / 240              240 / 240 / 240 / 240\nthe 31              31 / 31 / 31 / 31       31 / 31 / 31 / 31                  -\nfour status         4 / 4 / 4 / 4           4 / 4 / 4 / 4                      -\nthe nine            9 / 9 / 9 / 9           9 / 9 / 9 / 9 (stored release run) -\nAlso equal on all sets: the base and s0 sides. s7 equals b7 in every count on 240, 31, 4 and 9. No run differs from the first pass of its side.\n\nH. Reductions of the batch form (b7) against off\nset       hash differs  sizes differ  rounds      fixed points  stopped  limited  instances\nthe 240   6             2             707 -> 705  234 -> 234    0 -> 0   0 -> 0   app1-2, momentum1, neos-1122047, satellites2-40, satellites2-60-fs, supportcase12\nthe 31    2             0             100 -> 100  30 -> 30      0 -> 0   0 -> 0   satellites2-60-fs, supportcase12\nthe nine  1             0             31 -> 30    7 -> 7        0 -> 0   2 -> 2   dlr2 (square47: rounds 3 -> 2, equal hash)\nb31 against b7: 0 instances with another hash or count on every set.\nStrength (today = off, batch = b7; columns and rows matched through original indices)\ninstance            tighter      lower bounds today/batch  upper bounds today/batch  rows only today (redundant in the batch box)  entries smaller today/batch\napp1-2              batch        0 / 0                     0 / 20                    0                                            0 / 0\nmomentum1           batch mostly 0 / 0                     1 / 21                    65 (65)                                      5 / 159\nneos-1122047        today mostly 4,822 / 0                 4,372 / 405               2 (2)                                        35,704 / 244\nsatellites2-40      batch        0 / 6                     0 / 0                     0                                            0 / 0\nsatellites2-60-fs   batch        0 / 6                     0 / 0                     0                                            0 / 0\nsupportcase12       batch        0 / 0                     0 / 15                    0                                            0 / 0\ndlr2                batch mostly 0 / 0                     3 / 8,634                 0                                            0 / 0\nneos-1122047: tightening findings 71,994 -> 7,238, propagation findings 72,403 -> 156,923, rounds 4 -> 5, no fixed point in either.\n\nI. Instrumented run (today's order, counts; node)\nfamily           the nine: work in first call / first list  level 1 share  longest chain   the 31: first call  level 1  chain\nrow_rules        54.5% / 48.6%                               98.2%          57              65.8%               20.4%    32\npropagation      65.0% / 64.6%                               44.4%          799             64.5%               79.5%    141\ntightening       77.9% / 67.6%                               100%           2               68.0%               100%     2\ndoubleton        98.9%                                       100%           1               96.8%               100%     1\nparallel_rows    95.6%                                       100%           1               89.1%               100%     1\ndual_fixing      53.9%                                       100%           1               93.2%               100%     1\nsingleton_cols   97.1% / 52.2%                               39.2%          5               71.1%               99.4%    4\nneos-4332810-sesia, later calls: row rules 62% of the family's work, 12,994,480 units, 99.6% at level 1 (one call of 53,908 units has a chain of 5 over lists of 6,579,232, 32,634, 18,669, 2,128 and 480 rows; the next call has 12,940,568 units, all level 1); dual fixing 13,884,060 units, all level 1; propagation finds nothing in any call. Wide.\ndlr2, later calls: row rules 684,991 units, all level 1; dual fixing 25,766,361 units, all level 1; singleton columns 202,758, all level 1 (its first call: 826,552 units, 22.3% at level 1, chain 5); propagation: one call with 983,883 units, 43.4% at level 1, chain 48 over 48 lists that start at 756,686, 1,255,300 and 401,919 rows. Wide, with one deep propagation call.\nneos-4535459-waipa: one propagation call of 800 lists of 3 or 4 rows (chain 799). hawaiiv10-130: one propagation call with a chain of 74 over 49 lists.\n\nJ. Undo and crush (GPRS_BATCH unset; smallest of the passes and of five calls)\nset       presolve s  crush s   postsolve s  with a stored solution: crush / postsolve  records      saved entries  stack\nthe 240   17.9014     0.004779  0.023579     0.001548 / 0.009760 (173 instances)        3,007,801    949,957        78 MB\nthe 31    4.4207      0.002175  0.008907     0.000535 / 0.004227 (24)                   1,020,665    235,572        24 MB\nthe nine  84.5594     0.007744  0.406638     0.000414 / 0.090744 (3)                    52,636,450   71,027,977     2,276 MB\nlargest: dlr2 crush 0.0025, postsolve 0.2741 (29,423,095 records, 55,386,532 saved entries); sesia 0.0003, 0.0933; t11nonreg 0.0028, 0.0289.\nCrush plus postsolve over presolve: median 0.24% on the 240 (largest 1.3%, germanrr), 0.05% on the nine (largest 1.7%, dlr2). Postsolved stored solutions: largest row violation 1.5e-8.\n\nK. Step file of the batch run (steps_<set>.csv; one line per step)\nset       steps   row-rule rounds  propagation rounds  tightening lists  other lines  most steps\nthe 240   9,799   2,420            2,142               1,280             3,957        unitcal_7 2,345, irish-electricity 250, snp-02-004-104 245\nthe 31    3,240   1,196            768                 461               815          unitcal_7 2,345\nthe nine  1,221   61               951                 50                159          neos-4535459-waipa 825, dlr2 123, hawaiiv10-130 111\nLists below 100 rows: 1,584 of 2,420 row-rule rounds (0.1% of the work) and 1,213 of 2,142 propagation rounds (1.8%) on the 240; 861 of 951 propagation rounds on the nine (0.1%).\nSeconds of the step files: load 24.7 to 25.4 (the 240), 52 to 60 (the 31), 45 to 93 (the nine).",
+ "answers": [
+  "1. Build and hashes: the branch builds on viking-cr-194 in release, assertion and trace form with 508 tests passing in each. With every switch off, status, hash, sizes and every count equal the stored runs of the project branch on 240 of 240, 31 of 31, 4 of 4 status instances and 9 of 9, in both builds (the nine in the assertion build against the stored release run, because no stored assertion run of the nine exists).",
+  "2. Time, base against batch: the batch form (bits 7) is 1.230 times the project branch's engine on the 240, 1.278 on the 31 and 1.319 on the nine; with AM-1 and AM-2 on (31) it is 1.236, 1.279 and 1.326, a difference inside the spread of the passes. I ran five passes on the 240 and the 31 and two on the nine.",
+  "2. Per size class on the 240 the batch form is 1.350, 1.314, 1.552, 1.301, 1.243 and 1.043 times the base. On the 31 it is 1.377, 1.469, 1.236 and 1.278 for the four classes it has.",
+  "2. Per family: row rules 1.82 and propagation 1.85 on the 240 (2.20 and 2.11 on the nine), tightening 1.15, doubleton 1.22, parallel rows 1.07, dual fixing 2.71, singleton columns 2.24. The families that were not converted pay for the sorted lists of bit 4; batch rounds alone cost 1.127 on the 240.",
+  "2. Per instance: time_<set>_instances.csv holds every instance with the smallest seconds of every side and part and both HiGHS times of the same machine. The largest ratios are neos-1122047 2.75, map10 1.81, neos-4332810-sesia 1.84 and dlr2 1.56.",
+  "2. Instances from 1e6 nonzeros where the engine is not faster than HiGHS: none, in base and in batch form, against the HiGHS Stage 1 reference (30, 10 and 9 instances) and against stock HiGHS. The closest are dlr2 at 0.39 of the Stage 1 reference and sesia at 0.66 of stock HiGHS, both in batch form.",
+  "2. Instances below 1e6 nonzeros above 1.2 t(HiGHS) + 0.02 s: none for the base. For the batch form one, neos-1122047, at 2.24 times its allowance against the Stage 1 reference (0.2645 s against 0.0818 s); none against stock HiGHS.",
+  "3. Reductions on the 31: 2 hashes differ (satellites2-60-fs, supportcase12), no size, rounds 100 to 100, fixed points 30 to 30, no stopped or limited call. In both the batch model is the tighter one (6 lower bounds, 15 upper bounds).",
+  "3. Reductions on the nine: 1 hash differs (dlr2), no size, rounds 31 to 30, fixed points 7 to 7, stopped calls 0, limited calls 2 to 2. On dlr2 the batch model is tighter on 8,634 upper bounds and today's on 3; all rows are equal.",
+  "3. The six of the 240: the batch model is the tighter one on app1-2, momentum1 (mostly), satellites2-40, satellites2-60-fs and supportcase12. On neos-1122047 today's order is much tighter (4,822 lower bounds, 4,372 upper bounds, 35,704 coefficients), and the tightening findings fall from 71,994 to 7,238 as the round said.",
+  "4. The instrumented run now exists for the 31 and the nine, with the tables of the measurement step for both (trace/dev31_* and trace/large9_*): width, depth, first-call and first-list shares and every list size. On the nine the share of units at chain level 1 is 98.2% for the row rules and 44.4% for propagation.",
+  "4. neos-4332810-sesia: its later calls are wide. They hold 13.0 million row-rule units (99.6% at level 1) and 13.9 million dual fixings (all at level 1); one row-rule call has a chain of 5.",
+  "4. dlr2: its later calls are wide for the row rules, dual fixing and the singleton columns (all at level 1). One later propagation call is deep: 983,883 units, 43.4% at level 1, a chain of 48 over lists that start above 750,000 rows.",
+  "5. Undo and crush: on the 240 the crush of one point takes 0.0048 s and the postsolve 0.0236 s in the sum, next to 17.90 s of presolve; on the nine 0.0077 s and 0.407 s next to 84.56 s. undo_<set>.csv has the records by kind and the saved entries of every instance (the nine: 52.6 million records and 71.0 million saved entries).",
+  "6. Step file: steps/steps_bench240.csv, steps_dev31.csv and steps_large9.csv hold one line per step with instance, family, call, step, kind, list size, live rows, entries, work, findings and host seconds: 9,799, 3,240 and 1,221 lines. Row rules and propagation are real batch rounds; the other families are the lists or calls of today's loop, marked in the column kind."
+ ],
+ "consequences": [
+  "AM-27 is refuted in size. The host path of the batch prototype is 1.35, 1.31, 1.55, 1.30, 1.24 and 1.04 times today's per size class on the node (the 240), not 1.14, 1.07, 1.23, 1.12, 1.13 and 1.05. The sum is 1.23, not 1.12.",
+  "Acceptance criterion 7 ('host path at most 1.10 times today's per size class') and question D10: the prototype misses 1.10 in five of six classes on the 240, in all four on the 31 and on the nine (1.32). The question on the ceiling can now be asked with node figures.",
+  "About half of that cost is not the batch rounds. Ascending lists alone cost 1.140 on the 240 and batch rounds alone 1.127. So milestone M3 ('lists as sets served in ascending index') needs a cheaper form than sorting each taken list; three families without rule work pay 0.70 s on the 240 and 5.3 s on the nine for it.",
+  "The batch rounds themselves cost 1.60 (row rules) and 1.79 (propagation) per family on the 240. That is the figure the gate of M4 has to bring down.",
+  "AM-27's projection for neos-1122047 (1.13 of its HiGHS allowance) is refuted: measured 2.24 in batch form. Batch rounds alone make it 2.48 times slower, so the cause is the deep propagation, not the lists. The M4 gate names it rightly for time and for strength.",
+  "The open defect 'the nine have no trace and no batch run' is closed. In batch form no instance of the nine is larger, one hash differs (dlr2, tighter in batch form) and the time is 1.32 times today's, carried by sesia (1.84) and dlr2 (1.56).",
+  "The owner's rule for large instances holds with room: from 1e6 nonzeros the engine is at most 0.27 of the HiGHS Stage 1 reference today and at most 0.39 in batch form, on the 240, the 31 and the nine. Against stock HiGHS the closest is sesia at 0.36 today and 0.66 in batch form.",
+  "AM-33 (g) and AM-36: undo and crush can stay on the host for a measured reason. Together they are at most 1.7% of the presolve seconds (dlr2) and 0.41 s on the nine.",
+  "AM-1 and AM-2 are neutral on real instances including the nine: no hash and no count changes on 240, 31, 4 and 9 instances. Their time is inside the spread.",
+  "H4 holds on the nine: 887 of the lists of today's order take the host less than one fixed device step, and at one step each they cost 0.075 s against 85.9 engine seconds. In the batch run 861 of 951 propagation rounds list fewer than 100 rows, 802 of them on waipa.",
+  "Input for the time model (AM-33 h): the step files of the three sets, and host costs per work unit on this node (the 240, base: propagation 6.55 ns, doubleton 5.75, row rules 3.58, parallel rows 3.03, tightening 2.26, singleton columns 1.70, dual fixing 0.86).",
+  "The switch-off cost of the prototype build (2.1% on the 240, propagation +20%) is gone in the build with the batch rounds in their own source files (0.996). That build's batch position is 1.206, so the source layout explains about 0.02 of the 1.23."
+ ],
+ "not_done": [
+  "Stock HiGHS was not run on dlr2, hawaiiv10-130 and neos-4535459-waipa. Reading their MPS file alone takes more than 100 s, and a run that can only say 'longer than the limit' would hold the lock for about six minutes.",
+  "Stock HiGHS ran with a time limit (10 s on the 240 and the 31; 60, 100 or 200 s on the nine). On 34 of 240, 7 of 31 and 4 of 6 instances it only says that HiGHS takes longer than the limit, so the ratio there is an upper bound.",
+  "HiGHS on the nine ran once per instance and after the engine passes, not in alternating passes.",
+  "The nine have two engine passes, as the task says, not the five of the note for a shared machine.",
+  "The second series (ascending lists alone, batch rounds alone) ran on the 240 only, not on the 31 or the nine.",
+  "Undo and crush were timed for today's order only, not for the batch form. A stored solution exists for 173 of 240, 24 of 31 and 3 of 9 instances; the others have the synthetic point only.",
+  "The step file holds real batch rounds for the row rules and propagation only. The other five families are the lists and calls of today's loop, because the prototype does not convert them.",
+  "The strength note counts bounds, sides and coefficients through original indices. I did not compare LP bounds of the two reduced models.",
+  "I did not rerun the earlier task's Mac checks on random models, the oracle or the step replays. I rely on them only through the engine sources, which this branch does not change.",
+  "No device was used and no device step was timed; that is not part of this task.",
+  "No entry in HISTORY.md or ASSUMPTIONS.md: the task forbids changing the notes."
+ ],
+ "unsure": [
+  "The machine is shared. The load was 15 to 43 during the engine series and the pass sums of one side spread by 1.1% to 2.2% on the 240 and up to 5.9% on the 31. Differences below about 3% are inside the spread: off against base on the nine, b31 against b7, s0 against base.",
+  "The seconds in the step files of the 31 and the nine were taken under a load of 45 to 93. They are host seconds of a heavily loaded machine and should not be read as timings.",
+  "Whether 1.23 is what a production host executor would cost. The prototype sorts each taken list with std::sort and collects candidates in buffers; a mask scan would be cheaper. I measured the prototype, not a design.",
+  "The sides s0 and s7 use a binary of another task's commit (7b0660504) that I did not review. I checked it by its results only: s0 equals the stored runs and s7 equals b7 in every count on all four sets.",
+  "The HiGHS time rule here uses HiGHS core seconds, as analysis/stage1_time_gate.py does. With the seconds of the whole call the rule is slightly more lenient.",
+  "Stock HiGHS overran its limit twice: 84.7 s against 60 s on a2864-99blp and 421 s against 100 s on t11nonreg. The second made one hold of the lock last 467 s; every other hold was at most 263 s.",
+  "I ran the level 2 traces, the strength notes and the assertion builds without the lock at the lowest priority, because nothing in them is timed. One such process ran beside timed runs of this and of other tasks for about 50 minutes in all.",
+  "The 'redundant in the other box' test of the strength note uses a tolerance of 1e-9 relative and plain sums. It is a count, not a proof that one model dominates the other.",
+  "The width and depth figures rest on the instrumentation of the measurement step, which I did not review line by line. The trace build gives the stored hashes on the 31 and the nine.",
+  "The reservation: I assumed it ends near 03:45 UTC. All stages ended at 01:41 UTC. Late in the session each cuopt exec took 2 to 7 minutes; no data was lost."
+ ],
+ "assumptions": [
+  {
+   "assumption": "'HiGHS' in the time rule is the HiGHS Stage 1 reference (build diag2 with the switch set of baseline/stage1_timing_runs.sh), core seconds, timed on the same machine in the same passes.",
+   "switch": "sides h1 and hs of tools/m0_pn_time.py; columns h1_* and hs_* of time_<set>_instances.csv; table T7 gives both",
+   "alternative": "Stock HiGHS, its whole presolve (side hs). It was measured too: no instance breaks either rule against it."
+  },
+  {
+   "assumption": "The base of every ratio is the project branch's build (build/s1c_m1sw), not the switch-off position of the prototype build.",
+   "switch": "sides base and off in every table",
+   "alternative": "Against the switch-off position the batch form is 1.204 on the 240 instead of 1.230."
+  },
+  {
+   "assumption": "The batch form that is reported is GPRS_BATCH=7, the form the design round measured.",
+   "switch": "sides b7, b31, s7, b4, b3 of tools/m0_pn_time.py",
+   "alternative": "s7 (batch rounds in own source files) 1.206; b3 (batch rounds without ascending lists) 1.127; b31 (with AM-1 and AM-2) 1.236, all on the 240."
+  },
+  {
+   "assumption": "The seconds of an instance are the smallest over its passes, per part; a class or set is the sum of those minima.",
+   "switch": "table T2 of time_tables.txt gives the pass sums; time_<set>_runs.csv holds every run",
+   "alternative": "Pass sums: the ratio of b7 to base is 1.217 to 1.250 per pass on the 240."
+  },
+  {
+   "assumption": "Stock HiGHS runs under a time limit, because an unlimited pass on the 240 takes about 4,850 s by the stored run. The limit also ends HiGHS's reading of the MPS file, so three instances have a longer one.",
+   "switch": "SETS[...]['highs'], 'hs_limit' and 'hs_skip' in tools/m0_pn_time.py",
+   "alternative": "Unlimited runs give a ratio instead of an upper bound on 34 of 240 instances; the lists of the time rule do not change, because the engine takes less than the limit on each."
+  },
+  {
+   "assumption": "The point of the undo timing is a synthetic point of the box and, where a solution file exists, the best stored solution; the crushed point is postsolved.",
+   "switch": "tools/gprs_undo_time.cpp (--solutions); columns synthetic_* and solution_* of undo_<set>.csv",
+   "alternative": "A solver's point of the reduced model, as the check tool makes it. With stored solutions the postsolve sum on the 240 is 0.0098 s instead of 0.0236 s."
+  },
+  {
+   "assumption": "In the step file a step of an unconverted family is one take of its list in today's loop, or one call for the families that take their list once.",
+   "switch": "column kind of steps_<set>.csv (batch, list, call)",
+   "alternative": "One batch step per call of those families: fewer steps (the 240: 1,280 tightening lists become 1,104 calls)."
+  },
+  {
+   "assumption": "Size classes are by the nonzeros of the input model: below 5e4, 5e4 to 1e5, 1e5 to 2e5, 2e5 to 1e6, 1e6 to 1e7, above 1e7.",
+   "switch": "CLASSES in tools/m0_pn_tables.py",
+   "alternative": "The classes of the measurement step (below 5e4, 5e4 to 5e5, 5e5 to 1e6, from 1e6), which the trace tables still use."
+  },
+  {
+   "assumption": "Only timed runs, builds and GPU work need the lock; counts (level 2 traces, strength notes, assertion builds) may run without it at the lowest priority.",
+   "switch": "the stages strength_light, asserts_light, asserts9 and the level 2 calls in tools/m0_pn_trace.sh and m0_pn_steps.sh",
+   "alternative": "Everything under the lock: about 60 more holds, which the unfair lock would have stretched past the reservation."
+  },
+  {
+   "assumption": "'Tighter' in the strength note means a larger lower or smaller upper bound or side, or a smaller absolute coefficient, counted per column and row matched through the original indices.",
+   "switch": "tools/gprs_strength.cpp; strength_<set>.csv holds every count",
+   "alternative": "The LP bound of the two reduced models, which needs a solver and was not run."
+  }
+ ]
+}
