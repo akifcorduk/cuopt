@@ -811,6 +811,8 @@ struct dump_totals_t {
   int64_t columns   = 0;
   int64_t nonzeros  = 0;
   int64_t heavy     = 0;  // rows above max_light_row entries
+  int64_t infinite  = 0;  // rows with an infinite term on a side
+  int64_t wide      = 0;  // of them with a slot sum of a side above 2^32
   tally_t tally;
 };
 
@@ -841,9 +843,13 @@ inline bool check_dump(const std::string& path,
   size_t dot       = name.rfind(".csr");
   if (dot != std::string::npos) { name.resize(dot); }
 
-  int64_t heavy = 0;
+  int64_t heavy    = 0;
+  int64_t infinite = 0;
+  int64_t wide     = 0;
   for (int32_t i = 0; i < model.nrows; ++i) {
     heavy += model.row_start[i + 1] - model.row_start[i] > max_light_row;
+    infinite += st.min_act.inf_count[i] > 0 || st.max_act.inf_count[i] > 0;
+    wide += st.min_act.inf_slot[i] > UINT32_MAX || st.max_act.inf_slot[i] > UINT32_MAX;
   }
 
   tally_t tally;
@@ -881,7 +887,8 @@ inline bool check_dump(const std::string& path,
   tally.add(name + ", copies of the input", compare_input_copies(in, st));
 
   printf(
-    "%s %s: %d rows (%lld above %d entries), %d columns, %lld nonzeros; %lld launches, "
+    "%s %s: %d rows (%lld above %d entries), %d columns, %lld nonzeros; %lld rows with infinite "
+    "terms, %lld of them with a slot sum above 2^32; %lld launches, "
     "%lld arrays compared, %lld differ; read %.2f s, host state %.3f s; ms of a launch: "
     "singletons %.3f, fills %.3f, fold",
     tally.failures == 0 ? "ok  " : "FAIL",
@@ -891,6 +898,8 @@ inline bool check_dump(const std::string& path,
     max_light_row,
     model.ncols,
     (long long)model.nnz(),
+    (long long)infinite,
+    (long long)wide,
     (long long)tally.launches,
     (long long)tally.arrays,
     (long long)tally.different,
@@ -909,6 +918,8 @@ inline bool check_dump(const std::string& path,
   totals.columns += model.ncols;
   totals.nonzeros += model.nnz();
   totals.heavy += heavy;
+  totals.infinite += infinite;
+  totals.wide += wide;
   totals.tally.launches += tally.launches;
   totals.tally.arrays += tally.arrays;
   totals.tally.different += tally.different;
@@ -938,7 +949,8 @@ inline int check_dumps(int argc, char** argv)
   }
   printf(
     "dumps: %lld instances, %lld rows (%lld above %d entries), %lld columns, %lld nonzeros, "
-    "infinite_term %g, %d runs each; %lld launches, %lld arrays compared, %lld differ, "
+    "infinite_term %g, %lld rows with infinite terms, %lld of them with a slot sum above 2^32, "
+    "%d runs each; %lld launches, %lld arrays compared, %lld differ, "
     "%d failures\n",
     (long long)totals.instances,
     (long long)totals.rows,
@@ -947,6 +959,8 @@ inline int check_dumps(int argc, char** argv)
     (long long)totals.columns,
     (long long)totals.nonzeros,
     tol.infinite_term,
+    (long long)totals.infinite,
+    (long long)totals.wide,
     repeats,
     (long long)totals.tally.launches,
     (long long)totals.tally.arrays,

@@ -62,7 +62,9 @@ void launch_singletons(void* stream,
 // row_start has nrows + 1 elements; col and value have nnz; col_lower and col_upper one element
 // per column. row_singletons is null unless variants.singletons is in_fold; then the fold
 // writes every one of its nrows elements, and csc_size_d is read only then. Reads the seven
-// class counts back once, which waits for the stream. variants.fault == fold_merge_order merges
+// class counts back once, which waits for the stream; the kernels that fold are launched after
+// that and may still run when the function returns, so every array and the scratch live until
+// the stream has run them. variants.fault == fold_merge_order merges
 // the lanes one after the other. scratch_bytes is at least fold_scratch_bytes() of the same
 // nrows and variants, and scratch is aligned for an int64_t; what the scratch holds before the
 // call does not matter. fold_scratch_bytes() is 64 bytes plus 4 bytes per row plus 28 bytes per
