@@ -387,3 +387,54 @@ GPRS_TEST(numeric_rounded_target_side_with_the_rounded_factor)
   r = presolve(rounded_target_side(30000001.), with_the_factor(options_t()));
   GPRS_CHECK(r.status == status_t::infeasible);
 }
+
+// Class N3 of the step (a fixed term rounded into a large side, then a subtraction) at the
+// default options: campaign of the review, gprs_fuzz --free-singletons, profile binary, seed
+// 8101200088282 (variant 2). T: 1242300 x4 - 248460 x5 + 0.501 (x6 + x7 + x8) >= 17640660 is
+// -24846 / 92353 of E: -4617650 x4 + 923530 x5 = -65570630 plus its singleton columns; the
+// exact row is 0.501 (x6 + x7 + x8) >= 0. Dual fixing fixes x6 at 1 and a rebuild moves its
+// term into the side of T while that side is 17640660: 17640659.499 is stored 5.4e-9 off. The
+// exact shift then leaves 0.501 (x7 + x8) >= -0.5009999946 for -0.501, row tightening reads
+// 501 (x7 + x8) >= -500.9999946 and rounds the side up to -500: x7 + x8 = -1 is cut, and the
+// optimum 0 comes back for -3. The rounded factor adds its own rounding, which here has the
+// other sign, and returns the optimum. One of 111 seeds of 3,000,000 that fail with the exact
+// shift and not with the rounded factor (32 of them at the default options; the exact judge
+// calls all 111 within the tolerance: the lost point lies on a side). Milestone M4.
+// Model file: tools/numeric/models/tests/N3_default_seed_8101200088282.txt.
+model_t fixed_term_then_subtraction_at_the_defaults()
+{
+  return numeric::make_model(
+    {{0., 1., 1, 0.},
+     {0., 1., 1, -3.},
+     {-inf, 2., 0, 0.},
+     {-1., 0., 1, 4.},
+     {-inf, inf, 0, 0.},
+     {-3., -1., 1, -3.},
+     {0., 1., 1, 0.},
+     {-2., 0., 1, 1.},
+     {-1., 1., 1, 3.}},
+    {{1., 1., {{0, 1.}, {3, 3.}}},
+     {3., 6., {{0, -1.}, {1, 1.}, {2, 2.}, {3, -1.}}},
+     {17640660., inf, {{4, 1242300.}, {5, -248460.}, {6, 0.501}, {7, 0.501}, {8, 0.501}}},
+     {-65570630., -65570630., {{4, -4617650.}, {5, 923530.}}}});
+}
+
+GPRS_PENDING_TEST(numeric_fixed_term_in_a_side_then_subtraction_at_the_defaults,
+                  "M4",
+                  "new: a fixed term in a large side")
+{
+  numeric::judged_t j = numeric::judge(fixed_term_then_subtraction_at_the_defaults(), options_t());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-3", GPRS_NUMERIC_AT);
+}
+
+// Today's position on the same model: the optimum, within the 1e-9 of the judge.
+GPRS_TEST(numeric_fixed_term_at_the_defaults_is_offset_by_the_rounded_factor)
+{
+  numeric::judged_t j =
+    numeric::judge(fixed_term_then_subtraction_at_the_defaults(), with_the_factor(options_t()));
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
