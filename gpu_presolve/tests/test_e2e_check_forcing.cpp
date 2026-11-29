@@ -278,6 +278,160 @@ GPRS_TEST(e2e_forcing_band_of_the_undo_is_the_wider_one)
   }
 }
 
+// The second condition alone, added by the review: the value of postsolve() stands only where
+// the composed computation can reach it within the rounding of the two. On the first model a
+// point is handed to the replay in which `a` is 1 where the records give 0, and k is 1, the
+// value of the rule on the saved row "-a <= -2^-54" at that `a`. The first condition holds
+// and the value does not stand: the composed row leaves k the value 0 there.
+GPRS_TEST(e2e_forcing_value_of_the_rule_at_other_values_does_not_stand)
+{
+  constexpr int32_t k = 0, a = 1, c = 2, b = 5;
+  model_t m =
+    rule_test::make_model({free_integer, to_three, free_integer, binary, binary, free_integer},
+                          {{{{a, 1.}, {c, 1.}}, 0., 1.},
+                           {{{k, 3.}, {a, -3.}, {3, -1.}, {4, -2.}}, -inf, -1.},
+                           {{{a, 1.}, {b, 3.}}, -3., -3.}});
+  options_t o;
+  o.singleton_cols_early = true;
+  result_t r             = presolve(m, o);
+  GPRS_REQUIRE(r.status == status_t::reduced);
+  forcing_t f = forcing_record(r.postsolve);
+  GPRS_REQUIRE(f.record != nullptr);
+  gprs_check::system_t sys;
+  std::string error;
+  GPRS_REQUIRE(gprs_check::compose_records(m, r, false, false, false, sys, error));
+  int32_t own = sys.map[k].root;
+  GPRS_REQUIRE(own >= sys.reduced_cols);
+  std::vector<double> point = reduced_point(r, {{c, 1.}, {b, -1.}}), x;
+  r.postsolve.postsolve(point, x);
+  GPRS_CHECK_EQ(x[a], 0.);
+  GPRS_CHECK_EQ(x[k], -1.);
+  x[a] = 1.;
+  x[k] = 1.;
+  GPRS_CHECK_EQ(gprs_check::stored_forcing_value(r.postsolve, *f.record, x), 1.);
+  gprs_check::replay_t at;
+  gprs_check::replay(r, sys, point, at, &x);
+  GPRS_CHECK_EQ(at.value[own], 0.);
+}
+
+// The mirror, added by the review: a column that is free to go up. 3 k + 3 a + z + 2 w >= 1
+// with z = w = 1 fixed is k + a >= 0, stored as k + a >= 2^-54. At b = -1 (a = 0) the undo
+// rounds the value 2^-54 up to 1 and the composed row -3 b + k >= 3 leaves 0. Both are
+// feasible. One unit beyond the rule does not stand, and neither does a value below the row.
+GPRS_TEST(e2e_forcing_side_residue_of_a_column_that_is_free_to_go_up)
+{
+  constexpr int32_t k = 0, a = 1, c = 2, b = 5;
+  model_t m =
+    rule_test::make_model({free_integer, to_three, free_integer, binary, binary, free_integer},
+                          {{{{a, 1.}, {c, 1.}}, 0., 1.},
+                           {{{k, 3.}, {a, 3.}, {3, 1.}, {4, 2.}}, 1., inf},
+                           {{{a, 1.}, {b, 3.}}, -3., -3.}});
+  options_t o;
+  o.singleton_cols_early = true;
+  result_t r             = presolve(m, o);
+  GPRS_REQUIRE(r.status == status_t::reduced);
+  const postsolve_t& ps = r.postsolve;
+  forcing_t f           = forcing_record(ps);
+  GPRS_REQUIRE(f.record != nullptr);
+  GPRS_CHECK_EQ(ps.record_cols[f.record->cols_begin].col, k);
+  GPRS_CHECK_EQ(ps.record_cols[f.record->cols_begin].upper, inf);
+  GPRS_CHECK_EQ(f.record->rows_end - f.record->rows_begin, 1);
+  GPRS_CHECK_EQ(ps.saved_rows[f.record->rows_begin].lower, 0x1p-54);
+  GPRS_CHECK(alias_after(ps, f.position));
+  std::vector<double> x = postsolved(r, {{c, 1.}, {b, -1.}});
+  GPRS_CHECK_EQ(x[a], 0.);
+  GPRS_CHECK_EQ(x[k], 1.);
+  GPRS_CHECK(feasible(m, x));
+  x[k] = 0.;
+  GPRS_CHECK(feasible(m, x));
+  x[k] = -1.;
+  GPRS_CHECK(!feasible(m, x));
+  GPRS_CHECK(silent(gprs_check::structure_check(m, r, o)));
+
+  gprs_check::system_t sys;
+  std::string error;
+  GPRS_REQUIRE(gprs_check::compose_records(m, r, false, false, false, sys, error));
+  int32_t own = sys.map[k].root;
+  GPRS_REQUIRE(own >= sys.reduced_cols);
+  auto replayed = [&](double at_b, double given) {
+    std::vector<double> point = reduced_point(r, {{c, 1.}, {b, at_b}}), z;
+    r.postsolve.postsolve(point, z);
+    z[k] = given;
+    gprs_check::replay_t at;
+    gprs_check::replay(r, sys, point, at, &z);
+    return at.value[own];
+  };
+  GPRS_CHECK_EQ(replayed(-1., 1.), 1.);
+  GPRS_CHECK_EQ(replayed(-1., 0.), 0.);
+  GPRS_CHECK_EQ(replayed(-1., 2.), 0.);
+  GPRS_CHECK_EQ(replayed(-1., -1.), 0.);
+  GPRS_CHECK_EQ(postsolved(r, {{c, 1.}, {b, -2.}})[k], -3.);
+  GPRS_CHECK_EQ(replayed(-2., -3.), -3.);
+  GPRS_CHECK_EQ(replayed(-2., -2.), -3.);
+  GPRS_CHECK_EQ(replayed(-2., -4.), -3.);
+}
+
+// Two rows of one forcing column, added by the review: the row k - e <= 0, with e = -3 b - 3
+// from an equation of its own, and after it the residue row of the first model. The column
+// leaves with both rows; e then leaves as a free singleton column and `a` as an alias. At
+// b = -1 both rows leave k the value 0 in the composed computation; as they are stored the
+// first leaves 0 and the second -2^-54, and the undo takes the smaller one: k = -1. The rule
+// read from the first saved row alone would say 0.
+GPRS_TEST(e2e_forcing_side_residue_in_the_second_of_two_rows)
+{
+  constexpr int32_t k = 0, a = 1, c = 2, b = 5, e = 6;
+  model_t m = rule_test::make_model(
+    {free_integer, to_three, free_integer, binary, binary, free_integer, to_three},
+    {{{{a, 1.}, {c, 1.}}, 0., 1.},
+     {{{k, 1.}, {e, -1.}}, -inf, 0.},
+     {{{k, 3.}, {a, -3.}, {3, -1.}, {4, -2.}}, -inf, -1.},
+     {{{a, 1.}, {b, 3.}}, -3., -3.},
+     {{{b, 3.}, {e, 1.}}, -3., -3.}});
+  options_t o;
+  o.singleton_cols_early = true;
+  result_t r             = presolve(m, o);
+  GPRS_REQUIRE(r.status == status_t::reduced);
+  const postsolve_t& ps = r.postsolve;
+  forcing_t f           = forcing_record(ps);
+  GPRS_REQUIRE(f.record != nullptr);
+  GPRS_CHECK_EQ(ps.record_cols[f.record->cols_begin].col, k);
+  GPRS_REQUIRE(f.record->rows_end - f.record->rows_begin == 2);
+  GPRS_CHECK_EQ(ps.saved_rows[f.record->rows_begin].upper, 0.);
+  GPRS_CHECK_EQ(ps.saved_rows[f.record->rows_begin + 1].upper, -0x1p-54);
+  GPRS_CHECK(alias_after(ps, f.position));
+  std::vector<double> x = postsolved(r, {{c, 1.}, {b, -1.}});
+  GPRS_CHECK_EQ(x[a], 0.);
+  GPRS_CHECK_EQ(x[e], 0.);
+  GPRS_CHECK_EQ(x[k], -1.);
+  GPRS_CHECK(feasible(m, x));
+  x[k] = 0.;
+  GPRS_CHECK(feasible(m, x));
+  x[k] = 1.;
+  GPRS_CHECK(!feasible(m, x));
+  GPRS_CHECK(silent(gprs_check::structure_check(m, r, o)));
+
+  gprs_check::system_t sys;
+  std::string error;
+  GPRS_REQUIRE(gprs_check::compose_records(m, r, false, false, false, sys, error));
+  int32_t own = sys.map[k].root;
+  GPRS_REQUIRE(own >= sys.reduced_cols);
+  auto replayed = [&](double at_b, double given) {
+    std::vector<double> point = reduced_point(r, {{c, 1.}, {b, at_b}}), z;
+    r.postsolve.postsolve(point, z);
+    z[k] = given;
+    gprs_check::replay_t at;
+    gprs_check::replay(r, sys, point, at, &z);
+    return at.value[own];
+  };
+  GPRS_CHECK_EQ(replayed(-1., -1.), -1.);
+  GPRS_CHECK_EQ(replayed(-1., 0.), 0.);
+  GPRS_CHECK_EQ(replayed(-1., -2.), 0.);
+  GPRS_CHECK_EQ(replayed(-1., 1.), 0.);
+  GPRS_CHECK_EQ(postsolved(r, {{c, 1.}, {b, -2.}})[k], 3.);
+  GPRS_CHECK_EQ(replayed(-2., 3.), 3.);
+  GPRS_CHECK_EQ(replayed(-2., 2.), 3.);
+}
+
 // What the check must still see: a value that is past its row by more than the rounding of
 // the two computations. k + y <= 1e8 and the upper bound 49999999.00000105 of y, which is one
 // of the points of the check: the row leaves k the value 50000000.99999895, 63 rounding units
@@ -306,4 +460,46 @@ GPRS_TEST(e2e_forcing_value_past_the_rounding_of_its_row_fails)
     c.ps.forcing_rounding_units = units;
     GPRS_CHECK(!c.structure().stack_error.empty());
   }
+}
+
+// Between the band and the window, added by the review. k + y <= 1e8 with the upper bound
+// 49999999.0000002 of y: the row leaves k the value 50000000.9999998, 12 rounding units of
+// its terms below 50000001. That is more than the 8 units of the rule and less than the 16 by
+// which the second condition lets the two computations differ: the value 50000001 lies inside
+// the window and is not the value of the rule, so it does not stand. The undo gives 50000000.
+// An undo that takes 16 units where the stack says 8 gives 50000001, misses the row by 2e-7
+// and fails here.
+GPRS_TEST(e2e_forcing_value_between_the_band_and_the_window_is_that_of_the_rule)
+{
+  double y                = 49999999.0000002;
+  std::vector<row_t> rows = {{{{0, 1.}, {1, 1.}}, -inf, 1e8}, {{{1, 1.}, {2, 1.}}, 3., inf}};
+  call_t c({{-inf, 1e9, true}, {0., y, false}, binary}, rows, {0., 1., 1.});
+  c.opt.sub_enabled[sub_rule::free_singleton]      = false;
+  c.opt.sub_enabled[sub_rule::free_singleton_dual] = false;
+  c.opt.sub_enabled[sub_rule::zero_cost_singleton] = false;
+  c.run();
+  GPRS_CHECK_EQ(c.result.sub_findings[sub_rule::forcing_column], 1);
+  std::vector<double> x = c.postsolved({{1, y}, {2, 1.}});
+  GPRS_CHECK_EQ(x[0], 50000000.);
+  gprs_check::structure_report_t s = c.structure();
+  GPRS_CHECK(silent(s));
+  GPRS_CHECK_EQ(s.postsolve_failures, 0);
+
+  result_t r;
+  r.status        = status_t::reduced;
+  r.reduced       = c.reduced;
+  r.postsolve     = c.ps;
+  r.dual_findings = c.result.dual_findings;
+  gprs_check::system_t sys;
+  std::string error;
+  GPRS_REQUIRE(gprs_check::compose_records(c.model, r, false, false, false, sys, error));
+  int32_t own = sys.map[0].root;
+  GPRS_REQUIRE(own >= sys.reduced_cols);
+  std::vector<double> point = reduced_point(r, {{1, y}, {2, 1.}});
+  gprs_check::replay_t at;
+  gprs_check::replay(r, sys, point, at, &x);
+  GPRS_CHECK_EQ(at.value[own], 50000000.);
+  x[0] = 50000001.;
+  gprs_check::replay(r, sys, point, at, &x);
+  GPRS_CHECK_EQ(at.value[own], 50000000.);
 }

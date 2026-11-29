@@ -1114,6 +1114,19 @@ MUTANTS = {
         "          64. * rounding_unit * "
         "(std::fabs(side) + size) / std::fabs(a);",
     ),
+    # The undo of an integer forcing column takes twice the band that the
+    # stack names, 16 rounding units at the defaults. That is inside what
+    # the postsolve part of the structure check lets its two computations
+    # differ by, so only the value of the rule on the saved rows tells it
+    # (e2e_forcing_value_between_the_band_and_the_window_is_that_of_the_rule;
+    # no other test and no campaign run of the review reached it).
+    "fc_band_double": (
+        "postsolve.cpp",
+        "          ps.forcing_rounding_units * rounding_unit * "
+        "(std::fabs(side) + size) / std::fabs(a);",
+        "          2. * ps.forcing_rounding_units * rounding_unit * "
+        "(std::fabs(side) + size) / std::fabs(a);",
+    ),
     # The undo of an integer forcing column stops one unit before the value
     # of the rule. The point is feasible and costs the same, so no other
     # check sees it; the postsolve part of the structure check does, also
