@@ -1,0 +1,18 @@
+07:17:44 start: seeds per profile 200001, first seed 4300000000000
+07:17:59 plain_base: exit 0 in 15 s, first seed 4300000000000, flags '', models 3000015 reduced 1545077 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+07:18:13 plain_new: exit 0 in 14 s, first seed 4300000000000, flags '', models 3000015 reduced 1545077 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+07:18:36 columns_base: exit 0 in 23 s, first seed 4300100000000, flags '--columns', models 3000015 reduced 1623566 oracle failures 0 reduced outside the oracle class 13 base outside 400015
+07:18:59 columns_new: exit 0 in 23 s, first seed 4300100000000, flags '--columns', models 3000015 reduced 1623566 oracle failures 0 reduced outside the oracle class 13 base outside 400015
+07:19:22 singletons_base: exit 0 in 23 s, first seed 4300200000000, flags '--singletons', models 3000015 reduced 1539822 oracle failures 0 reduced outside the oracle class 8 base outside 400276
+07:19:45 singletons_new: exit 0 in 23 s, first seed 4300200000000, flags '--singletons', models 3000015 reduced 1539822 oracle failures 0 reduced outside the oracle class 8 base outside 400276
+07:20:05 probing_switches_base: exit 0 in 20 s, first seed 4300300000000, flags '--probing --switches', models 3000015 reduced 1312284 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+07:20:26 probing_switches_new: exit 0 in 21 s, first seed 4300300000000, flags '--probing --switches', models 3000015 reduced 1312284 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+07:20:42 skew_base: exit 1 in 16 s, first seed 4300400000000, flags '--skew', models 3000015 reduced 1544934 oracle failures 110 reduced outside the oracle class 0 base outside 400002
+07:20:58 skew_new: exit 1 in 16 s, first seed 4300400000000, flags '--skew', models 3000015 reduced 1544934 oracle failures 110 reduced outside the oracle class 0 base outside 400002
+07:21:19 skew_singletons_base: exit 1 in 21 s, first seed 4300500000000, flags '--skew-singletons', models 3000015 reduced 1525723 oracle failures 1213 reduced outside the oracle class 1 base outside 400017
+07:21:39 skew_singletons_new: exit 1 in 20 s, first seed 4300500000000, flags '--skew-singletons', models 3000015 reduced 1525721 oracle failures 1220 reduced outside the oracle class 1 base outside 400017
+07:21:55 skew_kept_base: exit 1 in 16 s, first seed 4300600000000, flags '--skew-kept', models 3000015 reduced 1545033 oracle failures 96 reduced outside the oracle class 0 base outside 400002
+07:22:10 skew_kept_new: exit 1 in 15 s, first seed 4300600000000, flags '--skew-kept', models 3000015 reduced 1545032 oracle failures 97 reduced outside the oracle class 0 base outside 400002
+07:22:24 probing_wide_base: exit 1 in 14 s, first seed 4300700000000, flags '--probing-wide', models 3000015 reduced 1312234 oracle failures 54 reduced outside the oracle class 0 base outside 400002
+07:22:38 probing_wide_new: exit 1 in 14 s, first seed 4300700000000, flags '--probing-wide', models 3000015 reduced 1312234 oracle failures 54 reduced outside the oracle class 0 base outside 400002
+07:22:38 end

@@ -1,0 +1,9 @@
+seed	models	exact	tol	WRONG	not_judged	not_well_formed	handed_probe_ok	handed_probe_off_gt_2e-6	handed_probe_off_gt_1e-4	deferred_infeasible_reading_rows	deferred_infeasible_reading_all	deferred_infeasible_reading_none	point_off	point_off_le_1e-4	point_off_gt_1e-4	verdict_hard	verdict_soft	status_wrong	reduced_infeasible	reduced_unbounded	no_reading	other
+11	10000	6178	2468	1354	0	0	15	0	0	0	0	2	161	92	69	767	425	1	0	0	0	0
+12	10000	6160	2452	1388	0	0	14	0	0	0	0	1	166	99	67	771	444	1	0	0	6	0
+21	20000	12354	4913	2732	1	0	35	0	2	1	0	5	321	196	125	1529	875	1	0	0	6	0
+22	20000	12212	5066	2722	0	0	23	0	2	1	1	4	332	209	123	1538	848	0	0	0	4	0
+23	20000	12313	5008	2679	0	0	32	0	0	4	1	2	313	183	130	1541	818	0	1	0	6	0
+24	20000	12340	4961	2699	0	0	35	0	1	1	1	4	328	191	137	1522	842	2	0	0	5	0
+all	100000	61557	24868	13574	1	0	154	0	5	7	3	18	1621	970	651	7668	4252	5	1	0	27	0
+guard band_refused: fired 760 times in 575 results; per set: default 760

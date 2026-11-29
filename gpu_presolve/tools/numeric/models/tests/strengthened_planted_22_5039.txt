@@ -1,0 +1,10 @@
+# id: strengthened row, planted seed 22 #5039
+# class: strengthened_row
+# source: milestone M3 of the numerical repair, gate G3: model 5039 of seed 22 of tools/numeric/campaign.py (no knob). Optimum 1. Dual fixing takes x0 to -1 and x1 to 1, row tightening scales and strengthens the first row to 1e-4 x2 - (1e-4 + 1 unit in the last place) x3 >= 2e-4 + 3 units: read as the doubles they are, the two optimal points (x2, x3) = (2, 0) and (3, 1) miss it by 8e-20 and 9e-20, and the exact optimum of the reduced model is 2 (the validity critique of the repair design: a strengthened row written a unit in the last place inward). With the band of the tolerance share x2 leaves first, as a free singleton column by the dual rule, and the result is the empty model with the optimum 1; with the band of rounding x2 stays (the row gives its upper bound 3 to within the rounding of the terms of the row, not of the bound), as with the singleton columns switched off in either position.
+M strengthened_planted_22_5039 4 2 0.0
+C -1.0 0.0 0 1.0
+C 0.0 1.0 0 0.0
+C 2.0 3.0 1 1.0
+C 0.0 10.0 1 -1.0
+R 0.00030000000000000003 inf 3 1 0.001 2 0.0001 3 -0.001
+R -inf 9e-07 2 0 1000.0 3 0.0001

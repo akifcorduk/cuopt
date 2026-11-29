@@ -707,7 +707,10 @@ def run_seed(driver, seed, count, sets, knobs, flags):
             r2["red_solved"] = r1.get("red_solved")
             r2["points"] = r1["points"]
             r2["crush_points"] = crush
-            handed = None
+            # An infeasible reduced model whose relaxed reading the exact
+            # solver does not decide (node limit, unbounded) is counted as
+            # not solved; without a name the totals could not be written.
+            handed = "handed_probe_not_solved"
             if r1.get("probe") is not None:
                 pr = r1["probe"]
                 reading = (
@@ -871,6 +874,15 @@ def totals_text(items):
         lines.append(
             "knob %s: planted in %d models; results of those models: %s"
             % (name, models_with, ", ".join(parts))
+        )
+    unsolved = sum(
+        item["tally"].get("handed_probe_not_solved", 0) for item in items
+    )
+    if unsolved:
+        lines.append(
+            "handed_probe_not_solved: %d (an infeasible reduced model whose "
+            "reading relaxed by 1e-6 the exact solver does not decide)"
+            % unsolved
         )
     for name in sorted({g for item in items for g in item.get("guards", {})}):
         per_set = Counter()

@@ -1,0 +1,32 @@
+models 1000035 reduced 508052 oracle failures 377 reduced outside the oracle class 1 base outside 133339
+structure check: results with a reduced model 533914 failed 0 failed alone 0 missed with a reduced model 151 of them relaxed 0 missed without one 226 largest passing violation 8.6239e-07
+rows: left the model 857109 kept 520734 kept and not tested 6110 | results with a subtraction 802 rows made of equations 884 tested with an equation 647 not tested 0 largest multiplier of an equation 3000000
+crush test: results 402294 of them with a dual finding 233622 points crushed 11173729 points left out 0 dual findings 765589 | second presolves of a fixed point 206821 changed 0
+singleton columns, results and findings: free_singleton 7178 7252 free_singleton_dual 9060 9326 zero_cost_singleton 15249 15250 forcing_column 5440 5558
+results with a record: defined 7178 defined by a dual rule 9060 interval 15249 forcing 5440 | boxes tested 21378 snapshots tested 15192 not tested 0 results with limited 1049
+simple probing: results with an alias 45 aliases 91 without a row 0 | rows in a batch 45 deleted 45 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 276 scale limit 0 range of rounding size 0 size of an offset 0 | calls with an alias depth above 1: 28 largest depth 2 | rows left for the slack of a continuous column: 0
+guards of the numerical repair: band_refused 443 in results 400
+side points (profiles scale_pair, scale_chain): results 168105 points 474082 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 90488 reported infeasible 0 with an exact point 31012 rejected by the reduced model 0
+skew (--skew, --skew-singletons, --skew-kept): models with a skewed row 155138 skewed rows 247014 singleton columns added 247014
+MISSED profile default seed 4300500000251 variant 1 status reduced_to_empty: the reduced optimum is 9., the base optimum 7.
+FAIL profile default seed 4300500000251 variant 1: the reduced optimum is 9., the base optimum 7.
+FAIL profile default seed 4300500005631 variant 1: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 4300500009921 variant 1: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 4300500014003 variant 3: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 4300500015341 variant 1: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 4300500016785 variant 5: presolve returned infeasible, the base model is optimal
+MISSED profile integer seed 4300500008114 variant 4 status reduced: the reduced model is infeasible, the base model is optimal
+MISSED profile integer seed 4300500013275 variant 5 status reduced: the reduced optimum is 3., the base optimum 0.
+MISSED profile integer seed 4300500013355 variant 5 status reduced: the reduced model is infeasible, the base model is optimal
+MISSED profile integer seed 4300500013362 variant 2 status reduced: the reduced model is infeasible, the base model is optimal
+FAIL profile default seed 4300500024802 variant 2: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 4300500026646 variant 6: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 4300500028408 variant 8: presolve returned infeasible, the base model is optimal
+MISSED profile default seed 4300500035035 variant 5 status reduced: the reduced optimum is 8., the base optimum 3.
+FAIL profile default seed 4300500035035 variant 5: the reduced optimum is 8., the base optimum 3.
+FAIL profile default seed 4300500044228 variant 8: presolve returned infeasible, the base model is optimal
+FAIL profile integer seed 4300500025636 variant 6: presolve returned infeasible, the base model is optimal
+MISSED profile integer seed 4300500031202 variant 2 status reduced_to_empty: the reduced optimum is 4., the base optimum 1.
+MISSED profile integer seed 4300500031693 variant 3 status reduced: feasible point {-3., 3., -1., 1., 2., 1., 0.} of the model has objective -17., its crushed point -23.

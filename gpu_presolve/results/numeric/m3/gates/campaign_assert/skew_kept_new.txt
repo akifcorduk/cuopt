@@ -1,0 +1,32 @@
+models 1000035 reduced 515115 oracle failures 33 reduced outside the oracle class 0 base outside 133338
+structure check: results with a reduced model 540748 failed 0 failed alone 0 missed with a reduced model 14 of them relaxed 0 missed without one 19 largest passing violation 8.64384e-07
+rows: left the model 880741 kept 519098 kept and not tested 7074 | results with a subtraction 158 rows made of equations 169 tested with an equation 78 not tested 0 largest multiplier of an equation 512
+crush test: results 411314 of them with a dual finding 233374 points crushed 10276757 points left out 0 dual findings 736789 | second presolves of a fixed point 208012 changed 0
+singleton columns, results and findings: free_singleton 7731 7826 free_singleton_dual 9306 9596 zero_cost_singleton 15144 15145 forcing_column 5541 5641
+results with a record: defined 7731 defined by a dual rule 9306 interval 15144 forcing 5541 | boxes tested 23169 snapshots tested 15106 not tested 1 results with limited 1034
+simple probing: results with an alias 61 aliases 123 without a row 0 | rows in a batch 61 deleted 61 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 294 scale limit 0 range of rounding size 0 size of an offset 0 | calls with an alias depth above 1: 37 largest depth 2 | rows left for the slack of a continuous column: 0
+guards of the numerical repair: band_refused 132 in results 98
+side points (profiles scale_pair, scale_chain): results 168090 points 473403 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 90332 reported infeasible 0 with an exact point 31030 rejected by the reduced model 0
+skew (--skew, --skew-singletons, --skew-kept): models with a skewed row 154712 skewed rows 246290 singleton columns added 0
+MISSED profile default seed 4300600002978 variant 8 status reduced_to_empty: the reduced optimum is 2., the base optimum 0.
+FAIL profile default seed 4300600002978 variant 8: the reduced optimum is 2., the base optimum 0.
+FAIL profile default seed 4300600010175 variant 5: presolve returned infeasible, the base model is optimal
+FAIL profile equations seed 4300600004355 variant 5: presolve returned infeasible, the base model is optimal
+FAIL profile parallel seed 4300600011215 variant 5: presolve returned infeasible, the base model is optimal
+MISSED profile parallel seed 4300600013898 variant 8 status reduced_to_empty: the reduced optimum is -5.5, the base optimum -9.5
+FAIL profile parallel seed 4300600013898 variant 8: the reduced optimum is -5.5, the base optimum -9.5
+FAIL profile parallel seed 4300600017162 variant 2: presolve returned infeasible, the base model is optimal
+MISSED profile parallel_equations seed 4300600005678 variant 8 status reduced_to_empty: the reduced optimum is -15., the base optimum -19.
+MISSED profile parallel_equations seed 4300600008318 variant 8 status reduced_to_empty: the reduced optimum is 11., the base optimum 10.
+MISSED profile huge_parallel seed 4300600022104 variant 4 status reduced: the reduced optimum is 0., the base optimum -2.
+MISSED profile equations seed 4300600036655 variant 5 status reduced: feasible point {1., 5.} of the model has objective 3., its crushed point 0.
+FAIL profile equations seed 4300600036655 variant 5: feasible point {1., 5.} of the model has objective 3., its crushed point 0.
+FAIL profile parallel seed 4300600024108 variant 8: presolve returned infeasible, the base model is optimal
+MISSED profile parallel seed 4300600026428 variant 8 status reduced_to_empty: the reduced optimum is -24., the base optimum -30.
+FAIL profile parallel seed 4300600026428 variant 8: the reduced optimum is -24., the base optimum -30.
+MISSED profile parallel seed 4300600031688 variant 8 status reduced_to_empty: the reduced optimum is -24., the base optimum -29.
+FAIL profile parallel seed 4300600031688 variant 8: the reduced optimum is -24., the base optimum -29.
+FAIL profile parallel seed 4300600034968 variant 8: presolve returned infeasible, the base model is optimal
+MISSED profile parallel_equations seed 4300600022698 variant 8 status reduced_to_empty: the reduced optimum is 6., the base optimum 5.

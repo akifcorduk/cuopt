@@ -1,0 +1,34 @@
+1 seeds, 20000 models, 200000 results
+verdicts changed: W->e 56, W->t 132, e->W 1, t->W 2, t->e 1267
+  default W->e 2
+  default t->e 148
+  off_doubleton W->e 36
+  off_doubleton W->t 132
+  off_doubleton e->W 1
+  off_doubleton t->W 2
+  off_doubleton t->e 164
+  off_dual_fixing W->e 5
+  off_dual_fixing t->e 166
+  off_parallel_rows W->e 2
+  off_parallel_rows t->e 148
+  off_propagation W->e 2
+  off_propagation t->e 117
+  off_row_rules W->e 2
+  off_row_rules t->e 116
+  off_simple_probing W->e 2
+  off_simple_probing t->e 148
+  off_tightening W->e 2
+  off_tightening t->e 148
+  primal W->e 3
+  primal t->e 112
+right in a, wrong in b: 3; kinds of the result of b:
+  point_off+point_off_le_1e-4 1
+  verdict_hard 2
+wrong in a, right in b: 188; kinds of the result of a:
+  no_reading 1
+  point_off+point_off_gt_1e-4 100
+  point_off+point_off_le_1e-4 87
+seed	index	set	was	kinds	status	worst row	worst bound	planted	singleton columns off
+seed_51	1081	off_doubleton	e	point_off+point_off_le_1e-4	reduced	1.2e-06	0	k2:redundant_chain	e
+seed_51	12672	off_doubleton	t	verdict_hard	infeasible	-	-	k2:singleton_continuous_root	t
+seed_51	19490	off_doubleton	t	verdict_hard	infeasible	-	-	k2:singleton_chain	t

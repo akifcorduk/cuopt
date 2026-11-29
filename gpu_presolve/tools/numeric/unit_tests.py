@@ -64,6 +64,8 @@ FAMILIES = J.FAMILIES
 OFF_SETS = [("off_" + f, "off " + f) for f in FAMILIES]
 DEFAULT = ("", "flags")
 SKEW_OFF = ("skew_limit_off", "flags --parallel-skew-units inf")
+# The switch of milestone M3 in the position of the engine before it.
+SHARE = "--implied-band tolerance-share"
 
 # name, model file (directory/name), option sets, checks
 # An option set is (suffix of the test name, words of an O line), or "own:<set>" for
@@ -118,11 +120,58 @@ EXPLICIT = [
         [DEFAULT, "own:seed", SKEW_OFF],
         "feasible optimum points",
     ),
+    # Found by the campaign gate of milestone M3 (gprs_fuzz
+    # --skew-singletons): a substitution leaves a row with a residue, the
+    # band of rounding leaves the free singleton column of that row in the
+    # model, and bound propagation reads the row as exact: "infeasible" for
+    # a model with a point. With the band of the tolerance share the column
+    # left with the row, and the engine is right on both models.
+    (
+        "A5_skew_huge_equations_4300500178824",
+        "tests/A5_skew_huge_equations_4300500178824",
+        [DEFAULT, ("tolerance_share", "flags " + SHARE)],
+        "feasible optimum points",
+    ),
+    (
+        "A5_skew_open_ends_4300500047988",
+        "tests/A5_skew_open_ends_4300500047988",
+        [
+            ("", "variant 4300500047988"),
+            ("tolerance_share", "variant 4300500047988 " + SHARE),
+            ("default", "flags"),
+        ],
+        "feasible optimum points",
+    ),
     (
         "A6_lost_head",
         "catalogue/A6_lost_head",
         [DEFAULT, SKEW_OFF],
         "optimum points",
+    ),
+    # Found by the planted campaign of milestone M3: three models that the
+    # engine gets right with the band of the tolerance share only because
+    # a free singleton column leaves before another rule reads its row.
+    # With the band of rounding the column stays and the other rule shows:
+    # the integer bound of a singleton row in column units (B2, milestone
+    # M1), a strengthened row that is a unit in the last place inward (M4),
+    # the verdict in row units for a model within the tolerance (M5).
+    (
+        "B2_after_zero_cost_singleton",
+        "tests/B2_after_zero_cost_singleton",
+        [("", "off doubleton"), ("tolerance_share", "off doubleton " + SHARE)],
+        "feasible optimum points",
+    ),
+    (
+        "strengthened_planted_22_5039",
+        "tests/strengthened_planted_22_5039",
+        [DEFAULT, ("tolerance_share", "flags " + SHARE)],
+        "optimum points",
+    ),
+    (
+        "VS1_planted_11_7124",
+        "tests/VS1_planted_11_7124",
+        [DEFAULT, ("tolerance_share", "flags " + SHARE)],
+        "no_verdict points",
     ),
     (
         "A6_lost_head_b",
@@ -374,6 +423,11 @@ PENDING.update(
         "A5_seed_20000361780_seed": ("M2", "A5"),
         "A5_seed_9000001738": ("M2", "A5"),
         "A5_seed_20000017657_skew_limit_off": ("M1", "A5"),
+        "A5_skew_huge_equations_4300500178824": ("M2", "A5"),
+        "A5_skew_open_ends_4300500047988": ("M2", "A5"),
+        "B2_after_zero_cost_singleton": ("M1", "B2"),
+        "strengthened_planted_22_5039": ("M4", "strengthened_row"),
+        "VS1_planted_11_7124": ("M5", "VS1"),
         "A6_lost_head_skew_limit_off": ("M1", "A6"),
         "A7_a_side60": ("M4", "A7"),
         "A7_a_sub60": ("M4", "A7"),

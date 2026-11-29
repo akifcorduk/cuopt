@@ -1,0 +1,8 @@
+54 seeds with an oracle failure in a position
+today: oracle fails 54
+  oracle fails, engine relaxed: 48
+  oracle fails, ok -: 6
+new: oracle fails 54
+  oracle fails, engine relaxed: 48
+  oracle fails, ok -: 6
+differ between the positions (oracle, class kind): 0

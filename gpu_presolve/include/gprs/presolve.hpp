@@ -397,7 +397,13 @@ struct options_t {
   // two candidates of one bound can differ by, so a bound that is the candidate of the row
   // itself passes the test in every presolve. With the rounding alone such a bound fails the
   // test where the two sums of the row round apart by more than the band, in one presolve
-  // and not in the next.
+  // and not in the next; the campaigns of the milestone that moved the default have no
+  // second presolve that this changes (results/numeric/m3).
+  // The rounding is that of the bound, not of the row: where the terms of the row are larger
+  // than the bound, a bound that the row gives as written can lie outside the band (decimal
+  // coefficients, a side that a substitution left a unit in the last place off, a bound of
+  // 0), and the column stays. That leaves a reduction undone and nothing wrong; the rules
+  // that then read the row are right as far as the catalogue of numerical defects says.
 
   // Factor on the size of a side that the singleton-column rules read: they take a side, a
   // side less the fixed terms, a new side and the term of a zero-cost column at a bound up to

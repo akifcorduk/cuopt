@@ -1,0 +1,11 @@
+# id: A5 skew huge_equations 4300500178824
+# class: A5
+# source: milestone M3 of the numerical repair, gate G4: the model that the presolve gets for seed 4300500178824 of gprs_fuzz --skew-singletons, profile huge_equations (the skewed model; its base model has no skew). -x0 - 3 x1 = -1 next to -(1 + 2^-38) x0 - 3 x1 + 2^-7 x4 = -1 with integers x0 in [0, 2] and x4 in [0, 1]: x0 = x4 = 0, x1 = 1/3, and the cost -3 takes x3 to 1e15. The alias x1 = fl(-1/3) x0 + fl(1/3) leaves c x0 + 2^-7 x4 = -2^-54 with c about -3.6e-12 in the second row (class A: what a substitution leaves). With the band of the tolerance share x4 leaves as a free singleton column, since the row gives it [-7.1e-15, 9.3e-10]; with the band of rounding it stays (its bound 0 has no rounding), bound propagation reads the row as exact, makes x0 >= 1.5e-5 into x0 >= 1 and then finds x0 <= 0: status infeasible for a model with a point.
+M A5_skew_huge_equations_4300500178824 5 2 0x1.4p+2
+C 0x0p+0 0x1p+1 1 0x0p+0
+C -0x1.158e460913dp+65 inf 0 0x0p+0
+C -0x1.a055690d9db8p+64 0x1.5af1d78b58c4p+67 1 0x0p+0
+C -0x1.5af1d78b58c4p+67 0x1.c6bf52634p+49 1 -0x1.8p+1
+C 0x0p+0 0x1p+0 1 0x0p+0
+R -0x1p+0 -0x1p+0 2 0 -0x1p+0 1 -0x1.8p+1
+R -0x1p+0 -0x1p+0 3 0 -0x1.0000000004p+0 1 -0x1.8p+1 4 0x1p-7

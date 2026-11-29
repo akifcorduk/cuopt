@@ -1,51 +1,78 @@
-ib_share: exit 1 | 799 tests, 9 failed, 69 pending
+ib_share: exit 1 | 811 tests, 14 failed, 69 pending
     columns_implied_band
     columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A5_skew_huge_equations_4300500178824
+    numeric_A5_skew_open_ends_4300500047988
+    numeric_B2_after_zero_cost_singleton
     numeric_B4_band_chain
     numeric_BCH6_band_chain_of_six
     numeric_UB1_band_times_alias_scale
+    numeric_VS1_planted_11_7124
     numeric_XL1_band_after_singleton
     numeric_band_bound
     numeric_band_models_fire_the_guard
     numeric_band_times_the_growth_of_a_chain
-ib_no_share: exit 1 | 799 tests, 5 failed, 69 pending
+    numeric_strengthened_planted_22_5039
+ib_no_share: exit 1 | 811 tests, 10 failed, 74 pending
     columns_implied_band
     columns_singleton_needs_implied_bounds
     columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A5_skew_huge_equations_4300500178824_tolerance_share
+    numeric_A5_skew_open_ends_4300500047988_tolerance_share
+    numeric_B2_after_zero_cost_singleton_tolerance_share
+    numeric_VS1_planted_11_7124_tolerance_share
     numeric_band_models_with_the_tolerance_share
     numeric_band_times_the_growth_of_a_chain
-ib_swapped: exit 1 | 799 tests, 11 failed, 69 pending
+    numeric_strengthened_planted_22_5039_tolerance_share
+ib_swapped: exit 1 | 811 tests, 21 failed, 69 pending
     columns_implied_band
     columns_singleton_needs_implied_bounds
     columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A5_skew_huge_equations_4300500178824
+    numeric_A5_skew_huge_equations_4300500178824_tolerance_share
+    numeric_A5_skew_open_ends_4300500047988
+    numeric_A5_skew_open_ends_4300500047988_tolerance_share
+    numeric_B2_after_zero_cost_singleton
+    numeric_B2_after_zero_cost_singleton_tolerance_share
     numeric_B4_band_chain
     numeric_BCH6_band_chain_of_six
     numeric_UB1_band_times_alias_scale
+    numeric_VS1_planted_11_7124
+    numeric_VS1_planted_11_7124_tolerance_share
     numeric_XL1_band_after_singleton
     numeric_band_bound
     numeric_band_models_fire_the_guard
     numeric_band_models_with_the_tolerance_share
     numeric_band_times_the_growth_of_a_chain
-ib_wide: exit 1 | 799 tests, 2 failed, 69 pending
+    numeric_strengthened_planted_22_5039
+    numeric_strengthened_planted_22_5039_tolerance_share
+ib_wide: exit 1 | 811 tests, 3 failed, 73 pending
     columns_implied_band
     columns_singleton_needs_implied_bounds_within_rounding
-ib_lower_end: exit 1 | 799 tests, 6 failed, 69 pending
+    numeric_strengthened_planted_22_5039
+ib_lower_end: exit 1 | 811 tests, 8 failed, 72 pending
     columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A5_skew_huge_equations_4300500178824
     numeric_B4_band_chain
     numeric_UB1_band_times_alias_scale
     numeric_band_bound
     numeric_band_models_fire_the_guard
     numeric_band_times_the_growth_of_a_chain
-ib_upper_end: exit 1 | 799 tests, 3 failed, 69 pending
+    numeric_strengthened_planted_22_5039
+ib_upper_end: exit 1 | 811 tests, 7 failed, 70 pending
     columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A5_skew_open_ends_4300500047988
+    numeric_B2_after_zero_cost_singleton
+    numeric_VS1_planted_11_7124
     numeric_XL1_band_after_singleton
     numeric_band_models_fire_the_guard
-ib_count_all: exit 1 | 799 tests, 2 failed, 69 pending
+    numeric_strengthened_planted_22_5039
+ib_count_all: exit 1 | 811 tests, 2 failed, 74 pending
     columns_singleton_needs_implied_bounds
     columns_singleton_needs_implied_bounds_within_rounding
-ib_count_one_end: exit 1 | 799 tests, 1 failed, 69 pending
+ib_count_one_end: exit 1 | 811 tests, 1 failed, 74 pending
     columns_singleton_needs_implied_bounds_within_rounding
-ib_count_none: exit 1 | 799 tests, 3 failed, 69 pending
+ib_count_none: exit 1 | 811 tests, 3 failed, 74 pending
     columns_singleton_needs_implied_bounds_within_rounding
     numeric_band_models_fire_the_guard
     numeric_band_times_the_growth_of_a_chain

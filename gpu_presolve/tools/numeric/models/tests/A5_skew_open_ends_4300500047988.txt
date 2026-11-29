@@ -1,0 +1,13 @@
+# id: A5 skew open_ends 4300500047988
+# class: A5
+# source: milestone M3 of the numerical repair, gate G4: the model that the presolve gets for seed 4300500047988 of gprs_fuzz --skew-singletons, profile open_ends. -3 x1 + x2 = -1 next to -3 x1 + (1 + 2^-38) x2 - 2^-7 x3 = -1 with integers x2 in [0, 3] and x3 in [-1, 0]: x2 = x3 = 0, x1 = 1/3. The alias x1 = fl(1/3) x2 + fl(1/3) leaves c x2 - 2^-7 x3 = -2^-54 with c about 3.6e-12; with the budgets of the seed (variant 8) the doubleton equations reach it before the parallel rows do. With the band of the tolerance share x3 leaves as a free singleton column (the row gives it [7.1e-15, 1.4e-9] above its bound 0); with the band of rounding it stays, and bound propagation makes x2 <= -1.5e-5 into x2 <= -1: status infeasible for a model with a point. At the default options both bands give the empty model.
+M A5_skew_open_ends_4300500047988 4 4 -0x1.8p+1
+O seed variant 4300500047988
+C -0x1.b1ae4d6e2ef5p+69 inf 1 0x0p+0
+C -inf inf 0 0x0p+0
+C 0x0p+0 0x1.8p+1 1 0x0p+0
+C -0x1p+0 0x0p+0 1 0x0p+0
+R 0x1p+0 inf 2 0 -0x1p+0 2 0x1p+0
+R -0x1p+0 -0x1p+0 2 1 -0x1.8p+1 2 0x1p+0
+R -0x1p+0 -0x1p+0 3 1 -0x1.8p+1 2 0x1.0000000004p+0 3 -0x1p-7
+R -inf 0x1.8p+1 2 1 -0x1.8p+1 2 -0x1.8p+1

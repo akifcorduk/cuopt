@@ -122,6 +122,49 @@ model_t model_A5_seed_20000017657()
      {-inf, -10., {{0, 3.000000000032742}, {3, -2.}, {6, 0.000244140625}}}});
 }
 
+// A5 skew huge_equations 4300500178824. milestone M3 of the numerical repair, gate G4: the
+// model that the presolve gets for seed 4300500178824 of gprs_fuzz --skew-singletons,
+// profile huge_equations (the skewed model; its base model has no skew). -x0 - 3 x1 = -1
+// next to -(1 + 2^-38) x0 - 3 x1 + 2^-7 x4 = -1 with integers x0 in [0, 2] and x4 in [0, 1]:
+// x0 = x4 = 0, x1 = 1/3, and the cost -3 takes x3 to 1e15. The alias x1 = fl(-1/3) x0 +
+// fl(1/3) leaves c x0 + 2^-7 x4 = -2^-54 with c about -3.6e-12 in the second row (class A:
+// what a substitution leaves). With the band of the tolerance share x4 leaves as a free
+// singleton column, since the row gives it [-7.1e-15, 9.3e-10]; with the band of rounding it
+// stays (its bound 0 has no rounding), bound propagation reads the row as exact, makes x0 >=
+// 1.5e-5 into x0 >= 1 and then finds x0 <= 0: status infeasible for a model with a point.
+model_t model_A5_skew_huge_equations_4300500178824()
+{
+  return numeric::make_model({{0., 2., 1, 0.},
+                              {-4e+19, inf, 0, 0.},
+                              {-3e+19, 2e+20, 1, 0.},
+                              {-2e+20, 1000000000000000., 1, -3.},
+                              {0., 1., 1, 0.}},
+                             {{-1., -1., {{0, -1.}, {1, -3.}}},
+                              {-1., -1., {{0, -1.000000000003638}, {1, -3.}, {4, 0.0078125}}}},
+                             5.);
+}
+
+// A5 skew open_ends 4300500047988. milestone M3 of the numerical repair, gate G4: the model
+// that the presolve gets for seed 4300500047988 of gprs_fuzz --skew-singletons, profile
+// open_ends. -3 x1 + x2 = -1 next to -3 x1 + (1 + 2^-38) x2 - 2^-7 x3 = -1 with integers x2
+// in [0, 3] and x3 in [-1, 0]: x2 = x3 = 0, x1 = 1/3. The alias x1 = fl(1/3) x2 + fl(1/3)
+// leaves c x2 - 2^-7 x3 = -2^-54 with c about 3.6e-12; with the budgets of the seed (variant
+// 8) the doubleton equations reach it before the parallel rows do. With the band of the
+// tolerance share x3 leaves as a free singleton column (the row gives it [7.1e-15, 1.4e-9]
+// above its bound 0); with the band of rounding it stays, and bound propagation makes x2 <=
+// -1.5e-5 into x2 <= -1: status infeasible for a model with a point. At the default options
+// both bands give the empty model.
+model_t model_A5_skew_open_ends_4300500047988()
+{
+  return numeric::make_model(
+    {{-1e+21, inf, 1, 0.}, {-inf, inf, 0, 0.}, {0., 3., 1, 0.}, {-1., 0., 1, 0.}},
+    {{1., inf, {{0, -1.}, {2, 1.}}},
+     {-1., -1., {{1, -3.}, {2, 1.}}},
+     {-1., -1., {{1, -3.}, {2, 1.000000000003638}, {3, -0.0078125}}},
+     {-inf, 3., {{1, -3.}, {2, -3.}}}},
+    -3.);
+}
+
 // A6 lost_head. numeric_defects/models/triage/lost_head.txt
 model_t model_A6_lost_head()
 {
@@ -130,6 +173,65 @@ model_t model_A6_lost_head()
     {{-inf, -3., {{0, -3.}, {1, 3.}}},
      {-1., -1., {{0, -2.}, {1, 3.}, {2, -2.}, {3, 2.}}},
      {-inf, -1., {{0, 2.}, {1, -3.}, {4, 1.}}}});
+}
+
+// B2 after a zero-cost singleton column, planted seed 51 #1081. milestone M3 of the
+// numerical repair, gate G3: model 1081 of seed 51 of tools/numeric/campaign.py with knob k2
+// in every model (--knobs k2=1), with the doubleton equations switched off. 8 x0 + 2 x1 =
+// 18.0000012 with x0 in [0, 2] and x1 integer in [1, 3]: x1 = 1 would need x0 = 2.00000015.
+// With the band of the tolerance share x0 leaves as a free singleton column and is restored
+// 1.5e-7 above its bound at x1 = 1: within the tolerance. With the band of rounding x0
+// leaves as a zero-cost singleton column, the row becomes 2 x1 >= 2.0000012, and the
+// singleton row rounds x1 >= 1.0000006 to x1 >= 1 with the tolerance in the units of the
+// column (class B2): the row is 1.2e-6 off at x1 = 1.
+model_t model_B2_after_zero_cost_singleton()
+{
+  return numeric::make_model({{0., 2., 0, 0.},
+                              {1., 3., 1, 0.},
+                              {0., 10., 1, 1.},
+                              {3., 1303., 0, 0.},
+                              {0., 1., 0, 0.},
+                              {-inf, 6.99999981, 0, -1.},
+                              {0., 1., 0, -1.}},
+                             {{18.0000012, 18.0000012, {{0, 8.}, {1, 2.}}},
+                              {2.999998362825194, inf, {{3, 1.}, {4, 1.}}},
+                              {10., 10., {{3, 1.}, {5, 1.}, {6, 1.}}}});
+}
+
+// strengthened row, planted seed 22 #5039. milestone M3 of the numerical repair, gate G3:
+// model 5039 of seed 22 of tools/numeric/campaign.py (no knob). Optimum 1. Dual fixing takes
+// x0 to -1 and x1 to 1, row tightening scales and strengthens the first row to 1e-4 x2 -
+// (1e-4 + 1 unit in the last place) x3 >= 2e-4 + 3 units: read as the doubles they are, the
+// two optimal points (x2, x3) = (2, 0) and (3, 1) miss it by 8e-20 and 9e-20, and the exact
+// optimum of the reduced model is 2 (the validity critique of the repair design: a
+// strengthened row written a unit in the last place inward). With the band of the tolerance
+// share x2 leaves first, as a free singleton column by the dual rule, and the result is the
+// empty model with the optimum 1; with the band of rounding x2 stays (the row gives its
+// upper bound 3 to within the rounding of the terms of the row, not of the bound), as with
+// the singleton columns switched off in either position.
+model_t model_strengthened_planted_22_5039()
+{
+  return numeric::make_model(
+    {{-1., 0., 0, 1.}, {0., 1., 0, 0.}, {2., 3., 1, 1.}, {0., 10., 1, -1.}},
+    {{0.00030000000000000003, inf, {{1, 0.001}, {2, 0.0001}, {3, -0.001}}},
+     {-inf, 9e-07, {{0, 1000.}, {3, 0.0001}}}});
+}
+
+// VS1 planted seed 11 #7124. milestone M3 of the numerical repair, gate G3: model 7124 of
+// seed 11 of tools/numeric/campaign.py (no knob). Infeasible in exact terms by 9e-7 in the
+// bound of x2 and feasible with every row within 1e-6. The alias x2 = 1000 x0 - 996.9991
+// leaves -2001 x0 + 1e-4 x1 = -2000.9982009 with x0 in [0.9979991, 0.9999991]: the row gives
+// x0 at least 0.9999991009, 9e-10 above its upper bound. With the band of the tolerance
+// share x0 leaves as a free singleton column (the reduced model is empty and its point is
+// 9e-7 off the bound of x2: within the tolerance; in primal-only mode x1 stays and a point
+// is 5e-5 off). With the band of rounding x0 stays, leaves as a zero-cost singleton column,
+// and the row 1e-4 x1 <= -1.8e-6 is beyond the tolerance in its units: status infeasible, as
+// with the singleton columns switched off in either position. The verdict is M5's.
+model_t model_VS1_planted_11_7124()
+{
+  return numeric::make_model({{0., 2., 0, 0.}, {0., 1., 1, 1.}, {1., 3., 0, 0.}},
+                             {{-0.9969991, -0.9969991, {{0, -1.}, {2, 0.001}}},
+                              {-7.0000009, -7.0000009, {{0, -1.}, {1, 0.0001}, {2, -2.}}}});
 }
 
 // A6 lost_head_b. numeric_defects/models/triage/lost_head_b.txt
@@ -1438,6 +1540,83 @@ GPRS_PENDING_TEST(numeric_A5_seed_20000017657_skew_limit_off, "M1", "A5")
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
+// A5 skew huge_equations 4300500178824 [A5], options: the defaults.
+// Exact: optimal -2999999999999995; relaxed by 1e-6: optimal -2999999999999995.
+// Today: status infeasible.
+// Fails today: status infeasible; status infeasible.
+GPRS_PENDING_TEST(numeric_A5_skew_huge_equations_4300500178824, "M2", "A5")
+{
+  options_t options;
+  numeric::judged_t j = numeric::judge(model_A5_skew_huge_equations_4300500178824(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew huge_equations 4300500178824 [A5], options: flags --implied-band tolerance-share.
+// Exact: optimal -2999999999999995; relaxed by 1e-6: optimal -2999999999999995.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995;
+// over 1 postsolved points row 5.55e-17, bound 0.
+GPRS_TEST(numeric_A5_skew_huge_equations_4300500178824_tolerance_share)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)1;
+  numeric::judged_t j  = numeric::judge(model_A5_skew_huge_equations_4300500178824(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew open_ends 4300500047988 [A5], options: variant 4300500047988.
+// Exact: optimal -3; relaxed by 1e-6: optimal -3.
+// Today: status infeasible.
+// Fails today: status infeasible; status infeasible.
+GPRS_PENDING_TEST(numeric_A5_skew_open_ends_4300500047988, "M2", "A5")
+{
+  options_t options;
+  options.budget.fill(budget_t{0., 0., 20});
+  options.alias_scale_limit = 2.;
+  numeric::judged_t j       = numeric::judge(model_A5_skew_open_ends_4300500047988(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew open_ends 4300500047988 [A5], options: variant 4300500047988 --implied-band
+// tolerance-share.
+// Exact: optimal -3; relaxed by 1e-6: optimal -3.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved
+// points row 5.55e-17, bound 0.
+GPRS_TEST(numeric_A5_skew_open_ends_4300500047988_tolerance_share)
+{
+  options_t options;
+  options.budget.fill(budget_t{0., 0., 20});
+  options.alias_scale_limit = 2.;
+  options.implied_band      = (implied_band_t)1;
+  numeric::judged_t j       = numeric::judge(model_A5_skew_open_ends_4300500047988(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew open_ends 4300500047988 [A5], options: the defaults.
+// Exact: optimal -3; relaxed by 1e-6: optimal -3.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved
+// points row 5.55e-17, bound 0.
+GPRS_TEST(numeric_A5_skew_open_ends_4300500047988_default)
+{
+  options_t options;
+  numeric::judged_t j = numeric::judge(model_A5_skew_open_ends_4300500047988(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
 // A6 lost_head [A6], options: the defaults.
 // Exact: optimal -10; relaxed by 1e-6: optimal -10.
 // Today: status reduced, reduced model 3 rows 4 cols: optimal -10; over 9 postsolved points
@@ -1463,6 +1642,95 @@ GPRS_PENDING_TEST(numeric_A6_lost_head_skew_limit_off, "M1", "A6")
   numeric::judged_t j         = numeric::judge(model_A6_lost_head(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-10", GPRS_NUMERIC_AT);
   numeric::expect_reduced_optimum(j, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// B2 after a zero-cost singleton column, planted seed 51 #1081 [B2], options: off doubleton.
+// Exact: optimal -7; relaxed by 1e-6: optimal -7.0000020000000003.
+// Today: status reduced, reduced model 1 rows 2 cols: optimal -7; over 5 postsolved points
+// row 1.2e-06, bound 0.
+// Fails today: a postsolved point is off: row 1.2e-06, bound 0, integer 0.
+GPRS_PENDING_TEST(numeric_B2_after_zero_cost_singleton, "M1", "B2")
+{
+  options_t options;
+  options.enabled[rule::doubleton] = false;
+  numeric::judged_t j              = numeric::judge(model_B2_after_zero_cost_singleton(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-7", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-7", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// B2 after a zero-cost singleton column, planted seed 51 #1081 [B2], options: off doubleton
+// --implied-band tolerance-share.
+// Exact: optimal -7; relaxed by 1e-6: optimal -7.0000020000000003.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -7; over 1 postsolved
+// points row 0, bound 1.9e-07.
+GPRS_TEST(numeric_B2_after_zero_cost_singleton_tolerance_share)
+{
+  options_t options;
+  options.enabled[rule::doubleton] = false;
+  options.implied_band             = (implied_band_t)1;
+  numeric::judged_t j              = numeric::judge(model_B2_after_zero_cost_singleton(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-7", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-7", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// strengthened row, planted seed 22 #5039 [strengthened_row], options: the defaults.
+// Exact: optimal 1; relaxed by 1e-6: optimal 0.99999899999999997.
+// Today: status reduced, reduced model 1 rows 2 cols: optimal 2; over 5 postsolved points
+// row 0, bound 0.
+// Fails today: reduced model optimal 2, exact optimal 1.
+GPRS_PENDING_TEST(numeric_strengthened_planted_22_5039, "M4", "strengthened_row")
+{
+  options_t options;
+  numeric::judged_t j = numeric::judge(model_strengthened_planted_22_5039(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "1", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "1", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// strengthened row, planted seed 22 #5039 [strengthened_row], options: flags --implied-band
+// tolerance-share.
+// Exact: optimal 1; relaxed by 1e-6: optimal 0.99999899999999997.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 1.0000000000000009;
+// over 1 postsolved points row 0, bound 0.
+GPRS_TEST(numeric_strengthened_planted_22_5039_tolerance_share)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)1;
+  numeric::judged_t j  = numeric::judge(model_strengthened_planted_22_5039(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "1", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "1", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// VS1 planted seed 11 #7124 [VS1], options: the defaults.
+// Exact: infeasible; relaxed by 1e-6: optimal 0.
+// Today: status infeasible.
+// Fails today: status infeasible.
+GPRS_PENDING_TEST(numeric_VS1_planted_11_7124, "M5", "VS1")
+{
+  options_t options;
+  numeric::judged_t j = numeric::judge(model_VS1_planted_11_7124(), options);
+  numeric::expect_exact(j, numeric::outcome_t::infeasible, "", GPRS_NUMERIC_AT);
+  numeric::expect_no_infeasible_status(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// VS1 planted seed 11 #7124 [VS1], options: flags --implied-band tolerance-share.
+// Exact: infeasible; relaxed by 1e-6: optimal 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0; over 1 postsolved
+// points row 1.24e-13, bound 9e-07.
+GPRS_TEST(numeric_VS1_planted_11_7124_tolerance_share)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)1;
+  numeric::judged_t j  = numeric::judge(model_VS1_planted_11_7124(), options);
+  numeric::expect_exact(j, numeric::outcome_t::infeasible, "", GPRS_NUMERIC_AT);
+  numeric::expect_no_infeasible_status(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 

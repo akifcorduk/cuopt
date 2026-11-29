@@ -1,0 +1,40 @@
+assert_today_240_default: exit 0; 240 instances, 0 with a failure
+== assert_today_240_default against base_240_default (release build of the base)
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+assert_new_240_default: exit 0; 240 instances, 0 with a failure
+== assert_new_240_default against base_240_default (release build of the base)
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+assert_today_240_primal: exit 0; 240 instances, 0 with a failure
+== assert_today_240_primal against base_240_primal (release build of the base)
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+assert_new_240_primal: exit 0; 240 instances, 0 with a failure
+== assert_new_240_primal against base_240_primal (release build of the base)
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+assert_today_17_default: exit 0; 17 instances, 0 with a failure
+== assert_today_17_default against base_17_default (release build of the base)
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+assert_new_17_default: exit 0; 17 instances, 0 with a failure
+== assert_new_17_default against base_17_default (release build of the base)
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+assert_today_17_primal: exit 0; 17 instances, 0 with a failure
+== assert_today_17_primal against base_17_primal (release build of the base)
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+assert_new_17_primal: exit 0; 17 instances, 0 with a failure
+== assert_new_17_primal against base_17_primal (release build of the base)
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
