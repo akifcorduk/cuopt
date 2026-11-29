@@ -6,7 +6,10 @@ memory      2015 GB; GPU NVIDIA H200, 143771 MiB (not used by this task)
 compiler    c++ (conda-forge gcc 14.4.0-7) 14.4.0; cmake 4.4.4; Python 3.14.8
 load        other users load the machine. Load average (1 min) during the timed runs:
             the 240: 16.5 to 42.6 (median 27.9); the 31: 23.4 to 30.8; the nine (engine): 14.8 to 39.6;
-            undo and crush: 25 to 33; the step runs and the HiGHS runs on the nine: up to 87.
+            the second series on the 240 (b4, b3): 29.8 to 31.1; undo and crush: 25 to 33;
+            HiGHS on the nine: 10 to 43; trace level 1 of the 31: 19.9 to 20.5, of the nine: 25.5 to 26.7;
+            the step runs (trace level 1 of the batch run): the 240 24.7 to 25.4, the 31 52.0 to 60.2,
+            the nine 44.8 to 92.6.
             Every table names the load of its own records.
 lock        tools/with_node_lock.sh of the synced project tree; it is shared with the other tasks of
             the milestone and with an engine chain on another node (host e406ff673ea0) that times on
@@ -23,6 +26,17 @@ sha256      50c6b86ee5e7f26f  build/s1c_m1sw/release/gprs_presolve            si
                               at its commit 7b06605042ad (batch rounds in source files of their own)
             49759d8fa5ad6d87  build/baseline_diag2/baseline_tool              side h1 (HiGHS Stage 1 reference)
             ee6fd862a7d5e2fb  build/baseline_stock/baseline_tool              side hs (stock HiGHS)
+
+order       2026-11-28 21:13 builds; 21:26 to 22:22 the 240; 21:30 to 21:40 undo and crush;
+            22:22 to 22:37 the 31; 22:53 to 23:39 the nine (engine); 22:57 to 23:07 strength notes of
+            the 240 and the 31 and the assertion runs of the 240, the 31 and the status instances
+            (without the lock, lowest priority); 23:40 to 23:52 traces of the nine; 23:52 to 00:16 step
+            runs; 00:16 to 00:26 strength notes of the nine; 00:26 to 01:27 HiGHS on the nine;
+            00:58 to 01:18 the assertion runs of the nine; 01:29 to 01:41 the second series on the 240.
+            The drivers were stopped and started again by hand three times (logs/node2.log,
+            logs/node3.log): two drivers of this task made each other wait for the lock.
+            58 holds of the lock, 7,756 s in all (the lock log). One hold lasted 467 s: stock HiGHS
+            ran 421 s on t11nonreg against a limit of 100 s. Every other hold was at most 263 s.
 
 Earlier results of the milestone were measured on ipp2-0043 and ipp2-0047 (EPYC 7413). No second
 of those machines, of the stored engine runs or of the stored HiGHS runs is used in a ratio here.

@@ -33,3 +33,20 @@
 2026-11-29T01:05:46Z chunk: 1 runs in 243 s, more is left
 2026-11-29T01:09:50Z chunk: 2 runs in 134 s, more is left
 2026-11-29T01:13:59Z chunk: 2 runs in 169 s, more is left
+2026-11-29T01:24:06Z chunk: 1 runs in 467 s, more is left
+2026-11-29T01:27:53Z chunk: 1 runs in 146 s, 0 left
+2026-11-29T01:27:53Z drive large9: done
+2026-11-29T01:27:53Z stage highs9: exit code 0, load 30.68 23.75 19.86
+2026-11-29T01:27:53Z stage retry240: start on 60e1dd75aaed, 28 CPUs, load 30.68 23.75 19.86
+2026-11-29T01:27:53Z drive bench240 on 60e1dd75aaed, 28 CPUs, load 30.68 23.75 19.86
+2026-11-29T01:29:11Z chunk: 1 runs in 78 s, 0 left
+2026-11-29T01:29:11Z drive bench240: done
+2026-11-29T01:29:11Z stage retry240: exit code 0, load 30.70 25.29 20.70
+2026-11-29T01:29:11Z stage time240x: start on 60e1dd75aaed, 28 CPUs, load 30.70 25.29 20.70
+2026-11-29T01:29:11Z drive bench240x on 60e1dd75aaed, 28 CPUs, load 30.70 25.29 20.70
+2026-11-29T01:33:10Z chunk: 2833 runs in 239 s, more is left
+2026-11-29T01:41:03Z chunk: 1967 runs in 213 s, 0 left
+2026-11-29T01:41:03Z drive bench240x: done
+2026-11-29T01:41:03Z stage time240x: exit code 0, load 29.77 29.71 25.86
+2026-11-29T01:41:03Z stage asserts9: done before
+2026-11-29T01:41:03Z end, failed 0
