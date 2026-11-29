@@ -5080,3 +5080,75 @@ None since Entry 60.
   7000268437029 and 7000272996995; the plan amendments after M0.
 - Due: the register round for Entries 67 to 76; a fair lock helper; M2 of the GPU plan
   after the timing run; the timed passes for S0.
+
+
+## Entry 77 — 2026-11-29 — The amendments after M0 are in the GPU plan (AM-40 to AM-69); eight points where the plan and the repair design word one rule differently
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_c8bcef45-141`: writer, two critics, finalizer; result `stage1_gpu_design/m0/amendments_workflow.json`)
+
+- The writer drafted 30 amendments in the form of AM-1 to AM-39 from the 25 plan changes
+  of the M0 report, my twelve decisions, and the repair design. The critic of figures
+  found 4 wrong statements, 3 missing items and 18 smaller points; the critic of
+  consistency 4 wrong, 7 missing and 25 smaller. The finalizer checked each against its
+  source, applied 30 and rejected 19 with reasons. Every "Old:" quotation is in the plan
+  word for word.
+- I read AM-40, AM-41, AM-43, AM-52, AM-53, AM-67 and AM-68 whole and the titles of the
+  rest. They say what I decided. The text is appended to `stage1_gpu_design/PLAN.md`
+  with a new status line; the working file is removed.
+- Groups: the verdict, the base engine and the time gates (AM-40 to AM-43); identity and
+  M1 (AM-44 to AM-47); the state without history (AM-48 to AM-51); the numerical repair
+  (AM-52 the stateless rules in step form, AM-53 the row account as state); provisional
+  values of the hybrid rule and of storage (AM-54 to AM-60); acceptance and the model
+  (AM-61, AM-62); rules of a step (AM-63 to AM-66); the order, the owner's list and what
+  is still a model (AM-67 to AM-69).
+- Blanks wait for the timing run (`[m0b-...]`), for M3 (`[M3-T]`), for M7 and for the
+  owner. None holds an estimate.
+
+### Decisions that entered with the text (under A14; I keep them; each has its reversal in its amendment)
+
+- The HiGHS reference of the time gate is the reference of the reductions gate of the
+  same milestone (the Stage 1 reference until M11, HiGHS with all cheap rules at M11 and
+  M12); the timed call is a warm call of the standalone engine, the device context and the
+  adapter reported apart (AM-41 (c)).
+- The per-instance reductions gate against the HiGHS Stage 1 reference holds at every
+  milestone from now on (AM-43); it holds for the measured engine (0 of 30, 0 of 10, 0 of
+  9 large instances).
+- The count of low steps before the one-way hand-down is provisionally 128 (AM-54).
+
+### Eight points that neither document decides (Q1 to Q8 in AM-68, each with the milestone before which it is settled)
+
+- Q1, Q2 (before M4 of the plan): two crossing candidates of one step from propagation;
+  when a bound counts as written.
+- Q3 (before M9): the device form of the ordered bound transfer to a root.
+- **Q4 (before M2 of the repair is merged): the dirty mark of a row.** The repair design
+  calls its first four milestones stateless and lets its M2 mark rows dirty; a mark that
+  later families read is history. I decide it when M2 of the repair is started.
+- Q5 (before M5): one cell sum or two (the plan's ordered sum, the repair's high-precision
+  sum).
+- Q6, Q7 (M3): several writers of one row account; the error bound of a recomputed
+  activity.
+- Q8 (before the gate of the row account): whether the hash of the reduced model covers
+  the returned accounts and the low part of the offset.
+
+### Noted for the owner (AM-67, AM-68)
+
+- A12 says that nothing after M0 starts before the owner has seen its numbers. M1 and M2
+  of the plan change no result; they and the numerical repair go on under A14. If the
+  owner is not back when M3 to M5 are due, they are built with every switch in its old
+  position.
+- The order starts the device state build before the remaining cheap column rules, which
+  reverses the owner's "cheap rules first" of 2026-11-27 in favour of the directive of
+  2026-11-28; the owner has given no literal answer on the order (open point 6 of AM-68).
+- AM-68 lists 16 open points for the owner.
+
+### State (06:40)
+
+- Running: M1 and M3 of the numerical repair; the timing run on slot a; on slot b the
+  campaign and the node chain `s1c_s0`; the triage of seeds 7000268437029 and
+  7000272996995.
+- Due: the register round for Entries 67 to 77; a fair lock helper; M2 of the GPU plan
+  after the timing run; the timed passes for S0.
