@@ -358,6 +358,47 @@ def table_rows_break_even(steps):
                 ("%d" % (a / (h - b))) if h > b else "never",
             )
         )
+    print()
+
+
+def table_units(steps):
+    """Host seconds per unit of the step's work function and of today's engine."""
+    print(
+        "6. Host seconds per work unit on the steps from 20000 units (ns): the unit of the step's"
+    )
+    print(
+        "   function (8 per visited row + its live entries + findings) and the unit of today's engine"
+    )
+    for family in ("prop", "rows"):
+        rows = []
+        for d in steps:
+            if d["family"] != family:
+                continue
+            status = dev(d, forms_of(family)[0])["status"]
+            rows.append(
+                (status["work"], status["work_today"], host_seconds(d))
+            )
+        for label, index in (("step function", 0), ("today's engine", 1)):
+            big = [r for r in rows if r[index] >= 20000]
+            per = sorted(1e9 * r[2] / r[index] for r in big)
+            print(
+                "%-5s unit of %-15s %3d steps: median %.2f, a tenth of the steps below %.2f, nine "
+                "tenths below %.2f; summed seconds over summed units %.2f"
+                % (
+                    family,
+                    label + ":",
+                    len(big),
+                    med(per),
+                    per[int(0.1 * (len(per) - 1))],
+                    per[int(0.9 * (len(per) - 1))],
+                    1e9 * sum(r[2] for r in big) / sum(r[index] for r in big),
+                )
+            )
+        ratio = sorted(r[1] / r[0] for r in rows if r[0] > 0)
+        print(
+            "%-5s today's units over the step function's: median %.2f, smallest %.2f, largest %.2f"
+            % (family, med(ratio), ratio[0], ratio[-1])
+        )
 
 
 def main():
@@ -387,6 +428,7 @@ def main():
     table_sums(steps)
     table_who_wins(steps)
     table_rows_break_even(steps)
+    table_units(steps)
 
 
 if __name__ == "__main__":
