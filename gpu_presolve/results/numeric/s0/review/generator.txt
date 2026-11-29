@@ -1,0 +1,7 @@
+1. gen: 12000 draws of seed 11, 0 differ; streams in the same state: True
+   COEF equal: True DS equal: True
+   round: seed 11 count 10000 tally of the engine {'exact': 6168, 'tol': 2479, 'WRONG': 1353, 'handed_probe_ok': 15, 'deferred_infeasible_reading_none': 2} kinds {'verdict_soft': 425, 'verdict_hard': 766, 'point_off': 161, 'point_off_le_1e-4': 92, 'point_off_gt_1e-4': 69, 'status_wrong': 1}
+2. models stored by the round with a wrong result of any of its binaries: 2456, of them 0 differ from the new model of that index
+3. wrong results of the engine: round 1355, new 1353, at the same index 1353, kinds or status differ 0, only round [2406, 5371], only new []
+4. knobs ['k1']: 2000 models, planted in 965, unplanted and equal to the model without knobs 1035, unplanted and different 0
+4. knobs ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8']: 2000 models, planted in 1794, unplanted and equal to the model without knobs 206, unplanted and different 0

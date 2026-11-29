@@ -1,0 +1,175 @@
+k1 #01 propagation                        ok  | a 10000, 2 entries
+k1 #02 propagation                        ok  | a 2e-05, 2 entries
+k1 #03 propagation                        ok  | a 2e+07, 2 entries
+k1 #04 propagation                        ok  | a 20000, 2 entries
+k1 #05 singleton                          ok  | a -1, 1 entries
+k1 #06 propagation                        ok  | a 1000, 2 entries
+k1 #07 singleton                          ok  | a -1000, 1 entries
+k1 #08 propagation                        ok  | a 1e+07, 2 entries
+k1 #09 singleton                          ok  | a -1e-07, 1 entries
+k1 #10 singleton                          ok  | a -10000, 1 entries
+k1 #11 propagation                        ok  | a 2e-07, 2 entries
+k1 #12 propagation                        ok  | a 2, 2 entries
+k1 #13 singleton                          ok  | a 10000, 1 entries
+k1 #14 propagation                        ok  | a 200000, 2 entries
+k1 #15 singleton                          ok  | a 0.003, 1 entries
+k1 #16 singleton                          ok  | a 0.2, 1 entries
+k1 #17 singleton                          ok  | a 0.0001, 1 entries
+k1 #18 singleton                          ok  | a -0.001, 1 entries
+k1 #19 singleton                          ok  | a 30, 1 entries
+k1 #20 propagation                        ok  | a 0.02, 2 entries
+k1: 20 of 20 models have the property of the knob
+
+k2 #01 singleton_chain                    ok  | gain rows 1 alias rows 0 chain rows 2
+k2 #02 singleton_chain                    ok  | gain rows 1 alias rows 0 chain rows 3
+k2 #03 singleton_continuous_root          ok  | gain rows 1 alias rows 1 chain rows 0 scale 1000 offset -1997
+k2 #04 singleton_continuous_root          ok  | gain rows 1 alias rows 1 chain rows 0 scale 33.3333 offset -3.67978e+07
+k2 #05 singleton_chain                    ok  | gain rows 1 alias rows 0 chain rows 1
+k2 #06 singleton_integer_root             ok  | gain rows 1 alias rows 1 chain rows 0 scale 500 offset -5.9698e+07
+k2 #07 redundant_continuous_root          ok  | gain rows 1 alias rows 1 chain rows 0 scale 10 offset 1.8
+k2 #08 singleton_chain                    ok  | gain rows 1 alias rows 0 chain rows 3
+k2 #09 singleton_continuous_root          ok  | gain rows 1 alias rows 1 chain rows 0 scale 1e+06 offset -2e+06
+k2 #10 redundant_integer_root             ok  | gain rows 1 alias rows 1 chain rows 0 scale 1 offset -2
+k2 #11 redundant_chain                    ok  | gain rows 1 alias rows 0 chain rows 2
+k2 #12 singleton_integer_root             ok  | gain rows 1 alias rows 1 chain rows 0 scale 30 offset -27
+k2 #13 singleton_continuous_root          ok  | gain rows 1 alias rows 1 chain rows 0 scale 500 offset -4.19612e+07
+k2 #14 singleton_integer_root             ok  | gain rows 1 alias rows 1 chain rows 0 scale 3 offset 3
+k2 #15 singleton_chain                    ok  | gain rows 1 alias rows 0 chain rows 4
+k2 #16 singleton_integer_root             ok  | gain rows 1 alias rows 1 chain rows 0 scale 3000 offset -2997
+k2 #17 singleton_continuous_root          ok  | gain rows 1 alias rows 1 chain rows 0 scale 200 offset 4.975
+k2 #18 singleton_continuous_root          ok  | gain rows 1 alias rows 1 chain rows 0 scale 333.333 offset 4.988
+k2 #19 redundant_chain                    ok  | gain rows 1 alias rows 0 chain rows 2
+k2 #20 redundant_chain                    ok  | gain rows 1 alias rows 0 chain rows 3
+k2: 20 of 20 models have the property of the knob
+
+k3 #01 units_0_stages_1_batches_1         ok  | left over 0.0 units of 2^-52 (label 0), m 0.5
+k3 #02 units_1_stages_1_batches_1_decimal ok  | left over 1.3333333333333333 units of 2^-52 (label 1), m 3.0
+k3 #03 units_4096_stages_1_batches_1      ok  | left over 4096.0 units of 2^-52 (label 4096), m 3.0
+k3 #04 units_7_stages_2_batches_1         ok  | left over 6.666666666666667 units of 2^-52 (label 7), m 3.0
+k3 #05 units_68_stages_1_batches_1        ok  | left over 67.91836734693878 units of 2^-52 (label 68), m 49.0
+k3 #06 units_0_stages_2_batches_1_decimal ok  | left over -0.29503631591796875 units of 2^-52 (label 0), m 0.5
+k3 #07 units_2_stages_1_batches_1_decimal ok  | left over 2.0 units of 2^-52 (label 2), m 0.5
+k3 #08 units_0_stages_1_batches_1_decimal ok  | left over 0.0 units of 2^-52 (label 0), m 3.0
+k3 #09 units_0_stages_2_batches_1         ok  | left over 0.0 units of 2^-52 (label 0), m 49.0
+k3 #10 units_2_stages_1_batches_1_decimal ok  | left over 2.0 units of 2^-52 (label 2), m 3.0
+k3 #11 units_0_stages_1_batches_1         ok  | left over 0.0 units of 2^-52 (label 0), m 3.0
+k3 #12 units_68_stages_2_batches_1        ok  | left over 68.0 units of 2^-52 (label 68), m 3.0
+k3 #13 units_0_stages_1_batches_1         ok  | left over 0.0 units of 2^-52 (label 0), m 3.0
+k3 #14 units_4_stages_1_batches_1         ok  | left over 3.9183673469387754 units of 2^-52 (label 4), m 49.0
+k3 #15 units_4_stages_2_batches_2_decimal ok  | left over 3.7049636840820312 units of 2^-52 (label 4), m 0.5
+k3 #16 units_16_stages_2_batches_1        ok  | left over 16.0 units of 2^-52 (label 16), m 3.0
+k3 #17 units_2_stages_1_batches_1         ok  | left over 2.048 units of 2^-52 (label 2), m 1000.0
+k3 #18 units_4_stages_1_batches_1_decimal ok  | left over 4.096 units of 2^-52 (label 4), m 1000.0
+k3 #19 units_256_stages_1_batches_1       ok  | left over 256.0 units of 2^-52 (label 256), m 0.5
+k3 #20 units_7_stages_2_batches_2         ok  | left over 7.168 units of 2^-52 (label 7), m 1000.0
+k3: 20 of 20 models have the property of the knob
+
+k4 #01 parallel_probing                   ok  | pair crosses by 1.13e-06, gap 2.22e-06
+k4 #02 tightening_drift                   ok  | side 100 + 1.64e-07, coefficient 1 - 1.56e-10
+k4 #03 tightening_drift                   ok  | side 100 + 2.11e-06, coefficient 1 - 3.24e-10
+k4 #04 crossing_integer_alias             ok  | sides cross by 1.13e-06
+k4 #05 tightening_drift                   ok  | side 100 + 4.48e-07, coefficient 1 - 1.19e-09
+k4 #06 crossing_integer_alias             ok  | sides cross by 9.33e-07
+k4 #07 tightening_drift                   ok  | side 100 + 8.4e-07, coefficient 1 - 1.86e-09
+k4 #08 tightening_drift                   ok  | side 100 + 2.03e-06, coefficient 1 - 5.54e-10
+k4 #09 tightening_drift                   ok  | side 100 + 1.09e-07, coefficient 1 - 7.91e-10
+k4 #10 crossing_integer_alias             ok  | sides cross by 1.26e-06
+k4 #11 crossing_integer_alias             ok  | sides cross by 1.05e-07
+k4 #12 crossing_integer_alias             ok  | sides cross by 4.56e-07
+k4 #13 tightening_drift                   ok  | side 100 + 1.17e-06, coefficient 1 - 1.23e-10
+k4 #14 tightening_drift                   ok  | side 100 + 1.44e-06, coefficient 1 - 2.34e-10
+k4 #15 parallel_probing                   ok  | pair crosses by 2.58e-07, gap 2.33e-06
+k4 #16 parallel_probing                   ok  | pair crosses by 4.11e-07, gap 1.17e-06
+k4 #17 tightening_drift                   ok  | side 100 + 1.96e-07, coefficient 1 - 1.41e-10
+k4 #18 tightening_drift                   ok  | side 100 + 2.63e-07, coefficient 1 - 1.2e-10
+k4 #19 crossing_integer_alias             ok  | sides cross by 6.71e-07
+k4 #20 crossing_integer_alias             ok  | sides cross by 2.5e-06
+k4: 20 of 20 models have the property of the knob
+
+k5 #01 alias_offset                       ok  | sides ['7.04e+10', '7.04e+10', '7.04e+10'] bounds ['1.41e+11', '1.41e+11']
+k5 #02 fixed_term                         ok  | sides ['3.82e+08', '3.82e+08'] bounds ['3.82e+08', '3.82e+08']
+k5 #03 alias_offset                       ok  | sides ['3.83e+11', '3.83e+11', '3.83e+11'] bounds ['7.67e+11', '7.67e+11']
+k5 #04 alias_offset                       ok  | sides ['7.03e+10', '7.03e+10', '7.03e+10'] bounds ['1.41e+11', '1.41e+11']
+k5 #05 large_side                         ok  | sides ['5.81e+09', '5.81e+09', '5.81e+09'] bounds ['1.16e+10']
+k5 #06 fixed_term                         ok  | sides ['4.23e+10'] bounds ['1.27e+11', '1.27e+11']
+k5 #07 fixed_term                         ok  | sides ['3.19e+10', '3.19e+10'] bounds ['1.06e+10', '1.06e+10']
+k5 #08 alias_offset                       ok  | sides ['3.46e+11', '3.46e+11', '3.46e+11'] bounds ['6.93e+11', '6.93e+11']
+k5 #09 alias_offset                       ok  | sides ['1.28e+08', '1.28e+08', '1.28e+08'] bounds ['2.56e+08', '2.56e+08']
+k5 #10 large_side                         ok  | sides ['9.51e+10', '9.51e+10', '9.51e+10'] bounds ['1.9e+11']
+k5 #11 fixed_term                         ok  | sides ['1.14e+08'] bounds ['1.14e+08', '1.14e+08']
+k5 #12 large_side                         ok  | sides ['6.09e+09', '6.09e+09', '6.09e+09'] bounds ['1.22e+10']
+k5 #13 alias_offset                       ok  | sides ['7.8e+10', '7.8e+10', '7.8e+10'] bounds ['1.56e+11', '1.56e+11']
+k5 #14 large_side                         ok  | sides ['1.37e+11', '1.37e+11', '1.37e+11'] bounds ['2.74e+11']
+k5 #15 alias_offset                       ok  | sides ['1.3e+09', '1.3e+09', '1.3e+09'] bounds ['2.59e+09', '2.59e+09']
+k5 #16 alias_offset                       ok  | sides ['4.6e+09', '4.6e+09', '4.6e+09'] bounds ['9.19e+09', '9.19e+09']
+k5 #17 large_side                         ok  | sides ['6.17e+08', '6.17e+08', '6.17e+08'] bounds ['1.23e+09']
+k5 #18 fixed_term                         ok  | sides ['1.37e+09', '1.37e+09'] bounds ['1.37e+09', '1.37e+09']
+k5 #19 alias_offset                       ok  | sides ['1.73e+10', '1.73e+10', '1.73e+10'] bounds ['3.46e+10', '3.46e+10']
+k5 #20 large_side                         ok  | sides ['6.09e+11', '6.09e+11', '6.09e+11'] bounds ['1.22e+12']
+k5: 20 of 20 models have the property of the knob
+
+k6 #01 skew_4                             ok  | ratios differ by 1.46e-11 relative
+k6 #02 skew_2                             ok  | ratios differ by 7.28e-12 relative
+k6 #03 skew_3                             ok  | ratios differ by 1.09e-11 relative
+k6 #04 skew_1                             ok  | ratios differ by 3.64e-12 relative
+k6 #05 skew_4                             ok  | ratios differ by 1.46e-11 relative
+k6 #06 skew_2                             ok  | ratios differ by 7.28e-12 relative
+k6 #07 skew_1                             ok  | ratios differ by 3.64e-12 relative
+k6 #08 skew_2                             ok  | ratios differ by 7.28e-12 relative
+k6 #09 skew_3                             ok  | ratios differ by 1.09e-11 relative
+k6 #10 skew_3                             ok  | ratios differ by 1.09e-11 relative
+k6 #11 skew_2                             ok  | ratios differ by 7.28e-12 relative
+k6 #12 skew_3                             ok  | ratios differ by 1.09e-11 relative
+k6 #13 skew_3                             ok  | ratios differ by 1.09e-11 relative
+k6 #14 skew_4                             ok  | ratios differ by 1.46e-11 relative
+k6 #15 skew_4                             ok  | ratios differ by 1.46e-11 relative
+k6 #16 skew_4                             ok  | ratios differ by 1.46e-11 relative
+k6 #17 skew_3                             ok  | ratios differ by 1.09e-11 relative
+k6 #18 skew_1                             ok  | ratios differ by 3.64e-12 relative
+k6 #19 skew_2                             ok  | ratios differ by 7.28e-12 relative
+k6 #20 skew_1                             ok  | ratios differ by 3.64e-12 relative
+k6: 20 of 20 models have the property of the knob
+
+k7 #01 alias_tree                         ok  | c >= 2.22e-06
+k7 #02 spread                             ok  | x - y = 3.59e-06 against 0
+k7 #03 alias_tree                         ok  | c >= 3.24e-07
+k7 #04 alias_tree                         ok  | c >= 3.33e-07
+k7 #05 small_row_bound                    ok  | coefficient 1e-05, crossing 1.16e-06
+k7 #06 alias_tree                         ok  | c >= 4.63e-07
+k7 #07 alias_tree                         ok  | c >= 1.86e-06
+k7 #08 spread                             ok  | x - y = 1.63e-06 against 0
+k7 #09 spread                             ok  | x - y = 1.41e-06 against 0
+k7 #10 alias_tree                         ok  | c >= 9.63e-07
+k7 #11 spread                             ok  | x - y = 3.28e-06 against 0
+k7 #12 small_row_bound                    ok  | coefficient 0.001, crossing 1.99e-06
+k7 #13 alias_tree                         ok  | c >= 1.61e-06
+k7 #14 alias_tree                         ok  | c >= 2.34e-07
+k7 #15 small_row_bound                    ok  | coefficient 0.01, crossing 0.000233
+k7 #16 small_row_bound                    ok  | coefficient 0.01, crossing 0.000171
+k7 #17 spread                             ok  | x - y = 4.72e-06 against 0
+k7 #18 small_row_bound                    ok  | coefficient 0.0001, crossing 0.000112
+k7 #19 alias_tree                         ok  | c >= 1.17e-06
+k7 #20 small_row_bound                    ok  | coefficient 0.001, crossing 0.00236
+k7: 20 of 20 models have the property of the knob
+
+k8 #01 row_bound                          ok  | bounds ['1e+22'] costs [-1.0, 1.0]
+k8 #02 row_bound                          ok  | bounds ['1e+22'] costs [-0.125, 0.0]
+k8 #03 cancelling_terms                   ok  | bounds ['8e+21', '1.6e+22', '8e+21'] costs [2.0, -2.0]
+k8 #04 cancelling_terms                   ok  | bounds ['1e+22', '2e+22', '1e+22'] costs [2.0, -2.0]
+k8 #05 row_bound                          ok  | bounds ['8e+22'] costs [-3.0, 1.0]
+k8 #06 cancelling_terms                   ok  | bounds ['1e+22', '2e+22', '1e+22'] costs [3.0, -3.0]
+k8 #07 cancelling_terms                   ok  | bounds ['1e+22', '2e+22', '1e+22'] costs [1.0, -1.0]
+k8 #08 row_bound                          ok  | bounds ['8e+22'] costs [-3.0, 0.0]
+k8 #09 cancelling_terms                   ok  | bounds ['3e+19', '6e+19', '3e+19'] costs [1.0, -1.0]
+k8 #10 row_bound                          ok  | bounds ['1e+22'] costs [-0.375, 0.0]
+k8 #11 row_bound                          ok  | bounds ['8e+22'] costs [-0.125, 0.0]
+k8 #12 row_bound                          ok  | bounds ['3e+22'] costs [-0.375, 0.0]
+k8 #13 cancelling_terms                   ok  | bounds ['1e+22', '2e+22', '1e+22'] costs [1.0, -1.0]
+k8 #14 cancelling_terms                   ok  | bounds ['1e+22', '2e+22', '1e+22'] costs [3.0, -3.0]
+k8 #15 row_bound                          ok  | bounds ['3e+22'] costs [-1.0, 0.0]
+k8 #16 row_bound                          ok  | bounds ['3e+22'] costs [-3.0, 1.0]
+k8 #17 row_bound                          ok  | bounds ['1e+22'] costs [-0.375, 0.0]
+k8 #18 cancelling_terms                   ok  | bounds ['2e+20', '4e+20', '2e+20'] costs [3.0, -3.0]
+k8 #19 row_bound                          ok  | bounds ['8e+22'] costs [-0.125, 1.0]
+k8 #20 row_bound                          ok  | bounds ['8e+22'] costs [-1.0, 1.0]
+k8: 20 of 20 models have the property of the knob

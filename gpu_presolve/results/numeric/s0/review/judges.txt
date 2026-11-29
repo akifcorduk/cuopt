@@ -1,0 +1,10 @@
+== the judge of the design round (material/repro/tools) against the moved judge, both on gprs_numeric of the branch (release)
+results compared 873 verdicts that differ 0 results with any field that differs 685 {'offset_low': 685, 'crushed': 105, 'optimum_diff': 86, 'postsolved_objective_diff': 95, 'crush_notes': 16}
+== the report of the reproduction step (repro/out/release.json) against the moved judge on the driver binary of that step (engine of 897d43eb0)
+results compared 873 verdicts that differ 0 results with any field that differs 672 {'offset_low': 672}
+== the round's judge on the round's driver binary against the round's stored text (out/release.txt)
+equal byte for byte
+== the moved judge of this commit against the stored tables
+catalogue/tip.txt: equal
+catalogue/tip.tsv: equal
+catalogue/repro_897d43eb0.tsv: equal

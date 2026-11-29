@@ -1,0 +1,105 @@
+51 seeds
+release | triage a1 | huge_parallel 32077278 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage a2 | open_ends 5302642968 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage a3 | huge_parallel 10100538218  | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage b | open_ends 403349198  | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage n1 | dense 1000003670828  | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage n2 | huge_parallel 1000052005627  | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage n3 | huge_equations 1000052005627  | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage n4 | dense 1000070054017  | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage n5 | huge_parallel 1000074524938  | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage n6 | huge_equations 1000149468558 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage n7 | open_ends 1000110929538 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage n8 | equations 1000118664898 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage n9 | huge_parallel 1000130321033 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage m1 | huge_parallel 1000209869848 --columns | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage m2 | huge_parallel 1000213883241 --columns | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage m3 | huge_parallel 1000242124018 --columns | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage m4 | open_ends 1000294564032 --columns | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage m5 | huge_parallel 1000342975398  | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage m6 | bounded_continuous 1000427998608 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage m7 | huge_equations 1000409012258 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage m8 | huge_parallel 1000409012258 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+release | triage m9 | open_ends 1000407955258 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+release | s1c_m1_big1 assert_plain | huge_parallel 1000342975398  | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 assert_singletons | bounded_continuous 1000427998608 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 assert_singletons | huge_equations 1000409012258 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 assert_singletons | huge_parallel 1000409012258 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 assert_singletons | open_ends 1000407955258 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 release_columns | huge_parallel 1000209869848 --columns | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 release_columns | huge_parallel 1000213883241 --columns | exit 0 | oracle failures 0 | structure failed 0 | variant 1 switches -
+release | s1c_m1_big1 release_columns | huge_parallel 1000242124018 --columns | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 release_columns | open_ends 1000294564032 --columns | exit 0 | oracle failures 0 | structure failed 0 | variant 2 switches -
+release | s1c_m1_big1 release_plain | dense 1000003670828  | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 release_plain | dense 1000070054017  | exit 0 | oracle failures 0 | structure failed 0 | variant 7 switches -
+release | s1c_m1_big1 release_plain | huge_equations 1000052005627  | exit 0 | oracle failures 0 | structure failed 0 | variant 7 switches -
+release | s1c_m1_big1 release_plain | huge_parallel 1000052005627  | exit 0 | oracle failures 0 | structure failed 0 | variant 7 switches -
+release | s1c_m1_big1 release_plain | huge_parallel 1000074524938  | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 release_singletons | equations 1000118664898 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 release_singletons | huge_equations 1000149468558 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1_big1 release_singletons | huge_parallel 1000130321033 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 3 switches -
+release | s1c_m1_big1 release_singletons | open_ends 1000110929538 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1sw_sw1 assert_singletons | huge_equations 2000441508493 --singletons --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 3 switches interval_order_descending
+release | s1c_m1sw_sw1 release_columns | binary 2000288957215 --columns --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 5 switches no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01
+release | s1c_m1sw_sw1 release_columns | huge_equations 2000221017098 --columns --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1sw_sw1 release_columns | huge_equations 2000282741238 --columns --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches order_zero_cost_first
+release | s1c_m1sw_sw1 release_columns | huge_parallel 2000219054768 --columns --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+release | s1c_m1sw_sw1 release_columns | huge_parallel 2000290657558 --columns --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early
+release | s1c_m1sw_sw1 release_plain | huge_equations 2000046240541 --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 1 switches interval_order_descending
+release | s1c_m1sw_sw1 release_plain | huge_equations 2000054779158 --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches primal_projections
+release | s1c_m1sw_sw1 release_plain | huge_parallel 2000054779158 --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches primal_projections
+release | s1c_m1sw_sw1 release_plain | huge_parallel 2000078578158 --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8
+release | s1c_m1sw_sw1 release_singletons | binary 2000143400775 --singletons --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 5 switches growth_ratio_continuous
+release: 0 of 51 seeds fail
+assert | triage a1 | huge_parallel 32077278 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage a2 | open_ends 5302642968 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage a3 | huge_parallel 10100538218  | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage b | open_ends 403349198  | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage n1 | dense 1000003670828  | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage n2 | huge_parallel 1000052005627  | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage n3 | huge_equations 1000052005627  | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage n4 | dense 1000070054017  | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage n5 | huge_parallel 1000074524938  | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage n6 | huge_equations 1000149468558 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage n7 | open_ends 1000110929538 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage n8 | equations 1000118664898 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage n9 | huge_parallel 1000130321033 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage m1 | huge_parallel 1000209869848 --columns | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage m2 | huge_parallel 1000213883241 --columns | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage m3 | huge_parallel 1000242124018 --columns | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage m4 | open_ends 1000294564032 --columns | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage m5 | huge_parallel 1000342975398  | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage m6 | bounded_continuous 1000427998608 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage m7 | huge_equations 1000409012258 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage m8 | huge_parallel 1000409012258 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+assert | triage m9 | open_ends 1000407955258 --singletons | exit 0 | oracle failures 0 | structure failed 0 |
+assert | s1c_m1_big1 assert_plain | huge_parallel 1000342975398  | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 assert_singletons | bounded_continuous 1000427998608 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 assert_singletons | huge_equations 1000409012258 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 assert_singletons | huge_parallel 1000409012258 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 assert_singletons | open_ends 1000407955258 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 release_columns | huge_parallel 1000209869848 --columns | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 release_columns | huge_parallel 1000213883241 --columns | exit 0 | oracle failures 0 | structure failed 0 | variant 1 switches -
+assert | s1c_m1_big1 release_columns | huge_parallel 1000242124018 --columns | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 release_columns | open_ends 1000294564032 --columns | exit 0 | oracle failures 0 | structure failed 0 | variant 2 switches -
+assert | s1c_m1_big1 release_plain | dense 1000003670828  | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 release_plain | dense 1000070054017  | exit 0 | oracle failures 0 | structure failed 0 | variant 7 switches -
+assert | s1c_m1_big1 release_plain | huge_equations 1000052005627  | exit 0 | oracle failures 0 | structure failed 0 | variant 7 switches -
+assert | s1c_m1_big1 release_plain | huge_parallel 1000052005627  | exit 0 | oracle failures 0 | structure failed 0 | variant 7 switches -
+assert | s1c_m1_big1 release_plain | huge_parallel 1000074524938  | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 release_singletons | equations 1000118664898 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 release_singletons | huge_equations 1000149468558 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1_big1 release_singletons | huge_parallel 1000130321033 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 3 switches -
+assert | s1c_m1_big1 release_singletons | open_ends 1000110929538 --singletons | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1sw_sw1 assert_singletons | huge_equations 2000441508493 --singletons --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 3 switches interval_order_descending
+assert | s1c_m1sw_sw1 release_columns | binary 2000288957215 --columns --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 5 switches no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01
+assert | s1c_m1sw_sw1 release_columns | huge_equations 2000221017098 --columns --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1sw_sw1 release_columns | huge_equations 2000282741238 --columns --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches order_zero_cost_first
+assert | s1c_m1sw_sw1 release_columns | huge_parallel 2000219054768 --columns --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches -
+assert | s1c_m1sw_sw1 release_columns | huge_parallel 2000290657558 --columns --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early
+assert | s1c_m1sw_sw1 release_plain | huge_equations 2000046240541 --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 1 switches interval_order_descending
+assert | s1c_m1sw_sw1 release_plain | huge_equations 2000054779158 --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches primal_projections
+assert | s1c_m1sw_sw1 release_plain | huge_parallel 2000054779158 --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches primal_projections
+assert | s1c_m1sw_sw1 release_plain | huge_parallel 2000078578158 --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 8 switches no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8
+assert | s1c_m1sw_sw1 release_singletons | binary 2000143400775 --singletons --switches | exit 0 | oracle failures 0 | structure failed 0 | variant 5 switches growth_ratio_continuous
+assert: 0 of 51 seeds fail

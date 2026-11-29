@@ -1,0 +1,89 @@
+base_240_default: exit 0 in 8 s; 240 instances, 0 with a failure
+dropped_240_default: exit 0 in 7 s; 240 instances, 0 with a failure
+returned_240_default: exit 0 in 7 s; 240 instances, 0 with a failure
+base_240_primal: exit 0 in 7 s; 240 instances, 0 with a failure
+dropped_240_primal: exit 0 in 8 s; 240 instances, 0 with a failure
+returned_240_primal: exit 0 in 6 s; 240 instances, 0 with a failure
+base_17_default: exit 0 in 1 s; 17 instances, 0 with a failure
+dropped_17_default: exit 0 in 1 s; 17 instances, 0 with a failure
+returned_17_default: exit 0 in 0 s; 17 instances, 0 with a failure
+base_17_primal: exit 0 in 1 s; 17 instances, 0 with a failure
+dropped_17_primal: exit 0 in 1 s; 17 instances, 0 with a failure
+returned_17_primal: exit 0 in 1 s; 17 instances, 0 with a failure
+== dropped_240_default against base_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: objective_offset
+exit 0
+== returned_240_default against base_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: objective_offset
+exit 0
+== returned_240_default against dropped_240_default
+240 instances compared, 18 differ, 18 differences
+atlanta-ip: objective_offset.low: 0 | 1.3912516158651883e-19
+binkar10_1: objective_offset.low: 0 | -8.970602038971265e-14
+cost266-UUE: objective_offset.low: 0 | 3.6344260934129125e-11
+gmu-35-40: objective_offset.low: 0 | -9.094947017729282e-13
+gmu-35-50: objective_offset.low: 0 | -9.094947017729282e-13
+irish-electricity: objective_offset.low: 0 | -6.821210263296962e-13
+momentum1: objective_offset.low: 0 | 5.176414852314792e-13
+neos-3656078-kumeu: objective_offset.low: 0 | -3.3306690738754696e-14
+rocII-5-11: objective_offset.low: 0 | -5.902898666969735e-17
+s250r10: objective_offset.low: 0 | 3.469446951953614e-18
+savsched1: objective_offset.low: 0 | -7.227274334553613e-13
+sct2: objective_offset.low: 0 | -5.0306980803327406e-17
+sing326: objective_offset.low: 0 | 1.9255708139098715e-12
+sing44: objective_offset.low: 0 | -3.275602011854062e-12
+snp-02-004-104: objective_offset.low: 0 | 5.686194981535664e-08
+supportcase40: objective_offset.low: 0 | -1.3322676295501878e-14
+supportcase7: objective_offset.low: 0 | 5.3290705182007514e-14
+unitcal_7: objective_offset.low: 0 | 9.094947017729282e-13
+exit 1
+== dropped_240_primal against base_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: objective_offset
+exit 0
+== returned_240_primal against base_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: objective_offset
+exit 0
+== returned_240_primal against dropped_240_primal
+240 instances compared, 13 differ, 13 differences
+atlanta-ip: objective_offset.low: 0 | 1.3912516158651883e-19
+binkar10_1: objective_offset.low: 0 | -8.970602038971265e-14
+cost266-UUE: objective_offset.low: 0 | 3.6344260934129125e-11
+irish-electricity: objective_offset.low: 0 | -6.821210263296962e-13
+momentum1: objective_offset.low: 0 | 5.176414852314792e-13
+neos-3656078-kumeu: objective_offset.low: 0 | -1.6653345369377348e-14
+savsched1: objective_offset.low: 0 | -2.9103941479036166e-12
+sing326: objective_offset.low: 0 | 1.9255708139098715e-12
+sing44: objective_offset.low: 0 | -3.275602011854062e-12
+snp-02-004-104: objective_offset.low: 0 | -2.7426949600339867e-09
+supportcase40: objective_offset.low: 0 | -1.3322676295501878e-14
+supportcase7: objective_offset.low: 0 | 3.552713678800501e-15
+unitcal_7: objective_offset.low: 0 | 9.094947017729282e-13
+exit 1
+== dropped_17_default against base_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: objective_offset
+exit 0
+== returned_17_default against base_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: objective_offset
+exit 0
+== returned_17_default against dropped_17_default
+17 instances compared, 1 differ, 1 differences
+unitcal_7: objective_offset.low: 0 | 9.094947017729282e-13
+exit 1
+== dropped_17_primal against base_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: objective_offset
+exit 0
+== returned_17_primal against base_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: objective_offset
+exit 0
+== returned_17_primal against dropped_17_primal
+17 instances compared, 1 differ, 1 differences
+unitcal_7: objective_offset.low: 0 | 9.094947017729282e-13
+exit 1
