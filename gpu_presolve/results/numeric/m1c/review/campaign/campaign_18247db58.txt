@@ -1,0 +1,161 @@
+== plain
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 626656 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 626656 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 626656 changed 0 | subtractions shifted 633 side differs 18 largest 4.44089e-16
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: tightening 528073 -> 528069 (99.999%)
+== columns
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400022 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 638354 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400022 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 638354 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400022 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 638354 changed 0 | subtractions shifted 27257 side differs 500 largest 1.49479e-10
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: tightening 745039 -> 745025 (99.998%)
+== singletons
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400336 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 621006 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400336 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 621006 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400336 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 621006 changed 0 | subtractions shifted 36510 side differs 439 largest 2.32831e-10
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: tightening 679662 -> 679658 (99.999%)
+== singletons_switches
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400294 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 620225 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400294 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 620225 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400294 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 620225 changed 0 | subtractions shifted 36198 side differs 466 largest 1.74623e-10
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: tightening 678803 -> 678793 (99.999%)
+== probing_switches
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 562717 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 562717 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 562717 changed 0 | subtractions shifted 740 side differs 11 largest 2.88658e-15
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: tightening 533123 -> 533121 (100.000%)
+== skew
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 115 (listed 115) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 623765 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 115 (listed 115) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 623765 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 115 (listed 115) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 623765 changed 0 | subtractions shifted 574 side differs 15 largest 8.88178e-16
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: none
+== skew_singletons
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 1190 (listed 1190) base model outside the oracle class 400017 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 619475 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 1190 (listed 1190) base model outside the oracle class 400017 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 619475 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 1190 (listed 1190) base model outside the oracle class 400017 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 619475 changed 0 | subtractions shifted 7190 side differs 37 largest 8.88178e-16
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: none
+== skew_kept
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 80 (listed 80) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 623750 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 80 (listed 80) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 623750 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 80 (listed 80) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 623750 changed 0 | subtractions shifted 555 side differs 13 largest 1.77636e-15
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: none
+== probing_wide
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 48 (listed 48) base model outside the oracle class 400000 structure failures 27 (alone 0, with an oracle failure 27, on a model the oracle cannot decide 0; parts {'rows': 27}) second presolves 564358 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 48 (listed 48) base model outside the oracle class 400000 structure failures 27 (alone 0, with an oracle failure 27, on a model the oracle cannot decide 0; parts {'rows': 27}) second presolves 564358 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 48 (listed 48) base model outside the oracle class 400000 structure failures 27 (alone 0, with an oracle failure 27, on a model the oracle cannot decide 0; parts {'rows': 27}) second presolves 564358 changed 0 | subtractions shifted 752 side differs 18 largest 1.86265e-09
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: tightening 533431 -> 533430 (100.000%)
+== columns_switches
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400015 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 636700 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400015 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 636700 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400015 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 636700 changed 0 | subtractions shifted 26590 side differs 440 largest 4.54183e-10
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: tightening 740927 -> 740909 (99.998%)
+== skew_switches
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 115 (listed 115) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 622515 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 115 (listed 115) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 622515 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 115 (listed 115) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 622515 changed 0 | subtractions shifted 561 side differs 15 largest 7.10543e-15
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: none
+== probing
+factor against the tool before, byte for byte: identical
+base: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 565999 changed 0 | subtractions shifted 0 side differs 0 largest 0
+factor: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 565999 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 0 (listed 0) base model outside the oracle class 400000 structure failures 0 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 0; parts {}) second presolves 565999 changed 0 | subtractions shifted 719 side differs 23 largest 3.55271e-15
+factor against base: fails only in base 0, only in factor 0
+   findings that differ: none
+exact against base: fails only in base 0, only in exact 0
+   findings that differ: none
+== free
+factor: models 3000000 oracle failures 72692 (listed 72692) base model outside the oracle class 737395 structure failures 79 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 79; parts {'postsolve': 79}) second presolves 593636 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 8989 (listed 8989) base model outside the oracle class 737395 structure failures 77 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 77; parts {'postsolve': 77}) second presolves 605309 changed 0 | subtractions shifted 799902 side differs 704900 largest 7.45058e-09
+exact against factor: fails only in factor 63814, only in exact 111
+   only in exact: 104 x the reduced optimum is #., the base optimum #.
+   only in exact: 6 x the reduced optimum is #, the base optimum #
+   only in exact: 1 x the reduced optimum is #, the base optimum #.
+   findings that differ: row_rules 6984172 -> 6944820 (99.437%); propagation 2578941 -> 2516241 (97.569%); tightening 1254582 -> 988025 (78.753%); doubleton 1095903 -> 1142016 (104.208%); parallel_rows 1457241 -> 1457325 (100.006%); dual_fixing 3668563 -> 3755296 (102.364%); simple_probing 419 -> 423 (100.955%); singleton_cols 390772 -> 399396 (102.207%)
+== free_switches
+factor: models 3000000 oracle failures 72495 (listed 72495) base model outside the oracle class 736985 structure failures 256 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 256; parts {'postsolve': 256}) second presolves 592491 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 9034 (listed 9034) base model outside the oracle class 736985 structure failures 265 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 265; parts {'postsolve': 265}) second presolves 604074 changed 0 | subtractions shifted 797980 side differs 703033 largest 7.45058e-09
+exact against factor: fails only in factor 63559, only in exact 98
+   only in exact: 83 x the reduced optimum is #., the base optimum #.
+   only in exact: 9 x the reduced optimum is #, the base optimum #
+   only in exact: 2 x feasible point {#., #., #, #., #, #., #, #., #.,
+   only in exact: 1 x feasible point {#., #., #., #., #., #., #., #., #., #.} of the model crushes to {#., #.}, infeasible fo
+   only in exact: 1 x feasible point {#., #., #., #., #, #., #., #., #., #.} of the model crushes to {#., #.}, infeasible for the r
+   only in exact: 1 x the reduced optimum is #, the base optimum #.
+   only in exact: 1 x feasible point {#., #., #., #., #., #., #., #., #., #.} of the model crushes to {#., #.}, infeasible
+   findings that differ: row_rules 6988126 -> 6947749 (99.422%); propagation 2607447 -> 2547384 (97.696%); tightening 1259265 -> 991974 (78.774%); doubleton 1079468 -> 1127480 (104.448%); parallel_rows 1452472 -> 1452580 (100.007%); dual_fixing 3640740 -> 3725460 (102.327%); simple_probing 446 -> 452 (101.345%); singleton_cols 386487 -> 394482 (102.069%)
+== free_singletons
+factor: models 3000000 oracle failures 72465 (listed 72465) base model outside the oracle class 735094 structure failures 50 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 50; parts {'postsolve': 49, 'objective': 1}) second presolves 593208 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 8309 (listed 8309) base model outside the oracle class 735094 structure failures 50 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 50; parts {'postsolve': 49, 'objective': 1}) second presolves 604943 changed 0 | subtractions shifted 866250 side differs 734264 largest 7.45058e-09
+exact against factor: fails only in factor 64268, only in exact 112
+   only in exact: 103 x the reduced optimum is #., the base optimum #.
+   only in exact: 5 x the reduced optimum is #, the base optimum #
+   only in exact: 2 x feasible point {#., #., #, #., #., #., #., #., #., #.} of the model crushes to {#.}, inf
+   only in exact: 1 x feasible point {#, #., #., #., #., #., #., #., #., #.} of the model crushes to {#., #.}, infeasible for t
+   only in exact: 1 x feasible point {#, #., #., #., #., #., #., #., #., #.} of the model crushes to {#., #.}, infeasible for the
+   findings that differ: row_rules 6053787 -> 6011844 (99.307%); propagation 3024566 -> 2963164 (97.970%); tightening 1381756 -> 1116319 (80.790%); doubleton 1140303 -> 1189323 (104.299%); parallel_rows 1475999 -> 1476379 (100.026%); dual_fixing 4253117 -> 4343800 (102.132%); simple_probing 748 -> 756 (101.070%); singleton_cols 480528 -> 489637 (101.896%)
+== free_columns
+factor: models 3000000 oracle failures 76840 (listed 76840) base model outside the oracle class 735276 structure failures 35 (alone 1, with an oracle failure 0, on a model the oracle cannot decide 34; parts {'postsolve': 34, 'kept_rows': 1}) second presolves 609644 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 8850 (listed 8850) base model outside the oracle class 735276 structure failures 35 (alone 1, with an oracle failure 0, on a model the oracle cannot decide 34; parts {'postsolve': 34, 'kept_rows': 1}) second presolves 622228 changed 0 | subtractions shifted 905749 side differs 777056 largest 7.45058e-09
+exact against factor: fails only in factor 68089, only in exact 99
+   only in exact: 86 x the reduced optimum is #., the base optimum #.
+   only in exact: 11 x the reduced optimum is #, the base optimum #
+   only in exact: 2 x the reduced optimum is #, the base optimum #.
+   findings that differ: row_rules 6419535 -> 6374938 (99.305%); propagation 3316190 -> 3251436 (98.047%); tightening 1499202 -> 1213881 (80.968%); doubleton 1207779 -> 1259368 (104.271%); parallel_rows 1530787 -> 1531074 (100.019%); dual_fixing 4795472 -> 4895879 (102.094%); simple_probing 1274 -> 1280 (100.471%); singleton_cols 632862 -> 642467 (101.518%)
+== free_skew_singletons
+factor: models 3000000 oracle failures 149215 (listed 149215) base model outside the oracle class 808723 structure failures 52 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 52; parts {'postsolve': 52}) second presolves 585014 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 108644 (listed 108644) base model outside the oracle class 808723 structure failures 52 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 52; parts {'postsolve': 52}) second presolves 592381 changed 0 | subtractions shifted 643640 side differs 548335 largest 7.45058e-09
+exact against factor: fails only in factor 40637, only in exact 66
+   only in exact: 60 x the reduced optimum is #., the base optimum #.
+   only in exact: 5 x the reduced optimum is #, the base optimum #
+   only in exact: 1 x the reduced optimum is #, the base optimum #.
+   findings that differ: row_rules 6658905 -> 6632519 (99.604%); propagation 2849907 -> 2808777 (98.557%); tightening 1145038 -> 940201 (82.111%); doubleton 999255 -> 1029860 (103.063%); parallel_rows 1230990 -> 1231070 (100.006%); dual_fixing 3594871 -> 3650712 (101.553%); simple_probing 297 -> 321 (108.081%); singleton_cols 348613 -> 354101 (101.574%)
+== free_probing_switches
+factor: models 3000000 oracle failures 55627 (listed 55627) base model outside the oracle class 738856 structure failures 200 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 200; parts {'postsolve': 200}) second presolves 538625 changed 0 | subtractions shifted 0 side differs 0 largest 0
+exact: models 3000000 oracle failures 6942 (listed 6942) base model outside the oracle class 738856 structure failures 206 (alone 0, with an oracle failure 0, on a model the oracle cannot decide 206; parts {'postsolve': 206}) second presolves 548021 changed 0 | subtractions shifted 677603 side differs 596654 largest 7.45058e-09
+exact against factor: fails only in factor 48769, only in exact 84
+   only in exact: 82 x the reduced optimum is #., the base optimum #.
+   only in exact: 2 x the reduced optimum is #, the base optimum #
+   findings that differ: row_rules 7087727 -> 7055663 (99.548%); propagation 3092003 -> 3046188 (98.518%); tightening 1123764 -> 905560 (80.583%); doubleton 1004536 -> 1046141 (104.142%); parallel_rows 1313674 -> 1313751 (100.006%); dual_fixing 2635075 -> 2703337 (102.591%); simple_probing 62841 -> 62857 (100.025%); singleton_cols 339257 -> 346204 (102.048%)

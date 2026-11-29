@@ -1,0 +1,53 @@
+== family A, engine 18247db58, exact: 13999 models
+default                exact   13999  tol       0  WRONG       0
+alone                  exact   13999  tol       0  WRONG       0
+norr                   exact   13650  tol      23  WRONG     326
+
+== family B, engine 18247db58, exact: 14071 models
+default                exact   14029  tol       4  WRONG      38
+alone                  exact   14071  tol       0  WRONG       0
+norr                   exact   13646  tol      20  WRONG     405
+
+== family D, engine 18247db58, exact: 10712 models
+default                exact   10712  tol       0  WRONG       0
+alone                  exact   10712  tol       0  WRONG       0
+norr                   exact   10283  tol      38  WRONG     391
+
+== family E2, engine 18247db58, exact: 14005 models
+default                exact   14003  tol       2  WRONG       0
+alone                  exact   14005  tol       0  WRONG       0
+norr                   exact   13580  tol       2  WRONG     423
+
+== family A, engine a6bc2af06, factor: 13999 models
+default                exact   13999  tol       0  WRONG       0
+alone                  exact    7489  tol     478  WRONG    6032
+norr                   exact    8591  tol     451  WRONG    4957
+
+== family B, engine a6bc2af06, factor: 14071 models
+default                exact   13639  tol      45  WRONG     387
+alone                  exact    7921  tol     354  WRONG    5796
+norr                   exact    8561  tol     322  WRONG    5188
+
+== family D, engine a6bc2af06, factor: 10712 models
+default                exact   10712  tol       0  WRONG       0
+alone                  exact    4420  tol     319  WRONG    5973
+norr                   exact    5301  tol     337  WRONG    5074
+
+== family E2, engine a6bc2af06, factor: 14005 models
+default                exact   14003  tol       2  WRONG       0
+alone                  exact    4125  tol       0  WRONG    9880
+norr                   exact    9051  tol       2  WRONG    4952
+
+== the 42 models of family B that are not exact at the defaults, engine a6bc2af06, exact: 42 models
+default                exact       0  tol       4  WRONG      38
+off_row_rules          exact       0  tol       3  WRONG      39
+off_propagation        exact       0  tol       4  WRONG      38
+off_tightening         exact       2  tol       4  WRONG      36
+off_doubleton          exact      42  tol       0  WRONG       0
+off_parallel_rows      exact       0  tol       4  WRONG      38
+off_singleton_cols     exact       0  tol       4  WRONG      38
+
+== the 1,628 models that are not exact with the row rules and row tightening off, engine a6bc2af06, exact: 1628 models
+norr                   exact       0  tol      83  WRONG    1545
+norr_doubleton         exact    1628  tol       0  WRONG       0
+norr_parallel          exact       2  tol      46  WRONG    1580

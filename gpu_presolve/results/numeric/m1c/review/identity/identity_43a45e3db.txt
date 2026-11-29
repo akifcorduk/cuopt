@@ -1,0 +1,58 @@
+== the 240, default: 240 instances
+factor against base: 240 instances, 0 differ in a field, 0 in the hash
+exact against base: 240 instances, 0 differ in a field, 0 in the hash
+exact against factor: 0 differ in a field (the counters of the sides included)
+exact: status differs on 0, sizes on 0; reduced nonzeros base 100393441 exact 100393441; fixed points base 234 exact 234 of 240
+subtractions: 15734 on 15 instances, moved a side 1442, side differs 0, largest difference 0
+  academictimetablesmall: 75 / 0 / 0
+  atlanta-ip: 1 / 1 / 0
+  blp-ar98: 4 / 0 / 0
+  blp-ic98: 3 / 0 / 0
+  brazil3: 838 / 13 / 0
+  co-100: 3 / 3 / 0
+  gfd-schedulen180f7d50m30k18: 5 / 5 / 0
+  highschool1-aigio: 14688 / 1359 / 0
+  icir97_tension: 51 / 51 / 0
+  neos-1445765: 2 / 0 / 0
+  neos-3216931-puriri: 33 / 0 / 0
+  neos-4954672-berkel: 21 / 0 / 0
+  nw04: 1 / 1 / 0
+  rocII-5-11: 8 / 8 / 0
+  traininstance6: 1 / 1 / 0
+== the 240, primal: 240 instances
+factor against base: 240 instances, 0 differ in a field, 0 in the hash
+exact against base: 240 instances, 0 differ in a field, 0 in the hash
+exact against factor: 0 differ in a field (the counters of the sides included)
+exact: status differs on 0, sizes on 0; reduced nonzeros base 104069199 exact 104069199; fixed points base 233 exact 233 of 240
+subtractions: 15742 on 15 instances, moved a side 1450, side differs 0, largest difference 0
+  academictimetablesmall: 75 / 0 / 0
+  atlanta-ip: 1 / 1 / 0
+  blp-ar98: 4 / 0 / 0
+  blp-ic98: 3 / 0 / 0
+  brazil3: 838 / 13 / 0
+  co-100: 6 / 6 / 0
+  gfd-schedulen180f7d50m30k18: 5 / 5 / 0
+  highschool1-aigio: 14688 / 1359 / 0
+  icir97_tension: 56 / 56 / 0
+  neos-1445765: 2 / 0 / 0
+  neos-3216931-puriri: 33 / 0 / 0
+  neos-4954672-berkel: 21 / 0 / 0
+  nw04: 1 / 1 / 0
+  rocII-5-11: 8 / 8 / 0
+  traininstance6: 1 / 1 / 0
+== the 17, default: 17 instances
+factor against base: 17 instances, 0 differ in a field, 0 in the hash
+exact against base: 17 instances, 0 differ in a field, 0 in the hash
+exact against factor: 0 differ in a field (the counters of the sides included)
+exact: status differs on 0, sizes on 0; reduced nonzeros base 6360038 exact 6360038; fixed points base 17 exact 17 of 17
+subtractions: 852 on 2 instances, moved a side 27, side differs 0, largest difference 0
+  brazil3: 838 / 13 / 0
+  piperout-d27: 14 / 14 / 0
+== the 17, primal: 17 instances
+factor against base: 17 instances, 0 differ in a field, 0 in the hash
+exact against base: 17 instances, 0 differ in a field, 0 in the hash
+exact against factor: 0 differ in a field (the counters of the sides included)
+exact: status differs on 0, sizes on 0; reduced nonzeros base 6771708 exact 6771708; fixed points base 17 exact 17 of 17
+subtractions: 852 on 2 instances, moved a side 27, side differs 0, largest difference 0
+  brazil3: 838 / 13 / 0
+  piperout-d27: 14 / 14 / 0

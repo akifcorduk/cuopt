@@ -1,0 +1,8 @@
+8989 failing seeds
+doubleton         6174 seeds,   6174 of them fail with factor too,    983 at the default engine options (variants 0 to 2); judged 60: WRONG 52, exact 4, tol 4
+row_rules         2426 seeds,   2420 of them fail with factor too,    628 at the default engine options (variants 0 to 2); judged 60: WRONG 50, exact 2, tol 8
+none               165 seeds,    114 of them fail with factor too,     47 at the default engine options (variants 0 to 2); judged 60: WRONG 5, tol 55
+tightening         118 seeds,    105 of them fail with factor too,     29 at the default engine options (variants 0 to 2); judged 60: WRONG 13, exact 2, tol 45
+parallel_rows       86 seeds,     47 of them fail with factor too,     11 at the default engine options (variants 0 to 2); judged 60: exact 1, tol 59
+propagation         19 seeds,     17 of them fail with factor too,      4 at the default engine options (variants 0 to 2); judged 19: WRONG 4, tol 15
+singleton_cols       1 seeds,      1 of them fail with factor too,      1 at the default engine options (variants 0 to 2); judged 1: tol 1

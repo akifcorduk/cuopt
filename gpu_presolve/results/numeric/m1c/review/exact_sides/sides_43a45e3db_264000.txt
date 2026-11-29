@@ -1,0 +1,65 @@
+options: the parallel rows alone,norebuild
+seed 20261129, 264000 models, 222742 subtractions made, 72584 models without a subtraction, 454 subtractions with a target as the equation
+family fixed quotient: sides, engine = exact rounded once, within one step, more than one step (largest in steps), largest |difference|, largest difference / (2^-53 |shift|), factor position = exact rounded once, sides where exact is farther from the rational than factor, engine = the exact shift rounded once and then the fixed terms of the target rounded once, largest |difference| from that
+bits53    free  double       5529     5529       0       0 (0) 0 0      441      0     5529 0
+bits53    free  nodouble    26890    25879     735     276 (8) 1.32e-23 1.25e-15     1944      0    25879 1.32e-23
+factors   free  double      12353    12353       0       0 (0) 0 0     4971      0    12353 0
+factors   free  nodouble     8954     8833      98      23 (6) 8.27e-25 2.45e-16     1926      0     8833 8.27e-25
+fixed     fixed double       6649     6202      26     421 (1e+300) 4.97e-09 2.73e+16     2079    164     6244 7.45e-09
+fixed     fixed nodouble    25578     5156    1949   18473 (1e+300) 1.49e-08 7.63e+08     3605   6495     7232 1.49e-08
+fixed_one fixed double      18673    18404      33     236 (3e+15) 7.45e-09 9.68e+04     5217     98    18416 7.45e-09
+fixed_one fixed nodouble    14613     3585    1222    9806 (1e+300) 2.98e-08 3.91e+05     2155   3889     3713 2.98e-08
+limit     free  double       2074     2074       0       0 (0) 0 0     1033      0     2074 0
+limit     free  nodouble    13580    13434     103      43 (19) 3.31e-24 4.2e-16     1302      0    13434 3.31e-24
+multiple  free  double      33997    33997       0       0 (0) 0 0     5517      0    33997 0
+nodouble  free  double       3638     3638       0       0 (0) 0 0     1770      0     3638 0
+nodouble  free  nodouble    30814    30386     313     115 (25) 5.29e-23 2.79e-14     3730      0    30386 5.29e-23
+rounded   free  double       3796     3796       0       0 (0) 0 0     1875      0     3796 0
+rounded   free  nodouble    30812    29934     658     220 (762) 5.29e-23 1.69e-13     3954      0    29934 5.29e-23
+scaled    free  double      21722    21722       0       0 (0) 0 0     9896      0    21722 0
+scaled    free  nodouble    17363    17121     169      73 (30) 2.07e-25 4.08e-16     9613      0    17121 2.07e-25
+tiny      free  double      10664    10664       0       0 (0) 0 0     9988      0    10664 0
+tiny      free  nodouble    35212    35008     204       0 (1) 4.94e-324 0    30592    144    35008 4.94e-324
+unit      free  double      33623    33623       0       0 (0) 0 0    33623      0    33623 0
+all: sides 356534 exact 321338 one 5510 more 29686 factor_exact 135231 worse 10790 two_step 323596
+largest differences: |d|, steps, model, family, fixed, quotient, engine, exact rounded once, factor position, shift
+2.98e-08 1 m202921 fixed_one fixed nodouble 0x1.d5837078059d0p+27 0x1.d5837078059d1p+27 0x1.d5837078059d0p+27 -5259067.9986852333
+2.98e-08 1 m202921 fixed_one fixed nodouble 0x1.d5837018059d0p+27 0x1.d5837018059d1p+27 0x1.d5837018059d0p+27 -5259067.9986852333
+2.98e-08 1 m114052 fixed_one fixed nodouble -0x1.fc95e9efc1be4p+27 -0x1.fc95e9efc1be3p+27 -0x1.fc95e9efc1be4p+27 69114911.996400267
+2.98e-08 1 m114052 fixed_one fixed nodouble -0x1.fc95ea4fc1be4p+27 -0x1.fc95ea4fc1be3p+27 -0x1.fc95ea4fc1be4p+27 69114911.996400267
+1.49e-08 1 m99982 fixed fixed nodouble 0x1.39ad87ea3da2fp+26 0x1.39ad87ea3da30p+26 0x1.39ad87ea3da2fp+26 -5494.000011999964
+1.49e-08 1 m99982 fixed fixed nodouble 0x1.39ad87ea3da2fp+26 0x1.39ad87ea3da30p+26 0x1.39ad87ea3da2fp+26 -5494.000011999964
+1.49e-08 1 m97243 fixed fixed nodouble 0x1.351ab5ca72272p+26 0x1.351ab5ca72271p+26 0x1.351ab5ca72272p+26 823044.66321732639
+1.49e-08 1 m97243 fixed fixed nodouble 0x1.351ab50a72272p+26 0x1.351ab50a72271p+26 0x1.351ab50a72272p+26 823044.66321732639
+1.49e-08 1 m90577 fixed fixed nodouble -0x1.65694ebffffffp+26 -0x1.65694ec000000p+26 -0x1.65694ebffffffp+26 -794174.90000000002
+1.49e-08 1 m90577 fixed fixed nodouble -0x1.65694ebffffffp+26 -0x1.65694ec000000p+26 -0x1.65694ebffffffp+26 -794174.90000000002
+1.49e-08 1 m80733 fixed_one fixed nodouble -0x1.561f93e4cc86ap+26 -0x1.561f93e4cc869p+26 -0x1.561f93e4cc86ap+26 -599945.82501674152
+1.49e-08 1 m80733 fixed_one fixed nodouble -0x1.561f93e4cc86ap+26 -0x1.561f93e4cc869p+26 -0x1.561f93e4cc86ap+26 -599945.82501674152
+1.49e-08 1 m7626 fixed fixed nodouble -0x1.357b5c0aaaaaap+26 -0x1.357b5c0aaaaabp+26 -0x1.357b5c0aaaaaap+26 1433.3333333333333
+1.49e-08 1 m74583 fixed fixed nodouble -0x1.19298d1adb6dcp+26 -0x1.19298d1adb6dbp+26 -0x1.19298d1adb6dcp+26 -1235538.6053571429
+1.49e-08 1 m74583 fixed fixed nodouble -0x1.19298d1adb6dcp+26 -0x1.19298d1adb6dbp+26 -0x1.19298d1adb6dcp+26 -1235538.6053571429
+1.49e-08 1 m71833 fixed fixed nodouble -0x1.18b82b1999999p+26 -0x1.18b82b199999ap+26 -0x1.18b82b1999999p+26 4875884.5999999996
+1.49e-08 1 m71833 fixed fixed nodouble -0x1.18b82bd999999p+26 -0x1.18b82bd99999ap+26 -0x1.18b82bd999999p+26 4875884.5999999996
+1.49e-08 1 m69182 fixed fixed nodouble -0x1.6399de08f5c2ap+26 -0x1.6399de08f5c29p+26 -0x1.6399de08f5c2ap+26 34142099.600000001
+1.49e-08 1 m69182 fixed fixed nodouble -0x1.6399de08f5c2ap+26 -0x1.6399de08f5c29p+26 -0x1.6399de08f5c2ap+26 34142099.600000001
+1.49e-08 1 m61889 fixed fixed nodouble -0x1.02eafeeda5549p+26 -0x1.02eafeeda5548p+26 -0x1.02eafeeda5549p+26 20000059.200177398
+1.49e-08 1 m61889 fixed fixed nodouble -0x1.02eaff6da5549p+26 -0x1.02eaff6da5548p+26 -0x1.02eaff6da5549p+26 20000059.200177398
+1.49e-08 1 m61603 fixed fixed nodouble -0x1.70ec970db93b4p+26 -0x1.70ec970db93b3p+26 -0x1.70ec970db93b4p+26 37763267.781097285
+1.49e-08 1 m61603 fixed fixed nodouble -0x1.70ec970db93b4p+26 -0x1.70ec970db93b3p+26 -0x1.70ec970db93b4p+26 37763267.781097285
+1.49e-08 1 m61075 fixed fixed nodouble 0x1.5fc9f89333334p+26 0x1.5fc9f89333333p+26 0x1.5fc9f89333334p+26 -10360310.4
+1.49e-08 1 m61075 fixed fixed nodouble 0x1.5fc9f85333334p+26 0x1.5fc9f85333333p+26 0x1.5fc9f85333334p+26 -10360310.4
+1.49e-08 1 m58424 fixed fixed nodouble -0x1.50249d26db6dcp+26 -0x1.50249d26db6dbp+26 -0x1.50249d26db6dbp+26 24735009.437142856
+1.49e-08 1 m5768 fixed_one fixed nodouble -0x1.555ad40666667p+26 -0x1.555ad40666666p+26 -0x1.555ad40666666p+26 40891650.600000001
+1.49e-08 1 m5768 fixed_one fixed nodouble -0x1.555ad42666667p+26 -0x1.555ad42666666p+26 -0x1.555ad42666666p+26 40891650.600000001
+1.49e-08 1 m57632 fixed fixed nodouble -0x1.7d4b938d70a37p+26 -0x1.7d4b938d70a36p+26 -0x1.7d4b938d70a37p+26 3569678.6986962659
+1.49e-08 1 m57632 fixed fixed nodouble -0x1.7d4b938d70a3ep+26 -0x1.7d4b938d70a3dp+26 -0x1.7d4b938d70a3ep+26 3569678.6986962659
+1.49e-08 1 m50988 fixed fixed nodouble -0x1.46c4127b851ebp+26 -0x1.46c4127b851ecp+26 -0x1.46c4127b851ebp+26 13073906.1
+1.49e-08 1 m41682 fixed fixed nodouble -0x1.64f0b90000001p+26 -0x1.64f0b90000000p+26 -0x1.64f0b90000000p+26 69992859.992999986
+1.49e-08 1 m39812 fixed fixed nodouble 0x1.6d05fe3c9dfd2p+26 0x1.6d05fe3c9dfd1p+26 0x1.6d05fe3c9dfd2p+26 -14284239.047142858
+1.49e-08 1 m39812 fixed fixed nodouble 0x1.6d05fd7c9dfd2p+26 0x1.6d05fd7c9dfd1p+26 0x1.6d05fd7c9dfd2p+26 -14284239.047142858
+1.49e-08 1 m37722 fixed fixed nodouble -0x1.68df57bfb1975p+26 -0x1.68df57bfb1974p+26 -0x1.68df57bfb1975p+26 71421060.000214294
+1.49e-08 1 m34687 fixed_one fixed nodouble -0x1.4b78764147a75p+26 -0x1.4b78764147a76p+26 -0x1.4b78764147a75p+26 -343.00000160217286
+1.49e-08 1 m33333 fixed fixed nodouble -0x1.2031f04c5aa1cp+26 -0x1.2031f04c5aa1bp+26 -0x1.2031f04c5aa1cp+26 3611924.8830317189
+1.49e-08 1 m31683 fixed fixed nodouble 0x1.759563462fc97p+26 0x1.759563462fc96p+26 0x1.759563462fc97p+26 -7276416.9299999997
+1.49e-08 1 m31683 fixed fixed nodouble 0x1.759563462fc97p+26 0x1.759563462fc96p+26 0x1.759563462fc97p+26 -7276416.9299999997
+1.49e-08 1 m260296 fixed fixed nodouble 0x1.5bf7fab47ae15p+26 0x1.5bf7fab47ae14p+26 0x1.5bf7fab47ae14p+26 -59993669.82

@@ -1,0 +1,81 @@
+The gates of step M1c as the review measured them (2026-11-29, Mac, release build unless said).
+"before" is the engine of d2e49ffc3, "tip" the implementation 43a45e3db, "final" 18247db58 (the
+engine sources of the review branch). Every figure was measured by the review's own runs.
+
+G1, the switch in today's position (factor)
+  240 benchmark dumps and 17 local dumps, default options and --primal-only
+  (tools/identity_review.sh, tools/run_engine.py --set all --reps 1 --jobs 3):
+    tip   factor against before: 0 of 240 and 0 of 17 instances differ in a field of the report
+          (hash, status, sizes, rounds, rebuilds, every statistic), in both modes
+    final the same: 0 of 240, 0 of 17, in both modes
+  gprs_fuzz --subtraction-shift factor against the gprs_fuzz before, byte for byte, final:
+    12 flag sets (none, --columns, --singletons, --singletons --switches, --probing --switches,
+    --skew, --skew-singletons, --skew-kept, --probing-wide, --columns --switches,
+    --skew --switches, --probing), 3,000,000 models each (2 processes of 100,000 seeds per
+    profile, first seeds 8100000000000 + k * 100000000): 12 of 12 identical
+  planted baseline, the 100,000 stored models at the default options (planted_baseline.sh),
+    final: the verdict files are the stored ones, byte for byte, with factor and with exact
+  catalogue, the 873 stored results of S0 (judge.py compare), final: 0 differ with factor
+  "factor" is today's code path: the diff of subtract() adds one counter in front of the
+    untouched call st.shift_row_sides(target.row, factor, rhs); no branch reads a statistic
+  unit tests (export of the commit, both builds of build_host_local.sh):
+    before 794 tests, 0 failed, 74 pending; tip 829, 0, 78; final 838, 0, 80;
+    the review tip 840, 0, 81 (see the last line of this file)
+
+G2, the new position on real instances, final
+  exact against before: 0 of 240 and 0 of 17 differ in a field, in both modes
+  reduced nonzeros 100,393,441 (the 240, default) and 104,069,199 (primal-only); 6,360,038 and
+  6,771,708 (the 17); fixed points 234 and 233 of 240, 17 of 17: those of before
+  subtractions: 15,734 on 15 of the 240 (default; 15,742 primal-only), 1,442 (1,450) moved a
+  side, 0 sides differ between the positions; the 17: 852 on 2, 27 moved a side, 0 differ
+  structure check (local_check.cpp): silent on 240 of 240 and 17 of 17, default and
+  primal-only, exact and factor; crush check with the stored points of 13 of the 17 (the other
+  4 have none on this machine; the 240 have none): passed on 13 of 13 in both modes
+
+G3, the planted campaign under the exact judge (planted_review.sh, campaign.py --sets all)
+  seeds 4101 to 4110, 100,000 models each, ten option sets: 1,000,000 models, 10,000,000
+  results. before: exact 6,466,727, within the tolerance 2,222,421, WRONG 1,310,846, not
+  judged 6. final exact against before, result by result: 1 differs, from WRONG to exact
+  (seed 4103, model 84103, row rules off); 0 from exact or tol to WRONG
+
+G4, gprs_fuzz against before on the same seeds (campaign/campaign_18247db58.txt), final
+  oracle failures before | exact, 3,000,000 models per flag set:
+    none 0 | 0; --columns 0 | 0; --singletons 0 | 0; --singletons --switches 0 | 0;
+    --probing --switches 0 | 0; --skew 115 | 115; --skew-singletons 1,190 | 1,190;
+    --skew-kept 80 | 80; --probing-wide 48 | 48; --columns --switches 0 | 0;
+    --skew --switches 115 | 115; --probing 0 | 0
+  failing seeds that exact has and before has not: 0 in all twelve
+  structure failures: 0, but --probing-wide 27 | 27, each on a result that the oracle fails too
+  second presolves of a fixed point that changed: 0 of 562,717 to 638,354 per set
+  findings: equal except row tightening, at least 99.998% of before (745,039 to 745,025)
+  with --free-singletons (no tool before has the flag; factor | exact, 3,000,000 each):
+    --free-singletons                       72,692 | 8,989   only in exact 111
+    --free-singletons --switches            72,495 | 9,034   only in exact  98
+    --free-singletons --singletons          72,465 | 8,309   only in exact 112
+    --free-singletons --columns             76,840 | 8,850   only in exact  99
+    --free-singletons --skew-singletons    149,215 | 108,644 only in exact  66
+    --free-singletons --probing --switches  55,627 | 6,942   only in exact  84
+  the 321 seeds that fail only with exact in the first three sets, judged exactly at the
+  options of the seed: 312 within the tolerance, 9 exact, 0 WRONG
+  the tip on the seeds of the first and the third set: 8,989 and 8,309 failures, the same
+  seeds as final, seed for seed
+  structure failures with the flag, factor | exact: 79 | 77, 256 | 265, 50 | 50, 35 | 35,
+  52 | 52, 200 | 206; all on models that the oracle cannot decide, but one of the 35 (part
+  kept_rows, in both positions); second presolves changed: 0
+  at the default engine options (variants 0 to 2 of a seed, 900,000 of the 3,000,000 models of
+  --free-singletons): factor 21,019 failures, exact 1,703 (32 of the 111 that only exact has)
+  assertion build, final (assert_campaign.sh, 1,000,005 models per set, one process): none,
+  --singletons, --columns: 0 failures; --free-singletons 2,958, with --singletons 2,697, with
+  --subtraction-shift factor 23,707; every process ended with its summary, no assertion
+
+The catalogue under the judge, final (judge.py catalogue, 98 models, 1,041 results)
+  exact position: exact 681, within the tolerance 209, WRONG 151 (at the defaults 59, 23, 16)
+  factor position: 584, 254, 203 (50, 28, 20)
+  against results/numeric/s0/catalogue/tip.tsv: 0 of the 873 results differ, either position
+  the 15 models of class B13, 168 results: exact position 164 exact, 3 tol, 1 WRONG, all four
+  with the parallel rows off (the doubleton equations take the pair); factor 67, 48, 53
+  the models of the critics, 462 results: 0 differ from critics_tip.tsv
+  tip: 96 models, 1,021 results: exact 662, tol 209, WRONG 150; factor 574, 254, 193
+
+The last line: the review tip (the commit of this directory) as an export, both builds of
+build_host_local.sh: see README.txt.

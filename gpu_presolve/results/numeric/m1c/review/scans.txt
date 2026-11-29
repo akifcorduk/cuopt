@@ -1,0 +1,50 @@
+== engine 43a45e3db: a fixed column in both rows, 4,000 models (scan_fixcore.py)
+('d', 'infeasible') 1672
+('d', 'reduced_to_empty') 2328
+('f', 'infeasible') 2075
+('f', 'reduced_to_empty') 1925
+('pe', 'reduced') 4000
+('r0', 'infeasible') 1305
+('r0', 'reduced_to_empty') 2695
+('r1', 'reduced') 4000
+== engine 43a45e3db: its round-number forms, 136 models (scan_nice.py): infeasible at the defaults on 35
+== engine 43a45e3db: large fixed values, 4,000 models (scan_fixlarge.py, classify_fixlarge.py)
+('d', 'infeasible') 1329
+('d', 'reduced_to_empty') 2671
+('f', 'infeasible') 1813
+('f', 'reduced_to_empty') 2187
+('default adds', 0, 'doubleton off:', 'infeasible', 1, 'alone adds', 1, 'pathB') 4
+('default adds', 0, 'doubleton off:', 'reduced', 0, 'alone adds', 0, 'other') 247
+('default adds', 0, 'doubleton off:', 'reduced_to_empty', 1, 'alone adds', 1, 'pathB') 8
+('default adds', 1, 'doubleton off:', 'infeasible', 1, 'alone adds', 1, 'other') 954
+('default adds', 1, 'doubleton off:', 'infeasible', 1, 'alone adds', 1, 'two_step') 116
+== engine 43a45e3db: a target side that is the rounded multiple, 6,000 models (scan_rounded.py)
+exact: infeasible | factor: infeasible 1293
+exact: infeasible | factor: reduced_to_empty 887
+exact: reduced_to_empty | factor: infeasible 1233
+exact: reduced_to_empty | factor: reduced_to_empty 2587
+exact infeasible: the exact kept side (the rounding of the side of T) times 1000 is above 1e-6 on 2180 of 2180
+== engine 18247db58: a fixed column in both rows, 4,000 models (scan_fixcore.py)
+('d', 'reduced_to_empty') 4000
+('f', 'infeasible') 2075
+('f', 'reduced_to_empty') 1925
+('pe', 'reduced') 4000
+('r0', 'infeasible') 1305
+('r0', 'reduced_to_empty') 2695
+('r1', 'reduced') 4000
+== engine 18247db58: its round-number forms, 136 models (scan_nice.py): infeasible at the defaults on 0
+== engine 18247db58: large fixed values, 4,000 models (scan_fixlarge.py, classify_fixlarge.py)
+('d', 'infeasible') 426
+('d', 'reduced_to_empty') 3574
+('f', 'infeasible') 1813
+('f', 'reduced_to_empty') 2187
+('default adds', 0, 'doubleton off:', 'infeasible', 1, 'alone adds', 1, 'pathB') 4
+('default adds', 0, 'doubleton off:', 'reduced', 0, 'alone adds', 0, 'other') 247
+('default adds', 0, 'doubleton off:', 'reduced_to_empty', 1, 'alone adds', 1, 'pathB') 8
+('default adds', 1, 'doubleton off:', 'infeasible', 1, 'alone adds', 1, 'two_step') 167
+== engine 18247db58: a target side that is the rounded multiple, 6,000 models (scan_rounded.py)
+exact: infeasible | factor: infeasible 1293
+exact: infeasible | factor: reduced_to_empty 887
+exact: reduced_to_empty | factor: infeasible 1233
+exact: reduced_to_empty | factor: reduced_to_empty 2587
+exact infeasible: the exact kept side (the rounding of the side of T) times 1000 is above 1e-6 on 2180 of 2180

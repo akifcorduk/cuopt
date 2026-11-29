@@ -1,0 +1,4 @@
+  seed 4103 model 84103 set 2: W -> e
+1000000 models, 10000000 results; in the first run: W 1310846, e 6466727, n 6, t 2222421
+results with another letter in the second run: 1 | W -> e: 1
+from exact or within the tolerance to WRONG: 0

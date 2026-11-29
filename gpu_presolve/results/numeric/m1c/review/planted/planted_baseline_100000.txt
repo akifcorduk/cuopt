@@ -1,0 +1,12 @@
+seed 11, 10000 models, exact: the verdicts are the stored ones
+seed 11, 10000 models, factor: the verdicts are the stored ones
+seed 12, 10000 models, exact: the verdicts are the stored ones
+seed 12, 10000 models, factor: the verdicts are the stored ones
+seed 21, 20000 models, exact: the verdicts are the stored ones
+seed 21, 20000 models, factor: the verdicts are the stored ones
+seed 22, 20000 models, exact: the verdicts are the stored ones
+seed 22, 20000 models, factor: the verdicts are the stored ones
+seed 23, 20000 models, exact: the verdicts are the stored ones
+seed 23, 20000 models, factor: the verdicts are the stored ones
+seed 24, 20000 models, exact: the verdicts are the stored ones
+seed 24, 20000 models, factor: the verdicts are the stored ones

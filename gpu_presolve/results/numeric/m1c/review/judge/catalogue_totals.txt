@@ -1,0 +1,22 @@
+tools/numeric/judge.py catalogue, release build, last line of each table.
+
+engine 18247db58 (98 models: the 83 of the design round and the 15 of class B13)
+  exact (the default):        98 models, 1041 results: exact 681, tol 209, WRONG 151 | at the defaults: exact 59, tol 23, WRONG 16
+  --subtraction-shift factor: 98 models, 1041 results: exact 584, tol 254, WRONG 203 | at the defaults: exact 50, tol 28, WRONG 20
+  judge.py compare results/numeric/s0/catalogue/tip.tsv: 0 of the 873 results differ with exact, 0 with factor
+  the 15 models of class B13, 168 results: exact 164 exact, 3 tol, 1 WRONG; factor 67 exact, 48 tol, 53 WRONG
+    not exact with the exact shift, all with the parallel rows off:
+      B13 default lost_optimum          tol
+      B13 cont_free_cost3               tol
+      B13 cont_boxneg_costm3            tol
+      B13 fixed column default decimal  WRONG (the doubleton equations take the pair: class B10)
+  --critics: 46 models, 462 results: exact 94, tol 149, WRONG 219 | at the defaults: exact 6, tol 16, WRONG 24
+  judge.py compare results/numeric/s0/catalogue/critics_tip.tsv: 462 results in both tables, 0 differ
+
+engine 43a45e3db (96 models)
+  exact:                      96 models, 1021 results: exact 662, tol 209, WRONG 150 | at the defaults: exact 57, tol 23, WRONG 16
+  --subtraction-shift factor: 96 models, 1021 results: exact 574, tol 254, WRONG 193 | at the defaults: exact 49, tol 28, WRONG 19
+  judge.py compare results/numeric/s0/catalogue/tip.tsv: 0 of the 873 results differ with exact, 0 with factor
+  the 13 models of class B13 that it has, 148 results: exact 145 exact, 3 tol, 0 WRONG; factor 57, 48, 43
+  B13_fixed_column_default_decimal (added by the review) on this engine: WRONG in all ten standard sets with
+  exact; with factor exact in nine and WRONG with the parallel rows off

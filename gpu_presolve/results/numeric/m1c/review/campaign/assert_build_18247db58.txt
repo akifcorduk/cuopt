@@ -1,0 +1,6 @@
+plain: exit 0 | 1 summary | models 1000005 mutated 0 reduced 516783 failures 0 reduced-outside-class 0 base-outside-class 133334  | 0 lines with an assertion
+singletons: exit 0 | 1 summary | models 1000005 mutated 599940 reduced 513489 failures 0 reduced-outside-class 3 base-outside-class 133426  | 0 lines with an assertion
+columns: exit 0 | 1 summary | models 1000005 mutated 0 reduced 542285 failures 0 reduced-outside-class 4 base-outside-class 133340  | 0 lines with an assertion
+free: exit 1 | 1 summary | models 1000005 mutated 0 reduced 526374 failures 2958 reduced-outside-class 34 base-outside-class 245990  | 0 lines with an assertion
+free_singletons: exit 1 | 1 summary | models 1000005 mutated 601094 reduced 526831 failures 2697 reduced-outside-class 99 base-outside-class 245231  | 0 lines with an assertion
+free_factor: exit 1 | 1 summary | models 1000005 mutated 0 reduced 510368 failures 23707 reduced-outside-class 30 base-outside-class 244907  | 0 lines with an assertion

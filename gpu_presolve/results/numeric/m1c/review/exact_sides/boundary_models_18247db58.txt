@@ -1,0 +1,20 @@
+subnormal sides, quotient a double     made, shifted 1 | exact 0x0p+0 0x0p+0 | factor 0x0p+0 0x0p+0 | rational 0x0.0p+0 0x0.0p+0 | same
+subnormal rhs, quotient no double      made, shifted 1 | exact -0x1.555555558p-1041 -0x1.555555558p-1041 | factor -0x1.555555558p-1041 -0x1.555555558p-1041 | rational -0x0.00002aaaaaaabp-1022 -0x0.00002aaaaaaabp-1022 | same
+product underflows to 0                made, shifted 0 | exact 0x1p-2 0x1p-2 | factor 0x1p-2 0x1p-2 | rational 0x1.0000000000000p-2 0x1.0000000000000p-2 | same
+smallest double, factor 1              made, shifted 1 | exact 0x1p-2 0x1p-2 | factor 0x1p-2 0x1p-2 | rational 0x1.0000000000000p-2 0x1.0000000000000p-2 | same
+just below the limit                   made, shifted 1 | exact 0x0p+0 0x0p+0 | factor 0x1.fca055p-29 0x1.fca055p-29 | rational 0x0.0p+0 0x0.0p+0 | same
+at the limit                           made, shifted 1 | exact 0x1.5555555555555p-2 0x1.5555555555555p-2 | factor 0x1.55555594e96p-2 0x1.55555594e96p-2 | rational 0x1.5555555555555p-2 0x1.5555555555555p-2 | same
+above the limit                        no subtraction in exact; in factor: none
+far above the limit                    no subtraction in exact; in factor: none
+equation side 0                        made, shifted 0 | exact -0x1p+0 0x1p-1 | factor -0x1p+0 0x1p-1 | rational -0x1.0000000000000p+0 0x1.0000000000000p-1 | same
+lower side infinite                    made, shifted 1 | exact -inf 0x1.5555555555555p-2 | factor -inf 0x1.5555556868256p-2 | rational -inf 0x1.5555555555555p-2 | same
+upper side infinite                    made, shifted 1 | exact 0x1.5555555555555p-2 inf | factor 0x1.5555556868256p-2 inf | rational 0x1.5555555555555p-2 inf | same
+target an equation                     made, shifted 1 | exact -0x1.5da895da895dbp-2 -0x1.5da895da895dbp-2 | factor -0x1.5da895fec6b5bp-2 -0x1.5da895fec6b5bp-2 | rational -0x1.5da895da895dbp-2 -0x1.5da895da895dbp-2 | same
+a range                                made, shifted 1 | exact -0x1.5da895da895dbp-2 0x1.2895da895da89p+0 | factor -0x1.5da895fec6b5bp-2 0x1.2895da804e529p+0 | rational -0x1.5da895da895dbp-2 0x1.2895da895da89p+0 | same
+factor 1                               made, shifted 1 | exact -0x1.c9c37c4cccccdp+24 -0x1.c9c37b4cccccdp+24 | factor -0x1.c9c37c4cccccdp+24 -0x1.c9c37b4cccccdp+24 | rational -0x1.c9c37c4cccccdp+24 -0x1.c9c37b4cccccdp+24 | same
+factor -1                              made, shifted 1 | exact 0x1.c9c3864cccccdp+24 0x1.c9c3874cccccdp+24 | factor 0x1.c9c3864cccccdp+24 0x1.c9c3874cccccdp+24 | rational 0x1.c9c3864cccccdp+24 0x1.c9c3874cccccdp+24 | same
+factor 2^-40                           made, shifted 1 | exact 0x1.3fff8d8f1facdp+2 0x1.7fff8d8f1facdp+2 | factor 0x1.3fff8d8f1facdp+2 0x1.7fff8d8f1facdp+2 | rational 0x1.3fff8d8f1facdp+2 0x1.7fff8d8f1facdp+2 | same
+exponents far apart, 1 : 999999937     made, shifted 1 | exact 0x1.7b6533c4dbb2fp-59 0x1.7b6533c4dbb2fp-59 | factor 0x1.aa6fc67136eccp-57 0x1.aa6fc67136eccp-57 | rational 0x1.7b6533c4dbb2fp-59 0x1.7b6533c4dbb2fp-59 | same
+exponents far apart, 2^-60 : 3         made, shifted 1 | exact 0x1.38a5e85d7bdbbp-34 0x1.38a5e85d7bdbbp-34 | factor 0x1.38a5e85d7bdbbp-34 0x1.38a5e85d7bdbbp-34 | rational 0x1.38a5e85d7bdbbp-34 0x1.38a5e85d7bdbbp-34 | same
+53 bits, ratio 2 : 3                   made, shifted 1 | exact -0x1.fca0548a88f47p+25 -0x1.fca0540a88f47p+25 | factor -0x1.fca0548a88f46p+25 -0x1.fca0540a88f46p+25 | rational -0x1.fca0548a88f47p+25 -0x1.fca0540a88f47p+25 | same
+53 bits in all three                   made, shifted 1 | exact 0x1.e75773b005721p+11 0x1.e75773b005721p+11 | factor 0x1.e75773b004981p+11 0x1.e75773b004981p+11 | rational 0x1.e75773b005721p+11 0x1.e75773b005721p+11 | same

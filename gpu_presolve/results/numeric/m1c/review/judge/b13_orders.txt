@@ -1,0 +1,53 @@
+== engine 18247db58, exact: 1644 models
+default                exact    1644  tol       0  WRONG       0
+primal                 exact    1644  tol       0  WRONG       0
+off_row_rules          exact    1644  tol       0  WRONG       0
+off_propagation        exact    1644  tol       0  WRONG       0
+off_tightening         exact    1644  tol       0  WRONG       0
+off_doubleton          exact    1644  tol       0  WRONG       0
+off_parallel_rows      exact    1080  tol     324  WRONG     240
+off_dual_fixing        exact    1644  tol       0  WRONG       0
+off_simple_probing     exact    1644  tol       0  WRONG       0
+off_singleton_cols     exact    1644  tol       0  WRONG       0
+alone                  exact    1644  tol       0  WRONG       0
+norr                   exact    1644  tol       0  WRONG       0
+   off_parallel_rows, B13_cont_boxneg_costm3: 12 tol
+   off_parallel_rows, B13_cont_free_cost3: 12 tol
+   off_parallel_rows, B13_default_lost_optimum: 300 tol
+   off_parallel_rows, B13_fixed_column_default_decimal: 240 WRONG
+
+== engine 18247db58, --subtraction-shift factor: 1644 models
+default                exact     588  tol     420  WRONG     636
+primal                 exact     636  tol     372  WRONG     636
+off_row_rules          exact     264  tol     120  WRONG    1260
+off_propagation        exact     588  tol     420  WRONG     636
+off_tightening         exact     888  tol     120  WRONG     636
+off_doubleton          exact     588  tol     420  WRONG     636
+off_parallel_rows      exact    1080  tol     324  WRONG     240
+off_dual_fixing        exact     588  tol     420  WRONG     636
+off_simple_probing     exact     588  tol     420  WRONG     636
+off_singleton_cols     exact     636  tol     372  WRONG     636
+alone                  exact     372  tol      72  WRONG    1200
+norr                   exact     264  tol     120  WRONG    1260
+   off_parallel_rows, B13_cont_boxneg_costm3: 12 tol
+   off_parallel_rows, B13_cont_free_cost3: 12 tol
+   off_parallel_rows, B13_default_lost_optimum: 300 tol
+   off_parallel_rows, B13_fixed_column_default_decimal: 240 WRONG
+
+== engine 43a45e3db, exact (14 models): 1344 models
+default                exact    1104  tol       0  WRONG     240
+primal                 exact    1104  tol       0  WRONG     240
+off_row_rules          exact    1104  tol       0  WRONG     240
+off_propagation        exact    1104  tol       0  WRONG     240
+off_tightening         exact    1104  tol       0  WRONG     240
+off_doubleton          exact    1104  tol       0  WRONG     240
+off_parallel_rows      exact     780  tol     324  WRONG     240
+off_dual_fixing        exact    1104  tol       0  WRONG     240
+off_simple_probing     exact    1104  tol       0  WRONG     240
+off_singleton_cols     exact    1104  tol       0  WRONG     240
+alone                  exact    1104  tol       0  WRONG     240
+norr                   exact    1104  tol       0  WRONG     240
+   off_parallel_rows, B13_cont_boxneg_costm3: 12 tol
+   off_parallel_rows, B13_cont_free_cost3: 12 tol
+   off_parallel_rows, B13_default_lost_optimum: 300 tol
+   off_parallel_rows, B13_fixed_column_default_decimal: 240 WRONG
