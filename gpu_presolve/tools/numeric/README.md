@@ -202,7 +202,8 @@ the run when it cannot stand for its defect:
 - it fails at a requirement and not at a check (`pending test fails at a requirement, not at
   its defect`): `GPRS_REQUIRE` and the stated outcome of the model (`expect_exact`) are what a
   test presupposes, the other `expect_*` checks are what it tests;
-- its milestone is none of `M1` to `M7` (`pending test names no milestone of the repair`).
+- its milestone is none of `M1` to `M7` or `M1b` (`pending test names no milestone of the
+  repair`).
 
 A test states the exact optimum only where the repair of its defect gives it. Where a reading
 within the tolerance has another optimum and the repaired engine returns that one, the test

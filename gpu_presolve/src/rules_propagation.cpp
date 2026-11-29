@@ -57,6 +57,34 @@ inline double improvement_step(const tolerances_t& tol, double bound)
   return std::fmax(step, implied_tolerance(tol, bound));
 }
 
+// column_crossing_t::row_judges: a bound that the row gives a column with the coefficient a
+// lies beyond the opposite bound of the column by `beyond`, in the units of the column. The
+// model has no point within the tolerances, and the crossing is infeasible, when neither the
+// column nor the row can make up for it: the crossing is above the feasibility tolerance in
+// the units of the column, as the verdict of column_tolerance asks, and with the column as
+// far beyond its bound as a point may have it (a continuous column by the tolerance, an
+// integer column not at all) the row still misses its side by more than the tolerance and
+// the error bound of its activity, as the test of the row rules asks (rules.hpp (a)). A
+// crossing that only one of the two tests calls infeasible gets no verdict here: the column
+// goes to the opposite bound and the row stays.
+inline bool crossing_infeasible(
+  const tolerances_t& tol, bool integer, double a, double beyond, double error)
+{
+  double reach = integer ? 0. : tol.feasibility;
+  return beyond > tol.feasibility && std::fabs(a) * (beyond - reach) > tol.feasibility + error;
+}
+
+// The same for a recorded bound of the continuous column `col` whose source row is `row`.
+inline bool record_infeasible(
+  const state_t& st, const tolerances_t& tol, int32_t row, int32_t col, double beyond)
+{
+  if (!(beyond > tol.feasibility)) { return false; }
+  int64_t e = st.find_entry(row, col);
+  gprs_assert(e >= 0);
+  double error = std::fmax(st.min_activity_error(row), st.max_activity_error(row));
+  return crossing_infeasible(tol, false, st.csr.value[e], beyond, error);
+}
+
 struct context_t {
   state_t& st;
   work_budget_t& budget;
@@ -147,13 +175,24 @@ rule_outcome_t propagate_entry(context_t& c, int32_t row, int64_t e, bool upper_
   if (!pending) { return rule_outcome_t::ok; }
   // The integer rounding allows for the feasibility tolerance only, which is less than the
   // rounding of the candidate from about 1e10 on.
-  // A bound that crosses the opposite bound (column_crossing_t::row_judges) leaves the column
-  // there and no verdict: the row stays, as every row of this family does, and the row rules,
-  // for which the fixing of the column lists it, judge it in its own units.
+  // A bound that crosses the opposite bound (column_crossing_t::row_judges) is infeasible
+  // when it is beyond the tolerance in the units of the column and of the row both
+  // (crossing_infeasible). Otherwise the column goes to the opposite bound, and the row, which
+  // stays as every row of this family does, is listed for the row rules by the fixing of its
+  // column: they judge it in its own units.
   double rounding            = st.is_integer(col) ? bound_rounding(bound) : 0.;
   column_crossing_t crossing = c.opt.column_crossing;
-  bound_change_t change      = is_upper ? tighten_upper(st, c.ps, col, bound + rounding, crossing)
-                                        : tighten_lower(st, c.ps, col, bound - rounding, crossing);
+  double value               = is_upper ? bound + rounding : bound - rounding;
+  if (crossing == column_crossing_t::row_judges &&
+      crossing_infeasible(c.tol,
+                          st.is_integer(col),
+                          k.a,
+                          is_upper ? st.col_lower[col] - value : value - st.col_upper[col],
+                          k.error)) {
+    return rule_outcome_t::infeasible;
+  }
+  bound_change_t change = is_upper ? tighten_upper(st, c.ps, col, bound + rounding, crossing)
+                                   : tighten_lower(st, c.ps, col, bound - rounding, crossing);
   if (change.changed) {
     c.budget.spend(st.csc.used[col]);
     c.finding();
@@ -243,6 +282,9 @@ rule_result_t bound_propagation_t::make_explicit(state_t& st, postsolve_t& ps, c
   if (pending.empty()) { return result; }
   const tolerances_t& tol = opt.tol;
   const line_store_t& csc = st.csc;
+  // A recorded bound that crosses the opposite bound of its column is judged with its source
+  // row, as in run().
+  bool row_judges = opt.column_crossing == column_crossing_t::row_judges;
   for (int32_t col = 0; col < st.ncols; ++col) {
     uint8_t marks = pending[col];
     pending[col]  = 0;
@@ -257,6 +299,11 @@ rule_result_t bound_propagation_t::make_explicit(state_t& st, postsolve_t& ps, c
       if (st.implied_lower_valid(col)) {
         double bound = st.implied_lower[col];
         if (bound > st.col_lower[col] + improvement_step(tol, bound)) {
+          if (row_judges && record_infeasible(
+                              st, tol, st.implied_lower_row[col], col, bound - st.col_upper[col])) {
+            result.outcome = rule_outcome_t::infeasible;
+            return result;
+          }
           bound_change_t change = tighten_lower(st, ps, col, bound, opt.column_crossing);
           result.outcome        = change.outcome;
           if (result.outcome != rule_outcome_t::ok) { return result; }
@@ -272,6 +319,11 @@ rule_result_t bound_propagation_t::make_explicit(state_t& st, postsolve_t& ps, c
       if (st.implied_upper_valid(col)) {
         double bound = st.implied_upper[col];
         if (bound < st.col_upper[col] - improvement_step(tol, bound)) {
+          if (row_judges && record_infeasible(
+                              st, tol, st.implied_upper_row[col], col, st.col_lower[col] - bound)) {
+            result.outcome = rule_outcome_t::infeasible;
+            return result;
+          }
           bound_change_t change = tighten_upper(st, ps, col, bound, opt.column_crossing);
           result.outcome        = change.outcome;
           if (result.outcome != rule_outcome_t::ok) { return result; }

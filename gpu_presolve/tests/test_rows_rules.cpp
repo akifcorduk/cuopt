@@ -332,21 +332,22 @@ GPRS_TEST(rows_singleton_row_stays_when_its_term_is_rounded)
   GPRS_CHECK_EQ(h.st.col_upper[0], 2e8);
 }
 
-// options_t::column_crossing at row_judges: a singleton row whose bound crosses the opposite
-// bound of its column leaves the column at that bound and is judged as the empty row that it
-// then is, in its own units. 3e-7 <= 1e-6 x <= 7e-7 with x integer asks for 0.3 <= x <= 0.7,
-// and no integer lies between: x >= 1 is written, x <= 0 crosses it, x stays at 1 and the row
-// is 3e-7 above its upper side, within the tolerance: deleted. With the tolerance in the units
-// of the column the same row is infeasible. With the coefficient 1 it is beyond the tolerance
-// in its own units as well, and infeasible in both positions.
+// options_t::column_crossing at row_judges: a singleton row whose bounds leave its column no
+// value is judged as the empty row that it is once the column has one, in its own units.
+// 3e-7 <= 1e-6 x <= 6e-7 with x integer asks for 0.3 <= x <= 0.6, and no integer lies
+// between. Of the two integers next to the bounds the column gets the one that leaves the row
+// less violated: x = 0 is 3e-7 below the lower side, within the tolerance, and the row is
+// deleted. With the tolerance in the units of the column the same row is infeasible. With
+// the coefficient 1 it is beyond the tolerance in its own units as well, and infeasible in
+// both positions.
 GPRS_TEST(rows_singleton_row_crossing_is_judged_in_the_units_of_the_row)
 {
-  // The second case: x in [0, 2] and 1.3 <= x <= 1.7. The lower bound of the row fixes x at
-  // its upper bound 2, and the upper bound of the row, 1, is compared with that value.
+  // The second case: x in [0, 2] and 1.4 <= x <= 1.7, where x = 2 is the nearer integer and
+  // the upper bound of the column.
   struct case_t {
     double top, lower, upper, value;
   };
-  for (case_t k : {case_t{5., 0.3, 0.7, 1.}, case_t{2., 1.3, 1.7, 2.}}) {
+  for (case_t k : {case_t{5., 0.3, 0.6, 0.}, case_t{2., 1.4, 1.7, 2.}}) {
     std::vector<col_t> x = {{0., k.top, true}};
     row_t small          = {{{0, 1e-6}}, 1e-6 * k.lower, 1e-6 * k.upper};
     fixture_t f(x, {small});
@@ -369,6 +370,39 @@ GPRS_TEST(rows_singleton_row_crossing_is_judged_in_the_units_of_the_row)
       g.opt.column_crossing = crossing;
       GPRS_CHECK_EQ(run_rows(g).outcome, infeasible);
     }
+  }
+  // The value does not depend on which bound is written first: 0.001 x = 0.0040004 with x
+  // in [1, 11] is 4e-7 off at x = 4 and 1e-3 off at x = 5, and x gets 4.
+  std::vector<col_t> x = {{1., 11., true}};
+  fixture_t e(x, {{{{0, 0.001}}, 0.0040004, 0.0040004}});
+  GPRS_CHECK_EQ(run_rows(e).outcome, ok);
+  GPRS_CHECK_EQ(e.st.live_rows, 0);
+  GPRS_CHECK_EQ(e.st.col_lower[0], 4.);
+  GPRS_CHECK_EQ(e.st.col_upper[0], 4.);
+  // A bound that crosses a bound of the column: 0.001 x >= 0.0020004 with x at most 2 asks
+  // for x >= 2.0004, which rounds to 3, and x = 2 leaves the row 4e-7 off. With the side
+  // 0.0020014 the row is 1.4e-6 off and infeasible, which the row test finds before the
+  // bound is read.
+  std::vector<col_t> y = {{0., 2., true}};
+  fixture_t c(y, {{{{0, 0.001}}, 0.0020004, inf}});
+  rule_result_t crossed = run_rows(c);
+  GPRS_CHECK_EQ(crossed.outcome, ok);
+  GPRS_CHECK_EQ(crossed.numeric.crossings_row, 1);
+  GPRS_CHECK_EQ(c.st.live_rows, 0);
+  GPRS_CHECK_EQ(c.st.col_lower[0], 2.);
+  fixture_t far(y, {{{{0, 0.001}}, 0.0020014, inf}});
+  GPRS_CHECK_EQ(run_rows(far).outcome, infeasible);
+  // The row is judged on its exact residual. 0.5 x + z / 3 = 221643755273.8333 with z fixed
+  // at 664931265820 asks for x = 1.000016, and x = 1 leaves the row 8e-6 off, which the sum
+  // of its terms as one double, with an ulp of 3e-5, does not show. Infeasible in both
+  // positions.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    std::vector<col_t> big = {{0., 2., true}, {664931265820., 664931265820., true}};
+    fixture_t b(big, {{{{0, 0.5}, {1, 1. / 3.}}, 221643755273.8333, 221643755273.8333}});
+    b.opt.column_crossing = crossing;
+    fix_column(b.st, b.ps, 1, 664931265820.);
+    GPRS_CHECK_EQ(run_rows(b).outcome, infeasible);
   }
   // A continuous column whose bound from the row lies a rounding unit beyond its bound: no
   // crossing, the column is fixed there and the row leaves, in both positions.

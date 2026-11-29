@@ -267,38 +267,35 @@ GPRS_TEST(propagation_infeasible)
 }
 
 // options_t::column_crossing at row_judges, the default: a bound that crosses the opposite
-// bound says nothing of the model. The column goes to the opposite bound, the row stays and is
-// listed for the row rules, which judge it in its own units: here it is 2 beyond its side.
-GPRS_TEST(propagation_crossing_leaves_the_verdict_to_the_row)
+// bound of its column is infeasible when it is beyond the tolerance in the units of the
+// column and of the row both, and the call says so. Within either, the column goes to the
+// opposite bound, and the row stays and is listed for the row rules, which judge it in its
+// own units.
+GPRS_TEST(propagation_crossing_is_infeasible_beyond_both_tolerances)
 {
-  // x + y >= 9 with x <= 3 and y <= 4: x >= 5 leaves x at 3, then y >= 6 leaves y at 4.
-  fixture_t f({{0., 3., true}, {0., 4., true}}, {{{{0, 1.}, {1, 1.}}, 9., inf}});
-  GPRS_REQUIRE(f.opt.column_crossing == column_crossing_t::row_judges);
-  f.only(row_list::row_rules, {});
-  rule_result_t result = run_propagation(f);
-  GPRS_CHECK_EQ(result.outcome, ok);
-  GPRS_CHECK_EQ(result.findings, 2);
-  GPRS_CHECK_EQ(result.numeric.crossings_propagation, 2);
-  GPRS_CHECK(f.st.col_status[0] == col_status_t::fixed && f.st.col_lower[0] == 3.);
-  GPRS_CHECK(f.st.col_status[1] == col_status_t::fixed && f.st.col_lower[1] == 4.);
-  GPRS_CHECK_EQ(f.st.live_rows, 1);
-  GPRS_CHECK(f.st.row_frontier.list[row_list::row_rules] == std::vector<int32_t>({0}));
-  f.check_consistent();
-  row_rules_t rows;
-  GPRS_CHECK_EQ(rows.run(f.st, f.budget, f.ps, f.opt).outcome, infeasible);
+  // x + y >= 9 with x <= 3 and y <= 4: x >= 5 is 2 beyond its bound, and so is the row.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    fixture_t f({{0., 3., true}, {0., 4., true}}, {{{{0, 1.}, {1, 1.}}, 9., inf}});
+    f.opt.column_crossing = crossing;
+    GPRS_CHECK_EQ(run_propagation(f).outcome, infeasible);
+  }
 
-  // The same within the tolerance of the row: 0.001 x + y <= -5e-7 with both columns at 0 or
-  // above asks for x <= -5e-4, which is 1 below its bound in the units of the integer column
-  // and 5e-7 in those of the row. x stays at 0, y stays at 0 through the singleton row that
-  // is left, and the empty row is 5e-7 off: deleted.
+  // 0.001 x + y <= -5e-7 with both columns at 0 or above asks for x <= -5e-4, which is 1
+  // below its bound in the units of the integer column and 5e-7 in those of the row: within
+  // the tolerance. x goes to 0, the row is listed for the row rules, y goes to 0 through the
+  // singleton row that is left, and the empty row is 5e-7 off: deleted.
   fixture_t g({{0., 5., true}, {0., 1., false}}, {{{{0, 0.001}, {1, 1.}}, -inf, -5e-7}});
+  GPRS_REQUIRE(g.opt.column_crossing == column_crossing_t::row_judges);
   g.only(row_list::row_rules, {});
-  result = run_propagation(g);
+  rule_result_t result = run_propagation(g);
   GPRS_CHECK_EQ(result.outcome, ok);
   GPRS_CHECK_EQ(result.findings, 1);
+  GPRS_CHECK_EQ(result.numeric.crossings_propagation, 1);
   GPRS_CHECK(g.st.col_status[0] == col_status_t::fixed && g.st.col_lower[0] == 0.);
   GPRS_CHECK(g.st.is_live(1));
   GPRS_CHECK_EQ(g.st.live_rows, 1);
+  GPRS_CHECK(g.st.row_frontier.list[row_list::row_rules] == std::vector<int32_t>({0}));
   row_rules_t rows_g;
   result = rows_g.run(g.st, g.budget, g.ps, g.opt);
   GPRS_CHECK_EQ(result.outcome, ok);
@@ -309,23 +306,108 @@ GPRS_TEST(propagation_crossing_leaves_the_verdict_to_the_row)
   fixture_t before({{0., 5., true}, {0., 1., false}}, {{{{0, 0.001}, {1, 1.}}, -inf, -5e-7}});
   before.opt.column_crossing = column_crossing_t::column_tolerance;
   GPRS_CHECK_EQ(run_propagation(before).outcome, infeasible);
+  // 2e-3 x + y <= -5e-7 * 3 is 1.5e-6 off with both columns at 0: beyond the tolerance of the
+  // row, and infeasible in both positions.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    fixture_t far({{0., 5., true}, {0., 1., false}}, {{{{0, 0.002}, {1, 1.}}, -inf, -1.5e-6}});
+    far.opt.column_crossing = crossing;
+    GPRS_CHECK_EQ(run_propagation(far).outcome, infeasible);
+  }
 
-  // Continuous columns: the bounds that become explicit cross, and the columns go to their
-  // upper bounds; the next call has nothing to give.
-  fixture_t h({{0., 3., false}, {0., 4., false}}, {{{{0, 1.}, {1, 1.}}, 9., inf}});
-  propagation_t p{h, {}};
-  GPRS_CHECK_EQ(p.run().records, 2);
-  rule_result_t made = p.make_explicit();
-  GPRS_CHECK_EQ(made.outcome, ok);
-  GPRS_CHECK_EQ(made.findings, 2);
-  GPRS_CHECK_EQ(made.numeric.crossings_explicit, 2);
-  GPRS_CHECK(h.st.col_status[0] == col_status_t::fixed && h.st.col_lower[0] == 3.);
-  GPRS_CHECK(h.st.col_status[1] == col_status_t::fixed && h.st.col_lower[1] == 4.);
-  GPRS_CHECK_EQ(h.st.live_rows, 1);
-  result = p.run();
-  GPRS_CHECK_EQ(result.outcome, ok);
-  GPRS_CHECK_EQ(result.findings, 0);
-  h.check_consistent();
+  // Bounds of continuous columns that become explicit. 0.001 x + y >= 1.0010005 with x and y
+  // at most 1 asks for x >= 1.0005 and y >= 1.0000005: 5e-4 and 5e-7 beyond the bounds in
+  // the units of the columns, 5e-7 both in those of the row. Both columns go to 1 and the
+  // call reports no outcome; in the units of the columns the model is infeasible.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    bool row_judges = crossing == column_crossing_t::row_judges;
+    fixture_t h({{0., 1., false}, {0., 1., false}}, {{{{0, 0.001}, {1, 1.}}, 1.0010005, inf}});
+    h.opt.column_crossing = crossing;
+    propagation_t p{h, {}};
+    GPRS_CHECK_EQ(p.run().records, 2);
+    rule_result_t made = p.make_explicit();
+    GPRS_CHECK_EQ(made.outcome, row_judges ? ok : infeasible);
+    if (!row_judges) { continue; }
+    GPRS_CHECK_EQ(made.numeric.crossings_explicit, 2);
+    GPRS_CHECK(h.st.col_status[0] == col_status_t::fixed && h.st.col_lower[0] == 1.);
+    GPRS_CHECK(h.st.col_status[1] == col_status_t::fixed && h.st.col_lower[1] == 1.);
+    GPRS_CHECK_EQ(h.st.live_rows, 1);
+    h.check_consistent();
+  }
+  // Within the tolerance of the column and beyond that of the row. 1e4 x + y >= 20000.005
+  // with x <= 2 integer and y <= 0.001 asks for x >= 2.0000004, which is the integer 2: no
+  // bound crosses and the call has no verdict, in both positions. The row is 4e-3 off, which
+  // the row rules find.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    fixture_t s({{0., 2., true}, {0., 0.001, false}}, {{{{0, 1e4}, {1, 1.}}, 20000.005, inf}});
+    s.opt.column_crossing  = crossing;
+    rule_result_t at_bound = run_propagation(s);
+    GPRS_CHECK_EQ(at_bound.outcome, ok);
+    GPRS_CHECK_EQ(at_bound.numeric.crossings_propagation, 0);
+    GPRS_CHECK(s.st.col_status[0] == col_status_t::fixed && s.st.col_lower[0] == 2.);
+    row_rules_t rows_s;
+    GPRS_CHECK_EQ(rows_s.run(s.st, s.budget, s.ps, s.opt).outcome, infeasible);
+  }
+  // The same with x continuous, its bounds written by the call (after make_explicit), and y
+  // fixed at 0.001: 1e4 x >= 20000.0021 asks for x >= 2.00000021. A point with x that far
+  // beyond its bound is within the tolerance of a bound and meets the row: no verdict, and x
+  // goes to 2, in both positions.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    bool row_judges = crossing == column_crossing_t::row_judges;
+    fixture_t s({{0., 2., false}, {0., 0.001, false}}, {{{{0, 1e4}, {1, 1.}}, 20000.0031, inf}});
+    s.opt.column_crossing = crossing;
+    fix_column(s.st, s.ps, 1, 0.001);
+    propagation_t p{s, {}};
+    GPRS_CHECK_EQ(p.make_explicit().outcome, ok);
+    rule_result_t written = p.run();
+    GPRS_CHECK_EQ(written.outcome, ok);
+    GPRS_CHECK_EQ(written.numeric.crossings_propagation, row_judges ? 1 : 0);
+    GPRS_CHECK(s.st.col_status[0] == col_status_t::fixed && s.st.col_lower[0] == 2.);
+    GPRS_CHECK_EQ(s.st.live_rows, 1);
+  }
+  // Beyond the tolerance of the column by half of it, with the coefficient 1: x + 1 >=
+  // 3.0000015 asks x <= 2 for 2.0000015. A point may have x at 2.000001, where the row is
+  // 5e-7 off: no verdict from this call, x goes to 2, and the row rules, for which the row
+  // is 1.5e-6 off with x on its bound, give theirs. In the units of the column alone the
+  // call is infeasible.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    bool row_judges = crossing == column_crossing_t::row_judges;
+    fixture_t w({{0., 2., false}, {0., 1., false}}, {{{{0, 1.}, {1, 1.}}, 3.0000015, inf}});
+    w.opt.column_crossing = crossing;
+    fix_column(w.st, w.ps, 1, 1.);
+    propagation_t p{w, {}};
+    GPRS_CHECK_EQ(p.make_explicit().outcome, ok);
+    rule_result_t written = p.run();
+    GPRS_CHECK_EQ(written.outcome, row_judges ? ok : infeasible);
+    if (!row_judges) { continue; }
+    GPRS_CHECK(w.st.col_status[0] == col_status_t::fixed && w.st.col_lower[0] == 2.);
+    row_rules_t rows_w;
+    GPRS_CHECK_EQ(rows_w.run(w.st, w.budget, w.ps, w.opt).outcome, infeasible);
+  }
+  // With 3.0000025 the row is 1.5e-6 off with x at 2.000001: infeasible in both positions.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    fixture_t w({{0., 2., false}, {0., 1., false}}, {{{{0, 1.}, {1, 1.}}, 3.0000025, inf}});
+    w.opt.column_crossing = crossing;
+    fix_column(w.st, w.ps, 1, 1.);
+    propagation_t p{w, {}};
+    GPRS_CHECK_EQ(p.make_explicit().outcome, ok);
+    GPRS_CHECK_EQ(p.run().outcome, infeasible);
+  }
+  // x + y >= 9 with x <= 3 and y <= 4, continuous: the record x >= 5 is 2 beyond the bound in
+  // the units of the row as well.
+  for (column_crossing_t crossing :
+       {column_crossing_t::row_judges, column_crossing_t::column_tolerance}) {
+    fixture_t h({{0., 3., false}, {0., 4., false}}, {{{{0, 1.}, {1, 1.}}, 9., inf}});
+    h.opt.column_crossing = crossing;
+    propagation_t p{h, {}};
+    GPRS_CHECK_EQ(p.run().records, 2);
+    GPRS_CHECK_EQ(p.make_explicit().outcome, infeasible);
+  }
 }
 
 // A continuous column gets a record and keeps its explicit bound; a record is replaced when
@@ -811,13 +893,12 @@ GPRS_TEST(propagation_budget_stop)
 
 namespace {
 
-// In both positions of options_t::column_crossing. With column_tolerance a model whose bounds
-// cross is infeasible. With row_judges it is not: a column whose bound crosses goes to its
-// opposite bound, the feasible set stays what it was (empty), and the bounds are compared
-// with the reference where no bound crosses.
+// In both positions of options_t::column_crossing. On these models a bound that crosses is
+// beyond the tolerance in the units of its column and of its row alike (the coefficients are
+// halves, the smallest is 0.5, and no test falls within a tolerance), so both positions
+// report the models that the reference finds infeasible.
 void property_feasible_set(column_crossing_t crossing)
 {
-  bool verdict     = crossing == column_crossing_t::column_tolerance;
   int64_t findings = 0, infeasible_models = 0, compared = 0, records = 0, made_explicit = 0;
   int64_t explicit_findings = 0;
   std::vector<col_t> cols;
@@ -841,12 +922,11 @@ void property_feasible_set(column_crossing_t crossing)
     bool comparable = (naive.converged || naive.infeasible) && naive.small();
     if (comparable) {
       GPRS_CHECK(!result.stopped);
-      GPRS_CHECK_EQ(result.outcome == infeasible, verdict && naive.infeasible);
+      GPRS_CHECK_EQ(result.outcome == infeasible, naive.infeasible);
       ++compared;
     }
-    if (result.outcome != ok || (comparable && naive.infeasible)) {
+    if (result.outcome != ok) {
       ++infeasible_models;
-      if (result.outcome == ok) { GPRS_CHECK_EQ(count_feasible(f.st), 0); }
       continue;
     }
     if (comparable) {

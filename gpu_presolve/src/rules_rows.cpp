@@ -103,6 +103,8 @@ rule_outcome_t singleton_row(context_t& c, int32_t row)
     (a > 0 ? upper : lower) = dd_residual(st.row_upper[row], fixed_terms) / a;
   }
   double magnitude = std::fabs(a);
+  // The bounds of the row before an integer column rounds them.
+  double row_lower = lower, row_upper = upper;
   // The row stays in the model next to the bounds that it gives.
   bool stays = false;
   if (st.is_integer(col)) {
@@ -148,15 +150,23 @@ rule_outcome_t singleton_row(context_t& c, int32_t row)
   // not across each other. Otherwise the bounds are written first. A bound that crosses the
   // opposite bound of the column leaves the column at that bound and the row in the model: it
   // has no free entry then and is judged as an empty row, in its own units. So is a row whose
-  // upper bound lies below the value at which its lower bound has fixed the column: it leaves
-  // no value between its bounds.
+  // two bounds leave no integer between them: of the two integers next to them the column
+  // gets the one that leaves the row less violated, whichever bound would be written first
+  // (0.001 x = 0.0040004 is 4e-7 off at x = 4 and 1e-3 off at x = 5). The bounds of a
+  // continuous column cross each other by the rounding of the two divisions, or by what the
+  // sides of the row cross: the column is fixed at the one that is written first.
   column_crossing_t crossing = c.opt.column_crossing;
   bool may_cross             = false;
+  bool no_value              = false;
   if (crossing == column_crossing_t::row_judges) {
     bool integer = st.is_integer(col);
     double low   = integer ? round_lower_integer(lower, c.tol) : lower;
     double high  = integer ? round_upper_integer(upper, c.tol) : upper;
-    may_cross    = low > st.col_upper[col] || high < st.col_lower[col] || low > high;
+    if (integer && low > high) {
+      no_value = true;
+      low = high = lower = upper = row_lower - high <= low - row_upper ? high : low;
+    }
+    may_cross = no_value || low > high || low > st.col_upper[col] || high < st.col_lower[col];
   } else {
     // The row passed the infeasibility test in its own units. With |a| < 1 the same violation
     // is larger in the units of the column, where tighten_lower / tighten_upper would reject
@@ -186,7 +196,7 @@ rule_outcome_t singleton_row(context_t& c, int32_t row)
     c.budget.spend(st.csc.used[col]);
     c.finding();
   }
-  bool crossed = change.crossed;
+  bool crossed = change.crossed || no_value;
   if (st.is_live(col)) {
     change = tighten_upper(st, c.ps, col, upper, crossing);
     if (change.outcome != rule_outcome_t::ok) { return change.outcome; }
@@ -195,10 +205,6 @@ rule_outcome_t singleton_row(context_t& c, int32_t row)
       c.finding();
     }
     crossed = crossed || change.crossed;
-  } else if (may_cross && !crossed) {
-    double value = st.col_lower[col];
-    crossed      = value - upper > crossing_rounding_units * rounding_unit *
-                                std::fmax(std::fabs(value), std::fabs(upper));
   }
   gprs_assert(may_cross || !crossed);
   if (!may_cross) { return rule_outcome_t::ok; }
@@ -206,8 +212,20 @@ rule_outcome_t singleton_row(context_t& c, int32_t row)
   // decides, or by their rounding alone, and the row leaves as it would have.
   gprs_assert(!st.is_live(col) && st.row_free_size[row] == 0);
   if (crossed) {
+    // The row has no free entry: its fixed terms and the term of the column against its
+    // sides, in the precision in which the bounds of the row were read above. The sum as one
+    // double would round what the row misses away with its terms (a fixed term of 2e11 has
+    // an ulp of 3e-5).
     ++c.result.numeric.crossings_row;
-    return empty_row(c, row);
+    dd_add_product(fixed_terms, a, st.col_lower[col]);
+    double row_low = st.row_lower[row], row_high = st.row_upper[row];
+    if ((row_low > -inf && dd_residual(row_low, fixed_terms) > c.tol.feasibility) ||
+        (row_high < inf && -dd_residual(row_high, fixed_terms) > c.tol.feasibility)) {
+      return rule_outcome_t::infeasible;
+    }
+    st.delete_row(row);
+    c.finding();
+    return rule_outcome_t::ok;
   }
   if (!stays) {
     st.delete_row(row);

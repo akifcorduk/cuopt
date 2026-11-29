@@ -453,9 +453,11 @@ PENDING.update(
         # tiny budgets of the seed stop the row rules before they visit the row (they would
         # sum it again, refresh_activity), bound propagation reads the activity as it is,
         # and x2 >= -32/3 is moved outward by 5.9e-9, which the cost 0.375 carries into the
-        # objective. What bound propagation does with the error bound of an activity is
-        # rebuilt in M4 (F4 of the design): a fresh sum before the read belongs there.
-        "C1_bounded_continuous_1000427998608_singletons_seed": ("M4", "C1"),
+        # objective. That is the source of milestone M1b, the addition to the design after
+        # its round: a side whose largest term has left the sum is summed again before a
+        # rule takes a candidate from it. A hand form of it closes this seed
+        # (results/numeric/m1/tools/hand_refresh.sh).
+        "C1_bounded_continuous_1000427998608_singletons_seed": ("M1b", "C1"),
     }
 )
 

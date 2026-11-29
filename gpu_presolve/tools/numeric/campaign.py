@@ -731,6 +731,10 @@ def run_seed(driver, seed, count, sets, knobs, flags):
                             else "handed_probe_off_gt_1e-4"
                         )
                     )
+                else:
+                    # A probe that the exact solver did not finish, or an
+                    # unbounded one: counted under its outcome.
+                    handed = "probe_" + str(pr[0])
                 tally[handed] += 1
             o, why_exact, why_wrong = J.judge_result(
                 m, bases[k], rels[k], tight, r2

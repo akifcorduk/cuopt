@@ -57,10 +57,21 @@ enum class singleton_rounding_t : uint8_t { row, column };
 // What becomes of a bound that crosses the opposite bound of its column, for the three sources
 // that keep their row or can: the singleton row, bound propagation and the bounds that become
 // explicit (the bound functions at the end of this file).
-// row_judges: the column goes to the opposite bound and the row that gave the bound stays and
-// is judged in its own units by the row rules: deleted when the column at that bound leaves it
-// off by at most the feasibility tolerance, infeasible beyond it. With the row rules switched
-// off the row stays in the reduced model.
+// row_judges: the column goes to the opposite bound, no tolerance is taken in its units, and
+// the row that gave the bound stays and is judged in its own units: with the column at that
+// bound it is off by the crossing times the coefficient. The singleton row is judged in the
+// same visit, as the row without a free entry that it then is: deleted within the feasibility
+// tolerance, infeasible beyond it, on its terms summed in double-double (not on their sum as
+// one double, which rounds what the row misses away with a large term). So is a singleton
+// row whose two bounds leave an integer column no value: the column gets the integer next to
+// them that leaves the row less violated. Propagation and the explicit bounds do not delete
+// their row: it is listed for the row rules by the fixing of its column, and they judge it.
+// The two give the verdict themselves only where the tolerance of the column and that of the
+// row call the crossing infeasible both (above the tolerance in the units of the column, and
+// the row off by more than the tolerance and its error bound with a continuous column as far
+// beyond its bound as the tolerance lets a point be): that is the model without a point
+// within the tolerances, for which no row has to be kept. With the row rules switched off a
+// row whose crossing only one of the two calls infeasible stays in the reduced model.
 // column_tolerance: a crossing within the feasibility tolerance in the units of the column is
 // closed, a larger one is infeasible, and a singleton row is deleted before its bounds are
 // written. 0.001 x + y <= -5e-7 with x integer and both columns at 0 or above is then
@@ -275,9 +286,11 @@ struct numeric_stats_t {
   // visits of a singleton row that stays next to its bounds for the rounding of its term.
   int64_t row_unit_bounds = 0;
   int64_t rows_kept       = 0;
-  // column_crossing_t::row_judges. Bounds that crossed the opposite bound of their column by
-  // more than rounding and left the column there: of a singleton row, which is then judged as
-  // an empty row, of bound propagation, and of a bound that became explicit.
+  // column_crossing_t::row_judges. Singleton rows that were judged on their fixed terms after
+  // a bound of theirs crossed the opposite bound of the column by more than rounding, or
+  // after their bounds left an integer column no value; bounds of bound propagation, and
+  // bounds that became explicit, that crossed by more than rounding and left the column at
+  // the opposite bound.
   int64_t crossings_row         = 0;
   int64_t crossings_propagation = 0;
   int64_t crossings_explicit    = 0;
@@ -369,8 +382,9 @@ struct rule_result_t {
 // bounds when the rounding of its term is above a tenth of the tolerance: it is redundant at
 // its next visit when the bound that was written meets it. A bound that crosses the opposite
 // bound of the column (options_t::column_crossing) leaves the column at that bound and the
-// row without a free entry: it is judged as an empty row in the same visit, and so is a row
-// whose upper bound lies below the value at which its lower bound has fixed the column.
+// row without a free entry: it is judged on its terms in the same visit, and so is a row
+// whose bounds leave no integer between them, with the column at the integer that leaves the
+// row less violated.
 // Forcing row: an activity meets its side within feasibility / dynamism of the row;
 // every free column is fixed at the bound that gives that activity and the row is deleted.
 // With a free continuous column the row is forcing only when the activity can move towards the
@@ -405,8 +419,10 @@ struct row_rules_t {
 // (tighten_lower / tighten_upper, which round). The rest of an activity and its error bound
 // are those of options_t::rest_error (src/implied.hpp). A bound that crosses the opposite
 // bound of its column, here and in make_explicit, is treated by options_t::column_crossing:
-// with row_judges the column goes to that bound, the call reports no outcome for it, and the
-// row is listed for the row rules (a).
+// with row_judges the call is infeasible when the crossing is beyond the tolerance in the
+// units of the column and of the row both (column_crossing_t); otherwise the column goes to
+// that bound, the call reports no outcome for it, and the row is listed for the row rules
+// (a).
 // Continuous column: a candidate whose residual and division are exact for the stored sum stays
 // as it is. Any other is moved outward by what the true quotient can lie beyond it by: the
 // rounding of the residual and of the division and the error bound of the activity over |a|.
@@ -954,9 +970,9 @@ constexpr double crossing_rounding_units = 4.;
 // - row_judges: the column is fixed at the opposite bound, which is a weaker bound than the
 //   one that was asked for, and the result says `crossed` unless the bound as the caller gave
 //   it crosses by rounding only (crossing_rounding_units). No tolerance is taken in the units
-//   of the column and nothing is said of the model: the caller keeps the row that gave the
-//   bound, which is listed for the row rules by the fixing of its column, and that row is
-//   deleted or reported infeasible in its own units (rules (a)).
+//   of the column and nothing is said of the model: the caller judges the crossing with the
+//   row that gave the bound, before the call (propagation and the explicit bounds) or after
+//   it on the row without a free entry (the singleton row, rules (a)).
 // - column_tolerance: beyond the feasibility tolerance, in the units of the column, the result
 //   is infeasible; within it the column is fixed at the opposite bound and the caller goes on
 //   as with any bound.

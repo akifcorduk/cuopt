@@ -2382,7 +2382,7 @@ GPRS_TEST(numeric_C1_bounded_continuous_1000427998608_singletons)
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 1.999999997781327;
 // over 1 postsolved points row 2.17e-12, bound 0.
 // Fails today: reduced model optimal 1.999999997781327, exact optimal 2.
-GPRS_PENDING_TEST(numeric_C1_bounded_continuous_1000427998608_singletons_seed, "M4", "C1")
+GPRS_PENDING_TEST(numeric_C1_bounded_continuous_1000427998608_singletons_seed, "M1b", "C1")
 {
   options_t options;
   options.budget.fill(budget_t{0., 0., 20});

@@ -85,6 +85,12 @@ CROSSED_UPPER = (
 )
 INFINITE_LOWER = "    if (lower == inf) { return {rule_outcome_t::infeasible, false, false}; }"
 INFINITE_UPPER = "    if (upper == -inf) { return {rule_outcome_t::infeasible, false, false}; }"
+# The verdict of bound propagation on a bound that crosses
+# (rules_propagation.cpp).
+CROSSING_INFEASIBLE = (
+    "  return beyond > tol.feasibility && "
+    "std::fabs(a) * (beyond - reach) > tol.feasibility + error;"
+)
 # The rest of an activity summed by itself (implied.hpp).
 REST_OF_CANDIDATE = (
     "  if (rest_error == rest_error_t::rest_only && infinite == 0 &&"
@@ -1843,10 +1849,10 @@ MUTANTS = {
     # rows_singleton_row_crossing_is_judged_in_the_units_of_the_row).
     "m1_delete_first": (
         "rules_rows.cpp",
-        "    may_cross    = low > st.col_upper[col] || "
-        "high < st.col_lower[col] || low > high;",
-        "    may_cross    = false && (low > st.col_upper[col] || "
-        "high < st.col_lower[col] || low > high);",
+        "    may_cross = no_value || low > high || low > st.col_upper[col] || "
+        "high < st.col_lower[col];",
+        "    may_cross = false && (no_value || low > high || "
+        "low > st.col_upper[col] || high < st.col_lower[col]);",
     ),
     # The error bound of the rest of an activity counts the own term of
     # the column, as before the switch rest_error (the seeds of class C1,
@@ -1870,7 +1876,7 @@ MUTANTS = {
     # A bound that crosses the opposite bound beyond the tolerance in the
     # units of the column is infeasible, for every source
     # (numeric_X3_propagation_crossing,
-    # propagation_crossing_leaves_the_verdict_to_the_row).
+    # propagation_crossing_is_infeasible_beyond_both_tolerances).
     "m1_verdict_column": [
         (
             "rules_bounds.cpp",
@@ -1926,6 +1932,82 @@ MUTANTS = {
         "implied.hpp",
         "    dd_t& into = lane[k & (lanes - 1)];",
         "    dd_t& into = lane[0 * (k & (lanes - 1))];",
+    ),
+    # A singleton row without an integer between its bounds gives its
+    # column the integer above them, whatever the row loses by it:
+    # 0.001 x = 0.0040004 gets x = 5 and is 1e-3 off
+    # (rows_singleton_row_crossing_is_judged_in_the_units_of_the_row).
+    "m1_no_value_above": (
+        "rules_rows.cpp",
+        "      low = high = lower = upper = "
+        "row_lower - high <= low - row_upper ? high : low;",
+        "      low = high = lower = upper = "
+        "false && row_lower - high <= low - row_upper ? high : low;",
+    ),
+    # The singleton row whose bounds crossed is judged on the sum of its
+    # terms as one double: with a fixed term of 2e11 a row that is 8e-6
+    # off leaves
+    # (rows_singleton_row_crossing_is_judged_in_the_units_of_the_row).
+    "m1_crossed_rounded": [
+        (
+            "rules_rows.cpp",
+            "    if ((row_low > -inf && "
+            "dd_residual(row_low, fixed_terms) > c.tol.feasibility) ||",
+            "    if ((row_low > -inf && "
+            "row_low - dd_value(fixed_terms) > c.tol.feasibility) ||",
+        ),
+        (
+            "rules_rows.cpp",
+            "        (row_high < inf && "
+            "-dd_residual(row_high, fixed_terms) > c.tol.feasibility)) {",
+            "        (row_high < inf && "
+            "dd_value(fixed_terms) - row_high > c.tol.feasibility)) {",
+        ),
+    ],
+    # Bound propagation gives no verdict on a bound that crosses: the
+    # column goes to the opposite bound whatever the row loses
+    # (propagation_crossing_is_infeasible_beyond_both_tolerances,
+    # propagation_property_feasible_set).
+    "m1_propagation_silent": (
+        "rules_propagation.cpp",
+        CROSSING_INFEASIBLE,
+        "  return false && beyond > tol.feasibility && "
+        "std::fabs(a) * (beyond - reach) > tol.feasibility + error;",
+    ),
+    # Bound propagation judges a crossing in the units of the column
+    # alone (numeric_X3_propagation_crossing,
+    # propagation_crossing_is_infeasible_beyond_both_tolerances).
+    "m1_propagation_column": (
+        "rules_propagation.cpp",
+        CROSSING_INFEASIBLE,
+        "  return beyond > tol.feasibility && "
+        "(true || std::fabs(a) * (beyond - reach) > tol.feasibility + error);",
+    ),
+    # Bound propagation judges a crossing in the units of the row alone:
+    # 1e4 x + y >= 20000.0031 with x <= 2 continuous is infeasible for a
+    # point that has x 1e-7 beyond its bound
+    # (propagation_crossing_is_infeasible_beyond_both_tolerances).
+    "m1_propagation_row": (
+        "rules_propagation.cpp",
+        CROSSING_INFEASIBLE,
+        "  return std::fabs(a) * (beyond - 0. * reach) > "
+        "tol.feasibility + error;",
+    ),
+    # A continuous column cannot pass its bound: a crossing above the
+    # tolerance of the column is infeasible when the row is off by more
+    # than its tolerance with the column on the bound
+    # (propagation_crossing_is_infeasible_beyond_both_tolerances).
+    "m1_propagation_no_reach": (
+        "rules_propagation.cpp",
+        "  double reach = integer ? 0. : tol.feasibility;",
+        "  double reach = 0. * tol.feasibility + 0. * integer;",
+    ),
+    # A recorded bound that becomes explicit and crosses gives no
+    # verdict (propagation_crossing_is_infeasible_beyond_both_tolerances).
+    "m1_explicit_silent": (
+        "rules_propagation.cpp",
+        "  if (!(beyond > tol.feasibility)) { return false; }",
+        "  if (!(beyond > inf)) { return false; }",
     ),
 }
 
