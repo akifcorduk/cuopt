@@ -18,9 +18,10 @@ or objects with "array", "different", "first"), "nan" (a count), "guard_changed"
 false). Its exit code is 0 when the states are equal and the device built the second one.
 
 A run counts as equal only when the exit code is 0, "equal" is true, "differ" is empty, "nan"
-is 0, "guard_changed" is false, "built_by" is "device" and at least --min-arrays arrays were
-compared (the state has 45 arrays beside the lists), so that a tool that compared nothing, or
-a state that the host built after a fallback, cannot pass.
+is 0, "guard_changed" is false, "built_by" is "device", the memory path that the report names
+("path", or "memory_path") is the one that was asked, and at least --min-arrays arrays were
+compared (the state has 45 arrays beside the lists), so that a tool that compared nothing, a
+state that the host built after a fallback, or a run on the other memory path cannot pass.
 
 Prints per memory path one line: instances, runs, arrays compared, arrays that differ, NaN,
 guard words changed, states not built by the device, instances not run; then the runs that
@@ -86,6 +87,7 @@ def run_one(args, entry, path, run, out):
     row.update(
         {
             "equal": result.get("equal"),
+            "ran_on": result.get("path", result.get("memory_path")),
             "built_by": result.get("built_by"),
             "arrays_compared": result.get("arrays_compared"),
             "differ": differ if isinstance(differ, list) else None,
@@ -121,6 +123,11 @@ def verdict(row, min_arrays):
         )
     if row["built_by"] != "device":
         reasons.append("built by %s" % row["built_by"])
+    if row["ran_on"] != row["path"]:
+        reasons.append(
+            "ran on the memory path %s, not on %s"
+            % (json.dumps(row["ran_on"]), row["path"])
+        )
     if (
         not isinstance(row["arrays_compared"], int)
         or row["arrays_compared"] < min_arrays

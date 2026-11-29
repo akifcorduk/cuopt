@@ -121,13 +121,17 @@ else
   engine huge "$DEVICE" 1 --state-build device --huge-pages --phase-hashes
   engine locked "$DEVICE" 1 --state-build device --host-arrays locked --phase-hashes
   step 0 python3 "$here/m2_hashes.py" "$OUT/hashes/base" "$OUT/hashes/host" "$OUT/hashes/pinned" \
-    "$OUT/hashes/managed" "$OUT/hashes/huge" "$OUT/hashes/locked"
+    "$OUT/hashes/managed"
+  # The runs that the spec asks once: a forced device run with one repetition needs --reps 1.
+  step 0 python3 "$here/m2_hashes.py" --reps 1 "$OUT/hashes/base" "$OUT/hashes/huge" \
+    "$OUT/hashes/locked"
   step 0 python3 "$here/compare_runs.py" "$OUT/hashes/base" "$OUT/hashes/pinned"
-  # A check counts only after it failed on its wrong engine: every planted fault.
+  # A check counts only after it failed on its wrong engine: every planted fault. --reps 1, so
+  # that the exit code 1 is the fault's and not that of a run with one repetition.
   for fault in "${FAULTS[@]}"; do
     step 1 "${arrays[@]}" --out "$OUT/arrays/fault_$fault" --tool-arg=--fault "--tool-arg=$fault"
     engine "fault_$fault" "$DEVICE" 1 "${forced[@]}" --fault "$fault"
-    step 1 python3 "$here/m2_hashes.py" "$OUT/hashes/base" "$OUT/hashes/fault_$fault"
+    step 1 python3 "$here/m2_hashes.py" --reps 1 "$OUT/hashes/base" "$OUT/hashes/fault_$fault"
   done
   step 0 python3 "$here/m2_seeds.py" --base "$IDENT" --device "$IDENT_DEVICE" --seeds "$SEEDS" \
     --paths pinned,managed --runs 3 --out "$OUT/seeds"

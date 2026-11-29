@@ -18,8 +18,9 @@ the last line of that file: a JSON object, or words <key>=<value>, with "calls" 
 calls), the states the device built ("device_builds"; also read: "device", "built_by_device")
 and the fallbacks ("fallbacks": a count, or an object of counts by reason). A run counts only
 when the summary says that the device built the state of every call and that nothing fell
-back: a forced run that fell back to the host would print the base engine's lines without
-testing anything.
+back, and counts at least one call per seed: a forced run that fell back to the host, or
+whose calls did not go through the device source, would print the base engine's lines
+without testing anything.
 
 Prints per profile, mode, seed range and path: lines, lines that differ, calls, device builds,
 fallbacks. Writes the outputs and <out>/summary.json with the identity of the run. Exit code
@@ -221,6 +222,13 @@ def main():
                 reasons.append(
                     "the device built %d of %d states, %d fallbacks"
                     % (device, calls, fallbacks)
+                )
+            # Every seed is at least one presolve call (tools/gprs_ident.cpp): fewer calls
+            # in the summary are calls that did not go through the device source.
+            seeds = int(tag.rsplit("_", 1)[1])
+            if calls < seeds:
+                reasons.append(
+                    "the summary counts %d calls for %d seeds" % (calls, seeds)
                 )
         rows.append(
             {

@@ -218,6 +218,8 @@ def read_text_model(path):
                 raise ValueError("more than one model in the file")
             m = new_model(int(w[3]), int(w[2]))
             m["objective_offset"] = number(w[4]) if len(w) > 4 else 0.0
+        elif w[0] in ("C", "R") and m is None:
+            raise ValueError("a %s line before the M line" % w[0])
         elif w[0] == "C":
             m["col_lower"].append(number(w[1]))
             m["col_upper"].append(number(w[2]))

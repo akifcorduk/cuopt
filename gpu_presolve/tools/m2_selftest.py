@@ -879,7 +879,11 @@ def crossover_table_of_all_six_classes():
     )
     records = series_copy("on")
     for r in runs_of(records, side="D"):
+        before = r["report"]["seconds_outside_rules"]["state"]
         scale(r, state=100.0)
+        # The state seconds are a part of the whole call: the gate takes a run whose state
+        # seconds are above its whole call as a run without a result.
+        r["report"]["seconds"] += 99.0 * before
     expect(
         gate("crossover", records),
         0,
@@ -1605,6 +1609,8 @@ if "--base" not in rest:
     report["seconds_outside_rules"].update(parts)
     report["state_build"] = {
         "built_by": builder, "fallback": plan.get("fallback", {}).get(tag, "none"),
+        "memory_path": plan.get("memory_path", {}).get(
+            tag, rest[rest.index("--memory-path") + 1] if "--memory-path" in rest else "auto"),
         "state_build": forced,
         "state_build_min_nnz": plan.get("min_nnz", 1300000), "minor_faults": 7,
         "context_seconds": 0.5, "warm_up_seconds": 0.04,
@@ -2336,10 +2342,18 @@ def hash_clause_fails_on_every_hash_and_on_a_fallback():
         1,
         *forced,
     )
+    # --reps 1: a run with the device forced needs three repetitions, and the exit code 1 is
+    # to be that of the hash.
+    expect(
+        script("m2_hashes.py", root / "base", root / "wrong", "--reps", 1),
+        1,
+        '1 reports whose "hash" differs',
+        absent=("the clause asks",),
+    )
     expect(
         script("m2_hashes.py", root / "base", root / "wrong"),
         1,
-        '1 reports whose "hash" differs',
+        "1 repetitions, the clause asks 3 of a run with the device forced",
     )
     expect(
         engine_run(
@@ -2359,12 +2373,14 @@ def hash_clause_fails_on_every_hash_and_on_a_fallback():
         "3 reports not built by the device",
         "builder: %s rep 0 (host_after_device" % names[1],
     )
+    # --expect any takes the builder out of the check; such runs do not show the clause.
     expect(
         script(
             "m2_hashes.py", root / "base", root / "fell", "--expect", "any"
         ),
         0,
-        "holds",
+        "the hashes of these runs are those of the reference; no run of these forces the device",
+        absent=("clause 2 on these runs: holds",),
     )
     # A report that names a fallback is no build of the device, whoever it names as builder.
     expect(
@@ -2380,10 +2396,74 @@ def hash_clause_fails_on_every_hash_and_on_a_fallback():
         0,
     )
     expect(
-        script("m2_hashes.py", root / "base", root / "reason"),
+        script("m2_hashes.py", root / "base", root / "reason", "--reps", 1),
         1,
         "1 reports not built by the device",
         "builder: %s rep 0 (device, fallback size_plan)" % names[1],
+    )
+    # A run on the other memory path than it was asked for does not count for that path.
+    expect(
+        engine_run(
+            root,
+            tool,
+            "other_path",
+            {"memory_path": {tag: "managed"}},
+            names,
+            3,
+            *forced,
+        ),
+        0,
+    )
+    expect(
+        script("m2_hashes.py", root / "base", root / "other_path"),
+        1,
+        "3 on another memory path than pinned",
+        "memory path: %s rep 0 (managed)" % names[1],
+    )
+    # A device tool with the default switch is no run of the clause: a run that forces
+    # nothing must be a host build.
+    expect(
+        engine_run(
+            root,
+            tool,
+            "unforced",
+            {"built_by": {names[1] + "|--phase-hashes": "device"}},
+            names,
+            1,
+            "--phase-hashes",
+        ),
+        0,
+    )
+    expect(
+        script("m2_hashes.py", root / "base", root / "unforced"),
+        1,
+        "1 reports not built by the host (the run forces nothing)",
+    )
+    # A build hash of 0 is the hash of a tool that did not compute it: 0 equals 0 shows nothing.
+    zero = {"build_hash": {names[1] + "|--base --phase-hashes": "0" * 16}}
+    expect(
+        engine_run(
+            root, tool, "base0", zero, names, 1, "--base", "--phase-hashes"
+        ),
+        0,
+    )
+    expect(
+        engine_run(
+            root,
+            tool,
+            "pinned0",
+            {"build_hash": {tag: "0" * 16}},
+            names,
+            3,
+            *forced,
+        ),
+        0,
+    )
+    expect(
+        script("m2_hashes.py", root / "base0", root / "pinned0"),
+        1,
+        "1 without hash or phase_hashes or build_hash",
+        '3 reports whose "build_hash" differs',
     )
     expect(
         script(
@@ -2436,10 +2516,12 @@ def hash_clause_fails_on_every_hash_and_on_a_fallback():
         1,
         "the reference holds no phase hashes",
     )
+    # Host builds alone: equal hashes, exit code 0, and no word that clause 2 holds.
     expect(
         script("m2_hashes.py", root / "plain", root / "host", "--hash-only"),
         0,
-        "holds",
+        "no run of these forces the device, so they do not show clause 2",
+        absent=("clause 2 on these runs: holds",),
     )
     (root / "plain" / "summary.json").unlink()
     expect(

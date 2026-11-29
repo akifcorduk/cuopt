@@ -15,8 +15,14 @@ side are the smallest over the passes; a ratio is the ratio of the sums, with it
 the passes beside it (PLAN.md, AM-70 (c)).
 
 Every mode refuses a series (exit code 1) whose runs name more than one host or more than one
-GPU, that lacks a run, has a run with an error, or in which a side gave another status, size
-or hash than the first run of the instance.
+GPU or no host, in which a side ran with more than one tool binary (over all its sets), that
+lacks a run, has a run with an error, has two results of one run (a run that was not taken
+back and was run again), or in which a run gave another status, size or
+hash than the first run of the instance (compared here, not only by the driver's mark). A run
+whose seconds are no measurement counts as a run without a result: whole-call seconds that are
+not a positive finite number, no state seconds, a negative or non-finite part (the host part
+of the state seconds included), state seconds above the whole call, or parts of the state
+seconds that do not add up to the state seconds (M2 spec, sections 3.7 and 12).
 
 off        Series 1, the off position against the base engine: sides A (base), P (M2 before
            T15), H (M2 host build), G (M2 device tool, host forced). Exit code 1 unless, on the
@@ -36,8 +42,13 @@ default    Clauses 4 and 5 on series 2b. Clause 4, per instance of the 240, the 
            summed whole-call seconds (with the release of the state against B, which reports
            one). With --confirm every failing cell is evaluated once
            more on the smallest of all its runs, the confirmation runs of m2_time.py confirm
-           included. Both verdicts are printed, "as written" and "with the confirmation"; the
-           exit code follows --verdict (default: as written).
+           included: exactly --runs runs of each side of the cell (8, the rule of the spec;
+           with another number the verdict with the confirmation is a trial and the gate does
+           not hold by it). A confirmation is refused when it holds a run beyond these, two
+           results of one run, runs of a cell that does not fail in the series, another
+           result than the series, or a plan (confirm_plan.json) with another number of runs:
+           no cell is confirmed twice. Both verdicts are printed, "as written" and "with the
+           confirmation"; the exit code follows --verdict (default: as written).
 extra      The extra pass of m2_time.py (managed path, huge pages, first call), by size class.
            No condition.
 self       One engine against itself: the runs of one side of stored run files are dealt
@@ -48,6 +59,8 @@ self       One engine against itself: the runs of one side of stored run files a
 """
 
 import argparse
+import json
+import math
 import statistics
 import sys
 from pathlib import Path
@@ -57,6 +70,12 @@ import m2_common
 RELATIVE, ABSOLUTE = 0.05, 0.002
 OFF_LIMIT = 1.02
 MARGIN = 0.10
+# The confirmation of a failing cell: this many further runs of each of its two sides (M2 spec,
+# section 6.5). Fixed here, before any series: another number is a trial, not the gate.
+CONFIRM_RUNS = 8
+# A tool prints its seconds with six decimals: the eight parts of the state seconds and their
+# sum are each rounded by at most half a microsecond.
+PARTS_TOLERANCE = 5e-6
 METRICS = ("whole", "state")
 PASS_SETS = ((1, 2, 3), (1, 2, 3, 4))
 GROUPS = (("the 240", ("bench240",)), ("the 40", ("dev31", "large9")))
@@ -101,11 +120,53 @@ def slower(side_seconds, host_seconds):
     )
 
 
+def unfit_seconds(row):
+    """Return why the seconds of a run are no measurement, or None.
+
+    A NaN compares false with everything, so a cell with it would hold; a side without state
+    seconds or with seconds of 0 would win every sum; a negative host part, or parts that do
+    not add up to the state seconds, are a report that cannot be read as overheads (M2 spec,
+    sections 3.7 and 12).
+    """
+    whole = row.get("seconds")
+    if (
+        not isinstance(whole, (int, float))
+        or not math.isfinite(whole)
+        or whole <= 0
+    ):
+        return "whole-call seconds %r" % (whole,)
+    state = row.get("s_state")
+    if state is None:
+        return "no state seconds"
+    names = ("state",) + m2_common.STATE_PARTS + (m2_common.STATE_RELEASE,)
+    for name in names:
+        value = row.get("s_" + name)
+        if value is not None and (not math.isfinite(value) or value < 0):
+            return "%s seconds %r" % (name, value)
+    if state > whole + PARTS_TOLERANCE:
+        return "state seconds %.6f above the whole call %.6f" % (state, whole)
+    if row.get("parts_reported"):
+        total = sum(row.get("s_" + p) or 0.0 for p in m2_common.STATE_PARTS)
+        if abs(total - state) > PARTS_TOLERANCE:
+            return (
+                "the parts of the state seconds sum to %.6f s, the state seconds are %.6f s"
+                % (total, state)
+            )
+    return None
+
+
+def result_of(row):
+    """Return what every run of an instance must give: status, sizes and hash."""
+    keys = ("status", "rows0", "cols0", "nnz0", "rows", "cols", "nnz", "hash")
+    return tuple(row.get(k) for k in keys)
+
+
 class series_t:
     """The runs of a series: per set, side and instance the run of every pass.
 
     Of several lines of one run the last one counts: a run that was repeated replaces a
-    failed one, and a line with "void" takes a run back (m2_time.py).
+    failed one, and a line with "void" takes a run back (m2_time.py). A result that replaces
+    a result is kept in `twice`: the driver never runs a run again that it did not take back.
     """
 
     def __init__(self, rows_by_set):
@@ -113,14 +174,19 @@ class series_t:
         self.confirm = {}
         self.bad = {}
         self.differ = {}
+        self.twice = {}
+        self.results = {}
         self.nnz = {}
         self.hosts = set()
         self.gpus = set()
+        self.tools = {}
         for set_name, rows in rows_by_set.items():
             for row in rows:
                 if "host" in row:
                     self.hosts.add(row.get("host") or "")
                     self.gpus.add(row.get("gpu") or "")
+                if row.get("tool"):
+                    self.tools.setdefault(row["side"], set()).add(row["tool"])
                 if row.get("pair"):
                     key = (set_name, row["pair"], row["instance"], row["side"])
                     where, slot = (
@@ -138,21 +204,31 @@ class series_t:
                     and not row.get("void")
                     and row.get("seconds") is not None
                 )
+                unfit = unfit_seconds(row) if good else None
+                label = "%s %s side %s" % (
+                    set_name,
+                    row["instance"],
+                    row["side"],
+                )
                 self.bad.pop(key + (slot,), None)
                 self.differ.pop(key + (slot,), None)
-                if good:
+                if good and unfit is None:
+                    if slot in where:
+                        self.twice[key + (slot,)] = label
                     where[slot] = row
                     self.nnz[(set_name, row["instance"])] = row["nnz0"]
-                    if row.get("hash_differs"):
-                        self.differ[key + (slot,)] = "%s %s side %s" % (
-                            set_name,
-                            row["instance"],
-                            row["side"],
-                        )
+                    first = self.results.setdefault(
+                        (set_name, row["instance"]), result_of(row)
+                    )
+                    if row.get("hash_differs") or first != result_of(row):
+                        self.differ[key + (slot,)] = label
                 else:
                     where.pop(slot, None)
                     self.bad[key + (slot,)] = (
-                        row.get("error") or row.get("void") or "no report"
+                        unfit
+                        or row.get("error")
+                        or row.get("void")
+                        or "no report"
                     )
 
     def sets(self):
@@ -227,6 +303,19 @@ def problems(
             "the runs name more than one GPU: %s"
             % " | ".join(sorted(series.gpus))
         )
+    if "" in series.hosts:
+        found.append("runs that name no host: one machine cannot be shown")
+    several = sorted(s for s, tools in series.tools.items() if len(tools) > 1)
+    if several:
+        found.append(
+            "side %s ran with more than one tool binary: a series has one build per side, "
+            "over all its sets" % ", ".join(several)
+        )
+    if series.twice:
+        found.append(
+            "%d runs with two results: a run that was not taken back was run again (%s)"
+            % (len(series.twice), "; ".join(sorted(series.twice.values())[:3]))
+        )
     if series.bad:
         some = [
             "%s: %s" % (" ".join(str(x) for x in k), v)
@@ -289,6 +378,7 @@ def builder_problems(series, min_nnz):
 
     A state that was not built by whom the side says; a build whose measured peak of device
     bytes is above its plan (state_build_bytes must not undercount, M2 spec, section 3.8).
+    Seconds of a failed attempt are a fallback, whatever the report names as its builder.
     """
     wrong, fallbacks = [], 0
     for (set_name, side, instance), by_pass in series.runs.items():
@@ -297,6 +387,7 @@ def builder_problems(series, min_nnz):
             fallbacks += (
                 builder == "host_after_device"
                 or (row.get("fallback") or "none") != "none"
+                or (row.get("s_state_failed_attempt") or 0.0) > 0
             )
             where = "%s %s side %s pass %s" % (set_name, instance, side, p)
             wanted = EXPECTED_BUILDER.get(side)
@@ -530,9 +621,9 @@ def confirm_cell(cell, series, confirmation, runs=8):
     """The confirmation of one failing cell (M2 spec, section 6.5; open decision 9.11).
 
     The clause once more on the smallest of all runs of each side: the passes of the cell and
-    the confirmation runs of its instance and its pair of sides. Returns (cleared, side
-    seconds, host seconds, note). A cell with fewer than `runs` confirmation runs on a side is
-    not cleared.
+    the confirmation runs 1 to `runs` of its instance and its pair of sides, no others.
+    Returns (cleared, side seconds, host seconds, note). A cell that lacks one of these runs
+    on a side is not cleared.
     """
     low, high = (int(x) for x in cell["passes"].split("-"))
     passes = tuple(range(low, high + 1))
@@ -542,21 +633,123 @@ def confirm_cell(cell, series, confirmation, runs=8):
         more = confirmation.confirm.get(
             (cell["set"], pair, cell["instance"], who), {}
         )
-        if len(more) < runs:
+        taken = [more[k] for k in range(1, runs + 1) if k in more]
+        if len(taken) < runs:
             return (
                 False,
                 None,
                 None,
                 "%d of %d confirmation runs of side %s"
-                % (len(more), runs, who),
+                % (len(taken), runs, who),
             )
         values = series.values(
             cell["set"], who, cell["instance"], cell["metric"], passes
         )
         both.append(
-            min(values + [metric_of(r, cell["metric"]) for r in more.values()])
+            min(values + [metric_of(r, cell["metric"]) for r in taken])
         )
     return not slower(both[0], both[1]), both[0], both[1], ""
+
+
+def confirmation_problems(series, confirmation, cells, runs, plan=None):
+    """Return what makes a confirmation unfit to clear a cell, as lines.
+
+    The confirmation is fixed before the series (M2 spec, section 6.5; open decision 9.11):
+    `runs` further runs of each side of every failing cell, once. So: the machine of the
+    series; no run without a result, with two results or with another result than the
+    series; no run beyond the `runs` of a side and no run of a cell that does not fail in
+    the series (a cell is not confirmed twice, and nothing else is confirmed); a plan, where
+    m2_time.py confirm left one, with this number of runs.
+    """
+    found = []
+    if (
+        len(confirmation.hosts | series.hosts) > 1
+        or len(confirmation.gpus | series.gpus) > 1
+    ):
+        found.append(
+            "the confirmation ran on another host or GPU than the series"
+        )
+    rebuilt = sorted(
+        side
+        for side, tools in confirmation.tools.items()
+        if len(tools | series.tools.get(side, tools)) > 1
+    )
+    if rebuilt:
+        found.append(
+            "the confirmation ran side %s with another tool binary than the series"
+            % ", ".join(rebuilt)
+        )
+    if confirmation.bad or confirmation.differ or confirmation.twice:
+        found.append(
+            "the confirmation has %d runs without a result, %d with another result than its "
+            "first run of the instance and %d with two results"
+            % (
+                len(confirmation.bad),
+                len(confirmation.differ),
+                len(confirmation.twice),
+            )
+        )
+    other = sorted(
+        "%s %s" % key
+        for key, result in confirmation.results.items()
+        if series.results.get(key) != result
+    )
+    if other:
+        found.append(
+            "the confirmation gave another status, size or hash than the series on %d "
+            "instances (%s)" % (len(other), ", ".join(other[:3]))
+        )
+    wanted = {
+        (c["set"], "%s:%s" % (c["side"], c["host"]), c["instance"])
+        for c in cells
+    }
+    beyond, stray = 0, set()
+    for (set_name, pair, instance, _), by_rep in confirmation.confirm.items():
+        if (set_name, pair, instance) not in wanted:
+            stray.add("%s %s %s" % (set_name, instance, pair))
+        beyond += sum(
+            1 for k in by_rep if not isinstance(k, int) or not 1 <= k <= runs
+        )
+    if beyond:
+        found.append(
+            "the confirmation has %d runs beyond the %d of a side: a cell is confirmed once"
+            % (beyond, runs)
+        )
+    if stray:
+        found.append(
+            "the confirmation has runs of %d cells that do not fail in the series (%s): it "
+            "is not the confirmation of this series"
+            % (len(stray), ", ".join(sorted(stray)[:3]))
+        )
+    if plan is not None and plan.get("runs") != runs:
+        found.append(
+            "the confirmation was planned with %s runs per side (confirm_plan.json), the rule "
+            "has %d" % (plan.get("runs"), runs)
+        )
+    return found
+
+
+def release_problems(series, sides=("B", "C")):
+    """Return the lines of a release of the state that only one of the sides reports.
+
+    The whole call of clause 5 is compared with the release on both sides; a side without
+    the figure would be compared without the seconds the other pays (M2 spec, section 3.7:
+    the release is measured on every side).
+    """
+    counts = {}
+    for (_, side, _), by_pass in series.runs.items():
+        if side in sides:
+            for row in by_pass.values():
+                have = counts.setdefault(side, [0, 0])
+                have[row.get("s_state_release") is None] += 1
+    if not any(c[0] for c in counts.values()):
+        return []
+    return [
+        "side %s reports no release of the state on %d of %d runs, and a side of the "
+        "comparison does" % (side, c[1], c[0] + c[1])
+        for side, c in sorted(counts.items())
+        if c[1]
+    ]
 
 
 def self_cells(series, side, first, second, metrics=METRICS, sets=None):
@@ -690,6 +883,16 @@ def mode_off(args):
     found = problems(series, required=("bench240",), sides=("A", "H", "G"))
     print_problems(found)
     code = 1 if found else 0
+    wrong, fallbacks = builder_problems(series, None)
+    if wrong or fallbacks:
+        code = 1
+        print(
+            "REFUSED: %d runs with a state build that is not the side's (every side of the off "
+            "position builds on the host), %d fallbacks"
+            % (len(wrong), fallbacks)
+        )
+        for line in wrong[:5]:
+            print("  %s" % line)
     for set_name in series.sets():
         sides = [
             s for s in ("A", "P", "H", "G") if s in series.sides(set_name)
@@ -1109,6 +1312,9 @@ def mode_default(args):
         for line in wrong[:5]:
             print("  %s" % line)
     refused = refused or bool(wrong) or fallbacks > 0
+    unreleased = release_problems(series)
+    print_problems(unreleased)
+    refused = refused or bool(unreleased)
 
     for set_name in series.sets():
         sides = [
@@ -1188,25 +1394,29 @@ def mode_default(args):
 
     written = [c for c in cells if is_condition(c)]
     remaining = None
+    trial = False
     if args.confirm:
         confirmation = load_series(args.confirm, "confirm")
-        if (
-            len(confirmation.hosts | series.hosts) > 1
-            or len(confirmation.gpus | series.gpus) > 1
-        ):
+        plan, plan_path = None, Path(args.confirm) / "confirm_plan.json"
+        if plan_path.is_file():
+            with open(plan_path) as f:
+                plan = json.load(f)
+        unfit = confirmation_problems(
+            series, confirmation, cells, args.runs, plan
+        )
+        print_problems(unfit)
+        refused = refused or bool(unfit)
+        if args.runs != CONFIRM_RUNS:
             print(
-                "REFUSED: the confirmation ran on another host or GPU than the series"
+                "TRIAL: --runs %d: the confirmation of the gate has %d runs per side, fixed "
+                "before the series (M2 spec, section 6.5); the verdict with the confirmation "
+                "below is no verdict of the gate" % (args.runs, CONFIRM_RUNS)
             )
-            refused = True
-        if confirmation.bad or confirmation.differ:
-            print(
-                "REFUSED: the confirmation has %d runs without a result and %d with another result"
-                % (len(confirmation.bad), len(confirmation.differ))
-            )
-            refused = True
+            trial = True
         remaining = []
         print(
-            "the confirmation: every failing cell once more, on the smallest of all runs of each side"
+            "the confirmation: every failing cell once more, on the smallest of all runs of each "
+            "side (the passes of the cell and %d further runs)" % args.runs
         )
         for c in cells:
             cleared, a, b, note = confirm_cell(
@@ -1289,6 +1499,8 @@ def mode_default(args):
             "the verdict with the confirmation was asked and no confirmation was given"
         )
         chosen = written
+    if args.verdict == "confirmed" and trial:
+        refused = True
     ok = not refused and not chosen and sums_hold
     print(
         "the gate of the time clauses (%s): %s"
@@ -1473,8 +1685,8 @@ def main():
             p.add_argument(
                 "--runs",
                 type=int,
-                default=8,
-                help="confirmation runs per side",
+                default=CONFIRM_RUNS,
+                help="confirmation runs per side (another number is a trial)",
             )
             p.add_argument(
                 "--verdict",

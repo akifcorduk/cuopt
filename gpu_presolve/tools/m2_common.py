@@ -3,8 +3,9 @@
 """What the gate scripts of milestone M2 of the GPU plan share (the device state build).
 
 The scripts: m2_handmade.py, m2_arrays.py, m2_hashes.py, m2_seeds.py, m2_time.py, m2_gate.py;
-m2_selftest.py runs them on made-up inputs, m2_dry_run.sh runs every gate command on three
-instances.
+m2_selftest.py runs them on made-up inputs, m2_review_test.py is the review's own set of
+made-up inputs (every bound met exactly and missed by the smallest amount, every refusal),
+m2_dry_run.sh runs every gate command on three instances.
 
     python3 tools/m2_common.py dumps [<set>...]    the lists against the dumps on the node
 
@@ -349,7 +350,7 @@ TEXTS = (
         "memory_path",
         "state_build",
     ]
-    + ["host_arrays", "huge_pages", "groups"]
+    + ["host_arrays", "huge_pages", "groups", "parts_reported", "tool"]
 )
 COLUMNS = (
     [
@@ -391,7 +392,7 @@ COLUMNS = (
     ]
     + list(BUILD_COUNTS)
     + list(BUILD_SECONDS)
-    + ["groups"]
+    + ["groups", "parts_reported", "tool"]
 )
 
 
@@ -399,7 +400,9 @@ def flat_row(record):
     """Return the flat row of a run record of m2_time.py (the columns of COLUMNS).
 
     A report without the keys of M2 (the base engine) gives the state seconds as host seconds
-    with the other parts 0, and "host" as the builder.
+    with the other parts absent, and "host" as the builder. "parts_reported" says that the
+    report holds parts of the state seconds, which then have to add up to them (m2_gate.py);
+    a report without state seconds has none here, and is no run for the gate.
     """
     row = {
         k: record.get(k)
@@ -414,6 +417,8 @@ def flat_row(record):
     ] or None
     row["void"] = record.get("void") or None
     row["hash_differs"] = "1" if record.get("hash_differs") else None
+    # The checksum of the tool of the run: a side has one build over a whole series.
+    row["tool"] = record.get("tool_checksum") or None
     report = record.get("report")
     if report is None:
         return row
@@ -435,10 +440,15 @@ def flat_row(record):
     outside = report.get("seconds_outside_rules") or {}
     for part in OUTSIDE:
         row["s_" + part] = outside.get(part, 0.0)
+    # A report without state seconds is no run of the gate: 0 would win every sum (m2_gate.py).
+    row["s_state"] = outside.get("state")
     for part in STATE_PARTS + (STATE_RELEASE,):
         row["s_" + part] = outside.get(part)
-    if outside.get("state_host") is None:
-        row["s_state_host"] = outside.get("state", 0.0)
+    row["parts_reported"] = (
+        "1" if any(part in outside for part in STATE_PARTS) else None
+    )
+    if row["parts_reported"] is None:
+        row["s_state_host"] = outside.get("state")
     groups = {
         k[len("state_device_") :]: v
         for k, v in outside.items()

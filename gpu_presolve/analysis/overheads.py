@@ -20,7 +20,10 @@ device, device freeing, download, landing, the host's part and a failed
 attempt. These are parts of state and are not added to the overheads a
 second time. The release of the state is no part of the total and stands
 beside it; the seconds of the device context and of the warm-up are in no
-sum at all. The columns exist for a run that reports them.
+sum at all. The columns exist for a run that reports them. A run in which
+a part is negative (a negative host part: parts that overlap) or in which
+the parts do not add up to the state seconds is refused: exit code 1 and
+no line in the tracking file.
 
 First form: results/stage1/host/<tag>/release_dev and release_large, against
 the HiGHS Stage 1 reference: the minimum over the passes of
@@ -66,6 +69,8 @@ STATE_PARTS = (
 RELEASE = "state_release"
 # Once per process, in no sum: keys of "state_build" of a report of a device tool.
 APART = ("context_seconds", "warm_up_seconds")
+# A report prints six decimals: eight parts and their sum, each rounded by half a microsecond.
+PARTS_TOLERANCE = 5e-6
 TRACK = STAGE1 / "overheads.csv"
 
 
@@ -107,11 +112,57 @@ def engine_rows(directories):
     return out
 
 
+def state_parts_misfits(rows, names):
+    """Return the instances whose parts of the state seconds cannot be read as overheads.
+
+    The parts are parts of the state seconds: none is negative (the host part is what is left
+    after the others, so a negative one means that parts overlap), and together they are the
+    state seconds, up to the six decimals of a report. The release is not negative either.
+    """
+    misfits = []
+    for n in names:
+        parts = rows[n].get("state_parts")
+        if not parts:
+            continue
+        state = rows[n]["parts"]["state"]
+        negative = sorted(p for p, v in parts.items() if v < 0)
+        release = rows[n].get("release")
+        if release is not None and release < 0:
+            negative.append(RELEASE)
+        total = sum(parts.values())
+        if negative:
+            misfits.append(
+                "%s: negative %s"
+                % (
+                    n,
+                    ", ".join(
+                        "%s (%.6f s)" % (p, parts.get(p, release))
+                        for p in negative
+                    ),
+                )
+            )
+        elif not abs(total - state) <= PARTS_TOLERANCE:
+            misfits.append(
+                "%s: the parts sum to %.6f s, the state seconds are %.6f s"
+                % (n, total, state)
+            )
+    return misfits
+
+
 def state_report(rows, names, line):
     """Print the parts of the state seconds, the release and what stands apart."""
     reported = [n for n in names if rows[n].get("state_parts")]
     if not reported:
         return
+    misfits = state_parts_misfits(rows, reported)
+    if misfits:
+        print(
+            "\n  REFUSED: the parts of the state seconds of %d instances are not parts of "
+            "them; no line is kept" % len(misfits)
+        )
+        for text in misfits[:10]:
+            print("    %s" % text)
+        sys.exit(1)
     state = sum(rows[n]["parts"]["state"] for n in reported)
     sums = {
         p: sum(rows[n]["state_parts"].get(p, 0.0) for n in reported)

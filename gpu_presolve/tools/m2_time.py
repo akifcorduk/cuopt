@@ -377,6 +377,8 @@ def run_plan(args, path, plan, sides, dumps, header, expected_of):
                     "chunk: %d runs, the deadline %s has passed"
                     % (ran, args.until)
                 )
+                # The run before is looked at here too: no later look would void it.
+                gpu_is_free()
                 return 4
             free, gpu = gpu_is_free()
             if not free:
@@ -651,17 +653,22 @@ def summary(args):
                 e["name"]: e.get("band")
                 for e in m2_common.entries_of(set_name, args.testbed)
             }
-        records = {}
+        # The runs that count, as the gate reads them: of several lines of one run the last
+        # one, and no run that a line with "void" took back.
+        last = {}
         with open(path) as f:
             for line in f:
                 try:
                     r = json.loads(line)
                 except ValueError:
                     continue
-                if "report" in r and not r.get("void"):
-                    records.setdefault(r["side"], {}).setdefault(
-                        r["instance"], []
-                    ).append(r)
+                last[key_of(r)] = r
+        records = {}
+        for r in last.values():
+            if "report" in r and not r.get("void"):
+                records.setdefault(r["side"], {}).setdefault(
+                    r["instance"], []
+                ).append(r)
         description = {}
         if (directory / (set_name + ".series.json")).is_file():
             with open(directory / (set_name + ".series.json")) as f:
