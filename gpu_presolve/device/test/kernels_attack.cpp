@@ -69,7 +69,10 @@ namespace dev = gprs::device;
     if (status_ != cudaSuccess) { die(#call, cudaGetErrorString(status_), __LINE__); } \
   } while (0)
 
-constexpr size_t guard_bytes        = 512;
+// 512 unless the environment variable KERNELS_ATTACK_GUARD says otherwise. With 0 an array is an
+// allocation of exactly its length, so that the memory checker of the toolkit
+// (compute-sanitizer --tool memcheck) sees a read or a write one element behind it.
+size_t guard_bytes                  = 512;
 constexpr unsigned char poison_byte = 0xA5;
 
 double seconds_now()
@@ -117,10 +120,11 @@ struct block_t {
   bool guards_intact() const
   {
     if (bytes == 0) { return true; }
-    unsigned char got[2 * guard_bytes];
-    CU(cudaMemcpy(got, base, guard_bytes, cudaMemcpyDeviceToHost));
+    if (guard_bytes == 0) { return true; }
+    std::vector<unsigned char> got(2 * guard_bytes);
+    CU(cudaMemcpy(got.data(), base, guard_bytes, cudaMemcpyDeviceToHost));
     CU(cudaMemcpy(
-      got + guard_bytes, base + guard_bytes + bytes, guard_bytes, cudaMemcpyDeviceToHost));
+      got.data() + guard_bytes, base + guard_bytes + bytes, guard_bytes, cudaMemcpyDeviceToHost));
     for (unsigned char byte : got) {
       if (byte != poison_byte) { return false; }
     }
@@ -1341,17 +1345,21 @@ int main(int argc, char** argv)
     return 2;
   }
   std::string mode = argv[1];
+  if (const char* guard = getenv("KERNELS_ATTACK_GUARD")) { guard_bytes = (size_t)atoll(guard); }
   CU(cudaStreamCreate(&g_stream));
   size_t free_bytes = 0, total_bytes = 0;
   CU(cudaMemGetInfo(&free_bytes, &total_bytes));
-  printf("kernels_attack %s: device memory free %.1f GB of %.1f GB, assertions %s\n",
-         mode.c_str(),
-         (double)free_bytes / 1e9,
-         (double)total_bytes / 1e9,
+  printf(
+    "kernels_attack %s: guards of %zu bytes, device memory free %.1f GB of %.1f GB, "
+    "assertions %s\n",
+    mode.c_str(),
+    guard_bytes,
+    (double)free_bytes / 1e9,
+    (double)total_bytes / 1e9,
 #if defined(GPRS_ASSERT) && GPRS_ASSERT
-         "on"
+    "on"
 #else
-         "off"
+    "off"
 #endif
   );
   tally_t tally;
