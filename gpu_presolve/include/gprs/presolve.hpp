@@ -384,16 +384,20 @@ struct options_t {
   double forcing_rounding_units = 8.;
 
   // The band within which the pivot row of a free singleton column implies a bound of the
-  // column (implied_tolerance, src/implied.hpp) has no option. A wider band is not right: the
-  // restored value passes its bound by the band, and a column restored after it by the band
-  // times their ratio, up to opt.pivot_growth_limit. x + 1000 y + w = 500 and
-  // y + 0.5 z + 0.5 v = 1 with y in [9.5e-7, 1], x in [-501, 499.99905], w in [0, 1] and
-  // binaries z, v: with five times the band both x and y leave, and z = v = 1 gives y = 0 and
-  // x = 500, which is 9.5e-4 above its bound. With the band of the rule y stays (the bound is
-  // not within 2e-7 of what the row gives), and the same chain is at most 2e-4. A narrower
-  // band would be right for every result and would break the fixed point: the band is what
-  // two candidates of one bound can differ by, and a bound that is the candidate of the row
-  // itself could fail the test in one presolve and pass it in the next.
+  // column is implied_band, at the end of this struct (implied_band_t; src/implied.hpp). A
+  // band wider than its two positions is no option: the restored value passes its bound by
+  // the band, and a column restored after it by the band times their ratio, up to
+  // opt.pivot_growth_limit. x + 1000 y + w = 500 and y + 0.5 z + 0.5 v = 1 with y in
+  // [9.5e-7, 1], x in [-501, 499.99905], w in [0, 1] and binaries z, v: with five times the
+  // tolerance share both x and y leave, and z = v = 1 gives y = 0 and x = 500, which is
+  // 9.5e-4 above its bound. With the tolerance share y stays (the bound is not within 2e-7 of
+  // what the row gives), and the same chain is at most 2e-4, which is beyond the tolerance as
+  // well: the default is the rounding of the bound, with which the chain is rounding. What
+  // the rounding gives up is the reason the tolerance share was the rule: that share is what
+  // two candidates of one bound can differ by, so a bound that is the candidate of the row
+  // itself passes the test in every presolve. With the rounding alone such a bound fails the
+  // test where the two sums of the row round apart by more than the band, in one presolve
+  // and not in the next.
 
   // Factor on the size of a side that the singleton-column rules read: they take a side, a
   // side less the fixed terms, a new side and the term of a zero-cost column at a bound up to
@@ -426,7 +430,7 @@ struct options_t {
 
   // The band of the implied-bound test of the free singleton columns (implied_band_t). It
   // decides which columns leave; no record and nothing of the undo reads it.
-  implied_band_t implied_band = implied_band_t::tolerance_share;
+  implied_band_t implied_band = implied_band_t::rounding;
 };
 
 // The ranges that the contracts of forcing_rounding_units and side_guard_scale name, and a

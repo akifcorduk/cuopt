@@ -7,6 +7,7 @@ Usage:
                   [--knobs k1,k3=0.2,...] [--flags "<flag> ..."]
   campaign.py total <out dir> [<seed> ...]
   campaign.py show <seed> <index> [--knobs ...]
+  campaign.py compare <out dir a> <out dir b>
 
 run: <count> random small models of the class of the numerical defects
 (tolerance-size offsets next to coefficients of unequal size, integer
@@ -18,6 +19,15 @@ per wrong result) and seed_<seed>.verdicts.txt (one letter per model and
 set: e exact, t tol, W wrong, n not judged), and prints the totals.
 total: the totals of the stored seeds of a directory, summed.
 show: the model of a seed and an index as a model file.
+compare: the verdicts of the seeds that two directories both hold, model
+by model and set by set: how many results go from one letter to another,
+and every result that is right (e, t) in a and wrong (W) in b, by seed,
+index and position of its set. The exit code is 1 when there is one.
+
+The totals also hold the guard counters of the repair that the driver
+prints per result (line GC of gprs_numeric: what a guard of a milestone
+refused): how often each fired, in how many results, per option set and
+in the models of each knob.
 
 The generator without a knob is the generator of the validity critique of
 the repair design, draw by draw: seed 11 gives its 10,000 models. A knob
@@ -634,6 +644,8 @@ def run_seed(driver, seed, count, sets, knobs, flags):
 
     tight = ("skipped",)
     tally, kinds = Counter(), Counter()
+    guards, guard_results = Counter(), Counter()
+    guards_by_set = {}
     by_knob = {name: Counter() for name in knobs}
     wrong = []
     verdicts = [""] * len(exact_models)
@@ -685,6 +697,13 @@ def run_seed(driver, seed, count, sets, knobs, flags):
             tally["not_well_formed"] += 1
             verdicts[k] += "n"
         for r1, r2 in zip(b1, b2):
+            for name, fired in r1.get("guards", {}).items():
+                guards[name] += fired
+                guard_results[name] += 1 if fired else 0
+                per_set = guards_by_set.setdefault(r1["set"], Counter())
+                per_set[name] += fired
+                for item in plants[k]:
+                    by_knob[item.split(":")[0]]["guard:" + name] += fired
             r2["red_solved"] = r1.get("red_solved")
             r2["points"] = r1["points"]
             r2["crush_points"] = crush
@@ -776,6 +795,9 @@ def run_seed(driver, seed, count, sets, knobs, flags):
             "kinds": dict(kinds),
             "planted": dict(planted),
             "by_knob": {k: dict(v) for k, v in by_knob.items()},
+            "guards": dict(guards),
+            "guard_results": dict(guard_results),
+            "guards_by_set": {k: dict(v) for k, v in guards_by_set.items()},
         },
         wrong,
         verdicts,
@@ -841,11 +863,83 @@ def totals_text(items):
             for k in KIND_ORDER
             if counts["kind:" + k]
         ]
+        parts += [
+            "guard %s %d" % (k[6:], counts[k])
+            for k in sorted(counts)
+            if k.startswith("guard:")
+        ]
         lines.append(
             "knob %s: planted in %d models; results of those models: %s"
             % (name, models_with, ", ".join(parts))
         )
+    for name in sorted({g for item in items for g in item.get("guards", {})}):
+        per_set = Counter()
+        for item in items:
+            for s, counts in item.get("guards_by_set", {}).items():
+                per_set[s] += counts.get(name, 0)
+        lines.append(
+            "guard %s: fired %d times in %d results; per set: %s"
+            % (
+                name,
+                sum(item.get("guards", {}).get(name, 0) for item in items),
+                sum(
+                    item.get("guard_results", {}).get(name, 0)
+                    for item in items
+                ),
+                ", ".join("%s %d" % (s, per_set[s]) for s in sorted(per_set)),
+            )
+        )
     return lines
+
+
+def read_verdicts(path):
+    """Return the verdict letters of a seed, one word per model."""
+    words = []
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            words += line.split() if " " in line else list(line)
+    return words
+
+
+def compare(a, b):
+    """Print the changes of the verdicts from directory a to b."""
+    names = sorted(
+        f
+        for f in os.listdir(a)
+        if f.endswith(".verdicts.txt") and os.path.exists(os.path.join(b, f))
+    )
+    moves, lost, models, results = Counter(), [], 0, 0
+    for name in names:
+        seed = name.split(".")[0]
+        va = read_verdicts(os.path.join(a, name))
+        vb = read_verdicts(os.path.join(b, name))
+        if len(va) != len(vb):
+            sys.exit("%s: %d and %d models" % (name, len(va), len(vb)))
+        for k, (wa, wb) in enumerate(zip(va, vb)):
+            if len(wa) != len(wb):
+                sys.exit("%s model %d: %s and %s" % (name, k, wa, wb))
+            models += 1
+            for s, (x, y) in enumerate(zip(wa, wb)):
+                results += 1
+                if x != y:
+                    moves[x + "->" + y] += 1
+                    if x in "et" and y == "W":
+                        lost.append("%s model %d set %d: %s" % (seed, k, s, x))
+    print(
+        "%d seeds, %d models, %d results; changed: %s"
+        % (
+            len(names),
+            models,
+            results,
+            ", ".join("%s %d" % (k, moves[k]) for k in sorted(moves))
+            or "none",
+        )
+    )
+    print("right in a and wrong in b: %d" % len(lost))
+    for line in lost[:200]:
+        print("  " + line)
+    return 1 if lost else 0
 
 
 def model_file(spec, name):
@@ -888,7 +982,12 @@ def main():
     p.add_argument("seed", type=int)
     p.add_argument("index", type=int)
     p.add_argument("--knobs", default="")
+    p = sub.add_parser("compare")
+    p.add_argument("a")
+    p.add_argument("b")
     args = parser.parse_args()
+    if args.command == "compare":
+        return compare(args.a, args.b)
     if args.command == "show":
         knobs = parse_knobs(args.knobs)
         for k, (spec, _, base, planted) in enumerate(

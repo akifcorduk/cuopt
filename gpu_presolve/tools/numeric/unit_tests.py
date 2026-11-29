@@ -169,8 +169,9 @@ EXPLICIT = [
     ),
     # The design asks for no bound off, not for the optimum: the reading
     # with y = 0 (y >= 1.5e-7 is within the tolerance) has the optimum -2,
-    # and with the band repaired by hand the engine gives it, without a
-    # point off (the judge: tol). band_chain5 is that case today.
+    # and with the band of the implied-bound test at the rounding of the
+    # bound (milestone M3) the engine gives it, without a point off (the
+    # judge: tol), as it does on band_chain5.
     ("B4_band_chain", "catalogue/B4_band_chain", [DEFAULT], "feasible points"),
     (
         "B5_dbl_3461_two",
@@ -305,13 +306,22 @@ CRITICS = [
         [DEFAULT],
         "feasible points",
     ),
+    # With the band of the implied-bound test at the rounding of the bound
+    # (milestone M3) these two have the exact optimum; the three other
+    # models of the band (B4 band_chain, UB1, BCH6) end in a reading within
+    # the tolerance, so only their points are asked for.
     (
         "XL1_band_after_singleton",
         "critics/XL1_band_after_singleton",
         [DEFAULT],
-        "feasible points",
+        "feasible optimum points",
     ),
-    ("band_bound", "critics/XU_band_bound", [DEFAULT], "feasible points"),
+    (
+        "band_bound",
+        "critics/XU_band_bound",
+        [DEFAULT],
+        "feasible optimum points",
+    ),
     (
         "X2_tightening_shared",
         "critics/XL3_tightening_side_and_drift",
@@ -371,7 +381,6 @@ PENDING.update(
         "B1_alias_both_orders_second_only_doubleton": ("M2", "B1"),
         "B2_int_singleton_1e4": ("M1", "B2"),
         "B2_int_singleton_1e4_two_columns": ("M1", "B2"),
-        "B4_band_chain": ("M3", "B4"),
         "B5_dbl_3461_two": ("M2", "B5"),
         "B5_dbl_35265": ("M2", "B5"),
         "B6_stack_c": ("M4", "B6"),
@@ -393,10 +402,6 @@ PENDING.update(
         "S1r_redundant_gain_then_int_root": ("M2", "S1r"),
         "S1r2_redundant_gain2": ("M2", "S1r2"),
         "S4_transfer_rounding": ("M2", "S4"),
-        "UB1_band_times_alias_scale": ("M3", "UB1"),
-        "BCH6_band_chain_of_six": ("M3", "BCH6"),
-        "XL1_band_after_singleton": ("M3", "XL1"),
-        "band_bound": ("M3", "band_bound"),
         "X2_tightening_shared": ("M4", "X2"),
         "X3_propagation_crossing": ("M1", "X3"),
         "LD1": ("M2", "LD1"),

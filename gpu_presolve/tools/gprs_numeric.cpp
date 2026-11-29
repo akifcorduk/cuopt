@@ -41,6 +41,7 @@
 //       Output, per model and set:
 //         RES <id> <set> <status> fp <0|1> dual <n> rounds <n> findings <10 numbers>
 //             primal <0|1> enabled <10 digits>
+//         GC <set> (<guard> <count>) *                    the guard counters of the repair
 //         SC <set> <0|1> ...                              the structure check (1: silent)
 //         RM <ncols> <nrows> <offset> <low part of the offset>
 //         RC <origin> <lower> <upper> <integer> <cost>;
@@ -304,6 +305,18 @@ int code(int argc, char** argv)
   return 0;
 }
 
+// The guard counters of the numerical repair (REPAIR_DESIGN.md, section 8: one counter per
+// guard), as the line GC of `run` prints them: what a guard of a milestone refused in a result.
+struct guard_t {
+  const char* name;
+  int64_t (*count)(const result_t&);
+};
+
+const guard_t guards[] = {
+  // M3: free singleton columns that the band of rounding leaves and the tolerance share took.
+  {"band_refused", [](const result_t& r) { return r.columns.counts[column_count::band_refused]; }},
+};
+
 bool carries(status_t s)
 {
   return s == status_t::reduced || s == status_t::unchanged || s == status_t::reduced_to_empty ||
@@ -507,6 +520,11 @@ int run(int argc, char** argv)
         std::printf(" primal %d enabled ", (int)set.options.primal_only);
         for (int32_t k = 0; k < rule::count; ++k) {
           std::printf("%d", (int)set.options.enabled[k]);
+        }
+        std::printf("\n");
+        std::printf("GC %s", set.name.c_str());
+        for (const guard_t& guard : guards) {
+          std::printf(" %s %lld", guard.name, (long long)guard.count(r));
         }
         std::printf("\n");
         if (!carries(r.status)) { continue; }

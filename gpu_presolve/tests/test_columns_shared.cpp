@@ -116,6 +116,28 @@ GPRS_TEST(columns_candidate)
                 2. * (bound_rounding(4.) + tol.activity_error_share * tol.feasibility));
 }
 
+// The band of the implied-bound test (options_t::implied_band): the rounding of the bound,
+// eight rounding units of its size, or what two candidates of one bound can differ by, which
+// has a share of the tolerance in it.
+GPRS_TEST(columns_implied_band)
+{
+  tolerances_t tol;
+  GPRS_CHECK(options_t().implied_band == implied_band_t::rounding);
+  for (double bound : {0., 1., -4., 1e-7, 3e19, -5e-324}) {
+    double rounding = implied_band(implied_band_t::rounding, tol, bound);
+    GPRS_CHECK_EQ(rounding, 8. * rounding_unit * std::fabs(bound));
+    GPRS_CHECK_EQ(rounding, 2. * bound_rounding(bound));
+    double share = implied_band(implied_band_t::tolerance_share, tol, bound);
+    GPRS_CHECK_EQ(share, implied_tolerance(tol, bound));
+    GPRS_CHECK(share >= rounding + 1.9e-7);
+  }
+  // No tolerance enters the band of rounding.
+  tol.feasibility          = 1e-3;
+  tol.activity_error_share = 1.;
+  GPRS_CHECK_EQ(implied_band(implied_band_t::rounding, tol, 1.), 0x1p-50);
+  GPRS_CHECK_EQ(implied_band(implied_band_t::tolerance_share, tol, 1.), 2. * (0x1p-51 + 1e-3));
+}
+
 // The error guard: a coefficient so small that the error bound of the rest, divided by it,
 // would use more than its share of the tolerance. Next to a term of 1e15 that is 1e-12.
 GPRS_TEST(columns_candidate_guard)

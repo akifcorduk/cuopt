@@ -298,9 +298,8 @@ GPRS_PENDING_TEST(numeric_S4_transfer_rounding, "M2", "S4")
 // Exact: optimal -9.939999999999999e-08 = -469403228397242713/4722366482869645213696000;
 // relaxed by 1e-6: optimal -1.1004001e-06.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal
-// -9.9999999999999995e-08; over 1 postsolved points row 1.83e-23, bound 0.006.
-// Fails today: a postsolved point is off: row 1.83419903e-23, bound 0.006, integer 0.
-GPRS_PENDING_TEST(numeric_UB1_band_times_alias_scale, "M3", "UB1")
+// -9.9999999999999995e-08; over 1 postsolved points row 6e-10, bound 0.
+GPRS_TEST(numeric_UB1_band_times_alias_scale)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_UB1_band_times_alias_scale(), options);
@@ -316,9 +315,8 @@ GPRS_PENDING_TEST(numeric_UB1_band_times_alias_scale, "M3", "UB1")
 // Exact: optimal -3.9999988599999998 = -2251799171922301/562949953421312; relaxed by 1e-6:
 // optimal -4.0000058599999999.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -4; over 1 postsolved
-// points row 0, bound 1.14e-06.
-// Fails today: a postsolved point is off: row 0, bound 1.14e-06, integer 0.
-GPRS_PENDING_TEST(numeric_BCH6_band_chain_of_six, "M3", "BCH6")
+// points row 1.9e-07, bound 0.
+GPRS_TEST(numeric_BCH6_band_chain_of_six)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_BCH6_band_chain_of_six(), options);
@@ -330,29 +328,29 @@ GPRS_PENDING_TEST(numeric_BCH6_band_chain_of_six, "M3", "BCH6")
 
 // XL1_band_after_singleton [XL1], options: the defaults.
 // Exact: optimal -0.5 = -1/2; relaxed by 1e-6: optimal -0.99999985009999992.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1; over 1 postsolved
-// points row 0.0015, bound 1.5e-07.
-// Fails today: a postsolved point is off: row 0.0015, bound 1.5e-07, integer 0.
-GPRS_PENDING_TEST(numeric_XL1_band_after_singleton, "M3", "XL1")
+// Today: status reduced, reduced model 1 rows 3 cols: optimal -0.5; over 7 postsolved points
+// row 0, bound 0.
+GPRS_TEST(numeric_XL1_band_after_singleton)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_XL1_band_after_singleton(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-1/2", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-1/2", GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
 // XU_band_bound [XU], options: the defaults.
 // Exact: optimal 2; relaxed by 1e-6: optimal 1.9999999999.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 1.99999985; over 1
-// postsolved points row 0.0015, bound 0.
-// Fails today: a postsolved point is off: row 0.0015, bound 0, integer 0.
-GPRS_PENDING_TEST(numeric_band_bound, "M3", "band_bound")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 2; over 1 postsolved
+// points row 0, bound 0.
+GPRS_TEST(numeric_band_bound)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_XU_band_bound(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "2", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "2", GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 

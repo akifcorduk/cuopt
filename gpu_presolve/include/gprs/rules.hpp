@@ -613,8 +613,10 @@ struct dual_fixing_t {
 // well, where each of their reductions decides for itself (sub_rule_active).
 // What every test of them reads, and nothing else: explicit bounds, sides, entries, lock counts,
 // costs, types and the stored activities of the state as it is. A bound counts as implied by a
-// row when the candidate of that row, recomputed at the test (src/implied.hpp), is within
-// implied_tolerance of it; a row has no candidate from a side that is infinite or beyond the
+// row when the candidate of that row, recomputed at the test (src/implied.hpp), is within the
+// band of opt.implied_band of it (implied_band: the rounding of the bound; the other position
+// is the engine before the option, with a share of the tolerance in the band); a row has no
+// candidate from a side that is infinite or beyond the
 // size that tol.side_error allows, as in bound propagation. A recorded implied bound is never
 // read, since records depend on the order of the visits. Each premise has an event that lists
 // what reads it: cost, locks and entries of a column its column lists (col_event::locks,
@@ -746,7 +748,8 @@ struct simple_probing_t {
 //   S is readable (src/implied.hpp) and so is S less the terms of the fixed columns, S';
 //   the row implies its bounds: each end of the range of (S - rest) / a over the explicit bounds
 //   of the other columns, from the stored activities less the term of the column and moved
-//   outward by its rounding (candidate_slack), is within implied_tolerance of the bound of the
+//   outward by its rounding (candidate_slack), is within the band of opt.implied_band
+//   (implied_band, src/implied.hpp: eight rounding units of the bound) of the bound of the
 //   column on that side, an infinite bound needing nothing and an end with an infinite term or
 //   one that the error guard of (b) drops, after one fresh summation, failing;
 //   with a finite bound, the largest coefficient of the other free entries is at most
@@ -812,7 +815,9 @@ struct simple_probing_t {
 // opt.interval_start (record_col_t::prefer of the columns of an interval record),
 // opt.interval_order and opt.forcing_rounding_units (which the engine writes to the stack for
 // the undo), opt.side_guard_scale (a factor on the size of a readable side in every test of
-// the family). The band of implied_tolerance has no option (presolve.hpp says why).
+// the family), opt.implied_band (the band of the test "the row implies its bounds": the
+// rounding of the bound, or with a share of the tolerance in it, which is the engine before
+// the option and not right; presolve.hpp says why).
 // Every one of them is a function of the options, so none reports limited.
 // What the family counts of its visits and refusals: column_count::.
 struct singleton_cols_t {

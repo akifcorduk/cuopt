@@ -1,0 +1,463 @@
+id	set	status	verdict	reduced	reduced exact	optimum diff	worst row	worst bound	points	structure silent	notes
+S1_gain_then_int_root	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+S1_gain_then_int_root	primal	reduced	WRONG	0 rows 1 cols	optimal 2	-1	0.004	0	3	1
+S1_gain_then_int_root	off_row_rules	reduced	exact	1 rows 1 cols	optimal 3	0	0	0	3	1
+S1_gain_then_int_root	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+S1_gain_then_int_root	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+S1_gain_then_int_root	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-1	4e-07	0	1	1
+S1_gain_then_int_root	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+S1_gain_then_int_root	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal 2	-1	0.004	0	3	1
+S1_gain_then_int_root	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+S1_gain_then_int_root	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+S1b_gain_then_cont_root_cross	default	reduced_to_empty	tol	0 rows 0 cols	optimal 2.0000000999999998	-	3e-07	0	1	1
+S1b_gain_then_cont_root_cross	primal	reduced_to_empty	tol	0 rows 0 cols	optimal 2.0000000999999998	-	3e-07	0	1	1
+S1b_gain_then_cont_root_cross	off_row_rules	reduced	exact	1 rows 0 cols	infeasible	-	0	0	0	1
+S1b_gain_then_cont_root_cross	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 2.0000000999999998	-	3e-07	0	1	1
+S1b_gain_then_cont_root_cross	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 2.0000000999999998	-	3e-07	0	1	1
+S1b_gain_then_cont_root_cross	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 2.0000000999999998	-	3e-07	0	1	1
+S1b_gain_then_cont_root_cross	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 2.0000000999999998	-	3e-07	0	1	1
+S1b_gain_then_cont_root_cross	off_dual_fixing	reduced_to_empty	tol	0 rows 0 cols	optimal 2.0000000999999998	-	3e-07	0	1	1
+S1b_gain_then_cont_root_cross	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 2.0000000999999998	-	3e-07	0	1	1
+S1b_gain_then_cont_root_cross	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 2.0000000999999998	-	3e-07	0	1	1
+S1c_gain_then_int_root_scale	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 4	-1	0.004	0	1	1
+S1c_gain_then_int_root_scale	primal	reduced	WRONG	0 rows 1 cols	optimal 4	-1	0.004	0	3	1
+S1c_gain_then_int_root_scale	off_row_rules	reduced	exact	1 rows 1 cols	optimal 5	0	0	0	3	1
+S1c_gain_then_int_root_scale	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 4	-1	0.004	0	1	1
+S1c_gain_then_int_root_scale	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 4	-1	0.004	0	1	1
+S1c_gain_then_int_root_scale	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 4	-1	4e-07	0	1	1
+S1c_gain_then_int_root_scale	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 4	-1	0.004	0	1	1
+S1c_gain_then_int_root_scale	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal 4	-1	0.004	0	3	1
+S1c_gain_then_int_root_scale	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 4	-1	0.004	0	1	1
+S1c_gain_then_int_root_scale	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 4	-1	0.004	0	1	1
+S4_gain_then_transfer_rounding	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal -33299997.999999601	-1.39394e-09	0.00139394	0	1	1
+S4_gain_then_transfer_rounding	primal	reduced	WRONG	0 rows 1 cols	optimal -33299997.999999601	-1.39394e-09	0.00139394	0	3	1
+S4_gain_then_transfer_rounding	off_row_rules	reduced	exact	1 rows 1 cols	optimal -33299997.999999601	0	1.39394e-09	0	3	1
+S4_gain_then_transfer_rounding	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal -33299997.999999601	-1.39394e-09	0.00139394	0	1	1
+S4_gain_then_transfer_rounding	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal -33299997.999999601	-1.39394e-09	0.00139394	0	1	1
+S4_gain_then_transfer_rounding	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -33299997.999999601	-1.1741e-16	1.39394e-09	0	1	1
+S4_gain_then_transfer_rounding	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal -33299997.999999601	-1.39394e-09	0.00139394	0	1	1
+S4_gain_then_transfer_rounding	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal -33299997.999999601	-1.39394e-09	0.00139394	0	3	1
+S4_gain_then_transfer_rounding	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal -33299997.999999601	-1.39394e-09	0.00139394	0	1	1
+S4_gain_then_transfer_rounding	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal -33299997.999999601	-1.39394e-09	0.00139394	0	1	1
+S4b_gain_then_transfer_rounding	default	reduced_to_empty	exact	0 rows 0 cols	optimal -1428569.4285710286	3.04589e-12	0	0	1	1
+S4b_gain_then_transfer_rounding	primal	reduced	exact	0 rows 1 cols	optimal -1428569.4285710286	3.04589e-12	0	0	3	1
+S4b_gain_then_transfer_rounding	off_row_rules	reduced	exact	1 rows 1 cols	optimal -1428569.4285710286	0	1.1741e-10	0	3	1
+S4b_gain_then_transfer_rounding	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal -1428569.4285710286	3.04589e-12	0	0	1	1
+S4b_gain_then_transfer_rounding	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal -1428569.4285710286	3.04589e-12	0	0	1	1
+S4b_gain_then_transfer_rounding	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -1428569.4285710286	-1.1741e-16	1.1741e-10	0	1	1
+S4b_gain_then_transfer_rounding	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal -1428569.4285710286	3.04589e-12	0	0	1	1
+S4b_gain_then_transfer_rounding	off_dual_fixing	reduced	exact	0 rows 1 cols	optimal -1428569.4285710286	3.04589e-12	0	0	3	1
+S4b_gain_then_transfer_rounding	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal -1428569.4285710286	3.04589e-12	0	0	1	1
+S4b_gain_then_transfer_rounding	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal -1428569.4285710286	3.04589e-12	0	0	1	1
+T1_start_cross_then_int_alias	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.7e-06	0	1	1
+T1_start_cross_then_int_alias	primal	reduced	WRONG	0 rows 1 cols	optimal 1	-	1.7e-06	0	3	1
+T1_start_cross_then_int_alias	off_row_rules	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.7e-06	0	1	1
+T1_start_cross_then_int_alias	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.7e-06	0	1	1
+T1_start_cross_then_int_alias	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.7e-06	0	1	1
+T1_start_cross_then_int_alias	off_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.7e-06	0	1	1
+T1_start_cross_then_int_alias	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.7e-06	0	1	1
+T1_start_cross_then_int_alias	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal 1	-	1.7e-06	0	3	1
+T1_start_cross_then_int_alias	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.7e-06	0	1	1
+T1_start_cross_then_int_alias	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.7e-06	0	1	1
+T1b_parallel_cross_then_int_alias	default	infeasible	exact	-	-	-	-	-	-	-
+T1b_parallel_cross_then_int_alias	primal	infeasible	exact	-	-	-	-	-	-	-
+T1b_parallel_cross_then_int_alias	off_row_rules	reduced	exact	2 rows 0 cols	infeasible	-	0	0	0	1
+T1b_parallel_cross_then_int_alias	off_propagation	infeasible	exact	-	-	-	-	-	-	-
+T1b_parallel_cross_then_int_alias	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.7e-06	0	1	1
+T1b_parallel_cross_then_int_alias	off_doubleton	infeasible	exact	-	-	-	-	-	-	-
+T1b_parallel_cross_then_int_alias	off_parallel_rows	infeasible	exact	-	-	-	-	-	-	-
+T1b_parallel_cross_then_int_alias	off_dual_fixing	infeasible	exact	-	-	-	-	-	-	-
+T1b_parallel_cross_then_int_alias	off_simple_probing	infeasible	exact	-	-	-	-	-	-	-
+T1b_parallel_cross_then_int_alias	off_singleton_cols	infeasible	exact	-	-	-	-	-	-	-
+T2_int_alias_side_alone	default	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9e-07	0	1	1
+T2_int_alias_side_alone	primal	reduced	tol	0 rows 1 cols	optimal 1	-	9e-07	0	3	1
+T2_int_alias_side_alone	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9e-07	0	1	1
+T2_int_alias_side_alone	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9e-07	0	1	1
+T2_int_alias_side_alone	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9e-07	0	1	1
+T2_int_alias_side_alone	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9e-07	0	1	1
+T2_int_alias_side_alone	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9e-07	0	1	1
+T2_int_alias_side_alone	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal 1	-	9e-07	0	3	1
+T2_int_alias_side_alone	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9e-07	0	1	1
+T2_int_alias_side_alone	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9e-07	0	1	1
+P1_X3	default	infeasible	WRONG	-	-	-	-	-	-	-
+P1_X3	primal	infeasible	WRONG	-	-	-	-	-	-	-
+P1_X3	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
+P1_X3	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+P1_X3	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
+P1_X3	off_doubleton	infeasible	WRONG	-	-	-	-	-	-	-
+P1_X3	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+P1_X3	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+P1_X3	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
+P1_X3	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
+P2_half	default	infeasible	WRONG	-	-	-	-	-	-	-
+P2_half	primal	infeasible	WRONG	-	-	-	-	-	-	-
+P2_half	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
+P2_half	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	6e-07	0	1	1
+P2_half	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
+P2_half	off_doubleton	infeasible	WRONG	-	-	-	-	-	-	-
+P2_half	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+P2_half	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+P2_half	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
+P2_half	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
+P3_half_cont	default	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	6e-07	0	1	1
+P3_half_cont	primal	infeasible	WRONG	-	-	-	-	-	-	-
+P3_half_cont	off_row_rules	reduced	exact	1 rows 0 cols	infeasible	-	0	0	0	1
+P3_half_cont	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	6e-07	0	1	1
+P3_half_cont	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	6e-07	0	1	1
+P3_half_cont	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	6e-07	0	1	1
+P3_half_cont	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	6e-07	0	1	1
+P3_half_cont	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+P3_half_cont	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	6e-07	0	1	1
+P3_half_cont	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	6e-07	0	1	1
+VD1_small_row_bound_then_cross	default	infeasible	WRONG	-	-	-	-	-	-	-
+VD1_small_row_bound_then_cross	primal	infeasible	WRONG	-	-	-	-	-	-	-
+VD1_small_row_bound_then_cross	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
+VD1_small_row_bound_then_cross	off_propagation	infeasible	WRONG	-	-	-	-	-	-	-
+VD1_small_row_bound_then_cross	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
+VD1_small_row_bound_then_cross	off_doubleton	infeasible	WRONG	-	-	-	-	-	-	-
+VD1_small_row_bound_then_cross	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+VD1_small_row_bound_then_cross	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+VD1_small_row_bound_then_cross	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
+VD1_small_row_bound_then_cross	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
+VD1b_other_order	default	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
+VD1b_other_order	primal	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
+VD1b_other_order	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
+VD1b_other_order	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
+VD1b_other_order	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
+VD1b_other_order	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
+VD1b_other_order	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
+VD1b_other_order	off_dual_fixing	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
+VD1b_other_order	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
+VD1b_other_order	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99950000000000006	-	5e-07	0	1	1
+VD2_two_cols	default	infeasible	WRONG	-	-	-	-	-	-	-
+VD2_two_cols	primal	infeasible	WRONG	-	-	-	-	-	-	-
+VD2_two_cols	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
+VD2_two_cols	off_propagation	infeasible	WRONG	-	-	-	-	-	-	-
+VD2_two_cols	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
+VD2_two_cols	off_doubleton	infeasible	WRONG	-	-	-	-	-	-	-
+VD2_two_cols	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+VD2_two_cols	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+VD2_two_cols	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
+VD2_two_cols	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
+LD1_drop_7units_reach1e9	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal -1000000005	-1.55431e-06	1.55431e-06	0	1	1
+LD1_drop_7units_reach1e9	primal	reduced	WRONG	0 rows 2 cols	optimal -1000000005	-1.55431e-06	1.55431e-06	0	5	1
+LD1_drop_7units_reach1e9	off_row_rules	reduced	WRONG	1 rows 1 cols	optimal -1000000005	-1.55431e-06	1.55431e-06	0	3	1
+LD1_drop_7units_reach1e9	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal -1000000005	-1.55431e-06	1.55431e-06	0	1	1
+LD1_drop_7units_reach1e9	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal -1000000005	-1.55431e-06	1.55431e-06	0	1	1
+LD1_drop_7units_reach1e9	off_doubleton	unchanged	exact	2 rows 3 cols	optimal -1000000004.9999985	0	0	0	7	1
+LD1_drop_7units_reach1e9	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal -1000000005	-1.55431e-06	1.55431e-06	0	1	1
+LD1_drop_7units_reach1e9	off_dual_fixing	reduced	WRONG	0 rows 2 cols	optimal -1000000005	-1.55431e-06	1.55431e-06	0	5	1
+LD1_drop_7units_reach1e9	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal -1000000005	-1.55431e-06	1.55431e-06	0	1	1
+LD1_drop_7units_reach1e9	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal -1000000005	-1.55431e-06	1.55431e-06	0	1	1
+LD1b_drop_2units_reach1e9	default	reduced_to_empty	exact	0 rows 0 cols	optimal -1000000005	-4.44089e-07	4.44089e-07	0	1	1
+LD1b_drop_2units_reach1e9	primal	reduced	exact	0 rows 2 cols	optimal -1000000005	-4.44089e-07	4.44089e-07	0	5	1
+LD1b_drop_2units_reach1e9	off_row_rules	reduced	exact	1 rows 1 cols	optimal -1000000005	-4.44089e-07	4.44089e-07	0	3	1
+LD1b_drop_2units_reach1e9	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal -1000000005	-4.44089e-07	4.44089e-07	0	1	1
+LD1b_drop_2units_reach1e9	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal -1000000005	-4.44089e-07	4.44089e-07	0	1	1
+LD1b_drop_2units_reach1e9	off_doubleton	unchanged	exact	2 rows 3 cols	optimal -1000000004.9999995	0	0	0	7	1
+LD1b_drop_2units_reach1e9	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal -1000000005	-4.44089e-07	4.44089e-07	0	1	1
+LD1b_drop_2units_reach1e9	off_dual_fixing	reduced	exact	0 rows 2 cols	optimal -1000000005	-4.44089e-07	4.44089e-07	0	5	1
+LD1b_drop_2units_reach1e9	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal -1000000005	-4.44089e-07	4.44089e-07	0	1	1
+LD1b_drop_2units_reach1e9	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal -1000000005	-4.44089e-07	4.44089e-07	0	1	1
+LD2_three_drops_reach1e8	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal -300000005	-1.08802e-06	1.08802e-06	0	1	1
+LD2_three_drops_reach1e8	primal	reduced	WRONG	0 rows 4 cols	optimal -300000005	-1.08802e-06	1.08802e-06	0	9	1
+LD2_three_drops_reach1e8	off_row_rules	reduced	WRONG	1 rows 1 cols	optimal -300000005	-1.08802e-06	1.08802e-06	0	3	1
+LD2_three_drops_reach1e8	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal -300000005	-1.08802e-06	1.08802e-06	0	1	1
+LD2_three_drops_reach1e8	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal -300000005	-1.08802e-06	1.08802e-06	0	1	1
+LD2_three_drops_reach1e8	off_doubleton	unchanged	exact	4 rows 7 cols	optimal -300000004.99999893	0	0	0	15	1
+LD2_three_drops_reach1e8	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal -300000005	-1.08802e-06	1.08802e-06	0	1	1
+LD2_three_drops_reach1e8	off_dual_fixing	reduced	WRONG	0 rows 4 cols	optimal -300000005	-1.08802e-06	1.08802e-06	0	9	1
+LD2_three_drops_reach1e8	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal -300000005	-1.08802e-06	1.08802e-06	0	1	1
+LD2_three_drops_reach1e8	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal -300000005	-1.08802e-06	1.08802e-06	0	1	1
+LD3_drop_1e-13_reach1e7	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal -10000005	-1.13687e-06	1.13687e-06	0	1	1
+LD3_drop_1e-13_reach1e7	primal	reduced	WRONG	0 rows 2 cols	optimal -10000005	-1.13687e-06	1.13687e-06	0	5	1
+LD3_drop_1e-13_reach1e7	off_row_rules	reduced	WRONG	1 rows 1 cols	optimal -10000005	-1.13687e-06	1.13687e-06	0	3	1
+LD3_drop_1e-13_reach1e7	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal -10000005	-1.13687e-06	1.13687e-06	0	1	1
+LD3_drop_1e-13_reach1e7	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal -10000005	-1.13687e-06	1.13687e-06	0	1	1
+LD3_drop_1e-13_reach1e7	off_doubleton	unchanged	exact	2 rows 3 cols	optimal -10000004.999998864	0	0	0	7	1
+LD3_drop_1e-13_reach1e7	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal -10000005	-1.13687e-06	1.13687e-06	0	1	1
+LD3_drop_1e-13_reach1e7	off_dual_fixing	reduced	WRONG	0 rows 2 cols	optimal -10000005	-1.13687e-06	1.13687e-06	0	5	1
+LD3_drop_1e-13_reach1e7	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal -10000005	-1.13687e-06	1.13687e-06	0	1	1
+LD3_drop_1e-13_reach1e7	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal -10000005	-1.13687e-06	1.13687e-06	0	1	1
+UC3a_hidden_reader	default	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3a_hidden_reader	primal	reduced	tol	0 rows 2 cols	optimal -10199	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+UC3a_hidden_reader	off_row_rules	reduced	tol	1 rows 1 cols	optimal -10199	1	0	0	3	1	crushed exact optimal point is off in the reduced model: row 1 bound 1
+UC3a_hidden_reader	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3a_hidden_reader	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3a_hidden_reader	off_doubleton	reduced	exact	3 rows 4 cols	optimal -10200	0	0	0	9	1
+UC3a_hidden_reader	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3a_hidden_reader	off_dual_fixing	reduced	tol	0 rows 2 cols	optimal -10199	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+UC3a_hidden_reader	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3a_hidden_reader	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3b_hidden_reader_alias_first	default	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3b_hidden_reader_alias_first	primal	reduced	tol	0 rows 2 cols	optimal -10199	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+UC3b_hidden_reader_alias_first	off_row_rules	reduced	tol	1 rows 1 cols	optimal -10199	1	0	0	3	1	crushed exact optimal point is off in the reduced model: row 1 bound 1
+UC3b_hidden_reader_alias_first	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3b_hidden_reader_alias_first	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3b_hidden_reader_alias_first	off_doubleton	reduced	exact	3 rows 4 cols	optimal -10200	0	0	0	9	1
+UC3b_hidden_reader_alias_first	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3b_hidden_reader_alias_first	off_dual_fixing	reduced	tol	0 rows 2 cols	optimal -10199	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+UC3b_hidden_reader_alias_first	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3b_hidden_reader_alias_first	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3ref_a_sub68	default	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3ref_a_sub68	primal	reduced	tol	0 rows 2 cols	optimal -10199	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+UC3ref_a_sub68	off_row_rules	reduced	tol	1 rows 1 cols	optimal -10199	1	0	0	3	1	crushed exact optimal point is off in the reduced model: row 1 bound 1
+UC3ref_a_sub68	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3ref_a_sub68	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3ref_a_sub68	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3ref_a_sub68	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3ref_a_sub68	off_dual_fixing	reduced	tol	0 rows 2 cols	optimal -10199	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+UC3ref_a_sub68	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+UC3ref_a_sub68	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+IBPR_product_rounding	default	reduced_to_empty	tol	0 rows 0 cols	optimal -199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+IBPR_product_rounding	primal	reduced	tol	0 rows 1 cols	optimal -199	1	0	0	3	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+IBPR_product_rounding	off_row_rules	reduced	tol	1 rows 1 cols	optimal -199	1	0	0	3	1	crushed exact optimal point is off in the reduced model: row 8.88178e-09 bound 1
+IBPR_product_rounding	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+IBPR_product_rounding	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+IBPR_product_rounding	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -200	0	0	0	1	1
+IBPR_product_rounding	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+IBPR_product_rounding	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal -199	1	0	0	3	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+IBPR_product_rounding	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+IBPR_product_rounding	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+BCH6_band_chain_of_six	default	reduced_to_empty	tol	0 rows 0 cols	optimal -4	-1.14e-06	1.9e-07	0	1	1
+BCH6_band_chain_of_six	primal	reduced	exact	6 rows 13 cols	optimal -3.9999988599999998	0	4.44089e-16	0	1	1
+BCH6_band_chain_of_six	off_row_rules	reduced	exact	6 rows 12 cols	optimal -3.9999988599999998	0	8.88178e-16	0	25	1
+BCH6_band_chain_of_six	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -4	-1.14e-06	1.9e-07	0	1	1
+BCH6_band_chain_of_six	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -4	-1.14e-06	1.9e-07	0	1	1
+BCH6_band_chain_of_six	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -4	-1.14e-06	1.9e-07	0	1	1
+BCH6_band_chain_of_six	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -4	-1.14e-06	1.9e-07	0	1	1
+BCH6_band_chain_of_six	off_dual_fixing	reduced	tol	0 rows 7 cols	optimal -4	-1.14e-06	1.9e-07	0	15	1
+BCH6_band_chain_of_six	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -4	-1.14e-06	1.9e-07	0	1	1
+BCH6_band_chain_of_six	off_singleton_cols	reduced	exact	6 rows 13 cols	optimal -3.9999988599999998	0	4.44089e-16	0	1	1
+BCH2_band_chain_of_two	default	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-3.8e-07	1.9e-07	0	1	1
+BCH2_band_chain_of_two	primal	reduced	exact	2 rows 5 cols	optimal -1.9999996200000001	0	4.44089e-16	0	11	1
+BCH2_band_chain_of_two	off_row_rules	reduced	exact	2 rows 4 cols	optimal -1.9999996200000005	-4.44089e-16	4.44089e-16	0	9	1
+BCH2_band_chain_of_two	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-3.8e-07	1.9e-07	0	1	1
+BCH2_band_chain_of_two	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-3.8e-07	1.9e-07	0	1	1
+BCH2_band_chain_of_two	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-3.8e-07	1.9e-07	0	1	1
+BCH2_band_chain_of_two	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-3.8e-07	1.9e-07	0	1	1
+BCH2_band_chain_of_two	off_dual_fixing	reduced	tol	0 rows 3 cols	optimal -2	-3.8e-07	1.9e-07	0	7	1
+BCH2_band_chain_of_two	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-3.8e-07	1.9e-07	0	1	1
+BCH2_band_chain_of_two	off_singleton_cols	reduced	exact	2 rows 5 cols	optimal -1.9999996200000001	0	4.44089e-16	0	11	1
+XU_band_bound	default	reduced_to_empty	exact	0 rows 0 cols	optimal 2	0	0	0	1	1
+XU_band_bound	primal	reduced	exact	1 rows 3 cols	optimal 2	0	0	0	7	1
+XU_band_bound	off_row_rules	reduced	exact	2 rows 1 cols	optimal 2	0	0	0	3	1
+XU_band_bound	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal 2	0	0	0	1	1
+XU_band_bound	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal 2	0	0	0	1	1
+XU_band_bound	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal 2	0	0	0	1	1
+XU_band_bound	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal 2	0	0	0	1	1
+XU_band_bound	off_dual_fixing	reduced	exact	0 rows 1 cols	optimal 2	0	0	0	3	1
+XU_band_bound	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal 2	0	0	0	1	1
+XU_band_bound	off_singleton_cols	reduced	exact	1 rows 3 cols	optimal 2	0	0	0	7	1
+XU_band_bound_b	default	reduced_to_empty	tol	0 rows 0 cols	optimal 1.99999985	-1.5e-07	1.5e-07	0	1	1
+XU_band_bound_b	primal	reduced	exact	1 rows 3 cols	optimal 2	0	0	0	7	1
+XU_band_bound_b	off_row_rules	reduced	exact	2 rows 3 cols	optimal 2	0	0	0	7	1
+XU_band_bound_b	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 1.99999985	-1.5e-07	1.5e-07	0	1	1
+XU_band_bound_b	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 1.99999985	-1.5e-07	1.5e-07	0	1	1
+XU_band_bound_b	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 1.99999985	-1.5e-07	1.5e-07	0	1	1
+XU_band_bound_b	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 1.99999985	-1.5e-07	1.5e-07	0	1	1
+XU_band_bound_b	off_dual_fixing	reduced	tol	0 rows 2 cols	optimal 1.99999985	-1.5e-07	1.5e-07	0	5	1
+XU_band_bound_b	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 1.99999985	-1.5e-07	1.5e-07	0	1	1
+XU_band_bound_b	off_singleton_cols	reduced	exact	1 rows 3 cols	optimal 2	0	0	0	7	1
+XU_int_hole	default	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	2.5e-07	0	1	1
+XU_int_hole	primal	reduced	tol	0 rows 1 cols	optimal 0	-	7.4e-07	0	3	1
+XU_int_hole	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
+XU_int_hole	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	2.5e-07	0	1	1
+XU_int_hole	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	2.5e-07	0	1	1
+XU_int_hole	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	2.5e-07	0	1	1
+XU_int_hole	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	2.5e-07	0	1	1
+XU_int_hole	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal 0	-	7.4e-07	0	3	1
+XU_int_hole	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	2.5e-07	0	1	1
+XU_int_hole	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	2.5e-07	0	1	1
+XL1_band_after_singleton	default	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL1_band_after_singleton	primal	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL1_band_after_singleton	off_row_rules	unchanged	exact	2 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL1_band_after_singleton	off_propagation	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL1_band_after_singleton	off_tightening	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL1_band_after_singleton	off_doubleton	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL1_band_after_singleton	off_parallel_rows	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL1_band_after_singleton	off_dual_fixing	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL1_band_after_singleton	off_simple_probing	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL1_band_after_singleton	off_singleton_cols	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL2_band_after_redundant	default	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL2_band_after_redundant	primal	reduced	exact	1 rows 4 cols	optimal -0.5	0	0	0	9	1
+XL2_band_after_redundant	off_row_rules	reduced	exact	3 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL2_band_after_redundant	off_propagation	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL2_band_after_redundant	off_tightening	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL2_band_after_redundant	off_doubleton	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL2_band_after_redundant	off_parallel_rows	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL2_band_after_redundant	off_dual_fixing	reduced	exact	1 rows 4 cols	optimal -0.5	0	0	0	9	1
+XL2_band_after_redundant	off_simple_probing	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL2_band_after_redundant	off_singleton_cols	reduced	exact	1 rows 3 cols	optimal -0.5	0	0	0	7	1
+XL3_tightening_side_and_drift	default	reduced	WRONG	1 rows 2 cols	optimal 50	-1	1.04e-06	0	5	1
+XL3_tightening_side_and_drift	primal	reduced	WRONG	1 rows 2 cols	optimal 50	-1	1.04e-06	0	5	1
+XL3_tightening_side_and_drift	off_row_rules	reduced	WRONG	1 rows 2 cols	optimal 50	-1	1.04e-06	0	5	1
+XL3_tightening_side_and_drift	off_propagation	reduced	WRONG	1 rows 2 cols	optimal 50	-1	1.04e-06	0	5	1
+XL3_tightening_side_and_drift	off_tightening	reduced	exact	2 rows 2 cols	optimal 51	0	0	0	5	1
+XL3_tightening_side_and_drift	off_doubleton	reduced	WRONG	1 rows 2 cols	optimal 50	-1	1.04e-06	0	5	1
+XL3_tightening_side_and_drift	off_parallel_rows	reduced	WRONG	2 rows 2 cols	optimal 50	-1	1.04e-06	0	5	1
+XL3_tightening_side_and_drift	off_dual_fixing	reduced	WRONG	1 rows 2 cols	optimal 50	-1	1.04e-06	0	5	1
+XL3_tightening_side_and_drift	off_simple_probing	reduced	WRONG	1 rows 2 cols	optimal 50	-1	1.04e-06	0	5	1
+XL3_tightening_side_and_drift	off_singleton_cols	reduced	WRONG	1 rows 2 cols	optimal 50	-1	1.04e-06	0	5	1
+XL5_start_cross_plus_redundancy	default	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-	8e-07	0	1	1
+XL5_start_cross_plus_redundancy	primal	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-	8e-07	0	1	1
+XL5_start_cross_plus_redundancy	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-	8e-07	0	1	1
+XL5_start_cross_plus_redundancy	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-	8e-07	0	1	1
+XL5_start_cross_plus_redundancy	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-	8e-07	0	1	1
+XL5_start_cross_plus_redundancy	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-	8e-07	0	1	1
+XL5_start_cross_plus_redundancy	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-	8e-07	0	1	1
+XL5_start_cross_plus_redundancy	off_dual_fixing	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-	8e-07	0	1	1
+XL5_start_cross_plus_redundancy	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-	8e-07	0	1	1
+XL5_start_cross_plus_redundancy	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-	8e-07	0	1	1
+UB1_band_times_alias_scale	default	reduced_to_empty	exact	0 rows 0 cols	optimal -9.9999999999999995e-08	-6e-10	6e-10	0	1	1
+UB1_band_times_alias_scale	primal	reduced	exact	0 rows 3 cols	optimal -9.9999999999999995e-08	-6e-10	9.94e-08	0	7	1
+UB1_band_times_alias_scale	off_row_rules	reduced	exact	1 rows 2 cols	optimal -9.939999999999999e-08	5.39984e-24	8.72855e-21	0	5	1
+UB1_band_times_alias_scale	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal -9.9999999999999995e-08	-6e-10	6e-10	0	1	1
+UB1_band_times_alias_scale	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal -9.9999999999999995e-08	-6e-10	6e-10	0	1	1
+UB1_band_times_alias_scale	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -9.9999999999999995e-08	-6e-10	6e-10	0	1	1
+UB1_band_times_alias_scale	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal -9.9999999999999995e-08	-6e-10	6e-10	0	1	1
+UB1_band_times_alias_scale	off_dual_fixing	reduced	exact	0 rows 2 cols	optimal -9.9999999999999995e-08	-6e-10	6e-10	0	5	1
+UB1_band_times_alias_scale	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal -9.9999999999999995e-08	-6e-10	6e-10	0	1	1
+UB1_band_times_alias_scale	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal -9.9999999999999995e-08	-6e-10	6e-10	0	1	1
+UB2_band_times_alias_scale_1e3	default	reduced	exact	1 rows 2 cols	optimal -0.99980000000000002	-2.20421e-17	2.20364e-17	0	5	1
+UB2_band_times_alias_scale_1e3	primal	reduced	exact	1 rows 3 cols	optimal -0.99980000000000002	-5.68122e-21	2.20364e-17	0	7	1
+UB2_band_times_alias_scale_1e3	off_row_rules	reduced	exact	1 rows 2 cols	optimal -0.99980000000000002	-2.20421e-17	2.20364e-17	0	5	1
+UB2_band_times_alias_scale_1e3	off_propagation	reduced	exact	1 rows 2 cols	optimal -0.99980000000000002	-2.20421e-17	2.20364e-17	0	5	1
+UB2_band_times_alias_scale_1e3	off_tightening	reduced	exact	1 rows 2 cols	optimal -0.99980000000000002	-2.20421e-17	2.20364e-17	0	5	1
+UB2_band_times_alias_scale_1e3	off_doubleton	reduced	exact	1 rows 2 cols	optimal -0.99980000000000002	-2.20421e-17	2.20364e-17	0	5	1
+UB2_band_times_alias_scale_1e3	off_parallel_rows	reduced	exact	1 rows 2 cols	optimal -0.99980000000000002	-2.20421e-17	2.20364e-17	0	5	1
+UB2_band_times_alias_scale_1e3	off_dual_fixing	reduced	exact	1 rows 2 cols	optimal -0.99980000000000002	-2.20421e-17	2.20364e-17	0	5	1
+UB2_band_times_alias_scale_1e3	off_simple_probing	reduced	exact	1 rows 2 cols	optimal -0.99980000000000002	-2.20421e-17	2.20364e-17	0	5	1
+UB2_band_times_alias_scale_1e3	off_singleton_cols	reduced	exact	1 rows 3 cols	optimal -0.99980000000000002	-5.68122e-21	2.20364e-17	0	7	1
+S1r_redundant_gain_then_int_root	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	0	0.0019988	2e-07	1	1
+S1r_redundant_gain_then_int_root	primal	reduced	WRONG	0 rows 2 cols	optimal 0	0	0.0019988	2e-07	5	1
+S1r_redundant_gain_then_int_root	off_row_rules	reduced	exact	1 rows 0 cols	optimal 0	0	2.35367e-14	0	1	1
+S1r_redundant_gain_then_int_root	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	0	0.0019988	2e-07	1	1
+S1r_redundant_gain_then_int_root	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	0	0.0019988	2e-07	1	1
+S1r_redundant_gain_then_int_root	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	4e-07	0	1	1
+S1r_redundant_gain_then_int_root	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	0	0.0019988	2e-07	1	1
+S1r_redundant_gain_then_int_root	off_dual_fixing	reduced	WRONG	0 rows 2 cols	optimal 0	0	0.0019988	2e-07	5	1
+S1r_redundant_gain_then_int_root	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	0	0.0019988	2e-07	1	1
+S1r_redundant_gain_then_int_root	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	0	0.0019988	2e-07	1	1
+S1r2_redundant_gain2	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	0	1.40025e-06	9.00123e-07	1	1
+S1r2_redundant_gain2	primal	reduced	WRONG	0 rows 1 cols	optimal -2	0	1.40025e-06	9.00123e-07	3	1
+S1r2_redundant_gain2	off_row_rules	reduced	exact	1 rows 0 cols	optimal -2	0	1.79486e-14	0	1	1
+S1r2_redundant_gain2	off_propagation	reduced	exact	1 rows 2 cols	optimal -2	0	3.00041e-07	0	5	1
+S1r2_redundant_gain2	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	0	1.40025e-06	9.00123e-07	1	1
+S1r2_redundant_gain2	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -2	0	3.00041e-07	0	1	1
+S1r2_redundant_gain2	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	0	1.40025e-06	9.00123e-07	1	1
+S1r2_redundant_gain2	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal -2	0	1.40025e-06	9.00123e-07	3	1
+S1r2_redundant_gain2	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	0	1.40025e-06	9.00123e-07	1	1
+S1r2_redundant_gain2	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	0	1.40025e-06	9.00123e-07	1	1
+VS1_three_rows_spread	default	infeasible	WRONG	-	-	-	-	-	-	-
+VS1_three_rows_spread	primal	infeasible	WRONG	-	-	-	-	-	-	-
+VS1_three_rows_spread	off_row_rules	reduced	exact	2 rows 0 cols	infeasible	-	0	0	0	1
+VS1_three_rows_spread	off_propagation	infeasible	WRONG	-	-	-	-	-	-	-
+VS1_three_rows_spread	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
+VS1_three_rows_spread	off_doubleton	infeasible	WRONG	-	-	-	-	-	-	-
+VS1_three_rows_spread	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+VS1_three_rows_spread	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+VS1_three_rows_spread	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
+VS1_three_rows_spread	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
+VS2_alias_then_row	default	infeasible	WRONG	-	-	-	-	-	-	-
+VS2_alias_then_row	primal	infeasible	WRONG	-	-	-	-	-	-	-
+VS2_alias_then_row	off_row_rules	reduced	exact	1 rows 0 cols	infeasible	-	0	0	0	1
+VS2_alias_then_row	off_propagation	infeasible	WRONG	-	-	-	-	-	-	-
+VS2_alias_then_row	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
+VS2_alias_then_row	off_doubleton	reduced	exact	3 rows 3 cols	infeasible	-	0	0	0	1
+VS2_alias_then_row	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+VS2_alias_then_row	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+VS2_alias_then_row	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
+VS2_alias_then_row	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
+VS3_int	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 3.9999994000000001	-	1.2e-06	0	1	1
+VS3_int	primal	reduced_to_empty	WRONG	0 rows 0 cols	optimal 3.9999994000000001	-	1.2e-06	0	1	1
+VS3_int	off_row_rules	reduced	exact	1 rows 0 cols	infeasible	-	0	0	0	1
+VS3_int	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 3.9999994000000001	-	1.2e-06	0	1	1
+VS3_int	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 3.9999994000000001	-	1.2e-06	0	1	1
+VS3_int	off_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal 3.9999994000000001	-	1.2e-06	0	1	1
+VS3_int	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 3.9999994000000001	-	1.2e-06	0	1	1
+VS3_int	off_dual_fixing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 3.9999994000000001	-	1.2e-06	0	1	1
+VS3_int	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 3.9999994000000001	-	1.2e-06	0	1	1
+VS3_int	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 3.9999994000000001	-	1.2e-06	0	1	1
+T3_start_cross_int_alias	default	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9.5e-07	0	1	1
+T3_start_cross_int_alias	primal	reduced	tol	0 rows 1 cols	optimal 1	-	9.5e-07	0	3	1
+T3_start_cross_int_alias	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9.5e-07	0	1	1
+T3_start_cross_int_alias	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9.5e-07	0	1	1
+T3_start_cross_int_alias	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9.5e-07	0	1	1
+T3_start_cross_int_alias	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9.5e-07	0	1	1
+T3_start_cross_int_alias	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9.5e-07	0	1	1
+T3_start_cross_int_alias	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal 1	-	9.5e-07	0	3	1
+T3_start_cross_int_alias	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9.5e-07	0	1	1
+T3_start_cross_int_alias	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	9.5e-07	0	1	1
+T4_start_cross_int_alias_over	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.5e-06	0	1	1
+T4_start_cross_int_alias_over	primal	reduced	WRONG	0 rows 1 cols	optimal 1	-	1.5e-06	0	3	1
+T4_start_cross_int_alias_over	off_row_rules	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.5e-06	0	1	1
+T4_start_cross_int_alias_over	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.5e-06	0	1	1
+T4_start_cross_int_alias_over	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.5e-06	0	1	1
+T4_start_cross_int_alias_over	off_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.5e-06	0	1	1
+T4_start_cross_int_alias_over	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.5e-06	0	1	1
+T4_start_cross_int_alias_over	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal 1	-	1.5e-06	0	3	1
+T4_start_cross_int_alias_over	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.5e-06	0	1	1
+T4_start_cross_int_alias_over	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1	-	1.5e-06	0	1	1
+ZONE_24_2600	default	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+ZONE_24_2600	primal	reduced	exact	1 rows 2 cols	optimal 0	0	9e-07	0	5	1
+ZONE_24_2600	off_row_rules	reduced	exact	2 rows 0 cols	optimal 0	0	0	0	1	1
+ZONE_24_2600	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+ZONE_24_2600	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+ZONE_24_2600	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+ZONE_24_2600	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+ZONE_24_2600	off_dual_fixing	reduced	exact	1 rows 2 cols	optimal 0	0	9e-07	0	5	1
+ZONE_24_2600	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+ZONE_24_2600	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+RHO_24_3557	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1000	-	1.19209e-06	0	1	1
+RHO_24_3557	primal	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1000	-	1.19209e-06	0	1	1
+RHO_24_3557	off_row_rules	infeasible	exact	-	-	-	-	-	-	-
+RHO_24_3557	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1000	-	1.19209e-06	0	1	1
+RHO_24_3557	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1000	-	1.19209e-06	0	1	1
+RHO_24_3557	off_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1000	-	1.19209e-06	0	1	1
+RHO_24_3557	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1000	-	1.19209e-06	0	1	1
+RHO_24_3557	off_dual_fixing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1000	-	1.19209e-06	0	1	1
+RHO_24_3557	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1000	-	1.19209e-06	0	1	1
+RHO_24_3557	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1000	-	1.19209e-06	0	1	1
+subtree_chain	default	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+subtree_chain	primal	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+subtree_chain	off_row_rules	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+subtree_chain	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+subtree_chain	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+subtree_chain	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+subtree_chain	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+subtree_chain	off_dual_fixing	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+subtree_chain	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+subtree_chain	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+subtree_chain	dbl	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+subtree_a	default	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_a	primal	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_a	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_a	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_a	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_a	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_a	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_a	off_dual_fixing	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_a	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_a	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_b	default	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_b	primal	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_b	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_b	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_b	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_b	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_b	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_b	off_dual_fixing	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_b	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+subtree_b	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -0.0050000000000000001	-	5e-07	0	1	1
+fz_7202714	default	infeasible	exact	-	-	-	-	-	-	-
+fz_7202714	primal	infeasible	exact	-	-	-	-	-	-	-
+fz_7202714	off_row_rules	infeasible	exact	-	-	-	-	-	-	-
+fz_7202714	off_propagation	infeasible	exact	-	-	-	-	-	-	-
+fz_7202714	off_tightening	infeasible	exact	-	-	-	-	-	-	-
+fz_7202714	off_doubleton	infeasible	exact	-	-	-	-	-	-	-
+fz_7202714	off_parallel_rows	infeasible	exact	-	-	-	-	-	-	-
+fz_7202714	off_dual_fixing	infeasible	exact	-	-	-	-	-	-	-
+fz_7202714	off_simple_probing	infeasible	exact	-	-	-	-	-	-	-
+fz_7202714	off_singleton_cols	infeasible	exact	-	-	-	-	-	-	-
+fz_7202714	seedopt	infeasible	exact	-	-	-	-	-	-	-

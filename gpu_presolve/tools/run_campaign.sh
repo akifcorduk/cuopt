@@ -86,6 +86,9 @@ grep -h "^probing " "$out"/part.*.txt |
                   "scale limit", h, "range of rounding size", n, "size of an offset", i,
                   "| calls with an alias depth above 1:", j, "largest depth", k + 0,
                   "| rows left for the slack of a continuous column:", s + 0}'
+grep -h "^guards " "$out"/part.*.txt |
+  awk '{b += $3; r += $5}
+       END {print "guards of the numerical repair: band_refused", b + 0, "in results", r + 0}'
 # With --switches: per other value of an option (the table of tools/switch_values.hpp) the
 # models that ran with it alone, those of them whose result it changed, and the models that
 # ran with it among several drawn values.

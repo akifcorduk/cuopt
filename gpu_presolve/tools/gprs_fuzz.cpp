@@ -38,6 +38,9 @@
 //   rounding, or for the size of an offset; the calls with an alias depth above 1, and the
 //   largest depth; last, the visits of a row that was left for the slack of a continuous
 //   column.
+//   The line "guards" counts what the guards of the numerical repair refused: band_refused,
+//   the free singleton columns that the band of rounding leaves and the tolerance share took
+//   (column_count::band_refused), and the results with one.
 // With the engine as it is, all three must be silent. A structure failure that the oracle does
 // not share is a false alarm of the structure check (or a relaxation without effect on the
 // optimum); an oracle failure that the structure check does not share is, on a result with a
@@ -820,6 +823,7 @@ int main(int argc, char** argv)
   // Results with a record of the kind: defined, defined with the dual flag, interval, forcing.
   int64_t kind_results[4] = {};
   int64_t box_tested = 0, snapshot_tested = 0, snapshot_untested = 0, limited_results = 0;
+  int64_t band_refused = 0, band_results = 0;
   int64_t probing_results = 0, probing_aliases = 0, probing_no_row = 0, probing_depth = 0;
   column_stats_t probing_sum;
   // By value of switch_values: models with it alone, those of them whose result it changed,
@@ -917,6 +921,8 @@ int main(int argc, char** argv)
         kind_results[k] += has_kind[k];
       }
       limited_results += result.columns.growth_refused + result.columns.saved_row_refused > 0;
+      band_refused += result.columns.counts[column_count::band_refused];
+      band_results += result.columns.counts[column_count::band_refused] > 0;
       int64_t aliases = 0;
       for (const alias_record_t& r : result.postsolve.aliases) {
         if (r.origin != alias_origin_t::probing) { continue; }
@@ -1280,6 +1286,8 @@ int main(int argc, char** argv)
     (long long)probing_sum.probing_deep_batches,
     (long long)probing_depth,
     (long long)probing_sum.probing_slack_refused);
+  std::printf(
+    "guards band_refused %lld results %lld\n", (long long)band_refused, (long long)band_results);
   if (switches) {
     // Per other value: models with it alone, of them those whose result differs from the
     // result without it, and models with it among several drawn values.

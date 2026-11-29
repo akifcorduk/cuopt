@@ -232,6 +232,10 @@ const switch_value_t pinned_only_values[] = {
   {"parallel_side_share_0.5", [](gprs::options_t& o) { o.parallel_side_share = 0.5; }},
   {"parallel_skew_units_inf", [](gprs::options_t& o) { o.parallel_skew_units = gprs::inf; }},
   {"parallel_skew_units_4096", [](gprs::options_t& o) { o.parallel_skew_units = 4096.; }},
+  // The numerical repair: the position of a switch that is the engine before it, and not valid
+  // (class B4 of the catalogue of numerical defects for the band).
+  {"implied_band_tolerance_share",
+   [](gprs::options_t& o) { o.implied_band = gprs::implied_band_t::tolerance_share; }},
 };
 constexpr int32_t pinned_only_count = sizeof(pinned_only_values) / sizeof(pinned_only_values[0]);
 

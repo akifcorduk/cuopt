@@ -124,7 +124,9 @@ python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/planted       
 python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/all --sets all       # and with each family off in turn
 python3 tools/numeric/campaign.py run B/gprs_numeric 41 20000 out/knobs --knobs k1,k3=0.2
 python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/x --flags "--offset-low dropped"
+python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/y --flags "--implied-band tolerance-share"
 python3 tools/numeric/campaign.py total out/planted                                    # the seeds of a directory, summed
+python3 tools/numeric/campaign.py compare out/y out/planted                            # verdicts of two runs, model by model
 python3 tools/numeric/campaign.py show 11 6069                                         # one model as a model file
 ```
 
@@ -160,6 +162,18 @@ same verdicts with `--flags "--offset-low dropped"`. The low part is watched by 
 The label of a k3 model gives its units in 2^-52 of the coefficient (two rounding units), as
 it was drawn: with a factor that is no power of two the coefficients cancel to within a third
 of a unit of that (units_1 with the factor 3 leaves 4/3).
+
+`compare` reads the verdict files of the seeds that two directories both hold and prints how
+many results go from one letter to another and every result that is right (`e`, `t`) in the
+first and wrong (`W`) in the second: the gate "no model that was right turns wrong" of a
+milestone, against the stored baseline or against the same binary with a switch in its other
+position.
+
+The driver prints the guard counters of the repair per result (line `GC`: what a guard of a
+milestone refused; `band_refused` of milestone M3 is a free singleton column that the band of
+rounding leaves and the tolerance share took). The totals sum them: how often each fired, in
+how many results, per option set, and in the models of each knob. A gate of a milestone asks
+that its guards fire at least 100 times and that the knobs it names fire them.
 
 The totals name, per knob, the models it was planted in and their verdicts. The kinds of a
 wrong result are in the head of `campaign.py`; `point_off` (a postsolved point off by more
@@ -197,8 +211,9 @@ the run when it cannot stand for its defect:
 
 A test states the exact optimum only where the repair of its defect gives it. Where a reading
 within the tolerance has another optimum and the repaired engine returns that one, the test
-asks for the points and not for the optimum (B4 band_chain: exact -1, with the band repaired
-by hand -2 with the row 1.5e-7 off, which is within the tolerance).
+asks for the points and not for the optimum (B4 band_chain: exact -1, with the band of the
+implied-bound test at the rounding of the bound -2 with the row 1.5e-7 off, which is within the
+tolerance).
 
 The table is in `unit_tests.py`: `EXPLICIT` and `CRITICS` (the tests that the design names,
 with their checks), and `PENDING` (test name to milestone and catalogue id). The script judges
