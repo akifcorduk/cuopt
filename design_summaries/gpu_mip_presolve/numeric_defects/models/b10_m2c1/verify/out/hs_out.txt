@@ -1,0 +1,37 @@
+HRES asis Unbounded_or_infeasible 1.16.0 283bfc859
+HRUN asis Unbounded -0x1p+1
+HX 0x0p+0
+END asis
+HRES lb1e6 Reduced_to_empty 1.16.0 283bfc859
+RM 0 0 -0x1.e8484p+19
+HRUN lb1e6 Optimal -0x1.e8484p+19
+HX -0x1.e848p+19
+END lb1e6
+HRES lb1e6_side2e-6 Infeasible 1.16.0 283bfc859
+HRUN lb1e6_side2e-6 Infeasible -0x1.e8484p+19
+HX -0x1.e848p+19
+END lb1e6_side2e-6
+HRES lb1e6_side9e-8 Reduced_to_empty 1.16.0 283bfc859
+RM 0 0 -0x1.e8484p+19
+HRUN lb1e6_side9e-8 Optimal -0x1.e8484p+19
+HX -0x1.e848p+19
+END lb1e6_side9e-8
+HRES lb1e6_side5e-7 Infeasible 1.16.0 283bfc859
+HRUN lb1e6_side5e-7 Infeasible -0x1.e8484p+19
+HX -0x1.e848p+19
+END lb1e6_side5e-7
+HRES lb1e6_integer_x0_side5e-7 Reduced_to_empty 1.16.0 283bfc859
+RM 0 0 -0x1.e8484p+19
+HRUN lb1e6_integer_x0_side5e-7 Optimal -0x1.e8484p+19
+HX -0x1.e848p+19
+END lb1e6_integer_x0_side5e-7
+HRES b10 Reduced_to_empty 1.16.0 283bfc859
+RM 0 0 0x1p+2
+HRUN b10 Optimal 0x1p+2
+HX 0x1p+1 0x1p+1 -0x0p+0 -0x0p+0
+END b10
+HRES after_round1 Reduced_to_empty 1.16.0 283bfc859
+RM 0 0 -0x1.e8484p+19
+HRUN after_round1 Optimal -0x1.e8484p+19
+HX -0x1.e848p+19 -0x0p+0 0x1p+0
+END after_round1

@@ -1,0 +1,41 @@
+OPTIONS (differences from options_t() are marked *)
+  enabled: row_rules=0* propagation=1 tightening=1 doubleton=1 parallel_rows=1 dual_fixing=0* simple_probing=1 singleton_cols=0* dual_cols=1 parallel_cols=1
+  sub_enabled: free_singleton=1 zero_cost_singleton=1 forcing_column=1 free_singleton_dual=1 parallel_dominance=1 dual_bound=1 lock_alias=1 parallel_merge=0*
+  primal_only=1* merge_integers=0* dual_integer_pivots=0* primal_projections=0
+  alias_scale_limit=1e+06 probing_balance=1 probing_slack=1 max_rounds=20 max_cascade_passes=100 parallel_bucket_limit=4
+  rebuild_dead_fraction=0.25 rebuild_fixed_fraction=0.25 pivot_growth_limit=1000 saved_row_factor=4 growth_ratio=0 singleton_order=0 interval_start=0 interval_order=0 forcing_rounding_units=8 side_guard_scale=1 singleton_cols_early=0 zero_cost_one_sided=0 zero_cost_whole_row=0
+  tol: feasibility=1e-06 zero=1e-09 cancellation=1e-12 side_error=1e-14 integrality=1e-05
+  budgets: row_rules={16,2,100000} propagation={16,2,100000} tightening={16,2,100000} doubleton={16,4,100000} parallel_rows={8,8,100000} dual_fixing={4,2,100000} simple_probing={4,2,100000} singleton_cols={8,4,100000} dual_cols={8,4,100000} parallel_cols={8,8,100000}
+  drawn switches: no_dual_integer_pivots
+MODEL (what presolve() gets): 4 rows, 5 columns, 14 nonzeros, offset 1 (0x1p+0)
+  row 0: -12 (-0x1.8p+3) <= -3 (-0x1.8p+1) y1 +3 (0x1.8p+1) y2 +3 (0x1.8p+1) y3 +3 (0x1.8p+1) y4 <= inf (inf)
+  row 1: 12000036 (0x1.6e3648p+23) <= +3000009 (0x1.6e3648p+21) y1 -3000009 (-0x1.6e3648p+21) y2 -3000009 (-0x1.6e3648p+21) y3 -3000009 (-0x1.6e3648p+21) y4 <= inf (inf)
+  row 2: 26 (0x1.ap+4) <= +3 (0x1.8p+1) y1 +1 (0x1p+0) y2 +11 (0x1.6p+3) y4 <= 26 (0x1.ap+4)
+  row 3: 27 (0x1.bp+4) <= +3 (0x1.8p+1) y1 +3 (0x1.8p+1) y2 +12 (0x1.8p+3) y4 <= 27 (0x1.bp+4)
+  col 0 cont: [-1e+22 (-0x1.0f0cf064dd592p+73), inf (inf)] cost 1 (0x1p+0)
+  col 1 cont: [-inf (-inf), 9 (0x1.2p+3)] cost 0 (0x0p+0)
+  col 2 int: [0 (0x0p+0), 0 (0x0p+0)] cost 0 (0x0p+0)
+  col 3 int: [-1 (-0x1p+0), 2 (0x1p+1)] cost -1 (-0x1p+0)
+  col 4 int: [0 (0x0p+0), 1 (0x1p+0)] cost -3 (-0x1.8p+1)
+  row scales: 1 1000003 1 1
+RESULT: status reduced, rounds 3, explicit rounds 0, rebuilds 4, fixed_point 1, dual_findings 0, start findings 1
+  findings (calls): row_rules 0 (0) propagation 3 (3) tightening 0 (3) doubleton 1 (2) parallel_rows 0 (2) dual_fixing 0 (0) simple_probing 0 (2) singleton_cols 0 (0) dual_cols 0 (2) parallel_cols 0 (2)
+REDUCED MODEL: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1)
+  row 0 (model row 0): -1.7763568394002505e-15 (-0x1p-49) <= <= inf (inf)
+  row 1 (model row 1): 1.862645149230957e-09 (0x1p-29) <= <= inf (inf)
+  row 2 (model row 3): 1.7763568394002505e-15 (0x1p-49) <= <= 1.7763568394002505e-15 (0x1p-49)
+  col 0 (model x0) cont: [-1e+22 (-0x1.0f0cf064dd592p+73), inf (inf)] cost 1 (0x1p+0)
+RECORDS in order (4)
+  [0] fixed x2 = -0 (-0x0p+0)
+  [1] alias x1 = -3.6666666666666665 (-0x1.d555555555555p+1) * x4 + 8.6666666666666661 (0x1.1555555555555p+3), row 2, origin doubleton
+  [2] fixed x4 = 1 (0x1p+0)
+  [3] fixed x3 = -0 (-0x0p+0)
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal
+  base model: optimal, objective -1e+22
+  base optimal point (base columns): -1e+22 5 0 0 1
+  in the model: row violation 0, bound violation 0, objective -1e+22
+  crushed (reduced columns): -1e+22
+  in the reduced model: row violation 1.862645149230957e-09, bound violation 0, integrality 0, objective -1e+22
+  postsolved again (model columns): -1e+22 5 -0 -0 1
+  postsolved point in the model: row violation 0, bound violation 0, integrality 0, objective -1e+22
+  reduced model (oracle, solve_tolerance 1e-09): infeasible

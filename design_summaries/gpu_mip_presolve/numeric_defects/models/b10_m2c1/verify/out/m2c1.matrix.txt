@@ -1,0 +1,77 @@
+--- --defaults
+status reduced_to_empty rounds 3 fixed_point 1 dual_findings 1 | findings row_rules 6 propagation 0 tightening 0 doublet
+oracle: ok
+--- --defaults --off row_rules
+status reduced rounds 3 fixed_point 1 dual_findings 1 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- 
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455 --on row_rules
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 6 propagation 0 tightening 0 doubleton 1 para
+oracle: ok
+--- --defaults --off dual_fixing
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 6 propagation 0 tightening 0 doubleton 1 para
+oracle: ok
+--- --defaults --off singleton_cols
+status reduced_to_empty rounds 3 fixed_point 1 dual_findings 1 | findings row_rules 6 propagation 0 tightening 0 doublet
+oracle: ok
+--- --defaults --primal-only 1
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 6 propagation 0 tightening 0 doubleton 1 para
+oracle: ok
+--- --defaults --draw 7000069906455
+drawn switches: no_dual_integer_pivots
+status reduced_to_empty rounds 3 fixed_point 1 dual_findings 1 | findings row_rules 6 propagation 0 tightening 0 doublet
+oracle: ok
+--- --defaults --off row_rules --off dual_fixing --off singleton_cols --primal-only 1
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455 --off propagation
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 0 tightening 8 doubleton 1 para
+oracle: ok
+--- --draw 7000069906455 --off tightening
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455 --off doubleton
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 6 tightening 0 doubleton 0 para
+oracle: ok
+--- --draw 7000069906455 --off parallel_rows
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455 --off simple_probing
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455 --off dual_cols
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455 --off parallel_cols
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455 --on dual_fixing
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455 --on singleton_cols
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455 --primal-only 0
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal
+--- --draw 7000069906455 --primal-only 0 --on dual_fixing --on singleton_cols
+drawn switches: no_dual_integer_pivots
+status reduced rounds 3 fixed_point 1 dual_findings 1 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 para
+oracle: the reduced model is infeasible, the base model is optimal

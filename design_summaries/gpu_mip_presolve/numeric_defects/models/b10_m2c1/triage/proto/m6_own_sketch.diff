@@ -1,0 +1,25 @@
+--- src/gpu_presolve/src/presolve.cpp	2026-11-29 02:24:49
++++ proto/m6_own/gpu_presolve/src/presolve.cpp	2026-11-29 05:23:58
+@@ -9,6 +9,7 @@
+ #include <gprs/presolve.hpp>
+ 
+ #include <chrono>
++#include <cstdlib>
+ 
+ namespace gprs {
+ 
+@@ -514,8 +515,12 @@
+     result.fixed_point      = settled && !limited && !out_of_time && !fixed_terms_matter() &&
+                          !cascade_pending() && !waiting(rule::doubleton) && !column_rules_waiting();
+ 
+-    if (opt.enabled[rule::row_rules]) {
+-      if (result.fixed_point) {
++    // OWN SKETCH of one sentence of REPAIR_DESIGN.md (M6, "the empty-row rule at extraction
++    // whatever the switches are"); not from the material and not the design's account: the rule
++    // is today's empty_row with tol.feasibility. GPRS_M6_SKETCH=0 gives the engine as it is.
++    static const bool sketch = !(std::getenv("GPRS_M6_SKETCH") && std::getenv("GPRS_M6_SKETCH")[0] == '0');
++    if (opt.enabled[rule::row_rules] || sketch) {
++      if (opt.enabled[rule::row_rules] && result.fixed_point) {
+         gprs_assert(no_empty_row());
+       } else {
+         sizes_t before                   = sizes();

@@ -1,0 +1,30 @@
+LIST parallel_scale 8200015664335 5 switches order_largest_pivot: the reduced model is infeasible, the base model is optimal
+FAIL profile parallel_scale seed 8200015664335 variant 5 switches order_largest_pivot: the reduced model is infeasible, the base model is optimal
+  model_t base;
+  base.nrows = 5;
+  base.ncols = 6;
+  base.row_start = {0, 5, 10, 15, 20, 23};
+  base.col_index = {0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 4, 5};
+  base.value = {3., -3., -3., -3., -3., 3., -3., -3., -3., -3., 3., -3., -3., -3., -3., -3.,
+    3., 3., 3., 3., -2., -4., -2.};
+  base.row_lower = {-1., -1., -1., 1., 8.};
+  base.row_upper = {3., 3., 3., 1., 8.};
+  base.col_lower = {6., -2., -inf, 0., 0., -12.};
+  base.col_upper = {8., -2., inf, 0., 1., -12.};
+  base.cost = {3., -1., -1., 0., -2., -2.};
+  base.col_type = {1, 1, 0, 1, 1, 1};
+  base.objective_offset = -6.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1., 999999., 1., 64., 1.},
+    {1., 1., 1., 1., 1., 1.});
+
+models 16000000 mutated 0 reduced 7541751 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 0 propagation 26789596 tightening 4993896 doubleton 1107799 parallel_rows 1409057 dual_fixing 6919246 simple_probing 418628 singleton_cols 499118 dual_cols 0 parallel_cols 0
+structure carried 8678482 failed 0 alone 0 missed 1 missed_no_model 0 worst 7.10543e-15 both 0 undecided 0 rows 1189329 kept 23364003 parallel 746303 untested 6437733 subtracted 4002 added 4339 added_tested 2130 added_untested 90 multiplier 3.00001e+06 missed_relaxed 0
+crush results 5229174 with_dual 2305649 points 122718239 skipped 0 dual_findings 7024591 second 1868415 changed 0
+columns free_singleton 216222 222511 free_singleton_dual 103715 105345 zero_cost_singleton 51705 51975 forcing_column 118626 119287 | records defined 216222 defined_dual 103715 interval 51705 forcing 118626 | box_tested 359487 snapshot_tested 46898 snapshot_untested 1191 limited 1845
+probing results 185078 aliases 418628 without_row 344 | rows 187228 deleted 186905 cut 323 | connected 81538 unit_refused 125767 scale_refused 28716 narrow_refused 3 size_refused 180 | deep_batches 28751 depth 4 | slack_refused 0
+switches models 16000000 differ 70882 | no_dual_integer_pivots 569387 2142 1435796 primal_projections 568419 962 1436161 growth_ratio_continuous 569319 183 1436462 growth_ratio_integer_exempt 569162 106 1433428 zero_cost_one_sided 570408 705 1434009 zero_cost_whole_row 570281 1877 1434506 order_largest_pivot 569400 0 1434499 order_zero_cost_first 570423 767 1436239 order_single_pass 568712 13 1436177 interval_start_upper 569807 396 1433162 interval_start_nearest_zero 568918 673 1435859 interval_start_middle 569850 402 1435375 interval_order_descending 568929 0 1435627 forcing_rounding_units_0 569683 4 1434845 side_guard_scale_0.01 569661 304 1434739 side_guard_scale_8 569012 0 1435395 singleton_cols_early 569279 11889 1436058
+sides results 0 points 0 failed 0 worst 0
+accepted models 0 infeasible 0 exact 0 rejected 0
+  1 x the reduced model is infeasible, the base model 

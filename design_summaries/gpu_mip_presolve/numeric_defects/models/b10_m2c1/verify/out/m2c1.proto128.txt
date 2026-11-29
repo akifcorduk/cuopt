@@ -1,0 +1,46 @@
+drawn switches: no_dual_integer_pivots
+base: 4 rows, 5 columns, 14 nonzeros, offset 1 (0x1p+0)
+  row 0: -12 (-0x1.8p+3) <= -3 (-0x1.8p+1) x1 +3 (0x1.8p+1) x2 +3 (0x1.8p+1) x3 +3 (0x1.8p+1) x4 <= inf (inf)
+  row 1: 12 (0x1.8p+3) <= +3 (0x1.8p+1) x1 -3 (-0x1.8p+1) x2 -3 (-0x1.8p+1) x3 -3 (-0x1.8p+1) x4 <= inf (inf)
+  row 2: 26 (0x1.ap+4) <= +3 (0x1.8p+1) x1 +1 (0x1p+0) x2 +11 (0x1.6p+3) x4 <= 26 (0x1.ap+4)
+  row 3: 27 (0x1.bp+4) <= +3 (0x1.8p+1) x1 +3 (0x1.8p+1) x2 +12 (0x1.8p+3) x4 <= 27 (0x1.bp+4)
+  col 0: cont [-1e+22, inf] cost 1
+  col 1: cont [-inf, 9] cost 0
+  col 2: int  [0, 0] cost 0
+  col 3: int  [-1, 2] cost -1
+  col 4: int  [0, 1] cost -3
+row scales: 1 1000003 1 1
+col scales: 1 1 1 1 1
+model: 4 rows, 5 columns, 14 nonzeros, offset 1 (0x1p+0)
+  row 0: -12 (-0x1.8p+3) <= -3 (-0x1.8p+1) x1 +3 (0x1.8p+1) x2 +3 (0x1.8p+1) x3 +3 (0x1.8p+1) x4 <= inf (inf)
+  row 1: 12000036 (0x1.6e3648p+23) <= +3000009 (0x1.6e3648p+21) x1 -3000009 (-0x1.6e3648p+21) x2 -3000009 (-0x1.6e3648p+21) x3 -3000009 (-0x1.6e3648p+21) x4 <= inf (inf)
+  row 2: 26 (0x1.ap+4) <= +3 (0x1.8p+1) x1 +1 (0x1p+0) x2 +11 (0x1.6p+3) x4 <= 26 (0x1.ap+4)
+  row 3: 27 (0x1.bp+4) <= +3 (0x1.8p+1) x1 +3 (0x1.8p+1) x2 +12 (0x1.8p+3) x4 <= 27 (0x1.bp+4)
+  col 0: cont [-1e+22, inf] cost 1
+  col 1: cont [-inf, 9] cost 0
+  col 2: int  [0, 0] cost 0
+  col 3: int  [-1, 2] cost -1
+  col 4: int  [0, 1] cost -3
+options: primal_only 1 merge_integers 0 families off: row_rules dual_fixing singleton_cols | reductions off: parallel_merge | alias_scale_limit 1e+06 probing_balance 1 max_rounds 20 max_cascade_passes 100 rebuild_dead 0.25 rebuild_fixed 0.25 dual_integer_pivots 0 feasibility 1e-06
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 3 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 3 x 1 nnz 0
+oracle: ok
+reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1)
+  row 0: 0 (0x0p+0) <= <= inf (inf)
+  row 1: 0 (0x0p+0) <= <= inf (inf)
+  row 2: 0 (0x0p+0) <= <= 0 (0x0p+0)
+  col 0: cont [-1e+22, inf] cost 1
+row_origin: 0 1 3 col_origin: 0
+record fixed x2 = -0 (-0x0p+0)
+record fixed x4 = 1 (0x1p+0)
+record fixed x3 = -0 (-0x0p+0)
+record alias x1 = -3.6666666666666665 (-0x1.d555555555555p+1) * x4 + 8.6666666666666661 (0x1.1555555555555p+3), row 2, origin 0
+records: fixed 3 aliases 1 parallel_rows 0 row_additions 0 col_from_rows 0
+structure: stack '' types 0 bounds 0 rows 0 kept 0 added 0 objective 0 postsolve 0 | row_worst 0 kept_worst 0
+base outcome 0 objective -1e+22 feasible assignments kept 1
+base optimum in the model (-1e+22, 5, 0, 0, 1)
+  in the model: row violation 0 bound 0 integrality 0 objective -1e+22 exact -1e+22
+crushed (-1e+22)
+  in the reduced model: row violation 0 bound 0 integrality 0 objective -1e+22 exact -1e+22 feasible within tol 1
+postsolved (-1e+22, 5, -0, -0, 1)
+  in the model: row violation 0 bound 0 integrality 0 objective -1e+22 exact -1e+22 feasible within tol 1
+base feasible points used 2: crushed beyond tol 0 (worst violation 0), crushed and postsolved beyond tol 0 (worst 0)

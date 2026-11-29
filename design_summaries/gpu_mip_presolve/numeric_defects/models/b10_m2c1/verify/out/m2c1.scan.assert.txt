@@ -1,0 +1,52 @@
+== row factor of row 1 (failing options | defaults+row_rules off | defaults)
+factor 1           | ok                                                             | ok                                                             | ok           | reduced sides reduced: 2 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:1.7763568394002505e-15 row_origin: 0 3 col_origin: 0 
+factor 2           | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:3.5527136788005009e-15 2:1.7763568394002505e-15 
+factor 3           | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:7.1054273576010019e-15 2:1.7763568394002505e-15 
+factor 7           | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:1.4210854715202004e-14 2:1.7763568394002505e-15 
+factor 1000        | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:1.8189894035458565e-12 2:1.7763568394002505e-15 
+factor 65536       | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:1.1641532182693481e-10 2:1.7763568394002505e-15 
+factor 65537       | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:1.1641532182693481e-10 2:1.7763568394002505e-15 
+factor 262144      | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:4.6566128730773926e-10 2:1.7763568394002505e-15 
+factor 524288      | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:9.3132257461547852e-10 2:1.7763568394002505e-15 
+factor 562949      | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:9.3132257461547852e-10 2:1.7763568394002505e-15 
+factor 600000      | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:1.862645149230957e-09 2:1.7763568394002505e-15 
+factor 999999      | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:1.862645149230957e-09 2:1.7763568394002505e-15 
+factor 1000000     | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:1.862645149230957e-09 2:1.7763568394002505e-15 
+factor 1000003     | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:1.862645149230957e-09 2:1.7763568394002505e-15 
+factor 1048576     | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:1.862645149230957e-09 2:1.7763568394002505e-15 
+factor 2097152     | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:-1.7763568394002505e-15 1:3.7252902984619141e-09 2:1.7763568394002505e-15 
+factor 10000000    | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:0 1:8.8817841970012523e-16 2:1.7763568394002505e-15 
+factor 100000000   | ok                                                             | ok                                                             | ok           | reduced sides reduced: 3 rows, 1 columns, 0 nonzeros, offset -2 (-0x1p+1) 0:0 1:8.8817841970012523e-16 2:1.7763568394002505e-15 
+factor 1000000000  | presolve returned infeasible, the base model is optimal        | presolve returned infeasible, the base model is optimal        | presolve returned infeasible, the base model is optimal | reduced sides 
+== factor 1000003 on another row (failing options)
+row 0 x 1000003 (row 1 x 1): ok
+row 0 x 1000003 (row 1 x 1000003): the reduced model is infeasible, the base model is optimal
+row 2 x 1000003 (row 1 x 1): ok
+row 2 x 1000003 (row 1 x 1000003): the reduced model is infeasible, the base model is optimal
+row 3 x 1000003 (row 1 x 1): the reduced model is infeasible, the base model is optimal
+row 3 x 1000003 (row 1 x 1000003): the reduced model is infeasible, the base model is optimal
+== all 24 row orders (failing options | defaults+row_rules off | defaults)
+order 0,1,2,3 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 0,1,3,2 | ok                                                             | ok                                                             | ok
+order 0,2,1,3 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 0,2,3,1 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 0,3,1,2 | ok                                                             | ok                                                             | ok
+order 0,3,2,1 | ok                                                             | ok                                                             | ok
+order 1,0,2,3 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 1,0,3,2 | ok                                                             | ok                                                             | ok
+order 1,2,0,3 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 1,2,3,0 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 1,3,0,2 | ok                                                             | ok                                                             | ok
+order 1,3,2,0 | ok                                                             | ok                                                             | ok
+order 2,0,1,3 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 2,0,3,1 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 2,1,0,3 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 2,1,3,0 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 2,3,0,1 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 2,3,1,0 | the reduced model is infeasible, the base model is optimal     | the reduced model is infeasible, the base model is optimal     | ok
+order 3,0,1,2 | ok                                                             | ok                                                             | ok
+order 3,0,2,1 | ok                                                             | ok                                                             | ok
+order 3,1,0,2 | ok                                                             | ok                                                             | ok
+order 3,1,2,0 | ok                                                             | ok                                                             | ok
+order 3,2,0,1 | ok                                                             | ok                                                             | ok
+order 3,2,1,0 | ok                                                             | ok                                                             | ok

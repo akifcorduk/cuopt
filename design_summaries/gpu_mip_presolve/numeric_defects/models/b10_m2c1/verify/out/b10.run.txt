@@ -1,0 +1,52 @@
+drawn switches: growth_ratio_integer_exempt
+base: 3 rows, 8 columns, 14 nonzeros, offset 0 (0x0p+0)
+  row 0: -6 (-0x1.8p+2) <= -3 (-0x1.8p+1) x0 +1 (0x1p+0) x1 +3 (0x1.8p+1) x3 +2 (0x1p+1) x5 -2 (-0x1p+1) x6 <= -6 (-0x1.8p+2)
+  row 1: -6 (-0x1.8p+2) <= -3 (-0x1.8p+1) x0 +1 (0x1p+0) x1 +3 (0x1.8p+1) x3 +2 (0x1p+1) x5 -1 (-0x1p+0) x7 <= -6 (-0x1.8p+2)
+  row 2: -6 (-0x1.8p+2) <= -3 (-0x1.8p+1) x0 +1 (0x1p+0) x1 +3 (0x1.8p+1) x3 +2 (0x1p+1) x5 <= -6 (-0x1.8p+2)
+  col 0: int  [0, 0.5] cost 0
+  col 1: int  [0, 2] cost -2
+  col 2: int  [0, 2] cost -3
+  col 3: cont [-inf, -8] cost 0
+  col 4: cont [-2, -2] cost 3
+  col 5: int  [10, 10] cost 2
+  col 6: int  [-1, 1] cost 3
+  col 7: int  [0, 1] cost 0
+row scales: 1 1000003 1
+col scales: 1 1 1 1 1 1 1 1
+model: 3 rows, 8 columns, 14 nonzeros, offset 0 (0x0p+0)
+  row 0: -6 (-0x1.8p+2) <= -3 (-0x1.8p+1) x0 +1 (0x1p+0) x1 +3 (0x1.8p+1) x3 +2 (0x1p+1) x5 -2 (-0x1p+1) x6 <= -6 (-0x1.8p+2)
+  row 1: -6000018 (-0x1.6e3648p+22) <= -3000009 (-0x1.6e3648p+21) x0 +1000003 (0x1.e8486p+19) x1 +3000009 (0x1.6e3648p+21) x3 +2000006 (0x1.e8486p+20) x5 -1000003 (-0x1.e8486p+19) x7 <= -6000018 (-0x1.6e3648p+22)
+  row 2: -6 (-0x1.8p+2) <= -3 (-0x1.8p+1) x0 +1 (0x1p+0) x1 +3 (0x1.8p+1) x3 +2 (0x1p+1) x5 <= -6 (-0x1.8p+2)
+  col 0: int  [0, 0.5] cost 0
+  col 1: int  [0, 2] cost -2
+  col 2: int  [0, 2] cost -3
+  col 3: cont [-inf, -8] cost 0
+  col 4: cont [-2, -2] cost 3
+  col 5: int  [10, 10] cost 2
+  col 6: int  [-1, 1] cost 3
+  col 7: int  [0, 1] cost 0
+options: primal_only 1 merge_integers 0 families off: row_rules propagation tightening parallel_rows dual_cols | reductions off: free_singleton forcing_column parallel_dominance lock_alias | alias_scale_limit 1e+06 probing_balance 1 max_rounds 20 max_cascade_passes 100 rebuild_dead 0.25 rebuild_fixed 0.25 dual_integer_pivots 1 feasibility 1e-06
+status reduced rounds 2 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 2 x 4 nnz 2
+oracle: the reduced model is infeasible, the base model is optimal
+reduced: 2 rows, 4 columns, 2 nonzeros, offset 14 (0x1.cp+3)
+  row 0: -1.7763568394002505e-15 (-0x1p-49) <= -2 (-0x1p+1) x2 <= -1.7763568394002505e-15 (-0x1p-49)
+  row 1: -1.7763621684707687e-09 (-0x1.e8486p-30) <= -1000003 (-0x1.e8486p+19) x3 <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+  col 0: int  [0, 2] cost -2
+  col 1: int  [0, 2] cost -3
+  col 2: int  [-1, 1] cost 3
+  col 3: int  [0, 1] cost 0
+row_origin: 0 1 col_origin: 1 2 6 7
+record fixed x0 = -0 (-0x0p+0)
+record fixed x4 = -2 (-0x1p+1)
+record fixed x5 = 10 (0x1.4p+3)
+record alias x3 = -0.33333333333333331 (-0x1.5555555555555p-2) * x1 + -8.6666666666666661 (-0x1.1555555555555p+3), row 2, origin 0
+records: fixed 3 aliases 1 parallel_rows 0 row_additions 0 col_from_rows 0
+structure: stack '' types 0 bounds 0 rows 0 kept 0 added 0 objective 0 postsolve 0 | row_worst 6.83214e-17 kept_worst 0
+base outcome 0 objective 4 feasible assignments kept 9
+base optimum in the model (0, 2, 2, -9.3333333333333339, -2, 10, 0, 0)
+  in the model: row violation 1.7763621684707687e-09 bound 0 integrality 0 objective 4 exact 4
+crushed (2, 2, 0, 0)
+  in the reduced model: row violation 1.7763621684707687e-09 bound 0 integrality 0 objective 4 exact 4 feasible within tol 1
+postsolved (-0, 2, 2, -9.3333333333333321, -2, 10, 0, 0)
+  in the model: row violation 3.5527243369415373e-09 bound 0 integrality 0 objective 4 exact 4 feasible within tol 1
+base feasible points used 18: crushed beyond tol 0 (worst violation 1.7763621684707687e-09), crushed and postsolved beyond tol 0 (worst 3.5527243369415373e-09)

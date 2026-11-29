@@ -4860,3 +4860,69 @@ None since Entry 60.
   (attacker); the plan amendments after M0.
 - Due: the register round for Entries 67 to 73; a fair lock helper; M2 of the GPU plan
   after the timing run.
+
+
+## Entry 74 — 2026-11-29 — Triage of the first node-campaign seed: catalogue class B10, confirmed; at default options the same model is reported infeasible from a row factor of 7e8
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_5530ae58-198`: triage, then an agent that tried to refute it; report `stage1c_reports/m2/triage_m2c1_seed.json`; files `numeric_defects/models/b10_m2c1/`)
+
+- Seed 7000069906455 is the mechanism of catalogue entry B10. Both agents traced it in
+  rational arithmetic with their own builds and drivers; the checker refuted no main
+  claim.
+- The trace: the doubleton equation 3 x1 + 11 x4 = 26 gives the alias
+  x1 = fl(-11/3) x4 + fl(26/3), whose offset is 2^-49/3 short. The side shift writes
+  -14000042 + 2^-29 into the row of factor 1,000,003, where the model gives -14000042.
+  Propagation then fixes the right values and empties the row; the row rules are off
+  (option variant 5), so the row 0 >= 2^-29 stays.
+- Size: 1.86e-9 in the units of that row, 1/537 of the tolerance. The oracle allows 1e-9.
+  A solver at 1e-6 accepts the reduced model and gets the optimum (stock HiGHS run by both
+  agents). With the oracle's constant at 2e-9 this seed and the three other known
+  campaign-option failures of the class pass every check: no second defect is behind it.
+- It needs the row rules off and one row order (12 of 24 orders fail). It passes at the
+  default options.
+- **What the checker added.** The residue is the row factor times 2^-49. At the default
+  options the same model with a factor from 7e8 on is reported infeasible, in both builds;
+  the scaled model has an exact integer point. The generator's factors stop at 2^20, so no
+  campaign draws this. It is the chain of catalogue B5.
+- With the row rules off and the factor 1e9 the minimal model ends with a reduced row
+  0 >= 1: row tightening rounds a side of 1e9 + 1.79e-6 up by a whole unit. Not traced.
+- Three ways into the class: the offset of the alias, its scale, and a child fixed at the
+  rounded image of a fixed root (`alias_apply.hpp` 222-226).
+- What closes it, on the prototypes of the design round: the side shift with the low part
+  of the offset (milestone M2 of the repair) closes the offset path; the empty-row rule at
+  extraction (M6) closes the seeds whose residue row is empty. Both together pass all four
+  campaign-option failures; neither alone does. The design's table had named M4 and M6.
+- Rates at campaign options in profile parallel_scale: 1 in 100 million (node), 1 in 30
+  million and 0 in 36 million (two Mac samples). One to three events each.
+- One statement of the triage was wrong and the checker corrected it (seed 8200015664335
+  is on B10's own path).
+
+### What I did with it
+
+- Catalogue B10 rewritten with the mechanism, the dependence on the row factor and the
+  row order, the default-options result from 7e8, the three ways in, what closes it, the
+  rates.
+- `numeric_defects/design/REPAIR_DESIGN.md` got a section "Additions from triage after
+  the design round": M2 of the repair carries the tests of B10 (the six seeds, the minimal
+  model with the factors 1,000,003 and 1e9), must use the high-precision map in the
+  fixed-root branch too, and must hold the exact side in its tests, not the oracle's
+  verdict; M6 does not replace M2; the row-tightening finding is not placed yet.
+
+### Decided under A14
+
+- No new allowance in the oracle for this class. Reason: the repair closes it at the
+  source (M2 and M6), and at larger row factors the same chain is a wrong status at the
+  default options; an allowance would hide that. Until then a campaign shows about one
+  such failure per 100 million models of profile parallel_scale, and each is checked
+  against this entry. Reversal: an allowance for an entry-less row whose side is the
+  residue of a side shift.
+
+### State (06:09)
+
+- Running: the triage of seeds 7000268437029 and 7000272996995 (the lost optimum); the
+  timing run on slot a; the campaign sequence and the node chain `s1c_sw` on slot b; S0
+  of the numerical repair (attacker); the plan amendments after M0.

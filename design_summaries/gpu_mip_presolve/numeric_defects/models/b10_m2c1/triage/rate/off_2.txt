@@ -1,0 +1,29 @@
+LIST parallel_scale 8200038275735 5 switches interval_order_descending: the reduced model is infeasible, the base model is optimal
+FAIL profile parallel_scale seed 8200038275735 variant 5 switches interval_order_descending: the reduced model is infeasible, the base model is optimal
+  model_t base;
+  base.nrows = 3;
+  base.ncols = 4;
+  base.row_start = {0, 2, 4, 7};
+  base.col_index = {0, 3, 0, 3, 1, 2, 3};
+  base.value = {-3., 3., 3., -3., -2., 3., -1.};
+  base.row_lower = {-10., 10., 0.};
+  base.row_upper = {inf, 10., 0.};
+  base.col_lower = {4., -1e+21, -2., -1.};
+  base.col_upper = {inf, inf, 1., 1.};
+  base.cost = {0., 1., 2., -2.};
+  base.col_type = {0, 0, 1, 1};
+  base.objective_offset = 0.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {999999., 1., 1.},
+    {1., 1., 1., 1.});
+
+models 16000000 mutated 0 reduced 7542844 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 0 propagation 26785250 tightening 4995169 doubleton 1109227 parallel_rows 1407092 dual_fixing 6920546 simple_probing 417951 singleton_cols 498700 dual_cols 0 parallel_cols 0
+structure carried 8680035 failed 0 alone 0 missed 1 missed_no_model 0 worst 7.10543e-15 both 0 undecided 0 rows 1190605 kept 23372957 parallel 743343 untested 6442790 subtracted 4079 added 4385 added_tested 2087 added_untested 103 multiplier 3.14573e+06 missed_relaxed 0
+crush results 5229209 with_dual 2305562 points 122722380 skipped 0 dual_findings 7025533 second 1869387 changed 0
+columns free_singleton 216375 222676 free_singleton_dual 103334 104987 zero_cost_singleton 51718 51982 forcing_column 118341 119055 | records defined 216375 defined_dual 103334 interval 51718 forcing 118341 | box_tested 360044 snapshot_tested 47000 snapshot_untested 1167 limited 1971
+probing results 184998 aliases 417951 without_row 342 | rows 187121 deleted 186803 cut 318 | connected 80920 unit_refused 126412 scale_refused 28993 narrow_refused 4 size_refused 160 | deep_batches 28975 depth 3 | slack_refused 0
+switches models 16000000 differ 70343 | no_dual_integer_pivots 569508 2151 1433978 primal_projections 569750 1046 1434280 growth_ratio_continuous 569476 201 1435556 growth_ratio_integer_exempt 569427 132 1433972 zero_cost_one_sided 569166 723 1436208 zero_cost_whole_row 569665 1919 1435285 order_largest_pivot 569812 0 1435327 order_zero_cost_first 568674 811 1434949 order_single_pass 569356 21 1434980 interval_start_upper 569848 400 1433671 interval_start_nearest_zero 568439 627 1435122 interval_start_middle 569923 446 1434902 interval_order_descending 570623 0 1434778 forcing_rounding_units_0 567918 5 1434005 side_guard_scale_0.01 570386 334 1436827 side_guard_scale_8 569876 1 1435370 singleton_cols_early 569260 12132 1435403
+sides results 0 points 0 failed 0 worst 0
+accepted models 0 infeasible 0 exact 0 rejected 0
+  1 x the reduced model is infeasible, the base model 

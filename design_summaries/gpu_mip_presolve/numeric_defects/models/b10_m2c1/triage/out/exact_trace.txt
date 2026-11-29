@@ -1,0 +1,81 @@
+====================================================================================================
+m2c1: profile parallel_scale, seed 7000069906455 (out/m2c1.trace.txt)
+====================================================================================================
+The model in exact arithmetic (judge/exact.py): optimal, optimum -10000000000000000000002 at x = ['-10000000000000000000000', '5', '0', '0', '1']
+
+Round 1, doubleton: edge r2 after the fixed x2 = 0 left: 3 x1 + 11 x4 = 26; child x1 (continuous), root x4 (integer)
+  scale  = -11/3                                 double -3.6666666666666665      (-0x1.d555555555555p+1)  exact -11/3 (-3.6666666666666665)   double - exact = 1/3 * 2^-51 (1.4803e-16)
+  offset = 26/3                                  double 8.666666666666666        (0x1.1555555555555p+3)  exact 26/3 (8.6666666666666661)   double - exact = -1/3 * 2^-49 (-5.92119e-16)
+  3 * (26/3 - offset) = 1 * 2^-49 (1.77636e-15); 3 * (scale + 11/3) = 1 * 2^-51 (4.44089e-16)
+  r0: substitute x1 (coefficient -3)
+      coefficient of x4, model exact             double 14.0                     (0x1.c000000000000p+3)  exact 14   double - exact = 0
+      coefficient of x4, stored map exact        double 14.0                     (0x1.c000000000000p+3)  exact 31525197391593471/2251799813685248 (14)   double - exact = 1 * 2^-51 (4.44089e-16)
+      side, model exact                          double 13.999999999999998       (0x1.bffffffffffffp+3)  exact 14   double - exact = -1 * 2^-49 (-1.77636e-15) = 15625 * 2^-43 (1.77636e-09) of the tolerance 1e-6 in row 0 (scale 1)
+      side, stored map exact                     double 13.999999999999998       (0x1.bffffffffffffp+3)  exact 7881299347898367/562949953421312 (13.999999999999998)   double - exact = 0 = 0 of the tolerance 1e-6 in row 0 (scale 1)
+  r1: substitute x1 (coefficient 3.00001e+06)
+      coefficient of x4, model exact             double -14000042.0              (-0x1.ab3f540000000p+23)  exact -14000042   double - exact = 0
+      coefficient of x4, stored map exact        double -14000042.0              (-0x1.ab3f540000000p+23)  exact -31525291967185645780413/2251799813685248 (-14000042)   double - exact = -1000003 * 2^-51 (-4.44091e-10)
+      side, model exact                          double -14000041.999999998      (-0x1.ab3f53fffffffp+23)  exact -14000042   double - exact = 1 * 2^-29 (1.86265e-09) = 15625 * 2^-23 (0.00186265) of the tolerance 1e-6 in row 1 (scale 1,000,003)
+      side, stored map exact                     double -14000041.999999998      (-0x1.ab3f53fffffffp+23)  exact -7881322991796410695101/562949953421312 (-14000041.999999998)   double - exact = 48573 * 2^-49 (8.6283e-11) = 8.6282980760188366e-05 of the tolerance 1e-6 in row 1 (scale 1,000,003)
+  r3: substitute x1 (coefficient 3)
+      coefficient of x4, model exact             double 1.0                      (0x1.0000000000000p+0)  exact 1   double - exact = 0
+      coefficient of x4, stored map exact        double 1.0                      (0x1.0000000000000p+0)  exact 2251799813685249/2251799813685248 (1.0000000000000004)   double - exact = -1 * 2^-51 (-4.44089e-16)
+      side, model exact                          double 1.0000000000000018       (0x1.0000000000008p+0)  exact 1   double - exact = 1 * 2^-49 (1.77636e-15) = 15625 * 2^-43 (1.77636e-09) of the tolerance 1e-6 in row 3 (scale 1)
+      side, stored map exact                     double 1.0000000000000018       (0x1.0000000000008p+0)  exact 562949953421313/562949953421312 (1.0000000000000018)   double - exact = 0 = 0 of the tolerance 1e-6 in row 3 (scale 1)
+
+The stored model after this step, read exactly (columns x3 in {-1..2}, x4 in {0, 1}):
+  r0: 3 x3 + 14 x4 >= 14 - 2^-49;  r1: -3000009 x3 - 14000042 x4 >= -14000042 + 2^-29;  r3: x4 = 1 + 2^-49
+  smallest largest row violation over its integer points: 1 * 2^-29 (1.86265e-09) at (x3, x4) = (0, 1)  -> no exact point; a point within 15625 * 2^-23 (0.00186265) of the tolerance
+  the same rows from the exact map (14, -14000042, 1): violation 0 at (0, 1)
+
+Round 2, bound propagation on the stored rows (candidate = (side - rest) / a, then the integer rounding with 1e-6)
+  r0: x3 >= (side - 14) / 3                      double -5.921189464667501e-16   (-0x1.5555555555555p-51)  exact 0   double - exact = -5.9211894646675012e-16
+      rounded: x3 >= ceil(candidate - rounding - 1e-6) = 0 (the exact reading gives x3 >= 0)
+  r0: x4 >= (side - 6) / 14                      double 0.5714285714285713       (0x1.2492492492491p-1)  exact 4/7 (0.5714285714285714)   double - exact = -9/7 * 2^-53 (-1.42743e-16)
+      rounded: x4 >= 1 = its upper bound: x4 is fixed at 1 (the exact reading: 4/7 -> 1)
+  r1: x3 <= (side + 14000042) / -3000009         double -6.208798537707577e-16   (-0x1.65e9b1b0d0f22p-51)  exact 0   double - exact = -6.2087985377075766e-16
+      rounded: x3 <= floor(candidate + rounding + 1e-6) = 0 = its lower bound: x3 is fixed at 0 (the exact reading gives x3 <= 0)
+
+Rebuild after the cascade of round 2: the terms of the fixed columns x3 = 0, x4 = 1 leave the sides
+  r0: side - fixed terms (14)                    double -1.7763568394002505e-15  (-0x1.0000000000000p-49)  exact 0   double - exact = -1 * 2^-49 (-1.77636e-15) = 15625 * 2^-43 (1.77636e-09) of the tolerance 1e-6 in row 0 (scale 1)
+  r1: side - fixed terms (-1.4e+07)              double 1.862645149230957e-09    (0x1.0000000000000p-29)  exact 0   double - exact = 1 * 2^-29 (1.86265e-09) = 15625 * 2^-23 (0.00186265) of the tolerance 1e-6 in row 1 (scale 1,000,003)
+  r3: side - fixed terms (1)                     double 1.7763568394002505e-15   (0x1.0000000000000p-49)  exact 0   double - exact = 1 * 2^-49 (1.77636e-15) = 15625 * 2^-43 (1.77636e-09) of the tolerance 1e-6 in row 3 (scale 1)
+
+The reduced model: three rows without entries, one column x0 without entries
+  reduced row 0: -1 * 2^-49 (-1.77636e-15) <= 0 <= inf: violated by 0 (every point: the row has no entry)
+  reduced row 1: 1 * 2^-29 (1.86265e-09) <= 0 <= inf: violated by 1 * 2^-29 (1.86265e-09) (every point: the row has no entry)
+  reduced row 2: 1 * 2^-49 (1.77636e-15) <= 0 <= 1 * 2^-49 (1.77636e-15): violated by 1 * 2^-49 (1.77636e-15) (every point: the row has no entry)
+  smallest largest violation over all points: 1 * 2^-29 (1.86265e-09) = 1.862645149230957e-09; tolerance / violation = 536.871
+  in the units of the base row (row 1 = 1,000,003 * base row): 1.86264e-15
+  exact solver on the reduced model as stored: infeasible
+  exact solver on the reduced model with every side and bound moved outward by 1e-6: optimal, optimum -10000000000000000000002000001/1000000 (-1e+22) (x0 = -1e22 - 1e-6 there)
+  reduced model with the three rows accepted (1.86e-9 < 1e-6): optimal, optimum -10000000000000000000002; model optimum -10000000000000000000002; equal: True
+
+Postsolve of the reduced optimum x0 = -1e22 (records: x3 = 0, x4 = 1, x1 = scale * x4 + offset, x2 = 0)
+  x1 = fl(scale * 1 + offset) = 5.0 (0x1.4000000000000p+2); exact value of scale + offset = 11258999068426239/2251799813685248 (5)
+  postsolved point (-1e22, 5.0, 0, 0, 1) in the model, exact: row violation 0, bound violation 0, integrality 0, objective -10000000000000000000002
+
+====================================================================================================
+B10: profile parallel_scale, seed 163040003575 (out/b10.trace.txt)
+====================================================================================================
+The model in exact arithmetic: optimal, optimum 4 at x = ['0', '2', '2', '-28/3 (-9.3333333333333339)', '-2', '10', '0', '0']
+
+Start step and rebuild: x0 = 0, x4 = -2, x5 = 10 fixed; the term 2 * 10 leaves: sides -26, -26000078, -26 (exact)
+Round 1, doubleton: edge r2: x1 + 3 x3 = -26; child x3 (continuous), root x1 (integer)
+  scale  = -1/3                                  double -0.3333333333333333      (-0x1.5555555555555p-2)  exact -1/3 (-0.33333333333333331)   double - exact = 1/3 * 2^-54 (1.85037e-17)
+  offset = -26/3                                 double -8.666666666666666       (-0x1.1555555555555p+3)  exact -26/3 (-8.6666666666666661)   double - exact = 1/3 * 2^-49 (5.92119e-16)
+  r0: substitute x3 (coefficient 3)
+      coefficient of x1, model exact             double 0.0                      (0x0.0p+0)  exact 0   double - exact = 0
+      coefficient of x1, stored map exact        double 0.0                      (0x0.0p+0)  exact 1/18014398509481984 (5.5511151231257827e-17)   double - exact = -1 * 2^-54 (-5.55112e-17)
+      side, model exact                          double -1.7763568394002505e-15  (-0x1.0000000000000p-49)  exact 0   double - exact = -1 * 2^-49 (-1.77636e-15) = 15625 * 2^-43 (1.77636e-09) of the tolerance 1e-6 in row 0 (scale 1)
+      side, stored map exact                     double -1.7763568394002505e-15  (-0x1.0000000000000p-49)  exact -1/562949953421312 (-1.7763568394002505e-15)   double - exact = 0 = 0 of the tolerance 1e-6 in row 0 (scale 1)
+  r1: substitute x3 (coefficient 3.00001e+06)
+      coefficient of x1, model exact             double 0.0                      (0x0.0p+0)  exact 0   double - exact = 0
+      coefficient of x1, stored map exact        double 0.0                      (0x0.0p+0)  exact 1000003/18014398509481984 (5.5511317764711521e-11)   double - exact = -1000003 * 2^-54 (-5.55113e-11)
+      side, model exact                          double -1.7763621684707687e-09  (-0x1.e848600000000p-30)  exact 0   double - exact = -1000003 * 2^-49 (-1.77636e-09) = 0.0017763621684707687 of the tolerance 1e-6 in row 1 (scale 1,000,003)
+      side, stored map exact                     double -1.7763621684707687e-09  (-0x1.e848600000000p-30)  exact -1000003/562949953421312 (-1.7763621684707687e-09)   double - exact = 0 = 0 of the tolerance 1e-6 in row 1 (scale 1,000,003)
+
+The reduced model: -2 x6 = -2^-49 and -1000003 x7 = -1000003 * 2^-49 with x6 in {-1, 0, 1}, x7 in {0, 1}
+  smallest largest row violation over its integer points: 1000003 * 2^-49 (1.77636e-09) = 1.7763621684707687e-09 at (0, 0, 0, 0); tolerance / violation = 562.948
+  exact solver on the reduced model as stored: infeasible
+  exact solver on the reduced model relaxed by 1e-6: optimal, optimum 4; model optimum 4

@@ -350,3 +350,26 @@ TESTS TO REWRITE. Not counted for this design. Read (GPU critique): 9 of 558 uni
 - The line numbers are those of the archive of 897d43eb0 as the inventory gives them; I checked the ones in alias_apply.hpp, rules_bounds.cpp, rules_rows.cpp, forcing.hpp, implied.hpp, the merge and the custody lines of rules_parallel_rows.cpp and postsolve.cpp:464, not all of them.
 - Time, the ledger's and units' random-model losses, the fixed-point flags of the units prototype, the HiGHS ladder figure and the rocII margin are read from the critiques, not rerun.
 - The branch tip read 20f600536 in this step, two commits past the tip the critiques name. I ran only reading git commands.
+
+## Additions from triage after the design round (2026-11-29, for the milestone that is named)
+
+- **M2 (alias batch), from the triage of campaign seed 7000069906455** (`../../stage1c_reports/m2/triage_m2c1_seed.json`, files in `../models/b10_m2c1/`):
+  the "Per defect" table gives M4 and M6 for B10. Measured on the exact prototype: the side
+  shift with the low part of the offset (F9 with the high-precision maps) removes the cause on
+  the offset path, so M2 closes most of B10 and has to carry its tests. Three points for M2:
+  (1) the branch that fixes a child at the image of a fixed root (`alias_apply.hpp` 222-226)
+  must use the high-precision map as well; the exact prototype left it and seed 8200038275735
+  stays open there; (2) a correctly rounded coefficient of the root can still leave a residue
+  (seed 8200053763836 passes at bit 128 only by sign and size): the test must hold the exact
+  side, not the oracle's verdict; (3) at the default options the minimal model with a row
+  factor from 7e8 on is reported infeasible today and must end reduced_to_empty.
+  Test models: the seeds 7000069906455, 163040003575, 8200038275735, 9100027299655,
+  8200053763836, 171201584049, and `models/b10_m2c1/triage/models/m2c1_minimal.txt` with the
+  factors 1,000,003 and 1e9, in the row orders that fail.
+- **M6 (extraction)**: the empty-row rule at extraction closes the seeds whose residue row has
+  no entry and not B10's own seed (its rows keep an integer column); M6 does not replace M2.
+- **Not placed yet**: with the row rules off and a row factor of 1e9, row tightening rounds a
+  side of 1e9 + 1.79e-6 of an integer row up by a whole unit (reduced row 0 >= 1). To trace
+  before M1 of the repair closes.
+- **M2, from the review of the option draw**: model scale_range_2p36 (catalogue B11: the
+  scale of a probing alias is the rounded range of its column) as a test of the edge test.

@@ -1,0 +1,39 @@
+drawn switches: interval_order_descending
+base: 3 rows, 4 columns, 7 nonzeros, offset 0 (0x0p+0)
+  row 0: -10 (-0x1.4p+3) <= -3 (-0x1.8p+1) x0 +3 (0x1.8p+1) x3 <= inf (inf)
+  row 1: 10 (0x1.4p+3) <= +3 (0x1.8p+1) x0 -3 (-0x1.8p+1) x3 <= 10 (0x1.4p+3)
+  row 2: 0 (0x0p+0) <= -2 (-0x1p+1) x1 +3 (0x1.8p+1) x2 -1 (-0x1p+0) x3 <= 0 (0x0p+0)
+  col 0: cont [4, inf] cost 0
+  col 1: cont [-1e+21, inf] cost 1
+  col 2: int  [-2, 1] cost 2
+  col 3: int  [-1, 1] cost -2
+row scales: 999999 1 1
+col scales: 1 1 1 1
+model: 3 rows, 4 columns, 7 nonzeros, offset 0 (0x0p+0)
+  row 0: -9999990 (-0x1.312cecp+23) <= -2999997 (-0x1.6e35e8p+21) x0 +2999997 (0x1.6e35e8p+21) x3 <= inf (inf)
+  row 1: 10 (0x1.4p+3) <= +3 (0x1.8p+1) x0 -3 (-0x1.8p+1) x3 <= 10 (0x1.4p+3)
+  row 2: 0 (0x0p+0) <= -2 (-0x1p+1) x1 +3 (0x1.8p+1) x2 -1 (-0x1p+0) x3 <= 0 (0x0p+0)
+  col 0: cont [4, inf] cost 0
+  col 1: cont [-1e+21, inf] cost 1
+  col 2: int  [-2, 1] cost 2
+  col 3: int  [-1, 1] cost -2
+options: primal_only 1 merge_integers 2 families off: row_rules propagation simple_probing singleton_cols parallel_cols | reductions off: free_singleton dual_bound lock_alias | alias_scale_limit 1e+06 probing_balance 1 max_rounds 20 max_cascade_passes 100 rebuild_dead 0.25 rebuild_fixed 0.25 dual_integer_pivots 1 feasibility 1e-06
+status reduced rounds 3 fixed_point 1 dual_findings 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 1 x 1 nnz 0
+oracle: the reduced model is infeasible, the base model is optimal
+reduced: 1 rows, 1 columns, 0 nonzeros, offset -2.5 (-0x1.4p+1)
+  row 0: 1.7763550630434111e-09 (0x1.e847ep-30) <= <= inf (inf)
+  col 0: int  [-2, 1] cost 3.5
+row_origin: 0 col_origin: 2
+record fixed x3 = 1 (0x1p+0)
+record fixed x0 = 4.3333333333333339 (0x1.1555555555556p+2)
+record alias x1 = 1.5 (0x1.8p+0) * x2 + -0.5 (-0x1p-1), row 2, origin 0
+records: fixed 2 aliases 1 parallel_rows 0 row_additions 0 col_from_rows 0
+structure: stack '' types 0 bounds 0 rows 0 kept 0 added 0 objective 0 postsolve 0 | row_worst 1.36643e-16 kept_worst 1.43281e-16
+base outcome 0 objective -9.5 feasible assignments kept 4
+base optimum in the model (4.333333333333333, -3.5, -2, 1)
+  in the model: row violation 8.8817841970012523e-16 bound 0 integrality 0 objective -9.5 exact -9.5
+crushed (-2)
+  in the reduced model: row violation 1.7763550630434111e-09 bound 0 integrality 0 objective -9.5 exact -9.5 feasible within tol 1
+postsolved (4.3333333333333339, -3.5, -2, 1)
+  in the model: row violation 1.7763550630434111e-09 bound 0 integrality 0 objective -9.5 exact -9.5 feasible within tol 1
+base feasible points used 8: crushed beyond tol 0 (worst violation 1.7763550630434111e-09), crushed and postsolved beyond tol 0 (worst 1.7763550630434111e-09)

@@ -1,0 +1,34 @@
+columns: seed 7000069906455 | B10 seed 163040003575 (--singletons) | 8200038275735 | 9100027299655, each at its campaign options
+engine release (own build of 20f600536)                   failures 1   failures 1   failures 1   failures 1   
+engine assert (own build)                                 failures 1   failures 1   failures 1   failures 1   
+exact prototype GPRS_EXACT=0                              failures 1   failures 1   failures 1   failures 1   
+exact prototype GPRS_EXACT=1                              failures 1   failures 1   failures 1   failures 1   
+exact prototype GPRS_EXACT=2                              failures 1   failures 1   failures 1   failures 1   
+exact prototype GPRS_EXACT=4                              failures 1   failures 1   failures 1   failures 1   
+exact prototype GPRS_EXACT=8                              failures 1   failures 1   failures 1   failures 1   
+exact prototype GPRS_EXACT=16                             failures 1   failures 1   failures 1   failures 1   
+exact prototype GPRS_EXACT=32                             failures 1   failures 1   failures 1   failures 1   
+exact prototype GPRS_EXACT=64                             failures 1   failures 1   failures 1   failures 1   
+exact prototype GPRS_EXACT=127                            failures 1   failures 1   failures 1   failures 1   
+exact prototype GPRS_EXACT=128                            failures 0   failures 0   failures 1   failures 0   
+exact prototype GPRS_EXACT=200                            failures 0   failures 0   failures 1   failures 0   
+exact prototype GPRS_EXACT=201                            failures 0   failures 0   failures 1   failures 0   
+exact prototype GPRS_EXACT=255                            failures 0   failures 0   failures 1   failures 0   
+exact prototype GPRS_EXACT=1279                           failures 0   failures 0   failures 1   failures 0   
+exact 128, low part of the offset not applied             failures 1   failures 1   failures 1   failures 1   
+exact 128, no zero rule on sides                          failures 0   failures 0   failures 1   failures 0   
+exact 128, plain coefficient sums                         failures 0   failures 0   failures 1   failures 0   
+exact 128, only the low part (no zero rule, plain sums)   failures 0   failures 0   failures 1   failures 0   
+own sketch: empty-row rule at extraction (VER_M6=1)       failures 0   failures 1   failures 0   failures 0   
+own sketch off                                            failures 1   failures 1   failures 1   failures 1   
+ledger prototype GPRS_LEDGER=0                            failures 1   failures 1   failures 1   failures 1   
+ledger prototype GPRS_LEDGER=1                            failures 1   failures 1   failures 1   failures 1   
+ledger prototype GPRS_LEDGER=1 GPRS_LEDGER_WIDEN=1        failures 0   failures 0   failures 1   failures 0   
+synthesis F6 GPRS_SYN=0                                   failures 1   failures 1   failures 1   failures 1   
+synthesis F6 GPRS_SYN=3                                   failures 1   failures 1   failures 1   failures 1   
+engine, oracle solve_tolerance 2e-9 (was 1e-9)            failures 0   failures 0   failures 0   failures 0   
+engine, oracle solve_tolerance 1e-8                       failures 0   failures 0   failures 0   failures 0   
+GPRS_EXACT=0                failures 1   failures 1   failures 1   failures 1   
+GPRS_EXACT=128              failures 0   failures 0   failures 1   failures 0   
+GPRS_EXACT=0 VER_M6=1       failures 0   failures 1   failures 0   failures 0   
+GPRS_EXACT=128 VER_M6=1     failures 0   failures 0   failures 0   failures 0   

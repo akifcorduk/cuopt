@@ -1,0 +1,18 @@
+HRES a Unbounded_or_infeasible 1.16.0 283bfc859
+HRUN a Unbounded -0x1p+1
+HX 0x0p+0
+END a
+HRES b Reduced_to_empty 1.16.0 283bfc859
+RM 0 0 -0x1.e8484p+19
+HRUN b Optimal -0x1.e8484p+19
+HX -0x1.e848p+19
+END b
+HRES c Infeasible 1.16.0 283bfc859
+HRUN c Infeasible -0x1.e8484p+19
+HX -0x1.e848p+19
+END c
+HRES d Reduced_to_empty 1.16.0 283bfc859
+RM 0 0 0x1p+2
+HRUN d Optimal 0x1p+2
+HX 0x1p+1 0x1p+1 -0x0p+0 -0x0p+0
+END d

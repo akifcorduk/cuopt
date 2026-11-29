@@ -1,0 +1,4 @@
+off_0.txt seed 8200015664335 variant 5: the reduced model is infeasible, the base model is optimal | status reduced, doubleton alias with a fraction True, crushed optimum misses the reduced model by 1.78e-09, row factors 64,999999, passes with row rules on True, passes at GPRS_EXACT=128 True -> THIS KIND
+off_2.txt seed 8200038275735 variant 5: the reduced model is infeasible, the base model is optimal | status reduced, doubleton alias with a fraction True, crushed optimum misses the reduced model by 1.78e-09, row factors 999999, passes with row rules on True, passes at GPRS_EXACT=128 False -> other
+off_3.txt seed 8200053763836 variant 6: the reduced model is infeasible, the base model is optimal | status reduced, doubleton alias with a fraction True, crushed optimum misses the reduced model by 1.86e-09, row factors 100,1000003,65537, passes with row rules on True, passes at GPRS_EXACT=128 True -> THIS KIND
+models 64000000, failures 3, of this kind 2

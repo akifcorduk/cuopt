@@ -1,0 +1,67 @@
+== model (row 1 carries the factor 1000003)
+row 1 coefficients 3000009 side 12000036 both exact doubles: True True
+
+== exact solution of the base model
+feasible (x1, x2, x3, x4): [(Fraction(5, 1), 0, 0, 1)] -> objective 1 + x0 - x3 - 3 x4 with x0 = -1e22: [Fraction(-10000000000000000000002, 1)]
+
+== doubleton equation r2 (x2 = 0 fixed at the start): 3 x1 + 11 x4 = 26, root x4 (integer), child x1
+scale  = -3.6666666666666665 (-0x1.d555555555555p+1) | exact -11/3 | double - exact = 1/6755399441055744 = 1.480297e-16
+offset = 8.666666666666666 (0x1.1555555555555p+3) | exact 26/3 | double - exact = -1/1688849860263936 = -5.921189e-16
+3 * (26/3 - offset) = 1/562949953421312 = 2^-49: True
+-3 * (-11/3 - scale) = 1/2251799813685248 ; 2^-51 = 1/2251799813685248 ; equal up to sign: True
+
+== transfer of the bound x1 <= 9 to x4
+candidate lower of x4: -0.09090909090909108 exact -1/11 -> ceil: 0
+
+== substitution into r0, r1, r3
+row 0: a = -3.0
+  coefficient of x4 = 14.0 (0x1.c000000000000p+3) | exact 14 | double - exact = 0 = 0.000000e+00
+    with the stored map applied exactly: 31525197391593471/2251799813685248 = -4.440892098500626e-16 off the model
+  lower side = 13.999999999999998 (0x1.bffffffffffffp+3) | exact 14 | double - exact = -1/562949953421312 = -1.776357e-15
+    with the stored map applied exactly: -1.7763568394002505e-15 off the model; own rounding of the double: 0.0
+row 1: a = 3000009.0
+  coefficient of x4 = -14000042.0 (-0x1.ab3f540000000p+23) | exact -14000042 | double - exact = 0 = 0.000000e+00
+    with the stored map applied exactly: -31525291967185645780413/2251799813685248 = 4.4409054211769217e-10 off the model
+  lower side = -14000041.999999998 (-0x1.ab3f53fffffffp+23) | exact -14000042 | double - exact = 1/536870912 = 1.862645e-09
+    with the stored map applied exactly: 1.7763621684707687e-09 off the model; own rounding of the double: 8.628298076018837e-11
+row 3: a = 3.0
+  coefficient of x4 = 1.0 (0x1.0000000000000p+0) | exact 1 | double - exact = 0 = 0.000000e+00
+    with the stored map applied exactly: 2251799813685249/2251799813685248 = 4.440892098500626e-16 off the model
+  lower side = 1.0000000000000018 (0x1.0000000000008p+0) | exact 1 | double - exact = 1/562949953421312 = 1.776357e-15
+    with the stored map applied exactly: 1.7763568394002505e-15 off the model; own rounding of the double: 0.0
+  upper side = 1.0000000000000018 (0x1.0000000000008p+0) | exact 1 | double - exact = 1/562949953421312 = 1.776357e-15
+
+residue of row 1: 1000003 * 2^-49 = 1.7763621684707687e-09 ; 2^-29 = 1.862645149230957e-09 ; side - (-14000042) = 1/536870912 == 2^-29: True
+ulp of a double next to 14000042: 1.862645149230957e-09 = 2^-29: True
+
+== exact reading of the stored rows after the substitution (x3 in -1..2, x4 in 0..1)
+smallest largest row violation over the integer points: 1.862645149230957e-09 at (x3, x4) = (0, 1) violations r0, r1, r3: [0.0, 1.862645149230957e-09, 1.7763568394002505e-15]
+  == 2^-29: True ; tolerance 1e-6 is 536.870912 times that
+  in the units of the base row of row 1 (divide by 1000003): 1.862639561312273e-15
+
+== round 2, bound propagation on the stored rows (x3 in [-1, 2], x4 in [0, 1])
+r0 -> x3 lower candidate = -5.921189464667501e-16 (-0x1.5555555555555p-51) | exact 0 | double - exact = -6004799503160661/10141204801825835211973625643008 = -5.921189e-16
+   rounded: 0 -> x3 >= 0 (was -1)
+r0 -> x4 lower candidate = 0.5714285714285713 (0x1.2492492492491p-1) | exact 4/7 | double - exact = -9/63050394783186944 = -1.427430e-16
+   rounded: 1 = upper bound 1 -> x4 fixed at 1
+r1 -> x3 upper candidate = -6.208798537707577e-16 (-0x1.65e9b1b0d0f22p-51) | exact 0 | double - exact = -3148234877208465/5070602400912917605986812821504 = -6.208799e-16
+   rounded: 0 = lower bound -> x3 fixed at 0
+r3 -> x4 candidates: 1.0000000000000018 ceil(c - 1e-6) = 1 floor(c + 1e-6) = 1
+
+== the terms of the fixed columns x3 = 0, x4 = 1 leave the sides
+row 0 lower side = -1.7763568394002505e-15 (-0x1.0000000000000p-49) | exact 0 | double - exact = -1/562949953421312 = -1.776357e-15
+row 1 lower side = 1.862645149230957e-09 (0x1.0000000000000p-29) | exact 0 | double - exact = 1/536870912 = 1.862645e-09
+row 3 lower side = 1.7763568394002505e-15 (0x1.0000000000000p-49) | exact 0 | double - exact = 1/562949953421312 = 1.776357e-15
+row 0: 0 >= -2^-49: True ; row 1: 0 >= 2^-29: True ; row 3: 0 = 2^-49: True
+
+== size of the defect
+every point of the reduced model misses row 1 by 1.862645149230957e-09 (the row has no entries)
+  tolerance 1e-6 / violation = 536.870912
+  oracle allowance for a row without a line column: 1e-9 * max(1, terms, |side|) = 1e-9 -> violated
+  row 3 (0 = 2^-49): missed by 1.7763568394002505e-15 ; row 0 holds
+
+== postsolve of the reduced point x0 = -1e22
+x1 = scale * 1 + offset = 5.0 (0x1.4000000000000p+2) | exact 5 | double - exact = 0 = 0.000000e+00
+   exact value of the stored map at 1: 11258999068426239/2251799813685248 = 5 - 1/2251799813685248
+  rows of the model at the postsolved point: -12 >= -12; 12000036 >= 12000036 ; 26 = 26; 27 = 27
+  objective, exact: -10000000000000000000002 ; reduced objective offset -2 + x0 = -10000000000000000000002

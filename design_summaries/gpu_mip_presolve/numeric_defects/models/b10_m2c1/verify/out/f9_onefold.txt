@@ -1,0 +1,20 @@
+offset hi 0x1.1555555555555p+3 lo 0x1.5555555555555p-51 | 26/3 - (hi + lo) = 3.2869204384208823e-32
+scale  hi -0x1.d555555555555p+1 lo -0x1.5555555555555p-53 | -11/3 - (hi + lo) = -8.217301096052206e-33
+r0 one fold: side 14.0 coefficient 14.0 | engine (plain map, correctly rounded shift): side 13.999999999999998
+r1 one fold: side -14000042.0 coefficient -14000042.0 | engine (plain map, correctly rounded shift): side -14000041.999999998
+r3 one fold: side 1.0 coefficient 1.0 | engine (plain map, correctly rounded shift): side 1.0000000000000018
+r0 prototype 128: after hi 13.999999999999998 low -1.7763568394002505e-15 after low 14.0
+r1 prototype 128: after hi -14000041.999999998 low 1.7763621684707687e-09 after low -14000042.0
+r3 prototype 128: after hi 1.0000000000000018 low 1.7763568394002505e-15 after low 1.0
+factor 524288: exact residue of the stored map 9.3132e-10, stored side - exact side 9.3132e-10
+factor 562949: exact residue of the stored map 1.0000e-09, stored side - exact side 9.3132e-10
+factor 562950: exact residue of the stored map 1.0000e-09, stored side - exact side 9.3132e-10
+factor 1000003: exact residue of the stored map 1.7764e-09, stored side - exact side 1.8626e-09
+factor 1048576: exact residue of the stored map 1.8626e-09, stored side - exact side 1.8626e-09
+factor 10000000: exact residue of the stored map 1.7764e-08, stored side - exact side 2.9802e-08
+factor 100000000: exact residue of the stored map 1.7764e-07, stored side - exact side 2.3842e-07
+factor 562949953: exact residue of the stored map 1.0000e-06, stored side - exact side 9.5367e-07
+factor 600000000: exact residue of the stored map 1.0658e-06, stored side - exact side 9.5367e-07
+factor 700000000: exact residue of the stored map 1.2434e-06, stored side - exact side 1.9073e-06
+factor 1000000000: exact residue of the stored map 1.7764e-06, stored side - exact side 1.9073e-06
+factor at which factor * 2^-49 = 1e-9: 562949.953421312 ; = 1e-6: 562949953.421312
