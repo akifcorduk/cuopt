@@ -1,0 +1,387 @@
+INPUTS OF THE M0 TIME MODEL (tools/m0_model/fit_inputs.py). Lines: seconds = sum of coefficient * term;
+fitted with weights 1 / seconds; calib = summed measured over summed line; q10, q50, q90 = quantiles of
+measured over the calibrated line. The model uses line * calib (central), * q90 (low), * q10 (high).
+
+dev_fixed_costs: fixed costs of the device (seconds, median over the instances of the smallest of 200)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 49 instances
+    source: m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)
+    launch_and_wait: 6.289e-06
+    launch_and_readback: 1.0799e-05
+    eight_launches_and_readback: 2.1815e-05
+
+dev_prop_form_choice: propagation form by the smaller of the two lines (sweep, row-driven), on the measured steps
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine
+    source: m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)
+    summed_seconds_of_the_choice: 0.05660578799999998
+    summed_seconds_always_sweep: 0.057606872999999996
+    summed_seconds_always_rows: 0.263825571
+    summed_seconds_faster_of_the_two: 0.056337157
+    steps_where_the_choice_is_the_faster_form: 106
+    steps: 109
+
+dev_prop_step: device propagation step, sweep form, with the fold of the marked rows after it
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine
+    source: m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)
+    line: 81.1 us + 0.0150 ns * rows + cols + slots of the state + 0.0460 ns * entries of the listed rows + 31.6 us + 4.2534 ns * findings
+    n 109, weights 1 / seconds^2; calibrated apart for steps up to 20000 listed entries and above, calib 1.000, measured over calibrated line: q10 0.75, q25 0.94, q50 1.17, q75 1.47, q90 1.76; summed measured over summed line 1.19
+    small steps (up to 20000 listed entries): n 25, summed measured over summed line 1.01 (central), measured over line q10 0.66 (high), q50 0.96, q90 1.53 (low)
+    large steps (above 20000 listed entries): n 84, summed measured over summed line 1.20 (central), measured over line q10 0.82 (high), q50 1.24, q90 1.80 (low)
+    summed measured over summed calibrated line per class: below 5e4 (1) 0.66; 5e4 to 1e5 (11) 1.11; 1e5 to 2e5 (16) 1.04; 2e5 to 1e6 (21) 1.28; 1e6 to 1e7 (50) 1.35; from 1e7 (10) 1.14
+
+dev_prop_step_rows: device propagation step, row-driven form (candidates of the listed rows sorted by column), with the fold after it
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine
+    source: m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)
+    line: 92.4 us + 0.0000 ns * rows + cols of the state + 0.3630 ns * entries of the listed rows + 74.4 us + 3.0307 ns * findings
+    n 109, weights 1 / seconds^2; calibrated apart for steps up to 20000 listed entries and above, calib 1.000, measured over calibrated line: q10 0.82, q25 0.98, q50 1.23, q75 1.52, q90 2.08; summed measured over summed line 1.32
+    small steps (up to 20000 listed entries): n 25, summed measured over summed line 1.08 (central), measured over line q10 0.71 (high), q50 0.99, q90 1.63 (low)
+    large steps (above 20000 listed entries): n 84, summed measured over summed line 1.32 (central), measured over line q10 0.90 (high), q50 1.32, q90 2.50 (low)
+    summed measured over summed calibrated line per class: below 5e4 (1) 0.81; 5e4 to 1e5 (11) 1.56; 1e5 to 2e5 (16) 1.06; 2e5 to 1e6 (21) 1.31; 1e6 to 1e7 (50) 1.73; from 1e7 (10) 1.23
+    note: the reduction per column is serial in this form of the task device-steps; a group reduction would be faster on wide steps
+
+dev_rows_step: device row-rule step, form rows_cols, with the fold of the marked rows after it
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine
+    source: m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)
+    line: 63.6 us + 0.0000 ns * rows of the state + 0.3120 ns * live listed rows + 0.0028 ns * entries of the listed rows + 78.3 us + 1.5692 ns * findings
+    n 109, weights 1 / seconds^2; calibrated apart for steps up to 20000 listed entries and above, calib 1.000, measured over calibrated line: q10 0.81, q25 0.96, q50 1.04, q75 1.32, q90 2.45; summed measured over summed line 1.19
+    small steps (up to 20000 listed entries): n 23, summed measured over summed line 1.11 (central), measured over line q10 0.73 (high), q50 0.99, q90 1.44 (low)
+    large steps (above 20000 listed entries): n 86, summed measured over summed line 1.20 (central), measured over line q10 0.89 (high), q50 1.04, q90 2.48 (low)
+    summed measured over summed calibrated line per class: below 5e4 (2) 0.73; 5e4 to 1e5 (10) 1.23; 1e5 to 2e5 (15) 1.28; 2e5 to 1e6 (21) 1.47; 1e6 to 1e7 (53) 1.37; from 1e7 (8) 1.09
+
+dev_small_step_with_fold: device step plus fold, steps with at most 20,000 listed entries (seconds)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine
+    source: m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)
+    values: {"prop_no_findings": {"n": 17, "smallest": 5.19e-05, "median": 8.8757e-05, "largest": 0.00016538799999999998}, "prop_findings": {"n": 8, "smallest": 8.0596e-05, "median": 0.00011613650000000001, "largest": 0.00026826599999999997}, "rows_no_findings": {"n": 14, "smallest": 4.6163e-05, "median": 6.2736e-05, "largest": 7.231800000000001e-05}, "rows_findings": {"n": 9, "smallest": 7.1897e-05, "median": 0.00016092599999999998, "largest": 0.000299244}}
+
+dev_step_pass_spread: smallest time of a step: largest pass over smallest pass, less 1
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: steps with 5 passes (named and mid) and with at least 2 (plus the 30)
+    source: m0/device-steps b6907c1ac: steps.csv and pass2..pass5/steps.csv
+    values: {"host_us_5_passes": {"n": 89, "median": 0.01888830457932711, "q90": 0.06998246778625712, "largest": 0.3870967741935485}, "host_us_2_passes": {"n": 206, "median": 0.011174541420490791, "q90": 0.06635288500072478, "largest": 0.8909789644012944}, "prop_sweep_us_5_passes": {"n": 45, "median": 0.01396936264782922, "q90": 0.06709206646449194, "largest": 0.09931025334925048}, "prop_sweep_us_2_passes": {"n": 103, "median": 0.0073247181012841, "q90": 0.03267593156965484, "largest": 0.09931025334925048}, "rows_cols_us_5_passes": {"n": 44, "median": 0.017385023643397557, "q90": 0.06716584289236238, "largest": 0.14868884007542338}, "rows_cols_us_2_passes": {"n": 103, "median": 0.011345218800648205, "q90": 0.06417145078457043, "largest": 0.14868884007542338}}
+
+handover_down_pageable: whole-state copy: device to host, pageable host memory that exists
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model
+    source: m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)
+    line: 634.6 us + 0.0669 ns * bytes
+    n 49, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.88, q25 0.95, q50 1.03, q75 1.08, q90 1.13; summed measured over summed line 0.90
+    rate 15.0 GB/s
+
+handover_down_pinned: whole-state copy: device to host, pinned
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model
+    source: m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)
+    line: 374.6 us + 0.0184 ns * bytes
+    n 49, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.98, q25 0.99, q50 1.00, q75 1.01, q90 1.01; summed measured over summed line 0.99
+    rate 54.4 GB/s
+
+handover_up_pageable: whole-state copy: host to device, pageable
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model
+    source: m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)
+    line: 435.2 us + 0.1042 ns * bytes
+    n 49, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.97, q25 0.98, q50 1.00, q75 1.02, q90 1.06; summed measured over summed line 0.98
+    rate 9.6 GB/s
+
+handover_up_pinned: whole-state copy: host to device, pinned
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model
+    source: m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)
+    line: 378.8 us + 0.0179 ns * bytes
+    n 49, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.99, q25 1.00, q50 1.00, q75 1.00, q90 1.01; summed measured over summed line 1.00
+    rate 55.7 GB/s
+
+host_batch_parts: the batch position taken apart on the 240: ratio to base of ascending lists alone (b4), batch rounds alone (b3), both (b7)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200), load 30 to 31
+    instance set: the 240, five passes
+    source: m0/prototype-node aec7746f6: time_bench240x_instances.csv
+    values: {"below 5e4": {"b3": 1.194812164579606, "b4": 1.2337408069966207, "b7": 1.375233551977738}, "5e4 to 1e5": {"b3": 1.185370848228025, "b4": 1.1928280580478683, "b7": 1.3207132880376884}, "1e5 to 2e5": {"b3": 1.3707514235238638, "b4": 1.2655074361085887, "b7": 1.5889939962133213}, "2e5 to 1e6": {"b3": 1.1653017684466576, "b4": 1.182100917547684, "b7": 1.3213705157669988}, "1e6 to 1e7": {"b3": 1.125234713388133, "b4": 1.1574491621529404, "b7": 1.2477993481491654}, "from 1e7": {"b3": 1.0379711135516794, "b4": 1.0175009056613107, "b7": 1.0467269958256629}}
+
+host_copy_creation: creating the host copy inside the call, seconds per GB on top of the copy
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model
+    source: m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)
+    pageable_first_touch: {"n": 33, "of": 49, "q10": 0.24545511407430912, "median": 0.43203787355569057, "q90": 0.4525014391992679}
+    pinned_alloc: {"n": 49, "q10": 0.2674116828693419, "median": 0.3065981192566034, "q90": 0.34776425206656314}
+    note: pageable: only the instances where the creation shows (malloc returned untouched memory)
+
+host_engine: today's engine (base) and the batch prototype (b7; s7 = split build) on the node: sum of the smallest seconds
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200), load 15 to 43
+    instance set: the 240 (5 passes), the 31 (5 passes), the nine (2 passes)
+    source: m0/prototype-node aec7746f6: time_<set>_instances.csv; work counts of the stored runs s1c_m1sw
+    values: {"bench240": {"per_class": {"below 5e4": {"n": 93, "base": 0.208562, "b7": 0.2816450000000001, "s7": 0.277632, "h1": 1.009953}, "5e4 to 1e5": {"n": 21, "base": 0.175929, "b7": 0.231258, "s7": 0.22628700000000002, "h1": 1.175683}, "1e5 to 2e5": {"n": 29, "base": 0.5983539999999999, "b7": 0.928833, "s7": 0.9065150000000001, "h1": 2.844067}, "2e5 to 1e6": {"n": 67, "base": 3.9909639999999995, "b7": 5.190814999999999, "s7": 5.074439, "h1": 27.792994000000004}, "1e6 to 1e7": {"n": 28, "base": 8.917537, "b7": 11.080589999999999, "s7": 10.830164, "h1": 76.00567400000001}, "from 1e7": {"n": 2, "base": 3.3457689999999998, "b7": 3.4899459999999998, "s7": 3.470318, "h1": 32.707724999999996}}, "per_family": {"row_rules": {"base_ns": 3.5798782465796184, "b7_seconds": 1.281836, "base_seconds": 0.7047289999999999, "work_today": 196858371}, "propagation": {"base_ns": 6.545947043613157, "b7_seconds": 4.008747, "base_seconds": 2.165527, "work_today": 330819511}, "tightening": {"base_ns": 2.2580006308401503, "b7_seconds": 1.51046, "base_seconds": 1.314067, "work_today": 581960422}, "dual_fixing": {"base_ns": 0.8643127209817619, "b7_seconds": 0.23967, "base_seconds": 0.088296, "work_today": 102157469}, "parallel_rows": {"base_ns": 3.0329562433170922, "b7_seconds": 1.912536, "base_seconds": 1.796585, "work_today": 592354408}, "doubleton": {"base_ns": 5.749794692316852, "b7_seconds": 0.772829, "base_seconds": 0.633686, "work_today": 110210196}, "singleton_cols": {"base_ns": 1.7023496725240173, "b7_seconds": 0.483576, "base_seconds": 0.215775, "work_today": 126751280}}, "passes": 5}, "dev31": {"per_class": {"5e4 to 1e5": {"n": 5, "base": 0.057072, "b7": 0.078603, "s7": 0.07592, "h1": 0.259839}, "1e5 to 2e5": {"n": 6, "base": 0.08434, "b7": 0.12392500000000001, "s7": 0.12275, "h1": 0.426179}, "2e5 to 1e6": {"n": 10, "base": 0.53305, "b7": 0.6590130000000001, "s7": 0.646192, "h1": 4.010228000000001}, "1e6 to 1e7": {"n": 10, "base": 3.5230539999999997, "b7": 4.502968000000001, "s7": 4.393083, "h1": 21.562739}}, "per_family": {"row_rules": {"base_ns": 3.044068994556377, "b7_seconds": 0.33962, "base_seconds": 0.153343, "work_today": 50374351}, "propagation": {"base_ns": 8.774944464607133, "b7_seconds": 1.243259, "base_seconds": 0.7545040000000001, "work_today": 85983906}, "tightening": {"base_ns": 1.760453677832934, "b7_seconds": 0.344511, "base_seconds": 0.277385, "work_today": 157564498}, "dual_fixing": {"base_ns": 0.4370291064967373, "b7_seconds": 0.060319, "base_seconds": 0.014883, "work_today": 34054940}, "parallel_rows": {"base_ns": 2.9197661754247854, "b7_seconds": 0.517296, "base_seconds": 0.491586, "work_today": 168364852}, "doubleton": {"base_ns": 2.873103753407797, "b7_seconds": 0.09219, "base_seconds": 0.068587, "work_today": 23872093}, "singleton_cols": {"base_ns": 1.4772875547021973, "b7_seconds": 0.163704, "base_seconds": 0.073139, "work_today": 49508980}}, "passes": 5}, "large9": {"per_class": {"from 1e7": {"n": 9, "base": 82.059083, "b7": 108.255282, "s7": 107.273467, "h1": 535.802961}}, "per_family": {"row_rules": {"base_ns": 3.4714247581608095, "b7_seconds": 5.108388, "base_seconds": 2.320116, "work_today": 668346907}, "propagation": {"base_ns": 6.358580838638889, "b7_seconds": 13.841144, "base_seconds": 6.567641, "work_today": 1032878431}, "tightening": {"base_ns": 2.164280888222778, "b7_seconds": 5.654873, "base_seconds": 4.502135, "work_today": 2080199028}, "dual_fixing": {"base_ns": 1.7143616421079486, "b7_seconds": 4.374598000000001, "base_seconds": 1.65219, "work_today": 963734815}, "parallel_rows": {"base_ns": 4.5512270445650485, "b7_seconds": 12.625383000000001, "base_seconds": 11.917386, "work_today": 2618499557}, "doubleton": {"base_ns": 11.03677352115576, "b7_seconds": 4.955603, "base_seconds": 4.088158, "work_today": 370412421}, "singleton_cols": {"base_ns": 3.337002279805752, "b7_seconds": 8.578062, "base_seconds": 4.664868, "work_today": 1397921730}}, "passes": 2}}
+
+host_probes: host probes of the state without history, ratio to the probe build's base (lazy fold per side, lists by a mask scan, lane row sums, sorted storage, all four)
+    kind: measured | machine: node ipp2-0047 (EPYC 7413, 48 CPUs, quiet)
+    instance set: the 240 and the 31 (three passes), the nine (one pass)
+    source: m0/probe-state 5a1d65328: node_ipp2-0047_*.brief.txt
+    values: {"bench240": {"below 5e4": {"s": 0.976, "unpatched": 0.951, "act_lazy": 0.946, "act_lazyrow": 1.039, "lists_scan": 1.024, "rowsums": 1.005, "storage": 1.024, "base_s": 0.289}, "5e4 to 1e5": {"s": 0.977, "unpatched": 1.016, "act_lazy": 1.038, "act_lazyrow": 1.046, "lists_scan": 1.02, "rowsums": 1.01, "storage": 1.093, "base_s": 0.238}, "1e5 to 2e5": {"s": 0.977, "unpatched": 1.02, "act_lazy": 1.038, "act_lazyrow": 1.08, "lists_scan": 1.02, "rowsums": 1.012, "storage": 1.129, "base_s": 0.799}, "2e5 to 1e6": {"s": 0.98, "unpatched": 1.015, "act_lazy": 1.445, "act_lazyrow": 1.049, "lists_scan": 1.02, "rowsums": 1.018, "storage": 1.099, "base_s": 5.046}, "1e6 to 1e7": {"s": 0.978, "unpatched": 1.021, "act_lazy": 1.299, "act_lazyrow": 1.03, "lists_scan": 1.02, "rowsums": 1.0, "storage": 1.078, "base_s": 10.478}, "from 1e7": {"s": 0.997, "unpatched": 0.996, "act_lazy": 0.998, "act_lazyrow": 0.999, "lists_scan": 0.987, "rowsums": 0.998, "storage": 0.975, "base_s": 3.079}, "all": {"s": 0.981, "unpatched": 1.015, "act_lazy": 1.27, "act_lazyrow": 1.032, "lists_scan": 1.015, "rowsums": 1.005, "storage": 1.069, "base_s": 19.929}}, "dev31": {"5e4 to 1e5": {"s": 0.971, "unpatched": 1.009, "act_lazy": 1.018, "act_lazyrow": 1.032, "lists_scan": 1.026, "rowsums": 1.008, "storage": 1.095, "base_s": 0.078}, "1e5 to 2e5": {"s": 0.969, "unpatched": 1.03, "act_lazy": 1.034, "act_lazyrow": 1.567, "lists_scan": 1.036, "rowsums": 1.005, "storage": 1.647, "base_s": 0.118}, "2e5 to 1e6": {"s": 0.964, "unpatched": 1.049, "act_lazy": 1.052, "act_lazyrow": 1.039, "lists_scan": 1.021, "rowsums": 1.013, "storage": 1.119, "base_s": 0.711}, "1e6 to 1e7": {"s": 0.988, "unpatched": 1.039, "act_lazy": 1.036, "act_lazyrow": 1.025, "lists_scan": 1.019, "rowsums": 1.004, "storage": 1.084, "base_s": 4.167}, "all": {"s": 0.984, "unpatched": 1.04, "act_lazy": 1.038, "act_lazyrow": 1.04, "lists_scan": 1.02, "rowsums": 1.005, "storage": 1.102, "base_s": 5.075}}, "large9": {"from 1e7": {"node": 1.028, "ipp2-0047:": 1.017, "9": 1.034, "instances,": 1.01, "1": 1.002, "passes,": 1.072, "base_s": 89.514}, "all": {"node": 1.028, "ipp2-0047:": 1.017, "9": 1.034, "instances,": 1.01, "1": 1.002, "passes,": 1.072, "base_s": 89.514}}}
+    note: ratios only; no second of this machine enters the model
+
+host_step_batch_proto: host FIND + APPLY of the batch prototype on the dumped states
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200), one thread
+    instance set: 218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine
+    source: m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)
+    prop_ns_per_work_unit: {"n": 89, "q10": 4.790623588035713, "median": 10.14654114336853, "q90": 21.515444466427105, "summed": 9.19347428602332}
+    rows_ns_per_listed_row: {"n": 58, "q10": 7.3036998999100575, "median": 8.436369075429653, "q90": 45.63799109025069}
+
+k_compact_cols: mask compaction over all columns (select flagged)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 19.1 us + 0.0024 ns * lines
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.88, q25 0.93, q50 1.01, q75 1.18, q90 1.19; summed measured over summed line 1.03
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.00; 1e5 to 2e5 (9) 0.99; 2e5 to 1e6 (17) 1.08; 1e6 to 1e7 (10) 0.99; from 1e7 (9) 1.02
+
+k_compact_rows: mask compaction over all rows (select flagged)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 19.2 us + 0.0021 ns * lines
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.88, q25 0.93, q50 1.04, q75 1.18, q90 1.19; summed measured over summed line 1.03
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.03; 1e5 to 2e5 (9) 1.11; 2e5 to 1e6 (17) 0.99; 1e6 to 1e7 (10) 1.00; from 1e7 (9) 1.06
+
+k_compact_rows_by_class: mask compaction over all rows by length class
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 21.7 us + 0.0111 ns * lines
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.93, q25 0.96, q50 0.98, q75 1.05, q90 1.14; summed measured over summed line 1.02
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.08; 1e5 to 2e5 (9) 1.01; 2e5 to 1e6 (17) 0.99; 1e6 to 1e7 (10) 1.00; from 1e7 (9) 1.05
+
+k_fold_all: fold of all rows (lane groups and blocks)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 13.7 us + 0.0127 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.70, q25 1.04, q50 1.42, q75 2.35, q90 4.26; summed measured over summed line 2.56
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.15; 1e5 to 2e5 (9) 1.16; 2e5 to 1e6 (17) 1.53; 1e6 to 1e7 (10) 3.78; from 1e7 (9) 2.57
+
+k_fold_all_host: fold of all rows, the engine on the host
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 0.0 us + 4.8694 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.91, q25 0.94, q50 1.01, q75 1.04, q90 1.15; summed measured over summed line 1.07
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 0.98; 1e5 to 2e5 (9) 0.95; 2e5 to 1e6 (17) 1.00; 1e6 to 1e7 (10) 1.05; from 1e7 (9) 1.07
+
+k_merge_per_column: merge of new entries, per touched column
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 105.5 us + 0.1215 ns * moved entries
+    n 180, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.84, q25 0.91, q50 0.96, q75 1.38, q90 1.61; summed measured over summed line 0.92
+
+k_merge_whole_store: merge of new entries by a sort of the whole column store
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 63.3 us + 0.0848 ns * nonzeros
+    n 180, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.85, q25 0.94, q50 0.99, q75 1.14, q90 1.28; summed measured over summed line 1.21
+
+k_par_keys_host: parallel-rows keys on the host
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 157.6 us + 8.1236 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.85, q25 0.92, q50 1.04, q75 1.14, q90 1.32; summed measured over summed line 0.95
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.00; 1e5 to 2e5 (9) 1.03; 2e5 to 1e6 (17) 1.04; 1e6 to 1e7 (10) 1.14; from 1e7 (9) 0.94
+
+k_par_step: parallel-rows step without application (keys, select, two sorts, buckets, one leader round)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 177.2 us + 0.0188 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.70, q25 1.06, q50 1.20, q75 1.46, q90 1.93; summed measured over summed line 2.75
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 0.77; 1e5 to 2e5 (9) 1.12; 2e5 to 1e6 (17) 1.21; 1e6 to 1e7 (10) 1.66; from 1e7 (9) 3.56
+
+k_partition_cols: partition of the columns by length class
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 29.7 us + 0.0105 ns * lines
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.81, q25 1.03, q50 1.08, q75 1.10, q90 1.12; summed measured over summed line 1.02
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 0.97; 1e5 to 2e5 (9) 1.06; 2e5 to 1e6 (17) 1.04; 1e6 to 1e7 (10) 1.05; from 1e7 (9) 1.00
+
+k_partition_rows: partition of the rows by length class
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 28.8 us + 0.0108 ns * lines
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.83, q25 1.07, q50 1.11, q75 1.12, q90 1.13; summed measured over summed line 1.03
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 0.95; 1e5 to 2e5 (9) 1.08; 2e5 to 1e6 (17) 1.04; 1e6 to 1e7 (10) 1.11; from 1e7 (9) 0.99
+
+k_rebuild_cols: rebuild: column store by the radix sort
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 62.7 us + 0.0533 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.87, q25 0.95, q50 1.00, q75 1.07, q90 1.28; summed measured over summed line 1.18
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.35; 1e5 to 2e5 (9) 1.05; 2e5 to 1e6 (17) 1.08; 1e6 to 1e7 (10) 1.04; from 1e7 (9) 1.19
+
+k_rebuild_rows: rebuild: row store compacted
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 47.5 us + 0.0337 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.88, q25 0.93, q50 1.00, q75 1.10, q90 1.14; summed measured over summed line 1.05
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.68; 1e5 to 2e5 (9) 1.09; 2e5 to 1e6 (17) 0.93; 1e6 to 1e7 (10) 1.04; from 1e7 (9) 1.05
+
+k_rebuild_total: rebuild of both stores with the partitions
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 172.7 us + 0.0925 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.89, q25 0.94, q50 1.02, q75 1.06, q90 1.24; summed measured over summed line 1.08
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.25; 1e5 to 2e5 (9) 1.03; 2e5 to 1e6 (17) 1.02; 1e6 to 1e7 (10) 1.03; from 1e7 (9) 1.09
+
+k_scan_all: tightening scan of all rows (lane groups and blocks)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 22.1 us + 0.0140 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.76, q25 1.04, q50 1.52, q75 2.40, q90 5.38; summed measured over summed line 2.65
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.02; 1e5 to 2e5 (9) 1.09; 2e5 to 1e6 (17) 2.19; 1e6 to 1e7 (10) 4.01; from 1e7 (9) 2.64
+
+k_scan_all_host_today: tightening scan of all rows, host, today's form
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 15.2 us + 0.8384 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.80, q25 1.00, q50 3.87, q75 9.71, q90 10.11; summed measured over summed line 3.87
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 4.67; 1e5 to 2e5 (9) 3.51; 2e5 to 1e6 (17) 5.32; 1e6 to 1e7 (10) 4.84; from 1e7 (9) 3.81
+
+k_scan_short: tightening scan, rows up to 64 entries (lane groups)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 11.3 us + 0.0443 ns * nonzeros of the class
+    n 47, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.83, q25 0.91, q50 1.04, q75 1.23, q90 1.30; summed measured over summed line 1.36
+
+k_sort_colkeys: radix sort of pairs with column keys
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 34.0 us + 0.0246 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.87, q25 0.95, q50 1.01, q75 1.11, q90 1.23; summed measured over summed line 1.00
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.02; 1e5 to 2e5 (9) 1.02; 2e5 to 1e6 (17) 1.00; 1e6 to 1e7 (10) 1.09; from 1e7 (9) 0.99
+
+k_sort_unique: radix sort of pairs with unique 64-bit keys
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 89.9 us + 0.0689 ns * nonzeros
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.96, q25 0.97, q50 1.00, q75 1.02, q90 1.07; summed measured over summed line 0.97
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.01; 1e5 to 2e5 (9) 1.01; 2e5 to 1e6 (17) 0.98; 1e6 to 1e7 (10) 1.07; from 1e7 (9) 0.96
+
+k_status: status record by reductions over all lines (warp shuffles)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 52.2 us + 0.0523 ns * lines
+    n 50, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.87, q25 0.96, q50 1.03, q75 1.08, q90 1.11; summed measured over summed line 1.11
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (5) 1.02; 1e5 to 2e5 (9) 1.04; 2e5 to 1e6 (17) 0.99; 1e6 to 1e7 (10) 0.98; from 1e7 (9) 1.16
+
+k_subset_fold: fold of a marked subset of rows (compaction by class, lists, read-back)
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)
+    instance set: 50 instances: the 31, the nine, ten of the 240, 100 to 1,000,000 marked rows
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    line: 37.1 us + 0.0221 ns * entries + 8 per row
+    n 138, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.83, q25 0.93, q50 1.02, q75 1.24, q90 2.29; summed measured over summed line 1.32
+    summed measured over summed calibrated line per class: 5e4 to 1e5 (10) 0.88; 1e5 to 2e5 (23) 0.92; 2e5 to 1e6 (41) 0.98; 1e6 to 1e7 (29) 1.30; from 1e7 (35) 1.59
+
+k_subset_fold_host: fold of a marked subset, the engine on the host
+    kind: measured | machine: node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200), one thread
+    instance set: 50 instances: the 31, the nine, ten of the 240
+    source: m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)
+    ns_per_unit: 5.814816709758083
+    n: 138
+
+old_cascade_step: cascade round of the design round's model
+    kind: old figure | machine: none (an assumption of the design round)
+    instance set: none
+    source: critique_performance/model.py
+    value: "200 us (150 us dual fixing) + 0.25 ns per work unit"
+
+old_doubleton: doubleton call
+    kind: old figure | machine: none (an assumption of the design round)
+    instance set: none
+    source: critique_performance/model.py
+    value: "with findings 2.0 ms + 0.30 ns per work unit + 0.3 ns per nonzero; without 0.1 ms + 0.10 ns per work unit"
+
+old_hash: sum hash on the device
+    kind: old figure | machine: none (an assumption of the design round)
+    instance set: none
+    source: critique_performance/model.py
+    value: "0.1 ms + 0.1 ns per reduced nonzero"
+
+old_output: output on the device
+    kind: old figure | machine: none (an assumption of the design round)
+    instance set: none
+    source: critique_performance/model.py
+    value: "0.3 ms + 0.3 ns per nonzero + download of 12 bytes per reduced nonzero"
+
+old_parallel_rows: parallel-rows call
+    kind: old figure | machine: none (an assumption of the design round)
+    instance set: none
+    source: critique_performance/model.py
+    value: "1.5 ms + 0.30 ns per work unit"
+
+old_singleton: singleton-column list
+    kind: old figure | machine: none (an assumption of the design round)
+    instance set: none
+    source: critique_performance/model.py
+    value: "with findings 0.7 ms, without 0.15 ms, + 0.25 ns per work unit"
+
+sb_alloc: device state build: allocation of the device arrays
+    kind: recomputed from stored data | machine: a shared viking node with one H200 (28 CPUs allowed, load 26 to 42; stored runs, host name not in the files)
+    instance set: 15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa
+    source: results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)
+    line: 335.3 us + 0.0240 ns * nonzeros
+    n 15, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.69, q25 1.26, q50 1.83, q75 2.54, q90 3.55; summed measured over summed line 1.30
+
+sb_device: device state build: device seconds after the upload (transpose with twins, locks, scans)
+    kind: recomputed from stored data | machine: a shared viking node with one H200 (28 CPUs allowed, load 26 to 42; stored runs, host name not in the files)
+    instance set: 15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa
+    source: results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)
+    line: 399.8 us + 0.1569 ns * nonzeros + 0.0890 ns * rows + cols
+    n 15, weights 1 / seconds^2, not calibrated, calib 1.000, measured over calibrated line: q10 0.83, q25 0.95, q50 1.06, q75 1.24, q90 1.56; summed measured over summed line 1.01
+
+sb_download_bytes: bytes downloaded by the device state build (the whole host state)
+    kind: recomputed from stored data | machine: none (a count)
+    instance set: 15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa
+    source: results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)
+    28.000 * nonzeros + 0.000 * rows + 20.000 * cols
+
+sb_host_over_device: host state build over device state build without the download, same runs
+    kind: recomputed from stored data | machine: a shared viking node with one H200 (28 CPUs allowed, load 26 to 42; stored runs, host name not in the files)
+    instance set: 15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa
+    source: results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)
+    values: {"a2864-99blp": 40.0, "bab6": 14.1, "dlr2": 33.5, "hawaiiv10-130": 29.2, "istanbul-no-cutoff": 4.0, "neos-3740487-motru": 44.7, "neos-4306827-ravan": 11.3, "neos-4332810-sesia": 30.4, "neos-4535459-waipa": 26.4, "neos-5052403-cygnet": 27.2, "neos-5116085-kenana": 18.8, "piperout-d27": 5.2, "square47": 34.0, "t11nonreg": 45.3, "usafa": 21.9}
+
+sb_upload_bytes: bytes uploaded by the device state build
+    kind: recomputed from stored data | machine: none (a count)
+    instance set: 15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa
+    source: results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)
+    12.000 * nonzeros + 24.000 * rows + 0.000 * cols
+
+sb_upload_rate: upload of the input from pageable memory, GB/s (instances from 1e6 nonzeros)
+    kind: recomputed from stored data | machine: a shared viking node with one H200 (28 CPUs allowed, load 26 to 42; stored runs, host name not in the files)
+    instance set: 15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa
+    source: results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)
+    n: 12
+    q10: 9.765044648659458
+    median: 9.823332503263067
+    q90: 9.935553805632594
+
+state_bytes: bytes of the device state of the task device-steps
+    kind: recomputed | machine: none (a count)
+    instance set: 49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model
+    source: m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)
+    40.000 * slots + 119.000 * rows + 89.000 * cols
+    note: the plan's formula is 40 per nonzero, 100 per row, 90 per column

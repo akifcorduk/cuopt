@@ -1,0 +1,58 @@
+node: 60e1dd75aaed (NVIDIA H200); load during the runs 25.4 to 98.1; 218 step files
+
+1. Hand-over of the whole state: median per class over its instances (ms, smallest of
+   the repetitions; +: the host memory is created inside the time; touch and pin: the
+   added seconds per GB of creating pageable memory (instances where the creation shows,
+   their number in brackets) and pinned memory)
+class          n       MiB | down.page   up.page  down.pin    up.pin | down.page+  down.pin+ | GB/s pg GB/s pn | touch s/GB pin s/GB
+5e4 to 1e5     5       5.5 |     1.008     1.058     0.470     0.483 |      0.959      2.167 |     5.7    12.2 |          -    0.264
+1e5 to 2e5     4      10.9 |     1.520     1.735     0.594     0.589 |      1.687      3.793 |     7.5    19.1 |  0.144 (1)    0.271
+2e5 to 1e6     6      38.2 |     3.737     4.777     1.125     1.092 |     12.473     12.934 |    11.0    35.6 |  0.423 (4)    0.295
+1e6 to 1e7    28     113.7 |     8.809    12.896     2.576     2.521 |     48.195     41.406 |    13.8    46.1 | 0.389 (24)    0.323
+from 1e7       5    5827.7 |   353.894   621.137   111.046   110.002 |   3085.599   1848.021 |    17.0    55.0 |  0.446 (5)    0.284
+
+2. Inside the repetitions of a step: the median over the smallest, less 1
+host                218 steps: median 2.5%, nine tenths of the steps within 8.7%, largest 61.1%
+device prop_sweep   109 steps: median 1.8%, nine tenths of the steps within 7.5%, largest 13.1%
+device rows_cols    109 steps: median 2.5%, nine tenths of the steps within 11.4%, largest 19.1%
+host: the whole call of the step over its FIND + APPLY: median 1.97, nine tenths of the steps within 22.82
+
+3. Sums over the steps of a set (seconds): the host, every device form, the fastest form
+   of each step, the folds after the steps
+named and mid    prop   45 steps: host 0.085636, prop_cols 0.007861 (host/device 10.9), prop_sweep 0.004450 (host/device 19.2), prop_rows 0.008266 (host/device 10.4), fastest form each 0.004446, folds 0.000871
+named and mid    rows   44 steps: host 0.014058, rows_cols 0.005793 (host/device 2.4), rows_sweep 0.007375 (host/device 1.9), fastest form each 0.005550, folds 0.000792
+nine             prop    6 steps: host 6.322135, prop_cols 0.047218 (host/device 133.9), prop_sweep 0.036565 (host/device 172.9), prop_rows 0.175954 (host/device 35.9), fastest form each 0.036058, folds 0.001049
+nine             rows    6 steps: host 0.699318, rows_cols 0.019079 (host/device 36.7), rows_sweep 0.023494 (host/device 29.8), fastest form each 0.019079, folds 0.001353
+the 30 from 1e6  prop   58 steps: host 1.920568, prop_cols 0.024078 (host/device 79.8), prop_sweep 0.016592 (host/device 115.7), prop_rows 0.079606 (host/device 24.1), fastest form each 0.015307, folds 0.001337
+the 30 from 1e6  rows   59 steps: host 0.332002, rows_cols 0.014752 (host/device 22.5), rows_sweep 0.019761 (host/device 16.8), fastest form each 0.014558, folds 0.001877
+
+4. Host against device step by step (device: prop_sweep and rows_cols), and the threshold
+   'device from this value on' with the smallest summed seconds, on several integers
+prop  by work units                 : host faster on  12 steps (largest 12340), device on  97 (smallest 1102); threshold 1102, wrong on 6 of 109 steps, sum 0.057102 s
+prop  by listed live rows           : host faster on  12 steps (largest 956), device on  97 (smallest 10); threshold 10, wrong on 8 of 109 steps, sum 0.057213 s
+prop  by entries of the listed rows : host faster on  12 steps (largest 11700), device on  97 (smallest 243); threshold 965, wrong on 7 of 109 steps, sum 0.057141 s
+prop  by listed rows + findings     : host faster on  12 steps (largest 1010), device on  97 (smallest 10); threshold 10, wrong on 8 of 109 steps, sum 0.057213 s
+prop  sums: the faster of the two each 0.056883 s, always host 8.328339 s, always device 0.057607 s
+rows  by work units                 : host faster on  48 steps (largest 4372800), device on  61 (smallest 25212); threshold 101937, wrong on 20 of 109 steps, sum 0.038408 s
+rows  by listed live rows           : host faster on  48 steps (largest 21732), device on  61 (smallest 285); threshold 285, wrong on 32 of 109 steps, sum 0.038845 s
+rows  by entries of the listed rows : host faster on  48 steps (largest 4287094), device on  61 (smallest 5016); threshold 34225, wrong on 26 of 109 steps, sum 0.038765 s
+rows  by listed rows + findings     : host faster on  48 steps (largest 22139), device on  61 (smallest 573); threshold 573, wrong on 30 of 109 steps, sum 0.038734 s
+rows  sums: the faster of the two each 0.036488 s, always host 1.045379 s, always device 0.039624 s
+
+5. Row rules, form rows_cols, per class: host and device per listed live row on the steps
+   with at least 10000 listed rows (medians, ns), the fixed cost a (median of the steps
+   with at most 2000 listed entries; * of all classes), break-even rows a / (h - b)
+5e4 to 1e5     3 steps: a 51.4 us, host 9.07 ns/row, device 3.36 ns/row, break-even 9015 rows
+1e5 to 2e5     6 steps: a 43.1 us, host 7.67 ns/row, device 2.53 ns/row, break-even 8395 rows
+2e5 to 1e6    11 steps: a 34.8 us, host 12.77 ns/row, device 3.14 ns/row, break-even 3616 rows
+1e6 to 1e7    30 steps: a 34.4 us, host 8.12 ns/row, device 1.15 ns/row, break-even 4927 rows
+from 1e7       8 steps: a 47.0 us*, host 16.10 ns/row, device 1.34 ns/row, break-even 3182 rows
+
+6. Host seconds per work unit on the steps from 20000 units (ns): the unit of the step's
+   function (8 per visited row + its live entries + findings) and the unit of today's engine
+prop  unit of step function:   89 steps: median 10.21, a tenth of the steps below 3.81, nine tenths below 30.39; summed seconds over summed units 9.08
+prop  unit of today's engine:  89 steps: median 10.15, a tenth of the steps below 4.39, nine tenths below 21.51; summed seconds over summed units 9.19
+prop  today's units over the step function's: median 1.01, smallest 0.06, largest 2.00
+rows  unit of step function:   89 steps: median 0.53, a tenth of the steps below 0.03, nine tenths below 3.65; summed seconds over summed units 1.00
+rows  unit of today's engine:  71 steps: median 1.08, a tenth of the steps below 0.92, nine tenths below 5.14; summed seconds over summed units 2.19
+rows  today's units over the step function's: median 0.47, smallest 0.01, largest 1.37

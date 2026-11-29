@@ -1,0 +1,53 @@
+Inputs of the M0 time model (task M0-model, branch m0/model). Copies of result files of the other
+M0 tasks, unchanged unless said. Each file names the commit and the path it comes from. The
+branches are on the fork as m0/<label>.
+
+Machines of the seconds in these files
+  V  node viking-cr-194, container 60e1dd75aaed: 28 CPUs of a shared Intel Xeon Platinum 8480CL,
+     one NVIDIA H200 (143,771 MiB), nvcc 12.9.86, g++ 14.4.0. Other users load it.
+  E  node ipp2-0047: AMD EPYC 7413, 48 CPUs, one H200, quiet (load 3 to 4).
+No second of E is used by the model; only ratios of one run against another on E.
+
+prototype-node/   m0/prototype-node, commit aec7746f6afc4ae196028d836dfd232d6683d325,
+                  gpu_presolve/results/gpu_s1_m0/prototype-node/
+  time_bench240_instances.csv, time_dev31_instances.csv, time_large9_instances.csv
+        per instance: smallest seconds of every side and part over the alternating passes
+        (five on the 240 and the 31, two on the nine), and HiGHS core seconds of the same
+        machine (h1 = HiGHS Stage 1 reference, hs = stock HiGHS with a time limit). Machine V,
+        load 15 to 43. Sides: base = build of the project branch, b7 = GPRS_BATCH=7.
+  time_bench240x_instances.csv   the second series on the 240 (b4 lists alone, b3 rounds alone). V, load 30 to 31.
+  steps/steps_<set>.csv here as steps_<set>.csv
+        one line per step of the batch run (GPRS_BATCH=7, trace level 1). Counts are machine
+        independent. The seconds column was taken on V under a load of 25 (the 240), 52 to 60
+        (the 31) and 45 to 93 (the nine): the model uses it only as the split of a family's
+        timed seconds over its steps.
+  undo_<set>.csv   record stack of today's engine per instance (records, saved entries, bytes), crush and postsolve seconds. V.
+  node.txt         the machine, the builds and the order of the runs.
+
+device-steps/     m0/device-steps, commit b6907c1ac16577bcc50eebb70f30696fecd54f15,
+                  gpu_presolve/results/gpu_s1_m0/device-steps/
+  device_steps_reduced.csv, device_handover.csv
+        written by tools/m0_model/reduce_device_steps.py from the 225 files of json/ (one per
+        dumped step): the integers of the step, host seconds (FIND + APPLY of the batch
+        prototype, one thread), device seconds per form, fold seconds, parts; the whole-state
+        hand-over and the fixed-cost mocks per instance. Machine V, load 25 to 98 (first pass).
+  steps_pass1.csv .. steps_pass5.csv   steps.csv and pass2..pass5/steps.csv (the spread between passes). V.
+  sums.txt, files.txt                  the task's own sums and file index.
+
+device-kernels/   m0/device-kernels, commit d8ff363deed6ede28586a5da1888a6238a8a47e4,
+                  gpu_presolve/results/gpu_s1_m0/device-kernels/node_b8e8cec67992/
+  records.csv   one line per instance, kernel and variant: smallest, median and largest of five passes. Machine V, load 10 to 100.
+  engine.csv    seconds of the engine's families in the same passes. V.
+  info.txt      the machine.
+
+probe-state/      m0/probe-state, commit 5a1d65328758ba16e03c00ad10bba16385cd2557,
+                  gpu_presolve/results/gpu_s1_m0/probe-state/
+  node_ipp2-0047_bench240.brief.txt, node_ipp2-0047_dev31.brief.txt, node_ipp2-0047_nine.brief.txt
+        ratios of the host probes to their base per size class. Machine E.
+
+Read from the project tree (not copied): results/bench240/s1c_m1sw/release_all/summary.json,
+results/stage1/host/s1c_m1sw/release_dev and release_large (counts of the stored runs: rows,
+columns, reduced sizes, rebuilds, work per family); results/stage1/device/state_build_m1/*.review.json
+(stored device state build, a shared viking node with an H200, 28 CPUs allowed, load 26 to 42);
+results/bench240/highs_stage1c and highs_stock, results/stage1/refs/stage1c and stage1c_large
+(reduced sizes of the HiGHS references).

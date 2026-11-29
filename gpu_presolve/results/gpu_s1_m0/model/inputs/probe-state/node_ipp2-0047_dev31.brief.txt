@@ -1,0 +1,32 @@
+the 31, node ipp2-0047: 31 instances, 3 passes, base mode base, load average 3.5 to 3.9
+                  n    base s   unpatched    act_lazy act_lazyrow  lists_scan     rowsums     storage         all
+5e4 to 1e5        5     0.078       0.971       1.009       1.018       1.032       1.026       1.008       1.095
+1e5 to 2e5        6     0.118       0.969       1.030       1.034       1.567       1.036       1.005       1.647
+2e5 to 1e6       10     0.711       0.964       1.049       1.052       1.039       1.021       1.013       1.119
+1e6 to 1e7       10     4.167       0.988       1.039       1.036       1.025       1.019       1.004       1.084
+all              31     5.075       0.984       1.040       1.038       1.040       1.020       1.005       1.102
+lowest pass                         0.980       1.037       1.036       1.037       1.013       1.004       1.095
+highest pass                        0.993       1.041       1.043       1.044       1.026       1.007       1.114
+per family and part, all classes:
+row_rules               0.228       0.958       1.784       1.790       1.174       1.022       0.994       1.953
+propagation             1.144       0.999       1.024       1.029       1.009       1.000       1.008       1.038
+tightening              0.675       0.915       1.012       1.013       1.027       1.120       1.002       1.162
+dual_fixing             0.019       0.906       0.911       0.907       2.357       1.008       1.010       2.244
+parallel_rows           0.561       1.011       1.002       0.996       1.008       1.020       1.003       1.025
+doubleton               0.092       0.999       0.967       0.977       1.134       1.011       0.999       1.086
+singleton_cols          0.098       0.986       0.983       0.984       1.246       1.031       0.984       1.273
+state                   1.569       0.992       1.003       0.996       1.000       1.000       1.005       1.008
+start                   0.013       0.992       1.000       1.012       1.017       1.004       1.021       1.012
+storage                 0.112       1.013       0.898       0.893       1.065       1.021       1.115       1.059
+finish                  0.254       0.978       0.994       0.991       1.005       0.984       0.981       0.993
+hash                    0.298       1.001       1.001       1.002       1.001       1.000       1.001       1.002
+var-smallemery         0.0719       0.862       1.351       1.338       1.003       0.921       0.982       1.292
+supportcase12          0.3571       0.987       1.111       1.118       1.054       1.026       0.994       1.165
+counters over all instances (input nonzeros 36742961):
+  base        fold slots / nnz 0.054, term updates / nnz 0.653, mask words scanned / nnz 0.00, largest column store 1.610 of the input (uccase9)
+  act_lazy    fold slots / nnz 0.896, term updates / nnz 0.000, mask words scanned / nnz 0.00, largest column store 1.610 of the input (uccase9)
+  act_lazyrow fold slots / nnz 0.903, term updates / nnz 0.000, mask words scanned / nnz 0.00, largest column store 1.610 of the input (uccase9)
+  lists_scan  fold slots / nnz 0.054, term updates / nnz 0.653, mask words scanned / nnz 6.05, largest column store 1.610 of the input (uccase9)
+  rowsums     fold slots / nnz 0.054, term updates / nnz 0.653, mask words scanned / nnz 0.00, largest column store 1.610 of the input (uccase9)
+  storage     fold slots / nnz 0.059, term updates / nnz 0.653, mask words scanned / nnz 0.00, largest column store 1.610 of the input (uccase9)
+  all         fold slots / nnz 0.883, term updates / nnz 0.000, mask words scanned / nnz 6.05, largest column store 1.610 of the input (uccase9)

@@ -1,0 +1,2033 @@
+{
+ "dev_fixed_costs": {
+  "eight_launches_and_readback": 2.1815e-05,
+  "instance_set": "49 instances",
+  "kind": "measured",
+  "launch_and_readback": 1.0799e-05,
+  "launch_and_wait": 6.289e-06,
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "name": "fixed costs of the device (seconds, median over the instances of the smallest of 200)",
+  "source": "m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)"
+ },
+ "dev_prop_form_choice": {
+  "instance_set": "218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "name": "propagation form by the smaller of the two lines (sweep, row-driven), on the measured steps",
+  "source": "m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)",
+  "steps": 109,
+  "steps_where_the_choice_is_the_faster_form": 106,
+  "summed_seconds_always_rows": 0.263825571,
+  "summed_seconds_always_sweep": 0.057606872999999996,
+  "summed_seconds_faster_of_the_two": 0.056337157,
+  "summed_seconds_of_the_choice": 0.05660578799999998
+ },
+ "dev_prop_step": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    16,
+    1.0445476582366313
+   ],
+   "1e6 to 1e7": [
+    50,
+    1.349472201267539
+   ],
+   "2e5 to 1e6": [
+    21,
+    1.28331724455925
+   ],
+   "5e4 to 1e5": [
+    11,
+    1.106362813469391
+   ],
+   "below 5e4": [
+    1,
+    0.6575396991337447
+   ],
+   "from 1e7": [
+    10,
+    1.1412518646314336
+   ]
+  },
+  "coef": [
+   8.110205558636241e-05,
+   1.5003079746108605e-11,
+   4.596571854295294e-11,
+   3.15965825016649e-05,
+   4.253376109163355e-09
+  ],
+  "fit": "weights 1 / seconds^2; calibrated apart for steps up to 20000 listed entries and above",
+  "instance_set": "218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine",
+  "kind": "measured",
+  "large": {
+   "calib": 1.1969279329003064,
+   "n": 84,
+   "q10": 0.8161639519257653,
+   "q50": 1.237223812377628,
+   "q90": 1.7990610415846455
+  },
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 109,
+  "name": "device propagation step, sweep form, with the fold of the marked rows after it",
+  "note": "",
+  "q10": 0.7452093155342767,
+  "q25": 0.9442564181058484,
+  "q50": 1.165157919697331,
+  "q75": 1.4679622974676088,
+  "q90": 1.7601727168995773,
+  "small": {
+   "calib": 1.0121830841534323,
+   "n": 25,
+   "q10": 0.6633052298289723,
+   "q50": 0.9552129954352867,
+   "q90": 1.525104760069249
+  },
+  "small_step_entries": 20000,
+  "source": "m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)",
+  "sum_fastest_form_s": 0.055811124999999996,
+  "sum_fold_s": 0.0033091830000000003,
+  "sum_host_find_apply_s": 8.328338956,
+  "sum_ratio": 1.187122918215333,
+  "sum_sweep_s": 0.057606872999999996,
+  "terms": [
+   "1",
+   "rows + cols + slots of the state",
+   "entries of the listed rows",
+   "1 if findings > 0",
+   "findings"
+  ]
+ },
+ "dev_prop_step_rows": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    16,
+    1.0595799679411102
+   ],
+   "1e6 to 1e7": [
+    50,
+    1.7279821735515946
+   ],
+   "2e5 to 1e6": [
+    21,
+    1.3089468022154123
+   ],
+   "5e4 to 1e5": [
+    11,
+    1.5594683433607597
+   ],
+   "below 5e4": [
+    1,
+    0.810012640214694
+   ],
+   "from 1e7": [
+    10,
+    1.2265254872037794
+   ]
+  },
+  "coef": [
+   9.244615252826156e-05,
+   0.0,
+   3.629553883159673e-10,
+   7.437904910883058e-05,
+   3.0306832081038367e-09
+  ],
+  "fit": "weights 1 / seconds^2; calibrated apart for steps up to 20000 listed entries and above",
+  "instance_set": "218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine",
+  "kind": "measured",
+  "large": {
+   "calib": 1.322362974546504,
+   "n": 84,
+   "q10": 0.9012413839036281,
+   "q50": 1.3205208953608556,
+   "q90": 2.4969335247987314
+  },
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 109,
+  "name": "device propagation step, row-driven form (candidates of the listed rows sorted by column), with the fold after it",
+  "note": "the reduction per column is serial in this form of the task device-steps; a group reduction would be faster on wide steps",
+  "q10": 0.8227013310958482,
+  "q25": 0.9768606239053083,
+  "q50": 1.2250276560358895,
+  "q75": 1.5218096306537892,
+  "q90": 2.0801220691323263,
+  "small": {
+   "calib": 1.0808239165632099,
+   "n": 25,
+   "q10": 0.7051473761528404,
+   "q50": 0.9865945428585425,
+   "q90": 1.6323476340624268
+  },
+  "small_step_entries": 20000,
+  "source": "m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)",
+  "sum_ratio": 1.3188367802662737,
+  "terms": [
+   "1",
+   "rows + cols of the state",
+   "entries of the listed rows",
+   "1 if findings > 0",
+   "findings"
+  ]
+ },
+ "dev_rows_step": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    15,
+    1.2837332220683353
+   ],
+   "1e6 to 1e7": [
+    53,
+    1.3716500558181557
+   ],
+   "2e5 to 1e6": [
+    21,
+    1.4654703852664714
+   ],
+   "5e4 to 1e5": [
+    10,
+    1.234429625591843
+   ],
+   "below 5e4": [
+    2,
+    0.7344112978741557
+   ],
+   "from 1e7": [
+    8,
+    1.0869143034191426
+   ]
+  },
+  "coef": [
+   6.356622316544404e-05,
+   0.0,
+   3.12027519940806e-10,
+   2.828584673238037e-12,
+   7.830389962161861e-05,
+   1.5692481090803162e-09
+  ],
+  "fit": "weights 1 / seconds^2; calibrated apart for steps up to 20000 listed entries and above",
+  "instance_set": "218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine",
+  "kind": "measured",
+  "large": {
+   "calib": 1.1998044491238915,
+   "n": 86,
+   "q10": 0.8856186215576864,
+   "q50": 1.04398510257141,
+   "q90": 2.4816988932334487
+  },
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 109,
+  "name": "device row-rule step, form rows_cols, with the fold of the marked rows after it",
+  "note": "",
+  "q10": 0.8069032381610073,
+  "q25": 0.9647645236645678,
+  "q50": 1.0430169926720654,
+  "q75": 1.3221005586101557,
+  "q90": 2.4473232837903396,
+  "small": {
+   "calib": 1.1122844601993946,
+   "n": 23,
+   "q10": 0.7298909004365729,
+   "q50": 0.9880976286096309,
+   "q90": 1.4444154309440798
+  },
+  "small_step_entries": 20000,
+  "source": "m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)",
+  "sum_fold_s": 0.004015456,
+  "sum_host_find_apply_s": 1.045378618,
+  "sum_ratio": 1.1945902713850218,
+  "sum_rows_cols_s": 0.0396238,
+  "terms": [
+   "1",
+   "rows of the state",
+   "live listed rows",
+   "entries of the listed rows",
+   "1 if findings > 0",
+   "findings"
+  ]
+ },
+ "dev_small_step_with_fold": {
+  "instance_set": "218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "name": "device step plus fold, steps with at most 20,000 listed entries (seconds)",
+  "source": "m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)",
+  "values": {
+   "prop_findings": {
+    "largest": 0.00026826599999999997,
+    "median": 0.00011613650000000001,
+    "n": 8,
+    "smallest": 8.0596e-05
+   },
+   "prop_no_findings": {
+    "largest": 0.00016538799999999998,
+    "median": 8.8757e-05,
+    "n": 17,
+    "smallest": 5.19e-05
+   },
+   "rows_findings": {
+    "largest": 0.000299244,
+    "median": 0.00016092599999999998,
+    "n": 9,
+    "smallest": 7.1897e-05
+   },
+   "rows_no_findings": {
+    "largest": 7.231800000000001e-05,
+    "median": 6.2736e-05,
+    "n": 14,
+    "smallest": 4.6163e-05
+   }
+  }
+ },
+ "dev_step_pass_spread": {
+  "instance_set": "steps with 5 passes (named and mid) and with at least 2 (plus the 30)",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "name": "smallest time of a step: largest pass over smallest pass, less 1",
+  "source": "m0/device-steps b6907c1ac: steps.csv and pass2..pass5/steps.csv",
+  "values": {
+   "host_us_2_passes": {
+    "largest": 0.8909789644012944,
+    "median": 0.011174541420490791,
+    "n": 206,
+    "q90": 0.06635288500072478
+   },
+   "host_us_5_passes": {
+    "largest": 0.3870967741935485,
+    "median": 0.01888830457932711,
+    "n": 89,
+    "q90": 0.06998246778625712
+   },
+   "prop_sweep_us_2_passes": {
+    "largest": 0.09931025334925048,
+    "median": 0.0073247181012841,
+    "n": 103,
+    "q90": 0.03267593156965484
+   },
+   "prop_sweep_us_5_passes": {
+    "largest": 0.09931025334925048,
+    "median": 0.01396936264782922,
+    "n": 45,
+    "q90": 0.06709206646449194
+   },
+   "rows_cols_us_2_passes": {
+    "largest": 0.14868884007542338,
+    "median": 0.011345218800648205,
+    "n": 103,
+    "q90": 0.06417145078457043
+   },
+   "rows_cols_us_5_passes": {
+    "largest": 0.14868884007542338,
+    "median": 0.017385023643397557,
+    "n": 44,
+    "q90": 0.06716584289236238
+   }
+  }
+ },
+ "handover_down_pageable": {
+  "GB_per_s": 14.950226060204713,
+  "calib": 1.0,
+  "coef": [
+   0.0006346279232212999,
+   6.688862067857635e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 49,
+  "name": "whole-state copy: device to host, pageable host memory that exists",
+  "note": "",
+  "q10": 0.8804602732217393,
+  "q25": 0.9523564635685775,
+  "q50": 1.027569153645569,
+  "q75": 1.077013521902515,
+  "q90": 1.1250011296431668,
+  "source": "m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)",
+  "sum_ratio": 0.9020907659720196,
+  "terms": [
+   "1",
+   "bytes"
+  ]
+ },
+ "handover_down_pinned": {
+  "GB_per_s": 54.3719570202308,
+  "calib": 1.0,
+  "coef": [
+   0.0003746349456309873,
+   1.8391833857073022e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 49,
+  "name": "whole-state copy: device to host, pinned",
+  "note": "",
+  "q10": 0.9846404495425802,
+  "q25": 0.9932576480482606,
+  "q50": 1.001450438476886,
+  "q75": 1.0084163959840622,
+  "q90": 1.0137509070057513,
+  "source": "m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)",
+  "sum_ratio": 0.9876775817326631,
+  "terms": [
+   "1",
+   "bytes"
+  ]
+ },
+ "handover_up_pageable": {
+  "GB_per_s": 9.595060174651278,
+  "calib": 1.0,
+  "coef": [
+   0.0004351547250396579,
+   1.0422029479730115e-10
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 49,
+  "name": "whole-state copy: host to device, pageable",
+  "note": "",
+  "q10": 0.9695247347537028,
+  "q25": 0.9768091362428333,
+  "q50": 0.9984254230635338,
+  "q75": 1.0215577361091628,
+  "q90": 1.0585365209235957,
+  "source": "m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)",
+  "sum_ratio": 0.9775081037337887,
+  "terms": [
+   "1",
+   "bytes"
+  ]
+ },
+ "handover_up_pinned": {
+  "GB_per_s": 55.712148399754426,
+  "calib": 1.0,
+  "coef": [
+   0.00037882926417769785,
+   1.7949406524850654e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 49,
+  "name": "whole-state copy: host to device, pinned",
+  "note": "",
+  "q10": 0.9934985484339385,
+  "q25": 0.99723364308309,
+  "q50": 0.9998214695189767,
+  "q75": 1.0013338308894864,
+  "q90": 1.0056231417911634,
+  "source": "m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)",
+  "sum_ratio": 0.9995827172946701,
+  "terms": [
+   "1",
+   "bytes"
+  ]
+ },
+ "host_batch_parts": {
+  "instance_set": "the 240, five passes",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200), load 30 to 31",
+  "name": "the batch position taken apart on the 240: ratio to base of ascending lists alone (b4), batch rounds alone (b3), both (b7)",
+  "source": "m0/prototype-node aec7746f6: time_bench240x_instances.csv",
+  "values": {
+   "1e5 to 2e5": {
+    "b3": 1.3707514235238638,
+    "b4": 1.2655074361085887,
+    "b7": 1.5889939962133213
+   },
+   "1e6 to 1e7": {
+    "b3": 1.125234713388133,
+    "b4": 1.1574491621529404,
+    "b7": 1.2477993481491654
+   },
+   "2e5 to 1e6": {
+    "b3": 1.1653017684466576,
+    "b4": 1.182100917547684,
+    "b7": 1.3213705157669988
+   },
+   "5e4 to 1e5": {
+    "b3": 1.185370848228025,
+    "b4": 1.1928280580478683,
+    "b7": 1.3207132880376884
+   },
+   "below 5e4": {
+    "b3": 1.194812164579606,
+    "b4": 1.2337408069966207,
+    "b7": 1.375233551977738
+   },
+   "from 1e7": {
+    "b3": 1.0379711135516794,
+    "b4": 1.0175009056613107,
+    "b7": 1.0467269958256629
+   }
+  }
+ },
+ "host_copy_creation": {
+  "instance_set": "49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "name": "creating the host copy inside the call, seconds per GB on top of the copy",
+  "note": "pageable: only the instances where the creation shows (malloc returned untouched memory)",
+  "pageable_first_touch": {
+   "median": 0.43203787355569057,
+   "n": 33,
+   "of": 49,
+   "q10": 0.24545511407430912,
+   "q90": 0.4525014391992679
+  },
+  "pinned_alloc": {
+   "median": 0.3065981192566034,
+   "n": 49,
+   "q10": 0.2674116828693419,
+   "q90": 0.34776425206656314
+  },
+  "source": "m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)"
+ },
+ "host_engine": {
+  "instance_set": "the 240 (5 passes), the 31 (5 passes), the nine (2 passes)",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200), load 15 to 43",
+  "name": "today's engine (base) and the batch prototype (b7; s7 = split build) on the node: sum of the smallest seconds",
+  "source": "m0/prototype-node aec7746f6: time_<set>_instances.csv; work counts of the stored runs s1c_m1sw",
+  "values": {
+   "bench240": {
+    "passes": 5,
+    "per_class": {
+     "1e5 to 2e5": {
+      "b7": 0.928833,
+      "base": 0.5983539999999999,
+      "h1": 2.844067,
+      "n": 29,
+      "s7": 0.9065150000000001
+     },
+     "1e6 to 1e7": {
+      "b7": 11.080589999999999,
+      "base": 8.917537,
+      "h1": 76.00567400000001,
+      "n": 28,
+      "s7": 10.830164
+     },
+     "2e5 to 1e6": {
+      "b7": 5.190814999999999,
+      "base": 3.9909639999999995,
+      "h1": 27.792994000000004,
+      "n": 67,
+      "s7": 5.074439
+     },
+     "5e4 to 1e5": {
+      "b7": 0.231258,
+      "base": 0.175929,
+      "h1": 1.175683,
+      "n": 21,
+      "s7": 0.22628700000000002
+     },
+     "below 5e4": {
+      "b7": 0.2816450000000001,
+      "base": 0.208562,
+      "h1": 1.009953,
+      "n": 93,
+      "s7": 0.277632
+     },
+     "from 1e7": {
+      "b7": 3.4899459999999998,
+      "base": 3.3457689999999998,
+      "h1": 32.707724999999996,
+      "n": 2,
+      "s7": 3.470318
+     }
+    },
+    "per_family": {
+     "doubleton": {
+      "b7_seconds": 0.772829,
+      "base_ns": 5.749794692316852,
+      "base_seconds": 0.633686,
+      "work_today": 110210196
+     },
+     "dual_fixing": {
+      "b7_seconds": 0.23967,
+      "base_ns": 0.8643127209817619,
+      "base_seconds": 0.088296,
+      "work_today": 102157469
+     },
+     "parallel_rows": {
+      "b7_seconds": 1.912536,
+      "base_ns": 3.0329562433170922,
+      "base_seconds": 1.796585,
+      "work_today": 592354408
+     },
+     "propagation": {
+      "b7_seconds": 4.008747,
+      "base_ns": 6.545947043613157,
+      "base_seconds": 2.165527,
+      "work_today": 330819511
+     },
+     "row_rules": {
+      "b7_seconds": 1.281836,
+      "base_ns": 3.5798782465796184,
+      "base_seconds": 0.7047289999999999,
+      "work_today": 196858371
+     },
+     "singleton_cols": {
+      "b7_seconds": 0.483576,
+      "base_ns": 1.7023496725240173,
+      "base_seconds": 0.215775,
+      "work_today": 126751280
+     },
+     "tightening": {
+      "b7_seconds": 1.51046,
+      "base_ns": 2.2580006308401503,
+      "base_seconds": 1.314067,
+      "work_today": 581960422
+     }
+    }
+   },
+   "dev31": {
+    "passes": 5,
+    "per_class": {
+     "1e5 to 2e5": {
+      "b7": 0.12392500000000001,
+      "base": 0.08434,
+      "h1": 0.426179,
+      "n": 6,
+      "s7": 0.12275
+     },
+     "1e6 to 1e7": {
+      "b7": 4.502968000000001,
+      "base": 3.5230539999999997,
+      "h1": 21.562739,
+      "n": 10,
+      "s7": 4.393083
+     },
+     "2e5 to 1e6": {
+      "b7": 0.6590130000000001,
+      "base": 0.53305,
+      "h1": 4.010228000000001,
+      "n": 10,
+      "s7": 0.646192
+     },
+     "5e4 to 1e5": {
+      "b7": 0.078603,
+      "base": 0.057072,
+      "h1": 0.259839,
+      "n": 5,
+      "s7": 0.07592
+     }
+    },
+    "per_family": {
+     "doubleton": {
+      "b7_seconds": 0.09219,
+      "base_ns": 2.873103753407797,
+      "base_seconds": 0.068587,
+      "work_today": 23872093
+     },
+     "dual_fixing": {
+      "b7_seconds": 0.060319,
+      "base_ns": 0.4370291064967373,
+      "base_seconds": 0.014883,
+      "work_today": 34054940
+     },
+     "parallel_rows": {
+      "b7_seconds": 0.517296,
+      "base_ns": 2.9197661754247854,
+      "base_seconds": 0.491586,
+      "work_today": 168364852
+     },
+     "propagation": {
+      "b7_seconds": 1.243259,
+      "base_ns": 8.774944464607133,
+      "base_seconds": 0.7545040000000001,
+      "work_today": 85983906
+     },
+     "row_rules": {
+      "b7_seconds": 0.33962,
+      "base_ns": 3.044068994556377,
+      "base_seconds": 0.153343,
+      "work_today": 50374351
+     },
+     "singleton_cols": {
+      "b7_seconds": 0.163704,
+      "base_ns": 1.4772875547021973,
+      "base_seconds": 0.073139,
+      "work_today": 49508980
+     },
+     "tightening": {
+      "b7_seconds": 0.344511,
+      "base_ns": 1.760453677832934,
+      "base_seconds": 0.277385,
+      "work_today": 157564498
+     }
+    }
+   },
+   "large9": {
+    "passes": 2,
+    "per_class": {
+     "from 1e7": {
+      "b7": 108.255282,
+      "base": 82.059083,
+      "h1": 535.802961,
+      "n": 9,
+      "s7": 107.273467
+     }
+    },
+    "per_family": {
+     "doubleton": {
+      "b7_seconds": 4.955603,
+      "base_ns": 11.03677352115576,
+      "base_seconds": 4.088158,
+      "work_today": 370412421
+     },
+     "dual_fixing": {
+      "b7_seconds": 4.374598000000001,
+      "base_ns": 1.7143616421079486,
+      "base_seconds": 1.65219,
+      "work_today": 963734815
+     },
+     "parallel_rows": {
+      "b7_seconds": 12.625383000000001,
+      "base_ns": 4.5512270445650485,
+      "base_seconds": 11.917386,
+      "work_today": 2618499557
+     },
+     "propagation": {
+      "b7_seconds": 13.841144,
+      "base_ns": 6.358580838638889,
+      "base_seconds": 6.567641,
+      "work_today": 1032878431
+     },
+     "row_rules": {
+      "b7_seconds": 5.108388,
+      "base_ns": 3.4714247581608095,
+      "base_seconds": 2.320116,
+      "work_today": 668346907
+     },
+     "singleton_cols": {
+      "b7_seconds": 8.578062,
+      "base_ns": 3.337002279805752,
+      "base_seconds": 4.664868,
+      "work_today": 1397921730
+     },
+     "tightening": {
+      "b7_seconds": 5.654873,
+      "base_ns": 2.164280888222778,
+      "base_seconds": 4.502135,
+      "work_today": 2080199028
+     }
+    }
+   }
+  }
+ },
+ "host_probes": {
+  "instance_set": "the 240 and the 31 (three passes), the nine (one pass)",
+  "kind": "measured",
+  "machine": "node ipp2-0047 (EPYC 7413, 48 CPUs, quiet)",
+  "name": "host probes of the state without history, ratio to the probe build's base (lazy fold per side, lists by a mask scan, lane row sums, sorted storage, all four)",
+  "note": "ratios only; no second of this machine enters the model",
+  "source": "m0/probe-state 5a1d65328: node_ipp2-0047_*.brief.txt",
+  "values": {
+   "bench240": {
+    "1e5 to 2e5": {
+     "act_lazy": 1.038,
+     "act_lazyrow": 1.08,
+     "base_s": 0.799,
+     "lists_scan": 1.02,
+     "rowsums": 1.012,
+     "s": 0.977,
+     "storage": 1.129,
+     "unpatched": 1.02
+    },
+    "1e6 to 1e7": {
+     "act_lazy": 1.299,
+     "act_lazyrow": 1.03,
+     "base_s": 10.478,
+     "lists_scan": 1.02,
+     "rowsums": 1.0,
+     "s": 0.978,
+     "storage": 1.078,
+     "unpatched": 1.021
+    },
+    "2e5 to 1e6": {
+     "act_lazy": 1.445,
+     "act_lazyrow": 1.049,
+     "base_s": 5.046,
+     "lists_scan": 1.02,
+     "rowsums": 1.018,
+     "s": 0.98,
+     "storage": 1.099,
+     "unpatched": 1.015
+    },
+    "5e4 to 1e5": {
+     "act_lazy": 1.038,
+     "act_lazyrow": 1.046,
+     "base_s": 0.238,
+     "lists_scan": 1.02,
+     "rowsums": 1.01,
+     "s": 0.977,
+     "storage": 1.093,
+     "unpatched": 1.016
+    },
+    "all": {
+     "act_lazy": 1.27,
+     "act_lazyrow": 1.032,
+     "base_s": 19.929,
+     "lists_scan": 1.015,
+     "rowsums": 1.005,
+     "s": 0.981,
+     "storage": 1.069,
+     "unpatched": 1.015
+    },
+    "below 5e4": {
+     "act_lazy": 0.946,
+     "act_lazyrow": 1.039,
+     "base_s": 0.289,
+     "lists_scan": 1.024,
+     "rowsums": 1.005,
+     "s": 0.976,
+     "storage": 1.024,
+     "unpatched": 0.951
+    },
+    "from 1e7": {
+     "act_lazy": 0.998,
+     "act_lazyrow": 0.999,
+     "base_s": 3.079,
+     "lists_scan": 0.987,
+     "rowsums": 0.998,
+     "s": 0.997,
+     "storage": 0.975,
+     "unpatched": 0.996
+    }
+   },
+   "dev31": {
+    "1e5 to 2e5": {
+     "act_lazy": 1.034,
+     "act_lazyrow": 1.567,
+     "base_s": 0.118,
+     "lists_scan": 1.036,
+     "rowsums": 1.005,
+     "s": 0.969,
+     "storage": 1.647,
+     "unpatched": 1.03
+    },
+    "1e6 to 1e7": {
+     "act_lazy": 1.036,
+     "act_lazyrow": 1.025,
+     "base_s": 4.167,
+     "lists_scan": 1.019,
+     "rowsums": 1.004,
+     "s": 0.988,
+     "storage": 1.084,
+     "unpatched": 1.039
+    },
+    "2e5 to 1e6": {
+     "act_lazy": 1.052,
+     "act_lazyrow": 1.039,
+     "base_s": 0.711,
+     "lists_scan": 1.021,
+     "rowsums": 1.013,
+     "s": 0.964,
+     "storage": 1.119,
+     "unpatched": 1.049
+    },
+    "5e4 to 1e5": {
+     "act_lazy": 1.018,
+     "act_lazyrow": 1.032,
+     "base_s": 0.078,
+     "lists_scan": 1.026,
+     "rowsums": 1.008,
+     "s": 0.971,
+     "storage": 1.095,
+     "unpatched": 1.009
+    },
+    "all": {
+     "act_lazy": 1.038,
+     "act_lazyrow": 1.04,
+     "base_s": 5.075,
+     "lists_scan": 1.02,
+     "rowsums": 1.005,
+     "s": 0.984,
+     "storage": 1.102,
+     "unpatched": 1.04
+    }
+   },
+   "large9": {
+    "all": {
+     "1": 1.002,
+     "9": 1.034,
+     "base_s": 89.514,
+     "instances,": 1.01,
+     "ipp2-0047:": 1.017,
+     "node": 1.028,
+     "passes,": 1.072
+    },
+    "from 1e7": {
+     "1": 1.002,
+     "9": 1.034,
+     "base_s": 89.514,
+     "instances,": 1.01,
+     "ipp2-0047:": 1.017,
+     "node": 1.028,
+     "passes,": 1.072
+    }
+   }
+  }
+ },
+ "host_step_batch_proto": {
+  "instance_set": "218 dumped steps: the ten named instances, five between 5e4 and 1e5, the 30 from 1e6, three of the nine",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200), one thread",
+  "name": "host FIND + APPLY of the batch prototype on the dumped states",
+  "prop_ns_per_work_unit": {
+   "median": 10.14654114336853,
+   "n": 89,
+   "q10": 4.790623588035713,
+   "q90": 21.515444466427105,
+   "summed": 9.19347428602332
+  },
+  "rows_ns_per_listed_row": {
+   "median": 8.436369075429653,
+   "n": 58,
+   "q10": 7.3036998999100575,
+   "q90": 45.63799109025069
+  },
+  "source": "m0/device-steps b6907c1ac: results/gpu_s1_m0/device-steps/json (218 step files without the special model)"
+ },
+ "k_compact_cols": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    0.9920068561814406
+   ],
+   "1e6 to 1e7": [
+    10,
+    0.9929059646401704
+   ],
+   "2e5 to 1e6": [
+    17,
+    1.0777777572916039
+   ],
+   "5e4 to 1e5": [
+    5,
+    0.9996561541193127
+   ],
+   "from 1e7": [
+    9,
+    1.0171144152283835
+   ]
+  },
+  "coef": [
+   1.913366419332542e-05,
+   2.3668508572792987e-12
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "mask compaction over all columns (select flagged)",
+  "note": "",
+  "pass_spread_median": 1.0363130076829705,
+  "q10": 0.8779044663404996,
+  "q25": 0.9344525388397178,
+  "q50": 1.009674728558535,
+  "q75": 1.1781301722276116,
+  "q90": 1.191158054103045,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.0250711007615494,
+  "terms": [
+   "1",
+   "lines"
+  ]
+ },
+ "k_compact_rows": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.105698710296148
+   ],
+   "1e6 to 1e7": [
+    10,
+    0.995665284234424
+   ],
+   "2e5 to 1e6": [
+    17,
+    0.9889779446114648
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.0349646708145703
+   ],
+   "from 1e7": [
+    9,
+    1.0604018900498318
+   ]
+  },
+  "coef": [
+   1.9212771691338545e-05,
+   2.123511311713369e-12
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "mask compaction over all rows (select flagged)",
+  "note": "",
+  "pass_spread_median": 1.0652204514385235,
+  "q10": 0.8831296772514221,
+  "q25": 0.9297224111301341,
+  "q50": 1.037496199718948,
+  "q75": 1.1835836134775826,
+  "q90": 1.1894148867511898,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.0308359464852348,
+  "terms": [
+   "1",
+   "lines"
+  ]
+ },
+ "k_compact_rows_by_class": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.006154370189949
+   ],
+   "1e6 to 1e7": [
+    10,
+    0.9974494209010071
+   ],
+   "2e5 to 1e6": [
+    17,
+    0.992637801710265
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.0765849282052036
+   ],
+   "from 1e7": [
+    9,
+    1.0489764621240603
+   ]
+  },
+  "coef": [
+   2.1728871350940487e-05,
+   1.1071206216245312e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "mask compaction over all rows by length class",
+  "note": "",
+  "pass_spread_median": 1.0727542037662716,
+  "q10": 0.9254891555058206,
+  "q25": 0.9600894036342804,
+  "q50": 0.982426258031052,
+  "q75": 1.048994994720631,
+  "q90": 1.14109202673108,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.0229254452230558,
+  "terms": [
+   "1",
+   "lines"
+  ]
+ },
+ "k_fold_all": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.1564592157749098
+   ],
+   "1e6 to 1e7": [
+    10,
+    3.7829617357284473
+   ],
+   "2e5 to 1e6": [
+    17,
+    1.5319510630504662
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.1457071297577621
+   ],
+   "from 1e7": [
+    9,
+    2.5666097204746285
+   ]
+  },
+  "coef": [
+   1.3720600080586317e-05,
+   1.273598343790264e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "fold of all rows (lane groups and blocks)",
+  "note": "",
+  "pass_spread_median": 1.0106263473524217,
+  "q10": 0.7039514469515229,
+  "q25": 1.0421698749603332,
+  "q50": 1.4165172693198962,
+  "q75": 2.35392412345908,
+  "q90": 4.256860220655794,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 2.5638289136210113,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_fold_all_host": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    0.9464551629421245
+   ],
+   "1e6 to 1e7": [
+    10,
+    1.0514920304528426
+   ],
+   "2e5 to 1e6": [
+    17,
+    1.001675731860141
+   ],
+   "5e4 to 1e5": [
+    5,
+    0.9815865065467302
+   ],
+   "from 1e7": [
+    9,
+    1.0714157295612674
+   ]
+  },
+  "coef": [
+   0.0,
+   4.869448147612113e-09
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "fold of all rows, the engine on the host",
+  "note": "",
+  "pass_spread_median": 1.0144114912772964,
+  "q10": 0.9091792074508814,
+  "q25": 0.9410697338691721,
+  "q50": 1.012215128642401,
+  "q75": 1.0448066695914906,
+  "q90": 1.15430112230565,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.0694724651093297,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_merge_per_column": {
+  "calib": 1.0,
+  "coef": [
+   0.0001055110301385753,
+   1.2151125857685916e-10
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 180,
+  "name": "merge of new entries, per touched column",
+  "note": "",
+  "q10": 0.8396119005842849,
+  "q25": 0.9140299315600653,
+  "q50": 0.962589603404601,
+  "q75": 1.3846389908463774,
+  "q90": 1.6125678383058764,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 0.9174402349111543,
+  "terms": [
+   "1",
+   "moved entries"
+  ]
+ },
+ "k_merge_whole_store": {
+  "calib": 1.0,
+  "coef": [
+   6.329339558982272e-05,
+   8.476896397586452e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 180,
+  "name": "merge of new entries by a sort of the whole column store",
+  "note": "",
+  "q10": 0.8498761058077491,
+  "q25": 0.940492937855423,
+  "q50": 0.9914614489666703,
+  "q75": 1.136971748597115,
+  "q90": 1.2781560554598237,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.2057081759102655,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_par_keys_host": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.02711146723911
+   ],
+   "1e6 to 1e7": [
+    10,
+    1.1357712099909176
+   ],
+   "2e5 to 1e6": [
+    17,
+    1.0383667346283512
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.0044436138739379
+   ],
+   "from 1e7": [
+    9,
+    0.9412510917774395
+   ]
+  },
+  "coef": [
+   0.00015762221398746317,
+   8.12360166582579e-09
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "parallel-rows keys on the host",
+  "note": "",
+  "pass_spread_median": 1.0127427641950817,
+  "q10": 0.8457670867872676,
+  "q25": 0.920684926830884,
+  "q50": 1.0408023048124009,
+  "q75": 1.144850060110715,
+  "q90": 1.3245627648805922,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 0.95071444137505,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_par_step": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.119197219067553
+   ],
+   "1e6 to 1e7": [
+    10,
+    1.6554590127865778
+   ],
+   "2e5 to 1e6": [
+    17,
+    1.2082218532417348
+   ],
+   "5e4 to 1e5": [
+    5,
+    0.7692923939437153
+   ],
+   "from 1e7": [
+    9,
+    3.5602122997716132
+   ]
+  },
+  "coef": [
+   0.00017724364953435723,
+   1.8754177592641367e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "parallel-rows step without application (keys, select, two sorts, buckets, one leader round)",
+  "note": "",
+  "pass_spread_median": 1.0177647224689212,
+  "q10": 0.7035814870203715,
+  "q25": 1.0579468183276888,
+  "q50": 1.1955477037877793,
+  "q75": 1.4559534239970275,
+  "q90": 1.9345198069536458,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 2.7536029888768545,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_partition_cols": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.0604051440437927
+   ],
+   "1e6 to 1e7": [
+    10,
+    1.0507620376198503
+   ],
+   "2e5 to 1e6": [
+    17,
+    1.0414313332080176
+   ],
+   "5e4 to 1e5": [
+    5,
+    0.9691905636039162
+   ],
+   "from 1e7": [
+    9,
+    0.9959072269371272
+   ]
+  },
+  "coef": [
+   2.9669286864419012e-05,
+   1.051921976247979e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "partition of the columns by length class",
+  "note": "",
+  "pass_spread_median": 1.0232561290730064,
+  "q10": 0.8066009061256647,
+  "q25": 1.0306688958645096,
+  "q50": 1.0796460650582962,
+  "q75": 1.1017392654286249,
+  "q90": 1.1225497014841255,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.0204847050397212,
+  "terms": [
+   "1",
+   "lines"
+  ]
+ },
+ "k_partition_rows": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.0802913427429988
+   ],
+   "1e6 to 1e7": [
+    10,
+    1.1076992679876938
+   ],
+   "2e5 to 1e6": [
+    17,
+    1.0403011749952782
+   ],
+   "5e4 to 1e5": [
+    5,
+    0.9491282266903515
+   ],
+   "from 1e7": [
+    9,
+    0.9877891376362912
+   ]
+  },
+  "coef": [
+   2.884007432727234e-05,
+   1.0759019293411706e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "partition of the rows by length class",
+  "note": "",
+  "pass_spread_median": 1.0230967495373062,
+  "q10": 0.8295838250532492,
+  "q25": 1.0695895689497459,
+  "q50": 1.108600665919416,
+  "q75": 1.1161731347268502,
+  "q90": 1.129860115764569,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.0321829477329967,
+  "terms": [
+   "1",
+   "lines"
+  ]
+ },
+ "k_rebuild_cols": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.0457646789536068
+   ],
+   "1e6 to 1e7": [
+    10,
+    1.0395971862211286
+   ],
+   "2e5 to 1e6": [
+    17,
+    1.0796227364369448
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.347681045177311
+   ],
+   "from 1e7": [
+    9,
+    1.1937290122515714
+   ]
+  },
+  "coef": [
+   6.272521339671942e-05,
+   5.3269263776807764e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "rebuild: column store by the radix sort",
+  "note": "",
+  "pass_spread_median": 1.0171271432281321,
+  "q10": 0.8684489070060097,
+  "q25": 0.949810431219125,
+  "q50": 1.0021818228574606,
+  "q75": 1.0716593371865697,
+  "q90": 1.278969380844437,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.1804945326648066,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_rebuild_rows": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.0943709032560471
+   ],
+   "1e6 to 1e7": [
+    10,
+    1.0439368172203534
+   ],
+   "2e5 to 1e6": [
+    17,
+    0.926145885167648
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.6797219884274937
+   ],
+   "from 1e7": [
+    9,
+    1.0465918544581048
+   ]
+  },
+  "coef": [
+   4.746828814887294e-05,
+   3.37235353465543e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "rebuild: row store compacted",
+  "note": "",
+  "pass_spread_median": 1.017303511443687,
+  "q10": 0.8820305745326139,
+  "q25": 0.9286772126588055,
+  "q50": 1.0014859885735126,
+  "q75": 1.097931170387171,
+  "q90": 1.1432345347326658,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.0481069031513919,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_rebuild_total": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.0333262332115891
+   ],
+   "1e6 to 1e7": [
+    10,
+    1.0286903910687613
+   ],
+   "2e5 to 1e6": [
+    17,
+    1.0216494357090347
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.2495204154133641
+   ],
+   "from 1e7": [
+    9,
+    1.0866874120857424
+   ]
+  },
+  "coef": [
+   0.00017265110642991906,
+   9.248633130884545e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "rebuild of both stores with the partitions",
+  "note": "",
+  "pass_spread_median": 1.0176423017823615,
+  "q10": 0.8850030214990596,
+  "q25": 0.9387289359097908,
+  "q50": 1.0172748024111193,
+  "q75": 1.0621364468457795,
+  "q90": 1.2431871594156154,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.0808435905675597,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_scan_all": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.0887944242454983
+   ],
+   "1e6 to 1e7": [
+    10,
+    4.014289315939594
+   ],
+   "2e5 to 1e6": [
+    17,
+    2.1892440395302812
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.017726229319778
+   ],
+   "from 1e7": [
+    9,
+    2.6404190490176815
+   ]
+  },
+  "coef": [
+   2.213819288119214e-05,
+   1.4030371582309856e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "tightening scan of all rows (lane groups and blocks)",
+  "note": "",
+  "pass_spread_median": 1.0059535204130186,
+  "q10": 0.7637668089916548,
+  "q25": 1.0388704415415706,
+  "q50": 1.5151911039517243,
+  "q75": 2.402426018899191,
+  "q90": 5.382508501291722,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 2.652344916325482,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_scan_all_host_today": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    3.5131275093350833
+   ],
+   "1e6 to 1e7": [
+    10,
+    4.843596044313456
+   ],
+   "2e5 to 1e6": [
+    17,
+    5.320064872510127
+   ],
+   "5e4 to 1e5": [
+    5,
+    4.669471818073784
+   ],
+   "from 1e7": [
+    9,
+    3.811086875776394
+   ]
+  },
+  "coef": [
+   1.516769987089399e-05,
+   8.383607382619715e-10
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "tightening scan of all rows, host, today's form",
+  "note": "",
+  "pass_spread_median": 1.0167938615777874,
+  "q10": 0.8025807693939118,
+  "q25": 1.0011926589715217,
+  "q50": 3.8655081619600384,
+  "q75": 9.709739497643415,
+  "q90": 10.112715836045536,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 3.873542438400794,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_scan_short": {
+  "calib": 1.0,
+  "coef": [
+   1.1256073700404305e-05,
+   4.428901055650507e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 47,
+  "name": "tightening scan, rows up to 64 entries (lane groups)",
+  "note": "",
+  "q10": 0.825536302862268,
+  "q25": 0.9130630276392747,
+  "q50": 1.041946270782629,
+  "q75": 1.2276623421036144,
+  "q90": 1.3013070774723787,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.361103872550974,
+  "terms": [
+   "1",
+   "nonzeros of the class"
+  ]
+ },
+ "k_sort_colkeys": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.020049573464054
+   ],
+   "1e6 to 1e7": [
+    10,
+    1.0917635369227425
+   ],
+   "2e5 to 1e6": [
+    17,
+    0.9978679904824798
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.022824044447214
+   ],
+   "from 1e7": [
+    9,
+    0.9897379844712031
+   ]
+  },
+  "coef": [
+   3.4000159276317544e-05,
+   2.456764399033408e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "radix sort of pairs with column keys",
+  "note": "",
+  "pass_spread_median": 1.016132190749162,
+  "q10": 0.8693088538176946,
+  "q25": 0.9548768221214382,
+  "q50": 1.0113392092684546,
+  "q75": 1.1121222433876823,
+  "q90": 1.2344017919911572,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 0.9964197655421384,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_sort_unique": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.007382489468784
+   ],
+   "1e6 to 1e7": [
+    10,
+    1.0693201773486973
+   ],
+   "2e5 to 1e6": [
+    17,
+    0.9774153351765306
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.010970954408832
+   ],
+   "from 1e7": [
+    9,
+    0.961397647871905
+   ]
+  },
+  "coef": [
+   8.994185505992495e-05,
+   6.889419075199907e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "radix sort of pairs with unique 64-bit keys",
+  "note": "",
+  "pass_spread_median": 1.0182988566030675,
+  "q10": 0.9558497511580067,
+  "q25": 0.969343890387841,
+  "q50": 0.9979619700693418,
+  "q75": 1.020944295577567,
+  "q90": 1.0749786039959681,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 0.9689730324231828,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "k_status": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    9,
+    1.0408198123436336
+   ],
+   "1e6 to 1e7": [
+    10,
+    0.9822578685295755
+   ],
+   "2e5 to 1e6": [
+    17,
+    0.9939930482052625
+   ],
+   "5e4 to 1e5": [
+    5,
+    1.0238954271256153
+   ],
+   "from 1e7": [
+    9,
+    1.1603191035632163
+   ]
+  },
+  "coef": [
+   5.215967554983203e-05,
+   5.234092479997339e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 50,
+  "name": "status record by reductions over all lines (warp shuffles)",
+  "note": "",
+  "pass_spread_median": 1.0295076001320185,
+  "q10": 0.8730289024625881,
+  "q25": 0.9601651725424166,
+  "q50": 1.032045777240942,
+  "q75": 1.0764916270595335,
+  "q90": 1.111241377930446,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.1116105970186045,
+  "terms": [
+   "1",
+   "lines"
+  ]
+ },
+ "k_subset_fold": {
+  "calib": 1.0,
+  "class_sum_ratio": {
+   "1e5 to 2e5": [
+    23,
+    0.9176546008401111
+   ],
+   "1e6 to 1e7": [
+    29,
+    1.2984201111422013
+   ],
+   "2e5 to 1e6": [
+    41,
+    0.9815600087175914
+   ],
+   "5e4 to 1e5": [
+    10,
+    0.8787696162272739
+   ],
+   "from 1e7": [
+    35,
+    1.5945474230982013
+   ]
+  },
+  "coef": [
+   3.712908391821087e-05,
+   2.206762403796005e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "50 instances: the 31, the nine, ten of the 240, 100 to 1,000,000 marked rows",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200)",
+  "n": 138,
+  "name": "fold of a marked subset of rows (compaction by class, lists, read-back)",
+  "note": "",
+  "q10": 0.8289427903580472,
+  "q25": 0.9256126486409751,
+  "q50": 1.0195947462983561,
+  "q75": 1.235420421751024,
+  "q90": 2.2850800107811176,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)",
+  "sum_ratio": 1.3180321385277693,
+  "terms": [
+   "1",
+   "entries + 8 per row"
+  ]
+ },
+ "k_subset_fold_host": {
+  "instance_set": "50 instances: the 31, the nine, ten of the 240",
+  "kind": "measured",
+  "machine": "node viking-cr-194 (28 CPUs of a shared Xeon 8480CL, one H200), one thread",
+  "n": 138,
+  "name": "fold of a marked subset, the engine on the host",
+  "ns_per_unit": 5.814816709758083,
+  "source": "m0/device-kernels d8ff363de: results/gpu_s1_m0/device-kernels/node_b8e8cec67992/records.csv (smallest of five passes)"
+ },
+ "old_cascade_step": {
+  "instance_set": "none",
+  "kind": "old figure",
+  "machine": "none (an assumption of the design round)",
+  "name": "cascade round of the design round's model",
+  "source": "critique_performance/model.py",
+  "value": "200 us (150 us dual fixing) + 0.25 ns per work unit"
+ },
+ "old_doubleton": {
+  "instance_set": "none",
+  "kind": "old figure",
+  "machine": "none (an assumption of the design round)",
+  "name": "doubleton call",
+  "source": "critique_performance/model.py",
+  "value": "with findings 2.0 ms + 0.30 ns per work unit + 0.3 ns per nonzero; without 0.1 ms + 0.10 ns per work unit"
+ },
+ "old_hash": {
+  "instance_set": "none",
+  "kind": "old figure",
+  "machine": "none (an assumption of the design round)",
+  "name": "sum hash on the device",
+  "source": "critique_performance/model.py",
+  "value": "0.1 ms + 0.1 ns per reduced nonzero"
+ },
+ "old_output": {
+  "instance_set": "none",
+  "kind": "old figure",
+  "machine": "none (an assumption of the design round)",
+  "name": "output on the device",
+  "source": "critique_performance/model.py",
+  "value": "0.3 ms + 0.3 ns per nonzero + download of 12 bytes per reduced nonzero"
+ },
+ "old_parallel_rows": {
+  "instance_set": "none",
+  "kind": "old figure",
+  "machine": "none (an assumption of the design round)",
+  "name": "parallel-rows call",
+  "source": "critique_performance/model.py",
+  "value": "1.5 ms + 0.30 ns per work unit"
+ },
+ "old_singleton": {
+  "instance_set": "none",
+  "kind": "old figure",
+  "machine": "none (an assumption of the design round)",
+  "name": "singleton-column list",
+  "source": "critique_performance/model.py",
+  "value": "with findings 0.7 ms, without 0.15 ms, + 0.25 ns per work unit"
+ },
+ "sb_alloc": {
+  "calib": 1.0,
+  "coef": [
+   0.0003352965054908702,
+   2.398312597949983e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa",
+  "kind": "recomputed from stored data",
+  "machine": "a shared viking node with one H200 (28 CPUs allowed, load 26 to 42; stored runs, host name not in the files)",
+  "n": 15,
+  "name": "device state build: allocation of the device arrays",
+  "note": "",
+  "q10": 0.6858941802318567,
+  "q25": 1.255841554625953,
+  "q50": 1.8326567575729256,
+  "q75": 2.5377420696359962,
+  "q90": 3.54751567375544,
+  "source": "results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)",
+  "sum_ratio": 1.2986039952248587,
+  "terms": [
+   "1",
+   "nonzeros"
+  ]
+ },
+ "sb_device": {
+  "calib": 1.0,
+  "coef": [
+   0.0003998028451890974,
+   1.5688922173971567e-10,
+   8.900413154054348e-11
+  ],
+  "fit": "weights 1 / seconds^2, not calibrated",
+  "instance_set": "15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa",
+  "kind": "recomputed from stored data",
+  "machine": "a shared viking node with one H200 (28 CPUs allowed, load 26 to 42; stored runs, host name not in the files)",
+  "n": 15,
+  "name": "device state build: device seconds after the upload (transpose with twins, locks, scans)",
+  "note": "",
+  "q10": 0.8300341234475423,
+  "q25": 0.9494143991951259,
+  "q50": 1.0562152914825558,
+  "q75": 1.239202961735707,
+  "q90": 1.5573834480720434,
+  "source": "results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)",
+  "sum_ratio": 1.013659760465513,
+  "terms": [
+   "1",
+   "nonzeros",
+   "rows + cols"
+  ]
+ },
+ "sb_download_bytes": {
+  "coef": [
+   27.999999999999982,
+   1.682342191936535e-13,
+   19.9999999999999
+  ],
+  "instance_set": "15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa",
+  "kind": "recomputed from stored data",
+  "machine": "none (a count)",
+  "name": "bytes downloaded by the device state build (the whole host state)",
+  "source": "results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)",
+  "terms": [
+   "nonzeros",
+   "rows",
+   "cols"
+  ]
+ },
+ "sb_host_over_device": {
+  "instance_set": "15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa",
+  "kind": "recomputed from stored data",
+  "machine": "a shared viking node with one H200 (28 CPUs allowed, load 26 to 42; stored runs, host name not in the files)",
+  "name": "host state build over device state build without the download, same runs",
+  "source": "results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)",
+  "values": {
+   "a2864-99blp": 40.0,
+   "bab6": 14.1,
+   "dlr2": 33.5,
+   "hawaiiv10-130": 29.2,
+   "istanbul-no-cutoff": 4.0,
+   "neos-3740487-motru": 44.7,
+   "neos-4306827-ravan": 11.3,
+   "neos-4332810-sesia": 30.4,
+   "neos-4535459-waipa": 26.4,
+   "neos-5052403-cygnet": 27.2,
+   "neos-5116085-kenana": 18.8,
+   "piperout-d27": 5.2,
+   "square47": 34.0,
+   "t11nonreg": 45.3,
+   "usafa": 21.9
+  }
+ },
+ "sb_upload_bytes": {
+  "coef": [
+   12.000002085115641,
+   24.000079178583782,
+   0.0
+  ],
+  "instance_set": "15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa",
+  "kind": "recomputed from stored data",
+  "machine": "none (a count)",
+  "name": "bytes uploaded by the device state build",
+  "source": "results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)",
+  "terms": [
+   "nonzeros",
+   "rows",
+   "cols"
+  ]
+ },
+ "sb_upload_rate": {
+  "instance_set": "15 instances of the testbed: a2864-99blp, bab6, dlr2, hawaiiv10-130, istanbul-no-cutoff, neos-3740487-motru, neos-4306827-ravan, neos-4332810-sesia, neos-4535459-waipa, neos-5052403-cygnet, neos-5116085-kenana, piperout-d27, square47, t11nonreg, usafa",
+  "kind": "recomputed from stored data",
+  "machine": "a shared viking node with one H200 (28 CPUs allowed, load 26 to 42; stored runs, host name not in the files)",
+  "median": 9.823332503263067,
+  "n": 12,
+  "name": "upload of the input from pageable memory, GB/s (instances from 1e6 nonzeros)",
+  "q10": 9.765044648659458,
+  "q90": 9.935553805632594,
+  "source": "results/stage1/device/state_build_m1/*.review.json of the project branch (variant radix_sort, pageable)"
+ },
+ "state_bytes": {
+  "coef": [
+   39.99999999999995,
+   119.00000000000017,
+   89.00000000000018
+  ],
+  "instance_set": "49 instances: 5 mid, 10 named, 30 from 1e6 (28 of the 240 class 1e6 to 1e7, square41, square47), three of the nine, the special model",
+  "kind": "recomputed",
+  "machine": "none (a count)",
+  "name": "bytes of the device state of the task device-steps",
+  "note": "the plan's formula is 40 per nonzero, 100 per row, 90 per column",
+  "source": "m0/device-steps b6907c1ac: hand-over blocks of 49 step files (one per instance)",
+  "terms": [
+   "slots",
+   "rows",
+   "cols"
+  ]
+ }
+}
