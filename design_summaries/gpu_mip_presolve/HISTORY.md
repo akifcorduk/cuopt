@@ -5185,3 +5185,44 @@ None since Entry 60.
 
 - Running: M1 and M3 of the numerical repair; the timing run on slot a; the campaign on
   slot b; the triage of seeds 7000268437029 and 7000272996995.
+
+
+## Entry 79 — 2026-11-29 — Node campaign `m2c1` of the current engine has ended: 6.75 billion models, 3 oracle failures, no structure failure; `m2c2` runs with the new tool
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### `m2c1` (tag `s1c_m2c`, `--switches --probing`, first seed 7000000000000; viking-cr-194 with 24 processes until the cut, then ipp2-0047 with 44)
+
+| Run | Models | Oracle failures | Structure check failed, of results with a reduced model |
+|---|---|---|---|
+| release, no profile option | 1,499,999,760 | 1 | 0 of 686,527,081 |
+| release, `--singletons` | 1,499,999,760 | 0 | 0 of 689,757,983 |
+| release, `--columns` | 1,499,999,820 | 2 | 0 of 722,307,346 |
+| assertion build, no profile option | 749,999,580 | 0 | 0 of 343,230,068 |
+| assertion build, `--singletons` | 749,999,580 | 0 | 0 of 344,828,238 |
+| assertion build, `--columns` | 749,999,580 | 0 | 0 of 361,164,400 |
+| all | 6,749,998,080 | 3 | 0 of 3,147,815,116 |
+
+- No assertion fired in 2.25 billion models. No second presolve of a fixed point changed.
+- The repaired structure check (Entry 67) has no false alarm in 3.15 billion results
+  with a reduced model.
+- The three failures: seed 7000069906455 (class B10, triaged, Entry 74); seeds
+  7000268437029 (pattern of B10) and 7000272996995 (a lost optimum; a continuous column
+  with the bound 3e19), both in triage.
+- Stored: `gpu_presolve/results/stage1c/campaign/s1c_m2c_m2c1/` (totals, failure lines
+  with their models, log); committed when it has reached the Mac.
+
+### `m2c2`
+
+- The detached script stopped the `m2c2` of the old sequence 16 seconds after its start
+  and started `m2c2` with the tool of `s1c_sw` (table of 23 values) at 07:01 CET: the
+  planned seeds (first seed 7100000000000), `--switches`, 44 processes. After it:
+  `sw1` (`--switches --probing`, first seed 7200000000000).
+- Watcher armed on the end of `m2c2`.
+
+### State (07:04)
+
+- Running: M1 and M3 of the numerical repair; the timing run on slot a; campaign `m2c2`
+  on slot b; the triage of seeds 7000268437029 and 7000272996995.
