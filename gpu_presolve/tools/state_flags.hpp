@@ -24,6 +24,7 @@
 
 #include <gprs/presolve.hpp>
 
+#include <cerrno>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -55,13 +56,15 @@ inline int state_name_index(const char* const* names, int count, const char* tex
   return -1;
 }
 
-// A count that is not negative, written in digits; false for anything else.
+// A count that is not negative, written in digits; false for anything else, a count above the
+// largest int64_t included.
 inline bool state_count(const char* text, int64_t& value)
 {
   if (text[0] < '0' || text[0] > '9') { return false; }
   char* end       = nullptr;
+  errno           = 0;
   long long count = std::strtoll(text, &end, 10);
-  if (*end != '\0' || count < 0) { return false; }
+  if (*end != '\0' || count < 0 || errno == ERANGE) { return false; }
   value = count;
   return true;
 }
