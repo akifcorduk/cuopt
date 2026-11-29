@@ -4448,3 +4448,17 @@ None since Entry 60.
 
 - I wrote a reversal ("its option") from memory of the plan, without opening the code. A
   reversal named in a decision has to be checked like a switch in a register entry.
+
+### Later, same entry (02:50): the option draw of the campaign gets the new options
+
+- Started a workflow (`wf_baf46cd9-c04`, task `wycvj86ka`; an implementer, then an
+  attacker): append the valid values of the nine options of simple probing and of the
+  parallel rows to the option draw of `gprs_fuzz --switches`, with old seeds keeping their
+  draws, campaigns in both builds, and an exact look at every failure. Values that exist
+  for measurements and give wrong results (unequal sides on, shares at inf, skew limit
+  off) must not be drawn. No engine source changes. Branch `stage1c-switch-table`.
+- Decided under A14: this goes before the node campaigns are repeated with it; the two
+  campaigns that are running stay as they are (they test the defaults of these options).
+- My first launch of this workflow did not name the commit in the agent's `git checkout`
+  line; a fresh worktree can stand on another commit. Stopped within a minute, corrected,
+  relaunched. No branch or worktree was left behind.
