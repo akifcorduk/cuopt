@@ -6810,3 +6810,44 @@ the 240 by the stored checks; the numerical repair stops here (S0, M1, M3 merged
 attacked on `review-numeric-m1c`, not merged). On the fork: `gpu-m2/a` (kernels of the
 state build), `gpu-m2/t7` (in work). Running: the device build step T7 only. Nodes: slot
 a ipp2-0050, slot b ipp2-0047. Waiting for the owner: the go for the lean plan.
+
+## Entry 99 — 2026-11-29 — The owner says go lean; two single implementers start: the GPU state build inside the engine with its timing, and prefilters of the work lists on the host
+
+Written at 22:41 CET (clock).
+
+### The owner's messages (verbatim)
+
+> i turned the ultra mode off. go lean and come up with a GPU/CPU hybrid code with a speedup. we can then fix the bugs and improve it.
+
+### What I did
+
+- Stopped part B of the device state build (workflow `wf_bd6bfaea-d02`). Its build step had
+  committed the context, the memory with both paths and `build_state` (branch `gpu-m2/t7`,
+  `1d644f1bf`, on the fork; worktree clean). Its test matrix and both attack phases are
+  dropped.
+- Profiled the CPU engine from the stored node run of tag `s1c_s0` (smallest of the
+  repetitions per instance). The nine largest, 137.0 s: state build 34.3%, parallel rows
+  14.1%, propagation 11.7%, tightening 10.3%, doubleton 5.6%, singleton columns 5.2%,
+  output 4.2%, storage 3.9%, hash 3.7%, row rules 3.6%, dual fixing 2.5%. The 30 instances
+  of the 240 from 1e6 nonzeros, 22.1 s: state build 32.4%, propagation 17.5%, tightening
+  14.7%, parallel rows 10.4%.
+- Chose the hybrid form for the first numbers: **the GPU finds, the CPU applies.** The
+  device builds the state; right after it a data-parallel scan says per family which rows
+  and columns can have a finding; the CPU engine starts its lists from that filter and
+  applies with its own rule code. A missed finding loses a reduction and never
+  correctness. No rewrite of the CPU engine, no bit-identity of two paths.
+- Started two implementers (single agents, no attackers), both from `1d644f1bf`:
+  1. `hybrid/step1`: the device source of the state, the tool `gprs_presolve_device`,
+     equal hashes on the 240, the 35 and the nine against the host tool, timing on slot b
+     (ipp2-0047), per-family seconds, HiGHS on the same node if cheap.
+  2. `hybrid/filters-host`: the filters as host functions (the reference for kernels), an
+     engine option that starts the lists from them, reductions on the 240 and the 17
+     against the option off, and the seconds each filter removes on the nine and the 240
+     (slot a, ipp2-0050).
+
+### State
+
+Project branch `10a797db8`. The numerical repair, the random campaigns, the register
+rounds and the gate machinery of the device spec are stopped by the owner's direction.
+Running: the two implementers. Next, when both are back: the filters as device kernels,
+then the hybrid timed against the CPU engine and HiGHS.
