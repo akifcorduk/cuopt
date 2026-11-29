@@ -458,11 +458,14 @@ struct options_t {
 
   // The lists of the families start from their start filters (filters.hpp) and not from every
   // row and column: each family first visits the rows or columns in which its filter says it
-  // can find something, and the parallel rows start with the keys of their filter. Off: the
-  // engine as it was. On, a family does what it would have done on the rows and columns of its
-  // list; what it finds can differ where the order of the visits decides (the rows that share
-  // a bucket of the parallel rows, the records of bound propagation), and its work counts are
-  // smaller. result_t::seconds_filter is the time of the filters.
+  // can find something, in index order, and the parallel rows start with the keys of their
+  // filter. Off: the engine as it was. On, a family makes the reductions it would have made
+  // and spends less work on rows and columns without one, so its work counts are smaller and
+  // a budget (work_budget_t) stops it later or not at all: where a family stops on its budget
+  // without the filters, the same reductions fall into other passes and rounds, or more of
+  // them are made. Bound propagation records fewer implied bounds, none of which a rule reads:
+  // those of rows whose candidates beat no bound. result_t::seconds_filter is the time of the
+  // filters.
   bool start_filters = false;
 
   // The low part of the objective offset in the result (offset_low_t). Either value gives the

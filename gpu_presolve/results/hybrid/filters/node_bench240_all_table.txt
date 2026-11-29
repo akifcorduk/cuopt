@@ -1,0 +1,27 @@
+240 benchmark dumps, node ipp2-0050, commit 763b4abbc, all instances: $DEPS/results/hybrid/filters/bench240.jsonl, up to 3 passes
+reductions: 240 instances, 239 equal, 1 differ, 0 with a failed run
+  neos-2075418-temuka: off unchanged 349602 x 122304, 7610261 nnz | on reduced 349602 x 122304, 7610261 nnz
+    rounds 1 | 2, fixed point False | True
+    tightening      findings 0 | 119658, calls 1 | 1
+    dual_fixing     findings 0 | 0, calls 1 | 0
+seconds: 240 instances with at least 0 nonzeros, 151266949 input nonzeros, minimum over the passes per instance, summed
+family                 off         on   gone %     filter listed %
+row_rules            0.954      0.802     15.9      0.109     4.73
+propagation          3.237      1.922     40.6      1.956    17.10
+tightening           3.052      1.391     54.4      3.216     4.35
+doubleton            0.806      0.765      5.1      0.027     3.48
+parallel_rows        2.133      0.808     62.1      1.681     6.08
+dual_fixing          0.111      0.090     18.8      0.028     3.40
+simple_probing       0.279      0.244     12.5      0.036     1.07
+singleton_cols       0.277      0.246     11.3      0.032     5.99
+dual_cols            0.008      0.008     -0.9          -        -
+parallel_cols        0.008      0.008     -0.1          -        -
+all families        10.864      6.282     42.2      7.085
+filters 7.113 (sort of the parallel-row keys in it 0.234), applying them 0.407
+state                6.720      6.706
+start                0.042      0.042
+storage              1.029      1.024
+finish               0.881      0.876
+hash                 1.061      1.061
+engine              20.682     23.620
+engine on without its filter seconds (the part a device takes): 16.507, 20.2% below off
