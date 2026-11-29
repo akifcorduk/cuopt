@@ -1,0 +1,10 @@
+# id: N1 fixed value then tightening
+# class: new
+# source: gprs_fuzz --free-singletons of step M1c, profile default, seed 5100000000128 of the first form of the flag, reduced by hand; the unit test numeric_fixed_value_then_row_tightening
+# note: -35 x0 = 62999986 fixes x0 at the double next to -1799999.6; its term leaves the second row with the side -3.3e-9 for 0, and row tightening scales that row by 1000 and rounds the side with 1e-6: infeasible at the default options for a model with the optimum 0
+M N1_fixed_value_then_tightening 3 2 0
+C -inf inf 0 0
+C -1 1 1 0
+C -1 1 1 0
+R 62999986 62999986 1 0 -35
+R 53999988 53999988 3 0 -30 1 0.999 2 0.999

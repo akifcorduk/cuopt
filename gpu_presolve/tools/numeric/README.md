@@ -100,7 +100,7 @@ B/gprs_numeric code open_ends 403349198 --switches  # the case `c` and `options`
 ## The catalogue
 
 ```
-python3 tools/numeric/judge.py catalogue B/gprs_numeric out/catalogue            # 83 models, 873 results
+python3 tools/numeric/judge.py catalogue B/gprs_numeric out/catalogue            # 96 models, 1,021 results
 python3 tools/numeric/judge.py catalogue B/gprs_numeric out/critics --critics    # 46 models, 462 results
 python3 tools/numeric/judge.py compare results/numeric/s0/catalogue/tip.tsv out/catalogue.tsv
 python3 tools/numeric/catalogue.py seeds B/gprs_numeric                          # the stored seed models are the generator's
@@ -116,6 +116,14 @@ compares its table with that of the milestone before and explains every line tha
 
 The models of campaign seeds are stored as files, so that a change of the generator of
 `tests/oracle.cpp` does not change the catalogue.
+
+The catalogue run is the 83 models of the design round (873 results, `models/catalogue/`)
+and, behind them, the models of the classes that the catalogue got since (`catalogue.ADDED`,
+files of `models/tests/`): the 13 of class B13, the side shift of a subtraction of the
+parallel rows (148 results; step M1c, `options_t::subtraction_shift`). A table of before
+has no line for an added model, and `compare` names its results as "in one table only".
+Their unit tests are written by hand (`tests/test_numeric_subtraction.cpp`); `unit_tests.py`
+writes the tests of the 83 as before.
 
 ## A campaign of planted models
 

@@ -1,0 +1,11 @@
+# id: B13 default min_decimal
+# class: B13
+# source: the independent check of the triage of campaign m2c2 (numeric_defects/models/m2c2/verify/models), v_default_min_decimal
+# note: T: 2 x0 + 2 x1 + 0.999 x2 + 0.999 x3 = 20000000; E: 3 x0 + 3 x1 = 30000000; x0 free, x1 integer in [0, 1], x2, x3 integer in [-1, 1]. With the rounded factor the presolve reports infeasible at the default options; x0 = 10000000 with the others at 0 meets both rows
+M B13_default_min_decimal 4 2 0
+C -inf inf 0 0
+C 0 1 1 0
+C -1 1 1 -1
+C -1 1 1 -1
+R 20000000 20000000 4 0 2 1 2 2 0.999 3 0.999
+R 30000000 30000000 2 0 3 1 3

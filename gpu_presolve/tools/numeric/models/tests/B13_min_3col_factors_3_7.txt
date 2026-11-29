@@ -1,0 +1,13 @@
+# id: B13 min_3col factors 3 and 7
+# class: B13
+# source: the triage of campaign m2c2, seed 7100182910335 (numeric_defects/models/m2c2/triage)
+# note: r0 = 3 * (-3 x0 + 2 x1 - 3 x2 = -24), r1 = 7 * (3 x0 - 2 x1 = 24): with the rounded factor the side is -3.9968028886505635e-15, which the oracle of the campaign passes
+M B13_min_3col_factors_3_7 3 2 0
+C -inf inf 0 0
+C 0 2 1 0
+C -1 0 1 0
+R -72 -72 3 0 -9 1 6 2 -9
+R 168 168 2 0 21 1 -14
+O variant5 variant 7100182910335
+O only_parallel only parallel_rows
+O four_off off row_rules,propagation,tightening,doubleton

@@ -1,0 +1,11 @@
+# id: B13 default min_lost
+# class: B13
+# source: the independent check of the triage of campaign m2c2 (numeric_defects/models/m2c2/verify/models), v_default_min_lost
+# note: T: 14 x0 + 14 x1 + (1023/512) (x2 + x3) <= 28000000 + 1023/512; E: 41 x0 + 41 x1 = 82000000; cost -1 on x2 and x3: the optimum -1 is 0 with the rounded factor
+M B13_default_min_lost 4 2 0
+C -inf inf 0 0
+C 0 1 1 0
+C -1 1 1 -1
+C -1 1 1 -1
+R -inf 0x1.ab3f01ff80000p+24 4 0 14 1 14 2 0x1.ff8p+0 3 0x1.ff8p+0
+R 82000000 82000000 2 0 41 1 41

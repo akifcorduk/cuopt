@@ -7,6 +7,10 @@ models/catalogue/: the 83 models of the catalogue of numerical defects
 to C and the other model files of that directory) as the reproduction step
 of the repair design judged them. models/critics/: the models that the
 critics of the design built. index.txt of each directory gives the order.
+models/tests/: models that tests were made from after the design round.
+Those of a class that the catalogue got after the round (ADDED: class B13,
+the side shift of a subtraction of the parallel rows) are part of the
+catalogue run of the judge (catalogue()), behind the 83.
 
 A model file holds comment lines (# id:, # class:, # source:, # note:),
 the model as M/C/R lines (tools/gprs_numeric.cpp; decimal numbers that
@@ -84,6 +88,38 @@ def entries():
     return load_dir("catalogue")
 
 
+# The models of the classes that the catalogue got after the design round,
+# files of models/tests/ in the order of the tables. B13: the subtraction
+# of an equation from a row with a parallel core moved the sides by the
+# rounded factor times the right-hand side (options_t::subtraction_shift).
+ADDED = [
+    "B13_seed_7100182910335",
+    "B13_min_3col",
+    "B13_min_3col_factors_3_7",
+    "B13_min_3col_side_one_off",
+    "B13_default_min_decimal",
+    "B13_default_min_dyadic",
+    "B13_default_min_lost",
+    "B13_default_obj_A2_13885",
+    "B13_default_lost_optimum",
+    "B13_default_infeasible",
+    "B13_default_single_singleton_passes",
+    "B13_cont_free_cost3",
+    "B13_cont_boxneg_costm3",
+]
+
+
+def added():
+    """Return the models of the classes added after the design round."""
+    base = os.path.join(MODELS, "tests")
+    return [load_file(os.path.join(base, name + ".txt")) for name in ADDED]
+
+
+def catalogue():
+    """Return the models of the catalogue run: the 83 and the added ones."""
+    return entries() + added()
+
+
 def critics():
     """Return the models of the critics of the repair design."""
     return load_dir("critics")
@@ -103,7 +139,7 @@ def seed_of(entry):
 def check_seeds(driver):
     """Compare the stored models of campaign seeds with those generated."""
     same = other = 0
-    for e in entries():
+    for e in catalogue():
         s = seed_of(e)
         if s is None:
             continue
@@ -129,5 +165,5 @@ def check_seeds(driver):
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "seeds":
         sys.exit(check_seeds(sys.argv[2]))
-    for e in entries():
+    for e in catalogue():
         print("%-8s %s" % (e["cls"], e["id"]))

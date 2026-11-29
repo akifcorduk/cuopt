@@ -1,0 +1,10 @@
+# id: B13 default single_singleton_passes
+# class: B13
+# source: the independent check of the triage of campaign m2c2 (numeric_defects/models/m2c2/verify/models), v_default_single_singleton_passes
+# note: the neighbour that is right in both positions: one integer singleton column, which the row rules take as a singleton row and round. E: -82 x0 + 82 x1 = 99999000; T: -28 x0 + 28 x1 + 3 x2 >= 34145994; optimum -4
+M B13_default_single_singleton_passes 3 2 0
+C -inf inf 0 0
+C 3 5 1 0
+C -5 5 1 2
+R 99999000 99999000 2 0 -82 1 82
+R 34145994 inf 3 0 -28 1 28 2 3

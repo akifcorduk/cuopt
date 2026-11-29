@@ -1,0 +1,12 @@
+# id: B13 default infeasible
+# class: B13
+# source: the independent check of the triage of campaign m2c2 (numeric_defects/models/m2c2/verify/models), v_default_infeasible (attack model B1_10023)
+# note: T: -6 x0 + 10 x1 + 10 x2 + (1023/512) x3 + (1023/512) x4 = 40000004; E: -9 x0 + 15 x1 + 15 x2 = 60000006: infeasible at the default options with the rounded factor, and the model has a point
+M B13_default_infeasible 5 2 0
+C -inf -6666667 0 0
+C -1 0 1 -2
+C 0 1 1 -1
+C -1 2 1 0
+C -3 0 1 -1
+R 40000004 40000004 5 0 -6 1 10 2 10 3 0x1.ff8p+0 4 0x1.ff8p+0
+R 60000006 60000006 3 0 -9 1 15 2 15

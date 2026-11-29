@@ -1,0 +1,11 @@
+# id: B13 default min_dyadic
+# class: B13
+# source: the independent check of the triage of campaign m2c2 (numeric_defects/models/m2c2/verify/models), v_default_min_dyadic
+# note: T: 2 x0 + 2 x1 + (1023/512) x2 + (1023/512) x3 = 40000004; E: 3 x0 + 3 x1 = 60000006. With the rounded factor: infeasible at the default options
+M B13_default_min_dyadic 4 2 0
+C -inf inf 0 0
+C 0 1 1 0
+C -1 1 1 0
+C -1 1 1 0
+R 40000004 40000004 4 0 2 1 2 2 0x1.ff8p+0 3 0x1.ff8p+0
+R 60000006 60000006 2 0 3 1 3

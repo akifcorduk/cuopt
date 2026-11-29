@@ -1,0 +1,181 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+// state_t::shift_row_sides(row, dd_t): the sides of a row less a pair of doubles, with one
+// rounding (step M1c of the numerical repair; the pair is the exact shift of a subtraction of
+// the parallel rows, src/rules_parallel_rows.cpp). Held against rationals.
+// And one model that the generator flag of that step found (gprs_fuzz --free-singletons):
+// the rounded value of a fixed continuous column, read by row tightening in the scaled row.
+
+#include "harness.hpp"
+#include "test_numeric_support.hpp"
+
+#include <gprs/state.hpp>
+
+#include <cmath>
+#include <string>
+#include <vector>
+
+using namespace gprs;
+using numeric::rational_t;
+
+namespace {
+
+struct rng_t {
+  uint64_t state;
+  uint64_t next()
+  {
+    state += 0x9e3779b97f4a7c15ull;
+    uint64_t z = state;
+    z          = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ull;
+    z          = (z ^ (z >> 27)) * 0x94d049bb133111ebull;
+    return z ^ (z >> 31);
+  }
+  int32_t uniform(int32_t lo, int32_t hi)
+  {
+    return lo + (int32_t)(next() % (uint64_t)(hi - lo + 1));
+  }
+  // A double with `bits` significant bits and an exponent in [low, high], of either sign.
+  double value(int32_t low, int32_t high, int32_t bits = 53)
+  {
+    uint64_t mantissa = (next() >> (64 - bits)) | (1ull << (bits - 1));
+    double x          = std::ldexp((double)mantissa, uniform(low, high) - bits);
+    return next() % 2 ? -x : x;
+  }
+};
+
+// One row x in [lower, upper] over a column of its own.
+state_t one_row(double lower, double upper)
+{
+  return state_t(numeric::make_model({{0., 1., 0, 0.}}, {{lower, upper, {{0, 1.}}}}),
+                 tolerances_t());
+}
+
+double step_of(double x) { return std::nextafter(std::fabs(x), inf) - std::fabs(x); }
+
+}  // namespace
+
+// The new side is the nearest double of side - hi - lo, whatever the sizes of the three are:
+// sides that cancel the high part to its last bits, low parts of exactly half a step of the
+// difference (a tie, to even), low parts far below and far above the high part, parts of few
+// bits. 12,000 triples against rationals.
+GPRS_TEST(numeric_shift_of_a_pair_is_rounded_once)
+{
+  rng_t rng{7100182910335};
+  int32_t ties = 0;
+  for (int32_t k = 0; k < 12000; ++k) {
+    double side = rng.value(-40, 40), hi = 0., lo = 0.;
+    switch (k % 6) {
+      case 0:
+        hi = rng.value(-40, 40);
+        lo = rng.value(-40, 40);
+        break;
+      case 1:
+        // The side is the high part to a few steps; the low part far below.
+        hi = side * (1. + rng.uniform(-3, 3) * 0x1p-52);
+        lo = rng.value(-120, -40);
+        break;
+      case 2:
+        // A power of two and half a step of the side, or one and a half, or a quarter.
+        hi = std::ldexp(1., rng.uniform(-60, 60)) * (rng.uniform(0, 1) ? 1. : -1.);
+        lo = step_of(side) / 2. * (rng.uniform(0, 1) ? 1. : -1.) * (1. + 0.5 * rng.uniform(-1, 1));
+        break;
+      case 3:
+        hi = rng.value(-40, 40, rng.uniform(1, 53));
+        lo = rng.value(-150, 40, rng.uniform(1, 53));
+        break;
+      case 4: {
+        // The low part is half a step of the exact difference of the other two.
+        double sum = side + rng.value(-40, 40);
+        hi         = side - sum;
+        lo         = step_of(side - hi) / 2. * (rng.uniform(0, 1) ? 1. : -1.);
+        break;
+      }
+      default:
+        hi = side;
+        lo = rng.value(-300, 300);
+        break;
+    }
+    state_t st = one_row(side, side);
+    st.shift_row_sides(0, dd_t{hi, lo});
+    rational_t exact = rational_t::of(side) - rational_t::of(hi) - rational_t::of(lo);
+    double want      = exact.value();
+    if (st.row_lower[0] != want || st.row_upper[0] != want) {
+      test::fail(__FILE__,
+                 __LINE__,
+                 "side " + std::to_string(side) + " less " + std::to_string(hi) + " and " +
+                   std::to_string(lo) + ": " + std::to_string(st.row_lower[0]) + " for " +
+                   std::to_string(want));
+    }
+    // A tie: the exact difference lies in the middle of two doubles.
+    ties += !(exact == rational_t::of(want)) &&
+            (exact - rational_t::of(want)).abs() == rational_t::of(step_of(want)) / rational_t(2);
+  }
+  GPRS_CHECK(ties > 100);
+}
+
+// The counters, the version and the event are those of the form with a product; an infinite
+// side stays; a pair that is one product gives the sides of that form; two sides keep their
+// order, and equal sides stay equal (two sides that differ by less than the rounding of the
+// result become equal, as in any shift).
+GPRS_TEST(numeric_shift_of_a_pair_is_the_shift_of_a_product_elsewhere)
+{
+  state_t a = one_row(0.3, 2.), b = one_row(0.3, 2.);
+  a.shift_row_sides(0, 0.5, 3.);
+  b.shift_row_sides(0, dd_t{1.5, 0.});
+  GPRS_CHECK_EQ(a.row_lower[0], b.row_lower[0]);
+  GPRS_CHECK_EQ(a.row_upper[0], b.row_upper[0]);
+  GPRS_CHECK_EQ(a.row_version[0], b.row_version[0]);
+  GPRS_CHECK_EQ(a.side_changes, b.side_changes);
+  GPRS_CHECK_EQ(b.side_changes, 2);
+  GPRS_CHECK(a.row_frontier.pending[0] == b.row_frontier.pending[0]);
+
+  state_t c = one_row(-inf, 7.);
+  c.shift_row_sides(0, dd_t{2., 0x1p-60});
+  GPRS_CHECK_EQ(c.row_lower[0], -inf);
+  GPRS_CHECK_EQ(c.row_upper[0], 5.);
+  GPRS_CHECK_EQ(c.side_changes, 1);
+
+  // The pair that is the side: +0.
+  state_t d = one_row(1. + 0x1p-52, inf);
+  d.shift_row_sides(0, dd_t{1., 0x1p-52});
+  GPRS_CHECK_EQ(d.row_lower[0], 0.);
+  GPRS_CHECK(!std::signbit(d.row_lower[0]));
+
+  rng_t rng{11};
+  for (int32_t k = 0; k < 2000; ++k) {
+    double lower = rng.value(-30, 30), width = std::fabs(rng.value(-80, 30));
+    double upper = k % 3 == 0 ? lower : lower + width;
+    state_t st   = one_row(lower, upper);
+    st.shift_row_sides(0, dd_t{rng.value(-30, 30), rng.value(-90, -20)});
+    GPRS_CHECK(st.row_lower[0] <= st.row_upper[0]);
+    GPRS_CHECK(lower != upper || st.row_lower[0] == st.row_upper[0]);
+  }
+}
+
+// Found with the generator flag of step M1c (gprs_fuzz --free-singletons, profile default,
+// seed 5100000000128 of its first form, here reduced by hand), at the default options and in
+// the engine before the step as well: -35 x0 = 62999986 and
+// -30 x0 + 0.999 x1 + 0.999 x2 = 53999988 with x0 free and integers x1, x2 in [-1, 1].
+// x0 = -1799999.6 and x1 = x2 = 0 meets both rows, and the optimum is 0. The row rules fix x0
+// at the double next to -1799999.6; its term leaves the second row with the side -3.3e-9 for
+// 0; row tightening scales that row by 1000 and rounds the side with 1e-6 in the scaled row:
+// "infeasible". No parallel rows and no alias take part: the source is the rounding of the
+// value of a fixed continuous column times its coefficient in another row, which nothing
+// books, and the reader is the one of class B13. The design has the reader in milestone M4
+// (F11: row tightening reads what the row has left in its own units).
+// Model file: tools/numeric/models/tests/N1_fixed_value_then_tightening.txt.
+GPRS_PENDING_TEST(numeric_fixed_value_then_row_tightening, "M4", "new: the value of a fixed column")
+{
+  model_t m = numeric::make_model({{-inf, inf, 0, 0.}, {-1., 1., 1, 0.}, {-1., 1., 1, 0.}},
+                                  {{62999986., 62999986., {{0, -35.}}},
+                                   {53999988., 53999988., {{0, -30.}, {1, 0.999}, {2, 0.999}}}});
+  numeric::judged_t j = numeric::judge(m, options_t());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}

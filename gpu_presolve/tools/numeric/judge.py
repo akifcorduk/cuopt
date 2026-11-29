@@ -10,7 +10,8 @@ Usage:
                  [--flags "<flag> ..."] [--verbose]
   judge.py compare <table a.tsv> <table b.tsv>
 
-catalogue: every model of the catalogue (catalogue.py; with --critics the
+catalogue: every model of the catalogue (catalogue.py: the 83 of the
+design round and those of the classes added since; with --critics the
 models of the critics of the repair design instead) through the engine
 (tools/gprs_numeric.cpp) at the defaults, in primal-only mode, with each
 built family off in turn and in the model's own option sets (the options
@@ -650,7 +651,7 @@ def main():
             json.dump(report, sys.stdout, indent=1)
             print()
         return 0
-    entries = C.critics() if args.critics else C.entries()
+    entries = C.critics() if args.critics else C.catalogue()
     if args.filter:
         entries = [e for e in entries if args.filter in e["id"]]
     report, text = judge_entries(

@@ -1,0 +1,12 @@
+# id: B13 min_3col side one off
+# class: B13
+# source: made for the unit tests of step M1c
+# note: min_3col with r0 as an inequality whose side is one below the multiple of the side of r1: the subtraction leaves -1572864 x2 >= -1, the exact difference, and not 0
+M B13_min_3col_side_one_off 3 2 0
+C -inf inf 0 0
+C 0 2 1 0
+C -1 0 1 0
+R -12582913 inf 3 0 -1572864 1 1048576 2 -1572864
+R 23999976 23999976 2 0 2999997 1 -1999998
+O only_parallel only parallel_rows
+O rows_tight_off off row_rules,tightening
