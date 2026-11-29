@@ -4547,8 +4547,103 @@ None since Entry 60.
 - S0 does not touch the option draw of the campaign tool: the workflow of Entry 69 is
   appending to that table.
 
-### State (03:40)
+### State (02:50)
 
 - Running: S0 of the numerical repair; the option draw of the campaign; the three node
   measurement agents of M0; the node campaign `m2c1` on slot b.
 - Due: the review of the M0 report; the register round for Entries 67 to 70.
+
+
+## Entry 71 — 2026-11-29 — Both node reservations ran out and are reserved again on other machines; the node campaign had one failure before the cut; the time gate takes the owner's rule
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### The nodes
+
+- 04:53 CET: both node jobs (6538860, 6538862 on viking-cr-194) were ended by their time
+  limit. The reservation of about 20:50 lasted eight hours, not the nine I had assumed.
+  The watcher reported it two minutes later.
+- 04:56: `cuopt nodes up a b --gpu h200 --timeout 1800` (the owner's permission of A13 and
+  A14). Ready at 05:00: slot a on ipp2-0041 (job 6547706), slot b on ipp2-0047 (job
+  6547708). Each has one H200 (143,771 MiB) and 48 logical CPUs (AMD EPYC 7413, 24 cores),
+  where viking-cr-194 gave 28 CPUs per slot on a shared machine. The builds of the tags on
+  the scratch run on the new CPUs (checked with `gprs_fuzz` of `s1c_m2c`).
+- No second of the new machines is compared with a second of viking-cr-194. A time gate
+  needs both sides on one machine; the node chain's alternating passes against its base
+  tag do that.
+- Lost with the nodes: the campaign sequence on slot b. Not lost: every node measurement
+  of M0 had ended (the last timing of its audit at 03:42 UTC, eleven minutes before the
+  cut); its report step and the attackers of S0 and of the option draw run on the Mac.
+
+### Node campaign `m2c1` of the current engine (tag `s1c_m2c`, `--switches --probing`, viking-cr-194 slot b, 24 processes) up to the cut
+
+| Run | Models | Oracle failures | Structure check failed | State |
+|---|---|---|---|---|
+| release, no profile option | 1,499,999,760 | 1 | 0 of 686,527,081 results with a reduced model | ended, 2,548 s |
+| release, `--singletons` | 1,499,999,760 | 0 | 0 of 689,757,983 | ended, 3,731 s |
+| release, `--columns` | cut after 46 minutes | none in the 4 parts of 24 that had ended | | repeated |
+| assertion build, three runs | | | | not started |
+
+- The repaired structure check (Entry 67) has now seen 1.38 billion results with a reduced
+  model on the node without a false alarm.
+- The failure: `FAIL profile parallel_scale seed 7000069906455 variant 5 switches
+  no_dual_integer_pivots: the reduced model is infeasible, the base model is optimal`.
+  4 rows, 5 columns, row scales {1, 1000003, 1, 1}; two equations 3 x1 + x2 + 11 x4 = 26
+  and 3 x1 + 3 x2 + 12 x4 = 27 with x2 fixed at 0, so x1 = 26/3 - 11/3 x4; the engine's
+  status is "reduced". It reproduces on the new node with the stored build and on the Mac
+  (`early_build`). The pattern (profile, variant 5, the offset 26/3, the scale 1,000,003)
+  is that of catalogue entry B10 (seed 163040003575), which was found on the Mac with
+  `--singletons`; that it is the same mechanism is not shown yet.
+- Triage started: workflow `wf_5530ae58-198` (task `w0jd8wcvy`): one agent traces the seed
+  in exact arithmetic, compares it with B10, finds the option that is needed, the size of
+  the defect in row units and the part of the repair design that closes it; a second
+  agent tries to refute the result.
+
+### Restarted on slot b (ipp2-0047), 05:02 CET, one detached shell (log `$DEPS/results/stage1c/seq_s1c_m2c_r2.log`)
+
+1. `m2c1`, release build, `--columns` (the cut run, again from its first seed).
+2. `m2c1`, the three runs of the assertion build.
+3. `m2c2` (`--switches` without the probing profile, first seed 7100000000000), all six.
+- 44 processes instead of 24 (48 CPUs). The seed ranges are the ones of the first start:
+  a run's range depends on its place in the order, not on the runs that are left out, and
+  the number of processes only cuts a range into parts.
+- Watchers: `seq_watch.sh` on the marker `SEQ_DONE m2c1` (then on `SEQ_DONE m2c2`); the
+  reservation watcher is armed again.
+
+### The time gate takes the owner's rule (`5b7875c98`)
+
+- `analysis/stage1_time_gate.py` split the gate by bands A and B (5e4 to 1e7 nonzeros)
+  with t <= 1.2 t(HiGHS) + 0.02 s; the owner's rule of A13 was in no script (found by the
+  register round, Entry 69).
+- Now: from 1e6 nonzeros the engine has to be faster than the reference in the sum of the
+  class, and every instance on which it is slower is listed; this is the gate (exit code
+  1). Below 1e6 the old limit is reported and counted and is no gate. The script judges
+  time only; "at least its reductions", the other half of my reading of "beat", is with
+  `compare_runs.py`. The reading of "beat" is still not confirmed by the owner.
+- Run on the two stored timing sets (the Stage 1 engine of 2026-11-27, node viking-215):
+  on the 240, 30 instances from 1e6 nonzeros: HiGHS 110.0 s, engine 12.2 s, none slower;
+  210 below: none above the limit. Both sets pass.
+
+### Decided under A14
+
+- The campaign goes on in spite of the failure. Reason: one failure in 3 billion models
+  of a pattern that is in the catalogue; the remaining runs count the class in the
+  assertion build and without the probing profile. Reversal: stop the sequence.
+- Slot b carries the campaigns; slot a stays free for the node chains of the next merges
+  (S0, the option draw), whose timed passes need a quiet machine.
+
+### Lessons
+
+- A reservation is eight hours. Two campaigns of six runs at 24 processes do not fit in
+  what is left after a node chain; start campaigns right after a reservation, with the
+  process count of the machine.
+- The first look after a reconnect is the campaign's `log.txt`: an "exit 1" line of an
+  ended run would otherwise wait for the whole sequence.
+
+### State (05:10)
+
+- Running: the campaign sequence on slot b; the triage of the failing seed; S0 of the
+  numerical repair (attacker); the option draw (attacker); the M0 report.
+- Due: the review of the M0 report; the register round for Entries 67 to 71.
