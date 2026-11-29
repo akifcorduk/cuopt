@@ -17,8 +17,11 @@
 #   time240    five alternating passes on the 240: P, O, B, T, H1, HA
 #   time31     the same on the 31
 #   time9      three alternating passes of the engine sides on the nine (P, O, B, T, B7, F232),
-#              H1 and HA in the first two; then stock HiGHS once on three instances
-#   cap        tools/m0b_cap.py: the cap of explicit propagation steps
+#              H1 and HA in the first; then stock HiGHS once on three instances
+#   time9h2    H1 and HA on the nine a second time (the runs of pass 2 that time9 left out)
+#   cap        tools/m0b_cap.py: the cap of explicit propagation steps (untimed parts, then timed)
+#   captime    the timed part of the cap probe alone
+#   wait_untimed  waits until the untimed runs (check, asserts, cap probe and sweep) have ended
 # The timed stages run one process at a time under the node lock (tools/with_node_lock.sh of
 # the synced project tree). M0B_UNTIL (UTC HH:MM): no timed run starts after it.
 # Results: $DEPS/results/gpu_s1_m0b.
@@ -79,7 +82,16 @@ for name in "$@"; do
     asserts) stage asserts asserts ;;
     time240) stage time240 python3 "$TOOLS/m0b_time.py" drive --set bench240 ${until_flag[@]+"${until_flag[@]}"} ;;
     time31) stage time31 python3 "$TOOLS/m0b_time.py" drive --set dev31 ${until_flag[@]+"${until_flag[@]}"} ;;
-    time9) stage time9 python3 "$TOOLS/m0b_time.py" drive --set large9 ${until_flag[@]+"${until_flag[@]}"} ;;
+    time9)
+      stage time9 python3 "$TOOLS/m0b_time.py" drive --set large9 --highs-passes 1 \
+        ${until_flag[@]+"${until_flag[@]}"}
+      ;;
+    time9h2) stage time9h2 python3 "$TOOLS/m0b_time.py" drive --set large9 ${until_flag[@]+"${until_flag[@]}"} ;;
+    captime) stage captime python3 "$TOOLS/m0b_cap.py" time ${until_flag[@]+"${until_flag[@]}"} ;;
+    wait_untimed)
+      # The timed stages start when no untimed run of this work is left.
+      while pgrep -f "m0b_cap.py|m0b_time.py check" > /dev/null; do sleep 5; done
+      ;;
     cap) stage cap python3 "$TOOLS/m0b_cap.py" all ${until_flag[@]+"${until_flag[@]}"} ;;
     *)
       say "unknown stage $name"
