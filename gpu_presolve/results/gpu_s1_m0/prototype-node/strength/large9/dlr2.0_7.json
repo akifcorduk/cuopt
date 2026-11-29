@@ -1,0 +1,171 @@
+{
+ "instance": "dlr2",
+ "original": {
+  "rows": 7132926,
+  "cols": 38868107,
+  "nnz": 78091589
+ },
+ "a": {
+  "mode": 0,
+  "status": "reduced",
+  "hash": "aa67df4f5d9a6923",
+  "rows": 3248731,
+  "cols": 3235338,
+  "nnz": 10899543,
+  "rounds": 5,
+  "fixed_point": 0,
+  "offset": 1537537.564109589,
+  "fixed_records": 27626467,
+  "alias_records": 535396,
+  "col_from_rows_records": 1029310,
+  "seconds": 15.724601
+ },
+ "b": {
+  "mode": 7,
+  "status": "reduced",
+  "hash": "3952d59ab1ad0fe3",
+  "rows": 3248731,
+  "cols": 3235338,
+  "nnz": 10899543,
+  "rounds": 5,
+  "fixed_point": 0,
+  "offset": 1537537.564109589,
+  "fixed_records": 27626467,
+  "alias_records": 535396,
+  "col_from_rows_records": 1029310,
+  "seconds": 24.692933
+ },
+ "same_hash": false,
+ "compared": true,
+ "columns": {
+  "both": 3235338,
+  "only_a": 0,
+  "only_b": 0,
+  "only_a_in_b": {
+   "other": 0,
+   "fixed": 0,
+   "alias": 0,
+   "col_from_rows": 0
+  },
+  "only_b_in_a": {
+   "other": 0,
+   "fixed": 0,
+   "alias": 0,
+   "col_from_rows": 0
+  },
+  "cost_differs": 0,
+  "type_differs": 0,
+  "lower": {
+   "a_tighter": 0,
+   "b_tighter": 0,
+   "equal": 3235338,
+   "equal_other_bits": 0,
+   "tiny_differences": 0,
+   "largest_finite_difference": 0
+  },
+  "upper": {
+   "a_tighter": 3,
+   "b_tighter": 8634,
+   "equal": 3226701,
+   "equal_other_bits": 0,
+   "tiny_differences": 8637,
+   "largest_finite_difference": 2.27374e-13
+  }
+ },
+ "rows": {
+  "both": 3248731,
+  "only_a": 0,
+  "only_b": 0,
+  "same_entries": 3248731,
+  "proportional": 0,
+  "other_coefficients": 0,
+  "other_columns": 0,
+  "entries_smaller_in_a": 0,
+  "entries_smaller_in_b": 0,
+  "entries_only_a": 0,
+  "entries_only_b": 0,
+  "lower": {
+   "a_tighter": 0,
+   "b_tighter": 0,
+   "equal": 3248731,
+   "equal_other_bits": 0,
+   "tiny_differences": 0,
+   "largest_finite_difference": 0
+  },
+  "upper": {
+   "a_tighter": 0,
+   "b_tighter": 0,
+   "equal": 3248731,
+   "equal_other_bits": 0,
+   "tiny_differences": 0,
+   "largest_finite_difference": 0
+  }
+ },
+ "rows_only_a_in_box_of_b": {
+  "redundant": 0,
+  "not_redundant": 0,
+  "not_tested": 0
+ },
+ "rows_only_b_in_box_of_a": {
+  "redundant": 0,
+  "not_redundant": 0,
+  "not_tested": 0
+ },
+ "bound_examples": [
+  {
+   "col": 33117771,
+   "a": [
+    "0",
+    "1.9140000000000008"
+   ],
+   "b": [
+    "0",
+    "1.9140000000000006"
+   ]
+  },
+  {
+   "col": 33117772,
+   "a": [
+    "0",
+    "1.9140000000000008"
+   ],
+   "b": [
+    "0",
+    "1.9140000000000006"
+   ]
+  },
+  {
+   "col": 33117781,
+   "a": [
+    "0",
+    "0.054600000000000024"
+   ],
+   "b": [
+    "0",
+    "0.054600000000000017"
+   ]
+  },
+  {
+   "col": 33117782,
+   "a": [
+    "0",
+    "0.054600000000000024"
+   ],
+   "b": [
+    "0",
+    "0.054600000000000017"
+   ]
+  },
+  {
+   "col": 33117871,
+   "a": [
+    "0",
+    "3.3348000000000013"
+   ],
+   "b": [
+    "0",
+    "3.3348000000000009"
+   ]
+  }
+ ]
+}

@@ -569,7 +569,7 @@ T5. Instances of at least 10 ms (base) with the largest ratio of a batch side to
     neos-3230511-yuna              58613680 nnz  base   9.3749  s7  11.0636  ratio 1.18
     neos-2075418-temuka             7610261 nnz  base   0.6509  s7   0.6755  ratio 1.04
 ====================================================================================================
-the nine (9 instances), node, measured. host 60e1dd75aaed, 28 CPUs, load average (1 min) 14.8 to 39.6, median 19.7, 2026-11-28T22:52:59Z to 2026-11-28T23:39:06Z
+the nine (9 instances), node, measured. host 60e1dd75aaed, 28 CPUs, load average (1 min) 14.8 to 39.6, median 19.8, 2026-11-28T22:52:59Z to 2026-11-29T00:33:31Z
 passes per side: base [2], off [2], b7 [2], b31 [2], s0 [2], s7 [2]
 
 T1. Seconds per size class: sum over the instances of the smallest total seconds of each side; ratio to base (the project branch's build) in brackets.
@@ -681,6 +681,24 @@ T5. Instances of at least 10 ms (base) with the largest ratio of a batch side to
     neos-4535459-waipa            256963402 nnz  base  15.1309  s7  15.3505  ratio 1.01
     hawaiiv10-130                 183263061 nnz  base  16.3392  s7  16.4058  ratio 1.00
     a2864-99blp                    20078717 nnz  base   1.6859  s7   1.6523  ratio 0.98
+
+T7 h1. Against the HiGHS Stage 1 reference (build diag2 with the switch set of the time rule), timed in the same passes on this machine; HiGHS seconds are its core seconds (the presolve itself), the smallest of its runs. 4 instances; 0 of them reached the time limit of HiGHS in every run (HiGHS takes at least the limit).
+  sums over these instances: HiGHS 92.73 s (a lower bound where the limit was reached), base 10.664, off 10.803, b7 11.156, b31 11.218, s0 10.621, s7 11.019
+  the reduced models of HiGHS in these runs against the stored reference (status, rows, columns, nonzeros; runs at a time limit left out): 4 of 4 equal
+  base  from 1e6 nonzeros: 0 of 4 not faster than HiGHS; below 1e6: 0 of 0 above 1.2 t(HiGHS) + 0.02 s
+        largest engine over HiGHS from 1e6 nonzeros: neos-3740487-motru 0.15, usafa 0.13, square47 0.10, a2864-99blp 0.07
+  off   from 1e6 nonzeros: 0 of 4 not faster than HiGHS; below 1e6: 0 of 0 above 1.2 t(HiGHS) + 0.02 s
+        largest engine over HiGHS from 1e6 nonzeros: neos-3740487-motru 0.16, usafa 0.14, square47 0.10, a2864-99blp 0.07
+  b7    from 1e6 nonzeros: 0 of 4 not faster than HiGHS; below 1e6: 0 of 0 above 1.2 t(HiGHS) + 0.02 s
+        largest engine over HiGHS from 1e6 nonzeros: neos-3740487-motru 0.16, usafa 0.15, square47 0.10, a2864-99blp 0.07
+  b31   from 1e6 nonzeros: 0 of 4 not faster than HiGHS; below 1e6: 0 of 0 above 1.2 t(HiGHS) + 0.02 s
+        largest engine over HiGHS from 1e6 nonzeros: neos-3740487-motru 0.16, usafa 0.15, square47 0.11, a2864-99blp 0.07
+  s0    from 1e6 nonzeros: 0 of 4 not faster than HiGHS; below 1e6: 0 of 0 above 1.2 t(HiGHS) + 0.02 s
+        largest engine over HiGHS from 1e6 nonzeros: neos-3740487-motru 0.15, usafa 0.14, square47 0.10, a2864-99blp 0.07
+  s7    from 1e6 nonzeros: 0 of 4 not faster than HiGHS; below 1e6: 0 of 0 above 1.2 t(HiGHS) + 0.02 s
+        largest engine over HiGHS from 1e6 nonzeros: neos-3740487-motru 0.16, usafa 0.15, square47 0.10, a2864-99blp 0.07
+  below 1e6 nonzeros, the eight instances that use most of the allowance 1.2 t(HiGHS) + 0.02 s (share used per side):
+    instance                           nnz     HiGHS   base    off     b7    b31     s0     s7
 ====================================================================================================
 H. Results of the timed runs against the stored runs of the project branch and against each other.
 the 240: 0 runs whose result differs from the first pass of the same side (must be 0)
