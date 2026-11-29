@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <gprs/assert.hpp>
 #include <gprs/memory.hpp>
 
 #include <algorithm>
@@ -165,6 +166,9 @@ class array_t {
  private:
   static T* obtain(memory_resource_t& memory, size_t n)
   {
+    // The bytes of n elements are a size_t: no model has so many rows, columns or entries that
+    // the product wraps.
+    gprs_assert(n <= (size_t)-1 / sizeof(T));
     void* block = memory.allocate(n * sizeof(T));
     if (block == nullptr) { throw std::bad_alloc(); }
     return (T*)block;
