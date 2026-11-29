@@ -142,6 +142,19 @@ EXPLICIT = [
         ],
         "feasible optimum points",
     ),
+    # Found by gate G4 of the merge of M1 and M3 (gprs_fuzz
+    # --skew-singletons): the one seed whose result is wrong for the model
+    # that the presolve got on the merged engine and right in the base.
+    # The same residue row; M3 alone reports "infeasible", and with
+    # column_crossing = row_judges the bound that bound propagation rounds
+    # up is written: the optimum -608 comes back as -605. The side shift of
+    # M2 would leave no residue.
+    (
+        "A5_skew_huge_parallel_9200500011310",
+        "tests/A5_skew_huge_parallel_9200500011310",
+        [DEFAULT, ("tolerance_share", "flags " + SHARE)],
+        "feasible optimum points",
+    ),
     (
         "A5_skew_open_ends_4300500047988",
         "tests/A5_skew_open_ends_4300500047988",
@@ -479,6 +492,7 @@ PENDING.update(
         "A4_reg1_parallel_off": ("M2", "A4"),
         "A5_skew_huge_equations_4300500178824_off_row_rules": ("M2", "A5"),
         "A5_skew_huge_equations_4300500178824_off_propagation": ("M2", "A5"),
+        "A5_skew_huge_parallel_9200500011310": ("M2", "A5"),
         "strengthened_planted_22_5039": ("M4", "strengthened_row"),
         "VS1_planted_11_7124": ("M5", "VS1"),
         "A7_a_side60": ("M4", "A7"),

@@ -146,6 +146,33 @@ model_t model_A5_skew_huge_equations_4300500178824()
                              5.);
 }
 
+// A5 skew huge_parallel 9200500011310. the merge of milestones M1 and M3 of the numerical
+// repair, gate G4: the model that the presolve gets for seed 9200500011310 of gprs_fuzz
+// --skew-singletons, profile huge_parallel, variant 0 (the skewed model; its base model has
+// no skew). The one seed of the gate whose result is wrong for the model that the presolve
+// got on the merged engine and right in the base. (-2 x0 + 3 x1 = -4 next to -2 (1 + 2^-38)
+// x0 + 3 x1 - 2^-7 x3 = -4 and 2 (1 + 2^-36) x0 - 3 x1 + 2^-10 x4 >= -3, with integers x0 in
+// [0, 3], x3 in [-1, 0], x4 in [-2, -1] and x1 >= -3e19. Optimum -608. The base and M1 alone
+// give it; M3 alone reports infeasible; the merged engine returns -605 at the default
+// options (judge.py: within the tolerance; the oracle of the campaign and its exact judge:
+// the optimum is lost) and an infeasible reduced model with the row rules or bound
+// propagation off; exact with the doubleton rule off.)
+model_t model_A5_skew_huge_parallel_9200500011310()
+{
+  return numeric::make_model({{0., 3., 1, 3.},
+                              {-4e+19, inf, 0, 0.},
+                              {0., 2.5, 1, 0.},
+                              {-1., 0., 1, -1.},
+                              {-2., -1., 1, 1.},
+                              {0., 303., 1, -2.}},
+                             {{-4., -4., {{0, -2.}, {1, 3.}}},
+                              {-4., -4., {{0, -2.000000000007276}, {1, 3.}, {3, -0.0078125}}},
+                              {-3., inf, {{0, 2.000000000029104}, {1, -3.}, {4, 0.0009765625}}},
+                              {3., 7., {{0, 2.}, {2, 3.}}},
+                              {-inf, inf, {{0, 3.}, {2, 2.}}},
+                              {-inf, inf, {{0, 3.0000000000436557}, {2, 2.}, {5, 0.00390625}}}});
+}
+
 // A5 skew open_ends 4300500047988. milestone M3 of the numerical repair, gate G4: the model
 // that the presolve gets for seed 4300500047988 of gprs_fuzz --skew-singletons, profile
 // open_ends. -3 x1 + x2 = -1 next to -3 x1 + (1 + 2^-38) x2 - 2^-7 x3 = -1 with integers x2
@@ -1615,6 +1642,36 @@ GPRS_PENDING_TEST(numeric_A5_skew_huge_equations_4300500178824_off_propagation, 
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-2999999999999995", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_reduced_optimum(j, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew huge_parallel 9200500011310 [A5], options: the defaults.
+// Exact: optimal -608; relaxed by 1e-6: optimal -608.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -605; over 1
+// postsolved points row 7.28e-12, bound 0.
+// Fails today: reduced model optimal -605, exact optimal -608.
+GPRS_PENDING_TEST(numeric_A5_skew_huge_parallel_9200500011310, "M2", "A5")
+{
+  options_t options;
+  numeric::judged_t j = numeric::judge(model_A5_skew_huge_parallel_9200500011310(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-608", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-608", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew huge_parallel 9200500011310 [A5], options: flags --implied-band tolerance-share.
+// Exact: optimal -608; relaxed by 1e-6: optimal -608.
+// Today: status reduced, reduced model 1 rows 2 cols: optimal -608; over 5 postsolved points
+// row 2.18e-11, bound 0.
+GPRS_TEST(numeric_A5_skew_huge_parallel_9200500011310_tolerance_share)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)1;
+  numeric::judged_t j  = numeric::judge(model_A5_skew_huge_parallel_9200500011310(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-608", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-608", GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 

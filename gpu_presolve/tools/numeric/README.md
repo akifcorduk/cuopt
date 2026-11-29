@@ -281,5 +281,10 @@ M3 are merged and are enabled: `numeric_A5_skew_huge_equations_4300500178824`,
 residue row is still written: the first model is wrong with the row rules or bound
 propagation off, where the engine before the two milestones is right (two pending tests for
 M2, `..._off_row_rules` and `..._off_propagation`; results/numeric/m1m3).
+`models/tests/A5_skew_huge_parallel_9200500011310.txt` is the one seed of gate G4 of the merge
+whose result is wrong for the model that the presolve got and right in the engine before:
+the same residue row, on which M3 alone reports "infeasible" and the merged engine, with
+`column_crossing` at `row_judges`, returns the optimum -605 for -608 (pending for M2, with a
+sibling that passes at the tolerance share).
 `tests/test_numeric_offset.cpp` has the offset pair (C2) writer by writer, and
 `tests/test_numeric_exact.cpp` the exact arithmetic itself.
