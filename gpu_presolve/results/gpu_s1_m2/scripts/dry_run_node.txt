@@ -1,0 +1,403 @@
+The dry run of the gate scripts of M2 of the GPU plan on the node, mode host (tools/m2_dry_run.sh):
+no device tool exists yet, so every side of the time series is one existing host tool without
+arguments, and the hash clause is left out (the tool has no --phase-hashes). No figure below is
+a result: three instances, no node lock, load average about 10.
+Node viking-prod-218 (slot a, container f2258eedd39a, 28 CPUs 0-13,112-125, NVIDIA H200
+GPU-816030b9-1a76-04c2-7fe1-febab5b069aa), 2026-11-29. Scripts: commit 50e56da2a of branch
+gpu-m2/scripts, taken from the fork into $DEPS/src/m2_scripts. Tool on every side:
+$DEPS/build/s1c_s0/release/gprs_presolve (sha256 efdc4f5356ab8358...). Command:
+  M2_NODE=viking-prod-218 M2_BASE=<tool> M2_HOST=<tool> M2_SKIP_HASHES=1 \
+    bash $DEPS/src/m2_scripts/gpu_presolve/tools/m2_dry_run.sh $DEPS/results/gpu_s1_m2/scripts/dry_run host
+The log as written, lines cut at 420 characters:
+
+m2_dry_run.sh host on f2258eedd39a, 2026-11-29T15:56:45Z, instances wachplan,ns1830653,splice1k1, out /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_common.py dumps
+bench240: 240 instances in the list, 240 dumps in /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_bench, 0 without a dump, 0 with other sizes than the list; by size class 93 21 29 67 28 2
+dev31: 31 instances in the list, 35 dumps in /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev, 0 without a dump, 0 with other sizes than the list; by size class 0 5 6 10 10 0
+large9: 9 instances in the list, 9 dumps in /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps, 0 without a dump, 0 with other sizes than the list; by size class 0 0 0 0 0 9
+status4: 4 instances in the list, 35 dumps in /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev, 0 without a dump, 0 with other sizes than the list; by size class 2 0 0 0 1 1
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_handmade.py --out /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/handmade_dumps --list /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/handmade_m2.json --check-tool /home/scratch.acoerduek_sw/gpu_presolve_deps/build/s1c_s0/release/gprs_presolve
+numeric: 131 models written (88 with integer columns), 0 left out
+unit: 20 models written (0 with integer columns), 4 left out
+left out: unit_rows_shuffled (device/test/state_build_test.cpp: rows in random order): not well-formed: row 0: columns not increasing (810 after 1356)
+left out: unit_rows_reversed (device/test/state_build_test.cpp: rows in decreasing column order): not well-formed: row 0: columns not increasing (2987 after 2997)
+left out: unit_duplicates (device/test/state_build_test.cpp: duplicate entries): not well-formed: row 0: columns not increasing (37 after 37)
+left out: unit_duplicates_shuffled (device/test/state_build_test.cpp: duplicate entries, rows in random order): not well-formed: row 0: columns not increasing (1974 after 2530)
+151 dumps in /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/handmade_dumps, the list is /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/handmade_m2.json
+gprs_presolve read 151 of 151 dumps; statuses: infeasible 13, reduced 29, reduced_to_empty 89, unbounded_or_infeasible 18, unchanged 2
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py drive --series off --set dev31 --only wachplan,ns1830653,splice1k1 --out /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_off --no-lock --dumps /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev --tool base=/home/scratch.acoerduek_sw/gpu_presolve_deps/build/s1c_s0/release/gprs
+2026-11-29T15:56:54Z drive --series off --set dev31 --only wachplan,ns1830653,splice1k1 --out /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_off --no-lock --dumps /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev --tool base=/home/scratch.acoerduek_sw/gpu_presolve_deps/build/s1c_s0/release/gprs_presolve --tool pre15=/home/scratch.acoerduek_sw/gpu_presolve_deps/build/s1c_s
+2026-11-29T15:56:59Z chunk: 48 runs in 5 s, 0 left, load 9.52 10.34 11.27
+2026-11-29T15:56:59Z done: 0 runs with an error, 0 with another result
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py summary /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_off
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_off/summary/dev31_A/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_off/summary/dev31_G/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_off/summary/dev31_H/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_off/summary/dev31_P/summary.json: 3 instances
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py compact /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_off
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_off/dev31.runs.csv.gz: 48 runs
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py drive --series on --set dev31 --only wachplan,ns1830653,splice1k1 --out /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on --no-lock --dumps /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev --tool base=/home/scratch.acoerduek_sw/gpu_presolve_deps/build/s1c_s0/release/gprs_p
+2026-11-29T15:57:00Z drive --series on --set dev31 --only wachplan,ns1830653,splice1k1 --out /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on --no-lock --dumps /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev --tool base=/home/scratch.acoerduek_sw/gpu_presolve_deps/build/s1c_s0/release/gprs_presolve --tool pre15=/home/scratch.acoerduek_sw/gpu_presolve_deps/build/s1c_s0/
+2026-11-29T15:57:06Z chunk: 48 runs in 6 s, 0 left, load 9.52 10.32 11.25
+2026-11-29T15:57:06Z done: 0 runs with an error, 0 with another result
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py summary /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on/summary/dev31_A/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on/summary/dev31_B/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on/summary/dev31_C/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on/summary/dev31_D/summary.json: 3 instances
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py compact /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on/dev31.runs.csv.gz: 48 runs
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py drive --series extra --set dev31 --only wachplan,ns1830653,splice1k1 --out /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra --no-lock --dumps /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev --tool base=/home/scratch.acoerduek_sw/gpu_presolve_deps/build/s1c_s0/release/
+2026-11-29T15:57:07Z drive --series extra --set dev31 --only wachplan,ns1830653,splice1k1 --out /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra --no-lock --dumps /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev --tool base=/home/scratch.acoerduek_sw/gpu_presolve_deps/build/s1c_s0/release/gprs_presolve --tool pre15=/home/scratch.acoerduek_sw/gpu_presolve_deps/build/s
+2026-11-29T15:57:09Z chunk: 18 runs in 2 s, 0 left, load 9.52 10.32 11.25
+2026-11-29T15:57:09Z done: 0 runs with an error, 0 with another result
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py summary /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra/summary/dev31_B/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra/summary/dev31_BH/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra/summary/dev31_D/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra/summary/dev31_D0/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra/summary/dev31_DH/summary.json: 3 instances
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra/summary/dev31_DM/summary.json: 3 instances
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py compact /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra/dev31.runs.csv.gz: 18 runs
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py order --series on
+pass 1: A B D C
+pass 2: B C A D
+pass 3: C D B A
+pass 4: D A C B
+right after (row) runs (column):
+       A   B   C   D
+   A   -   1   1   1
+   B   1   -   1   1
+   C   1   1   -   1
+   D   1   1   1   -
+right after (row) runs (column), the last side of an instance before the first of the next included:
+       A   B   C   D
+   A   -   1   2   1
+   B   1   -   1   2
+   C   2   1   -   1
+   D   1   2   1   -
+each side follows each other side equally often: yes
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_gate.py off /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_off
+REFUSED: no runs of the set bench240
+REFUSED: dev31: 28 instances of the list were not run (bab6, brazil3, istanbul-no-cutoff, neos-4306827-ravan, neos-4647030-tutaki)
+dev31, whole-call seconds (each instance at its smallest over the passes):
+  class          n          A          P          H          G  P/A (per pass)          H/A (per pass)          G/A (per pass)
+  5e4 to 1e5     1     0.0057     0.0057     0.0058     0.0058  1.010 (0.920 to 1.080)  1.015 (0.992 to 1.092)  1.028 (0.988 to 1.099)
+  1e5 to 2e5     1     0.0061     0.0060     0.0061     0.0060  0.988 (0.923 to 0.997)  0.998 (0.903 to 1.005)  0.991 (0.880 to 1.038)
+  1e6 to 1e7     1     0.1429     0.1426     0.1430     0.1435  0.998 (0.984 to 1.020)  1.001 (0.986 to 1.017)  1.004 (0.999 to 1.018)
+dev31, state seconds (each instance at its smallest over the passes):
+  class          n          A          P          H          G  P/A (per pass)          H/A (per pass)          G/A (per pass)
+  5e4 to 1e5     1     0.0022     0.0023     0.0023     0.0024  1.036 (0.849 to 1.190)  1.040 (0.990 to 1.209)  1.076 (0.976 to 1.216)
+  1e5 to 2e5     1     0.0025     0.0025     0.0025     0.0025  0.971 (0.865 to 0.994)  0.989 (0.821 to 1.007)  0.981 (0.782 to 1.066)
+  1e6 to 1e7     1     0.0626     0.0612     0.0622     0.0627  0.978 (0.956 to 1.038)  0.995 (0.966 to 1.025)  1.002 (0.992 to 1.029)
+  the effect of T15, 5e4 to 1e5 : H over P 1.004 whole call, 1.003 state
+  the effect of T15, 1e5 to 2e5 : H over P 1.010 whole call, 1.018 state
+  the effect of T15, 1e6 to 1e7 : H over P 1.003 whole call, 1.016 state
+  side P above 1.03 among the instances of at least 10 ms: 0
+  side H above 1.03 among the instances of at least 10 ms: 0
+  side G above 1.03 among the instances of at least 10 ms: 0
+-- exit 1
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_gate.py crossover /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on
+REFUSED: no runs of the set bench240
+REFUSED: dev31: 28 instances of the list were not run (bab6, brazil3, istanbul-no-cutoff, neos-4306827-ravan, neos-4647030-tutaki)
+REFUSED: no runs of the set large9
+REFUSED: 12 runs with a state build that is not the side's, 0 fallbacks
+  dev31 wachplan side D pass 1: built by host
+  dev31 wachplan side D pass 2: built by host
+  dev31 wachplan side D pass 3: built by host
+  dev31 wachplan side D pass 4: built by host
+  dev31 ns1830653 side D pass 1: built by host
+dev31, state seconds (each instance at its smallest over the passes):
+  class          n          B          D  D/B (per pass)
+  5e4 to 1e5     1     0.0024     0.0024  1.004 (0.985 to 1.124)
+  1e5 to 2e5     1     0.0027     0.0025  0.928 (0.928 to 1.091)
+  1e6 to 1e7     1     0.0607     0.0603  0.994 (0.966 to 1.059)
+dev31, whole-call with the release seconds (each instance at its smallest over the passes):
+  class          n          B          D  D/B (per pass)
+  5e4 to 1e5     1     0.0058     0.0058  1.003 (0.986 to 1.064)
+  1e5 to 2e5     1     0.0063     0.0060  0.949 (0.949 to 1.056)
+  1e6 to 1e7     1     0.1407     0.1404  0.998 (0.984 to 1.029)
+  5e4 to 1e5  the device is faster on 0 of 1 instances
+  1e5 to 2e5  the device is faster on 1 of 1 instances
+  1e6 to 1e7  the device is faster on 1 of 1 instances
+dev31, side D, the parts of the state seconds by size class: the sums of the smallest / the median / the largest over the passes; stalls: runs whose state seconds are above 1.5 times the smallest of the instance
+  5e4 to 1e5     1 instances, 0 stalls
+      state                      0.0024     0.0027     0.0027
+      state_host                 0.0024     0.0027     0.0027
+  1e5 to 2e5     1 instances, 0 stalls
+      state                      0.0025     0.0031     0.0034
+      state_host                 0.0025     0.0031     0.0034
+  1e6 to 1e7     1 instances, 0 stalls
+      state                      0.0603     0.0643     0.0672
+      state_host                 0.0603     0.0643     0.0672
+  side B: minor page faults of the state build not reported
+  side D: minor page faults of the state build not reported
+
+the crossover, with the state landed in host memory (AS-307; 3 instances, one in two sets counted once; state seconds):
+  the host alone: 0.0658 s
+  crossover: 100933 nonzeros, 0.0652 s
+  break-even (smallest summed time without the condition per instance): 100933 nonzeros, 0.0652 s
+  the smallest size from which the device is faster in the sum of everything at or above it: 89361 nonzeros
+  candidates around the crossover and the break-even, by size (--candidates 0: all): size, summed seconds, allowed or the instance that forbids it
+       1761016     0.0654 allowed
+        100933     0.0652 allowed
+         89361     0.0652 allowed
+the crossover without download and landing (upload plus device seconds against the host's state seconds; the figure that carries over to M6): 89361 nonzeros, -0.0000 s
+the crossover without download and landing (upload, device, allocation and freeing seconds against the host's state seconds; the figure that carries over to M6): 89361 nonzeros, -0.0000 s
+the default of state_build_min_nnz by the rule with the margin (open decision 9.28 (b): the smallest size S at or above the crossover with the device at least 10% faster in the sum from S to 2 S): none
+instances between half and twice the crossover (rows and columns per nonzero):
+  wachplan                         89361 nnz, 0.017 rows, 0.038 cols per nnz: host 0.0024, device 0.0024 (upload 0.0000 device_alloc 0.0000 device 0.0000 device_free 0.0000 download 0.0000 landing 0.0000 host 0.0024 failed_attempt 0.0000)
+  ns1830653                       100933 nnz, 0.029 rows, 0.016 cols per nnz: host 0.0027, device 0.0025 (upload 0.0000 device_alloc 0.0000 device 0.0000 device_free 0.0000 download 0.0000 landing 0.0000 host 0.0025 failed_attempt 0.0000)
+  (the device seconds by group are printed where the report holds keys state_device_<group>; the host's seconds by group are in no report)
+the table lacks the size classes: < 5e4, 2e5 to 1e6, >= 1e7
+-- exit 1
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_gate.py default /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on --min-nnz 1300000
+REFUSED: no runs of the set bench240
+REFUSED: dev31: 28 instances of the list were not run (bab6, brazil3, istanbul-no-cutoff, neos-4306827-ravan, neos-4647030-tutaki)
+REFUSED: no runs of the set large9
+the default switch: the device from 1300000 input nonzeros
+calls that fell back to the host: 0 (has to be 0)
+REFUSED: runs with a state build that is not the side's: 16
+  dev31 wachplan side D pass 1: built by host
+  dev31 wachplan side D pass 2: built by host
+  dev31 wachplan side D pass 3: built by host
+  dev31 wachplan side D pass 4: built by host
+  dev31 ns1830653 side D pass 1: built by host
+dev31, whole-call seconds (each instance at its smallest over the passes):
+  class          n          A          B          C          D  B/A (per pass)          C/A (per pass)          D/A (per pass)
+  5e4 to 1e5     1     0.0057     0.0058     0.0056     0.0058  1.023 (0.927 to 1.040)  0.996 (0.985 to 1.019)  1.026 (0.987 to 1.049)
+  1e5 to 2e5     1     0.0060     0.0063     0.0062     0.0060  1.050 (0.982 to 1.132)  1.029 (0.909 to 1.150)  0.997 (0.955 to 1.123)
+  1e6 to 1e7     1     0.1454     0.1407     0.1427     0.1404  0.968 (0.968 to 0.994)  0.981 (0.981 to 0.993)  0.966 (0.966 to 1.021)
+dev31, state seconds (each instance at its smallest over the passes):
+  class          n          A          B          C          D  B/A (per pass)          C/A (per pass)          D/A (per pass)
+  5e4 to 1e5     1     0.0022     0.0024     0.0022     0.0024  1.057 (0.867 to 1.077)  0.999 (0.980 to 1.031)  1.061 (0.975 to 1.106)
+  1e5 to 2e5     1     0.0025     0.0027     0.0027     0.0025  1.069 (0.966 to 1.267)  1.050 (0.830 to 1.294)  0.992 (0.922 to 1.237)
+  1e6 to 1e7     1     0.0642     0.0607     0.0626     0.0603  0.945 (0.945 to 0.989)  0.975 (0.962 to 1.000)  0.939 (0.939 to 1.040)
+dev31, side C, the parts of the state seconds by size class: the sums of the smallest / the median / the largest over the passes; stalls: runs whose state seconds are above 1.5 times the smallest of the instance
+  5e4 to 1e5     1 instances, 0 stalls
+      state                      0.0022     0.0026     0.0027
+      state_host                 0.0022     0.0026     0.0027
+  1e5 to 2e5     1 instances, 0 stalls
+      state                      0.0027     0.0030     0.0033
+      state_host                 0.0027     0.0030     0.0033
+  1e6 to 1e7     1 instances, 0 stalls
+      state                      0.0626     0.0633     0.0654
+      state_host                 0.0626     0.0633     0.0654
+  side B: minor page faults of the state build not reported
+  side C: minor page faults of the state build not reported
+  side D: minor page faults of the state build not reported
+
+clause 4, per instance: t(C) at most the larger of 1.05 t(host) and t(host) + 2 ms
+  whole seconds against A on passes 1-3: holds
+  whole seconds against A on passes 1-4: holds
+  whole seconds against B on passes 1-3: holds
+  whole seconds against B on passes 1-4: holds
+  state seconds against A on passes 1-3: holds
+  state seconds against A on passes 1-4: holds
+  state seconds against B on passes 1-3: holds
+  state seconds against B on passes 1-4: holds
+the noise floor of this series: 0 cells fail against B below the threshold, where C and B run the same code (they are cells of the clause like any other)
+  side A against itself: passes (1, 3) against (2, 4) 0 cells, the reverse 0; (1, 2) against (3, 4) 0, the reverse 0
+  side B against itself: passes (1, 3) against (2, 4) 0 cells, the reverse 0; (1, 2) against (3, 4) 0, the reverse 0
+  side C against itself: passes (1, 3) against (2, 4) 0 cells, the reverse 0; (1, 2) against (3, 4) 0, the reverse 0
+  side D against itself: passes (1, 3) against (2, 4) 0 cells, the reverse 1; (1, 2) against (3, 4) 0, the reverse 0
+
+clause 5, the state build in the sum from 1300000 nonzeros up (passes 1 to 4):
+  the 240, 0 instances: state seconds C 0.0000, B 0.0000, A 0.0000: FAILS
+      whole call (side B reports no release): C 0.0000 against B 0.0000: NOT FASTER: not shipped
+      whole call (side A reports no release): C 0.0000 against A 0.0000: NOT FASTER: not shipped
+  the 40, 1 instances: state seconds C 0.0626, B 0.0607, A 0.0642: FAILS
+      whole call (side B reports no release): C 0.1427 against B 0.1407: NOT FASTER: not shipped
+      whole call (side A reports no release): C 0.1427 against A 0.1454: faster
+
+verdict of clause 4 as written: holds
+verdict of clause 4 with the confirmation: no confirmation given (--confirm)
+verdict of clause 5: FAILS
+the gate of the time clauses (written): DOES NOT HOLD
+-- exit 1
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_time.py confirm /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on --out /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/confirm --no-lock --runs 2 --dumps /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev
+2026-11-29T15:57:10Z 0 failing cells: the confirmation is fixed in /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/confirm/confirm_plan.json
+2026-11-29T15:57:10Z no failing cell: nothing to confirm
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_gate.py default /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on --confirm /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/confirm --runs 2 --verdict confirmed --min-nnz 1300000
+REFUSED: no runs of the set bench240
+REFUSED: dev31: 28 instances of the list were not run (bab6, brazil3, istanbul-no-cutoff, neos-4306827-ravan, neos-4647030-tutaki)
+REFUSED: no runs of the set large9
+the default switch: the device from 1300000 input nonzeros
+calls that fell back to the host: 0 (has to be 0)
+REFUSED: runs with a state build that is not the side's: 16
+  dev31 wachplan side D pass 1: built by host
+  dev31 wachplan side D pass 2: built by host
+  dev31 wachplan side D pass 3: built by host
+  dev31 wachplan side D pass 4: built by host
+  dev31 ns1830653 side D pass 1: built by host
+dev31, whole-call seconds (each instance at its smallest over the passes):
+  class          n          A          B          C          D  B/A (per pass)          C/A (per pass)          D/A (per pass)
+  5e4 to 1e5     1     0.0057     0.0058     0.0056     0.0058  1.023 (0.927 to 1.040)  0.996 (0.985 to 1.019)  1.026 (0.987 to 1.049)
+  1e5 to 2e5     1     0.0060     0.0063     0.0062     0.0060  1.050 (0.982 to 1.132)  1.029 (0.909 to 1.150)  0.997 (0.955 to 1.123)
+  1e6 to 1e7     1     0.1454     0.1407     0.1427     0.1404  0.968 (0.968 to 0.994)  0.981 (0.981 to 0.993)  0.966 (0.966 to 1.021)
+dev31, state seconds (each instance at its smallest over the passes):
+  class          n          A          B          C          D  B/A (per pass)          C/A (per pass)          D/A (per pass)
+  5e4 to 1e5     1     0.0022     0.0024     0.0022     0.0024  1.057 (0.867 to 1.077)  0.999 (0.980 to 1.031)  1.061 (0.975 to 1.106)
+  1e5 to 2e5     1     0.0025     0.0027     0.0027     0.0025  1.069 (0.966 to 1.267)  1.050 (0.830 to 1.294)  0.992 (0.922 to 1.237)
+  1e6 to 1e7     1     0.0642     0.0607     0.0626     0.0603  0.945 (0.945 to 0.989)  0.975 (0.962 to 1.000)  0.939 (0.939 to 1.040)
+dev31, side C, the parts of the state seconds by size class: the sums of the smallest / the median / the largest over the passes; stalls: runs whose state seconds are above 1.5 times the smallest of the instance
+  5e4 to 1e5     1 instances, 0 stalls
+      state                      0.0022     0.0026     0.0027
+      state_host                 0.0022     0.0026     0.0027
+  1e5 to 2e5     1 instances, 0 stalls
+      state                      0.0027     0.0030     0.0033
+      state_host                 0.0027     0.0030     0.0033
+  1e6 to 1e7     1 instances, 0 stalls
+      state                      0.0626     0.0633     0.0654
+      state_host                 0.0626     0.0633     0.0654
+  side B: minor page faults of the state build not reported
+  side C: minor page faults of the state build not reported
+  side D: minor page faults of the state build not reported
+
+clause 4, per instance: t(C) at most the larger of 1.05 t(host) and t(host) + 2 ms
+  whole seconds against A on passes 1-3: holds
+  whole seconds against A on passes 1-4: holds
+  whole seconds against B on passes 1-3: holds
+  whole seconds against B on passes 1-4: holds
+  state seconds against A on passes 1-3: holds
+  state seconds against A on passes 1-4: holds
+  state seconds against B on passes 1-3: holds
+  state seconds against B on passes 1-4: holds
+the noise floor of this series: 0 cells fail against B below the threshold, where C and B run the same code (they are cells of the clause like any other)
+  side A against itself: passes (1, 3) against (2, 4) 0 cells, the reverse 0; (1, 2) against (3, 4) 0, the reverse 0
+  side B against itself: passes (1, 3) against (2, 4) 0 cells, the reverse 0; (1, 2) against (3, 4) 0, the reverse 0
+  side C against itself: passes (1, 3) against (2, 4) 0 cells, the reverse 0; (1, 2) against (3, 4) 0, the reverse 0
+  side D against itself: passes (1, 3) against (2, 4) 0 cells, the reverse 1; (1, 2) against (3, 4) 0, the reverse 0
+the confirmation: every failing cell once more, on the smallest of all runs of each side
+
+clause 5, the state build in the sum from 1300000 nonzeros up (passes 1 to 4):
+  the 240, 0 instances: state seconds C 0.0000, B 0.0000, A 0.0000: FAILS
+      whole call (side B reports no release): C 0.0000 against B 0.0000: NOT FASTER: not shipped
+      whole call (side A reports no release): C 0.0000 against A 0.0000: NOT FASTER: not shipped
+  the 40, 1 instances: state seconds C 0.0626, B 0.0607, A 0.0642: FAILS
+      whole call (side B reports no release): C 0.1427 against B 0.1407: NOT FASTER: not shipped
+      whole call (side A reports no release): C 0.1427 against A 0.1454: faster
+
+verdict of clause 4 as written: holds
+verdict of clause 4 with the confirmation: holds
+verdict of clause 5: FAILS
+the gate of the time clauses (confirmed): DOES NOT HOLD
+-- exit 1
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/tools/m2_gate.py extra /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_extra
+REFUSED: dev31: 28 instances of the list were not run (bab6, brazil3, istanbul-no-cutoff, neos-4306827-ravan, neos-4647030-tutaki)
+dev31, state seconds (each instance at its smallest over the passes):
+  class          n          B          D         DM         BH         DH         D0  D/B (per pass)          DM/B (per pass)          BH/B (per pass)          DH/B (per pass)          D0/B (per pass)
+  5e4 to 1e5     1     0.0026     0.0024     0.0027     0.0027     0.0023     0.0023  0.920 (0.920 to 0.920)  1.032 (1.032 to 1.032)  1.045 (1.045 to 1.045)  0.900 (0.900 to 0.900)  0.906 (0.906 to 0.906)
+  1e5 to 2e5     1     0.0026     0.0026     0.0025     0.0029     0.0032     0.0032  0.976 (0.976 to 0.976)  0.960 (0.960 to 0.960)  1.115 (1.115 to 1.115)  1.202 (1.202 to 1.202)  1.198 (1.198 to 1.198)
+  1e6 to 1e7     1     0.0636     0.0588     0.0630     0.0633     0.0639     0.0626  0.924 (0.924 to 0.924)  0.990 (0.990 to 0.990)  0.995 (0.995 to 0.995)  1.005 (1.005 to 1.005)  0.984 (0.984 to 0.984)
+dev31, whole-call with the release seconds (each instance at its smallest over the passes):
+  class          n          B          D         DM         BH         DH         D0  D/B (per pass)          DM/B (per pass)          BH/B (per pass)          DH/B (per pass)          D0/B (per pass)
+  5e4 to 1e5     1     0.0061     0.0058     0.0061     0.0062     0.0058     0.0058  0.957 (0.957 to 0.957)  1.008 (1.008 to 1.008)  1.021 (1.021 to 1.021)  0.949 (0.949 to 0.949)  0.949 (0.949 to 0.949)
+  1e5 to 2e5     1     0.0062     0.0061     0.0060     0.0065     0.0068     0.0068  0.988 (0.988 to 0.988)  0.979 (0.979 to 0.979)  1.061 (1.061 to 1.061)  1.106 (1.106 to 1.106)  1.107 (1.107 to 1.107)
+  1e6 to 1e7     1     0.1440     0.1386     0.1431     0.1443     0.1437     0.1432  0.963 (0.963 to 0.963)  0.994 (0.994 to 0.994)  1.002 (1.002 to 1.002)  0.998 (0.998 to 0.998)  0.995 (0.995 to 0.995)
+dev31, side D, the parts of the state seconds by size class: the sums of the smallest / the median / the largest over the passes; stalls: runs whose state seconds are above 1.5 times the smallest of the instance
+  5e4 to 1e5     1 instances, 0 stalls
+      state                      0.0024     0.0024     0.0024
+      state_host                 0.0024     0.0024     0.0024
+  1e5 to 2e5     1 instances, 0 stalls
+      state                      0.0026     0.0026     0.0026
+      state_host                 0.0026     0.0026     0.0026
+  1e6 to 1e7     1 instances, 0 stalls
+      state                      0.0588     0.0588     0.0588
+      state_host                 0.0588     0.0588     0.0588
+dev31, side DM, the parts of the state seconds by size class: the sums of the smallest / the median / the largest over the passes; stalls: runs whose state seconds are above 1.5 times the smallest of the instance
+  5e4 to 1e5     1 instances, 0 stalls
+      state                      0.0027     0.0027     0.0027
+      state_host                 0.0027     0.0027     0.0027
+  1e5 to 2e5     1 instances, 0 stalls
+      state                      0.0025     0.0025     0.0025
+      state_host                 0.0025     0.0025     0.0025
+  1e6 to 1e7     1 instances, 0 stalls
+      state                      0.0630     0.0630     0.0630
+      state_host                 0.0630     0.0630     0.0630
+dev31, side BH, the parts of the state seconds by size class: the sums of the smallest / the median / the largest over the passes; stalls: runs whose state seconds are above 1.5 times the smallest of the instance
+  5e4 to 1e5     1 instances, 0 stalls
+      state                      0.0027     0.0027     0.0027
+      state_host                 0.0027     0.0027     0.0027
+  1e5 to 2e5     1 instances, 0 stalls
+      state                      0.0029     0.0029     0.0029
+      state_host                 0.0029     0.0029     0.0029
+  1e6 to 1e7     1 instances, 0 stalls
+      state                      0.0633     0.0633     0.0633
+      state_host                 0.0633     0.0633     0.0633
+dev31, side DH, the parts of the state seconds by size class: the sums of the smallest / the median / the largest over the passes; stalls: runs whose state seconds are above 1.5 times the smallest of the instance
+  5e4 to 1e5     1 instances, 0 stalls
+      state                      0.0023     0.0023     0.0023
+      state_host                 0.0023     0.0023     0.0023
+  1e5 to 2e5     1 instances, 0 stalls
+      state                      0.0032     0.0032     0.0032
+      state_host                 0.0032     0.0032     0.0032
+  1e6 to 1e7     1 instances, 0 stalls
+      state                      0.0639     0.0639     0.0639
+      state_host                 0.0639     0.0639     0.0639
+dev31, side D0, the parts of the state seconds by size class: the sums of the smallest / the median / the largest over the passes; stalls: runs whose state seconds are above 1.5 times the smallest of the instance
+  5e4 to 1e5     1 instances, 0 stalls
+      state                      0.0023     0.0023     0.0023
+      state_host                 0.0023     0.0023     0.0023
+  1e5 to 2e5     1 instances, 0 stalls
+      state                      0.0032     0.0032     0.0032
+      state_host                 0.0032     0.0032     0.0032
+  1e6 to 1e7     1 instances, 0 stalls
+      state                      0.0626     0.0626     0.0626
+      state_host                 0.0626     0.0626     0.0626
+  side B: minor page faults of the state build not reported
+  side D: minor page faults of the state build not reported
+  side DM: minor page faults of the state build not reported
+  side BH: minor page faults of the state build not reported
+  side DH: minor page faults of the state build not reported
+  side D0: minor page faults of the state build not reported
+-- exit 0
+
+$ python3 /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_scripts/gpu_presolve/analysis/overheads.py --track /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/overheads.csv --dir m2 dry run, side C /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/time_on/summary/dev31_C
+m2 dry run, side C: 3 instances, 0.2 s
+  rules        0.06 s  39.7%   (tightening 18.0%, propagation 13.3%, parallel_rows 7.2%, row_rules 0.9%, singleton_cols 0.2%, dual_fixing 0.0%, simple_probing 0.0%, doubleton 0.0%, parallel_cols 0.0%, dual_cols 0.0%)
+  overheads    0.09 s  60.3%   (state 43.7%, hash 8.8%, finish 7.1%, storage 0.7%, start 0.0%)
+
+  class    n   total s   rules s  overhd s overhd %
+  A1       1     0.006     0.003     0.003     48.9
+  A2       1     0.006     0.002     0.004     64.3
+  B2       1     0.143     0.056     0.086     60.6
+
+  no HiGHS reference seconds: the allowance is not computed
+
+  kept in /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/scripts/dry_run/overheads.csv
+-- exit 0
+
+19 steps, 0 with another exit code than they must have

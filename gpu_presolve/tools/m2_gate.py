@@ -203,11 +203,17 @@ def load_series(directory, kind="runs"):
 
 
 def problems(
-    series, passes=4, required=("bench240", "dev31", "large9"), lists=True
+    series,
+    passes=4,
+    required=("bench240", "dev31", "large9"),
+    lists=True,
+    sides=(),
 ):
     """Return what makes a series unfit to be judged, as lines.
 
-    Every set of the series is checked; a required set that the series lacks is a line too.
+    Every set of the series is checked: every instance of its list by every side in the
+    passes 1 to `passes` and in no other. A required set that the series lacks is a line too,
+    and so is a set without one of the `sides` that the mode judges.
     """
     found = []
     sets = sorted(set(required) | set(series.sets()))
@@ -242,7 +248,18 @@ def problems(
         if set_name not in series.sets():
             found.append("no runs of the set %s" % set_name)
             continue
-        sides = series.sides(set_name)
+        present = series.sides(set_name)
+        lacking = [s for s in sides if s not in present]
+        if lacking:
+            found.append(
+                "%s: no runs of side %s" % (set_name, ", ".join(lacking))
+            )
+        other = [p for p in series.passes(set_name) if not 1 <= p <= passes]
+        if other:
+            found.append(
+                "%s: runs of passes %s, the series has passes 1 to %d"
+                % (set_name, ", ".join(str(p) for p in other), passes)
+            )
         names = series.instances(set_name)
         if lists and set_name in m2_common.SETS:
             wanted = {e["name"] for e in m2_common.entries_of(set_name)}
@@ -255,7 +272,7 @@ def problems(
         missing = [
             (n, s, p)
             for n in names
-            for s in sides
+            for s in present
             for p in range(1, passes + 1)
             if p not in series.runs.get((set_name, s, n), {})
         ]
@@ -621,9 +638,15 @@ def print_problems(found):
 
 
 def print_class_table(series, set_name, sides, base, metric, title):
+    """Print the sums of a set by size class, and the ratios to the base side.
+
+    Per class one line with each instance at its smallest seconds over the passes, the ratio
+    of the sums and its range over the passes; then a line with the sums of the medians and
+    of the largest seconds of the instances.
+    """
     print(
-        "%s, %s seconds (each instance at its smallest over the passes):"
-        % (set_name, title)
+        "%s, %s seconds (each instance at its smallest over the passes; below it the sums "
+        "of the medians / of the largest):" % (set_name, title)
     )
     head = "  %-11s %4s" % ("class", "n") + "".join(" %10s" % s for s in sides)
     print(
@@ -647,12 +670,24 @@ def print_class_table(series, set_name, sides, base, metric, title):
             ratios = pass_ratios(series, set_name, chosen, s, base, metric)
             line += "  %s (%s)" % (ratio, spread(ratios))
         print(line)
+        spreads = []
+        for s in sides:
+            values = [series.values(set_name, s, n, metric) for n in chosen]
+            spreads.append(
+                "%s %.4f / %.4f"
+                % (
+                    s,
+                    sum(statistics.median(v) for v in values),
+                    sum(max(v) for v in values),
+                )
+            )
+        print("  %-11s      %s" % ("", ", ".join(spreads)))
 
 
 def mode_off(args):
     """Series 1: the off position against the base engine."""
     series = load_series(args.directory)
-    found = problems(series, required=("bench240",))
+    found = problems(series, required=("bench240",), sides=("A", "H", "G"))
     print_problems(found)
     code = 1 if found else 0
     for set_name in series.sets():
@@ -840,7 +875,7 @@ def print_device_extras(series, set_name, sides):
 def mode_crossover(args):
     """Clause 3: the warm crossover by size class."""
     series = load_series(args.directory)
-    found = problems(series)
+    found = problems(series, sides=("B", "D"))
     print_problems(found)
     code = 1 if found else 0
     wrong, fallbacks = builder_problems(series, None)
@@ -1059,7 +1094,7 @@ def mode_default(args):
     """Clauses 4 and 5 on series 2b."""
     series = load_series(args.directory)
     readings = parse_readings(args.readings)
-    found = problems(series)
+    found = problems(series, sides=("A", "B", "C"))
     print_problems(found)
     refused = bool(found)
     min_nnz = min_nnz_of(series, args.min_nnz)

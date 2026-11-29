@@ -762,6 +762,42 @@ def a_series_is_refused():
     refused(host_built_above, "side C pass 1: built by host")
     refused(device_built_below, "side C pass 1: built by device")
 
+    def without(side, set_name):
+        def change(records):
+            records[set_name] = [
+                r for r in records[set_name] if r["side"] != side
+            ]
+
+        return change
+
+    def a_fifth_pass(records):
+        more = [
+            copy.deepcopy(r) for r in runs_of(records, "dev31", passes=(4,))
+        ]
+        for r in more:
+            r["pass"] = 5
+        records["dev31"] += more
+
+    refused(without("C", "large9"), "REFUSED: large9: no runs of side C")
+    refused(without("A", "dev31"), "REFUSED: dev31: no runs of side A")
+    refused(
+        without("D", "bench240"),
+        "REFUSED: bench240: no runs of side D",
+        mode="crossover",
+    )
+    refused(
+        without("A", "bench240"),
+        "REFUSED: bench240: no runs of side A",
+        mode="off",
+        series="off",
+    )
+    for mode in ("default", "crossover"):
+        refused(
+            a_fifth_pass,
+            "REFUSED: dev31: runs of passes 5, the series has passes 1 to 4",
+            mode=mode,
+        )
+
     # A line with "void" takes a run back; the run that follows it replaces it.
     records = series_copy("on")
     run = next(runs_of(records, "bench240", big, "D", (2,)))

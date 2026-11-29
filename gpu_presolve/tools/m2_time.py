@@ -844,7 +844,13 @@ def main():
     if not args.set or not args.out:
         parser.error("--set and --out are required")
     if args.mode == "drive":
-        setup(args)
+        order_sides = setup(args)[3]
+        orders = m2_common.side_orders(order_sides, args.passes)
+        if not m2_common.balanced(orders):
+            say(
+                "%d sides in %d passes: no side follows each other side equally often"
+                % (len(order_sides), args.passes)
+            )
         return loop(args, "chunk", Path(args.out) / (args.set + ".runs.jsonl"))
     return {"chunk": chunk, "plan": show_plan}[args.mode](args)
 
