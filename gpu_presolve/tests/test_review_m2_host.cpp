@@ -323,6 +323,7 @@ struct listed_t {
 //   kind 0, 1, 2: one bit of its first, of a middle, of its last element;
 //   kind 3: one element less; kind 4: one element more.
 struct change_t {
+  change_t(int32_t target_array, int32_t change_kind) : target(target_array), kind(change_kind) {}
   int32_t target;
   int32_t kind;
   int32_t index = 0;
@@ -392,6 +393,7 @@ struct mark_t {
 
 // Arrays of the list whose block is the one kept under their name.
 struct same_block_t {
+  explicit same_block_t(const std::map<std::string, const void*>& kept) : blocks(&kept) {}
   const std::map<std::string, const void*>* blocks;
   int32_t same = 0;
   template <typename A>
@@ -1336,7 +1338,7 @@ GPRS_TEST(review_m2_constructor_takes_blocks_and_recomputes_nothing)
       for (const array_difference_t& d : result.differences) {
         GPRS_CHECK(marker.blocks.count(d.name) == 1 && d.different == d.length_a);
       }
-      same_block_t same_block{&marker.blocks};
+      same_block_t same_block(marker.blocks);
       for_each_state_array(st, same_block);
       GPRS_CHECK_EQ(same_block.same, (int32_t)g.marked.size());
       GPRS_CHECK(result.scalars.empty());
