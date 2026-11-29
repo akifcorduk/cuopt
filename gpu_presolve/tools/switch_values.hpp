@@ -251,6 +251,11 @@ const switch_value_t pinned_only_values[] = {
   // (class B4 of the catalogue of numerical defects).
   {"implied_band_tolerance_share",
    [](gprs::options_t& o) { o.implied_band = gprs::implied_band_t::tolerance_share; }},
+  // Milestone S0: the engine before the result carried the low part of the objective offset.
+  // The reduced model, the record stack and the hashes are those of the default; the result
+  // is wrong where one double cannot hold the offset (class C2 of the catalogue, the 17 seeds
+  // of tests/test_numeric_seeds.cpp).
+  {"offset_low_dropped", [](gprs::options_t& o) { o.offset_low = gprs::offset_low_t::dropped; }},
 };
 constexpr int32_t pinned_only_count = sizeof(pinned_only_values) / sizeof(pinned_only_values[0]);
 

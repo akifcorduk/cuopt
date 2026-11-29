@@ -454,3 +454,48 @@ GPRS_TEST(switch_table_drift_share_of_zero)
   GPRS_CHECK_EQ(v.message, std::string("the reduced optimum is 4., the base optimum -1."));
   GPRS_CHECK_EQ(wrong.postsolve.row_additions.size(), 0u);
 }
+
+// The positions of the switches of the numerical repair that are the engine before them: the
+// low part of the offset dropped (S0), the three switches of M1 and the band of M3. Each is a
+// value that only --pin takes, since the engine with it is not right on the models of its
+// milestone, and it sets its own option to that position and no other option. All five
+// together are the engine before the repair.
+GPRS_TEST(switch_table_positions_before_the_repair_are_pinned_only)
+{
+  for (const char* name : {"offset_low_dropped",
+                           "singleton_rounding_column",
+                           "column_crossing_column_tolerance",
+                           "rest_error_with_own_term",
+                           "implied_band_tolerance_share"}) {
+    GPRS_REQUIRE(gprs_tools::switch_index(name) >= 0);
+    GPRS_CHECK(is_pinned_only(name));
+  }
+  options_t o;
+  value_named("offset_low_dropped").set(o);
+  GPRS_CHECK(o.offset_low == offset_low_t::dropped);
+  o.offset_low = offset_low_t::returned;
+  value_named("singleton_rounding_column").set(o);
+  GPRS_CHECK(o.singleton_rounding == singleton_rounding_t::column);
+  o.singleton_rounding = singleton_rounding_t::row;
+  value_named("column_crossing_column_tolerance").set(o);
+  GPRS_CHECK(o.column_crossing == column_crossing_t::column_tolerance);
+  o.column_crossing = column_crossing_t::row_judges;
+  value_named("rest_error_with_own_term").set(o);
+  GPRS_CHECK(o.rest_error == rest_error_t::with_own_term);
+  o.rest_error = rest_error_t::rest_only;
+  value_named("implied_band_tolerance_share").set(o);
+  GPRS_CHECK(o.implied_band == implied_band_t::tolerance_share);
+  o.implied_band = implied_band_t::rounding;
+  GPRS_CHECK(written(o) == written(options_t()));
+  // The draw of --switches reaches none of them, whatever the seed is.
+  for (uint64_t seed = 1; seed <= 2000; ++seed) {
+    options_t drawn_options;
+    std::vector<uint8_t> drawn;
+    gprs_tools::draw_switches(seed, switch_count, drawn_options, drawn);
+    GPRS_CHECK(drawn_options.offset_low == offset_low_t::returned &&
+               drawn_options.singleton_rounding == singleton_rounding_t::row &&
+               drawn_options.column_crossing == column_crossing_t::row_judges &&
+               drawn_options.rest_error == rest_error_t::rest_only &&
+               drawn_options.implied_band == implied_band_t::rounding);
+  }
+}
