@@ -641,10 +641,10 @@ def off_position_each_side_within_two_percent():
 
 @test
 def a_series_is_refused():
-    def refused(change, *needles, mode="default", series="on"):
+    def refused(change, *needles, mode="default", series="on", absent=()):
         records = series_copy(series)
         change(records)
-        expect(gate(mode, records), 1, *needles)
+        expect(gate(mode, records), 1, *needles, absent=absent)
 
     big = nearest("bench240", 3_000_000)["name"]
 
@@ -692,6 +692,18 @@ def a_series_is_refused():
         build.update(
             {"built_by": "host_after_device", "fallback": "device_memory"}
         )
+
+    def a_fallback_by_its_builder_alone(records):
+        build = next(runs_of(records, "dev31", side="D", passes=(2,)))[
+            "report"
+        ]["state_build"]
+        build["built_by"] = "host_after_device"
+
+    def a_fallback_by_its_reason_alone(records):
+        build = next(runs_of(records, "dev31", side="B", passes=(3,)))[
+            "report"
+        ]["state_build"]
+        build["fallback"] = "byte_budget"
 
     def host_built_above(records):
         next(runs_of(records, "bench240", big, "C", (1,)))["report"][
@@ -759,6 +771,20 @@ def a_series_is_refused():
             mode=mode,
         )
     refused(a_fallback, "calls that fell back to the host: 1")
+    refused(
+        a_fallback_by_its_builder_alone,
+        "calls that fell back to the host: 1",
+    )
+    refused(
+        a_fallback_by_its_reason_alone,
+        "calls that fell back to the host: 1",
+        absent=("state build that is not the side's",),
+    )
+    refused(
+        a_fallback_by_its_reason_alone,
+        "REFUSED: 0 runs with a state build that is not the side's, 1 fallbacks",
+        mode="crossover",
+    )
     refused(host_built_above, "side C pass 1: built by host")
     refused(device_built_below, "side C pass 1: built by device")
 
@@ -806,6 +832,14 @@ def a_series_is_refused():
     marker["void"] = "another process on the GPU"
     records["bench240"].append(marker)
     expect(gate("default", records), 1, "REFUSED: 1 runs without a result")
+    rows = [
+        m2_common.typed(m2_common.flat_row(r)) for r in records["bench240"]
+    ]
+    series = m2_gate.series_t({"bench240": rows})
+    check(
+        sorted(series.runs[("bench240", "D", big)]) == [1, 3, 4],
+        "the seconds of a run that was taken back are in no sum",
+    )
     records["bench240"].append(copy.deepcopy(run))
     expect(
         gate("default", records),
@@ -1391,6 +1425,18 @@ def sum_clause_from_the_threshold_up():
         code == 1 and "verdict of clause 5: FAILS" in text,
         "equal sums are not smaller",
     )
+    # The same state seconds as the hosts and a faster whole call: the state sums decide.
+    records = device_as_slow_as(series_copy("on"), SETS, 1.0)
+    for r in runs_of(records, side="C"):
+        if nnz_of(r) >= MIN_NNZ:
+            r["report"]["seconds"] *= 0.9
+    code, text = gate("default", records)
+    lines = [line for line in text.splitlines() if "state seconds C" in line]
+    check(
+        code == 1 and [line.endswith("FAILS") for line in lines] == [True] * 2,
+        "equal state sums fail whatever the whole call does: %s" % lines,
+    )
+    check("NOT FASTER" not in text, "the whole call is faster")
     code, text = gate(
         "default", device_as_slow_as(series_copy("on"), SETS, 0.999)
     )
@@ -1558,7 +1604,8 @@ if "--base" not in rest:
     parts["state_release"] = 0.001
     report["seconds_outside_rules"].update(parts)
     report["state_build"] = {
-        "built_by": builder, "fallback": "none", "state_build": forced,
+        "built_by": builder, "fallback": plan.get("fallback", {}).get(tag, "none"),
+        "state_build": forced,
         "state_build_min_nnz": plan.get("min_nnz", 1300000), "minor_faults": 7,
         "context_seconds": 0.5, "warm_up_seconds": 0.04,
     }
@@ -2319,6 +2366,25 @@ def hash_clause_fails_on_every_hash_and_on_a_fallback():
         0,
         "holds",
     )
+    # A report that names a fallback is no build of the device, whoever it names as builder.
+    expect(
+        engine_run(
+            root,
+            tool,
+            "reason",
+            {"fallback": {tag: "size_plan"}},
+            names,
+            1,
+            *forced,
+        ),
+        0,
+    )
+    expect(
+        script("m2_hashes.py", root / "base", root / "reason"),
+        1,
+        "1 reports not built by the device",
+        "builder: %s rep 0 (device, fallback size_plan)" % names[1],
+    )
     expect(
         script(
             "m2_hashes.py", root / "base", root / "host", "--expect", "device"
@@ -2410,6 +2476,8 @@ if summary and forced and behave != "no_summary":
         fields["device_builds"], fields["fallbacks"] = calls - 1, {"device_memory": 1}
     if behave == "not_all":
         fields["device_builds"] = calls - 2
+    if behave == "a_fallback_counted_alone":
+        fields["fallbacks"] = {"size_plan": 2}
     if behave == "no_calls":
         fields["calls"] = fields["device_builds"] = 0
     if behave == "words":
@@ -2483,6 +2551,7 @@ def seed_list_fails_on_a_line_and_on_a_state_of_the_host():
         "one_line_more": "1 lines differ",
         "fallback": "the device built 39 of 40 states, 1 fallbacks",
         "not_all": "the device built 38 of 40 states, 0 fallbacks",
+        "a_fallback_counted_alone": "the device built 40 of 40 states, 2 fallbacks",
         "no_calls": "the device built 0 of 0 states",
         "no_summary": "no summary of the device tool",
         "garbage": "no summary of the device tool",
