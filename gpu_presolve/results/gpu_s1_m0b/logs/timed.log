@@ -1,0 +1,14 @@
+2026-11-29T04:40:40Z stage time240: start on ipp2-0041 (e2920f2e3635), 48 CPUs, load 5.01 7.85 6.29
+2026-11-29T04:40:40Z drive bench240 on ipp2-0041 (e2920f2e3635), 48 CPUs, load 5.01 7.85 6.29
+2026-11-29T04:50:24Z chunk: 1390 runs in 583 s, more is left
+2026-11-29T04:58:22Z chunk: 1266 runs in 473 s, more is left
+2026-11-29T05:08:04Z chunk: 209 runs in 577 s, more is left
+2026-11-29T05:18:05Z chunk: 1380 runs in 596 s, more is left
+2026-11-29T05:27:26Z chunk: 1289 runs in 556 s, more is left
+2026-11-29T05:37:07Z chunk: 209 runs in 575 s, more is left
+2026-11-29T05:47:10Z chunk: 1380 runs in 598 s, more is left
+2026-11-29T05:53:18Z chunk: 77 runs in 362 s, 0 left, load 3.69 3.86 3.99
+2026-11-29T05:53:18Z drive bench240: done
+2026-11-29T05:53:18Z stage time240: exit code 0, load 3.69 3.86 3.99
+2026-11-29T05:53:18Z stage time31: start on ipp2-0041 (e2920f2e3635), 48 CPUs, load 3.69 3.86 3.99
+2026-11-29T05:53:18Z drive dev31 on ipp2-0041 (e2920f2e3635), 48 CPUs, load 3.69 3.86 3.99

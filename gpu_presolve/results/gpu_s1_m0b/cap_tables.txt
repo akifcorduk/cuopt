@@ -1,0 +1,82 @@
+
+====================================================================================================
+Q6. The cap of explicit propagation steps (build m0b_cap: the family-probe engine with the switch GPRS_STEP_CAP; O = GPRS_PROBE unset, B = GPRS_PROBE=239). Sizes, hash, findings and limited calls from one untimed run; seconds: the smallest of no timed runs (one process at a time, 1-minute load -).
+  'O>B bounds/coef': column bounds and coefficients that are tighter in O than in B at the same cap (gprs_strength, O(cap) against B(cap)); 'B>O': tighter in B. 'O16>B': the same against O with cap 16, the engine's order and cap.
+
+  neos-1122047 (57791 rows, 5100 columns, 163640 nonzeros)
+    side   cap status        rows     cols       nnz hash               tight.f    prop.f  prop.work  lim.pr lim.all fixed  seconds |  O>B bnd  B>O bnd O>B coef B>O coef | O16>B bd O16>B cf
+    O       16 reduced      57609     5082    163116 0a9f445dd91f6f86     71994     72403    9304961       1       1     0        - |
+    O       32 reduced      57607     5082    163112 f20ac6c6c7dfc100    121410    123959   16318011       2       2     0        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 4792 and 36621
+    O       64 reduced      57607     5082    163112 2fce468e2d94fe89    180582    180516   23709251       3       3     0        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 4858 and 45641
+    O      256 reduced      57607     5082    163112 89f44da3855f2db6    194512    193389   25094581       0       0     1        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 4875 and 47211
+    O     none reduced      57607     5082    163112 89f44da3855f2db6    194512    193389   25094581       0       0     1        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 4875 and 47211
+    B       16 reduced      57607     5082    163112 5d1258d5ff58626a      7238    156923   20808484       2       2     0        - |     9194      405    35704      244 |     9194    35704
+    B       32 reduced      57607     5082    163112 b1eb50dca406862f     29686    295716   36234624       2       2     0        - |     8878      288    37999     1077 |     8533    35668
+    B       64 reduced      57607     5082    163112 12d61526054302e4    117866    537735   59790494       2       2     0        - |     8522       55    46400      530 |     7398    35668
+    B      256 reduced      57607     5082    163112 04a4f735acd7247b    769378   1275666  157866506       1       1     0        - |     2416        0    22625        0 |     2416     3509
+    B     none reduced      57607     5082    163112 e21f4ef9bd1224a2    871798   1547185  197920359       0       0     0        - |      999        0     8690        0 |      646      821
+
+  supportcase12 (166781 rows, 799616 columns, 2334437 nonzeros)
+    side   cap status        rows     cols       nnz hash               tight.f    prop.f  prop.work  lim.pr lim.all fixed  seconds |  O>B bnd  B>O bnd O>B coef B>O coef | O16>B bd O16>B cf
+    O       16 reduced      27466   138632    338051 938ae09f3c29e3a4         4    113344    2658082       0       0     1        - |
+    O       32 reduced      27466   138632    338051 938ae09f3c29e3a4         4    113344    2658082       0       0     1        - | against O16: identical, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 0 and 0
+    O       64 reduced      27466   138632    338051 938ae09f3c29e3a4         4    113344    2658082       0       0     1        - | against O16: identical, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 0 and 0
+    O      256 reduced      27466   138632    338051 938ae09f3c29e3a4         4    113344    2658082       0       0     1        - | against O16: identical, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 0 and 0
+    O     none reduced      27466   138632    338051 938ae09f3c29e3a4         4    113344    2658082       0       0     1        - | against O16: identical, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 0 and 0
+    B       16 reduced      27466   138632    338051 8616e635e209bcfb         4    113344    2658082       0       0     1        - |        0       15        0        0 |        0        0
+    B       32 reduced      27466   138632    338051 8616e635e209bcfb         4    113344    2658082       0       0     1        - |        0       15        0        0 |        0        0
+    B       64 reduced      27466   138632    338051 8616e635e209bcfb         4    113344    2658082       0       0     1        - |        0       15        0        0 |        0        0
+    B      256 reduced      27466   138632    338051 8616e635e209bcfb         4    113344    2658082       0       0     1        - |        0       15        0        0 |        0        0
+    B     none reduced      27466   138632    338051 8616e635e209bcfb         4    113344    2658082       0       0     1        - |        0       15        0        0 |        0        0
+
+  unitcal_7 (48939 rows, 25755 columns, 127595 nonzeros)
+    side   cap status        rows     cols       nnz hash               tight.f    prop.f  prop.work  lim.pr lim.all fixed  seconds |  O>B bnd  B>O bnd O>B coef B>O coef | O16>B bd O16>B cf
+    O       16 reduced      39533    23585     99230 c5aec2e0a6ce9d0f      4663     12088    1043875       0       0     1        - |
+    O       32 reduced      39533    23585     99230 c5aec2e0a6ce9d0f      4663     12088    1043875       0       0     1        - | against O16: identical, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 0 and 0
+    O       64 reduced      39533    23585     99230 c5aec2e0a6ce9d0f      4663     12088    1043875       0       0     1        - | against O16: identical, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 0 and 0
+    O      256 reduced      39533    23585     99230 c5aec2e0a6ce9d0f      4663     12088    1043875       0       0     1        - | against O16: identical, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 0 and 0
+    O     none reduced      39533    23585     99230 c5aec2e0a6ce9d0f      4663     12088    1043875       0       0     1        - | against O16: identical, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 0 and 0
+    B       16 reduced      39533    23585     99230 c5aec2e0a6ce9d0f      4663     11538    1024883       0       0     1        - |        0        0        0        0 |        0        0
+    B       32 reduced      39533    23585     99230 c5aec2e0a6ce9d0f      4663     11538    1024883       0       0     1        - |        0        0        0        0 |        0        0
+    B       64 reduced      39533    23585     99230 c5aec2e0a6ce9d0f      4663     11538    1024883       0       0     1        - |        0        0        0        0 |        0        0
+    B      256 reduced      39533    23585     99230 c5aec2e0a6ce9d0f      4663     11538    1024883       0       0     1        - |        0        0        0        0 |        0        0
+    B     none reduced      39533    23585     99230 c5aec2e0a6ce9d0f      4663     11538    1024883       0       0     1        - |        0        0        0        0 |        0        0
+
+  dlr2 (7132926 rows, 38868107 columns, 78091589 nonzeros)
+    side   cap status        rows     cols       nnz hash               tight.f    prop.f  prop.work  lim.pr lim.all fixed  seconds |  O>B bnd  B>O bnd O>B coef B>O coef | O16>B bd O16>B cf
+    O       16 reduced    3248731  3235338  10899543 aa67df4f5d9a6923     33069   2382701  107975516       1       3     0        - |
+    O       32 reduced    3240115  3227451  10872268 49c39bfcdc96a5ef     33074   2484076  112076034       1       3     0        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 735 and 5
+    O       64 reduced    3240092  3227432  10872190 dc13d9939a8b6b82     33069   2484817  112078251       0       2     0        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 719 and 0
+    O      256 reduced    3240092  3227432  10872190 dc13d9939a8b6b82     33069   2484817  112078251       0       2     0        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 719 and 0
+    O     none reduced    3240092  3227432  10872190 dc13d9939a8b6b82     33069   2484817  112078251       0       2     0        - | against O16: structure, O16 tighter on 0 bounds and 0 coefficients, O(cap) on 719 and 0
+    B       16 reduced    3248731  3235338  10899543 4b0a7d8926cab609     33069   2368392  105960879       1       3     0        - |        0        0        0        0 |        0        0
+    B       32 reduced    3248731  3235338  10899543 0db2072d119539d4     34537   2465465  109834700       1       3     0        - |      731        0        4        0 |        0        0
+    B       64 reduced    3240092  3227432  10872190 33f2ed3ba32fe8c9     33069   2476979  110275546       0       2     0        - |        0        0        0        0 |        0        0
+    B      256 reduced    3240092  3227432  10872190 33f2ed3ba32fe8c9     33069   2476979  110275546       0       2     0        - |        0        0        0        0 |        0        0
+    B     none reduced    3240092  3227432  10872190 33f2ed3ba32fe8c9     33069   2476979  110275546       0       2     0        - |        0        0        0        0 |        0        0
+  The 240: the cap build with cap 16, side O, gives the status, sizes and hash of the check pass (build m0b_probe) on 240 of 240 instances
+  The 240: the cap build with cap 16, side B, gives the status, sizes and hash of the check pass (build m0b_probe) on 240 of 240 instances
+
+  The 240, one untimed pass per side and cap (several processes at a time; the seconds are rough): against cap 16 of the same side. 2400 runs, 0 with an error.
+    side   cap  runs  hash!=  status larger: rows cols nnz (sum nnz)    smaller: rows cols nnz (sum nnz)    lim.prop  inst.lim    tight.f     prop.f   seconds
+    O       16   240       0       0 0 0 0 (+0)                         0 0 0 (-0)                                 1         1    1469986    2734526     23.81
+    O       32   240       1       0 0 0 0 (+0)                         1 0 1 (-4)                                 2         1    1519402    2786082     23.91
+    O       64   240       1       0 0 0 0 (+0)                         1 0 1 (-4)                                 3         1    1578574    2842639     24.16
+    O      256   240       1       0 0 0 0 (+0)                         1 0 1 (-4)                                 0         0    1592504    2855512     24.11
+    O     none   240       1       0 0 0 0 (+0)                         1 0 1 (-4)                                 0         0    1592504    2855512     24.39
+    B       16   240       0       0 0 0 0 (+0)                         0 0 0 (-0)                                 2         1    1526660    2814418     26.62
+    B       32   240       1       0 0 0 0 (+0)                         0 0 0 (-0)                                 2         1    1549108    2953211     27.09
+    B       64   240       1       0 0 0 0 (+0)                         0 0 0 (-0)                                 2         1    1637288    3195230     27.50
+    B      256   240       1       0 0 0 0 (+0)                         0 0 0 (-0)                                 1         1    2288800    3933161     29.21
+    B     none   240       1       0 0 0 0 (+0)                         0 0 0 (-0)                                 0         0    2391220    4204680     29.87
+
+    instances whose hash differs from cap 16 (side cap: instance rows/cols/nnz at 16 -> at the cap):
+      O 32    neos-1122047               reduced 57609/5082/163116 -> reduced 57607/5082/163112; limited propagation calls 1 -> 2; tightening findings 71994 -> 121410; seconds 0.189018 -> 0.296333
+      O 64    neos-1122047               reduced 57609/5082/163116 -> reduced 57607/5082/163112; limited propagation calls 1 -> 3; tightening findings 71994 -> 180582; seconds 0.189018 -> 0.420650
+      O 256   neos-1122047               reduced 57609/5082/163116 -> reduced 57607/5082/163112; limited propagation calls 1 -> 0; tightening findings 71994 -> 194512; seconds 0.189018 -> 0.428759
+      O none  neos-1122047               reduced 57609/5082/163116 -> reduced 57607/5082/163112; limited propagation calls 1 -> 0; tightening findings 71994 -> 194512; seconds 0.189018 -> 0.433581
+      B 32    neos-1122047               reduced 57607/5082/163112 -> reduced 57607/5082/163112; limited propagation calls 2 -> 2; tightening findings 7238 -> 29686; seconds 0.364912 -> 0.647398
+      B 64    neos-1122047               reduced 57607/5082/163112 -> reduced 57607/5082/163112; limited propagation calls 2 -> 2; tightening findings 7238 -> 117866; seconds 0.364912 -> 1.107948
+      B 256   neos-1122047               reduced 57607/5082/163112 -> reduced 57607/5082/163112; limited propagation calls 2 -> 1; tightening findings 7238 -> 769378; seconds 0.364912 -> 2.850712
+      B none  neos-1122047               reduced 57607/5082/163112 -> reduced 57607/5082/163112; limited propagation calls 2 -> 0; tightening findings 7238 -> 871798; seconds 0.364912 -> 3.397095
+    instances with a limited propagation call at cap 16: neos-1122047 O 1, neos-1122047 B 2

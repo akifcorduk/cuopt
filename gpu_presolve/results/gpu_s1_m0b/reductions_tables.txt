@@ -1,0 +1,187 @@
+
+====================================================================================================
+the 240: 240 instances, untimed check pass (960 runs (0 with an error), 1-minute load 2.93 to 11.30, 2026-11-29T04:32:00Z to 2026-11-29T04:32:16Z). Sides: P O B T. Runs with an error: 0
+  every timed run gives the status, sizes and hash of the check pass: yes
+
+  O against P (the off position gives the engine it was built on): 240 instances; status, sizes and hash equal on 240; hashes differ on 0; statuses differ on 0
+
+  Q4. B (mode 239) against O: 240 instances; status, sizes and hash equal on 224; hashes differ on 16 (neos-2657525-crna binkar10_1 rocI-4-11 cbs-cta momentum1 satellites2-60-fs neos-1122047 app1-2 atlanta-ip satellites2-40 neos-4722843-widden rail01 rail02 supportcase12 supportcase7 neos-2075418-temuka); statuses differ on 1 (neos-2075418-temuka: unchanged -> reduced)
+    rows of B against O: larger on 0; smaller on 2 (momentum1 -65, neos-1122047 -2)
+    columns of B against O: larger on 0; smaller on 0
+    nonzeros of B against O: larger on 0; smaller on 2 (momentum1 -130, neos-1122047 -4)
+    fixed points: O 234, B 239 of 240; a fixed point in O only: 0; in B only: 5 (co-100 comp21-2idx icir97_tension neos-2075418-temuka neos-5052403-cygnet)
+    calls that stopped on their budget: O 20 on 17 instances, B 1 on 1 instances; instances where the count differs: 18 (traininstance6 1->0, traininstance2 1->0, wachplan 1->0, 30n20b8 1->0, neos-1122047 0->1, mushroom-best 1->0, n3div36 1->0, neos-860300 1->0, triptim1 1->0, ex9 1->0, ex10 1->0, co-100 1->0, supportcase22 1->0, supportcase7 1->0, neos-5052403-cygnet 2->0, neos-2075418-temuka 1->0, square41 2->0, square47 2->0)
+    calls that reported limited: O 5 on 4 instances, B 2 on 1 instances; instances where the count differs: 4 (icir97_tension 2->0, comp21-2idx 1->0, neos-1122047 1->2, co-100 1->0)
+    per family (O | B): limited_parallel_rows 4 | 0, limited_propagation 1 | 2, stopped_doubleton 2 | 0, stopped_propagation 2 | 1, stopped_tightening 16 | 0
+    rounds (sum): O 707, B 702; findings (sum over families): O 9284134, B 9420396
+
+  T (today's engine) against P: 240 instances; status, sizes and hash equal on 230; hashes differ on 10 (neos-1445765 momentum1 brazil3 academictimetablesmall cryptanalysiskb128n5obj16 cryptanalysiskb128n5obj14 rocII-5-11 bab6 highschool1-aigio bab2); statuses differ on 0
+    rows of T against P: larger on 1 (rocII-5-11 +3); smaller on 8 (neos-1445765 -1125, brazil3 -6040, academictimetablesmall -182, cryptanalysiskb128n5obj16 -516, cryptanalysiskb128n5obj14 -516, bab6 -40, highschool1-aigio -33804, bab2 -44)
+    columns of T against P: larger on 0; smaller on 8 (neos-1445765 -18446, brazil3 -10720, academictimetablesmall -646, cryptanalysiskb128n5obj16 -364, cryptanalysiskb128n5obj14 -364, bab6 -80, highschool1-aigio -254430, bab2 -88)
+    nonzeros of T against P: larger on 1 (rocII-5-11 +15); smaller on 8 (neos-1445765 -19597, brazil3 -34564, academictimetablesmall -1808, cryptanalysiskb128n5obj16 -1580, cryptanalysiskb128n5obj14 -1580, bab6 -440, highschool1-aigio -774082, bab2 -388)
+    fixed points: P 234, T 234 of 240; a fixed point in P only: 0; in T only: 0
+    rounds (sum): P 707, T 716; findings (sum over families): P 9284134, T 9587163
+  P against the stored run results/bench240/s1c_m1sw/release_all/summary.json: 240 of 240 instances with equal status, sizes and hash
+  T against the stored run results/bench240/s1c_m2c/release_all/summary.json: 240 of 240 instances with equal status, sizes and hash
+  B on this node against the Mac run of M0 (results/gpu_s1_m0/probe-families/mac/runs.csv, label all_batch, set b240, kind default): 240 of 240 instances with equal status, sizes and hash
+  O on this node against the Mac run of M0 (results/gpu_s1_m0/probe-families/mac/runs.csv, label base, set b240, kind default): 240 of 240 instances with equal status, sizes and hash
+  HA on this node against the stored run results/bench240/highs_cheap_all/summary.json: 240 of 240 instances with equal sizes
+
+  Q5. the 240, from 1e6 nonzeros (30 instances): rows, columns, nonzeros left by P, B, T and by HiGHS with all its cheap rules (stored run results/bench240/highs_cheap_all/summary.json). A '+' marks a size above that of HA.
+    instance                         nnz |             HA rows cols nnz |                               P |                               B |                               T
+    physiciansched3-3            1062479 |   69283    17401     370925  |   69768+    17870+     377879+ |   69768+    17870+     377879+ |   69768+    17870+     377879+ |
+    neos-848589                  1101078 |    1484   550539    1101078  |    1484    550539     1101078  |    1484    550539     1101078  |    1484    550539     1101078  |
+    ex10                         1162000 |   62934    15896    1032200  |   62934     15896     1032200  |   62934     15896     1032200  |   62934     15896     1032200  |
+    gfd-schedulen180f7d50m30k18   1233372 |  249400   121431     720670  |  249400    121431      720670  |  249400    121431      720670  |  249400    121431      720670  |
+    bab6                         1283181 |   29402   113820    1157029  |   29442+   113900+    1157469+ |   29442+   113900+    1157469+ |   29402    113820     1157029  |
+    s250r10                      1318607 |    8483   270115    1205574  |    8483    270115     1205574  |    8483    270115     1205574  |    8483    270115     1205574  |
+    neos-5049753-cuanza          1440672 |  318144   240360    1432464  |  320520+   242736+    1437216+ |  320520+   242736+    1437216+ |  320520+   242736+    1437216+ |
+    highschool1-aigio            1562168 |   36715    45231     379495  |   70519+   299661+    1153577+ |   70519+   299661+    1153577+ |   36715     45231      379495  |
+    k1mushroom                   1697946 |   16418     8209    1689822  |   16418      8209     1689822  |   16418      8209     1689822  |   16418      8209     1689822  |
+    splice1k1                    1761016 |    6504     3252    1758012  |    6504      3252     1758012  |    6504      3252     1758012  |    6504      3252     1758012  |
+    savsched1                    1770507 |  289008   309697    1744828  |  289056+   309746+    1744926+ |  289056+   309746+    1744926+ |  289056+   309746+    1744926+ |
+    s100                         1777917 |   14027   334711    1296706  |   14027    334711     1296706  |   14027    334711     1296706  |   14027    334711     1296706  |
+    ns1760995                    1854012 |  615322    17956    1853946  |  615322     17956     1853946  |  615322     17956     1853946  |  615322     17956     1853946  |
+    co-100                       1995817 |    1876    44933    1510275  |    1876     47806+    1594642+ |    1876     47806+    1594642+ |    1876     47806+    1594642+ |
+    bab2                         2027726 |   16803   146156    1819242  |   16847+   146244+    1819630+ |   16847+   146244+    1819630+ |   16803    146156     1819242  |
+    neos-3402294-bobin           2034888 |   32932      792     381000  |   32932       792      381000  |   32932       792      381000  |   32932       792      381000  |
+    neos-5104907-jarama          2053548 |  321160   235678    1335940  |  323526+   238044+    1340672+ |  323526+   238044+    1340672+ |  323526+   238044+    1340672+ |
+    ns1644855                    2110696 |   30598    30199    2100595  |   30598     30199     2100595  |   30598     30199     2100595  |   30598     30199     2100595  |
+    supportcase22                2228828 |  259962     6489    2227548  |  259962      6489     2227548  |  259962      6489     2227548  |  259962      6489     2227548  |
+    supportcase12                2334437 |   14450    75282     192634  |   27466+   138632+     338051+ |   27466+   138632+     338051+ |   27466+   138632+     338051+ |
+    roi5alpha10n8                2370224 |    2920    30297    2209309  |    2920     30297     2209309  |    2920     30297     2209309  |    2920     30297     2209309  |
+    supportcase7                 2845545 |    4939    21673     452096  |    4942+    21676+     454699+ |    4942+    21676+     454699+ |    4942+    21676+     454699+ |
+    neos-4647030-tutaki          3953388 |    5593    11200    1980944  |    5593     11200     1980944  |    5593     11200     1980944  |    5593     11200     1980944  |
+    neos-5114902-kasavu          4240376 |  953988   706706    4226012  |  957446+   710164+    4232928+ |  957446+   710164+    4232928+ |  957446+   710164+    4232928+ |
+    supportcase19                4287094 |   10712  1429097    4287091  |   10712   1429097     4287091  |   10712   1429097     4287091  |   10712   1429097     4287091  |
+    neos-5052403-cygnet          4898304 |   19134    27593    2448853  |   19134     27642+    2449152+ |   19134     27642+    2449152+ |   19134     27642+    2449152+ |
+    neos-2075418-temuka          7610261 |  349602   122304    7610261  |  349602    122304     7610261  |  349602    122304     7610261  |  349602    122304     7610261  |
+    neos-3402454-bohle           8953800 | 2881228     2508    8915592  | 2881228      2508     8915592  | 2881228      2508     8915592  | 2881228      2508     8915592  |
+    square41                    13566426 |    1754    23828    4336554  |    1754     23828     4336554  |    1754     23828     4336554  |    1754     23828     4336554  |
+    square47                    27329856 |    2294    35733    8471002  |    2294     35733     8471002  |    2294     35733     8471002  |    2294     35733     8471002  |
+    P leaves more than HA in rows, columns or nonzeros on 12 of 30 (rows 10, columns 12, nonzeros 12): physiciansched3-3 bab6 neos-5049753-cuanza highschool1-aigio savsched1 co-100 bab2 neos-5104907-jarama supportcase12 supportcase7 neos-5114902-kasavu neos-5052403-cygnet
+    B leaves more than HA in rows, columns or nonzeros on 12 of 30 (rows 10, columns 12, nonzeros 12): physiciansched3-3 bab6 neos-5049753-cuanza highschool1-aigio savsched1 co-100 bab2 neos-5104907-jarama supportcase12 supportcase7 neos-5114902-kasavu neos-5052403-cygnet
+    T leaves more than HA in rows, columns or nonzeros on 9 of 30 (rows 7, columns 9, nonzeros 9): physiciansched3-3 neos-5049753-cuanza savsched1 co-100 neos-5104907-jarama supportcase12 supportcase7 neos-5114902-kasavu neos-5052403-cygnet
+    sum of the nonzeros left: HA 70247697, P 71278745, B 71278745, T 70503835
+    instances where B and T leave other sizes: bab6 (B 29442 113900 1157469, T 29402 113820 1157029), highschool1-aigio (B 70519 299661 1153577, T 36715 45231 379495), bab2 (B 16847 146244 1819630, T 16803 146156 1819242)
+
+====================================================================================================
+the 31: 31 instances, untimed check pass (155 runs (0 with an error), 1-minute load 2.93 to 6.30, 2026-11-29T04:32:00Z to 2026-11-29T04:32:06Z). Sides: P O B T BA. Runs with an error: 0
+  every timed run gives the status, sizes and hash of the check pass: yes
+
+  O against P (the off position gives the engine it was built on): 31 instances; status, sizes and hash equal on 31; hashes differ on 0; statuses differ on 0
+
+  Q4. B (mode 239) against O: 31 instances; status, sizes and hash equal on 28; hashes differ on 3 (satellites2-60-fs supportcase12 supportcase7); statuses differ on 0
+    rows of B against O: larger on 0; smaller on 0
+    columns of B against O: larger on 0; smaller on 0
+    nonzeros of B against O: larger on 0; smaller on 0
+    fixed points: O 30, B 31 of 31; a fixed point in O only: 0; in B only: 1 (neos-5052403-cygnet)
+    calls that stopped on their budget: O 5 on 4 instances, B 0 on 0 instances; instances where the count differs: 4 (wachplan 1->0, triptim1 1->0, supportcase7 1->0, neos-5052403-cygnet 2->0)
+    calls that reported limited: O 0 on 0 instances, B 0 on 0 instances; instances where the count differs: 0
+    per family (O | B): stopped_tightening 5 | 0
+    rounds (sum): O 100, B 98; findings (sum over families): O 2934972, B 2923512
+
+  the assertion build of B against the release build of B: 31 instances; status, sizes and hash equal on 31; hashes differ on 0; statuses differ on 0
+
+  T (today's engine) against P: 31 instances; status, sizes and hash equal on 29; hashes differ on 2 (brazil3 bab6); statuses differ on 0
+    rows of T against P: larger on 0; smaller on 2 (brazil3 -6040, bab6 -40)
+    columns of T against P: larger on 0; smaller on 2 (brazil3 -10720, bab6 -80)
+    nonzeros of T against P: larger on 0; smaller on 2 (brazil3 -34564, bab6 -440)
+    fixed points: P 30, T 30 of 31; a fixed point in P only: 0; in T only: 0
+    rounds (sum): P 100, T 102; findings (sum over families): P 2934972, T 2946609
+  P against the stored run results/stage1/host/s1c_m1sw/release_dev/summary.json: 31 of 31 instances with equal status, sizes and hash
+  T against the stored run results/stage1/host/s1c_m2c/release_dev/summary.json: 31 of 31 instances with equal status, sizes and hash
+  HA on this node against the stored run results/stage1c/refs/cheap_dev/summary.json: 20 of 20 instances with equal sizes
+
+  Q5. the 31, from 1e6 nonzeros (10 instances): rows, columns, nonzeros left by P, B, T and by HiGHS with all its cheap rules (stored run results/stage1c/refs/cheap_dev/summary.json). A '+' marks a size above that of HA.
+    instance                         nnz |             HA rows cols nnz |                               P |                               B |                               T
+    bab6                         1283181 |   29402   113820    1157029  |   29442+   113900+    1157469+ |   29442+   113900+    1157469+ |   29402    113820     1157029  |
+    splice1k1                    1761016 |    6504     3252    1758012  |    6504      3252     1758012  |    6504      3252     1758012  |    6504      3252     1758012  |
+    savsched1                    1770507 |  289008   309697    1744828  |  289056+   309746+    1744926+ |  289056+   309746+    1744926+ |  289056+   309746+    1744926+ |
+    supportcase12                2334437 |   14450    75282     192634  |   27466+   138632+     338051+ |   27466+   138632+     338051+ |   27466+   138632+     338051+ |
+    supportcase7                 2845545 |    4939    21673     452096  |    4942+    21676+     454699+ |    4942+    21676+     454699+ |    4942+    21676+     454699+ |
+    neos-5116085-kenana          3032792 |  684124   505778    3020556  |  687582+   509236+    3027472+ |  687582+   509236+    3027472+ |  687582+   509236+    3027472+ |
+    neos-4647030-tutaki          3953388 |    5593    11200    1980944  |    5593     11200     1980944  |    5593     11200     1980944  |    5593     11200     1980944  |
+    neos-5114902-kasavu          4240376 |  953988   706706    4226012  |  957446+   710164+    4232928+ |  957446+   710164+    4232928+ |  957446+   710164+    4232928+ |
+    supportcase19                4287094 |   10712  1429097    4287091  |   10712   1429097     4287091  |   10712   1429097     4287091  |   10712   1429097     4287091  |
+    neos-5052403-cygnet          4898304 |   19134    27593    2448853  |   19134     27642+    2449152+ |   19134     27642+    2449152+ |   19134     27642+    2449152+ |
+    P leaves more than HA in rows, columns or nonzeros on 7 of 10 (rows 6, columns 7, nonzeros 7): bab6 savsched1 supportcase12 supportcase7 neos-5116085-kenana neos-5114902-kasavu neos-5052403-cygnet
+    B leaves more than HA in rows, columns or nonzeros on 7 of 10 (rows 6, columns 7, nonzeros 7): bab6 savsched1 supportcase12 supportcase7 neos-5116085-kenana neos-5114902-kasavu neos-5052403-cygnet
+    T leaves more than HA in rows, columns or nonzeros on 6 of 10 (rows 5, columns 6, nonzeros 6): savsched1 supportcase12 supportcase7 neos-5116085-kenana neos-5114902-kasavu neos-5052403-cygnet
+    sum of the nonzeros left: HA 21268055, P 21430744, B 21430744, T 21430304
+    instances where B and T leave other sizes: bab6 (B 29442 113900 1157469, T 29402 113820 1157029)
+
+====================================================================================================
+the nine: 9 instances, untimed check pass (63 runs (0 with an error), 1-minute load 2.93 to 14.36, 2026-11-29T04:32:00Z to 2026-11-29T04:34:00Z). Sides: P O B T B7 F232 BA. Runs with an error: 0
+
+  O against P (the off position gives the engine it was built on): 9 instances; status, sizes and hash equal on 9; hashes differ on 0; statuses differ on 0
+
+  Q4. B (mode 239) against O: 9 instances; status, sizes and hash equal on 6; hashes differ on 3 (neos-4332810-sesia dlr2 hawaiiv10-130); statuses differ on 0
+    rows of B against O: larger on 0; smaller on 0
+    columns of B against O: larger on 0; smaller on 0
+    nonzeros of B against O: larger on 0; smaller on 0
+    fixed points: O 7, B 8 of 9; a fixed point in O only: 0; in B only: 1 (a2864-99blp)
+    calls that stopped on their budget: O 5 on 2 instances, B 0 on 0 instances; instances where the count differs: 2 (a2864-99blp 3->0, square47 2->0)
+    calls that reported limited: O 3 on 1 instances, B 3 on 1 instances; instances where the count differs: 0
+    per family (O | B): limited_propagation 1 | 1, limited_singleton_cols 2 | 2, stopped_propagation 2 | 0, stopped_tightening 3 | 0
+    rounds (sum): O 31, B 31; findings (sum over families): O 90947597, B 90925228
+
+  the assertion build of B against the release build of B: 9 instances; status, sizes and hash equal on 9; hashes differ on 0; statuses differ on 0
+
+  T (today's engine) against P: 9 instances; status, sizes and hash equal on 9; hashes differ on 0; statuses differ on 0
+    rows of T against P: larger on 0; smaller on 0
+    columns of T against P: larger on 0; smaller on 0
+    nonzeros of T against P: larger on 0; smaller on 0
+    fixed points: P 7, T 7 of 9; a fixed point in P only: 0; in T only: 0
+    rounds (sum): P 31, T 31; findings (sum over families): P 90947597, T 90947597
+
+  F232 against O: 9 instances; status, sizes and hash equal on 8; hashes differ on 1; statuses differ on 0
+
+  B7 against P: 9 instances; status, sizes and hash equal on 8; hashes differ on 1; statuses differ on 0
+
+  B7 against F232 (two builds of one batch form): 9 instances; status, sizes and hash equal on 9; hashes differ on 0; statuses differ on 0
+  P against the stored run results/stage1/host/s1c_m1sw/release_large/summary.json: 9 of 9 instances with equal status, sizes and hash
+  T against the stored run results/stage1/host/s1c_m2c/release_large/summary.json: 9 of 9 instances with equal status, sizes and hash
+
+  Q5. the nine, from 1e6 nonzeros (9 instances): rows, columns, nonzeros left by P, B, T and by HiGHS with all its cheap rules (stored run results/stage1c/refs/cheap_large/summary.json). A '+' marks a size above that of HA.
+    instance                         nnz |             HA rows cols nnz |                               P |                               B |                               T
+    usafa                       16485102 |  217400   226619    3026726  |  216408    225572     3025062  |  216408    225572     3025062  |  216408    225572     3025062  |
+    a2864-99blp                 20078717 |   20669    13824    1378816  |   20669     13824     1378816  |   20669     13824     1378816  |   20669     13824     1378816  |
+    neos-3740487-motru          26433474 | 4936248  1689550   26433226  | 4936248   1689550    26433226  | 4936248   1689550    26433226  | 4936248   1689550    26433226  |
+    square47                    27329856 |    2294    35733    8471002  |    2294     35733     8471002  |    2294     35733     8471002  |    2294     35733     8471002  |
+    t11nonreg                   46841437 |   20389  3266809   32431422  |   22605+  3269027+   32435856+ |   22605+  3269027+   32435856+ |   22605+  3269027+   32435856+ |
+    neos-4332810-sesia          47513027 |  157874    94469     407609  |  365798+   236973+     937449+ |  365798+   236973+     937449+ |  365798+   236973+     937449+ |
+    dlr2                        78091589 | 3250859  3137652   10542701  | 3248731   3235338+   10899543+ | 3248731   3235338+   10899543+ | 3248731   3235338+   10899543+ |
+    hawaiiv10-130              183263061 | 1241143   665813  180916328  | 1234274    665838+  180919548+ | 1234274    665838+  180919548+ | 1234274    665838+  180919548+ |
+    neos-4535459-waipa         256963402 |  163001   960402  256962403  |  163001    960402   256962403  |  163001    960402   256962403  |  163001    960402   256962403  |
+    P leaves more than HA in rows, columns or nonzeros on 4 of 9 (rows 2, columns 4, nonzeros 4): t11nonreg neos-4332810-sesia dlr2 hawaiiv10-130
+    B leaves more than HA in rows, columns or nonzeros on 4 of 9 (rows 2, columns 4, nonzeros 4): t11nonreg neos-4332810-sesia dlr2 hawaiiv10-130
+    T leaves more than HA in rows, columns or nonzeros on 4 of 9 (rows 2, columns 4, nonzeros 4): t11nonreg neos-4332810-sesia dlr2 hawaiiv10-130
+    sum of the nonzeros left: HA 520570233, P 521462905, B 521462905, T 521462905
+    instances where B and T leave other sizes: none
+
+====================================================================================================
+the four status instances: 4 instances, untimed check pass (20 runs (0 with an error), 1-minute load 2.93 to 6.30, 2026-11-29T04:32:00Z to 2026-11-29T04:32:02Z). Sides: P O B T BA. Runs with an error: 0
+
+  O against P (the off position gives the engine it was built on): 4 instances; status, sizes and hash equal on 4; hashes differ on 0; statuses differ on 0
+
+  Q4. B (mode 239) against O: 4 instances; status, sizes and hash equal on 3; hashes differ on 1 (neos-2075418-temuka); statuses differ on 1 (neos-2075418-temuka: unchanged -> reduced)
+    rows of B against O: larger on 0; smaller on 0
+    columns of B against O: larger on 0; smaller on 0
+    nonzeros of B against O: larger on 0; smaller on 0
+    fixed points: O 3, B 4 of 4; a fixed point in O only: 0; in B only: 1 (neos-2075418-temuka)
+    calls that stopped on their budget: O 1 on 1 instances, B 0 on 0 instances; instances where the count differs: 1 (neos-2075418-temuka 1->0)
+    calls that reported limited: O 0 on 0 instances, B 0 on 0 instances; instances where the count differs: 0
+    per family (O | B): stopped_tightening 1 | 0
+    rounds (sum): O 9, B 10; findings (sum over families): O 28767, B 148425
+
+  the assertion build of B against the release build of B: 4 instances; status, sizes and hash equal on 4; hashes differ on 0; statuses differ on 0
+
+  T (today's engine) against P: 4 instances; status, sizes and hash equal on 4; hashes differ on 0; statuses differ on 0
+    rows of T against P: larger on 0; smaller on 0
+    columns of T against P: larger on 0; smaller on 0
+    nonzeros of T against P: larger on 0; smaller on 0
+    fixed points: P 3, T 3 of 4; a fixed point in P only: 0; in T only: 0
+    rounds (sum): P 9, T 9; findings (sum over families): P 28767, T 28767
+  P against the stored run results/stage1/host/s1c_m1sw/assert_status/summary.json: 4 of 4 instances with equal status, sizes and hash
+  T against the stored run results/stage1/host/s1c_m2c/assert_status/summary.json: 4 of 4 instances with equal status, sizes and hash
