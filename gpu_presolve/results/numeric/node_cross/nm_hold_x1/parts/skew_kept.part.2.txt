@@ -1,0 +1,75 @@
+FAIL profile default seed 5500600165518 variant 8: the reduced optimum is 6., the base optimum -3.
+  model_t base;
+  base.nrows = 5;
+  base.ncols = 3;
+  base.row_start = {0, 2, 4, 6, 8, 10};
+  base.col_index = {1, 2, 0, 2, 0, 2, 1, 2, 0, 1};
+  base.value = {-1., -2., -3., 3., 3., -3., 3., -1., -2., 2.};
+  base.row_lower = {-2., 0., -0., -1., -2.};
+  base.row_upper = {-2., 0., -0., inf, inf};
+  base.col_lower = {-inf, 0., 0.};
+  base.col_upper = {inf, 2., 1.};
+  base.cost = {0., 3., -3.};
+  base.col_type = {0, 1, 1};
+  base.objective_offset = 0.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1., 1., 1., 1., 1.},
+    {1., 1., 1.});
+
+FAIL profile default seed 5500600169078 variant 8: the reduced optimum is 4.9999999999781721, the base optimum -3.
+  model_t base;
+  base.nrows = 5;
+  base.ncols = 6;
+  base.row_start = {0, 5, 7, 9, 13, 14};
+  base.col_index = {0, 1, 2, 4, 5, 2, 5, 2, 5, 1, 2, 3, 4, 0};
+  base.value = {-3., 1., -1., 1., -3., 1., -3., 1., -3., 1., -3., 1., -1., 3.};
+  base.row_lower = {-inf, -12., -12., 12., -inf};
+  base.row_upper = {inf, -12., -12., inf, 3.};
+  base.col_lower = {0., -2., -11., 0., 0., 0.};
+  base.col_upper = {3., 0., inf, 3., 0., 3.};
+  base.cost = {-1., -1., -1., 0., -3., -1.};
+  base.col_type = {1, 1, 0, 1, 1, 1};
+  base.objective_offset = -2.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1., 1., 1., 1., 1.},
+    {1., 1., 1., 1., 1., 1.});
+
+FAIL profile parallel seed 5500600156578 variant 8: the reduced optimum is 30., the base optimum 29.333333333333332
+
+FAIL profile parallel seed 5500600169708 variant 8: the reduced optimum is -15., the base optimum -24.
+
+FAIL profile parallel seed 5500600194535 variant 5: feasible point {0., 0., -1., 0., -6., 1.} of the model has objective 2., its crushed point 0.66666666666666663
+
+FAIL profile open_ends seed 5500600172898 variant 8: the reduced optimum is -14., the base optimum -15.
+
+models 1000005 mutated 0 reduced 515745 failures 20 reduced-outside-class 0 base-outside-class 133334 | findings row_rules 1904509 propagation 625067 tightening 190731 doubleton 68483 parallel_rows 172486 dual_fixing 734036 simple_probing 99 singleton_cols 38049 dual_cols 0 parallel_cols 0
+structure carried 541182 failed 0 alone 0 missed 19 missed_no_model 1 worst 8.6434e-07 both 0 undecided 0 rows 879512 kept 519833 parallel 106210 untested 7503 subtracted 168 added 174 added_tested 67 added_untested 0 multiplier 1536 missed_relaxed 0
+crush results 411568 with_dual 234818 points 10362713 skipped 0 dual_findings 743706 second 208511 changed 0
+columns free_singleton 7546 7638 free_singleton_dual 9411 9670 zero_cost_singleton 15134 15136 forcing_column 5510 5605 | records defined 7546 defined_dual 9411 interval 15134 forcing 5510 | box_tested 22638 snapshot_tested 15109 snapshot_untested 0 limited 1059
+probing results 49 aliases 99 without_row 0 | rows 49 deleted 49 cut 0 | connected 0 unit_refused 288 scale_refused 0 narrow_refused 0 size_refused 0 | deep_batches 30 depth 2 | slack_refused 0
+numeric row_unit_bounds 0 0 rows_kept 1427 1831 crossings_row 27292 27293 crossings_propagation 33 33 crossings_explicit 28 28 rest_sums 16158 28415
+guards band_refused 0 results 0
+sides results 167914 points 473308 failed 0 worst 0
+accepted models 90387 infeasible 0 exact 31188 rejected 0
+skew models 155581 rows 247125 singleton_cols 0
+  1 x feasible point {0., 0., -1., 0., -6., 1.} of the
+  1 x feasible point {0., 0.66666666666666663, 0., 0.,
+  1 x feasible point {1., -0., 0., 2., -3.} of the mod
+  1 x feasible point {1., -3., 5.5} of the model has o
+  1 x feasible point {1., 1., 6.} of the model has obj
+  1 x presolve returned infeasible, the base model is 
+  1 x the reduced optimum is -1.5, the base optimum -3
+  1 x the reduced optimum is -14., the base optimum -1
+  1 x the reduced optimum is -15., the base optimum -2
+  1 x the reduced optimum is -4., the base optimum -10
+  1 x the reduced optimum is -50.000000000130967, the 
+  1 x the reduced optimum is -6., the base optimum -8.
+  2 x the reduced optimum is -9., the base optimum -27
+  1 x the reduced optimum is 1.5, the base optimum 1.
+  1 x the reduced optimum is 11., the base optimum 9.
+  1 x the reduced optimum is 30., the base optimum 29.
+  1 x the reduced optimum is 4.9999999999781721, the b
+  1 x the reduced optimum is 6., the base optimum -3.
+  1 x the reduced optimum is 8., the base optimum 5.33

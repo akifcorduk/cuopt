@@ -1,0 +1,18 @@
+FAIL profile default seed 5500500000712 variant 2: feasible point {1., 1., -12., 0.} of the model has objective 10., its crushed point 6.
+FAIL profile default seed 5500500005556 variant 6: the reduced optimum is 9., the base optimum 6.
+FAIL profile default seed 5500500010921 variant 1: the reduced optimum is -7., the base optimum -14.
+FAIL profile default seed 5500500011514 variant 4: the reduced optimum is -3., the base optimum -4.
+FAIL profile default seed 5500500011793 variant 3: the reduced optimum is -12., the base optimum -48.
+FAIL profile default seed 5500500024342 variant 2: the reduced optimum is -5.666666666666667, the base optimum -6.
+FAIL profile default seed 5500500067653 variant 3: feasible point {-1., 10., 0., -2., 0.} of the model crushes to {0., -2.}, infeasible for the reduced model: row violation 0., bound violation 1., integrality violation 0.
+FAIL profile default seed 5500500072285 variant 5: the reduced optimum is 5., the base optimum 3.
+FAIL profile default seed 5500500075084 variant 4: the reduced optimum is -12., the base optimum -13.
+FAIL profile default seed 5500500086368 variant 8: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 5500500086982 variant 2: the reduced optimum is -24.5, the base optimum -26.
+FAIL profile default seed 5500500088181 variant 1: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 5500500136091 variant 1: the reduced optimum is 0., the base optimum -1.
+FAIL profile default seed 5500500138081 variant 1: the reduced optimum is -12., the base optimum -14.
+FAIL profile default seed 5500500143395 variant 5: feasible point {0., 2., 2., 0.} of the model crushes to {0., 0.}, infeasible for the reduced model: row violation 6.5483618527650833e-11, bound violation 1., integrality violation 0.
+FAIL profile default seed 5500500146652 variant 2: the reduced optimum is -3., the base optimum -4.
+FAIL profile default seed 5500500147699 variant 9: the reduced optimum is 0., the base optimum -2.
+FAIL profile default seed 5500500147716 variant 6: the reduced optimum is -2., the base optimum -8.

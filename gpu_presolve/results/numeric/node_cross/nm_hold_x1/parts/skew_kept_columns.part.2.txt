@@ -1,0 +1,103 @@
+FAIL profile integer seed 5501000138495 variant 5: the reduced optimum is 3., the base optimum 1.
+  model_t base;
+  base.nrows = 4;
+  base.ncols = 5;
+  base.row_start = {0, 3, 5, 7, 11};
+  base.col_index = {0, 1, 4, 0, 1, 0, 1, 0, 1, 2, 3};
+  base.value = {3., 1., -1., -2., -2., -2., -2., 2., 2., 1., 1.};
+  base.row_lower = {-inf, -2., -2., 11.};
+  base.row_upper = {6., -2., -2., inf};
+  base.col_lower = {0., 0., -inf, 0., -9.};
+  base.col_upper = {1., 2., 8., 1., inf};
+  base.cost = {0., -2., 0., 3., 0.};
+  base.col_type = {1, 1, 1, 1, 1};
+  base.objective_offset = 0.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1., 1., 1., 1.},
+    {1., 1., 1., 1., 1.});
+
+FAIL profile equations seed 5501000148451 variant 1: the reduced optimum is -2., the base optimum -9.
+  model_t base;
+  base.nrows = 3;
+  base.ncols = 8;
+  base.row_start = {0, 2, 6, 10};
+  base.col_index = {2, 4, 0, 1, 3, 5, 2, 4, 6, 7};
+  base.value = {2., 1., 1., -2., -2., 2., 2., 1., 2., 3.};
+  base.row_lower = {-2., -2., -3.};
+  base.row_upper = {-2., -2., -3.};
+  base.col_lower = {0., 1., 0., -inf, -inf, 0., 0., -2.};
+  base.col_upper = {2., 4., 1., inf, inf, 1., 1., -1.};
+  base.cost = {0., 2., -3., 0., 2., 0., 0., 0.};
+  base.col_type = {1, 1, 1, 0, 0, 1, 1, 1};
+  base.objective_offset = 0.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1., 1., 1.},
+    {1., 1., 1., 1., 1., 1., 1., 1.});
+
+FAIL profile equations seed 5501000150894 variant 4: feasible point {-4., 2., -1., 0., 5., 1., 0., 0., 3.} of the model crushes to {-4., -1., 3.}, infeasible for the reduced model: row violation 2., bound violation 0., integrality violation 0.
+
+FAIL profile equations seed 5501000180828 variant 8: the reduced optimum is -17.666666666666668, the base optimum -18.
+
+FAIL profile parallel seed 5501000134719 variant 9: feasible point {1., 0., 0., 0.} of the model has objective 3., its crushed point 0.
+
+FAIL profile parallel seed 5501000136698 variant 8: the reduced optimum is -5.5, the base optimum -13.5
+
+models 1000005 mutated 0 reduced 540217 failures 49 reduced-outside-class 3 base-outside-class 133340 | findings row_rules 1694929 propagation 858464 tightening 266837 doubleton 76392 parallel_rows 166348 dual_fixing 1108135 simple_probing 356 singleton_cols 109522 dual_cols 0 parallel_cols 0
+structure carried 566612 failed 0 alone 0 missed 49 missed_no_model 0 worst 8.99978e-07 both 0 undecided 0 rows 850576 kept 649525 parallel 98505 untested 3961 subtracted 3840 added 4302 added_tested 3047 added_untested 6 multiplier 3.00001e+06 missed_relaxed 0
+crush results 436991 with_dual 282597 points 16378592 skipped 0 dual_findings 1129352 second 212443 changed 0
+columns free_singleton 28896 30374 free_singleton_dual 20208 21217 zero_cost_singleton 18908 18950 forcing_column 34344 38981 | records defined 28896 defined_dual 20208 interval 18908 forcing 34344 | box_tested 59718 snapshot_tested 18707 snapshot_untested 7 limited 1206
+probing results 177 aliases 356 without_row 0 | rows 177 deleted 177 cut 0 | connected 0 unit_refused 1124 scale_refused 0 narrow_refused 0 size_refused 1 | deep_batches 106 depth 2 | slack_refused 0
+numeric row_unit_bounds 0 0 rows_kept 3178 3576 crossings_row 18652 18652 crossings_propagation 72 72 crossings_explicit 38 38 rest_sums 28381 49050
+guards band_refused 0 results 0
+sides results 167973 points 474366 failed 0 worst 0
+accepted models 90481 infeasible 0 exact 30922 rejected 0
+skew models 150872 rows 235288 singleton_cols 0
+  1 x feasible point {-0.5, 1., 1., 0., 5., 0.} of the
+  1 x feasible point {-1e+22, 1., -3.3333333333333335,
+  1 x feasible point {-4., 2., -1., 0., 5., 1., 0., 0.
+  1 x feasible point {-7., 1., 0., 1.} of the model ha
+  1 x feasible point {0., 3.6666666666666665, 0., 1.} 
+  1 x feasible point {1., -6., 0., 0.} of the model ha
+  2 x feasible point {1., -9., -1.6666666666666667} of
+  1 x feasible point {1., 0., 0., 0.} of the model has
+  1 x feasible point {1., 1.75, 0., -2., 0., 0., -3.} 
+  1 x feasible point {2., 0.5, 0., 0., 0., 0.} of the 
+  2 x feasible point {2., 3., 6., 3., 0., 0.} of the m
+  1 x feasible point {2., 6., 2e+20, 0., 0.} of the mo
+  1 x feasible point {4., -2., -3., 6., 0., 0., 0., -1
+  1 x feasible point {4., 1., 3., 0., 1., 4., 0.} of t
+  1 x the reduced optimum is -1., the base optimum -2.
+  1 x the reduced optimum is -1.0000000004365575, the 
+  1 x the reduced optimum is -12., the base optimum -1
+  1 x the reduced optimum is -14., the base optimum -2
+  1 x the reduced optimum is -15.5, the base optimum -
+  1 x the reduced optimum is -16., the base optimum -2
+  1 x the reduced optimum is -17.666666666666668, the 
+  1 x the reduced optimum is -2., the base optimum -6.
+  1 x the reduced optimum is -2., the base optimum -9.
+  1 x the reduced optimum is -23., the base optimum -3
+  1 x the reduced optimum is -3., the base optimum -6.
+  1 x the reduced optimum is -30., the base optimum -4
+  1 x the reduced optimum is -35., the base optimum -3
+  1 x the reduced optimum is -38.999999999995147, the 
+  1 x the reduced optimum is -4., the base optimum -10
+  1 x the reduced optimum is -5.5, the base optimum -1
+  1 x the reduced optimum is -58.999999999869033, the 
+  1 x the reduced optimum is -6., the base optimum -11
+  1 x the reduced optimum is -7., the base optimum -9.
+  1 x the reduced optimum is 0., the base optimum -6.
+  1 x the reduced optimum is 10.5, the base optimum -3
+  1 x the reduced optimum is 12., the base optimum 11.
+  1 x the reduced optimum is 2., the base optimum 0.66
+  1 x the reduced optimum is 2.999999999992724, the ba
+  1 x the reduced optimum is 24., the base optimum 17.
+  1 x the reduced optimum is 28., the base optimum 23.
+  1 x the reduced optimum is 3., the base optimum 0.
+  1 x the reduced optimum is 3., the base optimum 0.66
+  1 x the reduced optimum is 3., the base optimum 1.
+  1 x the reduced optimum is 4.9999999999890861, the b
+  1 x the reduced optimum is 6.333333333333333, the ba
+  1 x the reduced optimum is 6.666666666666667, the ba
+  1 x the reduced optimum is 8., the base optimum 7.

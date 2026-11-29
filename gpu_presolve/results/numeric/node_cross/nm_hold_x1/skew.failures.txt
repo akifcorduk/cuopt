@@ -1,0 +1,18 @@
+FAIL profile default seed 5500400091035 variant 5: the reduced optimum is 4., the base optimum 1.
+FAIL profile default seed 5500400108335 variant 5: the reduced optimum is -20000006., the base optimum -20000008.
+FAIL profile default seed 5500400115258 variant 8: feasible point {-3., 0.} of the model has objective 14., its crushed point 8.
+FAIL profile default seed 5500400128238 variant 8: the reduced optimum is 26., the base optimum 24.
+FAIL profile default seed 5500400131293 variant 3: feasible point {-10., 0., 0., 18., 2.} of the model has objective 40., its crushed point 31.
+FAIL profile default seed 5500400142818 variant 8: the reduced optimum is -4., the base optimum -10.
+FAIL profile default seed 5500400143298 variant 8: the reduced optimum is 17., the base optimum 14.
+FAIL profile dense seed 5500400010245 variant 5: feasible point {2., -2.6666666666666665, 0.} of the model has objective -9.3333333333333321, its crushed point -12.666666666666668
+FAIL profile dense seed 5500400062928 variant 8: feasible point {0., 3., 3.} of the model has objective 11., its crushed point 3.
+FAIL profile equations seed 5500400048284 variant 4: the reduced optimum is -3., the base optimum -6.
+FAIL profile equations seed 5500400091035 variant 5: the reduced optimum is 4., the base optimum 1.
+FAIL profile equations seed 5500400144725 variant 5: the reduced model is infeasible, the base model is optimal
+FAIL profile equations seed 5500400187695 variant 5: feasible point {0., -4., 1., -1.6666666666666667, -3.} of the model has objective 18., its crushed point 17.
+FAIL profile parallel seed 5500400008368 variant 8: the reduced optimum is 12., the base optimum 0.
+FAIL profile parallel seed 5500400047128 variant 8: the reduced optimum is -7., the base optimum -8.
+FAIL profile parallel seed 5500400058458 variant 8: the reduced optimum is 5., the base optimum 4.6666666666666661
+FAIL profile parallel seed 5500400170348 variant 8: the reduced optimum is 5., the base optimum -1.
+FAIL profile parallel seed 5500400171278 variant 8: the reduced optimum is 2., the base optimum 0.

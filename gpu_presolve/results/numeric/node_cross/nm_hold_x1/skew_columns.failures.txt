@@ -1,0 +1,18 @@
+FAIL profile default seed 5500800051641 variant 1: feasible point {1., 2., -3., 2.} of the model has objective 7., its crushed point 6.
+FAIL profile default seed 5500800077002 variant 2: the reduced optimum is -24., the base optimum -28.
+FAIL profile default seed 5500800107576 variant 6: the reduced optimum is -9.6666666666666661, the base optimum -10.333333333333334
+FAIL profile default seed 5500800172685 variant 5: the reduced optimum is -3., the base optimum -10.
+FAIL profile default seed 5500800185465 variant 5: the reduced optimum is -8., the base optimum -11.
+FAIL profile default seed 5500800196658 variant 8: feasible point {-1., 1., 0., -2.} of the model has objective 9., its crushed point 3.
+FAIL profile equations seed 5500800036118 variant 8: the reduced optimum is 14., the base optimum 12.
+FAIL profile equations seed 5500800039878 variant 8: presolve returned infeasible, the base model is optimal
+FAIL profile equations seed 5500800044153 variant 3: the reduced optimum is 16., the base optimum 11.5
+FAIL profile equations seed 5500800048524 variant 4: presolve returned infeasible, the base model is optimal
+FAIL profile equations seed 5500800068764 variant 4: feasible point {3., 3., 0., 0.} of the model has objective 9., its crushed point 6.
+FAIL profile equations seed 5500800071824 variant 4: the reduced optimum is -16., the base optimum -23.
+FAIL profile equations seed 5500800081978 variant 8: feasible point {1., 2.5, 4., 1., 0., 0., 0.} of the model has objective 13., its crushed point 11.
+FAIL profile equations seed 5500800115758 variant 8: the reduced optimum is -10., the base optimum -16.
+FAIL profile equations seed 5500800139986 variant 6: feasible point {4., -0., 0., 0.} of the model has objective 14., its crushed point 12.499999999983629
+FAIL profile equations seed 5500800161105 variant 5: the reduced optimum is -14., the base optimum -18.
+FAIL profile equations seed 5500800175786 variant 6: the reduced optimum is -6., the base optimum -12.
+FAIL profile integer seed 5500800013818 variant 8: the reduced optimum is -9., the base optimum -14.

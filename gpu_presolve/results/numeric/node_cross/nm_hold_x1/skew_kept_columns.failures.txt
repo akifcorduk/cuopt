@@ -1,0 +1,18 @@
+FAIL profile default seed 5501000023304 variant 4: the reduced optimum is -36., the base optimum -39.
+FAIL profile default seed 5501000041391 variant 1: feasible point {1., 1.3333333333333333, 1., -1., 1., 1.} of the model has objective -3., its crushed point -6.
+FAIL profile default seed 5501000076205 variant 5: feasible point {-2., -1., 1., 10., 0., -3., 3.} of the model has objective -2., its crushed point -4.
+FAIL profile default seed 5501000079593 variant 3: feasible point {-6., -11., -3., 0.} of the model has objective 44., its crushed point 44.666666666666664
+FAIL profile equations seed 5501000001187 variant 7: the reduced optimum is 2., the base optimum 1.
+FAIL profile equations seed 5501000027856 variant 6: the reduced optimum is 12., the base optimum 11.
+FAIL profile equations seed 5501000041391 variant 1: feasible point {1., 1.3333333333333333, 1., -1., 1., 1.} of the model has objective -3., its crushed point -6.
+FAIL profile equations seed 5501000057094 variant 4: the reduced optimum is 7.9999999999757474, the base optimum 4.
+FAIL profile equations seed 5501000078803 variant 3: presolve returned infeasible, the base model is optimal
+FAIL profile equations seed 5501000082106 variant 6: the reduced optimum is -4., the base optimum -10.
+FAIL profile equations seed 5501000087658 variant 8: the reduced optimum is 0., the base optimum -1.
+FAIL profile equations seed 5501000115882 variant 2: presolve returned infeasible, the base model is optimal
+FAIL profile equations seed 5501000148451 variant 1: the reduced optimum is -2., the base optimum -9.
+FAIL profile equations seed 5501000150894 variant 4: feasible point {-4., 2., -1., 0., 5., 1., 0., 0., 3.} of the model crushes to {-4., -1., 3.}, infeasible for the reduced model: row violation 2., bound violation 0., integrality violation 0.
+FAIL profile equations seed 5501000180828 variant 8: the reduced optimum is -17.666666666666668, the base optimum -18.
+FAIL profile integer seed 5501000138495 variant 5: the reduced optimum is 3., the base optimum 1.
+FAIL profile parallel seed 5501000134719 variant 9: feasible point {1., 0., 0., 0.} of the model has objective 3., its crushed point 0.
+FAIL profile parallel seed 5501000136698 variant 8: the reduced optimum is -5.5, the base optimum -13.5

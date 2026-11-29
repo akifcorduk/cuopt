@@ -1,0 +1,18 @@
+FAIL profile binary seed 5500600112165 variant 5: feasible point {-1., -1., -0.} of the model has objective 2., its crushed point 1.
+FAIL profile default seed 5500600025338 variant 8: the reduced optimum is -12., the base optimum -13.
+FAIL profile default seed 5500600026725 variant 5: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 5500600057038 variant 8: the reduced optimum is -4.9999999999708962, the base optimum -5.666666666666667
+FAIL profile default seed 5500600165518 variant 8: the reduced optimum is 6., the base optimum -3.
+FAIL profile default seed 5500600169078 variant 8: the reduced optimum is 4.9999999999781721, the base optimum -3.
+FAIL profile dense seed 5500600086345 variant 5: the reduced optimum is -9., the base optimum -13.
+FAIL profile dense seed 5500600111038 variant 8: the reduced optimum is -18.000000000174623, the base optimum -22.
+FAIL profile equations seed 5500600083215 variant 5: the reduced optimum is 15., the base optimum 9.
+FAIL profile open_ends seed 5500600121978 variant 8: the reduced optimum is -10.500000000016371, the base optimum -15.5
+FAIL profile open_ends seed 5500600172898 variant 8: the reduced optimum is -14., the base optimum -15.
+FAIL profile parallel seed 5500600024144 variant 4: the reduced optimum is -10.999999999985448, the base optimum -13.
+FAIL profile parallel seed 5500600027858 variant 8: feasible point {1., 1., -5.} of the model has objective 14., its crushed point 9.
+FAIL profile parallel seed 5500600031415 variant 5: the reduced optimum is -3., the base optimum -6.
+FAIL profile parallel seed 5500600101438 variant 8: the reduced optimum is 10., the base optimum 8.
+FAIL profile parallel seed 5500600156578 variant 8: the reduced optimum is 30., the base optimum 29.333333333333332
+FAIL profile parallel seed 5500600169708 variant 8: the reduced optimum is -15., the base optimum -24.
+FAIL profile parallel seed 5500600194535 variant 5: feasible point {0., 0., -1., 0., -6., 1.} of the model has objective 2., its crushed point 0.66666666666666663

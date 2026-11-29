@@ -1,0 +1,6 @@
+FAIL profile bounded_continuous seed 5500700120964 variant 4: optimal point: reduced point {} postsolves to {-9765.6246744791661, 1., -32., 0.}, infeasible for the model: row violation 1.9073486328125e-06, bound violation 0., integrality violation 0.
+FAIL profile huge_equations seed 5500700018229 variant 9: the reduced model is infeasible, the base model is optimal
+FAIL profile huge_equations seed 5500700089049 variant 9: optimal point: reduced point {2., 1., 0., -156249.93229166666} postsolves to {2., 1., 4e+21, 0., -156249.93229166666, -4.}, infeasible for the model: row violation 3.814697265625e-06, bound violation 0., integrality violation 0.
+FAIL profile huge_parallel seed 5500700018229 variant 9: the reduced model is infeasible, the base model is optimal
+FAIL profile huge_parallel seed 5500700089049 variant 9: optimal point: reduced point {2., 1., 0., -156249.93229166666} postsolves to {2., 1., 4e+21, 0., -156249.93229166666, -4.}, infeasible for the model: row violation 3.814697265625e-06, bound violation 0., integrality violation 0.
+FAIL profile open_ends seed 5500700052573 variant 3: feasible point 1: reduced point {0., -19531.241536458332, 3.} postsolves to {0., 0., -19531.241536458332, 3.}, infeasible for the model: row violation 1.9073486328125e-06, bound violation 0., integrality violation 0.

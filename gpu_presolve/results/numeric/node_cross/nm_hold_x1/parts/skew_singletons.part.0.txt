@@ -1,0 +1,242 @@
+FAIL profile default seed 5500500000712 variant 2: feasible point {1., 1., -12., 0.} of the model has objective 10., its crushed point 6.
+  model_t base;
+  base.nrows = 2;
+  base.ncols = 4;
+  base.row_start = {0, 2, 5};
+  base.col_index = {0, 1, 0, 1, 3};
+  base.value = {3., -2., 3., -2., -0.00048828125};
+  base.row_lower = {1., 1.};
+  base.row_upper = {1., 1.};
+  base.col_lower = {0., -inf, -12., -1.};
+  base.col_upper = {1., inf, -12., 0.};
+  base.cost = {1., 2., 0., 0.};
+  base.col_type = {1, 0, 1, 1};
+  base.objective_offset = 7.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1., 1.},
+    {1., 1., 1., 1.});
+
+FAIL profile default seed 5500500005556 variant 6: the reduced optimum is 9., the base optimum 6.
+  model_t base;
+  base.nrows = 4;
+  base.ncols = 7;
+  base.row_start = {0, 2, 5, 9, 12};
+  base.col_index = {1, 5, 1, 5, 6, 2, 3, 4, 5, 0, 1, 3};
+  base.value = {-3., -3., 3., 3., 6.103515625e-05, 2., 2., 3., 3., 1., 2., 2.};
+  base.row_lower = {3., -3., -inf, -4.};
+  base.row_upper = {3., -3., 3., inf};
+  base.col_lower = {0., -inf, -inf, 0., 0., 0.5, 0.};
+  base.col_upper = {3., inf, 10000000000., 2., 3., 2., 1.};
+  base.cost = {0., 0., 0., 3., 3., -3., 0.};
+  base.col_type = {1, 0, 1, 1, 1, 1, 1};
+  base.objective_offset = 12.;
+  oracle::case_t c = oracle::make_case(
+    base,
+    {1., 1., 1., 1.},
+    {1., 1., 1., 1., 1., 1., 1.});
+
+FAIL profile default seed 5500500010921 variant 1: the reduced optimum is -7., the base optimum -14.
+
+FAIL profile default seed 5500500011514 variant 4: the reduced optimum is -3., the base optimum -4.
+
+FAIL profile default seed 5500500011793 variant 3: the reduced optimum is -12., the base optimum -48.
+
+FAIL profile default seed 5500500024342 variant 2: the reduced optimum is -5.666666666666667, the base optimum -6.
+
+models 1000005 mutated 0 reduced 509974 failures 281 reduced-outside-class 0 base-outside-class 133340 | findings row_rules 1878965 propagation 640829 tightening 187304 doubleton 67241 parallel_rows 163155 dual_fixing 758207 simple_probing 120 singleton_cols 37282 dual_cols 0 parallel_cols 0
+structure carried 536006 failed 0 alone 0 missed 258 missed_no_model 23 worst 8.63263e-07 both 0 undecided 0 rows 858127 kept 519587 parallel 100022 untested 6144 subtracted 874 added 945 added_tested 688 added_untested 1 multiplier 384 missed_relaxed 0
+crush results 404627 with_dual 235077 points 11227344 skipped 0 dual_findings 767281 second 206747 changed 0
+columns free_singleton 7502 7586 free_singleton_dual 8815 9074 zero_cost_singleton 15040 15046 forcing_column 5490 5576 | records defined 7502 defined_dual 8815 interval 15040 forcing 5490 | box_tested 21401 snapshot_tested 14994 snapshot_untested 3 limited 1029
+probing results 59 aliases 120 without_row 0 | rows 59 deleted 59 cut 0 | connected 0 unit_refused 209 scale_refused 0 narrow_refused 0 size_refused 0 | deep_batches 40 depth 2 | slack_refused 0
+numeric row_unit_bounds 0 0 rows_kept 1400 1770 crossings_row 27749 27752 crossings_propagation 220 224 crossings_explicit 9 9 rest_sums 15869 28171
+guards band_refused 0 results 0
+sides results 167713 points 473307 failed 0 worst 0
+accepted models 90126 infeasible 0 exact 31050 rejected 0
+skew models 155338 rows 245636 singleton_cols 245636
+  1 x feasible point {-0., -1., 3., 0.} of the model h
+  1 x feasible point {-0., 5., -1., 0.} of the model c
+  1 x feasible point {-1., 1., 0.66666666666666663, 0.
+  1 x feasible point {-1., 2., 2., 0., 0.} of the mode
+  1 x feasible point {-1., 3., 0., 0., 0.} of the mode
+  1 x feasible point {-1.25, 1., 0.} of the model has 
+  1 x feasible point {-2., -6., 9., -2., 2., 0., 0.} o
+  1 x feasible point {-2., 0., 1.5, -8., -1., 1., 0., 
+  1 x feasible point {-2., 1., 0., -1., 0., -2.} of th
+  1 x feasible point {-2., 1., 0., 0.} of the model ha
+  1 x feasible point {-2., 4., 0., 0.} of the model ha
+  1 x feasible point {-26., 10., -9., 0.} of the model
+  1 x feasible point {-3., 1., 0.} of the model has ob
+  1 x feasible point {-3., 2., 1., 0., 1., 1., 0.} of 
+  1 x feasible point {-3., 3., 0., 0.} of the model ha
+  1 x feasible point {-3.5, 1., 0.} of the model has o
+  1 x feasible point {-4.333333333333333, 1., 0., -1.,
+  1 x feasible point {0., -10000000000., 1.33333333333
+  1 x feasible point {0., -2., -10., 0.} of the model 
+  1 x feasible point {0., -4., 0.} of the model has ob
+  1 x feasible point {0., 0., 2., -3., -9., 0., 0., 1.
+  1 x feasible point {0., 0., 4., 1., -2., 0.} of the 
+  1 x feasible point {0., 1., 0.} of the model has obj
+  1 x feasible point {0., 1., 1., 1., 0.} of the model
+  1 x feasible point {0., 4., 0., -3., -0., 0.} of the
+  1 x feasible point {1., -1.25, 0., 0., 1.} of the mo
+  1 x feasible point {1., -13., -4.333333333333333, 0.
+  2 x feasible point {1., -2., 0.} of the model has ob
+  1 x feasible point {1., -2., 1., 0.} of the model ha
+  1 x feasible point {1., -5., 0.} of the model has ob
+  1 x feasible point {1., -5., 4., 0.} of the model ha
+  1 x feasible point {1., 0., -4.333333333333333, 10.,
+  1 x feasible point {1., 0., 0., 3., -6., -3., 0.} of
+  1 x feasible point {1., 0., 1., -8., 0., 0.} of the 
+  2 x feasible point {1., 1., -12., 0.} of the model h
+  1 x feasible point {1., 1., 0., 0.} of the model has
+  2 x feasible point {1., 1., 0.} of the model has obj
+  1 x feasible point {1., 4., 3., -2., 0., 2., 0.} of 
+  1 x feasible point {1., 5., -1.3333333333333333, -9.
+  1 x feasible point {1., 6., 0.} of the model has obj
+  1 x feasible point {1.3333333333333333, 0., 0., -4.,
+  1 x feasible point {1.6666666666666667, 0., -2., -2.
+  1 x feasible point {10., 0.66666666666666663, -6., 0
+  1 x feasible point {10., 1., 2., -1000000000000000.,
+  1 x feasible point {11., 1., 2., -6., 0., 0.} of the
+  1 x feasible point {2., -5., 0., 0.} of the model ha
+  1 x feasible point {2., -7., 4., 0.} of the model ha
+  1 x feasible point {2., 1., -1., 0.} of the model ha
+  1 x feasible point {2., 1., 8., 4.5, 0.} of the mode
+  1 x feasible point {2., 3., 0., 0., 0., 0.} of the m
+  1 x feasible point {2., 5.333333333333333, 9., -1., 
+  1 x feasible point {2., 8.5, 0.} of the model has ob
+  1 x feasible point {3., -2., 0.} of the model has ob
+  2 x feasible point {3., 0., 0., 0., 2., -2., 3., 0.,
+  1 x feasible point {3., 1., 0., 0.} of the model has
+  1 x feasible point {3., 2., 0.} of the model has obj
+  1 x feasible point {3., 2., 4., 2., 7., -7., 0.} of 
+  1 x feasible point {3., 5., 0.} of the model has obj
+  2 x feasible point {4., -5., 0.} of the model has ob
+  1 x feasible point {4., 1., 0.} of the model has obj
+  1 x feasible point {4., 5., 0., 0.} of the model has
+  1 x feasible point {5., 1., 0.} of the model has obj
+  1 x feasible point {6., 1., 0., 0.} of the model has
+  2 x feasible point {9., 1., -3., 0.} of the model ha
+  23 x presolve returned infeasible, the base model is 
+  17 x the reduced model is infeasible, the base model 
+  1 x the reduced optimum is -0.33333333333333337, the
+  1 x the reduced optimum is -0.66666666666666663, the
+  1 x the reduced optimum is -1., the base optimum -2.
+  1 x the reduced optimum is -1., the base optimum -3.
+  3 x the reduced optimum is -1., the base optimum -4.
+  1 x the reduced optimum is -1., the base optimum -5.
+  2 x the reduced optimum is -1., the base optimum -7.
+  6 x the reduced optimum is -10., the base optimum -1
+  1 x the reduced optimum is -10., the base optimum -2
+  2 x the reduced optimum is -11., the base optimum -1
+  3 x the reduced optimum is -12., the base optimum -1
+  3 x the reduced optimum is -12., the base optimum -4
+  3 x the reduced optimum is -13., the base optimum -1
+  1 x the reduced optimum is -14., the base optimum -1
+  1 x the reduced optimum is -15.5, the base optimum -
+  2 x the reduced optimum is -16., the base optimum -1
+  1 x the reduced optimum is -16., the base optimum -2
+  1 x the reduced optimum is -16.333333333333332, the 
+  1 x the reduced optimum is -17.333333333333332, the 
+  1 x the reduced optimum is -18., the base optimum -2
+  1 x the reduced optimum is -19., the base optimum -2
+  2 x the reduced optimum is -2., the base optimum -11
+  2 x the reduced optimum is -2., the base optimum -3.
+  2 x the reduced optimum is -2., the base optimum -4.
+  1 x the reduced optimum is -2., the base optimum -6.
+  1 x the reduced optimum is -2., the base optimum -7.
+  1 x the reduced optimum is -2., the base optimum -8.
+  1 x the reduced optimum is -2.333333333333333, the b
+  1 x the reduced optimum is -2.3333333333333335, the 
+  4 x the reduced optimum is -20., the base optimum -2
+  1 x the reduced optimum is -20.5, the base optimum -
+  1 x the reduced optimum is -20000004., the base opti
+  1 x the reduced optimum is -22., the base optimum -4
+  1 x the reduced optimum is -24., the base optimum -2
+  2 x the reduced optimum is -27., the base optimum -3
+  1 x the reduced optimum is -29999998.666666668, the 
+  1 x the reduced optimum is -3., the base optimum -33
+  3 x the reduced optimum is -3., the base optimum -4.
+  1 x the reduced optimum is -3., the base optimum -5.
+  1 x the reduced optimum is -3., the base optimum -6.
+  2 x the reduced optimum is -3., the base optimum -9.
+  1 x the reduced optimum is -30., the base optimum -3
+  1 x the reduced optimum is -30000002., the base opti
+  1 x the reduced optimum is -33., the base optimum -3
+  2 x the reduced optimum is -33., the base optimum -4
+  1 x the reduced optimum is -38., the base optimum -3
+  2 x the reduced optimum is -38., the base optimum -4
+  2 x the reduced optimum is -4., the base optimum -6.
+  2 x the reduced optimum is -4., the base optimum -7.
+  1 x the reduced optimum is -4., the base optimum -8.
+  1 x the reduced optimum is -445., the base optimum -
+  1 x the reduced optimum is -5., the base optimum -13
+  1 x the reduced optimum is -5., the base optimum -17
+  1 x the reduced optimum is -5., the base optimum -7.
+  1 x the reduced optimum is -5., the base optimum -9.
+  2 x the reduced optimum is -5.666666666666667, the b
+  1 x the reduced optimum is -547., the base optimum -
+  1 x the reduced optimum is -6., the base optimum -10
+  3 x the reduced optimum is -6., the base optimum -7.
+  1 x the reduced optimum is -6., the base optimum -9.
+  1 x the reduced optimum is -6.5, the base optimum -7
+  1 x the reduced optimum is -625., the base optimum -
+  1 x the reduced optimum is -7., the base optimum -14
+  1 x the reduced optimum is -7., the base optimum -8.
+  2 x the reduced optimum is -8., the base optimum -10
+  3 x the reduced optimum is -8., the base optimum -11
+  1 x the reduced optimum is -8., the base optimum -12
+  1 x the reduced optimum is -8., the base optimum -13
+  1 x the reduced optimum is -8., the base optimum -29
+  1 x the reduced optimum is -9., the base optimum -12
+  1 x the reduced optimum is -9., the base optimum -24
+  1 x the reduced optimum is 0., the base optimum -1.
+  3 x the reduced optimum is 0., the base optimum -2.
+  1 x the reduced optimum is 0., the base optimum -2.6
+  2 x the reduced optimum is 0., the base optimum -3.
+  2 x the reduced optimum is 0., the base optimum -4.
+  2 x the reduced optimum is 0., the base optimum -6.
+  1 x the reduced optimum is 0., the base optimum -8.
+  1 x the reduced optimum is 0.5, the base optimum -1.
+  1 x the reduced optimum is 1., the base optimum -1.
+  1 x the reduced optimum is 1., the base optimum -2.
+  1 x the reduced optimum is 1., the base optimum -4.
+  1 x the reduced optimum is 1.5, the base optimum -5.
+  1 x the reduced optimum is 10., the base optimum -3.
+  1 x the reduced optimum is 10., the base optimum 9.
+  1 x the reduced optimum is 10.333333333333334, the b
+  1 x the reduced optimum is 11., the base optimum 6.
+  1 x the reduced optimum is 12., the base optimum 10.
+  1 x the reduced optimum is 12., the base optimum 11.
+  4 x the reduced optimum is 12., the base optimum 9.
+  1 x the reduced optimum is 14.666666666666668, the b
+  1 x the reduced optimum is 17., the base optimum 11.
+  2 x the reduced optimum is 2., the base optimum -1.
+  1 x the reduced optimum is 2., the base optimum -2.
+  2 x the reduced optimum is 2., the base optimum -6.
+  1 x the reduced optimum is 2., the base optimum -7.
+  1 x the reduced optimum is 2., the base optimum 0.
+  1 x the reduced optimum is 21., the base optimum 20.
+  2 x the reduced optimum is 3., the base optimum -1.
+  1 x the reduced optimum is 3., the base optimum 0.
+  1 x the reduced optimum is 3., the base optimum 1.33
+  1 x the reduced optimum is 3., the base optimum 2.33
+  2 x the reduced optimum is 3., the base optimum 2.66
+  1 x the reduced optimum is 35., the base optimum 34.
+  1 x the reduced optimum is 36., the base optimum 35.
+  2 x the reduced optimum is 5., the base optimum -6.
+  1 x the reduced optimum is 5., the base optimum 2.
+  1 x the reduced optimum is 5., the base optimum 2.5
+  1 x the reduced optimum is 5., the base optimum 3.
+  1 x the reduced optimum is 6., the base optimum 3.
+  1 x the reduced optimum is 6., the base optimum 5.66
+  1 x the reduced optimum is 7., the base optimum 2.
+  2 x the reduced optimum is 7., the base optimum 5.
+  2 x the reduced optimum is 7., the base optimum 5.5
+  1 x the reduced optimum is 7.3333333333333339, the b
+  1 x the reduced optimum is 8., the base optimum 2.
+  1 x the reduced optimum is 8., the base optimum 6.
+  1 x the reduced optimum is 9., the base optimum 5.
+  1 x the reduced optimum is 9., the base optimum 6.
+  1 x the reduced optimum is 9., the base optimum 7.
