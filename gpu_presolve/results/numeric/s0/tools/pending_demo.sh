@@ -19,3 +19,5 @@ run "a test that passes and a pending test that fails: the run passes" ""
 run "the same run with a filter: the report of the pending test is printed" "" demo_pending
 run "a pending test that passes fails the run" "-DPASSING"
 run "a test that fails next to a pending one" "-DFAILING"
+run "a pending test whose milestone is mistyped or empty fails the run" "-DMISTYPED"
+run "a pending test that fails at a requirement fails the run; the counts per milestone" "-DREQUIREMENT"
