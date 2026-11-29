@@ -1,10 +1,26 @@
+== the three passes of both tools (started by hand with the command of the step main)
+284 dumps, 3 passes
+pass 1 done in 419 s
+pass 2 done in 417 s
+pass 3 done in 418 s
+== node_runs.sh a4ad pages highs240 ctest highs9
 2026-11-29T22:11:37Z pages: start, load 3.77 2.98 3.03, GPU 0 MiB, 0 %
+pass 1 done in 150 s
+pass 2 done in 150 s
 2026-11-29T22:16:38Z pages: end, exit 0
 2026-11-29T22:16:38Z highs240: start, load 2.66 2.90 2.98, GPU 0 MiB, 0 %
 2026-11-29T22:28:32Z highs240: end, exit 0
 2026-11-29T22:28:32Z ctest: start, load 3.74 3.37 3.15, GPU 0 MiB, 0 %
 1/8 Test #1: flags_check_self_test ............   Passed    0.06 sec
 2/8 Test #2: flags_check ......................   Passed    0.09 sec
-1/2 Test #1: flags_check_self_test ............   Passed    0.06 sec
-2/2 Test #2: flags_check ......................   Passed    0.07 sec
-100% tests passed out of 2
+3/8 Test #3: state_build_test .................   Passed  246.13 sec
+4/8 Test #4: context_test .....................   Passed    0.48 sec
+5/8 Test #5: device_arrays_test ...............   Passed    0.46 sec
+6/8 Test #6: singletons_test ..................   Passed    0.72 sec
+7/8 Test #7: fold_test ........................   Passed    6.79 sec
+8/8 Test #8: fills_test .......................   Passed    1.49 sec
+100% tests passed out of 8
+2026-11-29T22:32:48Z ctest: end, exit 0
+2026-11-29T22:32:48Z highs9: start, load 3.87 3.78 3.40, GPU 0 MiB, 1 %
+2026-11-29T22:55:00Z highs9: end, exit 0
+2026-11-29T22:55:00Z all steps ended

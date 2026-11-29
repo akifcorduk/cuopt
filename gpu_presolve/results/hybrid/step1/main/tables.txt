@@ -81,6 +81,15 @@ context + warm-up seconds per process: median 0.433, smallest 0.428, largest 0.4
 one context for the whole set (the median, once), from 1000000: CPU 93.166 s, hybrid 82.282 s, speedup 1.13
 one context for the whole set (the median, once), all 9: CPU 93.166 s, hybrid 82.282 s, speedup 1.13
 
+Sums per pass (seconds; instances with both sides in every pass):
+set                      CPU p1  hybrid p1  speedup  CPU p2  hybrid p2  speedup  CPU p3  hybrid p3  speedup
+bench from 1000000 (30)  14.300     12.602     1.13  14.240     12.668     1.12  14.254     12.686     1.12
+bench all (240)          20.775     18.335     1.13  20.739     18.408     1.13  20.750     18.436     1.13
+dev from 1000000 (12)    16.145     14.726     1.10  16.046     14.575     1.10  16.185     14.592     1.11
+dev all (35)             17.070     15.526     1.10  16.975     15.376     1.10  17.116     15.395     1.11
+nine from 1000000 (9)    94.117     82.100     1.15  93.533     82.327     1.14  93.575     82.017     1.14
+nine all (9)             94.117     82.100     1.15  93.533     82.327     1.14  93.575     82.017     1.14
+
 CPU engine (host tool, fastest pass): seconds per rule family and outside the rules (state = the state build, start = the start step, storage = compaction and rebuilds, finish = reading the reduced model out, hash = the hash of the reduced model, other = the rest of the total).
 
 == bench: the 30 instances from 1000000 nonzeros
@@ -212,16 +221,16 @@ SUM of the 10 with HiGHS-stock-stored                  4.466   4.025            
 
 == nine, from 1000000 nonzeros
 instance                                       nnz  CPU total  hybrid  HiGHS-S1ref-this-node  HiGHS-S1ref-viking215  HiGHS-stock-stored
-neos-4535459-waipa                       256963402     16.910  12.123                      -                 96.446                   -
-hawaiiv10-130                            183263061     18.291  16.015                      -                143.153                   -
-dlr2                                      78091589     18.059  17.030                      -                 72.743                   -
-neos-4332810-sesia                        47513027     22.370  21.713                      -                118.143                   -
-t11nonreg                                 46841437      6.988   6.188                      -                 49.628                   -
+neos-4535459-waipa                       256963402     16.910  12.123                114.576                 96.446                   -
+hawaiiv10-130                            183263061     18.291  16.015                167.855                143.153                   -
+dlr2                                      78091589     18.059  17.030                 80.850                 72.743                   -
+neos-4332810-sesia                        47513027     22.370  21.713                154.692                118.143                   -
+t11nonreg                                 46841437      6.988   6.188                 55.015                 49.628                   -
 square47                                  27329856      2.191   1.822                 22.260                 23.010             357.624
-neos-3740487-motru                        26433474      4.739   3.919                      -                 36.011                   -
-a2864-99blp                               20078717      1.425   1.107                      -                 27.314                   -
-usafa                                     16485102      2.192   1.934                      -                 12.262                   -
-SUM of the 1 with HiGHS-S1ref-this-node                 2.191   1.822                 22.260                      -                   -
+neos-3740487-motru                        26433474      4.739   3.919                 32.656                 36.011                   -
+a2864-99blp                               20078717      1.425   1.107                 29.906                 27.314                   -
+usafa                                     16485102      2.192   1.934                 15.707                 12.262                   -
+SUM of the 9 with HiGHS-S1ref-this-node                93.166  81.849                673.516                      -                   -
 SUM of the 9 with HiGHS-S1ref-viking215                93.166  81.849                      -                578.710                   -
 SUM of the 1 with HiGHS-stock-stored                    2.191   1.822                      -                      -             357.624
 

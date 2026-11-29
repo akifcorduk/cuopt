@@ -19,6 +19,11 @@ context + warm-up seconds per process: median 0.427, smallest 0.289, largest 0.4
 one context for the whole set (the median, once), from 1000000: CPU 68.367 s, hybrid 58.795 s, speedup 1.16
 one context for the whole set (the median, once), all 9: CPU 68.367 s, hybrid 58.795 s, speedup 1.16
 
+Sums per pass (seconds; instances with both sides in every pass):
+set                    CPU p1  hybrid p1  speedup  CPU p2  hybrid p2  speedup
+nine from 1000000 (9)  68.428     58.478     1.17  68.554     58.376     1.17
+nine all (9)           68.428     58.478     1.17  68.554     58.376     1.17
+
 CPU engine (host tool, fastest pass): seconds per rule family and outside the rules (state = the state build, start = the start step, storage = compaction and rebuilds, finish = reading the reduced model out, hash = the hash of the reduced model, other = the rest of the total).
 
 == nine: the 9 instances from 1000000 nonzeros

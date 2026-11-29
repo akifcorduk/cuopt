@@ -31,7 +31,9 @@ Files
   pages/               the same tables for the supplementary run (below)
   check/correctness.csv  a first pass with six processes side by side (results only)
   highs/*.csv          the summaries of the HiGHS runs on this node
-  build_m2_hy1.txt     the build report (checksums of the tools)
+  build_m2_hy1.txt     the build report (checksums of the tools; the second pair of entries
+                       is the build that ran)
+  node_runs_log.txt    start, end and exit code of every step on the node
   node_runs.sh, make_tables.sh   what ran on the node, and how the tables were made
 
 1. Results of the device side against the host side
@@ -50,6 +52,8 @@ Files
    bench all (240)        20.579   18.251    1.13x       6.746      4.665    1.45x
    dev all (35)           16.946   15.348    1.10x       6.015      4.403    1.37x
 
+   The passes agree: the speedup of the sums of a single pass is 1.14 to 1.15 on the nine
+   and 1.13 on the 240 in each of the three (main/tables.txt, "Sums per pass").
    The 240 are with the device forced on every instance. The hybrid is slower than the CPU
    on 46 of the 240; the largest of them has 11,751 nonzeros (a device build costs at least
    0.7 ms). Computed, not run: with the device from 1.3e6 nonzeros (the default of the size
@@ -144,11 +148,15 @@ Files
 
    set                CPU total   hybrid   HiGHS, this node      HiGHS, viking215 (stored)
    bench large (30)      14.157   12.546   130.690 (3 passes)    113.501 (3 passes)
-   nine (9)              93.166   81.849   NINE_HIGHS (1 pass)   578.710 (3 passes)
+   nine (9)              93.166   81.849   673.516 (1 pass)      578.710 (3 passes)
 
+   On this node the CPU engine is 9.2 times faster than the reference on the 30 and 7.2
+   times on the nine; the hybrid 10.4 and 8.2 times.
+   The nine had one pass (22 minutes); square47 is also one of the 30, so its figure is the
+   smallest of four runs.
    Stored: results/stage1/timing/viking215_v4_bench240 and viking215_v4pre (2026-11-27,
    the node viking215, smallest of three passes). This node is 1.15 times slower than
-   viking215 on the reference for the 30.
+   viking215 on the reference for the 30 and 1.16 times for the nine.
    Stock HiGHS (every rule; stored run results/bench240/highs_stock, its summary does not
    name the machine): 3613.2 s on the 30, 4850.7 s on the 240. Not run here.
    Per instance: main/tables.txt, main/highs.csv, highs/*.csv.
