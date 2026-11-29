@@ -2,3 +2,15 @@
 2026-11-29T09:12:39Z cap sweep dev31: 310 runs, 8 jobs
 2026-11-29T09:12:48Z cap sweep: done, 0 errors
 2026-11-29T09:12:48Z cap sweep large9: 90 runs, 6 jobs
+2026-11-29T09:16:26Z cap sweep: done, 0 errors
+2026-11-29T09:16:26Z strength of the 16 instances of bench240 whose hashes differ: 16 runs, 8 jobs
+2026-11-29T09:16:28Z strength bench240: done, 0 errors
+2026-11-29T09:16:28Z strength of the 3 instances of dev31 whose hashes differ: 3 runs, 3 jobs
+2026-11-29T09:16:29Z strength dev31: done, 0 errors
+2026-11-29T09:16:29Z strength of the 3 instances of large9 whose hashes differ: 3 runs, 3 jobs
+2026-11-29T09:17:31Z strength large9: done, 0 errors
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0b/cap/sweep.runs.csv: 2400 lines
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0b/cap/sweep_dev31.runs.csv: 310 lines
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0b/cap/sweep_large9.runs.csv: 90 lines
+2026-11-29T09:17:32Z extras: the untimed part has ended, load 7.06 7.16 5.59
+2026-11-29T09:18:32Z drive bench240m on ipp2-0041 (e2920f2e3635), 48 CPUs, load 5.10 6.56 5.48

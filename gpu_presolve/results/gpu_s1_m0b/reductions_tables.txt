@@ -187,3 +187,37 @@ the four status instances: 4 instances, untimed check pass (20 runs (0 with an e
     rounds (sum): P 9, T 9; findings (sum over families): P 28767, T 28767
   P against the stored run results/stage1/host/s1c_m1sw/assert_status/summary.json: 4 of 4 instances with equal status, sizes and hash
   T against the stored run results/stage1/host/s1c_m2c/assert_status/summary.json: 4 of 4 instances with equal status, sizes and hash
+
+  Q4, strength. the 240: gprs_strength (build m0b_cap, cap 16) on the 16 instances whose hashes differ between O (a) and B (b). Bounds and sides: tighter in O | tighter in B; rounding = at most 1e-9 relative.
+    instance                   verdict       col lower    col upper      row sides   coef smaller    rows only  cols only   rounding
+    app1-2                     b_tighter         0 | 0       0 | 20          0 | 0          0 | 0        0 | 0      0 | 0          0
+    atlanta-ip                 rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0        318
+    binkar10_1                 rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0          2
+    cbs-cta                    rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0          4
+    momentum1                  structure         0 | 0       1 | 21          0 | 0        5 | 159       65 | 0      0 | 0          0
+    neos-1122047               structure      4822 | 0   4372 | 405          0 | 0    35704 | 244        2 | 0      0 | 0          0
+    neos-2075418-temuka        scaled            0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0          0
+    neos-2657525-crna          rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0          1
+    neos-4722843-widden        rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0          2
+    rail01                     rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0        205
+    rail02                     rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0        448
+    rocI-4-11                  scaled            0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0          4
+    satellites2-40             rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0          6
+    satellites2-60-fs          rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0          6
+    supportcase12              b_tighter         0 | 0       0 | 15          0 | 0          0 | 0        0 | 0      0 | 0          0
+    supportcase7               rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0       1176
+    verdicts: b_tighter 2, rounding 10, scaled 2, structure 2
+
+  Q4, strength. the 31: gprs_strength (build m0b_cap, cap 16) on the 3 instances whose hashes differ between O (a) and B (b). Bounds and sides: tighter in O | tighter in B; rounding = at most 1e-9 relative.
+    instance                   verdict       col lower    col upper      row sides   coef smaller    rows only  cols only   rounding
+    satellites2-60-fs          rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0          6
+    supportcase12              b_tighter         0 | 0       0 | 15          0 | 0          0 | 0        0 | 0      0 | 0          0
+    supportcase7               rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0       1176
+    verdicts: b_tighter 1, rounding 2
+
+  Q4, strength. the nine: gprs_strength (build m0b_cap, cap 16) on the 3 instances whose hashes differ between O (a) and B (b). Bounds and sides: tighter in O | tighter in B; rounding = at most 1e-9 relative.
+    instance                   verdict       col lower    col upper      row sides   coef smaller    rows only  cols only   rounding
+    dlr2                       rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0       8639
+    hawaiiv10-130              structure         0 | 0        0 | 0          0 | 0          0 | 0      20 | 20      0 | 0          0
+    neos-4332810-sesia         rounding          0 | 0        0 | 0          0 | 0          0 | 0        0 | 0      0 | 0          3
+    verdicts: rounding 2, structure 1

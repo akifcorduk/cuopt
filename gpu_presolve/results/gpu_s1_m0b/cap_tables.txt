@@ -101,16 +101,26 @@ Q6. The cap of explicit propagation steps (build m0b_cap: the family-probe engin
   The nine: the cap build with cap 16, side O, gives the status, sizes and hash of the check pass (build m0b_probe) on 9 of 9 instances
   The nine: the cap build with cap 16, side B, gives the status, sizes and hash of the check pass (build m0b_probe) on 9 of 9 instances
 
-  The nine, one untimed pass per side and cap (several processes at a time; the seconds are rough): against cap 16 of the same side. 42 runs, 0 with an error.
+  The nine, one untimed pass per side and cap (several processes at a time; the seconds are rough): against cap 16 of the same side. 90 runs, 0 with an error.
     side   cap  runs  hash!=  status larger: rows cols nnz (sum nnz)    smaller: rows cols nnz (sum nnz)    lim.prop  inst.lim    tight.f     prop.f   seconds
     O       16     9       0       0 0 0 0 (+0)                         0 0 0 (-0)                                 1         1   13267705    2474183     95.30
     O       32     9       1       0 0 0 0 (+0)                         1 1 1 (-27275)                             1         1   13267710    2575558     94.78
-    O       64     5       0       0 0 0 0 (+0)                         0 0 0 (-0)                                 0         0     231947         58     18.09
+    O       64     9       1       0 0 0 0 (+0)                         1 1 1 (-27353)                             0         0   13267705    2576299     95.69
+    O      256     9       1       0 0 0 0 (+0)                         1 1 1 (-27353)                             0         0   13267705    2576299     95.17
+    O     none     9       1       0 0 0 0 (+0)                         1 1 1 (-27353)                             0         0   13267705    2576299     95.49
     B       16     9       0       0 0 0 0 (+0)                         0 0 0 (-0)                                 1         1   13267707    2451386    120.54
-    B       32     8       1       0 0 0 0 (+0)                         0 0 0 (-0)                                 1         1     267421    2546207     83.01
-    B       64     2       0       0 0 0 0 (+0)                         0 0 0 (-0)                                 0         0     226919          0      3.80
+    B       32     9       1       0 0 0 0 (+0)                         0 0 0 (-0)                                 1         1   13269175    2548459    119.82
+    B       64     9       1       0 0 0 0 (+0)                         1 1 1 (-27353)                             0         0   13267707    2559973    120.45
+    B      256     9       1       0 0 0 0 (+0)                         1 1 1 (-27353)                             0         0   13267707    2559973    120.69
+    B     none     9       1       0 0 0 0 (+0)                         1 1 1 (-27353)                             0         0   13267707    2559973    119.66
 
     instances whose hash differs from cap 16 (side cap: instance rows/cols/nnz at 16 -> at the cap):
       O 32    dlr2                       reduced 3248731/3235338/10899543 -> reduced 3240115/3227451/10872268; limited propagation calls 1 -> 1; tightening findings 33069 -> 33074; seconds 18.037124 -> 18.110702
+      O 64    dlr2                       reduced 3248731/3235338/10899543 -> reduced 3240092/3227432/10872190; limited propagation calls 1 -> 0; tightening findings 33069 -> 33069; seconds 18.037124 -> 18.427188
+      O 256   dlr2                       reduced 3248731/3235338/10899543 -> reduced 3240092/3227432/10872190; limited propagation calls 1 -> 0; tightening findings 33069 -> 33069; seconds 18.037124 -> 18.305238
+      O none  dlr2                       reduced 3248731/3235338/10899543 -> reduced 3240092/3227432/10872190; limited propagation calls 1 -> 0; tightening findings 33069 -> 33069; seconds 18.037124 -> 18.322728
       B 32    dlr2                       reduced 3248731/3235338/10899543 -> reduced 3248731/3235338/10899543; limited propagation calls 1 -> 1; tightening findings 33069 -> 34537; seconds 27.719925 -> 27.705805
+      B 64    dlr2                       reduced 3248731/3235338/10899543 -> reduced 3240092/3227432/10872190; limited propagation calls 1 -> 0; tightening findings 33069 -> 33069; seconds 27.719925 -> 27.885673
+      B 256   dlr2                       reduced 3248731/3235338/10899543 -> reduced 3240092/3227432/10872190; limited propagation calls 1 -> 0; tightening findings 33069 -> 33069; seconds 27.719925 -> 27.940145
+      B none  dlr2                       reduced 3248731/3235338/10899543 -> reduced 3240092/3227432/10872190; limited propagation calls 1 -> 0; tightening findings 33069 -> 33069; seconds 27.719925 -> 27.609524
     instances with a limited propagation call at cap 16: dlr2 O 1, dlr2 B 1
