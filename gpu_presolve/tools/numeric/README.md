@@ -75,7 +75,9 @@ M <name> <columns> <rows> [<offset>]
 C <lower> <upper> <integer 0|1> <cost>        one per column
 R <lower> <upper> <n> (<column> <value>) * n  one per row
 O <set name> variant <seed>                   the options of gprs_fuzz for a seed
-O <set name> switches <seed>                  the same with the choices of --switches
+O <set name> switches <seed>                  the same with the choices of --switches, drawn
+                                              from the first 17 values of the table
+O <set name> switches@<n> <seed>              the same, drawn from the first n values
 O <set name> only <family>[,<family>]         those families alone
 O <set name> off <family>[,<family>]          every family but those
 O <set name> flags <flag> ...                 the defaults with flags of option_flags.hpp
@@ -209,8 +211,12 @@ has just written differs from the committed one in its line breaks until it is c
 A seed's options in a written test are every field of `options_t` that differs from the
 default (`gprs_numeric code` and `options`): an option that a later milestone adds has to be
 added to `options_code` of `tools/gprs_numeric.cpp`. The option sets `variant` and `switches`
-of a model file are drawn by `tools/gprs_fuzz.cpp` when the judge runs, so they follow that
-file (a longer table of switches draws other choices for a seed); the written tests do not.
+of a model file are drawn by `tools/gprs_fuzz.cpp` and `tools/switch_values.hpp` when the judge
+runs, so they follow those files; the written tests do not. `switches` draws from the first 17
+values of the table, which the seeds of the stored campaigns drew from: the table is append-only
+and a seed keeps what it drew of the values that existed when it ran. For a seed of a campaign
+of the longer table write `switches@<n>` in the model file and `--table <n>` for
+`gprs_numeric code`.
 
 Hand-written, in `tests/test_numeric_more.cpp`: the two models of `huge_knob` (C2), the undo of
 an integer forcing column at a residue side (D2), the scan of 200 offsets of S4, and the model

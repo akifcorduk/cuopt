@@ -108,11 +108,18 @@ void print_model(const char* tag, const model_t& m, const std::string& id)
 }
 
 // What gprs_fuzz makes of a seed.
+// The seeds that the model files and the catalogue name with "switches" are seeds of campaigns
+// that ran while the table of tools/switch_values.hpp had 17 values, so their choices are drawn
+// from the first 17. A seed of a later campaign is drawn with --table <n> (command code) or
+// with the option set "switches@<n> <seed>" (model file), n being a length the table has had.
+constexpr int32_t stored_table_length = 17;
+
 struct seed_flags_t {
   bool singletons = false;
   bool columns    = false;
   bool probing    = false;
   bool switches   = false;
+  int32_t table   = stored_table_length;
 };
 
 seed_flags_t seed_flags(int argc, char** argv, int from)
@@ -123,6 +130,7 @@ seed_flags_t seed_flags(int argc, char** argv, int from)
     if (!std::strcmp(argv[i], "--columns")) { f.columns = true; }
     if (!std::strcmp(argv[i], "--probing")) { f.probing = true; }
     if (!std::strcmp(argv[i], "--switches")) { f.switches = true; }
+    if (!std::strcmp(argv[i], "--table") && i + 1 < argc) { f.table = std::atoi(argv[++i]); }
   }
   return f;
 }
@@ -271,13 +279,14 @@ int code(int argc, char** argv)
   seed_flags_t f = seed_flags(argc, argv, 4);
   case_t c;
   if (!seed_case(argv[2], seed, f, c)) { return 2; }
+  if (!gprs_tools::is_table_length(f.table)) { return 2; }
   options_t o = variant(seed);
   std::string drawn_names;
   if (f.switches) {
     std::vector<uint8_t> drawn;
-    draw_switches(seed, o, drawn);
-    for (int32_t k = 0; k < switch_count; ++k) {
-      if (drawn[k]) { drawn_names += std::string(" ") + switch_values[k].name; }
+    gprs_tools::draw_switches(seed, f.table, o, drawn);
+    for (int32_t k = 0; k < f.table; ++k) {
+      if (drawn[k]) { drawn_names += std::string(" ") + switch_value(k).name; }
     }
   }
   std::printf("  // profile %s seed %llu%s%s%s%s: variant %llu%s%s\n",
@@ -362,12 +371,17 @@ bool own_set(std::istringstream& in, set_t& s)
     return true;
   }
   in >> arg;
-  if (kind == "variant" || kind == "switches") {
+  int32_t table = kind == "switches" ? stored_table_length : 0;
+  if (kind.rfind("switches@", 0) == 0) {
+    table = std::atoi(kind.c_str() + 9);
+    if (!gprs_tools::is_table_length(table)) { return false; }
+  }
+  if (kind == "variant" || table > 0) {
     uint64_t seed = std::strtoull(arg.c_str(), nullptr, 10);
     s.options     = variant(seed);
-    if (kind == "switches") {
+    if (table > 0) {
       std::vector<uint8_t> drawn;
-      draw_switches(seed, s.options, drawn);
+      gprs_tools::draw_switches(seed, table, s.options, drawn);
     }
     take_flags(in, s.options);
     return true;
