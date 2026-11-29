@@ -1,17 +1,26 @@
 Stage 1 GPU plan, milestone M0, task device-steps (AM-33 (a)): device steps outside the engine.
 Code: gpu_presolve/device/steps. Node: viking-cr-194 (container 60e1dd75aaed, 28 CPUs, shared
-with other users, load 14 to 52 during the runs), one NVIDIA H200, CUDA 12.9, nvcc 12.9.86.
+with other users), one NVIDIA H200, CUDA 12.9, nvcc 12.9.86. One-minute load of the node
+during the runs: first pass of the final layout 25.4 to 98.1, passes 2 to 5 11.1 to 45.0, the
+earlier layouts 14 to 52; every result file names the load of its step.
 Every second in this directory is of that node, except wrong_steps.txt and
 switch_off_240_mac.txt, which hold no seconds. Step files: GPRS_BATCH=31 (batch rounds with AM-1
 and AM-2).
 
-tables.txt        tables of the final runs (third layout of the kernels), from steps_table.py;
-                  table K holds the further passes
+tables.txt        tables of the final runs (third layout of the kernels), from steps_table.py:
+                  A comparison, B one line per step, C fixed cost, D and D2 cost per unit and
+                  per row, E the line a + b * work with the break-even work, F and F2 the forms
+                  of a propagation step, G parts, H fold, I hand-over, J fixed-cost mocks,
+                  K the values of E over five passes (sets named and mid), K2 over two passes
+                  (sets named, mid and large)
 steps.csv         one line per step file of the final runs
 json/             the result of step_bench per step file of the final runs, without the checks
                   that agree (steps_table.py --reduce)
 pass2 .. pass5/   steps.csv of further passes over the same step files (sets named and mid:
-                  passes 2 to 5; set large: pass 2)
+                  passes 2 to 5; set large: pass 2). The device step equals the host step in
+                  every pass: 57,768 arrays and values in the first pass (225 step files),
+                  54,384 in pass 2 (206), 23,540 in each of the passes 3 to 5 (89), none
+                  differs.
 layout1/          tables and steps of the first layout: one block of 256 threads per long line,
                   one thread per deleted row, a tally of counts in every thread (sets special,
                   named, mid, large)
