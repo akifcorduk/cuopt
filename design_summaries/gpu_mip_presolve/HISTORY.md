@@ -6634,3 +6634,31 @@ Project branch `10a797db8` (pushed). Running: the integration of M1c; register r
 part B of the device state build (T7); the generator fix. Waiting: M1b, M2, the node chain
 and campaign of the merged engine, the three-sided timed run, part C of the device state
 build. Nodes: slot a ipp2-0050, slot b ipp2-0047, reserved at 21:09 CET.
+
+## Entry 95 — 2026-11-29 — The owner asks for the status; it is given with the decisions taken while away and the points that are the owner's
+
+Written at 22:14 CET (clock).
+
+### The owner's messages (verbatim)
+
+> What's the current status?
+
+This is the first message of the owner since Entry 60.
+
+### What I did
+
+Read the state of the four running workflows (journals and branch tips) and of the nodes,
+and answered in chat: the project branch, what is running, the decisions taken under
+amendment A14 since Entry 82 that the owner may want to reverse, and the points that only
+the owner can decide. Nothing was started, stopped or changed by this message.
+
+### State at 22:14 CET
+
+Project branch `10a797db8` (pushed): the engine with S0, M1 and M3 of the numerical
+repair, the default of the band held. Running: the integration of M1c (implementer; branch
+`numeric-m1c-int`, last commit 20:52, the switch `subtraction_rhs`); register round 5 (four
+drafters and the assembler are back, the critic runs; the file has 604 entries now); part
+B of the device state build (T7 implementer; branch `gpu-m2/t7`, last commit 22:12); the
+generator fix (fixer; branch `gen-order`, last commit 22:09). Nodes: slot a ipp2-0050,
+slot b ipp2-0047, both up. Amendment A14 stays the rule for open points until the owner
+says otherwise; the owner's points are listed in the answer and are not decided by me.
