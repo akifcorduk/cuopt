@@ -125,11 +125,12 @@ GPRS_TEST(columns_candidate)
 
 // The band of the implied-bound test (options_t::implied_band): the rounding of the bound,
 // eight rounding units of its size, or what two candidates of one bound can differ by, which
-// has a share of the tolerance in it.
+// has a share of the tolerance in it. The default is the second, the engine before the option:
+// it is held there until milestone M2 of the numerical repair is merged (presolve.hpp).
 GPRS_TEST(columns_implied_band)
 {
   tolerances_t tol;
-  GPRS_CHECK(options_t().implied_band == implied_band_t::rounding);
+  GPRS_CHECK(options_t().implied_band == implied_band_t::tolerance_share);
   for (double bound : {0., 1., -4., 1e-7, 3e19, -5e-324}) {
     double rounding = implied_band(implied_band_t::rounding, tol, bound);
     GPRS_CHECK_EQ(rounding, 8. * rounding_unit * std::fabs(bound));

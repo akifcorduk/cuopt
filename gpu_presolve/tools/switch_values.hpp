@@ -142,6 +142,15 @@
 //     infeasible for a point that is 5e-7 off (numeric_X3_propagation_crossing); a column
 //     with a bound of 1e19 or more and a cost gets its bound from a row 1e-12 further
 //     out and the optimum is 1e-9 off (the seeds of class C1, numeric_C1_*_seed).
+//   implied_band rounding (the numerical repair, milestone M3): the position of the repair,
+//     and not the default until milestone M2 is merged (options_t::implied_band). With it a
+//     free singleton column whose bound its row implies only within a share of the tolerance
+//     stays in the model, and a rule that then reads the row reads a residue of the alias
+//     batch as exact: the model of seed 7701400149608 of gprs_fuzz --skew --columns comes
+//     back with the optimum -4 for -16/3 and is right at the default
+//     (numeric_A4_skew_columns_7701400149608, pending for M2). The default, tolerance_share,
+//     is not valid either (class B4 of the catalogue of numerical defects); it is the engine
+//     before the switch and needs no value.
 // pinned_only_values holds these values for --pin, which runs one value on every model:
 // --switches never draws them.
 
@@ -247,10 +256,15 @@ const switch_value_t pinned_only_values[] = {
    [](gprs::options_t& o) { o.column_crossing = gprs::column_crossing_t::column_tolerance; }},
   {"rest_error_with_own_term",
    [](gprs::options_t& o) { o.rest_error = gprs::rest_error_t::with_own_term; }},
-  // Milestone M3: the engine before the switch of the band, a position that is not valid
-  // (class B4 of the catalogue of numerical defects).
-  {"implied_band_tolerance_share",
-   [](gprs::options_t& o) { o.implied_band = gprs::implied_band_t::tolerance_share; }},
+  // Milestone M3: the position of the repair of the band, the rounding of the bound. The
+  // default is held at the tolerance share, the engine before the switch, until milestone M2
+  // is merged (options_t::implied_band): with this value the engine loses optima that it has
+  // at the default (the pending tests numeric_A4_skew_columns_7701400149608 and
+  // numeric_A5_skew_huge_parallel_9200500011310), and the default is not valid either (class
+  // B4 of the catalogue of numerical defects). Until commit 15ae1c320 the entry at this place
+  // was implied_band_tolerance_share, the other position, which was not the default then.
+  {"implied_band_rounding",
+   [](gprs::options_t& o) { o.implied_band = gprs::implied_band_t::rounding; }},
   // Milestone S0: the engine before the result carried the low part of the objective offset.
   // The reduced model, the record stack and the hashes are those of the default; the result
   // is wrong where one double cannot hold the offset (class C2 of the catalogue, the 17 seeds

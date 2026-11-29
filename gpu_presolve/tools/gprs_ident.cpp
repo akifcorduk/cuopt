@@ -15,7 +15,8 @@
 // probing, the limits of the parallel rows, offset_low and the switches of the numerical
 // repair; inf is a value, 0 and 1 are those of a flag, and 1 is the engine before the
 // option for offset_low (dropped), for singleton_rounding, column_crossing and rest_error,
-// and for implied_band (the tolerance share)).
+// and for implied_band (the tolerance share); for implied_band that is also the default while
+// its default is held, and 0, rounding, is the position of the repair).
 // Built against a tree that has no such option, the tool says so once and leaves it out: an
 // engine with a later rule switched off and its options at the values of the behaviour before
 // can so be compared with the engine before.

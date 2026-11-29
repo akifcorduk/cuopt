@@ -718,8 +718,9 @@ struct dual_fixing_t {
 // What every test of them reads, and nothing else: explicit bounds, sides, entries, lock counts,
 // costs, types and the stored activities of the state as it is. A bound counts as implied by a
 // row when the candidate of that row, recomputed at the test (src/implied.hpp), is within the
-// band of opt.implied_band of it (implied_band: the rounding of the bound; the other position
-// is the engine before the option, with a share of the tolerance in the band); a row has no
+// band of opt.implied_band of it (implied_band: the rounding of the bound with a share of the
+// tolerance, which is the engine before the option and the default while it is held; the
+// position of the numerical repair is the rounding of the bound alone); a row has no
 // candidate from a side that is infinite or beyond the
 // size that tol.side_error allows, as in bound propagation. A recorded implied bound is never
 // read, since records depend on the order of the visits. Each premise has an event that lists
@@ -853,7 +854,8 @@ struct simple_probing_t {
 //   the row implies its bounds: each end of the range of (S - rest) / a over the explicit bounds
 //   of the other columns, from the stored activities less the term of the column and moved
 //   outward by its rounding (candidate_slack), is within the band of opt.implied_band
-//   (implied_band, src/implied.hpp: eight rounding units of the bound) of the bound of the
+//   (implied_band, src/implied.hpp: eight rounding units of the bound, and at the default a
+//   share of the tolerance on top of them) of the bound of the
 //   column on that side, an infinite bound needing nothing and an end with an infinite term or
 //   one that the error guard of (b) drops, after one fresh summation, failing;
 //   with a finite bound, the largest coefficient of the other free entries is at most
@@ -921,7 +923,8 @@ struct simple_probing_t {
 // the undo), opt.side_guard_scale (a factor on the size of a readable side in every test of
 // the family), opt.implied_band (the band of the test "the row implies its bounds": the
 // rounding of the bound, or with a share of the tolerance in it, which is the engine before
-// the option and not right; presolve.hpp says why).
+// the option and not right, and the default until milestone M2 of the numerical repair is
+// merged; presolve.hpp says why).
 // Every one of them is a function of the options, so none reports limited.
 // What the family counts of its visits and refusals: column_count::.
 struct singleton_cols_t {

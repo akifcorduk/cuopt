@@ -7,11 +7,14 @@
 
 // Milestone M3 of the numerical repair: the band of the implied-bound test
 // (options_t::implied_band). The five models of the milestone are tests of
-// test_numeric_catalogue.cpp and test_numeric_critics.cpp at the default options, where no
+// test_numeric_catalogue.cpp and test_numeric_critics.cpp with the band at rounding, where no
 // postsolved point is off. Here: the same models with the switch in its other position, the
 // tolerance share, which is the engine before the option and gives the points that the
 // catalogue names; the counter of the guard on each of them; and the bound of a column that a
 // chain of free singleton columns restores.
+// The default of the switch is held at the tolerance share until milestone M2 is merged
+// (presolve.hpp, options_t::implied_band). Every test here sets the position that it is about,
+// so that it says the same when the default moves.
 
 #include "harness.hpp"
 #include "test_numeric_support.hpp"
@@ -159,10 +162,18 @@ bool near(double value, double expected)
   return std::fabs(value - expected) <= 1e-3 * expected + 1e-20;
 }
 
+// The default options with the band at rounding, the position of the repair.
+options_t with_rounding()
+{
+  options_t options;
+  options.implied_band = implied_band_t::rounding;
+  return options;
+}
+
 }  // namespace
 
-// The other position of the switch is the engine before it: with the band of the tolerance
-// share each of the five models postsolves a point of its reduced model beyond a bound or a
+// The tolerance share is the engine before the switch, and the default while it is held: with
+// that band each of the five models postsolves a point of its reduced model beyond a bound or a
 // row by what the catalogue names. No refusal is counted there: the counter is of the band of
 // rounding.
 GPRS_TEST(numeric_band_models_with_the_tolerance_share)
@@ -192,9 +203,7 @@ GPRS_TEST(numeric_band_models_with_the_tolerance_share)
 GPRS_TEST(numeric_band_models_fire_the_guard)
 {
   for (const band_model_t& b : band_models()) {
-    options_t options;
-    GPRS_REQUIRE(options.implied_band == implied_band_t::rounding);
-    numeric::judged_t j = numeric::judge(b.model, options);
+    numeric::judged_t j = numeric::judge(b.model, with_rounding());
     GPRS_REQUIRE(j.carries);
     if (j.result.columns.counts[column_count::band_refused] < 1) {
       test::fail(__FILE__, __LINE__, std::string(b.name) + ": band_refused is 0");
@@ -213,8 +222,8 @@ GPRS_TEST(numeric_band_models_fire_the_guard)
 GPRS_TEST(numeric_band_times_the_growth_of_a_chain)
 {
   for (double inside : {1.9e-7, 1.5e-7, 1e-8, 1e-10, 1e-12}) {
-    model_t m = band_chain(inside);
-    options_t options;
+    model_t m           = band_chain(inside);
+    options_t options   = with_rounding();
     numeric::judged_t j = numeric::judge(m, options);
     GPRS_REQUIRE(j.carries);
     numeric::expect_points(j, GPRS_NUMERIC_AT);
@@ -239,14 +248,14 @@ GPRS_TEST(numeric_band_of_rounding_times_the_growth_within_the_tolerance)
 {
   for (double big : {1., 0x1p10, 0x1p20}) {
     for (double units : {3., 4.}) {
-      numeric::judged_t j = numeric::judge(band_chain_at(big, units), options_t());
+      numeric::judged_t j = numeric::judge(band_chain_at(big, units), with_rounding());
       GPRS_REQUIRE(j.carries);
       numeric::expect_points(j, GPRS_NUMERIC_AT);
       GPRS_CHECK(near(j.worst.bound.value(), 512. * units * big * 0x1p-52));
       GPRS_CHECK_EQ(j.result.columns.counts[column_count::band_refused], 0);
     }
     // Five units are beyond the band: y stays, and no bound is passed.
-    numeric::judged_t j = numeric::judge(band_chain_at(big, 5.), options_t());
+    numeric::judged_t j = numeric::judge(band_chain_at(big, 5.), with_rounding());
     GPRS_REQUIRE(j.carries);
     numeric::expect_points(j, GPRS_NUMERIC_AT);
     GPRS_CHECK_EQ(j.worst.bound.value(), 0.);
@@ -268,7 +277,7 @@ GPRS_PENDING_TEST(numeric_band_of_rounding_times_the_growth_at_2p26,
                   "M4",
                   "B4 (new: a bound of 2^26)")
 {
-  numeric::judged_t j = numeric::judge(band_chain_at(0x1p26, 4.), options_t());
+  numeric::judged_t j = numeric::judge(band_chain_at(0x1p26, 4.), with_rounding());
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-1", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
@@ -289,7 +298,7 @@ GPRS_PENDING_TEST(numeric_band_of_rounding_times_the_growth_and_an_alias_scale,
                   "M4",
                   "UB1 (new: growth times scale)")
 {
-  numeric::judged_t j = numeric::judge(band_chain_behind_an_alias(4.), options_t());
+  numeric::judged_t j = numeric::judge(band_chain_behind_an_alias(4.), with_rounding());
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-1", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
@@ -307,17 +316,21 @@ GPRS_PENDING_TEST(numeric_band_of_rounding_times_the_growth_and_an_alias_scale,
 // results with a family off, not traced step by step: with the singleton columns off the
 // engine before the option gives -4 as well, and with bound propagation off both hand on an
 // infeasible reduced model. The side shift in double-double of M2 would leave the side 0.
+// This lost optimum is one of the results for which the default of the band is held at the
+// tolerance share until M2 is merged: the test sets the band of rounding and stays pending
+// for M2, which has to close it before the default can move.
 // Model file: tools/numeric/models/tests/A4_skew_columns_7701400149608.txt.
 GPRS_PENDING_TEST(numeric_A4_skew_columns_7701400149608, "M2", "A4 (new: a skewed row)")
 {
-  numeric::judged_t j = numeric::judge(skew_columns_7701400149608(), options_t());
+  numeric::judged_t j = numeric::judge(skew_columns_7701400149608(), with_rounding());
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-16/3", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_reduced_optimum(j, "-16/3", GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
-// The same with the band of the tolerance share, the engine before the option: -16/3.
+// The same with the band of the tolerance share, the engine before the option and the default
+// while it is held: -16/3.
 GPRS_TEST(numeric_A4_skew_columns_7701400149608_tolerance_share)
 {
   options_t options;
@@ -333,7 +346,7 @@ GPRS_TEST(numeric_A4_skew_columns_7701400149608_tolerance_share)
 // well, and c passes its bound by 9.5e-7, within the tolerance.
 GPRS_TEST(numeric_band_of_rounding_times_the_growth_and_an_alias_scale_one_unit)
 {
-  numeric::judged_t j = numeric::judge(band_chain_behind_an_alias(1.), options_t());
+  numeric::judged_t j = numeric::judge(band_chain_behind_an_alias(1.), with_rounding());
   GPRS_REQUIRE(j.carries);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
   GPRS_CHECK(near(j.worst.bound.value(), 0x1p-20));

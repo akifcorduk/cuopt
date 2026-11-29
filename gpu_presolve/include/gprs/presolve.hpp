@@ -144,7 +144,8 @@ enum class offset_low_t : uint8_t { returned, dropped };
 // is not free, and the singleton-column rules leave it.
 // tolerance_share: that rounding plus twice tol.activity_error_share * tol.feasibility (2e-7),
 // what two candidates of one bound can differ by (implied_tolerance). The engine before the
-// option. A restored column then passes its bound by up to the band, and a column restored
+// option, and the default while it is held (options_t::implied_band says until when and why).
+// A restored column then passes its bound by up to the band, and a column restored
 // after it by the band times their ratio, up to opt.pivot_growth_limit: x + 1000 y + w = 500
 // and y + 0.5 z + 0.5 v = 1 with y in [1.5e-7, 1], x in [-501, 499.99985] and binaries z, v
 // postsolve to x = 500, 1.5e-4 above its bound (class B4 of the numerical defects).
@@ -392,19 +393,22 @@ struct options_t {
   // tolerance share both x and y leave, and z = v = 1 gives y = 0 and x = 500, which is
   // 9.5e-4 above its bound. With the tolerance share y stays (the bound is not within 2e-7 of
   // what the row gives), and the same chain is at most 2e-4, which is beyond the tolerance as
-  // well: the default is the rounding of the bound, with which the chain is eight rounding
-  // units of the bound of y times the ratio. That is within the tolerance while the bound
-  // times the factors behind it stays below about 1e9: a bound of 2^26 with a ratio of 512,
-  // or a bound of 1 with that ratio and an alias of scale 2^23 behind it, puts a column
-  // 3e-5 and 4e-6 beyond its bound in either position (the pending tests
+  // well: the position of the repair is the rounding of the bound, with which the chain is
+  // eight rounding units of the bound of y times the ratio. That is within the tolerance while
+  // the bound times the factors behind it stays below about 1e9: a bound of 2^26 with a ratio
+  // of 512, or a bound of 1 with that ratio and an alias of scale 2^23 behind it, puts a
+  // column 3e-5 and 4e-6 beyond its bound in either position (the pending tests
   // numeric_band_of_rounding_times_the_growth_at_2p26 and
   // numeric_band_of_rounding_times_the_growth_and_an_alias_scale). What
   // the rounding gives up is the reason the tolerance share was the rule: that share is what
   // two candidates of one bound can differ by, so a bound that is the candidate of the row
   // itself passes the test in every presolve. With the rounding alone such a bound fails the
   // test where the two sums of the row round apart by more than the band, in one presolve
-  // and not in the next; the campaigns of the milestone that moved the default have no
-  // second presolve that this changes (results/numeric/m3).
+  // and not in the next; the campaigns of milestone M3 have no second presolve that this
+  // changes (results/numeric/m3).
+  // The tolerance share is still the default (the field says until when and why): a column
+  // that the rounding leaves in the model shows the rows that left with it before, and a
+  // residue that the alias batch wrote into such a row is then read as exact.
   // The rounding is that of the bound, not of the row: where the terms of the row are larger
   // than the bound, a bound that the row gives as written can lie outside the band (decimal
   // coefficients, a side that a substitution left a unit in the last place off, a bound of
@@ -453,7 +457,12 @@ struct options_t {
   // The numerical repair, milestone M3: the band of the implied-bound test of the free
   // singleton columns (implied_band_t). It decides which columns leave; no record and nothing
   // of the undo reads it.
-  implied_band_t implied_band = implied_band_t::rounding;
+  // The new position is rounding. The default is held at tolerance_share, today's position,
+  // until milestone M2 of the repair is merged and the gates G3 and G4 of the band are rerun:
+  // rounding gives results that are wrong by the exact judgement and that the engine before the
+  // repair gets right, lost optima among them (pending test
+  // numeric_A4_skew_columns_7701400149608).
+  implied_band_t implied_band = implied_band_t::tolerance_share;
 };
 
 // The ranges that the contracts of forcing_rounding_units and side_guard_scale name, and the

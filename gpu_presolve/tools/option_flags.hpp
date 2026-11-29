@@ -37,6 +37,9 @@
 //   --rest-error <rest-only|with-own-term>            rest_error
 //   --implied-band <rounding|tolerance-share>   implied_band
 // A value <x> is read by std::atof: inf switches a limit off.
+// The first name of a choice is its default, except for --implied-band: its default is
+// tolerance-share, where it is held until milestone M2 of the numerical repair is merged
+// (options_t::implied_band), and rounding is the position of the repair.
 
 #include <gprs/presolve.hpp>
 

@@ -106,7 +106,8 @@ GPRS_TEST(columns_singleton_moved_cost)
 }
 
 // The bounds of the column must follow from the row: k = 6 - 2 y - 3 z lies in [1, 6]. With the
-// band of the tolerance share (options_t::implied_band, the engine before the option).
+// band of the tolerance share (options_t::implied_band, the engine before the option, which is
+// the default while the default of the band is held; the test sets it).
 GPRS_TEST(columns_singleton_needs_implied_bounds)
 {
   struct bounds_t {
@@ -160,7 +161,8 @@ GPRS_TEST(columns_singleton_needs_implied_bounds)
   GPRS_CHECK_EQ(counted.result.columns.free_singleton_rejected_explicit, 1);
 }
 
-// The same with the band of the default, the rounding of the bound itself: the column leaves
+// The same with the band of rounding, the rounding of the bound itself (the position of the
+// numerical repair, which the test sets: the default is the tolerance share): the column leaves
 // when the row gives its bounds to the last bits, and stays when a bound lies a part of the
 // tolerance inside what the row gives. Such a refusal is counted (column_count::band_refused)
 // when both ends pass with the tolerance share, and only then.
@@ -198,7 +200,7 @@ GPRS_TEST(columns_singleton_needs_implied_bounds_within_rounding)
                      bounds_t{1. + 1e-5, 6. - 1e-8, false, false},
                      bounds_t{1. + 1e-8, 6. - 1e-5, false, false}}) {
     call_t c({{b.lower, b.upper, false}, unit, unit}, pivot_rows(6., 6.), {1., 0., 0.});
-    GPRS_CHECK(c.opt.implied_band == implied_band_t::rounding);
+    c.opt.implied_band = implied_band_t::rounding;
     c.run();
     GPRS_CHECK_EQ(c.result.findings, b.taken ? 1 : 0);
     GPRS_CHECK_EQ(c.ps.col_from_rows.size(), b.taken ? 1u : 0u);
@@ -221,6 +223,7 @@ GPRS_TEST(columns_singleton_needs_implied_bounds_within_rounding)
   // move or behind it, with the band of the option.
   for (double cost : {1., -1.}) {
     call_t c({{1. + 1e-8, 6., false}, unit, unit}, pivot_rows(-inf, 6.), {cost, 0., 0.});
+    c.opt.implied_band = implied_band_t::rounding;
     c.run();
     GPRS_CHECK_EQ(c.result.findings, 0);
     // A positive cost moves the column down, where no side stops it: only the cost -1 has a
@@ -245,7 +248,7 @@ GPRS_TEST(columns_band_of_rounding_at_a_bound_of_zero)
   };
   // k = 5 - 2 y - 3 z lies in [0, 5] exactly.
   call_t exact({{0., 5., false}, unit, unit}, rows(2., 3., 5.), {1., 0., 0.});
-  GPRS_CHECK(exact.opt.implied_band == implied_band_t::rounding);
+  exact.opt.implied_band = implied_band_t::rounding;
   exact.run();
   GPRS_CHECK_EQ(exact.result.findings, 1);
   GPRS_CHECK_EQ(exact.result.columns.counts[column_count::band_refused], 0);
@@ -263,6 +266,7 @@ GPRS_TEST(columns_band_of_rounding_at_a_bound_of_zero)
   for (decimal_t d : {decimal_t{1., 0., 0.3}, decimal_t{-1., -0.3, 0.}}) {
     std::vector<row_t> decimal = rows(d.sign * 0.1, d.sign * 0.2, d.sign * 0.3);
     call_t c({{d.lower, d.upper, false}, unit, unit}, decimal, {1., 0., 0.});
+    c.opt.implied_band = implied_band_t::rounding;
     c.run();
     GPRS_CHECK_EQ(c.result.findings, 0);
     GPRS_CHECK(c.st.row_alive[0] && c.st.is_live(0));
@@ -296,7 +300,7 @@ GPRS_TEST(columns_band_of_rounding_keeps_the_slack_of_the_candidate)
   for (bound_t b : {bound_t{0., true}, bound_t{2., true}, bound_t{4., false}, bound_t{6., false}}) {
     double lower = third + b.units * unit_in_last_place;
     call_t c({{lower, 2., false}, unit, unit}, rows, {1., 0., 0.});
-    GPRS_CHECK(c.opt.implied_band == implied_band_t::rounding);
+    c.opt.implied_band = implied_band_t::rounding;
     c.run();
     GPRS_CHECK_EQ(c.result.findings, b.taken ? 1 : 0);
     GPRS_CHECK_EQ(c.result.columns.counts[column_count::band_refused], b.taken ? 0 : 1);

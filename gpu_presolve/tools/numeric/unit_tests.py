@@ -64,8 +64,15 @@ FAMILIES = J.FAMILIES
 OFF_SETS = [("off_" + f, "off " + f) for f in FAMILIES]
 DEFAULT = ("", "flags")
 SKEW_OFF = ("skew_limit_off", "flags --parallel-skew-units inf")
-# The switch of milestone M3 in the position of the engine before it.
+# The switch of milestone M3 in its two positions. Its default is held at the
+# tolerance share, the engine before it, until milestone M2 is merged
+# (include/gprs/presolve.hpp, options_t::implied_band). A test of the band
+# names its position in its options, and the written test sets it also where
+# it is the default (pinned_band): a test of the band of rounding stays one,
+# and a test of the tolerance share stays one when the default moves.
 SHARE = "--implied-band tolerance-share"
+ROUNDING = "--implied-band rounding"
+BAND_NAMES = ["rounding", "tolerance-share"]
 
 # name, model file (directory/name), option sets, checks
 # An option set is (suffix of the test name, words of an O line), or "own:<set>" for
@@ -126,19 +133,25 @@ EXPLICIT = [
     # model, and bound propagation reads the row as exact: "infeasible" for
     # a model with a point. With the band of the tolerance share the column
     # left with the row, and the engine is right on both models.
-    # Since M1 and M3 are merged both are right at these options: with
-    # column_crossing = row_judges the bound that crosses is no verdict in
-    # the units of the column, and the row rules delete the residue row.
+    # Since M1 and M3 are merged both are right with the band of rounding:
+    # with column_crossing = row_judges the bound that crosses is no verdict
+    # in the units of the column, and the row rules delete the residue row.
     # The residue is still written (M2): the first model is wrong with the
-    # row rules or bound propagation off, where the base is right.
+    # band of rounding and the row rules or bound propagation off, where
+    # the base and the tolerance share are right.
+    # The tests without a suffix of the band are those of the band of
+    # rounding, as they were while rounding was the default: the pending
+    # ones are what M2 has to close before the default of the band moves.
     (
         "A5_skew_huge_equations_4300500178824",
         "tests/A5_skew_huge_equations_4300500178824",
         [
-            DEFAULT,
+            ("", "flags " + ROUNDING),
             ("tolerance_share", "flags " + SHARE),
-            ("off_row_rules", "off row_rules"),
-            ("off_propagation", "off propagation"),
+            ("off_row_rules", "off row_rules " + ROUNDING),
+            ("off_propagation", "off propagation " + ROUNDING),
+            ("off_row_rules_tolerance_share", "off row_rules " + SHARE),
+            ("off_propagation_tolerance_share", "off propagation " + SHARE),
         ],
         "feasible optimum points",
     ),
@@ -148,20 +161,23 @@ EXPLICIT = [
     # The same residue row; M3 alone reports "infeasible", and with
     # column_crossing = row_judges the bound that bound propagation rounds
     # up is written: the optimum -608 comes back as -605. The side shift of
-    # M2 would leave no residue.
+    # M2 would leave no residue. With the tolerance share, the default
+    # while it is held, the engine is right: this lost optimum is one of
+    # the results that hold the default.
     (
         "A5_skew_huge_parallel_9200500011310",
         "tests/A5_skew_huge_parallel_9200500011310",
-        [DEFAULT, ("tolerance_share", "flags " + SHARE)],
+        [("", "flags " + ROUNDING), ("tolerance_share", "flags " + SHARE)],
         "feasible optimum points",
     ),
     (
         "A5_skew_open_ends_4300500047988",
         "tests/A5_skew_open_ends_4300500047988",
         [
-            ("", "variant 4300500047988"),
+            ("", "variant 4300500047988 " + ROUNDING),
             ("tolerance_share", "variant 4300500047988 " + SHARE),
             ("default", "flags"),
+            ("rounding", "flags " + ROUNDING),
         ],
         "feasible optimum points",
     ),
@@ -179,23 +195,26 @@ EXPLICIT = [
     # M1), a strengthened row that is a unit in the last place inward (M4),
     # the verdict in row units for a model within the tolerance (M5).
     # The first is right since M1 and M3 are merged (singleton_rounding =
-    # row).
+    # row). The tests without a suffix set the band of rounding.
     (
         "B2_after_zero_cost_singleton",
         "tests/B2_after_zero_cost_singleton",
-        [("", "off doubleton"), ("tolerance_share", "off doubleton " + SHARE)],
+        [
+            ("", "off doubleton " + ROUNDING),
+            ("tolerance_share", "off doubleton " + SHARE),
+        ],
         "feasible optimum points",
     ),
     (
         "strengthened_planted_22_5039",
         "tests/strengthened_planted_22_5039",
-        [DEFAULT, ("tolerance_share", "flags " + SHARE)],
+        [("", "flags " + ROUNDING), ("tolerance_share", "flags " + SHARE)],
         "optimum points",
     ),
     (
         "VS1_planted_11_7124",
         "tests/VS1_planted_11_7124",
-        [DEFAULT, ("tolerance_share", "flags " + SHARE)],
+        [("", "flags " + ROUNDING), ("tolerance_share", "flags " + SHARE)],
         "no_verdict points",
     ),
     (
@@ -267,7 +286,17 @@ EXPLICIT = [
     # and with the band of the implied-bound test at the rounding of the
     # bound (milestone M3) the engine gives it, without a point off (the
     # judge: tol), as it does on band_chain5.
-    ("B4_band_chain", "catalogue/B4_band_chain", [DEFAULT], "feasible points"),
+    # The test of the design sets the band of rounding. At the default
+    # options the defect is open while the default of the band is held at
+    # the tolerance share: the test with the suffix default is pending for
+    # M3 until the default moves (PENDING below, for this model and the
+    # four of the critics).
+    (
+        "B4_band_chain",
+        "catalogue/B4_band_chain",
+        [("", "flags " + ROUNDING), ("default", "flags")],
+        "feasible points",
+    ),
     (
         "B5_dbl_3461_two",
         "catalogue/B5_dbl_3461_two",
@@ -381,6 +410,10 @@ EXPLICIT = [
 # PENDING.
 C1_CHECKS = "optimum points"
 
+# The option sets of a model of milestone M3 (the band): the test of the design
+# with the band of rounding, and the model at the default options.
+BAND_SETS = [("", "flags " + ROUNDING), ("default", "flags")]
+
 CRITICS = [
     (
         "S1_gain_then_int_root",
@@ -412,16 +445,19 @@ CRITICS = [
         [DEFAULT],
         "feasible points",
     ),
+    # The four models of the band (milestone M3): the test of the design
+    # sets the band of rounding, and the one at the default options is
+    # pending for M3 while the default is held at the tolerance share.
     (
         "UB1_band_times_alias_scale",
         "critics/UB1_band_times_alias_scale",
-        [DEFAULT],
+        BAND_SETS,
         "feasible points",
     ),
     (
         "BCH6_band_chain_of_six",
         "critics/BCH6_band_chain_of_six",
-        [DEFAULT],
+        BAND_SETS,
         "feasible points",
     ),
     # With the band of the implied-bound test at the rounding of the bound
@@ -431,13 +467,13 @@ CRITICS = [
     (
         "XL1_band_after_singleton",
         "critics/XL1_band_after_singleton",
-        [DEFAULT],
+        BAND_SETS,
         "feasible optimum points",
     ),
     (
         "band_bound",
         "critics/XU_band_bound",
-        [DEFAULT],
+        BAND_SETS,
         "feasible optimum points",
     ),
     (
@@ -525,6 +561,15 @@ PENDING.update(
         "LD2": ("M2", "LD2"),
         "VD1": ("M5", "VD1"),
         "VS1": ("M5", "VS1"),
+        # The five models of milestone M3 at the default options: open while the
+        # default of implied_band is held at the tolerance share (until M2 is
+        # merged and the gates G3 and G4 of the band are rerun). The tests of
+        # the design, which set the band of rounding, pass.
+        "B4_band_chain_default": ("M3", "B4"),
+        "UB1_band_times_alias_scale_default": ("M3", "UB1"),
+        "BCH6_band_chain_of_six_default": ("M3", "BCH6"),
+        "XL1_band_after_singleton_default": ("M3", "XL1"),
+        "band_bound_default": ("M3", "band_bound"),
         "T4_start_cross_int_alias_over": ("M4", "T4"),
         "subtree_chain_off_row_rules": ("M2", "chain"),
         "subtree_chain_dbl": ("M2", "chain"),
@@ -561,6 +606,20 @@ WHAT = {
     "unbounded": "unbounded",
     "structure": "the structure check silent",
 }
+
+
+def pinned_band(words, code):
+    """Return the options code with the band that the words name set.
+
+    The driver writes the options that differ from the defaults. A test
+    that names a position of implied_band sets it also where that position
+    is the default, as the last option, where the driver writes it.
+    """
+    w = words.split()
+    if "--implied-band" not in w or "options.implied_band" in code:
+        return code
+    k = BAND_NAMES.index(w[w.index("--implied-band") + 1])
+    return code + "  options.implied_band = (implied_band_t)%d;\n" % k
 
 
 def auto_checks(base, rel):
@@ -797,7 +856,7 @@ def run_test(driver, t):
         text=True,
         check=True,
     ).stdout
-    t.options_code = code
+    t.options_code = pinned_band(t.words, code)
 
 
 def model_code(entry, name):
@@ -906,8 +965,10 @@ HEAD = """/* clang-format off */
 // and bound over an exact simplex method, in rationals on the doubles of the model), and
 // checks it with the exact solver of the tests (test_numeric_support.hpp). "Today" is the
 // engine of the milestone that wrote this file last, at its default options (M1 and M3
-// merged: the switches singleton_rounding, column_crossing, rest_error and implied_band in
-// their new positions). A pending test names the milestone of the repair that makes it pass
+// merged: the switches singleton_rounding, column_crossing and rest_error in their new
+// positions; implied_band at the tolerance share, where its default is held until M2 is
+// merged, and at rounding in the tests whose options say so). A pending test names the
+// milestone of the repair that makes it pass
 // and the id of its entry in the catalogue of numerical defects
 // (design_summaries/gpu_mip_presolve/numeric_defects/CATALOGUE.md, design/REPAIR_DESIGN.md).
 

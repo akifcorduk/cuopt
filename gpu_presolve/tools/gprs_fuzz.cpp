@@ -42,7 +42,9 @@
 //   rules.hpp): per counter the results in which it is not zero and its sum.
 //   The line "guards" counts what the guards of the numerical repair refused: band_refused,
 //   the free singleton columns that the band of rounding leaves and the tolerance share took
-//   (column_count::band_refused), and the results with one.
+//   (column_count::band_refused), and the results with one. It is 0 in a run at the defaults:
+//   the default of the band is the tolerance share until milestone M2 of the repair is merged,
+//   and --pin implied_band_rounding runs the band of rounding.
 // With the engine as it is, all three must be silent. A structure failure that the oracle does
 // not share is a false alarm of the structure check (or a relaxation without effect on the
 // optimum); an oracle failure that the structure check does not share is, on a result with a

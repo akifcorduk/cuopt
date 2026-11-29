@@ -86,6 +86,9 @@ grep -h "^probing " "$out"/part.*.txt |
                   "scale limit", h, "range of rounding size", n, "size of an offset", i,
                   "| calls with an alias depth above 1:", j, "largest depth", k + 0,
                   "| rows left for the slack of a continuous column:", s + 0}'
+# band_refused counts with the band of rounding only, which a run gets with
+# --pin implied_band_rounding: the default of the band is the tolerance share until milestone M2
+# of the numerical repair is merged (options_t::implied_band), and the count is then 0.
 grep -h "^guards " "$out"/part.*.txt |
   awk '{b += $3; r += $5}
        END {print "guards of the numerical repair: band_refused", b + 0, "in results", r + 0}'
