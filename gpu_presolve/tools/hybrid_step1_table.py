@@ -404,15 +404,24 @@ def main():
         )
         contexts = sorted(r["context"] + r["warm_up"] for r in group)
         if contexts:
+            median = contexts[len(contexts) // 2]
             text.append(
                 "context + warm-up seconds per process: median %.3f, "
-                "smallest %.3f, largest %.3f"
-                % (
-                    contexts[len(contexts) // 2],
-                    contexts[0],
-                    contexts[-1],
-                )
+                "smallest %.3f, largest %.3f (hybrid+ctx above pays it "
+                "once per instance: every instance is a process)"
+                % (median, contexts[0], contexts[-1])
             )
+            for label, part in (
+                ("from %d" % args.large, large),
+                ("all %d" % len(group), group),
+            ):
+                cpu = sum(r["cpu_total"] for r in part)
+                once = sum(r["hybrid_total"] for r in part) + median
+                text.append(
+                    "one context for the whole set (the median, once), %s: "
+                    "CPU %.3f s, hybrid %.3f s, speedup %s"
+                    % (label, cpu, once, ratio(cpu, once))
+                )
 
     # Rule families of the CPU engine.
     short = [name[:9] for name in FAMILIES]
