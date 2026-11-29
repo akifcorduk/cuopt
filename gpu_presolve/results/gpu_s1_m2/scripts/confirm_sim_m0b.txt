@@ -1,0 +1,96 @@
+stored runs of m0b (node ipp2-0041): 813 instances and sides with ten runs (the 240 and the 31; sides P, O, B)
+
+real runs: one side of one engine split into two (300 random splits of its ten runs per instance and side)
+  whole 40 ms and more 3 runs per side, confirmed on 5: true factor 1.00: fails as written   0.00%, of those cleared 100.0%, fails after the confirmation   0.00% (98400 trials)
+  whole below 40 ms    3 runs per side, confirmed on 5: true factor 1.00: fails as written   0.00%, of those cleared   0.0%, fails after the confirmation   0.00% (145500 trials)
+  whole 40 ms and more 3 runs per side, confirmed on 5: true factor 1.06: fails as written  86.56%, of those cleared   3.1%, fails after the confirmation  83.89% (98400 trials)
+  whole below 40 ms    3 runs per side, confirmed on 5: true factor 1.06: fails as written   6.05%, of those cleared  19.5%, fails after the confirmation   4.87% (145500 trials)
+  whole 40 ms and more 3 runs per side, confirmed on 5: true factor 1.08: fails as written  99.59%, of those cleared   0.0%, fails after the confirmation  99.55% (98400 trials)
+  whole below 40 ms    3 runs per side, confirmed on 5: true factor 1.08: fails as written  14.18%, of those cleared   7.6%, fails after the confirmation  13.10% (145500 trials)
+  whole 40 ms and more 3 runs per side, confirmed on 5: true factor 1.10: fails as written  99.99%, of those cleared   0.0%, fails after the confirmation  99.99% (98400 trials)
+  whole below 40 ms    3 runs per side, confirmed on 5: true factor 1.10: fails as written  20.49%, of those cleared   2.9%, fails after the confirmation  19.89% (145500 trials)
+  whole 40 ms and more 4 runs per side, confirmed on 5: true factor 1.00: fails as written   0.00%, of those cleared   0.0%, fails after the confirmation   0.00% (98400 trials)
+  whole below 40 ms    4 runs per side, confirmed on 5: true factor 1.00: fails as written   0.00%, of those cleared   0.0%, fails after the confirmation   0.00% (145500 trials)
+  whole 40 ms and more 4 runs per side, confirmed on 5: true factor 1.06: fails as written  89.02%, of those cleared   1.6%, fails after the confirmation  87.61% (98400 trials)
+  whole below 40 ms    4 runs per side, confirmed on 5: true factor 1.06: fails as written   5.93%, of those cleared  10.3%, fails after the confirmation   5.32% (145500 trials)
+  whole 40 ms and more 4 runs per side, confirmed on 5: true factor 1.08: fails as written  99.79%, of those cleared   0.0%, fails after the confirmation  99.77% (98400 trials)
+  whole below 40 ms    4 runs per side, confirmed on 5: true factor 1.08: fails as written  14.12%, of those cleared   3.6%, fails after the confirmation  13.61% (145500 trials)
+  whole 40 ms and more 4 runs per side, confirmed on 5: true factor 1.10: fails as written 100.00%, of those cleared   0.0%, fails after the confirmation 100.00% (98400 trials)
+  whole below 40 ms    4 runs per side, confirmed on 5: true factor 1.10: fails as written  20.59%, of those cleared   1.4%, fails after the confirmation  20.29% (145500 trials)
+  state 40 ms and more 3 runs per side, confirmed on 5: true factor 1.00: fails as written   0.48%, of those cleared  90.4%, fails after the confirmation   0.05% (41400 trials)
+  state below 40 ms    3 runs per side, confirmed on 5: true factor 1.00: fails as written   0.02%, of those cleared  97.2%, fails after the confirmation   0.00% (202500 trials)
+  state 40 ms and more 3 runs per side, confirmed on 5: true factor 1.06: fails as written  75.25%, of those cleared   6.3%, fails after the confirmation  70.52% (41400 trials)
+  state below 40 ms    3 runs per side, confirmed on 5: true factor 1.06: fails as written   2.82%, of those cleared  35.4%, fails after the confirmation   1.82% (202500 trials)
+  state 40 ms and more 3 runs per side, confirmed on 5: true factor 1.08: fails as written  95.69%, of those cleared   0.5%, fails after the confirmation  95.19% (41400 trials)
+  state below 40 ms    3 runs per side, confirmed on 5: true factor 1.08: fails as written   7.16%, of those cleared  17.1%, fails after the confirmation   5.94% (202500 trials)
+  state 40 ms and more 3 runs per side, confirmed on 5: true factor 1.10: fails as written  99.43%, of those cleared   0.0%, fails after the confirmation  99.42% (41400 trials)
+  state below 40 ms    3 runs per side, confirmed on 5: true factor 1.10: fails as written  11.68%, of those cleared  10.4%, fails after the confirmation  10.47% (202500 trials)
+  state 40 ms and more 4 runs per side, confirmed on 5: true factor 1.00: fails as written   0.14%, of those cleared  71.2%, fails after the confirmation   0.04% (41400 trials)
+  state below 40 ms    4 runs per side, confirmed on 5: true factor 1.00: fails as written   0.01%, of those cleared  84.6%, fails after the confirmation   0.00% (202500 trials)
+  state 40 ms and more 4 runs per side, confirmed on 5: true factor 1.06: fails as written  78.38%, of those cleared   3.0%, fails after the confirmation  76.02% (41400 trials)
+  state below 40 ms    4 runs per side, confirmed on 5: true factor 1.06: fails as written   2.52%, of those cleared  18.1%, fails after the confirmation   2.07% (202500 trials)
+  state 40 ms and more 4 runs per side, confirmed on 5: true factor 1.08: fails as written  97.24%, of those cleared   0.2%, fails after the confirmation  97.01% (41400 trials)
+  state below 40 ms    4 runs per side, confirmed on 5: true factor 1.08: fails as written   7.05%, of those cleared   7.9%, fails after the confirmation   6.49% (202500 trials)
+  state 40 ms and more 4 runs per side, confirmed on 5: true factor 1.10: fails as written  99.79%, of those cleared   0.0%, fails after the confirmation  99.79% (41400 trials)
+  state below 40 ms    4 runs per side, confirmed on 5: true factor 1.10: fails as written  11.68%, of those cleared   5.2%, fails after the confirmation  11.08% (202500 trials)
+
+the model against the stored runs, instances of 40 ms and more, whole-call seconds, smallest of 5 over smallest of 5:
+  stored runs (32800 splits):     1% 0.9806, 5% 0.9879, 25% 0.9953, 75% 1.0047, 95% 1.0122, 99% 1.0198; share at or below 1.05 / 1.06: 0.094
+  shape 1, scale times 1.00: 1% 0.9839, 5% 0.9904, 25% 0.9969, 75% 1.0032, 95% 1.0097, 99% 1.0163; share at or below 1.05 / 1.06: 0.052 (distance 0.0119)
+  shape 1, scale times 1.25: 1% 0.9803, 5% 0.9881, 25% 0.9960, 75% 1.0039, 95% 1.0118, 99% 1.0200; share at or below 1.05 / 1.06: 0.083 (distance 0.0012)
+  shape 1, scale times 1.50: 1% 0.9762, 5% 0.9858, 25% 0.9953, 75% 1.0047, 95% 1.0143, 99% 1.0241; share at or below 1.05 / 1.06: 0.113 (distance 0.0129)
+  shape 1, scale times 2.00: 1% 0.9684, 5% 0.9813, 25% 0.9938, 75% 1.0063, 95% 1.0196, 99% 1.0327; share at or below 1.05 / 1.06: 0.165 (distance 0.0391)
+  shape 2, scale times 1.00: 1% 0.9830, 5% 0.9895, 25% 0.9963, 75% 1.0038, 95% 1.0107, 99% 1.0174; share at or below 1.05 / 1.06: 0.065 (distance 0.0080)
+  shape 2, scale times 1.25: 1% 0.9787, 5% 0.9866, 25% 0.9954, 75% 1.0047, 95% 1.0135, 99% 1.0215; share at or below 1.05 / 1.06: 0.106 (distance 0.0062)
+  shape 2, scale times 1.50: 1% 0.9749, 5% 0.9845, 25% 0.9944, 75% 1.0054, 95% 1.0155, 99% 1.0256; share at or below 1.05 / 1.06: 0.139 (distance 0.0182)
+  shape 2, scale times 2.00: 1% 0.9663, 5% 0.9794, 25% 0.9926, 75% 1.0074, 95% 1.0213, 99% 1.0349; share at or below 1.05 / 1.06: 0.200 (distance 0.0470)
+  shape 5, scale times 1.00: 1% 0.9819, 5% 0.9886, 25% 0.9959, 75% 1.0041, 95% 1.0114, 99% 1.0179; share at or below 1.05 / 1.06: 0.079 (distance 0.0047)
+  shape 5, scale times 1.25: 1% 0.9781, 5% 0.9860, 25% 0.9949, 75% 1.0051, 95% 1.0143, 99% 1.0228; share at or below 1.05 / 1.06: 0.118 (distance 0.0095)
+  shape 5, scale times 1.50: 1% 0.9738, 5% 0.9832, 25% 0.9939, 75% 1.0061, 95% 1.0170, 99% 1.0268; share at or below 1.05 / 1.06: 0.156 (distance 0.0232)
+  shape 5, scale times 2.00: 1% 0.9652, 5% 0.9781, 25% 0.9920, 75% 1.0081, 95% 1.0227, 99% 1.0365; share at or below 1.05 / 1.06: 0.214 (distance 0.0523)
+
+the rule in the model, the nearest fit (shape 1, scale times 1.25): four passes, the cells of passes 1-3 and 1-4, 8 more runs of each side; 150 trials per instance and side
+  one reading (whole-call seconds, one host), 40 ms and more true factor 1.00: fails as written   0.11%; of those the confirmation clears every cell 100.0%; fails after the confirmation   0.00%; passes the gate 100.00%
+  one reading (whole-call seconds, one host), below 40 ms    true factor 1.00: fails as written   0.01%; of those the confirmation clears every cell 100.0%; fails after the confirmation   0.00%; passes the gate 100.00%
+  one reading (whole-call seconds, one host), 40 ms and more true factor 1.06: fails as written  90.91%; of those the confirmation clears every cell   0.9%; fails after the confirmation  90.07%; passes the gate   9.93%
+  one reading (whole-call seconds, one host), below 40 ms    true factor 1.06: fails as written   6.61%; of those the confirmation clears every cell  33.2%; fails after the confirmation   4.41%; passes the gate  95.59%
+  one reading (whole-call seconds, one host), 40 ms and more true factor 1.08: fails as written  99.60%; of those the confirmation clears every cell   0.0%; fails after the confirmation  99.59%; passes the gate   0.41%
+  one reading (whole-call seconds, one host), below 40 ms    true factor 1.08: fails as written  14.93%; of those the confirmation clears every cell  10.4%; fails after the confirmation  13.37%; passes the gate  86.63%
+  one reading (whole-call seconds, one host), 40 ms and more true factor 1.10: fails as written  99.98%; of those the confirmation clears every cell   0.0%; fails after the confirmation  99.98%; passes the gate   0.02%
+  one reading (whole-call seconds, one host), below 40 ms    true factor 1.10: fails as written  20.78%; of those the confirmation clears every cell   5.9%; fails after the confirmation  19.55%; passes the gate  80.45%
+  one reading (whole-call seconds, one host), 40 ms and more true factor 1.15: fails as written 100.00%; of those the confirmation clears every cell   0.0%; fails after the confirmation 100.00%; passes the gate   0.00%
+  one reading (whole-call seconds, one host), below 40 ms    true factor 1.15: fails as written  30.32%; of those the confirmation clears every cell   4.5%; fails after the confirmation  28.97%; passes the gate  71.03%
+  all eight readings (whole and state, two hosts), 40 ms and more true factor 1.00: fails as written   1.13%; of those the confirmation clears every cell 100.0%; fails after the confirmation   0.00%; passes the gate 100.00%
+  all eight readings (whole and state, two hosts), below 40 ms    true factor 1.00: fails as written   0.01%; of those the confirmation clears every cell 100.0%; fails after the confirmation   0.00%; passes the gate 100.00%
+  all eight readings (whole and state, two hosts), 40 ms and more true factor 1.06: fails as written  98.57%; of those the confirmation clears every cell   0.2%; fails after the confirmation  98.39%; passes the gate   1.61%
+  all eight readings (whole and state, two hosts), below 40 ms    true factor 1.06: fails as written   8.05%; of those the confirmation clears every cell  30.4%; fails after the confirmation   5.61%; passes the gate  94.39%
+  all eight readings (whole and state, two hosts), 40 ms and more true factor 1.08: fails as written  99.99%; of those the confirmation clears every cell   0.0%; fails after the confirmation  99.99%; passes the gate   0.01%
+  all eight readings (whole and state, two hosts), below 40 ms    true factor 1.08: fails as written  16.26%; of those the confirmation clears every cell  10.1%; fails after the confirmation  14.62%; passes the gate  85.38%
+  all eight readings (whole and state, two hosts), 40 ms and more true factor 1.10: fails as written 100.00%; of those the confirmation clears every cell   0.0%; fails after the confirmation 100.00%; passes the gate   0.00%
+  all eight readings (whole and state, two hosts), below 40 ms    true factor 1.10: fails as written  21.57%; of those the confirmation clears every cell   5.9%; fails after the confirmation  20.29%; passes the gate  79.71%
+  all eight readings (whole and state, two hosts), 40 ms and more true factor 1.15: fails as written 100.00%; of those the confirmation clears every cell   0.0%; fails after the confirmation 100.00%; passes the gate   0.00%
+  all eight readings (whole and state, two hosts), below 40 ms    true factor 1.15: fails as written  31.04%; of those the confirmation clears every cell   4.2%; fails after the confirmation  29.73%; passes the gate  70.27%
+  no loss anywhere, a series of 271 instances (side P of the 240 and the 31), all eight readings, 200 series: the gate fails as written in 85.0% (3.96 cells per series), after the confirmation in 0.0% (0.000 cells per series)
+
+the rule in the model, the nearest fit with at least the stored share that clears 6% (shape 2, scale times 1.25): four passes, the cells of passes 1-3 and 1-4, 8 more runs of each side; 150 trials per instance and side
+  one reading (whole-call seconds, one host), 40 ms and more true factor 1.00: fails as written   0.04%; of those the confirmation clears every cell 100.0%; fails after the confirmation   0.00%; passes the gate 100.00%
+  one reading (whole-call seconds, one host), below 40 ms    true factor 1.00: fails as written   0.00%; of those the confirmation clears every cell 100.0%; fails after the confirmation   0.00%; passes the gate 100.00%
+  one reading (whole-call seconds, one host), 40 ms and more true factor 1.06: fails as written  89.36%; of those the confirmation clears every cell   2.3%; fails after the confirmation  87.30%; passes the gate  12.70%
+  one reading (whole-call seconds, one host), below 40 ms    true factor 1.06: fails as written   6.72%; of those the confirmation clears every cell  34.0%; fails after the confirmation   4.43%; passes the gate  95.57%
+  one reading (whole-call seconds, one host), 40 ms and more true factor 1.08: fails as written  99.59%; of those the confirmation clears every cell   0.0%; fails after the confirmation  99.58%; passes the gate   0.42%
+  one reading (whole-call seconds, one host), below 40 ms    true factor 1.08: fails as written  14.95%; of those the confirmation clears every cell  11.1%; fails after the confirmation  13.28%; passes the gate  86.72%
+  one reading (whole-call seconds, one host), 40 ms and more true factor 1.10: fails as written  99.99%; of those the confirmation clears every cell   0.0%; fails after the confirmation  99.99%; passes the gate   0.01%
+  one reading (whole-call seconds, one host), below 40 ms    true factor 1.10: fails as written  20.75%; of those the confirmation clears every cell   6.0%; fails after the confirmation  19.52%; passes the gate  80.48%
+  one reading (whole-call seconds, one host), 40 ms and more true factor 1.15: fails as written 100.00%; of those the confirmation clears every cell   0.0%; fails after the confirmation 100.00%; passes the gate   0.00%
+  one reading (whole-call seconds, one host), below 40 ms    true factor 1.15: fails as written  30.30%; of those the confirmation clears every cell   4.5%; fails after the confirmation  28.93%; passes the gate  71.07%
+  all eight readings (whole and state, two hosts), 40 ms and more true factor 1.00: fails as written   1.30%; of those the confirmation clears every cell  99.4%; fails after the confirmation   0.01%; passes the gate  99.99%
+  all eight readings (whole and state, two hosts), below 40 ms    true factor 1.00: fails as written   0.00%; of those the confirmation clears every cell   0.0%; fails after the confirmation   0.00%; passes the gate 100.00%
+  all eight readings (whole and state, two hosts), 40 ms and more true factor 1.06: fails as written  97.66%; of those the confirmation clears every cell   0.4%; fails after the confirmation  97.23%; passes the gate   2.77%
+  all eight readings (whole and state, two hosts), below 40 ms    true factor 1.06: fails as written   8.32%; of those the confirmation clears every cell  29.6%; fails after the confirmation   5.86%; passes the gate  94.14%
+  all eight readings (whole and state, two hosts), 40 ms and more true factor 1.08: fails as written  99.99%; of those the confirmation clears every cell   0.0%; fails after the confirmation  99.99%; passes the gate   0.01%
+  all eight readings (whole and state, two hosts), below 40 ms    true factor 1.08: fails as written  16.24%; of those the confirmation clears every cell   9.9%; fails after the confirmation  14.63%; passes the gate  85.37%
+  all eight readings (whole and state, two hosts), 40 ms and more true factor 1.10: fails as written 100.00%; of those the confirmation clears every cell   0.0%; fails after the confirmation 100.00%; passes the gate   0.00%
+  all eight readings (whole and state, two hosts), below 40 ms    true factor 1.10: fails as written  21.70%; of those the confirmation clears every cell   6.0%; fails after the confirmation  20.41%; passes the gate  79.59%
+  all eight readings (whole and state, two hosts), 40 ms and more true factor 1.15: fails as written 100.00%; of those the confirmation clears every cell   0.0%; fails after the confirmation 100.00%; passes the gate   0.00%
+  all eight readings (whole and state, two hosts), below 40 ms    true factor 1.15: fails as written  31.17%; of those the confirmation clears every cell   4.3%; fails after the confirmation  29.81%; passes the gate  70.19%
+  no loss anywhere, a series of 271 instances (side P of the 240 and the 31), all eight readings, 200 series: the gate fails as written in 94.5% (4.62 cells per series), after the confirmation in 0.0% (0.000 cells per series)
