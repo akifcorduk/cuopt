@@ -96,6 +96,10 @@ struct build_variants_t {
   // not write cannot hold the right value from an earlier run. For checks; it costs time.
   bool poison   = false;
   fault_t fault = fault_t::none;
+  // Test aid: the bound of every library call's temporary storage is one byte, so that a
+  // library asks for more than its bound: the build returns false with fallback_t::size_plan
+  // (an assertion in a build with assertions).
+  bool small_library_bound = false;
 };
 
 }  // namespace device

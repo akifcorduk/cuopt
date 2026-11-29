@@ -145,6 +145,11 @@ endfunction()
 
 gprs_device_executable(state_build_bench bench/state_build_bench.cpp)
 
+# The review driver of the kernels: its own models, device blocks and comparison on the three
+# launch functions. No CTest (its modes run for minutes); a target, so that a change of a header
+# it reads cannot break it unseen, and with its options under flags_check like every source.
+gprs_device_executable(kernels_attack test/kernels_attack.cpp)
+
 # The comparison of a host-built and a device-built state, array by array.
 gprs_device_executable(gprs_state_compare tools/gprs_state_compare.cpp)
 

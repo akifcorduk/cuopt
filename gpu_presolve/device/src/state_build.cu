@@ -5,6 +5,14 @@
  */
 /* clang-format on */
 
+// The device state build (sections 2.2, 3.6 to 3.8 and 4.1 to 4.8 of the M2 spec): the kernels
+// of the column store and of the locks, the size plan of a build, and build_state(), which
+// takes every array from the image memory of the context, launches the kernels and lands the
+// groups in a built_arrays_t.
+
+#include "kernels.hpp"
+#include "runtime.hpp"
+
 #include <gprs/assert.hpp>
 #include <gprs/device/state_build.hpp>
 
@@ -13,14 +21,11 @@
 #include <cub/device/device_segmented_sort.cuh>
 #include <cub/version.cuh>
 
-#include <cuda_runtime.h>
 #include <cusparse.h>
 
 #include <algorithm>
-#include <chrono>
-#include <cstdio>
-#include <cstdlib>
 #include <cstring>
+#include <new>
 #include <utility>
 #include <vector>
 
@@ -29,19 +34,7 @@ namespace device {
 
 namespace {
 
-#define CUDA_CHECK(call)                              \
-  do {                                                \
-    cudaError_t cuda_status_ = (call);                \
-    if (cuda_status_ != cudaSuccess) {                \
-      fprintf(stderr,                                 \
-              "gprs device: %s failed: %s (%s:%d)\n", \
-              #call,                                  \
-              cudaGetErrorString(cuda_status_),       \
-              __FILE__,                               \
-              __LINE__);                              \
-      abort();                                        \
-    }                                                 \
-  } while (0)
+#define CUDA_CHECK(call) GPRS_CUDA_CHECK(call)
 
 #define CUSPARSE_CHECK(call)                            \
   do {                                                  \
@@ -57,15 +50,17 @@ namespace {
     }                                                   \
   } while (0)
 
-// Thrown where the device has no memory left and caught by build().
-struct out_of_device_memory_t {};
+// Thrown where a build cannot go on and caught by build_state(), which gives everything back.
+struct build_failure_t {
+  fallback_t reason;
+};
 
 // A cuSPARSE call that allocates on the device.
 #define CUSPARSE_CHECK_MEMORY(call)                                \
   do {                                                             \
     cusparseStatus_t cusparse_memory_status_ = (call);             \
     if (cusparse_memory_status_ == CUSPARSE_STATUS_ALLOC_FAILED) { \
-      throw out_of_device_memory_t();                              \
+      throw build_failure_t{fallback_t::device_memory};            \
     }                                                              \
     CUSPARSE_CHECK(cusparse_memory_status_);                       \
   } while (0)
@@ -73,101 +68,6 @@ struct out_of_device_memory_t {};
 constexpr int block_dim         = 256;
 constexpr int walk_chunk        = 32;
 constexpr int walk_linear_steps = 8;
-constexpr int n_outputs         = 8;
-
-using clock_type = std::chrono::steady_clock;
-
-double seconds_since(clock_type::time_point begin)
-{
-  return std::chrono::duration<double>(clock_type::now() - begin).count();
-}
-
-// lap() ends an interval: the device is idle when the clock is read.
-struct lap_t {
-  clock_type::time_point last = clock_type::now();
-
-  double lap()
-  {
-    CUDA_CHECK(cudaDeviceSynchronize());
-    double seconds = seconds_since(last);
-    last           = clock_type::now();
-    return seconds;
-  }
-};
-
-struct device_memory_t {
-  std::vector<std::pair<void*, size_t>> blocks;
-  size_t now  = 0;
-  size_t peak = 0;
-
-  template <typename T>
-  T* allocate(size_t n)
-  {
-    size_t bytes = std::max<size_t>(n, 1) * sizeof(T);
-    void* p;
-    cudaError_t status = cudaMalloc(&p, bytes);
-    if (status == cudaErrorMemoryAllocation) { throw out_of_device_memory_t(); }
-    CUDA_CHECK(status);
-    blocks.push_back({p, bytes});
-    now += bytes;
-    peak = std::max(peak, now);
-    return (T*)p;
-  }
-
-  void release_last()
-  {
-    CUDA_CHECK(cudaFree(blocks.back().first));
-    now -= blocks.back().second;
-    blocks.pop_back();
-  }
-
-  void release_from(size_t first)
-  {
-    while (blocks.size() > first) {
-      release_last();
-    }
-  }
-};
-
-struct session_t {
-  cudaStream_t stream;
-  cusparseHandle_t cusparse;
-  device_memory_t memory;
-  device_info_t info;
-  size_t library_buffer_bytes = 0;
-
-  char* staging        = nullptr;
-  size_t staging_bytes = 0;
-  cudaEvent_t array_done[n_outputs];
-
-  char* chunk[2]     = {nullptr, nullptr};
-  size_t chunk_bytes = 0;
-  int next_chunk     = 0;
-  cudaEvent_t chunk_done[2];
-};
-
-// The model and the derived arrays on the device. csc_start and csc_size have ncols + 1
-// elements: csc_start[ncols] is the number of nonzeros, as the walks need it.
-struct arrays_t {
-  int32_t nrows;
-  int32_t ncols;
-  int64_t nnz;
-
-  int64_t* row_start;
-  int32_t* col;
-  double* value;
-  double* row_lower;
-  double* row_upper;
-
-  int64_t* csc_start;
-  int32_t* csc_size;
-  int32_t* csc_index;
-  double* csc_value;
-  int64_t* csc_twin;
-  int64_t* csr_twin;
-  int32_t* down_locks;
-  int32_t* up_locks;
-};
 
 unsigned blocks_for(int64_t n)
 {
@@ -230,12 +130,6 @@ __global__ void positions_kernel(int64_t n, pos_t* position)
 {
   int64_t e = (int64_t)blockIdx.x * block_dim + threadIdx.x;
   if (e < n) { position[e] = (pos_t)e; }
-}
-
-__global__ void ones_kernel(int64_t n, double* x)
-{
-  int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
-  if (i < n) { x[i] = 1.; }
 }
 
 __global__ void narrow_start_kernel(int n, const int64_t* start, int32_t* start32)
@@ -305,7 +199,7 @@ __global__ void column_lines_kernel(int ncols,
   int j = blockIdx.x * block_dim + threadIdx.x;
   if (j > ncols) { return; }
   csc_start[j] = col_start32[j];
-  if (j < ncols) { csc_size[j] = col_start32[j + 1] - col_start32[j]; }
+  csc_size[j]  = j < ncols ? col_start32[j + 1] - col_start32[j] : 0;
 }
 
 // Bit 0: the lower side is finite; bit 1: the upper side is.
@@ -319,7 +213,9 @@ __global__ void finite_sides_kernel(int nrows,
 }
 
 // The walk of entry_rows_kernel over the columns. A thread adds what its slots give a column
-// once, when it leaves the column: integer sums, the same in any order.
+// once, when it leaves the column: integer sums, the same in any order. nonzero_only: the two
+// integer atomics are made only for a sum that is not zero (lock_adds_t::when_nonzero).
+template <bool nonzero_only>
 __global__ void locks_kernel(const int64_t* csc_start,
                              int ncols,
                              int64_t nnz,
@@ -337,8 +233,8 @@ __global__ void locks_kernel(const int64_t* csc_start,
   int up      = 0;
   for (; p < end; ++p) {
     if (csc_start[col + 1] <= p) {
-      atomicAdd(&down_locks[col], down);
-      atomicAdd(&up_locks[col], up);
+      if (!nonzero_only || down != 0) { atomicAdd(&down_locks[col], down); }
+      if (!nonzero_only || up != 0) { atomicAdd(&up_locks[col], up); }
       down = 0;
       up   = 0;
       col  = next_line(csc_start, ncols, col, p);
@@ -350,11 +246,11 @@ __global__ void locks_kernel(const int64_t* csc_start,
     up += positive ? upper_finite : lower_finite;
     down += positive ? lower_finite : upper_finite;
   }
-  atomicAdd(&down_locks[col], down);
-  atomicAdd(&up_locks[col], up);
+  if (!nonzero_only || down != 0) { atomicAdd(&down_locks[col], down); }
+  if (!nonzero_only || up != 0) { atomicAdd(&up_locks[col], up); }
 }
 
-// One thread, after the build.
+// One thread, after the kernels of the column store and of the locks.
 __global__ void fault_kernel(fault_t fault,
                              int ncols,
                              const int64_t* csc_start,
@@ -387,265 +283,533 @@ __global__ void fault_kernel(fault_t fault,
   }
 }
 
-// Runs a CUB algorithm with temporary storage that lives until the temporaries of the build are
-// released.
+// One thread, after the launches: the first row has one singleton column more.
+__global__ void singleton_fault_kernel(int32_t* row_singletons) { ++row_singletons[0]; }
+
+// implied_lower is 0 everywhere instead of -inf.
+__global__ void fill_fault_kernel(int64_t ncols, double* implied_lower)
+{
+  int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (j < ncols) { implied_lower[j] = 0.; }
+}
+
+// ---- The size plan ----
+
+// What an array of the layout table is in one build.
+//   input:        uploaded with view_input();
+//   output:       a state array of a delivered group that kernels write: attached;
+//   copy_target:  a state array of a delivered group that is copied out of another block
+//                 (layout source); on the managed path it is attached too, because its pages are
+//                 device memory after the copy, but no kernel gets its pointer;
+//   device_only:  a block that only the device reads and writes, for the whole build;
+//   temporary:    scratch of its phase.
+enum class role_t : uint8_t {
+  none        = 0,
+  input       = 1,
+  output      = 2,
+  copy_target = 3,
+  device_only = 4,
+  temporary   = 5
+};
+
+// The bounds of the temporary storage that a library call asks for, as functions of the sizes.
+// Read on an H200 with nvcc 12.9.86 for CCCL 2.8.2 and CCCL 3.6.0, which ask the same but for
+// 256 bytes, and for the cuSPARSE of that toolkit (sizes of 0 to 4.4e9 elements):
+//   the exclusive scan of n elements asks about n / 48 bytes plus at most 1,279;
+//   the radix sort of n pairs with a 32-bit key asks for one byte up to 4,096 pairs with a
+//   32-bit value, and otherwise for n * (4 + bytes of a value) plus at most 2,072,959;
+//   the segmented sort of n keys in s segments asks for at most n * bytes of a key + 8 * s +
+//   s / 144 plus 16,639;
+//   cusparseCsr2cscEx2 asks for at most 16.12 * n + 8 * columns plus 121,343.
+// A call that asks for more than its bound ends the build with fallback_t::size_plan.
+constexpr size_t mebibyte = (size_t)1 << 20;
+
+size_t scan_bound(size_t elements) { return elements / 32 + 4096; }
+
+size_t radix_sort_bound(size_t nnz, size_t position_bytes)
+{
+  return nnz * (4 + position_bytes) + 4 * mebibyte;
+}
+
+size_t segmented_sort_bound(size_t nnz, size_t ncols, size_t position_bytes)
+{
+  return nnz * position_bytes + ncols * 8 + ncols / 64 + 65536;
+}
+
+size_t csr2csc_bound(size_t nnz, size_t ncols) { return nnz * 17 + ncols * 8 + mebibyte; }
+
+struct plan_t {
+  int32_t nrows = 0;
+  int32_t ncols = 0;
+  int64_t nnz   = 0;
+  memory_path_t path;
+  uint32_t groups = 0;  // the delivered groups
+  transpose_t transpose;
+  bool wide           = false;  // 64-bit entry positions
+  bool run_counts     = false;  // csc_size_d and csc_start_d
+  bool run_transpose  = false;  // the column store on the device
+  bool run_locks      = false;
+  bool singleton_map  = false;  // row_singletons by the map over the columns
+  bool in_fold        = false;  // row_singletons by the fold
+  bool run_fold       = false;
+  bool run_fills      = false;
+  size_t fold_scratch = 0;
+  // The bounds of the library calls of the transpose phase; 0 for a call that is not made.
+  size_t scan_library      = 0;
+  size_t transpose_library = 0;
+  role_t role[image_arrays];
+
+  role_t role_of(image_array_t id) const { return role[(int)id]; }
+  bool on_device(image_array_t id) const
+  {
+    role_t r = role_of(id);
+    return r == role_t::input || r == role_t::output || r == role_t::device_only ||
+           r == role_t::temporary;
+  }
+  size_t length(image_array_t id) const
+  {
+    return image_array_length(layout_of(id), nrows, ncols, nnz, fold_scratch);
+  }
+  size_t bytes(image_array_t id) const
+  {
+    return length(id) * image_element_bytes(layout_of(id), wide);
+  }
+};
+
+plan_t make_plan(
+  int32_t nrows, int32_t ncols, int64_t nnz, memory_path_t path, const build_variants_t& variants)
+{
+  gprs_assert(path == memory_path_t::pinned || path == memory_path_t::managed);
+  gprs_assert(nrows >= 0 && ncols >= 0 && nnz >= 0);
+  plan_t p;
+  p.nrows  = nrows;
+  p.ncols  = ncols;
+  p.nnz    = nnz;
+  p.path   = path;
+  p.groups = delivered_groups(path, variants);
+  for (role_t& role : p.role) {
+    role = role_t::none;
+  }
+  bool store   = p.groups & built_group::column_store;
+  bool locks   = p.groups & built_group::locks;
+  bool singles = p.groups & built_group::singletons;
+  bool acts    = p.groups & built_group::activities;
+  bool derived = p.groups & built_group::derived;
+  bool copies  = p.groups & built_group::input_copies;
+
+  p.in_fold       = singles && acts && variants.singletons == singletons_t::in_fold;
+  p.singleton_map = singles && !p.in_fold;
+  p.run_transpose = store || locks || p.singleton_map;
+  p.run_counts    = p.run_transpose || derived || p.in_fold;
+  p.run_locks     = locks;
+  p.run_fold      = acts;
+  p.run_fills     = derived;
+  // Without an entry cuSPARSE has nothing to convert: the counts and the starts come from the
+  // scan, as for the radix sort.
+  p.transpose = variants.transpose == transpose_t::cusparse && nnz == 0 ? transpose_t::radix_sort
+                                                                        : variants.transpose;
+  p.wide =
+    p.transpose != transpose_t::cusparse && (variants.wide_positions || (uint64_t)nnz > UINT32_MAX);
+  p.fold_scratch = acts ? fold_scratch_bytes(nrows, variants) : 0;
+
+  using id_t = image_array_t;
+  auto set   = [&p](image_array_t id, role_t role) { p.role[(int)id] = role; };
+  if (p.run_transpose || acts || derived || copies) { set(id_t::in_row_start, role_t::input); }
+  if (p.run_counts || acts || copies) { set(id_t::in_col, role_t::input); }
+  if (p.run_transpose || acts || copies) { set(id_t::in_value, role_t::input); }
+  if (locks || copies) {
+    set(id_t::in_row_lower, role_t::input);
+    set(id_t::in_row_upper, role_t::input);
+  }
+  if (acts || copies) {
+    set(id_t::in_col_lower, role_t::input);
+    set(id_t::in_col_upper, role_t::input);
+  }
+  if (copies) {
+    set(id_t::in_cost, role_t::input);
+    set(id_t::in_col_type, role_t::input);
+  }
+  if (p.run_counts) {
+    set(id_t::csc_start_d, role_t::device_only);
+    set(id_t::csc_size_d, role_t::device_only);
+  }
+  for (int k = first_state_array; k < first_state_array + image_state_arrays; ++k) {
+    const array_layout_t& a = image_layout[k];
+    if (p.groups & a.group) {
+      p.role[k] = a.source != image_array_t::count ? role_t::copy_target : role_t::output;
+    } else if (a.group == built_group::column_store && p.run_transpose &&
+               a.source == image_array_t::count) {
+      // The gather writes all four arrays of the store, and the locks and the singleton counts
+      // read two of them.
+      p.role[k] = role_t::device_only;
+    }
+  }
+  size_t position_bytes = p.wide ? 8 : 4;
+  size_t columns        = ncols;
+  size_t entries        = nnz;
+  if (p.run_transpose) {
+    if (p.transpose == transpose_t::cusparse) {
+      set(id_t::row_start32, role_t::temporary);
+      set(id_t::col_start32, role_t::temporary);
+      p.transpose_library = csr2csc_bound(entries, columns);
+    } else {
+      set(id_t::entry_row, role_t::temporary);
+      set(id_t::perm, role_t::temporary);
+      if (p.transpose == transpose_t::radix_sort) {
+        set(id_t::position, role_t::temporary);
+        set(id_t::sorted_col, role_t::temporary);
+        p.transpose_library = radix_sort_bound(entries, position_bytes);
+      } else {
+        set(id_t::cursor, role_t::temporary);
+        set(id_t::unsorted, role_t::temporary);
+        p.transpose_library = segmented_sort_bound(entries, columns, position_bytes);
+      }
+    }
+  }
+  if (p.run_counts && !(p.run_transpose && p.transpose == transpose_t::cusparse)) {
+    p.scan_library = scan_bound(columns + 1);
+  }
+  if (locks) { set(id_t::finite_sides, role_t::temporary); }
+  if (acts) { set(id_t::fold_scratch, role_t::temporary); }
+  if (variants.small_library_bound) {
+    p.scan_library      = p.scan_library ? 1 : 0;
+    p.transpose_library = p.transpose_library ? 1 : 0;
+  }
+  return p;
+}
+
+state_build_bytes_t bytes_of(const plan_t& p)
+{
+  state_build_bytes_t b;
+  size_t phase_scratch[2] = {0, 0};  // transpose, fold
+  for (int k = 0; k < image_arrays; ++k) {
+    image_array_t id = (image_array_t)k;
+    size_t bytes     = image_rounded(p.bytes(id));
+    switch (p.role[k]) {
+      case role_t::none: break;
+      case role_t::input: b.inputs += bytes; break;
+      case role_t::output:
+        b.outputs += bytes;
+        b.host += p.bytes(id);
+        break;
+      case role_t::copy_target:
+        if (p.path == memory_path_t::managed) { b.outputs += bytes; }
+        b.host += p.bytes(id);
+        break;
+      case role_t::device_only: b.device_only += bytes; break;
+      case role_t::temporary:
+        phase_scratch[layout_of(id).phase == build_phase_t::fold] += bytes;
+        break;
+    }
+  }
+  size_t transpose_library = image_rounded(p.scan_library) + image_rounded(p.transpose_library);
+  bool fold_is_larger      = phase_scratch[1] > phase_scratch[0] + transpose_library;
+  b.scratch                = phase_scratch[fold_is_larger];
+  b.library                = fold_is_larger ? 0 : transpose_library;
+  b.peak                   = b.inputs + b.outputs + b.device_only + b.scratch + b.library;
+  return b;
+}
+
+// ---- The build ----
+
+struct build_t {
+  context_t& context;
+  image_memory_t& mem;
+  cudaStream_t stream;
+  const plan_t& plan;
+  void* device[image_arrays];           // the device pointer of every array kernels touch
+  shared_array_t shared[image_arrays];  // the attached arrays
+  size_t library_bytes = 0;
+
+  build_t(context_t& context_, image_memory_t& mem_, const plan_t& plan_)
+    : context(context_), mem(mem_), stream((cudaStream_t)context_.stream()), plan(plan_)
+  {
+    for (void*& pointer : device) {
+      pointer = nullptr;
+    }
+  }
+
+  template <typename T>
+  T* at(image_array_t id) const
+  {
+    return (T*)device[(int)id];
+  }
+
+  // A device-only block for an array of the table.
+  void* allocate(image_array_t id)
+  {
+    void* block = nullptr;
+    if (!mem.allocate_device(plan.bytes(id), block)) {
+      throw build_failure_t{fallback_t::device_memory};
+    }
+    device[(int)id] = block;
+    return block;
+  }
+
+  // The temporary storage of a library call: at most `bound` bytes, at least one.
+  void* library_storage(size_t bytes, size_t bound)
+  {
+    library_bytes = std::max(library_bytes, bytes);
+    if (bytes > bound) {
+      // The size plan of the build does not hold: a bound of this file is too small for the
+      // library version the code was compiled with.
+      gprs_assert(bytes <= bound);
+      throw build_failure_t{fallback_t::size_plan};
+    }
+    void* block = nullptr;
+    if (!mem.allocate_device(std::max<size_t>(bytes, 1), block)) {
+      throw build_failure_t{fallback_t::device_memory};
+    }
+    return block;
+  }
+
+  void wait()
+  {
+    CUDA_CHECK(cudaStreamSynchronize(stream));
+    CUDA_CHECK(cudaGetLastError());
+  }
+};
+
+// Runs a CUB algorithm with temporary storage of the image memory: the size is asked first with
+// a null pointer, which launches nothing, and is held against the bound of the size plan.
 template <typename F>
-void cub_call(session_t& s, F&& f)
+void cub_call(build_t& b, size_t bound, F&& f)
 {
   size_t bytes = 0;
   CUDA_CHECK(f(nullptr, bytes));
-  void* temp = s.memory.allocate<char>(bytes);
+  void* temp = b.library_storage(bytes, bound);
+  bytes      = std::max<size_t>(bytes, 1);
   CUDA_CHECK(f(temp, bytes));
-  s.library_buffer_bytes = std::max(s.library_buffer_bytes, bytes);
 }
 
-void transpose_cusparse(session_t& s, const arrays_t& a)
+void memset_async(build_t& b, void* block, int value, size_t bytes)
 {
-  gprs_assert(a.nnz <= INT32_MAX);
-  int32_t* row_start32 = s.memory.allocate<int32_t>((size_t)a.nrows + 1);
-  int32_t* col_start32 = s.memory.allocate<int32_t>((size_t)a.ncols + 1);
+  if (bytes > 0) { CUDA_CHECK(cudaMemsetAsync(block, value, bytes, b.stream)); }
+}
+
+void count_columns(build_t& b)
+{
+  using id_t         = image_array_t;
+  const plan_t& p    = b.plan;
+  int32_t* csc_size  = b.at<int32_t>(id_t::csc_size_d);
+  int64_t* csc_start = b.at<int64_t>(id_t::csc_start_d);
+  memset_async(b, csc_size, 0, ((size_t)p.ncols + 1) * sizeof(int32_t));
+  if (p.nnz > 0) {
+    column_counts_kernel<<<blocks_for(p.nnz), block_dim, 0, b.stream>>>(
+      p.nnz, b.at<int32_t>(id_t::in_col), csc_size);
+  }
+  cub_call(b, p.scan_library, [&](void* temp, size_t& bytes) {
+    return cub::DeviceScan::ExclusiveScan(
+      temp, bytes, csc_size, csc_start, plus_i64_t{}, (int64_t)0, p.ncols + 1, b.stream);
+  });
+}
+
+void transpose_cusparse(build_t& b)
+{
+  using id_t      = image_array_t;
+  const plan_t& p = b.plan;
+  gprs_assert(p.nnz > 0 && p.nnz <= INT32_MAX);
+  cusparseHandle_t handle = (cusparseHandle_t)b.context.cusparse_handle();
+  int32_t* row_start32    = (int32_t*)b.allocate(id_t::row_start32);
+  int32_t* col_start32    = (int32_t*)b.allocate(id_t::col_start32);
   // The positions go in through the memory of csr_twin and come out through that of csc_twin:
   // both are written only after the conversion, and a double holds a position exactly.
-  double* position     = (double*)a.csr_twin;
-  double* csc_position = (double*)a.csc_twin;
-  narrow_start_kernel<<<blocks_for(a.nrows + 1), block_dim, 0, s.stream>>>(
-    a.nrows + 1, a.row_start, row_start32);
-  positions_kernel<double><<<blocks_for(a.nnz), block_dim, 0, s.stream>>>(a.nnz, position);
+  double* position     = b.at<double>(id_t::csr_twin);
+  double* csc_position = b.at<double>(id_t::csc_twin);
+  narrow_start_kernel<<<blocks_for(p.nrows + 1), block_dim, 0, b.stream>>>(
+    p.nrows + 1, b.at<int64_t>(id_t::in_row_start), row_start32);
+  positions_kernel<double><<<blocks_for(p.nnz), block_dim, 0, b.stream>>>(p.nnz, position);
 
   size_t buffer_bytes = 0;
-  CUSPARSE_CHECK(cusparseCsr2cscEx2_bufferSize(s.cusparse,
-                                               a.nrows,
-                                               a.ncols,
-                                               (int)a.nnz,
+  CUSPARSE_CHECK(cusparseCsr2cscEx2_bufferSize(handle,
+                                               p.nrows,
+                                               p.ncols,
+                                               (int)p.nnz,
                                                position,
                                                row_start32,
-                                               a.col,
+                                               b.at<int32_t>(id_t::in_col),
                                                csc_position,
                                                col_start32,
-                                               a.csc_index,
+                                               b.at<int32_t>(id_t::csc_index),
                                                CUDA_R_64F,
                                                CUSPARSE_ACTION_NUMERIC,
                                                CUSPARSE_INDEX_BASE_ZERO,
                                                CUSPARSE_CSR2CSC_ALG1,
                                                &buffer_bytes));
-  void* buffer           = s.memory.allocate<char>(buffer_bytes);
-  s.library_buffer_bytes = buffer_bytes;
-  CUSPARSE_CHECK_MEMORY(cusparseCsr2cscEx2(s.cusparse,
-                                           a.nrows,
-                                           a.ncols,
-                                           (int)a.nnz,
+  void* buffer = b.library_storage(buffer_bytes, p.transpose_library);
+  CUSPARSE_CHECK_MEMORY(cusparseCsr2cscEx2(handle,
+                                           p.nrows,
+                                           p.ncols,
+                                           (int)p.nnz,
                                            position,
                                            row_start32,
-                                           a.col,
+                                           b.at<int32_t>(id_t::in_col),
                                            csc_position,
                                            col_start32,
-                                           a.csc_index,
+                                           b.at<int32_t>(id_t::csc_index),
                                            CUDA_R_64F,
                                            CUSPARSE_ACTION_NUMERIC,
                                            CUSPARSE_INDEX_BASE_ZERO,
                                            CUSPARSE_CSR2CSC_ALG1,
                                            buffer));
-  twins_from_positions_kernel<<<blocks_for(a.nnz), block_dim, 0, s.stream>>>(
-    a.nnz, a.value, a.csc_value, a.csc_twin, a.csr_twin);
-  column_lines_kernel<<<blocks_for(a.ncols + 1), block_dim, 0, s.stream>>>(
-    a.ncols, col_start32, a.csc_start, a.csc_size);
-}
-
-void count_columns(session_t& s, const arrays_t& a)
-{
-  CUDA_CHECK(cudaMemsetAsync(a.csc_size, 0, ((size_t)a.ncols + 1) * sizeof(int32_t), s.stream));
-  column_counts_kernel<<<blocks_for(a.nnz), block_dim, 0, s.stream>>>(a.nnz, a.col, a.csc_size);
-  cub_call(s, [&](void* temp, size_t& bytes) {
-    return cub::DeviceScan::ExclusiveScan(
-      temp, bytes, a.csc_size, a.csc_start, plus_i64_t{}, (int64_t)0, a.ncols + 1, s.stream);
-  });
+  twins_from_positions_kernel<<<blocks_for(p.nnz), block_dim, 0, b.stream>>>(
+    p.nnz,
+    b.at<double>(id_t::in_value),
+    b.at<double>(id_t::csc_value),
+    b.at<int64_t>(id_t::csc_twin),
+    b.at<int64_t>(id_t::csr_twin));
+  column_lines_kernel<<<blocks_for(p.ncols + 1), block_dim, 0, b.stream>>>(
+    p.ncols, col_start32, b.at<int64_t>(id_t::csc_start_d), b.at<int32_t>(id_t::csc_size_d));
 }
 
 template <typename pos_t>
-void transpose_sort(session_t& s, const arrays_t& a, transpose_t transpose)
+void transpose_sort(build_t& b)
 {
-  count_columns(s, a);
-  pos_t* perm = s.memory.allocate<pos_t>(a.nnz);
-  if (transpose == transpose_t::radix_sort) {
-    pos_t* position     = s.memory.allocate<pos_t>(a.nnz);
-    int32_t* sorted_col = s.memory.allocate<int32_t>(a.nnz);
-    positions_kernel<pos_t><<<blocks_for(a.nnz), block_dim, 0, s.stream>>>(a.nnz, position);
-    int end_bit = a.ncols > 1 ? 32 - __builtin_clz(a.ncols - 1) : 1;
-    cub_call(s, [&](void* temp, size_t& bytes) {
+  using id_t      = image_array_t;
+  const plan_t& p = b.plan;
+  count_columns(b);
+  if (p.nnz == 0) { return; }
+  const int32_t* col = b.at<int32_t>(id_t::in_col);
+  pos_t* perm        = (pos_t*)b.allocate(id_t::perm);
+  if (p.transpose == transpose_t::radix_sort) {
+    pos_t* position     = (pos_t*)b.allocate(id_t::position);
+    int32_t* sorted_col = (int32_t*)b.allocate(id_t::sorted_col);
+    positions_kernel<pos_t><<<blocks_for(p.nnz), block_dim, 0, b.stream>>>(p.nnz, position);
+    int end_bit = p.ncols > 1 ? 32 - __builtin_clz(p.ncols - 1) : 1;
+    cub_call(b, p.transpose_library, [&](void* temp, size_t& bytes) {
       return cub::DeviceRadixSort::SortPairs(
-        temp, bytes, a.col, sorted_col, position, perm, a.nnz, 0, end_bit, s.stream);
+        temp, bytes, col, sorted_col, position, perm, p.nnz, 0, end_bit, b.stream);
     });
   } else {
     // cub::DeviceSegmentedSort takes int sizes before CCCL 3.
-    gprs_assert(CUB_VERSION >= 300000 || a.nnz <= INT32_MAX);
-    unsigned long long* cursor = s.memory.allocate<unsigned long long>(a.ncols);
-    pos_t* unsorted            = s.memory.allocate<pos_t>(a.nnz);
+    gprs_assert(CUB_VERSION >= 300000 || p.nnz <= INT32_MAX);
+    const int64_t* csc_start   = b.at<int64_t>(id_t::csc_start_d);
+    unsigned long long* cursor = (unsigned long long*)b.allocate(id_t::cursor);
+    pos_t* unsorted            = (pos_t*)b.allocate(id_t::unsorted);
     CUDA_CHECK(cudaMemcpyAsync(
-      cursor, a.csc_start, (size_t)a.ncols * sizeof(int64_t), cudaMemcpyDeviceToDevice, s.stream));
+      cursor, csc_start, (size_t)p.ncols * sizeof(int64_t), cudaMemcpyDeviceToDevice, b.stream));
     scatter_positions_kernel<pos_t>
-      <<<blocks_for(a.nnz), block_dim, 0, s.stream>>>(a.nnz, a.col, cursor, unsorted);
-    cub_call(s, [&](void* temp, size_t& bytes) {
-      return cub::DeviceSegmentedSort::SortKeys(temp,
-                                                bytes,
-                                                unsorted,
-                                                perm,
-                                                a.nnz,
-                                                (int64_t)a.ncols,
-                                                a.csc_start,
-                                                a.csc_start + 1,
-                                                s.stream);
+      <<<blocks_for(p.nnz), block_dim, 0, b.stream>>>(p.nnz, col, cursor, unsorted);
+    cub_call(b, p.transpose_library, [&](void* temp, size_t& bytes) {
+      return cub::DeviceSegmentedSort::SortKeys(
+        temp, bytes, unsorted, perm, p.nnz, (int64_t)p.ncols, csc_start, csc_start + 1, b.stream);
     });
   }
-  int32_t* entry_row = s.memory.allocate<int32_t>(a.nnz);
-  entry_rows_kernel<<<walk_blocks_for(a.nnz), block_dim, 0, s.stream>>>(
-    a.row_start, a.nrows, a.nnz, entry_row);
-  gather_kernel<pos_t><<<blocks_for(a.nnz), block_dim, 0, s.stream>>>(
-    a.nnz, perm, entry_row, a.value, a.csc_index, a.csc_value, a.csc_twin, a.csr_twin);
+  int32_t* entry_row = (int32_t*)b.allocate(id_t::entry_row);
+  entry_rows_kernel<<<walk_blocks_for(p.nnz), block_dim, 0, b.stream>>>(
+    b.at<int64_t>(id_t::in_row_start), p.nrows, p.nnz, entry_row);
+  gather_kernel<pos_t>
+    <<<blocks_for(p.nnz), block_dim, 0, b.stream>>>(p.nnz,
+                                                    perm,
+                                                    entry_row,
+                                                    b.at<double>(id_t::in_value),
+                                                    b.at<int32_t>(id_t::csc_index),
+                                                    b.at<double>(id_t::csc_value),
+                                                    b.at<int64_t>(id_t::csc_twin),
+                                                    b.at<int64_t>(id_t::csr_twin));
 }
 
-void count_locks(session_t& s, const arrays_t& a)
+void count_locks(build_t& b, lock_adds_t lock_adds)
 {
-  uint8_t* finite_sides = s.memory.allocate<uint8_t>(a.nrows);
-  finite_sides_kernel<<<blocks_for(a.nrows), block_dim, 0, s.stream>>>(
-    a.nrows, a.row_lower, a.row_upper, finite_sides);
-  CUDA_CHECK(cudaMemsetAsync(a.down_locks, 0, (size_t)a.ncols * sizeof(int32_t), s.stream));
-  CUDA_CHECK(cudaMemsetAsync(a.up_locks, 0, (size_t)a.ncols * sizeof(int32_t), s.stream));
-  locks_kernel<<<walk_blocks_for(a.nnz), block_dim, 0, s.stream>>>(
-    a.csc_start, a.ncols, a.nnz, a.csc_index, a.csc_value, finite_sides, a.down_locks, a.up_locks);
-}
-
-template <typename F>
-void for_each_input(const model_t& model, const arrays_t& a, F&& f)
-{
-  f(model.row_start, a.row_start);
-  f(model.col_index, a.col);
-  f(model.value, a.value);
-  f(model.row_lower, a.row_lower);
-  f(model.row_upper, a.row_upper);
-}
-
-template <typename F>
-void for_each_output(const arrays_t& a, state_arrays_t& out, F&& f)
-{
-  size_t ncols = a.ncols, nnz = a.nnz;
-  f(a.csc_start, ncols, out.csc_start);
-  f(a.csc_size, ncols, out.csc_size);
-  f(a.csc_index, nnz, out.csc_index);
-  f(a.csc_value, nnz, out.csc_value);
-  f(a.csc_twin, nnz, out.csc_twin);
-  f(a.csr_twin, nnz, out.csr_twin);
-  f(a.down_locks, ncols, out.down_locks);
-  f(a.up_locks, ncols, out.up_locks);
-}
-
-size_t staged_size(size_t bytes) { return (bytes + 7) & ~(size_t)7; }
-
-template <typename T>
-void upload(
-  session_t& s, transfer_t transfer, const std::vector<T>& host, T* device, size_t& staged)
-{
-  size_t bytes     = host.size() * sizeof(T);
-  const char* from = (const char*)host.data();
-  if (transfer == transfer_t::pageable) {
-    CUDA_CHECK(cudaMemcpyAsync(device, from, bytes, cudaMemcpyHostToDevice, s.stream));
-  } else if (transfer == transfer_t::pinned) {
-    gprs_assert(staged + bytes <= s.staging_bytes);
-    memcpy(s.staging + staged, from, bytes);
-    CUDA_CHECK(
-      cudaMemcpyAsync(device, s.staging + staged, bytes, cudaMemcpyHostToDevice, s.stream));
-    staged += staged_size(bytes);
+  using id_t            = image_array_t;
+  const plan_t& p       = b.plan;
+  uint8_t* finite_sides = (uint8_t*)b.allocate(id_t::finite_sides);
+  int32_t* down_locks   = b.at<int32_t>(id_t::down_locks);
+  int32_t* up_locks     = b.at<int32_t>(id_t::up_locks);
+  if (p.nrows > 0) {
+    finite_sides_kernel<<<blocks_for(p.nrows), block_dim, 0, b.stream>>>(
+      p.nrows, b.at<double>(id_t::in_row_lower), b.at<double>(id_t::in_row_upper), finite_sides);
+  }
+  memset_async(b, down_locks, 0, (size_t)p.ncols * sizeof(int32_t));
+  memset_async(b, up_locks, 0, (size_t)p.ncols * sizeof(int32_t));
+  if (p.nnz == 0) { return; }
+  if (lock_adds == lock_adds_t::when_nonzero) {
+    locks_kernel<true>
+      <<<walk_blocks_for(p.nnz), block_dim, 0, b.stream>>>(b.at<int64_t>(id_t::csc_start_d),
+                                                           p.ncols,
+                                                           p.nnz,
+                                                           b.at<int32_t>(id_t::csc_index),
+                                                           b.at<double>(id_t::csc_value),
+                                                           finite_sides,
+                                                           down_locks,
+                                                           up_locks);
   } else {
-    // A chunk is refilled only after its last transfer has finished.
-    for (size_t done = 0; done < bytes; done += s.chunk_bytes) {
-      int b      = s.next_chunk;
-      size_t len = std::min(s.chunk_bytes, bytes - done);
-      CUDA_CHECK(cudaEventSynchronize(s.chunk_done[b]));
-      memcpy(s.chunk[b], from + done, len);
-      CUDA_CHECK(
-        cudaMemcpyAsync((char*)device + done, s.chunk[b], len, cudaMemcpyHostToDevice, s.stream));
-      CUDA_CHECK(cudaEventRecord(s.chunk_done[b], s.stream));
-      s.next_chunk = b ^ 1;
-    }
+    locks_kernel<false>
+      <<<walk_blocks_for(p.nnz), block_dim, 0, b.stream>>>(b.at<int64_t>(id_t::csc_start_d),
+                                                           p.ncols,
+                                                           p.nnz,
+                                                           b.at<int32_t>(id_t::csc_index),
+                                                           b.at<double>(id_t::csc_value),
+                                                           finite_sides,
+                                                           down_locks,
+                                                           up_locks);
   }
 }
 
-// The transfer of chunk c + 1 runs while the host appends chunk c to the vector. The vector is
-// sized by reserve and filled by insert, so its memory is written once.
-template <typename T>
-void download_chunked(session_t& s, const T* device, size_t n, std::vector<T>& host)
+activity_out_t activity_out(const build_t& b, image_array_t first)
 {
-  size_t bytes = n * sizeof(T);
-  auto issue   = [&](size_t offset, int b) {
-    size_t len = std::min(s.chunk_bytes, bytes - offset);
-    CUDA_CHECK(cudaMemcpyAsync(
-      s.chunk[b], (const char*)device + offset, len, cudaMemcpyDeviceToHost, s.stream));
-    CUDA_CHECK(cudaEventRecord(s.chunk_done[b], s.stream));
-  };
-  host.clear();
-  host.reserve(n);
-  if (bytes > 0) { issue(0, 0); }
-  int b = 0;
-  for (size_t offset = 0; offset < bytes; offset += s.chunk_bytes, b ^= 1) {
-    if (offset + s.chunk_bytes < bytes) { issue(offset + s.chunk_bytes, b ^ 1); }
-    CUDA_CHECK(cudaEventSynchronize(s.chunk_done[b]));
-    const T* from = (const T*)s.chunk[b];
-    host.insert(host.end(), from, from + std::min(s.chunk_bytes, bytes - offset) / sizeof(T));
-  }
+  int k = (int)first;
+  activity_out_t out;
+  out.hi        = (double*)b.device[k];
+  out.lo        = (double*)b.device[k + 1];
+  out.inf_count = (int32_t*)b.device[k + 2];
+  out.inf_slot  = (int64_t*)b.device[k + 3];
+  out.max_term  = (double*)b.device[k + 4];
+  out.updates   = (uint32_t*)b.device[k + 5];
+  return out;
 }
 
-void download(session_t& s,
-              transfer_t transfer,
-              const arrays_t& a,
-              state_arrays_t& out,
-              build_timing_t& timing,
-              void** untouched)
+derived_out_t derived_out(const build_t& b)
 {
-  if (untouched) {
-    int k = 0;
-    for_each_output(a, out, [&](const auto* device, size_t n, auto&) {
-      size_t bytes = n * sizeof(*device);
-      untouched[k] = malloc(bytes);
-      CUDA_CHECK(cudaMemcpyAsync(untouched[k++], device, bytes, cudaMemcpyDeviceToHost, s.stream));
-    });
-  } else if (transfer == transfer_t::pageable) {
-    auto begin = clock_type::now();
-    for_each_output(a, out, [&](const auto*, size_t n, auto& host) { host.resize(n); });
-    timing.download_resize_seconds = seconds_since(begin);
-    for_each_output(a, out, [&](const auto* device, size_t, auto& host) {
-      CUDA_CHECK(cudaMemcpyAsync(
-        host.data(), device, host.size() * sizeof(host[0]), cudaMemcpyDeviceToHost, s.stream));
-    });
-  } else if (transfer == transfer_t::pinned) {
-    size_t staged = 0;
-    int k         = 0;
-    for_each_output(a, out, [&](const auto* device, size_t n, auto&) {
-      size_t bytes = n * sizeof(*device);
-      gprs_assert(staged + bytes <= s.staging_bytes);
-      CUDA_CHECK(
-        cudaMemcpyAsync(s.staging + staged, device, bytes, cudaMemcpyDeviceToHost, s.stream));
-      CUDA_CHECK(cudaEventRecord(s.array_done[k++], s.stream));
-      staged += staged_size(bytes);
-    });
-    staged = 0;
-    k      = 0;
-    for_each_output(a, out, [&](const auto* device, size_t n, auto& host) {
-      CUDA_CHECK(cudaEventSynchronize(s.array_done[k++]));
-      auto* from = (decltype(device))(s.staging + staged);
-      host.assign(from, from + n);
-      staged += staged_size(n * sizeof(*device));
-    });
-  } else {
-    for_each_output(a, out, [&](const auto* device, size_t n, auto& host) {
-      download_chunked(s, device, n, host);
-    });
+  using id_t = image_array_t;
+  derived_out_t out;
+  out.csr_size              = b.at<int32_t>(id_t::csr_size);
+  out.csr_used              = b.at<int32_t>(id_t::csr_used);
+  out.csr_capacity          = b.at<int32_t>(id_t::csr_capacity);
+  out.csc_used              = b.at<int32_t>(id_t::csc_used);
+  out.csc_capacity          = b.at<int32_t>(id_t::csc_capacity);
+  out.row_alive             = b.at<uint8_t>(id_t::row_alive);
+  out.row_free_size         = b.at<int32_t>(id_t::row_free_size);
+  out.row_version           = b.at<uint32_t>(id_t::row_version);
+  out.col_status            = b.at<col_status_t>(id_t::col_status);
+  out.implied_lower         = b.at<double>(id_t::implied_lower);
+  out.implied_upper         = b.at<double>(id_t::implied_upper);
+  out.implied_lower_row     = b.at<int32_t>(id_t::implied_lower_row);
+  out.implied_upper_row     = b.at<int32_t>(id_t::implied_upper_row);
+  out.implied_lower_version = b.at<uint32_t>(id_t::implied_lower_version);
+  out.implied_upper_version = b.at<uint32_t>(id_t::implied_upper_version);
+  return out;
+}
+
+// The seconds of an interval of the build without the calls of the CUDA runtime that allocate
+// and free device memory in it, which have columns of their own.
+struct interval_t {
+  image_memory_t& mem;
+  clock_type::time_point begin;
+  image_counters_t before;
+
+  explicit interval_t(image_memory_t& mem_)
+    : mem(mem_), begin(clock_type::now()), before(mem_.counters())
+  {
   }
+
+  double seconds() const
+  {
+    image_counters_t now = mem.counters();
+    double runtime =
+      (now.seconds_alloc - before.seconds_alloc) + (now.seconds_free - before.seconds_free);
+    return std::max(0., seconds_since(begin) - runtime);
+  }
+};
+
+// Every array of `out` empty again, on its resource.
+void clear(built_arrays_t& out)
+{
+  memory_resource_t& memory = out.csr.start.memory();
+  out                       = built_arrays_t(memory);
 }
 
 }  // namespace
-
-struct state_builder_t::impl_t {
-  session_t session;
-};
 
 const char* name(transpose_t transpose)
 {
@@ -657,304 +821,319 @@ const char* name(transpose_t transpose)
   return "";
 }
 
-const char* name(transfer_t transfer)
+const char* name(memory_path_t path)
 {
-  switch (transfer) {
-    case transfer_t::pageable: return "pageable";
-    case transfer_t::pinned: return "pinned";
-    case transfer_t::pinned_chunked: return "pinned_chunked";
+  switch (path) {
+    case memory_path_t::automatic: return "auto";
+    case memory_path_t::pinned: return "pinned";
+    case memory_path_t::managed: return "managed";
   }
   return "";
 }
 
-state_builder_t::state_builder_t() : impl(new impl_t)
+const char* name(host_arrays_t host_arrays)
 {
-  session_t& s = impl->session;
-  auto begin   = clock_type::now();
-  CUDA_CHECK(cudaStreamCreate(&s.stream));
-  CUDA_CHECK(cudaStreamSynchronize(s.stream));
-  s.info.context_seconds = seconds_since(begin);
-
-  begin = clock_type::now();
-  CUSPARSE_CHECK(cusparseCreate(&s.cusparse));
-  CUSPARSE_CHECK(cusparseSetStream(s.cusparse, s.stream));
-  s.info.cusparse_seconds = seconds_since(begin);
-
-  for (cudaEvent_t& event : s.array_done) {
-    CUDA_CHECK(cudaEventCreateWithFlags(&event, cudaEventDisableTiming));
+  switch (host_arrays) {
+    case host_arrays_t::zero_filled: return "zero_filled";
+    case host_arrays_t::prefault: return "prefault";
+    case host_arrays_t::untouched: return "untouched";
+    case host_arrays_t::locked: return "locked";
   }
-  for (cudaEvent_t& event : s.chunk_done) {
-    CUDA_CHECK(cudaEventCreateWithFlags(&event, cudaEventDisableTiming));
-  }
-
-  int device;
-  cudaDeviceProp properties;
-  CUDA_CHECK(cudaGetDevice(&device));
-  CUDA_CHECK(cudaGetDeviceProperties(&properties, device));
-  s.info.gpu_name         = properties.name;
-  s.info.gpu_memory_bytes = properties.totalGlobalMem;
-  CUDA_CHECK(cudaRuntimeGetVersion(&s.info.cuda_runtime_version));
-  CUSPARSE_CHECK(cusparseGetVersion(s.cusparse, &s.info.cusparse_version));
-  s.info.cub_version = CUB_VERSION;
+  return "";
 }
 
-state_builder_t::~state_builder_t()
+const char* name(fallback_t fallback)
 {
-  session_t& s = impl->session;
-  release_staging();
-  for (cudaEvent_t event : s.array_done) {
-    CUDA_CHECK(cudaEventDestroy(event));
+  switch (fallback) {
+    case fallback_t::none: return "none";
+    case fallback_t::byte_budget: return "byte_budget";
+    case fallback_t::device_memory: return "device_memory";
+    case fallback_t::host_memory: return "host_memory";
+    case fallback_t::size_plan: return "size_plan";
   }
-  for (cudaEvent_t event : s.chunk_done) {
-    CUDA_CHECK(cudaEventDestroy(event));
-  }
-  CUSPARSE_CHECK(cusparseDestroy(s.cusparse));
-  CUDA_CHECK(cudaStreamDestroy(s.stream));
-  delete impl;
+  return "";
 }
 
-const device_info_t& state_builder_t::info() const { return impl->session.info; }
-
-size_t state_builder_t::device_used_bytes() const
+uint32_t delivered_groups(memory_path_t path, const build_variants_t& variants)
 {
-  size_t free_bytes, total_bytes;
-  CUDA_CHECK(cudaMemGetInfo(&free_bytes, &total_bytes));
-  return total_bytes - free_bytes;
+  gprs_assert(path == memory_path_t::pinned || path == memory_path_t::managed);
+  uint32_t groups = variants.groups & (uint32_t)built_group::all;
+  bool host_device =
+    variants.host_part == host_part_t::device ||
+    (variants.host_part == host_part_t::automatic && path == memory_path_t::managed);
+  if (!host_device || !fills_kernel_built()) { groups &= ~(uint32_t)built_group::derived; }
+  if (!host_device) { groups &= ~(uint32_t)built_group::input_copies; }
+  if (!singletons_kernel_built()) { groups &= ~(uint32_t)built_group::singletons; }
+  if (!fold_kernel_built()) { groups &= ~(uint32_t)built_group::activities; }
+  return groups;
 }
 
-double state_builder_t::reserve_staging(const model_t& model,
-                                        transfer_t transfer,
-                                        size_t chunk_bytes,
-                                        size_t& bytes)
+state_build_bytes_t state_build_bytes(
+  int32_t nrows, int32_t ncols, int64_t nnz, memory_path_t path, const build_variants_t& variants)
 {
-  session_t& s = impl->session;
-  auto begin   = clock_type::now();
-  bytes        = 0;
-  if (transfer == transfer_t::pinned) {
-    gprs_assert(!s.staging);
-    size_t nrows = model.nrows, ncols = model.ncols, nnz = model.nnz();
-    size_t up       = (nrows + 1) * 8 + nnz * 12 + nrows * 16 + 5 * 8;
-    size_t down     = ncols * 20 + nnz * 28 + n_outputs * 8;
-    s.staging_bytes = std::max(up, down);
-    CUDA_CHECK(cudaHostAlloc((void**)&s.staging, s.staging_bytes, cudaHostAllocDefault));
-    bytes = s.staging_bytes;
-  } else if (transfer == transfer_t::pinned_chunked) {
-    gprs_assert(!s.chunk[0] && chunk_bytes % 8 == 0);
-    s.chunk_bytes = chunk_bytes;
-    for (char*& chunk : s.chunk) {
-      CUDA_CHECK(cudaHostAlloc((void**)&chunk, chunk_bytes, cudaHostAllocDefault));
-    }
-    bytes = 2 * chunk_bytes;
+  return bytes_of(make_plan(nrows, ncols, nnz, path, variants));
+}
+
+bool build_state(context_t& context,
+                 const model_t& model,
+                 const tolerances_t& tol,
+                 const state_options_t& options,
+                 const build_variants_t& variants,
+                 built_arrays_t& out,
+                 state_build_report_t& report)
+{
+  using id_t                  = image_array_t;
+  memory_path_t path          = context.resolve(options.memory_path);
+  image_memory_t& mem         = context.memory(path);
+  plan_t plan                 = make_plan(model.nrows, model.ncols, model.nnz(), path, variants);
+  state_build_bytes_t planned = bytes_of(plan);
+  gprs_assert(out.groups == 0);
+  gprs_assert(path != memory_path_t::managed ||
+              strcmp(out.csr.start.memory().name(), "managed") == 0);
+  gprs_assert(plan.transpose != transpose_t::cusparse || model.nnz() <= INT32_MAX);
+
+  report.memory_path          = path;
+  report.fallback             = fallback_t::none;
+  report.device_bytes_planned = planned.peak;
+  if (options.byte_budget != 0 && planned.peak > (size_t)options.byte_budget) {
+    report.fallback = fallback_t::byte_budget;
+    return false;
   }
-  return seconds_since(begin);
-}
+  // The handle is made at its first use, and its seconds are the context's, not the build's.
+  if (plan.run_transpose && plan.transpose == transpose_t::cusparse) { context.cusparse_handle(); }
 
-void state_builder_t::release_staging()
-{
-  session_t& s = impl->session;
-  if (s.staging) { CUDA_CHECK(cudaFreeHost(s.staging)); }
-  s.staging       = nullptr;
-  s.staging_bytes = 0;
-  for (char*& chunk : s.chunk) {
-    if (chunk) { CUDA_CHECK(cudaFreeHost(chunk)); }
-    chunk = nullptr;
-  }
-  s.chunk_bytes = 0;
-}
-
-bool state_builder_t::build(const model_t& model,
-                            const build_options_t& options,
-                            state_arrays_t& out,
-                            build_timing_t& timing)
-{
-  session_t& s         = impl->session;
-  device_memory_t& mem = s.memory;
-  gprs_assert(mem.blocks.empty());
-  mem.peak               = 0;
-  s.library_buffer_bytes = 0;
-  timing                 = build_timing_t();
-
-  arrays_t a;
-  a.nrows      = model.nrows;
-  a.ncols      = model.ncols;
-  a.nnz        = model.nnz();
-  size_t nrows = a.nrows, ncols = a.ncols, nnz = a.nnz;
-  bool wide = options.wide_positions || nnz > UINT32_MAX;
-
-  lap_t lap;
+  // Landing: the host arrays of the delivered groups, made as host_arrays says. The first
+  // touch of their pages is in here wherever the host makes the pages.
+  clock_type::time_point landing_begin = clock_type::now();
+  bool fill = path == memory_path_t::pinned && options.host_arrays == host_arrays_t::zero_filled;
+  bool prefault = path == memory_path_t::pinned && options.host_arrays == host_arrays_t::prefault;
+  int64_t host_bytes = 0;
   try {
-    a.row_start  = mem.allocate<int64_t>(nrows + 1);
-    a.col        = mem.allocate<int32_t>(nnz);
-    a.value      = mem.allocate<double>(nnz);
-    a.row_lower  = mem.allocate<double>(nrows);
-    a.row_upper  = mem.allocate<double>(nrows);
-    a.csc_start  = mem.allocate<int64_t>(ncols + 1);
-    a.csc_size   = mem.allocate<int32_t>(ncols + 1);
-    a.csc_index  = mem.allocate<int32_t>(nnz);
-    a.csc_value  = mem.allocate<double>(nnz);
-    a.csc_twin   = mem.allocate<int64_t>(nnz);
-    a.csr_twin   = mem.allocate<int64_t>(nnz);
-    a.down_locks = mem.allocate<int32_t>(ncols);
-    a.up_locks   = mem.allocate<int32_t>(ncols);
-    if (options.poison) {
-      CUDA_CHECK(cudaMemsetAsync(a.csc_start, 0xff, (ncols + 1) * sizeof(int64_t), s.stream));
-      CUDA_CHECK(cudaMemsetAsync(a.csc_size, 0xff, (ncols + 1) * sizeof(int32_t), s.stream));
-      CUDA_CHECK(cudaMemsetAsync(a.csc_index, 0xff, nnz * sizeof(int32_t), s.stream));
-      CUDA_CHECK(cudaMemsetAsync(a.csc_value, 0xff, nnz * sizeof(double), s.stream));
-      CUDA_CHECK(cudaMemsetAsync(a.csc_twin, 0xff, nnz * sizeof(int64_t), s.stream));
-      CUDA_CHECK(cudaMemsetAsync(a.csr_twin, 0xff, nnz * sizeof(int64_t), s.stream));
-      CUDA_CHECK(cudaMemsetAsync(a.down_locks, 0xff, ncols * sizeof(int32_t), s.stream));
-      CUDA_CHECK(cudaMemsetAsync(a.up_locks, 0xff, ncols * sizeof(int32_t), s.stream));
-    }
-    timing.alloc_seconds = lap.lap();
-
-    size_t staged = 0;
-    for_each_input(model, a, [&](const auto& host, auto* device) {
-      upload(s, options.transfer, host, device, staged);
+    for_each_built_array(out, [&](image_array_t id, auto& array) {
+      role_t role = plan.role_of(id);
+      if (role != role_t::output && role != role_t::copy_target) { return; }
+      size_t n = plan.length(id);
+      gprs_assert(sizeof(array[0]) == layout_of(id).element_bytes);
+      if (fill) {
+        array.resize(n);
+      } else {
+        array.resize_for_overwrite(n);
+      }
+      if (prefault) { create_pages(array.data(), n * sizeof(array[0])); }
+      host_bytes += (int64_t)(n * sizeof(array[0]));
     });
-    timing.upload_seconds = lap.lap();
+  } catch (const std::bad_alloc&) {
+    clear(out);
+    report.fallback = fallback_t::host_memory;
+    return false;
+  }
+  report.seconds_landing = seconds_since(landing_begin);
+  report.host_bytes      = host_bytes;
 
-    size_t fixed_blocks = mem.blocks.size();
-    if (options.transpose == transpose_t::cusparse) {
-      transpose_cusparse(s, a);
-      timing.position_bits = 32;
-    } else if (wide) {
-      transpose_sort<uint64_t>(s, a, options.transpose);
-      timing.position_bits = 64;
-    } else {
-      transpose_sort<uint32_t>(s, a, options.transpose);
-      timing.position_bits = 32;
+  build_t b(context, mem, plan);
+  image_counters_t counters_begin = mem.counters();
+  bool begun                      = false;
+  try {
+    if (!mem.begin_build(planned.peak, variants.device_blocks)) {
+      throw build_failure_t{fallback_t::device_memory};
     }
-    count_locks(s, a);
-    if (options.fault != fault_t::none) {
-      fault_kernel<<<1, 1, 0, s.stream>>>(options.fault,
-                                          a.ncols,
-                                          a.csc_start,
-                                          a.csc_index,
-                                          a.csc_value,
-                                          a.csc_twin,
-                                          a.csr_twin,
-                                          a.up_locks);
+    begun = true;
+
+    // Upload: the inputs, as copies in device blocks.
+    {
+      interval_t interval(mem);
+      int64_t uploaded = 0;
+      for_each_model_input(model, [&](image_array_t id, const auto& host) {
+        if (plan.role_of(id) != role_t::input) { return; }
+        gprs_assert(host.size() == plan.length(id));
+        input_view_t view;
+        view.host  = host.data();
+        view.bytes = host.size() * sizeof(host[0]);
+        if (!mem.view_input(b.stream, view)) { throw build_failure_t{fallback_t::device_memory}; }
+        b.device[(int)id] = (void*)view.device;
+        uploaded += (int64_t)view.bytes;
+      });
+      b.wait();
+      report.seconds_upload = interval.seconds();
+      report.bytes_uploaded = uploaded;
     }
-    CUDA_CHECK(cudaDeviceSynchronize());
-    CUDA_CHECK(cudaGetLastError());
-    mem.release_from(fixed_blocks);
-    timing.library_buffer_bytes = s.library_buffer_bytes;
-    timing.device_seconds       = lap.lap();
-  } catch (const out_of_device_memory_t&) {
-    // The failed allocation stays the last error of the thread until it is read.
+
+    // The outputs and the blocks that live for the whole build.
+    for_each_built_array(out, [&](image_array_t id, auto& array) {
+      role_t role = plan.role_of(id);
+      if (role == role_t::output ||
+          (role == role_t::copy_target && path == memory_path_t::managed)) {
+        shared_array_t& shared = b.shared[(int)id];
+        shared.host            = array.data();
+        shared.bytes           = array.size() * sizeof(array[0]);
+        if (!mem.attach(shared)) { throw build_failure_t{fallback_t::device_memory}; }
+        if (role == role_t::output) { b.device[(int)id] = shared.device; }
+      } else if (role == role_t::device_only) {
+        b.allocate(id);
+      }
+    });
+    if (plan.run_counts) {
+      b.allocate(id_t::csc_start_d);
+      b.allocate(id_t::csc_size_d);
+    }
+    if (variants.poison) {
+      // No part of a column of the report: a test aid.
+      for (int k = 0; k < image_arrays; ++k) {
+        role_t role = plan.role[k];
+        if (role == role_t::output || role == role_t::device_only) {
+          memset_async(b, b.device[k], 0xff, plan.bytes((image_array_t)k));
+        } else if (role == role_t::copy_target && path == memory_path_t::managed) {
+          memset_async(b, b.shared[k].device, 0xff, b.shared[k].bytes);
+        }
+      }
+      b.wait();
+    }
+
+    // The kernels.
+    {
+      interval_t interval(mem);
+      size_t temporaries = mem.mark();
+      if (plan.run_transpose) {
+        if (plan.transpose == transpose_t::cusparse) {
+          transpose_cusparse(b);
+        } else if (plan.wide) {
+          transpose_sort<uint64_t>(b);
+        } else {
+          transpose_sort<uint32_t>(b);
+        }
+      } else if (plan.run_counts) {
+        count_columns(b);
+      }
+      if (plan.run_locks) { count_locks(b, variants.lock_adds); }
+      if (plan.singleton_map) {
+        launch_singletons(b.stream,
+                          plan.nrows,
+                          plan.ncols,
+                          b.at<int32_t>(id_t::csc_size_d),
+                          b.at<int64_t>(id_t::csc_start_d),
+                          b.at<int32_t>(id_t::csc_index),
+                          b.at<int32_t>(id_t::row_singletons));
+      }
+      bool store_fault =
+        variants.fault == fault_t::reverse_column && (plan.groups & built_group::column_store);
+      bool lock_fault = variants.fault == fault_t::drop_lock && (plan.groups & built_group::locks);
+      if ((store_fault || lock_fault) && plan.ncols > 0) {
+        fault_kernel<<<1, 1, 0, b.stream>>>(variants.fault,
+                                            plan.ncols,
+                                            b.at<int64_t>(id_t::csc_start_d),
+                                            b.at<int32_t>(id_t::csc_index),
+                                            b.at<double>(id_t::csc_value),
+                                            b.at<int64_t>(id_t::csc_twin),
+                                            b.at<int64_t>(id_t::csr_twin),
+                                            b.at<int32_t>(id_t::up_locks));
+      }
+      // The temporaries of the transpose make room for those of the fold.
+      b.wait();
+      mem.release_to(temporaries);
+
+      if (plan.run_fold) {
+        // The scratch lives until the stream has run the fold: launch_fold() waits only for its
+        // read-back of the class counts.
+        void* scratch          = b.allocate(id_t::fold_scratch);
+        build_variants_t folds = variants;
+        folds.singletons       = plan.in_fold ? singletons_t::in_fold : singletons_t::column_map;
+        launch_fold(b.stream,
+                    plan.nrows,
+                    plan.nnz,
+                    b.at<int64_t>(id_t::in_row_start),
+                    b.at<int32_t>(id_t::in_col),
+                    b.at<double>(id_t::in_value),
+                    b.at<double>(id_t::in_col_lower),
+                    b.at<double>(id_t::in_col_upper),
+                    tol,
+                    b.at<int32_t>(id_t::csc_size_d),
+                    activity_out(b, id_t::min_hi),
+                    activity_out(b, id_t::max_hi),
+                    plan.in_fold ? b.at<int32_t>(id_t::row_singletons) : nullptr,
+                    scratch,
+                    plan.fold_scratch,
+                    folds);
+      }
+      if (plan.run_fills) {
+        launch_fills(b.stream,
+                     plan.nrows,
+                     plan.ncols,
+                     b.at<int64_t>(id_t::in_row_start),
+                     b.at<int32_t>(id_t::csc_size_d),
+                     derived_out(b));
+      }
+      // The two faults whose launch functions take no variants are planted after the launches.
+      if (variants.fault == fault_t::singleton_plus_one &&
+          (plan.groups & built_group::singletons) && plan.nrows > 0) {
+        singleton_fault_kernel<<<1, 1, 0, b.stream>>>(b.at<int32_t>(id_t::row_singletons));
+      }
+      if (variants.fault == fault_t::fill_wrong_constant && plan.run_fills && plan.ncols > 0) {
+        fill_fault_kernel<<<blocks_for(plan.ncols), block_dim, 0, b.stream>>>(
+          plan.ncols, b.at<double>(id_t::implied_lower));
+      }
+      b.wait();
+      mem.release_to(temporaries);
+      report.seconds_device = interval.seconds();
+    }
+
+    // Download. The arrays that no kernel writes are copied out of their blocks: the first
+    // ncols elements of the two device-only blocks, and the copies of the input. Then every
+    // output is brought to the host: a copy on the pinned path, the wait on the managed path.
+    {
+      interval_t interval(mem);
+      int64_t downloaded = 0;
+      for_each_built_array(out, [&](image_array_t id, auto& array) {
+        role_t role  = plan.role_of(id);
+        size_t bytes = array.size() * sizeof(array[0]);
+        if (role == role_t::copy_target) {
+          mem.copy_out(b.stream, b.device[(int)layout_of(id).source], array.data(), bytes);
+        } else if (role == role_t::output) {
+          mem.host_access(b.stream, b.shared[(int)id], access_t::read);
+        } else {
+          return;
+        }
+        if (path == memory_path_t::pinned) { downloaded += (int64_t)bytes; }
+      });
+      if (variants.managed_prefetch) {
+        for (const shared_array_t& shared : b.shared) {
+          mem.prefetch_to_host(b.stream, shared);
+        }
+      }
+      b.wait();
+      report.seconds_download = interval.seconds();
+      report.bytes_downloaded = downloaded;
+    }
+  } catch (const build_failure_t& failure) {
+    // The failed allocation stays the last error of the thread until it is read; what was
+    // launched has to end before its memory goes back.
     cudaGetLastError();
-    CUDA_CHECK(cudaDeviceSynchronize());
-    mem.release_from(0);
+    CUDA_CHECK(cudaStreamSynchronize(b.stream));
+    cudaGetLastError();
+    for (shared_array_t& shared : b.shared) {
+      mem.detach(shared);
+    }
+    if (begun) { mem.end_build(); }
+    clear(out);
+    gprs_assert(mem.device_bytes_now() == 0);
+    report.fallback          = failure.reason;
+    report.library_bytes     = (int64_t)b.library_bytes;
+    report.device_bytes_peak = (int64_t)mem.device_bytes_peak();
     return false;
   }
 
-  gprs_assert(!options.untouched_destination || options.transfer == transfer_t::pageable);
-  void* untouched[n_outputs];
-  download(
-    s, options.transfer, a, out, timing, options.untouched_destination ? untouched : nullptr);
-  timing.download_seconds = lap.lap();
-
-  mem.release_from(0);
-  timing.free_seconds      = lap.lap();
-  timing.device_bytes_peak = mem.peak;
-
-  if (options.untouched_destination) {
-    int k = 0;
-    for_each_output(a, out, [&](const auto* device, size_t n, auto& host) {
-      auto* from = (decltype(device))untouched[k];
-      host.assign(from, from + n);
-      free(untouched[k++]);
-    });
+  for (shared_array_t& shared : b.shared) {
+    mem.detach(shared);
   }
+  mem.end_build();
+  gprs_assert(mem.device_bytes_now() == 0);
+  image_counters_t counters_end = mem.counters();
+  report.seconds_device_alloc   = counters_end.seconds_alloc - counters_begin.seconds_alloc;
+  report.seconds_device_free    = counters_end.seconds_free - counters_begin.seconds_free;
+  report.device_bytes_peak      = (int64_t)mem.device_bytes_peak();
+  report.library_bytes          = (int64_t)b.library_bytes;
+  gprs_assert(mem.device_bytes_peak() <= planned.peak);
+  out.groups = plan.groups;
   return true;
-}
-
-void state_builder_t::spmv_ones(const model_t& model,
-                                int repetitions,
-                                bool deterministic,
-                                std::vector<double>& y,
-                                spmv_timing_t& timing)
-{
-  session_t& s         = impl->session;
-  device_memory_t& mem = s.memory;
-  gprs_assert(mem.blocks.empty() && model.nnz() <= INT32_MAX);
-  size_t nrows = model.nrows, ncols = model.ncols, nnz = model.nnz();
-  timing = spmv_timing_t();
-
-  lap_t lap;
-  int64_t* row_start   = mem.allocate<int64_t>(nrows + 1);
-  int32_t* row_start32 = mem.allocate<int32_t>(nrows + 1);
-  int32_t* col         = mem.allocate<int32_t>(nnz);
-  double* value        = mem.allocate<double>(nnz);
-  double* x            = mem.allocate<double>(ncols);
-  double* product      = mem.allocate<double>(nrows);
-  CUDA_CHECK(cudaMemcpyAsync(row_start,
-                             model.row_start.data(),
-                             (nrows + 1) * sizeof(int64_t),
-                             cudaMemcpyHostToDevice,
-                             s.stream));
-  CUDA_CHECK(cudaMemcpyAsync(
-    col, model.col_index.data(), nnz * sizeof(int32_t), cudaMemcpyHostToDevice, s.stream));
-  CUDA_CHECK(cudaMemcpyAsync(
-    value, model.value.data(), nnz * sizeof(double), cudaMemcpyHostToDevice, s.stream));
-  narrow_start_kernel<<<blocks_for(nrows + 1), block_dim, 0, s.stream>>>(
-    model.nrows + 1, row_start, row_start32);
-  ones_kernel<<<blocks_for(ncols), block_dim, 0, s.stream>>>(ncols, x);
-  timing.upload_seconds = lap.lap();
-
-  cusparseSpMatDescr_t matrix;
-  cusparseDnVecDescr_t vec_x, vec_y;
-  CUSPARSE_CHECK(cusparseCreateCsr(&matrix,
-                                   nrows,
-                                   ncols,
-                                   nnz,
-                                   row_start32,
-                                   col,
-                                   value,
-                                   CUSPARSE_INDEX_32I,
-                                   CUSPARSE_INDEX_32I,
-                                   CUSPARSE_INDEX_BASE_ZERO,
-                                   CUDA_R_64F));
-  CUSPARSE_CHECK(cusparseCreateDnVec(&vec_x, ncols, x, CUDA_R_64F));
-  CUSPARSE_CHECK(cusparseCreateDnVec(&vec_y, nrows, product, CUDA_R_64F));
-  double alpha              = 1.;
-  double beta               = 0.;
-  cusparseSpMVAlg_t method  = deterministic ? CUSPARSE_SPMV_CSR_ALG2 : CUSPARSE_SPMV_ALG_DEFAULT;
-  cusparseOperation_t plain = CUSPARSE_OPERATION_NON_TRANSPOSE;
-  CUSPARSE_CHECK(cusparseSpMV_bufferSize(s.cusparse,
-                                         plain,
-                                         &alpha,
-                                         matrix,
-                                         vec_x,
-                                         &beta,
-                                         vec_y,
-                                         CUDA_R_64F,
-                                         method,
-                                         &timing.buffer_bytes));
-  void* buffer = mem.allocate<char>(timing.buffer_bytes);
-  CUSPARSE_CHECK(cusparseSpMV_preprocess(
-    s.cusparse, plain, &alpha, matrix, vec_x, &beta, vec_y, CUDA_R_64F, method, buffer));
-  timing.setup_seconds = lap.lap();
-
-  timing.repetitions = repetitions;
-  for (int k = 0; k < repetitions; ++k) {
-    CUSPARSE_CHECK(cusparseSpMV(
-      s.cusparse, plain, &alpha, matrix, vec_x, &beta, vec_y, CUDA_R_64F, method, buffer));
-    double seconds = lap.lap();
-    if (k == 0) { timing.first_seconds = seconds; }
-    if (k == 0 || seconds < timing.min_seconds) { timing.min_seconds = seconds; }
-  }
-
-  y.resize(nrows);
-  CUDA_CHECK(
-    cudaMemcpyAsync(y.data(), product, nrows * sizeof(double), cudaMemcpyDeviceToHost, s.stream));
-  timing.download_seconds = lap.lap();
-
-  CUSPARSE_CHECK(cusparseDestroySpMat(matrix));
-  CUSPARSE_CHECK(cusparseDestroyDnVec(vec_x));
-  CUSPARSE_CHECK(cusparseDestroyDnVec(vec_y));
-  mem.release_from(0);
 }
 
 }  // namespace device

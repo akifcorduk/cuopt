@@ -26,8 +26,9 @@
 //                                      hi and lo and nowhere else
 // Exit code 0: nothing differs. 1: a difference. 2: the run itself failed.
 //
-// It is not a CTest and not a target of CMakeLists.txt: run_kernels_attack.sh compiles it with
-// the compile and link line that the build tree has for fold_test.
+// It is a target of the device project (kernels_attack) and no CTest. build_kernels_attack.sh
+// compiles a copy of it outside the source tree against a finished build directory, with the
+// compile and link line that the build tree has for fold_test.
 
 #include "../src/kernels.hpp"
 

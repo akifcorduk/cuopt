@@ -5,146 +5,81 @@
  */
 /* clang-format on */
 
+// The device state build: the arrays of a state built by device kernels, bit for bit as the
+// host constructor builds them, and handed to the host engine as a built_arrays_t.
+
 #pragma once
 
+#include <gprs/device/context.hpp>
+#include <gprs/device/layout.hpp>
+#include <gprs/device/memory.hpp>
 #include <gprs/device/variants.hpp>
+#include <gprs/presolve.hpp>
 #include <gprs/state.hpp>
 
 #include <cstddef>
 #include <cstdint>
-#include <string>
-#include <vector>
 
 namespace gprs {
 namespace device {
 
-// How an array moves between a std::vector and the device.
-enum class transfer_t : int {
-  // cudaMemcpy on the memory of the vector.
-  pageable = 0,
-  // Through one pinned buffer that holds all arrays of a direction.
-  pinned = 1,
-  // Through two pinned chunks: the host copies one while the device transfers the other.
-  pinned_chunked = 2
-};
-
 const char* name(transpose_t transpose);
-const char* name(transfer_t transfer);
+const char* name(memory_path_t path);
+const char* name(host_arrays_t host_arrays);
+const char* name(fallback_t fallback);
 
-// What the constructor of state_t derives from the matrix and the sides of the rows, in the
-// layout of the state: csc.start, csc.size, csc.index, csc.value, csc.twin, csr.twin and the
-// locks.
-struct state_arrays_t {
-  std::vector<int64_t> csc_start;
-  std::vector<int32_t> csc_size;
-  std::vector<int32_t> csc_index;
-  std::vector<double> csc_value;
-  std::vector<int64_t> csc_twin;
-  std::vector<int64_t> csr_twin;
-  std::vector<int32_t> down_locks;
-  std::vector<int32_t> up_locks;
+// The device bytes of one state build, by what they hold. A block is counted rounded up to
+// memory_alignment, as image_memory_t counts it.
+struct state_build_bytes_t {
+  size_t inputs = 0;  // input copies on the device
+  // Output blocks (pinned) or the managed arrays of the state that the device writes
+  // (managed), those included that a copy on the device fills.
+  size_t outputs = 0;
+  // csc_start_d and csc_size_d, and an array that a kernel of a delivered group reads while
+  // its own group is not delivered.
+  size_t device_only = 0;
+  size_t scratch     = 0;  // sort buffers and the other temporaries of the largest phase
+  size_t library     = 0;  // the bound of the libraries' temporary storage in that phase
+  size_t peak        = 0;  // largest sum during the build
+  size_t host        = 0;  // host arrays of the device-built groups, not rounded
 };
 
-struct build_options_t {
-  transpose_t transpose = transpose_t::radix_sort;
-  transfer_t transfer   = transfer_t::pageable;
-  // 64-bit positions in the two sorts even when the nonzeros fit 32 bits.
-  bool wide_positions = false;
-  // Fills the device outputs with 0xff before anything else, so that an element a variant does
-  // not write cannot hold the right value from an earlier run. For checks; it costs time.
-  bool poison = false;
-  // Measurement only, with transfer_t::pageable: the download goes into memory that is
-  // allocated and not yet touched, as a vector type without value initialisation would offer
-  // it, and the vectors are filled from it after the last timed interval.
-  bool untouched_destination = false;
-  fault_t fault              = fault_t::none;
-};
+// The size plan of build_state(): a function of the sizes, the path (pinned or managed, not
+// automatic), the variants and the library version the code was compiled with. Nothing is read
+// from the machine. The peak is never below the device bytes a build measures.
+state_build_bytes_t state_build_bytes(
+  int32_t nrows, int32_t ncols, int64_t nnz, memory_path_t path, const build_variants_t& variants);
 
-// Consecutive intervals of one build; each ends after cudaDeviceSynchronize.
-struct build_timing_t {
-  double alloc_seconds    = 0;  // cudaMalloc of the inputs, the outputs and the fixed temporaries
-  double upload_seconds   = 0;
-  double device_seconds   = 0;  // library buffers are allocated and all temporaries freed in here
-  double download_seconds = 0;
-  double free_seconds     = 0;
-  // Part of download_seconds: sizing the vectors before a pageable copy (the other transfers
-  // fill a vector as they size it).
-  double download_resize_seconds = 0;
-  // Largest sum of the device allocations made through this library during the build.
-  size_t device_bytes_peak = 0;
-  // Buffer of cusparseCsr2cscEx2, or the temporary storage of the sort.
-  size_t library_buffer_bytes = 0;
-  int position_bits           = 0;
+// The groups of built_group that build_state() delivers for these variants on this path
+// (pinned or managed): variants.groups without the two groups of the host part when the host
+// part is the host's (host_part_t::automatic: the device's on the managed path, the host's on
+// the pinned path).
+uint32_t delivered_groups(memory_path_t path, const build_variants_t& variants);
 
-  double total_seconds() const
-  {
-    return alloc_seconds + upload_seconds + device_seconds + download_seconds + free_seconds;
-  }
-};
-
-struct spmv_timing_t {
-  double upload_seconds   = 0;
-  double setup_seconds    = 0;  // descriptors, buffer, cusparseSpMV_preprocess
-  double first_seconds    = 0;
-  double min_seconds      = 0;
-  double download_seconds = 0;
-  size_t buffer_bytes     = 0;
-  int repetitions         = 0;
-};
-
-struct device_info_t {
-  std::string gpu_name;
-  size_t gpu_memory_bytes  = 0;
-  int cuda_runtime_version = 0;
-  int cusparse_version     = 0;
-  int cub_version          = 0;
-  double context_seconds   = 0;  // first CUDA call to a usable stream
-  double cusparse_seconds  = 0;  // cusparseCreate
-};
-
-class state_builder_t {
- public:
-  state_builder_t();
-  ~state_builder_t();
-  state_builder_t(const state_builder_t&)            = delete;
-  state_builder_t& operator=(const state_builder_t&) = delete;
-
-  // Pinned memory for the given transfer of this model; a build with that transfer needs it.
-  // Returns the seconds the allocation took and the bytes in `bytes`.
-  // chunk_bytes is the size of each of the two chunks of transfer_t::pinned_chunked.
-  double reserve_staging(const model_t& model,
-                         transfer_t transfer,
-                         size_t chunk_bytes,
-                         size_t& bytes);
-  void release_staging();
-
-  // The model must be well_formed; with transpose_t::cusparse its nonzeros must fit an int.
-  // False when the device has not the memory for the build: nothing stays allocated, `out` and
-  // `timing` hold nothing of use, and the caller builds on the host.
-  bool build(const model_t& model,
-             const build_options_t& options,
-             state_arrays_t& out,
-             build_timing_t& timing);
-
-  // y = A * x for x = (1, ..., 1) with cusparseSpMV on the CSR, CUSPARSE_SPMV_CSR_ALG2 when
-  // deterministic and the default algorithm otherwise. Plain double sums in the order of the
-  // library: not the compensated sums of the engine and no replacement for them. The nonzeros
-  // must fit an int.
-  void spmv_ones(const model_t& model,
-                 int repetitions,
-                 bool deterministic,
-                 std::vector<double>& y,
-                 spmv_timing_t& timing);
-
-  // Device memory in use on the GPU, by every process. Callable from another thread.
-  size_t device_used_bytes() const;
-
-  const device_info_t& info() const;
-
- private:
-  struct impl_t;
-  impl_t* impl;
-};
+// The device state build. From the model on its bounds as given it fills the groups
+// delivered_groups() of `out` with the bits of state_t(model, tol), sets out.groups, and fills
+// the parts of `report` that a state source fills: the seconds but seconds_failed_attempt, the
+// byte counts but huge_bytes_asked, and memory_path.
+// `out` is empty and on context.memory(path).host_arrays(options), or on a resource that takes
+// its blocks from that one; on the managed path its blocks must be managed memory of this
+// context. The host arrays of the delivered groups are made as options.host_arrays says (pinned
+// path); the hint of reserve() is the caller's (build_call_state gives it).
+// False when the byte budget is below the size plan (fallback_t::byte_budget; no device memory
+// is touched), the device has not the memory (device_memory), the host resource refuses a
+// block (host_memory), or a library asks for more temporary storage than its bound
+// (size_plan; an assertion in a build with assertions): nothing stays allocated on the device,
+// `out` is empty again, report.fallback says why.
+// The model must be well_formed, as for the host constructor; presolve() asserts it before it
+// calls a state source. With transpose_t::cusparse the nonzeros must fit an int.
+// singletons_t::in_fold counts in the fold only when the activities are delivered too; the
+// singleton counts alone come from the map over the columns.
+bool build_state(context_t& context,
+                 const model_t& model,
+                 const tolerances_t& tol,
+                 const state_options_t& options,
+                 const build_variants_t& variants,
+                 built_arrays_t& out,
+                 state_build_report_t& report);
 
 }  // namespace device
 }  // namespace gprs
