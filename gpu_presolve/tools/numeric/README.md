@@ -1,0 +1,95 @@
+# The measuring tools of the numerical repair
+
+The repair of the numerical defects of the Stage 1 engine is designed in
+`design_summaries/gpu_mip_presolve/numeric_defects/` (CATALOGUE.md, design/REPAIR_DESIGN.md).
+This directory holds what every milestone of it is measured with: an exact judge of presolve
+results and the catalogue of models.
+Everything runs on one machine with Python 3 (standard library only) and the tool
+`gprs_numeric` (tools/gprs_numeric.cpp), which `build_host_local.sh` and CMake build.
+
+| File | What |
+|---|---|
+| `exact.py` | Exact rational arithmetic for small MIPs: an LP by the simplex method with Bland's rule, branch and bound over it, readings of a model within a tolerance, violations of a point, the model file formats. |
+| `judge.py` | The judge: a model through the engine in several option sets, each result judged in rationals. Commands `catalogue`, `model`, `compare`. |
+| `catalogue.py` | The models: `models/catalogue/` (the 83 of the catalogue) and `models/critics/` (46 that the critics of the design built). |
+| `../gprs_numeric.cpp` | The driver: runs the engine on models that the judge sends, postsolves and crushes points, prints the model and the options of a campaign seed. |
+
+Below, `B` is a build directory of `build_host_local.sh` (`$GPRS_BUILD_DIR/release` or
+`/assert`).
+
+## What the judge says
+
+For a model it computes, in rationals on the doubles that the engine gets: the status and the
+optimum (`exact`), the same with every side and bound moved outward by 1e-6 (`relaxed`) and
+with inequalities and continuous bounds moved inward (`tightened`). For each result of the
+engine: the exact optimum of the reduced model (its offset is the pair of the result), test
+points of the reduced model postsolved by the engine with their largest row and bound
+violation in the model, and points of the model crushed.
+
+- `exact`: the status fits, the reduced optimum is the exact one within 1e-9, no test point
+  is off by more than 1e-6.
+- `tol`: not exact, no point off by more than 1e-6, and the engine's postsolved optimal point
+  is optimal in a reading of the model within 1e-6 that keeps that point.
+- `WRONG`: neither. "infeasible" is right only when the model relaxed by 1e-6 has no point
+  (rules.hpp (a)).
+
+The option sets of a model: `default`, `primal` (primal-only mode), `off_<family>` for each of
+the eight families that are built, and the model's own sets (O lines of its file).
+
+## One model
+
+```
+python3 tools/numeric/judge.py model B/gprs_numeric tools/numeric/models/catalogue/A1_two_stage_b.txt
+python3 tools/numeric/judge.py model B/gprs_numeric my_model.txt --sets default,primal
+python3 tools/numeric/judge.py model B/gprs_numeric my_model.txt --own "O seed variant 403349198"
+python3 tools/numeric/judge.py model B/gprs_numeric my_model.txt --flags "--offset-low dropped"
+```
+
+A model file (format `tagged`, the default):
+
+```
+# id: B2 1e4 x >= 20000.004
+# class: B2
+M <name> <columns> <rows> [<offset>]
+C <lower> <upper> <integer 0|1> <cost>        one per column
+R <lower> <upper> <n> (<column> <value>) * n  one per row
+O <set name> variant <seed>                   the options of gprs_fuzz for a seed
+O <set name> switches <seed>                  the same with the choices of --switches
+O <set name> only <family>[,<family>]         those families alone
+O <set name> off <family>[,<family>]          every family but those
+O <set name> flags <flag> ...                 the defaults with flags of option_flags.hpp
+P <values of the columns>                     a point of the model to crush
+```
+
+Numbers are decimal or hex floats or `inf`; each is the double that `strtod` reads.
+`--format rows` and `--format cols` read the two older file formats of the attacks
+(`exact.load_rows_first`, `exact.load_cols_first`). `--flags` adds flags of
+`tools/option_flags.hpp` (and `--primal-only`) to every set: a switch of the repair in its
+other position.
+
+The model of a campaign seed, and the same with its options as C++ for a unit test:
+
+```
+B/gprs_numeric gen x open_ends 403349198            # M/C/R lines; add --singletons, --columns, --probing
+B/gprs_numeric code open_ends 403349198 --switches  # the case `c` and `options`
+```
+
+## The catalogue
+
+```
+python3 tools/numeric/judge.py catalogue B/gprs_numeric out/catalogue            # 83 models, 873 results
+python3 tools/numeric/judge.py catalogue B/gprs_numeric out/critics --critics    # 46 models, 462 results
+python3 tools/numeric/judge.py compare results/numeric/s0/catalogue/tip.tsv out/catalogue.tsv
+python3 tools/numeric/catalogue.py seeds B/gprs_numeric                          # the stored seed models are the generator's
+```
+
+`catalogue` writes `<prefix>.txt` (the table with the reasons), `<prefix>.tsv` (one line per
+result: what `compare` reads) and `<prefix>.json` (everything, with the points). It takes
+about two seconds. `compare` prints every result that differs in status, verdict, reduced
+model, violations, structure check or notes, and exits with 1 when there is one.
+
+The tables of a milestone are stored under `results/numeric/<milestone>/`; a milestone
+compares its table with that of the milestone before and explains every line that differs.
+
+The models of campaign seeds are stored as files, so that a change of the generator of
+`tests/oracle.cpp` does not change the catalogue.

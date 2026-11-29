@@ -1,0 +1,293 @@
+A5 seed 20000017657 | default
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 11
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000017657 | off_row_rules
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  4 rows 0 cols
+    reduced exact    -  ->  optimal 11
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000017657 | off_propagation
+    status           reduced  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          1 rows 2 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal 11
+A5 seed 20000017657 | off_tightening
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 11
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000017657 | off_doubleton
+    verdict          WRONG  ->  exact
+    reduced          2 rows 3 cols  ->  3 rows 3 cols
+    reduced exact    infeasible  ->  optimal 11
+A5 seed 20000017657 | off_simple_probing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 11
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000017657 | off_singleton_cols
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 11
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A5 seed 20000017657 | seed
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 11
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+A6 lost_head | default
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    reduced exact    optimal -8  ->  optimal -10
+    worst row        0  ->  4.44089e-16
+    notes            crushed exact optimal point has the higher objective by 2  ->
+A6 lost_head | off_row_rules
+    verdict          WRONG  ->  exact
+    reduced          1 rows 0 cols  ->  3 rows 4 cols
+    reduced exact    optimal -8  ->  optimal -10
+    worst row        0  ->  4.44089e-16
+    notes            crushed exact optimal point has the higher objective by 2  ->
+A6 lost_head | off_doubleton
+    status           reduced_to_empty  ->  reduced
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    worst row        5.55112e-12  ->  4.44089e-16
+A6 lost_head | off_simple_probing
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    reduced exact    optimal -8  ->  optimal -10
+    worst row        0  ->  4.44089e-16
+    notes            crushed exact optimal point has the higher objective by 2  ->
+A6 lost_head | off_singleton_cols
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    reduced exact    optimal -8  ->  optimal -10
+    worst row        0  ->  4.44089e-16
+    notes            crushed exact optimal point has the higher objective by 2  ->
+A6 lost_head_b | default
+    status           reduced_to_empty  ->  reduced
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    worst row        5.59108e-13  ->  4.44089e-16
+A6 lost_head_b | off_row_rules
+    verdict          WRONG  ->  exact
+    reduced          1 rows 0 cols  ->  3 rows 4 cols
+    reduced exact    infeasible  ->  optimal -10
+    worst row        0  ->  4.44089e-16
+A6 lost_head_b | off_doubleton
+    status           reduced_to_empty  ->  reduced
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    worst row        5.59108e-13  ->  4.44089e-16
+A6 lost_head_b | off_simple_probing
+    status           reduced_to_empty  ->  reduced
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    worst row        5.59108e-13  ->  4.44089e-16
+A6 lost_head_b | off_singleton_cols
+    status           reduced_to_empty  ->  reduced
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    worst row        5.59108e-13  ->  4.44089e-16
+C2 b open_ends 403349198 | seed
+    notes            crushed oracle's point has the higher objective by 10  ->
+C2 n5 huge_parallel 1000074524938 | seed
+    notes            crushed oracle's point has the higher objective by 9  ->
+C2 n6 huge_equations 1000149468558 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 6  ->
+C2 n7 open_ends 1000110929538 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 12  ->
+C2 n8 equations 1000118664898 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 1  ->
+C2 m1 huge_parallel 1000209869848 --columns | seed
+    notes            crushed oracle's point has the higher objective by 5  ->
+C2 m3 huge_parallel 1000242124018 --columns | seed
+    notes            crushed oracle's point has the higher objective by 2  ->
+C2 m5 huge_parallel 1000342975398 | seed
+    notes            crushed oracle's point has the higher objective by 10  ->
+C2 m7 huge_equations 1000409012258 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 10  ->
+C2 m8 huge_parallel 1000409012258 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 10  ->
+C2 m9 open_ends 1000407955258 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 11  ->
+C2 s7 huge_equations 2000221017098 --columns --switches | seed
+    notes            crushed oracle's point has the higher objective by 1  ->
+C2 s8 huge_equations 2000282741238 --columns --switches | seed
+    notes            crushed oracle's point has the higher objective by 4  ->
+C2 s9 huge_equations 2000054779158 --switches | seed
+    notes            crushed oracle's point has the higher objective by 1  ->
+C2 s10 huge_parallel 2000054779158 --switches | seed
+    notes            crushed oracle's point has the higher objective by 1  ->
+C2 s11 huge_parallel 2000078578158 --switches | seed
+    notes            crushed oracle's point has the higher objective by 5  ->
+extra parallel_rows/side_chain | default
+    reduced          2 rows 2 cols  ->  3 rows 2 cols
+extra parallel_rows/side_chain | primal
+    reduced          2 rows 2 cols  ->  3 rows 2 cols
+extra parallel_rows/side_chain | off_row_rules
+    reduced          2 rows 2 cols  ->  3 rows 2 cols
+extra parallel_rows/side_chain | off_propagation
+    status           reduced  ->  unchanged
+    reduced          2 rows 2 cols  ->  3 rows 2 cols
+extra parallel_rows/side_chain | off_tightening
+    reduced          2 rows 2 cols  ->  3 rows 2 cols
+extra parallel_rows/side_chain | off_doubleton
+    reduced          2 rows 2 cols  ->  3 rows 2 cols
+extra parallel_rows/side_chain | off_dual_fixing
+    reduced          2 rows 2 cols  ->  3 rows 2 cols
+extra parallel_rows/side_chain | off_simple_probing
+    reduced          2 rows 2 cols  ->  3 rows 2 cols
+extra parallel_rows/side_chain | off_singleton_cols
+    reduced          2 rows 2 cols  ->  3 rows 2 cols
+extra parallel_rows/side_off_5923523 | default
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.1666670000000001
+    worst row        -  ->  9.9685e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+extra parallel_rows/side_off_5923523 | primal
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.1666670000000001
+    worst row        -  ->  9.9685e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+extra parallel_rows/side_off_5923523 | off_propagation
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.1666670000000001
+    worst row        -  ->  9.9685e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+extra parallel_rows/side_off_5923523 | off_tightening
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.1666670000000001
+    worst row        -  ->  9.9685e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+extra parallel_rows/side_off_5923523 | off_dual_fixing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.1666670000000001
+    worst row        -  ->  9.9685e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+extra parallel_rows/side_off_5923523 | off_simple_probing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.1666670000000001
+    worst row        -  ->  9.9685e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+extra parallel_rows/side_off_5923523 | off_singleton_cols
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 1.1666670000000001
+    worst row        -  ->  9.9685e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+extra part3/probe2 | default
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    reduced exact    optimal 0  ->  optimal -2
+    worst row        0  ->  4.44089e-16
+    notes            crushed exact optimal point has the higher objective by 2  ->
+extra part3/probe2 | off_row_rules
+    verdict          WRONG  ->  exact
+    reduced          1 rows 0 cols  ->  3 rows 4 cols
+    reduced exact    optimal 0  ->  optimal -2
+    worst row        0  ->  4.44089e-16
+    notes            crushed exact optimal point has the higher objective by 2  ->
+extra part3/probe2 | off_doubleton
+    status           reduced_to_empty  ->  reduced
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    worst row        5.55112e-12  ->  4.44089e-16
+extra part3/probe2 | off_simple_probing
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    reduced exact    optimal 0  ->  optimal -2
+    worst row        0  ->  4.44089e-16
+    notes            crushed exact optimal point has the higher objective by 2  ->
+extra part3/probe2 | off_singleton_cols
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  3 rows 4 cols
+    reduced exact    optimal 0  ->  optimal -2
+    worst row        0  ->  4.44089e-16
+    notes            crushed exact optimal point has the higher objective by 2  ->
+extra part2/a_side3000 | default
+    verdict          tol  ->  exact
+    reduced          1 rows 2 cols  ->  2 rows 2 cols
+    reduced exact    optimal -12582911  ->  optimal -12582912
+    notes            crushed exact optimal point is off in the reduced model: row 4.09273e-09 bound 1  ->
+extra part2/a_side3000 | primal
+    verdict          tol  ->  exact
+    reduced          1 rows 2 cols  ->  2 rows 2 cols
+    reduced exact    optimal -12582911  ->  optimal -12582912
+    notes            crushed exact optimal point is off in the reduced model: row 4.09273e-09 bound 1  ->
+extra part2/a_side3000 | off_row_rules
+    verdict          tol  ->  exact
+    reduced          1 rows 2 cols  ->  2 rows 2 cols
+    reduced exact    optimal -12582911  ->  optimal -12582912
+    notes            crushed exact optimal point is off in the reduced model: row 4.09273e-09 bound 1  ->
+extra part2/a_side3000 | off_propagation
+    status           reduced  ->  unchanged
+    verdict          tol  ->  exact
+    reduced          1 rows 2 cols  ->  2 rows 2 cols
+    reduced exact    optimal -12582911  ->  optimal -12582912
+extra part2/a_side3000 | off_tightening
+    verdict          tol  ->  exact
+    reduced          1 rows 2 cols  ->  2 rows 2 cols
+    reduced exact    optimal -12582911  ->  optimal -12582912
+    notes            crushed exact optimal point is off in the reduced model: row 4.09273e-09 bound 1  ->
+extra part2/a_side3000 | off_doubleton
+    verdict          tol  ->  exact
+    reduced          1 rows 2 cols  ->  2 rows 2 cols
+    reduced exact    optimal -12582911  ->  optimal -12582912
+    notes            crushed exact optimal point is off in the reduced model: row 4.09273e-09 bound 1  ->
+extra part2/a_side3000 | off_dual_fixing
+    verdict          tol  ->  exact
+    reduced          1 rows 2 cols  ->  2 rows 2 cols
+    reduced exact    optimal -12582911  ->  optimal -12582912
+    notes            crushed exact optimal point is off in the reduced model: row 4.09273e-09 bound 1  ->
+extra part2/a_side3000 | off_simple_probing
+    verdict          tol  ->  exact
+    reduced          1 rows 2 cols  ->  2 rows 2 cols
+    reduced exact    optimal -12582911  ->  optimal -12582912
+    notes            crushed exact optimal point is off in the reduced model: row 4.09273e-09 bound 1  ->
+extra part2/a_side3000 | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced          1 rows 2 cols  ->  2 rows 2 cols
+    reduced exact    optimal -12582911  ->  optimal -12582912
+    notes            crushed exact optimal point is off in the reduced model: row 4.09273e-09 bound 1  ->
+873 results in both tables, 64 differ, 33 of them in the verdict; 0 results in one table only

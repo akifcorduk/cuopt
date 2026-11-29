@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Builds libgprs_host.a, gprs_tests and the tools of tools/*.cpp (gprs_presolve, gprs_fuzz,
-# gprs_quality, gprs_ident) with the system compiler, without CMake,
+# gprs_quality, gprs_ident, gprs_numeric) with the system compiler, without CMake,
 # once with assertions (-DGPRS_ASSERT=1) and once without, and runs the tests of both builds.
 #
 #   ./build_host_local.sh [test name filter]
@@ -59,8 +59,10 @@ build() {
   "$cxx" "${flags[@]}" "$dir/obj/tools_gprs_quality.o" "$dir/libgprs_host.a" -o "$dir/gprs_quality"
   "$cxx" "${flags[@]}" "$dir/obj/tools_gprs_ident.o" "$dir/obj/tests_oracle.o" "$dir/libgprs_host.a" \
     -o "$dir/gprs_ident"
+  "$cxx" "${flags[@]}" "$dir/obj/tools_gprs_numeric.o" "$dir/obj/tests_oracle.o" \
+    "$dir/libgprs_host.a" -o "$dir/gprs_numeric"
   echo "== $name: built $dir/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality," \
-    "gprs_ident"
+    "gprs_ident, gprs_numeric"
   if [[ -n "$filter" ]]; then
     "$dir/gprs_tests" "$filter"
   else

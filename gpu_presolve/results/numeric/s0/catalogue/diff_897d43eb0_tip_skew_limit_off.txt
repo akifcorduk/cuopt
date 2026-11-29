@@ -1,0 +1,33 @@
+C2 b open_ends 403349198 | seed
+    notes            crushed oracle's point has the higher objective by 10  ->
+C2 n5 huge_parallel 1000074524938 | seed
+    notes            crushed oracle's point has the higher objective by 9  ->
+C2 n6 huge_equations 1000149468558 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 6  ->
+C2 n7 open_ends 1000110929538 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 12  ->
+C2 n8 equations 1000118664898 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 1  ->
+C2 m1 huge_parallel 1000209869848 --columns | seed
+    notes            crushed oracle's point has the higher objective by 5  ->
+C2 m3 huge_parallel 1000242124018 --columns | seed
+    notes            crushed oracle's point has the higher objective by 2  ->
+C2 m5 huge_parallel 1000342975398 | seed
+    notes            crushed oracle's point has the higher objective by 10  ->
+C2 m7 huge_equations 1000409012258 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 10  ->
+C2 m8 huge_parallel 1000409012258 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 10  ->
+C2 m9 open_ends 1000407955258 --singletons | seed
+    notes            crushed oracle's point has the higher objective by 11  ->
+C2 s7 huge_equations 2000221017098 --columns --switches | seed
+    notes            crushed oracle's point has the higher objective by 1  ->
+C2 s8 huge_equations 2000282741238 --columns --switches | seed
+    notes            crushed oracle's point has the higher objective by 4  ->
+C2 s9 huge_equations 2000054779158 --switches | seed
+    notes            crushed oracle's point has the higher objective by 1  ->
+C2 s10 huge_parallel 2000054779158 --switches | seed
+    notes            crushed oracle's point has the higher objective by 1  ->
+C2 s11 huge_parallel 2000078578158 --switches | seed
+    notes            crushed oracle's point has the higher objective by 5  ->
+873 results in both tables, 16 differ, 0 of them in the verdict; 0 results in one table only
