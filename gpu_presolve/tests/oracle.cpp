@@ -1028,23 +1028,38 @@ const char* outcome_name(outcome_t outcome)
   }
 }
 
-bool close(double a, double b, double allowance)
+bool close(double a, double b)
 {
-  return std::fabs(a - b) <= 1e-9 * std::max({1., std::fabs(a), std::fabs(b)}) + allowance;
+  return std::fabs(a - b) <= 1e-9 * std::max({1., std::fabs(a), std::fabs(b)});
 }
 
-// The optimal value that a presolve result gives against the optimum of the base model: equal
-// within `allowance`, or below it by no more than `slack` on top.
-bool optimum_kept(double value, double optimum, double allowance, double slack)
+// The optimal value that a presolve result gives against the optimum of the base model: equal,
+// or below it by no more than `slack`.
+bool optimum_kept(double value, double optimum, double slack)
 {
-  if (close(value, optimum, allowance)) { return true; }
-  return value < optimum && (value + slack >= optimum || close(value + slack, optimum, allowance));
+  if (close(value, optimum)) { return true; }
+  return value < optimum && (value + slack >= optimum || close(value + slack, optimum));
 }
 
 // Updates of an activity that slack_in_objective allows for per term of its row.
 constexpr double slack_updates_per_term = 4.;
 
 verdict_t failure(const std::string& message) { return verdict_t{false, message}; }
+
+// The low part of the objective offset of a result, and 0 for the result of an engine that
+// has no such field: tools/run_ident.sh builds this file against the headers of the engine
+// before, which gave the offset as one double.
+template <typename result_type>
+auto offset_low(const result_type& r, int) -> decltype(r.objective_offset_low)
+{
+  return r.objective_offset_low;
+}
+
+template <typename result_type>
+double offset_low(const result_type&, long)
+{
+  return 0.;
+}
 
 std::string point_text(const std::vector<double>& x) { return numbers(x); }
 
@@ -1080,7 +1095,7 @@ std::vector<int64_t> sample(int64_t n)
 
 }  // namespace
 
-double exact_objective(const model_t& model, const std::vector<double>& x)
+double exact_objective(const model_t& model, const std::vector<double>& x, double offset_low)
 {
   gprs_assert((int32_t)x.size() == model.ncols);
   // Shewchuk's expansion: the partials do not overlap and add up to the sum without error.
@@ -1096,6 +1111,7 @@ double exact_objective(const model_t& model, const std::vector<double>& x)
     partials.push_back(value);
   };
   add(model.objective_offset);
+  add(offset_low);
   for (int32_t j = 0; j < model.ncols; ++j) {
     double error;
     add(two_prod(model.cost[j], x[j], error));
@@ -1136,12 +1152,6 @@ double slack_in_objective(const model_t& model, const tolerances_t& tol)
     sum += std::fabs(model.cost[j]) * slack[j];
   }
   return sum;
-}
-
-double offset_rounding(const model_t& model)
-{
-  double size = std::fabs(model.objective_offset);
-  return 0.5 * (std::nextafter(size, inf) - size);
 }
 
 verdict_t check_result(const case_t& c, const options_t& options, const result_t& result)
@@ -1204,18 +1214,20 @@ verdict_t check_result(const case_t& c, const options_t& options, const result_t
            ", infeasible for the model: " + violation_text(check);
   };
 
-  // Every objective value of the reduced model holds the rounding of its offset, and an optimal
-  // value lies below the optimum by what the bounds of continuous columns were moved outward by.
-  double rounding = offset_rounding(reduced);
-  double slack    = slack_in_objective(c.model, options.tol);
+  // An objective value of the reduced model is the sum of its terms and of the offset of the
+  // result, a pair of doubles, without error. An optimal value lies below the optimum by what
+  // the bounds of continuous columns were moved outward by.
+  double low   = offset_low(result, 0);
+  double slack = slack_in_objective(c.model, options.tol);
   if (red.outcome == outcome_t::optimal) {
-    if (!optimum_kept(red.objective, base.objective, rounding, slack)) {
-      return failure("the reduced optimum is " + number(red.objective) + ", the base optimum " +
+    double optimum = exact_objective(reduced, red.x, low);
+    if (!optimum_kept(optimum, base.objective, slack)) {
+      return failure("the reduced optimum is " + number(optimum) + ", the base optimum " +
                      number(base.objective));
     }
     std::string error = postsolved(red.x);
     if (!error.empty()) { return failure("optimal point: " + error); }
-    if (!optimum_kept(objective, base.objective, 0., slack)) {
+    if (!optimum_kept(objective, base.objective, slack)) {
       return failure("the postsolved optimal point " + point_text(x) + " has objective " +
                      number(objective) + ", the base optimum is " + number(base.objective));
     }
@@ -1264,8 +1276,8 @@ verdict_t check_result(const case_t& c, const options_t& options, const result_t
                      ", infeasible for the reduced model: " + violation_text(check));
     }
     double original = exact_objective(c.model, x_model);
-    double crushed  = exact_objective(reduced, x_reduced);
-    if (close(crushed, original, rounding)) { continue; }
+    double crushed  = exact_objective(reduced, x_reduced, low);
+    if (close(crushed, original)) { continue; }
     if (exact) {
       return failure("feasible point " + point_text(x_model) + " of the model has objective " +
                      number(original) + ", its crushed point " + number(crushed));

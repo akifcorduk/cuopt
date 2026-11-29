@@ -72,6 +72,10 @@ COST_CANCEL = (
 DUAL_FIX = (
     "    budget.spend(st.csc.used[col]);\n    fix_column(st, ps, col, value);"
 )
+OFFSET_LOW = (
+    "opt.offset_low == offset_low_t::returned ? "
+    "dd_low(st.objective_offset) : 0.;"
+)
 
 # name: (file, text, replacement), or a list of them
 MUTANTS = {
@@ -1722,6 +1726,64 @@ MUTANTS = {
         "std::fabs(scale - 1.) > tol.zero))) {",
         "  if (changes && ((false && skewed) || (!unequal_sides && "
         "std::fabs(scale - 1.) > tol.zero))) {",
+    ),
+    # The numerical repair, milestone S0: the objective offset of a result
+    # is a pair (result_t::objective_offset_low, class C2 of the numerical
+    # defects). The tests are those of tests/test_numeric_offset.cpp and
+    # oracle_offset_of_the_reduced_model_is_a_pair; a campaign sees these
+    # engines only on models with a finite bound of 1e19 or more.
+    # The low part dropped although the option says returned: the engine
+    # before the option (numeric_offset_low_of_a_fixed_column and the tests
+    # of the seeds of C2).
+    "ol_dropped": (
+        "presolve.cpp",
+        OFFSET_LOW,
+        "opt.offset_low == offset_low_t::returned ? 0. : 0.;\n"
+        "    (void)dd_low(st.objective_offset);",
+    ),
+    # The low part with the wrong sign.
+    "ol_sign": (
+        "presolve.cpp",
+        OFFSET_LOW,
+        "opt.offset_low == offset_low_t::returned ? "
+        "-dd_low(st.objective_offset) : 0.;",
+    ),
+    # The low part returned although the option says dropped
+    # (check_dropped of tests/test_numeric_offset.cpp).
+    "ol_always": (
+        "presolve.cpp",
+        OFFSET_LOW,
+        "opt.offset_low == offset_low_t::returned || true ? "
+        "dd_low(st.objective_offset) : 0.;",
+    ),
+    # The low part of the state as it is, and not what the high part of
+    # the result leaves: wrong where the nearest double of the sum is not
+    # the high part of the state
+    # (numeric_offset_low_is_what_the_high_part_leaves).
+    "ol_state_lo": (
+        "presolve.cpp",
+        OFFSET_LOW,
+        "opt.offset_low == offset_low_t::returned ? "
+        "st.objective_offset.lo : 0.;",
+    ),
+    # One writer of the offset adds to the high part alone, each writer in
+    # turn: a fixed column (numeric_offset_low_of_a_fixed_column), the
+    # substitution of an alias (numeric_offset_low_of_an_alias), a free
+    # singleton column (numeric_offset_low_of_a_free_singleton_column).
+    "ol_fixed_col": (
+        "state_ops.cpp",
+        "  add_objective_offset(cost[col], value);",
+        "  objective_offset.hi += cost[col] * value;",
+    ),
+    "ol_alias": (
+        "alias_apply.hpp",
+        "    st.add_objective_offset(cost, map.offset);",
+        "    st.objective_offset.hi += cost * map.offset;",
+    ),
+    "ol_free_singleton": (
+        "rules_singleton_cols.cpp",
+        "    st.add_objective_offset(q, free_side);",
+        "    st.objective_offset.hi += q * free_side;",
     ),
 }
 

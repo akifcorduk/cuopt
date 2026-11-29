@@ -21,8 +21,11 @@
 // (--alias-scale-limit, --probing-balance, --probing-slack) and the six limits of the parallel
 // rows (--parallel-keep-smaller-index, --parallel-drift-share, --parallel-tolerance-share,
 // --parallel-side-share, --parallel-unequal-sides, --parallel-skew-units) have the flags of
-// option_flags.hpp. The report holds the options of the run ("options") and the counters of the
-// singleton-column rules ("column_counts", column_count:: in rules.hpp).
+// option_flags.hpp, and so has --offset-low. The report holds the options of the run
+// ("options"), the counters of the singleton-column rules ("column_counts", column_count:: in
+// rules.hpp) and the objective offset of the reduced model as its pair ("objective_offset":
+// "high" is model_t::objective_offset, "low" result_t::objective_offset_low; null for a status
+// without a reduced model).
 // --left: what the singleton-column rules leave. The reduced model is presolved once more with
 // the same options and one round, in which the family is called once and serves every column:
 // "left" holds the counters of that call, so its refusals are the singleton columns of the
@@ -109,6 +112,15 @@ void write_report(FILE* out,
                result.seconds_finish,
                result.seconds_hash);
   std::fprintf(out, "  \"hash\": \"%016llx\",\n", (unsigned long long)result.hash);
+  if (result.status == gprs::status_t::infeasible ||
+      result.status == gprs::status_t::unbounded_or_infeasible) {
+    std::fprintf(out, "  \"objective_offset\": null,\n");
+  } else {
+    std::fprintf(out,
+                 "  \"objective_offset\": {\"high\": %.17g, \"low\": %.17g},\n",
+                 result.reduced.objective_offset,
+                 result.objective_offset_low);
+  }
   std::fprintf(out, "  \"rounds\": %d,\n  \"rebuilds\": %d,\n", result.rounds, result.rebuilds);
   std::fprintf(out,
                "  \"fixed_point\": %s,\n  \"explicit\": {\"rounds\": %d, \"seconds\": %.6f},\n",

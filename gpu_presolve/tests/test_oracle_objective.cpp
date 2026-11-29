@@ -62,8 +62,9 @@ case_t outward_bound_case()
 // Profile open_ends, seed 403349198: x2 and x4 are integer in [-3e19, inf) without a row, with
 // the costs 3 and -3, and the offset is -10. The model is unbounded along x4. With small
 // budgets dual fixing fixes x2 at -3e19 and stops: the offset of the state is -9e19 - 10, that
-// of the reduced model, one double, -9e19. At the point of the oracle with x2 = x4 = -3e19 the
-// two terms cancel and the objective is -1; the reduced model gives 9.
+// of the reduced model, one double, -9e19, and the low part of the result -10. At the point of
+// the oracle with x2 = x4 = -3e19 the two terms cancel and the objective is -1; the reduced
+// model without the low part gives 9.
 case_t huge_offset_case()
 {
   model_t base;
@@ -135,17 +136,9 @@ GPRS_TEST(oracle_exact_objective)
   GPRS_CHECK_EQ(oracle::exact_objective(m, {1., -1., 2., 0.5}), 12.);
   m.objective_offset = -9e19;
   GPRS_CHECK_EQ(oracle::exact_objective(m, {9e19, 0., 3., 0.25}), 10.);
-}
-
-GPRS_TEST(oracle_offset_rounding)
-{
-  model_t m;
-  m.objective_offset = 1.;
-  GPRS_CHECK_EQ(oracle::offset_rounding(m), rounding_unit);
-  m.objective_offset = -9e19;
-  GPRS_CHECK_EQ(oracle::offset_rounding(m), 8192.);
-  m.objective_offset = 0.;
-  GPRS_CHECK(oracle::offset_rounding(m) < 1e-300);
+  // The low part of the offset of a reduced model is one more term of the sum.
+  GPRS_CHECK_EQ(oracle::exact_objective(m, {9e19, 0., 3., 0.25}, -10.), 0.);
+  GPRS_CHECK_EQ(oracle::exact_objective(m, {9e19, 0., 3., 0.25}, 0.), 10.);
 }
 
 // Nothing on a model of small integers, the outward move of the bound times the cost on the
@@ -211,9 +204,12 @@ GPRS_TEST(oracle_optimum_below_by_the_outward_move_of_a_bound)
   GPRS_CHECK(oracle::check_result(c, options, exact).ok);
 }
 
-// The offset of the reduced model is one double: -9e19 for -9e19 - 10. A crushed point whose
-// objective is off by that rounding passes; an offset that is one double further does not.
-GPRS_TEST(oracle_offset_of_the_reduced_model_is_one_double)
+// The offset of the result is a pair: -9e19 in the reduced model and -10 beside it, for
+// -9e19 - 10. The oracle sums the pair and allows nothing for the rounding of an offset: the
+// result without the low part fails with the message of the campaign (class C2 of the
+// numerical defects), and so does a low part that is off by one or has the other sign, and
+// an offset that is one double further.
+GPRS_TEST(oracle_offset_of_the_reduced_model_is_a_pair)
 {
   case_t c          = huge_offset_case();
   options_t options = small_budgets();
@@ -221,12 +217,36 @@ GPRS_TEST(oracle_offset_of_the_reduced_model_is_one_double)
   GPRS_REQUIRE(result.status == status_t::reduced);
   GPRS_CHECK_EQ(result.dual_findings, 2);
   GPRS_CHECK_EQ(result.reduced.objective_offset, -9e19);
+  GPRS_CHECK_EQ(result.objective_offset_low, -10.);
   GPRS_CHECK_EQ(result.reduced.ncols, 5);
   verdict_t verdict = oracle::check_result(c, options, result);
   GPRS_CHECK(verdict.ok);
   GPRS_CHECK(verdict.crushed_points > 0);
 
-  result_t off                 = result;
+  // The engine before the option: one double, and the crushed point costs 10 more.
+  options_t before_options  = options;
+  before_options.offset_low = offset_low_t::dropped;
+  result_t before           = presolve(c.model, before_options);
+  GPRS_REQUIRE(before.status == status_t::reduced);
+  GPRS_CHECK_EQ(before.reduced.objective_offset, -9e19);
+  GPRS_CHECK_EQ(before.objective_offset_low, 0.);
+  GPRS_CHECK_EQ(before.hash, result.hash);
+  verdict = oracle::check_result(c, before_options, before);
+  GPRS_CHECK(!verdict.ok && starts_with(verdict.message, "feasible point") &&
+             verdict.message.find("its crushed point the higher") != std::string::npos);
+
+  for (double low : {-9., 10.}) {
+    result_t off             = result;
+    off.objective_offset_low = low;
+    verdict                  = oracle::check_result(c, options, off);
+    GPRS_CHECK(!verdict.ok && starts_with(verdict.message, "feasible point"));
+  }
+  // A low part that is one too low makes the crushed point cheaper, which a result with a dual
+  // finding may be: this model does not see it (numeric_offset_low_of_a_fixed_column does).
+  result_t off             = result;
+  off.objective_offset_low = -11.;
+  GPRS_CHECK(oracle::check_result(c, options, off).ok);
+  off                          = result;
   off.reduced.objective_offset = std::nextafter(-9e19, 0.);
   verdict                      = oracle::check_result(c, options, off);
   GPRS_CHECK(!verdict.ok && starts_with(verdict.message, "feasible point"));
