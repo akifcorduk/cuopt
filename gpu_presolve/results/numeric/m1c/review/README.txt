@@ -67,6 +67,11 @@ judge/attack_families.txt
 judge/catalogue_totals.txt
     the totals of judge.py catalogue on the final engine and on the tip, and the comparison
     with the stored table of S0.
+judge/catalogue_exact.tsv, catalogue_factor.tsv
+    the tables of judge.py catalogue on the final engine (98 models, 1,041 results) in the two
+    positions: what the next milestone compares its table with (judge.py compare). Against
+    results/numeric/m1c/catalogue/exact.tsv and factor.tsv of the tip: 0 of the 1,021 results
+    that both have differ; the 20 results of the two models that the review added are new.
 campaign/campaign_18247db58.txt
     tools/campaign_all.sh (campaign_review.sh, campaign_table.py, campaign_tables.sh): gprs_fuzz,
     3,000,000 models per flag set, first seeds 8100000000000 + k * 100000000, twelve flag sets
