@@ -5830,3 +5830,82 @@ Stored and committed the totals: `gpu_presolve/results/stage1c/campaign/s1c_sw_s
 
 Both slots idle on viking-prod-218. Running on the Mac: repair step M1c, the attack on M1
 of the repair, the spec of the device state build.
+
+## Entry 87 — 2026-11-29 — The implementation spec of the device state build (GPU plan M2) is written and attacked; its 30 open points are decided; the first implementation workflow runs
+
+Written at 14:24 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_ee450c4a-36c`: three readers, one writer, three critics, one reviser; none failed)
+
+`stage1_gpu_design/m2/SPEC.md` (3,348 lines): scope, the data (45 state arrays with who
+fills each), every interface as C++ declarations, the kernels, 16 tasks (T1 to T16), the
+gate clause by clause with its commands, build and test on the node, what M2 does not do
+(15 items, each with the plan place that gives it to M3, M6 or M12), 30 open decisions,
+risks, the split for parallel work, the attack plan. Beside it: the three scope files, the
+draft, the three critiques, `spec_workflow.json`.
+
+- The critics made 46 findings (2 blocking, 20 serious). All were checked by the reviser
+  against the place they cite. Both blocking ones were the same defect and are repaired
+  in the spec: two arrays have C + 1 elements on the device and C in the state, so a
+  kernel would have written behind a state array.
+- What M2 is, in the spec's reading of the plan with its amendments: the device builds
+  the eight arrays of the existing device build, the singleton counts of rows, and the
+  activities of every row (six arrays per side, with today's exact counts, folded in the
+  host's lane order on the input bounds; the start step stays on the host). The host
+  state takes arrays that are moved in. A memory resource with a pinned and a managed
+  path, a size switch (`state_build`, threshold provisional at 1.3e6 nonzeros), overhead
+  columns. No result changes.
+- **The gate cannot run before the base commit exists**: the first head with S0, M1, M3
+  and M2 of the numerical repair (AM-40). Today only S0 is merged. Tasks T1 to T15 are
+  built before that and rebased.
+- The performance critic ran the gate's per-instance time clause on stored runs of one
+  engine against itself: it fails on noise in 10 of 20 evaluations. The spec keeps the
+  clause as written and adds a confirmation rule fixed before the series.
+
+### Decided under A14
+
+Every open decision of section 9 of the spec is taken as the spec recommends; the table
+with each reversal is `stage1_gpu_design/m2/DECISIONS.md`. The ones that matter most:
+
+1. **The work goes on in the order of AM-67** (9.24): the device state build before the
+   remaining cheap column rules, against the owner's A9 of 2026-11-27, as already listed
+   for the owner. Reversal: the owner overrules; nothing has to be reverted.
+2. **A failing cell of the per-instance time clause is decided by a confirmation fixed
+   in advance** (9.11): eight more runs of both sides, evaluated once, every cleared cell
+   listed. This departs from the letter "smallest of three alternating runs". Reversal:
+   read the verdict as written (the script prints both).
+3. **The constants, derived sizes and input copies are built on the device too** (9.7,
+   task T11), so that only the work lists stay host work in M2. The lists stay on the
+   host for a reason of planning, not a measured one (9.6: M3 replaces their form); that
+   is recorded as an exception to the owner's rule and listed for the owner.
+4. **Exact int32 counts in M2** (9.2), where the review rule of PR 2372 asks for uint16
+   counts: the gate compares with today's arrays; the uint16 arrays come with M3 and M6.
+   Listed for the owner.
+5. **After a failed device allocation the call runs on the host**, with a warning in the
+   report, and a switch makes it an error (9.9). Provisional; the owner's point D7.
+6. **The threshold of the size switch is set with a margin** (9.28): the smallest size
+   from which the device is at least 10% faster in the sum up to twice that size.
+7. **The engine's own memory over the CUDA runtime now, RMM inside cuOpt at M12** (9.19);
+   the toolkit's CCCL for the gate and one run with cuOpt's version (9.20).
+8. The row account: `row_left` and `row_err` reserved as empty members; `row_flags`
+   waits for Q4 (9.5).
+
+### Started
+
+Workflow `wf_2f796c22-ccb`, base `68e68fe5e`: the host library tasks T2 to T6 on the Mac
+(branch `gpu-m2/host`); the build rules T12 on slot a, then the kernels T1, T10, T9, T11
+on slot b (`gpu-m2/kernels`) and the gate scripts T14 (`gpu-m2/scripts`) in parallel;
+one attacker per track; then a merge into `gpu-m2/a` with builds and tests on the Mac and
+on the node. Left for the next workflow: T7 and T8 (device context, image memory, the
+device state source, the device tools), T13 (the variant benchmark), T15, then the gate
+T16 when the base commit exists.
+
+### State
+
+Project branch `68e68fe5e`. Running: the device state build, part A; repair step M1c
+(implementer); the integration of M1 and M3 of the repair. Nodes: viking-prod-218, both
+slots, until about 21:10 CET.
