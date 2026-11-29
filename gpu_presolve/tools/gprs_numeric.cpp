@@ -269,6 +269,7 @@ std::string options_code(const options_t& o)
   real("side_guard_scale", o.side_guard_scale, d.side_guard_scale);
   flag("singleton_cols_early", o.singleton_cols_early, d.singleton_cols_early);
   choice("offset_low", "offset_low_t", (int)o.offset_low, (int)d.offset_low);
+  choice("implied_band", "implied_band_t", (int)o.implied_band, (int)d.implied_band);
   return out;
 }
 

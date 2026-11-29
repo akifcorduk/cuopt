@@ -136,6 +136,20 @@ enum class interval_order_t : uint8_t { ascending, descending };
 // 3 leaves -9e19 - 10 as -9e19: a crushed point costs 10 more than its point of the model).
 enum class offset_low_t : uint8_t { returned, dropped };
 
+// The band within which the pivot row of a free singleton column implies a bound of the column
+// (implied_band, src/implied.hpp): what each end of the range that the row gives the column,
+// moved outward by its own rounding (candidate_slack), may lie beyond the bound.
+// rounding: the rounding of the bound itself, 8 rounding units of its size. Nothing is taken in
+// the units of a column: a column whose bound a row implies only within a share of the tolerance
+// is not free, and the singleton-column rules leave it.
+// tolerance_share: that rounding plus twice tol.activity_error_share * tol.feasibility (2e-7),
+// what two candidates of one bound can differ by (implied_tolerance). The engine before the
+// option. A restored column then passes its bound by up to the band, and a column restored
+// after it by the band times their ratio, up to opt.pivot_growth_limit: x + 1000 y + w = 500
+// and y + 0.5 z + 0.5 v = 1 with y in [1.5e-7, 1], x in [-501, 499.99985] and binaries z, v
+// postsolve to x = 500, 1.5e-4 above its bound (class B4 of the numerical defects).
+enum class implied_band_t : uint8_t { rounding, tolerance_share };
+
 template <size_t n>
 inline std::array<bool, n> all_on()
 {
@@ -409,9 +423,14 @@ struct options_t {
   // The low part of the objective offset in the result (offset_low_t). Either value gives the
   // same reduced model, record stack and hashes: only result_t::objective_offset_low differs.
   offset_low_t offset_low = offset_low_t::returned;
+
+  // The band of the implied-bound test of the free singleton columns (implied_band_t). It
+  // decides which columns leave; no record and nothing of the undo reads it.
+  implied_band_t implied_band = implied_band_t::tolerance_share;
 };
 
-// The ranges that the contracts of forcing_rounding_units and side_guard_scale name.
+// The ranges that the contracts of forcing_rounding_units and side_guard_scale name, and a
+// value of implied_band_t for implied_band.
 // presolve() and the singleton-column rules require them. The defaults are in range with
 // every tolerance: a factor of 1 is the rule as it is, whatever tol.side_error and
 // tol.feasibility are.
@@ -420,7 +439,9 @@ inline bool choices_in_range(const options_t& opt)
   return opt.forcing_rounding_units >= 0. && opt.forcing_rounding_units <= 8. &&
          (opt.side_guard_scale == 1. ||
           (opt.side_guard_scale * opt.tol.feasibility >= 1e5 * opt.tol.side_error &&
-           8. * opt.side_guard_scale * rounding_unit <= opt.tol.side_error));
+           8. * opt.side_guard_scale * rounding_unit <= opt.tol.side_error)) &&
+         (opt.implied_band == implied_band_t::rounding ||
+          opt.implied_band == implied_band_t::tolerance_share);
 }
 
 // A reduction of the column rules is tried when its switch is on and, in primal-only mode, when

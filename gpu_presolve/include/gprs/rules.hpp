@@ -159,7 +159,12 @@ constexpr int32_t forcing_tested     = 43;
 constexpr int32_t forcing_small_cost = 44;
 constexpr int32_t forcing_budget     = 45;
 constexpr int32_t forcing_side       = 46;
-constexpr int32_t count              = 47;
+// Of refused_bound: refusals that the band of the implied-bound test makes at the rounding of
+// the bound (options_t::implied_band rounding) and would not make with the tolerance share:
+// each end of the range passes with that band (an end that is not the one that failed, read
+// without a fresh sum). 0 with implied_band tolerance_share.
+constexpr int32_t band_refused = 47;
+constexpr int32_t count        = 48;
 }  // namespace column_count
 
 const char* column_count_name(int32_t counter);

@@ -14,6 +14,7 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/numerics.hpp>
+#include <gprs/presolve.hpp>
 #include <gprs/state.hpp>
 
 #include <cmath>
@@ -31,12 +32,27 @@ inline double bound_rounding(double bound)
 
 // What two candidates of one bound can differ by: each is moved outward by its rounding and by
 // the error bound of its activity, which the guard of candidate() keeps below a share of the
-// tolerance and which is another one in every presolve. A bound of a column counts as implied
-// by a row when the candidate of the row is within this of it, so that the test gives one
-// answer before and after the candidate has become the explicit bound.
+// tolerance and which is another one in every presolve. Bound propagation takes no step of a
+// continuous bound that is smaller (improvement_step), whatever the band below is.
 inline double implied_tolerance(const tolerances_t& tol, double bound)
 {
   return 2. * (bound_rounding(bound) + tol.activity_error_share * tol.feasibility);
+}
+
+// The band of the implied-bound test (options_t::implied_band): a bound of a column counts as
+// implied by a row when the candidate of the row, moved outward by its slack, is within this
+// of it.
+// rounding: the rounding of the bound itself, as two candidates of one bound have it when their
+// activities are exact. The column then passes its bound by rounding only, and no later
+// reduction multiplies a share of the tolerance (the growth of a free singleton column, the
+// scale of an alias, a coefficient of 1e4 in a row that gave the bound).
+// tolerance_share: implied_tolerance, which gives the test one answer before and after the
+// candidate has become the explicit bound whatever the error bounds of the two activities
+// are, and takes 2e-7 in the units of the column for it.
+inline double implied_band(implied_band_t band, const tolerances_t& tol, double bound)
+{
+  return band == implied_band_t::rounding ? 2. * bound_rounding(bound)
+                                          : implied_tolerance(tol, bound);
 }
 
 // The activity of the row has no infinite term outside entry e: its rest, the activity without

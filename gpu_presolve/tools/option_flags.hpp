@@ -32,6 +32,7 @@
 //   --parallel-unequal-sides            parallel_unequal_sides on
 //   --parallel-skew-units <x>           parallel_skew_units
 //   --offset-low <returned|dropped>     offset_low
+//   --implied-band <rounding|tolerance-share>   implied_band
 // A value <x> is read by std::atof: inf switches a limit off.
 
 #include <gprs/presolve.hpp>
@@ -52,7 +53,8 @@ constexpr const char* switch_usage =
   "[--singleton-cols-early] [--alias-scale-limit <x>] [--probing-balance <x>] "
   "[--probing-slack <x>] [--parallel-keep-smaller-index] [--parallel-drift-share <x>] "
   "[--parallel-tolerance-share <x>] [--parallel-side-share <x>] [--parallel-unequal-sides] "
-  "[--parallel-skew-units <x>] [--offset-low <returned|dropped>]";
+  "[--parallel-skew-units <x>] [--offset-low <returned|dropped>] "
+  "[--implied-band <rounding|tolerance-share>]";
 
 constexpr const char* growth_ratio_names[]    = {"all", "continuous", "integer-exempt"};
 constexpr const char* singleton_order_names[] = {
@@ -60,6 +62,7 @@ constexpr const char* singleton_order_names[] = {
 constexpr const char* interval_start_names[] = {"lower", "upper", "nearest-zero", "middle"};
 constexpr const char* interval_order_names[] = {"ascending", "descending"};
 constexpr const char* offset_low_names[]     = {"returned", "dropped"};
+constexpr const char* implied_band_names[]   = {"rounding", "tolerance-share"};
 
 // The index of `text` among `count` names, or -1.
 inline int name_index(const char* const* names, int count, const char* text)
@@ -107,7 +110,7 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
     return 1;
   }
   bool named = flag("--growth-ratio") || flag("--singleton-order") || flag("--interval-start") ||
-               flag("--interval-order") || flag("--offset-low");
+               flag("--interval-order") || flag("--offset-low") || flag("--implied-band");
   bool number = flag("--forcing-rounding-units") || flag("--side-guard-scale") ||
                 flag("--alias-scale-limit") || flag("--probing-balance") ||
                 flag("--probing-slack") || flag("--parallel-drift-share") ||
@@ -136,6 +139,10 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
     int k = name_index(offset_low_names, 2, value);
     if (k < 0) { return -1; }
     o.offset_low = (gprs::offset_low_t)k;
+  } else if (flag("--implied-band")) {
+    int k = name_index(implied_band_names, 2, value);
+    if (k < 0) { return -1; }
+    o.implied_band = (gprs::implied_band_t)k;
   } else if (flag("--forcing-rounding-units")) {
     o.forcing_rounding_units = std::atof(value);
   } else if (flag("--side-guard-scale")) {
@@ -218,6 +225,7 @@ inline void write_options(FILE* out, const gprs::options_t& o)
   flag("parallel_unequal_sides", o.parallel_unequal_sides);
   number("parallel_skew_units", o.parallel_skew_units);
   name("offset_low", offset_low_names[(int)o.offset_low]);
+  name("implied_band", implied_band_names[(int)o.implied_band]);
   std::fprintf(out, "}");
 }
 
