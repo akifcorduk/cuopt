@@ -11,7 +11,8 @@
 #
 # A set is "<name>=<directory of *.csr dumps>". Per set: <out>/<tag>.<name>.log with one line per
 # instance, and its last line, the totals, also in <out>/<tag>.totals.txt.
-# Environment: REPEAT (launches of every variant per instance, default 3).
+# Environment: REPEAT (launches of every variant per instance, default 3), INFINITE_TERM (the
+# limit of an infinite term, default that of the tolerances).
 
 set -u -o pipefail
 
@@ -24,6 +25,8 @@ if [[ -z "$BUILD" || -z "$OUT" || -z "$TAG" || $# -lt 4 ]]; then
 fi
 shift 3
 REPEAT=${REPEAT:-3}
+limit=()
+[[ -n "${INFINITE_TERM:-}" ]] && limit=(--infinite-term "$INFINITE_TERM")
 mkdir -p "$OUT"
 : > "$OUT/$TAG.totals.txt"
 failed=0
@@ -32,7 +35,7 @@ for set in "$@"; do
   dir=${set#*=}
   log=$OUT/$TAG.$name.log
   echo "$(date -u +%FT%TZ) $name: $(ls "$dir"/*.csr | wc -l) dumps of $dir, $REPEAT launches each"
-  "$BUILD/fold_test" --dumps --repeat "$REPEAT" "$dir"/*.csr > "$log" 2>&1
+  "$BUILD/fold_test" --dumps --repeat "$REPEAT" ${limit[@]+"${limit[@]}"} "$dir"/*.csr > "$log" 2>&1
   code=$?
   echo "$name (exit $code): $(grep '^dumps: ' "$log" | tail -1)" | tee -a "$OUT/$TAG.totals.txt"
   ((code != 0)) && failed=1

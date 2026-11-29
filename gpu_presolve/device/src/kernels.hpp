@@ -66,7 +66,8 @@ void launch_singletons(void* stream,
 // the lanes one after the other. scratch_bytes is at least fold_scratch_bytes() of the same
 // nrows and variants, and scratch is aligned for an int64_t; what the scratch holds before the
 // call does not matter. fold_scratch_bytes() is 64 bytes plus 4 bytes per row plus 28 bytes per
-// 1,024 rows and per 1,048,576 rows (each rounded up), the same for every variant.
+// 1,024 rows and per 1,048,576 rows (each rounded up), the same for every variant, and 0 for a
+// model without rows.
 size_t fold_scratch_bytes(int32_t nrows, const build_variants_t& variants);
 void launch_fold(void* stream,
                  int32_t nrows,

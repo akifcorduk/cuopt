@@ -819,7 +819,10 @@ struct dump_totals_t {
 // in four of them), the fifteen arrays of launch_fills(); once, at the end, the nine copies of
 // the input. Prints one line with the counts and, per variant, the smallest seconds of a launch.
 // Returns false when the dump cannot be read.
-inline bool check_dump(const std::string& path, int repeats, dump_totals_t& totals)
+inline bool check_dump(const std::string& path,
+                       const tolerances_t& tol,
+                       int repeats,
+                       dump_totals_t& totals)
 {
   model_t model;
   std::string error;
@@ -831,7 +834,7 @@ inline bool check_dump(const std::string& path, int repeats, dump_totals_t& tota
   }
   double read_seconds = seconds_now() - begin;
   begin               = seconds_now();
-  state_t st(model, tolerances_t());
+  state_t st(model, tol);
   double host_seconds = seconds_now() - begin;
 
   std::string name = path.substr(path.find_last_of('/') + 1);
@@ -913,11 +916,13 @@ inline bool check_dump(const std::string& path, int repeats, dump_totals_t& tota
   return true;
 }
 
-// `<test> --dumps [--repeat <n>] <dump> ...`: every dump through check_dump(), and one line of
-// totals. Returns the exit code.
+// `<test> --dumps [--repeat <n>] [--infinite-term <limit>] <dump> ...`: every dump through
+// check_dump(), with the default tolerances or with another limit of an infinite term, and one
+// line of totals. Returns the exit code.
 inline int check_dumps(int argc, char** argv)
 {
   int repeats = 3;
+  tolerances_t tol;
   dump_totals_t totals;
   for (int k = 2; k < argc; ++k) {
     std::string argument = argv[k];
@@ -925,17 +930,23 @@ inline int check_dumps(int argc, char** argv)
       repeats = std::atoi(argv[++k]);
       continue;
     }
-    check_dump(argument, repeats, totals);
+    if (argument == "--infinite-term" && k + 1 < argc) {
+      tol.infinite_term = std::atof(argv[++k]);
+      continue;
+    }
+    check_dump(argument, tol, repeats, totals);
   }
   printf(
     "dumps: %lld instances, %lld rows (%lld above %d entries), %lld columns, %lld nonzeros, "
-    "%d runs each; %lld launches, %lld arrays compared, %lld differ, %d failures\n",
+    "infinite_term %g, %d runs each; %lld launches, %lld arrays compared, %lld differ, "
+    "%d failures\n",
     (long long)totals.instances,
     (long long)totals.rows,
     (long long)totals.heavy,
     max_light_row,
     (long long)totals.columns,
     (long long)totals.nonzeros,
+    tol.infinite_term,
     repeats,
     (long long)totals.tally.launches,
     (long long)totals.tally.arrays,

@@ -11,7 +11,7 @@
 //   fold_test                        every model with three limits of an infinite term, in the
 //                                    eight variants of the fold, three launches each; a model
 //                                    of heavy rows 100 times; the planted fault
-//   fold_test --dumps [--repeat <n>] <dump> ...
+//   fold_test --dumps [--repeat <n>] [--infinite-term <limit>] <dump> ...
 //                                    instance dumps (gprs/io.hpp): the three kernels of M2
 //                                    (singleton counts, fold, fills) against the host state
 //   fold_test --big [<nonzeros>]     a model of at least <nonzeros> entries (default
@@ -39,7 +39,8 @@ using namespace gprs::device::test;
 namespace {
 
 tally_t tally;
-int models = 0;
+int models       = 0;
+int64_t all_rows = 0;
 
 void print_model(const char* name, const gprs::model_t& model, int failures_before)
 {
@@ -63,6 +64,7 @@ void check_model(const char* name,
   int failures_before = tally.failures;
   if (in_contract) { tally.expect(gprs::well_formed(model), std::string(name) + ": well_formed"); }
   ++models;
+  all_rows += model.nrows;
   stream_t stream;
   device_model_t in(model);
   fold_run_t run(model.nrows);
@@ -482,11 +484,14 @@ int main(int argc, char** argv)
   check_model(
     "400 heavy rows, 100 launches of every variant", heavy_model(21, 400, 6000), true, 100);
 
-  printf("fold_test: %d models, %lld launches, %lld arrays compared, %lld differ, %d failures\n",
-         models,
-         (long long)tally.launches,
-         (long long)tally.arrays,
-         (long long)tally.different,
-         tally.failures);
+  printf(
+    "fold_test: %d models with %lld rows, %lld launches, %lld arrays compared, %lld differ, "
+    "%d failures\n",
+    models,
+    (long long)all_rows,
+    (long long)tally.launches,
+    (long long)tally.arrays,
+    (long long)tally.different,
+    tally.failures);
   return tally.failures ? 3 : 0;
 }
