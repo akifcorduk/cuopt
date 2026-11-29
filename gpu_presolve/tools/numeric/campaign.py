@@ -311,7 +311,8 @@ def plant_k3(rng, spec, anchor):
         units,
         stages,
         batches,
-        "_decimal" if decimal else "",
+        # one stage has no coefficient that the choice changes
+        "_decimal" if decimal and stages == 2 else "",
     )
 
 

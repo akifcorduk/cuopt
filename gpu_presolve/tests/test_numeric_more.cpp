@@ -173,11 +173,36 @@ GPRS_PENDING_TEST(numeric_D2_forcing_undo_at_a_residue_side, "M6", "D2")
     GPRS_REQUIRE(r.status == status_t::reduced);
     std::vector<double> x = forcing_point(r);
     GPRS_REQUIRE(point_feasible(check_point(m, x), options.tol));
-    // a = 0 and z = w = 1: the row leaves k every integer up to 0.
-    GPRS_CHECK_EQ(x[1], 0.);
-    GPRS_CHECK_EQ(x[3] + x[4], 2.);
+    // a = 0 and z = w = 1: the row leaves k every integer up to 0. The point is what the test
+    // presupposes; the value of k is what it tests.
+    GPRS_REQUIRE(x[1] == 0.);
+    GPRS_REQUIRE(x[3] + x[4] == 2.);
     GPRS_CHECK_EQ(x[0], 0.);
   }
+}
+
+// Found by the attack on S0, a sibling of B2 (the integer bound of a singleton row): x0 = -3e19
+// with the cost 3, x1 integer >= -3e19 with the cost -3, y binary, x3 = 2 with the cost -5, and
+// the row x1 + 3e19 y <= -3e19. y = 1 asks for x1 <= -6e19, below its bound, so y = 0 and
+// x1 = -3e19: the two huge terms cancel and the optimum is -10 (by hand; the reviewer's exact
+// solver and exact.py agree). Dual fixing takes y to 0, the row is a singleton row, and its
+// integer bound is moved outward by 4 rounding units of its own size (src/rules_rows.cpp), which
+// at 3e19 are three doubles, 12288: the floor that follows cuts nothing where every double is
+// an integer. The row is deleted, dual fixing takes x1 to -3e19 + 12288, and the result is the
+// empty model with the offset -36874 and a point 12288 beyond the row. The oracle of the
+// campaign fails it too ("the reduced optimum is -36874, the base optimum -10"); 5.4 billion
+// campaign models did not draw it. The design's rule for the singleton row (F3, milestone M1)
+// lets the row leave only when it can pay 4 rounding units of its term, so the row stays here.
+// Model file: tools/numeric/models/tests/B2_singleton_row_bound_3e19.txt.
+GPRS_PENDING_TEST(numeric_B2_singleton_row_integer_bound_of_3e19, "M1", "B2 (new: a bound of 3e19)")
+{
+  model_t m = numeric::make_model(
+    {{-3e19, -3e19, 1, 3.}, {-3e19, inf, 1, -3.}, {0., 1., 1, 0.}, {2., 2., 1, -5.}},
+    {{-inf, -3e19, {{1, 1.}, {2, 3e19}}}});
+  numeric::judged_t j = numeric::judge(m, options_t());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
 // S4 of the validity critique at 200 offsets: 1e6 c >= 2000000.4 and c - p = o, minimise p,
@@ -197,8 +222,9 @@ GPRS_PENDING_TEST(numeric_S4_transfer_rounding_scan, "M2", "S4")
                                               {{2000000.4, inf, {{1, 1e6}}}, {o, o, {{0, -1.}, {1, 1.}}}});
     numeric::judged_t j = numeric::judge(m, options_t());
     GPRS_REQUIRE(j.exact.outcome == numeric::outcome_t::optimal);
-    GPRS_CHECK(j.exact.value == numeric::rational_t::of(2000000.4) / numeric::rational_t(1000000) -
-                                  numeric::rational_t::of(o));
+    GPRS_REQUIRE(j.exact.value ==
+                 numeric::rational_t::of(2000000.4) / numeric::rational_t(1000000) -
+                   numeric::rational_t::of(o));
     if (j.worst.row > numeric::rational_t(1) / numeric::rational_t(1000000)) { ++off; }
     if (j.worst.row.value() > worst) { worst = j.worst.row.value(); }
   }

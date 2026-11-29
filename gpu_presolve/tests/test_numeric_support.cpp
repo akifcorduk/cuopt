@@ -872,16 +872,24 @@ std::string text_of(const exact_solution_t& s)
 
 void report(at_t at, const std::string& what) { test::fail(at.file, at.line, what); }
 
+// Of what a test presupposes of its model.
+void premise(at_t at, const std::string& what) { test::fail_premise(at.file, at.line, what); }
+
 }  // namespace
 
 judged_t judge(const model_t& model, const options_t& options)
+{
+  return judge_result(model, options, presolve(model, options));
+}
+
+judged_t judge_result(const model_t& model, const options_t& options, const result_t& result)
 {
   gprs_assert(well_formed(model));
   judged_t j;
   exact_model_t m = exact_model(model);
   j.exact         = exact_solve(m);
   j.relaxed       = exact_solve(relaxed(m, tolerance()));
-  j.result        = presolve(model, options);
+  j.result        = result;
   j.carries       = carries_model(j.result.status);
   if (!j.carries) { return j; }
   const result_t& r                = j.result;
@@ -921,7 +929,11 @@ judged_t judge(const model_t& model, const options_t& options)
       exact_x.push_back(rational_t::of(v));
     }
     violation_t v = violations(m, exact_x);
-    if (point.first == "optimum") { j.optimal_point = x; }
+    if (point.first == "optimum") {
+      j.optimal_point     = x;
+      j.has_optimal_point = true;
+      j.optimal_objective = objective(m, exact_x);
+    }
     if (v.row > j.worst.row) {
       j.worst.row       = v.row;
       j.worst.worst_row = v.worst_row;
@@ -967,17 +979,17 @@ model_t make_model(const std::vector<col_text_t>& cols,
 void expect_exact(const judged_t& j, outcome_t outcome, const char* value, at_t at)
 {
   if (j.exact.outcome != outcome) {
-    report(at,
-           std::string("the model is ") + text_of(j.exact) +
-             " in exact arithmetic, the test says " + outcome_name(outcome));
+    premise(at,
+            std::string("the model is ") + text_of(j.exact) +
+              " in exact arithmetic, the test says " + outcome_name(outcome));
     return;
   }
   if (outcome != outcome_t::optimal) { return; }
   rational_t stated = rational_t::parse(value);
   if (j.exact.value != stated) {
-    report(at,
-           "the exact optimum of the model is " + j.exact.value.text() + ", the test says " +
-             stated.text());
+    premise(at,
+            "the exact optimum of the model is " + j.exact.value.text() + ", the test says " +
+              stated.text());
   }
 }
 
@@ -1000,6 +1012,12 @@ void expect_reduced_optimum(const judged_t& j, const char* value, at_t at)
     report(at,
            "reduced optimum " + j.reduced.value.text() + ", exact " + stated.text() + " (status " +
              status_name(j.result.status) + ")");
+  }
+  // The value of the reduced model has to be the value of its point in the model.
+  if (j.has_optimal_point && (j.optimal_objective - stated).abs() > eq * size) {
+    report(at,
+           "the postsolved optimal point of the reduced model has the objective " +
+             j.optimal_objective.text() + ", the optimum is " + stated.text());
   }
 }
 

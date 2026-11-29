@@ -152,12 +152,19 @@ struct judged_t {
   int32_t points = 0;
   violation_t worst;
   std::string worst_point;
-  // The postsolved optimal point of the reduced model, when it has one.
+  // The postsolved optimal point of the reduced model, when it has one, and its objective in
+  // the model, exactly.
   std::vector<double> optimal_point;
+  bool has_optimal_point = false;
+  rational_t optimal_objective;
   bool structure_silent = false;
 };
 
 judged_t judge(const model_t& model, const options_t& options);
+
+// The same of a result that is already there: a test of the checks hands in a result that is
+// not the one of the engine.
+judged_t judge_result(const model_t& model, const options_t& options, const result_t& result);
 
 // A model from its columns {lower, upper, integer, cost} and rows {lower, upper, {{column,
 // value}, ...}}, as the model files of tools/numeric/models give them.
@@ -189,9 +196,13 @@ struct at_t {
 
 // The exact outcome of the model is `outcome`, with the optimum `value` when it is optimal
 // (rational_t::parse): the value that the test states is the one that this solver computes.
+// It is what the test presupposes of its model, not what it tests of the engine: a failure is
+// one of a requirement (test::fail_premise), which a pending test may not have.
 void expect_exact(const judged_t& j, outcome_t outcome, const char* value, at_t at);
 // The result carries a reduced model whose exact optimum is `value` within 1e-9 relative to
-// max(1, |value|): the rule of judge.py.
+// max(1, |value|), and the postsolved optimal point of the reduced model has that objective
+// in the model within the same: the rule of judge.py. Without the second half a reduced
+// model whose offset or costs are off passes with a point that is not optimal.
 void expect_reduced_optimum(const judged_t& j, const char* value, at_t at);
 // No postsolved test point of the reduced model is off by more than 1e-6 in a row, a bound
 // or the integrality of a column. Holds for a result without a reduced model.

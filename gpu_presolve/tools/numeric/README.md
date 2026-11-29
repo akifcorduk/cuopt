@@ -14,6 +14,7 @@ Everything runs on one machine with Python 3 (standard library only) and the too
 | `catalogue.py` | The models: `models/catalogue/` (the 83 of the catalogue) and `models/critics/` (46 that the critics of the design built). |
 | `campaign.py` | Random models of the planted class through the engine and the judge, with the knobs k1 to k8 of the design; totals as a table. Commands `run`, `total`, `show`. |
 | `unit_tests.py` | Writes the unit tests of the models (`tests/test_numeric_catalogue.cpp`, `_critics.cpp`, `_seeds.cpp`) from the model files and its table of tests, and checks the table against the engine. |
+| `judge_selftest.py` | The judge on planted results whose verdict is known by hand (no engine): `python3 tools/numeric/judge_selftest.py`, exit 1 when a verdict differs. Run it after a change of `judge.py` or `exact.py`. |
 | `../gprs_numeric.cpp` | The driver: runs the engine on models that the judge sends, postsolves and crushes points, prints the model and the options of a campaign seed. |
 
 Below, `B` is a build directory of `build_host_local.sh` (`$GPRS_BUILD_DIR/release` or
@@ -28,12 +29,29 @@ engine: the exact optimum of the reduced model (its offset is the pair of the re
 points of the reduced model postsolved by the engine with their largest row and bound
 violation in the model, and points of the model crushed.
 
-- `exact`: the status fits, the reduced optimum is the exact one within 1e-9, no test point
-  is off by more than 1e-6.
+- `exact`: the status fits, the reduced optimum is the exact one within 1e-9, the postsolved
+  optimal point of the reduced model has that objective in the model within 1e-9, no test
+  point is off by more than 1e-6.
 - `tol`: not exact, no point off by more than 1e-6, and the engine's postsolved optimal point
   is optimal in a reading of the model within 1e-6 that keeps that point.
 - `WRONG`: neither. "infeasible" is right only when the model relaxed by 1e-6 has no point
   (rules.hpp (a)).
+
+Two things the verdicts do not say, both found by the review of milestone S0:
+
+- The objective of the postsolved optimal point is part of `exact` since that review. The
+  judge of the design round did not read it: a reduced model with the right optimum and a
+  postsolved point that is not optimal was `exact` (the wrong engine `obj_fix_bound` of
+  `check/make_mutants.py`, which takes the offset of a fixed column at its lower bound, turned
+  18 results of the catalogue from WRONG to exact, A1 in every option set). The addition
+  changes no verdict of the stored tables: the catalogue at the tip and at 897d43eb0, the
+  models of the critics and the 120,000 planted models give the same files byte for byte.
+- `tol` judges the point, not the value: a reduced optimum that is off by any amount next to
+  a postsolved point that is right is `tol`, not `WRONG` (an offset without its low part, for
+  one). It shows as `exact` -> `tol` in `judge.py compare`, in the notes of crushed points, in
+  the unit tests (`expect_reduced_optimum`) and in the oracle of the campaign. A rule that
+  called it wrong would also call wrong five results of seed 11 of the planted models whose
+  undo rounds a column through an alias of scale 1e10.
 
 The option sets of a model: `default`, `primal` (primal-only mode), `off_<family>` for each of
 the eight families that are built, and the model's own sets (O lines of its file).
@@ -132,6 +150,14 @@ given), from a random stream of its own, so the other models stay what they are:
 | k7 | Gaps spread over several rows, a bound from a row with a small coefficient, a contradiction inside an alias tree. |
 | k8 | Bounds of 1e19 to 1e22 with costs: two terms that cancel in the objective, and a bound from a row that holds the huge term. |
 
+k8 plants the class C1 (a bound from a row with a huge term). It does not plant a model whose
+verdict depends on the low part of the offset (class C2): 3,000 models with k8 alone give the
+same verdicts with `--flags "--offset-low dropped"`. The low part is watched by the unit tests
+(`tests/test_numeric_offset.cpp`, the C2 seeds) and by `gprs_fuzz` on the huge profiles.
+The label of a k3 model gives its units in 2^-52 of the coefficient (two rounding units), as
+it was drawn: with a factor that is no power of two the coefficients cancel to within a third
+of a unit of that (units_1 with the factor 3 leaves 4/3).
+
 The totals name, per knob, the models it was planted in and their verdicts. The kinds of a
 wrong result are in the head of `campaign.py`; `point_off` (a postsolved point off by more
 than 1e-6) and `verdict_hard` ("infeasible" for a model that has a point with every row
@@ -155,9 +181,21 @@ B/gprs_tests numeric_                                                 # the test
 
 A test whose defect is not repaired yet is pending (`GPRS_PENDING_TEST(name, milestone, id)`,
 tests/harness.hpp): it is compiled and run in every test run and is expected to fail. The run
-prints `pending <name> (<milestone>): fails as expected` and does not count it; a pending test
-that passes fails the run (`pending test passes: enable it`). In a run that names tests the
-reports of its checks are printed under its line: the value that is wrong today.
+prints `pending <name> (<milestone>): fails as expected` and does not count it. In a run that
+names tests the reports of its checks are printed under its line: the value that is wrong
+today. The last lines count the pending tests per milestone and in all. A pending test fails
+the run when it cannot stand for its defect:
+
+- it passes (`pending test passes: enable it`);
+- it fails at a requirement and not at a check (`pending test fails at a requirement, not at
+  its defect`): `GPRS_REQUIRE` and the stated outcome of the model (`expect_exact`) are what a
+  test presupposes, the other `expect_*` checks are what it tests;
+- its milestone is none of `M1` to `M7` (`pending test names no milestone of the repair`).
+
+A test states the exact optimum only where the repair of its defect gives it. Where a reading
+within the tolerance has another optimum and the repaired engine returns that one, the test
+asks for the points and not for the optimum (B4 band_chain: exact -1, with the band repaired
+by hand -2 with the row 1.5e-7 off, which is within the tolerance).
 
 The table is in `unit_tests.py`: `EXPLICIT` and `CRITICS` (the tests that the design names,
 with their checks), and `PENDING` (test name to milestone and catalogue id). The script judges
@@ -174,6 +212,9 @@ of a model file are drawn by `tools/gprs_fuzz.cpp` when the judge runs, so they 
 file (a longer table of switches draws other choices for a seed); the written tests do not.
 
 Hand-written, in `tests/test_numeric_more.cpp`: the two models of `huge_knob` (C2), the undo of
-an integer forcing column at a residue side (D2) and the scan of 200 offsets of S4.
+an integer forcing column at a residue side (D2), the scan of 200 offsets of S4, and the model
+that the review of S0 found (`models/tests/B2_singleton_row_bound_3e19.txt`: the integer bound
+of a singleton row at 3e19 is moved outward by three doubles, and the optimum -10 comes back
+as -36874; pending for M1).
 `tests/test_numeric_offset.cpp` has the offset pair (C2) writer by writer, and
 `tests/test_numeric_exact.cpp` the exact arithmetic itself.

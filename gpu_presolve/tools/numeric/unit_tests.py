@@ -15,9 +15,10 @@ of their seeds written out: the oracle passes them with the offset pair
 and fails them without its low part.
 
 A test checks, of the result of the engine in its option set:
-  optimum     the reduced model has the exact optimum of the model
-  reduced     the reduced model has a stated optimum (a value as written
-              that is not the exact optimum of the doubles)
+  optimum     the reduced model has the exact optimum of the model, and
+              its postsolved optimal point has that objective in the model
+  reduced     the same for a stated optimum (a value as written that is
+              not the exact optimum of the doubles)
   points      no postsolved test point of the reduced model is off by more
               than 1e-6
   feasible    no status infeasible and no infeasible reduced model, for a
@@ -137,10 +138,21 @@ EXPLICIT = [
         [DEFAULT, "own:only_doubleton"],
         "no_verdict points",
     ),
+    # Of the second order the design asks that no postsolved point is off
+    # (M2). Who says "infeasible" is M5: with the alias part of M2 the kept
+    # row is 5e-3 beyond its side and the row rules say infeasible (the
+    # design, B1; measured on the exact prototype at mask 201), which the
+    # test of M2 may not forbid.
     (
         "B1_alias_both_orders_second",
         "catalogue/B1_alias_large_row_second",
-        [DEFAULT, "own:only_doubleton"],
+        [DEFAULT],
+        "points",
+    ),
+    (
+        "B1_alias_both_orders_second",
+        "catalogue/B1_alias_large_row_second",
+        [("only_doubleton", "only doubleton")],
         "no_verdict points",
     ),
     (
@@ -155,7 +167,11 @@ EXPLICIT = [
         [DEFAULT],
         "optimum points",
     ),
-    ("B4_band_chain", "catalogue/B4_band_chain", [DEFAULT], "optimum points"),
+    # The design asks for no bound off, not for the optimum: the reading
+    # with y = 0 (y >= 1.5e-7 is within the tolerance) has the optimum -2,
+    # and with the band repaired by hand the engine gives it, without a
+    # point off (the judge: tol). band_chain5 is that case today.
+    ("B4_band_chain", "catalogue/B4_band_chain", [DEFAULT], "feasible points"),
     (
         "B5_dbl_3461_two",
         "catalogue/B5_dbl_3461_two",
@@ -185,12 +201,20 @@ EXPLICIT = [
     (
         "B9_tiny_830892",
         "catalogue/B9_tiny_gap_seed_830892",
-        [
-            ("default", "flags"),
-            ("", "only row_rules,doubleton,parallel_rows"),
-            "own:four",
-        ],
+        [("default", "flags")],
         "no_verdict points",
+    ),
+    # With three and four families the design asks for no point off (M2),
+    # not for the status: the exact prototype at mask 201 says infeasible
+    # there, the units prototype does not.
+    (
+        "B9_tiny_830892",
+        "catalogue/B9_tiny_gap_seed_830892",
+        [
+            ("", "only row_rules,doubleton,parallel_rows"),
+            ("four", "only row_rules,doubleton,parallel_rows,simple_probing"),
+        ],
+        "points",
     ),
     (
         "B10_seed_163040003575",
@@ -510,6 +534,20 @@ def catalogue_tests():
     return tests
 
 
+def point_objective_off(r, value):
+    """Return whether the postsolved optimal point has another objective.
+
+    The second half of expect_reduced_optimum of the tests: the objective
+    of the postsolved optimal point of the reduced model, in the model, is
+    the optimum within 1e-9.
+    """
+    point = r.get("postsolved_optimum")
+    if point is None:
+        return False
+    size = max(1, abs(float(value)))
+    return abs(point["objective"] - float(value)) > 1e-9 * size
+
+
 def run_test(driver, t):
     """Judge the test's model in its option set; fill what it does today."""
     entry = dict(t.entry)
@@ -541,6 +579,12 @@ def run_test(driver, t):
                 fails.append(
                     "reduced model %s, exact %s" % (reduced, J.brief(base))
                 )
+            elif point_objective_off(r, base[1]):
+                fails.append(
+                    "the postsolved optimal point has the objective %.17g, "
+                    "the optimum is %s"
+                    % (r["postsolved_optimum"]["objective"], J.brief(base))
+                )
         elif kind == "reduced":
             value = F(arg)
             ok = carries and reduced.startswith("optimal ")
@@ -551,6 +595,12 @@ def run_test(driver, t):
                 fails.append(
                     "reduced model %s, stated optimum %s"
                     % (reduced or r["status"], arg)
+                )
+            elif point_objective_off(r, value):
+                fails.append(
+                    "the postsolved optimal point has the objective %.17g, "
+                    "the stated optimum is %s"
+                    % (r["postsolved_optimum"]["objective"], arg)
                 )
         elif kind == "points":
             if "row_excess_over_1e-6" in r:

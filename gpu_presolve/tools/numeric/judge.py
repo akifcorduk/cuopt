@@ -40,8 +40,9 @@ model, exactly; the exact optimal point of the model and the points of
 the oracle's failure lines, crushed.
 
 A result is "exact" when the status fits the exact one, the reduced
-optimum is the exact optimum within 1e-9 (relative to max(1, |optimum|))
-and no test point is off by more than 1e-6.
+optimum is the exact optimum within 1e-9 (relative to max(1, |optimum|)),
+the postsolved optimal point of the reduced model has that objective in
+the model within 1e-9, and no test point is off by more than 1e-6.
 It is "tol" (right in a reading within the tolerance) when it is not
 exact, no test point is off by more than 1e-6, and the postsolved optimal
 point of the reduced model is an optimal point of the witness reading:
@@ -249,6 +250,7 @@ def judge_result(m, base, rel, tight, res):
             )
             deviates = True
     out["deviates"] = deviates
+    point_deviates = False
     # postsolved test points
     worst_row, worst_col, worst_int = (F(0), "", -1), (F(0), "", -1), F(0)
     pts = []
@@ -269,6 +271,22 @@ def judge_result(m, base, rel, tight, res):
             if solved[0] == "optimal":
                 od = X.objective(m, x) - solved[1]
                 out["postsolved_objective_diff"] = float(od)
+                # The value of the reduced model has to be the value of its
+                # point: with an offset or a cost that is off, the reduced
+                # optimum can be the exact one next to a postsolved point
+                # that is not optimal.
+                if not deviates and abs(od) > EQ * max(1, abs(solved[1])):
+                    why_exact.append(
+                        "the postsolved optimal point has the objective "
+                        "%.17g, the reduced optimum is %.17g (diff %.6g)"
+                        % (
+                            float(X.objective(m, x)),
+                            float(solved[1]),
+                            float(od),
+                        )
+                    )
+                    out["postsolved_objective_off"] = True
+                    point_deviates = True
         pts.append(entry)
         if rv > worst_row[0]:
             worst_row = (rv, name, ri)
@@ -309,7 +327,7 @@ def judge_result(m, base, rel, tight, res):
     # and no point off
     points_off = worst_row[0] > TOL or worst_col[0] > TOL or worst_int > TOL
     if (
-        deviates
+        (deviates or point_deviates)
         and not points_off
         and solved[0] == "optimal"
         and res["ps"]

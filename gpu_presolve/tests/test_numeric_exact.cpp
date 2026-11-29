@@ -221,12 +221,105 @@ GPRS_TEST(numeric_exact_judge)
   numeric::expect_feasible(off, GPRS_NUMERIC_AT);
   numeric::expect_reduced_optimum(off, "-2", GPRS_NUMERIC_AT);
   test::captured() = outer;
-  GPRS_CHECK_EQ(test::failure_count(), before + 9);
-  GPRS_CHECK_EQ(reports.size(), size_t(9));
-  GPRS_CHECK(reports[0].find("the exact optimum of the model is -2, the test says -3") !=
-             std::string::npos);
+  // What the checks above counted comes off before this test checks it, not behind: a check
+  // of this test that fails has to stay counted. A stated optimum that is off is reported
+  // twice, for the reduced optimum and for the objective of its postsolved point.
+  int counted           = test::failure_count() - before;
   test::failure_count() = before;
+  GPRS_CHECK_EQ(counted, 10);
+  GPRS_CHECK_EQ(reports.size(), size_t(10));
+  GPRS_CHECK(!reports.empty() &&
+             reports[0].find("the exact optimum of the model is -2, the test says -3") !=
+               std::string::npos);
   // Within the tolerance of the comparison: 1e-9 relative to the optimum.
   numeric::expect_reduced_optimum(j, "-2.000000001", GPRS_NUMERIC_AT);
   GPRS_CHECK_EQ(test::failure_count(), before);
+}
+
+// The reduced optimum is checked with the objective of its postsolved point. A model with one
+// integer column x in [0, 3] and the cost 1 is reduced to the empty model with the offset 0
+// and the point x = 0. Judged as the result of the model with the cost -1 and the offset 3,
+// whose optimum is also 0 (at x = 3), the reduced optimum is right and the point is not: it
+// costs 3. That is what a reduced model with a wrong offset or wrong costs looks like (the
+// wrong engine obj_fix_bound of check/make_mutants.py: the test of A1 two_stage_b passed on it).
+GPRS_TEST(numeric_exact_judge_reads_the_objective_of_the_postsolved_point)
+{
+  model_t m       = numeric::make_model({{0., 3., 1, 1.}}, {});
+  model_t other   = numeric::make_model({{0., 3., 1, -1.}}, {}, 3.);
+  result_t result = presolve(m, options_t());
+  GPRS_REQUIRE(result.status == status_t::reduced_to_empty);
+  GPRS_REQUIRE(result.reduced.objective_offset == 0.);
+
+  numeric::judged_t right = numeric::judge_result(m, options_t(), result);
+  GPRS_CHECK(right.has_optimal_point);
+  GPRS_CHECK(right.optimal_objective == q("0"));
+  int before = test::failure_count();
+  numeric::expect_exact(right, outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(right, "0", GPRS_NUMERIC_AT);
+  numeric::expect_points(right, GPRS_NUMERIC_AT);
+  GPRS_CHECK_EQ(test::failure_count(), before);
+
+  numeric::judged_t wrong = numeric::judge_result(other, options_t(), result);
+  GPRS_CHECK(wrong.exact.outcome == outcome_t::optimal && wrong.exact.value == q("0"));
+  GPRS_CHECK(wrong.reduced.outcome == outcome_t::optimal && wrong.reduced.value == q("0"));
+  GPRS_CHECK(wrong.optimal_objective == q("3"));
+  std::vector<std::string> reports;
+  std::vector<std::string>* outer = test::captured();
+  test::captured()                = &reports;
+  numeric::expect_exact(wrong, outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_points(wrong, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(wrong, "0", GPRS_NUMERIC_AT);
+  test::captured()      = outer;
+  test::failure_count() = before;
+  GPRS_CHECK_EQ(reports.size(), size_t(1));
+  GPRS_CHECK(reports.size() == 1 &&
+             reports[0].find("the postsolved optimal point of the reduced model has the "
+                             "objective 3, the optimum is 0") != std::string::npos);
+}
+
+// What a pending test may not do (tests/harness.hpp): name a milestone that the repair does
+// not have, and fail at a requirement. The stated outcome of a model (expect_exact) and
+// GPRS_REQUIRE are requirements; the checks of a result are not.
+GPRS_TEST(numeric_pending_milestones_and_requirements)
+{
+  GPRS_CHECK_EQ(test::pending_milestone("M1"), 0);
+  GPRS_CHECK_EQ(test::pending_milestone("M7"), 6);
+  for (const char* none : {"", "M0", "M8", "M22", "m2", "M2 ", "S0"}) {
+    GPRS_CHECK_EQ(test::pending_milestone(none), -1);
+  }
+
+  int failures = test::failure_count();
+  int premises = test::premise_failure_count();
+  // The premise count behind each step, checked when the reports go to the output again.
+  std::vector<int> seen;
+  auto note = [&]() { seen.push_back(test::premise_failure_count() - premises); };
+  std::vector<std::string> reports;
+  std::vector<std::string>* outer = test::captured();
+  test::captured()                = &reports;
+  bool check_held                 = test::check(false, "a check", "file", 1);
+  note();
+  bool requirement_held = test::require(false, "a requirement", "file", 2);
+  note();
+  bool holds = test::require(true, "a requirement that holds", "file", 3);
+  note();
+
+  model_t m           = numeric::make_model({{0., 3., 1, 1.}}, {});
+  numeric::judged_t j = numeric::judge(m, options_t());
+  numeric::expect_exact(j, outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  note();
+  numeric::expect_exact(j, outcome_t::optimal, "1", GPRS_NUMERIC_AT);
+  note();
+  numeric::expect_exact(j, outcome_t::infeasible, "", GPRS_NUMERIC_AT);
+  note();
+  numeric::expect_reduced_optimum(j, "1", GPRS_NUMERIC_AT);
+  numeric::expect_infeasible(j, GPRS_NUMERIC_AT);
+  note();
+  test::captured()      = outer;
+  int counted           = test::failure_count() - failures;
+  test::failure_count() = failures;
+  GPRS_CHECK(!check_held && !requirement_held && holds);
+  GPRS_CHECK(seen == std::vector<int>({0, 1, 1, 1, 2, 3, 3}));
+  // a check, a requirement, two outcomes, the optimum twice (its value and its point), infeasible
+  GPRS_CHECK_EQ(reports.size(), size_t(7));
+  GPRS_CHECK_EQ(counted, 7);
 }
