@@ -6018,8 +6018,8 @@ engines).
   the verdict class).
 - `numeric_defects/design/REPAIR_DESIGN.md`, Additions: the decisions above; what M2, M4,
   M1b and every milestone take from the two reviews.
-- Not yet in `ASSUMPTIONS.md`: the assumptions of the five reports (17 items in their
-  fields `assumptions` and `notes_need`) and the three decisions; they go into the next
+- Not yet in `ASSUMPTIONS.md`: the assumptions of the five reports (37 items in the
+  fields `assumptions` of the four milestone reports, 4 in the merge's `notes_need`) and the three decisions; they go into the next
   register round, which covers Entries 82 on.
 
 ### Findings
