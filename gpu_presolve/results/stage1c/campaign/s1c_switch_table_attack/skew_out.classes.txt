@@ -1,0 +1,7 @@
+the oracle failures that a value adds, by exact class (set, value, run, class, kind):
+   1 skew_kept_columns parallel_skew_units_inf default class=ok kind=-
+   1 skew_kept_columns parallel_skew_units_inf pinned class=ok kind=-
+   1 skew_kept_columns parallel_unequal_sides default class=ok kind=-
+   1 skew_kept_columns parallel_unequal_sides pinned class=ok kind=infeasible_as_doubles_only
+   1 skew_singletons_probing parallel_unequal_sides default class=ok kind=-
+   1 skew_singletons_probing parallel_unequal_sides pinned class=ok kind=-

@@ -1,0 +1,26 @@
+the oracle failures that a value adds, by exact class (set, value, run, class, kind):
+   3 skew parallel_drift_share_0 default class=ok kind=within_tolerance
+   3 skew parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+   3 skew_columns parallel_drift_share_0 default class=ok kind=-
+   6 skew_columns parallel_drift_share_0 default class=ok kind=within_tolerance
+   1 skew_columns parallel_drift_share_0 pinned class=engine kind=wrong_infeasible
+   4 skew_columns parallel_drift_share_0 pinned class=ok kind=-
+   4 skew_columns parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+   1 skew_kept parallel_drift_share_0 default class=ok kind=-
+   2 skew_kept parallel_drift_share_0 default class=ok kind=within_tolerance
+   2 skew_kept parallel_drift_share_0 pinned class=ok kind=-
+   1 skew_kept parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+   3 skew_kept_columns parallel_drift_share_0 default class=ok kind=-
+  11 skew_kept_columns parallel_drift_share_0 default class=ok kind=within_tolerance
+   1 skew_kept_columns parallel_drift_share_0 pinned class=engine kind=wrong_infeasible
+   8 skew_kept_columns parallel_drift_share_0 pinned class=ok kind=-
+   5 skew_kept_columns parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+   1 skew_singletons parallel_drift_share_0 default class=ok kind=-
+   8 skew_singletons parallel_drift_share_0 default class=ok kind=within_tolerance
+   1 skew_singletons parallel_drift_share_0 pinned class=engine kind=wrong_infeasible
+   3 skew_singletons parallel_drift_share_0 pinned class=ok kind=-
+   5 skew_singletons parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+   5 skew_singletons_probing parallel_drift_share_0 default class=ok kind=-
+   2 skew_singletons_probing parallel_drift_share_0 default class=ok kind=within_tolerance
+   6 skew_singletons_probing parallel_drift_share_0 pinned class=ok kind=-
+   1 skew_singletons_probing parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only

@@ -1,0 +1,75 @@
+the oracle failures that a value adds, by exact class (set, value, run, class, kind):
+   4 skew parallel_drift_share_0 default class=ok kind=-
+  20 skew parallel_drift_share_0 default class=ok kind=within_tolerance
+   1 skew parallel_drift_share_0 pinned class=engine kind=wrong_infeasible
+  15 skew parallel_drift_share_0 pinned class=ok kind=-
+   7 skew parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+   1 skew parallel_drift_share_0 pinned class=ok kind=within_tolerance
+  16 skew_columns parallel_drift_share_0 default class=ok kind=-
+  84 skew_columns parallel_drift_share_0 default class=ok kind=within_tolerance
+   1 skew_columns parallel_drift_share_0 pinned class=engine kind=lost
+   6 skew_columns parallel_drift_share_0 pinned class=engine kind=wrong_infeasible
+  47 skew_columns parallel_drift_share_0 pinned class=ok kind=-
+  45 skew_columns parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+   1 skew_columns parallel_drift_share_0 pinned class=ok kind=within_tolerance
+   5 skew_kept parallel_drift_share_0 default class=ok kind=-
+  15 skew_kept parallel_drift_share_0 default class=ok kind=within_tolerance
+   8 skew_kept parallel_drift_share_0 pinned class=ok kind=-
+  11 skew_kept parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+   1 skew_kept parallel_drift_share_0 pinned class=ok kind=within_tolerance
+   1 skew_kept probing_balance_0 default class=ok kind=within_tolerance
+   1 skew_kept probing_balance_0 pinned class=ok kind=-
+  12 skew_kept_columns parallel_drift_share_0 default class=ok kind=-
+  76 skew_kept_columns parallel_drift_share_0 default class=ok kind=within_tolerance
+   4 skew_kept_columns parallel_drift_share_0 pinned class=engine kind=wrong_infeasible
+  40 skew_kept_columns parallel_drift_share_0 pinned class=ok kind=-
+  41 skew_kept_columns parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+   3 skew_kept_columns parallel_drift_share_0 pinned class=ok kind=within_tolerance
+  16 skew_singletons parallel_drift_share_0 default class=ok kind=-
+  82 skew_singletons parallel_drift_share_0 default class=ok kind=within_tolerance
+   5 skew_singletons parallel_drift_share_0 pinned class=engine kind=wrong_infeasible
+  44 skew_singletons parallel_drift_share_0 pinned class=ok kind=-
+  47 skew_singletons parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+   2 skew_singletons parallel_drift_share_0 pinned class=ok kind=within_tolerance
+   1 skew_singletons_probing alias_scale_limit_1 default class=ok kind=-
+   1 skew_singletons_probing alias_scale_limit_1 default class=ok kind=within_tolerance
+   2 skew_singletons_probing alias_scale_limit_1 pinned class=ok kind=-
+   4 skew_singletons_probing alias_scale_limit_inf default class=ok kind=-
+   3 skew_singletons_probing alias_scale_limit_inf pinned class=ok kind=-
+   1 skew_singletons_probing alias_scale_limit_inf pinned class=ok kind=infeasible_as_doubles_only
+  14 skew_singletons_probing parallel_drift_share_0 default class=ok kind=-
+  81 skew_singletons_probing parallel_drift_share_0 default class=ok kind=within_tolerance
+   1 skew_singletons_probing parallel_drift_share_0 pinned class=engine kind=lost
+   1 skew_singletons_probing parallel_drift_share_0 pinned class=engine kind=wrong_infeasible
+  48 skew_singletons_probing parallel_drift_share_0 pinned class=ok kind=-
+  45 skew_singletons_probing parallel_drift_share_0 pinned class=ok kind=infeasible_as_doubles_only
+the oracle failures of the runs at the defaults, by exact class (set, class, kind):
+   2 skew class=engine kind=wrong_infeasible
+  33 skew class=ok kind=-
+  43 skew class=ok kind=infeasible_as_doubles_only
+   1 skew class=ok kind=within_tolerance
+   2 skew_columns class=engine kind=lost
+   5 skew_columns class=engine kind=wrong_infeasible
+  88 skew_columns class=ok kind=-
+  77 skew_columns class=ok kind=infeasible_as_doubles_only
+   2 skew_columns class=ok kind=within_tolerance
+   1 skew_kept class=engine kind=lost
+   6 skew_kept class=engine kind=wrong_infeasible
+  15 skew_kept class=ok kind=-
+  37 skew_kept class=ok kind=infeasible_as_doubles_only
+   1 skew_kept_columns class=engine kind=lost
+   8 skew_kept_columns class=engine kind=wrong_infeasible
+  48 skew_kept_columns class=ok kind=-
+  75 skew_kept_columns class=ok kind=infeasible_as_doubles_only
+   1 skew_kept_columns class=ok kind=within_tolerance
+   3 skew_singletons class=engine kind=lost
+   1 skew_singletons class=engine kind=relaxed
+  17 skew_singletons class=engine kind=wrong_infeasible
+ 354 skew_singletons class=ok kind=-
+ 470 skew_singletons class=ok kind=infeasible_as_doubles_only
+  13 skew_singletons class=ok kind=within_tolerance
+   1 skew_singletons class=unclassified why=a_row_with_two_line_columns,_one_of_them_integer
+  22 skew_singletons_probing class=engine kind=wrong_infeasible
+ 714 skew_singletons_probing class=ok kind=-
+ 539 skew_singletons_probing class=ok kind=infeasible_as_doubles_only
+  41 skew_singletons_probing class=ok kind=within_tolerance

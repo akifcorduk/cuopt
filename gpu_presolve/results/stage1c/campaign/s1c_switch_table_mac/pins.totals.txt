@@ -1,0 +1,20 @@
+run | processes (unfinished) | models | oracle failures | structure failures | second presolves (changed) | side results (failed, worst) | accepted presolves (infeasible, rejected) | results changed by the drawn values | pinned value: models, results changed
+assert/alias_scale_limit_1 | 11 (0) | 3000000 | 0 | 0 | 665313 (0) | 629664 (0, 0) | 337682 (0, 0) | 13342 | alias_scale_limit_1: 3000000, 13342
+assert/alias_scale_limit_inf | 11 (0) | 3000000 | 0 | 0 | 664587 (0) | 629722 (0, 0) | 338264 (0, 0) | 1282 | alias_scale_limit_inf: 3000000, 1282
+assert/parallel_drift_share_0 | 11 (0) | 3000000 | 0 | 0 | 621925 (0) | 630073 (0, 0) | 339032 (0, 0) | 31159 | parallel_drift_share_0: 3000000, 31159
+assert/parallel_side_share_0 | 11 (0) | 3000000 | 0 | 0 | 664526 (0) | 629543 (0, 0) | 338405 (0, 0) | 53 | parallel_side_share_0: 3000000, 53
+assert/parallel_skew_units_0 | 11 (0) | 3000000 | 0 | 0 | 664506 (0) | 629305 (0, 0) | 337804 (0, 0) | 5 | parallel_skew_units_0: 3000000, 5
+assert/parallel_tolerance_share_0.5 | 11 (0) | 3000000 | 0 | 0 | 634092 (0) | 650098 (0, 0) | 338197 (0, 0) | 42184 | parallel_tolerance_share_0.5: 3000000, 42184
+assert/parallel_tolerance_share_0.95 | 11 (0) | 3000000 | 0 | 0 | 664314 (0) | 626615 (0, 0) | 337776 (0, 0) | 4801 | parallel_tolerance_share_0.95: 3000000, 4801
+assert/probing_balance_0 | 11 (0) | 3000000 | 0 | 0 | 664353 (0) | 629644 (0, 0) | 338423 (0, 0) | 19 | probing_balance_0: 3000000, 19
+assert/probing_slack_0 | 11 (0) | 3000000 | 0 | 0 | 663242 (0) | 629759 (0, 0) | 338467 (0, 0) | 155 | probing_slack_0: 3000000, 155
+release/alias_scale_limit_1 | 11 (0) | 9000000 | 0 | 0 | 1995679 (0) | 1888984 (0, 0) | 1014917 (0, 0) | 39416 | alias_scale_limit_1: 9000000, 39416
+release/alias_scale_limit_inf | 11 (0) | 9000000 | 0 | 0 | 1991706 (0) | 1888843 (0, 0) | 1014993 (0, 0) | 4221 | alias_scale_limit_inf: 9000000, 4221
+release/parallel_drift_share_0 | 11 (0) | 9000000 | 0 | 0 | 1865843 (0) | 1888603 (0, 0) | 1014756 (0, 0) | 93461 | parallel_drift_share_0: 9000000, 93461
+release/parallel_side_share_0 | 11 (0) | 9000000 | 0 | 0 | 1993584 (0) | 1888488 (0, 0) | 1015587 (0, 0) | 157 | parallel_side_share_0: 9000000, 157
+release/parallel_skew_units_0 | 11 (0) | 9000000 | 0 | 0 | 1991080 (0) | 1888784 (0, 0) | 1015495 (0, 0) | 9 | parallel_skew_units_0: 9000000, 9
+release/parallel_tolerance_share_0.5 | 11 (0) | 9000000 | 0 | 0 | 1899839 (0) | 1949871 (0, 0) | 1014057 (0, 0) | 127413 | parallel_tolerance_share_0.5: 9000000, 127413
+release/parallel_tolerance_share_0.95 | 11 (0) | 9000000 | 0 | 0 | 1994032 (0) | 1880411 (0, 0) | 1014864 (0, 0) | 14178 | parallel_tolerance_share_0.95: 9000000, 14178
+release/probing_balance_0 | 11 (0) | 9000000 | 0 | 0 | 1991826 (0) | 1889152 (0, 0) | 1014566 (0, 0) | 83 | probing_balance_0: 9000000, 83
+release/probing_slack_0 | 11 (0) | 9000000 | 0 | 0 | 1993050 (0) | 1889361 (0, 0) | 1015743 (0, 0) | 493 | probing_slack_0: 9000000, 493
+total | runs 18 | models 108000000 | oracle failures 0 | structure failures 0 | second presolves changed 0 | side results failed 0 | accepted reported infeasible 0, rejected 0 | processes unfinished 0 | failure lines 0

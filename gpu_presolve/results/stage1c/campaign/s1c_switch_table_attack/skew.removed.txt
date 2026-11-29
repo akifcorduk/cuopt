@@ -1,0 +1,34 @@
+skew_columns parallel_drift_share_0 default 323000058693 removed: feasible point {-3., 6.666666666666667, -3., 1., 0., 0., 3., 0., 0.} of the model has objective 5.0000000000000009, its
+skew_columns parallel_drift_share_0 equations 323000121127 removed: presolve returned infeasible, the base model is optimal
+skew_columns parallel_drift_share_0 integer 323000074227 removed: presolve returned infeasible, the base model is optimal
+skew_columns parallel_drift_share_0 parallel 323000028320 removed: the reduced optimum is -31., the base optimum -49.
+skew_columns parallel_drift_share_0 parallel_equations 323000005474 removed: presolve returned infeasible, the base model is optimal
+skew_columns parallel_drift_share_0 parallel_equations 323000127659 removed: presolve returned infeasible, the base model is optimal
+skew_kept_columns parallel_drift_share_0 huge_parallel 324000107207 removed: the reduced optimum is -3., the base optimum -4.
+skew_kept_columns parallel_drift_share_0 parallel_equations 324000124881 removed: the reduced optimum is 21., the base optimum 19.
+skew_singletons parallel_drift_share_0 parallel_equations 321000102687 other: feasible point {0., 1., -5., 0., 1., 0., 0.} of the model has objective -1., its crushed point -3. | at the defaults: the reduced optimum is -1., the base optimum -3.
+skew_singletons_probing alias_scale_limit_1 default 325000039958 removed: feasible point {1., -2., 1., 0.} of the model has objective 8., its crushed point 5.
+skew_singletons_probing alias_scale_limit_1 default 325000120056 removed: the reduced optimum is 10., the base optimum 1.
+skew_singletons_probing alias_scale_limit_1 dense 325000054586 removed: feasible point {1., 1., 0., 2., 0.} of the model has objective 7., its crushed point 6.
+skew_singletons_probing alias_scale_limit_1 dense 325000060606 removed: feasible point {1., 2., 0., 0.} of the model has objective 3., its crushed point -4.
+skew_singletons_probing alias_scale_limit_1 dense 325000079946 removed: the reduced optimum is 7., the base optimum 5.
+skew_singletons_probing alias_scale_limit_1 equations 325000012382 removed: presolve returned infeasible, the base model is optimal
+skew_singletons_probing alias_scale_limit_1 equations 325000033587 removed: the reduced optimum is 3., the base optimum -9.
+skew_singletons_probing alias_scale_limit_1 equations 325000038460 removed: feasible point {7., 0., 2., 0., 1., 11., 0.} of the model has objective 20., its crushed point 5.
+skew_singletons_probing alias_scale_limit_1 huge_equations 325000028600 removed: presolve returned infeasible, the base model is optimal
+skew_singletons_probing alias_scale_limit_1 huge_equations 325000102807 removed: the reduced optimum is 13., the base optimum 8.
+skew_singletons_probing alias_scale_limit_1 huge_parallel 325000028600 removed: presolve returned infeasible, the base model is optimal
+skew_singletons_probing alias_scale_limit_1 huge_parallel 325000066683 removed: the reduced optimum is -11., the base optimum -14.
+skew_singletons_probing alias_scale_limit_1 huge_parallel 325000102807 removed: the reduced optimum is 13., the base optimum 8.
+skew_singletons_probing alias_scale_limit_1 integer 325000038651 removed: the reduced optimum is 33., the base optimum 30.
+skew_singletons_probing alias_scale_limit_1 integer 325000089946 removed: feasible point {2., 0., 3., 0.} of the model has objective 1., its crushed point 0.
+skew_singletons_probing alias_scale_limit_1 integer 325000098582 removed: the reduced optimum is -3., the base optimum -12.
+skew_singletons_probing alias_scale_limit_1 integer 325000116657 removed: the reduced optimum is 388., the base optimum 384.
+skew_singletons_probing alias_scale_limit_1 integer 325000149202 removed: presolve returned infeasible, the base model is optimal
+skew_singletons_probing alias_scale_limit_1 integer 325000149627 removed: the reduced optimum is -5., the base optimum -6.
+skew_singletons_probing alias_scale_limit_1 open_ends 325000033587 removed: the reduced optimum is 3., the base optimum -9.
+skew_singletons_probing alias_scale_limit_1 open_ends 325000091005 removed: presolve returned infeasible, the base model is optimal
+skew_singletons_probing alias_scale_limit_1 parallel 325000030935 removed: feasible point {2., 10., 0., 1., 0., -3., 0.} of the model has objective -21., its crushed point -6.
+skew_singletons_probing alias_scale_limit_1 parallel 325000107346 removed: the reduced optimum is 20., the base optimum 9.
+skew_singletons_probing alias_scale_limit_1 parallel_scale 325000030935 removed: feasible point {2., 10., 0., 1., 0., -3., 0.} of the model has objective -21., its crushed point -6.
+skew_singletons_probing alias_scale_limit_1 parallel_scale 325000107346 removed: the reduced optimum is 20., the base optimum 9.

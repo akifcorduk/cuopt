@@ -1,0 +1,120 @@
+== draw_check names (--pin of every old name)
+same    0 no_dual_integer_pivots       new name no_dual_integer_pivots       index by name 0, options differ on 0 of 1001, the value changes the options on 1001
+same    1 primal_projections           new name primal_projections           index by name 1, options differ on 0 of 1001, the value changes the options on 1001
+same    2 growth_ratio_continuous      new name growth_ratio_continuous      index by name 2, options differ on 0 of 1001, the value changes the options on 1001
+same    3 growth_ratio_integer_exempt  new name growth_ratio_integer_exempt  index by name 3, options differ on 0 of 1001, the value changes the options on 1001
+same    4 zero_cost_one_sided          new name zero_cost_one_sided          index by name 4, options differ on 0 of 1001, the value changes the options on 1001
+same    5 zero_cost_whole_row          new name zero_cost_whole_row          index by name 5, options differ on 0 of 1001, the value changes the options on 1001
+same    6 order_largest_pivot          new name order_largest_pivot          index by name 6, options differ on 0 of 1001, the value changes the options on 1001
+same    7 order_zero_cost_first        new name order_zero_cost_first        index by name 7, options differ on 0 of 1001, the value changes the options on 1001
+same    8 order_single_pass            new name order_single_pass            index by name 8, options differ on 0 of 1001, the value changes the options on 1001
+same    9 interval_start_upper         new name interval_start_upper         index by name 9, options differ on 0 of 1001, the value changes the options on 1001
+same   10 interval_start_nearest_zero  new name interval_start_nearest_zero  index by name 10, options differ on 0 of 1001, the value changes the options on 1001
+same   11 interval_start_middle        new name interval_start_middle        index by name 11, options differ on 0 of 1001, the value changes the options on 1001
+same   12 interval_order_descending    new name interval_order_descending    index by name 12, options differ on 0 of 1001, the value changes the options on 1001
+same   13 forcing_rounding_units_0     new name forcing_rounding_units_0     index by name 13, options differ on 0 of 1001, the value changes the options on 1001
+same   14 side_guard_scale_0.01        new name side_guard_scale_0.01        index by name 14, options differ on 0 of 1001, the value changes the options on 1001
+same   15 side_guard_scale_8           new name side_guard_scale_8           index by name 15, options differ on 0 of 1001, the value changes the options on 1001
+same   16 singleton_cols_early         new name singleton_cols_early         index by name 16, options differ on 0 of 1001, the value changes the options on 1001
+names of the old table 17, differ 0
+exit 0
+
+== draw_check ranges: 14,000,000 own seeds in six ranges (from 0; from 320,000,000,000;
+   from 2,000,000,000,000, the seeds of the node campaign with --switches; from
+   1,000,213,000,000, around the seed of the lost optimum; the last 2,000,000 seeds
+   below 2^64, wrapping to 0; from 987,654,321,987)
+seeds 14000000 | old draw against --table 17: differ 0, values behind 17 drawn 0, options differ 0 | old draw against the first 17 of the whole table: differ 0
+whole table: first values only 8893176, first and later 3697090, later only 1219539, none 190195 (none with the old table 1409734)
+  no_dual_integer_pivots           drawn 1753385 alone 493903
+  primal_projections               drawn 1752457 alone 494000
+  growth_ratio_continuous          drawn 1754686 alone 495134
+  growth_ratio_integer_exempt      drawn 1754394 alone 494422
+  zero_cost_one_sided              drawn 1751541 alone 493737
+  zero_cost_whole_row              drawn 1751854 alone 493973
+  order_largest_pivot              drawn 1752491 alone 493994
+  order_zero_cost_first            drawn 1754298 alone 495590
+  order_single_pass                drawn 1753902 alone 495906
+  interval_start_upper             drawn 1755251 alone 495552
+  interval_start_nearest_zero      drawn 1753654 alone 495077
+  interval_start_middle            drawn 1753972 alone 494834
+  interval_order_descending        drawn 1755097 alone 494645
+  forcing_rounding_units_0         drawn 1754916 alone 495473
+  side_guard_scale_0.01            drawn 1751495 alone 494162
+  side_guard_scale_8               drawn 1753307 alone 494181
+  singleton_cols_early             drawn 1754568 alone 494480
+  alias_scale_limit_1              drawn 1523965 alone 161595
+  probing_balance_0                drawn 1526740 alone 161776
+  probing_slack_0                  drawn 1524980 alone 161687
+  parallel_tolerance_share_0.5     drawn 1526395 alone 162010
+  parallel_side_share_0            drawn 1525112 alone 161400
+  parallel_skew_units_0            drawn 1527491 alone 161882
+exit 0
+
+== stored failure lines of s1c_m1sw_sw1 (node campaign with --switches, engine 5611b07df)
+2000046240541 interval_order_descending # FAIL huge_equations release_plain.failures.txt; FAIL huge_equations release_plain.txt; FAIL huge_equations release_plain/part.11.txt
+2000054779158 primal_projections # FAIL huge_equations release_plain.failures.txt; FAIL huge_equations release_plain.txt; FAIL huge_equations release_plain/part.13.txt; FAIL huge_parallel release_plain.failures.txt; FAIL huge_parallel release_plain.txt; FAIL huge_parallel release_plain/part.13.txt
+2000078578158 no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8 # FAIL huge_parallel release_plain.failures.txt; FAIL huge_parallel release_plain.txt; FAIL huge_parallel release_plain/part.18.txt
+2000143400775 growth_ratio_continuous # FAIL binary release_singletons.failures.txt; FAIL binary release_singletons.txt; FAIL binary release_singletons/part.10.txt
+2000219054768 - # FAIL huge_parallel release_columns.failures.txt; FAIL huge_parallel release_columns.txt; FAIL huge_parallel release_columns/part.8.txt
+2000221017098 - # FAIL huge_equations release_columns.failures.txt; FAIL huge_equations release_columns.txt; FAIL huge_equations release_columns/part.9.txt
+2000282741238 order_zero_cost_first # FAIL huge_equations release_columns.failures.txt; FAIL huge_equations release_columns.txt; FAIL huge_equations release_columns/part.36.txt
+2000288957215 no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01 # FAIL binary release_columns.failures.txt; FAIL binary release_columns/part.39.txt
+2000290657558 growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early # FAIL huge_parallel release_columns.failures.txt; FAIL huge_parallel release_columns.txt; FAIL huge_parallel release_columns/part.39.txt
+2000441508493 interval_order_descending # FAIL huge_equations assert_singletons.failures.txt; FAIL huge_equations assert_singletons.txt; FAIL huge_equations assert_singletons/part.36.txt
+same   seed 2000046240541 stored interval_order_descending | old code interval_order_descending | --table 17 interval_order_descending | whole table, first 17: interval_order_descending, later: -
+same   seed 2000054779158 stored primal_projections | old code primal_projections | --table 17 primal_projections | whole table, first 17: primal_projections, later: -
+same   seed 2000078578158 stored no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8 | old code no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8 | --table 17 no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8 | whole table, first 17: no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8, later: parallel_tolerance_share_0.5,parallel_skew_units_0
+same   seed 2000143400775 stored growth_ratio_continuous | old code growth_ratio_continuous | --table 17 growth_ratio_continuous | whole table, first 17: growth_ratio_continuous, later: -
+same   seed 2000219054768 stored - | old code - | --table 17 - | whole table, first 17: -, later: parallel_skew_units_0
+same   seed 2000221017098 stored - | old code - | --table 17 - | whole table, first 17: -, later: parallel_side_share_0
+same   seed 2000282741238 stored order_zero_cost_first | old code order_zero_cost_first | --table 17 order_zero_cost_first | whole table, first 17: order_zero_cost_first, later: -
+same   seed 2000288957215 stored no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01 | old code no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01 | --table 17 no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01 | whole table, first 17: no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01, later: probing_balance_0,parallel_side_share_0,parallel_skew_units_0
+same   seed 2000290657558 stored growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early | old code growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early | --table 17 growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early | whole table, first 17: growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early, later: probing_slack_0,parallel_skew_units_0
+same   seed 2000441508493 stored interval_order_descending | old code interval_order_descending | --table 17 interval_order_descending | whole table, first 17: interval_order_descending, later: -
+stored lines 10, differ 0, with later values added by the whole table 5
+exit 0
+
+== stored failure lines of s1c_m1_big1 (node campaign without --switches: no stored draw;
+   the draw of the old code against the new one)
+1000003670828 ? # FAIL dense release_plain.failures.txt; FAIL dense release_plain.txt; FAIL dense release_plain/part.0.txt
+1000052005627 ? # FAIL huge_equations release_plain.failures.txt; FAIL huge_equations release_plain.txt; FAIL huge_equations release_plain/part.12.txt; FAIL huge_parallel release_plain.failures.txt; FAIL huge_parallel release_plain.txt; FAIL huge_parallel release_plain/part.12.txt
+1000070054017 ? # FAIL dense release_plain.failures.txt; FAIL dense release_plain.txt; FAIL dense release_plain/part.16.txt
+1000074524938 ? # FAIL huge_parallel release_plain.failures.txt; FAIL huge_parallel release_plain.txt; FAIL huge_parallel release_plain/part.17.txt
+1000110929538 ? # FAIL open_ends release_singletons.failures.txt; FAIL open_ends release_singletons.txt; FAIL open_ends release_singletons/part.2.txt
+1000118664898 ? # FAIL equations release_singletons.failures.txt; FAIL equations release_singletons.txt; FAIL equations release_singletons/part.4.txt
+1000130321033 ? # FAIL huge_parallel release_singletons.failures.txt; FAIL huge_parallel release_singletons.txt; FAIL huge_parallel release_singletons/part.7.txt
+1000149468558 ? # FAIL huge_equations release_singletons.failures.txt; FAIL huge_equations release_singletons.txt; FAIL huge_equations release_singletons/part.11.txt
+1000209869848 ? # FAIL huge_parallel release_columns.failures.txt; FAIL huge_parallel release_columns.txt; FAIL huge_parallel release_columns/part.2.txt
+1000213883241 ? # FAIL huge_parallel release_columns.failures.txt; FAIL huge_parallel release_columns.txt; FAIL huge_parallel release_columns/part.3.txt
+1000242124018 ? # FAIL huge_parallel release_columns.failures.txt; FAIL huge_parallel release_columns.txt; FAIL huge_parallel release_columns/part.10.txt
+1000294564032 ? # FAIL open_ends release_columns.failures.txt; FAIL open_ends release_columns.txt; FAIL open_ends release_columns/part.22.txt
+1000342975398 ? # FAIL huge_parallel assert_plain.failures.txt; FAIL huge_parallel assert_plain.txt; FAIL huge_parallel assert_plain/part.20.txt
+1000407955258 ? # FAIL open_ends assert_singletons.failures.txt; FAIL open_ends assert_singletons.txt; FAIL open_ends assert_singletons/part.3.txt
+1000409012258 ? # FAIL huge_equations assert_singletons.failures.txt; FAIL huge_equations assert_singletons.txt; FAIL huge_equations assert_singletons/part.4.txt; FAIL huge_parallel assert_singletons.failures.txt; FAIL huge_parallel assert_singletons.txt; FAIL huge_parallel assert_singletons/part.4.txt
+1000427998608 ? # FAIL bounded_continuous assert_singletons.failures.txt; FAIL bounded_continuous assert_singletons.txt; FAIL bounded_continuous assert_singletons/part.13.txt
+same   seed 1000003670828 stored primal_projections | old code primal_projections | --table 17 primal_projections | whole table, first 17: primal_projections, later: -
+same   seed 1000052005627 stored primal_projections | old code primal_projections | --table 17 primal_projections | whole table, first 17: primal_projections, later: -
+same   seed 1000070054017 stored side_guard_scale_0.01 | old code side_guard_scale_0.01 | --table 17 side_guard_scale_0.01 | whole table, first 17: side_guard_scale_0.01, later: -
+same   seed 1000074524938 stored - | old code - | --table 17 - | whole table, first 17: -, later: alias_scale_limit_1
+same   seed 1000110929538 stored no_dual_integer_pivots,growth_ratio_continuous,side_guard_scale_0.01 | old code no_dual_integer_pivots,growth_ratio_continuous,side_guard_scale_0.01 | --table 17 no_dual_integer_pivots,growth_ratio_continuous,side_guard_scale_0.01 | whole table, first 17: no_dual_integer_pivots,growth_ratio_continuous,side_guard_scale_0.01, later: alias_scale_limit_1,probing_balance_0,probing_slack_0,parallel_tolerance_share_0.5,parallel_skew_units_0
+same   seed 1000118664898 stored - | old code - | --table 17 - | whole table, first 17: -, later: alias_scale_limit_1
+same   seed 1000130321033 stored forcing_rounding_units_0 | old code forcing_rounding_units_0 | --table 17 forcing_rounding_units_0 | whole table, first 17: forcing_rounding_units_0, later: -
+same   seed 1000149468558 stored singleton_cols_early | old code singleton_cols_early | --table 17 singleton_cols_early | whole table, first 17: singleton_cols_early, later: -
+same   seed 1000209869848 stored primal_projections,zero_cost_whole_row,interval_start_nearest_zero | old code primal_projections,zero_cost_whole_row,interval_start_nearest_zero | --table 17 primal_projections,zero_cost_whole_row,interval_start_nearest_zero | whole table, first 17: primal_projections,zero_cost_whole_row,interval_start_nearest_zero, later: alias_scale_limit_1,probing_slack_0,parallel_side_share_0,parallel_skew_units_0
+same   seed 1000213883241 stored interval_start_upper | old code interval_start_upper | --table 17 interval_start_upper | whole table, first 17: interval_start_upper, later: -
+same   seed 1000242124018 stored growth_ratio_integer_exempt,zero_cost_one_sided,interval_start_upper,interval_start_nearest_zero,forcing_rounding_units_0,singleton_cols_early | old code growth_ratio_integer_exempt,zero_cost_one_sided,interval_start_upper,interval_start_nearest_zero,forcing_rounding_units_0,singleton_cols_early | --table 17 growth_ratio_integer_exempt,zero_cost_one_sided,interval_start_upper,interval_start_nearest_zero,forcing_rounding_units_0,singleton_cols_early | whole table, first 17: growth_ratio_integer_exempt,zero_cost_one_sided,interval_start_upper,interval_start_nearest_zero,forcing_rounding_units_0,singleton_cols_early, later: alias_scale_limit_1
+same   seed 1000294564032 stored primal_projections | old code primal_projections | --table 17 primal_projections | whole table, first 17: primal_projections, later: -
+same   seed 1000342975398 stored growth_ratio_continuous,zero_cost_whole_row,interval_start_middle,side_guard_scale_8 | old code growth_ratio_continuous,zero_cost_whole_row,interval_start_middle,side_guard_scale_8 | --table 17 growth_ratio_continuous,zero_cost_whole_row,interval_start_middle,side_guard_scale_8 | whole table, first 17: growth_ratio_continuous,zero_cost_whole_row,interval_start_middle,side_guard_scale_8, later: parallel_tolerance_share_0.5
+same   seed 1000407955258 stored primal_projections,order_largest_pivot,order_single_pass,interval_order_descending,side_guard_scale_0.01,side_guard_scale_8 | old code primal_projections,order_largest_pivot,order_single_pass,interval_order_descending,side_guard_scale_0.01,side_guard_scale_8 | --table 17 primal_projections,order_largest_pivot,order_single_pass,interval_order_descending,side_guard_scale_0.01,side_guard_scale_8 | whole table, first 17: primal_projections,order_largest_pivot,order_single_pass,interval_order_descending,side_guard_scale_0.01,side_guard_scale_8, later: -
+same   seed 1000409012258 stored growth_ratio_continuous | old code growth_ratio_continuous | --table 17 growth_ratio_continuous | whole table, first 17: growth_ratio_continuous, later: -
+same   seed 1000427998608 stored order_zero_cost_first,side_guard_scale_8,singleton_cols_early | old code order_zero_cost_first,side_guard_scale_8,singleton_cols_early | --table 17 order_zero_cost_first,side_guard_scale_8,singleton_cols_early | whole table, first 17: order_zero_cost_first,side_guard_scale_8,singleton_cols_early, later: probing_balance_0,probing_slack_0
+stored lines 16, differ 0, with later values added by the whole table 7
+exit 0
+
+== the two seeds with --switches of results/stage1c/integrate_triage/part5/merge_seeds.txt
+82001192258 growth_ratio_integer_exempt # FAIL huge_parallel .
+163040003575 growth_ratio_integer_exempt # FAIL parallel_scale .
+same   seed 82001192258 stored growth_ratio_integer_exempt | old code growth_ratio_integer_exempt | --table 17 growth_ratio_integer_exempt | whole table, first 17: growth_ratio_integer_exempt, later: -
+same   seed 163040003575 stored growth_ratio_integer_exempt | old code growth_ratio_integer_exempt | --table 17 growth_ratio_integer_exempt | whole table, first 17: growth_ratio_integer_exempt, later: -
+stored lines 2, differ 0, with later values added by the whole table 0
+exit 0

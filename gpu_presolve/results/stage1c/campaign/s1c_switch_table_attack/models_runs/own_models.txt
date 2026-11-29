@@ -1,0 +1,207 @@
+keep_larger.txt default: reduced_to_empty hash 3cd3bbbe exact ok/- model optimal(-89999999.9) reduced optimal(-89999999.9) oracle ok structure ok sides 0/0 worst 0 empty point 0.0015625
+  keep_larger.txt parallel_keep_smaller_index: reduced_to_empty hash 3cd3bbbe exact ok/- model optimal(-89999999.9) reduced optimal(-89999999.9) oracle ok structure ok sides 0/0 worst 0 empty point 0.0015625
+scale_range_2p36.txt default: reduced_to_empty hash a6664575 exact ok/- model optimal(-1) reduced optimal(-1) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  WORSE(oracle,point) scale_range_2p36.txt alias_scale_limit_inf: reduced_to_empty hash a6664575 exact ok/- model optimal(-1) reduced optimal(-1) oracle FAIL(optimal point: reduced point {} postsolves to {1.,) structure ok sides 0/0 worst 0 empty point 3.8147e-06
+scale_range_2p41.txt default: reduced_to_empty hash a6664575 exact ok/- model optimal(-1) reduced optimal(-1) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  WORSE(oracle,point) scale_range_2p41.txt alias_scale_limit_inf: reduced_to_empty hash a6664575 exact ok/- model optimal(-1) reduced optimal(-1) oracle FAIL(optimal point: reduced point {} postsolves to {1.,) structure ok sides 0/0 worst 0 empty point 0.00012207
+share_fixed_85.txt default: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 8.4851e-07
+  share_fixed_85.txt parallel_tolerance_share_0.5: reduced hash fb51a228 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_89.txt default: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 8.8851e-07
+  share_fixed_89.txt parallel_tolerance_share_0.5: reduced hash a43238b4 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_91.txt default: reduced hash 66be7bec exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_91.txt parallel_tolerance_share_0.95: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.0851e-07
+  share_fixed_91.txt parallel_tolerance_share_1: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.0851e-07
+  share_fixed_91.txt parallel_tolerance_share_inf: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.0851e-07
+share_fixed_92.txt default: reduced hash 8e83eda2 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_92.txt parallel_tolerance_share_0.95: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.1851e-07
+  share_fixed_92.txt parallel_tolerance_share_1: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.1851e-07
+  share_fixed_92.txt parallel_tolerance_share_inf: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.1851e-07
+share_fixed_94.txt default: reduced hash ad1155c5 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_94.txt parallel_tolerance_share_0.95: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.3851e-07
+  share_fixed_94.txt parallel_tolerance_share_1: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.3851e-07
+  share_fixed_94.txt parallel_tolerance_share_inf: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.3851e-07
+share_fixed_96.txt default: reduced hash 0cc95eb5 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_96.txt parallel_tolerance_share_1: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.5851e-07
+  share_fixed_96.txt parallel_tolerance_share_inf: reduced_to_empty hash 4845ceca exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 9.5851e-07
+share_pair_85.txt default: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 8.5e-07
+  share_pair_85.txt parallel_tolerance_share_0.5: reduced hash d627baa1 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_pair_89.txt default: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 8.9e-07
+  share_pair_89.txt parallel_tolerance_share_0.5: reduced hash 4c3b2311 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_pair_91.txt default: reduced hash e53b506d exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_91.txt parallel_tolerance_share_0.95: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.1e-07
+  share_pair_91.txt parallel_tolerance_share_1: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.1e-07
+  share_pair_91.txt parallel_tolerance_share_inf: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.1e-07
+share_pair_92.txt default: reduced hash 554d7365 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_92.txt parallel_tolerance_share_0.95: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.2e-07
+  share_pair_92.txt parallel_tolerance_share_1: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.2e-07
+  share_pair_92.txt parallel_tolerance_share_inf: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.2e-07
+share_pair_94.txt default: reduced hash 8eee1651 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_94.txt parallel_tolerance_share_0.95: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.4e-07
+  share_pair_94.txt parallel_tolerance_share_1: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.4e-07
+  share_pair_94.txt parallel_tolerance_share_inf: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.4e-07
+share_pair_96.txt default: reduced hash 6806c9fa exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_96.txt parallel_tolerance_share_1: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.6e-07
+  share_pair_96.txt parallel_tolerance_share_inf: reduced_to_empty hash 093aa167 exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/0 worst 0 empty point 9.6e-07
+share_stack_85.txt default: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.8e-06
+  share_stack_85.txt probing_balance_0: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_85.txt probing_slack_0: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_85.txt parallel_tolerance_share_0.5: reduced_to_empty hash d577c2c8 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 8.5e-07
+share_stack_89.txt default: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.84e-06
+  share_stack_89.txt probing_balance_0: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_89.txt probing_slack_0: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_89.txt parallel_tolerance_share_0.5: reduced_to_empty hash d577c2c8 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 8.9e-07
+share_stack_91.txt default: reduced_to_empty hash d577c2c8 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 9.1e-07
+  share_stack_91.txt probing_balance_0: unchanged hash a0be727d exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_91.txt probing_slack_0: unchanged hash a0be727d exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  WORSE(exact,point) share_stack_91.txt parallel_tolerance_share_0.95: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.86e-06
+  WORSE(exact,point) share_stack_91.txt parallel_tolerance_share_1: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.86e-06
+  WORSE(exact,point) share_stack_91.txt parallel_tolerance_share_inf: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.86e-06
+share_stack_92.txt default: reduced_to_empty hash d577c2c8 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 9.2e-07
+  share_stack_92.txt probing_balance_0: unchanged hash 7ebe060e exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_92.txt probing_slack_0: unchanged hash 7ebe060e exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  WORSE(exact,point) share_stack_92.txt parallel_tolerance_share_0.95: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.87e-06
+  WORSE(exact,point) share_stack_92.txt parallel_tolerance_share_1: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.87e-06
+  WORSE(exact,point) share_stack_92.txt parallel_tolerance_share_inf: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.87e-06
+share_stack_94.txt default: reduced_to_empty hash d577c2c8 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 9.4e-07
+  share_stack_94.txt probing_balance_0: unchanged hash 6b67ad36 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_94.txt probing_slack_0: unchanged hash 6b67ad36 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  WORSE(exact,point) share_stack_94.txt parallel_tolerance_share_0.95: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.89e-06
+  WORSE(exact,point) share_stack_94.txt parallel_tolerance_share_1: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.89e-06
+  WORSE(exact,point) share_stack_94.txt parallel_tolerance_share_inf: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.89e-06
+share_stack_96.txt default: reduced_to_empty hash d577c2c8 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 9.6e-07
+  share_stack_96.txt probing_balance_0: unchanged hash affaf59c exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_96.txt probing_slack_0: unchanged hash affaf59c exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  WORSE(exact,point) share_stack_96.txt parallel_tolerance_share_1: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.91e-06
+  WORSE(exact,point) share_stack_96.txt parallel_tolerance_share_inf: reduced_to_empty hash 925adb49 exact engine/relaxed model infeasible reduced optimal(0.3749997625) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 1.91e-06
+slack_bigterm.txt default: reduced hash b858209e exact ok/- model optimal(0) reduced optimal(0) oracle ok structure ok sides 0/0 worst 0 empty point 0
+slack_errterm.txt default: reduced hash b3f8be2a exact ok/- model optimal(-1) reduced optimal(-1) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  WORSE(exact) slack_errterm.txt probing_slack_inf: reduced hash 394825f9 exact engine/lost model optimal(-1) reduced optimal(0) oracle ok structure ok sides 0/2 worst 0 empty point 0
+==== every run with: --alone parallel_rows
+keep_larger.txt default: reduced hash 318495df exact ok/- model optimal(-89999999.9) reduced optimal(-89999999.9) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  keep_larger.txt parallel_keep_smaller_index: reduced hash 5de0870d exact ok/- model optimal(-89999999.9) reduced optimal(-89999999.9) oracle ok structure ok sides 0/4 worst 0 empty point 0
+scale_range_2p36.txt default: unchanged hash ebaaee45 exact ok/- model optimal(-1) reduced optimal(-1) oracle FAIL(optimal point: reduced point {1., -34359738368., 0) structure ok sides 0/0 worst 0 empty point 0
+scale_range_2p41.txt default: unchanged hash de1a81cb exact ok/- model optimal(-1) reduced optimal(-1) oracle FAIL(optimal point: reduced point {1., -1099511627776.,) structure ok sides 0/0 worst 0 empty point 0
+share_fixed_85.txt default: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_85.txt parallel_tolerance_share_0.5: reduced hash a8faac3e exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_89.txt default: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_89.txt parallel_tolerance_share_0.5: reduced hash 3c7454cd exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_91.txt default: reduced hash 74aaba6d exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_91.txt parallel_tolerance_share_0.95: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_91.txt parallel_tolerance_share_1: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_91.txt parallel_tolerance_share_inf: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_92.txt default: reduced hash 8b7df4ad exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_92.txt parallel_tolerance_share_0.95: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_92.txt parallel_tolerance_share_1: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_92.txt parallel_tolerance_share_inf: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_94.txt default: reduced hash 2c4f9c81 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_94.txt parallel_tolerance_share_0.95: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_94.txt parallel_tolerance_share_1: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_94.txt parallel_tolerance_share_inf: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_96.txt default: reduced hash 1182dc34 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_96.txt parallel_tolerance_share_1: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_96.txt parallel_tolerance_share_inf: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_pair_85.txt default: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_85.txt parallel_tolerance_share_0.5: unchanged hash 1d251a5a exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_pair_89.txt default: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_89.txt parallel_tolerance_share_0.5: unchanged hash 4a7dd43c exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_pair_91.txt default: unchanged hash d45883b6 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_91.txt parallel_tolerance_share_0.95: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_91.txt parallel_tolerance_share_1: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_91.txt parallel_tolerance_share_inf: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+share_pair_92.txt default: unchanged hash 87d1a64e exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_92.txt parallel_tolerance_share_0.95: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_92.txt parallel_tolerance_share_1: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_92.txt parallel_tolerance_share_inf: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+share_pair_94.txt default: unchanged hash 0efce60c exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_94.txt parallel_tolerance_share_0.95: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_94.txt parallel_tolerance_share_1: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_94.txt parallel_tolerance_share_inf: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+share_pair_96.txt default: unchanged hash 59983610 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_96.txt parallel_tolerance_share_1: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_96.txt parallel_tolerance_share_inf: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+share_stack_85.txt default: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_85.txt parallel_tolerance_share_0.5: unchanged hash cbd728cd exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_stack_89.txt default: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_89.txt parallel_tolerance_share_0.5: unchanged hash 878ab3da exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_stack_91.txt default: unchanged hash a0be727d exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_91.txt parallel_tolerance_share_0.95: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_91.txt parallel_tolerance_share_1: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_91.txt parallel_tolerance_share_inf: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+share_stack_92.txt default: unchanged hash 7ebe060e exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_92.txt parallel_tolerance_share_0.95: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_92.txt parallel_tolerance_share_1: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_92.txt parallel_tolerance_share_inf: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+share_stack_94.txt default: unchanged hash 6b67ad36 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_94.txt parallel_tolerance_share_0.95: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_94.txt parallel_tolerance_share_1: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_94.txt parallel_tolerance_share_inf: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+share_stack_96.txt default: unchanged hash affaf59c exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_96.txt parallel_tolerance_share_1: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_96.txt parallel_tolerance_share_inf: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+slack_bigterm.txt default: unchanged hash 39b3bdaa exact ok/- model optimal(0) reduced optimal(0) oracle ok structure ok sides 0/0 worst 0 empty point 0
+slack_errterm.txt default: reduced hash 5ca1c4fe exact ok/- model optimal(-1) reduced optimal(-1) oracle ok structure ok sides 0/0 worst 0 empty point 0
+==== every run with: --only parallel_rows,singleton_cols
+keep_larger.txt default: reduced hash 318495df exact ok/- model optimal(-89999999.9) reduced optimal(-89999999.9) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  WORSE(sides) keep_larger.txt parallel_keep_smaller_index: reduced hash 00fe30fa exact ok/- model optimal(-89999999.9) reduced optimal(-89999999.9) oracle ok structure ok sides 2/4 worst 0.0015625 empty point 0
+scale_range_2p36.txt default: reduced hash 5aa42d20 exact ok/- model optimal(-1) reduced optimal(-1) oracle ok structure ok sides 0/0 worst 0 empty point 0
+scale_range_2p41.txt default: reduced hash 5aa42d20 exact ok/- model optimal(-1) reduced optimal(-1) oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_85.txt default: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_85.txt parallel_tolerance_share_0.5: reduced hash a8faac3e exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_89.txt default: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_89.txt parallel_tolerance_share_0.5: reduced hash 3c7454cd exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_91.txt default: reduced hash 74aaba6d exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_91.txt parallel_tolerance_share_0.95: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_91.txt parallel_tolerance_share_1: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_91.txt parallel_tolerance_share_inf: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_92.txt default: reduced hash 8b7df4ad exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_92.txt parallel_tolerance_share_0.95: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_92.txt parallel_tolerance_share_1: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_92.txt parallel_tolerance_share_inf: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_94.txt default: reduced hash 2c4f9c81 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_94.txt parallel_tolerance_share_0.95: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_94.txt parallel_tolerance_share_1: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_94.txt parallel_tolerance_share_inf: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_fixed_96.txt default: reduced hash 1182dc34 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_96.txt parallel_tolerance_share_1: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_fixed_96.txt parallel_tolerance_share_inf: reduced hash 525756cc exact ok/within_tolerance model infeasible reduced optimal(2.00000000149) oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_pair_85.txt default: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_85.txt parallel_tolerance_share_0.5: unchanged hash 1d251a5a exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_pair_89.txt default: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_89.txt parallel_tolerance_share_0.5: unchanged hash 4a7dd43c exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_pair_91.txt default: unchanged hash d45883b6 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_91.txt parallel_tolerance_share_0.95: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_91.txt parallel_tolerance_share_1: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_91.txt parallel_tolerance_share_inf: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+share_pair_92.txt default: unchanged hash 87d1a64e exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_92.txt parallel_tolerance_share_0.95: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_92.txt parallel_tolerance_share_1: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_92.txt parallel_tolerance_share_inf: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+share_pair_94.txt default: unchanged hash 0efce60c exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_94.txt parallel_tolerance_share_0.95: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_94.txt parallel_tolerance_share_1: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_94.txt parallel_tolerance_share_inf: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+share_pair_96.txt default: unchanged hash 59983610 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_pair_96.txt parallel_tolerance_share_1: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+  share_pair_96.txt parallel_tolerance_share_inf: reduced hash 60631b8d exact ok/within_tolerance model infeasible reduced optimal(2) oracle ok structure ok sides 0/4 worst 0 empty point 0
+share_stack_85.txt default: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_85.txt parallel_tolerance_share_0.5: unchanged hash cbd728cd exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_stack_89.txt default: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_89.txt parallel_tolerance_share_0.5: unchanged hash 878ab3da exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+share_stack_91.txt default: unchanged hash a0be727d exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_91.txt parallel_tolerance_share_0.95: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_91.txt parallel_tolerance_share_1: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_91.txt parallel_tolerance_share_inf: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+share_stack_92.txt default: unchanged hash 7ebe060e exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_92.txt parallel_tolerance_share_0.95: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_92.txt parallel_tolerance_share_1: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_92.txt parallel_tolerance_share_inf: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+share_stack_94.txt default: unchanged hash 6b67ad36 exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_94.txt parallel_tolerance_share_0.95: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_94.txt parallel_tolerance_share_1: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_94.txt parallel_tolerance_share_inf: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+share_stack_96.txt default: unchanged hash affaf59c exact ok/- model infeasible reduced infeasible oracle ok structure ok sides 0/0 worst 0 empty point 0
+  share_stack_96.txt parallel_tolerance_share_1: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+  share_stack_96.txt parallel_tolerance_share_inf: reduced hash 53002818 exact ok/within_tolerance model infeasible reduced optimal(1) oracle FAIL(the reduced model is optimal, the base model is in) structure ok sides 0/0 worst 0 empty point 0
+slack_bigterm.txt default: reduced hash b858209e exact ok/- model optimal(0) reduced optimal(0) oracle ok structure ok sides 0/0 worst 0 empty point 0
+slack_errterm.txt default: reduced hash b3f8be2a exact ok/- model optimal(-1) reduced optimal(-1) oracle ok structure ok sides 0/0 worst 0 empty point 0
+results that a value makes worse: 15

@@ -1,0 +1,135 @@
+== new tool, release, --switches (the run of the campaign)
+FAIL profile parallel_scale seed 171201584049 variant 9 switches primal_projections,growth_ratio_continuous,growth_ratio_integer_exempt,zero_cost_whole_row,probing_balance_0,probing_slack_0,parallel_side_share_0: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, assertion build, --switches
+FAIL profile parallel_scale seed 171201584049 variant 9 switches primal_projections,growth_ratio_continuous,growth_ratio_integer_exempt,zero_cost_whole_row,probing_balance_0,probing_slack_0,parallel_side_share_0: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, without --switches: the options of the variant alone
+FAIL profile parallel_scale seed 171201584049 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, --switches --table 17: the four first values alone
+FAIL profile parallel_scale seed 171201584049 variant 9 switches primal_projections,growth_ratio_continuous,growth_ratio_integer_exempt,zero_cost_whole_row: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, --pin probing_balance_0
+FAIL profile parallel_scale seed 171201584049 variant 9 switches probing_balance_0: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, --pin probing_slack_0
+FAIL profile parallel_scale seed 171201584049 variant 9 switches probing_slack_0: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, --pin parallel_side_share_0
+FAIL profile parallel_scale seed 171201584049 variant 9 switches parallel_side_share_0: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, --pin primal_projections
+FAIL profile parallel_scale seed 171201584049 variant 9 switches primal_projections: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, --pin growth_ratio_continuous
+FAIL profile parallel_scale seed 171201584049 variant 9 switches growth_ratio_continuous: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, --pin growth_ratio_integer_exempt
+FAIL profile parallel_scale seed 171201584049 variant 9 switches growth_ratio_integer_exempt: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, --pin zero_cost_whole_row
+FAIL profile parallel_scale seed 171201584049 variant 9 switches zero_cost_whole_row: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== tool of commit 20f600536, without --switches
+FAIL profile parallel_scale seed 171201584049 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== tool of commit 20f600536, assertion build, without --switches
+FAIL profile parallel_scale seed 171201584049 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== tool of commit 20f600536, --switches
+FAIL profile parallel_scale seed 171201584049 variant 9 switches primal_projections,growth_ratio_continuous,growth_ratio_integer_exempt,zero_cost_whole_row: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, without --switches, GPRS_FUZZ_OFF=row_rules
+FAIL profile parallel_scale seed 171201584049 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 0 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, without --switches, GPRS_FUZZ_OFF=propagation
+models 1 mutated 0 reduced 1 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, without --switches, GPRS_FUZZ_OFF=tightening
+FAIL profile parallel_scale seed 171201584049 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, without --switches, GPRS_FUZZ_OFF=doubleton
+models 1 mutated 0 reduced 1 failures 0 reduced-outside-class 0 base-outside-class 0 | findings row_rules 1 propagation 4 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, without --switches, GPRS_FUZZ_OFF=parallel_rows
+FAIL profile parallel_scale seed 171201584049 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, without --switches, GPRS_FUZZ_OFF=dual_fixing
+FAIL profile parallel_scale seed 171201584049 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, without --switches, GPRS_FUZZ_OFF=simple_probing
+FAIL profile parallel_scale seed 171201584049 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+== new tool, without --switches, GPRS_FUZZ_OFF=singleton_cols
+FAIL profile parallel_scale seed 171201584049 variant 9: the reduced model is infeasible, the base model is optimal
+models 1 mutated 0 reduced 1 failures 1 reduced-outside-class 0 base-outside-class 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+
+== seed_model: the options of the variant (max_rounds 1, max_cascade_passes 1)
+status reduced rounds 1 fixed_point 0 oracle FAIL: the reduced model is infeasible, the base model is optimal
+ row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+records: fixed 4 aliases 2 parallel rows 0 row additions 0
+  alias x2 = -2 * x3 + 2 (row 3)
+  alias x0 = -0.66666666666666663 * x3 + -5.6666666666666661 (row 2)
+  fixed x1 = 1
+  fixed x4 = 7
+  fixed x5 = 0
+  fixed x7 = -2
+model: 5 rows, 8 columns
+  column 0 (x0) continuous [-8, inf] cost -3
+  column 1 (x1) integer [1, 1] cost -2
+  column 2 (x2) integer [-0.5, 2] cost -2
+  column 3 (x3) integer [0, 2] cost 0
+  column 4 (x4) integer [7, 7] cost 0
+  column 5 (x5) integer [0, 1] cost -1
+  column 6 (x6) integer [0, 1] cost -2
+  column 7 (x7) integer [-2, -1] cost 0
+  row 0 (row 0 of the model): 11999988 <= -2999997 x0 +999999 x2 -999999 x4 -999999 x6 <= inf
+  row 1 (row 1 of the model): 98304 <= -24576 x0 +8192 x2 -8192 x4 <= inf
+  row 2 (row 2 of the model): -12 <= +3 x0 -1 x2 +1 x4 <= -12
+  row 3 (row 3 of the model): -1 <= -3 x1 +1 x2 +2 x3 +3 x5 <= -1
+  row 4 (row 4 of the model): -inf <= -24576 x0 +8192 x2 -8192 x4 -16384 x7 <= inf
+reduced model: 1 rows, 2 columns
+  column 0 (x3) integer [0, 1] cost 6
+  column 1 (x6) integer [0, 1] cost -2
+  row 0 (row 0 of the model): 1.7763550630434111e-09 <= -999999 x6 <= inf
+
+== seed_model --rounds 2
+status reduced_to_empty rounds 2 fixed_point 0 oracle ok
+ row_rules 4 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 2 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+reduced model: 0 rows, 0 columns
+
+== seed_model --passes 2
+status reduced rounds 1 fixed_point 0 oracle FAIL: the reduced model is infeasible, the base model is optimal
+ row_rules 2 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+reduced model: 1 rows, 2 columns
+  column 0 (x3) integer [0, 1] cost 6
+  column 1 (x6) integer [0, 1] cost -2
+  row 0 (row 0 of the model): 1.7763550630434111e-09 <= -999999 x6 <= inf
+
+== seed_model --default
+status reduced_to_empty rounds 3 fixed_point 1 oracle ok
+ row_rules 4 propagation 2 tightening 0 doubleton 2 parallel_rows 0 dual_fixing 2 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+reduced model: 0 rows, 0 columns
+
+== seed_model --off doubleton
+status reduced rounds 1 fixed_point 0 oracle ok
+ row_rules 1 propagation 4 tightening 0 doubleton 0 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+reduced model: 4 rows, 4 columns
+  column 0 (x0) continuous [-6.3333333333333357, -5.6666666666666643] cost -3
+  column 1 (x2) integer [-0, 2] cost -2
+  column 2 (x3) integer [0, 1] cost 0
+  column 3 (x6) integer [0, 1] cost -2
+  row 0 (row 0 of the model): 18999981 <= -2999997 x0 +999999 x2 -999999 x6 <= inf
+  row 1 (row 1 of the model): 155648 <= -24576 x0 +8192 x2 <= inf
+  row 2 (row 2 of the model): -19 <= +3 x0 -1 x2 <= -19
+  row 3 (row 3 of the model): 2 <= +1 x2 +2 x3 <= 2
+
+== seed_model --off propagation
+status reduced rounds 1 fixed_point 0 oracle ok
+ row_rules 2 propagation 0 tightening 0 doubleton 1 parallel_rows 0 dual_fixing 1 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0
+reduced model: 2 rows, 4 columns
+  column 0 (x2) integer [-0, 2] cost -3
+  column 1 (x3) integer [0, 2] cost 0
+  column 2 (x5) integer [0, 1] cost -1
+  column 3 (x6) integer [0, 1] cost -2
+  row 0 (row 0 of the model): 8.8817753152170553e-10 <= -999999 x6 <= inf
+  row 1 (row 3 of the model): 2 <= +1 x2 +2 x3 +3 x5 <= 2

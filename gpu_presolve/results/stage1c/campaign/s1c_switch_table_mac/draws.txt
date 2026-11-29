@@ -1,0 +1,46 @@
+seeds 0 to 2999999 (3000000): draw with --table 17 differs from commit 20f600536 on 0, first 17 values of the whole draw differ on 0 | whole table of 26: one first value alone 1800012, several first values alone 35841, first and later values 861537, one later value alone 194464, several later values alone 74191, no value 33955
+seeds 171000000000 to 171002999999 (3000000): draw with --table 17 differs from commit 20f600536 on 0, first 17 values of the whole draw differ on 0 | whole table of 26: one first value alone 1800604, several first values alone 35650, first and later values 861890, one later value alone 193933, several later values alone 73936, no value 33987
+seeds 2000000000000 to 2000002999999 (3000000): draw with --table 17 differs from commit 20f600536 on 0, first 17 values of the whole draw differ on 0 | whole table of 26: one first value alone 1800992, several first values alone 35622, first and later values 861338, one later value alone 194408, several later values alone 74089, no value 33551
+seeds 18446744073700000000 to 18446744073702999999 (3000000): draw with --table 17 differs from commit 20f600536 on 0, first 17 values of the whole draw differ on 0 | whole table of 26: one first value alone 1801336, several first values alone 35586, first and later values 861225, one later value alone 193800, several later values alone 74339, no value 33714
+exit 0
+seed 2000441508493
+  commit 20f600536: interval_order_descending
+  --table 17:        interval_order_descending
+  whole table:      interval_order_descending
+seed 2000288957215
+  commit 20f600536: no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01
+  --table 17:        no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01
+  whole table:      no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01,alias_scale_limit_inf,parallel_drift_share_0,parallel_tolerance_share_0.5,parallel_tolerance_share_0.95,parallel_side_share_0
+seed 2000221017098
+  commit 20f600536: (none)
+  --table 17:        (none)
+  whole table:      alias_scale_limit_inf
+seed 2000282741238
+  commit 20f600536: order_zero_cost_first
+  --table 17:        order_zero_cost_first
+  whole table:      order_zero_cost_first
+seed 2000219054768
+  commit 20f600536: (none)
+  --table 17:        (none)
+  whole table:      parallel_tolerance_share_0.5
+seed 2000290657558
+  commit 20f600536: growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early
+  --table 17:        growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early
+  whole table:      growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early,probing_balance_0,parallel_tolerance_share_0.5,parallel_tolerance_share_0.95
+seed 2000046240541
+  commit 20f600536: interval_order_descending
+  --table 17:        interval_order_descending
+  whole table:      interval_order_descending
+seed 2000054779158
+  commit 20f600536: primal_projections
+  --table 17:        primal_projections
+  whole table:      primal_projections
+seed 2000078578158
+  commit 20f600536: no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8
+  --table 17:        no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8
+  whole table:      no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8,probing_slack_0,parallel_tolerance_share_0.5,parallel_tolerance_share_0.95,parallel_skew_units_0
+seed 2000143400775
+  commit 20f600536: growth_ratio_continuous
+  --table 17:        growth_ratio_continuous
+  whole table:      growth_ratio_continuous
+exit 0
