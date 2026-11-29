@@ -137,3 +137,18 @@ gates/       The gates of S0, run on the Mac with at most 3 processes.
              on 480,000 random models (plain, --singletons, --columns, --probing; default
              and primal-only; 4,000 seeds per profile from 4400000000), with --set
              offset_low=1 on the side of the branch and without: no line differs.
+
+tools/       The scripts that the runs of this directory were made with.
+  identity_s0.sh            gates/identity_240_and_17.txt
+  campaign_s0.sh, campaign_huge.sh   gates/campaign, gates/campaign_huge_profiles
+  c2_seeds.sh               gates/c2_seeds_gprs_fuzz.txt
+  run_mutants.sh            gates/wrong_engines.txt: each wrong engine as a release build of
+                            the library and the tests
+  run_planted.sh, run_knobs.sh   planted/ (the six seeds through several drivers) and each
+                            knob alone against no knob
+  pending_demo.sh, pending_demo.cpp   tests/pending_mechanism.txt
+  check_reasons.py          the checks that fail in the C++ tests against those that the
+                            judge names (tests/model_tests.tsv, tests/numeric_tests.txt)
+  s4_scan.py                S4 at 200 offsets under the judge: 125 leave a row off
+  export_catalogue.py, export_critics.py   the model files of tools/numeric/models from the
+                            files of the design round; they ran once
