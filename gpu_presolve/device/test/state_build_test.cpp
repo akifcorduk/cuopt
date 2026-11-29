@@ -22,6 +22,11 @@
 // usage: state_build_test                    both parts, the planted faults, the failures
 //        state_build_test --memory           builds while another allocation holds the device
 //                                            memory (needs the device alone)
+//        state_build_test --managed-edge [<megabytes>]
+//                                            one build on the managed path while the device
+//                                            has room for the device blocks of the build and
+//                                            <megabytes> more, not for the managed arrays: no
+//                                            test, it shows what the runtime does then
 //        state_build_test --big [<nonzeros>] [--groups <mask>] [--path pinned|managed]
 //                                            one generated model above 2^31 nonzeros through
 //                                            the build, groups 1 to 4 (or those of the mask)
@@ -331,6 +336,10 @@ struct run_t {
   build_variants_t variants;
   // Whether the resource gets the hint of build_call_state before the build.
   bool hint = true;
+  // Level 1: 0 for the four runs of both paths with both forms of the device memory, 1 for a
+  // run of one variant on the pinned path, 2 for the same on the managed path, 3 for a random
+  // combination.
+  int tier = 0;
 };
 
 constexpr uint32_t eight_groups = gprs::built_group::column_store | gprs::built_group::locks;
@@ -680,7 +689,11 @@ struct tester_t {
         side == 0 ? gprs::memory_path_t::pinned : gprs::memory_path_t::managed;
       device_blocks_t blocks = side == 0 ? device_blocks_t::per_array : device_blocks_t::one_block;
       std::string where      = side == 0 ? ", pinned per_array" : ", managed one_block";
-      auto one = [&](const std::string& name) -> run_t& { return add(name + where, path, blocks); };
+      auto one               = [&](const std::string& name) -> run_t& {
+        run_t& run = add(name + where, path, blocks);
+        run.tier   = 1 + side;
+        return run;
+      };
       one("defaults");
       one("transpose cusparse").variants.transpose     = transpose_t::cusparse;
       one("transpose scatter_sort").variants.transpose = transpose_t::scatter_sort;
@@ -710,6 +723,7 @@ struct tester_t {
     for (int k = 0; k < 20; ++k) {
       run_t run;
       run.name = "random combination " + std::to_string(k + 1);
+      run.tier = 3;
       run.options.memory_path =
         random.below(2) ? gprs::memory_path_t::pinned : gprs::memory_path_t::managed;
       run.options.host_arrays = (gprs::host_arrays_t)random.below(4);
@@ -734,16 +748,32 @@ struct tester_t {
   // Every run of level 1 with the three limits of an infinite term: every array the device
   // delivers against state_t(model, tol), every other array of the build empty; and the state
   // that takes the arrays against the host state, array by array.
+  // A model whose state has more than 128 MB is built in fewer runs, so that the test stays
+  // within minutes: the four runs of both paths and both forms of the device memory with every
+  // limit, and with the default limit alone the runs of one variant on the pinned path and
+  // the first six random combinations.
   void check_level1(const std::string& name, const gprs::model_t& model, bool in_contract)
   {
     int failed              = failures;
     int64_t before          = builds;
     int64_t compared        = arrays;
+    auto begin              = std::chrono::steady_clock::now();
     std::vector<run_t> runs = level1_runs();
+    bool large =
+      gprs::state_array_bytes(model.nrows, model.ncols, model.nnz()) > ((size_t)128 << 20);
+    int limits = 0;
     for (double limit : test::test_limits()) {
       gprs::tolerances_t tol = test::tolerances_with(limit);
       gprs::state_t st(model, tol);
+      std::vector<array_view_t> want = views_of(st);
+      int randoms                    = 0;
+      ++limits;
       for (const run_t& run : runs) {
+        randoms += run.tier == 3;
+        if (large && run.tier != 0 &&
+            (limits > 1 || run.tier == 2 || (run.tier == 3 && randoms > 6))) {
+          continue;
+        }
         char label[64];
         snprintf(label, sizeof(label), ", infinite_term %g, ", limit);
         std::string what = name + label + run.name;
@@ -756,7 +786,7 @@ struct tester_t {
                 if (!built) { return; }
                 gprs::memory_path_t path = context.resolve(run.options.memory_path);
                 bool equal =
-                  add_checks(what, check_built(out, st, delivered_groups(path, run.variants)));
+                  add_checks(what, check_built(out, want, delivered_groups(path, run.variants)));
                 // The hand-over: the state that takes the arrays equals the host state in all
                 // of its arrays, the lists and the masks included.
                 if (equal && in_contract) {
@@ -769,14 +799,17 @@ struct tester_t {
       }
     }
     printf(
-      "%s %s: %d rows, %d columns, %lld nonzeros, %lld builds, %lld arrays compared with state_t\n",
+      "%s %s: %d rows, %d columns, %lld nonzeros, %lld builds%s, %lld arrays compared with "
+      "state_t, %.1f s\n",
       failures == failed ? "ok  " : "FAIL",
       name.c_str(),
       model.nrows,
       model.ncols,
       (long long)model.nnz(),
       (long long)(builds - before),
-      (long long)(arrays - compared));
+      large ? " (a large model: fewer runs)" : "",
+      (long long)(arrays - compared),
+      seconds_since(begin));
     fflush(stdout);
   }
 
@@ -980,6 +1013,54 @@ size_t free_device_bytes()
   return free_bytes;
 }
 
+constexpr size_t managed_kept_megabytes = 64;
+
+// One build on the managed path while another allocation leaves `over` megabytes more than the
+// device blocks of the build need, so that the managed arrays of the state do not fit the
+// device beside them. Not a part of a test: it shows what the runtime does then.
+int managed_edge(size_t over)
+{
+  tester_t tester;
+  tester.context.memory(gprs::memory_path_t::managed).set_guards(false);
+  gprs::model_t model =
+    pattern_model(200000, 1000, 7, [](int32_t i, int32_t j) { return (i * 7 + j) % 10 == 0; });
+  gprs::tolerances_t tol;
+  gprs::state_t st(model, tol);
+  run_t run;
+  run.options.memory_path  = gprs::memory_path_t::managed;
+  size_t megabyte          = 1 << 20;
+  state_build_bytes_t plan = state_build_bytes(
+    model.nrows, model.ncols, model.nnz(), gprs::memory_path_t::managed, run.variants);
+  size_t blocks      = plan.peak - plan.outputs;
+  size_t leave       = blocks + over * megabyte;
+  size_t free_before = free_device_bytes();
+  void* hold         = nullptr;
+  if (free_before > leave) { CUDA_CHECK(cudaMalloc(&hold, free_before - leave)); }
+  printf(
+    "managed edge: plan %zu MB, of them %zu MB managed arrays; %zu MB of the device are "
+    "left free\n",
+    plan.peak / megabyte,
+    plan.outputs / megabyte,
+    leave / megabyte);
+  fflush(stdout);
+  bool equal = false;
+  bool built = tester.build(
+    model,
+    tol,
+    run,
+    "managed edge",
+    [&](bool ok, const gprs::built_arrays_t& out, const gprs::state_build_report_t& report) {
+      printf("build returned %s, fallback %s\n", ok ? "true" : "false", name(report.fallback));
+      if (ok) { equal = tester.add_checks("managed edge", check_built(out, st, out.groups)); }
+    });
+  if (hold) { CUDA_CHECK(cudaFree(hold)); }
+  printf("managed edge: build returned %s%s, %d failures\n",
+         built ? "true" : "false",
+         built ? (equal ? ", bits equal" : ", bits differ") : "",
+         tester.failures);
+  return tester.failures ? 3 : 0;
+}
+
 // Builds while another allocation holds the device memory: the build returns false exactly
 // when the device has not the memory, with the reason device_memory, and nothing stays
 // allocated.
@@ -1054,19 +1135,27 @@ int memory_test()
             });
           if (hold) { CUDA_CHECK(cudaFree(hold)); }
           size_t free_after = free_device_bytes();
-          bool restored     = free_after + 2 * megabyte >= free_before;
-          bool ok           = built == expected &&
+          size_t missing    = free_before > free_after ? free_before - free_after : 0;
+          // What the build held is counted by the image memory and by the host resource, and
+          // both are held against zero in every build. The free memory of the device is a
+          // second look from outside: it must be back but for what the runtime keeps for
+          // itself (measured on an H200: nothing on the pinned path, and on the managed path
+          // up to MANAGED_KEPT_MB megabytes after a build with one allocation per array).
+          size_t kept =
+            (path == gprs::memory_path_t::managed ? managed_kept_megabytes : 2) * megabyte;
+          bool restored = missing <= kept;
+          bool ok       = built == expected &&
                     (built ? equal : reason == gprs::fallback_t::device_memory) && restored;
           printf(
             "%s %s with %zu MB of the device free: build returned %s%s, fallback %s, free "
-            "device memory %s\n",
+            "device memory %.1f MB less than before\n",
             ok ? "ok  " : "FAIL",
             where.c_str(),
             leave / megabyte,
             built ? "true" : "false",
             built ? (equal ? ", bits equal" : ", bits differ") : "",
             name(reason),
-            restored ? "as before" : "less than before");
+            (double)missing / megabyte);
           tester.failures += !ok;
         }
       }
@@ -1448,6 +1537,7 @@ int main(int argc, char** argv)
 {
   std::string mode = argc > 1 ? argv[1] : "";
   if (mode == "--memory") { return memory_test(); }
+  if (mode == "--managed-edge") { return managed_edge(argc > 2 ? std::atoll(argv[2]) : 16); }
   if (mode == "--dumps") { return dumps_test(argc, argv); }
   if (mode == "--dump-models") {
     if (argc < 3) {

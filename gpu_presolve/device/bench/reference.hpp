@@ -232,11 +232,10 @@ std::vector<array_view_t> views_of(const Arrays& arrays)
 // every other array of `got` is empty (different is -1 otherwise). One check per array of the
 // layout table, named as in the table.
 inline std::vector<array_check_t> check_built(const built_arrays_t& got,
-                                              const state_t& want,
+                                              const std::vector<array_view_t>& b,
                                               uint32_t groups)
 {
   std::vector<array_view_t> a = views_of(got);
-  std::vector<array_view_t> b = views_of(want);
   std::vector<array_check_t> checks;
   for (int k = 0; k < image_state_arrays; ++k) {
     const array_layout_t& layout = image_layout[first_state_array + k];
@@ -250,6 +249,13 @@ inline std::vector<array_check_t> check_built(const built_arrays_t& got,
     }
   }
   return checks;
+}
+
+inline std::vector<array_check_t> check_built(const built_arrays_t& got,
+                                              const state_t& want,
+                                              uint32_t groups)
+{
+  return check_built(got, views_of(want), groups);
 }
 
 }  // namespace device
