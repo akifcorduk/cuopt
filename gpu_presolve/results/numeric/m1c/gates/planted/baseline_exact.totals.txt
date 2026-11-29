@@ -1,0 +1,8 @@
+seed	models	exact	tol	WRONG	not_judged	not_well_formed	handed_probe_ok	handed_probe_off_gt_2e-6	handed_probe_off_gt_1e-4	deferred_infeasible_reading_rows	deferred_infeasible_reading_all	deferred_infeasible_reading_none	point_off	point_off_le_1e-4	point_off_gt_1e-4	verdict_hard	verdict_soft	status_wrong	reduced_infeasible	reduced_unbounded	no_reading	other
+11	10000	6168	2479	1353	0	0	15	0	0	0	0	2	161	92	69	766	425	1	0	0	0	0
+12	10000	6153	2461	1386	0	0	14	0	0	0	0	1	167	100	67	769	443	1	0	0	6	0
+21	20000	12337	4927	2735	1	0	34	0	1	1	0	5	325	199	126	1529	874	1	0	0	6	0
+22	20000	12197	5081	2722	0	0	23	0	2	1	1	4	336	209	127	1536	847	0	0	0	3	0
+23	20000	12300	5024	2676	0	0	32	0	0	4	1	2	315	183	132	1536	818	0	1	0	6	0
+24	20000	12321	4978	2701	0	0	35	0	1	1	1	3	330	191	139	1521	842	2	0	0	6	0
+all	100000	61476	24950	13573	1	0	153	0	4	7	3	17	1634	974	660	7657	4249	5	1	0	27	0

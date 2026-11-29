@@ -1,0 +1,72 @@
+base_240_default: exit 0 in 19 s; 240 instances, 0 with a failure
+factor_240_default: exit 0 in 18 s; 240 instances, 0 with a failure
+exact_240_default: exit 0 in 19 s; 240 instances, 0 with a failure
+base_240_primal: exit 0 in 17 s; 240 instances, 0 with a failure
+factor_240_primal: exit 0 in 17 s; 240 instances, 0 with a failure
+exact_240_primal: exit 0 in 15 s; 240 instances, 0 with a failure
+base_17_default: exit 0 in 1 s; 17 instances, 0 with a failure
+factor_17_default: exit 0 in 2 s; 17 instances, 0 with a failure
+exact_17_default: exit 0 in 1 s; 17 instances, 0 with a failure
+base_17_primal: exit 0 in 2 s; 17 instances, 0 with a failure
+factor_17_primal: exit 0 in 1 s; 17 instances, 0 with a failure
+exact_17_primal: exit 0 in 1 s; 17 instances, 0 with a failure
+== factor_240_default against base_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: parallel_rows.max_side_difference, parallel_rows.shifted, parallel_rows.side_differs, parallel_rows.side_differs_at_zero
+exit 0
+== exact_240_default against base_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: parallel_rows.max_side_difference, parallel_rows.shifted, parallel_rows.side_differs, parallel_rows.side_differs_at_zero
+exit 0
+== exact_240_default against factor_240_default
+240 instances compared, 0 differ, 0 differences
+exit 0
+== the side shifts of the subtractions, 240, default
+240 instances; with a subtraction 15; subtractions 15734, of them moved a side 1442, with a side that differs between the positions 0 (in 0 instances), of them at zero 0, largest difference 0
+exact against base: hash differs on 0, sizes on 0, status on 0, fixed-point flag on 0; factor against base: hash or status differs on 0
+reduced nonzeros: base 100393441, exact 100393441 (difference 0); fixed points: base 234, exact 234 of 240
+== factor_240_primal against base_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: parallel_rows.max_side_difference, parallel_rows.shifted, parallel_rows.side_differs, parallel_rows.side_differs_at_zero
+exit 0
+== exact_240_primal against base_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: parallel_rows.max_side_difference, parallel_rows.shifted, parallel_rows.side_differs, parallel_rows.side_differs_at_zero
+exit 0
+== exact_240_primal against factor_240_primal
+240 instances compared, 0 differ, 0 differences
+exit 0
+== the side shifts of the subtractions, 240, primal
+240 instances; with a subtraction 15; subtractions 15742, of them moved a side 1450, with a side that differs between the positions 0 (in 0 instances), of them at zero 0, largest difference 0
+exact against base: hash differs on 0, sizes on 0, status on 0, fixed-point flag on 0; factor against base: hash or status differs on 0
+reduced nonzeros: base 104069199, exact 104069199 (difference 0); fixed points: base 233, exact 233 of 240
+== factor_17_default against base_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: parallel_rows.max_side_difference, parallel_rows.shifted, parallel_rows.side_differs, parallel_rows.side_differs_at_zero
+exit 0
+== exact_17_default against base_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: parallel_rows.max_side_difference, parallel_rows.shifted, parallel_rows.side_differs, parallel_rows.side_differs_at_zero
+exit 0
+== exact_17_default against factor_17_default
+17 instances compared, 0 differ, 0 differences
+exit 0
+== the side shifts of the subtractions, 17, default
+17 instances; with a subtraction 2; subtractions 852, of them moved a side 27, with a side that differs between the positions 0 (in 0 instances), of them at zero 0, largest difference 0
+exact against base: hash differs on 0, sizes on 0, status on 0, fixed-point flag on 0; factor against base: hash or status differs on 0
+reduced nonzeros: base 6360038, exact 6360038 (difference 0); fixed points: base 17, exact 17 of 17
+== factor_17_primal against base_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: parallel_rows.max_side_difference, parallel_rows.shifted, parallel_rows.side_differs, parallel_rows.side_differs_at_zero
+exit 0
+== exact_17_primal against base_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: parallel_rows.max_side_difference, parallel_rows.shifted, parallel_rows.side_differs, parallel_rows.side_differs_at_zero
+exit 0
+== exact_17_primal against factor_17_primal
+17 instances compared, 0 differ, 0 differences
+exit 0
+== the side shifts of the subtractions, 17, primal
+17 instances; with a subtraction 2; subtractions 852, of them moved a side 27, with a side that differs between the positions 0 (in 0 instances), of them at zero 0, largest difference 0
+exact against base: hash differs on 0, sizes on 0, status on 0, fixed-point flag on 0; factor against base: hash or status differs on 0
+reduced nonzeros: base 6771708, exact 6771708 (difference 0); fixed points: base 17, exact 17 of 17

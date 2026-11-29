@@ -1,0 +1,43 @@
+models 3000015 reduced 1609010 oracle failures 76967 reduced outside the oracle class 532 base outside 735821
+structure check: results with a reduced model 1624509 failed 48 failed alone 0 missed with a reduced model 20010 of them relaxed 0 missed without one 56957 largest passing violation 8.64384e-07
+rows: left the model 3884248 kept 2606155 kept and not tested 11026 | results with a subtraction 677793 rows made of equations 811043 tested with an equation 221906 not tested 18 largest multiplier of an equation 2000010
+crush test: results 1060617 of them with a dual finding 803938 points crushed 80549290 points left out 0 dual findings 4904051 | second presolves of a fixed point 610578 changed 0
+singleton columns, results and findings: free_singleton 284180 313269 free_singleton_dual 108266 114542 zero_cost_singleton 75610 76269 forcing_column 115712 130810
+results with a record: defined 284180 defined by a dual rule 108266 interval 75610 forcing 115712 | boxes tested 391727 snapshots tested 73476 not tested 14 results with limited 5302
+simple probing: results with an alias 625 aliases 1263 without a row 0 | rows in a batch 626 deleted 626 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 6317 scale limit 2 range of rounding size 7 size of an offset 2 | calls with an alias depth above 1: 397 largest depth 2 | rows left for the slack of a continuous column: 0
+switches: models 3000015 with a result that the drawn values changed 311659
+  no_dual_integer_pivots: alone 0 changed 0 among several 0
+  primal_projections: alone 0 changed 0 among several 0
+  growth_ratio_continuous: alone 0 changed 0 among several 0
+  growth_ratio_integer_exempt: alone 0 changed 0 among several 0
+  zero_cost_one_sided: alone 0 changed 0 among several 0
+  zero_cost_whole_row: alone 0 changed 0 among several 0
+  order_largest_pivot: alone 0 changed 0 among several 0
+  order_zero_cost_first: alone 0 changed 0 among several 0
+  order_single_pass: alone 0 changed 0 among several 0
+  interval_start_upper: alone 0 changed 0 among several 0
+  interval_start_nearest_zero: alone 0 changed 0 among several 0
+  interval_start_middle: alone 0 changed 0 among several 0
+  interval_order_descending: alone 0 changed 0 among several 0
+  forcing_rounding_units_0: alone 0 changed 0 among several 0
+  side_guard_scale_0.01: alone 0 changed 0 among several 0
+  side_guard_scale_8: alone 0 changed 0 among several 0
+  singleton_cols_early: alone 0 changed 0 among several 0
+  alias_scale_limit_1: alone 0 changed 0 among several 0
+  probing_balance_0: alone 0 changed 0 among several 0
+  probing_slack_0: alone 0 changed 0 among several 0
+  parallel_tolerance_share_0.5: alone 0 changed 0 among several 0
+  parallel_side_share_0: alone 0 changed 0 among several 0
+  parallel_skew_units_0: alone 0 changed 0 among several 0
+  subtraction_shift_factor: alone 3000015 changed 311659 among several 0
+side points (profiles scale_pair, scale_chain): results 503699 points 1418066 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 270528 reported infeasible 0 with an exact point 92610 rejected by the reduced model 0
+subtractions that moved a side: 907454 | with a side that the rounded factor leaves another double: 0 of them at zero 0 in results 0 largest difference 0
+free singletons (--free-singletons): models with a pair 2205944 rows with singleton columns 2748116 singleton columns 6235921 of them continuous 342725
+FAIL profile default seed 6201100000017 variant 7 switches subtraction_shift_factor: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6201100000032 variant 2 switches subtraction_shift_factor: the reduced optimum is 8., the base optimum 7.
+FAIL profile default seed 6201100000040 variant 0 switches subtraction_shift_factor: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6201100000050 variant 0 switches subtraction_shift_factor: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6201100000075 variant 5 switches subtraction_shift_factor: the reduced model is infeasible, the base model is optimal
+FAIL profile default seed 6201100000076 variant 6 switches subtraction_shift_factor: presolve returned infeasible, the base model is optimal

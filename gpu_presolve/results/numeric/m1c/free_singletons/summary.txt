@@ -1,0 +1,38 @@
+factor: models 3000015, with a pair 2208378, outside the class of the oracle: base model 736414, reduced model 105; oracle failures 72137 (1 in 42), of them at the default options (variants 0 to 2) 20699
+    infeasible for a model with a point      53271
+    another optimum                          7911
+    reduced model infeasible                 7291
+    a feasible point lost or off             3664
+exact: models 3000015, with a pair 2208378, outside the class of the oracle: base model 736414, reduced model 112; oracle failures 8638 (1 in 347), of them at the default options (variants 0 to 2) 1648
+    infeasible for a model with a point      5777
+    another optimum                          1316
+    reduced model infeasible                 1193
+    a feasible point lost or off             352
+failures of the exact run that the factor run does not have: 97; failures of the factor run that the exact run does not have: 63596
+    binary 6200800024385: the reduced optimum is 6., the base optimum 5.
+    binary 6200800026686: the reduced optimum is 7142834.5, the base optimum 7142831.5
+    binary 6200800041529: the reduced optimum is -9., the base optimum -12.
+    binary 6200800052044: the reduced optimum is -34., the base optimum -37.
+    binary 6200800054509: the reduced optimum is -19., the base optimum -20.
+    binary 6200800118289: the reduced optimum is -11., the base optimum -12.
+    bounded_continuous 6200800004876: the reduced optimum is 3., the base optimum 1.
+    bounded_continuous 6200800013829: the reduced optimum is 3., the base optimum 0.
+    bounded_continuous 6200800046796: the reduced optimum is -34.5, the base optimum -35.5
+    bounded_continuous 6200800053474: the reduced optimum is 5., the base optimum 3.
+    bounded_continuous 6200800054509: the reduced optimum is -22., the base optimum -23.
+    bounded_continuous 6200800080969: the reduced optimum is -6., the base optimum -7.
+    bounded_continuous 6200800136946: the reduced optimum is -2., the base optimum -5.
+    bounded_continuous 6200800153621: the reduced optimum is -4.333333333333333, the base optimum -6.333333333333333
+    bounded_continuous 6200800167329: the reduced optimum is 1.0000000011288759, the base optimum 1.
+    default 6200800012720: the reduced optimum is -27., the base optimum -30.
+    default 6200800041529: the reduced optimum is -19., the base optimum -22.
+    default 6200800068871: the reduced optimum is -4., the base optimum -7.
+    default 6200800100692: the reduced optimum is -48., the base optimum -49.
+    default 6200800120971: the reduced optimum is 7., the base optimum 4.
+the failures of the exact run by class:
+    doubleton          5910   first: default 6200800000811
+    row_rules          2393   first: default 6200800000329
+    other               170   first: default 6200800009771
+    tightening          102   first: default 6200800012720
+    parallel_rows        63   first: default 6200800032726
+by profile: binary 741, bounded_continuous 604, default 713, dense 564, equations 616, huge_equations 641, huge_parallel 728, integer 807, open_ends 690, parallel 616, parallel_equations 635, parallel_scale 570, scaled 713

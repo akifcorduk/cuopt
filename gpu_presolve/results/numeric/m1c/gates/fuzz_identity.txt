@@ -1,0 +1,8 @@
+plain (): first seed 6300000000000, 100000 seeds per profile in each of 3 parts, 4500000 models, 3 of 3 outputs byte-identical, 3696 bytes
+columns (--columns): first seed 6300100000000, 100000 seeds per profile in each of 3 parts, 4500000 models, 3 of 3 outputs byte-identical, 3749 bytes
+singletons (--singletons): first seed 6300200000000, 100000 seeds per profile in each of 3 parts, 4500000 models, 3 of 3 outputs byte-identical, 3759 bytes
+singletons_switches (--singletons --switches): first seed 6300300000000, 100000 seeds per profile in each of 3 parts, 4500000 models, 3 of 3 outputs byte-identical, 6518 bytes
+probing_switches (--probing --switches): first seed 6300400000000, 100000 seeds per profile in each of 3 parts, 4500000 models, 3 of 3 outputs byte-identical, 6503 bytes
+skew (--skew): first seed 6300500000000, 100000 seeds per profile in each of 3 parts, 4500000 models, 3 of 3 outputs byte-identical, 12862 bytes
+skew_singletons (--skew-singletons): first seed 6300600000000, 100000 seeds per profile in each of 3 parts, 4500000 models, 3 of 3 outputs byte-identical, 36799 bytes
+skew_kept (--skew-kept): first seed 6300700000000, 100000 seeds per profile in each of 3 parts, 4500000 models, 3 of 3 outputs byte-identical, 12261 bytes

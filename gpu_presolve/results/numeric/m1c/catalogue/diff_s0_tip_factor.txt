@@ -1,0 +1,149 @@
+B13 cont_boxneg_costm3 | default: in one table only
+B13 cont_boxneg_costm3 | four_off: in one table only
+B13 cont_boxneg_costm3 | off_doubleton: in one table only
+B13 cont_boxneg_costm3 | off_dual_fixing: in one table only
+B13 cont_boxneg_costm3 | off_parallel_rows: in one table only
+B13 cont_boxneg_costm3 | off_propagation: in one table only
+B13 cont_boxneg_costm3 | off_row_rules: in one table only
+B13 cont_boxneg_costm3 | off_simple_probing: in one table only
+B13 cont_boxneg_costm3 | off_singleton_cols: in one table only
+B13 cont_boxneg_costm3 | off_tightening: in one table only
+B13 cont_boxneg_costm3 | primal: in one table only
+B13 cont_boxneg_costm3 | rows_tight_off: in one table only
+B13 cont_free_cost3 | default: in one table only
+B13 cont_free_cost3 | four_off: in one table only
+B13 cont_free_cost3 | off_doubleton: in one table only
+B13 cont_free_cost3 | off_dual_fixing: in one table only
+B13 cont_free_cost3 | off_parallel_rows: in one table only
+B13 cont_free_cost3 | off_propagation: in one table only
+B13 cont_free_cost3 | off_row_rules: in one table only
+B13 cont_free_cost3 | off_simple_probing: in one table only
+B13 cont_free_cost3 | off_singleton_cols: in one table only
+B13 cont_free_cost3 | off_tightening: in one table only
+B13 cont_free_cost3 | primal: in one table only
+B13 cont_free_cost3 | rows_tight_off: in one table only
+B13 default infeasible | default: in one table only
+B13 default infeasible | off_doubleton: in one table only
+B13 default infeasible | off_dual_fixing: in one table only
+B13 default infeasible | off_parallel_rows: in one table only
+B13 default infeasible | off_propagation: in one table only
+B13 default infeasible | off_row_rules: in one table only
+B13 default infeasible | off_simple_probing: in one table only
+B13 default infeasible | off_singleton_cols: in one table only
+B13 default infeasible | off_tightening: in one table only
+B13 default infeasible | primal: in one table only
+B13 default lost_optimum | default: in one table only
+B13 default lost_optimum | off_doubleton: in one table only
+B13 default lost_optimum | off_dual_fixing: in one table only
+B13 default lost_optimum | off_parallel_rows: in one table only
+B13 default lost_optimum | off_propagation: in one table only
+B13 default lost_optimum | off_row_rules: in one table only
+B13 default lost_optimum | off_simple_probing: in one table only
+B13 default lost_optimum | off_singleton_cols: in one table only
+B13 default lost_optimum | off_tightening: in one table only
+B13 default lost_optimum | primal: in one table only
+B13 default min_decimal | default: in one table only
+B13 default min_decimal | off_doubleton: in one table only
+B13 default min_decimal | off_dual_fixing: in one table only
+B13 default min_decimal | off_parallel_rows: in one table only
+B13 default min_decimal | off_propagation: in one table only
+B13 default min_decimal | off_row_rules: in one table only
+B13 default min_decimal | off_simple_probing: in one table only
+B13 default min_decimal | off_singleton_cols: in one table only
+B13 default min_decimal | off_tightening: in one table only
+B13 default min_decimal | primal: in one table only
+B13 default min_dyadic | default: in one table only
+B13 default min_dyadic | off_doubleton: in one table only
+B13 default min_dyadic | off_dual_fixing: in one table only
+B13 default min_dyadic | off_parallel_rows: in one table only
+B13 default min_dyadic | off_propagation: in one table only
+B13 default min_dyadic | off_row_rules: in one table only
+B13 default min_dyadic | off_simple_probing: in one table only
+B13 default min_dyadic | off_singleton_cols: in one table only
+B13 default min_dyadic | off_tightening: in one table only
+B13 default min_dyadic | primal: in one table only
+B13 default min_lost | default: in one table only
+B13 default min_lost | off_doubleton: in one table only
+B13 default min_lost | off_dual_fixing: in one table only
+B13 default min_lost | off_parallel_rows: in one table only
+B13 default min_lost | off_propagation: in one table only
+B13 default min_lost | off_row_rules: in one table only
+B13 default min_lost | off_simple_probing: in one table only
+B13 default min_lost | off_singleton_cols: in one table only
+B13 default min_lost | off_tightening: in one table only
+B13 default min_lost | primal: in one table only
+B13 default obj_A2_13885 | default: in one table only
+B13 default obj_A2_13885 | off_doubleton: in one table only
+B13 default obj_A2_13885 | off_dual_fixing: in one table only
+B13 default obj_A2_13885 | off_parallel_rows: in one table only
+B13 default obj_A2_13885 | off_propagation: in one table only
+B13 default obj_A2_13885 | off_row_rules: in one table only
+B13 default obj_A2_13885 | off_simple_probing: in one table only
+B13 default obj_A2_13885 | off_singleton_cols: in one table only
+B13 default obj_A2_13885 | off_tightening: in one table only
+B13 default obj_A2_13885 | primal: in one table only
+B13 default single_singleton_passes | default: in one table only
+B13 default single_singleton_passes | off_doubleton: in one table only
+B13 default single_singleton_passes | off_dual_fixing: in one table only
+B13 default single_singleton_passes | off_parallel_rows: in one table only
+B13 default single_singleton_passes | off_propagation: in one table only
+B13 default single_singleton_passes | off_row_rules: in one table only
+B13 default single_singleton_passes | off_simple_probing: in one table only
+B13 default single_singleton_passes | off_singleton_cols: in one table only
+B13 default single_singleton_passes | off_tightening: in one table only
+B13 default single_singleton_passes | primal: in one table only
+B13 min_3col | default: in one table only
+B13 min_3col | four_off: in one table only
+B13 min_3col | off_doubleton: in one table only
+B13 min_3col | off_dual_fixing: in one table only
+B13 min_3col | off_parallel_rows: in one table only
+B13 min_3col | off_propagation: in one table only
+B13 min_3col | off_row_rules: in one table only
+B13 min_3col | off_simple_probing: in one table only
+B13 min_3col | off_singleton_cols: in one table only
+B13 min_3col | off_tightening: in one table only
+B13 min_3col | only_parallel: in one table only
+B13 min_3col | primal: in one table only
+B13 min_3col | rows_tight_off: in one table only
+B13 min_3col | seed: in one table only
+B13 min_3col | variant5: in one table only
+B13 min_3col factors 3 and 7 | default: in one table only
+B13 min_3col factors 3 and 7 | four_off: in one table only
+B13 min_3col factors 3 and 7 | off_doubleton: in one table only
+B13 min_3col factors 3 and 7 | off_dual_fixing: in one table only
+B13 min_3col factors 3 and 7 | off_parallel_rows: in one table only
+B13 min_3col factors 3 and 7 | off_propagation: in one table only
+B13 min_3col factors 3 and 7 | off_row_rules: in one table only
+B13 min_3col factors 3 and 7 | off_simple_probing: in one table only
+B13 min_3col factors 3 and 7 | off_singleton_cols: in one table only
+B13 min_3col factors 3 and 7 | off_tightening: in one table only
+B13 min_3col factors 3 and 7 | only_parallel: in one table only
+B13 min_3col factors 3 and 7 | primal: in one table only
+B13 min_3col factors 3 and 7 | variant5: in one table only
+B13 min_3col side one off | default: in one table only
+B13 min_3col side one off | off_doubleton: in one table only
+B13 min_3col side one off | off_dual_fixing: in one table only
+B13 min_3col side one off | off_parallel_rows: in one table only
+B13 min_3col side one off | off_propagation: in one table only
+B13 min_3col side one off | off_row_rules: in one table only
+B13 min_3col side one off | off_simple_probing: in one table only
+B13 min_3col side one off | off_singleton_cols: in one table only
+B13 min_3col side one off | off_tightening: in one table only
+B13 min_3col side one off | only_parallel: in one table only
+B13 min_3col side one off | primal: in one table only
+B13 min_3col side one off | rows_tight_off: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | default: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | four_off: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | off_doubleton: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | off_dual_fixing: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | off_parallel_rows: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | off_propagation: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | off_row_rules: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | off_simple_probing: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | off_singleton_cols: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | off_tightening: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | primal: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | rows_tight_off: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | seed: in one table only
+B13 seed 7100182910335 parallel_scale --singletons --switches | variant5: in one table only
+873 results in both tables, 0 differ, 0 of them in the verdict; 148 results in one table only

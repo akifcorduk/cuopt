@@ -1,0 +1,170 @@
+== columns (exact against base)
+   models 3000015 | 3000015; oracle failures base 0, exact 0; of the exact run not in the other: 0; gone: 0; outside the class of the oracle (reduced, base): exact 12, 400027
+   structure failures: base 0, exact 0; second presolves of a fixed point: exact 638442, changed 0 (base: 638442, changed 0)
+   reduced 1620926 -> 1620926; findings that differ: tightening 743670 -> 743666
+   subtractions that moved a side 26861, with a side that differs 492 (at zero 329) in 443 results, largest difference 3.02788e-10
+== free (exact against factor)
+   models 3000015 | 3000015; oracle failures factor 72137, exact 8638; of the exact run not in the other: 97; gone: 63596; outside the class of the oracle (reduced, base): exact 112, 736414
+   structure failures: factor 80, exact 80; second presolves of a fixed point: exact 605884, changed 0 (factor: 594264, changed 0)
+   reduced 1529957 -> 1579968; findings that differ: row_rules 6970435 -> 6930763; propagation 2580567 -> 2517674; tightening 1249211 -> 982802; doubleton 1090722 -> 1137598; parallel_rows 1455363 -> 1455448; dual_fixing 3663235 -> 3749334; simple_probing 511 -> 519; singleton_cols 391818 -> 400371
+   subtractions that moved a side 799868, with a side that differs 705121 (at zero 338804) in 599374 results, largest difference 7.45058e-09; models with a pair of --free-singletons 2208378
+   NEW FAILURE binary 6200800024385: the reduced optimum is 6., the base optimum 5.
+   NEW FAILURE binary 6200800026686: the reduced optimum is 7142834.5, the base optimum 7142831.5
+   NEW FAILURE binary 6200800041529: the reduced optimum is -9., the base optimum -12.
+   NEW FAILURE binary 6200800052044: the reduced optimum is -34., the base optimum -37.
+   NEW FAILURE binary 6200800054509: the reduced optimum is -19., the base optimum -20.
+   NEW FAILURE binary 6200800118289: the reduced optimum is -11., the base optimum -12.
+   NEW FAILURE bounded_continuous 6200800004876: the reduced optimum is 3., the base optimum 1.
+   NEW FAILURE bounded_continuous 6200800013829: the reduced optimum is 3., the base optimum 0.
+   NEW FAILURE bounded_continuous 6200800046796: the reduced optimum is -34.5, the base optimum -35.5
+   NEW FAILURE bounded_continuous 6200800053474: the reduced optimum is 5., the base optimum 3.
+   NEW FAILURE bounded_continuous 6200800054509: the reduced optimum is -22., the base optimum -23.
+   NEW FAILURE bounded_continuous 6200800080969: the reduced optimum is -6., the base optimum -7.
+   NEW FAILURE bounded_continuous 6200800136946: the reduced optimum is -2., the base optimum -5.
+   NEW FAILURE bounded_continuous 6200800153621: the reduced optimum is -4.333333333333333, the base optimum -6.333333333333333
+   NEW FAILURE bounded_continuous 6200800167329: the reduced optimum is 1.0000000011288759, the base optimum 1.
+   NEW FAILURE default 6200800012720: the reduced optimum is -27., the base optimum -30.
+   NEW FAILURE default 6200800041529: the reduced optimum is -19., the base optimum -22.
+   NEW FAILURE default 6200800068871: the reduced optimum is -4., the base optimum -7.
+   NEW FAILURE default 6200800100692: the reduced optimum is -48., the base optimum -49.
+   NEW FAILURE default 6200800120971: the reduced optimum is 7., the base optimum 4.
+   GATE: new failures 97, structure failures 80, changed second presolves 0, families below 0.99: propagation, tightening
+== free_columns (exact against factor)
+   models 3000015 | 3000015; oracle failures factor 76967, exact 8670; of the exact run not in the other: 109; gone: 68406; outside the class of the oracle (reduced, base): exact 558, 735821
+   structure failures: factor 48, exact 48; second presolves of a fixed point: exact 623118, changed 0 (factor: 610578, changed 0)
+   reduced 1609010 -> 1663010; findings that differ: row_rules 6420453 -> 6375246; propagation 3322885 -> 3258482; tightening 1504734 -> 1217919; doubleton 1205527 -> 1257410; parallel_rows 1533539 -> 1533839; dual_fixing 4789509 -> 4891234; simple_probing 1263 -> 1271; singleton_cols 634890 -> 644693
+   subtractions that moved a side 907652, with a side that differs 779190 (at zero 377203) in 663057 results, largest difference 7.45058e-09; models with a pair of --free-singletons 2205944
+   NEW FAILURE binary 6201100028884: the reduced optimum is -2., the base optimum -5.
+   NEW FAILURE binary 6201100078449: the reduced optimum is 9., the base optimum 8.
+   NEW FAILURE binary 6201100087174: the reduced optimum is 4., the base optimum 2.
+   NEW FAILURE binary 6201100090199: feasible point {-1e+21, 2., 0., 2564097.6666666665, 0., -1., -1., -2., -1., -3.} of the model crushes to {-1.}
+   NEW FAILURE binary 6201100092996: the reduced optimum is 4., the base optimum 1.
+   NEW FAILURE binary 6201100099335: the reduced optimum is 261.66666666666669, the base optimum 258.66666666666669
+   NEW FAILURE binary 6201100100669: the reduced optimum is -5555551., the base optimum -5555552.
+   NEW FAILURE binary 6201100124826: the reduced optimum is -10., the base optimum -11.
+   NEW FAILURE binary 6201100144242: the reduced optimum is -7., the base optimum -9.
+   NEW FAILURE binary 6201100155950: the reduced optimum is -5., the base optimum -8.
+   NEW FAILURE binary 6201100165820: the reduced optimum is -13.5, the base optimum -15.5
+   NEW FAILURE bounded_continuous 6201100006351: the reduced optimum is -2., the base optimum -3.
+   NEW FAILURE bounded_continuous 6201100030109: the reduced optimum is -4., the base optimum -6.
+   NEW FAILURE bounded_continuous 6201100073729: the reduced optimum is 17999980., the base optimum 17999977.
+   NEW FAILURE bounded_continuous 6201100078322: the reduced optimum is 9., the base optimum 8.
+   NEW FAILURE bounded_continuous 6201100110241: the reduced optimum is -16.5, the base optimum -18.5
+   NEW FAILURE bounded_continuous 6201100126526: the reduced optimum is 5., the base optimum 4.
+   NEW FAILURE bounded_continuous 6201100129165: the reduced optimum is -7., the base optimum -8.
+   NEW FAILURE bounded_continuous 6201100129409: the reduced optimum is 13333298.199999999, the base optimum 13333295.199999999
+   NEW FAILURE bounded_continuous 6201100132569: the reduced optimum is -2., the base optimum -5.
+   GATE: new failures 109, structure failures 48, changed second presolves 0, families below 0.99: propagation, tightening
+== free_singletons (exact against factor)
+   models 3000015 | 3000015; oracle failures factor 72065, exact 8430; of the exact run not in the other: 99; gone: 63734; outside the class of the oracle (reduced, base): exact 356, 735228
+   structure failures: factor 57, exact 57; second presolves of a fixed point: exact 606395, changed 0 (factor: 594706, changed 0)
+   reduced 1532260 -> 1582400; findings that differ: row_rules 6049112 -> 6006561; propagation 3026592 -> 2965439; tightening 1385509 -> 1117044; doubleton 1142050 -> 1190957; parallel_rows 1478219 -> 1478590; dual_fixing 4273995 -> 4363306; simple_probing 775 -> 785; singleton_cols 482005 -> 490888
+   subtractions that moved a side 867200, with a side that differs 735382 (at zero 356392) in 626590 results, largest difference 7.45058e-09; models with a pair of --free-singletons 2202983
+   NEW FAILURE binary 6201000022329: the reduced optimum is -12., the base optimum -15.
+   NEW FAILURE binary 6201000027706: the reduced optimum is -20., the base optimum -23.
+   NEW FAILURE binary 6201000039076: the reduced optimum is 8., the base optimum 7.
+   NEW FAILURE binary 6201000044269: the reduced optimum is -67.400000000000006, the base optimum -69.400000000000006
+   NEW FAILURE binary 6201000045326: the reduced optimum is 5., the base optimum 4.
+   NEW FAILURE binary 6201000051546: the reduced optimum is -13., the base optimum -16.
+   NEW FAILURE binary 6201000068529: the reduced optimum is 0., the base optimum -3.
+   NEW FAILURE binary 6201000073030: the reduced optimum is -12., the base optimum -14.
+   NEW FAILURE binary 6201000096611: the reduced optimum is -1., the base optimum -3.
+   NEW FAILURE binary 6201000138424: the reduced optimum is -4., the base optimum -7.
+   NEW FAILURE binary 6201000171296: the reduced optimum is -6., the base optimum -9.
+   NEW FAILURE binary 6201000183874: the reduced optimum is -16., the base optimum -19.
+   NEW FAILURE bounded_continuous 6201000015124: the reduced optimum is -7., the base optimum -9.
+   NEW FAILURE bounded_continuous 6201000030690: the reduced optimum is -2., the base optimum -4.
+   NEW FAILURE bounded_continuous 6201000074516: the reduced optimum is -6., the base optimum -7.
+   NEW FAILURE bounded_continuous 6201000088330: the reduced optimum is -56., the base optimum -57.
+   NEW FAILURE bounded_continuous 6201000183851: the reduced optimum is 18., the base optimum 17.
+   NEW FAILURE bounded_continuous 6201000194999: the reduced optimum is 21., the base optimum 20.
+   NEW FAILURE default 6201000022329: the reduced optimum is 2., the base optimum -1.
+   NEW FAILURE default 6201000026104: the reduced optimum is -3., the base optimum -6.
+   GATE: new failures 99, structure failures 57, changed second presolves 0, families below 0.99: propagation, tightening
+== free_skew_singletons (exact against factor)
+   models 3000015 | 3000015; oracle failures factor 149864, exact 108587; of the exact run not in the other: 53; gone: 41330; outside the class of the oracle (reduced, base): exact 114, 807957
+   structure failures: factor 54, exact 54; second presolves of a fixed point: exact 593044, changed 0 (factor: 585237, changed 0)
+   reduced 1502601 -> 1535575; findings that differ: row_rules 6647030 -> 6621763; propagation 2852688 -> 2811017; tightening 1146409 -> 942954; doubleton 998217 -> 1028895; parallel_rows 1232149 -> 1232196; dual_fixing 3598109 -> 3654167; simple_probing 349 -> 361; singleton_cols 346835 -> 352210
+   subtractions that moved a side 643284, with a side that differs 547248 (at zero 261611) in 464201 results, largest difference 7.45058e-09; models with a pair of --free-singletons 2209610
+   NEW FAILURE binary 6201200074010: the reduced optimum is -1., the base optimum -2.
+   NEW FAILURE binary 6201200082995: the reduced optimum is -5., the base optimum -8.
+   NEW FAILURE binary 6201200124351: the reduced optimum is 3., the base optimum 0.
+   NEW FAILURE bounded_continuous 6201200007325: the reduced optimum is 975571., the base optimum 975568.
+   NEW FAILURE bounded_continuous 6201200152824: the reduced optimum is 15., the base optimum 12.
+   NEW FAILURE bounded_continuous 6201200160121: the reduced optimum is -9., the base optimum -10.
+   NEW FAILURE bounded_continuous 6201200176901: the reduced optimum is -15., the base optimum -17.
+   NEW FAILURE bounded_continuous 6201200189369: the reduced optimum is -20., the base optimum -23.
+   NEW FAILURE default 6201200036566: the reduced optimum is 487812., the base optimum 487811.
+   NEW FAILURE default 6201200042111: the reduced optimum is 1., the base optimum -2.
+   NEW FAILURE default 6201200062015: the reduced optimum is -2439035., the base optimum -2439037.
+   NEW FAILURE default 6201200079286: the reduced optimum is 5., the base optimum 2.
+   NEW FAILURE default 6201200118721: the reduced optimum is -10., the base optimum -11.
+   NEW FAILURE dense 6201200090476: the reduced optimum is 99.666666666666671, the base optimum 96.666666666666671
+   NEW FAILURE dense 6201200172901: the reduced optimum is -19., the base optimum -20.
+   NEW FAILURE equations 6201200005209: the reduced optimum is 2., the base optimum 0.
+   NEW FAILURE equations 6201200036566: the reduced optimum is 487804., the base optimum 487803.
+   NEW FAILURE equations 6201200079286: the reduced optimum is 5., the base optimum 2.
+   NEW FAILURE equations 6201200088669: the reduced optimum is -11., the base optimum -12.
+   NEW FAILURE equations 6201200163392: the reduced optimum is 6., the base optimum 4.
+   GATE: new failures 53, structure failures 54, changed second presolves 0, families below 0.99: propagation, tightening
+== free_switches (exact against factor)
+   models 3000015 | 3000015; oracle failures factor 71763, exact 8812; of the exact run not in the other: 109; gone: 63060; outside the class of the oracle (reduced, base): exact 93, 736758
+   structure failures: factor 262, exact 276; second presolves of a fixed point: exact 602823, changed 0 (factor: 591119, changed 0)
+   reduced 1531819 -> 1581753; findings that differ: row_rules 6987720 -> 6947587; propagation 2611357 -> 2551958; tightening 1264895 -> 994821; doubleton 1075895 -> 1123001; parallel_rows 1449912 -> 1450012; dual_fixing 3632244 -> 3716334; simple_probing 429 -> 433; singleton_cols 385551 -> 393527
+   subtractions that moved a side 794941, with a side that differs 699709 (at zero 335421) in 594917 results, largest difference 7.45058e-09; models with a pair of --free-singletons 2209302
+   NEW FAILURE binary 6200900052849: the reduced optimum is -1., the base optimum -2.
+   NEW FAILURE binary 6200900085232: the reduced optimum is 8., the base optimum 5.
+   NEW FAILURE binary 6200900087734: the reduced optimum is 0., the base optimum -3.
+   NEW FAILURE binary 6200900102370: the reduced optimum is -2564104., the base optimum -2564105.
+   NEW FAILURE binary 6200900120526: the reduced optimum is 78.199999999999989, the base optimum 75.200000000000003
+   NEW FAILURE binary 6200900127639: the reduced optimum is -4., the base optimum -5.
+   NEW FAILURE binary 6200900131460: the reduced optimum is 2., the base optimum -1.
+   NEW FAILURE binary 6200900137295: the reduced optimum is -3., the base optimum -6.
+   NEW FAILURE binary 6200900156609: the reduced optimum is 4761899.666666667, the base optimum 4761898.666666667
+   NEW FAILURE binary 6200900184694: the reduced optimum is 16., the base optimum 15.
+   NEW FAILURE bounded_continuous 6200900009272: the reduced optimum is 2., the base optimum -1.
+   NEW FAILURE bounded_continuous 6200900027309: the reduced optimum is 7., the base optimum 6.
+   NEW FAILURE bounded_continuous 6200900067479: the reduced optimum is -14., the base optimum -17.
+   NEW FAILURE bounded_continuous 6200900080674: the reduced optimum is 15., the base optimum 13.
+   NEW FAILURE bounded_continuous 6200900087734: the reduced optimum is 0., the base optimum -3.
+   NEW FAILURE default 6200900005442: the reduced optimum is -1., the base optimum -3.
+   NEW FAILURE default 6200900009329: the reduced optimum is -19., the base optimum -21.
+   NEW FAILURE default 6200900029870: the reduced optimum is -10., the base optimum -11.
+   NEW FAILURE default 6200900029919: the reduced optimum is 12.5, the base optimum 9.5
+   NEW FAILURE default 6200900052849: the reduced optimum is -5., the base optimum -6.
+   GATE: new failures 109, structure failures 276, changed second presolves 0, families below 0.99: propagation, tightening
+== plain (exact against base)
+   models 3000015 | 3000015; oracle failures base 0, exact 0; of the exact run not in the other: 0; gone: 0; outside the class of the oracle (reduced, base): exact 0, 400002
+   structure failures: base 0, exact 0; second presolves of a fixed point: exact 626048, changed 0 (base: 626048, changed 0)
+   reduced 1546246 -> 1546246; findings that differ: none
+   subtractions that moved a side 610, with a side that differs 23 (at zero 6) in 23 results, largest difference 4.44089e-16
+== probing_switches (exact against base)
+   models 3000015 | 3000015; oracle failures base 0, exact 0; of the exact run not in the other: 0; gone: 0; outside the class of the oracle (reduced, base): exact 0, 400002
+   structure failures: base 0, exact 0; second presolves of a fixed point: exact 563130, changed 0 (base: 563130, changed 0)
+   reduced 1313642 -> 1313642; findings that differ: none
+   subtractions that moved a side 731, with a side that differs 8 (at zero 2) in 8 results, largest difference 8.88178e-16
+== singletons (exact against base)
+   models 3000015 | 3000015; oracle failures base 0, exact 0; of the exact run not in the other: 0; gone: 0; outside the class of the oracle (reduced, base): exact 6, 400273
+   structure failures: base 0, exact 0; second presolves of a fixed point: exact 622387, changed 0 (base: 622387, changed 0)
+   reduced 1537618 -> 1537618; findings that differ: tightening 682501 -> 682490
+   subtractions that moved a side 36855, with a side that differs 450 (at zero 305) in 388 results, largest difference 6.05577e-10
+== singletons_switches (exact against base)
+   models 3000015 | 3000015; oracle failures base 0, exact 0; of the exact run not in the other: 0; gone: 0; outside the class of the oracle (reduced, base): exact 13, 400254
+   structure failures: base 0, exact 0; second presolves of a fixed point: exact 620155, changed 0 (base: 620155, changed 0)
+   reduced 1539338 -> 1539338; findings that differ: tightening 682027 -> 682024
+   subtractions that moved a side 36691, with a side that differs 479 (at zero 323) in 412 results, largest difference 6.05577e-10
+== skew (exact against base)
+   models 3000015 | 3000015; oracle failures base 96, exact 96; of the exact run not in the other: 0; gone: 0; outside the class of the oracle (reduced, base): exact 0, 400002
+   structure failures: base 0, exact 0; second presolves of a fixed point: exact 623837, changed 0 (base: 623837, changed 0)
+   reduced 1544717 -> 1544717; findings that differ: none
+   subtractions that moved a side 630, with a side that differs 19 (at zero 5) in 19 results, largest difference 7.10543e-15
+== skew_kept (exact against base)
+   models 3000015 | 3000015; oracle failures base 77, exact 77; of the exact run not in the other: 0; gone: 0; outside the class of the oracle (reduced, base): exact 0, 400002
+   structure failures: base 0, exact 0; second presolves of a fixed point: exact 623684, changed 0 (base: 623684, changed 0)
+   reduced 1543713 -> 1543713; findings that differ: none
+   subtractions that moved a side 557, with a side that differs 14 (at zero 4) in 14 results, largest difference 8.88178e-16
+== skew_singletons (exact against base)
+   models 3000015 | 3000015; oracle failures base 1155, exact 1155; of the exact run not in the other: 0; gone: 0; outside the class of the oracle (reduced, base): exact 1, 400012
+   structure failures: base 0, exact 0; second presolves of a fixed point: exact 620392, changed 0 (base: 620392, changed 0)
+   reduced 1528194 -> 1528194; findings that differ: none
+   subtractions that moved a side 6975, with a side that differs 23 (at zero 3) in 22 results, largest difference 8.88178e-16

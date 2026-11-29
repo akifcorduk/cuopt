@@ -1,0 +1,13 @@
+sum: 2000000 triples, 0 not the nearest double of the exact sum
+shift, by kind: cases | quotient a double | quotient a finite binary number | pair is the quotient | finite and the pair is not | kept side is the exact one rounded once | quotient a double and it is not | the side of the rounded factor is
+  random doubles                                              250000 |       0 |       0 |       0 |       0 |  250000 |       0 |  232080
+  integer rows, the side the multiple or a small integer off  250000 |  125763 |  125763 |  125763 |       0 |  250000 |       0 |   98606
+  the quotient a double, any side                             188109 |  140179 |  188109 |  188109 |       0 |  188109 |       0 |  134934
+  small ratios (2/3, 14/41, ...), sides up to 1e8             250000 |  250000 |  250000 |  250000 |       0 |  250000 |       0 |       0
+  the denominator a power of two                              250000 |       0 |  126228 |  126228 |       0 |  250000 |       0 |  235206
+  the denominator divides the right-hand side                 250000 |    8037 |  124705 |  124705 |       0 |  250000 |       0 |  173517
+  sizes of 2^-1000 to 2^-900                                  250000 |       0 |       0 |       0 |       0 |  246617 |       0 |  186859
+  the side is fl(fl(n / d) * rhs)                             250000 |       0 |       0 |       0 |       0 |  214955 |       0 |       0
+  all                                                        1938109 |  523979 |  814805 |  814805 |       0 | 1899681 |       0 | 1061202
+largest distance of the pair from the quotient, relative, without the tiny sizes: 2^-104.68
+finite: 2000000 quotients that end, denominators of 2 to 52 bits: the pair is the quotient on 2000000, the kept side the exact one rounded once on 2000000

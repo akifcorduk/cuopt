@@ -1,0 +1,42 @@
+models 3000015 reduced 1581753 oracle failures 8812 reduced outside the oracle class 93 base outside 736758
+structure check: results with a reduced model 1597569 failed 276 failed alone 0 missed with a reduced model 3002 of them relaxed 0 missed without one 5810 largest passing violation 8.6418e-07
+rows: left the model 4008363 kept 2259712 kept and not tested 20789 | results with a subtraction 660614 rows made of equations 787573 tested with an equation 204454 not tested 0 largest multiplier of an equation 3145730
+crush test: results 1058059 of them with a dual finding 774419 points crushed 69239081 points left out 0 dual findings 3787675 | second presolves of a fixed point 602823 changed 0
+singleton columns, results and findings: free_singleton 205482 221189 free_singleton_dual 68828 71341 zero_cost_singleton 75981 76560 forcing_column 24000 24437
+results with a record: defined 205482 defined by a dual rule 68828 interval 75981 forcing 24000 | boxes tested 295368 snapshots tested 75356 not tested 5 results with limited 4244
+simple probing: results with an alias 215 aliases 433 without a row 0 | rows in a batch 215 deleted 215 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 3447 scale limit 3 range of rounding size 7 size of an offset 0 | calls with an alias depth above 1: 139 largest depth 2 | rows left for the slack of a continuous column: 0
+switches: models 3000015 with a result that the drawn values changed 86874
+  no_dual_integer_pivots: alone 106245 changed 1766 among several 268155
+  primal_projections: alone 107070 changed 723 among several 270405
+  growth_ratio_continuous: alone 105885 changed 90 among several 269085
+  growth_ratio_integer_exempt: alone 106170 changed 14 among several 274185
+  zero_cost_one_sided: alone 104190 changed 402 among several 269460
+  zero_cost_whole_row: alone 107760 changed 118 among several 269580
+  order_largest_pivot: alone 104580 changed 13 among several 273600
+  order_zero_cost_first: alone 108210 changed 3691 among several 268755
+  order_single_pass: alone 107940 changed 88 among several 271140
+  interval_start_upper: alone 103545 changed 1605 among several 269430
+  interval_start_nearest_zero: alone 106170 changed 443 among several 272850
+  interval_start_middle: alone 104820 changed 1631 among several 267090
+  interval_order_descending: alone 105285 changed 0 among several 268545
+  forcing_rounding_units_0: alone 107190 changed 0 among several 267315
+  side_guard_scale_0.01: alone 105570 changed 6370 among several 269685
+  side_guard_scale_8: alone 105270 changed 667 among several 267900
+  singleton_cols_early: alone 106065 changed 10856 among several 268965
+  alias_scale_limit_1: alone 35640 changed 0 among several 290205
+  probing_balance_0: alone 33825 changed 0 among several 293865
+  probing_slack_0: alone 34800 changed 0 among several 291720
+  parallel_tolerance_share_0.5: alone 35220 changed 404 among several 292620
+  parallel_side_share_0: alone 34995 changed 2 among several 293175
+  parallel_skew_units_0: alone 34590 changed 0 among several 291945
+side points (profiles scale_pair, scale_chain): results 505341 points 1411121 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 270518 reported infeasible 0 with an exact point 92834 rejected by the reduced model 0
+subtractions that moved a side: 794941 | with a side that the rounded factor leaves another double: 699709 of them at zero 335421 in results 594917 largest difference 7.45058e-09
+free singletons (--free-singletons): models with a pair 2209302 rows with singleton columns 2760456 singleton columns 6355150 of them continuous 344813
+FAIL profile default seed 6200900000103 variant 3 switches interval_start_upper,interval_start_middle,interval_order_descending,forcing_rounding_units_0,probing_slack_0,parallel_tolerance_share_0.5: p
+FAIL profile default seed 6200900000324 variant 4 switches order_largest_pivot: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6200900000378 variant 8 switches primal_projections,zero_cost_one_sided,order_zero_cost_first,interval_start_middle,side_guard_scale_0.01,alias_scale_limit_1,probing_balance_
+FAIL profile default seed 6200900000588 variant 8 switches interval_start_upper: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6200900000692 variant 2 switches interval_start_nearest_zero: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6200900001128 variant 8 switches zero_cost_one_sided: presolve returned infeasible, the base model is optimal

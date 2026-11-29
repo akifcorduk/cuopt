@@ -1,0 +1,2 @@
+default: 3 structure failures on 60000 seeds from 6200800000000
+default seed 6200800031798: structure carried 1 failed 1 alone 0 missed 0 missed_no_model 0 worst 0 both 0 undecided 1 rows 5 kept 1 parallel 0 untested 0 subtracted 0 added 0 added_tested   part 1 x postsolve

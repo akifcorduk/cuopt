@@ -1,0 +1,19 @@
+models 3000015 reduced 1535575 oracle failures 108587 reduced outside the oracle class 114 base outside 807957
+structure check: results with a reduced model 1552404 failed 54 failed alone 0 missed with a reduced model 79861 of them relaxed 59206 missed without one 28726 largest passing violation 8.64311e-07
+rows: left the model 3694395 kept 2395881 kept and not tested 18051 | results with a subtraction 526697 rows made of equations 628751 tested with an equation 160493 not tested 2 largest multiplier of an equation 196611
+crush test: results 911367 of them with a dual finding 668845 points crushed 60506030 points left out 899374 dual findings 3723632 | second presolves of a fixed point 593044 changed 0
+singleton columns, results and findings: free_singleton 180798 194031 free_singleton_dual 67080 69465 zero_cost_singleton 63111 63324 forcing_column 24932 25390
+results with a record: defined 180798 defined by a dual rule 67080 interval 63111 forcing 24932 | boxes tested 247917 snapshots tested 62132 not tested 6 results with limited 4588
+simple probing: results with an alias 180 aliases 361 without a row 0 | rows in a batch 180 deleted 180 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 2811 scale limit 0 range of rounding size 2 size of an offset 2 | calls with an alias depth above 1: 103 largest depth 2 | rows left for the slack of a continuous column: 0
+side points (profiles scale_pair, scale_chain): results 503944 points 1421594 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 270523 reported infeasible 0 with an exact point 93256 rejected by the reduced model 0
+subtractions that moved a side: 643284 | with a side that the rounded factor leaves another double: 547248 of them at zero 261611 in results 464201 largest difference 7.45058e-09
+free singletons (--free-singletons): models with a pair 2209610 rows with singleton columns 2759939 singleton columns 6355740 of them continuous 345292
+skew (--skew, --skew-singletons, --skew-kept): models with a skewed row 822542 skewed rows 1333820 singleton columns added 1333820
+FAIL profile default seed 6201200000035 variant 5: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6201200000048 variant 8: the reduced model is infeasible, the base model is optimal
+FAIL profile default seed 6201200000057 variant 7: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6201200000099 variant 9: optimal point: reduced point {11111079.999348957, 4., -1., 0., -1., 1., 0., -1.} postsolves to {-8., 11., 11111079.999348957, 4., -1., 0., -1., 1., -
+FAIL profile default seed 6201200000104 variant 4: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6201200000153 variant 3: feasible point 0: reduced point {0., -2., -4761896.0003720243, -3., -1., -1., 2.} postsolves to {0., -2., 0., -1., -4761896.0003720243, -3., -1., -1.

@@ -1,0 +1,4 @@
+the engine before the step (stored) against factor: seeds 11 12 21 22 23 24, 100000 models, 100000 results, 0 with another verdict (none), 0 right in the first and wrong in the second
+the engine before the step (stored) against exact: seeds 11 12 21 22 23 24, 100000 models, 100000 results, 0 with another verdict (none), 0 right in the first and wrong in the second
+factor, plain against exact, plain: seeds 3101 3102 3103 3104 3105 3106 3107 3108 3109 3110, 1000000 models, 10000000 results, 0 with another verdict (none), 0 right in the first and wrong in the second
+factor, knobs against exact, knobs: seeds 3201 3202, 40000 models, 400000 results, 0 with another verdict (none), 0 right in the first and wrong in the second

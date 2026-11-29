@@ -1,0 +1,452 @@
+B13 seed 7100182910335 parallel_scale --singletons --switches | off_row_rules
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal -1e+22
+B13 seed 7100182910335 parallel_scale --singletons --switches | seed
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal -1e+22
+B13 seed 7100182910335 parallel_scale --singletons --switches | variant5
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal -1e+22
+B13 seed 7100182910335 parallel_scale --singletons --switches | four_off
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal -1e+22
+B13 seed 7100182910335 parallel_scale --singletons --switches | rows_tight_off
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal -1e+22
+B13 min_3col | off_row_rules
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal 0
+B13 min_3col | seed
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal 0
+B13 min_3col | variant5
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal 0
+B13 min_3col | only_parallel
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal 0
+    worst row        0  ->  1.77636e-09
+B13 min_3col | rows_tight_off
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal 0
+B13 min_3col | four_off
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal 0
+B13 min_3col factors 3 and 7 | off_row_rules
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal 0
+B13 min_3col factors 3 and 7 | variant5
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal 0
+B13 min_3col factors 3 and 7 | only_parallel
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal 0
+    worst row        0  ->  1.24345e-14
+B13 min_3col factors 3 and 7 | four_off
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal 0
+B13 default min_decimal | default
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_decimal | primal
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 2 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_decimal | off_row_rules
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_decimal | off_propagation
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_decimal | off_tightening
+    status           reduced  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          1 rows 2 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal 0
+B13 default min_decimal | off_doubleton
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_decimal | off_dual_fixing
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 2 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_decimal | off_simple_probing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_decimal | off_singleton_cols
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_dyadic | default
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_dyadic | primal
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 2 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_dyadic | off_row_rules
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_dyadic | off_propagation
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_dyadic | off_tightening
+    status           reduced  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          1 rows 2 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal 0
+B13 default min_dyadic | off_doubleton
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_dyadic | off_dual_fixing
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 2 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_dyadic | off_simple_probing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_dyadic | off_singleton_cols
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default min_lost | default
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 2 cols
+    reduced exact    optimal 0  ->  optimal -1
+    notes            crushed exact optimal point has the higher objective by 1  ->
+B13 default min_lost | primal
+    verdict          tol  ->  exact
+    reduced exact    optimal 0  ->  optimal -1
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 0  ->
+B13 default min_lost | off_row_rules
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 2 cols
+    reduced exact    optimal 0  ->  optimal -1
+    notes            crushed exact optimal point has the higher objective by 1  ->
+B13 default min_lost | off_propagation
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 2 cols
+    reduced exact    optimal 0  ->  optimal -1
+    notes            crushed exact optimal point has the higher objective by 1  ->
+B13 default min_lost | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal 0  ->  optimal -1
+B13 default min_lost | off_doubleton
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 2 cols
+    reduced exact    optimal 0  ->  optimal -1
+    notes            crushed exact optimal point has the higher objective by 1  ->
+B13 default min_lost | off_dual_fixing
+    verdict          tol  ->  exact
+    reduced          0 rows 2 cols  ->  1 rows 3 cols
+    reduced exact    optimal 0  ->  optimal -1
+    notes            crushed exact optimal point has the higher objective by 1  ->
+B13 default min_lost | off_simple_probing
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 2 cols
+    reduced exact    optimal 0  ->  optimal -1
+    notes            crushed exact optimal point has the higher objective by 1  ->
+B13 default min_lost | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal 0  ->  optimal -1
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 0  ->
+B13 default obj_A2_13885 | default
+    verdict          tol  ->  exact
+    reduced exact    optimal -2.0000000025724418  ->  optimal -2
+B13 default obj_A2_13885 | off_row_rules
+    verdict          tol  ->  exact
+    reduced exact    optimal -2.0000000025724418  ->  optimal -2
+B13 default obj_A2_13885 | off_propagation
+    verdict          tol  ->  exact
+    reduced exact    optimal -2.0000000025724418  ->  optimal -2
+B13 default obj_A2_13885 | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal -2.0000000025724418  ->  optimal -2
+B13 default obj_A2_13885 | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal -2.0000000025724418  ->  optimal -2
+B13 default obj_A2_13885 | off_dual_fixing
+    verdict          tol  ->  exact
+    reduced exact    optimal -2.0000000025724418  ->  optimal -2
+B13 default obj_A2_13885 | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal -2.0000000025724418  ->  optimal -2
+B13 default lost_optimum | default
+    verdict          tol  ->  exact
+    reduced exact    optimal -7  ->  optimal -8
+    notes            crushed exact optimal point has the higher objective by 1  ->
+B13 default lost_optimum | primal
+    verdict          tol  ->  exact
+    reduced exact    optimal -7  ->  optimal -8
+    notes            crushed exact optimal point is off in the reduced model: row 0 bound 1  ->
+B13 default lost_optimum | off_row_rules
+    verdict          WRONG  ->  exact
+    reduced exact    infeasible  ->  optimal -8
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 1  ->
+B13 default lost_optimum | off_propagation
+    verdict          tol  ->  exact
+    reduced exact    optimal -7  ->  optimal -8
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 0  ->
+B13 default lost_optimum | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal -7  ->  optimal -8
+    notes            crushed exact optimal point has the higher objective by 1  ->
+B13 default lost_optimum | off_dual_fixing
+    verdict          tol  ->  exact
+    reduced exact    optimal -7  ->  optimal -8
+    notes            crushed exact optimal point is off in the reduced model: row 0 bound 1  ->
+B13 default lost_optimum | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal -7  ->  optimal -8
+    notes            crushed exact optimal point has the higher objective by 1  ->
+B13 default lost_optimum | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal -7  ->  optimal -8
+    notes            crushed exact optimal point has the higher objective by 1  ->
+B13 default infeasible | default
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  2.79397e-09
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default infeasible | primal
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  1 rows 4 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  2.79397e-09
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default infeasible | off_row_rules
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  2.79397e-09
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default infeasible | off_propagation
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  2.79397e-09
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default infeasible | off_tightening
+    verdict          WRONG  ->  exact
+    reduced          2 rows 4 cols  ->  1 rows 2 cols
+    reduced exact    infeasible  ->  optimal 0
+    worst row        0  ->  2.79397e-09
+B13 default infeasible | off_doubleton
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  2.79397e-09
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default infeasible | off_dual_fixing
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 2 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  2.79397e-09
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default infeasible | off_simple_probing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  2.79397e-09
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 default infeasible | off_singleton_cols
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  1 rows 3 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  2.79397e-09
+    worst bound      -  ->  0
+    structure silent -  ->  1
+B13 cont_free_cost3 | default
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_free_cost3 | primal
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_free_cost3 | off_row_rules
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_free_cost3 | off_propagation
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_free_cost3 | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_free_cost3 | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_free_cost3 | off_dual_fixing
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_free_cost3 | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_free_cost3 | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_free_cost3 | four_off
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_free_cost3 | rows_tight_off
+    verdict          tol  ->  exact
+    reduced exact    optimal -3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_boxneg_costm3 | default
+    verdict          tol  ->  exact
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+    notes            crushed exact optimal point has the higher objective by 3.34146e-09  ->
+B13 cont_boxneg_costm3 | primal
+    verdict          tol  ->  exact
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+    notes            crushed exact optimal point has the higher objective by 3.34146e-09  ->
+B13 cont_boxneg_costm3 | off_row_rules
+    verdict          tol  ->  exact
+    reduced          1 rows 1 cols  ->  1 rows 0 cols
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_boxneg_costm3 | off_propagation
+    verdict          tol  ->  exact
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+    notes            crushed exact optimal point has the higher objective by 3.34146e-09  ->
+B13 cont_boxneg_costm3 | off_tightening
+    verdict          tol  ->  exact
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+    notes            crushed exact optimal point has the higher objective by 3.34146e-09  ->
+B13 cont_boxneg_costm3 | off_doubleton
+    verdict          tol  ->  exact
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+    notes            crushed exact optimal point has the higher objective by 3.34146e-09  ->
+B13 cont_boxneg_costm3 | off_dual_fixing
+    verdict          tol  ->  exact
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+    notes            crushed exact optimal point has the higher objective by 3.34146e-09  ->
+B13 cont_boxneg_costm3 | off_simple_probing
+    verdict          tol  ->  exact
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+    notes            crushed exact optimal point has the higher objective by 3.34146e-09  ->
+B13 cont_boxneg_costm3 | off_singleton_cols
+    verdict          tol  ->  exact
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+    notes            crushed exact optimal point has the higher objective by 3.34146e-09  ->
+B13 cont_boxneg_costm3 | four_off
+    verdict          tol  ->  exact
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+B13 cont_boxneg_costm3 | rows_tight_off
+    verdict          tol  ->  exact
+    reduced          1 rows 1 cols  ->  1 rows 0 cols
+    reduced exact    optimal 3.3414604416748261e-09  ->  optimal 0
+    worst row        1.11382e-09  ->  0
+1021 results in both tables, 88 differ, 88 of them in the verdict; 0 results in one table only

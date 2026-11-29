@@ -1,0 +1,4 @@
+plain: exit 0 in 8 s, first seed 6400000000000, flags '', models 1000035 reduced 513725 oracle failures 0 reduced outside the oracle class 0 base outside 133338
+singletons: exit 0 in 11 s, first seed 6400100000000, flags '--singletons', models 1000035 reduced 513172 oracle failures 0 reduced outside the oracle class 5 base outside 133419
+free: exit 1 in 29 s, first seed 6400200000000, flags '--free-singletons', models 1000035 reduced 526465 oracle failures 2903 reduced outside the oracle class 37 base outside 246172
+free_factor: exit 1 in 29 s, first seed 6400200000000, flags '--free-singletons --subtraction-shift factor', models 1000035 reduced 509462 oracle failures 24231 reduced outside the oracle class 36 base outside 246172

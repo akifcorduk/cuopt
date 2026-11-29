@@ -1,0 +1,28 @@
+14:13:12 start, 200001 seeds per profile
+14:14:00 base_plain: exit 0 in 48 s, first seed 6200000000000, flags '', models 3000015 reduced 1546246 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+14:14:46 exact_plain: exit 0 in 46 s, first seed 6200000000000, flags '', models 3000015 reduced 1546246 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+14:16:01 base_columns: exit 0 in 75 s, first seed 6200100000000, flags '--columns', models 3000015 reduced 1620926 oracle failures 0 reduced outside the oracle class 12 base outside 400027
+14:17:08 exact_columns: exit 0 in 67 s, first seed 6200100000000, flags '--columns', models 3000015 reduced 1620926 oracle failures 0 reduced outside the oracle class 12 base outside 400027
+14:18:14 base_singletons: exit 0 in 66 s, first seed 6200200000000, flags '--singletons', models 3000015 reduced 1537618 oracle failures 0 reduced outside the oracle class 6 base outside 400273
+14:19:19 exact_singletons: exit 0 in 65 s, first seed 6200200000000, flags '--singletons', models 3000015 reduced 1537618 oracle failures 0 reduced outside the oracle class 6 base outside 400273
+14:20:43 base_singletons_switches: exit 0 in 84 s, first seed 6200300000000, flags '--singletons --switches', models 3000015 reduced 1539338 oracle failures 0 reduced outside the oracle class 13 base outside 400254
+14:22:11 exact_singletons_switches: exit 0 in 88 s, first seed 6200300000000, flags '--singletons --switches', models 3000015 reduced 1539338 oracle failures 0 reduced outside the oracle class 13 base outside 400254
+14:23:12 base_probing_switches: exit 0 in 61 s, first seed 6200400000000, flags '--probing --switches', models 3000015 reduced 1313642 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+14:24:15 exact_probing_switches: exit 0 in 63 s, first seed 6200400000000, flags '--probing --switches', models 3000015 reduced 1313642 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+14:25:05 base_skew: exit 1 in 50 s, first seed 6200500000000, flags '--skew', models 3000015 reduced 1544717 oracle failures 96 reduced outside the oracle class 0 base outside 400002
+14:25:55 exact_skew: exit 1 in 50 s, first seed 6200500000000, flags '--skew', models 3000015 reduced 1544717 oracle failures 96 reduced outside the oracle class 0 base outside 400002
+14:26:56 base_skew_singletons: exit 1 in 61 s, first seed 6200600000000, flags '--skew-singletons', models 3000015 reduced 1528194 oracle failures 1155 reduced outside the oracle class 1 base outside 400012
+14:27:56 exact_skew_singletons: exit 1 in 60 s, first seed 6200600000000, flags '--skew-singletons', models 3000015 reduced 1528194 oracle failures 1155 reduced outside the oracle class 1 base outside 400012
+14:28:50 base_skew_kept: exit 1 in 54 s, first seed 6200700000000, flags '--skew-kept', models 3000015 reduced 1543713 oracle failures 77 reduced outside the oracle class 0 base outside 400002
+14:29:44 exact_skew_kept: exit 1 in 54 s, first seed 6200700000000, flags '--skew-kept', models 3000015 reduced 1543713 oracle failures 77 reduced outside the oracle class 0 base outside 400002
+14:33:46 factor_free: exit 1 in 242 s, first seed 6200800000000, flags '--free-singletons --pin subtraction_shift_factor', models 3000015 reduced 1529957 oracle failures 72137 reduced outside the oracle class 105 base outside 736414
+14:37:34 exact_free: exit 1 in 228 s, first seed 6200800000000, flags '--free-singletons', models 3000015 reduced 1579968 oracle failures 8638 reduced outside the oracle class 112 base outside 736414
+14:41:41 factor_free_switches: exit 1 in 247 s, first seed 6200900000000, flags '--free-singletons --switches --subtraction-shift factor', models 3000015 reduced 1531819 oracle failures 71763 reduced outside the oracle class 87 base outside 736758
+14:45:43 exact_free_switches: exit 1 in 242 s, first seed 6200900000000, flags '--free-singletons --switches', models 3000015 reduced 1581753 oracle failures 8812 reduced outside the oracle class 93 base outside 736758
+14:52:03 factor_free_singletons: exit 1 in 380 s, first seed 6201000000000, flags '--free-singletons --singletons --pin subtraction_shift_factor', models 3000015 reduced 1532260 oracle failures 72065 reduced outside the oracle class 341 base outside 735228
+14:57:33 exact_free_singletons: exit 1 in 330 s, first seed 6201000000000, flags '--free-singletons --singletons', models 3000015 reduced 1582400 oracle failures 8430 reduced outside the oracle class 356 base outside 735228
+15:04:01 factor_free_columns: exit 1 in 388 s, first seed 6201100000000, flags '--free-singletons --columns --pin subtraction_shift_factor', models 3000015 reduced 1609010 oracle failures 76967 reduced outside the oracle class 532 base outside 735821
+15:10:03 exact_free_columns: exit 1 in 362 s, first seed 6201100000000, flags '--free-singletons --columns', models 3000015 reduced 1663010 oracle failures 8670 reduced outside the oracle class 558 base outside 735821
+15:13:47 factor_free_skew_singletons: exit 1 in 224 s, first seed 6201200000000, flags '--free-singletons --skew-singletons --pin subtraction_shift_factor', models 3000015 reduced 1502601 oracle failures 149864 reduced outside the oracle class 111 base outside 807957
+15:17:23 exact_free_skew_singletons: exit 1 in 216 s, first seed 6201200000000, flags '--free-singletons --skew-singletons', models 3000015 reduced 1535575 oracle failures 108587 reduced outside the oracle class 114 base outside 807957
+15:17:23 end
