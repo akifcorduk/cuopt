@@ -1,0 +1,404 @@
+{
+ "impl": {
+  "summary": "Appended: nine values of the nine options, as a second group of the table (now 26 values): alias_scale_limit_1, alias_scale_limit_inf, probing_balance_0, probing_slack_0, parallel_drift_share_0, parallel_tolerance_share_0.5, parallel_tolerance_share_0.95, parallel_side_share_0, parallel_skew_units_0. Seven are limits below their default (they only leave reductions undone); two lie above a default (alias_scale_limit inf, parallel_tolerance_share 0.95) and rest on an argument plus pinned campaigns.\n\nNot appended: the three settings that variant() draws (unchanged, where they were); six values that are not valid (probing_slack inf, parallel_keep_larger off, parallel_unequal_sides on, parallel_tolerance_share 1 and inf, parallel_skew_units inf); six that no generated model reaches, so no campaign can settle them (probing_slack 1e6, parallel_drift_share 0.5 and inf, parallel_side_share 0.5 and inf, parallel_skew_units 4096); probing_balance above 2 (the results of 2). parallel_keep_larger off is not valid alone: pinned, it fails the side points of scale_pair and reports feasible scale_chain models infeasible. Note two corrections to the task text, both checked by me: parallel_drift_share inf and parallel_side_share inf are not shown wrong by any model while the other limits stay at their defaults (I class them \"not settled\", not \"not valid\"), and campaign seed 1000213883241 itself passes today with parallel_skew_units inf (its two rows are of unequal size); the lost optimum needs its first row times 3/2 (unit test parallel_skewed_rows_keep_the_optimum).\n\nOld draws: the old draw read the table length (one value among switch_count on six seeds in ten), so a plain append would have changed them. I did not change draws: the table is now append-only in groups, the first 17 values are drawn exactly as before, and the one seed in ten that they left at the defaults draws the new group by the same split. --table 17 gives the tool of before, byte for byte.\n\nCampaigns with the committed tool (344 million models, release and assertion build): one oracle failure, which no value causes (it fails identically without --switches and with the tool of 20f600536): a second model of the known defect B10 / AS-441. The nine appended values pinned: 108 million models, no failure of any verdict.\n\nTwo additions to the tool that the task did not name, both needed for the above: (1) the presolve of profile scale_chain with the parallel rows alone now takes the drawn or pinned values (before, a pinned limit of the parallel rows had no effect on the judged presolves of that profile); (2) --pin also takes twelve \"values for measurements\" that --switches never draws, so the runs that show a value wrong can be repeated. Branch name stage1c-switch-table was free. No engine source changed. Nothing pushed, nothing on a node.",
+  "commit": "d223b041926220e2774a69340358fbf869b51388 (head; results and evidence tools). The tool, the table and the tests are commit 5f4d7f7a586eeeba0d7996cd4bf1e8dbab7e8299, and every campaign ran on binaries built from a git archive of that commit. Base: 20f60053639fcecd8c4cfc88d7d8e9d976cc7023.",
+  "branch": "stage1c-switch-table (created at 20f600536 in the worktree /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_baf46cd9-c04-1; the name was free; not pushed)",
+  "appended": [
+   {
+    "name": "alias_scale_limit_1",
+    "option": "alias_scale_limit (default 1e6)",
+    "value": "1",
+    "why_valid": "Below the default: a probing row with any column of range above 1 is left for the scale; nothing new is reduced. Reports: with 1 the reduced-model hash is the default's on all 240 dumps (impl_m2, attack_worth).",
+    "campaign": "Pinned: 9,000,000 release models (39,416 results changed) and 3,000,000 assertion models (13,342 changed), 0 failures of any verdict. --switches: alone on 1,441,170 models (4,953 changed), among several on 19,734,795; no failure with it drawn."
+   },
+   {
+    "name": "alias_scale_limit_inf",
+    "option": "alias_scale_limit (default 1e6)",
+    "value": "inf",
+    "why_valid": "Above the default, so it needed a reason and a campaign. Reason: without the limit the size test offset_fits decides, which holds a bound of the column times its largest coefficient to 1e8 and with it the scale. The reports do not settle it (attack_validity, assumption 9, suspects a problem above about 1e10 and did not measure); the pinned campaign is clean and the value changes results, so the generator reaches it.",
+    "campaign": "Pinned: 9,000,000 release models (4,221 changed) and 3,000,000 assertion models (1,282 changed), 0 failures. --switches: alone on 1,431,360 models (498 changed), among several on 19,731,015; no failure with it drawn."
+   },
+   {
+    "name": "probing_balance_0",
+    "option": "probing_balance (default 1)",
+    "value": "0",
+    "why_valid": "Below the default: only rows whose two activities lie equally far from the side up to their error bounds are scanned; nothing new is reduced. Measured before on the 240 (merge agent): same hashes.",
+    "campaign": "Pinned: 9,000,000 release models (83 changed) and 3,000,000 assertion models (19 changed), 0 failures. --switches: alone on 1,446,885 models (2 changed), among several on 19,709,100. It is among the seven drawn values of the one failing seed 171201584049, which fails identically without it."
+   },
+   {
+    "name": "probing_slack_0",
+    "option": "probing_slack (default 1)",
+    "value": "0",
+    "why_valid": "Below the default: the alias may move another row of a continuous column by the rounding of the column's term alone; nothing new is reduced (AS-364 names 0 as the strict end).",
+    "campaign": "Pinned: 9,000,000 release models (493 changed) and 3,000,000 assertion models (155 changed), 0 failures. --switches: alone on 1,444,695 models (65 changed), among several on 19,732,170. Among the drawn values of the failing seed 171201584049, which fails identically without it."
+   },
+   {
+    "name": "parallel_drift_share_0",
+    "option": "parallel_drift_share (default 0.1)",
+    "value": "0",
+    "why_valid": "Below the default: only rows that are multiples of each other as stored are merged or subtracted; nothing new is reduced (AS-370 names 0).",
+    "campaign": "Pinned: 9,000,000 release models (93,461 changed) and 3,000,000 assertion models (31,159 changed), 0 failures; on scale_chain it is judged in the presolve with the parallel rows alone. --switches: alone on 1,439,460 models (11,968 changed), among several on 19,725,255; no failure with it drawn."
+   },
+   {
+    "name": "parallel_tolerance_share_0.5",
+    "option": "parallel_tolerance_share (default 0.9)",
+    "value": "0.5",
+    "why_valid": "Below the default: a chain of merges is cut at half of the tolerance and crossing sides are reported infeasible only from 1.5 tolerances on (a pair between is left); nothing new is merged.",
+    "campaign": "Pinned: 9,000,000 release models (127,413 changed) and 3,000,000 assertion models (42,184 changed), 0 failures (sides, second presolve and accepted points of scale_chain included). --switches: alone on 1,436,550 models (15,979 changed), among several on 19,742,490; no failure with it drawn."
+   },
+   {
+    "name": "parallel_tolerance_share_0.95",
+    "option": "parallel_tolerance_share (default 0.9)",
+    "value": "0.95",
+    "why_valid": "Above the default, so it needed a reason and a campaign. Reason, by the rule's own account of the rest: the 0.05 of the tolerance that stay, 5e-8, cover the rounding of the two sides that the rule does not see (a fixed term is at most 1e8 where a side is taken, keeps_sides, and takes half a rounding unit of its size, 7.5e-9). The reports measured 1 (wrong by 1e-18) and not 0.95. The generator reaches it: scale_chain draws crossings of 0.95 of the tolerance. No exact check exists for it.",
+    "campaign": "Pinned: 9,000,000 release models (14,178 changed) and 3,000,000 assertion models (4,801 changed), 0 failures. --switches: alone on 1,444,455 models (1,810 changed), among several on 19,709,565; no failure with it drawn."
+   },
+   {
+    "name": "parallel_side_share_0",
+    "option": "parallel_side_share (default 0.1)",
+    "value": "0",
+    "why_valid": "Below the default: a kept row takes a side only where it is exactly the side it stands for; nothing new is merged.",
+    "campaign": "Pinned: 9,000,000 release models (157 changed) and 3,000,000 assertion models (53 changed), 0 failures. --switches: alone on 1,442,610 models (19 changed), among several on 19,741,935. Among the drawn values of the failing seed 171201584049, which fails identically without it and with it pinned alone as at the defaults."
+   },
+   {
+    "name": "parallel_skew_units_0",
+    "option": "parallel_skew_units (default 64)",
+    "value": "0",
+    "why_valid": "Below the default: only rows that are multiples as stored change a kept row; nothing new is merged (AS-373: 0 closes the model a_side60 and costs 9 merges in 9,000,000 generated models).",
+    "campaign": "Pinned: 9,000,000 release models (9 changed) and 3,000,000 assertion models (5 changed), 0 failures. --switches: alone on 1,441,470 models (2 changed), among several on 19,702,065; no failure with it drawn."
+   }
+  ],
+  "not_appended": [
+   {
+    "option": "alias_scale_limit",
+    "value": "2 and 1e8",
+    "reason": "Valid, and already drawn by variant() from the seed itself on three seeds in eight, with and without --switches. Left where they are, as the task says: in the table they would be new options of an old seed.",
+    "model": "none"
+   },
+   {
+    "option": "probing_balance",
+    "value": "2",
+    "reason": "Valid, drawn by variant() (same as above).",
+    "model": "none"
+   },
+   {
+    "option": "probing_balance",
+    "value": "above 2 (10, 1e4, inf)",
+    "reason": "The results of 2: the balance is the difference of the two gaps, and each forcing test holds its gap with its error bound to one tolerance. By reading rules_simple_probing.cpp (collect, gaps); not run by me. The reports measured 10 and 1e4 on the 240: same hashes.",
+    "model": "none"
+   },
+   {
+    "option": "probing_slack",
+    "value": "inf",
+    "reason": "Not valid: the rule before its repair (AS-364). In my pinned run it changes 0 of 3,000,000 results: the generator draws no probing row with a slack, so the campaign cannot show it; the unit tests do.",
+    "model": "(4e7 + 100) p + 100 x1 + 100 x2 = 4e7 + 100, x1 in [0, 4e5 + 6 rounding steps], x2 in [0, 1], two rows that hold x2 with 1e7: no point with p = 0 left, optimum 1 for 0. Test columns_probing_review_slack_next_to_a_large_term; scripts numeric_defects/models/m2_validity/bigterm.py and errterm.py."
+   },
+   {
+    "option": "probing_slack",
+    "value": "1e6 (any finite value above 1)",
+    "reason": "Not settled, and a campaign cannot settle it: 0 of 3,000,000 pinned release models change, 0 failures. No report measured it (attack_validity lists it as an alternative only).",
+    "model": "none known"
+   },
+   {
+    "option": "parallel_keep_larger",
+    "value": "off (parallel_keep_smaller_index)",
+    "reason": "Not valid alone. Pinned on 3,000,000 release models: the verdict sides fails on 12,796 results (7,664 of the 150,000 models of the scale_pair run, by up to 6.25e-3), and the parallel rows alone report 60,840 scale_chain presolves infeasible for models with an accepted point (36,532 of 150,000 in the scale_chain run). Oracle and structure check are silent, as the reports say.",
+    "model": "scale_pair seed 8213200040 (sides, 1.6e-3) and scale_chain seed 8213200000 (reported infeasible with a point), both stored in gpu_presolve/results/stage1c/campaign/s1c_switch_table_mac/repro.txt and passing at the defaults. Constructed: r1 = 262144 * r0 with a zero-cost singleton column of range 9e7, test parallel_larger_row_is_kept_before_a_singleton_column_leaves (1.6e-3)."
+   },
+   {
+    "option": "parallel_unequal_sides",
+    "value": "on",
+    "reason": "Not valid. Pinned on 3,000,000 release models: the parallel rows alone report 16,389 scale_chain presolves infeasible for models with an accepted point (9,882 of 150,000 in the scale_chain run).",
+    "model": "scale_chain seed 8214300025 (repro.txt). Constructed: x0 + x1 = 10000.1 next to two rows of 1000003 (x0 + x1), infeasible in one order of the rows (decimal3; test parallel_no_side_that_is_rounded_in_the_units_of_the_kept_row); also side_no_multiple and exact3 of numeric_defects/models/parallel_rows."
+   },
+   {
+    "option": "parallel_tolerance_share",
+    "value": "1",
+    "reason": "Not valid by the report and its unit test, by 1e-18 above the tolerance. My pinned run does not reach it: 0 failures in 3,000,000 release models (7,583 results changed).",
+    "model": "edge_5475757 (numeric_defects/models/parallel_rows/edge_5475757.txt): a point of the reduced model with violation 0 postsolves to 1e-6 plus 1e-18. Test parallel_closing_leaves_the_rounding_of_the_sides_a_share."
+   },
+   {
+    "option": "parallel_tolerance_share",
+    "value": "inf",
+    "reason": "Not valid. My pinned run does not reach it: 0 failures in 3,000,000 release models (7,545 changed); the model needs a column that is fixed between two merges of rows of one size.",
+    "model": "Rows of one size: x0 + x1 >= 2 + d closes x0 + x1 <= 2, which then goes into x0 + x1 + x2 <= 2 - d once x2 is fixed: the first row is off by 2 d = 1.6e-6 (test parallel_chain_of_rows_of_one_size). chain3 (1.35e-6) fails only together with parallel_unequal_sides."
+   },
+   {
+    "option": "parallel_drift_share",
+    "value": "inf",
+    "reason": "Not settled alone; the task text lists it as not valid, which holds only together with the other shares at inf (the engine before: 9e-3). Alone, what a row is off by stays within parallel_tolerance_share (test parallel_rows_that_are_not_exact_multiples, case 'wide'). Pinned: 0 of 3,000,000 results change, 0 failures: no generated pair differs by more than 0.1 of the tolerance over its bounds, so a campaign cannot judge it.",
+    "model": "none alone. With all three shares at inf: x0 + x1 <= 0 and x0 + (1 + 9e-10) x1 <= 0 over bounds of 1e7, a row off by 9e-3."
+   },
+   {
+    "option": "parallel_drift_share",
+    "value": "0.5",
+    "reason": "Not settled, for the same reason: 0 of 3,000,000 pinned results change.",
+    "model": "none known"
+   },
+   {
+    "option": "parallel_side_share",
+    "value": "inf",
+    "reason": "Not settled alone: with parallel_unequal_sides at its default it acts between rows of one size only, and the attacker of the repair says it may be dropped. Pinned: 0 of 3,000,000 results change, 0 failures. Left out as a value for measurements.",
+    "model": "none alone. With parallel_unequal_sides on: the reduced model of side_no_multiple rejects an exact point by 2^-6 (test parallel_side_error_goes_into_a_larger_row)."
+   },
+   {
+    "option": "parallel_side_share",
+    "value": "0.5",
+    "reason": "Not settled: 0 of 3,000,000 pinned results change. (It was in my exploratory table and I took it out before the commit.)",
+    "model": "none known"
+   },
+   {
+    "option": "parallel_skew_units",
+    "value": "inf",
+    "reason": "Not valid. Pinned: 0 of 3,000,000 results change, 0 failures; the campaign seed 1000213883241 (huge_parallel, --columns) itself passes with it today, in both builds, because its two rows are of unequal size.",
+    "model": "The model of seed 1000213883241 with its first row times 3/2: optimum -8 for -10 (test parallel_skewed_rows_keep_the_optimum; numeric_defects/models/triage/lost_head.txt)."
+   },
+   {
+    "option": "parallel_skew_units",
+    "value": "4096 (any finite value above 64)",
+    "reason": "Not settled: 0 of 3,000,000 pinned results change (generated models have no pair between 64 and 4,000 units), and a constructed model fails at 4,000 units.",
+    "model": "a_side3000 (gpu_presolve/results/stage1c/attack_extreme_seeds/part2/models/a_side3000.txt): an optimum of -12,582,912 becomes -12,582,911."
+   }
+  ],
+  "old_draws": "What depended on the number of rows: draw_switches of 20f600536 draws kind = uniform(0, 9); on kind 0 to 5 (six seeds in ten) it sets drawn[uniform(0, switch_count - 1)], which changes for every such seed when the table grows; on kind 6 to 8 it reads one chance(0.3) per row in table order, which an append only continues; on kind 9 it reads nothing more. So a plain append was impossible without changing draws, and I did not change them. New draw (tools/switch_values.hpp): the table has groups with their lengths recorded (switch_table_lengths = {17, 26}); the first group is drawn by the old code path with its own length 17; on kind 6 to 8 the later values follow in the same stream; on kind 9 the next group draws by the same split from the stream where the old tool read nothing. A later append adds a group and leaves today's draws as they are for the same reason. --table 17 draws from the first 17 values alone.\n\nShown four ways, all run by me:\n1. The old code against the new, seed by seed, without models (draw_compare; tools/draw_old.cpp includes gprs_fuzz.cpp of 20f600536 from a git archive and calls its own draw_switches): 12,000,000 seeds in four ranges (from 0, from 171,000,000,000, from 2,000,000,000,000, and 18,446,744,073,700,000,000 on). The draw with --table 17 differs on 0 seeds; the first 17 values of the whole-table draw differ on 0 seeds.\n2. The old tool (build of 20f600536) with --switches against the new tool with --switches --table 17, and both without --switches, outputs compared byte for byte with GPRS_FUZZ_SHOW=5 and GPRS_FUZZ_LIST=1: 32 pairs of runs (no option, --singletons, --columns, --probing, --probing --columns, --skew, --skew-singletons, --skew-kept --columns; 3,000 seeds per profile in the release build, 1,500 in the assertion build; 1,080,000 models per tool): 0 pairs differ. The skew runs supply 19 LIST lines that name drawn values. Also --pin of three first-group values, both builds: equal.\n3. The 11 failure lines of the stored node campaign s1c_m1sw_sw1 (10 distinct seeds, engine 5611b07df): each seed alone with the old tool, with the new tool and --table 17, and with the new tool and the whole table. In all 11 the drawn values (read from the line \"switches\" of a one-model run, since none of the 11 fails today with the repaired oracle) are those of the stored FAIL line, and the output with --table 17 equals the old tool's byte for byte. With the whole table 5 of the 11 lines get later values added behind the same first values (among them the two lines that had no value: they now draw alias_scale_limit_inf and parallel_tolerance_share_0.5).\n4. Unit tests: a frozen copy of the old draw against the new on 200,000 seeds for both table lengths, and the ten stored seeds with the names of their stored lines; nine wrong tables (the draw that reads the whole length, an entry renamed or removed, one group, ...) each fail a test.\n\nWhat does change for an old seed run without --table 17: its first 17 values stay, but 29% of the seeds get later values next to them and the former default seeds (10%) mostly draw later values (1.1% keep the defaults). A stored seed is reproduced exactly with --table 17.",
+  "failures": [
+   "Campaign (a), release, --switches --columns: 'FAIL profile parallel_scale seed 171201584049 variant 9 switches primal_projections,growth_ratio_continuous,growth_ratio_integer_exempt,zero_cost_whole_row,probing_balance_0,probing_slack_0,parallel_side_share_0: the reduced model is infeasible, the base model is optimal' (and its MISSED line for the same model). NOT a value: reproduced alone; it fails identically without --switches, with --table 17, with each of its seven values pinned alone, in the assertion build, and with the tool of 20f600536 with and without --switches; it passes with doubleton or propagation off. Exact look: the alias x0 = -(2/3) x3 - 17/3 leaves the row 1.776e-9 <= -999999 x6 (999999 * 2^-49 where the exact row has 0) and variant 9 ends the presolve after one round; with two rounds or default options the model reduces to empty and passes. Known defect: catalogue B10 (AS-441), a second model of it (B10's model has the row rules off by variant 5; this one has them on and max_rounds 1). Stored: gpu_presolve/results/stage1c/campaign/s1c_switch_table_mac/seed_171201584049 (triage.txt, seed_model.cpp, run.sh).",
+   "Campaign (c), --pin parallel_keep_smaller_index, release: 16 SIDES lines printed (profile scale_pair, for example seed 177202100008-range runs; 12,796 side results failed in all, worst 6.25e-3) and 16 ACCEPTED lines printed (profile scale_chain, 'reported infeasible, and the model accepts the point ...'; 60,840 presolves in all). This is the value: not valid, not appended. All printed lines are in pin_only.failures.txt.",
+   "Campaign (c), --pin parallel_unequal_sides, release: 16 ACCEPTED lines printed (profile scale_chain, reported infeasible with an accepted point; 16,389 presolves in all). This is the value: not valid, not appended. Lines in pin_only.failures.txt.",
+   "repro.txt, single seeds: SIDES scale_pair seed 8213200040 with parallel_keep_smaller_index (1.5625e-3); ACCEPTED scale_chain seed 8213200000 with parallel_keep_smaller_index; ACCEPTED scale_chain seed 8214300025 with parallel_unequal_sides. Each is the value; each seed passes at the defaults.",
+   "Identity runs with --skew, --skew-singletons and --skew-kept --columns (old tool and new tool with --table 17, identical output): 67 LIST lines per tool (45 release, 22 assertion) and the FAIL lines among them. Not a value (no new value is drawn with --table 17, and half of the runs have no --switches). They are the skew runs, which by the tool's header are not judged by their failure count (catalogue A5); I did not classify them one by one with the exact script. Their outputs are not stored, only the counts in identity.txt.",
+   "Exploratory pinned run before the commit (uncommitted build, 33,600,000 release models, not stored): 48 printed lines, all with parallel_keep_smaller_index (7,275 side results, 34,190 accepted presolves) or parallel_unequal_sides (9,219 accepted presolves). The value, as above.",
+   "No other failure line: campaign (a) otherwise 0 oracle, 0 structure, 0 second-presolve, 0 sides, 0 accepted failures in 200,159,910 models; campaign (b), the nine appended values pinned, 0 failures of any verdict in 108,000,000 models; no assertion fired in any assertion-build run; the stored-seed runs have 0 failures."
+  ],
+  "evidence": "All run by me on the shared Mac, at most three processes at a time. Results, tables and the scripts that made them: /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_baf46cd9-c04-1/gpu_presolve/results/stage1c/campaign/s1c_switch_table_mac (README.txt first; tools/run_all.sh holds every command). Scratch (builds, raw outputs): /private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/switch_table/impl.\n\nFiles changed (only under gpu_presolve/; git diff of src and include against 20f600536 is empty): tools/switch_values.hpp (new: the table, the groups, the draw, the values for measurements, and the list of every value that is not in the table with its model), tools/gprs_fuzz.cpp (uses it; --table; --pin of measurement values; scale_chain takes the drawn values; header comment and usage text), tools/run_campaign.sh (one comment), tests/test_oracle_switch_table.cpp (new, seven tests). tools/gprs_ident.cpp is unchanged: it copies the profile table and variant(), which did not change, and no table of values.\n\nBuilds and tests: build_host_local.sh with JOBS=3. Commit 20f600536: 578 tests, 0 failed, both builds. Commit 5f4d7f7a5 (built from a git archive): 585 tests, 0 failed, both builds (the first build of my tree failed to compile on an unused lambda capture in the new test; fixed before the commit). The repository had no test of the table or of the option names, so I added one file rather than extend one. Nine wrong tables each fail a new test (wrong_tables.txt). The repository's pre-commit hooks ran on both commits and passed (clang-format and ruff reformatted new files; no semantic change, tools rechecked after).\n\nCampaigns, GPRS_FUZZ_SHOW=5, own seeds from 171,000,000,000:\n(a) --switches, whole table, six kinds (no option, --singletons, --columns, --probing with 30,015,000 release and 10,004,985 assertion models each; --probing --columns and --probing --singletons with 15,030,000 and 5,009,985): 150,120,000 release and 50,039,910 assertion models. 1 oracle failure (see failures), 0 structure failures, 0 of 39,999,838 second presolves changed, 0 of 33,673,883 side results failed, 0 of 18,053,990 accepted presolves reported infeasible. Each new value ran alone on 1.43 to 1.45 million models and among several on 19.7 million; each of the 17 first values alone on 7.05 to 7.08 million, as before.\n(b) --pin of each of the nine appended values: --probing over all 15 profiles plus ten single-profile runs (parallel, parallel_equations, huge_parallel, parallel_scale, each also with --singletons; scale_pair; scale_chain). 9,000,000 release and 3,000,000 assertion models per value, 108,000,000 in all: 0 failures of any verdict; every value changes results.\n(c) --pin of each of the twelve measurement values, release, 3,000,000 models per value, 36,000,000 in all: failures only with parallel_keep_smaller_index and parallel_unequal_sides; six values change no result.\nHow scale_pair and scale_chain are judged, as read: scale_pair by the verdict sides on the presolve with the seed's options (drawn values included, already before my change); scale_chain on presolves with the parallel rows alone built from default options, so a pinned value did not reach them. I changed the first of these two presolves to take the drawn values; with --table 17 the output is still the old tool's.\n\nNot run by me: anything on a node, CMake, sanitizers, --probing-wide, a solver, the exact-arithmetic scripts of the earlier attacks (not in the repository).",
+  "assumptions": [
+   {
+    "assumption": "Later groups of the table are drawn on the one seed in ten that the groups before left at the defaults, by the same split (6 in 10 one value of the group, 3 in 10 each with probability 0.3, 1 in 10 none), and on the three-in-ten seeds each later value joins with probability 0.3.",
+    "switch": "gprs_fuzz --table 17 gives the draw of before; the shares and switch_table_lengths are constants in tools/switch_values.hpp, without a flag.",
+    "alternative": "A second independent stream on every seed (each first value would then run alone on about 0.35% of the models instead of 3.5%); or later values only on the three-in-ten seeds (never alone)."
+   },
+   {
+    "assumption": "Under --switches the share of seeds that keep the defaults falls from 10% to 1.1%.",
+    "switch": "--table 17",
+    "alternative": "Leave part of that tenth at the defaults and give the new values fewer seeds alone."
+   },
+   {
+    "assumption": "The presolve of profile scale_chain with the parallel rows alone takes the drawn or pinned values; the second presolve of that profile (parallel_unequal_sides on, no skew limit) takes none.",
+    "switch": "None of its own (in tools/gprs_fuzz.cpp); without --switches nothing changes, and with --table 17 the output is the old tool's.",
+    "alternative": "Leave both at the defaults (a pinned limit of the parallel rows is then not judged on that profile), or give both the values (a failure would then mix the value with a measurement mode)."
+   },
+   {
+    "assumption": "A limit below its default counts as valid without a model-by-model argument, because it only leaves reductions undone; the pinned campaigns are its check.",
+    "switch": "--pin <value> runs it on every model.",
+    "alternative": "Ask for an exact check of each such value as well."
+   },
+   {
+    "assumption": "A value above a default is appended only with a reason, a clean pinned campaign and an effect on generated models; a value that changes no generated result is 'not settled' and left out.",
+    "switch": "pinned_only_values in tools/switch_values.hpp: moving an entry into the table (as a new group) draws it.",
+    "alternative": "Append such values anyway; the table already holds interval_order_descending, which changes no result alone."
+   },
+   {
+    "assumption": "parallel_tolerance_share 1 is treated as not valid on the strength of the 1e-18 model, although no generated model reaches it and its pinned campaign is clean.",
+    "switch": "--pin parallel_tolerance_share_1",
+    "alternative": "Append it, since the generator cannot draw the model."
+   },
+   {
+    "assumption": "parallel_drift_share inf and parallel_side_share inf are classed 'not settled' and not 'not valid', against the wording of the task: with the other limits at their defaults no model shows them wrong.",
+    "switch": "--pin parallel_drift_share_inf, --pin parallel_side_share_inf",
+    "alternative": "Treat them as not valid, as the engine before with all three shares at inf is."
+   },
+   {
+    "assumption": "parallel_tolerance_share 0.95 is inside the valid range: the remaining 5e-8 cover the rounding of sides that hold fixed terms up to 1e8.",
+    "switch": "The table entry parallel_tolerance_share_0.95 (pin it, or leave it out of a run with --table 17).",
+    "alternative": "A smaller step above the default such as 0.92, or no value above the default until an exact check exists."
+   },
+   {
+    "assumption": "alias_scale_limit inf is valid because the size test of the offset bounds the scale; the doubt of the validity review (above about 1e10) was not examined exactly.",
+    "switch": "The table entry alias_scale_limit_inf.",
+    "alternative": "Only 1e8, which variant() already draws."
+   },
+   {
+    "assumption": "The profile parallel_equations counts among the profiles that draw parallel rows for the pinned runs (six profiles; the task named five).",
+    "switch": "tools/make_pin_jobs.py of the results directory (the list PARALLEL).",
+    "alternative": "The five named profiles only."
+   },
+   {
+    "assumption": "--pin takes values that are not valid or not settled (pinned_only_values), which --switches never draws, so that the runs that show them wrong can be repeated with the committed tool.",
+    "switch": "The array pinned_only_values; the usage text names them as not valid or not settled.",
+    "alternative": "Name those values in a comment only; a stored pinned run could then not be repeated."
+   },
+   {
+    "assumption": "The failure of seed 171201584049 is booked under the known defect B10 / AS-441 by its mechanism (a doubleton alias, 1.78e-9 left in a row of scale about 1e6, read by the oracle with a relative 1e-9), although B10's model has the row rules off and this one is cut after one round.",
+    "switch": "None; a matter of the catalogue.",
+    "alternative": "A new catalogue entry for a presolve that max_rounds ends before the row rules see the row."
+   }
+  ],
+  "not_done": [
+   "No wrong engine was written that only a new value catches (the rule in the 'Test at the end' of AS-348 for an appended option); gpu_presolve/check/make_mutants.py is unchanged.",
+   "No exact-arithmetic check of the new values, in particular of parallel_tolerance_share_0.95 and alias_scale_limit_inf: the exact scripts of the parallel-row attack and of the simple-probing review are not in the repository.",
+   "ASSUMPTIONS.md, HISTORY.md and numeric_defects/CATALOGUE.md are not updated (read-only for me). They need: AS-348 (the table has 26 values in two groups, --table, the draw; the sentence that the later options are drawn by nothing is outdated), AS-363, AS-364, AS-369 to AS-373 (their values are now drawn; which are not valid or not settled), AS-441 / B10 (second model, seed 171201584049), and a HISTORY entry for this session.",
+   "Not pushed; nothing on a node; no CMake build (not available here); no sanitizer run.",
+   "tools/node_campaign.sh is unchanged: it still has no kind for --probing, so a node campaign with --switches draws the three probing values on models without probing rows unless --probing is passed as an extra option.",
+   "The second presolve of profile scale_chain (parallel_unequal_sides on) takes no drawn value; the side share, which acts between rows of unequal size only in that mode, is therefore judged at its default there.",
+   "--probing-wide was not run, and the skew options were run only in the identity comparison (with --table 17 or without --switches), not with the new values.",
+   "The measurement values were pinned in the release build only; the exploratory run of all 21 candidates (33,600,000 models, uncommitted build) is not stored.",
+   "The 67 LIST lines of the skew runs in the identity comparison were not classified with the exact script; they are identical in the old and the new tool.",
+   "The project instruction to evaluate a skill update after a retry could not be followed: skills/cuopt-skill-evolution does not exist in this tree, and the task allows changes under gpu_presolve/ only. I see nothing to propose."
+  ],
+  "unsure": [
+   "Whether the two values above a default are valid beyond the models the generator draws. parallel_tolerance_share_0.95 rests on the rule's own account of the rest of the tolerance and on campaigns; share 1 fails by 1e-18 on a constructed model and nobody has run an exact check at 0.95.",
+   "Whether the owner wants parallel_drift_share inf and parallel_side_share inf treated as not valid, as the task text says, or as I report them (no model shows them wrong alone; no generated model reaches them). Either way they are not drawn.",
+   "probing_balance above 2 equal to 2: derived by reading the code, not run.",
+   "Whether a share of about 0.72% of the models alone per new value is enough (1.44 million of 200 million here; about 39 million in a node campaign of 5.4 billion). The first values keep their 3.5%.",
+   "Whether the failing seed 171201584049 belongs under B10 / AS-441 or deserves its own entry: the residue and the scale match, the reason the row rules do not clean it differs (one round instead of the family switched off).",
+   "Whether pinned_only_values and the changed judging of scale_chain are wanted in the tool; both go beyond 'append the valid values', and both are documented in the header of the tool.",
+   "The new test switch_table_values_on_generated_models cannot catch a value that is not valid in general: a table entry that sets parallel_keep_larger off passes the oracle on its 400 models and is caught only because it duplicates a measurement value. The campaign, not the test, is what holds a wrong value out.",
+   "The 'results changed' counts on profile scale_chain compare the presolve with all rules, not the judged presolve with the parallel rows alone, so they understate what a limit of the parallel rows changes there.",
+   "Two of the new tests read the options through std::tmpfile(); on a machine without a writable temporary directory they would fail a GPRS_REQUIRE rather than skip."
+  ]
+ },
+ "attack": {
+  "verdict": "Not as delivered (d223b0419); yes with the three commits of this review on top (head bc83c2162 of review-stage1c-switch-table).\n\nAs delivered, three of the nine appended values have a model that the engine gets right at the defaults and wrong with the value: alias_scale_limit_inf, parallel_tolerance_share_0.95 and parallel_drift_share_0. The draw itself, --table 17, the totals and the old draws are right.\n\nWhat I changed, under gpu_presolve/ only, no engine source:\n- f65a9e078: the three values moved from the table to pinned_only_values (--pin still takes them, --switches never draws them). The table has 23 values: the 17 old ones and alias_scale_limit_1, probing_balance_0, probing_slack_0, parallel_tolerance_share_0.5, parallel_side_share_0, parallel_skew_units_0. Three new tests hold the three models. The header of tools/switch_values.hpp no longer says that a limit below its default is valid because it only leaves reductions undone, and it corrects three entries of values that were left out (below).\n- de0acf1fd: the tools and tables of the review (results/stage1c/campaign/s1c_switch_table_attack).\n- bc83c2162: the campaign with the table of 23, the README, the pinned assertion-build runs, a note in the implementer's README that it records the table of 26.\n\nOne consequence: the second group has 6 values and not 9, so a seed of the implementer's campaign draws other later values than its run did; its first 17 values are unchanged.",
+  "commit": "bc83c2162b3117d8d830c3fcd8e369c6a8c9d373 (head). The table, the tool header and the tests are commit f65a9e078; the two commits after it change a comment in tools/switch_values.hpp and results files only. Base of the review: d223b0419.",
+  "branch": "review-stage1c-switch-table, in the worktree /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_baf46cd9-c04-2; not pushed",
+  "changed": true,
+  "values": [
+   {
+    "name": "alias_scale_limit_1",
+    "verdict": "valid",
+    "how": "Pinned against the defaults on the same seeds: six skew sets (13.5M release models) add 2 oracle failures, both the right answer for the model the presolve got by exact judgement, and 25 failures of the defaults pass; three --probing-wide sets (13.5M) add none; assertion build (2.7M) adds none. No model of the catalogue (78 files) or of mine (23) is worse. --switches: alone on 627,795 release models (2,609 results changed), no failure."
+   },
+   {
+    "name": "alias_scale_limit_inf",
+    "verdict": "not valid (model)",
+    "how": "Own model scale_range_2p36: 2^26 p + 2^-10 x + 2^-26 y1 + 2^-29 y2 = 2^25, x in [-(2^35 - 2^-18), 2^35 - 2^-16]. The range rounds up by 2^-18 and the postsolved point has x 3.8147e-6 below its lower bound, in rational arithmetic; 1.2207e-4 with bounds of 2^40. Right at the default; simple probing alone does it. The reason given for the value is false: the size test of the offset bounds a bound times a coefficient, not the range. Generated models: with --probing-wide, which the implementer did not run, the value adds 11 oracle failures in 13.5M models, 8 of them wrong by exact judgement (seed 330000026116, bounded_continuous: optimum 9,999,983 becomes -26). Removed from the draw."
+   },
+   {
+    "name": "probing_balance_0",
+    "verdict": "valid",
+    "how": "Skew sets add 1 oracle failure, right for the model the presolve got; --probing-wide and the assertion build add none; no model worse. --switches: alone on 623,655 release models, but only 2 results changed, so the campaign barely reaches it."
+   },
+   {
+    "name": "probing_slack_0",
+    "verdict": "valid",
+    "how": "No failure added in any pinned run (skew, --probing-wide, assertion); no model worse. --switches: alone on 624,585 release models (36 changed)."
+   },
+   {
+    "name": "parallel_drift_share_0",
+    "verdict": "not valid (model)",
+    "how": "Catalogue model reg1 (A4): optimum -1, with the value 4; the model of campaign seed 20000211590: -10 becomes -5; both right at the default. With the skew options (13.5M release models) the value adds 425 oracle failures to the 2,620 of the defaults; 406 are right for the skewed model, 19 are wrong by exact judgement (17 report a model infeasible that has a point, 2 lose an optimum) where the defaults are right. The defaults have 68 such results in the same runs. Assertion build: 45 added, 3 wrong. All 19 fail the same way at the defaults with the parallel rows switched off, and none fails with the value and the doubleton equations off: the defect is class A of the catalogue, and the value opens a path to it. Without the skew options no generated model fails. Removed from the draw."
+   },
+   {
+    "name": "parallel_tolerance_share_0.5",
+    "verdict": "valid",
+    "how": "No failure added in any pinned run; no model worse. On the stack models it is better than the default (crossings of 0.6 to 0.89 of the tolerance: the default leaves a point 1.55e-6 to 1.84e-6 off, the value 6e-7 to 8.9e-7). --switches: alone on 618,345 release models (6,935 changed)."
+   },
+   {
+    "name": "parallel_tolerance_share_0.95",
+    "verdict": "not valid (model)",
+    "how": "Own models share_stack_91, 92, 94 (the catalogue's stack_c with its crossing between 0.9 and 0.95 of the tolerance): at the default the pair is left and the one point is 9.2e-7 off; with the value the pair is closed, simple probing takes the kept row, and the point is 1.87e-6 off, in rational arithmetic. It is class B6 of the catalogue, which the default has for crossings up to 0.9. With the parallel rows alone the value passes every model, and no generated model fails (no failure added in 13.5M skew and 13.5M --probing-wide models). Removed from the draw; this is the weakest of the three removals (see for_owner)."
+   },
+   {
+    "name": "parallel_side_share_0",
+    "verdict": "valid",
+    "how": "No failure added in any pinned run; no model worse. --switches: alone on 622,860 release models (9 changed)."
+   },
+   {
+    "name": "parallel_skew_units_0",
+    "verdict": "valid",
+    "how": "No failure added in any pinned run; no model worse (it makes a_side60 right). --switches: alone on 626,325 release models, 1 result changed: valid, and nearly unreached by the generator."
+   },
+   {
+    "name": "left out: probing_slack_inf",
+    "verdict": "not valid (model)",
+    "how": "Right to leave out, but the model named for it does not show it: (4e7 + 100) p + ... is right with the value, since the repaired forcing test leaves that row. The model that shows it is the one with fixed terms of 1e19: optimum -1 becomes 0 (own file slack_errterm). Header corrected."
+   },
+   {
+    "name": "left out: parallel_skew_units_4096",
+    "verdict": "not valid (model)",
+    "how": "Reported as not settled. The catalogue models a_side64, a_side68 and a_side3000 are right at the default and lose an optimum with it (-402,653,183 for -402,653,184; -12,582,911 for -12,582,912). Header corrected; it stays out."
+   },
+   {
+    "name": "left out: parallel_skew_units_inf, parallel_keep_smaller_index, parallel_unequal_sides, parallel_tolerance_share_1 and inf",
+    "verdict": "not valid (model)",
+    "how": "As reported. skew_units inf: 7 catalogue models worse. keep_smaller_index: own model keep_larger, side points off by 1.5625e-3; with the skew options 7,650 side results fail and 36,296 presolves report infeasible with an accepted point. unequal_sides: 9,790 such presolves. tolerance_share 1 and inf: share_stack_91 to 96 end 1.86e-6 to 1.91e-6 off; their unit tests read and run."
+   },
+   {
+    "name": "left out: probing_slack_1e6, parallel_drift_share_0.5 and inf, parallel_side_share_0.5 and inf",
+    "verdict": "not settled",
+    "how": "As reported. With the skew options too, 0 of 2,250,000 results change for five of them; parallel_drift_share_inf changes 24 and adds no failure. No model against them."
+   },
+   {
+    "name": "left out: probing_balance above 2",
+    "verdict": "valid",
+    "how": "Right to leave out (no reduction that 2 does not make), but \"the results of 2\" is false: on 1,300,000 generated models with probing rows, 62 results differ with inf, 2 with 1e4, 0 with 10. All are on option variant 8, the tiny budgets, where more scanned rows end a call earlier; none fails the oracle. Header corrected."
+   }
+  ],
+  "wrong_results": [
+   "alias_scale_limit_inf was appended as valid. Its reason is false and a model breaks it by 3.8e-6 at a bound (1.2e-4 with larger bounds); with --probing-wide it adds 8 wrong results in 13.5 million generated models.",
+   "parallel_drift_share_0 was appended as valid because it 'only leaves reductions undone'. The rows it leaves go to the doubleton equations: the catalogue model reg1 loses its optimum, and the skew runs get 19 wrong results more in 13.5 million models.",
+   "parallel_tolerance_share_0.95 was appended as valid. A crossing of 0.92 of the tolerance that the default leaves is closed, and simple probing puts the point 1.87e-6 off.",
+   "The rule in the table header, 'a limit below its default is valid because it only leaves reductions undone', is not an argument. Rewritten.",
+   "The model named for probing_slack inf does not show it wrong on today's engine; the other model of that review does.",
+   "parallel_skew_units_4096 was classed not settled; three catalogue models make it not valid.",
+   "'probing_balance above 2: the results of 2' was derived by reading and is false where a budget ends a call (62 of 1,300,000 models with inf).",
+   "The implementer's pinned campaigns had neither the skew options nor --probing-wide (the report says so); the failures of two of the three values appear only there.",
+   "My own slip: I edited tools/run_attack.sh of the review while its step ran, and the shell stopped on a syntax error after the last of the twelve --switches runs. All twelve had ended with exit 0 (switches/log.txt)."
+  ],
+  "old_draws": "No stored seed draws another set of the 17 old values, and --pin of every old name means the same value. Checked with my own program (draw_check: the draw of commit 20f600536 compiled from that commit's gprs_fuzz.cpp next to the new one; no code shared with the implementer's comparison), on the final table of 23:\n- 14,000,000 own seeds in six ranges: the old draw against --table 17 differs on 0 seeds, no later value is drawn with --table 17, the options after the draw are equal on every seed; the old draw against the first 17 of the whole-table draw differs on 0 seeds.\n- s1c_m1sw_sw1 (with --switches): 11 failure lines, 10 distinct pairs of seed and drawn names; the old code, --table 17 and the first 17 of the whole table give the stored names in all 10. The whole table adds later values on 5.\n- s1c_m1_big1 (ran without --switches, so no stored draw): 16 seeds, old and new draw agree on all.\n- The two --switches seeds of integrate_triage/part5/merge_seeds.txt: as stored.\n- --pin: each of the 17 old names is at its index, found by name, and its setter changes the options as the old one does (default options and those of variant() of 1,000 seeds).\n- Old tool against new tool, output byte for byte, release and assertion build: 9 option sets without --switches, the same 9 with --switches against --switches --table 17, and --pin of each of the 17 names: 70 pairs, 0 differ. For --pin the new tool needs --table 17 as well, because its line \"switches\" lists the table it is given.\nWith 23 values each first value is alone on 3.53% of the seeds as before, each later value alone on 1.15%, and 1.36% draw nothing.",
+  "left_out_wrongly": [],
+  "evidence": "All run by me on the shared Mac, at most three processes. Results, tables and every script: /Users/acoerduek/Documents/workspace/cuopt/.claude/worktrees/wf_baf46cd9-c04-2/gpu_presolve/results/stage1c/campaign/s1c_switch_table_attack (README.txt first). Scratch: /private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/switch_table/attack.\n\nBuilds and tests (build_host_local.sh): 585 tests pass in both builds at d223b0419; 588 at f65a9e078 and again with the sources of the head.\n\nCampaigns, own seeds from 320,000,000,000, GPRS_FUZZ_SHOW=5:\n- Each of the nine delivered values pinned against the defaults on the same seeds, release: six skew sets (--skew, --skew-singletons, --skew-kept, with --columns and --probing), 135,000,000 models; three --probing-wide sets, 135,000,000 models. Every failure that a value adds was judged in rational arithmetic, at the defaults and with the value; so were all 2,620 and 174 failures of the default runs (68 and 133 wrong for the model the presolve got).\n- The same nine values in the assertion build, nine sets, 27,000,000 models: no assertion fired.\n- --switches with the table of 23, six option sets: 54,000,000 release and 18,000,000 assertion models, no failure of any verdict.\n- The twelve left-out values pinned with three skew sets: 29,250,000 models.\n- probing_balance 10, 1e4 and inf against 2: 2,600,000 models.\nModels: the 78 model files of the catalogue (numeric_defects/models, attack_extreme_seeds, s1c_m2_merged_attack from commit fcf572dae) and 23 of my own, each at the defaults and under 21 values, judged by exact outcome, oracle, structure check, side points and, for a reduced model without columns, its postsolved point in fractions.\nTool: totals per value through run_campaign.sh, usage text, GPRS_FUZZ_LIST lines and --pin of all 15 measurement values work; tools/gprs_ident.cpp copies of profiles() and variant() equal those of gprs_fuzz.cpp except for its setter wrappers.\n\nNot run by me: the pinned runs without skew options and without --probing-wide (those are the implementer's, 12 million models per value; I did not repeat them); anything on a node, CMake, sanitizers, a solver; a wrong engine per value. The pinned release runs used the binaries of d223b0419 (--pin does not read the table); the --switches, left-out and assertion runs used f65a9e078. Seven more stack and pair models with crossings from 0.6 to 1.55 of the tolerance were run for parallel_tolerance_share_0.5 and are not stored.",
+  "assumptions": [
+   {
+    "assumption": "A value is not valid when a model is known that the engine gets right at the defaults and wrong with the value; constructed models count, as the task counts them for the shares at inf.",
+    "switch": "Move the entry from pinned_only_values into a new group at the end of the table in tools/switch_values.hpp (an append; the three tests named switch_table_..._above_the_default, ..._without_a_limit and ..._of_zero then fail on their first line).",
+    "alternative": "Only models that a campaign generates count. Then alias_scale_limit_inf and parallel_tolerance_share_0.95 could stay (--probing-wide is no part of a campaign), and parallel_drift_share_0 could not, since the skew options draw its models."
+   },
+   {
+    "assumption": "A wrong result that comes through a catalogued defect of another rule counts against the value when the default closes that path (0.95: class B6 through simple probing; drift share 0: class A through the doubleton equations). The project treats parallel_skew_units inf and 4096 the same way.",
+    "switch": "Same as above, per value.",
+    "alternative": "Count only what the rule that reads the value gets wrong by itself. Then 0.95 and drift share 0 are drawn, and a campaign with the skew options reports about a quarter more wrong results of class A."
+   },
+   {
+    "assumption": "A value in doubt stays out, because the table is append-only: it can be appended later and an entry cannot be removed.",
+    "switch": "The table and switch_table_lengths in tools/switch_values.hpp.",
+    "alternative": "Draw them now and turn an entry into one that sets nothing if it proves wrong."
+   },
+   {
+    "assumption": "In a pinned run, a failure that the run at the defaults has on the same profile and seed is not the value's, also when its message differs.",
+    "switch": "tools/compare_pins.py of the review (the count \"other\" lists those with another message).",
+    "alternative": "Judge every failure of every pinned run exactly."
+   },
+   {
+    "assumption": "The exact judgement reads 'within the tolerance' as: the outcomes of a model lie between that of the model with every row and bound relaxed by 1e-6 and that of the model as it is; a result inside that range is right.",
+    "switch": "TOLERANCE and the class rule in tools/exact_judge.py of the review.",
+    "alternative": "Strict equality of the exact outcomes, which calls many default results of the skew runs wrong (358 of the 425 seeds)."
+   },
+   {
+    "assumption": "The three removed values are not replaced: parallel_drift_share has no drawn value, parallel_tolerance_share none above its default, alias_scale_limit none above the 1e8 of variant().",
+    "switch": "An append to the table.",
+    "alternative": "A smaller step such as parallel_drift_share 0.05 or parallel_tolerance_share 0.92; each opens the same path for a narrower band."
+   },
+   {
+    "assumption": "The three new tests assert the wrong result of each removed value, as the existing tests of parallel_skew_units inf and parallel_tolerance_share 1 do; they fail when the engine loses the defect.",
+    "switch": "tests/test_oracle_switch_table.cpp, the last three tests.",
+    "alternative": "Stored model files only."
+   }
+  ],
+  "open": [
+   "parallel_drift_share has no value in the draw now, and parallel_tolerance_share none above its default; both wait for the repair of classes A and B6 or for a decision.",
+   "parallel_skew_units_0 changed 1 result and probing_balance_0 2 results in about 620,000 models each alone: they are drawn but the generator hardly reaches them.",
+   "No wrong engine was written that only one of the six values catches (the rule of AS-348); check/make_mutants.py is unchanged.",
+   "The runs stored in s1c_switch_table_mac drew the second group of 9; with the final tool they can be repeated value by value with --pin, not with --switches.",
+   "ASSUMPTIONS.md, HISTORY.md and the catalogue are not updated (read-only for me). They need: AS-348 (23 values in two groups, --table), AS-363 (balance above 2 and the budget), AS-364 (the model for probing_slack inf), AS-369 (0.95 and model share_stack_92), AS-370 (0 and reg1), AS-373 (4096), a place for alias_scale_limit inf with its model, and a catalogue line for the rounding of an alias scale.",
+   "The project instruction to evaluate a skill update could not be followed: skills/cuopt-skill-evolution is not in this tree, and the task allows changes under gpu_presolve/ only. The one lesson is already in the user's notes (do not edit a script that is running)."
+  ],
+  "for_owner": [
+   "Decide whether parallel_tolerance_share_0.95 and parallel_drift_share_0 should be drawn anyway. Both fail only through a catalogued defect of another rule (B6, A) that the default has on other models, and both pass every campaign without the skew options. I left them out because an entry cannot be removed later; appending them as a third group is one edit.",
+   "alias_scale_limit has no range: the engine takes any value, and above about 1e10 the rounding of the scale passes the tolerance at a bound. A guard (a range in choices_in_range, or a test of the range's rounding in simple probing) is an engine change, which I did not make.",
+   "With the parallel rows switched off, which option variants 4 and 5 do on some seeds, the 19 skew models fail at the defaults as well: the class A defect of the doubleton equations is reachable without any switch value.",
+   "From the implementer's report, still open: tools/node_campaign.sh has no kind for --probing, so a node campaign with --switches draws the probing values on models without probing rows unless --probing is passed."
+  ]
+ },
+ "final_commit": "bc83c2162b3117d8d830c3fcd8e369c6a8c9d373 (head). The table, the tool header and the tests are commit f65a9e078; the two commits after it change a comment in tools/switch_values.hpp and results files only. Base of the review: d223b0419."
+}

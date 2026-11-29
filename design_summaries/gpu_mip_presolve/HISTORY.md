@@ -4642,7 +4642,7 @@ None since Entry 60.
 - The first look after a reconnect is the campaign's `log.txt`: an "exit 1" line of an
   ended run would otherwise wait for the whole sequence.
 
-### State (05:10)
+### State (05:05)
 
 - Running: the campaign sequence on slot b; the triage of the failing seed; S0 of the
   numerical repair (attacker); the option draw (attacker); the M0 report.
@@ -4740,9 +4740,123 @@ None since Entry 60.
   none) on neos-1122047, dlr2, supportcase12 and unitcal_7; then an auditor with its own
   reruns. Branch `m0b/batch-time`.
 
-### State (05:40)
+### State (05:19)
 
 - Running: the timing run on slot a; the campaign sequence on slot b; the triage of seed
   7000069906455; S0 of the numerical repair (attacker); the option draw (attacker).
 - Due: the amendments AM-40 on in `PLAN.md`; the register round for Entries 67 to 72; a
   fair lock helper.
+
+
+## Entry 73 — 2026-11-29 — The option draw of the campaign is extended by six values and merged; three values left it in the review; two more failures of the node campaign, one a lost optimum
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### The option draw (workflow `wf_baf46cd9-c04`, implementer then attacker; report `stage1c_reports/m2/switch_table.json`)
+
+- Task (Entry 69): the eight options of simple probing and of the parallel rows, and
+  `parallel_skew_units`, were drawn by nothing in a campaign.
+- Implementer (branch `stage1c-switch-table`, `d223b0419`): the table moves into
+  `tools/switch_values.hpp` and is append-only in groups. A plain append would have
+  changed old draws (six seeds in ten read the table length), so the first 17 values are
+  drawn by the old path with their own length, and the one seed in ten that they left at
+  the defaults draws the new group. `--table 17` is the tool of before. Nine values
+  appended; 344 million models on the Mac.
+- Attacker (branch `review-stage1c-switch-table`, `bc83c2162`): three of the nine have a
+  model that the engine gets right at the defaults and wrong with the value, and left the
+  draw (they stay values of `--pin`):
+  - `alias_scale_limit` inf: the scale of a probing alias is the rounded range of its
+    column and nothing else bounds it; a point 3.8e-6 outside a bound (model
+    scale_range_2p36); the reason the implementer gave was false. New catalogue entry B11.
+  - `parallel_drift_share` 0: the rows that the parallel rows then leave go to the
+    doubleton equations (class A): model reg1 loses its optimum; 19 wrong results more in
+    13.5 million models with the skew options.
+  - `parallel_tolerance_share` 0.95: closes crossings between 0.9 and 0.95 of the
+    tolerance, and simple probing then puts the point 1.87e-6 off (class B6).
+  The implementer's rule "a limit below its default is valid because it only leaves
+  reductions undone" is no argument and is gone from the header.
+- Final table: 23 values. New in the draw: `alias_scale_limit` 1, `probing_balance` 0,
+  `probing_slack` 0, `parallel_tolerance_share` 0.5, `parallel_side_share` 0,
+  `parallel_skew_units` 0. Each first value is alone on 3.53% of the seeds as before,
+  each new value on 1.15%.
+- Old draws unchanged, shown by both agents with separate programs (12 and 14 million
+  seeds, the stored failure lines of the node campaign `s1c_m1sw_sw1`, byte-equal output
+  of old and new tool on 32 and 70 pairs of runs).
+- Measured on the way at the default options (review, exact judgement of every failure):
+  with the skew options 2,620 oracle failures in 13.5 million models, 68 wrong for the model
+  the presolve got (class A); with `--probing-wide` 174 failures in 13.5 million, 133
+  wrong (the singleton row of an integer column with a coefficient near 1e7, class B2;
+  that option is no part of a campaign, AS-399). Both are in the catalogue now, as rates
+  that the numerical repair has to bring down.
+
+### My check and the merge
+
+- Clean export of `bc83c2162`, Mac: 588 tests pass in both builds. No file under
+  `gpu_presolve/src` or `include` differs from `20f600536`.
+- Old tool (`early_build`, the engine and tool of `20f600536`) against the new tool with
+  `--table 17`, and both without `--switches`: 48 pairs of runs over eight option sets
+  and three seed ranges (22,500 models each), output byte for byte with the models and
+  list lines printed: 0 pairs differ.
+- Whole table: 12.0 million release models over four option sets and 0.9 million in the
+  assertion build: no failure of any verdict; the six new values are drawn.
+- Merged as `afffe2113` on `feat/gpu-presolve`, pushed. Node chain `s1c_sw` of that
+  commit started on slot b at 05:58 (base `s1c_m2c`, without timing, the solver check and
+  the nine: no engine source changed), so that the next campaign draws the new values.
+
+### The node campaign `m2c1`: the repeated run with `--columns` has two failures (1,499,999,820 models, 2,361 s with 44 processes)
+
+- `FAIL profile binary seed 7000272996995 variant 5 ...: the reduced optimum is 4., the
+  base optimum 3.` **A lost optimum.** 2 rows, 5 columns; a continuous column with the
+  upper bound 3e19 and no lower bound; findings propagation 6, tightening 2, doubleton 1,
+  dual fixing 1. It fails the same way without `--switches`.
+- `FAIL profile parallel_scale seed 7000268437029 variant 9 switches
+  singleton_cols_early: the reduced model is infeasible, the base model is optimal`.
+  Row scales 262144, 1000003, 3; the pattern of B10 with one round (variant 9). It fails
+  the same way without `--switches`.
+- Both reproduce on the Mac. The structure check failed on none of 722,307,346 results.
+- Triage started: workflow `wf_0e7c5b26-1ce` (task `w5rwj9b41`), per seed one agent that
+  traces it in exact arithmetic and one that tries to refute the result.
+- State of `m2c1`: release runs 4.5 billion models, 3 oracle failures (seeds
+  7000069906455, 7000268437029, 7000272996995), 0 structure failures. The three runs of
+  the assertion build are running; then `m2c2`.
+
+### Catalogue (`numeric_defects/CATALOGUE.md`)
+
+- B2: the rate with `--probing-wide`. B6: the share 0.95. B10: seeds 171201584049 (found
+  by the implementer's campaign; row rules on, one round) and 7000069906455. B11 new (the
+  alias scale without a range). A5: the rates of the review and the path that
+  `parallel_drift_share` 0 opens.
+
+### Decided under A14
+
+- The reviewed branch is merged with the table of 23. Reason: both agents and my own runs
+  show the old draws unchanged, and the campaigns are clean. Reversal: `--table 17`, or
+  revert the merge `afffe2113`.
+- `parallel_tolerance_share` 0.95 and `parallel_drift_share` 0 stay out of the draw
+  (the reviewer's question for the owner). Reason: the table is append-only; each can be
+  appended as a third group after the repair of classes B6 and A. Reversal: that append.
+- `alias_scale_limit` gets no range check now; the model goes to the numerical repair
+  (its alias milestone) as a test. Reason: an engine change outside a milestone; the
+  default and every drawn value are far below the value that fails. Reversal: a range in
+  `choices_in_range`.
+- `m2c2` will run with the new tool (tag `s1c_sw`) instead of the tool of `s1c_m2c`:
+  the new tool draws the old values on the same seeds and the six new ones in addition.
+
+### Lessons
+
+- A value "below its default" is not valid by that alone: what one rule leaves goes to the
+  other rules. A value enters the draw only with pinned campaigns that include the skew
+  options and `--probing-wide`, and with the catalogue models run under it.
+- The attacker ran the option sets the implementer had left out; two of the three
+  removals show only there.
+
+### State (06:00)
+
+- Running: the timing run of the complete batch engine on slot a; on slot b the campaign
+  sequence (assertion runs of `m2c1`) and the node chain `s1c_sw`; three triage agents
+  (seeds 7000069906455, 7000268437029, 7000272996995); S0 of the numerical repair
+  (attacker); the plan amendments after M0.
+- Due: the register round for Entries 67 to 73; a fair lock helper; M2 of the GPU plan
+  after the timing run.
