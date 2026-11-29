@@ -518,7 +518,7 @@ RESTS = [
         [
             "stored device state build (15 instances, H200): host over device without the download 4 to 45 times (22 to 45 from 1.6e7 nonzeros); upload at 9.8 GB/s; device 0.40 ms + 0.157 ns per nonzero + 0.089 ns per line.",
             "device-kernels: the fold of all rows in the host's lane order is bit-equal on 38,731,171 rows and costs 13.7 us + 0.0127 ns per nonzero; one block per row is too slow for rows above 8,192 entries (9.5 ms for one row of sesia), chunks change no hash on the 240.",
-            "device-steps: whole-state copy down 16.8 GB/s and up 9.8 GB/s pageable, 55 GB/s pinned; creating host memory 0.43 s per GB (first touch), 0.31 s per GB (pinned).",
+            "device-steps: whole-state copy down 5.7 to 17 GB/s into pageable memory by size class, 12 to 55 GB/s pinned; creating host memory 0.39 to 0.45 s per GB (first touch), 0.26 to 0.32 s per GB (pinned).",
             "model: with every step on the device the summed seconds of the 240 are smallest when the device is used from {size_central} nonzeros (central), {size_low} (low), {size_high} (high).",
         ],
     ),

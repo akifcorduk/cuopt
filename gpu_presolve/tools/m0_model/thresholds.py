@@ -461,15 +461,22 @@ def best_tail(x, c, copy):
 
 
 def hand_back(data, out):
+    dn = M.INPUTS["handover_down_pageable"]["coef"]
+    up = M.INPUTS["handover_up_pageable"]["coef"]
+    tc = M.INPUTS["host_copy_creation"]["pageable_first_touch"]
+    sb = M.INPUTS["state_bytes"]["coef"]
     out.append(
-        "3. DOES A HAND-BACK OF THE STATE TO THE HOST PAY? Measured: a whole-state copy down costs 0.99 ms + bytes at"
+        "3. DOES A HAND-BACK OF THE STATE TO THE HOST PAY? Measured (49 instances): a whole-state copy down costs"
     )
     out.append(
-        "   16.8 GB/s into pageable memory that exists, up 0.53 ms + bytes at 9.8 GB/s; creating the host copy in the call"
+        "   %.2f ms + bytes at %.1f GB/s into pageable memory that exists, up %.2f ms + bytes at %.1f GB/s; creating the host"
+        % (dn[0] * 1e3, 1e-9 / dn[1], up[0] * 1e3, 1e-9 / up[1])
     )
     out.append(
-        "   adds 0.43 s per GB (first touch; 0.25 to 0.45). State bytes = 40 per nonzero + 119 per row + 89 per column."
+        "   copy in the call adds %.2f s per GB (first touch; %.2f to %.2f). State bytes = %.0f per nonzero + %.0f per row"
+        % (tc["median"], tc["q10"], tc["q90"], sb[0], sb[1])
     )
+    out.append("   + %.0f per column." % sb[2])
     out.append(
         "   3a. The best single hand-back per instance (steps up to k on the device, then the state goes down and the host"
     )

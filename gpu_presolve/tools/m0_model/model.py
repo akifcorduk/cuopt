@@ -312,8 +312,9 @@ def copy(key, nbytes, arrays, setting):
     """A copy between host and device.
 
     The measured line is of a whole state of 49 arrays; its fixed part is
-    taken per array (0.99 ms down and 0.53 ms up for 49 arrays; the stored
-    state build uploads the 9 input arrays of a small model in 0.11 ms).
+    taken per array (0.63 ms down and 0.44 ms up for 49 arrays into pageable
+    memory; the stored state build uploads the 9 input arrays of a small
+    model in 0.11 ms).
     """
     d = INPUTS[key]
     m = {"low": d["q90"], "central": 1.0, "high": d["q10"]}[setting]
