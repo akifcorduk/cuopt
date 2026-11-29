@@ -6,6 +6,9 @@
 /* clang-format on */
 
 // gprs_strength <model.csr> --mode <b> [--base <a>] [--primal-only] [--examples <n>]
+//               [--cap-a <n>] [--cap-b <n>]
+// --cap-a, --cap-b: the cap of explicit propagation steps of run a and of run b (probe.hpp,
+// step_cap; 0 = no cap; default: GPRS_STEP_CAP or 16).
 // Scratch tool of milestone M0 of the Stage 1 GPU plan. Runs the presolve twice on one model,
 // in the probe modes a (default 0) and b (include/gprs/probe.hpp), and prints one JSON line
 // that says where the two reduced models differ and whether one of them is tighter.
@@ -115,6 +118,7 @@ int main(int argc, char** argv)
   gprs::options_t options;
   int mode_a = 0, mode_b = -1;
   size_t examples = 5;
+  long cap_a = -1, cap_b = -1;
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
     if (arg == "--mode" && i + 1 < argc) {
@@ -123,6 +127,10 @@ int main(int argc, char** argv)
       mode_a = std::atoi(argv[++i]);
     } else if (arg == "--examples" && i + 1 < argc) {
       examples = std::atoi(argv[++i]);
+    } else if (arg == "--cap-a" && i + 1 < argc) {
+      cap_a = std::atol(argv[++i]);
+    } else if (arg == "--cap-b" && i + 1 < argc) {
+      cap_b = std::atol(argv[++i]);
     } else if (arg == "--primal-only") {
       options.primal_only = true;
     } else if (path.empty() && arg[0] != '-') {
@@ -139,9 +147,13 @@ int main(int argc, char** argv)
     return 1;
   }
   gprs::probe::set_mode(mode_a);
-  gprs::result_t ra = gprs::presolve(model, options);
+  if (cap_a >= 0) { gprs::probe::set_step_cap((uint32_t)cap_a); }
+  unsigned used_cap_a = gprs::probe::step_cap();
+  gprs::result_t ra   = gprs::presolve(model, options);
   gprs::probe::set_mode(mode_b);
-  gprs::result_t rb = gprs::presolve(model, options);
+  if (cap_b >= 0) { gprs::probe::set_step_cap((uint32_t)cap_b); }
+  unsigned used_cap_b = gprs::probe::step_cap();
+  gprs::result_t rb   = gprs::presolve(model, options);
 
   std::string name = path;
   size_t slash     = name.find_last_of('/');
@@ -149,10 +161,13 @@ int main(int argc, char** argv)
   if (name.size() > 4 && name.substr(name.size() - 4) == ".csr") {
     name = name.substr(0, name.size() - 4);
   }
-  std::printf("{\"n\": \"%s\", \"mode_a\": %d, \"mode_b\": %d, \"primal_only\": %s, ",
+  std::printf("{\"n\": \"%s\", \"mode_a\": %d, \"mode_b\": %d, \"cap_a\": %u, \"cap_b\": %u, "
+              "\"primal_only\": %s, ",
               name.c_str(),
               mode_a,
               mode_b,
+              used_cap_a,
+              used_cap_b,
               options.primal_only ? "true" : "false");
   std::printf("\"status\": [\"%s\", \"%s\"], \"hash\": [\"%016llx\", \"%016llx\"], ",
               gprs::status_name(ra.status),

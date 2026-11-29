@@ -30,7 +30,7 @@ struct bound_propagation_t::work_t {
   bool explicit_bounds = false;
   // After make_explicit: how often run() tightened the lower (2 * col) and the upper
   // (2 * col + 1) bound of a continuous column.
-  std::vector<uint8_t> steps;
+  std::vector<uint32_t> steps;
   // Probe (probe.hpp, propagation_batch): the tightest candidate of a round per column and
   // side, with the row that gave it and the version that row had.
   std::vector<double> best_lower, best_upper;
@@ -55,7 +55,8 @@ constexpr uint8_t upper_stale   = 8;
 // other through coefficients below 1 (a decay, an average of neighbours) improve in ever
 // smaller steps, thousands of them before a step falls below the tolerance; the local testbed
 // needs 3. A bound that has had its steps stays where it is, and the call reports limited.
-constexpr uint8_t max_explicit_steps = 16;
+// Scratch switch (probe.hpp, step_cap): 16 unless GPRS_STEP_CAP says otherwise.
+inline uint32_t max_explicit_steps() { return probe::step_cap(); }
 
 // What a bound of a continuous column must improve on to count: implied_bound_step feasibility
 // tolerances, or as many times what a bound of its size loses when it is stored, and never less
@@ -139,8 +140,8 @@ rule_outcome_t propagate_entry(context_t& c, int32_t row, int64_t e, bool upper_
       pending = false;
     } else if (pending) {
       int64_t at     = col;
-      uint8_t& steps = c.work.steps[2 * at + is_upper];
-      if (steps == max_explicit_steps) {
+      uint32_t& steps = c.work.steps[2 * at + is_upper];
+      if (steps >= max_explicit_steps()) {
         c.result.limited = true;
         pending          = false;
       } else {
@@ -309,8 +310,8 @@ rule_outcome_t apply_best(
       pending = false;
     } else if (pending) {
       int64_t at     = col;
-      uint8_t& steps = c.work.steps[2 * at + is_upper];
-      if (steps == max_explicit_steps) {
+      uint32_t& steps = c.work.steps[2 * at + is_upper];
+      if (steps >= max_explicit_steps()) {
         c.result.limited = true;
         pending          = false;
       } else {

@@ -26,6 +26,17 @@ int init_mode()
 
 void set_mode(int value) { g_mode = value < 0 ? 0 : value; }
 
+uint32_t g_step_cap = 0;
+
+void set_step_cap(uint32_t value) { g_step_cap = value == 0 ? UINT32_MAX : value; }
+
+uint32_t init_step_cap()
+{
+  const char* text = std::getenv("GPRS_STEP_CAP");
+  set_step_cap(text ? (uint32_t)std::strtoul(text, nullptr, 10) : 16);
+  return g_step_cap;
+}
+
 namespace {
 
 struct slot_t {

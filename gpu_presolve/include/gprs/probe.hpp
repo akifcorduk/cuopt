@@ -60,6 +60,16 @@ constexpr int fused_dual_first = 8192;
 // index among equals. Only the choice of the row; the tests of that repair are not here.
 constexpr int leaders_keep_larger = 16384;
 
+// Scratch switch of the timing run after M0 (branch m0b/batch-time), not a probe mode: the cap
+// of explicit moves of one bound of a continuous column in bound propagation
+// (rules_propagation.cpp). Environment variable GPRS_STEP_CAP: unset = 16, the engine's value;
+// 0 = no cap; any other number is the cap.
+extern uint32_t g_step_cap;
+uint32_t init_step_cap();
+inline uint32_t step_cap() { return g_step_cap != 0 ? g_step_cap : init_step_cap(); }
+// For a tool that runs two caps in one process; 0 = no cap.
+void set_step_cap(uint32_t value);
+
 extern int g_mode;
 int init_mode();
 inline int mode() { return g_mode >= 0 ? g_mode : init_mode(); }

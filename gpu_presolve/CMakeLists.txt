@@ -69,5 +69,10 @@ add_executable(gprs_ident tools/gprs_ident.cpp tests/oracle.cpp)
 target_compile_options(gprs_ident PRIVATE ${GPRS_WARNINGS})
 target_link_libraries(gprs_ident PRIVATE gprs_host)
 
+# Scratch tool of M0 (results/gpu_s1_m0/probe-families): where two reduced models differ.
+add_executable(gprs_strength tools/gprs_strength.cpp)
+target_compile_options(gprs_strength PRIVATE ${GPRS_WARNINGS})
+target_link_libraries(gprs_strength PRIVATE gprs_host)
+
 enable_testing()
 add_test(NAME gprs_tests COMMAND gprs_tests)

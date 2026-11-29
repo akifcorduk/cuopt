@@ -192,7 +192,10 @@ void write_report(FILE* out,
     const char* names[gprs::probe::max_counters];
     int64_t values[gprs::probe::max_counters];
     int n = gprs::probe::counters(names, values, gprs::probe::max_counters);
-    std::fprintf(out, "  \"probe\": {\"mode\": %d", gprs::probe::mode());
+    std::fprintf(out,
+                 "  \"probe\": {\"mode\": %d, \"step_cap\": %u",
+                 gprs::probe::mode(),
+                 (unsigned)gprs::probe::step_cap());
     for (int k = 0; k < n; ++k) {
       if (values[k] != 0) { std::fprintf(out, ", \"%s\": %lld", names[k], (long long)values[k]); }
     }
