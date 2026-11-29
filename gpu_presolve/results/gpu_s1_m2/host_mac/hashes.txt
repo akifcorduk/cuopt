@@ -1,0 +1,19 @@
+Hash of the state as built and phase hashes, base library against the tree, release:
+one line per dump and mode (the 240 and the 17 local dumps, default and primal-only)
+with state_hash(state_t(model, tol)), status, hash of the reduced model and every
+phase hash of presolve() with phase_hashes; lines compared as text (phase_hashes.cpp).
+== t5: lines of the base 514, of the tree 514, lines that differ 0
+== t6: lines of the base 514, of the tree 514, lines that differ 0
+514 lines, 11668 phase hashes, 0 lines without one, result.build_hash differs from the hash of the host constructor on 0
+== final: lines of the base 514, of the tree 514, lines that differ 0
+514 lines, 11668 phase hashes, 0 lines without one, result.build_hash differs from the hash of the host constructor on 0
+
+tools/run_ident.sh, base library against the tip, release, random 1 20000:
+random_default_plain: lines      300, differing 0, a: models 300000 , b: models 300000
+random_default_singletons: lines      300, differing 0, a: models 300000 , b: models 300000
+random_default_columns: lines      300, differing 0, a: models 300000 , b: models 300000
+random_default_probing: lines      300, differing 0, a: models 300000 , b: models 300000
+random_primal_plain: lines      300, differing 0, a: models 300000 , b: models 300000
+random_primal_singletons: lines      300, differing 0, a: models 300000 , b: models 300000
+random_primal_columns: lines      300, differing 0, a: models 300000 , b: models 300000
+random_primal_probing: lines      300, differing 0, a: models 300000 , b: models 300000

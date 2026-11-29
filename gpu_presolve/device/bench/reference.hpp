@@ -63,39 +63,53 @@ inline void host_derived_arrays(const model_t& model, state_arrays_t& out)
   }
 }
 
+// The elements of an array of the reference: an array of a state (array_t) or a vector. Valid
+// while that array lives and is not resized.
+template <typename T>
+struct elements_t {
+  const T* data;
+  size_t size;
+};
+
+template <typename A>
+elements_t<typename A::value_type> elements_of(const A& array)
+{
+  return {array.data(), array.size()};
+}
+
 struct reference_t {
-  const std::vector<int64_t>* csc_start;
-  const std::vector<int32_t>* csc_size;
-  const std::vector<int32_t>* csc_index;
-  const std::vector<double>* csc_value;
-  const std::vector<int64_t>* csc_twin;
-  const std::vector<int64_t>* csr_twin;
-  const std::vector<int32_t>* down_locks;
-  const std::vector<int32_t>* up_locks;
+  elements_t<int64_t> csc_start;
+  elements_t<int32_t> csc_size;
+  elements_t<int32_t> csc_index;
+  elements_t<double> csc_value;
+  elements_t<int64_t> csc_twin;
+  elements_t<int64_t> csr_twin;
+  elements_t<int32_t> down_locks;
+  elements_t<int32_t> up_locks;
 };
 
 inline reference_t reference_of(const state_t& st)
 {
-  return {&st.csc.start,
-          &st.csc.size,
-          &st.csc.index,
-          &st.csc.value,
-          &st.csc.twin,
-          &st.csr.twin,
-          &st.down_locks,
-          &st.up_locks};
+  return {elements_of(st.csc.start),
+          elements_of(st.csc.size),
+          elements_of(st.csc.index),
+          elements_of(st.csc.value),
+          elements_of(st.csc.twin),
+          elements_of(st.csr.twin),
+          elements_of(st.down_locks),
+          elements_of(st.up_locks)};
 }
 
 inline reference_t reference_of(const state_arrays_t& a)
 {
-  return {&a.csc_start,
-          &a.csc_size,
-          &a.csc_index,
-          &a.csc_value,
-          &a.csc_twin,
-          &a.csr_twin,
-          &a.down_locks,
-          &a.up_locks};
+  return {elements_of(a.csc_start),
+          elements_of(a.csc_size),
+          elements_of(a.csc_index),
+          elements_of(a.csc_value),
+          elements_of(a.csc_twin),
+          elements_of(a.csr_twin),
+          elements_of(a.down_locks),
+          elements_of(a.up_locks)};
 }
 
 // different is the number of elements whose bits differ, or -1 when the sizes differ.
@@ -106,16 +120,16 @@ struct array_check_t {
 };
 
 template <typename T>
-array_check_t check_array(const char* name, const std::vector<T>& got, const std::vector<T>& want)
+array_check_t check_array(const char* name, const std::vector<T>& got, const elements_t<T>& want)
 {
   array_check_t check{name, 0, -1};
-  if (got.size() != want.size()) {
+  if (got.size() != want.size) {
     check.different = -1;
     return check;
   }
-  if (got.empty() || memcmp(got.data(), want.data(), got.size() * sizeof(T)) == 0) { return check; }
+  if (got.empty() || memcmp(got.data(), want.data, got.size() * sizeof(T)) == 0) { return check; }
   for (size_t k = 0; k < got.size(); ++k) {
-    if (memcmp(&got[k], &want[k], sizeof(T)) != 0) {
+    if (memcmp(&got[k], &want.data[k], sizeof(T)) != 0) {
       if (check.first < 0) { check.first = k; }
       ++check.different;
     }
@@ -125,14 +139,14 @@ array_check_t check_array(const char* name, const std::vector<T>& got, const std
 
 inline std::vector<array_check_t> check_arrays(const state_arrays_t& got, const reference_t& want)
 {
-  return {check_array("csc_start", got.csc_start, *want.csc_start),
-          check_array("csc_size", got.csc_size, *want.csc_size),
-          check_array("csc_index", got.csc_index, *want.csc_index),
-          check_array("csc_value", got.csc_value, *want.csc_value),
-          check_array("csc_twin", got.csc_twin, *want.csc_twin),
-          check_array("csr_twin", got.csr_twin, *want.csr_twin),
-          check_array("down_locks", got.down_locks, *want.down_locks),
-          check_array("up_locks", got.up_locks, *want.up_locks)};
+  return {check_array("csc_start", got.csc_start, want.csc_start),
+          check_array("csc_size", got.csc_size, want.csc_size),
+          check_array("csc_index", got.csc_index, want.csc_index),
+          check_array("csc_value", got.csc_value, want.csc_value),
+          check_array("csc_twin", got.csc_twin, want.csc_twin),
+          check_array("csr_twin", got.csr_twin, want.csr_twin),
+          check_array("down_locks", got.down_locks, want.down_locks),
+          check_array("up_locks", got.up_locks, want.up_locks)};
 }
 
 inline bool all_equal(const std::vector<array_check_t>& checks)

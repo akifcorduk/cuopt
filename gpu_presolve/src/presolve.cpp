@@ -7,8 +7,14 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/presolve.hpp>
+#include <gprs/state_source.hpp>
 
 #include <chrono>
+#include <utility>
+
+#if defined(__unix__) || defined(__APPLE__)
+#include <sys/resource.h>
+#endif
 
 namespace gprs {
 
@@ -571,7 +577,92 @@ struct engine_t {
 
 }  // namespace
 
+namespace {
+
+// Page faults without I/O of the process so far; 0 where there is no counter.
+int64_t minor_faults()
+{
+#if defined(__unix__) || defined(__APPLE__)
+  struct rusage usage;
+  if (getrusage(RUSAGE_SELF, &usage) == 0) { return usage.ru_minflt; }
+#endif
+  return 0;
+}
+
+}  // namespace
+
+bool build_call_state(const model_t& model,
+                      const options_t& options,
+                      state_source_t* source,
+                      std::optional<state_t>& state,
+                      state_build_report_t& report)
+{
+  gprs_assert(well_formed(model));
+  gprs_assert(state_options_in_range(options.state));
+  const state_options_t& o = options.state;
+  report                   = state_build_report_t();
+  state.reset();
+  int64_t faults     = minor_faults();
+  size_t array_bytes = state_array_bytes(model.nrows, model.ncols, model.nnz());
+  bool by_source =
+    source != nullptr &&
+    (o.state_build == state_build_t::device ||
+     (o.state_build == state_build_t::automatic && model.nnz() >= o.state_build_min_nnz));
+  if (by_source) {
+    engine_clock_t::time_point attempt = engine_clock_t::now();
+    memory_resource_t& memory          = source->host_arrays(o);
+    size_t asked                       = memory.counters().huge_bytes_asked;
+    // The hint for the arrays of this state; it ends when the state exists or the build failed.
+    if (memory.reserve(array_bytes)) {
+      built_arrays_t built(memory);
+      if (source->build(model, options, built, report)) {
+        gprs_assert(report.fallback == fallback_t::none);
+        state.emplace(model, options.tol, memory, std::move(built));
+        report.built_by = built_by_t::device;
+      } else {
+        gprs_assert(report.fallback != fallback_t::none);
+      }
+    } else {
+      report.fallback = fallback_t::host_memory;
+    }
+    memory.reserve(0);
+    report.huge_bytes_asked += memory.counters().huge_bytes_asked - asked;
+    if (!state.has_value()) {
+      // The seconds of the attempt are one figure: no part of it is read as a part of a build.
+      report.seconds_upload         = 0.;
+      report.seconds_device_alloc   = 0.;
+      report.seconds_device         = 0.;
+      report.seconds_device_free    = 0.;
+      report.seconds_download       = 0.;
+      report.seconds_landing        = 0.;
+      report.seconds_failed_attempt = seconds_since(attempt);
+      if (o.on_device_failure == device_failure_t::error) {
+        report.minor_faults = minor_faults() - faults;
+        return false;
+      }
+      report.built_by = built_by_t::host_after_device;
+    }
+  }
+  if (!state.has_value()) {
+    memory_resource_t& memory = o.huge_pages ? huge_page_host_memory() : plain_host_memory();
+    size_t asked              = memory.counters().huge_bytes_asked;
+    // A hint that the resource cannot serve is no failure here: the arrays are then blocks of
+    // their own.
+    memory.reserve(array_bytes);
+    state.emplace(model, options.tol, memory);
+    memory.reserve(0);
+    report.huge_bytes_asked += memory.counters().huge_bytes_asked - asked;
+  }
+  report.minor_faults = minor_faults() - faults;
+  return true;
+}
+
 result_t presolve(const model_t& model, const options_t& options)
+{
+  return presolve(model, options, nullptr);
+}
+
+result_t presolve(const model_t& model, const options_t& options, state_source_t* source)
 {
   engine_clock_t::time_point start = engine_clock_t::now();
   result_t result;
@@ -579,14 +670,32 @@ result_t presolve(const model_t& model, const options_t& options)
   gprs_assert(choices_in_range(options));
   result.postsolve.interval_descending    = options.interval_order == interval_order_t::descending;
   result.postsolve.forcing_rounding_units = options.forcing_rounding_units;
-  state_t st(model, options.tol);
+  // Held here and not as a local of its own, so that it is destroyed inside a timed interval.
+  std::optional<state_t> state;
+  bool built           = build_call_state(model, options, source, state, result.state_build);
   result.seconds_state = seconds_since(start);
-  engine_t engine(options, st, result, start);
-  result.status                         = engine.run(model);
-  engine_clock_t::time_point hash_begin = engine_clock_t::now();
-  result.hash                           = model_hash(result.reduced);
-  result.seconds_hash                   = seconds_since(hash_begin);
-  result.seconds                        = seconds_since(start);
+  if (!built) {
+    result.status  = status_t::failed;
+    result.hash    = model_hash(result.reduced);
+    result.seconds = seconds_since(start);
+    return result;
+  }
+  if (options.phase_hashes) {
+    engine_clock_t::time_point hash_begin = engine_clock_t::now();
+    result.build_hash                     = state_hash(*state);
+    result.seconds_storage += seconds_since(hash_begin);
+  }
+  {
+    engine_t engine(options, *state, result, start);
+    result.status                         = engine.run(model);
+    engine_clock_t::time_point hash_begin = engine_clock_t::now();
+    result.hash                           = model_hash(result.reduced);
+    result.seconds_hash                   = seconds_since(hash_begin);
+    result.seconds                        = seconds_since(start);
+  }
+  engine_clock_t::time_point release_begin = engine_clock_t::now();
+  state.reset();
+  result.seconds_release = seconds_since(release_begin);
   return result;
 }
 

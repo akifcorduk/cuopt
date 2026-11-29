@@ -305,7 +305,7 @@ void state_t::rebuild()
 
   // The twin of a kept entry in the columns is by now its slot in the compacted rows.
   bool in_place = lines_in_order(csc, ncols);
-  line_store_t cols;
+  line_store_t cols(*memory);
   if (!in_place) { resize_lines(cols, ncols, kept); }
   line_store_t& target = in_place ? csc : cols;
   int64_t q            = 0;
@@ -788,6 +788,10 @@ std::string state_t::consistency_error()
     "a column array does not have one element per column");
   GPRS_STATE_INVARIANT(lane_scratch.size() == (size_t)(2 * max_activity_lanes),
                        "lane_scratch does not hold 2 * max_activity_lanes lanes");
+  // Reserved and without a fill (state.hpp). M3 of the GPU plan replaces the line: one element
+  // per row in the position on of its switch row_account, none in the position off.
+  GPRS_STATE_INVARIANT(row_left.size() == 0 && row_err.size() == 0,
+                       "an array of the row account is not empty");
 
   std::string error = check_lines(csr, nrows, "csr");
   if (error.empty()) { error = check_lines(csc, ncols, "csc"); }

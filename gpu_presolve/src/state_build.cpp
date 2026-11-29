@@ -9,6 +9,7 @@
 #include <gprs/state.hpp>
 
 #include <cmath>
+#include <utility>
 
 namespace gprs {
 
@@ -243,101 +244,296 @@ GPRS_ALWAYS_INLINE void store_row_activity(state_t& st, int32_t row)
 
 }  // namespace
 
+built_arrays_t::built_arrays_t(memory_resource_t& memory)
+  : csr(memory),
+    csc(memory),
+    row_lower(memory),
+    row_upper(memory),
+    row_alive(memory),
+    row_free_size(memory),
+    row_version(memory),
+    row_singletons(memory),
+    min_act(memory),
+    max_act(memory),
+    col_lower(memory),
+    col_upper(memory),
+    cost(memory),
+    col_type(memory),
+    col_status(memory),
+    down_locks(memory),
+    up_locks(memory),
+    implied_lower(memory),
+    implied_upper(memory),
+    implied_lower_row(memory),
+    implied_upper_row(memory),
+    implied_lower_version(memory),
+    implied_upper_version(memory)
+{
+}
+
+namespace {
+
+// The arrays that a state took from built_arrays_t: each is on `memory`, has its length when
+// its group is filled and is empty otherwise.
+bool taken_arrays_fit(const state_t& st, uint32_t groups, const memory_resource_t& memory)
+{
+  size_t rows = st.nrows, cols = st.ncols, slots = st.live_nnz;
+  bool ok   = (groups & ~(uint32_t)built_group::all) == 0;
+  auto fits = [&ok, &memory, groups](const auto& array, uint32_t group, size_t n) {
+    ok = ok && &array.memory() == &memory && array.size() == ((groups & group) ? n : 0);
+  };
+  fits(st.csc.start, built_group::column_store, cols);
+  fits(st.csc.size, built_group::column_store, cols);
+  fits(st.csc.index, built_group::column_store, slots);
+  fits(st.csc.value, built_group::column_store, slots);
+  fits(st.csc.twin, built_group::column_store, slots);
+  fits(st.csr.twin, built_group::column_store, slots);
+  fits(st.down_locks, built_group::locks, cols);
+  fits(st.up_locks, built_group::locks, cols);
+  fits(st.row_singletons, built_group::singletons, rows);
+  for (const activity_t* act : {&st.min_act, &st.max_act}) {
+    fits(act->hi, built_group::activities, rows);
+    fits(act->lo, built_group::activities, rows);
+    fits(act->inf_count, built_group::activities, rows);
+    fits(act->inf_slot, built_group::activities, rows);
+    fits(act->max_term, built_group::activities, rows);
+    fits(act->updates, built_group::activities, rows);
+  }
+  fits(st.csr.used, built_group::derived, rows);
+  fits(st.csr.capacity, built_group::derived, rows);
+  fits(st.csr.size, built_group::derived, rows);
+  fits(st.csc.used, built_group::derived, cols);
+  fits(st.csc.capacity, built_group::derived, cols);
+  fits(st.row_alive, built_group::derived, rows);
+  fits(st.row_free_size, built_group::derived, rows);
+  fits(st.row_version, built_group::derived, rows);
+  fits(st.col_status, built_group::derived, cols);
+  fits(st.implied_lower, built_group::derived, cols);
+  fits(st.implied_upper, built_group::derived, cols);
+  fits(st.implied_lower_row, built_group::derived, cols);
+  fits(st.implied_upper_row, built_group::derived, cols);
+  fits(st.implied_lower_version, built_group::derived, cols);
+  fits(st.implied_upper_version, built_group::derived, cols);
+  fits(st.csr.start, built_group::input_copies, rows);
+  fits(st.csr.index, built_group::input_copies, slots);
+  fits(st.csr.value, built_group::input_copies, slots);
+  fits(st.row_lower, built_group::input_copies, rows);
+  fits(st.row_upper, built_group::input_copies, rows);
+  fits(st.col_lower, built_group::input_copies, cols);
+  fits(st.col_upper, built_group::input_copies, cols);
+  fits(st.cost, built_group::input_copies, cols);
+  fits(st.col_type, built_group::input_copies, cols);
+  return ok;
+}
+
+}  // namespace
+
 state_t::state_t(const model_t& model, const tolerances_t& tolerances)
+  : state_t(model, tolerances, plain_host_memory())
+{
+}
+
+state_t::state_t(const model_t& model, const tolerances_t& tolerances, memory_resource_t& resource)
+  : state_t(model, tolerances, resource, built_arrays_t(resource))
+{
+}
+
+// The one body of the three constructors: what `built` does not deliver is derived here, in
+// the order and with the statements of the host build, so that an array that is added to the
+// state gets its fill in one place for the host build and for the device build.
+state_t::state_t(const model_t& model,
+                 const tolerances_t& tolerances,
+                 memory_resource_t& resource,
+                 built_arrays_t&& built)
   : nrows(model.nrows),
     ncols(model.ncols),
     tol(tolerances),
-    row_lower(model.row_lower),
-    row_upper(model.row_upper),
-    col_lower(model.col_lower),
-    col_upper(model.col_upper),
-    cost(model.cost),
+    csr(std::move(built.csr)),
+    csc(std::move(built.csc)),
+    row_lower(std::move(built.row_lower)),
+    row_upper(std::move(built.row_upper)),
+    row_alive(std::move(built.row_alive)),
+    row_free_size(std::move(built.row_free_size)),
+    row_version(std::move(built.row_version)),
+    row_singletons(std::move(built.row_singletons)),
+    min_act(std::move(built.min_act)),
+    max_act(std::move(built.max_act)),
+    row_left(resource),
+    row_err(resource),
+    col_lower(std::move(built.col_lower)),
+    col_upper(std::move(built.col_upper)),
+    cost(std::move(built.cost)),
+    col_type(std::move(built.col_type)),
+    col_status(std::move(built.col_status)),
+    down_locks(std::move(built.down_locks)),
+    up_locks(std::move(built.up_locks)),
+    implied_lower(std::move(built.implied_lower)),
+    implied_upper(std::move(built.implied_upper)),
+    implied_lower_row(std::move(built.implied_lower_row)),
+    implied_upper_row(std::move(built.implied_upper_row)),
+    implied_lower_version(std::move(built.implied_lower_version)),
+    implied_upper_version(std::move(built.implied_upper_version)),
     objective_offset{model.objective_offset, 0.},
     live_rows(model.nrows),
     live_cols(model.ncols),
     live_nnz(model.nnz()),
-    fixed_nnz(0)
+    fixed_nnz(0),
+    memory(&resource)
 {
   gprs_assert(well_formed(model));
-  int64_t nnz = model.nnz();
+  gprs_assert(taken_arrays_fit(*this, built.groups, resource));
+  int64_t nnz    = model.nnz();
+  bool no_store  = !(built.groups & built_group::column_store);
+  bool no_locks  = !(built.groups & built_group::locks);
+  bool no_counts = !(built.groups & built_group::singletons);
+  bool no_sums   = !(built.groups & built_group::activities);
+  bool no_sizes  = !(built.groups & built_group::derived);
+  bool no_copies = !(built.groups & built_group::input_copies);
 
-  csr.start.assign(model.row_start.begin(), model.row_start.end() - 1);
-  csr.size.resize(nrows);
-  for (int32_t i = 0; i < nrows; ++i) {
-    csr.size[i] = model.row_start[i + 1] - model.row_start[i];
+  if (no_copies) {
+    row_lower = model.row_lower;
+    row_upper = model.row_upper;
+    col_lower = model.col_lower;
+    col_upper = model.col_upper;
+    cost      = model.cost;
+    csr.start.assign(model.row_start.begin(), model.row_start.end() - 1);
   }
-  csr.used     = csr.size;
-  csr.capacity = csr.size;
-  csr.index    = model.col_index;
-  csr.value    = model.value;
-  csr.twin.resize(nnz);
+  if (no_sizes) {
+    csr.size.resize(nrows);
+    for (int32_t i = 0; i < nrows; ++i) {
+      csr.size[i] = model.row_start[i + 1] - model.row_start[i];
+    }
+    csr.used     = csr.size;
+    csr.capacity = csr.size;
+  }
+  if (no_copies) {
+    csr.index = model.col_index;
+    csr.value = model.value;
+  }
+  if (no_store) {
+    csr.twin.resize(nnz);
 
-  csc.size.assign(ncols, 0);
-  for (int64_t e = 0; e < nnz; ++e) {
-    ++csc.size[csr.index[e]];
+    csc.size.assign(ncols, 0);
+    for (int64_t e = 0; e < nnz; ++e) {
+      ++csc.size[csr.index[e]];
+    }
+    csc.start.resize(ncols);
+    int64_t next_start = 0;
+    for (int32_t j = 0; j < ncols; ++j) {
+      csc.start[j] = next_start;
+      next_start += csc.size[j];
+    }
   }
-  csc.start.resize(ncols);
-  int64_t next_start = 0;
-  for (int32_t j = 0; j < ncols; ++j) {
-    csc.start[j] = next_start;
-    next_start += csc.size[j];
+  if (no_sizes) {
+    csc.used     = csc.size;
+    csc.capacity = csc.size;
   }
-  csc.used     = csc.size;
-  csc.capacity = csc.size;
-  csc.index.resize(nnz);
-  csc.value.resize(nnz);
-  csc.twin.resize(nnz);
+  if (no_store) {
+    csc.index.resize(nnz);
+    csc.value.resize(nnz);
+    csc.twin.resize(nnz);
+  }
 
-  down_locks.assign(ncols, 0);
-  up_locks.assign(ncols, 0);
-  std::vector<int64_t> fill(csc.start);
-  for (int32_t i = 0; i < nrows; ++i) {
-    int32_t lower_finite = row_lower[i] > -inf;
-    int32_t upper_finite = row_upper[i] < inf;
-    for (int64_t e = csr.begin(i); e < csr.end(i); ++e) {
-      int32_t j    = csr.index[e];
-      double a     = csr.value[e];
-      int64_t p    = fill[j]++;
-      csc.index[p] = i;
-      csc.value[p] = a;
-      csc.twin[p]  = e;
-      csr.twin[e]  = p;
-      // No branch on the sign either.
-      bool positive = a > 0;
-      up_locks[j] += positive ? upper_finite : lower_finite;
-      down_locks[j] += positive ? lower_finite : upper_finite;
+  if (no_locks) {
+    down_locks.assign(ncols, 0);
+    up_locks.assign(ncols, 0);
+  }
+  if (no_store && no_locks) {
+    std::vector<int64_t> fill(csc.start.begin(), csc.start.end());
+    for (int32_t i = 0; i < nrows; ++i) {
+      int32_t lower_finite = row_lower[i] > -inf;
+      int32_t upper_finite = row_upper[i] < inf;
+      for (int64_t e = csr.begin(i); e < csr.end(i); ++e) {
+        int32_t j    = csr.index[e];
+        double a     = csr.value[e];
+        int64_t p    = fill[j]++;
+        csc.index[p] = i;
+        csc.value[p] = a;
+        csc.twin[p]  = e;
+        csr.twin[e]  = p;
+        // No branch on the sign either.
+        bool positive = a > 0;
+        up_locks[j] += positive ? upper_finite : lower_finite;
+        down_locks[j] += positive ? lower_finite : upper_finite;
+      }
+    }
+  } else if (no_store || no_locks) {
+    // One of the two is given: the walk above for the other alone.
+    std::vector<int64_t> fill;
+    if (no_store) { fill.assign(csc.start.begin(), csc.start.end()); }
+    for (int32_t i = 0; i < nrows; ++i) {
+      int32_t lower_finite = row_lower[i] > -inf;
+      int32_t upper_finite = row_upper[i] < inf;
+      for (int64_t e = csr.begin(i); e < csr.end(i); ++e) {
+        int32_t j = csr.index[e];
+        double a  = csr.value[e];
+        if (no_store) {
+          int64_t p    = fill[j]++;
+          csc.index[p] = i;
+          csc.value[p] = a;
+          csc.twin[p]  = e;
+          csr.twin[e]  = p;
+        } else {
+          bool positive = a > 0;
+          up_locks[j] += positive ? upper_finite : lower_finite;
+          down_locks[j] += positive ? lower_finite : upper_finite;
+        }
+      }
     }
   }
 
-  row_alive.assign(nrows, 1);
-  row_free_size = csr.size;
-  row_version.assign(nrows, 0);
-  row_singletons.assign(nrows, 0);
-  for (int32_t j = 0; j < ncols; ++j) {
-    if (csc.size[j] == 1) { ++row_singletons[csc.index[csc.start[j]]]; }
+  if (no_sizes) {
+    row_alive.assign(nrows, 1);
+    row_free_size = csr.size;
+    row_version.assign(nrows, 0);
+  }
+  if (no_counts) {
+    row_singletons.assign(nrows, 0);
+    for (int32_t j = 0; j < ncols; ++j) {
+      if (csc.size[j] == 1) { ++row_singletons[csc.index[csc.start[j]]]; }
+    }
   }
 
-  col_type.resize(ncols);
-  for (int32_t j = 0; j < ncols; ++j) {
-    col_type[j] = (col_type_t)model.col_type[j];
+  if (no_copies) {
+    col_type.resize(ncols);
+    for (int32_t j = 0; j < ncols; ++j) {
+      col_type[j] = (col_type_t)model.col_type[j];
+    }
   }
-  col_status.assign(ncols, col_status_t::live);
-  implied_lower.assign(ncols, -inf);
-  implied_upper.assign(ncols, inf);
-  implied_lower_row.assign(ncols, -1);
-  implied_upper_row.assign(ncols, -1);
-  implied_lower_version.assign(ncols, 0);
-  implied_upper_version.assign(ncols, 0);
+  if (no_sizes) {
+    col_status.assign(ncols, col_status_t::live);
+    implied_lower.assign(ncols, -inf);
+    implied_upper.assign(ncols, inf);
+    implied_lower_row.assign(ncols, -1);
+    implied_upper_row.assign(ncols, -1);
+    implied_lower_version.assign(ncols, 0);
+    implied_upper_version.assign(ncols, 0);
+  }
 
-  min_act.resize(nrows);
-  max_act.resize(nrows);
+  if (no_sums) {
+    min_act.resize(nrows);
+    max_act.resize(nrows);
+  }
+  // In every case: the first fold of a heavy row on the host writes these lanes.
   lane_scratch.resize(2 * max_activity_lanes);
-  for (int32_t i = 0; i < nrows; ++i) {
-    store_row_activity(*this, i);
+  if (no_sums) {
+    for (int32_t i = 0; i < nrows; ++i) {
+      store_row_activity(*this, i);
+    }
   }
 
   row_frontier.init(row_list::count, nrows, row_event::construction);
   col_frontier.init(col_list::count, ncols, col_event::locks);
+}
+
+// Through a copy and a move, so that the arrays end on the memory of `other` as in a copy.
+state_t& state_t::operator=(const state_t& other)
+{
+  if (this != &other) {
+    state_t copy(other);
+    *this = std::move(copy);
+  }
+  return *this;
 }
 
 void state_t::fold_row_activity(int32_t row, side_sum_t& min_side, side_sum_t& max_side)

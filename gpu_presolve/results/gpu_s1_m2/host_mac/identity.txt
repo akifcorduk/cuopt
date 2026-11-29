@@ -1,0 +1,32 @@
+Reduced-model results against the base 68e68fe5e (release build of the base):
+tools/run_engine.py --reps 1 --jobs 2, then tools/compare_runs.py. b240: the 240 of
+testbed/benchmark240.json; l17: the 17 local dumps; default options and --primal-only.
+Release builds but final_assert, which is the assertion build of the tip.
+t2 b240_default: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+t2 b240_primal: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+t2 l17_default: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+t2 l17_primal: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+t3 b240_default: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+t3 b240_primal: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+t3 l17_default: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+t3 l17_primal: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+t4 b240_default: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+t4 b240_primal: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+t4 l17_default: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+t4 l17_primal: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+t5 b240_default: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+t5 b240_primal: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+t5 l17_default: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+t5 l17_primal: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+t6 b240_default: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+t6 b240_primal: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+t6 l17_default: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+t6 l17_primal: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+final b240_default: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+final b240_primal: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+final l17_default: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+final l17_primal: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+final_assert b240_default: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+final_assert b240_primal: instances with a failure 0; 240 instances compared, 0 differ, 0 differences
+final_assert l17_default: instances with a failure 0; 17 instances compared, 0 differ, 0 differences
+final_assert l17_primal: instances with a failure 0; 17 instances compared, 0 differ, 0 differences

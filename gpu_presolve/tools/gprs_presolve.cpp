@@ -32,9 +32,18 @@
 // reduced model by the first test that keeps them, and "second" the status and the sizes of
 // that presolve. It runs after the report of the first presolve is complete and is not part
 // of its seconds.
-// Exit code 0 when the presolve ran, 1 when the dump cannot be read, 2 on a usage error.
+// The flags of state_flags.hpp say who builds the state and on which memory; they change
+// seconds only. The report holds how the state was built ("state_build"), the parts of the state
+// seconds and the release of the state as further keys of "seconds_outside_rules" ("state_host"
+// is what the host did of "state"; "state_release" is no part of "seconds"), and with
+// --phase-hashes the hash of the state as built ("build_hash") and the hashes after every phase
+// ("phase_hashes").
+// Exit code 0 when the presolve ran, 1 when the dump cannot be read, 2 on a usage error, 3 when
+// the state could not be built (status failed: --on-device-failure error in a tool with a
+// device).
 
 #include "option_flags.hpp"
+#include "state_flags.hpp"
 
 #include <gprs/io.hpp>
 #include <gprs/presolve.hpp>
@@ -105,13 +114,16 @@ void write_report(FILE* out,
   std::fprintf(out, "  \"seconds\": %.6f,\n", result.seconds);
   std::fprintf(out,
                "  \"seconds_outside_rules\": {\"state\": %.6f, \"start\": %.6f, "
-               "\"storage\": %.6f, \"finish\": %.6f, \"hash\": %.6f},\n",
+               "\"storage\": %.6f, \"finish\": %.6f, \"hash\": %.6f",
                result.seconds_state,
                result.seconds_start,
                result.seconds_storage,
                result.seconds_finish,
                result.seconds_hash);
+  gprs_tools::write_state_seconds(out, result);
+  std::fprintf(out, "},\n");
   std::fprintf(out, "  \"hash\": \"%016llx\",\n", (unsigned long long)result.hash);
+  gprs_tools::write_state_build(out, options, result);
   if (result.status == gprs::status_t::infeasible ||
       result.status == gprs::status_t::unbounded_or_infeasible) {
     std::fprintf(out, "  \"objective_offset\": null,\n");
@@ -244,8 +256,9 @@ int usage()
                "usage: gprs_presolve <model.csr> [--json <file>] [--primal-only] "
                "[--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] "
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
-               "[--integral-drift-share <x>] [--left] %s\n",
-               gprs_tools::switch_usage);
+               "[--integral-drift-share <x>] [--left] %s %s\n",
+               gprs_tools::switch_usage,
+               gprs_tools::state_usage);
   return 2;
 }
 
@@ -259,6 +272,7 @@ int main(int argc, char** argv)
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
     int taken       = gprs_tools::take_switch(argc, argv, i, options);
+    if (taken == 0) { taken = gprs_tools::take_state_flag(argc, argv, i, options); }
     if (taken != 0) {
       if (taken < 0) { return usage(); }
     } else if (arg == "--left") {
@@ -300,6 +314,11 @@ int main(int argc, char** argv)
     }
   }
   if (path.empty()) { return usage(); }
+  const char* refused = gprs_tools::state_flags_error(options, false);
+  if (refused != nullptr) {
+    std::fprintf(stderr, "%s\n", refused);
+    return usage();
+  }
 
   gprs::model_t model;
   std::string error;
@@ -309,6 +328,7 @@ int main(int argc, char** argv)
   }
 
   gprs::result_t result = gprs::presolve(model, options);
+  gprs_tools::warn_state_fallback(result);
   gprs::result_t again;
   left = left &&
          (result.status == gprs::status_t::reduced || result.status == gprs::status_t::unchanged);
@@ -331,5 +351,5 @@ int main(int argc, char** argv)
       return 1;
     }
   }
-  return 0;
+  return result.status == gprs::status_t::failed ? 3 : 0;
 }
