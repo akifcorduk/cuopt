@@ -1,0 +1,24 @@
+== unit_tests.py of the hold export on its release build
+197 tests, 58 of them pending
+exit 0
+the table equals the stored m1m3_hold/tests/model_tests.tsv
+== unit_tests.py with gprs_numeric of the wrong tree v_flag_ignored
+UB1_band_times_alias_scale: fails today and has no milestone: a postsolved point is off: row 1.83419903e-23, bound 0.006, integer 0
+BCH6_band_chain_of_six: fails today and has no milestone: a postsolved point is off: row 0, bound 1.14e-06, integer 0
+XL1_band_after_singleton: fails today and has no milestone: reduced model optimal -1, exact optimal -0.5; a postsolved point is off: row 0.0015, bound 1.5e-07, integer 0
+band_bound: fails today and has no milestone: reduced model optimal 1.99999985, exact optimal 2; a postsolved point is off: row 0.0015, bound 0, integer 0
+197 tests, 58 of them pending
+10 disagreements between the table and the engine
+exit 1
+== unit_tests.py with gprs_numeric of the wrong tree v_flag_rounding_ignored
+UB1_band_times_alias_scale: fails today and has no milestone: a postsolved point is off: row 1.83419903e-23, bound 0.006, integer 0
+BCH6_band_chain_of_six: fails today and has no milestone: a postsolved point is off: row 0, bound 1.14e-06, integer 0
+XL1_band_after_singleton: fails today and has no milestone: reduced model optimal -1, exact optimal -0.5; a postsolved point is off: row 0.0015, bound 1.5e-07, integer 0
+band_bound: fails today and has no milestone: reduced model optimal 1.99999985, exact optimal 2; a postsolved point is off: row 0.0015, bound 0, integer 0
+197 tests, 58 of them pending
+10 disagreements between the table and the engine
+exit 1
+== judge_selftest.py
+ok  unbint     infeasible               by hand WRONG judge WRONG infeasible for an unbounded model
+26 planted results, 0 verdicts differ from the verdict by hand
+exit 0

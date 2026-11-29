@@ -1,0 +1,52 @@
+The pending tests that set the band of rounding, and their siblings: gprs_tests of the release
+build of the hold tip (ac40d4a39) with the name as its filter, which prints what the checks of a
+pending test report.
+== numeric_A4_skew_columns_7701400149608
+pending numeric_A4_skew_columns_7701400149608 (M2): fails as expected
+    tests/test_numeric_band.cpp:328: reduced optimum -3.9999999999805973 (rounded), exact -5.333333333333333 (rounded) (status reduced_to_empty)
+    tests/test_numeric_band.cpp:328: the postsolved optimal point of the reduced model has the objective -3.9999999999805973, the optimum is -5.333333333333333 (rounded)
+pass numeric_A4_skew_columns_7701400149608_tolerance_share
+pending by milestone: M2 1
+2 tests, 0 failed, 1 pending
+== numeric_A5_skew_huge_parallel_9200500011310
+pending numeric_A5_skew_huge_parallel_9200500011310 (M2): fails as expected
+    tests/test_numeric_catalogue.cpp:1700: reduced optimum -605, exact -608 (status reduced_to_empty)
+    tests/test_numeric_catalogue.cpp:1700: the postsolved optimal point of the reduced model has the objective -605, the optimum is -608
+pass numeric_A5_skew_huge_parallel_9200500011310_tolerance_share
+pending by milestone: M2 1
+2 tests, 0 failed, 1 pending
+== numeric_A5_skew_huge_equations_4300500178824
+pass numeric_A5_skew_huge_equations_4300500178824
+pending numeric_A5_skew_huge_equations_4300500178824_off_propagation (M2): fails as expected
+    tests/test_numeric_catalogue.cpp:1649: the reduced model is infeasible (status reduced) for a model that is optimal -2999999999999995 (relaxed by 1e-6: optimal -2999999999999995)
+    tests/test_numeric_catalogue.cpp:1650: the reduced model is infeasible, the optimum is -2999999999999995
+pass numeric_A5_skew_huge_equations_4300500178824_off_propagation_tolerance_share
+pending numeric_A5_skew_huge_equations_4300500178824_off_row_rules (M2): fails as expected
+    tests/test_numeric_catalogue.cpp:1630: the reduced model is infeasible (status reduced) for a model that is optimal -2999999999999995 (relaxed by 1e-6: optimal -2999999999999995)
+    tests/test_numeric_catalogue.cpp:1631: the reduced model is infeasible, the optimum is -2999999999999995
+pass numeric_A5_skew_huge_equations_4300500178824_off_row_rules_tolerance_share
+pass numeric_A5_skew_huge_equations_4300500178824_tolerance_share
+pending by milestone: M2 2
+6 tests, 0 failed, 2 pending
+== numeric_strengthened_planted_22_5039
+pending numeric_strengthened_planted_22_5039 (M4): fails as expected
+    tests/test_numeric_catalogue.cpp:1857: reduced optimum 2, exact 1 (status reduced)
+    tests/test_numeric_catalogue.cpp:1857: the postsolved optimal point of the reduced model has the objective 2, the optimum is 1
+pass numeric_strengthened_planted_22_5039_tolerance_share
+pending by milestone: M4 1
+2 tests, 0 failed, 1 pending
+== numeric_VS1_planted_11_7124
+pending numeric_VS1_planted_11_7124 (M5): fails as expected
+    tests/test_numeric_catalogue.cpp:1886: status infeasible for a model that is infeasible (relaxed by 1e-6: optimal 0)
+pass numeric_VS1_planted_11_7124_tolerance_share
+pending by milestone: M5 1
+2 tests, 0 failed, 1 pending
+== numeric_band_of_rounding_times_the_growth
+pending numeric_band_of_rounding_times_the_growth_and_an_alias_scale (M4): fails as expected
+    tests/test_numeric_band.cpp:304: a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 3.81469727e-06 (col 0), integer 0; 1 points
+pass numeric_band_of_rounding_times_the_growth_and_an_alias_scale_one_unit
+pending numeric_band_of_rounding_times_the_growth_at_2p26 (M4): fails as expected
+    tests/test_numeric_band.cpp:283: a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 3.05175781e-05 (col 0), integer 0; 1 points
+pass numeric_band_of_rounding_times_the_growth_within_the_tolerance
+pending by milestone: M4 2
+4 tests, 0 failed, 2 pending

@@ -1,0 +1,11 @@
+== gprs_fuzz of the hold tip with the old pinned name
+gprs_fuzz: implied_band_tolerance_share is no value of --pin
+exit 2
+== attack_dump of the hold tip with the old name
+attack_dump: implied_band_tolerance_share is no value
+exit 2
+== gprs_presolve of the hold tip: --implied-band with a wrong name, and without a value
+usage: gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>] [--off <rule>]... [--exact-par
+exit 2
+usage: gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>] [--off <rule>]... [--exact-par
+exit 2

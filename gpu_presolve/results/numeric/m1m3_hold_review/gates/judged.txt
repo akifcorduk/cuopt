@@ -1,0 +1,72 @@
+== skew: 99 seeds with an oracle failure in a run
+  base  oracle fails 99; wrong by the exact judgement 4; engine lost 1, engine wrong_infeasible 3, ok - 44, ok infeasible_as_doubles_only 49, ok within_tolerance 2
+  hold  oracle fails 77; wrong by the exact judgement 1; engine lost 1, ok - 60, ok infeasible_as_doubles_only 3, ok within_tolerance 35
+  hold: oracle fails and not in the base 0; wrong and not wrong in the base 0; verdict class and not in the base 0
+    a wrong result of the base or of hold, base -> hold: engine lost -> engine lost: 1; engine wrong_infeasible -> ok -: 1; engine wrong_infeasible -> ok within_tolerance: 2
+    lost on hold: huge_parallel 5500400004958: model optimal(-8), reduced optimal(-7); base engine lost (oracle fails)
+== skew_singletons: 1131 seeds with an oracle failure in a run
+  base  oracle fails 1126; wrong by the exact judgement 38; engine lost 2, engine wrong_infeasible 36, ok - 496, ok infeasible_as_doubles_only 578, ok within_tolerance 19
+  hold  oracle fails 804; wrong by the exact judgement 5; engine lost 4, engine wrong_infeasible 1, ok - 553, ok infeasible_as_doubles_only 61, ok within_tolerance 512
+  pin   oracle fails 809; wrong by the exact judgement 5; engine lost 4, engine wrong_infeasible 1, ok - 553, ok infeasible_as_doubles_only 61, ok within_tolerance 512
+  hold: oracle fails and not in the base 0; wrong and not wrong in the base 0; verdict class and not in the base 0
+    a wrong result of the base or of hold, base -> hold: engine lost -> engine lost: 2; engine wrong_infeasible -> engine lost: 2; engine wrong_infeasible -> engine wrong_infeasible: 1; engine wrong_infeasible -> ok -: 30; engine wrong_infeasible -> ok within_tolerance: 3
+    lost on hold: huge_equations 5500500189686: model optimal(10), reduced optimal(14); base engine wrong_infeasible (oracle fails)
+    lost on hold: huge_parallel 5500500189686: model optimal(10), reduced optimal(14); base engine wrong_infeasible (oracle fails)
+    lost on hold: parallel 5500500063819: model optimal(4.33333333333), reduced optimal(7.33333333333); base engine lost (oracle fails)
+    lost on hold: parallel_equations 5500500108918: model optimal(-4), reduced optimal(-2); base engine lost (oracle fails)
+  pin: oracle fails and not in the base 5; wrong and not wrong in the base 0; verdict class and not in the base 0
+    a wrong result of the base or of pin, base -> pin: engine lost -> engine lost: 2; engine wrong_infeasible -> engine lost: 2; engine wrong_infeasible -> engine wrong_infeasible: 1; engine wrong_infeasible -> ok -: 30; engine wrong_infeasible -> ok within_tolerance: 3
+    lost on pin: huge_equations 5500500189686: model optimal(10), reduced optimal(14); base engine wrong_infeasible (oracle fails)
+    lost on pin: huge_parallel 5500500189686: model optimal(10), reduced optimal(14); base engine wrong_infeasible (oracle fails)
+    lost on pin: parallel 5500500063819: model optimal(4.33333333333), reduced optimal(7.33333333333); base engine lost (oracle fails)
+    lost on pin: parallel_equations 5500500108918: model optimal(-4), reduced optimal(-2); base engine lost (oracle fails)
+== skew_kept: 102 seeds with an oracle failure in a run
+  base  oracle fails 102; wrong by the exact judgement 6; engine wrong_infeasible 6, ok - 41, ok infeasible_as_doubles_only 49, ok within_tolerance 6
+  hold  oracle fails 74; wrong by the exact judgement 0; ok - 56, ok infeasible_as_doubles_only 8, ok within_tolerance 38
+  hold: oracle fails and not in the base 0; wrong and not wrong in the base 0; verdict class and not in the base 0
+    a wrong result of the base or of hold, base -> hold: engine wrong_infeasible -> ok -: 3; engine wrong_infeasible -> ok within_tolerance: 3
+== probing_wide: 72 seeds with an oracle failure in a run
+  base  oracle fails 72; wrong by the exact judgement 65; engine relaxed 65, ok - 5, ok within_tolerance 2
+  hold  oracle fails 6; wrong by the exact judgement 0; ok - 70, ok within_tolerance 2
+  hold: oracle fails and not in the base 0; wrong and not wrong in the base 0; verdict class and not in the base 0
+    a wrong result of the base or of hold, base -> hold: engine relaxed -> ok -: 65
+== skew_columns: 319 seeds with an oracle failure in a run
+  base  oracle fails 233; wrong by the exact judgement 19; engine wrong_infeasible 19, ok - 105, ok infeasible_as_doubles_only 117, ok within_tolerance 78
+  hold  oracle fails 174; wrong by the exact judgement 2; engine lost 2, ok - 128, ok infeasible_as_doubles_only 15, ok within_tolerance 174
+  pin   oracle fails 260; wrong by the exact judgement 5; engine lost 5, ok - 164, ok infeasible_as_doubles_only 28, ok within_tolerance 122
+  hold: oracle fails and not in the base 0; wrong and not wrong in the base 0; verdict class and not in the base 0
+    a wrong result of the base or of hold, base -> hold: engine wrong_infeasible -> engine lost: 2; engine wrong_infeasible -> ok -: 15; engine wrong_infeasible -> ok within_tolerance: 2
+    lost on hold: dense 5500800029457: model optimal(8.66666666667), reduced optimal(9); base engine wrong_infeasible (oracle fails)
+    lost on hold: dense 5500800142434: model optimal(1.33333333333), reduced optimal(1.66666666669); base engine wrong_infeasible (oracle fails)
+  pin: oracle fails and not in the base 86; wrong and not wrong in the base 3; verdict class and not in the base 13
+    a wrong result of the base or of pin, base -> pin: engine wrong_infeasible -> engine lost: 2; engine wrong_infeasible -> ok -: 15; engine wrong_infeasible -> ok within_tolerance: 2; ok - -> engine lost: 1; ok within_tolerance -> engine lost: 2
+    lost on pin: default 5500800058686: model optimal(-0.666666666667), reduced optimal(2.33333333333); base ok within_tolerance (oracle ok)
+    lost on pin: dense 5500800029457: model optimal(8.66666666667), reduced optimal(9); base engine wrong_infeasible (oracle fails)
+    lost on pin: dense 5500800112592: model optimal(-12.3333333333), reduced optimal(-11); base ok - (oracle ok)
+    lost on pin: dense 5500800142434: model optimal(1.33333333333), reduced optimal(1.66666666669); base engine wrong_infeasible (oracle fails)
+    lost on pin: equations 5500800058686: model optimal(-0.666666666667), reduced optimal(2.33333333333); base ok within_tolerance (oracle ok)
+== skew_columns_singletons: 128 seeds with an oracle failure in a run
+  base  oracle fails 128; wrong by the exact judgement 5; engine wrong_infeasible 5, ok - 60, ok infeasible_as_doubles_only 63
+  hold  oracle fails 96; wrong by the exact judgement 0; ok - 67, ok infeasible_as_doubles_only 11, ok within_tolerance 50
+  hold: oracle fails and not in the base 0; wrong and not wrong in the base 0; verdict class and not in the base 0
+    a wrong result of the base or of hold, base -> hold: engine wrong_infeasible -> ok -: 4; engine wrong_infeasible -> ok within_tolerance: 1
+== skew_kept_columns: 214 seeds with an oracle failure in a run
+  base  oracle fails 214; wrong by the exact judgement 18; engine lost 1, engine wrong_infeasible 17, ok - 91, ok infeasible_as_doubles_only 99, ok within_tolerance 6
+  hold  oracle fails 171; wrong by the exact judgement 1; engine lost 1, ok - 113, ok infeasible_as_doubles_only 14, ok within_tolerance 86
+  hold: oracle fails and not in the base 0; wrong and not wrong in the base 0; verdict class and not in the base 0
+    a wrong result of the base or of hold, base -> hold: engine lost -> engine lost: 1; engine wrong_infeasible -> ok -: 15; engine wrong_infeasible -> ok within_tolerance: 2
+    lost on hold: parallel 5501000054994: model optimal(2.33333333333), reduced optimal(3.66666666669); base engine lost (oracle fails)
+== sums over 7 sets: base lost 4, base oracle 1974, base unclassified 0, base verdict class 955, base wrong 155, hold fails and not base 0, hold lost 8, hold oracle 1402, hold unclassified 0, hold verdict class 112, hold verdict class and not base 0, hold wrong 9, hold wrong and not base 0, judgements 5580, pin fails and not base 91, pin lost 9, pin oracle 1069, pin unclassified 0, pin verdict class 89, pin verdict class and not base 13, pin wrong 10, pin wrong and not base 3, seeds judged 2065
+   base engine lost -> hold engine lost: 4
+   base engine relaxed -> hold ok -: 65
+   base engine wrong_infeasible -> hold engine lost: 4
+   base engine wrong_infeasible -> hold engine wrong_infeasible: 1
+   base engine wrong_infeasible -> hold ok -: 68
+   base engine wrong_infeasible -> hold ok within_tolerance: 13
+   base engine lost -> pin engine lost: 2
+   base engine wrong_infeasible -> pin engine lost: 4
+   base engine wrong_infeasible -> pin engine wrong_infeasible: 1
+   base engine wrong_infeasible -> pin ok -: 45
+   base engine wrong_infeasible -> pin ok within_tolerance: 5
+   base ok - -> pin engine lost: 1
+   base ok within_tolerance -> pin engine lost: 2

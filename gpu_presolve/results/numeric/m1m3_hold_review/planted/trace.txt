@@ -1,0 +1,107 @@
+===== planted seed 9104 model 1956
+M planted_9104_1956 4 3 0.0
+C 0.0 1000.0 1 0.0
+C 2.0 4.0 0 0.0
+C 0.0 1000.0 1 0.0
+C 0.0 10.0 0 1.0
+R 4.0000012 inf 1 1 2.0
+R -2000.0000003 -2000.0000003 2 0 0.0001 2 -2.0
+R -inf 9999999.9991 2 2 10000.0 3 1000.0
+-- the hold tip
+== off propagation: status infeasible, rounds 1, findings row_rules 4, dual_fixing 2
+   counters: row_unit_bounds 1
+   guards: band_refused 0
+== off propagation --singleton-rounding column: status reduced, rounds 2, findings row_rules 3, dual_fixing 2
+   counters: all 0
+   guards: band_refused 0
+   RM 2 1 0 0
+   RC 0 0 1000 1 0
+   RC 2 0 1000 1 0
+   RR -2000.0000003 -2000.0000003 2 0 0.0001 1 -2
+== only row_rules: status reduced, rounds 2, findings row_rules 2
+   counters: all 0
+   guards: band_refused 0
+   RM 4 2 0 0
+   RC 0 0 1000 1 0
+   RC 1 2.0000005999999999 4 0 0
+   RC 2 0 1000 1 0
+   RC 3 0 10 0 1
+   RR -2000.0000003 -2000.0000003 2 0 0.0001 2 -2
+   RR -inf 9999999.9990999997 2 2 10000 3 1000
+== only row_rules,dual_fixing: status infeasible, rounds 1, findings row_rules 4, dual_fixing 2
+   counters: row_unit_bounds 1
+   guards: band_refused 0
+== only row_rules,dual_fixing --singleton-rounding column: status reduced, rounds 2, findings row_rules 3, dual_fixing 2
+   counters: all 0
+   guards: band_refused 0
+   RM 2 1 0 0
+   RC 0 0 1000 1 0
+   RC 2 0 1000 1 0
+   RR -2000.0000003 -2000.0000003 2 0 0.0001 1 -2
+-- the base
+== off propagation: status reduced, rounds 2, findings row_rules 3, dual_fixing 2
+   RM 2 1 0 0
+   RC 0 0 1000 1 0
+   RC 2 0 1000 1 0
+   RR -2000.0000003 -2000.0000003 2 0 0.0001 1 -2
+== only row_rules,dual_fixing: status reduced, rounds 2, findings row_rules 3, dual_fixing 2
+   RM 2 1 0 0
+   RC 0 0 1000 1 0
+   RC 2 0 1000 1 0
+   RR -2000.0000003 -2000.0000003 2 0 0.0001 1 -2
+===== planted seed 9102 model 23182
+M planted_9102_23182 3 3 0.0
+C 0.0 10.0 1 1.0
+C -1.0 999.0 1 0.0
+C 2.0 3.0 1 0.0
+R 20.0030006 inf 3 0 2.0 1 -1000.0 2 0.001
+R -inf -20.0029991 2 0 -2.0 2 -0.001
+R 9.0000003 9.0000003 2 1 0.0001 2 3.0
+-- the hold tip
+== off propagation: status infeasible, rounds 1, findings row_rules 5, tightening 4
+   counters: row_unit_bounds 1
+   guards: band_refused 0
+== off propagation --singleton-rounding column: status reduced_to_empty, rounds 2, findings row_rules 7, tightening 4
+   counters: crossings_row 1
+   guards: band_refused 0
+   RM 0 0 10 0
+== off propagation,tightening: status unchanged, rounds 1, findings none
+   counters: all 0
+   guards: band_refused 0
+   RM 3 3 0 0
+   RC 0 0 10 1 1
+   RC 1 -1 999 1 0
+   RC 2 2 3 1 0
+   RR 20.0030006 inf 3 0 2 1 -1000 2 0.001
+   RR -inf -20.0029991 2 0 -2 2 -0.001
+   RR 9.0000003 9.0000003 2 1 0.0001 2 3
+== only tightening: status reduced, rounds 2, findings tightening 4
+   counters: all 0
+   guards: band_refused 0
+   RM 3 3 0 0
+   RC 0 0 10 1 1
+   RC 1 -1 999 1 0
+   RC 2 2 3 1 0
+   RR 20004 inf 3 0 2000 1 -1000000 2 1
+   RR -inf -20003 2 0 -2000 2 -1
+   RR 9.0000003 9.0000003 2 1 0.0001 2 3
+== only row_rules,tightening: status infeasible, rounds 1, findings row_rules 5, tightening 4
+   counters: row_unit_bounds 1
+   guards: band_refused 0
+== only row_rules,tightening --singleton-rounding column: status reduced_to_empty, rounds 2, findings row_rules 7, tightening 4
+   counters: crossings_row 1
+   guards: band_refused 0
+   RM 0 0 10 0
+-- the base
+== off propagation: status reduced_to_empty, rounds 2, findings row_rules 7, tightening 4
+   RM 0 0 10 0
+== only tightening: status reduced, rounds 2, findings tightening 4
+   RM 3 3 0 0
+   RC 0 0 10 1 1
+   RC 1 -1 999 1 0
+   RC 2 2 3 1 0
+   RR 20004 inf 3 0 2000 1 -1000000 2 1
+   RR -inf -20003 2 0 -2000 2 -1
+   RR 9.0000003 9.0000003 2 1 0.0001 2 3
+== only row_rules,tightening: status reduced_to_empty, rounds 2, findings row_rules 7, tightening 4
+   RM 0 0 10 0
