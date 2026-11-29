@@ -1,0 +1,13 @@
+# id: N3 fixed term then subtraction
+# class: new
+# source: gprs_fuzz --free-singletons of step M1c, profile binary, seed 6200800024385, reduced by hand; the unit test numeric_fixed_term_in_a_side_then_subtraction
+# note: with a rebuild after every phase the term of the fixed column x2 leaves the first row for its side, 20000001.251, which is stored 1.7e-9 lower; the subtraction of the second row leaves 1.251 less that rounding and cuts x3 - x4 = 1: optimum 0 for -1 with the exact shift, and -1 with the rounded factor, whose own residue offsets it
+M N3_fixed_term_then_subtraction 5 2 0
+C -inf inf 0 0
+C 0 1 1 0
+C -1 -1 1 0
+C -1 1 1 -1
+C -1 1 1 1
+R -inf 20000000 5 0 2 1 2 2 1.251 3 1.251 4 -1.251
+R 30000000 30000000 2 0 3 1 3
+O rebuilds variant 6

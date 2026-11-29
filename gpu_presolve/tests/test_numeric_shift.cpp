@@ -14,7 +14,9 @@
 // the rounded value of a fixed continuous column, read by row tightening in the scaled row
 // (found by the generator flag of the step, gprs_fuzz --free-singletons); the rounded offset
 // of a doubleton alias, read the same way; the rounded quotient of a free singleton column's
-// cost in the objective offset.
+// cost in the objective offset. A fourth model has the term of a fixed column rounded into a
+// large side before a subtraction cancels that side: the exact shift keeps the rounding, and
+// the rounded factor happens to offset it there.
 
 #include "harness.hpp"
 #include "test_numeric_support.hpp"
@@ -232,4 +234,66 @@ GPRS_PENDING_TEST(numeric_offset_of_a_free_singleton_column_is_the_exact_one,
   numeric::expect_points(j, GPRS_NUMERIC_AT);
   GPRS_REQUIRE(j.carries && j.reduced.outcome == numeric::outcome_t::optimal);
   GPRS_CHECK(j.reduced.value.is_zero());
+}
+
+// The term of a fixed column in a large side, then a subtraction (found on the campaign with
+// gprs_fuzz --free-singletons: profile binary, seed 6200800024385, and 96 more seeds of
+// 3,000,015 that fail with the exact shift and not with the rounded factor).
+// T: 2 x0 + 2 x1 + 1.251 x2 + 1.251 x3 - 1.251 x4 <= 20000000 and E: 3 x0 + 3 x1 = 30000000,
+// with x0 free, x1 binary, x2 fixed at -1 and integers x3, x4 in [-1, 1] with the costs -1 and
+// 1. The exact row is 1.251 (x3 - x4) <= 1.251, so x3 - x4 <= 1 and the optimum is -1.
+// With a rebuild after every phase (rebuild_dead_fraction and rebuild_fixed_fraction 0, the
+// option variant 6 of the campaign) the term -1.251 of x2 leaves T for its side before the
+// parallel rows run: 20000001.251 is no double, and the side is stored 1.7e-9 below it. The
+// subtraction of E then takes 20000000 away, exactly, and what is left is 1.251 less that
+// rounding: 1.251 (x3 - x4) <= 1.2509999983012676 cuts x3 - x4 = 1, and the optimum 0 comes
+// back for -1. The shift is exact here and the side that it reads is not: the rounding of a
+// fixed term at the size of the side that takes it, which nothing books (milestone M4 of the
+// repair design: every rounded write of a side goes into the account of its row).
+// Model file: tools/numeric/models/tests/N3_fixed_term_then_subtraction.txt.
+model_t fixed_term_then_subtraction()
+{
+  return numeric::make_model(
+    {{-inf, inf, 0, 0.}, {0., 1., 1, 0.}, {-1., -1., 1, 0.}, {-1., 1., 1, -1.}, {-1., 1., 1, 1.}},
+    {{-inf, 20000000., {{0, 2.}, {1, 2.}, {2, 1.251}, {3, 1.251}, {4, -1.251}}},
+     {30000000., 30000000., {{0, 3.}, {1, 3.}}}});
+}
+
+options_t rebuild_after_every_phase()
+{
+  options_t options;
+  options.rebuild_dead_fraction  = 0.;
+  options.rebuild_fixed_fraction = 0.;
+  return options;
+}
+
+GPRS_PENDING_TEST(numeric_fixed_term_in_a_side_then_subtraction,
+                  "M4",
+                  "new: a fixed term in a large side")
+{
+  numeric::judged_t j = numeric::judge(fixed_term_then_subtraction(), rebuild_after_every_phase());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-1", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-1", GPRS_NUMERIC_AT);
+}
+
+// The same model with the rounded factor, the engine before step M1c: right, by the sign of
+// its own residue. fl(2 / 3) * 30000000 is 1.1e-9 below 20000000, so the side that it leaves
+// is 1.1e-9 above the stored one, 0.6e-9 below 1.251, which row tightening rounds away in the
+// row scaled by 1000. With the terms in the other order of sizes it is the rounded factor that
+// loses the optimum (the tests of class B13). At the default options, where the term of x2 is
+// still an entry of T when the parallel rows run, both positions are right.
+GPRS_TEST(numeric_fixed_term_in_a_side_is_offset_by_the_rounded_factor)
+{
+  options_t options         = rebuild_after_every_phase();
+  options.subtraction_shift = subtraction_shift_t::factor;
+  numeric::judged_t j       = numeric::judge(fixed_term_then_subtraction(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-1", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-1", GPRS_NUMERIC_AT);
+  for (subtraction_shift_t shift : {subtraction_shift_t::exact, subtraction_shift_t::factor}) {
+    options                   = options_t();
+    options.subtraction_shift = shift;
+    j                         = numeric::judge(fixed_term_then_subtraction(), options);
+    numeric::expect_reduced_optimum(j, "-1", GPRS_NUMERIC_AT);
+  }
 }
