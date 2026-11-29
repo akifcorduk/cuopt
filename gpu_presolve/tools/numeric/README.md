@@ -207,7 +207,14 @@ its models in which a counter is not zero. `band_refused` is a counter of the co
 (`column_count::band_refused`), which `gprs_presolve` reports under `"column_counts"` and
 `gprs_fuzz` in its line `guards`; knob k2 fires it. `campaign.py total` still reads the totals
 that the campaign of M3 wrote (the sum under `"guards"`, the results under
-`"guard_results"`).
+`"guard_results"`); their count of a guard per knob is its sum, not the results with one, and
+is printed as `<guard> fired <n>` where the totals of today print `<guard> in <n>`.
+An infeasible reduced model whose reading relaxed by 1e-6 the exact solver does not decide is
+in the tally as `probe_<outcome>` (`handed_probe_not_solved` in the totals that the campaign
+of M3 wrote); `total` prints one line `handed_probe_not_solved` for both. Until the check of
+the default hold (results/numeric/m1m3_hold_review) it printed the name of M3 alone, so the
+stored tables of results/numeric/m1m3 and m1m3_hold lack that line (the base has one such
+result on seed 321).
 
 ## Models as unit tests
 
@@ -316,5 +323,22 @@ pending ones of M2 are what M2 has to close before the default moves. A test wit
 `unit_tests.py`), so no test of the band changes its meaning when the default moves. At the
 default options the five models of M3 are open again: `numeric_<model>_default` is pending for
 M3 and passes when the default is rounding, which is the sign to enable it.
+
+Hand-written, in `tests/test_numeric_crossing_residue.cpp`, from the check of the hold
+(results/numeric/m1m3_hold_review): two models of `gprs_fuzz` seeds on which the engine loses
+an optimum at its default options, the band at the tolerance share
+(`models/tests/A5_skew_dense_5500800142434.txt`, `--skew --columns`: 5/3 for 4/3;
+`models/tests/A5_skew_huge_equations_5500500189686.txt`, `--skew-singletons`: 14 for 10). The
+engine before the repair reports "infeasible" for both, which is wrong as well. It is the
+residue row of class A5 with `column_crossing` at `row_judges` on it, as in
+`A5_skew_huge_parallel_9200500011310`, without the band of rounding: bound propagation rounds
+the lower bound of the integer column up in the units of the column, and the crossing with the
+bound from the other side, which is no verdict in the units of the row, leaves the column at
+that bound. Four pending tests for M2: each model at the default options and with
+`column_crossing` at `column_tolerance`. The flags of `tools/option_flags.hpp` for the five
+switches of the repair have a test of their own,
+`switch_flags_of_the_repair_set_the_position_they_name` (`tests/test_oracle_switch_table.cpp`):
+no test read the parser before, and one that took `--implied-band rounding` and set nothing
+passed every test.
 `tests/test_numeric_offset.cpp` has the offset pair (C2) writer by writer, and
 `tests/test_numeric_exact.cpp` the exact arithmetic itself.

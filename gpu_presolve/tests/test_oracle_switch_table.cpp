@@ -533,3 +533,84 @@ GPRS_TEST(switch_table_other_positions_of_the_repair_are_pinned_only)
                drawn_options.implied_band == implied_band_t::tolerance_share);
   }
 }
+
+// The flags of tools/option_flags.hpp for the five switches of the numerical repair: each name
+// of a flag sets its option to the position of that name, from either position, and changes no
+// other option; a word that is no name of the flag and a flag without a value are refused and
+// leave the options as they were. For the band the flag is the way of gprs_presolve,
+// gprs_quality, gprs_numeric and the check tool to the position of the repair while its default
+// is held (options_t::implied_band): a parser that takes --implied-band rounding and sets
+// nothing runs the default under the name of the repair, and no other test reads the parser
+// (the wrong trees v_flag_ignored and v_flag_rounding_ignored of the check of the hold,
+// results/numeric/m1m3_hold_review).
+GPRS_TEST(switch_flags_of_the_repair_set_the_position_they_name)
+{
+  struct flag_t {
+    const char* flag;
+    const char* names[2];
+    int (*get)(const options_t&);
+    void (*put)(options_t&, int);
+  };
+  const flag_t flags[] = {
+    {"--offset-low",
+     {"returned", "dropped"},
+     [](const options_t& o) { return (int)o.offset_low; },
+     [](options_t& o, int v) { o.offset_low = (offset_low_t)v; }},
+    {"--singleton-rounding",
+     {"row", "column"},
+     [](const options_t& o) { return (int)o.singleton_rounding; },
+     [](options_t& o, int v) { o.singleton_rounding = (singleton_rounding_t)v; }},
+    {"--column-crossing",
+     {"row-judges", "column-tolerance"},
+     [](const options_t& o) { return (int)o.column_crossing; },
+     [](options_t& o, int v) { o.column_crossing = (column_crossing_t)v; }},
+    {"--rest-error",
+     {"rest-only", "with-own-term"},
+     [](const options_t& o) { return (int)o.rest_error; },
+     [](options_t& o, int v) { o.rest_error = (rest_error_t)v; }},
+    {"--implied-band",
+     {"rounding", "tolerance-share"},
+     [](const options_t& o) { return (int)o.implied_band; },
+     [](options_t& o, int v) { o.implied_band = (implied_band_t)v; }},
+  };
+  // What take_switch returns for the flag with that value (none: the flag is the last word),
+  // and the index it leaves.
+  auto take = [](const char* flag, const char* value, options_t& o) {
+    std::string words[2] = {flag, value ? value : ""};
+    char* argv[2]        = {&words[0][0], &words[1][0]};
+    int i                = 0;
+    int taken            = gprs_tools::take_switch(value ? 2 : 1, argv, i, o);
+    return std::make_pair(taken, i);
+  };
+  for (const flag_t& f : flags) {
+    for (int value = 0; value < 2; ++value) {
+      for (int start = 0; start < 2; ++start) {
+        options_t o;
+        f.put(o, start);
+        std::pair<int, int> taken = take(f.flag, f.names[value], o);
+        GPRS_CHECK_EQ(taken.first, 1);
+        GPRS_CHECK_EQ(taken.second, 1);
+        GPRS_CHECK_EQ(f.get(o), value);
+        options_t expected;
+        f.put(expected, value);
+        GPRS_CHECK(written(o) == written(expected));
+      }
+    }
+    for (int start = 0; start < 2; ++start) {
+      options_t o;
+      f.put(o, start);
+      std::string before = written(o);
+      GPRS_CHECK_EQ(take(f.flag, "no-such-name", o).first, -1);
+      GPRS_CHECK_EQ(take(f.flag, nullptr, o).first, -1);
+      GPRS_CHECK(written(o) == before);
+    }
+  }
+  // The two names of the band, as the enum and as the tools write the options of a run.
+  options_t band;
+  GPRS_CHECK_EQ(take("--implied-band", "rounding", band).first, 1);
+  GPRS_CHECK(band.implied_band == implied_band_t::rounding);
+  GPRS_CHECK(written(band).find("\"implied_band\": \"rounding\"") != std::string::npos);
+  GPRS_CHECK_EQ(take("--implied-band", "tolerance-share", band).first, 1);
+  GPRS_CHECK(band.implied_band == implied_band_t::tolerance_share);
+  GPRS_CHECK(written(band).find("\"implied_band\": \"tolerance-share\"") != std::string::npos);
+}

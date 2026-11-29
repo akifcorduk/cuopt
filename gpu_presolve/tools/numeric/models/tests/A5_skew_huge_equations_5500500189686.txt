@@ -1,0 +1,11 @@
+# id: A5 skew huge_equations 5500500189686
+# class: A5
+# source: the check of the default hold of implied_band (results/numeric/m1m3_hold_review), gprs_fuzz --skew-singletons, profiles huge_equations and huge_parallel, seed 5500500189686: the model that the presolve gets; the unit test numeric_A5_skew_huge_equations_5500500189686 (tests/test_numeric_crossing_residue.cpp)
+# note: -3 x0 + 3 x1 = -2; 3 (1 + 2^-36) x0 - 3 x1 + 2^-10 x3 = 2; x0 in {0, ..., 3}, x3 in {-1, 0}, x1 with bounds of 1e21 and 1e10, x2 in no row. Optimum 10 (x0 = x3 = 0, x1 = -2/3). At the default options (implied_band tolerance_share, column_crossing row_judges) the engine returns 14 (x0 = 1); with column_crossing column_tolerance, and in the engine before the repair, the status is infeasible
+M A5_skew_huge_equations_5500500189686 4 2 0x1.8p+3
+C 0x0p+0 0x1.8p+1 1 0x1p+0
+C -0x1.b1ae4d6e2ef5p+69 0x1.2a05f2p+33 0 0x1.8p+1
+C -0x1.5af1d78b58c4p+66 0x1.a055690d9db8p+64 0 0x0p+0
+C -0x1p+0 0x0p+0 1 -0x1p+1
+R -0x1p+1 -0x1p+1 2 0 -0x1.8p+1 1 0x1.8p+1
+R 0x1p+1 0x1p+1 3 0 0x1.8000000018p+1 1 -0x1.8p+1 3 0x1p-10

@@ -716,10 +716,6 @@ def run_seed(driver, seed, count, sets, knobs, flags):
             r2["red_solved"] = r1.get("red_solved")
             r2["points"] = r1["points"]
             r2["crush_points"] = crush
-            # An infeasible reduced model whose relaxed reading the exact
-            # solver does not decide (node limit, unbounded) is counted as
-            # not solved; without a name the totals could not be written.
-            handed = "handed_probe_not_solved"
             if r1.get("probe") is not None:
                 pr = r1["probe"]
                 reading = (
@@ -750,7 +746,8 @@ def run_seed(driver, seed, count, sets, knobs, flags):
                     )
                 else:
                     # A probe that the exact solver did not finish, or an
-                    # unbounded one: counted under its outcome.
+                    # unbounded one: counted under its outcome, and printed
+                    # by total as "handed_probe_not_solved".
                     handed = "probe_" + str(pr[0])
                 tally[handed] += 1
             o, why_exact, why_wrong = J.judge_result(
@@ -894,10 +891,20 @@ def totals_text(items):
         lines.append("\t".join(row))
     knobs = sorted({k for item in items for k in item.get("planted", {})})
     for name in knobs:
-        models_with = sum(item["planted"].get(name, 0) for item in items)
-        counts = Counter()
+        models_with = sum(
+            item.get("planted", {}).get(name, 0) for item in items
+        )
+        # Per knob and guard the results in which the guard is not zero. The
+        # totals that the campaign of milestone M3 wrote (they hold
+        # "guard_results") have the sum of the guard there instead: it is
+        # printed as what it is.
+        counts, fired = Counter(), Counter()
         for item in items:
-            counts.update(item["by_knob"].get(name, {}))
+            for key, value in item.get("by_knob", {}).get(name, {}).items():
+                if key.startswith("guard:") and "guard_results" in item:
+                    fired[key] += value
+                else:
+                    counts[key] += value
         parts = ["%s %d" % (k, counts[k]) for k in ORDER[:3]]
         parts += [
             "%s %d" % (k, counts["kind:" + k])
@@ -909,18 +916,34 @@ def totals_text(items):
             for k in guard_names(counts, "guard:")
             if counts[k]
         ]
+        parts += [
+            "%s fired %d" % (k[6:], fired[k])
+            for k in guard_names(fired, "guard:")
+            if fired[k]
+        ]
         lines.append(
             "knob %s: planted in %d models; results of those models: %s"
             % (name, models_with, ", ".join(parts))
         )
-    unsolved = sum(
-        item["tally"].get("handed_probe_not_solved", 0) for item in items
-    )
+    # An infeasible reduced model whose relaxed reading the exact solver does
+    # not decide is in the tally under "probe_<outcome>" (limit, unbounded);
+    # the totals that the campaign of milestone M3 wrote have it under
+    # "handed_probe_not_solved". One line for both.
+    unsolved = Counter()
+    for item in items:
+        for key, value in item["tally"].items():
+            if key == "handed_probe_not_solved" or key.startswith("probe_"):
+                unsolved[key] += value
     if unsolved:
+        outcomes = ", ".join(
+            "%s %d" % (k[6:], unsolved[k])
+            for k in sorted(unsolved)
+            if k.startswith("probe_")
+        )
         lines.append(
             "handed_probe_not_solved: %d (an infeasible reduced model whose "
-            "reading relaxed by 1e-6 the exact solver does not decide)"
-            % unsolved
+            "reading relaxed by 1e-6 the exact solver does not decide%s)"
+            % (sum(unsolved.values()), "; " + outcomes if outcomes else "")
         )
     names = guard_names({g for item in items for g in item.get("guards", {})})
     if names:
