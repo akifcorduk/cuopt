@@ -387,19 +387,18 @@ def main():
             r["instance"] for r in group if r["hybrid_total"] > r["cpu_total"]
         ]
         text.append(
-            "hybrid slower than CPU on %d of %d instances; the largest of "
-            "them has %d nonzeros"
+            "hybrid slower than CPU on %d of %d instances%s"
             % (
                 len(slower),
                 len(group),
-                max(
-                    [
-                        r["nnz"]
-                        for r in group
-                        if r["hybrid_total"] > r["cpu_total"]
-                    ]
-                    or [0]
-                ),
+                "; the largest of them has %d nonzeros"
+                % max(
+                    r["nnz"]
+                    for r in group
+                    if r["hybrid_total"] > r["cpu_total"]
+                )
+                if slower
+                else "",
             )
         )
         contexts = sorted(r["context"] + r["warm_up"] for r in group)
@@ -475,8 +474,8 @@ def main():
             columns_h.append((label, highs_seconds(paths.split(","))))
         text.append(
             "\nHiGHS presolve seconds (the smallest over the summaries of a "
-            "column) beside the CPU engine and the hybrid, per set; a sum is "
-            "over the instances that have a time in every column."
+            "column) beside the CPU engine and the hybrid, per set; each sum "
+            "is over the instances that have a time in its HiGHS column."
         )
         highs_rows = []
         for set_name in sets:
@@ -488,13 +487,12 @@ def main():
                 ),
                 key=lambda r: -r["nnz"],
             )
-            table, complete = [], []
+            table, listed = [], []
             for r in group:
                 values = [c[1].get(r["instance"]) for c in columns_h]
                 if all(v is None for v in values):
                     continue
-                if all(v is not None for v in values):
-                    complete.append((r, values))
+                listed.append((r, values))
                 table.append(
                     [r["instance"], r["nnz"]]
                     + ["%.3f" % r["cpu_total"], "%.3f" % r["hybrid_total"]]
@@ -507,15 +505,19 @@ def main():
                 )
             if not table:
                 continue
-            table.append(
-                ["SUM of %d" % len(complete), ""]
-                + ["%.3f" % sum(r["cpu_total"] for r, _ in complete)]
-                + ["%.3f" % sum(r["hybrid_total"] for r, _ in complete)]
-                + [
-                    "%.3f" % sum(values[k] for _, values in complete)
-                    for k in range(len(columns_h))
-                ]
-            )
+            # One sum per HiGHS column, over the instances that have its time.
+            for k, column in enumerate(columns_h):
+                have = [(r, v) for r, v in listed if v[k] is not None]
+                if not have:
+                    continue
+                cells = ["-"] * len(columns_h)
+                cells[k] = "%.3f" % sum(v[k] for _, v in have)
+                table.append(
+                    ["SUM of the %d with %s" % (len(have), column[0]), ""]
+                    + ["%.3f" % sum(r["cpu_total"] for r, _ in have)]
+                    + ["%.3f" % sum(r["hybrid_total"] for r, _ in have)]
+                    + cells
+                )
             text.append("\n== %s, from %d nonzeros" % (set_name, args.large))
             text.append(
                 text_table(
