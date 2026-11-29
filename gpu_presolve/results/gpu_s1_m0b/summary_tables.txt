@@ -86,3 +86,63 @@ the nine (9 instances; passes: P 3, O 3, B 3, T 3, B7 3, F232 3, H1 2, HA 2)
   HS neos-4535459-waipa: core 259.5 s, read 150.8 s, reached its limit: yes; P 15.865, B 16.015, T 15.872
   HSL dlr2: core 229.0 s, read 101.9 s, reached its limit: no; P 17.065, B 26.860, T 17.154
   HSL neos-4535459-waipa: core 518.0 s, read 149.4 s, reached its limit: no; P 15.865, B 16.015, T 15.872
+
+the 240, second series (240 instances; passes: P 5, O 5, B 5, F15 5, F224 5)
+  class          n        P        O        B      F15     F224
+  below 5e4     93    0.280    0.299    0.329    0.288    0.345
+  5e4 to 1e5    21    0.234    0.251    0.287    0.258    0.283
+  1e5 to 2e5    29    0.779    0.848    1.122    0.882    1.100
+  2e5 to 1e6    67    4.943    5.278    6.136    5.496    5.963
+  1e6 to 1e7    28   10.261   11.065   12.360   11.457   12.037
+  from 1e7       2    3.073    3.245    3.407    3.352    3.318
+  all          240   19.569   20.987   23.640   21.733   23.045
+  from 1e6      30   13.334   14.311   15.767   14.809   15.355
+  ratios               B/P     B/O     O/P   F15/O  F224/O
+  below 5e4          1.178   1.102   1.069   0.965   1.154
+  5e4 to 1e5         1.228   1.140   1.077   1.025   1.125
+  1e5 to 2e5         1.439   1.323   1.088   1.041   1.297
+  2e5 to 1e6         1.241   1.162   1.068   1.041   1.130
+  1e6 to 1e7         1.205   1.117   1.078   1.035   1.088
+  from 1e7           1.108   1.050   1.056   1.033   1.022
+  all                1.208   1.126   1.072   1.036   1.098
+  from 1e6           1.182   1.102   1.073   1.035   1.073
+  B/P on the 139 instances of at least 10 ms in P: above 1.10: 115, above 1.25: 52, above 1.50: 2, above 2.00: 1; the ten largest: neos-1122047 2.39, proteindesign121hz512p9 1.51, radiationm18-12-05 1.47, snp-02-004-104 1.47, unitcal_7 1.46, radiationm40-10-02 1.46, proteindesign122trx11p8 1.46, neos-4300652-rahue 1.45, neos-5188808-nattai 1.45, neos-848589 1.42
+  B/O on the 141 instances of at least 10 ms in O: above 1.10: 74, above 1.25: 23, above 1.50: 1, above 2.00: 1; the ten largest: neos-1122047 2.14, map10 1.39, radiationm40-10-02 1.39, radiationm18-12-05 1.38, neos-4300652-rahue 1.38, unitcal_7 1.38, map16715-04 1.37, snp-02-004-104 1.36, proteindesign121hz512p9 1.35, thor50dday 1.34
+
+the 31, second series (31 instances; passes: P 5, O 5, B 5, F15 5, F224 5)
+  class          n        P        O        B      F15     F224
+  5e4 to 1e5     5    0.075    0.081    0.099    0.085    0.097
+  1e5 to 2e5     6    0.115    0.122    0.149    0.127    0.147
+  2e5 to 1e6    10    0.686    0.722    0.795    0.743    0.779
+  1e6 to 1e7    10    4.132    4.476    5.057    4.631    4.963
+  all           31    5.008    5.401    6.101    5.587    5.986
+  from 1e6      10    4.132    4.476    5.057    4.631    4.963
+  ratios               B/P     B/O     O/P   F15/O  F224/O
+  5e4 to 1e5         1.307   1.214   1.077   1.047   1.199
+  1e5 to 2e5         1.298   1.228   1.057   1.044   1.206
+  2e5 to 1e6         1.160   1.102   1.053   1.029   1.079
+  1e6 to 1e7         1.224   1.130   1.083   1.035   1.109
+  all                1.218   1.130   1.079   1.034   1.108
+  from 1e6           1.224   1.130   1.083   1.035   1.109
+  B/P on the 28 instances of at least 10 ms in P: above 1.10: 21, above 1.25: 8, above 1.50: 0, above 2.00: 0; the ten largest: unitcal_7 1.47, radiationm18-12-05 1.46, supportcase19 1.35, neos-5114902-kasavu 1.35, neos-5116085-kenana 1.34, supportcase40 1.32, satellites2-60-fs 1.30, neos-5052403-cygnet 1.25, neos-4306827-ravan 1.24, supportcase12 1.23
+  B/O on the 28 instances of at least 10 ms in O: above 1.10: 16, above 1.25: 3, above 1.50: 0, above 2.00: 0; the ten largest: unitcal_7 1.40, radiationm18-12-05 1.37, supportcase40 1.31, neos-5114902-kasavu 1.25, neos-5116085-kenana 1.24, supportcase19 1.23, supportcase12 1.20, neos-4306827-ravan 1.19, satellites2-60-fs 1.19, brazil3 1.12
+
+the nine, second series (9 instances; passes: O 3, B 3, F15 3, F224 3)
+  class          n        O        B      F15     F224
+  from 1e7       9   92.398  116.508  101.402  111.407
+  all            9   92.398  116.508  101.402  111.407
+  ratios               B/O   F15/O  F224/O
+  from 1e7           1.261   1.097   1.206
+  all                1.261   1.097   1.206
+  B/O on the 9 instances of at least 10 ms in O: above 1.10: 3, above 1.25: 2, above 1.50: 2, above 2.00: 0; the ten largest: neos-4332810-sesia 1.60, dlr2 1.53, t11nonreg 1.12, a2864-99blp 1.09, square47 1.06, usafa 1.04, neos-4535459-waipa 1.01, hawaiiv10-130 1.00, neos-3740487-motru 0.99
+  per instance:
+  instance                      nnz        O        B      F15     F224
+  usafa                    16485102    2.136    2.224    2.192    2.195
+  a2864-99blp              20078717    1.361    1.490    1.492    1.359
+  neos-3740487-motru       26433474    4.588    4.559    4.764    4.442
+  square47                 27329856    2.169    2.291    2.239    2.215
+  t11nonreg                46841437    7.295    8.151    7.299    8.138
+  neos-4332810-sesia       47513027   22.327   35.811   27.117   33.403
+  dlr2                     78091589   17.459   26.797   21.206   24.571
+  hawaiiv10-130           183263061   19.233   19.186   19.315   19.192
+  neos-4535459-waipa      256963402   15.831   15.998   15.778   15.892

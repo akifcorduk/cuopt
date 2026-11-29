@@ -722,96 +722,96 @@ T3 HSL, the nine. Against stock HiGHS, its whole presolve, with a time limit of 
     neos-4535459-waipa        256963402    518.041     no   15.865  0.031   15.838  0.031   16.015  0.031   15.872  0.031   15.975  0.031   15.970  0.031
 
 ====================================================================================================
-the 240, second series (mode 239 taken apart): 240 instances. 4575 runs (0 with an error), 1-minute load 4.60 to 5.19, 2026-11-29T09:18:32Z to 2026-11-29T09:25:38Z
-  passes per side: P 3 to 4, O 3 to 4, B 3 to 4, F15 3 to 4, F224 3 to 4; 
+the 240, second series (mode 239 taken apart): 240 instances. 6000 runs (0 with an error), 1-minute load 3.91 to 5.19, 2026-11-29T09:18:32Z to 2026-11-29T09:29:27Z
+  passes per side: P 5 to 5, O 5 to 5, B 5 to 5, F15 5 to 5, F224 5 to 5; 
   the hash of every side is the same in every pass: yes
-  1-minute load per pass: pass 1 4.92 to 5.19, pass 2 4.60 to 5.00, pass 3 4.78 to 5.15, pass 4 4.92 to 5.08
+  1-minute load per pass: pass 1 4.92 to 5.19, pass 2 4.60 to 5.00, pass 3 4.78 to 5.15, pass 4 4.28 to 5.08, pass 5 3.91 to 4.35
 
   class            n          P          O          B        F15       F224
-  below 5e4       93     0.2803     0.2995     0.3296     0.2888     0.3454
-  5e4 to 1e5      21     0.2336     0.2515     0.2868     0.2579     0.2832
-  1e5 to 2e5      29     0.7804     0.8485     1.1216     0.8831     1.1015
-  2e5 to 1e6      67     4.9492     5.2833     6.1440     5.5046     5.9662
-  1e6 to 1e7      28    10.2783    11.0861    12.3742    11.4800    12.0642
-  from 1e7         2     3.0735     3.2455     3.4411     3.3536     3.3246
-  all            240    19.5952    21.0144    23.6972    21.7680    23.0851
-  from 1e6        30    13.3518    14.3316    15.8153    14.8336    15.3888
+  below 5e4       93     0.2796     0.2989     0.3294     0.2884     0.3448
+  5e4 to 1e5      21     0.2336     0.2515     0.2868     0.2578     0.2830
+  1e5 to 2e5      29     0.7793     0.8478     1.1215     0.8823     1.0997
+  2e5 to 1e6      67     4.9426     5.2781     6.1356     5.4962     5.9628
+  1e6 to 1e7      28    10.2608    11.0652    12.3600    11.4568    12.0371
+  from 1e7         2     3.0735     3.2455     3.4067     3.3520     3.3178
+  all            240    19.5694    20.9870    23.6400    21.7335    23.0454
+  from 1e6        30    13.3343    14.3106    15.7667    14.8088    15.3550
   F15 on this node against the Mac run of M0 (results/gpu_s1_m0/probe-families/mac/runs.csv, label all4): 240 of 240 instances with equal status, sizes and hash
   F224 on this node against the Mac run of M0 (results/gpu_s1_m0/probe-families/mac/runs.csv, label batch_rp): 240 of 240 instances with equal status, sizes and hash
   B on this node against the Mac run of M0 (results/gpu_s1_m0/probe-families/mac/runs.csv, label all_batch): 240 of 240 instances with equal status, sizes and hash
 
 T8 the 240, second series (mode 239 taken apart). F15 over O: sums of the smallest seconds per size class.
   class            n           O         F15   ratio   ratio of the sums of each pass: smallest to largest
-  below 5e4       93      0.2995      0.2888   0.964   0.958 to 0.966
-  5e4 to 1e5      21      0.2515      0.2579   1.025   1.017 to 1.031
-  1e5 to 2e5      29      0.8485      0.8831   1.041   1.037 to 1.045
-  2e5 to 1e6      67      5.2833      5.5046   1.042   1.041 to 1.044
-  1e6 to 1e7      28     11.0861     11.4800   1.036   1.035 to 1.040
-  from 1e7         2      3.2455      3.3536   1.033   1.009 to 1.032
-  all            240     21.0144     21.7680   1.036   1.035 to 1.036
-  from 1e6        30     14.3316     14.8336   1.035   1.033 to 1.036
-  per pass (sums of the seconds of that pass): pass 1 1.036, pass 2 1.036, pass 3 1.035; spread 1.035 to 1.036
-  per pass from 1e6 nonzeros: 1.036, 1.034, 1.033
+  below 5e4       93      0.2989      0.2884   0.965   0.958 to 0.970
+  5e4 to 1e5      21      0.2515      0.2578   1.025   1.017 to 1.031
+  1e5 to 2e5      29      0.8478      0.8823   1.041   1.037 to 1.045
+  2e5 to 1e6      67      5.2781      5.4962   1.041   1.034 to 1.045
+  1e6 to 1e7      28     11.0652     11.4568   1.035   1.031 to 1.040
+  from 1e7         2      3.2455      3.3520   1.033   1.009 to 1.032
+  all            240     20.9870     21.7335   1.036   1.033 to 1.036
+  from 1e6        30     14.3106     14.8088   1.035   1.030 to 1.036
+  per pass (sums of the seconds of that pass): pass 1 1.036, pass 2 1.036, pass 3 1.035, pass 4 1.034, pass 5 1.033; spread 1.033 to 1.036
+  per pass from 1e6 nonzeros: 1.036, 1.034, 1.033, 1.036, 1.030
   instances of at least 10 ms in O: 141; above 1.10: 11, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 1
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          O        F15   ratio
     neos-5093327-huahum              784768     0.1495     0.1710   1.144
-    neos-2075418-temuka             7610261     0.7772     0.8835   1.137
+    neos-2075418-temuka             7610261     0.7736     0.8833   1.142
     neos-5052403-cygnet             4898304     0.6137     0.6962   1.134
     neos-5188808-nattai              133686     0.0295     0.0334   1.134
     neos-950242                      104160     0.0335     0.0380   1.134
     neos-860300                      384329     0.0488     0.0552   1.131
-    supportcase10                    555082     0.1763     0.1995   1.131
-    neos-3555904-turama              793605     0.1875     0.2114   1.127
-    cryptanalysiskb128n5obj14        292875     0.0876     0.0973   1.111
+    supportcase10                    555082     0.1763     0.1982   1.124
+    neos-3555904-turama              793605     0.1875     0.2105   1.122
+    cryptanalysiskb128n5obj14        292875     0.0876     0.0972   1.110
     neos-5195221-niemur              176586     0.0423     0.0468   1.107
 
 T8 the 240, second series (mode 239 taken apart). F224 over O: sums of the smallest seconds per size class.
   class            n           O        F224   ratio   ratio of the sums of each pass: smallest to largest
-  below 5e4       93      0.2995      0.3454   1.153   1.146 to 1.154
-  5e4 to 1e5      21      0.2515      0.2832   1.126   1.115 to 1.120
-  1e5 to 2e5      29      0.8485      1.1015   1.298   1.291 to 1.296
-  2e5 to 1e6      67      5.2833      5.9662   1.129   1.129 to 1.131
-  1e6 to 1e7      28     11.0861     12.0642   1.088   1.086 to 1.094
-  from 1e7         2      3.2455      3.3246   1.024   0.998 to 1.022
-  all            240     21.0144     23.0851   1.099   1.094 to 1.100
-  from 1e6        30     14.3316     15.3888   1.074   1.067 to 1.075
-  per pass (sums of the seconds of that pass): pass 1 1.100, pass 2 1.097, pass 3 1.094; spread 1.094 to 1.100
-  per pass from 1e6 nonzeros: 1.075, 1.072, 1.067
-  instances of at least 10 ms in O: 141; above 1.10: 70, above 1.25: 17, above 1.5: 1, above 2: 1; below 0.9: 2
+  below 5e4       93      0.2989      0.3448   1.154   1.145 to 1.154
+  5e4 to 1e5      21      0.2515      0.2830   1.125   1.115 to 1.129
+  1e5 to 2e5      29      0.8478      1.0997   1.297   1.290 to 1.297
+  2e5 to 1e6      67      5.2781      5.9628   1.130   1.127 to 1.133
+  1e6 to 1e7      28     11.0652     12.0371   1.088   1.086 to 1.094
+  from 1e7         2      3.2455      3.3178   1.022   0.998 to 1.022
+  all            240     20.9870     23.0454   1.098   1.094 to 1.100
+  from 1e6        30     14.3106     15.3550   1.073   1.067 to 1.075
+  per pass (sums of the seconds of that pass): pass 1 1.100, pass 2 1.097, pass 3 1.094, pass 4 1.097, pass 5 1.098; spread 1.094 to 1.100
+  per pass from 1e6 nonzeros: 1.075, 1.072, 1.067, 1.072, 1.072
+  instances of at least 10 ms in O: 141; above 1.10: 69, above 1.25: 17, above 1.5: 1, above 2: 1; below 0.9: 2
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          O       F224   ratio
-    neos-1122047                     163640     0.1403     0.2989   2.131
-    map10                            549920     0.1335     0.1830   1.372
+    neos-1122047                     163640     0.1403     0.2984   2.127
+    map10                            549920     0.1332     0.1830   1.375
     map16715-04                      549920     0.1345     0.1830   1.361
-    unitcal_7                        127595     0.0345     0.0468   1.357
+    unitcal_7                        127595     0.0345     0.0463   1.343
     proteindesign121hz512p9          629449     0.1011     0.1356   1.342
     thor50dday                       212060     0.0540     0.0719   1.331
+    radiationm40-10-02               406825     0.1848     0.2449   1.325
     snp-02-004-104                   463941     0.2021     0.2673   1.322
-    radiationm40-10-02               406825     0.1855     0.2449   1.320
     neos-4300652-rahue               183616     0.0523     0.0688   1.316
     radiationm18-12-05                96149     0.0392     0.0514   1.310
 
 T8 the 240, second series (mode 239 taken apart). B over O: sums of the smallest seconds per size class.
   class            n           O           B   ratio   ratio of the sums of each pass: smallest to largest
-  below 5e4       93      0.2995      0.3296   1.101   1.094 to 1.097
-  5e4 to 1e5      21      0.2515      0.2868   1.140   1.130 to 1.140
-  1e5 to 2e5      29      0.8485      1.1216   1.322   1.317 to 1.326
-  2e5 to 1e6      67      5.2833      6.1440   1.163   1.161 to 1.166
-  1e6 to 1e7      28     11.0861     12.3742   1.116   1.114 to 1.117
-  from 1e7         2      3.2455      3.4411   1.060   1.025 to 1.062
-  all            240     21.0144     23.6972   1.128   1.121 to 1.127
-  from 1e6        30     14.3316     15.8153   1.104   1.095 to 1.102
-  per pass (sums of the seconds of that pass): pass 1 1.125, pass 2 1.127, pass 3 1.121; spread 1.121 to 1.127
-  per pass from 1e6 nonzeros: 1.101, 1.102, 1.095
+  below 5e4       93      0.2989      0.3294   1.102   1.094 to 1.107
+  5e4 to 1e5      21      0.2515      0.2868   1.140   1.130 to 1.141
+  1e5 to 2e5      29      0.8478      1.1215   1.323   1.317 to 1.326
+  2e5 to 1e6      67      5.2781      6.1356   1.162   1.161 to 1.166
+  1e6 to 1e7      28     11.0652     12.3600   1.117   1.114 to 1.117
+  from 1e7         2      3.2455      3.4067   1.050   1.025 to 1.062
+  all            240     20.9870     23.6400   1.126   1.121 to 1.127
+  from 1e6        30     14.3106     15.7667   1.102   1.095 to 1.102
+  per pass (sums of the seconds of that pass): pass 1 1.125, pass 2 1.127, pass 3 1.121, pass 4 1.124, pass 5 1.124; spread 1.121 to 1.127
+  per pass from 1e6 nonzeros: 1.101, 1.102, 1.095, 1.099, 1.098
   instances of at least 10 ms in O: 141; above 1.10: 74, above 1.25: 23, above 1.5: 1, above 2: 1; below 0.9: 3
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          O          B   ratio
     neos-1122047                     163640     0.1403     0.2998   2.137
-    map10                            549920     0.1335     0.1849   1.385
+    map10                            549920     0.1332     0.1849   1.388
+    radiationm40-10-02               406825     0.1848     0.2560   1.385
     radiationm18-12-05                96149     0.0392     0.0543   1.383
     neos-4300652-rahue               183616     0.0523     0.0722   1.381
-    radiationm40-10-02               406825     0.1855     0.2560   1.381
     unitcal_7                        127595     0.0345     0.0474   1.375
     map16715-04                      549920     0.1345     0.1844   1.372
     snp-02-004-104                   463941     0.2021     0.2741   1.356
@@ -820,69 +820,69 @@ T8 the 240, second series (mode 239 taken apart). B over O: sums of the smallest
 
 T8 the 240, second series (mode 239 taken apart). B over F224: sums of the smallest seconds per size class.
   class            n        F224           B   ratio   ratio of the sums of each pass: smallest to largest
-  below 5e4       93      0.3454      0.3296   0.954   0.951 to 0.957
-  5e4 to 1e5      21      0.2832      0.2868   1.013   1.010 to 1.023
-  1e5 to 2e5      29      1.1015      1.1216   1.018   1.018 to 1.023
-  2e5 to 1e6      67      5.9662      6.1440   1.030   1.027 to 1.033
-  1e6 to 1e7      28     12.0642     12.3742   1.026   1.022 to 1.025
-  from 1e7         2      3.3246      3.4411   1.035   1.027 to 1.039
-  all            240     23.0851     23.6972   1.027   1.023 to 1.028
-  from 1e6        30     15.3888     15.8153   1.028   1.024 to 1.028
-  per pass (sums of the seconds of that pass): pass 1 1.023, pass 2 1.028, pass 3 1.024; spread 1.023 to 1.028
-  per pass from 1e6 nonzeros: 1.024, 1.028, 1.025
-  instances of at least 10 ms in F224: 146; above 1.10: 7, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 1
+  below 5e4       93      0.3448      0.3294   0.955   0.951 to 0.960
+  5e4 to 1e5      21      0.2830      0.2868   1.013   1.007 to 1.023
+  1e5 to 2e5      29      1.0997      1.1215   1.020   1.018 to 1.023
+  2e5 to 1e6      67      5.9628      6.1356   1.029   1.027 to 1.033
+  1e6 to 1e7      28     12.0371     12.3600   1.027   1.022 to 1.025
+  from 1e7         2      3.3178      3.4067   1.027   1.025 to 1.039
+  all            240     23.0454     23.6400   1.026   1.023 to 1.028
+  from 1e6        30     15.3550     15.7667   1.027   1.024 to 1.028
+  per pass (sums of the seconds of that pass): pass 1 1.023, pass 2 1.028, pass 3 1.024, pass 4 1.025, pass 5 1.024; spread 1.023 to 1.028
+  per pass from 1e6 nonzeros: 1.024, 1.028, 1.025, 1.025, 1.024
+  instances of at least 10 ms in F224: 145; above 1.10: 7, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 1
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz       F224          B   ratio
-    neos-5093327-huahum              784768     0.1570     0.1806   1.150
     neos-2075418-temuka             7610261     0.7715     0.8859   1.148
+    neos-5093327-huahum              784768     0.1570     0.1789   1.139
     neos-860300                      384329     0.0479     0.0543   1.133
     neos-5052403-cygnet             4898304     0.6103     0.6884   1.128
     uccase12                         419447     0.1204     0.1332   1.106
     cryptanalysiskb128n5obj14        292875     0.0968     0.1068   1.103
     neos-950242                      104160     0.0384     0.0423   1.101
     cryptanalysiskb128n5obj16        292875     0.0977     0.1068   1.093
-    neos-3555904-turama              793605     0.2077     0.2269   1.092
     neos-5188808-nattai              133686     0.0360     0.0393   1.090
+    neos-3555904-turama              793605     0.2077     0.2239   1.078
 
 T8 the 240, second series (mode 239 taken apart). O over P: sums of the smallest seconds per size class.
   class            n           P           O   ratio   ratio of the sums of each pass: smallest to largest
-  below 5e4       93      0.2803      0.2995   1.069   1.069 to 1.077
-  5e4 to 1e5      21      0.2336      0.2515   1.077   1.078 to 1.081
-  1e5 to 2e5      29      0.7804      0.8485   1.087   1.084 to 1.088
-  2e5 to 1e6      67      4.9492      5.2833   1.067   1.063 to 1.068
-  1e6 to 1e7      28     10.2783     11.0861   1.079   1.076 to 1.080
-  from 1e7         2      3.0735      3.2455   1.056   1.057 to 1.086
-  all            240     19.5952     21.0144   1.072   1.072 to 1.075
-  from 1e6        30     13.3518     14.3316   1.073   1.074 to 1.079
-  per pass (sums of the seconds of that pass): pass 1 1.072, pass 2 1.074, pass 3 1.075; spread 1.072 to 1.075
-  per pass from 1e6 nonzeros: 1.074, 1.075, 1.079
+  below 5e4       93      0.2796      0.2989   1.069   1.064 to 1.077
+  5e4 to 1e5      21      0.2336      0.2515   1.077   1.073 to 1.081
+  1e5 to 2e5      29      0.7793      0.8478   1.088   1.083 to 1.088
+  2e5 to 1e6      67      4.9426      5.2781   1.068   1.063 to 1.068
+  1e6 to 1e7      28     10.2608     11.0652   1.078   1.076 to 1.083
+  from 1e7         2      3.0735      3.2455   1.056   1.051 to 1.086
+  all            240     19.5694     20.9870   1.072   1.070 to 1.075
+  from 1e6        30     13.3343     14.3106   1.073   1.071 to 1.079
+  per pass (sums of the seconds of that pass): pass 1 1.072, pass 2 1.074, pass 3 1.075, pass 4 1.070, pass 5 1.074; spread 1.070 to 1.075
+  per pass from 1e6 nonzeros: 1.074, 1.075, 1.079, 1.071, 1.077
   instances of at least 10 ms in P: 139; above 1.10: 26, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          P          O   ratio
     ns1952667                        335643     0.0581     0.0700   1.203
     neos-1354092                     187187     0.0248     0.0297   1.199
+    cmflsp50-24-8-8                  158622     0.0159     0.0180   1.135
     blp-ic98                         191947     0.0306     0.0347   1.133
     dano3_5                           79655     0.0110     0.0124   1.131
+    eilA101-2                        959373     0.1053     0.1191   1.131
     proteindesign122trx11p8          503427     0.0754     0.0852   1.130
-    eilA101-2                        959373     0.1055     0.1191   1.129
-    cmflsp50-24-8-8                  158622     0.0160     0.0180   1.128
     neos-4647030-tutaki             3953388     0.5182     0.5846   1.128
-    rocII-5-11                       303291     0.0470     0.0526   1.121
-    s100                            1777917     0.2816     0.3152   1.119
+    neos-848589                     1101078     0.2136     0.2402   1.125
+    neos-5052403-cygnet             4898304     0.5469     0.6137   1.122
 
 T8 the 240, second series (mode 239 taken apart). B over P: sums of the smallest seconds per size class.
   class            n           P           B   ratio   ratio of the sums of each pass: smallest to largest
-  below 5e4       93      0.2803      0.3296   1.176   1.173 to 1.178
+  below 5e4       93      0.2796      0.3294   1.178   1.169 to 1.178
   5e4 to 1e5      21      0.2336      0.2868   1.228   1.218 to 1.229
-  1e5 to 2e5      29      0.7804      1.1216   1.437   1.428 to 1.440
-  2e5 to 1e6      67      4.9492      6.1440   1.241   1.235 to 1.246
-  1e6 to 1e7      28     10.2783     12.3742   1.204   1.201 to 1.203
-  from 1e7         2      3.0735      3.4411   1.120   1.113 to 1.122
-  all            240     19.5952     23.6972   1.209   1.205 to 1.211
-  from 1e6        30     13.3518     15.8153   1.185   1.181 to 1.185
-  per pass (sums of the seconds of that pass): pass 1 1.206, pass 2 1.211, pass 3 1.205; spread 1.205 to 1.211
-  per pass from 1e6 nonzeros: 1.182, 1.185, 1.181
-  instances of at least 10 ms in P: 139; above 1.10: 114, above 1.25: 52, above 1.5: 2, above 2: 1; below 0.9: 1
+  1e5 to 2e5      29      0.7793      1.1215   1.439   1.428 to 1.440
+  2e5 to 1e6      67      4.9426      6.1356   1.241   1.235 to 1.246
+  1e6 to 1e7      28     10.2608     12.3600   1.205   1.200 to 1.206
+  from 1e7         2      3.0735      3.4067   1.108   1.102 to 1.122
+  all            240     19.5694     23.6400   1.208   1.203 to 1.211
+  from 1e6        30     13.3343     15.7667   1.182   1.177 to 1.185
+  per pass (sums of the seconds of that pass): pass 1 1.206, pass 2 1.211, pass 3 1.205, pass 4 1.203, pass 5 1.208; spread 1.203 to 1.211
+  per pass from 1e6 nonzeros: 1.182, 1.185, 1.181, 1.177, 1.182
+  instances of at least 10 ms in P: 139; above 1.10: 115, above 1.25: 52, above 1.5: 2, above 2: 1; below 0.9: 1
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          P          B   ratio
     neos-1122047                     163640     0.1255     0.2998   2.388
@@ -892,44 +892,341 @@ T8 the 240, second series (mode 239 taken apart). B over P: sums of the smallest
     unitcal_7                        127595     0.0324     0.0474   1.464
     radiationm40-10-02               406825     0.1758     0.2560   1.457
     proteindesign122trx11p8          503427     0.0754     0.1097   1.455
-    neos-4300652-rahue               183616     0.0498     0.0722   1.449
+    neos-4300652-rahue               183616     0.0496     0.0722   1.454
     neos-5188808-nattai              133686     0.0272     0.0393   1.446
-    map10                            549920     0.1310     0.1849   1.411
+    neos-848589                     1101078     0.2136     0.3023   1.415
 
 T8 the 240, second series (mode 239 taken apart). Seconds per part (sum over 240 instances of the smallest seconds of the part; the parts of an instance can come from different passes, so they do not add up to its total exactly).
   part                     P         O       F15      F224         B       F15-O      F224-O         B-O    F15/O   F224/O      B/O
-  total              19.5952   21.0144   21.7680   23.0851   23.6972      0.7536      2.0707      2.6828    1.036    1.099    1.128
-  state               6.1621    6.1799    6.1684    6.1567    6.1728     -0.0114     -0.0232     -0.0071    0.998    0.996    0.999
-  start               0.0414    0.0421    0.0419    0.0420    0.0421     -0.0002     -0.0001     -0.0001    0.996    0.997    0.998
-  storage             0.9944    0.9704    0.9754    0.9910    0.9866      0.0050      0.0207      0.0162    1.005    1.021    1.017
-  finish              0.9023    0.9024    0.8960    0.9037    0.8971     -0.0064      0.0014     -0.0053    0.993    1.002    0.994
-  hash                1.0722    1.0721    1.0723    1.0717    1.0720      0.0002     -0.0004     -0.0001    1.000    1.000    1.000
-  row_rules           0.9752    0.9991    1.0026    1.2675    1.2712      0.0036      0.2684      0.2721    1.004    1.269    1.272
-  propagation         3.2040    4.5298    4.5465    5.5351    5.5560      0.0166      1.0053      1.0262    1.004    1.222    1.227
-  tightening          2.9544    3.0188    3.2969    3.1027    3.3764      0.2781      0.0839      0.3576    1.092    1.028    1.118
-  doubleton           0.7946    0.8005    0.9939    0.8406    0.9981      0.1934      0.0401      0.1976    1.242    1.050    1.247
-  parallel_rows       1.9962    1.9786    2.0406    1.9814    2.0528      0.0620      0.0027      0.0741    1.031    1.001    1.037
-  dual_fixing         0.1122    0.1166    0.1160    0.1799    0.1799     -0.0006      0.0633      0.0633    0.995    1.543    1.543
-  simple_probing      0.0071    0.0071    0.0071    0.0910    0.0908     -0.0000      0.0839      0.0836    0.997   12.741   12.704
-  singleton_cols      0.2833    0.2847    0.5010    0.4619    0.5245      0.2162      0.1771      0.2397    1.759    1.622    1.842
-  dual_cols           0.0080    0.0080    0.0080    0.1809    0.1803      0.0001      0.1729      0.1723    1.010   22.717   22.636
-  parallel_cols       0.0079    0.0079    0.0080    0.1803    0.1789      0.0000      0.1723      0.1709    1.004   22.718   22.542
+  total              19.5694   20.9870   21.7335   23.0454   23.6400      0.7465      2.0584      2.6530    1.036    1.098    1.126
+  state               6.1415    6.1640    6.1444    6.1421    6.1417     -0.0196     -0.0220     -0.0223    0.997    0.996    0.996
+  start               0.0413    0.0419    0.0419    0.0419    0.0419      0.0000      0.0001     -0.0000    1.000    1.001    1.000
+  storage             0.9931    0.9683    0.9734    0.9816    0.9800      0.0051      0.0132      0.0116    1.005    1.014    1.012
+  finish              0.9001    0.9002    0.8915    0.9007    0.8933     -0.0087      0.0006     -0.0069    0.990    1.001    0.992
+  hash                1.0714    1.0715    1.0716    1.0709    1.0712      0.0000     -0.0007     -0.0004    1.000    0.999    1.000
+  row_rules           0.9728    0.9914    0.9935    1.2630    1.2617      0.0021      0.2716      0.2702    1.002    1.274    1.273
+  propagation         3.2005    4.5264    4.5350    5.5246    5.5415      0.0087      0.9982      1.0152    1.002    1.221    1.224
+  tightening          2.9527    3.0159    3.2941    3.1013    3.3748      0.2782      0.0855      0.3589    1.092    1.028    1.119
+  doubleton           0.7908    0.7988    0.9913    0.8390    0.9938      0.1925      0.0401      0.1949    1.241    1.050    1.244
+  parallel_rows       1.9921    1.9738    2.0382    1.9756    2.0500      0.0644      0.0018      0.0762    1.033    1.001    1.039
+  dual_fixing         0.1118    0.1163    0.1150    0.1798    0.1797     -0.0012      0.0635      0.0635    0.990    1.546    1.546
+  simple_probing      0.0071    0.0071    0.0071    0.0908    0.0907      0.0000      0.0837      0.0836    1.000   12.773   12.758
+  singleton_cols      0.2823    0.2842    0.5002    0.4613    0.5241      0.2160      0.1771      0.2399    1.760    1.623    1.844
+  dual_cols           0.0079    0.0079    0.0080    0.1806    0.1800      0.0001      0.1727      0.1721    1.012   22.767   22.696
+  parallel_cols       0.0079    0.0079    0.0079    0.1794    0.1784      0.0000      0.1715      0.1705    1.004   22.693   22.561
 
 T8 the 240, second series (mode 239 taken apart), from 1e6 nonzeros. Seconds per part (sum over 30 instances of the smallest seconds of the part; the parts of an instance can come from different passes, so they do not add up to its total exactly).
   part                     P         O       F15      F224         B       F15-O      F224-O         B-O    F15/O   F224/O      B/O
-  total              13.3518   14.3316   14.8336   15.3888   15.8153      0.5020      1.0572      1.4837    1.035    1.074    1.104
-  state               4.4792    4.4997    4.4839    4.4786    4.4946     -0.0158     -0.0212     -0.0051    0.996    0.995    0.999
-  start               0.0225    0.0231    0.0229    0.0230    0.0230     -0.0002     -0.0002     -0.0001    0.991    0.993    0.997
-  storage             0.7621    0.7392    0.7439    0.7504    0.7454      0.0047      0.0112      0.0062    1.006    1.015    1.008
-  finish              0.5933    0.5937    0.5947    0.5951    0.5960      0.0009      0.0014      0.0023    1.002    1.002    1.004
-  hash                0.7242    0.7242    0.7242    0.7237    0.7240      0.0001     -0.0005     -0.0002    1.000    0.999    1.000
-  row_rules           0.7157    0.7357    0.7393    0.8875    0.8911      0.0035      0.1518      0.1554    1.005    1.206    1.211
-  propagation         2.1532    3.0753    3.0913    3.5318    3.5516      0.0160      0.4564      0.4763    1.005    1.148    1.155
-  tightening          2.0297    2.0709    2.3460    2.1231    2.3927      0.2751      0.0522      0.3218    1.133    1.025    1.155
-  doubleton           0.3169    0.3183    0.3840    0.3396    0.3850      0.0657      0.0213      0.0667    1.206    1.067    1.210
-  parallel_rows       1.2973    1.2826    1.3119    1.2828    1.3170      0.0293      0.0003      0.0344    1.023    1.000    1.027
-  dual_fixing         0.0597    0.0625    0.0619    0.0923    0.0924     -0.0006      0.0298      0.0299    0.990    1.477    1.478
-  simple_probing      0.0046    0.0046    0.0046    0.0640    0.0638     -0.0000      0.0594      0.0592    0.998   13.959   13.921
-  singleton_cols      0.1378    0.1388    0.2632    0.2354    0.2694      0.1244      0.0966      0.1305    1.896    1.696    1.940
-  dual_cols           0.0045    0.0045    0.0046    0.0993    0.0980      0.0001      0.0948      0.0935    1.014   22.081   21.805
-  parallel_cols       0.0045    0.0045    0.0045    0.0999    0.0977      0.0000      0.0954      0.0932    1.004   22.231   21.759
+  total              13.3343   14.3106   14.8088   15.3550   15.7667      0.4981      1.0443      1.4561    1.035    1.073    1.102
+  state               4.4614    4.4864    4.4642    4.4673    4.4662     -0.0222     -0.0191     -0.0203    0.995    0.996    0.995
+  start               0.0225    0.0229    0.0229    0.0229    0.0229     -0.0000      0.0000     -0.0000    0.998    1.001    0.998
+  storage             0.7613    0.7378    0.7429    0.7412    0.7400      0.0050      0.0034      0.0022    1.007    1.005    1.003
+  finish              0.5917    0.5922    0.5907    0.5929    0.5929     -0.0015      0.0007      0.0007    0.997    1.001    1.001
+  hash                0.7235    0.7237    0.7237    0.7231    0.7234     -0.0001     -0.0006     -0.0003    1.000    0.999    1.000
+  row_rules           0.7151    0.7284    0.7313    0.8834    0.8821      0.0029      0.1550      0.1537    1.004    1.213    1.211
+  propagation         2.1509    3.0733    3.0815    3.5236    3.5388      0.0082      0.4503      0.4656    1.003    1.147    1.151
+  tightening          2.0286    2.0685    2.3441    2.1220    2.3914      0.2756      0.0535      0.3229    1.133    1.026    1.156
+  doubleton           0.3143    0.3169    0.3833    0.3389    0.3837      0.0664      0.0219      0.0667    1.209    1.069    1.211
+  parallel_rows       1.2941    1.2790    1.3108    1.2781    1.3159      0.0318     -0.0009      0.0369    1.025    0.999    1.029
+  dual_fixing         0.0594    0.0623    0.0609    0.0922    0.0922     -0.0013      0.0300      0.0300    0.978    1.481    1.481
+  simple_probing      0.0046    0.0046    0.0046    0.0638    0.0638      0.0000      0.0593      0.0592    1.001   13.992   13.986
+  singleton_cols      0.1370    0.1385    0.2626    0.2350    0.2691      0.1241      0.0965      0.1306    1.896    1.697    1.943
+  dual_cols           0.0045    0.0045    0.0045    0.0991    0.0979      0.0001      0.0946      0.0934    1.016   22.156   21.899
+  parallel_cols       0.0045    0.0045    0.0045    0.0992    0.0976      0.0000      0.0947      0.0931    1.005   22.203   21.843
+
+====================================================================================================
+the 31, second series (mode 239 taken apart): 31 instances. 775 runs (0 with an error), 1-minute load 3.90 to 4.16, 2026-11-29T09:29:27Z to 2026-11-29T09:32:10Z
+  passes per side: P 5 to 5, O 5 to 5, B 5 to 5, F15 5 to 5, F224 5 to 5; 
+  the hash of every side is the same in every pass: yes
+  1-minute load per pass: pass 1 4.09 to 4.16, pass 2 3.99 to 4.10, pass 3 3.97 to 4.07, pass 4 3.90 to 4.06, pass 5 3.92 to 4.00
+
+  class            n          P          O          B        F15       F224
+  5e4 to 1e5       5     0.0754     0.0812     0.0986     0.0851     0.0974
+  1e5 to 2e5       6     0.1150     0.1216     0.1493     0.1269     0.1467
+  2e5 to 1e6      10     0.6858     0.7220     0.7952     0.7432     0.7788
+  1e6 to 1e7      10     4.1315     4.4761     5.0574     4.6315     4.9628
+  all             31     5.0078     5.4009     6.1006     5.5867     5.9857
+  from 1e6        10     4.1315     4.4761     5.0574     4.6315     4.9628
+
+T8 the 31, second series (mode 239 taken apart). F15 over O: sums of the smallest seconds per size class.
+  class            n           O         F15   ratio   ratio of the sums of each pass: smallest to largest
+  5e4 to 1e5       5      0.0812      0.0851   1.047   1.023 to 1.051
+  1e5 to 2e5       6      0.1216      0.1269   1.044   1.034 to 1.048
+  2e5 to 1e6      10      0.7220      0.7432   1.029   1.021 to 1.035
+  1e6 to 1e7      10      4.4761      4.6315   1.035   1.030 to 1.041
+  all             31      5.4009      5.5867   1.034   1.031 to 1.040
+  from 1e6        10      4.4761      4.6315   1.035   1.030 to 1.041
+  per pass (sums of the seconds of that pass): pass 1 1.033, pass 2 1.031, pass 3 1.040, pass 4 1.034, pass 5 1.035; spread 1.031 to 1.040
+  per pass from 1e6 nonzeros: 1.033, 1.030, 1.041, 1.035, 1.037
+  instances of at least 10 ms in O: 28; above 1.10: 1, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  the ten largest ratios (instances of at least 10 ms):
+    instance                            nnz          O        F15   ratio
+    neos-5052403-cygnet             4898304     0.6186     0.6982   1.129
+    radiationm18-12-05                96149     0.0394     0.0431   1.094
+    unitcal_7                        127595     0.0341     0.0373   1.093
+    uccase9                          332316     0.0627     0.0680   1.084
+    rd-rplusc-21                     852384     0.1018     0.1089   1.070
+    supportcase40                    104420     0.0144     0.0154   1.068
+    neos-5116085-kenana             3032792     0.5779     0.6061   1.049
+    neos-5114902-kasavu             4240376     0.8106     0.8474   1.045
+    neos-4306827-ravan               639474     0.1766     0.1827   1.034
+    satellites2-60-fs                125048     0.0253     0.0260   1.031
+
+T8 the 31, second series (mode 239 taken apart). F224 over O: sums of the smallest seconds per size class.
+  class            n           O        F224   ratio   ratio of the sums of each pass: smallest to largest
+  5e4 to 1e5       5      0.0812      0.0974   1.199   1.172 to 1.201
+  1e5 to 2e5       6      0.1216      0.1467   1.206   1.192 to 1.214
+  2e5 to 1e6      10      0.7220      0.7788   1.079   1.075 to 1.090
+  1e6 to 1e7      10      4.4761      4.9628   1.109   1.109 to 1.119
+  all             31      5.4009      5.9857   1.108   1.110 to 1.118
+  from 1e6        10      4.4761      4.9628   1.109   1.109 to 1.119
+  per pass (sums of the seconds of that pass): pass 1 1.115, pass 2 1.111, pass 3 1.111, pass 4 1.118, pass 5 1.110; spread 1.110 to 1.118
+  per pass from 1e6 nonzeros: 1.118, 1.111, 1.111, 1.119, 1.109
+  instances of at least 10 ms in O: 28; above 1.10: 11, above 1.25: 3, above 1.5: 0, above 2: 0; below 0.9: 1
+  the ten largest ratios (instances of at least 10 ms):
+    instance                            nnz          O       F224   ratio
+    unitcal_7                        127595     0.0341     0.0466   1.368
+    radiationm18-12-05                96149     0.0394     0.0525   1.332
+    supportcase40                    104420     0.0144     0.0182   1.260
+    supportcase19                   4287094     0.6601     0.8226   1.246
+    neos-5114902-kasavu             4240376     0.8106     0.9986   1.232
+    neos-5116085-kenana             3032792     0.5779     0.7073   1.224
+    supportcase12                   2334437     0.3612     0.4383   1.214
+    neos-4306827-ravan               639474     0.1766     0.2063   1.168
+    satellites2-60-fs                125048     0.0253     0.0293   1.160
+    brazil3                          133184     0.0229     0.0256   1.117
+
+T8 the 31, second series (mode 239 taken apart). B over O: sums of the smallest seconds per size class.
+  class            n           O           B   ratio   ratio of the sums of each pass: smallest to largest
+  5e4 to 1e5       5      0.0812      0.0986   1.214   1.184 to 1.226
+  1e5 to 2e5       6      0.1216      0.1493   1.228   1.219 to 1.241
+  2e5 to 1e6      10      0.7220      0.7952   1.102   1.099 to 1.107
+  1e6 to 1e7      10      4.4761      5.0574   1.130   1.129 to 1.143
+  all             31      5.4009      6.1006   1.130   1.130 to 1.140
+  from 1e6        10      4.4761      5.0574   1.130   1.129 to 1.143
+  per pass (sums of the seconds of that pass): pass 1 1.131, pass 2 1.130, pass 3 1.140, pass 4 1.131, pass 5 1.130; spread 1.130 to 1.140
+  per pass from 1e6 nonzeros: 1.131, 1.130, 1.143, 1.131, 1.129
+  instances of at least 10 ms in O: 28; above 1.10: 16, above 1.25: 3, above 1.5: 0, above 2: 0; below 0.9: 1
+  the ten largest ratios (instances of at least 10 ms):
+    instance                            nnz          O          B   ratio
+    unitcal_7                        127595     0.0341     0.0478   1.403
+    radiationm18-12-05                96149     0.0394     0.0541   1.373
+    supportcase40                    104420     0.0144     0.0189   1.308
+    neos-5114902-kasavu             4240376     0.8106     1.0133   1.250
+    neos-5116085-kenana             3032792     0.5779     0.7179   1.242
+    supportcase19                   4287094     0.6601     0.8144   1.234
+    supportcase12                   2334437     0.3612     0.4323   1.197
+    neos-4306827-ravan               639474     0.1766     0.2097   1.187
+    satellites2-60-fs                125048     0.0253     0.0300   1.186
+    brazil3                          133184     0.0229     0.0257   1.121
+
+T8 the 31, second series (mode 239 taken apart). B over F224: sums of the smallest seconds per size class.
+  class            n        F224           B   ratio   ratio of the sums of each pass: smallest to largest
+  5e4 to 1e5       5      0.0974      0.0986   1.013   1.010 to 1.028
+  1e5 to 2e5       6      0.1467      0.1493   1.018   1.010 to 1.022
+  2e5 to 1e6      10      0.7788      0.7952   1.021   1.014 to 1.022
+  1e6 to 1e7      10      4.9628      5.0574   1.019   1.011 to 1.028
+  all             31      5.9857      6.1006   1.019   1.012 to 1.026
+  from 1e6        10      4.9628      5.0574   1.019   1.011 to 1.028
+  per pass (sums of the seconds of that pass): pass 1 1.014, pass 2 1.017, pass 3 1.026, pass 4 1.012, pass 5 1.017; spread 1.012 to 1.026
+  per pass from 1e6 nonzeros: 1.012, 1.017, 1.028, 1.011, 1.018
+  instances of at least 10 ms in F224: 29; above 1.10: 1, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  the ten largest ratios (instances of at least 10 ms):
+    instance                            nnz       F224          B   ratio
+    neos-5052403-cygnet             4898304     0.6115     0.6901   1.128
+    uccase9                          332316     0.0647     0.0693   1.071
+    rd-rplusc-21                     852384     0.1083     0.1132   1.045
+    supportcase40                    104420     0.0182     0.0189   1.038
+    radiationm18-12-05                96149     0.0525     0.0541   1.031
+    sorrell3                         338324     0.0668     0.0688   1.030
+    unitcal_7                        127595     0.0466     0.0478   1.026
+    satellites2-60-fs                125048     0.0293     0.0300   1.022
+    triptim1                         515436     0.0712     0.0724   1.017
+    trento1                           93571     0.0102     0.0104   1.017
+
+T8 the 31, second series (mode 239 taken apart). O over P: sums of the smallest seconds per size class.
+  class            n           P           O   ratio   ratio of the sums of each pass: smallest to largest
+  5e4 to 1e5       5      0.0754      0.0812   1.077   1.063 to 1.097
+  1e5 to 2e5       6      0.1150      0.1216   1.057   1.046 to 1.064
+  2e5 to 1e6      10      0.6858      0.7220   1.053   1.046 to 1.060
+  1e6 to 1e7      10      4.1315      4.4761   1.083   1.077 to 1.089
+  all             31      5.0078      5.4009   1.079   1.072 to 1.083
+  from 1e6        10      4.1315      4.4761   1.083   1.077 to 1.089
+  per pass (sums of the seconds of that pass): pass 1 1.079, pass 2 1.083, pass 3 1.072, pass 4 1.076, pass 5 1.079; spread 1.072 to 1.083
+  per pass from 1e6 nonzeros: 1.083, 1.089, 1.077, 1.081, 1.086
+  instances of at least 10 ms in P: 28; above 1.10: 4, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  the ten largest ratios (instances of at least 10 ms):
+    instance                            nnz          P          O   ratio
+    neos-4647030-tutaki             3953388     0.5188     0.5844   1.126
+    neos-5052403-cygnet             4898304     0.5516     0.6186   1.122
+    supportcase6                     584976     0.0736     0.0821   1.116
+    piperout-d27                     224457     0.0288     0.0321   1.115
+    brazil3                          133184     0.0209     0.0229   1.099
+    satellites2-60-fs                125048     0.0230     0.0253   1.098
+    supportcase19                   4287094     0.6042     0.6601   1.093
+    splice1k1                       1761016     0.1893     0.2063   1.090
+    bab6                            1283181     0.1864     0.2024   1.085
+    triptim1                         515436     0.0605     0.0656   1.084
+
+T8 the 31, second series (mode 239 taken apart). B over P: sums of the smallest seconds per size class.
+  class            n           P           B   ratio   ratio of the sums of each pass: smallest to largest
+  5e4 to 1e5       5      0.0754      0.0986   1.307   1.288 to 1.317
+  1e5 to 2e5       6      0.1150      0.1493   1.298   1.287 to 1.302
+  2e5 to 1e6      10      0.6858      0.7952   1.160   1.154 to 1.165
+  1e6 to 1e7      10      4.1315      5.0574   1.224   1.223 to 1.231
+  all             31      5.0078      6.1006   1.218   1.217 to 1.224
+  from 1e6        10      4.1315      5.0574   1.224   1.223 to 1.231
+  per pass (sums of the seconds of that pass): pass 1 1.220, pass 2 1.224, pass 3 1.223, pass 4 1.217, pass 5 1.219; spread 1.217 to 1.224
+  per pass from 1e6 nonzeros: 1.225, 1.231, 1.230, 1.223, 1.226
+  instances of at least 10 ms in P: 28; above 1.10: 21, above 1.25: 8, above 1.5: 0, above 2: 0; below 0.9: 0
+  the ten largest ratios (instances of at least 10 ms):
+    instance                            nnz          P          B   ratio
+    unitcal_7                        127595     0.0325     0.0478   1.471
+    radiationm18-12-05                96149     0.0369     0.0541   1.464
+    supportcase19                   4287094     0.6042     0.8144   1.348
+    neos-5114902-kasavu             4240376     0.7526     1.0133   1.346
+    neos-5116085-kenana             3032792     0.5344     0.7179   1.343
+    supportcase40                    104420     0.0143     0.0189   1.320
+    satellites2-60-fs                125048     0.0230     0.0300   1.302
+    neos-5052403-cygnet             4898304     0.5516     0.6901   1.251
+    neos-4306827-ravan               639474     0.1685     0.2097   1.245
+    supportcase12                   2334437     0.3506     0.4323   1.233
+
+T8 the 31, second series (mode 239 taken apart). Seconds per part (sum over 31 instances of the smallest seconds of the part; the parts of an instance can come from different passes, so they do not add up to its total exactly).
+  part                     P         O       F15      F224         B       F15-O      F224-O         B-O    F15/O   F224/O      B/O
+  total               5.0078    5.4009    5.5867    5.9857    6.1006      0.1858      0.5848      0.6997    1.034    1.108    1.130
+  state               1.5570    1.5592    1.5625    1.5622    1.5591      0.0033      0.0030     -0.0001    1.002    1.002    1.000
+  start               0.0129    0.0133    0.0133    0.0133    0.0134      0.0000      0.0000      0.0001    1.003    1.001    1.009
+  storage             0.1127    0.1105    0.1104    0.1117    0.1120     -0.0001      0.0012      0.0015    0.999    1.011    1.013
+  finish              0.2487    0.2470    0.2488    0.2488    0.2507      0.0018      0.0018      0.0036    1.007    1.007    1.015
+  hash                0.2971    0.2970    0.2967    0.2971    0.2968     -0.0003      0.0002     -0.0002    0.999    1.001    0.999
+  row_rules           0.2152    0.2166    0.2145    0.3334    0.3302     -0.0021      0.1168      0.1136    0.990    1.539    1.525
+  propagation         1.1419    1.5359    1.5377    1.7441    1.7442      0.0018      0.2082      0.2084    1.001    1.136    1.136
+  tightening          0.6159    0.6229    0.7001    0.6619    0.7373      0.0773      0.0390      0.1145    1.124    1.063    1.184
+  doubleton           0.0917    0.0920    0.1078    0.0948    0.1043      0.0159      0.0029      0.0123    1.173    1.031    1.134
+  parallel_rows       0.5635    0.5607    0.5732    0.5589    0.5774      0.0125     -0.0018      0.0167    1.022    0.997    1.030
+  dual_fixing         0.0172    0.0184    0.0186    0.0289    0.0288      0.0001      0.0105      0.0104    1.007    1.567    1.564
+  simple_probing      0.0023    0.0022    0.0022    0.0452    0.0451      0.0000      0.0429      0.0429    1.001   20.125   20.110
+  singleton_cols      0.0964    0.0954    0.1700    0.1493    0.1719      0.0745      0.0538      0.0765    1.781    1.564    1.801
+  dual_cols           0.0030    0.0030    0.0030    0.0539    0.0539      0.0000      0.0508      0.0509    1.002   17.796   17.828
+  parallel_cols       0.0030    0.0030    0.0030    0.0537    0.0537      0.0000      0.0507      0.0507    1.001   17.819   17.808
+
+T8 the 31, second series (mode 239 taken apart), from 1e6 nonzeros. Seconds per part (sum over 10 instances of the smallest seconds of the part; the parts of an instance can come from different passes, so they do not add up to its total exactly).
+  part                     P         O       F15      F224         B       F15-O      F224-O         B-O    F15/O   F224/O      B/O
+  total               4.1315    4.4761    4.6315    4.9628    5.0574      0.1554      0.4867      0.5813    1.035    1.109    1.130
+  state               1.2943    1.2957    1.2997    1.2976    1.2957      0.0040      0.0019      0.0000    1.003    1.001    1.000
+  start               0.0106    0.0109    0.0109    0.0109    0.0110      0.0000     -0.0000      0.0001    1.003    1.000    1.008
+  storage             0.0730    0.0708    0.0711    0.0705    0.0708      0.0003     -0.0003     -0.0001    1.004    0.995    0.999
+  finish              0.2061    0.2043    0.2062    0.2066    0.2079      0.0019      0.0023      0.0036    1.009    1.011    1.018
+  hash                0.2443    0.2442    0.2439    0.2444    0.2440     -0.0003      0.0002     -0.0002    0.999    1.001    0.999
+  row_rules           0.1829    0.1836    0.1819    0.2862    0.2828     -0.0017      0.1026      0.0992    0.991    1.559    1.540
+  propagation         1.0363    1.3867    1.3881    1.5533    1.5535      0.0014      0.1666      0.1668    1.001    1.120    1.120
+  tightening          0.4881    0.4912    0.5680    0.5250    0.6003      0.0768      0.0337      0.1091    1.156    1.069    1.222
+  doubleton           0.0370    0.0368    0.0417    0.0370    0.0383      0.0049      0.0002      0.0015    1.133    1.006    1.040
+  parallel_rows       0.4366    0.4337    0.4384    0.4305    0.4409      0.0047     -0.0032      0.0072    1.011    0.993    1.017
+  dual_fixing         0.0117    0.0127    0.0130    0.0188    0.0188      0.0002      0.0061      0.0060    1.018    1.477    1.475
+  simple_probing      0.0018    0.0018    0.0018    0.0413    0.0412      0.0000      0.0394      0.0394    1.002   22.793   22.768
+  singleton_cols      0.0802    0.0792    0.1427    0.1248    0.1439      0.0635      0.0457      0.0648    1.802    1.577    1.818
+  dual_cols           0.0026    0.0026    0.0026    0.0459    0.0459      0.0000      0.0433      0.0433    1.002   17.581   17.601
+  parallel_cols       0.0026    0.0026    0.0026    0.0460    0.0459      0.0000      0.0434      0.0433    1.002   17.703   17.665
+
+====================================================================================================
+the nine, second series (mode 239 taken apart): 9 instances. 108 runs (0 with an error), 1-minute load 3.54 to 4.10, 2026-11-29T09:32:11Z to 2026-11-29T09:55:32Z
+  passes per side: O 3 to 3, B 3 to 3, F15 3 to 3, F224 3 to 3; 
+  the hash of every side is the same in every pass: yes
+  1-minute load per pass: pass 1 3.67 to 4.10, pass 2 3.54 to 4.05, pass 3 3.71 to 4.10
+
+  class            n          O          B        F15       F224
+  from 1e7         9    92.3978   116.5083   101.4019   111.4069
+  all              9    92.3978   116.5083   101.4019   111.4069
+
+T8 the nine, second series (mode 239 taken apart). F15 over O: sums of the smallest seconds per size class.
+  class            n           O         F15   ratio   ratio of the sums of each pass: smallest to largest
+  from 1e7         9     92.3978    101.4019   1.097   1.085 to 1.098
+  all              9     92.3978    101.4019   1.097   1.085 to 1.098
+  per pass (sums of the seconds of that pass): pass 1 1.085, pass 2 1.095, pass 3 1.098; spread 1.085 to 1.098
+  instances of at least 10 ms in O: 9; above 1.10: 2, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  the ten largest ratios (instances of at least 10 ms):
+    instance                            nnz          O        F15   ratio
+    dlr2                           78091589    17.4588    21.2060   1.215
+    neos-4332810-sesia             47513027    22.3267    27.1166   1.215
+    a2864-99blp                    20078717     1.3611     1.4920   1.096
+    neos-3740487-motru             26433474     4.5878     4.7641   1.038
+    square47                       27329856     2.1689     2.2390   1.032
+    usafa                          16485102     2.1357     2.1915   1.026
+    hawaiiv10-130                 183263061    19.2331    19.3152   1.004
+    t11nonreg                      46841437     7.2949     7.2994   1.001
+    neos-4535459-waipa            256963402    15.8308    15.7781   0.997
+
+T8 the nine, second series (mode 239 taken apart). F224 over O: sums of the smallest seconds per size class.
+  class            n           O        F224   ratio   ratio of the sums of each pass: smallest to largest
+  from 1e7         9     92.3978    111.4069   1.206   1.191 to 1.205
+  all              9     92.3978    111.4069   1.206   1.191 to 1.205
+  per pass (sums of the seconds of that pass): pass 1 1.191, pass 2 1.205, pass 3 1.203; spread 1.191 to 1.205
+  instances of at least 10 ms in O: 9; above 1.10: 3, above 1.25: 2, above 1.5: 0, above 2: 0; below 0.9: 0
+  the ten largest ratios (instances of at least 10 ms):
+    instance                            nnz          O       F224   ratio
+    neos-4332810-sesia             47513027    22.3267    33.4027   1.496
+    dlr2                           78091589    17.4588    24.5710   1.407
+    t11nonreg                      46841437     7.2949     8.1377   1.116
+    usafa                          16485102     2.1357     2.1953   1.028
+    square47                       27329856     2.1689     2.2154   1.021
+    neos-4535459-waipa            256963402    15.8308    15.8917   1.004
+    a2864-99blp                    20078717     1.3611     1.3592   0.999
+    hawaiiv10-130                 183263061    19.2331    19.1921   0.998
+    neos-3740487-motru             26433474     4.5878     4.4418   0.968
+
+T8 the nine, second series (mode 239 taken apart). B over O: sums of the smallest seconds per size class.
+  class            n           O           B   ratio   ratio of the sums of each pass: smallest to largest
+  from 1e7         9     92.3978    116.5083   1.261   1.243 to 1.262
+  all              9     92.3978    116.5083   1.261   1.243 to 1.262
+  per pass (sums of the seconds of that pass): pass 1 1.243, pass 2 1.258, pass 3 1.262; spread 1.243 to 1.262
+  instances of at least 10 ms in O: 9; above 1.10: 3, above 1.25: 2, above 1.5: 2, above 2: 0; below 0.9: 0
+  the ten largest ratios (instances of at least 10 ms):
+    instance                            nnz          O          B   ratio
+    neos-4332810-sesia             47513027    22.3267    35.8114   1.604
+    dlr2                           78091589    17.4588    26.7974   1.535
+    t11nonreg                      46841437     7.2949     8.1510   1.117
+    a2864-99blp                    20078717     1.3611     1.4900   1.095
+    square47                       27329856     2.1689     2.2911   1.056
+    usafa                          16485102     2.1357     2.2244   1.042
+    neos-4535459-waipa            256963402    15.8308    15.9980   1.011
+    hawaiiv10-130                 183263061    19.2331    19.1865   0.998
+    neos-3740487-motru             26433474     4.5878     4.5585   0.994
+
+T8 the nine, second series (mode 239 taken apart). B over F224: sums of the smallest seconds per size class.
+  class            n        F224           B   ratio   ratio of the sums of each pass: smallest to largest
+  from 1e7         9    111.4069    116.5083   1.046   1.044 to 1.049
+  all              9    111.4069    116.5083   1.046   1.044 to 1.049
+  per pass (sums of the seconds of that pass): pass 1 1.044, pass 2 1.044, pass 3 1.049; spread 1.044 to 1.049
+  instances of at least 10 ms in F224: 9; above 1.10: 0, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  the ten largest ratios (instances of at least 10 ms):
+    instance                            nnz       F224          B   ratio
+    a2864-99blp                    20078717     1.3592     1.4900   1.096
+    dlr2                           78091589    24.5710    26.7974   1.091
+    neos-4332810-sesia             47513027    33.4027    35.8114   1.072
+    square47                       27329856     2.2154     2.2911   1.034
+    neos-3740487-motru             26433474     4.4418     4.5585   1.026
+    usafa                          16485102     2.1953     2.2244   1.013
+    neos-4535459-waipa            256963402    15.8917    15.9980   1.007
+    t11nonreg                      46841437     8.1377     8.1510   1.002
+    hawaiiv10-130                 183263061    19.1921    19.1865   1.000
+
+T8 the nine, second series (mode 239 taken apart). Seconds per part (sum over 9 instances of the smallest seconds of the part; the parts of an instance can come from different passes, so they do not add up to its total exactly).
+  part                     O       F15      F224         B       F15-O      F224-O         B-O    F15/O   F224/O      B/O
+  total              92.3978  101.4019  111.4069  116.5083      9.0041     19.0091     24.1105    1.097    1.206    1.261
+  state              30.3484   30.3818   30.3975   30.4885      0.0334      0.0492      0.1402    1.001    1.002    1.005
+  start               0.1816    0.1817    0.1811    0.1817      0.0000     -0.0006      0.0000    1.000    0.997    1.000
+  storage             3.6406    3.7439    5.1307    5.2097      0.1033      1.4901      1.5691    1.028    1.409    1.431
+  finish              3.5476    3.4945    3.5298    3.4984     -0.0531     -0.0178     -0.0492    0.985    0.995    0.986
+  hash                4.3833    4.3802    4.3792    4.3834     -0.0031     -0.0040      0.0002    0.999    0.999    1.000
+  row_rules           3.0520    3.1001    4.6862    4.6958      0.0481      1.6343      1.6438    1.016    1.535    1.539
+  propagation        12.7026   12.6810   17.9129   17.8300     -0.0216      5.2103      5.1274    0.998    1.410    1.404
+  tightening          8.7102    8.8980    9.3186    9.5014      0.1878      0.6084      0.7912    1.022    1.070    1.091
+  doubleton           5.2368    8.0059    5.7989    8.1009      2.7691      0.5621      2.8641    1.529    1.107    1.547
+  parallel_rows      12.0757   12.4056   12.4654   12.8045      0.3300      0.3898      0.7289    1.027    1.032    1.060
+  dual_fixing         2.3912    2.3100    4.2630    4.1758     -0.0812      1.8718      1.7845    0.966    1.783    1.746
+  simple_probing      0.0233    0.0236    0.5352    0.5264      0.0003      0.5119      0.5031    1.011   22.966   22.590
+  singleton_cols      5.5989   11.3671    9.0524   11.3761      5.7682      3.4535      5.7772    2.030    1.617    2.032
+  dual_cols           0.0480    0.0479    1.6510    1.6474     -0.0001      1.6030      1.5994    0.998   34.384   34.309
+  parallel_cols       0.0472    0.0471    1.6534    1.6432     -0.0001      1.6063      1.5961    0.998   35.057   34.841

@@ -14,3 +14,18 @@
 /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m0b/cap/sweep_large9.runs.csv: 90 lines
 2026-11-29T09:17:32Z extras: the untimed part has ended, load 7.06 7.16 5.59
 2026-11-29T09:18:32Z drive bench240m on ipp2-0041 (e2920f2e3635), 48 CPUs, load 5.10 6.56 5.48
+2026-11-29T09:28:31Z chunk: 5928 runs in 600 s, more is left
+2026-11-29T09:29:27Z chunk: 72 runs in 50 s, 0 left, load 4.09 4.62 4.98
+2026-11-29T09:29:27Z drive bench240m: done
+2026-11-29T09:29:27Z extras: bench240m exit code 0, load 4.09 4.62 4.98
+2026-11-29T09:29:27Z drive dev31m on ipp2-0041 (e2920f2e3635), 48 CPUs, load 4.09 4.62 4.98
+2026-11-29T09:32:10Z chunk: 775 runs in 163 s, 0 left, load 4.01 4.35 4.81
+2026-11-29T09:32:10Z drive dev31m: done
+2026-11-29T09:32:10Z extras: dev31m exit code 0, load 4.01 4.35 4.81
+2026-11-29T09:32:11Z drive large9m on ipp2-0041 (e2920f2e3635), 48 CPUs, load 4.01 4.35 4.81
+2026-11-29T09:41:52Z chunk: 57 runs in 581 s, more is left
+2026-11-29T09:51:24Z chunk: 39 runs in 567 s, more is left
+2026-11-29T09:55:51Z chunk: 12 runs in 262 s, 0 left, load 3.99 3.93 4.06
+2026-11-29T09:55:51Z drive large9m: done
+2026-11-29T09:55:51Z extras: large9m exit code 0, load 3.99 3.93 4.06
+2026-11-29T09:55:51Z extras: end
