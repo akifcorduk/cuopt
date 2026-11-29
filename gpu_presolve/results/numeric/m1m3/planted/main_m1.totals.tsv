@@ -1,0 +1,25 @@
+seed	models	exact	tol	WRONG	not_judged	not_well_formed	handed_probe_ok	handed_probe_off_gt_2e-6	handed_probe_off_gt_1e-4	deferred_infeasible_reading_rows	deferred_infeasible_reading_all	deferred_infeasible_reading_none	point_off	point_off_le_1e-4	point_off_gt_1e-4	verdict_hard	verdict_soft	status_wrong	reduced_infeasible	reduced_unbounded	no_reading	other
+11	10000	66624	24864	8512	0	0	3006	7	27	218	227	820	77	47	30	4439	3970	9	4	0	13	0
+12	10000	66471	24658	8871	0	0	2995	3	21	206	256	800	74	53	21	4588	4130	8	8	0	63	0
+21	20000	133137	49609	17244	10	0	6067	13	53	405	512	1611	171	96	75	8854	8140	8	9	0	62	0
+22	20000	131933	50982	17085	0	0	6076	12	53	419	476	1589	151	88	63	8969	7897	0	10	0	58	0
+23	20000	132786	50332	16882	0	0	6124	15	58	418	486	1537	177	107	70	8999	7602	0	19	0	85	0
+24	20000	133036	50240	16724	0	0	6000	20	58	406	496	1604	172	81	91	8612	7840	16	8	0	76	0
+301	20000	132849	49924	17227	0	0	6022	23	34	408	521	1627	175	121	54	8371	8626	8	16	0	31	0
+302	20000	133385	49904	16711	0	0	5982	20	55	399	515	1580	219	131	88	8440	7996	0	10	0	46	0
+303	20000	133666	49487	16847	0	0	5871	18	56	408	496	1681	142	75	67	8296	8321	0	8	0	80	0
+304	20000	132919	50251	16829	1	0	5883	26	46	418	526	1552	137	80	57	8787	7814	1	8	0	82	0
+305	20000	133990	49247	16763	0	0	6002	18	46	398	490	1556	193	102	91	8391	8055	8	15	0	101	0
+306	20000	132231	50595	17174	0	0	6068	28	42	386	512	1489	154	104	50	8660	8300	8	11	0	41	0
+307	20000	133451	49766	16783	0	0	5956	6	47	383	544	1593	183	121	62	8320	8195	6	18	0	61	0
+308	20000	133497	49730	16773	0	0	5938	12	43	409	511	1582	198	115	83	8528	8005	0	14	0	28	0
+309	20000	133137	50206	16657	0	0	5929	10	54	412	483	1612	165	119	46	8551	7853	8	12	0	68	0
+310	20000	133020	50014	16966	0	0	5944	25	69	375	507	1591	170	98	72	8587	8153	0	10	0	46	0
+all	300000	1996132	749809	254048	11	0	89863	256	762	6068	7558	23824	2558	1538	1020	129392	120897	80	180	0	941	0
+counters of the numerical repair, sum (results with one): row_unit_bounds 58367 (58262), rows_kept 2334 (2334), crossings_row 364391 (344260), crossings_propagation 76778 (72069), crossings_explicit 46436 (39190), rest_sums 0 (0)
+guard row_unit_bounds: fired 58367 times in 58262 results; per set: default 6424, off_doubleton 6245, off_dual_fixing 6313, off_parallel_rows 6425, off_propagation 6877, off_row_rules 0, off_simple_probing 6424, off_singleton_cols 6405, off_tightening 6958, primal 6296
+guard rows_kept: fired 2334 times in 2334 results; per set: default 260, off_doubleton 236, off_dual_fixing 215, off_parallel_rows 259, off_propagation 333, off_row_rules 0, off_simple_probing 260, off_singleton_cols 259, off_tightening 297, primal 215
+guard crossings_row: fired 364391 times in 344260 results; per set: default 41300, off_doubleton 41144, off_dual_fixing 42649, off_parallel_rows 41296, off_propagation 31488, off_row_rules 0, off_simple_probing 41300, off_singleton_cols 41280, off_tightening 41305, primal 42629
+guard crossings_propagation: fired 76778 times in 72069 results; per set: default 7843, off_doubleton 8263, off_dual_fixing 7905, off_parallel_rows 7845, off_propagation 0, off_row_rules 13461, off_simple_probing 7843, off_singleton_cols 7857, off_tightening 7842, primal 7919
+guard crossings_explicit: fired 46436 times in 39190 results; per set: default 696, off_doubleton 4929, off_dual_fixing 2775, off_parallel_rows 696, off_propagation 0, off_row_rules 32272, off_simple_probing 696, off_singleton_cols 791, off_tightening 697, primal 2884
+guard rest_sums: fired 0 times in 0 results; per set: default 0, off_doubleton 0, off_dual_fixing 0, off_parallel_rows 0, off_propagation 0, off_row_rules 0, off_simple_probing 0, off_singleton_cols 0, off_tightening 0, primal 0

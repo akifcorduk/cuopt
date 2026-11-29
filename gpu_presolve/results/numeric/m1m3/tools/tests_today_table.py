@@ -35,7 +35,11 @@ HEAD = re.compile(r"^GPRS_(PENDING_)?TEST\((\w+)")
 
 
 def tests_of(directory):
-    """Return the tests of a source tree: name -> (pending, text)."""
+    """Return the tests of a source tree: name -> (pending, text).
+
+    A name is unique per source file only; of two tests with one name the
+    texts are joined, in the order of the file names.
+    """
     found = {}
     for name in sorted(os.listdir(directory)):
         if not name.endswith(".cpp"):
@@ -43,16 +47,30 @@ def tests_of(directory):
         lines = open(os.path.join(directory, name)).read().split("\n")
         k = 0
         while k < len(lines):
-            m = HEAD.match(lines[k])
+            # A long head is broken behind its parenthesis.
+            head = lines[k]
+            if head in ("GPRS_TEST(", "GPRS_PENDING_TEST(") and k + 1 < len(
+                lines
+            ):
+                head += lines[k + 1].strip()
+            m = HEAD.match(head)
             if not m:
                 k += 1
                 continue
             end = k
-            while end < len(lines) and lines[end] != "}":
-                end += 1
-            body = "\n".join(lines[k + 1 : end + 1])
+            if lines[k].rstrip().endswith("}"):
+                # A test on one line.
+                body = lines[k].partition(")")[2]
+            else:
+                while end < len(lines) and lines[end] != "}":
+                    end += 1
+                body = "\n".join(lines[k + 1 : end + 1])
             # The head without the macro: an enabled test keeps its text.
-            found[m.group(2)] = (bool(m.group(1)), body)
+            before = found.get(m.group(2), (False, ""))
+            found[m.group(2)] = (
+                before[0] or bool(m.group(1)),
+                before[1] + body,
+            )
             k = end + 1
     return found
 
@@ -62,7 +80,7 @@ def results_of(path):
     out = {}
     for line in open(path):
         m = re.match(r"(pass|FAIL|pending) (\w+)", line)
-        if m:
+        if m and not line.startswith("pending by milestone"):
             out[m.group(2)] = m.group(1)
     return out
 

@@ -1,0 +1,25 @@
+1 seeds (41 to 41), 20000 models, option sets: default
+== default
+  base: exact 8734, tol 6233, WRONG 5033, not judged 0; wrong by kind: no_reading 16, point_off 685, point_off_gt_1e-4 191, point_off_le_1e-4 494, reduced_infeasible 1, status_wrong 2, verdict_hard 3115, verdict_soft 1214
+  new: exact 9197, tol 6787, WRONG 4016, not judged 0; wrong by kind: no_reading 18, point_off 262, point_off_gt_1e-4 32, point_off_le_1e-4 230, reduced_infeasible 4, verdict_hard 2508, verdict_soft 1224
+  right in the base and wrong in the new run: 12 (point_off+point_off_gt_1e-4 1, point_off+point_off_le_1e-4 8, reduced_infeasible 3); wrong in the base and right in the new run: 1029
+    seed 41 model 3675: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.08063e-06, bound 0, planted k1:propagation,k2:redundant_continuous_root,k4:crossing_integer_alias
+    seed 41 model 3990: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.10557e-06, bound 0, planted k4:crossing_integer_alias
+    seed 41 model 4120: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.21245e-06, bound 0, planted k2:singleton_continuous_root,k4:crossing_integer_alias,k5:alias_offset,k7:small_row_bound
+    seed 41 model 5884: reduced_infeasible, status reduced, worst row 0, bound 0, planted k3:units_7_stages_2_batches_1_decimal,k8:cancelling_terms
+    seed 41 model 6199: reduced_infeasible, status reduced, worst row 0, bound 0, planted k3:units_0_stages_2_batches_1_decimal,k8:cancelling_terms
+    seed 41 model 7088: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.29637e-06, bound 0, planted k3:units_16_stages_2_batches_2,k4:crossing_integer_alias,k6:skew_2,k8:row_bound
+    seed 41 model 10659: point_off+point_off_le_1e-4, status reduced, worst row 1.39955e-06, bound 0, planted k4:crossing_integer_alias,k6:skew_2
+    seed 41 model 11604: point_off+point_off_gt_1e-4, status reduced_to_empty, worst row 0.00708008, bound 0, planted k3:units_0_stages_1_batches_1,k5:fixed_term,k6:skew_1
+    seed 41 model 12023: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.46642e-06, bound 0, planted k1:singleton,k4:crossing_integer_alias,k6:skew_4,k7:alias_tree
+    seed 41 model 13996: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.36728e-06, bound 0, planted k2:singleton_integer_root,k4:crossing_integer_alias,k6:skew_1,k8:cancelling_terms
+== counters of the numerical repair in the new run: sum (results with one)
+  band_refused 940 (528), crossings_explicit 27 (15), crossings_propagation 498 (469), crossings_row 3398 (3154), rest_sums 1710 (1710), row_unit_bounds 798 (794), rows_kept 13 (13)
+  knob k1, planted in 4977 models: results with a counter: band_refused 113, crossings_explicit 3, crossings_propagation 131, crossings_row 1145, rest_sums 385, row_unit_bounds 430, rows_kept 3
+  knob k2, planted in 5056 models: results with a counter: band_refused 191, crossings_explicit 4, crossings_propagation 117, crossings_row 838, rest_sums 424, row_unit_bounds 189, rows_kept 5
+  knob k3, planted in 5022 models: results with a counter: band_refused 359, crossings_explicit 6, crossings_propagation 165, crossings_row 815, rest_sums 449, row_unit_bounds 207, rows_kept 1
+  knob k4, planted in 4947 models: results with a counter: band_refused 123, crossings_explicit 2, crossings_propagation 108, crossings_row 707, rest_sums 393, row_unit_bounds 201, rows_kept 4
+  knob k5, planted in 5060 models: results with a counter: band_refused 128, crossings_explicit 4, crossings_propagation 113, crossings_row 828, rest_sums 437, row_unit_bounds 231, rows_kept 4
+  knob k6, planted in 4987 models: results with a counter: band_refused 123, crossings_explicit 2, crossings_propagation 131, crossings_row 869, rest_sums 409, row_unit_bounds 218, rows_kept 2
+  knob k7, planted in 5073 models: results with a counter: band_refused 67, crossings_explicit 3, crossings_propagation 59, crossings_row 866, rest_sums 201, row_unit_bounds 165, rows_kept 4
+  knob k8, planted in 5016 models: results with a counter: band_refused 121, crossings_explicit 3, crossings_propagation 119, crossings_row 773, rest_sums 1710, row_unit_bounds 197, rows_kept 2

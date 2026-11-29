@@ -9,7 +9,8 @@
 # tests of the builds that are named (assert, release; both without a name; flags of
 # build_host_local.sh). The tests that fail are those that state a default or run a new
 # position at the default options; tests_today_table.py says for each what it was in the base.
-# Writes <work dir>/<build>.tests.txt and prints the totals.
+# Writes <work dir>/<build>.tests.txt (the lines of the tests) and .tests.err (the reports of
+# the checks that fail) and prints the totals.
 set -uo pipefail
 tree="$1"; work="$2"; jobs="$3"; shift 3
 builds=("$@")
@@ -62,7 +63,7 @@ for build in "${builds[@]}"; do
   for p in ${pids[@]+"${pids[@]}"}; do wait "$p" || bad=1; done
   if ((bad)); then echo "$build: does not compile"; continue; fi
   c++ "${flags[@]}" "$work/$build"/*.o -o "$work/$build/gprs_tests" || { echo "$build: does not link"; continue; }
-  "$work/$build/gprs_tests" > "$work/$build.tests.txt" 2>&1
+  "$work/$build/gprs_tests" > "$work/$build.tests.txt" 2> "$work/$build.tests.err"
   echo "$build: exit $? | $(tail -1 "$work/$build.tests.txt")"
   rm -rf "${work:?}/$build"
 done

@@ -1,0 +1,30 @@
+6 seeds, 100000 models, 100000 results
+verdicts changed: W->e 1420, W->t 3267, e->W 2, e->t 2, t->W 5, t->e 73
+  default W->e 1420
+  default W->t 3267
+  default e->W 2
+  default e->t 2
+  default t->W 5
+  default t->e 73
+right in a, wrong in b: 7; kinds of the result of b:
+  no_reading 1
+  verdict_hard 4
+  verdict_soft 2
+wrong in a, right in b: 4687; kinds of the result of a:
+  no_reading 1
+  point_off+point_off_gt_1e-4 611
+  point_off+point_off_le_1e-4 872
+  verdict_hard 3202
+  verdict_soft 1
+at the default options: 7 turned wrong, 0 of them wrong with the singleton columns off as well; by kind:
+  no_reading 1, with the singleton columns off as well 0
+  verdict_hard 4, with the singleton columns off as well 0
+  verdict_soft 2, with the singleton columns off as well 0
+seed	index	set	was	kinds	status	worst row	worst bound	planted	singleton columns off
+seed_11	7124	default	t	verdict_hard	infeasible	-	-	-	-
+seed_12	2588	default	t	verdict_soft	infeasible	-	-	-	-
+seed_12	3766	default	t	verdict_hard	infeasible	-	-	-	-
+seed_22	4610	default	t	verdict_hard	infeasible	-	-	-	-
+seed_22	5039	default	e	no_reading	reduced	0	0	-	-
+seed_22	19498	default	t	verdict_soft	infeasible	-	-	-	-
+seed_23	14097	default	e	verdict_hard	infeasible	-	-	-	-

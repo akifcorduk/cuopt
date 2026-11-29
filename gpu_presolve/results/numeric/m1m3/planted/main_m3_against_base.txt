@@ -1,0 +1,144 @@
+16 seeds (11 to 310), 300000 models, option sets: default, primal, off_row_rules, off_propagation, off_tightening, off_doubleton, off_parallel_rows, off_dual_fixing, off_simple_probing, off_singleton_cols
+== default
+  base: exact 184846, tol 74891, WRONG 40262, not judged 1; wrong by kind: no_reading 73, point_off 4967, point_off_gt_1e-4 1962, point_off_le_1e-4 3005, reduced_infeasible 1, status_wrong 10, verdict_hard 22231, verdict_soft 12980
+  new: exact 185082, tol 74653, WRONG 40264, not judged 1; wrong by kind: no_reading 70, point_off 4945, point_off_gt_1e-4 1950, point_off_le_1e-4 2995, reduced_infeasible 1, status_wrong 10, verdict_hard 22251, verdict_soft 12987
+  right in the base and wrong in the new run: 28 (no_reading 1, point_off+point_off_gt_1e-4 2, point_off+point_off_le_1e-4 1, verdict_hard 18, verdict_soft 6); wrong in the base and right in the new run: 26
+    seed 11 model 7124: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 12 model 2588: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 12 model 3766: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 4610: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 5039: no_reading, status reduced, worst row 0, bound 0, planted -
+    seed 22 model 5645: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 19498: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 23 model 3781: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 4157: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 5109: verdict_hard, status infeasible, worst row -, bound -, planted -
+== primal
+  base: exact 185603, tol 72691, WRONG 41705, not judged 1; wrong by kind: no_reading 85, point_off 5731, point_off_gt_1e-4 2278, point_off_le_1e-4 3453, reduced_infeasible 1, status_wrong 9, verdict_hard 22901, verdict_soft 12978
+  new: exact 185741, tol 72581, WRONG 41677, not judged 1; wrong by kind: no_reading 81, point_off 5692, point_off_gt_1e-4 2255, point_off_le_1e-4 3437, reduced_infeasible 1, status_wrong 9, verdict_hard 22910, verdict_soft 12984
+  right in the base and wrong in the new run: 12 (point_off+point_off_le_1e-4 1, verdict_hard 6, verdict_soft 5); wrong in the base and right in the new run: 40
+    seed 12 model 2588: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 12 model 3766: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 11586: point_off+point_off_le_1e-4, status reduced, worst row 6.86767e-06, bound 0, planted -
+    seed 22 model 19498: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 24 model 8041: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 301 model 5283: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 303 model 7752: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 304 model 5606: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 305 model 10707: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 306 model 9786: verdict_soft, status infeasible, worst row -, bound -, planted -
+== off_row_rules
+  base: exact 262884, tol 6668, WRONG 30448, not judged 0; wrong by kind: no_reading 55, point_off 552, point_off_gt_1e-4 196, point_off_le_1e-4 356, reduced_infeasible 150, status_wrong 1, verdict_hard 24086, verdict_soft 5604
+  new: exact 263143, tol 6398, WRONG 30459, not judged 0; wrong by kind: no_reading 52, point_off 537, point_off_gt_1e-4 188, point_off_le_1e-4 349, reduced_infeasible 150, status_wrong 1, verdict_hard 24103, verdict_soft 5616
+  right in the base and wrong in the new run: 30 (no_reading 1, point_off+point_off_le_1e-4 1, verdict_hard 18, verdict_soft 10); wrong in the base and right in the new run: 19
+    seed 11 model 7124: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 12 model 2588: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 12 model 3766: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 21 model 14788: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 1673: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 22 model 5039: no_reading, status reduced, worst row 0, bound 0, planted -
+    seed 22 model 11586: point_off+point_off_le_1e-4, status reduced, worst row 6.86765e-06, bound 0, planted -
+    seed 22 model 19498: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 23 model 3781: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 4157: verdict_hard, status infeasible, worst row -, bound -, planted -
+== off_propagation
+  base: exact 192157, tol 68333, WRONG 39509, not judged 1; wrong by kind: no_reading 34, point_off 5601, point_off_gt_1e-4 2174, point_off_le_1e-4 3427, reduced_infeasible 11, status_wrong 11, verdict_hard 21770, verdict_soft 12082
+  new: exact 192385, tol 68114, WRONG 39500, not judged 1; wrong by kind: no_reading 34, point_off 5575, point_off_gt_1e-4 2159, point_off_le_1e-4 3416, reduced_infeasible 11, status_wrong 11, verdict_hard 21780, verdict_soft 12089
+  right in the base and wrong in the new run: 14 (point_off+point_off_gt_1e-4 1, verdict_hard 7, verdict_soft 6); wrong in the base and right in the new run: 23
+    seed 11 model 7124: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 12 model 2588: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 22 model 19498: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 24 model 12832: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 301 model 5283: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 302 model 10987: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 303 model 7752: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 304 model 5606: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 305 model 10707: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 306 model 9786: verdict_soft, status infeasible, worst row -, bound -, planted -
+== off_tightening
+  base: exact 185657, tol 73812, WRONG 40528, not judged 3; wrong by kind: no_reading 51, point_off 5365, point_off_gt_1e-4 2122, point_off_le_1e-4 3243, reduced_infeasible 1, status_wrong 10, verdict_hard 22124, verdict_soft 12977
+  new: exact 185900, tol 73569, WRONG 40528, not judged 3; wrong by kind: no_reading 47, point_off 5342, point_off_gt_1e-4 2109, point_off_le_1e-4 3233, reduced_infeasible 1, status_wrong 10, verdict_hard 22144, verdict_soft 12984
+  right in the base and wrong in the new run: 27 (point_off+point_off_gt_1e-4 2, point_off+point_off_le_1e-4 1, verdict_hard 18, verdict_soft 6); wrong in the base and right in the new run: 27
+    seed 11 model 7124: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 12 model 2588: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 12 model 3766: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 4610: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 5645: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 19498: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 23 model 3781: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 4157: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 5109: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 15319: verdict_hard, status infeasible, worst row -, bound -, planted -
+== off_doubleton
+  base: exact 186376, tol 74305, WRONG 39318, not judged 1; wrong by kind: no_reading 90, point_off 4750, point_off_gt_1e-4 1857, point_off_le_1e-4 2893, reduced_infeasible 12, verdict_hard 21589, verdict_soft 12877
+  new: exact 187258, tol 73402, WRONG 39339, not judged 1; wrong by kind: no_reading 89, point_off 4727, point_off_gt_1e-4 1833, point_off_le_1e-4 2894, reduced_infeasible 12, verdict_hard 21632, verdict_soft 12879
+  right in the base and wrong in the new run: 105 (no_reading 4, point_off+point_off_gt_1e-4 9, point_off+point_off_le_1e-4 47, verdict_hard 43, verdict_soft 2); wrong in the base and right in the new run: 84
+    seed 11 model 3248: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 11 model 7540: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 11 model 8526: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 12 model 453: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 2.39954e-06, bound 0, planted -
+    seed 12 model 3766: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 12 model 6232: point_off+point_off_gt_1e-4, status reduced_to_empty, worst row 0.0006, bound 0, planted -
+    seed 12 model 7706: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.20001e-06, bound 0, planted -
+    seed 12 model 8207: point_off+point_off_gt_1e-4, status reduced_to_empty, worst row 0.0006, bound 0, planted -
+    seed 21 model 531: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.2e-06, bound 0, planted -
+    seed 21 model 6367: point_off+point_off_le_1e-4, status reduced_to_empty, worst row 1.2e-06, bound 0, planted -
+== off_parallel_rows
+  base: exact 184859, tol 74868, WRONG 40272, not judged 1; wrong by kind: no_reading 74, point_off 4968, point_off_gt_1e-4 1963, point_off_le_1e-4 3005, reduced_infeasible 1, status_wrong 10, verdict_hard 22240, verdict_soft 12979
+  new: exact 185095, tol 74630, WRONG 40274, not judged 1; wrong by kind: no_reading 71, point_off 4946, point_off_gt_1e-4 1951, point_off_le_1e-4 2995, reduced_infeasible 1, status_wrong 10, verdict_hard 22260, verdict_soft 12986
+  right in the base and wrong in the new run: 28 (no_reading 1, point_off+point_off_gt_1e-4 2, point_off+point_off_le_1e-4 1, verdict_hard 18, verdict_soft 6); wrong in the base and right in the new run: 26
+    seed 11 model 7124: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 12 model 2588: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 12 model 3766: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 4610: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 5039: no_reading, status reduced, worst row 0, bound 0, planted -
+    seed 22 model 5645: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 19498: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 23 model 3781: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 4157: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 5109: verdict_hard, status infeasible, worst row -, bound -, planted -
+== off_dual_fixing
+  base: exact 185290, tol 72990, WRONG 41719, not judged 1; wrong by kind: no_reading 80, point_off 5796, point_off_gt_1e-4 2319, point_off_le_1e-4 3477, reduced_infeasible 1, status_wrong 9, verdict_hard 22858, verdict_soft 12975
+  new: exact 185675, tol 72665, WRONG 41659, not judged 1; wrong by kind: no_reading 77, point_off 5705, point_off_gt_1e-4 2262, point_off_le_1e-4 3443, reduced_infeasible 1, status_wrong 9, verdict_hard 22885, verdict_soft 12982
+  right in the base and wrong in the new run: 31 (no_reading 1, verdict_hard 24, verdict_soft 6); wrong in the base and right in the new run: 91
+    seed 12 model 2588: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 12 model 3766: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 4610: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 5645: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 8147: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 19498: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 22 model 19898: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 3781: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 4157: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 5109: verdict_hard, status infeasible, worst row -, bound -, planted -
+== off_simple_probing
+  base: exact 184846, tol 74891, WRONG 40262, not judged 1; wrong by kind: no_reading 73, point_off 4967, point_off_gt_1e-4 1962, point_off_le_1e-4 3005, reduced_infeasible 1, status_wrong 10, verdict_hard 22231, verdict_soft 12980
+  new: exact 185082, tol 74653, WRONG 40264, not judged 1; wrong by kind: no_reading 70, point_off 4945, point_off_gt_1e-4 1950, point_off_le_1e-4 2995, reduced_infeasible 1, status_wrong 10, verdict_hard 22251, verdict_soft 12987
+  right in the base and wrong in the new run: 28 (no_reading 1, point_off+point_off_gt_1e-4 2, point_off+point_off_le_1e-4 1, verdict_hard 18, verdict_soft 6); wrong in the base and right in the new run: 26
+    seed 11 model 7124: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 12 model 2588: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 12 model 3766: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 4610: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 5039: no_reading, status reduced, worst row 0, bound 0, planted -
+    seed 22 model 5645: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 19498: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 23 model 3781: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 4157: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 23 model 5109: verdict_hard, status infeasible, worst row -, bound -, planted -
+== off_singleton_cols
+  base: exact 185130, tol 74580, WRONG 40289, not judged 1; wrong by kind: no_reading 71, point_off 4941, point_off_gt_1e-4 1945, point_off_le_1e-4 2996, reduced_infeasible 1, status_wrong 10, verdict_hard 22277, verdict_soft 12989
+  new: exact 185130, tol 74580, WRONG 40289, not judged 1; wrong by kind: no_reading 71, point_off 4941, point_off_gt_1e-4 1945, point_off_le_1e-4 2996, reduced_infeasible 1, status_wrong 10, verdict_hard 22277, verdict_soft 12989
+  right in the base and wrong in the new run: 0; wrong in the base and right in the new run: 0
+== wrong results of the new run with a point off, by set and what was planted
+  default: -: 4945
+  off_doubleton: -: 4727
+  off_dual_fixing: -: 5705
+  off_parallel_rows: -: 4946
+  off_propagation: -: 5575
+  off_row_rules: -: 537
+  off_simple_probing: -: 4945
+  off_singleton_cols: -: 4941
+  off_tightening: -: 5342
+  primal: -: 5692
+== counters of the numerical repair in the new run: sum (results with one)
+  band_refused 29959 (22611)

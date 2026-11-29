@@ -1,0 +1,2 @@
+6 seeds, 100000 models, 100000 results; changed: none
+right in a and wrong in b: 0

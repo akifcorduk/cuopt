@@ -13,6 +13,9 @@
 #   gates/tests_in_todays_position.txt                     tests_in_todays_position.sh (today),
 #                                                          tests_today_table.py
 #   boundary/summary.txt                                   boundary_m1m3.sh (logs/boundary.log)
+#   tests/model_tests.tsv, tests/numeric_tests.txt         unit_tests.py --table and gprs_tests
+#                                                          numeric_ of the release build
+#                                                          (tests/), the paths of the tree cut
 # A part whose run is not there is left out.
 set -uo pipefail
 tree="$1"; scratch="$2"
@@ -126,4 +129,9 @@ if [[ -s "$scratch/logs/boundary.log" ]]; then
     cat "$scratch/logs/boundary.log"
   } > "$here/boundary/summary.txt"
 fi
-ls "$here/gates" "$here/boundary"
+if [[ -s "$scratch/tests/model_tests.tsv" && -s "$scratch/tests/numeric_tests.txt" ]]; then
+  mkdir -p "$here/tests"
+  cp "$scratch/tests/model_tests.tsv" "$here/tests/"
+  sed "s|$tree/|gpu_presolve/|" "$scratch/tests/numeric_tests.txt" > "$here/tests/numeric_tests.txt"
+fi
+ls "$here/gates" "$here/boundary" "$here/tests"

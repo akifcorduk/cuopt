@@ -1,0 +1,16 @@
+6 seeds (11 to 24), 100000 models, option sets: default
+== default
+  base: exact 61476, tol 24950, WRONG 13573, not judged 1; wrong by kind: no_reading 27, point_off 1634, point_off_gt_1e-4 660, point_off_le_1e-4 974, reduced_infeasible 1, status_wrong 5, verdict_hard 7657, verdict_soft 4249
+  new: exact 62965, tol 28141, WRONG 8893, not judged 1; wrong by kind: no_reading 40, point_off 42, point_off_gt_1e-4 18, point_off_le_1e-4 24, reduced_infeasible 1, status_wrong 5, verdict_hard 4520, verdict_soft 4285
+  right in the base and wrong in the new run: 7 (no_reading 1, verdict_hard 4, verdict_soft 2); wrong in the base and right in the new run: 4687
+    seed 11 model 7124: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 12 model 2588: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 12 model 3766: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 4610: verdict_hard, status infeasible, worst row -, bound -, planted -
+    seed 22 model 5039: no_reading, status reduced, worst row 0, bound 0, planted -
+    seed 22 model 19498: verdict_soft, status infeasible, worst row -, bound -, planted -
+    seed 23 model 14097: verdict_hard, status infeasible, worst row -, bound -, planted -
+== wrong results of the new run with a point off, by set and what was planted
+  default: -: 42
+== counters of the numerical repair in the new run: sum (results with one)
+  band_refused 759 (575), crossings_explicit 273 (150), crossings_propagation 2716 (2540), crossings_row 13807 (13080), rest_sums 0 (0), row_unit_bounds 2121 (2117), rows_kept 85 (85)
