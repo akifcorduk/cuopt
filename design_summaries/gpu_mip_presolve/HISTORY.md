@@ -5152,3 +5152,36 @@ None since Entry 60.
   7000272996995.
 - Due: the register round for Entries 67 to 77; a fair lock helper; M2 of the GPU plan
   after the timing run; the timed passes for S0.
+
+
+## Entry 78 — 2026-11-29 — S0 of the numerical repair is node-verified (tag `s1c_s0`), without its timed passes
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### Node chain `s1c_s0` of `2f83cdca4` (ipp2-0047, slot b, 24 minutes beside the campaign; without timing and the solver check)
+
+- 794 tests pass in the release and in the assertion build under CMake and GCC with
+  warnings as errors, 74 pending (M1 21, M2 31, M3 5, M4 9, M5 4, M6 4). The attacker's
+  open point (the node's compiler had not seen the new files) is closed.
+- Against tag `s1c_m2c`: status, sizes, hash and every count equal on 240 of 240
+  benchmark instances, 31 of 31 and 9 of 9 testbed instances.
+- Structure and crush check: 0 failures on the 240, the 31 and the 3 status instances; on
+  the nine the one known failure (hawaiiv10-130 has no usable stored point), as in every
+  chain before.
+- Stored: summaries on `feat/gpu-presolve`, pushed.
+- **Not done: the timed passes of gate G5 for S0** (at most 1.02 of the build before).
+  The campaign uses slot b and the timing run of the batch engine needs slot a quiet.
+  They are run with the passes of M1 and M3, with `s1c_sw` as the base.
+
+### The campaign `m2c1` on slot b
+
+- Assertion build with `--singletons`: 749,999,580 models, exit 0 (1,764 s). The run with
+  `--columns` is running. So far: release 4.5 billion models with 3 failures, assertion
+  build 1.5 billion with none.
+
+### State (06:55)
+
+- Running: M1 and M3 of the numerical repair; the timing run on slot a; the campaign on
+  slot b; the triage of seeds 7000268437029 and 7000272996995.
