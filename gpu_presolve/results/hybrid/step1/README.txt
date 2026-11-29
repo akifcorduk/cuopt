@@ -164,7 +164,8 @@ Files
 6. Bugs fixed in the inherited code
    - device/src/state_build.cu, radix_sort_bound(): the bound of the radix sort's temporary
      storage (n * 8 + 4 MiB for 32-bit positions) was below what CUB asks on large inputs
-     (square47, 27.3e6 pairs: 4,294,143 bytes beyond the two buffers; waipa: 40.3e6). The
+     (square47, 27.3e6 pairs: 4,294,143 bytes beyond the two buffers; waipa, 257e6 pairs:
+     40.3e6 bytes). The
      build ended with fallback_t::size_plan and the host built the state. The bound now
      allows half a byte per pair on top (beyond the buffers the library asked for at most
      0.164 bytes per pair on the dumps from 1e6 nonzeros, and stayed inside the new bound
@@ -188,13 +189,14 @@ Files
      nine, section 3).
    - gprs_ident_device builds and links; it was not run. gprs_state_compare is still the
      placeholder that returns 77; the comparison is the environment variable above.
-   - Of task T8 of the M2 spec not built: the environment variables other than
-     GPRS_STATE_BUILD, GPRS_DEVICE_SUMMARY, the flags --warm, --warm-check, --variant and
-     --fault, device::presolve(context, model, options), the warm-up test (context_test
-     --warm-up still returns 77), the names the gate scripts expect. The warm-up model has
-     4.1e5 nonzeros, not 1e6.
-   - The first of the three passes of section 2 was started by hand with the command of the
-     step "main" of node_runs.sh, before that script existed.
+   - Of task T8 of the M2 spec not built: the environment variables GPRS_MEMORY_PATH,
+     GPRS_HOST_ARRAYS, GPRS_HUGE_PAGES, GPRS_VARIANTS, GPRS_FAULT and GPRS_WARM, the summary
+     file of GPRS_DEVICE_SUMMARY, the flags --warm, --warm-check, --variant and --fault,
+     device::presolve(context, model, options), the warm-up test (context_test --warm-up
+     still returns 77), the names the gate scripts expect. The warm-up model has 4.1e5
+     nonzeros, not 1e6.
+   - The three passes of section 2 were started by hand with the command of the step
+     "main" of node_runs.sh, before that script existed.
    - HiGHS: three passes on the 30 large instances of the 240, one pass on the nine (the
      three-pass scheme on the nine alone is above an hour); stock HiGHS was not run here.
    - A table script ran for a second or two beside the timed runs three times (a preview
