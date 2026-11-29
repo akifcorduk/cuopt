@@ -4360,3 +4360,12 @@ None since Entry 60.
   without the probing profile. Reason: the last two node campaigns showed a class of one
   failure in 300 million models, and the merged engine has had about 170 million campaign
   models on the Mac.
+
+### Later, same entry (02:25): the chain of the current commit ended
+
+- `s1c_m2c` (commit `1913c9b88`, 15 minutes): identical to `s1c_m2t` on 240, 31 and 9
+  instances in every count; the assertion build equals the release build on the 240. The
+  repaired structure check, run through the check tool for the first time, is clean on the
+  240, the 31 and the 3 status instances and on 8 of the 9 large ones (hawaiiv10-130 as
+  always). Summaries committed and pushed (`git log -1` of `feat/gpu-presolve`).
+- The adapter and device build against this engine is running (step 2 of the sequence).
