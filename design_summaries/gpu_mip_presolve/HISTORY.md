@@ -6489,3 +6489,49 @@ Project branch `642c9b068` (pushed). On the fork: `gpu-m2/a` (`4ed063795`),
 5; the renewal of the node reservation. Waiting for the nodes: part B of the device state
 build, the adapter build, the part files of the cross check. Waiting: M1b, M2, the node
 chain of the merged engine, the three-sided timed run, part C of the device state build.
+
+## Entry 93 — 2026-11-29 — Both slots are reserved again, now on two machines; part B of the device state build runs; the adapter build of the project head inside cuOpt is started
+
+Written at 21:13 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### Node
+
+`cuopt nodes up a b --gpu h200 --timeout 1800` ran from 21:05 to 21:09 CET. Slot a is
+ipp2-0050 (job 6569389), slot b is ipp2-0047 (job 6569390): two machines again, each with
+48 logical CPUs (AMD EPYC 7413 on slot b, read with `lscpu`) and one H200 (143,771 MiB,
+empty). The scratch is the same on both and has 11 GB free of 200. ipp2-0050 is a machine
+this project has not timed on; ipp2-0047 was slot b before Entry 85. No second of these
+nodes is compared with a second of viking-prod-218, ipp2-0041 or viking-cr-194. The sync
+sessions were made anew; a call from the checkout of slot b returned within a minute. A
+watcher of the reservation runs again (task `b0j166ire`; the earlier one had ended without
+a word and is not traced).
+
+### Started
+
+- **Part B of the device state build**: workflow `wf_bd6bfaea-d02` (task `wfdrnihda`), four
+  agents in a row: T7 (branch `gpu-m2/t7` from `4ed063795`; first commit the explicit
+  conversion of `array_t`; then the context, the image memory with both paths, the layout
+  table, `build_state` with the groups of the new kernels, `--dump-models`, the review
+  driver as a build target), its attacker (`review-gpu-m2/t7`), T8 from the attacked tip
+  (`gpu-m2/t8`: the device source, the device tools, `gprs_state_compare`, the warm-up, the
+  names the gate scripts read, the refusal of an unbalanced series, the dry run in mode
+  all), and its attacker (`review-gpu-m2/t8`), who also runs the hash clause with the device
+  forced on the 240, the 35 and the nine as evidence. All node commands go through slot b.
+  No timed comparison in this part. If the attacker of T7 calls it not mergeable and
+  repairs nothing, T8 is not started.
+- **The adapter build of the project head inside cuOpt** (`cuopt_runs/build_against_engine.sh
+  nm_hold`, slot a): the target `NUMOPT_INTERNAL_TEST` with the engine sources of the synced
+  tree (`642c9b068`) and its gprs tests, then the device project of `ac40d4a39` against the
+  host library of tag `nm_hold` with its tests. It waits for the sync of the merge.
+
+### State
+
+Project branch `642c9b068` (pushed). Running: the integration of M1c; register round 5;
+part B of the device state build; the adapter build. Waiting: M1b, M2, the node chain of
+the merged engine, the three-sided timed run, part C of the device state build (the variant
+benchmark, T15, the timed off series), the line-by-line comparison of the cross check.
+Nodes: slot a ipp2-0050, slot b ipp2-0047, reserved at 21:09 CET.
