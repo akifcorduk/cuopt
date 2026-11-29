@@ -84,3 +84,5 @@ the nine (9 instances; passes: P 3, O 3, B 3, T 3, B7 3, F232 3, H1 2, HA 2)
   HS dlr2: core 229.5 s, read 101.9 s, reached its limit: no; P 17.065, B 26.860, T 17.154
   HS hawaiiv10-130: core 243.0 s, read 135.2 s, reached its limit: yes; P 17.579, B 19.171, T 17.538
   HS neos-4535459-waipa: core 259.5 s, read 150.8 s, reached its limit: yes; P 15.865, B 16.015, T 15.872
+  HSL dlr2: core 229.0 s, read 101.9 s, reached its limit: no; P 17.065, B 26.860, T 17.154
+  HSL neos-4535459-waipa: core 518.0 s, read 149.4 s, reached its limit: no; P 15.865, B 16.015, T 15.872

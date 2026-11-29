@@ -42,3 +42,8 @@
 2026-11-29T08:41:17Z chunk: 5 runs in 421 s, more is left
 2026-11-29T08:47:53Z chunk: 1 runs in 391 s, more is left
 2026-11-29T08:55:08Z chunk: 1 runs in 430 s, more is left
+2026-11-29T09:00:58Z chunk: 1 runs in 345 s, more is left
+2026-11-29T09:12:31Z chunk: 1 runs in 688 s, 0 left, load 5.45 4.87 4.37
+2026-11-29T09:12:31Z drive large9: done
+2026-11-29T09:12:31Z stage time9h2: exit code 0, load 5.45 4.87 4.37
+2026-11-29T09:12:31Z end, failed 0
