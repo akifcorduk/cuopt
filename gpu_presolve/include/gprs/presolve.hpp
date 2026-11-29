@@ -165,10 +165,56 @@ inline work_budget_t make_budget(const budget_t& b, const state_t& st)
   return budget;
 }
 
+// Who builds the state at the start of a call.
+//   automatic: the state source of the call (the device) when there is one and the model has at
+//              least state_build_min_nnz input nonzeros, otherwise the host;
+//   host:      the host, for every model; a build without CUDA behaves so in every position;
+//   device:    the state source, for every model. A call without one is refused by the tools.
+enum class state_build_t : uint8_t { automatic = 0, host = 1, device = 2 };
+// The memory of the device image and of the host arrays of the state.
+enum class memory_path_t : uint8_t { automatic = 0, pinned = 1, managed = 2 };
+// How the host arrays that take the device's results are made on the pinned path.
+//   zero_filled: sized with resize(), which writes every byte: the form before the switch;
+//   prefault:    sized without a fill, then create_pages(): one write per page by the host;
+//   untouched:   sized without a fill; the copy from the device creates the pages;
+//   locked:      page-locked memory (cudaHostAlloc), sized without a fill.
+enum class host_arrays_t : uint8_t { zero_filled = 0, prefault = 1, untouched = 2, locked = 3 };
+// What a call does when the state source cannot build the state: go on with a state built by
+// the host, or return status_t::failed.
+enum class device_failure_t : uint8_t { host = 0, error = 1 };
+
+// The options of the state build. Time only: every value gives the same result bits. Nothing
+// here is read from the machine except by memory_path = automatic, which reads one device
+// attribute.
+// state_build_min_nnz is not the device_min_nnz of the hybrid rule: it decides only who builds
+// the state while every rule runs on the host.
+// memory_path, host_arrays and byte_budget are read by the state source. huge_pages also works
+// without one: the host then builds the state on huge_page_host_memory().
+struct state_options_t {
+  state_build_t state_build          = state_build_t::automatic;
+  int64_t state_build_min_nnz        = 1300000;
+  memory_path_t memory_path          = memory_path_t::automatic;
+  host_arrays_t host_arrays          = host_arrays_t::zero_filled;
+  bool huge_pages                    = false;
+  device_failure_t on_device_failure = device_failure_t::host;
+  int64_t byte_budget                = 0;  // device bytes a state build may take; 0: no budget
+};
+
+// Every enumeration of the state options holds one of its values, and no number is negative.
+inline bool state_options_in_range(const state_options_t& o)
+{
+  return (uint8_t)o.state_build <= 2 && (uint8_t)o.memory_path <= 2 &&
+         (uint8_t)o.host_arrays <= 3 && (uint8_t)o.on_device_failure <= 1 &&
+         o.state_build_min_nnz >= 0 && o.byte_budget >= 0;
+}
+
 // Every threshold and budget of the engine. The defaults are the same on every machine; nothing
 // is read from the machine.
 struct options_t {
   tolerances_t tol;
+
+  // Who builds the state of the call and on which memory (state_options_t). Time only.
+  state_options_t state;
 
   // Lock and cost arguments off: every feasible point of the original model crushes to a
   // feasible point of the reduced model with the same objective value, and
@@ -437,7 +483,9 @@ inline bool sub_rule_active(const options_t& opt, int32_t sub)
 }
 
 // reduced, unchanged, reduced_to_empty and limit carry a valid reduced model and postsolve stack.
-// failed is an assertion in this project and is never returned.
+// failed is an assertion in this project and is returned in one case only: the state source of
+// the call could not build the state and options_t::state.on_device_failure is error
+// (result_t::state_build says why); nothing of the engine has run then.
 enum class status_t : uint8_t {
   reduced,
   unchanged,
@@ -449,6 +497,53 @@ enum class status_t : uint8_t {
 };
 
 const char* status_name(status_t status);
+
+// Who built the state of a call. host_after_device: the state source was tried, could not build
+// it, and the host did.
+enum class built_by_t : uint8_t { host = 0, device = 1, host_after_device = 2 };
+// Why the state source did not build the state.
+enum class fallback_t : uint8_t {
+  none          = 0,
+  byte_budget   = 1,  // the size plan of the build exceeds state_options_t::byte_budget
+  device_memory = 2,  // a device allocation failed
+  host_memory   = 3,  // the resource of the host arrays refused a block
+  size_plan     = 4   // a library asked for more temporary storage than the plan holds
+};
+
+// How the state of a call was built, with the overheads of a build by the state source.
+struct state_build_report_t {
+  built_by_t built_by = built_by_t::host;
+  fallback_t fallback = fallback_t::none;
+  // Parts of result_t::seconds_state; all 0 when the host built the state without an attempt.
+  double seconds_upload         = 0.;  // the inputs to the device
+  double seconds_device_alloc   = 0.;  // calls of the CUDA runtime that allocate device memory
+  double seconds_device         = 0.;  // kernels and library calls, without the two beside it
+  double seconds_device_free    = 0.;  // calls of the CUDA runtime that free device memory
+  double seconds_download       = 0.;  // device arrays to host memory
+  double seconds_landing        = 0.;  // making the host arrays and moving them into the state
+  double seconds_failed_attempt = 0.;  // an attempt that fell back, from its start
+  int64_t bytes_uploaded        = 0;
+  int64_t bytes_downloaded      = 0;
+  int64_t device_bytes_peak     = 0;
+  int64_t device_bytes_planned  = 0;  // the peak of the size plan of the build
+  int64_t library_bytes         = 0;  // largest temporary storage a library call asked for
+  int64_t host_bytes            = 0;  // bytes of the host arrays the state source created
+  // Bytes of mappings for which huge pages were asked while the state was built.
+  int64_t huge_bytes_asked = 0;
+  // Page faults without I/O of the process during the state build (getrusage); 0 where there is
+  // no counter.
+  int64_t minor_faults = 0;
+  // The resolved path of a build by the state source; automatic when the host built the state.
+  memory_path_t memory_path = memory_path_t::automatic;
+};
+
+// What is left of result_t::seconds_state after the seven parts of the report: the record
+// stack, and whatever of the state the host writes. All of it when the host built the state.
+inline double state_host_seconds(double seconds_state, const state_build_report_t& r)
+{
+  return seconds_state - r.seconds_upload - r.seconds_device_alloc - r.seconds_device -
+         r.seconds_device_free - r.seconds_download - r.seconds_landing - r.seconds_failed_attempt;
+}
 
 struct rule_stats_t {
   int64_t calls = 0;
@@ -526,6 +621,15 @@ struct result_t {
   double seconds_storage = 0.;
   double seconds_finish  = 0.;
   double seconds_hash    = 0.;
+  // How the state was built; its seconds are parts of seconds_state.
+  state_build_report_t state_build;
+  // Destroying the state, after `seconds` was read: no part of `seconds`, so that `seconds`
+  // compares with an engine that does not time it. 0 with status failed, which has no state.
+  double seconds_release = 0.;
+  // state_hash of the state right after it exists and before the start step, with
+  // options_t::phase_hashes; 0 without. No element of phase_hash, and its seconds are in
+  // seconds_storage like those of the phase hashes.
+  uint64_t build_hash = 0;
   // Not one of the parts above: the seconds from the switch to explicit bounds to the end of the
   // last round, the calls of the families in them included.
   double seconds_explicit = 0.;
@@ -641,6 +745,16 @@ struct result_t {
 //   rebuilt state, and in a build with assertions, which compares reduced_model with
 //   extract_model of the rebuilt state. result_t::rebuilds counts it in every case.
 result_t presolve(const model_t& model, const options_t& options);
+
+// Something that can build arrays of a state for presolve(): the device (state_source.hpp).
+class state_source_t;
+
+// As presolve(model, options), with the state built by build_call_state() (state_source.hpp):
+// by `source` where options.state says so, by the host otherwise. Who builds the state changes
+// seconds only. source == nullptr is presolve(model, options).
+// Returns status_t::failed, with result_t::state_build filled and nothing else run, when the
+// source could not build the state and options.state.on_device_failure is error.
+result_t presolve(const model_t& model, const options_t& options, state_source_t* source);
 
 // The model and the two origin maps that st.rebuild() followed by extract_model(st, ...) give,
 // bit for bit, read from the state as it is: the state is not changed and need not be rebuilt.

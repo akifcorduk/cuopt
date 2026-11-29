@@ -264,6 +264,49 @@ constexpr list_mask_t entries = column_rules;
 constexpr list_mask_t sparse  = 1 << col_list::compaction;
 }  // namespace col_event
 
+// The arrays of a state by who can fill them at the build (built_arrays_t).
+namespace built_group {
+enum : uint32_t {
+  column_store = 1,  // csc.start, csc.size, csc.index, csc.value, csc.twin, csr.twin
+  locks        = 2,  // down_locks, up_locks
+  singletons   = 4,  // row_singletons
+  activities   = 8,  // the twelve arrays of min_act and max_act, on the bounds of the model
+  // csr.used, csr.capacity, csr.size, csc.used, csc.capacity, row_alive, row_free_size,
+  // row_version, col_status and the six arrays of the implied bounds.
+  derived = 16,
+  // csr.start, csr.index, csr.value, row_lower, row_upper, col_lower, col_upper, cost, col_type.
+  input_copies = 32,
+  all          = 63
+};
+}  // namespace built_group
+
+// Arrays of a state that something else than the host constructor filled: the device build.
+// `groups` says which groups are filled; a group is filled completely or not at all, with the
+// lengths and the bits that state_t(model, tolerances) gives its arrays, and the arrays of the
+// other groups are empty. Whether a group is filled is never read from the length of an array:
+// a model without rows has arrays of length 0 in a filled group.
+struct built_arrays_t {
+  // Every array on `memory`.
+  explicit built_arrays_t(memory_resource_t& memory);
+
+  uint32_t groups = 0;
+  line_store_t csr;
+  line_store_t csc;
+  array_t<double> row_lower, row_upper;
+  array_t<uint8_t> row_alive;
+  array_t<int32_t> row_free_size;
+  array_t<uint32_t> row_version;
+  array_t<int32_t> row_singletons;
+  activity_t min_act, max_act;
+  array_t<double> col_lower, col_upper, cost;
+  array_t<col_type_t> col_type;
+  array_t<col_status_t> col_status;
+  array_t<int32_t> down_locks, up_locks;
+  array_t<double> implied_lower, implied_upper;
+  array_t<int32_t> implied_lower_row, implied_upper_row;
+  array_t<uint32_t> implied_lower_version, implied_upper_version;
+};
+
 // The presolve state shared by the host engine and the GPU engine. Rows and columns keep the
 // indices of the input model for the whole presolve; extract_model renumbers at the end.
 // Rules read the arrays and change the state only through the member functions, which keep
@@ -279,6 +322,14 @@ struct state_t {
   state_t(const model_t& model, const tolerances_t& tolerances);
   // The same build with every array on `memory`, which outlives the state and its copies.
   state_t(const model_t& model, const tolerances_t& tolerances, memory_resource_t& memory);
+  // Takes the groups of `built` that are filled (a move of blocks: no copy, no fill) and
+  // derives everything else as the constructors above do, which are this one with no group
+  // filled. `built` must be on `memory`. The length and the memory of every array that is
+  // taken are asserted, their content is not.
+  state_t(const model_t& model,
+          const tolerances_t& tolerances,
+          memory_resource_t& memory,
+          built_arrays_t&& built);
 
   // A copy has its arrays on the memory of the state it is a copy of, also after an assignment.
   state_t(const state_t&) = default;
