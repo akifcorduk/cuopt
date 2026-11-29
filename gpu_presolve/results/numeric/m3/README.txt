@@ -59,6 +59,20 @@ gates/
              the library of the base on 480,000 random models (plain, --singletons,
              --columns, --probing; default and primal-only; 4,000 seeds per profile from
              4400000000): no line differs.
+  tests_in_todays_position.txt  G1 for the unit tests (tools/tests_in_todays_position.sh): the
+                                tree with the default of implied_band at the tolerance share
+                                and nothing else changed, both builds: 811 tests, 15 fail, 69
+                                pending. The 15: the five models of the milestone at the
+                                defaults, four tests of the new position at the defaults
+                                (columns_implied_band, columns_singleton_needs_implied_bounds_
+                                within_rounding, numeric_band_models_fire_the_guard,
+                                numeric_band_times_the_growth_of_a_chain),
+                                switch_table_values_set_another_value (the pinned value is
+                                then the default), and the five pending tests of the defects
+                                that the old band hides, which pass there. Every other test
+                                is as at the defaults; the commit that added the switch with
+                                the tolerance share as its default had the 794 tests of the
+                                base, 0 failed, 74 pending.
   campaign_release/             G4. gprs_fuzz of the base and of the branch on the same seeds
                                 (tools/campaign_m3.sh: tools/run_campaign.sh, 3 processes,
                                 200,001 seeds per profile = 3,000,015 models per flag set,
@@ -101,6 +115,12 @@ gates/
                                 exact, rounds x >= 1.5e-5 up to 1 and finds a crossing. Tests
                                 numeric_A5_skew_huge_equations_4300500178824 and
                                 numeric_A5_skew_open_ends_4300500047988 (pending, M2).
+    pin_tolerance_share_*.txt   gprs_fuzz --pin implied_band_tolerance_share of the branch on
+                                the seeds of the sets plain and --columns: every model with
+                                the tolerance share, compared with its result at the defaults.
+                                0 oracle failures, 0 structure failures; the result (reduced
+                                model, stack or postsolved images) differs on 62 and on 164 of
+                                3,000,015 models.
   campaign_assert/              the branch in the assertion build, 66,669 seeds per profile
                                 (1,000,035 models per flag set) from the same first seeds: no
                                 assertion, the failures are those of the release build on those
@@ -199,6 +219,7 @@ tools/       The scripts that the runs of this directory were made with.
   judge_failures.sh, judge_tally.py, triage_new_failures.sh   the exact judgement of the
                                 oracle failures of a flag set
   run_mutants.sh, mutant_table.py   gates/wrong_engines.txt
+  tests_in_todays_position.sh   gates/tests_in_todays_position.txt
   run_planted.py, run_seeds.py, turned.py, family_points.py   planted/
   hand_m1_driver.sh             planted/hand_m1
   restore_comments.py           puts back the comment lines that were added by hand to tests
