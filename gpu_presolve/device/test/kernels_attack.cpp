@@ -154,13 +154,12 @@ struct context_t {
 
 std::vector<unsigned char> g_download;
 
-template <typename T>
-void check(tally_t& tally,
-           const context_t& context,
-           const char* name,
-           const block_t& block,
-           const std::vector<T>& host)
+// `host` is a std::vector or an array of a state (gprs::array_t).
+template <typename A>
+void check(
+  tally_t& tally, const context_t& context, const char* name, const block_t& block, const A& host)
 {
+  typedef typename A::value_type T;
   ++tally.checks;
   size_t bytes  = host.size() * sizeof(T);
   bool equal    = block.bytes == bytes;
@@ -492,7 +491,8 @@ struct image_t {
   }
 };
 
-bool has_nan(const std::vector<double>& values)
+template <typename A>
+bool has_nan(const A& values)
 {
   for (double v : values) {
     if (v != v) { return true; }
