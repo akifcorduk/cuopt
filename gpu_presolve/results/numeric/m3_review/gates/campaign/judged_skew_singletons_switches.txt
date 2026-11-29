@@ -1,0 +1,12 @@
+== skew_singletons_switches, base: failing seeds judged 1183
+ 641 class=ok kind=infeasible_as_doubles_only
+ 493 class=ok kind=-
+  28 class=engine kind=wrong_infeasible
+  16 class=ok kind=within_tolerance
+   5 class=engine kind=lost
+== skew_singletons_switches, new: failing seeds judged 1183
+ 642 class=ok kind=infeasible_as_doubles_only
+ 494 class=ok kind=-
+  28 class=engine kind=wrong_infeasible
+  14 class=ok kind=within_tolerance
+   5 class=engine kind=lost

@@ -247,6 +247,10 @@ const switch_value_t pinned_only_values[] = {
    [](gprs::options_t& o) { o.column_crossing = gprs::column_crossing_t::column_tolerance; }},
   {"rest_error_with_own_term",
    [](gprs::options_t& o) { o.rest_error = gprs::rest_error_t::with_own_term; }},
+  // Milestone M3: the engine before the switch of the band, a position that is not valid
+  // (class B4 of the catalogue of numerical defects).
+  {"implied_band_tolerance_share",
+   [](gprs::options_t& o) { o.implied_band = gprs::implied_band_t::tolerance_share; }},
 };
 constexpr int32_t pinned_only_count = sizeof(pinned_only_values) / sizeof(pinned_only_values[0]);
 

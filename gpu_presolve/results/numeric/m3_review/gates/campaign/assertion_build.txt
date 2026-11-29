@@ -1,0 +1,8 @@
+columns_switches: failures 0 assert, 0 release, the same seeds; 0 lines with 'assert'; second presolves of a fixed point 637496 changed 0
+singletons_switches: failures 0 assert, 0 release, the same seeds; 0 lines with 'assert'; second presolves of a fixed point 619725 changed 0
+probing: failures 0 assert, 0 release, the same seeds; 0 lines with 'assert'; second presolves of a fixed point 564180 changed 0
+columns_probing_switches: failures 0 assert, 0 release, the same seeds; 0 lines with 'assert'; second presolves of a fixed point 576232 changed 0
+singletons_columns: failures 0 assert, 0 release, the same seeds; 0 lines with 'assert'; second presolves of a fixed point 641552 changed 0
+skew_singletons_switches: failures 1183 assert, 1183 release, the same seeds; 0 lines with 'assert'; second presolves of a fixed point 618075 changed 0
+skew_columns: failures 292 assert, 292 release, the same seeds; 0 lines with 'assert'; second presolves of a fixed point 637543 changed 0
+probing_wide_switches: failures 35 assert, 35 release, the same seeds; 0 lines with 'assert'; second presolves of a fixed point 563756 changed 0

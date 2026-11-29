@@ -1,0 +1,11 @@
+# id: A4_skew_columns_7701400149608
+# class: review of M3
+# note: gprs_fuzz --skew --columns, profile parallel_equations, seed 7701400149608: the model that the presolve gets. Optimum -16/3 (x0 = 0, x2 = 1/3); the tip returns -4
+M A4_skew_columns_7701400149608 5 2 -0x1.8p+2
+C 0x0p+0 0x1p+0 1 0x0p+0
+C 0x0p+0 0x1p+0 1 0x1p+0
+C -0x1.a055690d9db8p+64 0x1p+0 0 0x1p+1
+C 0x0p+0 0x1p+0 1 -0x1p+0
+C 0x0p+0 0x1p+0 1 0x0p+0
+R -0x1p+0 -0x1p+0 4 0 0x1p+1 2 -0x1.8p+1 3 0x1.8p+1 4 0x1p+0
+R -0x1p+0 -0x1p+0 2 0 0x1.000000001p+1 2 -0x1.8p+1

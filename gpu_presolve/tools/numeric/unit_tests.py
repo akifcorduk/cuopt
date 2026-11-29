@@ -64,6 +64,8 @@ FAMILIES = J.FAMILIES
 OFF_SETS = [("off_" + f, "off " + f) for f in FAMILIES]
 DEFAULT = ("", "flags")
 SKEW_OFF = ("skew_limit_off", "flags --parallel-skew-units inf")
+# The switch of milestone M3 in the position of the engine before it.
+SHARE = "--implied-band tolerance-share"
 
 # name, model file (directory/name), option sets, checks
 # An option set is (suffix of the test name, words of an O line), or "own:<set>" for
@@ -118,11 +120,70 @@ EXPLICIT = [
         [DEFAULT, "own:seed", SKEW_OFF],
         "feasible optimum points",
     ),
+    # Found by the campaign gate of milestone M3 (gprs_fuzz
+    # --skew-singletons): a substitution leaves a row with a residue, the
+    # band of rounding leaves the free singleton column of that row in the
+    # model, and bound propagation reads the row as exact: "infeasible" for
+    # a model with a point. With the band of the tolerance share the column
+    # left with the row, and the engine is right on both models.
+    # Since M1 and M3 are merged both are right at these options: with
+    # column_crossing = row_judges the bound that crosses is no verdict in
+    # the units of the column, and the row rules delete the residue row.
+    # The residue is still written (M2): the first model is wrong with the
+    # row rules or bound propagation off, where the base is right.
+    (
+        "A5_skew_huge_equations_4300500178824",
+        "tests/A5_skew_huge_equations_4300500178824",
+        [
+            DEFAULT,
+            ("tolerance_share", "flags " + SHARE),
+            ("off_row_rules", "off row_rules"),
+            ("off_propagation", "off propagation"),
+        ],
+        "feasible optimum points",
+    ),
+    (
+        "A5_skew_open_ends_4300500047988",
+        "tests/A5_skew_open_ends_4300500047988",
+        [
+            ("", "variant 4300500047988"),
+            ("tolerance_share", "variant 4300500047988 " + SHARE),
+            ("default", "flags"),
+        ],
+        "feasible optimum points",
+    ),
     (
         "A6_lost_head",
         "catalogue/A6_lost_head",
         [DEFAULT, SKEW_OFF],
         "optimum points",
+    ),
+    # Found by the planted campaign of milestone M3: three models that the
+    # engine gets right with the band of the tolerance share only because
+    # a free singleton column leaves before another rule reads its row.
+    # With the band of rounding the column stays and the other rule shows:
+    # the integer bound of a singleton row in column units (B2, milestone
+    # M1), a strengthened row that is a unit in the last place inward (M4),
+    # the verdict in row units for a model within the tolerance (M5).
+    # The first is right since M1 and M3 are merged (singleton_rounding =
+    # row).
+    (
+        "B2_after_zero_cost_singleton",
+        "tests/B2_after_zero_cost_singleton",
+        [("", "off doubleton"), ("tolerance_share", "off doubleton " + SHARE)],
+        "feasible optimum points",
+    ),
+    (
+        "strengthened_planted_22_5039",
+        "tests/strengthened_planted_22_5039",
+        [DEFAULT, ("tolerance_share", "flags " + SHARE)],
+        "optimum points",
+    ),
+    (
+        "VS1_planted_11_7124",
+        "tests/VS1_planted_11_7124",
+        [DEFAULT, ("tolerance_share", "flags " + SHARE)],
+        "no_verdict points",
     ),
     (
         "A6_lost_head_b",
@@ -190,8 +251,9 @@ EXPLICIT = [
     ),
     # The design asks for no bound off, not for the optimum: the reading
     # with y = 0 (y >= 1.5e-7 is within the tolerance) has the optimum -2,
-    # and with the band repaired by hand the engine gives it, without a
-    # point off (the judge: tol). band_chain5 is that case today.
+    # and with the band of the implied-bound test at the rounding of the
+    # bound (milestone M3) the engine gives it, without a point off (the
+    # judge: tol), as it does on band_chain5.
     ("B4_band_chain", "catalogue/B4_band_chain", [DEFAULT], "feasible points"),
     (
         "B5_dbl_3461_two",
@@ -349,13 +411,22 @@ CRITICS = [
         [DEFAULT],
         "feasible points",
     ),
+    # With the band of the implied-bound test at the rounding of the bound
+    # (milestone M3) these two have the exact optimum; the three other
+    # models of the band (B4 band_chain, UB1, BCH6) end in a reading within
+    # the tolerance, so only their points are asked for.
     (
         "XL1_band_after_singleton",
         "critics/XL1_band_after_singleton",
         [DEFAULT],
-        "feasible points",
+        "feasible optimum points",
     ),
-    ("band_bound", "critics/XU_band_bound", [DEFAULT], "feasible points"),
+    (
+        "band_bound",
+        "critics/XU_band_bound",
+        [DEFAULT],
+        "feasible optimum points",
+    ),
     (
         "X2_tightening_shared",
         "critics/XL3_tightening_side_and_drift",
@@ -406,11 +477,14 @@ PENDING.update(
         "A6_lost_head_off_row_rules": ("M6", "B10"),
         "A6_lost_head_b_off_row_rules": ("M6", "B10"),
         "A4_reg1_parallel_off": ("M2", "A4"),
+        "A5_skew_huge_equations_4300500178824_off_row_rules": ("M2", "A5"),
+        "A5_skew_huge_equations_4300500178824_off_propagation": ("M2", "A5"),
+        "strengthened_planted_22_5039": ("M4", "strengthened_row"),
+        "VS1_planted_11_7124": ("M5", "VS1"),
         "A7_a_side60": ("M4", "A7"),
         "A7_a_sub60": ("M4", "A7"),
         "B1_alias_both_orders_second": ("M2", "B1"),
         "B1_alias_both_orders_second_only_doubleton": ("M2", "B1"),
-        "B4_band_chain": ("M3", "B4"),
         "B5_dbl_3461_two": ("M2", "B5"),
         "B5_dbl_35265": ("M2", "B5"),
         "B6_stack_c": ("M4", "B6"),
@@ -432,10 +506,6 @@ PENDING.update(
         "S1r_redundant_gain_then_int_root": ("M2", "S1r"),
         "S1r2_redundant_gain2": ("M2", "S1r2"),
         "S4_transfer_rounding": ("M2", "S4"),
-        "UB1_band_times_alias_scale": ("M3", "UB1"),
-        "BCH6_band_chain_of_six": ("M3", "BCH6"),
-        "XL1_band_after_singleton": ("M3", "XL1"),
-        "band_bound": ("M3", "band_bound"),
         "X2_tightening_shared": ("M4", "X2"),
         "LD1": ("M2", "LD1"),
         "LD2": ("M2", "LD2"),
@@ -821,10 +891,10 @@ HEAD = """/* clang-format off */
 // Each test states the exact outcome of its model, computed by tools/numeric/exact.py (branch
 // and bound over an exact simplex method, in rationals on the doubles of the model), and
 // checks it with the exact solver of the tests (test_numeric_support.hpp). "Today" is the
-// engine of the milestone that wrote this file last, at its default options (M1: the
-// switches singleton_rounding, column_crossing and rest_error in their new positions). A
-// pending test names the milestone of the repair that makes it pass and the id of its entry
-// in the catalogue of numerical defects
+// engine of the milestone that wrote this file last, at its default options (M1 and M3
+// merged: the switches singleton_rounding, column_crossing, rest_error and implied_band in
+// their new positions). A pending test names the milestone of the repair that makes it pass
+// and the id of its entry in the catalogue of numerical defects
 // (design_summaries/gpu_mip_presolve/numeric_defects/CATALOGUE.md, design/REPAIR_DESIGN.md).
 
 #include "harness.hpp"

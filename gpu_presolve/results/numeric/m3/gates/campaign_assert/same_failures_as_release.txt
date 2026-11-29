@@ -1,0 +1,8 @@
+plain: 0 failures in b, 0 in a on those seeds, the same seeds
+columns: 0 failures in b, 0 in a on those seeds, the same seeds
+singletons: 0 failures in b, 0 in a on those seeds, the same seeds
+probing_switches: 0 failures in b, 0 in a on those seeds, the same seeds
+skew: 39 failures in b, 39 in a on those seeds, the same seeds
+skew_singletons: 377 failures in b, 377 in a on those seeds, the same seeds
+skew_kept: 33 failures in b, 33 in a on those seeds, the same seeds
+probing_wide: 19 failures in b, 19 in a on those seeds, the same seeds

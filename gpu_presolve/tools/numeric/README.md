@@ -124,7 +124,9 @@ python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/planted       
 python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/all --sets all       # and with each family off in turn
 python3 tools/numeric/campaign.py run B/gprs_numeric 41 20000 out/knobs --knobs k1,k3=0.2
 python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/x --flags "--offset-low dropped"
+python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/y --flags "--implied-band tolerance-share"
 python3 tools/numeric/campaign.py total out/planted                                    # the seeds of a directory, summed
+python3 tools/numeric/campaign.py compare out/y out/planted                            # verdicts of two runs, model by model
 python3 tools/numeric/campaign.py show 11 6069                                         # one model as a model file
 ```
 
@@ -161,6 +163,19 @@ The label of a k3 model gives its units in 2^-52 of the coefficient (two roundin
 it was drawn: with a factor that is no power of two the coefficients cancel to within a third
 of a unit of that (units_1 with the factor 3 leaves 4/3).
 
+`compare` reads the verdict files of the seeds that two directories both hold and prints how
+many results go from one letter to another and every result that is right (`e`, `t`) in the
+first and wrong (`W`) in the second: the gate "no model that was right turns wrong" of a
+milestone, against the stored baseline or against the same binary with a switch in its other
+position.
+
+The driver prints the counters of the repair per result in two lines, and the totals hold
+both in one form (below): `NS`, the counters of `numeric_stats_t` (milestone M1), and `GC`,
+the guards by name (what a guard of a milestone refused; `band_refused` of milestone M3 is a
+free singleton column that the band of rounding leaves and the tolerance share took). A gate
+of a milestone asks that its guards fire at least 100 times and that the knobs it names fire
+them.
+
 The totals name, per knob, the models it was planted in and their verdicts. The kinds of a
 wrong result are in the head of `campaign.py`; `point_off` (a postsolved point off by more
 than 1e-6) and `verdict_hard` ("infeasible" for a model that has a point with every row
@@ -174,6 +189,14 @@ in which each is not zero, in all and per knob. `gprs_presolve` reports them as 
 `gprs_fuzz` in its line `numeric`. Since milestone M1: `row_unit_bounds` and `rows_kept`
 (singleton_rounding), `crossings_row`, `crossings_propagation` and `crossings_explicit`
 (column_crossing), `rest_sums` (rest_error). Knob k1 fires the first five, k8 the last.
+Since the merge of M1 and M3 the totals of `campaign.py` hold the guards of the `GC` line in
+the same form: `"guards"` is, per counter of either line, the pair (results in which it is
+not zero, sum), `"guards_by_set"` the sums per option set, and a knob counts the results of
+its models in which a counter is not zero. `band_refused` is a counter of the column rules
+(`column_count::band_refused`), which `gprs_presolve` reports under `"column_counts"` and
+`gprs_fuzz` in its line `guards`; knob k2 fires it. `campaign.py total` still reads the totals
+that the campaign of M3 wrote (the sum under `"guards"`, the results under
+`"guard_results"`).
 
 ## Models as unit tests
 
@@ -207,8 +230,9 @@ the run when it cannot stand for its defect:
 
 A test states the exact optimum only where the repair of its defect gives it. Where a reading
 within the tolerance has another optimum and the repaired engine returns that one, the test
-asks for the points and not for the optimum (B4 band_chain: exact -1, with the band repaired
-by hand -2 with the row 1.5e-7 off, which is within the tolerance).
+asks for the points and not for the optimum (B4 band_chain: exact -1, with the band of the
+implied-bound test at the rounding of the bound -2 with the row 1.5e-7 off, which is within the
+tolerance).
 
 The table is in `unit_tests.py`: `EXPLICIT` and `CRITICS` (the tests that the design names,
 with their checks), and `PENDING` (test name to milestone and catalogue id). The script judges
@@ -237,5 +261,25 @@ review of M1 (`models/tests/B2_singleton_row_lower_bound_3e19.txt`: the same wit
 bound, which the tests of the kept row did not read).
 `models/tests/B10_minimal_row_factor_1e9.txt` is the minimal model of campaign seed
 7000069906455 with its row factor at 1e9 (two tests of the table, pending for M2).
+Hand-written as well, in `tests/test_numeric_band.cpp`: the two models that the review of
+milestone M3 found, where the band of rounding of the implied-bound test is still beyond the
+tolerance (`models/tests/B4_band_chain_2p26.txt`: eight rounding units of a bound of 2^26
+times a growth of 512, a column 3.05e-5 beyond its bound; and
+`models/tests/UB1_band_chain_behind_an_alias.txt`: bounds of size 1, a growth of 512 and an
+alias of scale 2^23 behind it, 3.8e-6). Both are wrong in either position of `implied_band`
+and in the engine before the option; their tests are pending with the milestone that the
+review proposes (M4), which the design does not name. The third model of that review,
+`models/tests/A4_skew_columns_7701400149608.txt`, is the model of a seed of
+`gprs_fuzz --skew --columns` on which the band of rounding loses the optimum -16/3 (a residue
+row of class A4 that a free singleton column no longer takes away; pending for M2, with a
+sibling that passes at the tolerance share).
+Three of the tests that milestone M3 wrote as pending for another milestone pass since M1 and
+M3 are merged and are enabled: `numeric_A5_skew_huge_equations_4300500178824`,
+`numeric_A5_skew_open_ends_4300500047988` (written for M2) and
+`numeric_B2_after_zero_cost_singleton` (written for M1). The first two pass through
+`column_crossing` at `row_judges`, the third through `singleton_rounding` at `row`. The A5
+residue row is still written: the first model is wrong with the row rules or bound
+propagation off, where the engine before the two milestones is right (two pending tests for
+M2, `..._off_row_rules` and `..._off_propagation`; results/numeric/m1m3).
 `tests/test_numeric_offset.cpp` has the offset pair (C2) writer by writer, and
 `tests/test_numeric_exact.cpp` the exact arithmetic itself.

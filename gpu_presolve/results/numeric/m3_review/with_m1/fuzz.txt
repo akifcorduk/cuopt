@@ -1,0 +1,10 @@
+skew_columns_m1m3: exit 1, models 3000000 reduced 1641899 oracle failures 229 reduced outside the oracle class 26 base outside 400036
+skew_columns_m1: exit 1, models 3000000 reduced 1641906 oracle failures 162 reduced outside the oracle class 26 base outside 400036
+skew_kept_m1m3: exit 1, models 3000000 reduced 1560418 oracle failures 73 reduced outside the oracle class 0 base outside 400000
+skew_kept_m1: exit 1, models 3000000 reduced 1560419 oracle failures 68 reduced outside the oracle class 0 base outside 400000
+skew_singletons_m1m3: exit 1, models 3000000 reduced 1547191 oracle failures 821 reduced outside the oracle class 0 base outside 400020
+skew_singletons_m1: exit 1, models 3000000 reduced 1547191 oracle failures 819 reduced outside the oracle class 0 base outside 400020
+skew_m1m3: exit 1, models 3000000 reduced 1562492 oracle failures 93 reduced outside the oracle class 0 base outside 400000
+skew_m1: exit 1, models 3000000 reduced 1562492 oracle failures 93 reduced outside the oracle class 0 base outside 400000
+columns_m1m3: exit 0, models 3000000 reduced 1642872 oracle failures 0 reduced outside the oracle class 6 base outside 400029
+plain_m1m3: exit 0, models 3000000 reduced 1561727 oracle failures 0 reduced outside the oracle class 0 base outside 400000

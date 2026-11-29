@@ -7,6 +7,7 @@ Usage:
                   [--knobs k1,k3=0.2,...] [--flags "<flag> ..."]
   campaign.py total <out dir> [<seed> ...]
   campaign.py show <seed> <index> [--knobs ...]
+  campaign.py compare <out dir a> <out dir b>
 
 run: <count> random small models of the class of the numerical defects
 (tolerance-size offsets next to coefficients of unequal size, integer
@@ -18,6 +19,17 @@ per wrong result) and seed_<seed>.verdicts.txt (one letter per model and
 set: e exact, t tol, W wrong, n not judged), and prints the totals.
 total: the totals of the stored seeds of a directory, summed.
 show: the model of a seed and an index as a model file.
+compare: the verdicts of the seeds that two directories both hold, model
+by model and set by set: how many results go from one letter to another,
+and every result that is right (e, t) in a and wrong (W) in b, by seed,
+index and position of its set. The exit code is 1 when there is one.
+
+The totals also hold the counters of the numerical repair that the driver
+prints per result: the counters of numeric_stats_t of rules.hpp (line NS
+of gprs_numeric, milestone M1) and the guards by name (line GC: what a
+guard of a milestone refused; band_refused of M3). Per counter the
+results in which it is not zero and its sum, the sum per option set, and
+per knob the results of its models in which it is not zero.
 
 The generator without a knob is the generator of the validity critique of
 the repair design, draw by draw: seed 11 gives its 10,000 models. A knob
@@ -53,11 +65,6 @@ exact), verdict_soft (the other models whose relaxed reading has a
 point), status_wrong, reduced_infeasible, reduced_unbounded, no_reading.
 handed_*: a reduced model that is infeasible in exact terms, by what its
 relaxed reading gives back.
-
-The totals end with the counters of the numerical repair (numeric_stats_t
-of rules.hpp, the NS lines of the driver): per counter its sum over the
-results and the results in which it is not zero; per knob the results of
-its models in which a counter is not zero.
 """
 
 import argparse
@@ -640,8 +647,11 @@ def run_seed(driver, seed, count, sets, knobs, flags):
     tight = ("skipped",)
     tally, kinds = Counter(), Counter()
     # Per counter of the numerical repair: results in which it is not zero,
-    # and its sum (the NS lines of the driver; none from an older driver).
+    # and its sum, also per option set. The NS lines of the driver give the
+    # counters of numeric_stats_t (judge.NUMERIC), the GC lines the guards
+    # by name (band_refused); an older driver prints neither.
     guard_results, guard_sums = Counter(), Counter()
+    guards_by_set = {}
     by_knob = {name: Counter() for name in knobs}
     wrong = []
     verdicts = [""] * len(exact_models)
@@ -693,16 +703,23 @@ def run_seed(driver, seed, count, sets, knobs, flags):
             tally["not_well_formed"] += 1
             verdicts[k] += "n"
         for r1, r2 in zip(b1, b2):
-            for name, value in zip(J.NUMERIC, r1.get("numeric") or []):
+            counters = dict(zip(J.NUMERIC, r1.get("numeric") or []))
+            counters.update(r1.get("guards", {}))
+            for name, value in counters.items():
                 guard_results[name] += value > 0
                 guard_sums[name] += value
+                per_set = guards_by_set.setdefault(r1["set"], Counter())
+                per_set[name] += value
                 if value > 0:
                     for item in plants[k]:
                         by_knob[item.split(":")[0]]["guard:" + name] += 1
             r2["red_solved"] = r1.get("red_solved")
             r2["points"] = r1["points"]
             r2["crush_points"] = crush
-            handed = None
+            # An infeasible reduced model whose relaxed reading the exact
+            # solver does not decide (node limit, unbounded) is counted as
+            # not solved; without a name the totals could not be written.
+            handed = "handed_probe_not_solved"
             if r1.get("probe") is not None:
                 pr = r1["probe"]
                 reading = (
@@ -796,8 +813,9 @@ def run_seed(driver, seed, count, sets, knobs, flags):
             "by_knob": {k: dict(v) for k, v in by_knob.items()},
             "guards": {
                 name: [guard_results[name], guard_sums[name]]
-                for name in J.NUMERIC
+                for name in guard_names(guard_sums)
             },
+            "guards_by_set": {k: dict(v) for k, v in guards_by_set.items()},
         },
         wrong,
         verdicts,
@@ -829,6 +847,29 @@ KIND_ORDER = [
     "no_reading",
     "other",
 ]
+
+
+def guard_names(names, prefix=""):
+    """Return the counters of the repair among the names, in one order.
+
+    The counters of numeric_stats_t in the order of the struct, then the
+    other guards by name; with a prefix, the names that start with it.
+    """
+    found = {n for n in names if n.startswith(prefix)}
+    first = [prefix + n for n in J.NUMERIC if prefix + n in found]
+    return first + sorted(found - set(first))
+
+
+def guard_pair(item, name):
+    """Return (results with one, sum) of a counter in the totals of a seed.
+
+    The totals hold the pair; those that the campaign of milestone M3 wrote
+    hold the sum under "guards" and the results under "guard_results".
+    """
+    value = item.get("guards", {}).get(name, [0, 0])
+    if isinstance(value, list):
+        return value
+    return [item.get("guard_results", {}).get(name, 0), value]
 
 
 def totals_text(items):
@@ -864,29 +905,107 @@ def totals_text(items):
             if counts["kind:" + k]
         ]
         parts += [
-            "%s in %d" % (k, counts["guard:" + k])
-            for k in J.NUMERIC
-            if counts["guard:" + k]
+            "%s in %d" % (k[6:], counts[k])
+            for k in guard_names(counts, "guard:")
+            if counts[k]
         ]
         lines.append(
             "knob %s: planted in %d models; results of those models: %s"
             % (name, models_with, ", ".join(parts))
         )
-    if any("guards" in item for item in items):
-        parts = []
-        for name in J.NUMERIC:
-            pairs = [
-                item.get("guards", {}).get(name, [0, 0]) for item in items
-            ]
-            parts.append(
-                "%s %d (%d)"
-                % (name, sum(p[1] for p in pairs), sum(p[0] for p in pairs))
-            )
+    unsolved = sum(
+        item["tally"].get("handed_probe_not_solved", 0) for item in items
+    )
+    if unsolved:
+        lines.append(
+            "handed_probe_not_solved: %d (an infeasible reduced model whose "
+            "reading relaxed by 1e-6 the exact solver does not decide)"
+            % unsolved
+        )
+    names = guard_names({g for item in items for g in item.get("guards", {})})
+    if names:
+        pairs = {
+            name: [guard_pair(item, name) for item in items] for name in names
+        }
         lines.append(
             "counters of the numerical repair, sum (results with one): "
-            + ", ".join(parts)
+            + ", ".join(
+                "%s %d (%d)"
+                % (
+                    name,
+                    sum(q[1] for q in pairs[name]),
+                    sum(q[0] for q in pairs[name]),
+                )
+                for name in names
+            )
+        )
+    for name in names:
+        per_set = Counter()
+        for item in items:
+            for s, counts in item.get("guards_by_set", {}).items():
+                per_set[s] += counts.get(name, 0)
+        if not per_set:
+            continue
+        lines.append(
+            "guard %s: fired %d times in %d results; per set: %s"
+            % (
+                name,
+                sum(q[1] for q in pairs[name]),
+                sum(q[0] for q in pairs[name]),
+                ", ".join("%s %d" % (s, per_set[s]) for s in sorted(per_set)),
+            )
         )
     return lines
+
+
+def read_verdicts(path):
+    """Return the verdict letters of a seed, one word per model."""
+    words = []
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            words += line.split() if " " in line else list(line)
+    return words
+
+
+def compare(a, b):
+    """Print the changes of the verdicts from directory a to b."""
+    names = sorted(
+        f
+        for f in os.listdir(a)
+        if f.endswith(".verdicts.txt") and os.path.exists(os.path.join(b, f))
+    )
+    moves, lost, models, results = Counter(), [], 0, 0
+    for name in names:
+        seed = name.split(".")[0]
+        va = read_verdicts(os.path.join(a, name))
+        vb = read_verdicts(os.path.join(b, name))
+        if len(va) != len(vb):
+            sys.exit("%s: %d and %d models" % (name, len(va), len(vb)))
+        for k, (wa, wb) in enumerate(zip(va, vb)):
+            if len(wa) != len(wb):
+                sys.exit("%s model %d: %s and %s" % (name, k, wa, wb))
+            models += 1
+            for s, (x, y) in enumerate(zip(wa, wb)):
+                results += 1
+                if x != y:
+                    moves[x + "->" + y] += 1
+                    if x in "et" and y == "W":
+                        lost.append("%s model %d set %d: %s" % (seed, k, s, x))
+    print(
+        "%d seeds, %d models, %d results; changed: %s"
+        % (
+            len(names),
+            models,
+            results,
+            ", ".join("%s %d" % (k, moves[k]) for k in sorted(moves))
+            or "none",
+        )
+    )
+    print("right in a and wrong in b: %d" % len(lost))
+    for line in lost[:200]:
+        print("  " + line)
+    return 1 if lost else 0
 
 
 def model_file(spec, name):
@@ -929,7 +1048,12 @@ def main():
     p.add_argument("seed", type=int)
     p.add_argument("index", type=int)
     p.add_argument("--knobs", default="")
+    p = sub.add_parser("compare")
+    p.add_argument("a")
+    p.add_argument("b")
     args = parser.parse_args()
+    if args.command == "compare":
+        return compare(args.a, args.b)
     if args.command == "show":
         knobs = parse_knobs(args.knobs)
         for k, (spec, _, base, planted) in enumerate(

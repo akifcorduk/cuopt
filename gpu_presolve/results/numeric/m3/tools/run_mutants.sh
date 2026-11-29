@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# run_mutants.sh <tree (gpu_presolve dir)> <work dir> <jobs> <name>...
+# Each wrong engine of check/make_mutants.py as a release build of the library and the tests of
+# the tree: prints, per engine, the totals of gprs_tests and the tests that fail. The script of
+# results/numeric/s0/tools with the directory tools in the copied tree, which a test includes
+# since the option table (tests/test_oracle_switch_table.cpp).
+set -uo pipefail
+tree="$1"; work="$2"; jobs="$3"; shift 3
+mkdir -p "$work"
+python3 "$tree/check/make_mutants.py" "$work/src" "$@" > "$work/make.log" || { cat "$work/make.log"; exit 1; }
+flags=(-std=c++17 -O2 -Wall -Wextra -Werror -ffp-contract=off)
+for name in "$@"; do
+  dir="$work/build/$name"
+  rm -rf "$dir"; mkdir -p "$dir/tree" "$dir/obj"
+  # The tests include internal headers by ../src, ../check and ../tools: a tree with the wrong
+  # sources.
+  cp -R "$tree/include" "$tree/tests" "$tree/check" "$tree/tools" "$dir/tree/"
+  cp -R "$work/src/$name/src" "$dir/tree/src"
+  pids=(); bad=0
+  for src in "$dir"/tree/src/*.cpp "$dir"/tree/tests/*.cpp; do
+    obj="$dir/obj/$(basename "$(dirname "$src")")_$(basename "$src" .cpp).o"
+    c++ "${flags[@]}" "-I$dir/tree/include" -c "$src" -o "$obj" 2>> "$dir/compile.log" &
+    pids+=("$!")
+    if ((${#pids[@]} >= jobs)); then
+      for p in "${pids[@]}"; do wait "$p" || bad=1; done
+      pids=()
+    fi
+  done
+  for p in ${pids[@]+"${pids[@]}"}; do wait "$p" || bad=1; done
+  if ((bad)); then echo "$name: does not compile ($dir/compile.log)"; continue; fi
+  c++ "${flags[@]}" "$dir"/obj/*.o -o "$dir/gprs_tests" || { echo "$name: does not link"; continue; }
+  "$dir/gprs_tests" > "$dir/tests.txt" 2> "$dir/tests.err"
+  code=$?
+  total=$(tail -1 "$dir/tests.txt")
+  failing=$(grep '^FAIL ' "$dir/tests.txt" | sed 's/^FAIL //' | tr '\n' ' ')
+  echo "$name: exit $code | $total | $failing"
+  rm -rf "$dir/obj" "$dir/tree"
+done

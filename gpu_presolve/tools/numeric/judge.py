@@ -114,10 +114,17 @@ def parse(text):
                 "cr": [],
                 "sc": None,
                 "numeric": None,
+                "guards": {},
             }
             block.append(current)
         elif w[0] == "NS":
             current["numeric"] = [int(v) for v in w[2:]]
+        elif w[0] == "GC":
+            # The guard counters of the repair; a driver of an engine
+            # before them prints no such line.
+            current["guards"] = {
+                w[k]: int(w[k + 1]) for k in range(2, len(w) - 1, 2)
+            }
         elif w[0] == "SC":
             current["sc"] = (w[2] == "1", line)
         elif w[0] == "RM":

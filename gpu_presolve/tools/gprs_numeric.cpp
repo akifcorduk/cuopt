@@ -43,6 +43,7 @@
 //             primal <0|1> enabled <10 digits>
 //         NS <set> <6 numbers>                            the counters of the numerical repair
 //                                                         (numeric_stats_t, option_flags.hpp)
+//         GC <set> (<guard> <count>) *                    the guard counters of the repair
 //         SC <set> <0|1> ...                              the structure check (1: silent)
 //         RM <ncols> <nrows> <offset> <low part of the offset>
 //         RC <origin> <lower> <upper> <integer> <cost>;
@@ -277,6 +278,7 @@ std::string options_code(const options_t& o)
          (int)d.singleton_rounding);
   choice("column_crossing", "column_crossing_t", (int)o.column_crossing, (int)d.column_crossing);
   choice("rest_error", "rest_error_t", (int)o.rest_error, (int)d.rest_error);
+  choice("implied_band", "implied_band_t", (int)o.implied_band, (int)d.implied_band);
   return out;
 }
 
@@ -310,6 +312,18 @@ int code(int argc, char** argv)
   std::printf("%s%s", oracle::to_code(c).c_str(), options_code(o).c_str());
   return 0;
 }
+
+// The guard counters of the numerical repair (REPAIR_DESIGN.md, section 8: one counter per
+// guard), as the line GC of `run` prints them: what a guard of a milestone refused in a result.
+struct guard_t {
+  const char* name;
+  int64_t (*count)(const result_t&);
+};
+
+const guard_t guards[] = {
+  // M3: free singleton columns that the band of rounding leaves and the tolerance share took.
+  {"band_refused", [](const result_t& r) { return r.columns.counts[column_count::band_refused]; }},
+};
 
 bool carries(status_t s)
 {
@@ -521,6 +535,11 @@ int run(int argc, char** argv)
         std::printf("NS %s", set.name.c_str());
         for (long long counter : counters) {
           std::printf(" %lld", counter);
+        }
+        std::printf("\n");
+        std::printf("GC %s", set.name.c_str());
+        for (const guard_t& guard : guards) {
+          std::printf(" %s %lld", guard.name, (long long)guard.count(r));
         }
         std::printf("\n");
         if (!carries(r.status)) { continue; }

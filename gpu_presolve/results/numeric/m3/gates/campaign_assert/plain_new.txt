@@ -1,0 +1,11 @@
+models 1000035 reduced 514612 oracle failures 0 reduced outside the oracle class 0 base outside 133338
+structure check: results with a reduced model 540460 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 8.63613e-07
+rows: left the model 879417 kept 518355 kept and not tested 7353 | results with a subtraction 161 rows made of equations 166 tested with an equation 67 not tested 0 largest multiplier of an equation 16
+crush test: results 411192 of them with a dual finding 233126 points crushed 10255715 points left out 0 dual findings 739437 | second presolves of a fixed point 208468 changed 0
+singleton columns, results and findings: free_singleton 8265 8359 free_singleton_dual 9684 9988 zero_cost_singleton 15579 15584 forcing_column 5285 5407
+results with a record: defined 8265 defined by a dual rule 9684 interval 15579 forcing 5285 | boxes tested 24106 snapshots tested 15552 not tested 0 results with limited 1017
+simple probing: results with an alias 46 aliases 94 without a row 0 | rows in a batch 46 deleted 46 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 306 scale limit 0 range of rounding size 0 size of an offset 0 | calls with an alias depth above 1: 33 largest depth 2 | rows left for the slack of a continuous column: 0
+guards of the numerical repair: band_refused 40 in results 38
+side points (profiles scale_pair, scale_chain): results 167678 points 472470 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 89957 reported infeasible 0 with an exact point 30552 rejected by the reduced model 0

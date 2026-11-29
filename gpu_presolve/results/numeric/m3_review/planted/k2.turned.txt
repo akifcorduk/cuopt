@@ -1,0 +1,64 @@
+1 seeds, 20000 models, 200000 results
+verdicts changed: W->e 19, W->t 136, e->W 2, t->W 23, t->e 1279
+  default t->W 3
+  default t->e 148
+  off_doubleton W->e 15
+  off_doubleton W->t 135
+  off_doubleton e->W 1
+  off_doubleton t->W 1
+  off_doubleton t->e 178
+  off_dual_fixing W->e 3
+  off_dual_fixing W->t 1
+  off_dual_fixing t->W 3
+  off_dual_fixing t->e 163
+  off_parallel_rows t->W 3
+  off_parallel_rows t->e 148
+  off_propagation W->e 1
+  off_propagation e->W 1
+  off_propagation t->W 3
+  off_propagation t->e 119
+  off_row_rules t->W 2
+  off_row_rules t->e 119
+  off_simple_probing t->W 3
+  off_simple_probing t->e 148
+  off_tightening t->W 3
+  off_tightening t->e 147
+  primal t->W 2
+  primal t->e 109
+right in a, wrong in b: 25; kinds of the result of b:
+  point_off+point_off_le_1e-4 8
+  verdict_hard 9
+  verdict_soft 8
+wrong in a, right in b: 155; kinds of the result of a:
+  point_off+point_off_gt_1e-4 76
+  point_off+point_off_le_1e-4 79
+at the default options: 3 turned wrong, 3 of them wrong with the singleton columns off as well; by kind:
+  point_off+point_off_le_1e-4 1, with the singleton columns off as well 1
+  verdict_hard 1, with the singleton columns off as well 1
+  verdict_soft 1, with the singleton columns off as well 1
+seed	index	set	was	kinds	status	worst row	worst bound	planted	singleton columns off
+seed_71	1929	off_propagation	e	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	k2:singleton_integer_root	e
+seed_71	9322	default	t	verdict_hard	infeasible	-	-	k2:singleton_integer_root	W
+seed_71	9322	primal	t	verdict_hard	infeasible	-	-	k2:singleton_integer_root	W
+seed_71	9322	off_row_rules	t	verdict_hard	infeasible	-	-	k2:singleton_integer_root	W
+seed_71	9322	off_propagation	t	verdict_hard	infeasible	-	-	k2:singleton_integer_root	W
+seed_71	9322	off_tightening	t	verdict_hard	infeasible	-	-	k2:singleton_integer_root	W
+seed_71	9322	off_parallel_rows	t	verdict_hard	infeasible	-	-	k2:singleton_integer_root	W
+seed_71	9322	off_dual_fixing	t	verdict_hard	infeasible	-	-	k2:singleton_integer_root	W
+seed_71	9322	off_simple_probing	t	verdict_hard	infeasible	-	-	k2:singleton_integer_root	W
+seed_71	13496	default	t	verdict_soft	infeasible	-	-	k2:singleton_chain	W
+seed_71	13496	primal	t	verdict_soft	infeasible	-	-	k2:singleton_chain	W
+seed_71	13496	off_row_rules	t	verdict_soft	infeasible	-	-	k2:singleton_chain	W
+seed_71	13496	off_propagation	t	verdict_soft	infeasible	-	-	k2:singleton_chain	W
+seed_71	13496	off_tightening	t	verdict_soft	infeasible	-	-	k2:singleton_chain	W
+seed_71	13496	off_parallel_rows	t	verdict_soft	infeasible	-	-	k2:singleton_chain	W
+seed_71	13496	off_dual_fixing	t	verdict_soft	infeasible	-	-	k2:singleton_chain	W
+seed_71	13496	off_simple_probing	t	verdict_soft	infeasible	-	-	k2:singleton_chain	W
+seed_71	16359	default	t	point_off+point_off_le_1e-4	reduced	1.8e-06	0	k2:redundant_chain	W
+seed_71	16359	off_propagation	t	point_off+point_off_le_1e-4	reduced	1.8e-06	0	k2:redundant_chain	W
+seed_71	16359	off_tightening	t	point_off+point_off_le_1e-4	reduced	1.8e-06	0	k2:redundant_chain	W
+seed_71	16359	off_doubleton	t	point_off+point_off_le_1e-4	reduced	1.8e-06	0	k2:redundant_chain	W
+seed_71	16359	off_parallel_rows	t	point_off+point_off_le_1e-4	reduced	1.8e-06	0	k2:redundant_chain	W
+seed_71	16359	off_simple_probing	t	point_off+point_off_le_1e-4	reduced	1.8e-06	0	k2:redundant_chain	W
+seed_71	17250	off_doubleton	e	point_off+point_off_le_1e-4	reduced	1.2e-06	0	k2:singleton_chain	e
+seed_71	19200	off_dual_fixing	t	verdict_hard	infeasible	-	-	k2:redundant_continuous_root	t
