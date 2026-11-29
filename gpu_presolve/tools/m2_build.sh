@@ -39,9 +39,9 @@
 #   m2       release assert device device_assert device_cccl3 flags_faults (the M2 commit)
 #   other    release assert device device_assert
 #
-# A part that was built and tested before from the same commit (and patch) is skipped; any
-# other build directory of the part is removed first, so every build starts from a clean
-# directory. Builds take no node lock. The script does not depend on where it lies, so a commit
+# A part that was built and tested before from the same commit and patch, with the same targets
+# (a host part) or the same arguments of ctest (a device part), is skipped; any other build
+# directory of the part is removed first, so every build starts from a clean directory. Builds take no node lock. The script does not depend on where it lies, so a commit
 # can be built with its own copy:
 #   git -C $DEPS/src/v4 fetch -q origin <commit> &&
 #     git -C $DEPS/src/v4 show <commit>:gpu_presolve/tools/m2_build.sh | bash -s -- <name> <commit>
@@ -297,9 +297,19 @@ BUILD_ID=$COMMIT
 [[ -n "$PATCH" ]] && BUILD_ID="$COMMIT patch $(sha256sum "$PATCH" | cut -d' ' -f1)"
 say "source: $SRC, $(git -C "$SRC" log -1 --format='%h %s')${PATCH:+, patch $PATCH}"
 
+# part_id <part>: what a finished part is the build of: the commit, the patch, and what was
+# asked of it (the targets of a host part, the arguments of ctest of a device part).
+part_id() {
+  case "$1" in
+    release | assert) echo "$BUILD_ID, targets ${TARGETS[*]-}" ;;
+    device*) echo "$BUILD_ID, ctest ${CTEST_ARGS[*]-}" ;;
+    *) echo "$BUILD_ID" ;;
+  esac
+}
+
 FAILED=""
 for part in "${PARTS[@]}"; do
-  if [[ "$FORCE" != 1 && "$(cat "$BUILD/$part.done" 2> /dev/null)" == "$BUILD_ID" ]]; then
+  if [[ "$FORCE" != 1 && "$(cat "$BUILD/$part.done" 2> /dev/null)" == "$(part_id "$part")" ]]; then
     say "$TAG $part: built and tested before from this commit"
     continue
   fi
@@ -317,10 +327,10 @@ for part in "${PARTS[@]}"; do
     say "$TAG $part: FAILED"
     continue
   fi
-  echo "$BUILD_ID" > "$BUILD/$part.done"
+  part_id "$part" > "$BUILD/$part.done"
   {
     echo "== $TAG $part, $(date -u +%FT%TZ)"
-    echo "  commit $BUILD_ID"
+    echo "  commit $(part_id "$part")"
     echo "  host $(hostname), GPU $(nvidia-smi --query-gpu=name,uuid --format=csv,noheader 2> /dev/null | head -1)"
     echo "  tools $(nvcc --version | tail -2 | head -1); $(cmake --version | head -1); $(g++ --version | head -1)"
     echo "  seconds $SECONDS_LINE"

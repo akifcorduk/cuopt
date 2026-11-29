@@ -10,9 +10,9 @@
 //
 // Every launch function has one form: the stream (a cudaStream_t, passed as void* so that a test
 // compiles as plain C++), device pointers with their lengths, its scratch as a pointer with a
-// length, the variants. It allocates nothing and frees nothing. Its kernels run on the stream;
-// it returns without waiting for them unless its comment says that it reads something back. An
-// array of length 0 may be a null pointer and is then never touched, and no kernel is launched
+// length, the variants it reads. It allocates nothing and frees nothing. Its kernels run on the
+// stream; it returns without waiting for them unless its comment says that it reads something back.
+// An array of length 0 may be a null pointer and is then never touched, and no kernel is launched
 // on zero elements. No kernel writes an element behind the length given here.
 // The arrays that are one element longer on the device than in the state:
 //   csc_size_d   ncols + 1 elements, element ncols is 0
