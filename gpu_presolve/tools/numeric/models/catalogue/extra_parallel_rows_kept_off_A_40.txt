@@ -1,0 +1,10 @@
+# id: extra parallel_rows/kept_off_A_40
+# class: extra
+# source: numeric_defects/models/parallel_rows/kept_off_A_40.txt
+M extra_parallel_rows_kept_off_A_40 3 3 0.0
+C -70000000.0 10000000.0 0 1.0
+C -200000.0 100000.0 0 1.0
+C 12345678.9 12345678.9 0 0.0
+R -62549964.5 inf 3 0 5.0 1 -4.0 2 -5.0
+R 85598182.39999901 95598182.4 3 0 5.0 1 -4.0 2 7.0
+R -430734353888.44 -430733777171.64 3 0 2621440.0 1 -2097152.0 2 0.4

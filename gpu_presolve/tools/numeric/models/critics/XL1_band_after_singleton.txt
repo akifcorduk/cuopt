@@ -1,0 +1,10 @@
+# id: XL1_band_after_singleton
+# class: XL1
+# source: validity critique, second batch (m_b.py)
+# note: design-ledger L1
+M XL1_band_after_singleton 3 2 0.0
+C 0.0 0.99999985 0 -1.0
+C 0.0 1.0 1 0.0
+C 0.0 1.0 1 0.0
+R -inf 9999.9985 1 0 10000.0
+R 1.0 1.0 3 0 1.0 1 0.5 2 0.5

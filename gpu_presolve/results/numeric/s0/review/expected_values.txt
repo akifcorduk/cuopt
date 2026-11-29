@@ -1,0 +1,273 @@
+model model_A1_two_stage_b                                         exact optimal    -3                           relaxed optimal    -3                           box 64 enum yes 0.0s
+model model_A2_decimal_c                                           exact optimal    0                            relaxed optimal    -3                           box 256 enum yes 0.1s
+model model_A2_two_batches                                         exact optimal    0                            relaxed optimal    -3                           box 256 enum yes 0.1s
+model model_A3_a_sub68                                             exact optimal    -91873432398358120275/9007199254740992 relaxed optimal    -91873432398358120275/9007199254740992 box None enum no 0.0s
+model model_A4_reg1                                                exact optimal    -1                           relaxed optimal    -4722371205236128083341/4722366482869645213696 box 4 enum yes 0.0s
+model model_A5_seed_20000017657                                    exact optimal    11                           relaxed optimal    51946026589199614481011/4722366482869645213696 box 64 enum yes 0.1s
+model model_A5_seed_20000211590                                    exact optimal    -10                          relaxed optimal    -47223669551062935006605/4722366482869645213696 box None enum no 0.0s
+model model_A5_seed_20000361780                                    exact optimal    4/3                          relaxed optimal    6296487069704032661713/4722366482869645213696 box 12 enum yes 0.0s
+model model_A5_seed_9000001738                                     exact optimal    -8                           relaxed optimal    -37778936585323644579213/4722366482869645213696 box 2 enum yes 0.0s
+model model_A6_lost_1000213883241                                  exact optimal    -10                          relaxed optimal    -10                          box 24 enum yes 0.0s
+model model_A6_lost_head                                           exact optimal    -10                          relaxed optimal    -10                          box 24 enum yes 0.0s
+model model_A6_lost_head_b                                         exact optimal    -10                          relaxed optimal    -10                          box 24 enum yes 0.0s
+model model_A7_a_side60                                            exact optimal    -402653184                   relaxed optimal    -402653184                   box None enum no 0.0s
+model model_A7_a_sub60                                             exact optimal    -91873432398358120275/9007199254740992 relaxed optimal    -91873432398358120275/9007199254740992 box None enum no 0.0s
+model model_B10_seed_163040003575                                  exact optimal    4                            relaxed optimal    18889451764379132245849/4722366482869645213696 box 54 enum yes 0.0s
+model model_B1_alias_large_row_first                               exact infeasible                              relaxed optimal    0                            box 1 enum yes 0.0s
+model model_B1_alias_large_row_second                              exact infeasible                              relaxed optimal    0                            box 1 enum yes 0.0s
+model model_B2_1e4_x_20000_004                                     exact optimal    3                            relaxed optimal    3                            box 11 enum yes 0.0s
+model model_B2_1e4_x_y_20000_004_y_0                               exact optimal    3                            relaxed optimal    3                            box 22 enum yes 0.0s
+model model_B2_x_2_0000004                                         exact optimal    3                            relaxed optimal    2                            box 11 enum yes 0.0s
+model model_B3_merge_large_row_first                               exact infeasible                              relaxed optimal    0                            box 1 enum yes 0.0s
+model model_B3_merge_small_row_first                               exact infeasible                              relaxed optimal    0                            box 1 enum yes 0.0s
+model model_B4_band_chain                                          exact optimal    -1                           relaxed optimal    -9444737688105773297037/4722366482869645213696 box 4 enum yes 0.0s
+model model_B4_band_chain5                                         exact optimal    -1                           relaxed optimal    -9444737688105773297037/4722366482869645213696 box 4 enum yes 0.0s
+model model_B5_dbl_3461_one                                        exact optimal    -3602879701896397/36028797018963968 relaxed optimal    -472241370653447417229/4722366482869645213696 box 1 enum yes 0.0s
+model model_B5_dbl_3461_two                                        exact optimal    -3602879701896397/36028797018963968 relaxed optimal    -472241370653447417229/4722366482869645213696 box 1 enum yes 0.0s
+model model_B5_dbl_35265                                           exact infeasible                              relaxed optimal    -1778225037363515700036050848679598768444836449/19594708428656085089270843637504147456 box 1 enum yes 0.0s
+model model_B6_stack_c                                             exact infeasible                              relaxed optimal    7083548779831171355251/18889465931478580854784 box 4 enum yes 0.0s
+model model_B7_stack_a                                             exact infeasible                              relaxed optimal    0                            box 4 enum yes 0.0s
+model model_B8_both_800068                                         exact optimal    -7                           relaxed optimal    -33056579547186965104807/4722366482869645213696 box None enum no 0.0s
+model model_B9_edge_5475757                                        exact infeasible                              relaxed optimal    -39411013156230587988131725/14507109835375550096474112 box 1 enum yes 0.0s
+model model_B9_tiny_gap_seed_830892                                exact infeasible                              relaxed optimal    -1888946593066381/2361183241434822606848 box 4 enum yes 0.0s
+model model_BCH6_band_chain_of_six                                 exact optimal    -2251799171922301/562949953421312 relaxed optimal    -18889493604546169634523/4722366482869645213696 box 1 enum yes 0.0s
+model model_C1_a2_open_ends_5302642968_singletons                  exact optimal    0                            relaxed optimal    -4722366482869645/9223372036854775808 box 96 enum yes 0.1s
+model model_C1_a3_huge_parallel_10100538218                        exact optimal    1                            relaxed optimal    9218649670371906163/9223372036854775808 box 6 enum yes 0.0s
+model model_C1_m4_open_ends_1000294564032_columns                  exact optimal    0                            relaxed optimal    -4722366482869645/9223372036854775808 box 48 enum yes 0.0s
+model model_C1_m6_bounded_continuous_1000427998608_singletons      exact optimal    2                            relaxed optimal    221242869722442878267/110680464442257309696 box 128 enum yes 0.3s
+model model_C1_n1_dense_1000003670828                              exact optimal    1/3                          relaxed optimal    147569230223193543283/442721857769029238784 box 54 enum yes 0.0s
+model model_C1_n2_huge_parallel_1000052005627                      exact optimal    -1                           relaxed optimal    -4616408384910257549/4611686018427387904 box None enum no 0.0s
+model model_C1_n3_huge_equations_1000052005627                     exact optimal    -1                           relaxed optimal    -4616408384910257549/4611686018427387904 box None enum no 0.0s
+model model_C1_n4_dense_1000070054017                              exact optimal    0                            relaxed optimal    -4722366482869645/4611686018427387904 box 36 enum yes 0.0s
+model model_C1_s1_binary_2000288957215_columns_switches            exact optimal    -1                           relaxed optimal    -73791698661321076109/73786976294838206464 box 16 enum yes 0.0s
+model model_C1_s2_huge_parallel_2000219054768_columns_switches     exact optimal    1                            relaxed optimal    4606963651944518259/4611686018427387904 box None enum no 0.0s
+model model_C1_s3_huge_parallel_2000290657558_columns_switches     exact optimal    0                            relaxed optimal    -4722366482869645/4611686018427387904 box None enum no 0.0s
+model model_C1_s4_huge_equations_2000046240541_switches            exact optimal    0                            relaxed optimal    -4722366482869645/9223372036854775808 box None enum no 0.0s
+model model_C1_s5_binary_2000143400775_singletons_switches         exact optimal    4/3                          relaxed optimal    9218649670371906163/6917529027641081856 box 8 enum yes 0.0s
+model model_C2_b_open_ends_403349198                               exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_m1_huge_parallel_1000209869848_columns              exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_m3_huge_parallel_1000242124018_columns              exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_m5_huge_parallel_1000342975398                      exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_m7_huge_equations_1000409012258_singletons          exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_m8_huge_parallel_1000409012258_singletons           exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_m9_open_ends_1000407955258_singletons               exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_n5_huge_parallel_1000074524938                      exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_n6_huge_equations_1000149468558_singletons          exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_n7_open_ends_1000110929538_singletons               exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_n8_equations_1000118664898_singletons               exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_s10_huge_parallel_2000054779158_switches            exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_s11_huge_parallel_2000078578158_switches            exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_s6_huge_equations_2000441508493_singletons_switches exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_s7_huge_equations_2000221017098_columns_switches    exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_s8_huge_equations_2000282741238_columns_switches    exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_C2_s9_huge_equations_2000054779158_switches            exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_LD1_drop_7units_reach1e9                               exact optimal    -8796093066188451439165/8796093022208 relaxed optimal    -4722366506481484455111674677415/4722366482869645213696 box 1 enum yes 0.0s
+model model_LD2_three_drops_reach1e8                               exact optimal    -5277655901285711081455/17592186044416 relaxed optimal    -1416709968472753897000006155995/4722366482869645213696 box 1 enum yes 0.0s
+model model_P1_X3                                                  exact infeasible                              relaxed optimal    -4722366482869645/4722366482869645213696 box 6 enum yes 0.0s
+model model_S1_gain_then_int_root                                  exact optimal    3                            relaxed optimal    2                            box 11 enum yes 0.0s
+model model_S1c_gain_then_int_root_scale                           exact optimal    5                            relaxed optimal    4                            box 21 enum yes 0.0s
+model model_S1r2_redundant_gain2                                   exact optimal    -2                           relaxed optimal    -2                           box 33 enum yes 0.0s
+model model_S1r_redundant_gain_then_int_root                       exact optimal    0                            relaxed optimal    0                            box 2 enum yes 0.0s
+model model_S4_gain_then_transfer_rounding                         exact optimal    -71511201183431845006541/2147483648000000 relaxed optimal    -157254794434829053301398900682435277/4722366482869645213696000000 box 1 enum yes 0.0s
+model model_T4_start_cross_int_alias_over                          exact infeasible                              relaxed infeasible                              box 121 enum yes 0.0s
+model model_UB1_band_times_alias_scale                             exact optimal    -469403228397242713/4722366482869645213696000 relaxed optimal    -383433472602150256992791460124086675657/348449143727040986586495598010130648530944000 box 1 enum yes 0.0s
+model model_VD1_small_row_bound_then_cross                         exact infeasible                              relaxed optimal    4717644116386775667/4722366482869645312 box 1 enum yes 0.0s
+model model_VS1_three_rows_spread                                  exact infeasible                              relaxed optimal    9444724465479620376409/4722366482869645213696 box 1 enum yes 0.0s
+model model_XL1_band_after_singleton                               exact optimal    -1/2                         relaxed optimal    -47223657749869092872252813/47223664828696452136960000 box 4 enum yes 0.0s
+model model_XL3_tightening_side_and_drift                          exact optimal    51                           relaxed optimal    50                           box 10201 enum no 0.0s
+model model_XU_band_bound                                          exact optimal    2                            relaxed optimal    18889465930534107558210071/9444732965739290427392000 box 1 enum yes 0.0s
+model model_X_n9_huge_parallel_1000130321033_singletons            exact unbounded                               relaxed unbounded                               box None enum no 0.0s
+model model_ZONE_24_2600                                           exact optimal    0                            relaxed optimal    0                            box 24 enum yes 0.0s
+model model_extra_parallel_rows_chain3                             exact infeasible                              relaxed infeasible                              box 1 enum yes 0.0s
+model model_extra_parallel_rows_decimal3                           exact infeasible                              relaxed optimal    47224278737755926810452489278067/4722380649969093822631641088 box 1 enum yes 0.0s
+model model_extra_parallel_rows_decimal3_order2                    exact infeasible                              relaxed optimal    47224278737755926810452489278067/4722380649969093822631641088 box 1 enum yes 0.0s
+model model_extra_parallel_rows_exact3                             exact infeasible                              relaxed optimal    49520077451530670522295703442035/4951760157141521099596496896 box 1 enum yes 0.0s
+model model_extra_parallel_rows_kept_off_A_40                      exact optimal    -1407444623085283/2684354560 relaxed optimal    -12380013828344906619005748829/23611832414348226068480 box 1 enum yes 0.0s
+model model_extra_parallel_rows_kept_off_A_958                     exact optimal    -2629714352781571505205333197/4413346419983315369984 relaxed optimal    -23686361158636082463905200084134148859353959/39751890584987543283402895614571184128 box 1 enum yes 0.0s
+model model_extra_parallel_rows_side_chain                         exact optimal    33554431/33554432            relaxed optimal    10141194358389573760115096031859/10141204801825835211973625643008 box 1 enum yes 0.0s
+model model_extra_parallel_rows_side_no_multiple                   exact optimal    0                            relaxed optimal    0                            box 1 enum yes 0.0s
+model model_extra_parallel_rows_side_off_5923523                   exact infeasible                              relaxed optimal    16528273245310793168729/14167099448608935641088 box 1 enum yes 0.0s
+model model_extra_parallel_rows_sub_drift_S_2231                   exact optimal    -143997/4000                 relaxed optimal    -9126895323565606364749983646075117/253530120281764204442822901760000 box 1 enum yes 0.0s
+model model_extra_parallel_rows_sub_owed                           exact infeasible                              relaxed optimal    25353006631730727490992911028851/5070602400912917605986812821504 box 1 enum yes 0.0s
+model model_extra_part2_a_side3000                                 exact optimal    -12582912                    relaxed optimal    -12582912                    box None enum no 0.0s
+model model_extra_part3_probe1                                     exact optimal    -2                           relaxed optimal    -2                           box 32 enum yes 0.0s
+model model_extra_part3_probe2                                     exact optimal    -2                           relaxed optimal    -2                           box 16 enum yes 0.0s
+model model_extra_part3_two_stage_a                                exact optimal    -5                           relaxed optimal    -23611837136714708938125/4722366482869645213696 box 4 enum yes 0.0s
+model model_extra_switches_review_alias_drift                      exact optimal    0                            relaxed optimal    -236118328747789571714445/2361183241434822606848 box None enum no 0.4s
+model model_extra_switches_review_behind                           exact optimal    -15                          relaxed optimal    -70835520854877092553665/4722366482869645213696 box 1 enum yes 0.0s
+model model_extra_switches_review_forcing_units                    exact optimal    3                            relaxed optimal    14167094726242452771443/4722366482869645213696 box None enum no 0.0s
+model model_extra_switches_review_seed1038167                      exact optimal    -1                           relaxed optimal    -4722371205236128083341/4722366482869645213696 box None enum no 0.0s
+model model_extra_switches_review_zero_cost_integer                exact optimal    -1                           relaxed optimal    -4722371205236128083341/4722366482869645213696 box 2 enum yes 0.0s
+model model_extra_triage_sub_skew                                  exact optimal    -230650017447131985479/1152921504606846976 relaxed optimal    -230650017447131985479/1152921504606846976 box 4406941 enum no 0.0s
+model model_subtree_chain                                          exact infeasible                              relaxed optimal    0                            box 1 enum yes 0.0s
+
+numeric_A1_two_stage_b	M2	model_A1_two_stage_b	optimal	-3	-3	ok
+numeric_A1_two_stage_b_off_row_rules	M2	model_A1_two_stage_b	optimal	-3	-3	ok
+numeric_A1_two_stage_b_off_propagation	M2	model_A1_two_stage_b	optimal	-3	-3	ok
+numeric_A1_two_stage_b_off_tightening	M2	model_A1_two_stage_b	optimal	-3	-3	ok
+numeric_A1_two_stage_b_off_doubleton	enabled	model_A1_two_stage_b	optimal	-3	-3	ok
+numeric_A1_two_stage_b_off_parallel_rows	M2	model_A1_two_stage_b	optimal	-3	-3	ok
+numeric_A1_two_stage_b_off_dual_fixing	M2	model_A1_two_stage_b	optimal	-3	-3	ok
+numeric_A1_two_stage_b_off_simple_probing	M2	model_A1_two_stage_b	optimal	-3	-3	ok
+numeric_A1_two_stage_b_off_singleton_cols	M2	model_A1_two_stage_b	optimal	-3	-3	ok
+numeric_A2_decimal_c_one_batch	M2	model_A2_decimal_c	optimal	0	-3	REDUCED literal -3 is not the exact optimum 0
+numeric_A2_two_batches	enabled	model_A2_two_batches	optimal	0	0	ok
+numeric_A3_a_sub68	M4	model_A3_a_sub68	optimal	-91873432398358120275/9007199254740992	-91873432398358120275/9007199254740992	ok
+numeric_A3_a_sub68_off_parallel_rows	M2	model_A3_a_sub68	optimal	-91873432398358120275/9007199254740992	-91873432398358120275/9007199254740992	ok
+numeric_A4_reg1	enabled	model_A4_reg1	optimal	-1	-1	ok
+numeric_A4_reg1_parallel_off	M2	model_A4_reg1	optimal	-1	-1	ok
+numeric_A5_seed_20000361780	M2	model_A5_seed_20000361780	optimal	4/3	4/3	ok
+numeric_A5_seed_20000361780_seed	M2	model_A5_seed_20000361780	optimal	4/3	4/3	ok
+numeric_A5_seed_9000001738_default	enabled	model_A5_seed_9000001738	optimal	-8	-8	ok
+numeric_A5_seed_9000001738	M2	model_A5_seed_9000001738	optimal	-8	-8	ok
+numeric_A5_seed_20000017657	enabled	model_A5_seed_20000017657	optimal	11	11	ok
+numeric_A5_seed_20000017657_seed	enabled	model_A5_seed_20000017657	optimal	11	11	ok
+numeric_A5_seed_20000017657_skew_limit_off	M1	model_A5_seed_20000017657	optimal	11	11	ok
+numeric_A6_lost_head	enabled	model_A6_lost_head	optimal	-10	-10	ok
+numeric_A6_lost_head_skew_limit_off	M1	model_A6_lost_head	optimal	-10	-10	ok
+numeric_A6_lost_head_b	enabled	model_A6_lost_head_b	optimal	-10	-10	ok
+numeric_A7_a_side60	M4	model_A7_a_side60	optimal	-402653184	-402653184	ok
+numeric_A7_a_sub60	M4	model_A7_a_sub60	optimal	-91873432398358120275/9007199254740992	-91873432398358120275/9007199254740992	ok
+numeric_B1_alias_both_orders_first	enabled	model_B1_alias_large_row_first	infeasible		None	ok
+numeric_B1_alias_both_orders_first_only_doubleton	enabled	model_B1_alias_large_row_first	infeasible		None	ok
+numeric_B1_alias_both_orders_second	M2	model_B1_alias_large_row_second	infeasible		None	ok
+numeric_B1_alias_both_orders_second_only_doubleton	M2	model_B1_alias_large_row_second	infeasible		None	ok
+numeric_B2_int_singleton_1e4	M1	model_B2_1e4_x_20000_004	optimal	3	3	ok
+numeric_B2_int_singleton_1e4_two_columns	M1	model_B2_1e4_x_y_20000_004_y_0	optimal	3	3	ok
+numeric_B4_band_chain	M3	model_B4_band_chain	optimal	-1	None	ok
+numeric_B5_dbl_3461_two	M2	model_B5_dbl_3461_two	optimal	-3602879701896397/36028797018963968	-3602879701896397/36028797018963968	ok
+numeric_B5_dbl_35265	M2	model_B5_dbl_35265	infeasible		None	ok
+numeric_B6_stack_c	M4	model_B6_stack_c	infeasible		None	ok
+numeric_B7_stack_a	M4	model_B7_stack_a	infeasible		None	ok
+numeric_B7_stack_a_off_simple_probing	M4	model_B7_stack_a	infeasible		None	ok
+numeric_B8_both_800068	M1	model_B8_both_800068	optimal	-7	-7	ok
+numeric_B9_edge_5475757	M4	model_B9_edge_5475757	infeasible		None	ok
+numeric_B9_tiny_830892_default	M5	model_B9_tiny_gap_seed_830892	infeasible		None	ok
+numeric_B9_tiny_830892	M2	model_B9_tiny_gap_seed_830892	infeasible		None	ok
+numeric_B9_tiny_830892_four	M2	model_B9_tiny_gap_seed_830892	infeasible		None	ok
+numeric_B10_seed_163040003575_default	enabled	model_B10_seed_163040003575	optimal	4	4	ok
+numeric_B10_seed_163040003575	M6	model_B10_seed_163040003575	optimal	4	4	ok
+numeric_B10_seed_163040003575_seed_dbl_off	enabled	model_B10_seed_163040003575	optimal	4	4	ok
+numeric_side_off_5923523	enabled	model_extra_parallel_rows_side_off_5923523	infeasible		None	ok
+numeric_side_off_5923523_skew_limit_off	M5	model_extra_parallel_rows_side_off_5923523	infeasible		None	ok
+numeric_probe2	enabled	model_extra_part3_probe2	optimal	-2	-2	ok
+numeric_probe2_skew_limit_off	M1	model_extra_part3_probe2	optimal	-2	-2	ok
+numeric_kept_off_A_40	M6	model_extra_parallel_rows_kept_off_A_40	optimal	-1407444623085283/2684354560	None	ok
+numeric_kept_off_A_958	M6	model_extra_parallel_rows_kept_off_A_958	optimal	-2629714352781571505205333197/4413346419983315369984	None	ok
+numeric_two_stage_a	M2	model_extra_part3_two_stage_a	optimal	-5	-5	ok
+numeric_A5_seed_20000211590	enabled	model_A5_seed_20000211590	optimal	-10	-10	ok
+numeric_A5_seed_20000211590_seed	enabled	model_A5_seed_20000211590	optimal	-10	-10	ok
+numeric_A6_lost_1000213883241	enabled	model_A6_lost_1000213883241	optimal	-10	-10	ok
+numeric_B2_x_2_0000004	enabled	model_B2_x_2_0000004	optimal	3	None	ok
+numeric_B3_merge_small_row_first	enabled	model_B3_merge_small_row_first	infeasible		None	ok
+numeric_B3_merge_small_row_first_only_parallel	enabled	model_B3_merge_small_row_first	infeasible		None	ok
+numeric_B3_merge_large_row_first	enabled	model_B3_merge_large_row_first	infeasible		None	ok
+numeric_B3_merge_large_row_first_only_parallel	enabled	model_B3_merge_large_row_first	infeasible		None	ok
+numeric_B4_band_chain5	enabled	model_B4_band_chain5	optimal	-1	None	ok
+numeric_B5_dbl_3461_one	enabled	model_B5_dbl_3461_one	optimal	-3602879701896397/36028797018963968	-3602879701896397/36028797018963968	ok
+numeric_C1_open_ends_5302642968_singletons	enabled	model_C1_a2_open_ends_5302642968_singletons	optimal	0	None	ok
+numeric_C1_open_ends_5302642968_singletons_seed	M1	model_C1_a2_open_ends_5302642968_singletons	optimal	0	0	ok
+numeric_C1_huge_parallel_10100538218	enabled	model_C1_a3_huge_parallel_10100538218	optimal	1	1	ok
+numeric_C1_huge_parallel_10100538218_seed	M1	model_C1_a3_huge_parallel_10100538218	optimal	1	1	ok
+numeric_C1_dense_1000003670828	enabled	model_C1_n1_dense_1000003670828	optimal	1/3	None	ok
+numeric_C1_dense_1000003670828_seed	M1	model_C1_n1_dense_1000003670828	optimal	1/3	1/3	ok
+numeric_C1_huge_parallel_1000052005627	enabled	model_C1_n2_huge_parallel_1000052005627	optimal	-1	None	ok
+numeric_C1_huge_parallel_1000052005627_seed	M1	model_C1_n2_huge_parallel_1000052005627	optimal	-1	-1	ok
+numeric_C1_huge_equations_1000052005627	enabled	model_C1_n3_huge_equations_1000052005627	optimal	-1	None	ok
+numeric_C1_huge_equations_1000052005627_seed	M1	model_C1_n3_huge_equations_1000052005627	optimal	-1	-1	ok
+numeric_C1_dense_1000070054017	enabled	model_C1_n4_dense_1000070054017	optimal	0	None	ok
+numeric_C1_dense_1000070054017_seed	M1	model_C1_n4_dense_1000070054017	optimal	0	0	ok
+numeric_C1_open_ends_1000294564032_columns	enabled	model_C1_m4_open_ends_1000294564032_columns	optimal	0	None	ok
+numeric_C1_open_ends_1000294564032_columns_seed	M1	model_C1_m4_open_ends_1000294564032_columns	optimal	0	0	ok
+numeric_C1_bounded_continuous_1000427998608_singletons	enabled	model_C1_m6_bounded_continuous_1000427998608_singletons	optimal	2	2	ok
+numeric_C1_bounded_continuous_1000427998608_singletons_seed	M1	model_C1_m6_bounded_continuous_1000427998608_singletons	optimal	2	2	ok
+numeric_C2_open_ends_403349198	enabled	model_C2_b_open_ends_403349198	unbounded		None	ok
+numeric_C2_open_ends_403349198_seed	enabled	model_C2_b_open_ends_403349198	unbounded		None	ok
+numeric_C2_huge_parallel_1000074524938	enabled	model_C2_n5_huge_parallel_1000074524938	unbounded		None	ok
+numeric_C2_huge_parallel_1000074524938_seed	enabled	model_C2_n5_huge_parallel_1000074524938	unbounded		None	ok
+numeric_C2_huge_equations_1000149468558_singletons	enabled	model_C2_n6_huge_equations_1000149468558_singletons	unbounded		None	ok
+numeric_C2_huge_equations_1000149468558_singletons_seed	enabled	model_C2_n6_huge_equations_1000149468558_singletons	unbounded		None	ok
+numeric_C2_open_ends_1000110929538_singletons	enabled	model_C2_n7_open_ends_1000110929538_singletons	unbounded		None	ok
+numeric_C2_open_ends_1000110929538_singletons_seed	enabled	model_C2_n7_open_ends_1000110929538_singletons	unbounded		None	ok
+numeric_C2_equations_1000118664898_singletons	enabled	model_C2_n8_equations_1000118664898_singletons	unbounded		None	ok
+numeric_C2_equations_1000118664898_singletons_seed	enabled	model_C2_n8_equations_1000118664898_singletons	unbounded		None	ok
+numeric_C2_huge_parallel_1000209869848_columns	enabled	model_C2_m1_huge_parallel_1000209869848_columns	unbounded		None	ok
+numeric_C2_huge_parallel_1000209869848_columns_seed	enabled	model_C2_m1_huge_parallel_1000209869848_columns	unbounded		None	ok
+numeric_C2_huge_parallel_1000242124018_columns	enabled	model_C2_m3_huge_parallel_1000242124018_columns	unbounded		None	ok
+numeric_C2_huge_parallel_1000242124018_columns_seed	enabled	model_C2_m3_huge_parallel_1000242124018_columns	unbounded		None	ok
+numeric_C2_huge_parallel_1000342975398	enabled	model_C2_m5_huge_parallel_1000342975398	unbounded		None	ok
+numeric_C2_huge_parallel_1000342975398_seed	enabled	model_C2_m5_huge_parallel_1000342975398	unbounded		None	ok
+numeric_C2_huge_equations_1000409012258_singletons	enabled	model_C2_m7_huge_equations_1000409012258_singletons	unbounded		None	ok
+numeric_C2_huge_equations_1000409012258_singletons_seed	enabled	model_C2_m7_huge_equations_1000409012258_singletons	unbounded		None	ok
+numeric_C2_huge_parallel_1000409012258_singletons	enabled	model_C2_m8_huge_parallel_1000409012258_singletons	unbounded		None	ok
+numeric_C2_huge_parallel_1000409012258_singletons_seed	enabled	model_C2_m8_huge_parallel_1000409012258_singletons	unbounded		None	ok
+numeric_C2_open_ends_1000407955258_singletons	enabled	model_C2_m9_open_ends_1000407955258_singletons	unbounded		None	ok
+numeric_C2_open_ends_1000407955258_singletons_seed	enabled	model_C2_m9_open_ends_1000407955258_singletons	unbounded		None	ok
+numeric_X_huge_parallel_1000130321033_singletons	enabled	model_X_n9_huge_parallel_1000130321033_singletons	unbounded		None	ok
+numeric_X_huge_parallel_1000130321033_singletons_seed	enabled	model_X_n9_huge_parallel_1000130321033_singletons	unbounded		None	ok
+numeric_C1_binary_2000288957215_columns_switches	enabled	model_C1_s1_binary_2000288957215_columns_switches	optimal	-1	None	ok
+numeric_C1_binary_2000288957215_columns_switches_seed	M1	model_C1_s1_binary_2000288957215_columns_switches	optimal	-1	-1	ok
+numeric_C1_huge_parallel_2000219054768_columns_switches	enabled	model_C1_s2_huge_parallel_2000219054768_columns_switches	optimal	1	None	ok
+numeric_C1_huge_parallel_2000219054768_columns_switches_seed	M1	model_C1_s2_huge_parallel_2000219054768_columns_switches	optimal	1	1	ok
+numeric_C1_huge_parallel_2000290657558_columns_switches	enabled	model_C1_s3_huge_parallel_2000290657558_columns_switches	optimal	0	0	ok
+numeric_C1_huge_parallel_2000290657558_columns_switches_seed	M1	model_C1_s3_huge_parallel_2000290657558_columns_switches	optimal	0	0	ok
+numeric_C1_huge_equations_2000046240541_switches	enabled	model_C1_s4_huge_equations_2000046240541_switches	optimal	0	None	ok
+numeric_C1_huge_equations_2000046240541_switches_seed	M1	model_C1_s4_huge_equations_2000046240541_switches	optimal	0	0	ok
+numeric_C1_binary_2000143400775_singletons_switches	enabled	model_C1_s5_binary_2000143400775_singletons_switches	optimal	4/3	None	ok
+numeric_C1_binary_2000143400775_singletons_switches_seed	M1	model_C1_s5_binary_2000143400775_singletons_switches	optimal	4/3	4/3	ok
+numeric_C2_huge_equations_2000441508493_singletons_switches	enabled	model_C2_s6_huge_equations_2000441508493_singletons_switches	unbounded		None	ok
+numeric_C2_huge_equations_2000441508493_singletons_switches_seed	enabled	model_C2_s6_huge_equations_2000441508493_singletons_switches	unbounded		None	ok
+numeric_C2_huge_equations_2000221017098_columns_switches	enabled	model_C2_s7_huge_equations_2000221017098_columns_switches	unbounded		None	ok
+numeric_C2_huge_equations_2000221017098_columns_switches_seed	enabled	model_C2_s7_huge_equations_2000221017098_columns_switches	unbounded		None	ok
+numeric_C2_huge_equations_2000282741238_columns_switches	enabled	model_C2_s8_huge_equations_2000282741238_columns_switches	unbounded		None	ok
+numeric_C2_huge_equations_2000282741238_columns_switches_seed	enabled	model_C2_s8_huge_equations_2000282741238_columns_switches	unbounded		None	ok
+numeric_C2_huge_equations_2000054779158_switches	enabled	model_C2_s9_huge_equations_2000054779158_switches	unbounded		None	ok
+numeric_C2_huge_equations_2000054779158_switches_seed	enabled	model_C2_s9_huge_equations_2000054779158_switches	unbounded		None	ok
+numeric_C2_huge_parallel_2000054779158_switches	enabled	model_C2_s10_huge_parallel_2000054779158_switches	unbounded		None	ok
+numeric_C2_huge_parallel_2000054779158_switches_seed	enabled	model_C2_s10_huge_parallel_2000054779158_switches	unbounded		None	ok
+numeric_C2_huge_parallel_2000078578158_switches	enabled	model_C2_s11_huge_parallel_2000078578158_switches	unbounded		None	ok
+numeric_C2_huge_parallel_2000078578158_switches_seed	enabled	model_C2_s11_huge_parallel_2000078578158_switches	unbounded		None	ok
+numeric_chain3	enabled	model_extra_parallel_rows_chain3	infeasible		None	ok
+numeric_decimal3	enabled	model_extra_parallel_rows_decimal3	infeasible		None	ok
+numeric_decimal3_order2	enabled	model_extra_parallel_rows_decimal3_order2	infeasible		None	ok
+numeric_exact3	enabled	model_extra_parallel_rows_exact3	infeasible		None	ok
+numeric_side_chain	enabled	model_extra_parallel_rows_side_chain	optimal	33554431/33554432	33554431/33554432	ok
+numeric_side_no_multiple	enabled	model_extra_parallel_rows_side_no_multiple	optimal	0	0	ok
+numeric_sub_drift_S_2231	enabled	model_extra_parallel_rows_sub_drift_S_2231	optimal	-143997/4000	-143997/4000	ok
+numeric_sub_owed	enabled	model_extra_parallel_rows_sub_owed	infeasible		None	ok
+numeric_alias_drift	enabled	model_extra_switches_review_alias_drift	optimal	0	None	ok
+numeric_behind	enabled	model_extra_switches_review_behind	optimal	-15	-15	ok
+numeric_forcing_units	enabled	model_extra_switches_review_forcing_units	optimal	3	3	ok
+numeric_seed1038167	enabled	model_extra_switches_review_seed1038167	optimal	-1	-1	ok
+numeric_zero_cost_integer	enabled	model_extra_switches_review_zero_cost_integer	optimal	-1	-1	ok
+numeric_sub_skew	enabled	model_extra_triage_sub_skew	optimal	-230650017447131985479/1152921504606846976	None	ok
+numeric_probe1	enabled	model_extra_part3_probe1	optimal	-2	-2	ok
+numeric_a_side3000	enabled	model_extra_part2_a_side3000	optimal	-12582912	-12582912	ok
+numeric_S1_gain_then_int_root	M2	model_S1_gain_then_int_root	optimal	3	3	ok
+numeric_S1c_gain_then_int_root_scale	M2	model_S1c_gain_then_int_root_scale	optimal	5	5	ok
+numeric_S1r_redundant_gain_then_int_root	M2	model_S1r_redundant_gain_then_int_root	optimal	0	None	ok
+numeric_S1r2_redundant_gain2	M2	model_S1r2_redundant_gain2	optimal	-2	None	ok
+numeric_S4_transfer_rounding	M2	model_S4_gain_then_transfer_rounding	optimal	-71511201183431845006541/2147483648000000	None	ok
+numeric_UB1_band_times_alias_scale	M3	model_UB1_band_times_alias_scale	optimal	-469403228397242713/4722366482869645213696000	None	ok
+numeric_BCH6_band_chain_of_six	M3	model_BCH6_band_chain_of_six	optimal	-2251799171922301/562949953421312	None	ok
+numeric_XL1_band_after_singleton	M3	model_XL1_band_after_singleton	optimal	-1/2	None	ok
+numeric_band_bound	M3	model_XU_band_bound	optimal	2	None	ok
+numeric_X2_tightening_shared	M4	model_XL3_tightening_side_and_drift	optimal	51	51	ok
+numeric_X3_propagation_crossing	M1	model_P1_X3	infeasible		None	ok
+numeric_LD1	M2	model_LD1_drop_7units_reach1e9	optimal	-8796093066188451439165/8796093022208	-8796093066188451439165/8796093022208	ok
+numeric_LD2	M2	model_LD2_three_drops_reach1e8	optimal	-5277655901285711081455/17592186044416	-5277655901285711081455/17592186044416	ok
+numeric_VD1	M5	model_VD1_small_row_bound_then_cross	infeasible		None	ok
+numeric_VS1	M5	model_VS1_three_rows_spread	infeasible		None	ok
+numeric_T4_start_cross_int_alias_over	M4	model_T4_start_cross_int_alias_over	infeasible		None	ok
+numeric_zone_24_2600	enabled	model_ZONE_24_2600	optimal	0	0	ok
+numeric_subtree_chain_default	enabled	model_subtree_chain	infeasible		None	ok
+numeric_subtree_chain_primal	enabled	model_subtree_chain	infeasible		None	ok
+numeric_subtree_chain_off_row_rules	M2	model_subtree_chain	infeasible		None	ok
+numeric_subtree_chain_off_propagation	enabled	model_subtree_chain	infeasible		None	ok
+numeric_subtree_chain_off_tightening	enabled	model_subtree_chain	infeasible		None	ok
+numeric_subtree_chain_off_doubleton	enabled	model_subtree_chain	infeasible		None	ok
+numeric_subtree_chain_off_parallel_rows	enabled	model_subtree_chain	infeasible		None	ok
+numeric_subtree_chain_off_dual_fixing	enabled	model_subtree_chain	infeasible		None	ok
+numeric_subtree_chain_off_simple_probing	enabled	model_subtree_chain	infeasible		None	ok
+numeric_subtree_chain_off_singleton_cols	enabled	model_subtree_chain	infeasible		None	ok
+numeric_subtree_chain_dbl	M2	model_subtree_chain	infeasible		None	ok

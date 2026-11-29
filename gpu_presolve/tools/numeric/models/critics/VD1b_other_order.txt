@@ -1,0 +1,8 @@
+# id: VD1b_other_order
+# class: VD1b
+# source: validity critique, first batch (m_a.py)
+# note: x <= 0.9995 (row); 1e-3 x >= 1e-3
+M VD1b_other_order 1 2 0.0
+C 0.0 10.0 0 1.0
+R -inf 0.9995 1 0 1.0
+R 0.001 inf 1 0 0.001

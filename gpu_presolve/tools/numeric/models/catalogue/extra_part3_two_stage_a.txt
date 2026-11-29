@@ -1,0 +1,12 @@
+# id: extra part3/two_stage_a
+# class: extra
+# source: commit 28f44bbc6, .../attack_extreme_seeds/part3/models/two_stage_a.txt
+M extra_part3_two_stage_a 5 3 0.0
+C -5.0 0.0 0 1.0
+C -1.0 1.0 0 0.0
+C -10.0 10.0 0 0.0
+C 0.0 1.0 1 0.0
+C 0.0 1.0 1 0.0
+R 0.0 0.0 2 0 1.0 1 -49.0
+R 0.0 0.0 2 0 1.0 2 -1.0
+R -2.0 -2.0 5 0 -1.0000076293945312 1 49.0 2 7.62939453125e-06 3 -2.0 4 2.0

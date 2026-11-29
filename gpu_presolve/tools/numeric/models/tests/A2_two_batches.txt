@@ -1,0 +1,15 @@
+# id: A2 decimal_c in two batches
+# class: A2
+# source: made for the unit test numeric_A2_two_batches: decimal_c with a column q in the second equation that is fixed at 0 only after the first substitution (x0 - x1 + q <= 0 becomes q <= 0), so that x0 - x2 + q = 0 is a doubleton equation one round later
+M A2_two_batches 6 4 0.0
+O two_batches only row_rules,doubleton
+C -3.0 0.0 1 1.0
+C -3.0 0.0 1 0.0
+C -3.0 0.0 1 0.0
+C 0.0 1.0 1 0.0
+C 0.0 1.0 1 0.0
+C 0.0 1.0 0 0.0
+R 0.0 0.0 2 0 1.0 1 -1.0
+R -inf 0.0 3 0 1.0 1 -1.0 5 1.0
+R 0.0 0.0 3 0 1.0 2 -1.0 5 1.0
+R -2.0 -2.0 5 0 -1.00001 1 1.0 2 1e-05 3 -2.0 4 2.0

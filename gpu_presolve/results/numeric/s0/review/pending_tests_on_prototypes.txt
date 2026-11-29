@@ -1,0 +1,72 @@
+pending test                                                   ms   checks                   engine | units517 | exact201 | ledger | units | exact1279
+numeric_A1_two_stage_b                                         M2   optimum points           fail(WRONG,0) | fail(WRONG,0) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3)
+numeric_A1_two_stage_b_off_row_rules                           M2   optimum points           fail(WRONG,0) | fail(WRONG,0) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3)
+numeric_A1_two_stage_b_off_propagation                         M2   optimum points           fail(WRONG,0) | fail(WRONG,0) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3)
+numeric_A1_two_stage_b_off_tightening                          M2   optimum points           fail(WRONG,0) | fail(WRONG,0) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3)
+numeric_A1_two_stage_b_off_parallel_rows                       M2   optimum points           fail(WRONG,0) | fail(WRONG,0) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3)
+numeric_A1_two_stage_b_off_dual_fixing                         M2   optimum points           fail(WRONG,0) | fail(WRONG,0) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3)
+numeric_A1_two_stage_b_off_simple_probing                      M2   optimum points           fail(WRONG,0) | fail(WRONG,0) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3)
+numeric_A1_two_stage_b_off_singleton_cols                      M2   optimum points           fail(WRONG,0) | fail(WRONG,0) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3) | PASS(exact,-3)
+numeric_A2_decimal_c_one_batch                                 M2   reduced:-3 points        fail(exact,0) | fail(exact,0) | PASS(tol,-3) | PASS(tol,-3) | PASS(tol,-3) | PASS(tol,-3)
+numeric_A3_a_sub68                                             M4   optimum points           fail(tol,-10199) | fail(tol,-10199) | fail(tol,-10199) | PASS(exact,-10200) | PASS(exact,-10200) | PASS(exact,-10200)
+numeric_A3_a_sub68_off_parallel_rows                           M2   optimum points           fail(tol,-10199) | fail(tol,-10199) | PASS(exact,-10200) | PASS(exact,-10200) | PASS(exact,-10200) | PASS(exact,-10200)
+numeric_A4_reg1_parallel_off                                   M2   optimum points           fail(tol,4) | fail(tol,4) | PASS(exact,-1) | PASS(exact,-1) | PASS(exact,-1) | PASS(exact,-1)
+numeric_A5_seed_20000361780                                    M2   feasible optimum points  fail(WRONG,infeas) | PASS(exact,1.3333333) | PASS(exact,1.3333333) | PASS(exact,1.3333333) | PASS(exact,1.3333333) | PASS(exact,1.3333333)
+numeric_A5_seed_20000361780_seed                               M2   feasible optimum points  fail(WRONG,infeas) | PASS(exact,1.3333333) | PASS(exact,1.3333333) | PASS(exact,1.3333333) | PASS(exact,1.3333333) | PASS(exact,1.3333333)
+numeric_A5_seed_9000001738                                     M2   feasible optimum points  fail(WRONG,infeas) | PASS(exact,-8) | PASS(exact,-8) | PASS(exact,-8) | PASS(exact,-8) | PASS(exact,-8)
+numeric_A5_seed_20000017657_skew_limit_off                     M1   feasible optimum points  fail(WRONG,infeas) | PASS(exact,11.000000) | fail(WRONG,infeas) | PASS(exact,11.000000) | PASS(exact,11.000000) | PASS(exact,11)
+numeric_A6_lost_head_skew_limit_off                            M1   optimum points           fail(WRONG,-8) | PASS(exact,-10) | fail(WRONG,-8) | PASS(exact,-10) | PASS(exact,-10) | PASS(exact,-10)
+numeric_A7_a_side60                                            M4   optimum points           fail(tol,-40265318) | fail(tol,-40265318) | fail(tol,-40265318) | fail(tol,-40265318) | PASS(exact,-40265318) | PASS(exact,-40265318)
+numeric_A7_a_sub60                                             M4   optimum points           fail(tol,-10199) | fail(tol,-10199) | fail(tol,-10199) | PASS(exact,-10200) | PASS(exact,-10200) | PASS(exact,-10200)
+numeric_B1_alias_both_orders_second                            M2   points                   fail(WRONG,0) | fail(WRONG,0) | PASS(WRONG,infeas) | PASS(exact,infeasibl) | PASS(tol,0) | PASS(exact,infeasibl)
+numeric_B1_alias_both_orders_second_only_doubleton             M2   no_verdict points        fail(WRONG,0) | fail(WRONG,0) | PASS(exact,infeasibl) | PASS(exact,infeasibl) | PASS(tol,0) | PASS(exact,infeasibl)
+numeric_B2_int_singleton_1e4                                   M1   optimum points           fail(WRONG,2) | PASS(exact,3) | PASS(exact,3) | PASS(exact,3) | PASS(exact,3) | PASS(exact,3)
+numeric_B2_int_singleton_1e4_two_columns                       M1   optimum points           fail(WRONG,2) | PASS(exact,3) | PASS(exact,3) | PASS(exact,3) | PASS(exact,3) | PASS(exact,3)
+numeric_B4_band_chain                                          M3   feasible points          fail(WRONG,-2) | fail(WRONG,-2) | PASS(tol,-2) | PASS(tol,-2) | PASS(tol,-2) | PASS(exact,-1)
+numeric_B5_dbl_3461_two                                        M2   feasible optimum points  fail(WRONG,infeas) | fail(WRONG,infeas) | PASS(exact,-0.100000) | PASS(exact,-0.100000) | PASS(exact,-0.100000) | PASS(exact,-0.100000)
+numeric_B5_dbl_35265                                           M2   no_verdict points        fail(WRONG,infeas) | fail(WRONG,infeas) | fail(WRONG,infeas) | PASS(exact,infeasibl) | PASS(exact,infeasibl) | PASS(tol,-90750267)
+numeric_B6_stack_c                                             M4   no_verdict points        fail(WRONG,0.3749997) | fail(WRONG,0.3749997) | PASS(tol,1) | PASS(tol,1) | PASS(tol,1) | PASS(exact,infeasibl)
+numeric_B7_stack_a                                             M4   no_verdict points        fail(WRONG,0) | fail(WRONG,0) | PASS(tol,1) | PASS(tol,1) | PASS(tol,1) | PASS(exact,infeasibl)
+numeric_B7_stack_a_off_simple_probing                          M4   no_verdict points        fail(WRONG,0) | fail(WRONG,0) | PASS(tol,1) | PASS(tol,1) | PASS(tol,1) | PASS(exact,infeasibl)
+numeric_B8_both_800068                                         M1   optimum points           fail(WRONG,-11.99999) | PASS(exact,-7) | PASS(exact,-7) | PASS(exact,-7) | PASS(exact,-7) | PASS(exact,-7)
+numeric_B9_edge_5475757                                        M4   no_verdict points        fail(WRONG,-2.716666) | fail(WRONG,-2.716666) | fail(WRONG,-2.716666) | PASS(exact,infeasibl) | fail(WRONG,-2.716666) | PASS(exact,infeasibl)
+numeric_B9_tiny_830892_default                                 M5   no_verdict points        fail(WRONG,infeas) | fail(WRONG,infeas) | fail(WRONG,infeas) | PASS(exact,infeasibl) | fail(WRONG,infeas) | PASS(exact,infeasibl)
+numeric_B9_tiny_830892                                         M2   points                   fail(WRONG,1.2000000) | fail(WRONG,1.2000000) | PASS(WRONG,infeas) | PASS(exact,infeasibl) | PASS(exact,infeasibl) | PASS(WRONG,infeas)
+numeric_B9_tiny_830892_four                                    M2   points                   fail(WRONG,1.2000000) | fail(WRONG,1.2000000) | PASS(WRONG,infeas) | PASS(exact,infeasibl) | PASS(exact,infeasibl) | PASS(WRONG,infeas)
+numeric_B10_seed_163040003575                                  M6   feasible optimum points  fail(WRONG,infeasibl) | fail(WRONG,infeasibl) | PASS(exact,4) | fail(WRONG,infeasibl) | fail(WRONG,infeasibl) | PASS(exact,4)
+numeric_side_off_5923523_skew_limit_off                        M5   no_verdict points        fail(WRONG,infeas) | fail(WRONG,infeas) | fail(WRONG,infeas) | PASS(exact,infeasibl) | PASS(tol,1.1666670) | PASS(exact,infeasibl)
+numeric_probe2_skew_limit_off                                  M1   optimum points           fail(WRONG,0) | PASS(exact,-2) | fail(WRONG,0) | PASS(exact,-2) | PASS(exact,-2) | PASS(exact,-2)
+numeric_kept_off_A_40                                          M6   feasible points          fail(WRONG,-524313.9) | fail(WRONG,-524313.9) | fail(WRONG,-524313.9) | fail(WRONG,-524313.9) | fail(WRONG,-524313.9) | fail(WRONG,-524313.9)
+numeric_kept_off_A_958                                         M6   feasible points          fail(WRONG,-595854.9) | fail(WRONG,-595854.9) | fail(WRONG,-595854.9) | fail(WRONG,-595854.9) | fail(WRONG,-595854.9) | fail(WRONG,-595854.9)
+numeric_two_stage_a                                            M2   optimum points           fail(WRONG,0) | fail(WRONG,0) | PASS(exact,-5) | PASS(exact,-5) | PASS(exact,-5) | PASS(exact,-5)
+numeric_C1_open_ends_5302642968_singletons_seed                M1   optimum points           fail(tol,-1.109336) | PASS(exact,-8.881784) | fail(tol,-1.109336) | fail(tol,-1.109336) | PASS(exact,-8.881784) | PASS(exact,1.1102230)
+numeric_C1_huge_parallel_10100538218_seed                      M1   optimum points           fail(tol,0.9999999) | PASS(exact,0.9999999) | fail(tol,0.9999999) | fail(tol,0.9999999) | PASS(exact,0.9999999) | PASS(exact,1)
+numeric_C1_dense_1000003670828_seed                            M1   optimum points           fail(tol,0.3333333) | PASS(exact,0.3333333) | fail(tol,0.3333333) | fail(tol,0.3333333) | PASS(exact,0.3333333) | PASS(exact,0.3333333)
+numeric_C1_huge_parallel_1000052005627_seed                    M1   optimum points           fail(tol,-1.000000) | PASS(exact,-1.000000) | fail(tol,-1.000000) | fail(tol,-1.000000) | PASS(exact,-1.000000) | fail(tol,-1.000000)
+numeric_C1_huge_equations_1000052005627_seed                   M1   optimum points           fail(tol,-1.000000) | PASS(exact,-1.000000) | fail(tol,-1.000000) | fail(tol,-1.000000) | PASS(exact,-1.000000) | fail(tol,-1.000000)
+numeric_C1_dense_1000070054017_seed                            M1   optimum points           fail(tol,-1.848893) | PASS(exact,-5.551115) | fail(tol,-1.848893) | fail(tol,-1.848893) | PASS(exact,-5.551115) | PASS(exact,-5.551115)
+numeric_C1_open_ends_1000294564032_columns_seed                M1   optimum points           fail(tol,-1.479114) | PASS(exact,-5.551115) | fail(tol,-1.479114) | fail(tol,-1.479114) | PASS(exact,-5.551115) | PASS(exact,-5.551115)
+numeric_C1_bounded_continuous_1000427998608_singletons_seed    M1   optimum points           fail(tol,1.9999999) | fail(tol,1.9999999) | fail(tol,1.9999999) | fail(tol,1.9999999) | fail(tol,1.9999999) | PASS(exact,2)
+numeric_C1_binary_2000288957215_columns_switches_seed          M1   optimum points           fail(tol,-1.000000) | PASS(exact,-1.000000) | fail(tol,-1.000000) | fail(tol,-1.000000) | PASS(exact,-1.000000) | PASS(exact,-1)
+numeric_C1_huge_parallel_2000219054768_columns_switches_seed   M1   optimum points           fail(tol,0.9999999) | PASS(exact,0.9999999) | fail(tol,0.9999999) | fail(tol,0.9999999) | PASS(exact,0.9999999) | fail(tol,0.9999999)
+numeric_C1_huge_parallel_2000290657558_columns_switches_seed   M1   optimum points           fail(tol,-1.109336) | PASS(exact,-5.551115) | fail(tol,-1.109336) | fail(tol,-1.109336) | PASS(exact,-5.551115) | PASS(exact,-5.551115)
+numeric_C1_huge_equations_2000046240541_switches_seed          M1   optimum points           fail(tol,-1.479115) | PASS(exact,-1.110223) | fail(tol,-1.479115) | fail(tol,-1.479115) | PASS(exact,-1.110223) | fail(tol,-1.479115)
+numeric_C1_binary_2000143400775_singletons_switches_seed       M1   optimum points           fail(tol,1.3333333) | PASS(exact,1.3333333) | fail(tol,1.3333333) | fail(tol,1.3333333) | PASS(exact,1.3333333) | PASS(exact,1.3333333)
+numeric_S1_gain_then_int_root                                  M2   optimum points           no model | no model | no model | no model | no model | no model
+numeric_S1c_gain_then_int_root_scale                           M2   optimum points           no model | no model | no model | no model | no model | no model
+numeric_S1r_redundant_gain_then_int_root                       M2   feasible points          no model | no model | no model | no model | no model | no model
+numeric_S1r2_redundant_gain2                                   M2   feasible points          no model | no model | no model | no model | no model | no model
+numeric_S4_transfer_rounding                                   M2   feasible points          no model | no model | no model | no model | no model | no model
+numeric_UB1_band_times_alias_scale                             M3   feasible points          no model | no model | no model | no model | no model | no model
+numeric_BCH6_band_chain_of_six                                 M3   feasible points          no model | no model | no model | no model | no model | no model
+numeric_XL1_band_after_singleton                               M3   feasible points          no model | no model | no model | no model | no model | no model
+numeric_band_bound                                             M3   feasible points          no model | no model | no model | no model | no model | no model
+numeric_X2_tightening_shared                                   M4   optimum points           no model | no model | no model | no model | no model | no model
+numeric_X3_propagation_crossing                                M1   no_verdict points        no model | no model | no model | no model | no model | no model
+numeric_LD1                                                    M2   optimum points           no model | no model | no model | no model | no model | no model
+numeric_LD2                                                    M2   optimum points           no model | no model | no model | no model | no model | no model
+numeric_VD1                                                    M5   no_verdict points        no model | no model | no model | no model | no model | no model
+numeric_VS1                                                    M5   no_verdict points        no model | no model | no model | no model | no model | no model
+numeric_T4_start_cross_int_alias_over                          M4   infeasible               no model | no model | no model | no model | no model | no model
+numeric_subtree_chain_off_row_rules                            M2   structure                no model | no model | no model | no model | no model | no model
+numeric_subtree_chain_dbl                                      M2   structure                no model | no model | no model | no model | no model | no model

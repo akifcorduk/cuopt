@@ -1,0 +1,15 @@
+# id: C2 s8 huge_equations 2000282741238 --columns --switches
+# class: C2
+# source: gprs_fuzz, profile huge_equations, seed 2000282741238, --columns --switches
+# note: generator of 5611b07df; the generator of 897d43eb0 draws the same model
+M C2_s8_huge_equations_2000282741238_columns_switches 7 1 0.0
+C 2.0 5.0 1 -2.0
+C -10000000.0 2e+20 0 -2.0
+C -1e+21 inf 1 1.0
+C -inf 2e+20 0 2.0
+C 0.0 1.0 1 0.0
+C -2.0 -1.0 1 -3.0
+C 0.0 1.0 1 0.0
+R 3.0 3.0 3 2 -3.0 4 -1.0 6 -3.0
+O seed switches 2000282741238
+P 2.0 2e+20 -1.0 2e+20 0.0 -2.0 0.0

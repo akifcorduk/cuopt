@@ -1,0 +1,13 @@
+# id: extra switches_review/alias_drift
+# class: extra
+# source: numeric_defects/models/switches_review/alias_drift.txt
+M extra_switches_review_alias_drift 6 3 0.0
+C -inf inf 1 0.0
+C 0.0 100.0 1 0.0
+C 0.0 1.0 1 1.0
+C 0.0 100.0 1 -1.0
+C 0.0 5.0 0 0.0
+C 0.0 3.0 0 -1.0
+R 7.0 7.0 3 0 1.0 1 8000000.0 2 1.0
+R 0.0 0.0 3 1 1.0 3 -1.0000000005 4 1.0
+R -inf 0.0 2 4 1.0 5 1.0

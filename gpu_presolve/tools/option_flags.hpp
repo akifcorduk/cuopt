@@ -8,9 +8,9 @@
 #pragma once
 
 // The command line flags of the choices of the singleton-column rules (options_t, from
-// dual_integer_pivots on), of the settings of simple probing and of the limits of the parallel
-// rows, shared by the tools that run the engine: gprs_presolve, gprs_quality and
-// check/gprs_check.
+// dual_integer_pivots on), of the settings of simple probing, of the limits of the parallel
+// rows and of the switches of the numerical repair, shared by the tools that run the engine:
+// gprs_presolve, gprs_quality and check/gprs_check.
 //   --no-dual-integer-pivots            dual_integer_pivots off
 //   --primal-projections                primal_projections on
 //   --growth-ratio <all|continuous|integer-exempt>
@@ -31,6 +31,7 @@
 //   --parallel-side-share <x>           parallel_side_share
 //   --parallel-unequal-sides            parallel_unequal_sides on
 //   --parallel-skew-units <x>           parallel_skew_units
+//   --offset-low <returned|dropped>     offset_low
 // A value <x> is read by std::atof: inf switches a limit off.
 
 #include <gprs/presolve.hpp>
@@ -51,13 +52,14 @@ constexpr const char* switch_usage =
   "[--singleton-cols-early] [--alias-scale-limit <x>] [--probing-balance <x>] "
   "[--probing-slack <x>] [--parallel-keep-smaller-index] [--parallel-drift-share <x>] "
   "[--parallel-tolerance-share <x>] [--parallel-side-share <x>] [--parallel-unequal-sides] "
-  "[--parallel-skew-units <x>]";
+  "[--parallel-skew-units <x>] [--offset-low <returned|dropped>]";
 
 constexpr const char* growth_ratio_names[]    = {"all", "continuous", "integer-exempt"};
 constexpr const char* singleton_order_names[] = {
   "index", "largest-pivot", "zero-cost-first", "single-pass"};
 constexpr const char* interval_start_names[] = {"lower", "upper", "nearest-zero", "middle"};
 constexpr const char* interval_order_names[] = {"ascending", "descending"};
+constexpr const char* offset_low_names[]     = {"returned", "dropped"};
 
 // The index of `text` among `count` names, or -1.
 inline int name_index(const char* const* names, int count, const char* text)
@@ -105,7 +107,7 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
     return 1;
   }
   bool named = flag("--growth-ratio") || flag("--singleton-order") || flag("--interval-start") ||
-               flag("--interval-order");
+               flag("--interval-order") || flag("--offset-low");
   bool number = flag("--forcing-rounding-units") || flag("--side-guard-scale") ||
                 flag("--alias-scale-limit") || flag("--probing-balance") ||
                 flag("--probing-slack") || flag("--parallel-drift-share") ||
@@ -130,6 +132,10 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
     int k = name_index(interval_order_names, 2, value);
     if (k < 0) { return -1; }
     o.interval_order = (gprs::interval_order_t)k;
+  } else if (flag("--offset-low")) {
+    int k = name_index(offset_low_names, 2, value);
+    if (k < 0) { return -1; }
+    o.offset_low = (gprs::offset_low_t)k;
   } else if (flag("--forcing-rounding-units")) {
     o.forcing_rounding_units = std::atof(value);
   } else if (flag("--side-guard-scale")) {
@@ -154,7 +160,8 @@ inline int take_switch(int argc, char** argv, int& i, gprs::options_t& o)
 
 // The options that decide a result, as one JSON object: the mode, the families and reductions
 // that are switched off, the limits that have a flag, the choices of the singleton-column
-// rules and, behind them, the settings of simple probing and the limits of the parallel rows.
+// rules and, behind them, the settings of simple probing, the limits of the parallel rows and
+// the switches of the numerical repair.
 inline void write_options(FILE* out, const gprs::options_t& o)
 {
   std::fprintf(out, "{\"primal_only\": %s, \"off\": [", o.primal_only ? "true" : "false");
@@ -210,6 +217,7 @@ inline void write_options(FILE* out, const gprs::options_t& o)
   number("parallel_side_share", o.parallel_side_share);
   flag("parallel_unequal_sides", o.parallel_unequal_sides);
   number("parallel_skew_units", o.parallel_skew_units);
+  name("offset_low", offset_low_names[(int)o.offset_low]);
   std::fprintf(out, "}");
 }
 

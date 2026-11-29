@@ -1,0 +1,9 @@
+# id: A4 reg1
+# class: A4
+# source: commit 28f44bbc6, .../attack_extreme_seeds/part5/models/reg1.txt
+M A4_reg1 3 2 0.0
+C -10.0 10.0 0 3.0
+C 0.0 1.0 1 3.0
+C -1.0 0.0 1 0.0
+R -1.0 -1.0 2 0 3.0 1 -2.0
+R 1.0 1.0 3 0 -3.0 1 2.000000000007276 2 0.00390625

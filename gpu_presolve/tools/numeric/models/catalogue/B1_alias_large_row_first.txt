@@ -1,0 +1,10 @@
+# id: B1 alias, large row first
+# class: B1
+# source: numeric_defects/models/plan_check/t_alias.cpp, written out by the reproduction step
+M B1_alias_large_row_first 3 2 0.0
+C -1.0 1.0 0 0.0
+C 0.005 1.0 0 0.0
+C -1.0 0.0 0 0.0
+R 0.0 0.0 2 0 10000.0 1 -1.0
+R 0.0 0.0 2 0 1.0 2 -1.0
+O only_doubleton only doubleton

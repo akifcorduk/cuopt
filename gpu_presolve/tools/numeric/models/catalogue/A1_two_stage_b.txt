@@ -1,0 +1,12 @@
+# id: A1 two_stage_b
+# class: A1
+# source: commit 28f44bbc6, gpu_presolve/results/stage1c/attack_extreme_seeds/part3/models/two_stage_b.txt
+M A1_two_stage_b 5 3 0.0
+C -3.0 0.0 1 1.0
+C -1.0 1.0 0 0.0
+C -3.0 0.0 1 0.0
+C 0.0 1.0 1 0.0
+C 0.0 1.0 1 0.0
+R 0.0 0.0 2 0 1.0 1 -49.0
+R 0.0 0.0 2 0 1.0 2 -1.0
+R -2.0 -2.0 5 0 -1.0000076293945312 1 49.0 2 7.62939453125e-06 3 -2.0 4 2.0

@@ -1,0 +1,9 @@
+# id: extra parallel_rows/side_chain
+# class: extra
+# source: numeric_defects/models/parallel_rows/side_chain.txt
+M extra_parallel_rows_side_chain 2 3 0.0
+C -64.0 64.0 0 1.0
+C -64.0 64.0 0 1.0
+R 1.0 inf 2 0 1.0 1 1.0000000004656613
+R -inf 5.0 2 0 1.0 1 1.0
+R -inf 6291456.0 2 0 1048576.0 1 1048576.0

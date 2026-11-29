@@ -1,0 +1,10 @@
+# id: S1r_redundant_gain_then_int_root
+# class: S1r
+# source: validity critique, minimal forms of campaign models (m_f.py)
+# note: x2 + 1e4 x0 >= 20000 - 1.2e-6 (redundant for x0 >= 2); -1000 x1 + 2 x0 = 3.9999996, x1 integer
+M S1r_redundant_gain_then_int_root 3 2 0.0
+C 2.0 1002.0 0 0.0
+C 0.0 1.0 1 0.0
+C 0.0 1.0 0 0.0
+R 19999.9999988 inf 2 0 10000.0 2 1.0
+R 3.9999996 3.9999996 2 0 2.0 1 -1000.0

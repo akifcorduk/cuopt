@@ -70,6 +70,15 @@ struct dd_t {
 
 inline double dd_value(dd_t s) { return s.hi + s.lo; }
 
+// What dd_value leaves of s: (s.hi + s.lo) - dd_value(s), exactly. The pair dd_value(s),
+// dd_low(s) is the value of s in two doubles, the first the nearest double.
+inline double dd_low(dd_t s)
+{
+  double error;
+  two_sum(s.hi, s.lo, error);
+  return error;
+}
+
 // s += a * b. The product must be finite.
 inline void dd_add_product(dd_t& s, double a, double b)
 {

@@ -1,0 +1,9 @@
+# id: extra parallel_rows/exact3
+# class: extra
+# source: numeric_defects/models/parallel_rows/exact3.txt
+M extra_parallel_rows_exact3 2 3 0.0
+C 0.0 20000.0 0 1.0
+C 0.0 20000.0 0 1.0
+R 10000.5 10000.5 2 0 1.0 1 1.0
+R -inf 30000000000.0 2 0 1048576.0 1 1048576.0
+R 10486284288.007812 10486284288.007812 2 0 1048576.0 1 1048576.0

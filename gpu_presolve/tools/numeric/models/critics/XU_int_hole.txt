@@ -1,0 +1,7 @@
+# id: XU_int_hole
+# class: XU
+# source: validity critique, second batch (m_b.py)
+# note: design-units: int_hole.txt
+M XU_int_hole 1 1 0.0
+C 0.0 10.0 1 1.0
+R 2.5e-07 2.6e-07 1 0 1e-07

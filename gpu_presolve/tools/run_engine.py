@@ -229,6 +229,7 @@ def summarize(args, summary, entries, out):
                 "column_counts",
                 "left",
                 "second",
+                "objective_offset",
             ):
                 if key in best:
                     row[key] = best[key]

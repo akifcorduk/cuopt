@@ -1,0 +1,8 @@
+# id: A7 a_side60
+# class: A7
+# source: commit 28f44bbc6, .../attack_extreme_seeds/part2/models/a_side60.txt
+M A7_a_side60 2 2 0.0
+C 0.0 1.0 1 0.0
+C 0.0 402653194.0 1 -1.0
+R 1.0 inf 2 0 1.0 1 0.0009765625
+R -inf 393215.9999999974 2 0 1.0 1 0.0009765624999999935

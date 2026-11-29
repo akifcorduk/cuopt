@@ -1,0 +1,10 @@
+# id: VS1_three_rows_spread
+# class: VS1
+# source: validity critique, verdicts (m_g.py)
+# note: x = 1.0000006; y = 0.9999994; x - y = 0 (x = 1.0000002, y = 0.9999998: rows off by 4e-7, 4e-7, 4e-7)
+M VS1_three_rows_spread 2 3 0.0
+C 0.0 10.0 0 1.0
+C 0.0 10.0 0 1.0
+R 1.0000006 1.0000006 1 0 1.0
+R 0.9999994 0.9999994 1 1 1.0
+R 0.0 0.0 2 0 1.0 1 -1.0

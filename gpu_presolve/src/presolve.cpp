@@ -527,6 +527,9 @@ struct engine_t {
 
     engine_clock_t::time_point finish_begin = engine_clock_t::now();
     result.reduced = reduced_model(st, result.postsolve.row_origin, result.postsolve.col_origin);
+    // reduced_model gives the offset as dd_value of the state's pair; this is the rest of it.
+    result.objective_offset_low =
+      opt.offset_low == offset_low_t::returned ? dd_low(st.objective_offset) : 0.;
     ++result.rebuilds;
     // The state has no reader from here on but the last phase hash and the assertions.
     if (opt.phase_hashes || assertions_on) {

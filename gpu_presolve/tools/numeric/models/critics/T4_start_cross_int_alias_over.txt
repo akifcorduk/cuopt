@@ -1,0 +1,8 @@
+# id: T4_start_cross_int_alias_over
+# class: T4
+# source: validity critique, start step and integer alias (m_h.py)
+# note: 1000 x - 1000 y in [1000+1.5e-6, 1000+9e-7] (x = y + 1 is 1.5e-6 off; relaxed infeasible)
+M T4_start_cross_int_alias_over 2 1 0.0
+C 0.0 10.0 1 1.0
+C 0.0 10.0 1 0.0
+R 1000.0000015 1000.0000009 2 0 1000.0 1 -1000.0

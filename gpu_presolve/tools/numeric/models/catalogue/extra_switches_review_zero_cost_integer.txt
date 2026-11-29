@@ -1,0 +1,7 @@
+# id: extra switches_review/zero_cost_integer
+# class: extra
+# source: numeric_defects/models/switches_review/zero_cost_integer.txt
+M extra_switches_review_zero_cost_integer 2 1 0.0
+C 0.0 1.0 1 0.0
+C -1.0 1.0 0 1.0
+R 1.0 1.0 2 0 2.0 1 1.0

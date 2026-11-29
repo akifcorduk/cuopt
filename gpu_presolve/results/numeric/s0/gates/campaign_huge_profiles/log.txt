@@ -1,0 +1,14 @@
+03:56:47 start
+03:59:41 release_open_ends_plain: exit 0 in 174 s, first seed 4200000000000, seeds 20000000, flags '--profile open_ends', models 20000000 reduced 9418002 oracle failures 0 reduced outside the oracle class 0 base outside 0
+04:04:22 release_open_ends_singletons: exit 0 in 281 s, first seed 4300000000000, seeds 20000000, flags '--profile open_ends --singletons', models 20000000 reduced 9576001 oracle failures 0 reduced outside the oracle class 240 base outside 985
+04:09:08 release_open_ends_columns: exit 0 in 286 s, first seed 4400000000000, seeds 20000000, flags '--profile open_ends --columns', models 20000000 reduced 10059886 oracle failures 0 reduced outside the oracle class 255 base outside 0
+04:12:30 release_open_ends_switches: exit 0 in 202 s, first seed 4500000000000, seeds 20000000, flags '--profile open_ends --switches', models 20000000 reduced 9420323 oracle failures 0 reduced outside the oracle class 0 base outside 0
+04:14:41 release_huge_parallel_plain: exit 0 in 131 s, first seed 4600000000000, seeds 20000000, flags '--profile huge_parallel', models 20000000 reduced 10716768 oracle failures 0 reduced outside the oracle class 0 base outside 0
+04:18:44 release_huge_parallel_singletons: exit 0 in 243 s, first seed 4700000000000, seeds 20000000, flags '--profile huge_parallel --singletons', models 20000000 reduced 10748037 oracle failures 0 reduced outside the oracle class 26 base outside 0
+04:23:06 release_huge_parallel_columns: exit 0 in 262 s, first seed 4800000000000, seeds 20000000, flags '--profile huge_parallel --columns', models 20000000 reduced 11549246 oracle failures 0 reduced outside the oracle class 13 base outside 0
+04:26:16 release_huge_parallel_switches: exit 0 in 190 s, first seed 4900000000000, seeds 20000000, flags '--profile huge_parallel --switches', models 20000000 reduced 10713827 oracle failures 0 reduced outside the oracle class 0 base outside 0
+04:28:23 release_huge_equations_plain: exit 0 in 127 s, first seed 5000000000000, seeds 20000000, flags '--profile huge_equations', models 20000000 reduced 8841277 oracle failures 0 reduced outside the oracle class 0 base outside 0
+04:31:51 release_huge_equations_singletons: exit 0 in 208 s, first seed 5100000000000, seeds 20000000, flags '--profile huge_equations --singletons', models 20000000 reduced 9137621 oracle failures 0 reduced outside the oracle class 19 base outside 0
+04:35:11 release_huge_equations_columns: exit 0 in 200 s, first seed 5200000000000, seeds 20000000, flags '--profile huge_equations --columns', models 20000000 reduced 9905596 oracle failures 0 reduced outside the oracle class 18 base outside 0
+04:37:54 release_huge_equations_switches: exit 0 in 163 s, first seed 5300000000000, seeds 20000000, flags '--profile huge_equations --switches', models 20000000 reduced 8845095 oracle failures 0 reduced outside the oracle class 0 base outside 0
+04:37:54 end

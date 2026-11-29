@@ -1,0 +1,8 @@
+# id: B2 1e4 x + y >= 20000.004, y <= 0
+# class: B2
+# source: numeric_defects/models/plan_check/t_int.cpp, written out by the reproduction step
+M B2_1e4_x_y_20000_004_y_0 2 2 0.0
+C 0.0 10.0 1 1.0
+C 0.0 1.0 1 0.0
+R 20000.004 inf 2 0 10000.0 1 1.0
+R -inf 0.0 1 1 1.0

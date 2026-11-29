@@ -1,0 +1,11 @@
+# id: B4 band_chain5
+# class: B4
+# source: numeric_defects/models/switches_review/band_chain5.txt
+M B4_band_chain5 5 2 0.0
+C -501.0 499.99905 0 0.0
+C 9.5e-07 1.0 0 0.0
+C 0.0 1.0 0 1.0
+C 0.0 1.0 1 -1.0
+C 0.0 1.0 1 -1.0
+R 500.0 500.0 3 0 1.0 1 1000.0 2 1.0
+R 1.0 1.0 3 1 1.0 3 0.5 4 0.5

@@ -1,0 +1,12 @@
+# id: BCH2_band_chain_of_two
+# class: BCH2
+# source: validity critique, second batch (m_b.py)
+# note: the same with two levels (3.8e-7)
+M BCH2_band_chain_of_two 5 2 0.0
+C -inf 1.99999962 0 0.0
+C 8.00000019 inf 0 0.0
+C 0.0 1.0 0 -1.0
+C 0.0 1.0 0 1.0
+C 0.0 1.0 0 -1.0
+R 10.0 10.0 3 0 1.0 1 1.0 3 1.0
+R 10.0 10.0 3 1 1.0 2 1.0 4 1.0

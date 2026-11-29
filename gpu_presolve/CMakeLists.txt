@@ -69,5 +69,11 @@ add_executable(gprs_ident tools/gprs_ident.cpp tests/oracle.cpp)
 target_compile_options(gprs_ident PRIVATE ${GPRS_WARNINGS})
 target_link_libraries(gprs_ident PRIVATE gprs_host)
 
+# The engine on small models for the exact judge of the numerical repair (tools/numeric), and
+# the model and the options of a campaign seed; tools/gprs_fuzz.cpp is a part of its source.
+add_executable(gprs_numeric tools/gprs_numeric.cpp tests/oracle.cpp)
+target_compile_options(gprs_numeric PRIVATE ${GPRS_WARNINGS})
+target_link_libraries(gprs_numeric PRIVATE gprs_host)
+
 enable_testing()
 add_test(NAME gprs_tests COMMAND gprs_tests)

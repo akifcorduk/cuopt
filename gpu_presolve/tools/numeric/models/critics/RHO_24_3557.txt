@@ -1,0 +1,7 @@
+# id: RHO_24_3557
+# class: RHO
+# source: synthesis, reruns of critique claims (m_s.py)
+# note: 1e6 x0 = 1000000000.0000012, x0 integer (infeasible by 1.19e-6)
+M RHO_24_3557 1 1 0.0
+C 0.0 2000.0 1 1.0
+R 1000000000.0000012 1000000000.0000012 1 0 1000000.0

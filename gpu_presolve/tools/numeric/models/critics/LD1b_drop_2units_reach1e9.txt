@@ -1,0 +1,10 @@
+# id: LD1b_drop_2units_reach1e9
+# class: LD1b
+# source: validity critique, first batch (m_a.py)
+# note: the same with 2 units
+M LD1b_drop_2units_reach1e9 3 2 0.0
+C 0.0 1000000000.0 0 -1.0
+C 0.0 1000000000.0 0 0.0
+C 0.0 10.0 0 -1.0
+R 0.0 0.0 2 0 -1.0 1 1.0
+R -inf 5.0 3 0 -1.0 1 1.0000000000000004 2 1.0

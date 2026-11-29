@@ -1,0 +1,9 @@
+# id: extra parallel_rows/side_no_multiple
+# class: extra
+# source: numeric_defects/models/parallel_rows/side_no_multiple.txt
+M extra_parallel_rows_side_no_multiple 2 3 0.0
+C -64.0 64.0 0 0.0
+C -64.0 64.0 0 0.0
+R 1.0 1.0 2 0 1.0 1 1.0000000004656613
+R -inf 2097152.0 2 0 1048576.0 1 1048576.0
+R 1048575.984375 1048575.984375 2 0 1048576.0 1 1048576.0

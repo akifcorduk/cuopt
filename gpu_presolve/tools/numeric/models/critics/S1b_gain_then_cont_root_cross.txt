@@ -1,0 +1,9 @@
+# id: S1b_gain_then_cont_root_cross
+# class: S1b
+# source: validity critique, first batch (m_a.py)
+# note: 1e4 c >= 20000.004; c - p = 0; p <= 2.0000001 continuous
+M S1b_gain_then_cont_root_cross 2 2 0.0
+C 0.0 2.0000001 0 1.0
+C 0.0 10.0 0 0.0
+R 20000.004 inf 1 1 10000.0
+R 0.0 0.0 2 0 -1.0 1 1.0

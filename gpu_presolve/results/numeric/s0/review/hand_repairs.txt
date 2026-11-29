@@ -1,0 +1,20 @@
+== m1_singleton (recompiled src/rules_rows.cpp): 784 tests, 5 failed, 70 pending
+   pending tests that pass with the repair (4): numeric_B2_int_singleton_1e4 numeric_B2_int_singleton_1e4_two_columns numeric_B2_singleton_row_integer_bound_of_3e19 numeric_B8_both_800068
+   tests that passed and fail with the repair (1): rows_singleton_row_large_bound
+   messages: {'pending test passes: enable it': 4}
+== m2_transfer (recompiled src/rules_doubleton.cpp src/rules_simple_probing.cpp): 784 tests, 8 failed, 66 pending
+   pending tests that pass with the repair (8): numeric_B9_tiny_830892 numeric_B9_tiny_830892_four numeric_S1_gain_then_int_root numeric_S1c_gain_then_int_root_scale numeric_S1r2_redundant_gain2 numeric_S1r_redundant_gain_then_int_root numeric_S4_transfer_rounding numeric_S4_transfer_rounding_scan
+   tests that passed and fail with the repair (0):
+   messages: {'pending test passes: enable it': 8}
+== m3_band (recompiled src/rules_propagation.cpp src/rules_simple_probing.cpp src/rules_singleton_cols.cpp tests/test_columns_shared.cpp): 784 tests, 7 failed, 69 pending
+   pending tests that pass with the repair (5): numeric_B4_band_chain numeric_BCH6_band_chain_of_six numeric_UB1_band_times_alias_scale numeric_XL1_band_after_singleton numeric_band_bound
+   tests that passed and fail with the repair (2): columns_candidate columns_singleton_needs_implied_bounds
+   messages: {'pending test passes: enable it': 5}
+== m4_probing_gap (recompiled src/rules_simple_probing.cpp; only the tests named numeric_): 207 tests, 2 failed, 72 pending
+   pending tests that pass with the repair (2): numeric_B6_stack_c numeric_B8_both_800068
+   tests that passed and fail with the repair (0):
+   messages: {'pending test passes: enable it': 2}
+== m6_forcing_undo (recompiled src/postsolve.cpp): 784 tests, 11 failed, 73 pending
+   pending tests that pass with the repair (1): numeric_D2_forcing_undo_at_a_residue_side
+   tests that passed and fail with the repair (10): e2e_forcing_band_of_the_undo_is_the_wider_one e2e_forcing_side_residue_at_the_defaults_in_a_generated_model e2e_forcing_side_residue_before_a_constant_early_phase e2e_forcing_side_residue_before_an_alias_at_the_defaults e2e_forcing_side_residue_before_an_alias_early_phase e2e_forcing_side_residue_in_the_second_of_two_rows e2e_forcing_side_residue_of_a_column_that_is_free_to_go_up e2e_forcing_value_of_the_rule_at_other_values_does_not_stand e2e_forcing_value_of_the_rule_stands_and_no_other switches_forcing_rounding_units
+   messages: {'pending test passes: enable it': 1}

@@ -1,0 +1,9 @@
+# id: XL3_tightening_side_and_drift
+# class: XL3
+# source: validity critique, second batch (m_b.py)
+# note: inventory X2 / ledger L3
+M XL3_tightening_side_and_drift 2 2 0.0
+C 0.0 100.0 1 1.0
+C 0.0 100.0 1 1.0
+R 100.00000095 inf 2 0 0.9999999991 1 2.0
+R -inf 150.0 2 0 1.0 1 2.0

@@ -1,0 +1,9 @@
+# id: S4_gain_then_transfer_rounding
+# class: S4
+# source: validity critique, first batch (m_a.py)
+# note: 1e6 c >= 2000000.4; c - p = 33300000.0; min p
+M S4_gain_then_transfer_rounding 2 2 0.0
+C -1000000000.0 1000000000.0 0 1.0
+C 0.0 10.0 0 0.0
+R 2000000.4 inf 1 1 1000000.0
+R 33300000.0 33300000.0 2 0 -1.0 1 1.0

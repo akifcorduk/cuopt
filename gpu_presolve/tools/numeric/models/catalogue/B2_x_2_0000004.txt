@@ -1,0 +1,6 @@
+# id: B2 x >= 2.0000004
+# class: B2
+# source: numeric_defects/models/plan_check/t_int.cpp, written out by the reproduction step
+M B2_x_2_0000004 1 1 0.0
+C 0.0 10.0 1 1.0
+R 2.0000004 inf 1 0 1.0

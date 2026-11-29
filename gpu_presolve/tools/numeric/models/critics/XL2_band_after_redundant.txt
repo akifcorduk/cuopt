@@ -1,0 +1,12 @@
+# id: XL2_band_after_redundant
+# class: XL2
+# source: validity critique, second batch (m_b.py)
+# note: design-ledger L2
+M XL2_band_after_redundant 4 3 0.0
+C 0.0 0.99999985 0 -1.0
+C 0.0 1.0 1 0.0
+C 0.0 1.0 1 0.0
+C 0.0 1.0 1 0.0
+R -inf 10000.9985 2 0 10000.0 3 1.0
+R 1.0 1.0 3 0 1.0 1 0.5 2 0.5
+R -inf 2.0 2 1 1.0 3 1.0

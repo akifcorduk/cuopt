@@ -1,0 +1,9 @@
+# id: extra switches_review/forcing_units
+# class: extra
+# source: numeric_defects/models/switches_review/forcing_units.txt
+M extra_switches_review_forcing_units 3 2 0.0
+C -inf 1000000000.0 1 0.0
+C 0.0 60000000.0 0 1.0
+C 0.0 1.0 1 1.0
+R -inf 100000000.0 2 0 1.0 1 1.0
+R 3.0 inf 2 1 1.0 2 1.0

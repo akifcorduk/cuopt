@@ -1,0 +1,13 @@
+# id: C2 n5 huge_parallel 1000074524938
+# class: C2
+# source: gprs_fuzz, profile huge_parallel, seed 1000074524938
+M C2_n5_huge_parallel_1000074524938 6 1 -9.0
+C 0.0 1.0 1 3.0
+C -10000000.0 1e+21 0 -3.0
+C -inf 2e+20 1 0.0
+C -10.0 -7.0 1 3.0
+C -inf 1e+21 0 3.0
+C -0.5 2.0 1 0.0
+R -3.0 inf 4 0 3.0 2 1.0 3 2.0 5 2.0
+O seed variant 1000074524938
+P 0.0 1e+21 17.0 -10.0 1e+21 0.0

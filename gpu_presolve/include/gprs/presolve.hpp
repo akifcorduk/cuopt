@@ -126,6 +126,16 @@ enum class interval_start_t : uint8_t { lower, upper, nearest_zero, middle };
 // (the order of the record) or by decreasing index. Either fills what the row misses.
 enum class interval_order_t : uint8_t { ascending, descending };
 
+// What the result says of the objective offset beyond the one double of the reduced model
+// (result_t::objective_offset_low). The state holds the offset as a compensated pair, and the
+// offset of the reduced model is the nearest double of it either way.
+// returned: the rest of the pair is in the result, and the objective of the reduced model is
+// cost * x + objective_offset + objective_offset_low.
+// dropped: the rest is 0. Next to an offset of 1e19 to 1e22 the reduced objective is then off
+// by up to half a unit in the last place of the offset (a column fixed at -3e19 with the cost
+// 3 leaves -9e19 - 10 as -9e19: a crushed point costs 10 more than its point of the model).
+enum class offset_low_t : uint8_t { returned, dropped };
+
 template <size_t n>
 inline std::array<bool, n> all_on()
 {
@@ -395,6 +405,10 @@ struct options_t {
   // the doubleton equations, and not the phase after simple probing. The same reductions on
   // another state; the entries of result_t::phase_hash follow the phases as they run.
   bool singleton_cols_early = false;
+
+  // The low part of the objective offset in the result (offset_low_t). Either value gives the
+  // same reduced model, record stack and hashes: only result_t::objective_offset_low differs.
+  offset_low_t offset_low = offset_low_t::returned;
 };
 
 // The ranges that the contracts of forcing_rounding_units and side_guard_scale name.
@@ -454,6 +468,16 @@ struct rule_stats_t {
 struct result_t {
   status_t status = status_t::failed;
   model_t reduced;
+  // The objective offset of the reduced model is the pair reduced.objective_offset,
+  // objective_offset_low: the compensated offset of the state (state_t::objective_offset) as
+  // its nearest double and what that double leaves of it (dd_value, dd_low), so that
+  // |objective_offset_low| is at most half a unit in the last place of the first. A reduced
+  // point z has the objective reduced.cost * z + reduced.objective_offset +
+  // objective_offset_low. model_t holds one double, so the low part is here and not in
+  // `reduced`: it is no part of model_hash, and a caller that presolves the reduced model again
+  // adds the low parts of the two results. 0 with options_t::offset_low dropped, with a status
+  // that carries no reduced model, and wherever one double holds the offset of the state.
+  double objective_offset_low = 0.;
   // Carries row_origin and col_origin of the reduced model.
   postsolve_t postsolve;
   std::array<rule_stats_t, rule::count> stats;
