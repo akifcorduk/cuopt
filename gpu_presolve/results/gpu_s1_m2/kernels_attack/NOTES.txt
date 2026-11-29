@@ -1,6 +1,6 @@
 Review of the kernels of M2 of the GPU plan (T1, T9, T10, T11) and of the build rules of T12
 Branch under review: gpu-m2/kernels at 248f4c63b. Review branch: review-gpu-m2/kernels.
-2026-11-29, 16:10 to 17:35 UTC. Everything below was run by the review; nothing is taken from the
+2026-11-29, 16:10 to 17:45 UTC. Everything below was run by the review; nothing is taken from the
 implementer's tests except where a line says so.
 
 Machines
@@ -62,6 +62,9 @@ Builds (tools/m2_build.sh, clean directories, 12 jobs)
                                   48,640 checks, 0 differ
     the model of products that underflow (added later): 376 checks, 0 differ in release,
                                   assertion and CCCL 3.6.0
+    the driver as committed (7d6293acc), build of the head: 135 models, 50,520 checks, 0 differ
+                                  in release and with CCCL 3.6.0; 131 models, 49,016 checks, 0
+                                  differ in the assertion build (seq7.log)
   Models of random shape (kernels_attack fuzz), build of the head: 1,500 models (release),
   564,000 checks; 700 (assertion), 263,200 checks; 300 (CCCL 3.6.0), 112,800 checks; 0 differ.
 
@@ -142,4 +145,4 @@ Builds (tools/m2_build.sh, clean directories, 12 jobs)
    20,000 heavy rows with infinite terms: 1.38 ms against 1.07 ms.
 
 Left on the node: $DEPS/src/m2_kernels_attack (296 MB, at 793ede65f), $DEPS/build/m2_kernels_attack
-(98 MB), $DEPS/results/gpu_s1_m2/kernels_attack (2.4 MB). Nothing of the review is running.
+(95 MB), $DEPS/results/gpu_s1_m2/kernels_attack (2.7 MB). Nothing of the review is running.

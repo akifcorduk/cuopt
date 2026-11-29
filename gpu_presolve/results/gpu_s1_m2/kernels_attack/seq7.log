@@ -1,0 +1,7 @@
+2026-11-29T17:38:10Z start; driver of 7d6293acc903f4274f28c1881b3b050f33206095 (69a571bad400a608) on the builds of 793ede65
+2026-11-29T17:38:19Z final_selfcheck.log: exit 0: selfcheck: the planted fault differs in hi and lo 32 times, elsewhere 0 times: the driver sees a wrong fold
+2026-11-29T17:40:08Z final_models_release.log: exit 0: models: 135 models, 3494 launches, 789462240 rows folded, 50520 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+2026-11-29T17:41:58Z final_models_assert.log: exit 0: models: 131 models, 3390 launches, 789174240 rows folded, 49016 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+2026-11-29T17:43:46Z final_models_cccl3.log: exit 0: models: 135 models, 3494 launches, 789462240 rows folded, 50520 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+2026-11-29T17:43:50Z final_fuzz_cccl3.log: exit 0: fuzz: 200 models, 5200 launches, 1535376 rows folded, 75200 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:43:50Z ALL DONE
