@@ -67,3 +67,23 @@ planted_knobs/  One run with the eight knobs: seed 41, 20,000 models, each knob 
     python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/planted
     python3 tools/numeric/campaign.py total out/planted
     python3 tools/numeric/campaign.py show 11 6069      one model as a model file
+
+tests/       The unit tests of the models (tests/test_numeric_*.cpp), release and assertion
+             build: 781 tests, 0 failed, 73 pending.
+  model_tests.tsv           one line per test of the two written files with the models (170:
+                            142 of the catalogue, 28 of the critics' models): milestone and
+                            catalogue id of a pending test, the model, the options, the
+                            checks, the exact outcome (exact.py), what the engine does today
+                            and which check fails (tools/numeric/unit_tests.py --table). 71
+                            are pending: M1 20, M2 30, M3 5, M4 9, M5 4, M6 3. Two more are
+                            written by hand (D2 for M6, the scan of S4 for M2).
+  numeric_tests.txt         gprs_tests numeric_ of the release build: every numeric test, a
+                            pending one with the reports of its checks, which is the wrong
+                            value that it sees today. The assertion build prints the same
+                            lines. For each of the 170 tests the checks that fail in the C++
+                            test are those that the judge of tools/numeric names in
+                            model_tests.tsv, and no test disagrees with exact.py on the exact
+                            outcome of its model.
+  pending_mechanism.txt     the pending mechanism of tests/harness.hpp on a four-line program:
+                            a pending test that fails does not fail the run, one that passes
+                            does, and a run that names tests prints what a pending test sees.

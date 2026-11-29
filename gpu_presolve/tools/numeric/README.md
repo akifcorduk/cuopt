@@ -13,6 +13,7 @@ Everything runs on one machine with Python 3 (standard library only) and the too
 | `judge.py` | The judge: a model through the engine in several option sets, each result judged in rationals. Commands `catalogue`, `model`, `compare`. |
 | `catalogue.py` | The models: `models/catalogue/` (the 83 of the catalogue) and `models/critics/` (46 that the critics of the design built). |
 | `campaign.py` | Random models of the planted class through the engine and the judge, with the knobs k1 to k8 of the design; totals as a table. Commands `run`, `total`, `show`. |
+| `unit_tests.py` | Writes the unit tests of the models (`tests/test_numeric_catalogue.cpp`, `_critics.cpp`, `_seeds.cpp`) from the model files and its table of tests, and checks the table against the engine. |
 | `../gprs_numeric.cpp` | The driver: runs the engine on models that the judge sends, postsolves and crushes points, prints the model and the options of a campaign seed. |
 
 Below, `B` is a build directory of `build_host_local.sh` (`$GPRS_BUILD_DIR/release` or
@@ -135,3 +136,36 @@ The totals name, per knob, the models it was planted in and their verdicts. The 
 wrong result are in the head of `campaign.py`; `point_off` (a postsolved point off by more
 than 1e-6) and `verdict_hard` ("infeasible" for a model that has a point with every row
 within 1e-6 and every bound exact) are the two that the design counts.
+
+## Models as unit tests
+
+Every model of the catalogue and the named models of the critics are unit tests, one per
+model and option set, with the names of the design (`numeric_A1_two_stage_b`,
+`numeric_B2_int_singleton_1e4`, ...). A test states the exact outcome of its model and checks
+it and the result of the engine with an exact solver of its own
+(`tests/test_numeric_support.hpp`: the judge of this directory in C++, without the witness
+reading), so the value in the test is computed twice, by `exact.py` and by the test.
+
+```
+python3 tools/numeric/unit_tests.py B/gprs_numeric                    # the table against the engine
+python3 tools/numeric/unit_tests.py B/gprs_numeric --write            # writes the three test files
+python3 tools/numeric/unit_tests.py B/gprs_numeric --table out.tsv    # one line per test: what the engine does today
+B/gprs_tests numeric_                                                 # the tests; a pending one with what fails
+```
+
+A test whose defect is not repaired yet is pending (`GPRS_PENDING_TEST(name, milestone, id)`,
+tests/harness.hpp): it is compiled and run in every test run and is expected to fail. The run
+prints `pending <name> (<milestone>): fails as expected` and does not count it; a pending test
+that passes fails the run (`pending test passes: enable it`). In a run that names tests the
+reports of its checks are printed under its line: the value that is wrong today.
+
+The table is in `unit_tests.py`: `EXPLICIT` and `CRITICS` (the tests that the design names,
+with their checks), and `PENDING` (test name to milestone and catalogue id). The script judges
+every test with `judge.py` and stops when the table and the engine disagree. A milestone that
+repairs a defect takes its tests out of `PENDING` and writes the files again; a test that then
+still fails, or a pending one that passes, stops the script with its name.
+
+Hand-written, in `tests/test_numeric_more.cpp`: the two models of `huge_knob` (C2), the undo of
+an integer forcing column at a residue side (D2) and the scan of 200 offsets of S4.
+`tests/test_numeric_offset.cpp` has the offset pair (C2) writer by writer, and
+`tests/test_numeric_exact.cpp` the exact arithmetic itself.

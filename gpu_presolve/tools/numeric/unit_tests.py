@@ -1,0 +1,942 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+"""Write the unit tests of the models of the numerical repair.
+
+Usage: unit_tests.py <gprs_numeric> [--write] [--table <file>]
+
+Every model of the catalogue and the named models of the critics
+(catalogue.py) become unit tests of tests/test_numeric_catalogue.cpp and
+tests/test_numeric_critics.cpp: one test per model and option set, each
+with the exact outcome of its model, which exact.py computes here and the
+test states (the test's own exact solver has to find the same).
+tests/test_numeric_seeds.cpp holds the 17 campaign seeds of class C2 as
+cases of the oracle of the campaign (tests/oracle.hpp), with the options
+of their seeds written out: the oracle passes them with the offset pair
+and fails them without its low part.
+
+A test checks, of the result of the engine in its option set:
+  optimum     the reduced model has the exact optimum of the model
+  reduced     the reduced model has a stated optimum (a value as written
+              that is not the exact optimum of the doubles)
+  points      no postsolved test point of the reduced model is off by more
+              than 1e-6
+  feasible    no status infeasible and no infeasible reduced model, for a
+              model with a point
+  no_verdict  no status infeasible, for a model that is infeasible in exact
+              terms and has a point within 1e-6 (rules.hpp (a))
+  infeasible  status infeasible or an infeasible reduced model, for a model
+              without a point within 1e-6
+  unbounded   status unbounded_or_infeasible or an unbounded reduced model
+  structure   the structure check is silent
+
+EXPLICIT lists the tests that the repair design names (final.json,
+per_defect), each with its checks. Every other model of the catalogue gets
+a test at the default options and one per option set of its own, with the
+checks that its exact outcome asks for (auto_checks); the optimum is
+checked where the engine has it today.
+
+A test whose checks fail today is pending (GPRS_PENDING_TEST) and names
+the milestone that repairs it and its catalogue id: PENDING. The script
+runs every test through the engine and the judge of this directory and
+stops when the table and the engine disagree: a pending test that passes
+has to be enabled (taken out of PENDING), a test that fails has to get its
+milestone. --write writes the two test files; --table writes one line per
+test with what the engine does today.
+"""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+from fractions import Fraction as F
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import catalogue as C  # noqa: E402
+import exact as X  # noqa: E402
+import judge as J  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TESTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "tests")
+FAMILIES = J.FAMILIES
+OFF_SETS = [("off_" + f, "off " + f) for f in FAMILIES]
+DEFAULT = ("", "flags")
+SKEW_OFF = ("skew_limit_off", "flags --parallel-skew-units inf")
+
+# name, model file (directory/name), option sets, checks
+# An option set is (suffix of the test name, words of an O line), or "own:<set>" for
+# an option set of the model file.
+EXPLICIT = [
+    (
+        "A1_two_stage_b",
+        "catalogue/A1_two_stage_b",
+        [DEFAULT] + OFF_SETS,
+        "optimum points",
+    ),
+    (
+        "A2_decimal_c_one_batch",
+        "catalogue/A2_decimal_c",
+        [DEFAULT],
+        "reduced:-3 points",
+    ),
+    (
+        "A2_two_batches",
+        "tests/A2_two_batches",
+        ["own:two_batches"],
+        "optimum points",
+    ),
+    (
+        "A3_a_sub68",
+        "catalogue/A3_a_sub68",
+        [DEFAULT, ("off_parallel_rows", "off parallel_rows")],
+        "optimum points",
+    ),
+    ("A4_reg1", "catalogue/A4_reg1", [DEFAULT], "optimum points"),
+    (
+        "A4_reg1_parallel_off",
+        "catalogue/A4_reg1",
+        [("", "off parallel_rows")],
+        "optimum points",
+    ),
+    (
+        "A5_seed_20000361780",
+        "catalogue/A5_seed_20000361780",
+        [DEFAULT, "own:seed"],
+        "feasible optimum points",
+    ),
+    (
+        "A5_seed_9000001738",
+        "catalogue/A5_seed_9000001738",
+        [("default", "flags"), ("", "variant 9000001738")],
+        "feasible optimum points",
+    ),
+    (
+        "A5_seed_20000017657",
+        "catalogue/A5_seed_20000017657",
+        [DEFAULT, "own:seed", SKEW_OFF],
+        "feasible optimum points",
+    ),
+    (
+        "A6_lost_head",
+        "catalogue/A6_lost_head",
+        [DEFAULT, SKEW_OFF],
+        "optimum points",
+    ),
+    (
+        "A6_lost_head_b",
+        "catalogue/A6_lost_head_b",
+        [DEFAULT],
+        "optimum points",
+    ),
+    ("A7_a_side60", "catalogue/A7_a_side60", [DEFAULT], "optimum points"),
+    ("A7_a_sub60", "catalogue/A7_a_sub60", [DEFAULT], "optimum points"),
+    (
+        "B1_alias_both_orders_first",
+        "catalogue/B1_alias_large_row_first",
+        [DEFAULT, "own:only_doubleton"],
+        "no_verdict points",
+    ),
+    (
+        "B1_alias_both_orders_second",
+        "catalogue/B1_alias_large_row_second",
+        [DEFAULT, "own:only_doubleton"],
+        "no_verdict points",
+    ),
+    (
+        "B2_int_singleton_1e4",
+        "catalogue/B2_1e4_x_20000_004",
+        [DEFAULT],
+        "optimum points",
+    ),
+    (
+        "B2_int_singleton_1e4_two_columns",
+        "catalogue/B2_1e4_x_y_20000_004_y_0",
+        [DEFAULT],
+        "optimum points",
+    ),
+    ("B4_band_chain", "catalogue/B4_band_chain", [DEFAULT], "optimum points"),
+    (
+        "B5_dbl_3461_two",
+        "catalogue/B5_dbl_3461_two",
+        [DEFAULT],
+        "feasible optimum points",
+    ),
+    ("B5_dbl_35265", "catalogue/B5_dbl_35265", [DEFAULT], "no_verdict points"),
+    ("B6_stack_c", "catalogue/B6_stack_c", [DEFAULT], "no_verdict points"),
+    (
+        "B7_stack_a",
+        "catalogue/B7_stack_a",
+        [DEFAULT, ("off_simple_probing", "off simple_probing")],
+        "no_verdict points",
+    ),
+    (
+        "B8_both_800068",
+        "catalogue/B8_both_800068",
+        [DEFAULT],
+        "optimum points",
+    ),
+    (
+        "B9_edge_5475757",
+        "catalogue/B9_edge_5475757",
+        [DEFAULT],
+        "no_verdict points",
+    ),
+    (
+        "B9_tiny_830892",
+        "catalogue/B9_tiny_gap_seed_830892",
+        [
+            ("default", "flags"),
+            ("", "only row_rules,doubleton,parallel_rows"),
+            "own:four",
+        ],
+        "no_verdict points",
+    ),
+    (
+        "B10_seed_163040003575",
+        "catalogue/B10_seed_163040003575",
+        [
+            ("default", "flags"),
+            ("", "switches 163040003575"),
+            "own:seed_dbl_off",
+        ],
+        "feasible optimum points",
+    ),
+    (
+        "side_off_5923523",
+        "catalogue/extra_parallel_rows_side_off_5923523",
+        [DEFAULT, SKEW_OFF],
+        "no_verdict points",
+    ),
+    (
+        "probe2",
+        "catalogue/extra_part3_probe2",
+        [DEFAULT, SKEW_OFF],
+        "optimum points",
+    ),
+    (
+        "kept_off_A_40",
+        "catalogue/extra_parallel_rows_kept_off_A_40",
+        [DEFAULT],
+        "feasible points",
+    ),
+    (
+        "kept_off_A_958",
+        "catalogue/extra_parallel_rows_kept_off_A_958",
+        [DEFAULT],
+        "feasible points",
+    ),
+    (
+        "two_stage_a",
+        "catalogue/extra_part3_two_stage_a",
+        [DEFAULT],
+        "optimum points",
+    ),
+]
+
+# The 13 seeds of class C1 at the options of their seeds: the optimum, exactly (the
+# oracle before the allowance slack_in_objective compared with 1e-9 as this check does).
+C1_CHECKS = "optimum points"
+
+CRITICS = [
+    (
+        "S1_gain_then_int_root",
+        "critics/S1_gain_then_int_root",
+        [DEFAULT],
+        "optimum points",
+    ),
+    (
+        "S1c_gain_then_int_root_scale",
+        "critics/S1c_gain_then_int_root_scale",
+        [DEFAULT],
+        "optimum points",
+    ),
+    (
+        "S1r_redundant_gain_then_int_root",
+        "critics/S1r_redundant_gain_then_int_root",
+        [DEFAULT],
+        "feasible points",
+    ),
+    (
+        "S1r2_redundant_gain2",
+        "critics/S1r2_redundant_gain2",
+        [DEFAULT],
+        "feasible points",
+    ),
+    (
+        "S4_transfer_rounding",
+        "critics/S4_gain_then_transfer_rounding",
+        [DEFAULT],
+        "feasible points",
+    ),
+    (
+        "UB1_band_times_alias_scale",
+        "critics/UB1_band_times_alias_scale",
+        [DEFAULT],
+        "feasible points",
+    ),
+    (
+        "BCH6_band_chain_of_six",
+        "critics/BCH6_band_chain_of_six",
+        [DEFAULT],
+        "feasible points",
+    ),
+    (
+        "XL1_band_after_singleton",
+        "critics/XL1_band_after_singleton",
+        [DEFAULT],
+        "feasible points",
+    ),
+    ("band_bound", "critics/XU_band_bound", [DEFAULT], "feasible points"),
+    (
+        "X2_tightening_shared",
+        "critics/XL3_tightening_side_and_drift",
+        [DEFAULT],
+        "optimum points",
+    ),
+    (
+        "X3_propagation_crossing",
+        "critics/P1_X3",
+        [DEFAULT],
+        "no_verdict points",
+    ),
+    ("LD1", "critics/LD1_drop_7units_reach1e9", [DEFAULT], "optimum points"),
+    ("LD2", "critics/LD2_three_drops_reach1e8", [DEFAULT], "optimum points"),
+    (
+        "VD1",
+        "critics/VD1_small_row_bound_then_cross",
+        [DEFAULT],
+        "no_verdict points",
+    ),
+    ("VS1", "critics/VS1_three_rows_spread", [DEFAULT], "no_verdict points"),
+    (
+        "T4_start_cross_int_alias_over",
+        "critics/T4_start_cross_int_alias_over",
+        [DEFAULT],
+        "infeasible",
+    ),
+    ("zone_24_2600", "critics/ZONE_24_2600", [DEFAULT], "optimum points"),
+    (
+        "subtree_chain",
+        "critics/subtree_chain",
+        [("default", "flags"), ("primal", "flags --primal-only")]
+        + OFF_SETS
+        + ["own:dbl"],
+        "structure",
+    ),
+]
+
+# The tests that fail today: test name -> (milestone, catalogue id).
+PENDING = {}
+for _set in [""] + [s for s, _ in OFF_SETS if s != "off_doubleton"]:
+    PENDING["A1_two_stage_b" + ("_" + _set if _set else "")] = ("M2", "A1")
+PENDING.update(
+    {
+        "A2_decimal_c_one_batch": ("M2", "A2"),
+        "A3_a_sub68": ("M4", "A3"),
+        "A3_a_sub68_off_parallel_rows": ("M2", "A3"),
+        "A4_reg1_parallel_off": ("M2", "A4"),
+        "A5_seed_20000361780": ("M2", "A5"),
+        "A5_seed_20000361780_seed": ("M2", "A5"),
+        "A5_seed_9000001738": ("M2", "A5"),
+        "A5_seed_20000017657_skew_limit_off": ("M1", "A5"),
+        "A6_lost_head_skew_limit_off": ("M1", "A6"),
+        "A7_a_side60": ("M4", "A7"),
+        "A7_a_sub60": ("M4", "A7"),
+        "B1_alias_both_orders_second": ("M2", "B1"),
+        "B1_alias_both_orders_second_only_doubleton": ("M2", "B1"),
+        "B2_int_singleton_1e4": ("M1", "B2"),
+        "B2_int_singleton_1e4_two_columns": ("M1", "B2"),
+        "B4_band_chain": ("M3", "B4"),
+        "B5_dbl_3461_two": ("M2", "B5"),
+        "B5_dbl_35265": ("M2", "B5"),
+        "B6_stack_c": ("M4", "B6"),
+        "B7_stack_a": ("M4", "B7"),
+        "B7_stack_a_off_simple_probing": ("M4", "B7"),
+        "B8_both_800068": ("M1", "B8"),
+        "B9_edge_5475757": ("M4", "B9"),
+        "B9_tiny_830892_default": ("M5", "B9"),
+        "B9_tiny_830892": ("M2", "B9"),
+        "B9_tiny_830892_four": ("M2", "B9"),
+        "B10_seed_163040003575": ("M6", "B10"),
+        "side_off_5923523_skew_limit_off": ("M5", "side_off_5923523"),
+        "probe2_skew_limit_off": ("M1", "probe2"),
+        "kept_off_A_40": ("M6", "kept_off_A_40"),
+        "kept_off_A_958": ("M6", "kept_off_A_958"),
+        "two_stage_a": ("M2", "two_stage_a"),
+        "S1_gain_then_int_root": ("M2", "S1"),
+        "S1c_gain_then_int_root_scale": ("M2", "S1c"),
+        "S1r_redundant_gain_then_int_root": ("M2", "S1r"),
+        "S1r2_redundant_gain2": ("M2", "S1r2"),
+        "S4_transfer_rounding": ("M2", "S4"),
+        "UB1_band_times_alias_scale": ("M3", "UB1"),
+        "BCH6_band_chain_of_six": ("M3", "BCH6"),
+        "XL1_band_after_singleton": ("M3", "XL1"),
+        "band_bound": ("M3", "band_bound"),
+        "X2_tightening_shared": ("M4", "X2"),
+        "X3_propagation_crossing": ("M1", "X3"),
+        "LD1": ("M2", "LD1"),
+        "LD2": ("M2", "LD2"),
+        "VD1": ("M5", "VD1"),
+        "VS1": ("M5", "VS1"),
+        "T4_start_cross_int_alias_over": ("M4", "T4"),
+        "subtree_chain_off_row_rules": ("M2", "chain"),
+        "subtree_chain_dbl": ("M2", "chain"),
+    }
+)
+# The 13 seeds of class C1 at their own options: M1 (the design expects 12 of them to
+# pass after it and seed 1000427998608 to stay 2.2e-9 off, which it has not traced).
+C1_PENDING = ("M1", "C1")
+
+WHAT = {
+    "optimum": "the reduced model has the exact optimum",
+    "reduced": "the reduced model has the stated optimum",
+    "points": "no postsolved point off by more than 1e-6",
+    "feasible": "no infeasible status and no infeasible reduced model",
+    "no_verdict": "no status infeasible",
+    "infeasible": "infeasible",
+    "unbounded": "unbounded",
+    "structure": "the structure check silent",
+}
+
+
+def auto_checks(base, rel):
+    """Return the checks that the exact outcome of a model asks for."""
+    if base[0] == "optimal":
+        return ["feasible", "points"]
+    if base[0] == "unbounded":
+        return ["unbounded", "points"]
+    if rel[0] == "infeasible":
+        return ["infeasible"]
+    return ["no_verdict", "points"]
+
+
+def literal(v):
+    """Return a Fraction as the text that rational_t::parse reads."""
+    if v.denominator == 1:
+        return str(v.numerator)
+    return "%d/%d" % (v.numerator, v.denominator)
+
+
+def number(v, sign=1):
+    """Return a number of a model as a C++ literal."""
+    if v is None:
+        return "inf" if sign > 0 else "-inf"
+    text = repr(float(v))
+    if "e" not in text and "." not in text and "inf" not in text:
+        text += "."
+    if text.endswith(".0"):
+        text = text[:-1]
+    return text
+
+
+def slug(text):
+    """Return the text as a part of a C++ name."""
+    return re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_")
+
+
+class Test:
+    """One unit test: a model, an option set, its checks."""
+
+    def __init__(self, name, entry, words, checks, group):
+        self.name = name
+        self.entry = entry
+        self.words = words
+        self.checks = checks
+        self.group = group
+        self.pending = None
+        self.today = None
+        self.fails = []
+        self.options_code = ""
+
+
+def own_words(entry, set_name):
+    """Return the words of the O line of an option set of the model."""
+    for line in entry["own"]:
+        w = line.split()
+        if w[1] == set_name:
+            return " ".join(w[2:])
+    sys.exit("%s has no option set %s" % (entry["file"], set_name))
+
+
+def load(path):
+    """Return the entry of a model file directory/name."""
+    return C.load_file(os.path.join(C.MODELS, path + ".txt"))
+
+
+def expand(table, group):
+    """Return the tests of a table of explicit tests."""
+    tests = []
+    for name, path, sets, checks in table:
+        entry = load(path)
+        for s in sets:
+            if isinstance(s, str):
+                suffix, words = s[4:], own_words(entry, s[4:])
+                # the main set of a model that has one option set is the test itself
+                if len(sets) == 1:
+                    suffix = ""
+            else:
+                suffix, words = s
+            full = name + ("_" + suffix if suffix else "")
+            tests.append(Test(full, entry, words, checks.split(), group))
+    return tests
+
+
+def catalogue_tests():
+    """Return the tests of the catalogue: the named ones, then the others."""
+    tests = expand(EXPLICIT, "catalogue")
+    covered = {(t.entry["file"], t.words) for t in tests}
+    for entry in C.entries():
+        cls = entry["cls"]
+        short = slug(entry["id"])
+        if cls in ("C1", "C2", "X"):
+            # "C1 a2 open_ends 5302642968 --singletons" -> C1_open_ends_5302642968_singletons
+            w = entry["id"].split()
+            short = slug(" ".join([w[0]] + w[2:]))
+        elif short.startswith("extra_"):
+            short = slug(entry["id"].split("/", 1)[1])
+        sets = [("", "flags")] + [
+            (line.split()[1], " ".join(line.split()[2:]))
+            for line in entry["own"]
+        ]
+        for suffix, words in sets:
+            if (entry["file"], words) in covered:
+                continue
+            name = short + ("_" + suffix if suffix else "")
+            checks = "auto"
+            if cls == "C1" and suffix == "seed":
+                checks = C1_CHECKS.split()
+            tests.append(Test(name, entry, words, checks, "catalogue"))
+    return tests
+
+
+def run_test(driver, t):
+    """Judge the test's model in its option set; fill what it does today."""
+    entry = dict(t.entry)
+    entry["own"] = ["O t " + t.words]
+    report, _ = J.judge_entries(driver, [entry], "t")
+    item = report[0]
+    r = item["results"][0]
+    t.item, t.result = item, r
+    m = t.entry["model"]
+    base = X.solve(m)
+    rel = X.solve(X.relaxed(m, J.TOL))
+    t.base, t.rel = base, rel
+    auto = t.checks == "auto"
+    if auto:
+        t.checks = auto_checks(base, rel)
+    carries = "reduced_exact" in r
+    reduced = r.get("reduced_exact", "")
+    fails = []
+    for check in t.checks:
+        kind, _, arg = check.partition(":")
+        if kind == "optimum":
+            if base[0] != "optimal":
+                sys.exit(
+                    "%s: optimum for a model that is %s" % (t.name, base[0])
+                )
+            if not carries:
+                fails.append("status %s" % r["status"])
+            elif r.get("deviates"):
+                fails.append(
+                    "reduced model %s, exact %s" % (reduced, J.brief(base))
+                )
+        elif kind == "reduced":
+            value = F(arg)
+            ok = carries and reduced.startswith("optimal ")
+            if ok:
+                got = float(reduced.split()[1])
+                ok = abs(got - float(value)) <= 1e-9 * max(1, abs(value))
+            if not ok:
+                fails.append(
+                    "reduced model %s, stated optimum %s"
+                    % (reduced or r["status"], arg)
+                )
+        elif kind == "points":
+            if "row_excess_over_1e-6" in r:
+                fails.append(
+                    "a postsolved point is off: row %.9g, bound %.9g, integer %.3g"
+                    % (
+                        r["worst_row_violation"][0],
+                        r["worst_bound_violation"][0],
+                        r["worst_integer_violation"],
+                    )
+                )
+        elif kind == "feasible":
+            if not carries:
+                fails.append("status %s" % r["status"])
+            elif reduced == "infeasible":
+                fails.append("the reduced model is infeasible")
+        elif kind == "no_verdict":
+            if r["status"] == "infeasible":
+                fails.append("status infeasible")
+        elif kind == "infeasible":
+            if not (r["status"] == "infeasible" or reduced == "infeasible"):
+                fails.append(
+                    "status %s, reduced model %s" % (r["status"], reduced)
+                )
+        elif kind == "unbounded":
+            if not (
+                r["status"] == "unbounded_or_infeasible"
+                or reduced == "unbounded"
+            ):
+                fails.append(
+                    "status %s, reduced model %s" % (r["status"], reduced)
+                )
+        elif kind == "structure":
+            if r.get("structure_silent") is False:
+                fails.append("the structure check is not silent")
+        else:
+            sys.exit("%s: no check %s" % (t.name, check))
+    # The optimum is a check of an automatic test where the engine has it today.
+    if auto and base[0] == "optimal" and not fails and r["verdict"] == "exact":
+        t.checks = ["optimum"] + t.checks
+    t.fails = fails
+    today = "status %s" % r["status"]
+    if carries:
+        today += ", reduced model %s: %s" % (r["reduced"], reduced)
+        if "worst_row_violation" in r:
+            today += "; over %d postsolved points row %.3g, bound %.3g" % (
+                r["points_tested"],
+                r["worst_row_violation"][0],
+                r["worst_bound_violation"][0],
+            )
+    t.today = today
+    code = subprocess.run(
+        [driver, "options"] + t.words.split(),
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    t.options_code = code
+
+
+def model_code(entry, name):
+    """Return the C++ function that builds the model."""
+    m = entry["model"]
+    lines = ["model_t %s()" % name, "{", "  return numeric::make_model("]
+    cols = ", ".join(
+        "{%s, %s, %d, %s}"
+        % (number(lo, -1), number(hi, 1), 1 if is_int else 0, number(cost))
+        for lo, hi, is_int, cost in m["cols"]
+    )
+    lines.append("    {%s}," % cols)
+    rows = []
+    for entries, lo, hi in m["rows"]:
+        items = ", ".join(
+            "{%d, %s}" % (j, number(a)) for j, a in sorted(entries.items())
+        )
+        rows.append("{%s, %s, {%s}}" % (number(lo, -1), number(hi, 1), items))
+    offset = "" if m["offset"] == 0 else ",\n    %s" % number(m["offset"])
+    lines.append("    {%s}%s);" % (",\n     ".join(rows), offset))
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def wrap(text, width=93):
+    """Return the text as comment lines."""
+    out, line = [], "//"
+    for word in text.split():
+        if len(line) + 1 + len(word) > width:
+            out.append(line)
+            line = "//"
+        line += " " + word
+    out.append(line)
+    return out
+
+
+def test_code(t, model_name):
+    """Return the C++ of one test."""
+    lines = []
+    e = t.entry
+    head = "%s [%s], options: %s." % (
+        " ".join(e["id"].split()),
+        e["cls"],
+        "the defaults" if t.words == "flags" else t.words,
+    )
+    lines += wrap(head)
+    exact = "Exact: %s" % J.brief(t.base)
+    if t.base[0] == "optimal" and t.base[1].denominator != 1:
+        exact += " = %s" % literal(t.base[1])
+    exact += "; relaxed by 1e-6: %s." % J.brief(t.rel)
+    lines += wrap(exact)
+    lines += wrap("Today: %s." % t.today)
+    if t.fails:
+        lines += wrap("Fails today: %s." % "; ".join(t.fails))
+    if t.pending:
+        lines.append(
+            'GPRS_PENDING_TEST(numeric_%s, "%s", "%s")'
+            % (t.name, t.pending[0], t.pending[1])
+        )
+    else:
+        lines.append("GPRS_TEST(numeric_%s)" % t.name)
+    lines.append("{")
+    lines.append(t.options_code.rstrip("\n"))
+    lines.append(
+        "  numeric::judged_t j = numeric::judge(%s(), options);" % model_name
+    )
+    outcome = t.base[0]
+    value = literal(t.base[1]) if outcome == "optimal" else ""
+    lines.append(
+        '  numeric::expect_exact(j, numeric::outcome_t::%s, "%s", GPRS_NUMERIC_AT);'
+        % (outcome, value)
+    )
+    for check in t.checks:
+        kind, _, arg = check.partition(":")
+        if kind == "optimum":
+            lines.append(
+                '  numeric::expect_reduced_optimum(j, "%s", GPRS_NUMERIC_AT);'
+                % value
+            )
+        elif kind == "reduced":
+            lines.append(
+                '  numeric::expect_reduced_optimum(j, "%s", GPRS_NUMERIC_AT);'
+                % arg
+            )
+        else:
+            name = {"no_verdict": "no_infeasible_status"}.get(kind, kind)
+            lines.append("  numeric::expect_%s(j, GPRS_NUMERIC_AT);" % name)
+    lines.append("}")
+    return "\n".join(lines)
+
+
+HEAD = """/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+// %s
+//
+// Written by tools/numeric/unit_tests.py from the model files of tools/numeric/models and its
+// table of tests: change the table and write the file again (README.md there).
+// Each test states the exact outcome of its model, computed by tools/numeric/exact.py (branch
+// and bound over an exact simplex method, in rationals on the doubles of the model), and
+// checks it with the exact solver of the tests (test_numeric_support.hpp). "Today" is the
+// engine of milestone S0, which changes no reduction. A pending test names the milestone of
+// the repair that makes it pass and the id of its entry in the catalogue of numerical defects
+// (design_summaries/gpu_mip_presolve/numeric_defects/CATALOGUE.md, design/REPAIR_DESIGN.md).
+
+#include "harness.hpp"
+#include "test_numeric_support.hpp"
+
+using namespace gprs;
+
+namespace {
+
+%s
+
+}  // namespace
+
+%s
+"""
+
+
+def file_text(tests, what):
+    """Return the text of a test file."""
+    names, models, bodies = {}, [], []
+    for t in tests:
+        key = t.entry["file"]
+        if key not in names:
+            names[key] = "model_" + slug(
+                os.path.splitext(os.path.basename(key))[0]
+            )
+            comment = wrap(
+                "%s. %s%s"
+                % (
+                    " ".join(t.entry["id"].split()),
+                    t.entry["source"],
+                    (" (" + t.entry["note"] + ")") if t.entry["note"] else "",
+                )
+            )
+            models.append(
+                "\n".join(comment) + "\n" + model_code(t.entry, names[key])
+            )
+        bodies.append(test_code(t, names[key]))
+    return HEAD % (what, "\n\n".join(models), "\n\n".join(bodies))
+
+
+SEEDS_HEAD = """/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+// The 17 campaign seeds of class C2 of the numerical defects under the oracle of the campaign
+// (tests/oracle.hpp), which allows nothing for the rounding of an objective offset.
+//
+// Written by tools/numeric/unit_tests.py: each case and the options of its seed are those of
+// tools/gprs_fuzz.cpp for the seed, written out (gprs_numeric code), so that a change of the
+// generator or of the options that a seed draws does not change the test.
+// In every one a column with a cost is fixed at a bound of 1e19 to 1e22: the offset of the
+// state is that term and a few units, and one double holds the term alone. With the low part
+// of the offset in the result (options_t::offset_low returned, the default) the oracle passes;
+// without it (dropped, the engine before milestone S0 of the repair) a crushed point costs 1
+// to 12 more than its point of the model and the oracle fails with the message of the
+// campaign. One seed (2000441508493) lost nothing: the failure of its campaign was the
+// oracle's own sum, which the oracle has summed exactly since.
+
+#include "harness.hpp"
+#include "oracle.hpp"
+
+#include <string>
+
+using namespace gprs;
+using oracle::verdict_t;
+
+namespace {
+
+// The oracle on the result with the low part of the offset, and on the one without.
+void check_pair(const oracle::case_t& c, const options_t& options, bool loses)
+{
+  result_t result   = presolve(c.model, options);
+  verdict_t verdict = oracle::check_result(c, options, result);
+  if (!verdict.ok) { test::fail(__FILE__, __LINE__, verdict.message); }
+  GPRS_CHECK(verdict.crushed_points > 0);
+  options_t before  = options;
+  before.offset_low = offset_low_t::dropped;
+  result_t dropped  = presolve(c.model, before);
+  GPRS_CHECK_EQ(dropped.hash, result.hash);
+  GPRS_CHECK_EQ(dropped.objective_offset_low, 0.);
+  GPRS_CHECK_EQ(result.objective_offset_low != 0., loses);
+  verdict = oracle::check_result(c, before, dropped);
+  if (loses) {
+    GPRS_CHECK(!verdict.ok && verdict.message.rfind("feasible point", 0) == 0 &&
+               verdict.message.find("its crushed point") != std::string::npos);
+  } else {
+    GPRS_CHECK(verdict.ok);
+  }
+}
+
+}  // namespace
+"""
+
+# The seed of class C2 whose result has no low part.
+C2_NOTHING_LOST = "2000441508493"
+
+
+def seeds_text(driver):
+    """Return the text of the oracle tests of the seeds of class C2."""
+    out = [SEEDS_HEAD]
+    count = 0
+    for entry in C.entries():
+        if entry["cls"] != "C2":
+            continue
+        profile, seed, flags = C.seed_of(entry)
+        switches = ["--switches"] if "--switches" in entry["id"] else []
+        code = subprocess.run(
+            [driver, "code", profile, seed] + flags + switches,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        name = slug(" ".join([profile, seed] + flags + switches))
+        out.append("GPRS_TEST(numeric_C2_oracle_%s)" % name)
+        out.append("{")
+        out.append(code.rstrip("\n"))
+        out.append(
+            "  check_pair(c, options, %s);"
+            % ("false" if seed == C2_NOTHING_LOST else "true")
+        )
+        out.append("}")
+        out.append("")
+        count += 1
+    return "\n".join(out), count
+
+
+def main():
+    """Run every test through the judge, check the table, write the files."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("driver")
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--table")
+    args = parser.parse_args()
+    groups = [
+        (
+            "test_numeric_catalogue.cpp",
+            "The models of the catalogue of numerical defects as unit tests.",
+            catalogue_tests(),
+        ),
+        (
+            "test_numeric_critics.cpp",
+            "The models that the critics of the repair design built, as unit tests.",
+            expand(CRITICS, "critics"),
+        ),
+    ]
+    bad = 0
+    seen = set()
+    table = []
+    used = set()
+    for _, _, tests in groups:
+        for t in tests:
+            if t.name in seen:
+                sys.exit("two tests with the name %s" % t.name)
+            seen.add(t.name)
+            run_test(args.driver, t)
+            t.pending = PENDING.get(t.name)
+            if (
+                t.pending is None
+                and t.entry["cls"] == "C1"
+                and t.words.split()[0] in ("variant", "switches")
+            ):
+                t.pending = C1_PENDING
+            if t.name in PENDING:
+                used.add(t.name)
+            if t.pending and not t.fails:
+                print(
+                    "%s: pending (%s) and passes today: enable it"
+                    % (t.name, t.pending[0])
+                )
+                bad += 1
+            if t.fails and not t.pending:
+                print(
+                    "%s: fails today and has no milestone: %s"
+                    % (t.name, "; ".join(t.fails))
+                )
+                bad += 1
+            table.append(
+                "\t".join(
+                    [
+                        "numeric_" + t.name,
+                        t.pending[0] if t.pending else "-",
+                        t.pending[1] if t.pending else "-",
+                        " ".join(t.entry["id"].split()),
+                        "defaults" if t.words == "flags" else t.words,
+                        " ".join(t.checks),
+                        J.brief(t.base),
+                        t.today,
+                        "; ".join(t.fails) or "passes",
+                    ]
+                )
+            )
+    for name in sorted(set(PENDING) - used):
+        print("%s: in PENDING and no test" % name)
+        bad += 1
+    count = sum(len(tests) for _, _, tests in groups)
+    pending = sum(1 for _, _, tests in groups for t in tests if t.pending)
+    print("%d tests, %d of them pending" % (count, pending))
+    if args.table:
+        with open(args.table, "w") as f:
+            f.write(
+                "test\tmilestone\tid\tmodel\toptions\tchecks\texact\ttoday\twhat fails today\n"
+            )
+            f.write("\n".join(table) + "\n")
+    if bad:
+        print("%d disagreements between the table and the engine" % bad)
+        return 1
+    if args.write:
+        for name, what, tests in groups:
+            with open(os.path.join(TESTS, name), "w") as f:
+                f.write(file_text(tests, what))
+            print("wrote tests/%s: %d tests" % (name, len(tests)))
+        text, seeds = seeds_text(args.driver)
+        with open(os.path.join(TESTS, "test_numeric_seeds.cpp"), "w") as f:
+            f.write(text)
+        print("wrote tests/test_numeric_seeds.cpp: %d tests" % seeds)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

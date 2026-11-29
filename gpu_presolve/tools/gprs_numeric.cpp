@@ -18,6 +18,9 @@
 //       prints C++ statements for a unit test: the case of the seed in a variable `c`
 //       (oracle::to_code) and its options in a variable `options` (every field of options_t
 //       that differs from the default; with --switches the choices that gprs_fuzz draws).
+//   gprs_numeric options <kind> [<argument>] [flags]
+//       prints the options of an option set (the words of an O line behind the name of the
+//       set) as C++ statements on a variable `options`, as code does.
 //   gprs_numeric run [set,set,...|-] [flags]  < models  > results
 //       Only the named sets, or all of them; the flags are added to the options of every set.
 //       Input, per model:
@@ -557,13 +560,31 @@ int run(int argc, char** argv)
   return 0;
 }
 
+int options(int argc, char** argv)
+{
+  std::string line = "set";
+  for (int i = 2; i < argc; ++i) {
+    line += std::string(" ") + argv[i];
+  }
+  std::istringstream in(line);
+  set_t s;
+  if (!own_set(in, s)) {
+    std::fprintf(stderr, "gprs_numeric: no such option set:%s\n", line.c_str() + 3);
+    return 2;
+  }
+  std::printf("%s", options_code(s.options).c_str());
+  return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv)
 {
   if (argc > 1 && !std::strcmp(argv[1], "gen")) { return gen(argc, argv); }
   if (argc > 1 && !std::strcmp(argv[1], "code")) { return code(argc, argv); }
+  if (argc > 1 && !std::strcmp(argv[1], "options")) { return options(argc, argv); }
   if (argc > 1 && !std::strcmp(argv[1], "run")) { return run(argc, argv); }
-  std::fprintf(stderr, "usage: gprs_numeric gen|code|run ... (see the head of the source)\n");
+  std::fprintf(stderr,
+               "usage: gprs_numeric gen|code|options|run ... (see the head of the source)\n");
   return 2;
 }
