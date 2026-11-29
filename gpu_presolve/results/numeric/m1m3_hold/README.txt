@@ -28,7 +28,7 @@ A number of another README or of a stored table that was not measured again here
 The builds. The default and the tests are commit 3d926745b, the wrong engines feb2d55d5. The
 gates ran on an assertion build and a release build of the tree at feb2d55d5; the commits
 after it change files under results/numeric/m1m3_hold only (the tables, this file, and tools
-of the tables).
+of the tables). The export check, below, ran on the commit of the gates.
 
 What the gates gave, in short.
 - Unit tests: 846 in both builds, 0 failed, 63 pending (M2 34, M3 5, M4 12, M5 5, M6 6,
@@ -254,6 +254,7 @@ gates/
                               _of_an_integer_column, which ran at the default band of
                               rounding on the merged tree, and is caught by seven tests that
                               set the band. The other 164 engines of the file were not built.
+  export_check.txt            the export check, below.
 
 catalogue/   The catalogue under the exact judge (tools/catalogue_hold.sh, catalogue_moves.py;
              83 models, 873 results; the models of the critics, 46 models, 462 results).
@@ -395,14 +396,28 @@ The hold is only a default. The tree with the band of rounding against the merge
   - the unit tests: the 13 model tests that now set the band of rounding have the "today"
     line of the table of the merge (tests/tests_moved.txt).
 
+The export check (gates/export_check.txt, tools/export_check.sh), on commit 37718ff0e, the
+commit of the gates; the commit of this paragraph differs from it in this file, in
+gates/export_check.txt and in two scripts of tools/ (export_check.sh, write_gates_hold.sh).
+build_host_local.sh on an export of the commit (git archive), both builds: 846 tests, 0
+failed, 63 pending (M2 34, M3 5, M4 12, M5 5, M6 6, M1b 1). With the tools and the release
+build of that export: unit_tests.py finds no disagreement and writes tests/model_tests.tsv
+byte for byte; judge.py catalogue writes catalogue/hold.tsv byte for byte, and with
+--implied-band rounding results/numeric/m1m3/catalogue/m1m3.tsv byte for byte;
+judge_selftest.py passes (26 planted results); all 207 wrong engines find their text; and
+gprs_fuzz --skew-singletons on the seeds of gate G4 writes the three part files of the gate
+run byte for byte, as it is (806 oracle failures) and with --pin implied_band_rounding (810).
+
 Not run: gate G5 (time on the node); anything on a node, with GCC or with CMake; the boundary
   models of the two reviews and the unit tests in today's position (results/numeric/m1m3 has
-  both for the merged tree); the planted parts s0, knobs41 and k2 for the base (the stored
-  baselines of S0 are compared instead; k2 is a campaign of the band, which the defaults of
-  the tree do not run); the pin on the planted campaign and through gprs_fuzz on the seven
-  other flag sets; the campaign on the huge profiles without the oracle's allowance; the wrong
-  engines through gprs_fuzz or the planted campaign (each is held by named unit tests); the
-  164 wrong engines of the file that belong to neither milestone; HiGHS.
+  both for the merged tree); the planted parts s0 and knobs41 for the base (the stored
+  baselines of S0 are compared instead) and the part k2 of the merge (seed 51, the knob of
+  the guard of the band in every model); the pin on the planted campaign and through
+  gprs_fuzz on the seven other flag sets; the two branches M1 and M3 alone from their exports
+  (the stored tables of M1 are compared instead); the campaign on the huge profiles without
+  the oracle's allowance; the wrong engines through gprs_fuzz or the planted campaign (each
+  is held by named unit tests); the 164 wrong engines of the file that belong to neither
+  milestone; HiGHS.
   The limit of three processes: the campaigns ran with three; short single processes (a table
   script, the judge on one model, the commit hooks) ran beside them at times.
 

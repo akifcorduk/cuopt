@@ -24,7 +24,7 @@ E="$work/export/gpu_presolve"
 echo "export of $commit: $(find "$E" -type f | wc -l | tr -d ' ') files"
 JOBS="$jobs" GPRS_BUILD_DIR="$work/build" bash "$E/build_host_local.sh" > "$work/logs/build.log" 2>&1
 echo "build_host_local.sh of the export: exit $?"
-grep "tests, \|pending by\|^== " "$work/logs/build.log" | cut -c1-90 | sed "s|$work/|<work>/|g"
+grep "tests, \|pending by\|^== " "$work/logs/build.log" | sed "s|$work/|<work>/|g" | cut -c1-90
 python3 "$E/tools/numeric/unit_tests.py" "$work/build/release/gprs_numeric" \
   --table "$work/model_tests.tsv" > "$work/logs/unit_tests.log" 2>&1
 echo "unit_tests.py of the export against its engine: exit $?, $(tail -1 "$work/logs/unit_tests.log")"

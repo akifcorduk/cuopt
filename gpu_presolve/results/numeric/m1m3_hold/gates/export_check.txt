@@ -1,0 +1,25 @@
+The export check of the default hold: results/numeric/m1m3_hold/tools/export_check.sh on
+the commit that its first line names: an export of the commit (git archive),
+build_host_local.sh of the export with 3 jobs (both builds and their tests), then the
+tools of the export with its release build against the files that the export stores and
+the part files of the gate runs. "exit 0" behind a comparison: the two files are equal
+byte for byte (cmp).
+
+export of 37718ff0e: 5588 files
+build_host_local.sh of the export: exit 0
+== assert: built <work>/build/assert/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz,
+pending by milestone: M2 34 M3 5 M4 12 M5 5 M6 6 M1b 1
+846 tests, 0 failed, 63 pending
+== release: built <work>/build/release/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuz
+pending by milestone: M2 34 M3 5 M4 12 M5 5 M6 6 M1b 1
+846 tests, 0 failed, 63 pending
+== both builds passed
+unit_tests.py of the export against its engine: exit 0, 197 tests, 58 of them pending
+the table of tests equals the stored one (tests/model_tests.tsv): exit 0
+the catalogue table at the defaults equals the stored one (catalogue/hold.tsv): exit 0
+the catalogue table with --implied-band rounding equals that of the merge (m1m3/catalogue/m1m3.tsv): exit 0
+judge_selftest.py: exit 0, 26 planted results, 0 verdicts differ from the verdict by hand
+make_mutants.py of the export, all engines: exit 0, 207 written
+gprs_fuzz --skew-singletons  of the export: models 3000015 reduced 1528842 oracle failures 806; part files that differ from the gate run: 0 of 3
+gprs_fuzz --skew-singletons --pin implied_band_rounding of the export: models 3000015 reduced 1528842 oracle failures 810; part files that differ from the gate run: 0 of 3
+end of the export check

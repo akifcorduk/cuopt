@@ -15,6 +15,7 @@
 #   gates/fuzz/judged.txt                                  judge_failures_hold.sh (judged),
 #                                                          judge_table_hold.py
 #   gates/fuzz/pin_against_merged.txt                      fuzz_pin_compare.py
+#   gates/export_check.txt                                 export_check.sh (logs/export_check.log)
 #   tests/                                                 the runs of gprs_tests, unit_tests.py
 #                                                          --table, three_tests.py,
 #                                                          tests_moved.py, held_models.sh and the
@@ -257,5 +258,17 @@ if [[ -s "$scratch/tests/release.txt" ]]; then
       cut_paths < "$scratch/tests/$name.txt" > "$here/tests/$name.txt"
     fi
   done
+fi
+if [[ -s "$scratch/logs/export_check.log" ]]; then
+  {
+    echo "The export check of the default hold: results/numeric/m1m3_hold/tools/export_check.sh on"
+    echo "the commit that its first line names: an export of the commit (git archive),"
+    echo "build_host_local.sh of the export with 3 jobs (both builds and their tests), then the"
+    echo "tools of the export with its release build against the files that the export stores and"
+    echo "the part files of the gate runs. \"exit 0\" behind a comparison: the two files are equal"
+    echo "byte for byte (cmp)."
+    echo
+    cat "$scratch/logs/export_check.log"
+  } > "$here/gates/export_check.txt"
 fi
 find "$here" -name "*.txt" -newer "$0" | sort
