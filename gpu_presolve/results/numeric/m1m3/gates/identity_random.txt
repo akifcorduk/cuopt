@@ -1,0 +1,35 @@
+Gate G1 on random models: results/numeric/m1m3/tools/ident_random.sh (tools/run_ident.sh
+and tools/gprs_ident.cpp of the tree), release build, two processes. The library of the
+base (2f83cdca4) against the library of the merged engine with --set
+singleton_rounding=1 column_crossing=1 rest_error=1 implied_band=1 offset_low=1: every
+switch of the repair in the position of the engine before it. The 15 profiles of the
+campaign plain and with --singletons, --columns and --probing, default options and
+primal-only mode. A line is the hash over the results of 1,000 seeds of a profile.
+
+== first seed 9300000000, 4,000 seeds per profile: 480,000 models
+random_default_plain: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_singletons: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_columns: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_probing: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_plain: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_singletons: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_columns: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_probing: lines       60, differing 0, a: models 60000 , b: models 60000
+
+== first seed 9310000000, 40,000 seeds per profile: 4,800,000 models
+random_default_plain: lines      600, differing 0, a: models 600000 , b: models 600000
+random_default_singletons: lines      600, differing 0, a: models 600000 , b: models 600000
+random_default_columns: lines      600, differing 0, a: models 600000 , b: models 600000
+random_default_probing: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_plain: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_singletons: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_columns: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_probing: lines      600, differing 0, a: models 600000 , b: models 600000
+
+== control: the merged engine as it is against the base, first seed 9300000000,
+== 4,000 seeds per profile, default options (the lines differ: the tool sees the new
+== positions)
+random_default_plain: lines       60, differing 106, a: models 60000 , b: models 60000
+random_default_singletons: lines       60, differing 106, a: models 60000 , b: models 60000
+random_default_columns: lines       60, differing 106, a: models 60000 , b: models 60000
+random_default_probing: lines       60, differing 106, a: models 60000 , b: models 60000

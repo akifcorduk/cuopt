@@ -1,0 +1,31 @@
+models 3000000 reduced 1310052 oracle failures 47 reduced outside the oracle class 0 base outside 400000
+structure check: results with a reduced model 1372194 failed 24 failed alone 0 missed with a reduced model 23 of them relaxed 23 missed without one 0 largest passing violation 8.99978e-07
+rows: left the model 2339642 kept 1640093 kept and not tested 31144 | results with a subtraction 566 rows made of equations 587 tested with an equation 258 not tested 1 largest multiplier of an equation 2048
+crush test: results 944141 of them with a dual finding 481628 points crushed 17873728 points left out 0 dual findings 1394843 | second presolves of a fixed point 564465 changed 0
+singleton columns, results and findings: free_singleton 34187 35688 free_singleton_dual 16729 17165 zero_cost_singleton 47973 48018 forcing_column 11099 11314
+results with a record: defined 34187 defined by a dual rule 16729 interval 47973 forcing 11099 | boxes tested 63376 snapshots tested 47547 not tested 3 results with limited 3164
+simple probing: results with an alias 32863 aliases 73319 without a row 62 | rows in a batch 33270 deleted 33214 left with a cut edge 56
+rows left: columns connected 15212 bounds one apart, not 0 and 1: 21181 scale limit 4867 range of rounding size 2 size of an offset 73 | calls with an alias depth above 1: 9746 largest depth 4 | rows left for the slack of a continuous column: 0
+side points (profiles scale_pair, scale_chain): results 503180 points 1419293 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 270075 reported infeasible 0 with an exact point 93050 rejected by the reduced model 0
+findings: row_rules 5899907 propagation 2450593 tightening 533987 doubleton 268101 parallel_rows 537671 dual_fixing 1377678 simple_probing 73319 singleton_cols 112185 dual_cols 0 parallel_cols 0
+FAIL profile default seed 6100700050802 variant 2: the reduced model is optimal, the base model is infeasible
+FAIL profile default seed 6100700052617 variant 7: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile parallel seed 6100700034831 variant 1 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile parallel seed 6100700034831 variant 1: the reduced model is optimal, the base model is infeasible
+FAIL profile parallel seed 6100700052617 variant 7: the reduced model is optimal, the base model is infeasible
+FAIL profile scaled seed 6100700050802 variant 2: the reduced model is optimal, the base model is infeasible
+FAIL profile scaled seed 6100700052617 variant 7: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile open_ends seed 6100700001288 variant 8 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile binary seed 6100700035187 variant 7 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile parallel_equations seed 6100700004988 variant 8 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile bounded_continuous seed 6100700021819 variant 9 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile default seed 6100700160044 variant 4 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile default seed 6100700160044 variant 4: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile parallel seed 6100700115367 variant 7 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile parallel seed 6100700115367 variant 7: the reduced model is optimal, the base model is infeasible
+FAIL profile parallel seed 6100700186962 variant 2: the reduced optimum is 17., the base optimum 30000008.
+MISSED-RELAXED profile scaled seed 6100700160044 variant 4 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile scaled seed 6100700160044 variant 4: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile open_ends seed 6100700144513 variant 3 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile open_ends seed 6100700144513 variant 3: the reduced model is optimal, the base model is infeasible

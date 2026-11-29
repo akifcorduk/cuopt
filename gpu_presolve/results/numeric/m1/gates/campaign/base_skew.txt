@@ -1,0 +1,32 @@
+models 3000000 reduced 1545504 oracle failures 102 reduced outside the oracle class 0 base outside 400000
+structure check: results with a reduced model 1622859 failed 0 failed alone 0 missed with a reduced model 46 of them relaxed 0 missed without one 56 largest passing violation 8.64209e-07
+rows: left the model 2638270 kept 1557623 kept and not tested 21349 | results with a subtraction 514 rows made of equations 548 tested with an equation 244 not tested 0 largest multiplier of an equation 3072
+crush test: results 1234341 of them with a dual finding 700633 points crushed 30970367 points left out 0 dual findings 2217900 | second presolves of a fixed point 622559 changed 0
+singleton columns, results and findings: free_singleton 23140 23397 free_singleton_dual 27916 28738 zero_cost_singleton 45599 45614 forcing_column 16642 16930
+results with a record: defined 23140 defined by a dual rule 27916 interval 45599 forcing 16642 | boxes tested 69284 snapshots tested 45481 not tested 0 results with limited 3132
+simple probing: results with an alias 180 aliases 360 without a row 0 | rows in a batch 180 deleted 180 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 924 scale limit 0 range of rounding size 0 size of an offset 0 | calls with an alias depth above 1: 114 largest depth 2 | rows left for the slack of a continuous column: 0
+side points (profiles scale_pair, scale_chain): results 503431 points 1417788 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 270407 reported infeasible 0 with an exact point 92416 rejected by the reduced model 0
+skew (--skew, --skew-singletons, --skew-kept): models with a skewed row 464688 skewed rows 738507 singleton columns added 0
+findings: row_rules 5597545 propagation 1872489 tightening 567706 doubleton 203221 parallel_rows 516789 dual_fixing 2189162 simple_probing 360 singleton_cols 114679 dual_cols 0 parallel_cols 0
+FAIL profile default seed 6100400017198 variant 8: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6100400037268 variant 8: presolve returned infeasible, the base model is optimal
+FAIL profile default seed 6100400080678 variant 8: presolve returned infeasible, the base model is optimal
+FAIL profile integer seed 6100400046618 variant 8: presolve returned infeasible, the base model is optimal
+MISSED profile integer seed 6100400091625 variant 5 status reduced: the reduced optimum is -9., the base optimum -10.
+FAIL profile integer seed 6100400091625 variant 5: the reduced optimum is -9., the base optimum -10.
+FAIL profile equations seed 6100400056648 variant 8: presolve returned infeasible, the base model is optimal
+MISSED profile parallel seed 6100400029738 variant 8 status reduced_to_empty: the reduced optimum is -33., the base optimum -39.
+MISSED profile parallel seed 6100400062798 variant 8 status reduced: the reduced optimum is 10., the base optimum 5.
+MISSED profile parallel seed 6100400065418 variant 8 status reduced_to_empty: the reduced optimum is 0., the base optimum -3.
+MISSED profile parallel seed 6100400068558 variant 8 status reduced_to_empty: the reduced optimum is 19., the base optimum 11.666666666666664
+FAIL profile default seed 6100400104455 variant 5: presolve returned infeasible, the base model is unbounded
+FAIL profile default seed 6100400107955 variant 5: presolve returned infeasible, the base model is optimal
+MISSED profile default seed 6100400112238 variant 8 status reduced_to_empty: the reduced optimum is 13., the base optimum 11.
+FAIL profile default seed 6100400112238 variant 8: the reduced optimum is 13., the base optimum 11.
+FAIL profile default seed 6100400119138 variant 8: presolve returned infeasible, the base model is optimal
+MISSED profile default seed 6100400154755 variant 5 status reduced: the reduced optimum is 38., the base optimum 35.
+FAIL profile default seed 6100400154755 variant 5: the reduced optimum is 38., the base optimum 35.
+FAIL profile integer seed 6100400173378 variant 8: presolve returned infeasible, the base model is optimal
+MISSED profile equations seed 6100400107385 variant 5 status reduced: feasible point {1., 4.333333333333333, 7.} of the model has objective 30.666666666666664, its crushed point 30.

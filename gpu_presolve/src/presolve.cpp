@@ -90,7 +90,8 @@ const char* column_count_name(int32_t counter)
                                                          "forcing_tested",
                                                          "forcing_small_cost",
                                                          "forcing_budget",
-                                                         "forcing_side"};
+                                                         "forcing_side",
+                                                         "band_refused"};
   gprs_assert(counter >= 0 && counter < column_count::count);
   return names[counter];
 }
@@ -267,6 +268,7 @@ struct engine_t {
     for (int32_t sub = 0; sub < sub_rule::count; ++sub) {
       result.sub_findings[sub] += r.sub_findings[sub];
     }
+    result.numeric.add(r.numeric);
     column_stats_t& columns = result.columns;
     columns.cost_fill += r.columns.cost_fill;
     columns.saved_entries += r.columns.saved_entries;

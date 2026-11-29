@@ -12,8 +12,11 @@
 // mode: default | primal | off   (primal-only mode; the family singleton_cols switched off)
 // --off switches a rule family off for every result (rule_name). --set gives every result that
 // value of an option that a later engine added (later_options below: the settings of simple
-// probing, the limits of the parallel rows and offset_low; inf is a value, 0 and 1 are those
-// of a flag, and offset_low=1 is dropped, the engine before the option).
+// probing, the limits of the parallel rows, offset_low and the switches of the numerical
+// repair; inf is a value, 0 and 1 are those of a flag, and 1 is the engine before the
+// option for offset_low (dropped), for singleton_rounding, column_crossing and rest_error,
+// and for implied_band (the tolerance share); for implied_band that is also the default while
+// its default is held, and 0, rounding, is the position of the repair).
 // Built against a tree that has no such option, the tool says so once and leaves it out: an
 // engine with a later rule switched off and its options at the values of the behaviour before
 // can so be compared with the engine before.
@@ -398,6 +401,10 @@ GPRS_IDENT_LATER_OPTION(parallel_side_share)
 GPRS_IDENT_LATER_OPTION(parallel_unequal_sides)
 GPRS_IDENT_LATER_OPTION(parallel_skew_units)
 GPRS_IDENT_LATER_OPTION(offset_low)
+GPRS_IDENT_LATER_OPTION(singleton_rounding)
+GPRS_IDENT_LATER_OPTION(column_crossing)
+GPRS_IDENT_LATER_OPTION(rest_error)
+GPRS_IDENT_LATER_OPTION(implied_band)
 #undef GPRS_IDENT_LATER_OPTION
 
 // The options of --set.
@@ -421,6 +428,10 @@ const later_option_t later_options[] = {
    [](options_t& o, double v) { return set_parallel_unequal_sides(o, v, 0); }},
   {"parallel_skew_units", [](options_t& o, double v) { return set_parallel_skew_units(o, v, 0); }},
   {"offset_low", [](options_t& o, double v) { return set_offset_low(o, v, 0); }},
+  {"singleton_rounding", [](options_t& o, double v) { return set_singleton_rounding(o, v, 0); }},
+  {"column_crossing", [](options_t& o, double v) { return set_column_crossing(o, v, 0); }},
+  {"rest_error", [](options_t& o, double v) { return set_rest_error(o, v, 0); }},
+  {"implied_band", [](options_t& o, double v) { return set_implied_band(o, v, 0); }},
 };
 constexpr int32_t later_option_count = sizeof(later_options) / sizeof(later_options[0]);
 

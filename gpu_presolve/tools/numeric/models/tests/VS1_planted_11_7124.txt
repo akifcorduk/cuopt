@@ -1,0 +1,9 @@
+# id: VS1 planted seed 11 #7124
+# class: VS1
+# source: milestone M3 of the numerical repair, gate G3: model 7124 of seed 11 of tools/numeric/campaign.py (no knob). Infeasible in exact terms by 9e-7 in the bound of x2 and feasible with every row within 1e-6. The alias x2 = 1000 x0 - 996.9991 leaves -2001 x0 + 1e-4 x1 = -2000.9982009 with x0 in [0.9979991, 0.9999991]: the row gives x0 at least 0.9999991009, 9e-10 above its upper bound. With the band of the tolerance share x0 leaves as a free singleton column (the reduced model is empty and its point is 9e-7 off the bound of x2: within the tolerance; in primal-only mode x1 stays and a point is 5e-5 off). With the band of rounding x0 stays, leaves as a zero-cost singleton column, and the row 1e-4 x1 <= -1.8e-6 is beyond the tolerance in its units: status infeasible, as with the singleton columns switched off in either position. The verdict is M5's.
+M VS1_planted_11_7124 3 2 0.0
+C 0.0 2.0 0 0.0
+C 0.0 1.0 1 1.0
+C 1.0 3.0 0 0.0
+R -0.9969991 -0.9969991 2 0 -1.0 2 0.001
+R -7.0000009 -7.0000009 3 0 -1.0 1 0.0001 2 -2.0

@@ -1,0 +1,30 @@
+1220 seeds with an oracle failure in a position
+today: oracle fails 1213
+  oracle fails, engine lost: 2
+  oracle fails, engine wrong_infeasible: 28
+  oracle fails, ok -: 514
+  oracle fails, ok infeasible_as_doubles_only: 653
+  oracle fails, ok within_tolerance: 15
+  oracle fails, unclassified None: 1
+  oracle passes, ok -: 4
+  oracle passes, ok within_tolerance: 3
+new: oracle fails 1220
+  oracle fails, engine lost: 2
+  oracle fails, engine wrong_infeasible: 30
+  oracle fails, ok -: 519
+  oracle fails, ok infeasible_as_doubles_only: 654
+  oracle fails, ok within_tolerance: 14
+  oracle fails, unclassified None: 1
+differ between the positions (oracle, class kind): 8
+  1 x oracle fails, ok within_tolerance -> oracle fails, ok infeasible_as_doubles_only
+  2 x oracle passes, ok - -> oracle fails, engine wrong_infeasible
+  2 x oracle passes, ok - -> oracle fails, ok -
+  3 x oracle passes, ok within_tolerance -> oracle fails, ok -
+  binary 4300500184278: passes, ok - -> fails, ok -
+  equations 4300500080095: passes, ok - -> fails, ok -
+  huge_equations 4300500046702: passes, ok within_tolerance -> fails, ok -
+  huge_equations 4300500178824: passes, ok - -> fails, engine wrong_infeasible
+  huge_parallel 4300500009556: passes, ok within_tolerance -> fails, ok -
+  open_ends 4300500047988: passes, ok - -> fails, engine wrong_infeasible
+  parallel 4300500017448: fails, ok within_tolerance -> fails, ok infeasible_as_doubles_only
+  parallel_equations 4300500143960: passes, ok within_tolerance -> fails, ok -

@@ -13,9 +13,9 @@
 //   GPRS_CHECK_EQ(a, b)       the same for a == b, printing both values (doubles with 17 digits).
 //   GPRS_REQUIRE(condition)   records a failure and leaves the test: what the test presupposes.
 //   GPRS_PENDING_TEST(name, milestone, id) { ... }   a test of a defect that is not repaired
-//                             yet: `milestone` names the step that repairs it ("M1" to "M7")
-//                             and `id` its entry in the catalogue of numerical defects (two
-//                             strings).
+//                             yet: `milestone` names the step that repairs it ("M1" to "M7",
+//                             or "M1b") and `id` its entry in the catalogue of numerical
+//                             defects (two strings).
 // The checks are active in every build; they do not depend on GPRS_ASSERT.
 // run_all runs the tests in the order of their names, all of them or those whose name contains
 // the first command line argument, and returns 1 when a check failed, else 0.
@@ -115,8 +115,10 @@ inline bool require(bool condition, const char* text, const char* file, int line
   return condition;
 }
 
-// The milestones of the numerical repair that a pending test can name.
-constexpr const char* pending_milestones[] = {"M1", "M2", "M3", "M4", "M5", "M6", "M7"};
+// The milestones of the numerical repair that a pending test can name. M1b is the addition
+// to the design after its round (the activity whose largest term has left the sum); it is
+// last here so that the others keep their index.
+constexpr const char* pending_milestones[] = {"M1", "M2", "M3", "M4", "M5", "M6", "M7", "M1b"};
 constexpr int pending_milestone_count = sizeof(pending_milestones) / sizeof(pending_milestones[0]);
 
 // The index of the milestone, or -1.

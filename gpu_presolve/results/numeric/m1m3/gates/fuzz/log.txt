@@ -1,0 +1,38 @@
+14:03:21 start: 200001 seeds per profile, release build, 3 processes
+14:03:37 base_plain: exit 0, first seed 9200000000000, flags '', models 3000015 reduced 1545319 oracle failures 0
+14:03:53 new_plain: exit 0, first seed 9200000000000, flags '', models 3000015 reduced 1545318 oracle failures 0
+14:04:09 m1_plain: exit 0, first seed 9200000000000, flags '', models 3000015 reduced 1545318 oracle failures 0
+14:04:25 m3_plain: exit 0, first seed 9200000000000, flags '', models 3000015 reduced 1545319 oracle failures 0
+14:04:50 base_columns: exit 0, first seed 9200100000000, flags '--columns', models 3000015 reduced 1623805 oracle failures 0
+14:05:15 new_columns: exit 0, first seed 9200100000000, flags '--columns', models 3000015 reduced 1623807 oracle failures 0
+14:05:40 m1_columns: exit 0, first seed 9200100000000, flags '--columns', models 3000015 reduced 1623807 oracle failures 0
+14:06:05 m3_columns: exit 0, first seed 9200100000000, flags '--columns', models 3000015 reduced 1623805 oracle failures 0
+14:06:29 base_singletons: exit 0, first seed 9200200000000, flags '--singletons', models 3000015 reduced 1539278 oracle failures 0
+14:06:54 new_singletons: exit 0, first seed 9200200000000, flags '--singletons', models 3000015 reduced 1539274 oracle failures 0
+14:07:18 m1_singletons: exit 0, first seed 9200200000000, flags '--singletons', models 3000015 reduced 1539274 oracle failures 0
+14:07:42 m3_singletons: exit 0, first seed 9200200000000, flags '--singletons', models 3000015 reduced 1539278 oracle failures 0
+14:08:03 base_probing_switches: exit 0, first seed 9200300000000, flags '--probing --switches', models 3000015 reduced 1311272 oracle failures 0
+14:08:24 new_probing_switches: exit 0, first seed 9200300000000, flags '--probing --switches', models 3000015 reduced 1311269 oracle failures 0
+14:08:44 m1_probing_switches: exit 0, first seed 9200300000000, flags '--probing --switches', models 3000015 reduced 1311269 oracle failures 0
+14:09:05 m3_probing_switches: exit 0, first seed 9200300000000, flags '--probing --switches', models 3000015 reduced 1311272 oracle failures 0
+14:09:22 base_skew: exit 1, first seed 9200400000000, flags '--skew', models 3000015 reduced 1544580 oracle failures 115
+14:09:39 new_skew: exit 1, first seed 9200400000000, flags '--skew', models 3000015 reduced 1544644 oracle failures 101
+14:09:56 m1_skew: exit 1, first seed 9200400000000, flags '--skew', models 3000015 reduced 1544648 oracle failures 92
+14:10:13 m3_skew: exit 1, first seed 9200400000000, flags '--skew', models 3000015 reduced 1544571 oracle failures 127
+14:10:33 base_skew_singletons: exit 1, first seed 9200500000000, flags '--skew-singletons', models 3000015 reduced 1528232 oracle failures 1181
+14:10:53 new_skew_singletons: exit 1, first seed 9200500000000, flags '--skew-singletons', models 3000015 reduced 1528842 oracle failures 810
+14:11:13 m1_skew_singletons: exit 1, first seed 9200500000000, flags '--skew-singletons', models 3000015 reduced 1528842 oracle failures 806
+14:11:33 m3_skew_singletons: exit 1, first seed 9200500000000, flags '--skew-singletons', models 3000015 reduced 1528229 oracle failures 1186
+14:11:50 base_skew_kept: exit 1, first seed 9200600000000, flags '--skew-kept', models 3000015 reduced 1545215 oracle failures 77
+14:12:07 new_skew_kept: exit 1, first seed 9200600000000, flags '--skew-kept', models 3000015 reduced 1545254 oracle failures 55
+14:12:24 m1_skew_kept: exit 1, first seed 9200600000000, flags '--skew-kept', models 3000015 reduced 1545254 oracle failures 54
+14:12:41 m3_skew_kept: exit 1, first seed 9200600000000, flags '--skew-kept', models 3000015 reduced 1545215 oracle failures 78
+14:12:56 base_probing_wide: exit 1, first seed 9200700000000, flags '--probing-wide', models 3000015 reduced 1311728 oracle failures 50
+14:13:10 new_probing_wide: exit 1, first seed 9200700000000, flags '--probing-wide', models 3000015 reduced 1311687 oracle failures 4
+14:13:24 m1_probing_wide: exit 1, first seed 9200700000000, flags '--probing-wide', models 3000015 reduced 1311687 oracle failures 4
+14:13:39 m3_probing_wide: exit 1, first seed 9200700000000, flags '--probing-wide', models 3000015 reduced 1311728 oracle failures 50
+14:14:05 base_skew_columns: exit 1, first seed 9200800000000, flags '--skew --columns', models 3000015 reduced 1623725 oracle failures 201
+14:14:32 new_skew_columns: exit 1, first seed 9200800000000, flags '--skew --columns', models 3000015 reduced 1623812 oracle failures 236
+14:14:58 m1_skew_columns: exit 1, first seed 9200800000000, flags '--skew --columns', models 3000015 reduced 1623825 oracle failures 154
+14:15:24 m3_skew_columns: exit 1, first seed 9200800000000, flags '--skew --columns', models 3000015 reduced 1623659 oracle failures 314
+14:15:24 end

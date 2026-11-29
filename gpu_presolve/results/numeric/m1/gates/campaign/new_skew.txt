@@ -1,0 +1,24 @@
+models 3000000 reduced 1545561 oracle failures 78 reduced outside the oracle class 0 base outside 400000
+structure check: results with a reduced model 1622914 failed 0 failed alone 0 missed with a reduced model 70 of them relaxed 0 missed without one 8 largest passing violation 8.64209e-07
+rows: left the model 2638116 kept 1558018 kept and not tested 21362 | results with a subtraction 511 rows made of equations 545 tested with an equation 244 not tested 0 largest multiplier of an equation 3072
+crush test: results 1234363 of them with a dual finding 700650 points crushed 30970878 points left out 0 dual findings 2217806 | second presolves of a fixed point 622545 changed 0
+singleton columns, results and findings: free_singleton 23144 23401 free_singleton_dual 27968 28791 zero_cost_singleton 45600 45615 forcing_column 16676 16964
+results with a record: defined 23144 defined by a dual rule 27968 interval 45600 forcing 16676 | boxes tested 69363 snapshots tested 45482 not tested 0 results with limited 3132
+simple probing: results with an alias 180 aliases 360 without a row 0 | rows in a batch 180 deleted 180 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 924 scale limit 0 range of rounding size 0 size of an offset 0 | calls with an alias depth above 1: 114 largest depth 2 | rows left for the slack of a continuous column: 0
+side points (profiles scale_pair, scale_chain): results 503431 points 1417788 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 270407 reported infeasible 0 with an exact point 92416 rejected by the reduced model 0
+skew (--skew, --skew-singletons, --skew-kept): models with a skewed row 464688 skewed rows 738507 singleton columns added 0
+findings: row_rules 5718446 propagation 1872461 tightening 567754 doubleton 203278 parallel_rows 516811 dual_fixing 2189015 simple_probing 360 singleton_cols 114771 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 4179 5337 crossings_row 82141 82141 crossings_propagation 122 122 crossings_explicit 58 58 rest_sums 48377 84424
+MISSED profile default seed 6100400104455 variant 5 status reduced: feasible point {0., 2., -4., -1.5, 8.} of the model has objective -23.5, its crushed point -21.5
+FAIL profile default seed 6100400104455 variant 5: feasible point {0., 2., -4., -1.5, 8.} of the model has objective -23.5, its crushed point -21.5
+FAIL profile default seed 6100400107955 variant 5: presolve returned infeasible, the base model is optimal
+MISSED profile default seed 6100400112238 variant 8 status reduced_to_empty: the reduced optimum is 13., the base optimum 11.
+FAIL profile default seed 6100400112238 variant 8: the reduced optimum is 13., the base optimum 11.
+MISSED profile default seed 6100400154755 variant 5 status reduced: the reduced optimum is 38., the base optimum 35.
+FAIL profile default seed 6100400154755 variant 5: the reduced optimum is 38., the base optimum 35.
+MISSED profile integer seed 6100400091625 variant 5 status reduced: the reduced optimum is -9., the base optimum -10.
+FAIL profile integer seed 6100400091625 variant 5: the reduced optimum is -9., the base optimum -10.
+MISSED profile equations seed 6100400056648 variant 8 status reduced_to_empty: the reduced optimum is -20., the base optimum -29.
+FAIL profile equations seed 6100400056648 variant 8: the reduced optimum is -20., the base optimum -29.

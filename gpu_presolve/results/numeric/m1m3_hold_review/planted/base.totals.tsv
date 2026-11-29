@@ -1,0 +1,7 @@
+seed	models	exact	tol	WRONG	not_judged	not_well_formed	handed_probe_ok	handed_probe_off_gt_2e-6	handed_probe_off_gt_1e-4	deferred_infeasible_reading_rows	deferred_infeasible_reading_all	deferred_infeasible_reading_none	point_off	point_off_le_1e-4	point_off_gt_1e-4	verdict_hard	verdict_soft	status_wrong	reduced_infeasible	reduced_unbounded	no_reading	other
+9101	30000	194595	66308	39097	0	0	7175	39	85	539	608	2156	4639	2971	1668	22361	12035	9	13	0	40	0
+9102	30000	194692	67371	37936	1	0	7405	30	92	477	576	2274	4659	2895	1764	21185	11954	16	11	0	111	0
+9103	30000	193173	66531	40295	1	0	7228	25	73	515	597	2331	5041	3080	1961	22842	12326	0	19	0	67	0
+9104	30000	194144	65718	40138	0	0	7124	33	62	543	644	2290	4920	3060	1860	22551	12552	16	31	0	68	0
+all	120000	776604	265928	157466	2	0	28932	127	312	2074	2425	9051	19259	12006	7253	88939	48867	41	74	0	286	0
+handed_probe_not_solved: 1 (an infeasible reduced model whose reading relaxed by 1e-6 the exact solver does not decide; limit 1)

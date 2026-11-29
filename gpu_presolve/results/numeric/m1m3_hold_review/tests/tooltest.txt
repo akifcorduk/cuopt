@@ -1,0 +1,139 @@
+== tooltest_judge.py on tools/numeric of the hold tip (ac40d4a39)
+PASS both lines: numeric: [1, 2, 3, 4, 5, 6]
+PASS both lines: guards: {'band_refused': 7}
+PASS the names of the six: ['row_unit_bounds', 'rows_kept', 'crossings_row', 'crossings_propagation', 'crossings_explicit', 'rest_sums']
+PASS NS alone: numeric, guards: ([1, 2, 3, 4, 5, 6], {})
+PASS GC alone: numeric, guards: (None, {'band_refused': 7})
+PASS neither: numeric, guards: (None, {})
+PASS two results, the second without lines: (None, {})
+PASS GC before NS, two guards: ([6, 5, 4, 3, 2, 1], {'band_refused': 7, 'take_refused': 9})
+PASS GC line without a guard: {}
+NOTE an NS line with seven numbers: numeric [1, 2, 3, 4, 5, 6, 99]; the campaign zips it with the six names, the seventh is dropped without a word: {'row_unit_bounds': 1, 'rows_kept': 2, 'crossings_row': 3, 'crossings_propagation': 4, 'crossings_explicit': 5, 'rest_sums': 6}
+PASS guard_pair, M1 form: [2, 20]
+PASS guard_pair, M3 form: [52, 71]
+PASS guard_pair, merged form: [3, 4]
+PASS guard_pair, a counter that the totals do not hold: [0, 0]
+PASS totals of the four forms together, the counter line: 'counters of the numerical repair, sum (results with one): row_unit_bounds 12 (2), rows_kept 22 (3), crossings_row 32 (4), crossings_propagation 42 (5), crossings_explicit 52 (6), rest_sums 62 (7), band_refused 75 (55)'
+PASS the per-set line of band_refused: 'guard band_refused: fired 75 times in 55 results; per set: default 75'
+PASS total prints a probe that was not decided, stored as handed_probe_not_solved: 1
+FAIL total prints a probe that was not decided, stored as probe_limit: 0 (wanted 1)
+FAIL total prints a probe that was not decided, stored as probe_unbounded: 0 (wanted 1)
+NOTE the knob line of totals in the form of M3 (by_knob holds the sum 71, the results are 52): knob k2: planted in 5 models; results of those models: exact 50, tol 0, WRONG 0, band_refused in 71
+FAIL the knob line does not call the sum of M3 a number of results: True (wanted False)
+3 cases fail
+
+== tooltest_judge.py on tools/numeric of this branch (campaign.py corrected)
+PASS both lines: numeric: [1, 2, 3, 4, 5, 6]
+PASS both lines: guards: {'band_refused': 7}
+PASS the names of the six: ['row_unit_bounds', 'rows_kept', 'crossings_row', 'crossings_propagation', 'crossings_explicit', 'rest_sums']
+PASS NS alone: numeric, guards: ([1, 2, 3, 4, 5, 6], {})
+PASS GC alone: numeric, guards: (None, {'band_refused': 7})
+PASS neither: numeric, guards: (None, {})
+PASS two results, the second without lines: (None, {})
+PASS GC before NS, two guards: ([6, 5, 4, 3, 2, 1], {'band_refused': 7, 'take_refused': 9})
+PASS GC line without a guard: {}
+NOTE an NS line with seven numbers: numeric [1, 2, 3, 4, 5, 6, 99]; the campaign zips it with the six names, the seventh is dropped without a word: {'row_unit_bounds': 1, 'rows_kept': 2, 'crossings_row': 3, 'crossings_propagation': 4, 'crossings_explicit': 5, 'rest_sums': 6}
+PASS guard_pair, M1 form: [2, 20]
+PASS guard_pair, M3 form: [52, 71]
+PASS guard_pair, merged form: [3, 4]
+PASS guard_pair, a counter that the totals do not hold: [0, 0]
+PASS totals of the four forms together, the counter line: 'counters of the numerical repair, sum (results with one): row_unit_bounds 12 (2), rows_kept 22 (3), crossings_row 32 (4), crossings_propagation 42 (5), crossings_explicit 52 (6), rest_sums 62 (7), band_refused 75 (55)'
+PASS the per-set line of band_refused: 'guard band_refused: fired 75 times in 55 results; per set: default 75'
+PASS total prints a probe that was not decided, stored as handed_probe_not_solved: 1
+PASS total prints a probe that was not decided, stored as probe_limit: 1
+PASS total prints a probe that was not decided, stored as probe_unbounded: 1
+NOTE the knob line of totals in the form of M3 (by_knob holds the sum 71, the results are 52): knob k2: planted in 5 models; results of those models: exact 50, tol 0, WRONG 0, band_refused fired 71
+PASS the knob line does not call the sum of M3 a number of results: False
+0 cases fail
+
+== tooltest_campaign.py: campaign.py run of this branch on seed 9105, 1,500 models, knobs k1, k2, k8,
+   sets default and off_row_rules, through six drivers; the counters against the raw lines
+PASS base: results 3000, lines NS 0, GC 0; counters of the totals, results with one and sum: none
+     total: knob k1: planted in 703 models; results of those models: exact 963, tol 232, WRONG 211, point_off 49, point_off_le_1e-4 25, point_off_gt_1e-4 24, verdict_hard 111, verdict_soft 51
+     total: knob k2: planted in 759 models; results of those models: exact 1092, tol 232, WRONG 194, point_off 35, point_off_le_1e-4 23, point_off_gt_1e-4 12, verdict_hard 110, verdict_soft 48, reduced_infeasible 1
+     total: knob k8: planted in 719 models; results of those models: exact 981, tol 244, WRONG 213, point_off 34, point_off_le_1e-4 21, point_off_gt_1e-4 13, verdict_hard 123, verdict_soft 55, reduced_infeasible 1
+PASS m1: results 3000, lines NS 3000, GC 0; counters of the totals, results with one and sum: crossings_explicit 154 165, crossings_propagation 110 116, crossings_row 259 275, rest_sums 642 642, row_unit_bounds 80 81, rows_kept 0 0
+     counters that stayed 0 in this run: rows_kept
+     total: knob k1: planted in 703 models; results of those models: exact 1057, tol 260, WRONG 89, point_off 4, point_off_le_1e-4 2, point_off_gt_1e-4 2, verdict_hard 41, verdict_soft 44, row_unit_bounds in 65, crossings_row in 163, crossings_propagation in 54, crossings_explicit in 74, rest_sums in 296
+     total: knob k2: planted in 759 models; results of those models: exact 1164, tol 251, WRONG 103, point_off 11, point_off_le_1e-4 7, point_off_gt_1e-4 4, verdict_hard 48, verdict_soft 43, reduced_infeasible 1, row_unit_bounds in 38, crossings_row in 121, crossings_propagation in 55, crossings_explicit in 80, rest_sums in 322
+     total: knob k8: planted in 719 models; results of those models: exact 1074, tol 261, WRONG 103, point_off 6, point_off_le_1e-4 4, point_off_gt_1e-4 2, verdict_hard 46, verdict_soft 50, reduced_infeasible 1, row_unit_bounds in 39, crossings_row in 129, crossings_propagation in 54, crossings_explicit in 85, rest_sums in 642
+     total: counters of the numerical repair, sum (results with one): row_unit_bounds 81 (80), rows_kept 0 (0), crossings_row 275 (259), crossings_propagation 116 (110), crossings_explicit 165 (154), rest_sums 642 (642)
+     total: guard row_unit_bounds: fired 81 times in 80 results; per set: default 81, off_row_rules 0
+     total: guard rows_kept: fired 0 times in 0 results; per set: default 0, off_row_rules 0
+     total: guard crossings_row: fired 275 times in 259 results; per set: default 275, off_row_rules 0
+     total: guard crossings_propagation: fired 116 times in 110 results; per set: default 38, off_row_rules 78
+     total: guard crossings_explicit: fired 165 times in 154 results; per set: default 8, off_row_rules 157
+     total: guard rest_sums: fired 642 times in 642 results; per set: default 300, off_row_rules 342
+PASS m3: results 3000, lines NS 0, GC 3000; counters of the totals, results with one and sum: band_refused 63 98
+     total: knob k1: planted in 703 models; results of those models: exact 968, tol 227, WRONG 211, point_off 49, point_off_le_1e-4 25, point_off_gt_1e-4 24, verdict_hard 111, verdict_soft 51, band_refused in 26
+     total: knob k2: planted in 759 models; results of those models: exact 1103, tol 221, WRONG 194, point_off 35, point_off_le_1e-4 23, point_off_gt_1e-4 12, verdict_hard 110, verdict_soft 48, reduced_infeasible 1, band_refused in 57
+     total: knob k8: planted in 719 models; results of those models: exact 986, tol 239, WRONG 213, point_off 34, point_off_le_1e-4 21, point_off_gt_1e-4 13, verdict_hard 123, verdict_soft 55, reduced_infeasible 1, band_refused in 34
+     total: counters of the numerical repair, sum (results with one): band_refused 98 (63)
+     total: guard band_refused: fired 98 times in 63 results; per set: default 50, off_row_rules 48
+PASS merged: results 3000, lines NS 3000, GC 3000; counters of the totals, results with one and sum: band_refused 67 101, crossings_explicit 154 165, crossings_propagation 110 116, crossings_row 259 275, rest_sums 642 642, row_unit_bounds 80 81, rows_kept 0 0
+     counters that stayed 0 in this run: rows_kept
+     total: knob k1: planted in 703 models; results of those models: exact 1062, tol 255, WRONG 89, point_off 4, point_off_le_1e-4 2, point_off_gt_1e-4 2, verdict_hard 41, verdict_soft 44, row_unit_bounds in 65, crossings_row in 163, crossings_propagation in 54, crossings_explicit in 74, rest_sums in 296, band_refused in 27
+     total: knob k2: planted in 759 models; results of those models: exact 1175, tol 240, WRONG 103, point_off 11, point_off_le_1e-4 7, point_off_gt_1e-4 4, verdict_hard 48, verdict_soft 43, reduced_infeasible 1, row_unit_bounds in 38, crossings_row in 121, crossings_propagation in 55, crossings_explicit in 80, rest_sums in 322, band_refuse
+     total: knob k8: planted in 719 models; results of those models: exact 1079, tol 256, WRONG 103, point_off 6, point_off_le_1e-4 4, point_off_gt_1e-4 2, verdict_hard 46, verdict_soft 50, reduced_infeasible 1, row_unit_bounds in 39, crossings_row in 129, crossings_propagation in 54, crossings_explicit in 85, rest_sums in 642, band_refused
+     total: counters of the numerical repair, sum (results with one): row_unit_bounds 81 (80), rows_kept 0 (0), crossings_row 275 (259), crossings_propagation 116 (110), crossings_explicit 165 (154), rest_sums 642 (642), band_refused 101 (67)
+     total: guard row_unit_bounds: fired 81 times in 80 results; per set: default 81, off_row_rules 0
+     total: guard rows_kept: fired 0 times in 0 results; per set: default 0, off_row_rules 0
+     total: guard crossings_row: fired 275 times in 259 results; per set: default 275, off_row_rules 0
+     total: guard crossings_propagation: fired 116 times in 110 results; per set: default 38, off_row_rules 78
+     total: guard crossings_explicit: fired 165 times in 154 results; per set: default 8, off_row_rules 157
+     total: guard rest_sums: fired 642 times in 642 results; per set: default 300, off_row_rules 342
+     total: guard band_refused: fired 101 times in 67 results; per set: default 48, off_row_rules 53
+PASS hold: results 3000, lines NS 3000, GC 3000; counters of the totals, results with one and sum: band_refused 0 0, crossings_explicit 154 165, crossings_propagation 110 116, crossings_row 259 275, rest_sums 642 642, row_unit_bounds 80 81, rows_kept 0 0
+     counters that stayed 0 in this run: band_refused, rows_kept
+     total: knob k1: planted in 703 models; results of those models: exact 1057, tol 260, WRONG 89, point_off 4, point_off_le_1e-4 2, point_off_gt_1e-4 2, verdict_hard 41, verdict_soft 44, row_unit_bounds in 65, crossings_row in 163, crossings_propagation in 54, crossings_explicit in 74, rest_sums in 296
+     total: knob k2: planted in 759 models; results of those models: exact 1164, tol 251, WRONG 103, point_off 11, point_off_le_1e-4 7, point_off_gt_1e-4 4, verdict_hard 48, verdict_soft 43, reduced_infeasible 1, row_unit_bounds in 38, crossings_row in 121, crossings_propagation in 55, crossings_explicit in 80, rest_sums in 322
+     total: knob k8: planted in 719 models; results of those models: exact 1074, tol 261, WRONG 103, point_off 6, point_off_le_1e-4 4, point_off_gt_1e-4 2, verdict_hard 46, verdict_soft 50, reduced_infeasible 1, row_unit_bounds in 39, crossings_row in 129, crossings_propagation in 54, crossings_explicit in 85, rest_sums in 642
+     total: counters of the numerical repair, sum (results with one): row_unit_bounds 81 (80), rows_kept 0 (0), crossings_row 275 (259), crossings_propagation 116 (110), crossings_explicit 165 (154), rest_sums 642 (642), band_refused 0 (0)
+     total: guard row_unit_bounds: fired 81 times in 80 results; per set: default 81, off_row_rules 0
+     total: guard rows_kept: fired 0 times in 0 results; per set: default 0, off_row_rules 0
+     total: guard crossings_row: fired 275 times in 259 results; per set: default 275, off_row_rules 0
+     total: guard crossings_propagation: fired 116 times in 110 results; per set: default 38, off_row_rules 78
+     total: guard crossings_explicit: fired 165 times in 154 results; per set: default 8, off_row_rules 157
+     total: guard rest_sums: fired 642 times in 642 results; per set: default 300, off_row_rules 342
+     total: guard band_refused: fired 0 times in 0 results; per set: default 0, off_row_rules 0
+PASS holdpin: results 3000, lines NS 3000, GC 3000; counters of the totals, results with one and sum: band_refused 67 101, crossings_explicit 154 165, crossings_propagation 110 116, crossings_row 259 275, rest_sums 642 642, row_unit_bounds 80 81, rows_kept 0 0
+     counters that stayed 0 in this run: rows_kept
+     total: knob k1: planted in 703 models; results of those models: exact 1062, tol 255, WRONG 89, point_off 4, point_off_le_1e-4 2, point_off_gt_1e-4 2, verdict_hard 41, verdict_soft 44, row_unit_bounds in 65, crossings_row in 163, crossings_propagation in 54, crossings_explicit in 74, rest_sums in 296, band_refused in 27
+     total: knob k2: planted in 759 models; results of those models: exact 1175, tol 240, WRONG 103, point_off 11, point_off_le_1e-4 7, point_off_gt_1e-4 4, verdict_hard 48, verdict_soft 43, reduced_infeasible 1, row_unit_bounds in 38, crossings_row in 121, crossings_propagation in 55, crossings_explicit in 80, rest_sums in 322, band_refuse
+     total: knob k8: planted in 719 models; results of those models: exact 1079, tol 256, WRONG 103, point_off 6, point_off_le_1e-4 4, point_off_gt_1e-4 2, verdict_hard 46, verdict_soft 50, reduced_infeasible 1, row_unit_bounds in 39, crossings_row in 129, crossings_propagation in 54, crossings_explicit in 85, rest_sums in 642, band_refused
+     total: counters of the numerical repair, sum (results with one): row_unit_bounds 81 (80), rows_kept 0 (0), crossings_row 275 (259), crossings_propagation 116 (110), crossings_explicit 165 (154), rest_sums 642 (642), band_refused 101 (67)
+     total: guard row_unit_bounds: fired 81 times in 80 results; per set: default 81, off_row_rules 0
+     total: guard rows_kept: fired 0 times in 0 results; per set: default 0, off_row_rules 0
+     total: guard crossings_row: fired 275 times in 259 results; per set: default 275, off_row_rules 0
+     total: guard crossings_propagation: fired 116 times in 110 results; per set: default 38, off_row_rules 78
+     total: guard crossings_explicit: fired 165 times in 154 results; per set: default 8, off_row_rules 157
+     total: guard rest_sums: fired 642 times in 642 results; per set: default 300, off_row_rules 342
+     total: guard band_refused: fired 101 times in 67 results; per set: default 48, off_row_rules 53
+0 cases fail
+
+== totals that campaign.py of M3 wrote (seed 9105, 1,500 models, knobs k1, k2, k8, the driver of M3)
+knob k1: planted in 703 models; results of those models: exact 968, tol 227, WRONG 211, point_off 49, point_off_le_1e-4 25, point_off_gt_1e-4 24, verdict_hard 111, verdict_soft 51, guard band_refused 40
+knob k2: planted in 759 models; results of those models: exact 1103, tol 221, WRONG 194, point_off 35, point_off_le_1e-4 23, point_off_gt_1e-4 12, verdict_hard 110, verdict_soft 48, reduced_infeasible 1, guard band_refused 90
+knob k8: planted in 719 models; results of those models: exact 986, tol 239, WRONG 213, point_off 34, point_off_le_1e-4 21, point_off_gt_1e-4 13, verdict_hard 123, verdict_soft 55, reduced_infeasible 1, guard band_refused 54
+guard band_refused: fired 98 times in 63 results; per set: default 50, off_row_rules 48
+-- campaign.py total of the hold tip on them
+knob k1: planted in 703 models; results of those models: exact 968, tol 227, WRONG 211, point_off 49, point_off_le_1e-4 25, point_off_gt_1e-4 24, verdict_hard 111, verdict_soft 51, band_refused in 40
+knob k2: planted in 759 models; results of those models: exact 1103, tol 221, WRONG 194, point_off 35, point_off_le_1e-4 23, point_off_gt_1e-4 12, verdict_hard 110, verdict_soft 48, reduced_infeasible 1, band_refused in 90
+knob k8: planted in 719 models; results of those models: exact 986, tol 239, WRONG 213, point_off 34, point_off_le_1e-4 21, point_off_gt_1e-4 13, verdict_hard 123, verdict_soft 55, reduced_infeasible 1, band_refused in 54
+counters of the numerical repair, sum (results with one): band_refused 98 (63)
+guard band_refused: fired 98 times in 63 results; per set: default 50, off_row_rules 48
+-- campaign.py total of this branch on them
+knob k1: planted in 703 models; results of those models: exact 968, tol 227, WRONG 211, point_off 49, point_off_le_1e-4 25, point_off_gt_1e-4 24, verdict_hard 111, verdict_soft 51, band_refused fired 40
+knob k2: planted in 759 models; results of those models: exact 1103, tol 221, WRONG 194, point_off 35, point_off_le_1e-4 23, point_off_gt_1e-4 12, verdict_hard 110, verdict_soft 48, reduced_infeasible 1, band_refused fired 90
+knob k8: planted in 719 models; results of those models: exact 986, tol 239, WRONG 213, point_off 34, point_off_le_1e-4 21, point_off_gt_1e-4 13, verdict_hard 123, verdict_soft 55, reduced_infeasible 1, band_refused fired 54
+counters of the numerical repair, sum (results with one): band_refused 98 (63)
+guard band_refused: fired 98 times in 63 results; per set: default 50, off_row_rules 48
+
+== campaign.py total on stored totals: the hold tip | this branch | the tool of the milestone
+m3/planted: 10 lines, the hold tip and this branch equal; the tool of M3: 1 lines differ; stored totals.tsv: 1 lines differ
+m1/planted/baseline: 9 lines, the hold tip and this branch equal; the tool of M1: 0 lines differ
+m1/planted/baseline_knobs: 11 lines, the hold tip and this branch equal; the tool of M1: 0 lines differ
+s0/planted: 8 lines, the hold tip and this branch equal; -
+s0/planted_knobs: 10 lines, the hold tip and this branch equal; -
+-- the line that the tool of M3 does not print, on results/numeric/m3/planted:
+> counters of the numerical repair, sum (results with one): band_refused 760 (575)

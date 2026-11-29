@@ -88,6 +88,8 @@ struct context_t {
   int32_t cause = 0;
   // The end of the range that implied_free tested last is the one at the upper bound.
   bool upper_end = false;
+  // That end failed the band of the option and lies within implied_tolerance of its bound.
+  bool in_share = false;
 
   void finding(int32_t sub, int64_t count, bool dual)
   {
@@ -168,7 +170,12 @@ bool range_end(context_t& c, int32_t row, int64_t e, double side, bool minimum, 
   for (int32_t attempt = 0; attempt < 2; ++attempt) {
     row_rest_t rest;
     c.cause = column_count::refused_infinite_rest;
-    if (!row_rest(st, row, e, minimum, rest)) { return false; }
+    if (!row_rest(st, row, e, minimum, rest, side, c.opt.rest_error)) { return false; }
+    // rest_error_t::rest_only: the rest was summed by itself, over the row.
+    if (rest.summed) {
+      c.budget.spend(st.csr.used[row]);
+      ++c.result.numeric.rest_sums;
+    }
     k.a     = st.csr.value[e];
     k.side  = side;
     k.rest  = rest.sum;
@@ -186,45 +193,51 @@ bool range_end(context_t& c, int32_t row, int64_t e, double side, bool minimum, 
   return false;
 }
 
-// The test of implied_free on the end at the lower bound alone, read from the state as it is
-// and without a fresh sum: an end whose error bound would ask for one counts as not implied.
-// For the counters refused_ahead and refused_behind only.
-bool lower_end_implied(const context_t& c, int32_t row, const single_t& s, double side)
+// The test of implied_free on the end at the lower bound alone, with the given band, read from
+// the state as it is and without a fresh sum: an end whose error bound would ask for one counts
+// as not implied. For the counters refused_ahead, refused_behind and band_refused only.
+bool lower_end_implied(
+  const context_t& c, int32_t row, const single_t& s, double side, implied_band_t band)
 {
   const state_t& st = c.st;
   double lower      = st.col_lower[s.col];
   if (lower == -inf) { return true; }
   row_rest_t rest;
-  if (!row_rest(st, row, s.slot, s.a < 0, rest)) { return false; }
+  if (!row_rest(st, row, s.slot, s.a < 0, rest, side, c.opt.rest_error)) { return false; }
   if (rest.error > c.tol.activity_error_share * c.tol.feasibility * std::fabs(s.a)) {
     return false;
   }
-  candidate_t k{dd_residual(side, rest.sum) / s.a, side, rest.sum, s.a, rest.error};
+  candidate_t k{dd_residual(side, rest.sum) / s.a, side, rest.sum, s.a, rest.error, false};
   return std::isfinite(k.bound) &&
-         k.bound - candidate_slack(k) >= lower - implied_tolerance(c.tol, lower);
+         k.bound - candidate_slack(k) >= lower - implied_band(band, c.tol, lower);
 }
 
 // The row with `side` as its right-hand side gives the column of the singleton a value inside
 // its explicit bounds whatever the other columns are inside theirs: each end of the range of
-// (side - rest) / a, moved outward by its rounding, is within implied_tolerance of the bound it
-// must not pass; an infinite bound needs nothing. When it fails, c.cause and c.upper_end say why
-// and at which end.
+// (side - rest) / a, moved outward by its rounding, is within the band of the option
+// (implied_band) of the bound it must not pass; an infinite bound needs nothing. When it fails,
+// c.cause and c.upper_end say why and at which end, and c.in_share whether that end passes with
+// the band of the tolerance share.
 bool implied_free(context_t& c, int32_t row, const single_t& s, double side)
 {
   const state_t& st = c.st;
   double lower = st.col_lower[s.col], upper = st.col_upper[s.col];
+  implied_band_t band = c.opt.implied_band;
   candidate_t k;
   c.upper_end = true;
+  c.in_share  = false;
   if (upper < inf) {
     if (!range_end(c, row, s.slot, side, s.a > 0, k)) { return false; }
-    if (!(k.bound + candidate_slack(k) <= upper + implied_tolerance(c.tol, upper))) {
+    if (!(k.bound + candidate_slack(k) <= upper + implied_band(band, c.tol, upper))) {
+      c.in_share = k.bound + candidate_slack(k) <= upper + implied_tolerance(c.tol, upper);
       return false;
     }
   }
   c.upper_end = false;
   if (lower > -inf) {
     if (!range_end(c, row, s.slot, side, s.a < 0, k)) { return false; }
-    if (!(k.bound - candidate_slack(k) >= lower - implied_tolerance(c.tol, lower))) {
+    if (!(k.bound - candidate_slack(k) >= lower - implied_band(band, c.tol, lower))) {
+      c.in_share = k.bound - candidate_slack(k) >= lower - implied_tolerance(c.tol, lower);
       return false;
     }
   }
@@ -346,9 +359,15 @@ bool pivot(context_t& c, int32_t row, const row_scan_t& scanned, const single_t&
   }
   if (!implied_free(c, row, s, side)) {
     c.result.columns.free_singleton_rejected_explicit += c.w.explicit_bounds;
+    implied_band_t band = c.opt.implied_band;
+    // What the band of rounding alone refuses: both ends pass with the tolerance share.
+    bool share =
+      c.in_share &&
+      (!c.upper_end || lower_end_implied(c, row, s, side, implied_band_t::tolerance_share));
+    c.count(column_count::band_refused, share);
     if (!equation) {
       // The column moves down when its cost is positive: the lower bound is the one ahead.
-      bool ahead = c.upper_end ? cost < 0 || !lower_end_implied(c, row, s, side) : cost > 0;
+      bool ahead = c.upper_end ? cost < 0 || !lower_end_implied(c, row, s, side, band) : cost > 0;
       c.count(ahead ? column_count::refused_ahead : column_count::refused_behind);
     }
     return false;

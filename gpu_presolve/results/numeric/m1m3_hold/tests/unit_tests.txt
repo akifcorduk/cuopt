@@ -1,0 +1,22 @@
+The unit tests of the tree with the default of implied_band held, both builds
+(build_host_local.sh flags; gprs_tests without a filter).
+== assert build: 846 tests, 0 failed, 63 pending
+pending by milestone: M2 34 M3 5 M4 12 M5 5 M6 6 M1b 1
+   lines FAIL: 0
+== release build: 846 tests, 0 failed, 63 pending
+pending by milestone: M2 34 M3 5 M4 12 M5 5 M6 6 M1b 1
+   lines FAIL: 0
+== unit_tests
+197 tests, 58 of them pending
+== check_reasons
+197 tests of the table, 0 differences
+== regen_check
+wrote tests/test_numeric_seeds.cpp: 17 tests
+test_numeric_catalogue.cpp as code equal to the committed file
+test_numeric_critics.cpp as code equal to the committed file
+test_numeric_seeds.cpp as code equal to the committed file
+== judge_selftest
+ok  unb        unb_kept                 by hand exact judge exact the reduced model is unbounded
+ok  unbint     unbint_kept              by hand exact judge exact unbounded with integers
+ok  unbint     infeasible               by hand WRONG judge WRONG infeasible for an unbounded model
+26 planted results, 0 verdicts differ from the verdict by hand

@@ -1,0 +1,10 @@
+# id: skew default 5500800058686
+# class: A4
+# note: gprs_fuzz --skew --columns, the model that the presolve got; lost with --pin implied_band_rounding
+M skew_default_5500800058686 4 2 0x0p+0
+C -0x1.8p+3 -0x1.2p+3 1 0x0p+0
+C -0x1p+0 0x1p+1 1 0x1p+0
+C -inf inf 0 0x1p+1
+C 0x0p+0 0x1p+0 1 0x0p+0
+R -0x1p+0 -0x1p+0 2 1 -0x1.8p+1 2 0x1.8p+1
+R -0x1p+0 -0x1p+0 3 1 -0x1.8000000012p+1 2 0x1.8p+1 3 0x1p+0

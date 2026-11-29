@@ -1,0 +1,6 @@
+== probing_wide_switches, base: failing seeds judged 35
+  31 class=engine kind=relaxed
+   4 class=ok kind=-
+== probing_wide_switches, new: failing seeds judged 35
+  31 class=engine kind=relaxed
+   4 class=ok kind=-

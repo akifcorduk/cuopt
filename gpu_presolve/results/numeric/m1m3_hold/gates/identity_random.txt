@@ -1,0 +1,72 @@
+Gate G1 on random models, and the hold as a default only: results/numeric/m1m3_hold/tools/
+ident_random_hold.sh (tools/run_ident.sh and tools/gprs_ident.cpp of the tree), release
+build, two processes. The 15 profiles of the campaign plain and with --singletons,
+--columns and --probing, default options and primal-only mode. A line is the hash over
+the results of 1,000 seeds of a profile; "a" is the other engine, "b" the tree.
+
+== G1: the library of the base (2f83cdca4) against the library of the tree with --set
+== singleton_rounding=1 column_crossing=1 rest_error=1 offset_low=1 (the band needs no
+== value: its default is the position of the base).
+== first seed 9300000000, 4,000 seeds per profile: 480,000 models
+random_default_plain: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_singletons: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_columns: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_probing: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_plain: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_singletons: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_columns: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_probing: lines       60, differing 0, a: models 60000 , b: models 60000
+sum: 480000 models, 0 lines that differ
+
+== the same, first seed 9310000000, 40,000 seeds per profile: 4,800,000 models
+random_default_plain: lines      600, differing 0, a: models 600000 , b: models 600000
+random_default_singletons: lines      600, differing 0, a: models 600000 , b: models 600000
+random_default_columns: lines      600, differing 0, a: models 600000 , b: models 600000
+random_default_probing: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_plain: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_singletons: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_columns: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_probing: lines      600, differing 0, a: models 600000 , b: models 600000
+sum: 4800000 models, 0 lines that differ
+G1, the two runs together: sum: 5280000 models, 0 lines that differ
+
+== control: the tree as it is against the base, first seed 9300000000, 4,000 seeds per
+== profile, default options (the lines differ: the tool sees the three switches of M1)
+random_default_plain: lines       60, differing 106, a: models 60000 , b: models 60000
+random_default_singletons: lines       60, differing 106, a: models 60000 , b: models 60000
+random_default_columns: lines       60, differing 106, a: models 60000 , b: models 60000
+random_default_probing: lines       60, differing 106, a: models 60000 , b: models 60000
+sum: 240000 models, 424 lines that differ
+
+== the hold as a default only: the library built from an export of 15ae1c320 (the
+== merged engine, as it is) against the library of the tree with --set implied_band=0
+== (rounding). First seed 9300000000, 4,000 seeds per profile: 480,000 models
+random_default_plain: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_singletons: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_columns: lines       60, differing 0, a: models 60000 , b: models 60000
+random_default_probing: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_plain: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_singletons: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_columns: lines       60, differing 0, a: models 60000 , b: models 60000
+random_primal_probing: lines       60, differing 0, a: models 60000 , b: models 60000
+sum: 480000 models, 0 lines that differ
+
+== the same, first seed 9310000000, 40,000 seeds per profile: 4,800,000 models
+random_default_plain: lines      600, differing 0, a: models 600000 , b: models 600000
+random_default_singletons: lines      600, differing 0, a: models 600000 , b: models 600000
+random_default_columns: lines      600, differing 0, a: models 600000 , b: models 600000
+random_default_probing: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_plain: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_singletons: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_columns: lines      600, differing 0, a: models 600000 , b: models 600000
+random_primal_probing: lines      600, differing 0, a: models 600000 , b: models 600000
+sum: 4800000 models, 0 lines that differ
+the pin, the two runs together: sum: 5280000 models, 0 lines that differ
+
+== control: the tree as it is against the merged engine, the same seeds, default
+== options (the lines differ: the tool sees the band)
+random_default_plain: lines       60, differing 2, a: models 60000 , b: models 60000
+random_default_singletons: lines       60, differing 12, a: models 60000 , b: models 60000
+random_default_columns: lines       60, differing 14, a: models 60000 , b: models 60000
+random_default_probing: lines       60, differing 4, a: models 60000 , b: models 60000
+sum: 240000 models, 32 lines that differ

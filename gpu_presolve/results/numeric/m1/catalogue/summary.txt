@@ -1,0 +1,90 @@
+The exact judge (tools/numeric/judge.py catalogue) at milestone M1, release build.
+A run is named by the switches that are in their new position; in brackets the flags
+that put the others into today's position.
+
+== the catalogue: 83 models, 873 results
+m1 []: 83 models, 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12
+today [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term]: 83 models, 873 results: exact 517, tol 206, WRONG 150 | at the defaults: exact 44, tol 23, WRONG 16
+only_singleton_rounding [--column-crossing column-tolerance --rest-error with-own-term]: 83 models, 873 results: exact 543, tol 206, WRONG 124 | at the defaults: exact 47, tol 23, WRONG 13
+only_column_crossing [--singleton-rounding column --rest-error with-own-term]: 83 models, 873 results: exact 526, tol 206, WRONG 141 | at the defaults: exact 45, tol 23, WRONG 15
+only_rest_error [--singleton-rounding column --column-crossing column-tolerance]: 83 models, 873 results: exact 593, tol 128, WRONG 152 | at the defaults: exact 54, tol 13, WRONG 16
+without_singleton_rounding [--singleton-rounding column]: 83 models, 873 results: exact 602, tol 128, WRONG 143 | at the defaults: exact 55, tol 13, WRONG 15
+without_column_crossing [--column-crossing column-tolerance]: 83 models, 873 results: exact 619, tol 128, WRONG 126 | at the defaults: exact 57, tol 13, WRONG 13
+without_rest_error [--rest-error with-own-term]: 83 models, 873 results: exact 552, tol 206, WRONG 115 | at the defaults: exact 48, tol 23, WRONG 12
+
+== the models of the critics: 46 models, 462 results
+critics_m1 []: 46 models, 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21
+critics_today [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term]: 46 models, 462 results: exact 94, tol 149, WRONG 219 | at the defaults: exact 6, tol 16, WRONG 24
+
+== the catalogue, the switches in today's position against S0 (tip.tsv)
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+
+== the catalogue of the branch against S0 (tip.tsv): every result that changes is in
+== diff_s0_m1.txt
+before: 873 results: exact 517, tol 206, WRONG 150
+after: 873 results: exact 628, tol 128, WRONG 117
+exact -> WRONG: 2
+tol -> exact: 78
+WRONG -> exact: 35
+same verdict, another line (status, reduced model, violations or notes): 23
+results whose verdict gets worse: 2
+  A6 lost_head | off_row_rules: exact -> WRONG; status reduced -> reduced; reduced 3 rows 4 cols: optimal -10 -> 1 rows 0 cols: infeasible; worst row 4.44089e-16 -> 0; notes:
+  A6 lost_head_b | off_row_rules: exact -> WRONG; status reduced -> reduced; reduced 3 rows 4 cols: optimal -10 -> 1 rows 0 cols: infeasible; worst row 4.44089e-16 -> 0; notes:
+models with a changed verdict: 19
+  A5 seed 20000361780: default WRONG->exact, primal WRONG->exact, off_tightening WRONG->exact, off_parallel_rows WRONG->exact, off_dual_fixing WRONG->exact, off_simple_probing WRONG->exact, off_singleton_cols WRONG->exact, seed WRONG->exact
+  A5 seed 9000001738: seed WRONG->exact
+  A6 lost_head: off_row_rules exact->WRONG
+  A6 lost_head_b: off_row_rules exact->WRONG
+  B2 1e4 x >= 20000.004: default WRONG->exact, primal WRONG->exact, off_propagation WRONG->exact, off_tightening WRONG->exact, off_doubleton WRONG->exact, off_parallel_rows WRONG->exact, off_dual_fixing WRONG->exact, off_simple_probing WRONG->exact, off_singleton_cols WRONG->exact
+  B2 1e4 x + y >= 20000.004, y <= 0: default WRONG->exact, primal WRONG->exact, off_propagation WRONG->exact, off_tightening WRONG->exact, off_doubleton WRONG->exact, off_parallel_rows WRONG->exact, off_dual_fixing WRONG->exact, off_simple_probing WRONG->exact, off_singleton_cols WRONG->exact
+  B8 both_800068: default WRONG->exact, primal WRONG->exact, off_propagation WRONG->exact, off_tightening WRONG->exact, off_doubleton WRONG->exact, off_parallel_rows WRONG->exact, off_dual_fixing WRONG->exact, off_singleton_cols WRONG->exact
+  C1 a2 open_ends 5302642968 --singletons: default tol->exact, primal tol->exact, off_tightening tol->exact, off_doubleton tol->exact, off_parallel_rows tol->exact, off_dual_fixing tol->exact, off_simple_probing tol->exact, off_singleton_cols tol->exact, seed tol->exact
+  C1 a3 huge_parallel 10100538218: seed tol->exact
+  C1 n1 dense 1000003670828: default tol->exact, off_tightening tol->exact, off_doubleton tol->exact, off_parallel_rows tol->exact, off_simple_probing tol->exact, off_singleton_cols tol->exact, seed tol->exact
+  C1 n2 huge_parallel 1000052005627: default tol->exact, off_tightening tol->exact, off_doubleton tol->exact, off_parallel_rows tol->exact, off_simple_probing tol->exact, off_singleton_cols tol->exact, seed tol->exact
+  C1 n3 huge_equations 1000052005627: default tol->exact, off_tightening tol->exact, off_doubleton tol->exact, off_parallel_rows tol->exact, off_simple_probing tol->exact, off_singleton_cols tol->exact, seed tol->exact
+  C1 n4 dense 1000070054017: default tol->exact, off_tightening tol->exact, off_doubleton tol->exact, off_parallel_rows tol->exact, off_simple_probing tol->exact, off_singleton_cols tol->exact, seed tol->exact
+  C1 m4 open_ends 1000294564032 --columns: default tol->exact, off_tightening tol->exact, off_doubleton tol->exact, off_parallel_rows tol->exact, off_simple_probing tol->exact, off_singleton_cols tol->exact, seed tol->exact
+  C1 s1 binary 2000288957215 --columns --switches: default tol->exact, primal tol->exact, off_tightening tol->exact, off_doubleton tol->exact, off_parallel_rows tol->exact, off_dual_fixing tol->exact, off_simple_probing tol->exact, off_singleton_cols tol->exact, seed tol->exact
+  C1 s2 huge_parallel 2000219054768 --columns --switches: default tol->exact, off_tightening tol->exact, off_doubleton tol->exact, off_parallel_rows tol->exact, off_simple_probing tol->exact, off_singleton_cols tol->exact, seed tol->exact
+  C1 s3 huge_parallel 2000290657558 --columns --switches: seed tol->exact
+  C1 s4 huge_equations 2000046240541 --switches: default tol->exact, off_tightening tol->exact, off_doubleton tol->exact, off_parallel_rows tol->exact, off_simple_probing tol->exact, off_singleton_cols tol->exact, seed tol->exact
+  C1 s5 binary 2000143400775 --singletons --switches: default tol->exact, primal tol->exact, off_tightening tol->exact, off_doubleton tol->exact, off_parallel_rows tol->exact, off_dual_fixing tol->exact, off_simple_probing tol->exact, off_singleton_cols tol->exact, seed tol->exact
+
+== the same at the default options alone
+before: 83 results: exact 44, tol 23, WRONG 16
+after: 83 results: exact 58, tol 13, WRONG 12
+tol -> exact: 10
+WRONG -> exact: 4
+same verdict, another line (status, reduced model, violations or notes): 4
+results whose verdict gets worse: 0
+models with a changed verdict: 14
+  A5 seed 20000361780: default WRONG->exact
+  B2 1e4 x >= 20000.004: default WRONG->exact
+  B2 1e4 x + y >= 20000.004, y <= 0: default WRONG->exact
+  B8 both_800068: default WRONG->exact
+  C1 a2 open_ends 5302642968 --singletons: default tol->exact
+  C1 n1 dense 1000003670828: default tol->exact
+  C1 n2 huge_parallel 1000052005627: default tol->exact
+  C1 n3 huge_equations 1000052005627: default tol->exact
+  C1 n4 dense 1000070054017: default tol->exact
+  C1 m4 open_ends 1000294564032 --columns: default tol->exact
+  C1 s1 binary 2000288957215 --columns --switches: default tol->exact
+  C1 s2 huge_parallel 2000219054768 --columns --switches: default tol->exact
+  C1 s4 huge_equations 2000046240541 --switches: default tol->exact
+  C1 s5 binary 2000143400775 --singletons --switches: default tol->exact
+
+== the models of the critics of the branch against S0 (critics_tip.tsv): every result
+== that changes is in diff_s0_m1_critics.txt
+before: 462 results: exact 94, tol 149, WRONG 219
+after: 462 results: exact 106, tol 167, WRONG 189
+WRONG -> exact: 12
+WRONG -> tol: 18
+same verdict, another line (status, reduced model, violations or notes): 9
+results whose verdict gets worse: 0
+models with a changed verdict: 5
+  P1_X3: default WRONG->tol, primal WRONG->tol, off_row_rules WRONG->exact, off_tightening WRONG->tol, off_doubleton WRONG->tol, off_parallel_rows WRONG->tol, off_dual_fixing WRONG->tol, off_simple_probing WRONG->tol, off_singleton_cols WRONG->tol
+  P2_half: default WRONG->tol, primal WRONG->tol, off_row_rules WRONG->exact, off_tightening WRONG->tol, off_doubleton WRONG->tol, off_parallel_rows WRONG->tol, off_dual_fixing WRONG->tol, off_simple_probing WRONG->tol, off_singleton_cols WRONG->tol
+  P3_half_cont: primal WRONG->tol, off_dual_fixing WRONG->tol
+  XU_int_hole: off_row_rules WRONG->exact
+  RHO_24_3557: default WRONG->exact, primal WRONG->exact, off_propagation WRONG->exact, off_tightening WRONG->exact, off_doubleton WRONG->exact, off_parallel_rows WRONG->exact, off_dual_fixing WRONG->exact, off_simple_probing WRONG->exact, off_singleton_cols WRONG->exact

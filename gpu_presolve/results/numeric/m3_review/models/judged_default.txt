@@ -1,0 +1,343 @@
+=========== chain_2p0_u3
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.41e-13 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.41e-13 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.41e-13 (1 points)
+=========== chain_2p0_u4
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.55e-13 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.55e-13 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.55e-13 (1 points)
+=========== chain_2p0_u5
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 5.68e-13 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 1.11e-15 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 5.68e-13 (1 points)
+=========== chain_2p10_u3
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.49e-10 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.49e-10 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.49e-10 (1 points)
+=========== chain_2p10_u4
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.66e-10 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.66e-10 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.66e-10 (1 points)
+=========== chain_2p10_u5
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 5.82e-10 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 1.14e-12 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 5.82e-10 (1 points)
+=========== chain_2p20_u3
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.58e-07 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.58e-07 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.58e-07 (1 points)
+=========== chain_2p20_u4
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.77e-07 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.77e-07 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.77e-07 (1 points)
+=========== chain_2p20_u5
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 5.96e-07 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 1.16e-09 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 5.96e-07 (1 points)
+=========== chain_2p21_u3
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 7.15e-07 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 7.15e-07 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 7.15e-07 (1 points)
+=========== chain_2p21_u4
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 9.54e-07 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 9.54e-07 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 9.54e-07 (1 points)
+=========== chain_2p21_u5
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 1.19e-06 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 2.33e-09 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 1.19e-06 (1 points)
+=========== chain_2p23_u3
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 2.86e-06 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 2.86e-06 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 2.86e-06 (1 points)
+=========== chain_2p23_u4
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.81e-06 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.81e-06 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.81e-06 (1 points)
+=========== chain_2p23_u5
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.77e-06 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 9.31e-09 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.77e-06 (1 points)
+=========== chain_2p26_u3
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 2.29e-05 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 2.29e-05 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 2.29e-05 (1 points)
+=========== chain_2p26_u4
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.05e-05 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.05e-05 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.05e-05 (1 points)
+=========== chain_2p26_u5
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.81e-05 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 7.45e-08 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.81e-05 (1 points)
+=========== single_2p20_u3
+--- base
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 6.98e-10 (1 points)
+--- tip, implied_band rounding
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 6.98e-10 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 6.98e-10 (1 points)
+=========== single_2p20_u4
+--- base
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 9.31e-10 (1 points)
+--- tip, implied_band rounding
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 9.31e-10 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 9.31e-10 (1 points)
+=========== single_2p20_u5
+--- base
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 1.16e-09 (1 points)
+--- tip, implied_band rounding
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 1.16e-09 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 1.16e-09 (1 points)
+=========== single_2p26_u3
+--- base
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 4.47e-08 (1 points)
+--- tip, implied_band rounding
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 4.47e-08 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 4.47e-08 (1 points)
+=========== single_2p26_u4
+--- base
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 5.96e-08 (1 points)
+--- tip, implied_band rounding
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 5.96e-08 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 5.96e-08 (1 points)
+=========== single_2p26_u5
+--- base
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 7.45e-08 (1 points)
+--- tip, implied_band rounding
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 7.45e-08 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal 1 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 7.45e-08 (1 points)
+=========== tiny_exact
+--- base
+   exact: optimal 2.7997908555096566e-301 | relaxed by 1e-6: optimal -9.9999999999999995e-07 | tightened by 1e-6: optimal 2.7997908555096566e-301
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 9.3326361850321888e-302 | row 1.87e-301 bound 0 (1 points)
+--- tip, implied_band rounding
+   exact: optimal 2.7997908555096566e-301 | relaxed by 1e-6: optimal -9.9999999999999995e-07 | tightened by 1e-6: optimal 2.7997908555096566e-301
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 9.3326361850321888e-302 | row 1.87e-301 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal 2.7997908555096566e-301 | relaxed by 1e-6: optimal -9.9999999999999995e-07 | tightened by 1e-6: optimal 2.7997908555096566e-301
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 9.3326361850321888e-302 | row 1.87e-301 bound 0 (1 points)
+=========== zero_decimal
+--- base
+   exact: optimal -2.7999999999999998 | relaxed by 1e-6: optimal -3.5000010000000001 | tightened by 1e-6: optimal -2.7999999999999998
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -3.5 | row 0 bound 2.78e-17 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -2.7999999999999998 | relaxed by 1e-6: optimal -3.5000010000000001 | tightened by 1e-6: optimal -2.7999999999999998
+   default              exact reduced                  reduced 1 rows 3 cols: optimal -2.7999999999999998 | row 0 bound 0 (7 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -2.7999999999999998 | relaxed by 1e-6: optimal -3.5000010000000001 | tightened by 1e-6: optimal -2.7999999999999998
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -3.5 | row 0 bound 2.78e-17 (1 points)
+=========== zero_exact
+--- base
+   exact: optimal -2.5 | relaxed by 1e-6: optimal -2.5000010000000001 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2.5 | row 0 bound 0 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -2.5 | relaxed by 1e-6: optimal -2.5000010000000001 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2.5 | row 0 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -2.5 | relaxed by 1e-6: optimal -2.5000010000000001 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2.5 | row 0 bound 0 (1 points)
+=========== chain_alias_u1
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 9.54e-07 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 9.54e-07 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 9.54e-07 (1 points)
+=========== chain_alias_u3
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 2.86e-06 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 2.86e-06 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 2.86e-06 (1 points)
+=========== chain_alias_u4
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.81e-06 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.81e-06 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 3.81e-06 (1 points)
+=========== chain_alias_u5
+--- base
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.77e-06 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 1.11e-15 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -1 | relaxed by 1e-6: optimal -2.0000010000000001 | tightened by 1e-6: optimal -0.99999899999999997
+   default              WRONG reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 4.77e-06 (1 points)
+=========== huge_bound_wide
+--- base
+   exact: optimal -4 | relaxed by 1e-6: optimal -4.0000010000000001 | tightened by 1e-6: optimal -4
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -4 | row 0 bound 0 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -4 | relaxed by 1e-6: optimal -4.0000010000000001 | tightened by 1e-6: optimal -4
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -4 | row 0 bound 0 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -4 | relaxed by 1e-6: optimal -4.0000010000000001 | tightened by 1e-6: optimal -4
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -4 | row 0 bound 0 (1 points)
+=========== huge_bound_side
+--- base
+   exact: optimal 999999999999996.5 | relaxed by 1e-6: optimal 999999999999996.5 | tightened by 1e-6: optimal 999999999999996.5
+   default              exact unchanged                reduced 1 rows 3 cols: optimal 999999999999996.5 | row 0 bound 0 (7 points)
+--- tip, implied_band rounding
+   exact: optimal 999999999999996.5 | relaxed by 1e-6: optimal 999999999999996.5 | tightened by 1e-6: optimal 999999999999996.5
+   default              exact unchanged                reduced 1 rows 3 cols: optimal 999999999999996.5 | row 0 bound 0 (7 points)
+--- tip, implied_band tolerance_share
+   exact: optimal 999999999999996.5 | relaxed by 1e-6: optimal 999999999999996.5 | tightened by 1e-6: optimal 999999999999996.5
+   default              exact unchanged                reduced 1 rows 3 cols: optimal 999999999999996.5 | row 0 bound 0 (7 points)
+=========== integer_decimal
+--- base
+   exact: infeasible | relaxed by 1e-6: optimal -6 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -6 | row 2.78e-17 bound 0 (1 points)
+        - reduced model: optimal -6, exact: infeasible
+--- tip, implied_band rounding
+   exact: infeasible | relaxed by 1e-6: optimal -6 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -6 | row 2.78e-17 bound 0 (1 points)
+        - reduced model: optimal -6, exact: infeasible
+--- tip, implied_band tolerance_share
+   exact: infeasible | relaxed by 1e-6: optimal -6 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -6 | row 2.78e-17 bound 0 (1 points)
+        - reduced model: optimal -6, exact: infeasible

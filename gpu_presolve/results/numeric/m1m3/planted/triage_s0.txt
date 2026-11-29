@@ -1,0 +1,20 @@
+7 results right in the base and wrong in the new run, 7 judged again
+seed 11 model 7124 | default | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | M1 alone tol, M3 alone WRONG: M3 | right again with: implied_band | exact infeasible, relaxed optimal 0 | verdict hard
+seed 12 model 2588 | default | verdict_soft | base reduced_to_empty tol | new infeasible WRONG | M1 alone tol, M3 alone WRONG: M3 | right again with: implied_band | exact infeasible, relaxed optimal 1002.00000001484 | verdict soft
+seed 12 model 3766 | default | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | M1 alone tol, M3 alone WRONG: M3 | right again with: implied_band | exact infeasible, relaxed optimal 0 | verdict hard
+seed 22 model 4610 | default | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | M1 alone tol, M3 alone WRONG: M3 | right again with: implied_band | exact infeasible, relaxed optimal 1.9999990665708334 | verdict hard
+seed 22 model 5039 | default | no_reading | base reduced_to_empty exact | new reduced WRONG | M1 alone exact, M3 alone WRONG: M3 | right again with: implied_band
+seed 22 model 19498 | default | verdict_soft | base reduced_to_empty tol | new infeasible WRONG | M1 alone tol, M3 alone WRONG: M3 | right again with: implied_band | exact infeasible, relaxed optimal 0 | verdict soft
+seed 23 model 14097 | default | verdict_hard | base reduced exact | new infeasible WRONG | M1 alone WRONG, M3 alone exact: M1 | right again with: singleton_rounding | exact infeasible, relaxed optimal 10 | verdict hard
+whose: M1 1, M3 6, each 0, together 0 (M1, M3: wrong on that branch alone and right on the other; each: wrong on both alone; together: right on both alone)
+by set, whose and kind:
+  all sets | M1 | all kinds: 1
+  all sets | M1 | verdict hard: 1
+  all sets | M3 | all kinds: 6
+  all sets | M3 | no_reading: 1
+  all sets | M3 | verdict hard: 3
+  all sets | M3 | verdict soft: 2
+  default | M1 | verdict hard: 1
+  default | M3 | no_reading: 1
+  default | M3 | verdict hard: 3
+  default | M3 | verdict soft: 2

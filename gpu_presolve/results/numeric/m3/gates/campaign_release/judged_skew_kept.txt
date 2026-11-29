@@ -1,0 +1,17 @@
+97 seeds with an oracle failure in a position
+today: oracle fails 96
+  oracle fails, engine lost: 1
+  oracle fails, engine wrong_infeasible: 6
+  oracle fails, ok -: 38
+  oracle fails, ok infeasible_as_doubles_only: 48
+  oracle fails, ok within_tolerance: 3
+  oracle passes, ok within_tolerance: 1
+new: oracle fails 97
+  oracle fails, engine lost: 1
+  oracle fails, engine wrong_infeasible: 6
+  oracle fails, ok -: 38
+  oracle fails, ok infeasible_as_doubles_only: 49
+  oracle fails, ok within_tolerance: 3
+differ between the positions (oracle, class kind): 1
+  1 x oracle passes, ok within_tolerance -> oracle fails, ok infeasible_as_doubles_only
+  open_ends 4300600112298: passes, ok within_tolerance -> fails, ok infeasible_as_doubles_only

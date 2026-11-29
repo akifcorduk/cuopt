@@ -134,6 +134,23 @@
 //     skewed by 64, 68 and 3,000 units, are right at the default and lose an optimum with it
 //     (-402,653,183 for -402,653,184; -12,582,911 for -12,582,912). Generated models have no
 //     pair between 64 and 4,000 units, so a campaign shows nothing of it.
+//   singleton_rounding column, column_crossing column_tolerance, rest_error with_own_term
+//     (the numerical repair, milestone M1): not valid, each is the engine before its
+//     switch, with the defect that the switch repairs. 1e4 x >= 20000.004 with x integer
+//     gives x >= 2 and a row that is 0.004 off (numeric_B2_int_singleton_1e4);
+//     0.001 x + y <= -5e-7 with x integer and both columns at 0 or above is reported
+//     infeasible for a point that is 5e-7 off (numeric_X3_propagation_crossing); a column
+//     with a bound of 1e19 or more and a cost gets its bound from a row 1e-12 further
+//     out and the optimum is 1e-9 off (the seeds of class C1, numeric_C1_*_seed).
+//   implied_band rounding (the numerical repair, milestone M3): the position of the repair,
+//     and not the default until milestone M2 is merged (options_t::implied_band). With it a
+//     free singleton column whose bound its row implies only within a share of the tolerance
+//     stays in the model, and a rule that then reads the row reads a residue of the alias
+//     batch as exact: the model of seed 7701400149608 of gprs_fuzz --skew --columns comes
+//     back with the optimum -4 for -16/3 and is right at the default
+//     (numeric_A4_skew_columns_7701400149608, pending for M2). The default, tolerance_share,
+//     is not valid either (class B4 of the catalogue of numerical defects); it is the engine
+//     before the switch and needs no value.
 // pinned_only_values holds these values for --pin, which runs one value on every model:
 // --switches never draws them.
 
@@ -232,6 +249,27 @@ const switch_value_t pinned_only_values[] = {
   {"parallel_side_share_0.5", [](gprs::options_t& o) { o.parallel_side_share = 0.5; }},
   {"parallel_skew_units_inf", [](gprs::options_t& o) { o.parallel_skew_units = gprs::inf; }},
   {"parallel_skew_units_4096", [](gprs::options_t& o) { o.parallel_skew_units = 4096.; }},
+  // The numerical repair, milestone M1: the engine before each of its three switches.
+  {"singleton_rounding_column",
+   [](gprs::options_t& o) { o.singleton_rounding = gprs::singleton_rounding_t::column; }},
+  {"column_crossing_column_tolerance",
+   [](gprs::options_t& o) { o.column_crossing = gprs::column_crossing_t::column_tolerance; }},
+  {"rest_error_with_own_term",
+   [](gprs::options_t& o) { o.rest_error = gprs::rest_error_t::with_own_term; }},
+  // Milestone M3: the position of the repair of the band, the rounding of the bound. The
+  // default is held at the tolerance share, the engine before the switch, until milestone M2
+  // is merged (options_t::implied_band): with this value the engine loses optima that it has
+  // at the default (the pending tests numeric_A4_skew_columns_7701400149608 and
+  // numeric_A5_skew_huge_parallel_9200500011310), and the default is not valid either (class
+  // B4 of the catalogue of numerical defects). Until commit 15ae1c320 the entry at this place
+  // was implied_band_tolerance_share, the other position, which was not the default then.
+  {"implied_band_rounding",
+   [](gprs::options_t& o) { o.implied_band = gprs::implied_band_t::rounding; }},
+  // Milestone S0: the engine before the result carried the low part of the objective offset.
+  // The reduced model, the record stack and the hashes are those of the default; the result
+  // is wrong where one double cannot hold the offset (class C2 of the catalogue, the 17 seeds
+  // of tests/test_numeric_seeds.cpp).
+  {"offset_low_dropped", [](gprs::options_t& o) { o.offset_low = gprs::offset_low_t::dropped; }},
 };
 constexpr int32_t pinned_only_count = sizeof(pinned_only_values) / sizeof(pinned_only_values[0]);
 

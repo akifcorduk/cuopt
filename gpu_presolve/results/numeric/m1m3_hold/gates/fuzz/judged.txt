@@ -1,0 +1,135 @@
+The oracle failures of the skew and wide sets of gate G4, judged exactly for the model that
+the presolve got (results/numeric/m1m3_hold/tools/judge_failures_hold.sh: attack_dump and
+exact_judge.py of results/stage1c/campaign/s1c_switch_table_attack/tools;
+judge_table_hold.py). Every seed on which the oracle fails for a side that ran (base and
+new in every set; merged and pin in --skew-singletons and --skew --columns), in three
+positions: base (attack_dump built from the export of 2f83cdca4 against its library), new
+(the tree as it is) and pin (the tree with --set implied_band_rounding: the merged engine).
+In --skew, --skew-kept and --probing-wide the pin did not run through gprs_fuzz: its line
+there is of the seeds that fail in the base or in new, not of every seed that would fail
+with the pin.
+class=engine is a wrong result: wrong_infeasible (reported infeasible, the model has a
+point as doubles), lost (the reduced model, even relaxed by the tolerance, is infeasible or
+has a higher optimum), relaxed (the reduced model has a lower optimum than the model
+relaxed by the tolerance). ok infeasible_as_doubles_only: reported infeasible, the model
+has no point as doubles and one within the tolerance (the verdict class of M5). ok -:
+the exact answer for the model that the presolve got; ok within_tolerance: an answer that
+a reading of the two models within the tolerance gives.
+
+== skew: 115 seeds with an oracle failure on a side that ran
+  base oracle fails 115; wrong by the exact judgement 2; engine wrong_infeasible 2, ok - 47, ok infeasible_as_doubles_only 64, ok within_tolerance 2
+  new  oracle fails 92; wrong by the exact judgement 0; ok - 71, ok infeasible_as_doubles_only 6, ok within_tolerance 38
+  pin  oracle fails 92; wrong by the exact judgement 0; ok - 71, ok infeasible_as_doubles_only 6, ok within_tolerance 38
+  seeds on which the oracle fails in new and not in the base: 0
+  wrong (class=engine), in the base and not in new: 2
+  wrong (class=engine), in new and not in the base: 0
+  wrong (class=engine), with the pin and not in new: 0
+  wrong (class=engine), in new and not with the pin: 0
+  wrong (class=engine), with the pin and not in the base: 0
+  infeasible as doubles only, in the base and not in new: 58
+  infeasible as doubles only, in new and not in the base: 0
+  infeasible as doubles only, with the pin and not in new: 0
+  infeasible as doubles only, in new and not with the pin: 0
+  infeasible as doubles only, with the pin and not in the base: 0
+== skew_singletons: 1185 seeds with an oracle failure on a side that ran
+  base oracle fails 1181; wrong by the exact judgement 34; engine lost 3, engine wrong_infeasible 31, ok - 491, ok infeasible_as_doubles_only 645, ok within_tolerance 15
+  new  oracle fails 806; wrong by the exact judgement 5; engine lost 5, ok - 541, ok infeasible_as_doubles_only 62, ok within_tolerance 577
+  pin  oracle fails 810; wrong by the exact judgement 6; engine lost 6, ok - 542, ok infeasible_as_doubles_only 62, ok within_tolerance 575
+  seeds on which the oracle fails in new and not in the base: 0
+  wrong (class=engine), in the base and not in new: 29
+  wrong (class=engine), in new and not in the base: 0
+  wrong (class=engine), with the pin and not in new: 1
+    huge_parallel 9200500011310: base ok - (oracle ok); new ok - (oracle ok); pin engine lost
+  wrong (class=engine), in new and not with the pin: 0
+  wrong (class=engine), with the pin and not in the base: 1
+    huge_parallel 9200500011310: base ok - (oracle ok); new ok - (oracle ok); pin engine lost
+  infeasible as doubles only, in the base and not in new: 583
+  infeasible as doubles only, in new and not in the base: 0
+  infeasible as doubles only, with the pin and not in new: 0
+  infeasible as doubles only, in new and not with the pin: 0
+  infeasible as doubles only, with the pin and not in the base: 0
+== skew_kept: 77 seeds with an oracle failure on a side that ran
+  base oracle fails 77; wrong by the exact judgement 11; engine lost 2, engine wrong_infeasible 9, ok - 32, ok infeasible_as_doubles_only 33, ok within_tolerance 1
+  new  oracle fails 54; wrong by the exact judgement 3; engine lost 3, ok - 43, ok infeasible_as_doubles_only 4, ok within_tolerance 27
+  pin  oracle fails 54; wrong by the exact judgement 3; engine lost 3, ok - 43, ok infeasible_as_doubles_only 4, ok within_tolerance 27
+  seeds on which the oracle fails in new and not in the base: 0
+  wrong (class=engine), in the base and not in new: 8
+  wrong (class=engine), in new and not in the base: 0
+  wrong (class=engine), with the pin and not in new: 0
+  wrong (class=engine), in new and not with the pin: 0
+  wrong (class=engine), with the pin and not in the base: 0
+  infeasible as doubles only, in the base and not in new: 29
+  infeasible as doubles only, in new and not in the base: 0
+  infeasible as doubles only, with the pin and not in new: 0
+  infeasible as doubles only, in new and not with the pin: 0
+  infeasible as doubles only, with the pin and not in the base: 0
+== skew_columns: 284 seeds with an oracle failure on a side that ran
+  base oracle fails 201; wrong by the exact judgement 8; engine wrong_infeasible 8, ok - 106, ok infeasible_as_doubles_only 100, ok within_tolerance 70
+  new  oracle fails 154; wrong by the exact judgement 0; ok - 123, ok infeasible_as_doubles_only 8, ok within_tolerance 153
+  pin  oracle fails 236; wrong by the exact judgement 0; ok - 157, ok infeasible_as_doubles_only 21, ok within_tolerance 106
+  seeds on which the oracle fails in new and not in the base: 0
+  wrong (class=engine), in the base and not in new: 8
+  wrong (class=engine), in new and not in the base: 0
+  wrong (class=engine), with the pin and not in new: 0
+  wrong (class=engine), in new and not with the pin: 0
+  wrong (class=engine), with the pin and not in the base: 0
+  infeasible as doubles only, in the base and not in new: 92
+  infeasible as doubles only, in new and not in the base: 0
+  infeasible as doubles only, with the pin and not in new: 13
+    bounded_continuous 9200800032770: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    equations 9200800020845: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    equations 9200800090152: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    huge_equations 9200800041890: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    huge_equations 9200800054750: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    huge_equations 9200800184594: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    huge_parallel 9200800067194: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    huge_parallel 9200800184594: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    parallel_equations 9200800010919: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    parallel_equations 9200800036980: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    parallel_equations 9200800093194: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    parallel_equations 9200800173405: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    parallel_equations 9200800192636: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+  infeasible as doubles only, in new and not with the pin: 0
+  infeasible as doubles only, with the pin and not in the base: 13
+    bounded_continuous 9200800032770: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    equations 9200800020845: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    equations 9200800090152: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    huge_equations 9200800041890: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    huge_equations 9200800054750: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    huge_equations 9200800184594: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    huge_parallel 9200800067194: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    huge_parallel 9200800184594: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    parallel_equations 9200800010919: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    parallel_equations 9200800036980: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    parallel_equations 9200800093194: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    parallel_equations 9200800173405: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+    parallel_equations 9200800192636: base ok within_tolerance (oracle ok); new ok within_tolerance (oracle ok); pin ok infeasible_as_doubles_only
+== probing_wide: 50 seeds with an oracle failure on a side that ran
+  base oracle fails 50; wrong by the exact judgement 46; engine relaxed 46, ok - 4
+  new  oracle fails 4; wrong by the exact judgement 0; ok - 50
+  pin  oracle fails 4; wrong by the exact judgement 0; ok - 50
+  seeds on which the oracle fails in new and not in the base: 0
+  wrong (class=engine), in the base and not in new: 46
+  wrong (class=engine), in new and not in the base: 0
+  wrong (class=engine), with the pin and not in new: 0
+  wrong (class=engine), in new and not with the pin: 0
+  wrong (class=engine), with the pin and not in the base: 0
+  infeasible as doubles only, in the base and not in new: 0
+  infeasible as doubles only, in new and not in the base: 0
+  infeasible as doubles only, with the pin and not in new: 0
+  infeasible as doubles only, in new and not with the pin: 0
+  infeasible as doubles only, with the pin and not in the base: 0
+== all 5 files
+  base seeds judged 1711; oracle fails 1624; wrong by the exact judgement 101; infeasible as doubles only 842
+  new  seeds judged 1711; oracle fails 1110; wrong by the exact judgement 8; infeasible as doubles only 80
+  pin  seeds judged 1711; oracle fails 1196; wrong by the exact judgement 9; infeasible as doubles only 93
+  wrong (class=engine), in the base and not in new: 93
+  wrong (class=engine), in new and not in the base: 0
+  wrong (class=engine), with the pin and not in new: 1
+  wrong (class=engine), in new and not with the pin: 0
+  wrong (class=engine), with the pin and not in the base: 1
+  infeasible as doubles only, in the base and not in new: 762
+  infeasible as doubles only, in new and not in the base: 0
+  infeasible as doubles only, with the pin and not in new: 13
+  infeasible as doubles only, in new and not with the pin: 0
+  infeasible as doubles only, with the pin and not in the base: 13

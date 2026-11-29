@@ -1,0 +1,31 @@
+models 1000035 reduced 437377 oracle failures 19 reduced outside the oracle class 0 base outside 133338
+structure check: results with a reduced model 457938 failed 8 failed alone 0 missed with a reduced model 11 of them relaxed 11 missed without one 0 largest passing violation 8.61735e-07
+rows: left the model 777447 kept 547310 kept and not tested 10378 | results with a subtraction 177 rows made of equations 187 tested with an equation 56 not tested 1 largest multiplier of an equation 2048
+crush test: results 315245 of them with a dual finding 160741 points crushed 5997321 points left out 0 dual findings 465752 | second presolves of a fixed point 187574 changed 0
+singleton columns, results and findings: free_singleton 11632 12166 free_singleton_dual 5618 5750 zero_cost_singleton 15918 15935 forcing_column 3522 3578
+results with a record: defined 11632 defined by a dual rule 5618 interval 15918 forcing 3522 | boxes tested 21662 snapshots tested 15792 not tested 4 results with limited 1074
+simple probing: results with an alias 11065 aliases 24773 without a row 10 | rows in a batch 11171 deleted 11161 left with a cut edge 10
+rows left: columns connected 4989 bounds one apart, not 0 and 1: 6940 scale limit 1543 range of rounding size 0 size of an offset 31 | calls with an alias depth above 1: 3330 largest depth 3 | rows left for the slack of a continuous column: 0
+guards of the numerical repair: band_refused 80 in results 61
+side points (profiles scale_pair, scale_chain): results 167760 points 472631 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 90007 reported infeasible 0 with an exact point 30678 rejected by the reduced model 0
+FAIL profile parallel seed 4300700014176 variant 6: the reduced model is optimal, the base model is infeasible
+FAIL profile huge_equations seed 4300700017156 variant 6: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile default seed 4300700031561 variant 1 status reduced: feasible point 0: reduced point {0., 19999999.333333332, 1.} postsolves to {0., 0.25, 0., 19999999.333333332, 1.}, infeasibl
+FAIL profile default seed 4300700031561 variant 1: feasible point 0: reduced point {0., 19999999.333333332, 1.} postsolves to {0., 0.25, 0., 19999999.333333332, 1.}, infeasible for the model: row viol
+MISSED-RELAXED profile default seed 4300700043531 variant 1 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile default seed 4300700043531 variant 1: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile equations seed 4300700043531 variant 1 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile equations seed 4300700043531 variant 1: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile parallel seed 4300700038708 variant 8 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile parallel seed 4300700038708 variant 8: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile scaled seed 4300700031561 variant 1 status reduced: feasible point 0: reduced point {0., 19999999.333333332, 1.} postsolves to {0., 0.25, 0., 19999999.333333332, 1.}, infeasible
+FAIL profile scaled seed 4300700031561 variant 1: feasible point 0: reduced point {0., 19999999.333333332, 1.} postsolves to {0., 0.25, 0., 19999999.333333332, 1.}, infeasible for the model: row viola
+FAIL profile scaled seed 4300700043531 variant 1: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile bounded_continuous seed 4300700064788 variant 8 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile bounded_continuous seed 4300700064788 variant 8: the reduced model is optimal, the base model is infeasible
+FAIL profile huge_parallel seed 4300700054606 variant 6: the reduced optimum is 0., the base optimum 10000000.
+FAIL profile huge_parallel seed 4300700058268 variant 8: the reduced model is optimal, the base model is infeasible
+FAIL profile huge_parallel seed 4300700060820 variant 0: the reduced model is optimal, the base model is infeasible
+FAIL profile huge_equations seed 4300700049682 variant 2: the reduced model is optimal, the base model is infeasible
+FAIL profile huge_equations seed 4300700058268 variant 8: the reduced model is optimal, the base model is infeasible

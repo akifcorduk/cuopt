@@ -1,0 +1,32 @@
+assert: exit 1 | 811 tests, 15 failed, 69 pending
+    columns_implied_band
+    columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A5_skew_huge_equations_4300500178824
+    numeric_A5_skew_open_ends_4300500047988
+    numeric_B2_after_zero_cost_singleton
+    numeric_B4_band_chain
+    numeric_BCH6_band_chain_of_six
+    numeric_UB1_band_times_alias_scale
+    numeric_VS1_planted_11_7124
+    numeric_XL1_band_after_singleton
+    numeric_band_bound
+    numeric_band_models_fire_the_guard
+    numeric_band_times_the_growth_of_a_chain
+    numeric_strengthened_planted_22_5039
+    switch_table_values_set_another_value
+release: exit 1 | 811 tests, 15 failed, 69 pending
+    columns_implied_band
+    columns_singleton_needs_implied_bounds_within_rounding
+    numeric_A5_skew_huge_equations_4300500178824
+    numeric_A5_skew_open_ends_4300500047988
+    numeric_B2_after_zero_cost_singleton
+    numeric_B4_band_chain
+    numeric_BCH6_band_chain_of_six
+    numeric_UB1_band_times_alias_scale
+    numeric_VS1_planted_11_7124
+    numeric_XL1_band_after_singleton
+    numeric_band_bound
+    numeric_band_models_fire_the_guard
+    numeric_band_times_the_growth_of_a_chain
+    numeric_strengthened_planted_22_5039
+    switch_table_values_set_another_value

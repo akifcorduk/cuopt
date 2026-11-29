@@ -1,0 +1,56 @@
+The exact judge (tools/numeric/judge.py catalogue) on the merged engine of M1 and M3,
+release build. In brackets the flags of a run.
+
+== the catalogue: 83 models, 873 results
+m1m3 []: 83 models, 873 results: exact 629, tol 136, WRONG 108 | at the defaults: exact 58, tol 14, WRONG 11
+today [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term --implied-band tolerance-share]: 83 models, 873 results: exact 517, tol 206, WRONG 150 | at the defaults: exact 44, tol 23, WRONG 16
+m1_alone [--implied-band tolerance-share]: 83 models, 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12
+m3_alone [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term]: 83 models, 873 results: exact 518, tol 214, WRONG 141 | at the defaults: exact 44, tol 24, WRONG 15
+
+== the models of the critics: 46 models, 462 results
+critics_m1m3 []: 46 models, 462 results: exact 144, tol 173, WRONG 145 | at the defaults: exact 11, tol 19, WRONG 16
+critics_today [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term --implied-band tolerance-share]: 46 models, 462 results: exact 94, tol 149, WRONG 219 | at the defaults: exact 6, tol 16, WRONG 24
+critics_m1_alone [--implied-band tolerance-share]: 46 models, 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21
+critics_m3_alone [--singleton-rounding column --column-crossing column-tolerance --rest-error with-own-term]: 46 models, 462 results: exact 132, tol 155, WRONG 175 | at the defaults: exact 10, tol 17, WRONG 19
+
+== against the stored tables (results that differ in a compared field)
+-- catalogue, today's position against S0 (s0/catalogue/tip.tsv)
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+-- catalogue, M1 alone against the table of M1 (m1/catalogue/m1.tsv)
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+-- catalogue, M3 alone against the table of M3 (m3/catalogue/tip.tsv)
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+-- critics, today's position against S0 (s0/catalogue/critics_tip.tsv)
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+-- critics, M1 alone against the table of M1 (m1/catalogue/critics_m1.tsv)
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+-- critics, M3 alone against the table of M3 (m3/catalogue/critics_tip.tsv)
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+-- catalogue, the merged engine against S0: every line in diff_s0_m1m3.txt
+873 results in both tables, 147 differ, 124 of them in the verdict; 0 results in one table only
+-- critics, the merged engine against S0: every line in critics_diff_s0_m1m3.txt
+462 results in both tables, 98 differ, 82 of them in the verdict; 0 results in one table only
+
+== the catalogue: the base, M1 alone, M3 alone and the merged engine side by side
+873 results in all four tables
+  base   exact 517, tol 206, WRONG 150; at the default options 44, 23, 16
+  M1     exact 628, tol 128, WRONG 117; at the default options 58, 13, 12
+  M3     exact 518, tol 214, WRONG 141; at the default options 44, 24, 15
+  merged exact 629, tol 136, WRONG 108; at the default options 58, 14, 11
+verdicts that change from the base to the merged engine: 124 (WRONG -> exact 36, WRONG -> tol 8, exact -> WRONG 2, tol -> exact 78)
+from exact or tol to WRONG: 2
+  A6 lost_head | off_row_rules: base exact; M1 WRONG; M3 exact; merged WRONG reduced, reduced 1 rows 0 cols (infeasible), row 0, bound 0
+  A6 lost_head_b | off_row_rules: base exact; M1 WRONG; M3 exact; merged WRONG reduced, reduced 1 rows 0 cols (infeasible), row 0, bound 0
+results that M1 alone moves: 138, M3 alone: 9, both: 0, neither: 726
+interactions: neither branch moves it and the merged engine does: 0; one branch moves it and the merged engine has another line: 0; both branches move it: 0
+
+== the models of the critics, the same
+462 results in all four tables
+  base   exact 94, tol 149, WRONG 219; at the default options 6, 16, 24
+  M1     exact 106, tol 167, WRONG 189; at the default options 7, 18, 21
+  M3     exact 132, tol 155, WRONG 175; at the default options 10, 17, 19
+  merged exact 144, tol 173, WRONG 145; at the default options 11, 19, 16
+verdicts that change from the base to the merged engine: 82 (WRONG -> exact 42, WRONG -> tol 32, tol -> exact 8)
+from exact or tol to WRONG: 0
+results that M1 alone moves: 39, M3 alone: 59, both: 0, neither: 364
+interactions: neither branch moves it and the merged engine does: 0; one branch moves it and the merged engine has another line: 0; both branches move it: 0

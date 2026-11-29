@@ -1,0 +1,1 @@
+462 results in both tables, 59 differ, 52 of them in the verdict; 0 results in one table only

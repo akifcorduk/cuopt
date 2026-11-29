@@ -1,0 +1,31 @@
+models 3000015 reduced 1312234 oracle failures 54 reduced outside the oracle class 0 base outside 400002
+structure check: results with a reduced model 1374151 failed 20 failed alone 0 missed with a reduced model 34 of them relaxed 34 missed without one 0 largest passing violation 8.99978e-07
+rows: left the model 2341255 kept 1638226 kept and not tested 30816 | results with a subtraction 552 rows made of equations 584 tested with an equation 250 not tested 1 largest multiplier of an equation 2048
+crush test: results 946374 of them with a dual finding 482353 points crushed 17995515 points left out 8 dual findings 1398049 | second presolves of a fixed point 565262 changed 0
+singleton columns, results and findings: free_singleton 34507 35952 free_singleton_dual 16950 17365 zero_cost_singleton 47508 47550 forcing_column 10852 11025
+results with a record: defined 34507 defined by a dual rule 16950 interval 47508 forcing 10852 | boxes tested 64690 snapshots tested 47124 not tested 5 results with limited 3151
+simple probing: results with an alias 33213 aliases 74098 without a row 47 | rows in a batch 33540 deleted 33494 left with a cut edge 46
+rows left: columns connected 15227 bounds one apart, not 0 and 1: 20840 scale limit 4967 range of rounding size 0 size of an offset 90 | calls with an alias depth above 1: 9883 largest depth 3 | rows left for the slack of a continuous column: 2
+guards of the numerical repair: band_refused 0 in results 0
+side points (profiles scale_pair, scale_chain): results 503651 points 1421303 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 270649 reported infeasible 0 with an exact point 93082 rejected by the reduced model 0
+MISSED-RELAXED profile default seed 4300700031561 variant 1 status reduced: feasible point 0: reduced point {0., 19999999.333333332, 1.} postsolves to {0., 0.25, 0., 19999999.333333332, 1.}, infeasibl
+FAIL profile default seed 4300700031561 variant 1: feasible point 0: reduced point {0., 19999999.333333332, 1.} postsolves to {0., 0.25, 0., 19999999.333333332, 1.}, infeasible for the model: row viol
+MISSED-RELAXED profile default seed 4300700043531 variant 1 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile default seed 4300700043531 variant 1: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile equations seed 4300700043531 variant 1 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile equations seed 4300700043531 variant 1: the reduced model is optimal, the base model is infeasible
+FAIL profile parallel seed 4300700014176 variant 6: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile parallel seed 4300700038708 variant 8 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile parallel seed 4300700038708 variant 8: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile scaled seed 4300700031561 variant 1 status reduced: feasible point 0: reduced point {0., 19999999.333333332, 1.} postsolves to {0., 0.25, 0., 19999999.333333332, 1.}, infeasible
+FAIL profile scaled seed 4300700031561 variant 1: feasible point 0: reduced point {0., 19999999.333333332, 1.} postsolves to {0., 0.25, 0., 19999999.333333332, 1.}, infeasible for the model: row viola
+FAIL profile equations seed 4300700113305 variant 5: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile dense seed 4300700067670 variant 0 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile dense seed 4300700067670 variant 0: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile dense seed 4300700090514 variant 4 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile dense seed 4300700090514 variant 4: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile binary seed 4300700079730 variant 0 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile binary seed 4300700079730 variant 0: the reduced model is optimal, the base model is infeasible
+MISSED-RELAXED profile binary seed 4300700094624 variant 4 status reduced_to_empty: the reduced model is optimal, the base model is infeasible
+FAIL profile binary seed 4300700094624 variant 4: the reduced model is optimal, the base model is infeasible

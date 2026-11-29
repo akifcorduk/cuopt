@@ -1,0 +1,143 @@
+6 seeds, 120000 models, 1200000 results
+verdicts changed: W->e 143, W->t 23, e->W 12, e->t 12, t->W 68, t->e 1038
+  default W->e 12
+  default W->t 2
+  default e->t 2
+  default t->W 5
+  default t->e 85
+  off_doubleton W->e 19
+  off_doubleton W->t 7
+  off_doubleton e->W 8
+  off_doubleton e->t 1
+  off_doubleton t->W 29
+  off_doubleton t->e 331
+  off_dual_fixing W->e 38
+  off_dual_fixing W->t 3
+  off_dual_fixing e->W 2
+  off_dual_fixing e->t 1
+  off_dual_fixing t->W 6
+  off_dual_fixing t->e 123
+  off_parallel_rows W->e 12
+  off_parallel_rows W->t 2
+  off_parallel_rows e->t 2
+  off_parallel_rows t->W 5
+  off_parallel_rows t->e 84
+  off_propagation W->e 12
+  off_propagation W->t 2
+  off_propagation e->t 2
+  off_propagation t->W 6
+  off_propagation t->e 87
+  off_row_rules W->e 8
+  off_row_rules W->t 1
+  off_row_rules e->W 2
+  off_row_rules t->W 5
+  off_row_rules t->e 115
+  off_simple_probing W->e 12
+  off_simple_probing W->t 2
+  off_simple_probing e->t 2
+  off_simple_probing t->W 5
+  off_simple_probing t->e 85
+  off_tightening W->e 13
+  off_tightening W->t 2
+  off_tightening e->t 2
+  off_tightening t->W 5
+  off_tightening t->e 88
+  primal W->e 17
+  primal W->t 2
+  primal t->W 2
+  primal t->e 40
+right in a, wrong in b: 80; kinds of the result of b:
+  no_reading 1
+  point_off+point_off_gt_1e-4 3
+  point_off+point_off_le_1e-4 22
+  reduced_infeasible 1
+  verdict_hard 50
+  verdict_soft 3
+wrong in a, right in b: 166; kinds of the result of a:
+  no_reading 16
+  point_off+point_off_gt_1e-4 71
+  point_off+point_off_le_1e-4 79
+at the default options: 5 turned wrong, 4 of them wrong with the singleton columns off as well; by kind:
+  point_off+point_off_le_1e-4 1, with the singleton columns off as well 0
+  verdict_hard 4, with the singleton columns off as well 4
+seed	index	set	was	kinds	status	worst row	worst bound	planted	singleton columns off
+seed_601	730	off_doubleton	t	verdict_hard	infeasible	-	-	-	W
+seed_601	2049	off_propagation	t	verdict_soft	infeasible	-	-	-	W
+seed_601	3807	off_doubleton	t	verdict_hard	infeasible	-	-	-	t
+seed_601	4155	off_row_rules	e	verdict_hard	infeasible	-	-	-	t
+seed_601	6110	off_doubleton	t	verdict_hard	infeasible	-	-	-	t
+seed_601	12982	default	t	verdict_hard	infeasible	-	-	-	W
+seed_601	12982	off_row_rules	t	verdict_hard	infeasible	-	-	-	W
+seed_601	12982	off_tightening	t	verdict_hard	infeasible	-	-	-	W
+seed_601	12982	off_parallel_rows	t	verdict_hard	infeasible	-	-	-	W
+seed_601	12982	off_dual_fixing	t	verdict_hard	infeasible	-	-	-	W
+seed_601	12982	off_simple_probing	t	verdict_hard	infeasible	-	-	-	W
+seed_601	19438	off_doubleton	t	verdict_hard	infeasible	-	-	-	W
+seed_602	3221	off_doubleton	t	verdict_hard	infeasible	-	-	-	W
+seed_602	6330	off_doubleton	e	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	e
+seed_602	8414	off_doubleton	t	verdict_hard	infeasible	-	-	-	W
+seed_602	8991	off_doubleton	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_602	12415	off_doubleton	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_602	14083	default	t	verdict_hard	infeasible	-	-	-	W
+seed_602	14083	primal	t	verdict_hard	infeasible	-	-	-	W
+seed_602	14083	off_row_rules	t	verdict_hard	infeasible	-	-	-	W
+seed_602	14083	off_propagation	t	verdict_hard	infeasible	-	-	-	W
+seed_602	14083	off_tightening	t	verdict_hard	infeasible	-	-	-	W
+seed_602	14083	off_parallel_rows	t	verdict_hard	infeasible	-	-	-	W
+seed_602	14083	off_dual_fixing	t	verdict_hard	infeasible	-	-	-	W
+seed_602	14083	off_simple_probing	t	verdict_hard	infeasible	-	-	-	W
+seed_602	15034	off_row_rules	t	verdict_soft	infeasible	-	-	-	W
+seed_602	16334	off_doubleton	t	point_off+point_off_gt_1e-4	reduced_to_empty	0.0004	0	-	t
+seed_602	18291	off_dual_fixing	t	verdict_hard	infeasible	-	-	-	t
+seed_603	1760	off_doubleton	e	reduced_infeasible	reduced	0	0	-	e
+seed_603	3662	off_propagation	t	verdict_hard	infeasible	-	-	-	W
+seed_603	4137	off_doubleton	t	verdict_hard	infeasible	-	-	-	W
+seed_603	10777	default	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_603	10777	off_propagation	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_603	10777	off_tightening	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_603	10777	off_parallel_rows	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_603	10777	off_dual_fixing	t	point_off+point_off_le_1e-4	reduced	1.2e-06	0	-	t
+seed_603	10777	off_simple_probing	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_603	12176	off_doubleton	t	point_off+point_off_le_1e-4	reduced_to_empty	2.7e-06	0	-	t
+seed_603	14405	off_dual_fixing	e	no_reading	reduced	0	0	-	e
+seed_603	15592	off_doubleton	e	point_off+point_off_le_1e-4	reduced_to_empty	2.6999e-06	0	-	e
+seed_604	1419	off_doubleton	e	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	e
+seed_604	2154	off_doubleton	e	point_off+point_off_gt_1e-4	reduced_to_empty	0.009	0	-	e
+seed_604	2259	off_doubleton	t	verdict_hard	infeasible	-	-	-	W
+seed_604	2541	off_dual_fixing	t	verdict_hard	infeasible	-	-	-	t
+seed_604	7932	off_doubleton	t	verdict_hard	infeasible	-	-	-	t
+seed_604	9238	off_propagation	t	verdict_hard	infeasible	-	-	-	W
+seed_604	14128	default	t	verdict_hard	infeasible	-	-	-	W
+seed_604	14128	off_tightening	t	verdict_hard	infeasible	-	-	-	W
+seed_604	14128	off_parallel_rows	t	verdict_hard	infeasible	-	-	-	W
+seed_604	14128	off_simple_probing	t	verdict_hard	infeasible	-	-	-	W
+seed_604	15062	off_doubleton	t	verdict_hard	infeasible	-	-	-	t
+seed_605	379	off_doubleton	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_605	2754	off_doubleton	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_605	4078	off_doubleton	t	verdict_hard	infeasible	-	-	-	W
+seed_605	4196	off_doubleton	t	point_off+point_off_le_1e-4	reduced_to_empty	0.0001	0	-	t
+seed_605	4832	off_doubleton	t	verdict_hard	infeasible	-	-	-	W
+seed_605	5925	off_doubleton	t	verdict_hard	infeasible	-	-	-	W
+seed_605	5928	off_doubleton	e	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	e
+seed_605	9012	off_dual_fixing	e	point_off+point_off_le_1e-4	reduced	1.05e-06	0	-	e
+seed_605	9281	default	t	verdict_hard	infeasible	-	-	-	W
+seed_605	9281	off_row_rules	t	verdict_hard	infeasible	-	-	-	W
+seed_605	9281	off_propagation	t	verdict_hard	infeasible	-	-	-	W
+seed_605	9281	off_tightening	t	verdict_hard	infeasible	-	-	-	W
+seed_605	9281	off_parallel_rows	t	verdict_hard	infeasible	-	-	-	W
+seed_605	9281	off_simple_probing	t	verdict_hard	infeasible	-	-	-	W
+seed_605	15573	off_doubleton	t	verdict_hard	infeasible	-	-	-	t
+seed_605	18546	off_doubleton	e	point_off+point_off_le_1e-4	reduced_to_empty	1.05e-06	0	-	e
+seed_605	18710	off_doubleton	t	point_off+point_off_le_1e-4	reduced_to_empty	1.20001e-06	0	-	t
+seed_605	19485	off_doubleton	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_606	1327	primal	t	verdict_hard	infeasible	-	-	-	W
+seed_606	1327	off_row_rules	t	verdict_hard	infeasible	-	-	-	W
+seed_606	2610	off_doubleton	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_606	3051	off_doubleton	t	verdict_hard	infeasible	-	-	-	W
+seed_606	4769	off_doubleton	e	point_off+point_off_gt_1e-4	reduced_to_empty	0.0004	0	-	e
+seed_606	5177	off_doubleton	t	point_off+point_off_le_1e-4	reduced_to_empty	1.2e-06	0	-	t
+seed_606	5180	off_doubleton	t	verdict_hard	infeasible	-	-	-	t
+seed_606	10967	off_row_rules	e	verdict_soft	infeasible	-	-	-	W
+seed_606	13030	off_doubleton	t	verdict_hard	infeasible	-	-	-	t
+seed_606	17942	off_dual_fixing	t	verdict_hard	infeasible	-	-	-	W
+seed_606	19808	off_doubleton	t	verdict_hard	infeasible	-	-	-	t

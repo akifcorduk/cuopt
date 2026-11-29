@@ -1,0 +1,12 @@
+110 seeds with an oracle failure in a position
+today: oracle fails 110
+  oracle fails, engine lost: 1
+  oracle fails, engine wrong_infeasible: 6
+  oracle fails, ok -: 55
+  oracle fails, ok infeasible_as_doubles_only: 48
+new: oracle fails 110
+  oracle fails, engine lost: 1
+  oracle fails, engine wrong_infeasible: 6
+  oracle fails, ok -: 55
+  oracle fails, ok infeasible_as_doubles_only: 48
+differ between the positions (oracle, class kind): 0

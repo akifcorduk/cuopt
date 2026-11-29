@@ -1,0 +1,56 @@
+== plain
+  base: models 3000015, oracle failures 0, structure failures 0 (alone 0), second presolves 624987, changed 0, band_refused 0 in 0 results
+  new: models 3000015, oracle failures 0, structure failures 0 (alone 0), second presolves 624987, changed 0, band_refused 101 in 90 results
+  findings, base | new (ratio): row_rules 5598840 | 5598842 (1.00000), propagation 1848629 | 1848630 (1.00000), tightening 527917 | 527949 (1.00006), doubleton 199995 | 199995 (1.00000), parallel_rows 533722 | 533722 (1.00000), dual_fixing 2192158 | 2192160 (1.00000), simple_probing 248 | 248 (1.00000), singleton_cols 118242 | 118238 (0.99997), dual_cols 0 | 0 (-), parallel_cols 0 | 0 (-)
+  singleton columns, base | new (ratio): free_singleton 25338 | 25338 (1.00000), free_singleton_dual 30001 | 29997 (0.99987), zero_cost_singleton 46652 | 46652 (1.00000), forcing_column 16251 | 16251 (1.00000)
+  oracle failures by seed: base alone 0, new alone 0, both 0
+== columns
+  base: models 3000015, oracle failures 0, structure failures 0 (alone 0), second presolves 640374, changed 0, band_refused 0 in 0 results
+  new: models 3000015, oracle failures 0, structure failures 0 (alone 0), second presolves 640374, changed 0, band_refused 314 in 261 results
+  findings, base | new (ratio): row_rules 5014695 | 5014724 (1.00001), propagation 2566621 | 2566621 (1.00000), tightening 743075 | 743156 (1.00011), doubleton 229528 | 229528 (1.00000), parallel_rows 518204 | 518204 (1.00000), dual_fixing 3315982 | 3316005 (1.00001), simple_probing 1113 | 1113 (1.00000), singleton_cols 330161 | 330124 (0.99989), dual_cols 0 | 0 (-), parallel_cols 0 | 0 (-)
+  singleton columns, base | new (ratio): free_singleton 92785 | 92784 (0.99999), free_singleton_dual 64029 | 63993 (0.99944), zero_cost_singleton 57193 | 57193 (1.00000), forcing_column 116154 | 116154 (1.00000)
+  oracle failures by seed: base alone 0, new alone 0, both 0
+== singletons
+  base: models 3000015, oracle failures 0, structure failures 0 (alone 0), second presolves 622389, changed 0, band_refused 0 in 0 results
+  new: models 3000015, oracle failures 0, structure failures 0 (alone 0), second presolves 622389, changed 0, band_refused 288 in 221 results
+  findings, base | new (ratio): row_rules 4741165 | 4741191 (1.00001), propagation 2320051 | 2320055 (1.00000), tightening 681581 | 681667 (1.00013), doubleton 223033 | 223036 (1.00001), parallel_rows 522356 | 522356 (1.00000), dual_fixing 2858681 | 2858701 (1.00001), simple_probing 666 | 666 (1.00000), singleton_cols 197930 | 197891 (0.99980), dual_cols 0 | 0 (-), parallel_cols 0 | 0 (-)
+  singleton columns, base | new (ratio): free_singleton 62355 | 62348 (0.99989), free_singleton_dual 49738 | 49706 (0.99936), zero_cost_singleton 53598 | 53598 (1.00000), forcing_column 32239 | 32239 (1.00000)
+  oracle failures by seed: base alone 0, new alone 0, both 0
+== probing_switches
+  base: models 3000015, oracle failures 0, structure failures 0 (alone 0), second presolves 562724, changed 0, band_refused 0 in 0 results
+  new: models 3000015, oracle failures 0, structure failures 0 (alone 0), second presolves 562724, changed 0, band_refused 202 in 161 results
+  findings, base | new (ratio): row_rules 5891796 | 5891799 (1.00000), propagation 2458977 | 2458977 (1.00000), tightening 533360 | 533384 (1.00004), doubleton 261777 | 261796 (1.00007), parallel_rows 535841 | 535841 (1.00000), dual_fixing 1380496 | 1380499 (1.00000), simple_probing 66745 | 66745 (1.00000), singleton_cols 119729 | 119706 (0.99981), dual_cols 0 | 0 (-), parallel_cols 0 | 0 (-)
+  singleton columns, base | new (ratio): free_singleton 43567 | 43547 (0.99954), free_singleton_dual 16114 | 16111 (0.99981), zero_cost_singleton 49026 | 49026 (1.00000), forcing_column 11022 | 11022 (1.00000)
+  oracle failures by seed: base alone 0, new alone 0, both 0
+== skew
+  base: models 3000015, oracle failures 110, structure failures 0 (alone 0), second presolves 623450, changed 0, band_refused 0 in 0 results
+  new: models 3000015, oracle failures 110, structure failures 0 (alone 0), second presolves 623448, changed 0, band_refused 312 in 239 results
+  findings, base | new (ratio): row_rules 5594952 | 5594977 (1.00000), propagation 1866007 | 1866018 (1.00001), tightening 563189 | 563284 (1.00017), doubleton 203082 | 203089 (1.00003), parallel_rows 517639 | 517639 (1.00000), dual_fixing 2189041 | 2189005 (0.99998), simple_probing 283 | 283 (1.00000), singleton_cols 115404 | 115347 (0.99951), dual_cols 0 | 0 (-), parallel_cols 0 | 0 (-)
+  singleton columns, base | new (ratio): free_singleton 23512 | 23469 (0.99817), free_singleton_dual 29161 | 29133 (0.99904), zero_cost_singleton 45835 | 45850 (1.00033), forcing_column 16896 | 16895 (0.99994)
+  oracle failures by seed: base alone 0, new alone 0, both 110
+== skew_singletons
+  base: models 3000015, oracle failures 1213, structure failures 0 (alone 0), second presolves 620721, changed 0, band_refused 0 in 0 results
+  new: models 3000015, oracle failures 1220, structure failures 0 (alone 0), second presolves 620719, changed 0, band_refused 1374 in 1241 results
+  findings, base | new (ratio): row_rules 5514944 | 5514971 (1.00000), propagation 1920563 | 1920572 (1.00000), tightening 559148 | 559228 (1.00014), doubleton 201386 | 201394 (1.00004), parallel_rows 490193 | 490193 (1.00000), dual_fixing 2271466 | 2271430 (0.99998), simple_probing 267 | 267 (1.00000), singleton_cols 112391 | 112324 (0.99940), dual_cols 0 | 0 (-), parallel_cols 0 | 0 (-)
+  singleton columns, base | new (ratio): free_singleton 21814 | 21788 (0.99881), free_singleton_dual 28171 | 28129 (0.99851), zero_cost_singleton 45581 | 45582 (1.00002), forcing_column 16825 | 16825 (1.00000)
+  oracle failures by seed: base alone 0, new alone 7, both 1213
+    new alone: binary 4300500184278
+    new alone: equations 4300500080095
+    new alone: huge_equations 4300500046702
+    new alone: huge_equations 4300500178824
+    new alone: huge_parallel 4300500009556
+    new alone: open_ends 4300500047988
+    new alone: parallel_equations 4300500143960
+== skew_kept
+  base: models 3000015, oracle failures 96, structure failures 0 (alone 0), second presolves 622907, changed 0, band_refused 0 in 0 results
+  new: models 3000015, oracle failures 97, structure failures 0 (alone 0), second presolves 622906, changed 0, band_refused 426 in 320 results
+  findings, base | new (ratio): row_rules 5601456 | 5601478 (1.00000), propagation 1867510 | 1867545 (1.00002), tightening 568488 | 568613 (1.00022), doubleton 203845 | 203855 (1.00005), parallel_rows 517689 | 517689 (1.00000), dual_fixing 2189646 | 2189590 (0.99997), simple_probing 322 | 322 (1.00000), singleton_cols 114335 | 114242 (0.99919), dual_cols 0 | 0 (-), parallel_cols 0 | 0 (-)
+  singleton columns, base | new (ratio): free_singleton 23187 | 23144 (0.99815), free_singleton_dual 28729 | 28674 (0.99809), zero_cost_singleton 45441 | 45446 (1.00011), forcing_column 16978 | 16978 (1.00000)
+  oracle failures by seed: base alone 0, new alone 1, both 96
+    new alone: open_ends 4300600112298
+== probing_wide
+  base: models 3000015, oracle failures 54, structure failures 20 (alone 0), second presolves 565262, changed 0, band_refused 0 in 0 results
+  new: models 3000015, oracle failures 54, structure failures 20 (alone 0), second presolves 565262, changed 0, band_refused 216 in 169 results
+  findings, base | new (ratio): row_rules 5903470 | 5903475 (1.00000), propagation 2443231 | 2443232 (1.00000), tightening 534297 | 534333 (1.00007), doubleton 269079 | 269085 (1.00002), parallel_rows 536476 | 536476 (1.00000), dual_fixing 1380684 | 1380689 (1.00000), simple_probing 74098 | 74098 (1.00000), singleton_cols 111892 | 111877 (0.99987), dual_cols 0 | 0 (-), parallel_cols 0 | 0 (-)
+  singleton columns, base | new (ratio): free_singleton 35952 | 35944 (0.99978), free_singleton_dual 17365 | 17358 (0.99960), zero_cost_singleton 47550 | 47550 (1.00000), forcing_column 11025 | 11025 (1.00000)
+  oracle failures by seed: base alone 0, new alone 0, both 54

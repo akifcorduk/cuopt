@@ -1,0 +1,10 @@
+# id: planted seed 9102 #23182
+# class: planted
+# note: exact infeasible; planted nothing
+M planted_9102_23182 3 3 0.0
+C 0.0 10.0 1 1.0
+C -1.0 999.0 1 0.0
+C 2.0 3.0 1 0.0
+R 20.0030006 inf 3 0 2.0 1 -1000.0 2 0.001
+R -inf -20.0029991 2 0 -2.0 2 -0.001
+R 9.0000003 9.0000003 2 1 0.0001 2 3.0

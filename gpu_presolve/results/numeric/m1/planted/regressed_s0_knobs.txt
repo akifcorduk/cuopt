@@ -1,0 +1,10 @@
+9 results right in the base and wrong in the new run, of 1 seeds
+seed 41 model 3675 | default | point_off+point_off_le_1e-4 | now WRONG | singleton_rounding at column: WRONG | column_crossing at column_tolerance: exact | rest_error at with_own_term: WRONG
+seed 41 model 3990 | default | point_off+point_off_le_1e-4 | now WRONG | singleton_rounding at column: WRONG | column_crossing at column_tolerance: exact | rest_error at with_own_term: WRONG
+seed 41 model 4120 | default | point_off+point_off_le_1e-4 | now WRONG | singleton_rounding at column: WRONG | column_crossing at column_tolerance: exact | rest_error at with_own_term: WRONG
+seed 41 model 7088 | default | point_off+point_off_le_1e-4 | now WRONG | singleton_rounding at column: WRONG | column_crossing at column_tolerance: exact | rest_error at with_own_term: WRONG
+seed 41 model 10659 | default | point_off+point_off_le_1e-4 | now WRONG | singleton_rounding at column: WRONG | column_crossing at column_tolerance: exact | rest_error at with_own_term: WRONG
+seed 41 model 11604 | default | point_off+point_off_gt_1e-4 | now WRONG | singleton_rounding at column: WRONG | column_crossing at column_tolerance: exact | rest_error at with_own_term: WRONG
+seed 41 model 12023 | default | point_off+point_off_le_1e-4 | now WRONG | singleton_rounding at column: WRONG | column_crossing at column_tolerance: exact | rest_error at with_own_term: WRONG
+seed 41 model 13996 | default | point_off+point_off_le_1e-4 | now WRONG | singleton_rounding at column: WRONG | column_crossing at column_tolerance: exact | rest_error at with_own_term: WRONG
+seed 41 model 18632 | default | point_off+point_off_le_1e-4 | now WRONG | singleton_rounding at column: WRONG | column_crossing at column_tolerance: exact | rest_error at with_own_term: WRONG

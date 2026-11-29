@@ -1,0 +1,581 @@
+P1_X3 | default
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  5e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P1_X3 | primal
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  5e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P1_X3 | off_row_rules
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  1 rows 0 cols
+    reduced exact    -  ->  infeasible
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P1_X3 | off_tightening
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  5e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P1_X3 | off_doubleton
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  5e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P1_X3 | off_parallel_rows
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  5e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P1_X3 | off_dual_fixing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  5e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P1_X3 | off_simple_probing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  5e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P1_X3 | off_singleton_cols
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  5e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P2_half | default
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  6e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P2_half | primal
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  6e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P2_half | off_row_rules
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  1 rows 0 cols
+    reduced exact    -  ->  infeasible
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P2_half | off_tightening
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  6e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P2_half | off_doubleton
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  6e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P2_half | off_parallel_rows
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  6e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P2_half | off_dual_fixing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  6e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P2_half | off_simple_probing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  6e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P2_half | off_singleton_cols
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  6e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P3_half_cont | primal
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  6e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+P3_half_cont | off_dual_fixing
+    status           infeasible  ->  reduced_to_empty
+    verdict          WRONG  ->  tol
+    reduced          -  ->  0 rows 0 cols
+    reduced exact    -  ->  optimal 0
+    worst row        -  ->  6e-07
+    worst bound      -  ->  0
+    structure silent -  ->  1
+BCH6_band_chain_of_six | default
+    verdict          WRONG  ->  tol
+    worst row        0  ->  1.9e-07
+    worst bound      1.14e-06  ->  0
+BCH6_band_chain_of_six | primal
+    verdict          WRONG  ->  exact
+    reduced          0 rows 7 cols  ->  6 rows 13 cols
+    reduced exact    optimal -4  ->  optimal -3.9999988599999998
+    worst row        0  ->  4.44089e-16
+    worst bound      1.14e-06  ->  0
+BCH6_band_chain_of_six | off_row_rules
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  6 rows 12 cols
+    reduced exact    optimal -4  ->  optimal -3.9999988599999998
+    worst row        0  ->  8.88178e-16
+    worst bound      1.14e-06  ->  0
+BCH6_band_chain_of_six | off_propagation
+    verdict          WRONG  ->  tol
+    worst row        0  ->  1.9e-07
+    worst bound      1.14e-06  ->  0
+BCH6_band_chain_of_six | off_tightening
+    verdict          WRONG  ->  tol
+    worst row        0  ->  1.9e-07
+    worst bound      1.14e-06  ->  0
+BCH6_band_chain_of_six | off_doubleton
+    verdict          WRONG  ->  tol
+    worst row        0  ->  1.9e-07
+    worst bound      1.14e-06  ->  0
+BCH6_band_chain_of_six | off_parallel_rows
+    verdict          WRONG  ->  tol
+    worst row        0  ->  1.9e-07
+    worst bound      1.14e-06  ->  0
+BCH6_band_chain_of_six | off_dual_fixing
+    verdict          WRONG  ->  tol
+    worst row        0  ->  1.9e-07
+    worst bound      1.14e-06  ->  0
+BCH6_band_chain_of_six | off_simple_probing
+    verdict          WRONG  ->  tol
+    worst row        0  ->  1.9e-07
+    worst bound      1.14e-06  ->  0
+BCH2_band_chain_of_two | default
+    worst row        0  ->  1.9e-07
+    worst bound      3.8e-07  ->  0
+BCH2_band_chain_of_two | primal
+    verdict          tol  ->  exact
+    reduced          0 rows 3 cols  ->  2 rows 5 cols
+    reduced exact    optimal -2  ->  optimal -1.9999996200000001
+    worst row        0  ->  4.44089e-16
+    worst bound      3.8e-07  ->  0
+BCH2_band_chain_of_two | off_row_rules
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  2 rows 4 cols
+    reduced exact    optimal -2  ->  optimal -1.9999996200000005
+    worst row        0  ->  4.44089e-16
+    worst bound      3.8e-07  ->  0
+BCH2_band_chain_of_two | off_propagation
+    worst row        0  ->  1.9e-07
+    worst bound      3.8e-07  ->  0
+BCH2_band_chain_of_two | off_tightening
+    worst row        0  ->  1.9e-07
+    worst bound      3.8e-07  ->  0
+BCH2_band_chain_of_two | off_doubleton
+    worst row        0  ->  1.9e-07
+    worst bound      3.8e-07  ->  0
+BCH2_band_chain_of_two | off_parallel_rows
+    worst row        0  ->  1.9e-07
+    worst bound      3.8e-07  ->  0
+BCH2_band_chain_of_two | off_dual_fixing
+    worst row        0  ->  1.9e-07
+    worst bound      3.8e-07  ->  0
+BCH2_band_chain_of_two | off_simple_probing
+    worst row        0  ->  1.9e-07
+    worst bound      3.8e-07  ->  0
+XU_band_bound | default
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 1.99999985  ->  optimal 2
+    worst row        0.0015  ->  0
+XU_band_bound | primal
+    verdict          WRONG  ->  exact
+    reduced          0 rows 2 cols  ->  1 rows 3 cols
+    reduced exact    optimal 1.99999985  ->  optimal 2
+    worst row        0.0015  ->  0
+XU_band_bound | off_propagation
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 1.99999985  ->  optimal 2
+    worst row        0.0015  ->  0
+XU_band_bound | off_tightening
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 1.99999985  ->  optimal 2
+    worst row        0.0015  ->  0
+XU_band_bound | off_doubleton
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 1.99999985  ->  optimal 2
+    worst row        0.0015  ->  0
+XU_band_bound | off_parallel_rows
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 1.99999985  ->  optimal 2
+    worst row        0.0015  ->  0
+XU_band_bound | off_dual_fixing
+    verdict          WRONG  ->  exact
+    reduced          0 rows 2 cols  ->  0 rows 1 cols
+    reduced exact    optimal 1.99999985  ->  optimal 2
+    worst row        0.0015  ->  0
+XU_band_bound | off_simple_probing
+    verdict          WRONG  ->  exact
+    reduced exact    optimal 1.99999985  ->  optimal 2
+    worst row        0.0015  ->  0
+XU_band_bound_b | default
+    verdict          WRONG  ->  tol
+    worst row        0.0015  ->  1.5e-07
+XU_band_bound_b | primal
+    verdict          WRONG  ->  exact
+    reduced          0 rows 2 cols  ->  1 rows 3 cols
+    reduced exact    optimal 1.99999985  ->  optimal 2
+    worst row        0.0015  ->  0
+XU_band_bound_b | off_propagation
+    verdict          WRONG  ->  tol
+    worst row        0.0015  ->  1.5e-07
+XU_band_bound_b | off_tightening
+    verdict          WRONG  ->  tol
+    worst row        0.0015  ->  1.5e-07
+XU_band_bound_b | off_doubleton
+    verdict          WRONG  ->  tol
+    worst row        0.0015  ->  1.5e-07
+XU_band_bound_b | off_parallel_rows
+    verdict          WRONG  ->  tol
+    worst row        0.0015  ->  1.5e-07
+XU_band_bound_b | off_dual_fixing
+    verdict          WRONG  ->  tol
+    worst row        0.0015  ->  1.5e-07
+XU_band_bound_b | off_simple_probing
+    verdict          WRONG  ->  tol
+    worst row        0.0015  ->  1.5e-07
+XU_int_hole | off_row_rules
+    status           infeasible  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          -  ->  1 rows 0 cols
+    reduced exact    -  ->  infeasible
+    worst row        -  ->  0
+    worst bound      -  ->  0
+    structure silent -  ->  1
+XL1_band_after_singleton | default
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst row        0.0015  ->  0
+    worst bound      1.5e-07  ->  0
+XL1_band_after_singleton | primal
+    verdict          WRONG  ->  exact
+    reduced          0 rows 2 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst row        0.0015  ->  0
+    worst bound      1.5e-07  ->  0
+XL1_band_after_singleton | off_propagation
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst row        0.0015  ->  0
+    worst bound      1.5e-07  ->  0
+XL1_band_after_singleton | off_tightening
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst row        0.0015  ->  0
+    worst bound      1.5e-07  ->  0
+XL1_band_after_singleton | off_doubleton
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst row        0.0015  ->  0
+    worst bound      1.5e-07  ->  0
+XL1_band_after_singleton | off_parallel_rows
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst row        0.0015  ->  0
+    worst bound      1.5e-07  ->  0
+XL1_band_after_singleton | off_dual_fixing
+    verdict          WRONG  ->  exact
+    reduced          0 rows 2 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst row        0.0015  ->  0
+    worst bound      1.5e-07  ->  0
+XL1_band_after_singleton | off_simple_probing
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst row        0.0015  ->  0
+    worst bound      1.5e-07  ->  0
+XL2_band_after_redundant | default
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst bound      1.5e-07  ->  0
+XL2_band_after_redundant | primal
+    verdict          WRONG  ->  exact
+    reduced          0 rows 3 cols  ->  1 rows 4 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst row        0.0015  ->  0
+    worst bound      1.5e-07  ->  0
+XL2_band_after_redundant | off_propagation
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst bound      1.5e-07  ->  0
+XL2_band_after_redundant | off_tightening
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst bound      1.5e-07  ->  0
+XL2_band_after_redundant | off_doubleton
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst bound      1.5e-07  ->  0
+XL2_band_after_redundant | off_parallel_rows
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst bound      1.5e-07  ->  0
+XL2_band_after_redundant | off_dual_fixing
+    verdict          WRONG  ->  exact
+    reduced          0 rows 3 cols  ->  1 rows 4 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst row        0.0015  ->  0
+    worst bound      1.5e-07  ->  0
+XL2_band_after_redundant | off_simple_probing
+    status           reduced_to_empty  ->  reduced
+    verdict          tol  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -0.5
+    worst bound      1.5e-07  ->  0
+UB1_band_times_alias_scale | default
+    verdict          WRONG  ->  exact
+    worst row        1.8342e-23  ->  6e-10
+    worst bound      0.006  ->  0
+UB1_band_times_alias_scale | primal
+    verdict          WRONG  ->  exact
+    reduced          0 rows 2 cols  ->  0 rows 3 cols
+    worst row        8.72855e-21  ->  9.94e-08
+    worst bound      0.006  ->  0
+UB1_band_times_alias_scale | off_row_rules
+    status           reduced_to_empty  ->  reduced
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  1 rows 2 cols
+    reduced exact    optimal -9.9999999999999995e-08  ->  optimal -9.939999999999999e-08
+    worst row        1.8342e-23  ->  8.72855e-21
+    worst bound      0.006  ->  0
+UB1_band_times_alias_scale | off_propagation
+    verdict          WRONG  ->  exact
+    worst row        1.8342e-23  ->  6e-10
+    worst bound      0.006  ->  0
+UB1_band_times_alias_scale | off_tightening
+    verdict          WRONG  ->  exact
+    worst row        1.8342e-23  ->  6e-10
+    worst bound      0.006  ->  0
+UB1_band_times_alias_scale | off_parallel_rows
+    verdict          WRONG  ->  exact
+    worst row        1.8342e-23  ->  6e-10
+    worst bound      0.006  ->  0
+UB1_band_times_alias_scale | off_dual_fixing
+    verdict          WRONG  ->  exact
+    worst row        8.72855e-21  ->  6e-10
+    worst bound      0.006  ->  0
+UB1_band_times_alias_scale | off_simple_probing
+    verdict          WRONG  ->  exact
+    worst row        1.8342e-23  ->  6e-10
+    worst bound      0.006  ->  0
+S1r_redundant_gain_then_int_root | off_doubleton
+    verdict          WRONG  ->  exact
+    worst row        0.0019988  ->  4e-07
+    worst bound      2e-07  ->  0
+VS3_int | default
+    status           reduced_to_empty  ->  infeasible
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 3.9999994000000001  ->  -
+    worst row        1.2e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS3_int | primal
+    status           reduced_to_empty  ->  infeasible
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 3.9999994000000001  ->  -
+    worst row        1.2e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS3_int | off_propagation
+    status           reduced_to_empty  ->  infeasible
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 3.9999994000000001  ->  -
+    worst row        1.2e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS3_int | off_tightening
+    status           reduced_to_empty  ->  infeasible
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 3.9999994000000001  ->  -
+    worst row        1.2e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS3_int | off_doubleton
+    status           reduced_to_empty  ->  infeasible
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 3.9999994000000001  ->  -
+    worst row        1.2e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS3_int | off_parallel_rows
+    status           reduced_to_empty  ->  infeasible
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 3.9999994000000001  ->  -
+    worst row        1.2e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS3_int | off_dual_fixing
+    status           reduced_to_empty  ->  infeasible
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 3.9999994000000001  ->  -
+    worst row        1.2e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS3_int | off_simple_probing
+    status           reduced_to_empty  ->  infeasible
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 3.9999994000000001  ->  -
+    worst row        1.2e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS3_int | off_singleton_cols
+    status           reduced_to_empty  ->  infeasible
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 3.9999994000000001  ->  -
+    worst row        1.2e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+RHO_24_3557 | default
+    status           reduced_to_empty  ->  infeasible
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 1000  ->  -
+    worst row        1.19209e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+RHO_24_3557 | primal
+    status           reduced_to_empty  ->  infeasible
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 1000  ->  -
+    worst row        1.19209e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+RHO_24_3557 | off_propagation
+    status           reduced_to_empty  ->  infeasible
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 1000  ->  -
+    worst row        1.19209e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+RHO_24_3557 | off_tightening
+    status           reduced_to_empty  ->  infeasible
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 1000  ->  -
+    worst row        1.19209e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+RHO_24_3557 | off_doubleton
+    status           reduced_to_empty  ->  infeasible
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 1000  ->  -
+    worst row        1.19209e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+RHO_24_3557 | off_parallel_rows
+    status           reduced_to_empty  ->  infeasible
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 1000  ->  -
+    worst row        1.19209e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+RHO_24_3557 | off_dual_fixing
+    status           reduced_to_empty  ->  infeasible
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 1000  ->  -
+    worst row        1.19209e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+RHO_24_3557 | off_simple_probing
+    status           reduced_to_empty  ->  infeasible
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 1000  ->  -
+    worst row        1.19209e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+RHO_24_3557 | off_singleton_cols
+    status           reduced_to_empty  ->  infeasible
+    verdict          WRONG  ->  exact
+    reduced          0 rows 0 cols  ->  -
+    reduced exact    optimal 1000  ->  -
+    worst row        1.19209e-06  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+462 results in both tables, 98 differ, 82 of them in the verdict; 0 results in one table only

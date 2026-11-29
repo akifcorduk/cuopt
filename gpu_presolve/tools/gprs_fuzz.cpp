@@ -38,6 +38,13 @@
 //   rounding, or for the size of an offset; the calls with an alias depth above 1, and the
 //   largest depth; last, the visits of a row that was left for the slack of a continuous
 //   column.
+//   The line "numeric" counts what the switches of the numerical repair did (numeric_stats_t,
+//   rules.hpp): per counter the results in which it is not zero and its sum.
+//   The line "guards" counts what the guards of the numerical repair refused: band_refused,
+//   the free singleton columns that the band of rounding leaves and the tolerance share took
+//   (column_count::band_refused), and the results with one. It is 0 in a run at the defaults:
+//   the default of the band is the tolerance share until milestone M2 of the repair is merged,
+//   and --pin implied_band_rounding runs the band of rounding.
 // With the engine as it is, all three must be silent. A structure failure that the oracle does
 // not share is a false alarm of the structure check (or a relaxation without effect on the
 // optimum); an oracle failure that the structure check does not share is, on a result with a
@@ -165,6 +172,7 @@
 // Exit code 1 when the oracle, the second presolve, the structure check, the side points or
 // the accepted points failed on any model.
 
+#include "option_flags.hpp"
 #include "scale_cases.hpp"
 #include "switch_values.hpp"
 
@@ -804,6 +812,9 @@ int main(int argc, char** argv)
   int64_t models = 0, outside = 0, base_outside = 0, failures = 0, reduced = 0, mutated = 0;
   int64_t findings[rule::count] = {};
   int64_t dual_findings         = 0;
+  // By counter of the numerical repair: results in which it is not zero, and its sum.
+  long long numeric_results[gprs_tools::numeric_count] = {};
+  long long numeric_sum[gprs_tools::numeric_count]     = {};
   int64_t crush_results = 0, crush_dual = 0, crush_points = 0, crush_skipped = 0;
   int64_t second_runs = 0, second_changed = 0;
   int64_t o_only_carried = 0, carried = 0, s_fail = 0, s_only = 0, s_outside = 0, both = 0,
@@ -820,6 +831,7 @@ int main(int argc, char** argv)
   // Results with a record of the kind: defined, defined with the dual flag, interval, forcing.
   int64_t kind_results[4] = {};
   int64_t box_tested = 0, snapshot_tested = 0, snapshot_untested = 0, limited_results = 0;
+  int64_t band_refused = 0, band_results = 0;
   int64_t probing_results = 0, probing_aliases = 0, probing_no_row = 0, probing_depth = 0;
   column_stats_t probing_sum;
   // By value of switch_values: models with it alone, those of them whose result it changed,
@@ -903,6 +915,12 @@ int main(int argc, char** argv)
       verdict_t v = oracle::check_result(c, options, result);
       ++models;
       dual_findings += result.dual_findings;
+      long long counters[gprs_tools::numeric_count];
+      gprs_tools::numeric_values(result.numeric, counters);
+      for (int32_t k = 0; k < gprs_tools::numeric_count; ++k) {
+        numeric_results[k] += counters[k] > 0;
+        numeric_sum[k] += counters[k];
+      }
       for (int32_t k = 0; k < 4; ++k) {
         sub_results[k] += result.sub_findings[reductions[k]] > 0;
         sub_found[k] += result.sub_findings[reductions[k]];
@@ -917,6 +935,8 @@ int main(int argc, char** argv)
         kind_results[k] += has_kind[k];
       }
       limited_results += result.columns.growth_refused + result.columns.saved_row_refused > 0;
+      band_refused += result.columns.counts[column_count::band_refused];
+      band_results += result.columns.counts[column_count::band_refused] > 0;
       int64_t aliases = 0;
       for (const alias_record_t& r : result.postsolve.aliases) {
         if (r.origin != alias_origin_t::probing) { continue; }
@@ -1280,6 +1300,13 @@ int main(int argc, char** argv)
     (long long)probing_sum.probing_deep_batches,
     (long long)probing_depth,
     (long long)probing_sum.probing_slack_refused);
+  std::printf("numeric");
+  for (int32_t k = 0; k < gprs_tools::numeric_count; ++k) {
+    std::printf(" %s %lld %lld", gprs_tools::numeric_names[k], numeric_results[k], numeric_sum[k]);
+  }
+  std::printf("\n");
+  std::printf(
+    "guards band_refused %lld results %lld\n", (long long)band_refused, (long long)band_results);
   if (switches) {
     // Per other value: models with it alone, of them those whose result differs from the
     // result without it, and models with it among several drawn values.

@@ -21,8 +21,10 @@
 // (--alias-scale-limit, --probing-balance, --probing-slack) and the six limits of the parallel
 // rows (--parallel-keep-smaller-index, --parallel-drift-share, --parallel-tolerance-share,
 // --parallel-side-share, --parallel-unequal-sides, --parallel-skew-units) have the flags of
-// option_flags.hpp, and so has --offset-low. The report holds the options of the run
-// ("options"), the counters of the singleton-column rules ("column_counts", column_count:: in
+// option_flags.hpp, and so have --offset-low and the switches of the numerical repair. The
+// report holds the options of the run ("options"), the counters of the numerical repair
+// ("numeric", numeric_stats_t in rules.hpp), the counters of the singleton-column rules
+// ("column_counts", column_count:: in
 // rules.hpp) and the objective offset of the reduced model as its pair ("objective_offset":
 // "high" is model_t::objective_offset, "low" result_t::objective_offset_low; null for a status
 // without a reduced model).
@@ -182,6 +184,8 @@ void write_report(FILE* out,
                (long long)probing_aliases_with_row);
   std::fprintf(out, "  \"options\": ");
   gprs_tools::write_options(out, options);
+  std::fprintf(out, ",\n  \"numeric\": ");
+  gprs_tools::write_numeric(out, result.numeric);
   std::fprintf(out, ",\n  \"column_counts\": ");
   write_counts(out, result.columns);
   std::fprintf(out, ",\n");

@@ -1,0 +1,15 @@
+seed	models	exact	tol	WRONG	not_judged	not_well_formed	handed_probe_ok	handed_probe_off_gt_2e-6	handed_probe_off_gt_1e-4	deferred_infeasible_reading_rows	deferred_infeasible_reading_all	deferred_infeasible_reading_none	point_off	point_off_le_1e-4	point_off_gt_1e-4	verdict_hard	verdict_soft	status_wrong	reduced_infeasible	reduced_unbounded	no_reading	other
+9101	30000	200426	74594	24980	0	0	8900	40	85	619	751	2338	304	216	88	12646	11952	9	13	0	56	0
+9102	30000	200459	74848	24692	1	0	8987	27	91	560	721	2439	278	165	113	12373	11871	16	11	0	143	0
+9103	30000	199338	74914	25747	1	0	8905	25	70	594	743	2503	244	177	67	13126	12275	0	19	0	83	0
+9104	30000	200143	73855	26002	0	0	8783	30	61	600	809	2472	238	165	73	13119	12482	16	31	0	116	0
+all	120000	800366	298211	101421	2	0	35575	122	307	2373	3024	9752	1064	723	341	51264	48580	41	74	0	398	0
+handed_probe_not_solved: 1 (an infeasible reduced model whose reading relaxed by 1e-6 the exact solver does not decide; limit 1)
+counters of the numerical repair, sum (results with one): row_unit_bounds 23630 (23570), rows_kept 957 (948), crossings_row 143657 (136135), crossings_propagation 30639 (28882), crossings_explicit 18416 (15545), rest_sums 0 (0), band_refused 0 (0)
+guard row_unit_bounds: fired 23630 times in 23570 results; per set: default 2599, off_doubleton 2545, off_dual_fixing 2545, off_parallel_rows 2599, off_propagation 2794, off_row_rules 0, off_simple_probing 2599, off_singleton_cols 2592, off_tightening 2818, primal 2539
+guard rows_kept: fired 957 times in 948 results; per set: default 105, off_doubleton 98, off_dual_fixing 93, off_parallel_rows 105, off_propagation 140, off_row_rules 0, off_simple_probing 105, off_singleton_cols 105, off_tightening 113, primal 93
+guard crossings_row: fired 143657 times in 136135 results; per set: default 16281, off_doubleton 16206, off_dual_fixing 16833, off_parallel_rows 16282, off_propagation 12391, off_row_rules 0, off_simple_probing 16281, off_singleton_cols 16276, off_tightening 16281, primal 16826
+guard crossings_propagation: fired 30639 times in 28882 results; per set: default 3115, off_doubleton 3281, off_dual_fixing 3150, off_parallel_rows 3115, off_propagation 0, off_row_rules 5466, off_simple_probing 3115, off_singleton_cols 3123, off_tightening 3117, primal 3157
+guard crossings_explicit: fired 18416 times in 15545 results; per set: default 249, off_doubleton 1923, off_dual_fixing 1159, off_parallel_rows 249, off_propagation 0, off_row_rules 12851, off_simple_probing 249, off_singleton_cols 292, off_tightening 249, primal 1195
+guard rest_sums: fired 0 times in 0 results; per set: default 0, off_doubleton 0, off_dual_fixing 0, off_parallel_rows 0, off_propagation 0, off_row_rules 0, off_simple_probing 0, off_singleton_cols 0, off_tightening 0, primal 0
+guard band_refused: fired 0 times in 0 results; per set: default 0, off_doubleton 0, off_dual_fixing 0, off_parallel_rows 0, off_propagation 0, off_row_rules 0, off_simple_probing 0, off_singleton_cols 0, off_tightening 0, primal 0

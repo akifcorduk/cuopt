@@ -1,0 +1,21 @@
+all_flags: models 2999970, oracle failures without the allowance 0, with it 0, only without it 0
+columns: models 2999970, oracle failures without the allowance 0, with it 0, only without it 0
+columns_singletons: models 2999970, oracle failures without the allowance 0, with it 0, only without it 0
+columns_switches: models 2999970, oracle failures without the allowance 0, with it 0, only without it 0
+plain: models 2999970, oracle failures without the allowance 0, with it 0, only without it 0
+probing: models 2999970, oracle failures without the allowance 0, with it 0, only without it 0
+probing_switches: models 2999970, oracle failures without the allowance 0, with it 0, only without it 0
+probing_wide: models 2999970, oracle failures without the allowance 5, with it 5, only without it 0
+singletons: models 2999970, oracle failures without the allowance 0, with it 0, only without it 0
+singletons_switches: models 2999970, oracle failures without the allowance 0, with it 0, only without it 0
+skew: models 2999970, oracle failures without the allowance 85, with it 85, only without it 0
+skew_kept: models 2999970, oracle failures without the allowance 62, with it 62, only without it 0
+skew_kept_switches: models 2999970, oracle failures without the allowance 80, with it 80, only without it 0
+skew_singletons: models 2999970, oracle failures without the allowance 863, with it 863, only without it 0
+skew_singletons_columns: models 2999970, oracle failures without the allowance 553, with it 553, only without it 0
+skew_switches: models 2999970, oracle failures without the allowance 93, with it 93, only without it 0
+skew_unlimited: models 2999970, oracle failures without the allowance 86, with it 86, only without it 0
+switches: models 2999970, oracle failures without the allowance 0, with it 0, only without it 0
+wide_columns_singletons: models 2999970, oracle failures without the allowance 6, with it 6, only without it 0
+wide_switches: models 2999970, oracle failures without the allowance 1, with it 1, only without it 0
+models 59999400, seeds that fail only without the allowance: 0

@@ -1,0 +1,10 @@
+4 seeds, 120000 models, 1200000 results
+base exact 776604, tol 265928, WRONG 157466, not judged 2; point_off 19259, verdict_hard 88939, verdict_soft 48867; models with a point off at the default options 2007
+hold exact 800366, tol 298211, WRONG 101421, not judged 2; point_off 1064, verdict_hard 51264, verdict_soft 48580; models with a point off at the default options 79
+changed: W->e 23765, W->t 32283, e->W 2, e->t 3, t->W 1, t->e 2
+right in the base and wrong on the hold tip: 3 of 1200000 results (2.50 per million); per set: default 0, primal 0, off_row_rules 0, off_propagation 3, off_tightening 0, off_doubleton 0, off_parallel_rows 0, off_dual_fixing 0, off_simple_probing 0, off_singleton_cols 0
+by kind: verdict_hard 1, verdict_soft 2
+counters of the hold tip, sum (results with one): band_refused 0 (0), crossings_explicit 18416 (15545), crossings_propagation 30639 (28882), crossings_row 143657 (136135), rest_sums 0 (0), row_unit_bounds 23630 (23570), rows_kept 957 (948)
+  seed 9102 model 23182 | off_propagation | base t | verdict_hard | status infeasible | worst row -, bound -
+  seed 9104 model 1956 | off_propagation | base e | verdict_soft | status infeasible | worst row -, bound -
+  seed 9104 model 16694 | off_propagation | base e | verdict_soft | status infeasible | worst row -, bound -

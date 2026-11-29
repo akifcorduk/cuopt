@@ -1,0 +1,101 @@
+Gate G4 of the default hold of implied_band: gprs_fuzz on the same seeds for the base and
+for the tree, release build (results/numeric/m1m3_hold/tools/fuzz_hold.sh through
+tools/run_campaign.sh, 3 processes, GPRS_FUZZ_LIST=1; results/numeric/m1m3/tools/
+fuzz_table.py). 200,001 seeds per profile are 3,000,015 models per flag set; first seed
+9200000000000 + k * 1e8 for the k-th flag set: the seeds of the merge.
+base  the engine of 2f83cdca4, release build of its export
+new   the tree as it is (the band at the tolerance share, the three switches of M1 new)
+Flag sets: plain, --columns, --singletons, --probing --switches, --skew,
+--skew-singletons, --skew-kept (the seven of the gate), --probing-wide (no part of a
+campaign) and --skew --columns (named by the review of M3).
+"missed" of the structure check: oracle failures that the structure check does not share.
+
+== plain
+  base models 3000015, oracle failures 0 (listed 0), structure failures 0 (alone 0, missed 0), second presolves 626097, changed 0
+  new  models 3000015, oracle failures 0 (listed 0), structure failures 0 (alone 0, missed 0), second presolves 626079, changed 0
+  seed by seed, new against base: in both 0, only in the base 0, only in new 0
+  findings: row_rules 5590705 -> 5711134 (1.0215), propagation 1852938 -> 1852830 (0.9999), tightening 527601 -> 527641 (1.0001), doubleton 200872 -> 200891 (1.0001), parallel_rows 535243 -> 535272 (1.0001), dual_fixing 2199013 -> 2198838 (0.9999), simple_probing 296 -> 296 (1.0000), singleton_cols 116602 -> 116703 (1.0009), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  families below 99% of the base: none
+  singleton columns: free_singleton 24560 -> 24565 (1.0002), free_singleton_dual 29161 -> 29217 (1.0019), zero_cost_singleton 46106 -> 46106 (1.0000), forcing_column 16775 -> 16815 (1.0024)
+  counters of new, sum (results): row_unit_bounds 0 (0), rows_kept 5285 (4144), crossings_row 81342 (81342), crossings_propagation 0 (0), crossings_explicit 9 (9), rest_sums 84814 (47941), band_refused 0 (0)
+== columns
+  base models 3000015, oracle failures 0 (listed 0), structure failures 0 (alone 0, missed 0), second presolves 642026, changed 0
+  new  models 3000015, oracle failures 0 (listed 0), structure failures 0 (alone 0, missed 0), second presolves 641971, changed 0
+  seed by seed, new against base: in both 0, only in the base 0, only in new 0
+  findings: row_rules 5024665 -> 5109525 (1.0169), propagation 2565169 -> 2564851 (0.9999), tightening 743944 -> 743991 (1.0001), doubleton 229377 -> 229422 (1.0002), parallel_rows 517578 -> 517608 (1.0001), dual_fixing 3316943 -> 3316439 (0.9998), simple_probing 1063 -> 1059 (0.9962), singleton_cols 330253 -> 330603 (1.0011), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  families below 99% of the base: none
+  singleton columns: free_singleton 93928 -> 93937 (1.0001), free_singleton_dual 63652 -> 63778 (1.0020), zero_cost_singleton 57066 -> 57068 (1.0000), forcing_column 115607 -> 115820 (1.0018)
+  counters of new, sum (results): row_unit_bounds 0 (0), rows_kept 10582 (9387), crossings_row 57713 (57713), crossings_propagation 0 (0), crossings_explicit 9 (9), rest_sums 147788 (85149), band_refused 0 (0)
+== singletons
+  base models 3000015, oracle failures 0 (listed 0), structure failures 0 (alone 0, missed 0), second presolves 622372, changed 0
+  new  models 3000015, oracle failures 0 (listed 0), structure failures 0 (alone 0, missed 0), second presolves 622342, changed 0
+  seed by seed, new against base: in both 0, only in the base 0, only in new 0
+  findings: row_rules 4741690 -> 4815774 (1.0156), propagation 2316847 -> 2316686 (0.9999), tightening 682139 -> 682217 (1.0001), doubleton 221380 -> 221403 (1.0001), parallel_rows 522139 -> 522160 (1.0000), dual_fixing 2855363 -> 2855194 (0.9999), simple_probing 739 -> 739 (1.0000), singleton_cols 196585 -> 196681 (1.0005), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  families below 99% of the base: none
+  singleton columns: free_singleton 61063 -> 61064 (1.0000), free_singleton_dual 50067 -> 50118 (1.0010), zero_cost_singleton 53546 -> 53547 (1.0000), forcing_column 31909 -> 31952 (1.0013)
+  counters of new, sum (results): row_unit_bounds 0 (0), rows_kept 6691 (5657), crossings_row 50008 (50008), crossings_propagation 0 (0), crossings_explicit 11 (11), rest_sums 107737 (59785), band_refused 0 (0)
+== probing_switches
+  base models 3000015, oracle failures 0 (listed 0), structure failures 0 (alone 0, missed 0), second presolves 563017, changed 0
+  new  models 3000015, oracle failures 0 (listed 0), structure failures 0 (alone 0, missed 0), second presolves 563006, changed 0
+  seed by seed, new against base: in both 0, only in the base 0, only in new 0
+  findings: row_rules 5901404 -> 6054893 (1.0260), propagation 2458212 -> 2457994 (0.9999), tightening 531304 -> 531376 (1.0001), doubleton 261335 -> 261384 (1.0002), parallel_rows 535918 -> 535935 (1.0000), dual_fixing 1376432 -> 1376316 (0.9999), simple_probing 66271 -> 66276 (1.0001), singleton_cols 119246 -> 119305 (1.0005), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  families below 99% of the base: none
+  singleton columns: free_singleton 42980 -> 42978 (1.0000), free_singleton_dual 16078 -> 16110 (1.0020), zero_cost_singleton 49058 -> 49060 (1.0000), forcing_column 11130 -> 11157 (1.0024)
+  counters of new, sum (results): row_unit_bounds 0 (0), rows_kept 3424 (2668), crossings_row 112738 (112738), crossings_propagation 0 (0), crossings_explicit 7 (7), rest_sums 124576 (62854), band_refused 0 (0)
+== skew
+  base models 3000015, oracle failures 115 (listed 115), structure failures 0 (alone 0, missed 115), second presolves 624230, changed 0
+  new  models 3000015, oracle failures 92 (listed 92), structure failures 0 (alone 0, missed 92), second presolves 624215, changed 0
+  seed by seed, new against base: in both 92, only in the base 23, only in new 0
+    only in the base, 18: presolve returned infeasible, the base model is optimal
+    only in the base, 4: presolve returned infeasible, the base model is unbounded
+    only in the base, 1: the reduced optimum is #, the base optimum #
+  findings: row_rules 5591299 -> 5711575 (1.0215), propagation 1869217 -> 1869206 (1.0000), tightening 565610 -> 565708 (1.0002), doubleton 203122 -> 203163 (1.0002), parallel_rows 516177 -> 516194 (1.0000), dual_fixing 2194727 -> 2194552 (0.9999), simple_probing 355 -> 355 (1.0000), singleton_cols 115164 -> 115292 (1.0011), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  families below 99% of the base: none
+  singleton columns: free_singleton 23751 -> 23759 (1.0003), free_singleton_dual 29013 -> 29084 (1.0024), zero_cost_singleton 45915 -> 45916 (1.0000), forcing_column 16485 -> 16533 (1.0029)
+  counters of new, sum (results): row_unit_bounds 0 (0), rows_kept 5357 (4142), crossings_row 81561 (81561), crossings_propagation 138 (138), crossings_explicit 61 (61), rest_sums 84918 (48317), band_refused 0 (0)
+== skew_singletons
+  base models 3000015, oracle failures 1181 (listed 1181), structure failures 0 (alone 0, missed 1181), second presolves 619820, changed 0
+  new  models 3000015, oracle failures 806 (listed 806), structure failures 0 (alone 0, missed 806), second presolves 619925, changed 0
+  seed by seed, new against base: in both 806, only in the base 375, only in new 0
+    only in the base, 362: presolve returned infeasible, the base model is optimal
+    only in the base, 13: presolve returned infeasible, the base model is unbounded
+  findings: row_rules 5518017 -> 5638686 (1.0219), propagation 1923166 -> 1924074 (1.0005), tightening 559344 -> 559452 (1.0002), doubleton 202479 -> 202519 (1.0002), parallel_rows 489945 -> 489962 (1.0000), dual_fixing 2275514 -> 2275606 (1.0000), simple_probing 290 -> 290 (1.0000), singleton_cols 112755 -> 112867 (1.0010), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  families below 99% of the base: none
+  singleton columns: free_singleton 22467 -> 22468 (1.0000), free_singleton_dual 27854 -> 27918 (1.0023), zero_cost_singleton 45523 -> 45523 (1.0000), forcing_column 16911 -> 16958 (1.0028)
+  counters of new, sum (results): row_unit_bounds 0 (0), rows_kept 5460 (4428), crossings_row 81042 (81037), crossings_propagation 685 (669), crossings_explicit 31 (31), rest_sums 85451 (48101), band_refused 0 (0)
+== skew_kept
+  base models 3000015, oracle failures 77 (listed 77), structure failures 0 (alone 0, missed 77), second presolves 624690, changed 0
+  new  models 3000015, oracle failures 54 (listed 54), structure failures 0 (alone 0, missed 54), second presolves 624664, changed 0
+  seed by seed, new against base: in both 54, only in the base 23, only in new 0
+    only in the base, 20: presolve returned infeasible, the base model is optimal
+    only in the base, 3: presolve returned infeasible, the base model is unbounded
+  findings: row_rules 5596110 -> 5717034 (1.0216), propagation 1865720 -> 1865650 (1.0000), tightening 571624 -> 571729 (1.0002), doubleton 204329 -> 204366 (1.0002), parallel_rows 517237 -> 517249 (1.0000), dual_fixing 2195563 -> 2195417 (0.9999), simple_probing 332 -> 332 (1.0000), singleton_cols 114801 -> 114897 (1.0008), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  families below 99% of the base: none
+  singleton columns: free_singleton 23167 -> 23170 (1.0001), free_singleton_dual 29031 -> 29083 (1.0018), zero_cost_singleton 45670 -> 45670 (1.0000), forcing_column 16933 -> 16974 (1.0024)
+  counters of new, sum (results): row_unit_bounds 0 (0), rows_kept 5144 (4050), crossings_row 82012 (82006), crossings_propagation 118 (118), crossings_explicit 82 (82), rest_sums 85031 (48344), band_refused 0 (0)
+== probing_wide
+  base models 3000015, oracle failures 50 (listed 50), structure failures 21 (alone 0, missed 29), second presolves 566026, changed 0
+  new  models 3000015, oracle failures 4 (listed 4), structure failures 0 (alone 0, missed 4), second presolves 565999, changed 0
+  seed by seed, new against base: in both 4, only in the base 46, only in new 0
+    only in the base, 43: the reduced model is optimal, the base model is infeasible
+    only in the base, 3: the reduced optimum is #, the base optimum #
+  findings: row_rules 5883473 -> 6037393 (1.0262), propagation 2432709 -> 2432556 (0.9999), tightening 533131 -> 533163 (1.0001), doubleton 268217 -> 268256 (1.0001), parallel_rows 538093 -> 538114 (1.0000), dual_fixing 1381408 -> 1381308 (0.9999), simple_probing 74245 -> 74241 (0.9999), singleton_cols 111101 -> 111160 (1.0005), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  families below 99% of the base: none
+  singleton columns: free_singleton 35593 -> 35598 (1.0001), free_singleton_dual 17021 -> 17053 (1.0019), zero_cost_singleton 47565 -> 47566 (1.0000), forcing_column 10922 -> 10943 (1.0019)
+  counters of new, sum (results): row_unit_bounds 112 (107), rows_kept 3449 (2706), crossings_row 113699 (113699), crossings_propagation 0 (0), crossings_explicit 10 (10), rest_sums 123482 (61508), band_refused 0 (0)
+== skew_columns
+  base models 3000015, oracle failures 201 (listed 201), structure failures 0 (alone 0, missed 201), second presolves 639098, changed 0
+  new  models 3000015, oracle failures 154 (listed 154), structure failures 0 (alone 0, missed 154), second presolves 639056, changed 0
+  seed by seed, new against base: in both 154, only in the base 47, only in new 0
+    only in the base, 42: presolve returned infeasible, the base model is optimal
+    only in the base, 5: presolve returned infeasible, the base model is unbounded
+  findings: row_rules 5012248 -> 5096822 (1.0169), propagation 2579981 -> 2579920 (1.0000), tightening 795080 -> 795197 (1.0001), doubleton 229603 -> 229631 (1.0001), parallel_rows 500011 -> 500025 (1.0000), dual_fixing 3328372 -> 3327954 (0.9999), simple_probing 1005 -> 1001 (0.9960), singleton_cols 328420 -> 328792 (1.0011), dual_cols 0 -> 0, parallel_cols 0 -> 0
+  families below 99% of the base: none
+  singleton columns: free_singleton 93025 -> 93032 (1.0001), free_singleton_dual 63446 -> 63560 (1.0018), zero_cost_singleton 56728 -> 56730 (1.0000), forcing_column 115221 -> 115470 (1.0022)
+  counters of new, sum (results): row_unit_bounds 0 (0), rows_kept 10748 (9531), crossings_row 57437 (57436), crossings_propagation 217 (217), crossings_explicit 123 (123), rest_sums 146378 (84643), band_refused 0 (0)
+exit code of fuzz_table.py: 0
+
+== sums over the nine flag sets (fuzz_sums.py)
+base, 9 flag sets: models 27000135, oracle failures 1624, structure failures 21, second presolves 5527376, changed 0
+new, 9 flag sets: models 27000135, oracle failures 1110, structure failures 0, second presolves 5527257, changed 0
+smallest ratio new over base of the findings of a family: 0.9960 (simple_probing under skew_columns, 1005 -> 1001)

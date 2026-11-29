@@ -1,0 +1,34 @@
+1 seeds, 20000 models, 20000 results
+verdicts changed: W->e 328, W->t 701, e->W 10, t->W 2, t->e 145
+  default W->e 328
+  default W->t 701
+  default e->W 10
+  default t->W 2
+  default t->e 145
+right in a, wrong in b: 12; kinds of the result of b:
+  point_off+point_off_gt_1e-4 1
+  point_off+point_off_le_1e-4 8
+  reduced_infeasible 3
+wrong in a, right in b: 1029; kinds of the result of a:
+  no_reading 2
+  point_off+point_off_gt_1e-4 157
+  point_off+point_off_le_1e-4 249
+  status_wrong 2
+  verdict_hard 619
+at the default options: 12 turned wrong, 0 of them wrong with the singleton columns off as well; by kind:
+  point_off+point_off_gt_1e-4 1, with the singleton columns off as well 0
+  point_off+point_off_le_1e-4 8, with the singleton columns off as well 0
+  reduced_infeasible 3, with the singleton columns off as well 0
+seed	index	set	was	kinds	status	worst row	worst bound	planted	singleton columns off
+seed_41	3675	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.08063e-06	0	k1:propagation,k2:redundant_continuous_root,k4:crossing_integer_alias	-
+seed_41	3990	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.10557e-06	0	k4:crossing_integer_alias	-
+seed_41	4120	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.21245e-06	0	k2:singleton_continuous_root,k4:crossing_integer_alias,k5:alias_offset,k7:small_row_bound	-
+seed_41	5884	default	e	reduced_infeasible	reduced	0	0	k3:units_7_stages_2_batches_1_decimal,k8:cancelling_terms	-
+seed_41	6199	default	t	reduced_infeasible	reduced	0	0	k3:units_0_stages_2_batches_1_decimal,k8:cancelling_terms	-
+seed_41	7088	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.29637e-06	0	k3:units_16_stages_2_batches_2,k4:crossing_integer_alias,k6:skew_2,k8:row_bound	-
+seed_41	10659	default	e	point_off+point_off_le_1e-4	reduced	1.39955e-06	0	k4:crossing_integer_alias,k6:skew_2	-
+seed_41	11604	default	e	point_off+point_off_gt_1e-4	reduced_to_empty	0.00708008	0	k3:units_0_stages_1_batches_1,k5:fixed_term,k6:skew_1	-
+seed_41	12023	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.46642e-06	0	k1:singleton,k4:crossing_integer_alias,k6:skew_4,k7:alias_tree	-
+seed_41	13996	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.36728e-06	0	k2:singleton_integer_root,k4:crossing_integer_alias,k6:skew_1,k8:cancelling_terms	-
+seed_41	17142	default	t	reduced_infeasible	reduced	0	0	k3:units_0_stages_2_batches_1_decimal	-
+seed_41	18632	default	e	point_off+point_off_le_1e-4	reduced_to_empty	1.5414e-06	0	k1:propagation,k4:crossing_integer_alias	-

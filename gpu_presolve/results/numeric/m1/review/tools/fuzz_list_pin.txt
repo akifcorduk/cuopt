@@ -1,0 +1,8 @@
+pin_sr_plain|7410000000000|-|--pin singleton_rounding_column
+pin_cc_plain|7410100000000|-|--pin column_crossing_column_tolerance
+pin_re_plain|7410200000000|-|--pin rest_error_with_own_term
+pin_sr_wide|7410300000000|-|--probing-wide --pin singleton_rounding_column
+pin_cc_wide|7410400000000|-|--probing-wide --pin column_crossing_column_tolerance
+pin_re_columns|7410500000000|-|--columns --pin rest_error_with_own_term
+pin_cc_skew_singletons|7410600000000|-|--skew-singletons --pin column_crossing_column_tolerance
+pin_sr_singletons|7410700000000|-|--singletons --pin singleton_rounding_column

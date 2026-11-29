@@ -1,0 +1,38 @@
+1 seeds, 20000 models, 200000 results
+verdicts changed: W->e 4180, W->t 5564, e->t 1, t->e 1267
+  default W->e 270
+  default W->t 610
+  default t->e 148
+  off_doubleton W->e 665
+  off_doubleton W->t 996
+  off_doubleton t->e 164
+  off_dual_fixing W->e 321
+  off_dual_fixing W->t 652
+  off_dual_fixing t->e 166
+  off_parallel_rows W->e 270
+  off_parallel_rows W->t 610
+  off_parallel_rows t->e 148
+  off_propagation W->e 283
+  off_propagation W->t 212
+  off_propagation t->e 117
+  off_row_rules W->e 1218
+  off_row_rules t->e 116
+  off_simple_probing W->e 270
+  off_simple_probing W->t 610
+  off_simple_probing t->e 148
+  off_singleton_cols W->e 270
+  off_singleton_cols W->t 611
+  off_tightening W->e 296
+  off_tightening W->t 610
+  off_tightening e->t 1
+  off_tightening t->e 148
+  primal W->e 317
+  primal W->t 653
+  primal t->e 112
+right in a, wrong in b: 0; kinds of the result of b:
+wrong in a, right in b: 9744; kinds of the result of a:
+  no_reading 1
+  point_off+point_off_gt_1e-4 1627
+  point_off+point_off_le_1e-4 1758
+  verdict_hard 6272
+  verdict_soft 86

@@ -1,0 +1,152 @@
+Gates G1 and G2 of the merge of M1 and M3 on the dump files: results/numeric/m1m3/tools/
+identity_m1m3.sh (tools/run_engine.py --set all --reps 1 --jobs 3, then
+tools/compare_runs.py, results/numeric/m3/tools/sizes.py and results/numeric/m1/tools/
+identity_summary.py), the merged engine in the assertion build (the base in the release build).
+The 240 benchmark dumps (testbed/benchmark240.json) and the 17 local dumps, default
+options and --primal-only.
+base        the engine of the base (2f83cdca4), release build
+base_drop   the same with --offset-low dropped
+today       the merged engine with --singleton-rounding column --column-crossing
+            column-tolerance --rest-error with-own-term --implied-band tolerance-share:
+            its four new switches in the position of the base
+today_drop  the same with --offset-low dropped: all five switches of the repair as
+            before it
+new         the merged engine as it is
+compare_runs.py compares status, sizes, hash, offset pair, rounds, rebuilds, fixed point,
+findings, column statistics, calls, work, records and removals of every family; a key
+that only one run reports is named and not compared (column_counts.band_refused and
+numeric, which the base does not have).
+
+base_240_default: exit 0; 240 instances, 0 with a failure
+base_drop_240_default: exit 0; 240 instances, 0 with a failure
+today_240_default: exit 0; 240 instances, 0 with a failure
+today_drop_240_default: exit 0; 240 instances, 0 with a failure
+new_240_default: exit 0; 240 instances, 0 with a failure
+base_240_primal: exit 0; 240 instances, 0 with a failure
+base_drop_240_primal: exit 0; 240 instances, 0 with a failure
+today_240_primal: exit 0; 240 instances, 0 with a failure
+today_drop_240_primal: exit 0; 240 instances, 0 with a failure
+new_240_primal: exit 0; 240 instances, 0 with a failure
+base_17_default: exit 0; 17 instances, 0 with a failure
+base_drop_17_default: exit 0; 17 instances, 0 with a failure
+today_17_default: exit 0; 17 instances, 0 with a failure
+today_drop_17_default: exit 0; 17 instances, 0 with a failure
+new_17_default: exit 0; 17 instances, 0 with a failure
+base_17_primal: exit 0; 17 instances, 0 with a failure
+base_drop_17_primal: exit 0; 17 instances, 0 with a failure
+today_17_primal: exit 0; 17 instances, 0 with a failure
+today_drop_17_primal: exit 0; 17 instances, 0 with a failure
+new_17_primal: exit 0; 17 instances, 0 with a failure
+== today_240_default against base_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== today_drop_240_default against base_240_default --ignore objective_offset
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== today_drop_240_default against base_drop_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== new_240_default against base_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+-- sizes, today_240_default against base_240_default
+sizes: 240 instances; status changed 0; hash differs 0; fixed points 234 | 234; reduced rows 10430429 | 10430429, columns 9389683 | 9389683, nonzeros 100393441 | 100393441 (difference +0); band_refused 0 on 0 instances
+-- sizes, today_drop_240_default against base_240_default
+sizes: 240 instances; status changed 0; hash differs 0; fixed points 234 | 234; reduced rows 10430429 | 10430429, columns 9389683 | 9389683, nonzeros 100393441 | 100393441 (difference +0); band_refused 0 on 0 instances
+-- sizes, new_240_default against base_240_default
+sizes: 240 instances; status changed 0; hash differs 0; fixed points 234 | 234; reduced rows 10430429 | 10430429, columns 9389683 | 9389683, nonzeros 100393441 | 100393441 (difference +0); band_refused 0 on 0 instances
+== today_240_primal against base_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== today_drop_240_primal against base_240_primal --ignore objective_offset
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== today_drop_240_primal against base_drop_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== new_240_primal against base_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+-- sizes, today_240_primal against base_240_primal
+sizes: 240 instances; status changed 0; hash differs 0; fixed points 233 | 233; reduced rows 11146737 | 11146737, columns 9862069 | 9862069, nonzeros 104069199 | 104069199 (difference +0); band_refused 0 on 0 instances
+-- sizes, today_drop_240_primal against base_240_primal
+sizes: 240 instances; status changed 0; hash differs 0; fixed points 233 | 233; reduced rows 11146737 | 11146737, columns 9862069 | 9862069, nonzeros 104069199 | 104069199 (difference +0); band_refused 0 on 0 instances
+-- sizes, new_240_primal against base_240_primal
+sizes: 240 instances; status changed 0; hash differs 0; fixed points 233 | 233; reduced rows 11146737 | 11146737, columns 9862069 | 9862069, nonzeros 104069199 | 104069199 (difference +0); band_refused 0 on 0 instances
+== today_17_default against base_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== today_drop_17_default against base_17_default --ignore objective_offset
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== today_drop_17_default against base_drop_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== new_17_default against base_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+-- sizes, today_17_default against base_17_default
+sizes: 17 instances; status changed 0; hash differs 0; fixed points 17 | 17; reduced rows 1264178 | 1264178, columns 761373 | 761373, nonzeros 6360038 | 6360038 (difference +0); band_refused 0 on 0 instances
+-- sizes, today_drop_17_default against base_17_default
+sizes: 17 instances; status changed 0; hash differs 0; fixed points 17 | 17; reduced rows 1264178 | 1264178, columns 761373 | 761373, nonzeros 6360038 | 6360038 (difference +0); band_refused 0 on 0 instances
+-- sizes, new_17_default against base_17_default
+sizes: 17 instances; status changed 0; hash differs 0; fixed points 17 | 17; reduced rows 1264178 | 1264178, columns 761373 | 761373, nonzeros 6360038 | 6360038 (difference +0); band_refused 0 on 0 instances
+== today_17_primal against base_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== today_drop_17_primal against base_17_primal --ignore objective_offset
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== today_drop_17_primal against base_drop_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+== new_17_primal against base_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused, numeric
+exit 0
+-- sizes, today_17_primal against base_17_primal
+sizes: 17 instances; status changed 0; hash differs 0; fixed points 17 | 17; reduced rows 1273271 | 1273271, columns 782865 | 782865, nonzeros 6771708 | 6771708 (difference +0); band_refused 0 on 0 instances
+-- sizes, today_drop_17_primal against base_17_primal
+sizes: 17 instances; status changed 0; hash differs 0; fixed points 17 | 17; reduced rows 1273271 | 1273271, columns 782865 | 782865, nonzeros 6771708 | 6771708 (difference +0); band_refused 0 on 0 instances
+-- sizes, new_17_primal against base_17_primal
+sizes: 17 instances; status changed 0; hash differs 0; fixed points 17 | 17; reduced rows 1273271 | 1273271, columns 782865 | 782865, nonzeros 6771708 | 6771708 (difference +0); band_refused 0 on 0 instances
+== summary (results/numeric/m1/tools/identity_summary.py)
+== the 240, default
+base: 240 instances; status reduced 206, unchanged 34; fixed points 234; reduced rows 10430429, columns 9389683, nonzeros 100393441
+today: 240 instances; status reduced 206, unchanged 34; fixed points 234; reduced rows 10430429, columns 9389683, nonzeros 100393441; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+today against base: 0 of 240 instances differ in status, hash, sizes or fixed point
+new: 240 instances; status reduced 206, unchanged 34; fixed points 234; reduced rows 10430429, columns 9389683, nonzeros 100393441; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+new against base: 0 of 240 instances differ in status, hash, sizes or fixed point
+== the 240, primal
+base: 240 instances; status reduced 199, unchanged 41; fixed points 233; reduced rows 11146737, columns 9862069, nonzeros 104069199
+today: 240 instances; status reduced 199, unchanged 41; fixed points 233; reduced rows 11146737, columns 9862069, nonzeros 104069199; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+today against base: 0 of 240 instances differ in status, hash, sizes or fixed point
+new: 240 instances; status reduced 199, unchanged 41; fixed points 233; reduced rows 11146737, columns 9862069, nonzeros 104069199; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+new against base: 0 of 240 instances differ in status, hash, sizes or fixed point
+== the 17, default
+base: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1264178, columns 761373, nonzeros 6360038
+today: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1264178, columns 761373, nonzeros 6360038; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+today against base: 0 of 17 instances differ in status, hash, sizes or fixed point
+new: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1264178, columns 761373, nonzeros 6360038; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+new against base: 0 of 17 instances differ in status, hash, sizes or fixed point
+== the 17, primal
+base: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1273271, columns 782865, nonzeros 6771708
+today: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1273271, columns 782865, nonzeros 6771708; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+today against base: 0 of 17 instances differ in status, hash, sizes or fixed point
+new: 17 instances; status reduced 15, unchanged 2; fixed points 17; reduced rows 1273271, columns 782865, nonzeros 6771708; counters crossings_explicit 0, crossings_propagation 0, crossings_row 0, rest_sums 0, row_unit_bounds 0, rows_kept 0
+new against base: 0 of 17 instances differ in status, hash, sizes or fixed point

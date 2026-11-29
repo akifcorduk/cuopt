@@ -1,0 +1,3 @@
+seed	models	exact	tol	WRONG	not_judged	not_well_formed	handed_probe_ok	handed_probe_off_gt_2e-6	handed_probe_off_gt_1e-4	deferred_infeasible_reading_rows	deferred_infeasible_reading_all	deferred_infeasible_reading_none	point_off	point_off_le_1e-4	point_off_gt_1e-4	verdict_hard	verdict_soft	status_wrong	reduced_infeasible	reduced_unbounded	no_reading	other
+71	20000	126601	45256	28143	0	0	4861	47	69	332	437	1497	5714	3020	2694	14150	8223	8	16	0	32	0
+knob k2: planted in 20000 models; results of those models: exact 126601, tol 45256, WRONG 28143, point_off 5714, point_off_le_1e-4 3020, point_off_gt_1e-4 2694, verdict_hard 14150, verdict_soft 8223, status_wrong 8, reduced_infeasible 16, no_reading 32

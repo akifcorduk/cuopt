@@ -1,0 +1,9 @@
+seed	models	exact	tol	WRONG	not_judged	not_well_formed	handed_probe_ok	handed_probe_off_gt_2e-6	handed_probe_off_gt_1e-4	deferred_infeasible_reading_rows	deferred_infeasible_reading_all	deferred_infeasible_reading_none	point_off	point_off_le_1e-4	point_off_gt_1e-4	verdict_hard	verdict_soft	status_wrong	reduced_infeasible	reduced_unbounded	no_reading	other
+601	20000	128929	44607	26464	0	0	4972	29	53	324	378	1542	3467	2115	1352	14760	8201	0	7	0	29	0
+602	20000	129164	44038	26798	0	0	4841	7	41	403	437	1562	3430	2217	1213	15161	8140	1	8	0	58	0
+603	20000	130121	43939	25940	0	0	4929	18	52	333	391	1517	3171	1977	1194	14913	7773	0	11	0	72	0
+604	20000	129958	44536	25506	0	0	4990	23	68	354	402	1535	3097	2158	939	14476	7877	0	14	0	42	0
+605	20000	129900	43444	26654	2	0	4784	21	34	354	392	1550	3384	2071	1313	15072	8123	17	7	0	51	0
+606	20000	129375	44810	25815	0	0	4960	8	37	351	408	1490	2908	1826	1082	14546	8283	17	9	0	52	0
+all	120000	777447	265374	157177	2	0	29476	106	285	2119	2408	9196	19457	12364	7093	88928	48397	35	56	0	304	0
+guard band_refused: fired 11740 times in 8953 results; per set: default 858, off_doubleton 3791, off_dual_fixing 1660, off_parallel_rows 853, off_propagation 919, off_row_rules 1043, off_simple_probing 858, off_singleton_cols 0, off_tightening 1183, primal 575

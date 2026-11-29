@@ -136,6 +136,21 @@ enum class interval_order_t : uint8_t { ascending, descending };
 // 3 leaves -9e19 - 10 as -9e19: a crushed point costs 10 more than its point of the model).
 enum class offset_low_t : uint8_t { returned, dropped };
 
+// The band within which the pivot row of a free singleton column implies a bound of the column
+// (implied_band, src/implied.hpp): what each end of the range that the row gives the column,
+// moved outward by its own rounding (candidate_slack), may lie beyond the bound.
+// rounding: the rounding of the bound itself, 8 rounding units of its size. Nothing is taken in
+// the units of a column: a column whose bound a row implies only within a share of the tolerance
+// is not free, and the singleton-column rules leave it.
+// tolerance_share: that rounding plus twice tol.activity_error_share * tol.feasibility (2e-7),
+// what two candidates of one bound can differ by (implied_tolerance). The engine before the
+// option, and the default while it is held (options_t::implied_band says until when and why).
+// A restored column then passes its bound by up to the band, and a column restored
+// after it by the band times their ratio, up to opt.pivot_growth_limit: x + 1000 y + w = 500
+// and y + 0.5 z + 0.5 v = 1 with y in [1.5e-7, 1], x in [-501, 499.99985] and binaries z, v
+// postsolve to x = 500, 1.5e-4 above its bound (class B4 of the numerical defects).
+enum class implied_band_t : uint8_t { rounding, tolerance_share };
+
 template <size_t n>
 inline std::array<bool, n> all_on()
 {
@@ -370,16 +385,35 @@ struct options_t {
   double forcing_rounding_units = 8.;
 
   // The band within which the pivot row of a free singleton column implies a bound of the
-  // column (implied_tolerance, src/implied.hpp) has no option. A wider band is not right: the
-  // restored value passes its bound by the band, and a column restored after it by the band
-  // times their ratio, up to opt.pivot_growth_limit. x + 1000 y + w = 500 and
-  // y + 0.5 z + 0.5 v = 1 with y in [9.5e-7, 1], x in [-501, 499.99905], w in [0, 1] and
-  // binaries z, v: with five times the band both x and y leave, and z = v = 1 gives y = 0 and
-  // x = 500, which is 9.5e-4 above its bound. With the band of the rule y stays (the bound is
-  // not within 2e-7 of what the row gives), and the same chain is at most 2e-4. A narrower
-  // band would be right for every result and would break the fixed point: the band is what
-  // two candidates of one bound can differ by, and a bound that is the candidate of the row
-  // itself could fail the test in one presolve and pass it in the next.
+  // column is implied_band, at the end of this struct (implied_band_t; src/implied.hpp). A
+  // band wider than its two positions is no option: the restored value passes its bound by
+  // the band, and a column restored after it by the band times their ratio, up to
+  // opt.pivot_growth_limit. x + 1000 y + w = 500 and y + 0.5 z + 0.5 v = 1 with y in
+  // [9.5e-7, 1], x in [-501, 499.99905], w in [0, 1] and binaries z, v: with five times the
+  // tolerance share both x and y leave, and z = v = 1 gives y = 0 and x = 500, which is
+  // 9.5e-4 above its bound. With the tolerance share y stays (the bound is not within 2e-7 of
+  // what the row gives), and the same chain is at most 2e-4, which is beyond the tolerance as
+  // well: the position of the repair is the rounding of the bound, with which the chain is
+  // eight rounding units of the bound of y times the ratio. That is within the tolerance while
+  // the bound times the factors behind it stays below about 1e9: a bound of 2^26 with a ratio
+  // of 512, or a bound of 1 with that ratio and an alias of scale 2^23 behind it, puts a
+  // column 3e-5 and 4e-6 beyond its bound in either position (the pending tests
+  // numeric_band_of_rounding_times_the_growth_at_2p26 and
+  // numeric_band_of_rounding_times_the_growth_and_an_alias_scale). What
+  // the rounding gives up is the reason the tolerance share was the rule: that share is what
+  // two candidates of one bound can differ by, so a bound that is the candidate of the row
+  // itself passes the test in every presolve. With the rounding alone such a bound fails the
+  // test where the two sums of the row round apart by more than the band, in one presolve
+  // and not in the next; the campaigns of milestone M3 have no second presolve that this
+  // changes (results/numeric/m3).
+  // The tolerance share is still the default (the field says until when and why): a column
+  // that the rounding leaves in the model shows the rows that left with it before, and a
+  // residue that the alias batch wrote into such a row is then read as exact.
+  // The rounding is that of the bound, not of the row: where the terms of the row are larger
+  // than the bound, a bound that the row gives as written can lie outside the band (decimal
+  // coefficients, a side that a substitution left a unit in the last place off, a bound of
+  // 0), and the column stays. That leaves a reduction undone and nothing wrong; the rules
+  // that then read the row are right as far as the catalogue of numerical defects says.
 
   // Factor on the size of a side that the singleton-column rules read: they take a side, a
   // side less the fixed terms, a new side and the term of a zero-cost column at a bound up to
@@ -409,9 +443,30 @@ struct options_t {
   // The low part of the objective offset in the result (offset_low_t). Either value gives the
   // same reduced model, record stack and hashes: only result_t::objective_offset_low differs.
   offset_low_t offset_low = offset_low_t::returned;
+
+  // The numerical repair, milestone M1: "columns exact". Three switches (rules.hpp); the
+  // second value of each is the engine before the milestone. None adds to the state.
+  // The slack of the integer bound of a singleton row, and whether the row leaves with it.
+  singleton_rounding_t singleton_rounding = singleton_rounding_t::row;
+  // A bound that crosses the opposite bound of its column: the row decides, or the tolerance
+  // in the units of the column.
+  column_crossing_t column_crossing = column_crossing_t::row_judges;
+  // The error bound of an activity less the term of one column.
+  rest_error_t rest_error = rest_error_t::rest_only;
+
+  // The numerical repair, milestone M3: the band of the implied-bound test of the free
+  // singleton columns (implied_band_t). It decides which columns leave; no record and nothing
+  // of the undo reads it.
+  // The new position is rounding. The default is held at tolerance_share, today's position,
+  // until milestone M2 of the repair is merged and the gates G3 and G4 of the band are rerun:
+  // rounding gives results that are wrong by the exact judgement and that the engine before the
+  // repair gets right, lost optima among them (pending test
+  // numeric_A4_skew_columns_7701400149608).
+  implied_band_t implied_band = implied_band_t::tolerance_share;
 };
 
-// The ranges that the contracts of forcing_rounding_units and side_guard_scale name.
+// The ranges that the contracts of forcing_rounding_units and side_guard_scale name, and the
+// two values of each switch of the numerical repair (a tool sets them from a number).
 // presolve() and the singleton-column rules require them. The defaults are in range with
 // every tolerance: a factor of 1 is the rule as it is, whatever tol.side_error and
 // tol.feasibility are.
@@ -420,7 +475,11 @@ inline bool choices_in_range(const options_t& opt)
   return opt.forcing_rounding_units >= 0. && opt.forcing_rounding_units <= 8. &&
          (opt.side_guard_scale == 1. ||
           (opt.side_guard_scale * opt.tol.feasibility >= 1e5 * opt.tol.side_error &&
-           8. * opt.side_guard_scale * rounding_unit <= opt.tol.side_error));
+           8. * opt.side_guard_scale * rounding_unit <= opt.tol.side_error)) &&
+         (uint8_t)opt.singleton_rounding <= 1 && (uint8_t)opt.column_crossing <= 1 &&
+         (uint8_t)opt.rest_error <= 1 &&
+         (opt.implied_band == implied_band_t::rounding ||
+          opt.implied_band == implied_band_t::tolerance_share);
 }
 
 // A reduction of the column rules is tried when its switch is on and, in primal-only mode, when
@@ -493,6 +552,9 @@ struct result_t {
   // Findings of each reduction of the column rules (sub_rule::), and their other counts.
   std::array<int64_t, sub_rule::count> sub_findings = {};
   column_stats_t columns;
+  // The counters of the numerical repair, summed over the calls (numeric_stats_t), those of a
+  // call that ended the presolve included.
+  numeric_stats_t numeric;
   int32_t rounds = 0;
   // Of `rounds`: those after the switch to explicit bounds (bound_propagation_t::make_explicit).
   int32_t explicit_rounds = 0;
@@ -583,9 +645,12 @@ struct result_t {
 // holds for every feasible point and stays a bound of the model whatever happens to that row.
 // Fixed point: with result_t::fixed_point set, presolve(result.reduced, options) returns
 // unchanged, and the reduced model has, for the families that are switched on, no empty row,
-// no singleton row, no row that is redundant or forcing on its own bounds (forcing as in
-// rules.hpp, (a), which leaves a row with a continuous column off its bound), no coefficient that
-// row tightening would change, no bound that propagation would tighten, and no two rows that
+// no singleton row but one that the row rules keep next to the bound that it gives (the
+// singleton row of an integer column whose term is rounded by more than a tenth of the
+// tolerance, singleton_rounding_t::row: a function of the row and the bounds, so a second
+// presolve keeps it as well), no row that is redundant or forcing on its own bounds (forcing as
+// in rules.hpp, (a), which leaves a row with a continuous column off its bound), no coefficient
+// that row tightening would change, no bound that propagation would tighten, and no two rows that
 // the parallel rows would merge or subtract among those they compared after the last change of
 // either. What it rests on: every row was visited by every family after its last change, a
 // change of a side included, which the parallel rows read as well (row_event::side); no row

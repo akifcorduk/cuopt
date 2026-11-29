@@ -1,0 +1,49 @@
+new: 569 models with a point off at the default options
+  still off with the family switched off: row_rules 217, propagation 472, tightening 569, doubleton 62, parallel_rows 569, dual_fixing 513, simple_probing 569, singleton_cols 569
+  by the families without which the point is not off:
+    204: doubleton
+    192: row_rules, doubleton
+    47: row_rules, propagation, doubleton
+    47: row_rules, doubleton, dual_fixing
+    29: row_rules, propagation
+    28: row_rules
+    13: propagation, doubleton
+    4: row_rules, propagation, doubleton, dual_fixing
+    4: row_rules, propagation, dual_fixing
+    1: row_rules, dual_fixing
+base: 16595 models with a point off at the default options
+  still off with the family switched off: row_rules 254, propagation 16182, tightening 16543, doubleton 15423, parallel_rows 16593, dual_fixing 16108, simple_probing 16595, singleton_cols 16468
+  by the families without which the point is not off:
+    14659: row_rules
+    701: row_rules, doubleton
+    379: row_rules, dual_fixing
+    276: row_rules, propagation
+    204: doubleton
+    89: row_rules, propagation, doubleton
+    78: row_rules, doubleton, dual_fixing
+    42: row_rules, tightening
+    39: row_rules, doubleton, singleton_cols
+    32: row_rules, singleton_cols
+    29: doubleton, singleton_cols
+    14: row_rules, propagation, dual_fixing
+    13: propagation, doubleton
+    7: propagation, doubleton, singleton_cols
+    6: row_rules, tightening, doubleton
+    6: row_rules, propagation, singleton_cols
+    6: row_rules, dual_fixing, singleton_cols
+    4: row_rules, propagation, doubleton, dual_fixing
+    4: row_rules, propagation, dual_fixing, singleton_cols
+    2: row_rules, tightening, dual_fixing
+    1: singleton_cols
+    1: row_rules, tightening, singleton_cols
+    1: row_rules, parallel_rows, singleton_cols
+    1: row_rules, doubleton, parallel_rows
+    1: row_rules, tightening, doubleton, singleton_cols
+off in the new run and not in the base: 7; off in the base and not in the new run: 16033
+  seed 22 model 10523: off in default, off_doubleton, off_dual_fixing, off_parallel_rows, off_simple_probing, off_singleton_cols, off_tightening, primal
+  seed 301 model 4033: off in default, off_doubleton, off_parallel_rows, off_simple_probing, off_singleton_cols, off_tightening
+  seed 301 model 11630: off in default, off_dual_fixing, off_parallel_rows, off_propagation, off_simple_probing, off_singleton_cols, off_tightening, primal
+  seed 303 model 10510: off in default, off_dual_fixing, off_parallel_rows, off_simple_probing, off_singleton_cols, off_tightening, primal
+  seed 315 model 13432: off in default, off_doubleton, off_dual_fixing, off_parallel_rows, off_propagation, off_simple_probing, off_singleton_cols, off_tightening, primal
+  seed 316 model 19074: off in default, off_doubleton, off_parallel_rows, off_simple_probing, off_singleton_cols, off_tightening
+  seed 322 model 9236: off in default, off_doubleton, off_dual_fixing, off_parallel_rows, off_simple_probing, off_singleton_cols, off_tightening, primal

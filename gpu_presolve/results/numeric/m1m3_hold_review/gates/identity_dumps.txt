@@ -1,0 +1,79 @@
+== release builds: 240 and 17 dumps, default options and primal-only
+-- 240_default
+merged_today_240_default against base_240_default: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x240, /numeric x240
+hold_today_240_default against base_240_default: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x240, /numeric x240
+hold_asis_240_default against base_240_default: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x240, /numeric x240
+merged_asis_240_default against base_240_default: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x240, /numeric x240
+hold_pin_240_default against merged_asis_240_default: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: none
+hold_asis_240_default against merged_asis_240_default: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: none
+-- 240_primal
+merged_today_240_primal against base_240_primal: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x240, /numeric x240
+hold_today_240_primal against base_240_primal: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x240, /numeric x240
+hold_asis_240_primal against base_240_primal: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x240, /numeric x240
+merged_asis_240_primal against base_240_primal: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x240, /numeric x240
+hold_pin_240_primal against merged_asis_240_primal: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: none
+hold_asis_240_primal against merged_asis_240_primal: 240 instances in both (240 | 240), 0 differ in a compared field; keys on one side only: none
+-- 17_default
+merged_today_17_default against base_17_default: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+hold_today_17_default against base_17_default: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+hold_asis_17_default against base_17_default: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+merged_asis_17_default against base_17_default: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+hold_pin_17_default against merged_asis_17_default: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: none
+hold_asis_17_default against merged_asis_17_default: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: none
+-- 17_primal
+merged_today_17_primal against base_17_primal: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+hold_today_17_primal against base_17_primal: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+hold_asis_17_primal against base_17_primal: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+merged_asis_17_primal against base_17_primal: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+hold_pin_17_primal against merged_asis_17_primal: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: none
+hold_asis_17_primal against merged_asis_17_primal: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: none
+== sizes
+base_240_default: 240 instances, status {'reduced': 206, 'unchanged': 34}, fixed points 234, reduced nonzeros 100393441, numeric {}, band_refused 0
+merged_today_240_default: 240 instances, status {'reduced': 206, 'unchanged': 34}, fixed points 234, reduced nonzeros 100393441, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+merged_asis_240_default: 240 instances, status {'reduced': 206, 'unchanged': 34}, fixed points 234, reduced nonzeros 100393441, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_today_240_default: 240 instances, status {'reduced': 206, 'unchanged': 34}, fixed points 234, reduced nonzeros 100393441, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_asis_240_default: 240 instances, status {'reduced': 206, 'unchanged': 34}, fixed points 234, reduced nonzeros 100393441, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_pin_240_default: 240 instances, status {'reduced': 206, 'unchanged': 34}, fixed points 234, reduced nonzeros 100393441, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+base_240_primal: 240 instances, status {'reduced': 199, 'unchanged': 41}, fixed points 233, reduced nonzeros 104069199, numeric {}, band_refused 0
+merged_today_240_primal: 240 instances, status {'reduced': 199, 'unchanged': 41}, fixed points 233, reduced nonzeros 104069199, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+merged_asis_240_primal: 240 instances, status {'reduced': 199, 'unchanged': 41}, fixed points 233, reduced nonzeros 104069199, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_today_240_primal: 240 instances, status {'reduced': 199, 'unchanged': 41}, fixed points 233, reduced nonzeros 104069199, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_asis_240_primal: 240 instances, status {'reduced': 199, 'unchanged': 41}, fixed points 233, reduced nonzeros 104069199, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_pin_240_primal: 240 instances, status {'reduced': 199, 'unchanged': 41}, fixed points 233, reduced nonzeros 104069199, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+base_17_default: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6360038, numeric {}, band_refused 0
+merged_today_17_default: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6360038, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+merged_asis_17_default: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6360038, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_today_17_default: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6360038, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_asis_17_default: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6360038, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_pin_17_default: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6360038, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+base_17_primal: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6771708, numeric {}, band_refused 0
+merged_today_17_primal: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6771708, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+merged_asis_17_primal: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6771708, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_today_17_primal: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6771708, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_asis_17_primal: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6771708, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+hold_pin_17_primal: 17 instances, status {'reduced': 15, 'unchanged': 2}, fixed points 17, reduced nonzeros 6771708, numeric {'row_unit_bounds': 0, 'rows_kept': 0, 'crossings_row': 0, 'crossings_propagation': 0, 'crossings_explicit': 0, 'rest_sums': 0}, band_refused 0
+== assertion builds: the 17 and 40 of the 240 by size
+forty by size: markshare_4_0,neos859080,neos-3046615-murg,fhnw-binpack4-4,ic97_potential,mik-250-20-75-4,p200x1188c,mcsched,cost266-UUE,icir97_tension,fhnw-binpack4-48,sct2,bnatt500,supportcase18,h80x6320d,neos-2978193-inde,wachplan,neos-3216931-puriri,istanbul-no-cutoff,30n20b8,mzzv42z,germanrr,nursesched-sprint02,rmatr200-p5,supportcase33,tbfp-network,atlanta-ip,sing326,fast0507,triptim1,ns1116954,neos-787933,neos-873061,eilA101-2,snp-02-004-104,bab6,co-100,neos-5049753-cuanza,supportcase7,supportcase19
+-- 40_default
+mergedassert_today_40_default against base_240_default: 40 instances in both (240 | 40), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x40, /numeric x40
+holdassert_today_40_default against base_240_default: 40 instances in both (240 | 40), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x40, /numeric x40
+holdassert_pin_40_default against merged_asis_240_default: 40 instances in both (240 | 40), 0 differ in a compared field; keys on one side only: none
+holdassert_asis_40_default against hold_asis_240_default: 40 instances in both (240 | 40), 0 differ in a compared field; keys on one side only: none
+-- 40_primal
+mergedassert_today_40_primal against base_240_primal: 40 instances in both (240 | 40), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x40, /numeric x40
+holdassert_today_40_primal against base_240_primal: 40 instances in both (240 | 40), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x40, /numeric x40
+holdassert_pin_40_primal against merged_asis_240_primal: 40 instances in both (240 | 40), 0 differ in a compared field; keys on one side only: none
+holdassert_asis_40_primal against hold_asis_240_primal: 40 instances in both (240 | 40), 0 differ in a compared field; keys on one side only: none
+-- 17_default
+mergedassert_today_17_default against base_17_default: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+holdassert_today_17_default against base_17_default: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+holdassert_pin_17_default against merged_asis_17_default: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: none
+holdassert_asis_17_default against hold_asis_17_default: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: none
+-- 17_primal
+mergedassert_today_17_primal against base_17_primal: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+holdassert_today_17_primal against base_17_primal: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: /column_counts/band_refused x17, /numeric x17
+holdassert_pin_17_primal against merged_asis_17_primal: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: none
+holdassert_asis_17_primal against hold_asis_17_primal: 17 instances in both (17 | 17), 0 differ in a compared field; keys on one side only: none
+== lines with an assertion in the logs of the assertion builds
+       0
+== exits

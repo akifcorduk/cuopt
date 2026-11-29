@@ -1,0 +1,24 @@
+== plain
+  new: models 1000035, oracle failures 0, structure failures 0 (alone 0), second presolves 208468, changed 0, band_refused 40 in 38 results
+  findings: row_rules 1867297, propagation 616208, tightening 176600, doubleton 66652, parallel_rows 177152, dual_fixing 729449, simple_probing 94, singleton_cols 39338, dual_cols 0, parallel_cols 0
+== columns
+  new: models 1000035, oracle failures 0, structure failures 0 (alone 0), second presolves 213144, changed 0, band_refused 109 in 85 results
+  findings: row_rules 1676975, propagation 856048, tightening 248318, doubleton 76624, parallel_rows 172530, dual_fixing 1107858, simple_probing 376, singleton_cols 110843, dual_cols 0, parallel_cols 0
+== singletons
+  new: models 1000035, oracle failures 0, structure failures 0 (alone 0), second presolves 208058, changed 0, band_refused 95 in 72 results
+  findings: row_rules 1574832, propagation 773010, tightening 228325, doubleton 74408, parallel_rows 174035, dual_fixing 958417, simple_probing 246, singleton_cols 65917, dual_cols 0, parallel_cols 0
+== probing_switches
+  new: models 1000035, oracle failures 0, structure failures 0 (alone 0), second presolves 187965, changed 0, band_refused 75 in 59 results
+  findings: row_rules 1961628, propagation 819185, tightening 177165, doubleton 87112, parallel_rows 178817, dual_fixing 458464, simple_probing 22644, singleton_cols 39706, dual_cols 0, parallel_cols 0
+== skew
+  new: models 1000035, oracle failures 39, structure failures 0 (alone 0), second presolves 208033, changed 0, band_refused 96 in 73 results
+  findings: row_rules 1859868, propagation 622450, tightening 188602, doubleton 68159, parallel_rows 172948, dual_fixing 730849, simple_probing 101, singleton_cols 38666, dual_cols 0, parallel_cols 0
+== skew_singletons
+  new: models 1000035, oracle failures 377, structure failures 0 (alone 0), second presolves 206821, changed 0, band_refused 443 in 400 results
+  findings: row_rules 1841841, propagation 641913, tightening 187370, doubleton 67188, parallel_rows 163320, dual_fixing 756263, simple_probing 91, singleton_cols 37386, dual_cols 0, parallel_cols 0
+== skew_kept
+  new: models 1000035, oracle failures 33, structure failures 0 (alone 0), second presolves 208012, changed 0, band_refused 132 in 98 results
+  findings: row_rules 1868615, propagation 623498, tightening 188934, doubleton 67728, parallel_rows 172119, dual_fixing 727193, simple_probing 123, singleton_cols 38208, dual_cols 0, parallel_cols 0
+== probing_wide
+  new: models 1000035, oracle failures 19, structure failures 8 (alone 0), second presolves 187574, changed 0, band_refused 80 in 61 results
+  findings: row_rules 1961408, propagation 813498, tightening 177148, doubleton 89537, parallel_rows 178667, dual_fixing 460002, simple_probing 24773, singleton_cols 37429, dual_cols 0, parallel_cols 0

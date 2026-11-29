@@ -1,0 +1,19 @@
+The export check of commit 1c6bd18c5 (git archive, build_host_local.sh with 3 jobs).
+build_host_local.sh: exit 0
+== assert: built build_final/assert/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident, gprs_numeric
+pending by milestone: M2 38 M3 5 M4 12 M5 5 M6 6 M1b 1
+851 tests, 0 failed, 67 pending
+== release: built build_final/release/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident, gprs_numeric
+pending by milestone: M2 38 M3 5 M4 12 M5 5 M6 6 M1b 1
+851 tests, 0 failed, 67 pending
+== both builds passed
+engine sources against the hold tip: 0 lines differ in src, 0 in include
+== unit_tests.py on the release build
+197 tests, 58 of them pending
+the table equals the stored m1m3_hold/tests/model_tests.tsv
+== judge.py catalogue on the release build
+83 models, 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12
+the table equals the stored m1m3_hold/catalogue/hold.tsv
+== gprs_fuzz --skew --columns, 3,000,015 models from 5500800000000, release build
+final_skew_columns: exit [1, 1, 1] models 3000015 oracle failures 174 structure failed 0 second 638677 changed 0 band_refused 0
+part files equal to those of the hold tip byte for byte: 3 of 3

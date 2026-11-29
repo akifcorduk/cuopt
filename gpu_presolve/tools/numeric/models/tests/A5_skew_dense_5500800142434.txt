@@ -1,0 +1,11 @@
+# id: A5 skew dense 5500800142434
+# class: A5
+# source: the check of the default hold of implied_band (results/numeric/m1m3_hold_review), gprs_fuzz --skew --columns, profile dense, seed 5500800142434: the model that the presolve gets; the unit test numeric_A5_skew_dense_5500800142434 (tests/test_numeric_crossing_residue.cpp)
+# note: -2 x0 + 3 x1 - 2 x2 + 3 x3 = 2; -2 (1 + 2^-36) x0 + 3 x1 = 2; x0 in {0, 1, 2}, x2, x3 binary, x1 free. Optimum 4/3 (x0 = x2 = x3 = 0, x1 = 2/3). At the default options (implied_band tolerance_share, column_crossing row_judges) the engine returns 5/3 (x0 = 1); with column_crossing column_tolerance, and in the engine before the repair, the status is infeasible
+M A5_skew_dense_5500800142434 4 2 0x0p+0
+C 0x0p+0 0x1p+1 1 -0x1p+0
+C -inf inf 0 0x1p+1
+C 0x0p+0 0x1p+0 1 0x0p+0
+C 0x0p+0 0x1p+0 1 0x1p+0
+R 0x1p+1 0x1p+1 4 0 -0x1p+1 1 0x1.8p+1 2 -0x1p+1 3 0x1.8p+1
+R 0x1p+1 0x1p+1 2 0 -0x1.000000001p+1 1 0x1.8p+1

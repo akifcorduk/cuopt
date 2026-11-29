@@ -1,0 +1,52 @@
+base_240_default: exit 0 in 6 s; 240 instances, 0 with a failure
+today_240_default: exit 0 in 36 s; 240 instances, 0 with a failure
+new_240_default: exit 0 in 35 s; 240 instances, 0 with a failure
+base_240_primal: exit 0 in 6 s; 240 instances, 0 with a failure
+today_240_primal: exit 0 in 33 s; 240 instances, 0 with a failure
+new_240_primal: exit 0 in 34 s; 240 instances, 0 with a failure
+base_17_default: exit 0 in 1 s; 17 instances, 0 with a failure
+today_17_default: exit 0 in 4 s; 17 instances, 0 with a failure
+new_17_default: exit 0 in 4 s; 17 instances, 0 with a failure
+base_17_primal: exit 0 in 1 s; 17 instances, 0 with a failure
+today_17_primal: exit 0 in 4 s; 17 instances, 0 with a failure
+new_17_primal: exit 0 in 4 s; 17 instances, 0 with a failure
+== today_240_default against base_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+sizes: 240 instances; status changed 0; hash differs 0; fixed points 234 | 234; reduced rows 10430429 | 10430429, columns 9389683 | 9389683, nonzeros 100393441 | 100393441 (difference +0); band_refused 0 on 0 instances
+== new_240_default against base_240_default
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+sizes: 240 instances; status changed 0; hash differs 0; fixed points 234 | 234; reduced rows 10430429 | 10430429, columns 9389683 | 9389683, nonzeros 100393441 | 100393441 (difference +0); band_refused 0 on 0 instances
+== today_240_primal against base_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+sizes: 240 instances; status changed 0; hash differs 0; fixed points 233 | 233; reduced rows 11146737 | 11146737, columns 9862069 | 9862069, nonzeros 104069199 | 104069199 (difference +0); band_refused 0 on 0 instances
+== new_240_primal against base_240_primal
+240 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+sizes: 240 instances; status changed 0; hash differs 0; fixed points 233 | 233; reduced rows 11146737 | 11146737, columns 9862069 | 9862069, nonzeros 104069199 | 104069199 (difference +0); band_refused 0 on 0 instances
+== today_17_default against base_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+sizes: 17 instances; status changed 0; hash differs 0; fixed points 17 | 17; reduced rows 1264178 | 1264178, columns 761373 | 761373, nonzeros 6360038 | 6360038 (difference +0); band_refused 0 on 0 instances
+== new_17_default against base_17_default
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+sizes: 17 instances; status changed 0; hash differs 0; fixed points 17 | 17; reduced rows 1264178 | 1264178, columns 761373 | 761373, nonzeros 6360038 | 6360038 (difference +0); band_refused 0 on 0 instances
+== today_17_primal against base_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+sizes: 17 instances; status changed 0; hash differs 0; fixed points 17 | 17; reduced rows 1273271 | 1273271, columns 782865 | 782865, nonzeros 6771708 | 6771708 (difference +0); band_refused 0 on 0 instances
+== new_17_primal against base_17_primal
+17 instances compared, 0 differ, 0 differences
+in one run only, not compared: column_counts.band_refused
+exit 0
+sizes: 17 instances; status changed 0; hash differs 0; fixed points 17 | 17; reduced rows 1273271 | 1273271, columns 782865 | 782865, nonzeros 6771708 | 6771708 (difference +0); band_refused 0 on 0 instances

@@ -1,0 +1,40 @@
+B4 band_chain | default
+    verdict          tol  ->  WRONG
+    worst row        1.5e-07  ->  0
+    worst bound      0  ->  0.00015
+B4 band_chain | primal
+    verdict          exact  ->  WRONG
+    reduced          1 rows 4 cols  ->  0 rows 3 cols
+    reduced exact    optimal -1  ->  optimal -2
+    worst bound      0  ->  0.00015
+B4 band_chain | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          tol  ->  WRONG
+    reduced          1 rows 2 cols  ->  0 rows 0 cols
+    worst row        1.5e-07  ->  0
+    worst bound      0  ->  0.00015
+B4 band_chain | off_propagation
+    verdict          tol  ->  WRONG
+    worst row        1.5e-07  ->  0
+    worst bound      0  ->  0.00015
+B4 band_chain | off_tightening
+    verdict          tol  ->  WRONG
+    worst row        1.5e-07  ->  0
+    worst bound      0  ->  0.00015
+B4 band_chain | off_doubleton
+    verdict          tol  ->  WRONG
+    worst row        1.5e-07  ->  0
+    worst bound      0  ->  0.00015
+B4 band_chain | off_parallel_rows
+    verdict          tol  ->  WRONG
+    worst row        1.5e-07  ->  0
+    worst bound      0  ->  0.00015
+B4 band_chain | off_dual_fixing
+    verdict          tol  ->  WRONG
+    worst row        1.5e-07  ->  0
+    worst bound      0  ->  0.00015
+B4 band_chain | off_simple_probing
+    verdict          tol  ->  WRONG
+    worst row        1.5e-07  ->  0
+    worst bound      0  ->  0.00015
+873 results in both tables, 9 differ, 9 of them in the verdict; 0 results in one table only

@@ -12,8 +12,12 @@
 // Each test states the exact outcome of its model, computed by tools/numeric/exact.py (branch
 // and bound over an exact simplex method, in rationals on the doubles of the model), and
 // checks it with the exact solver of the tests (test_numeric_support.hpp). "Today" is the
-// engine of milestone S0, which changes no reduction. A pending test names the milestone of
-// the repair that makes it pass and the id of its entry in the catalogue of numerical defects
+// engine of the milestone that wrote this file last, at its default options (M1 and M3
+// merged: the switches singleton_rounding, column_crossing and rest_error in their new
+// positions; implied_band at the tolerance share, where its default is held until M2 is
+// merged, and at rounding in the tests whose options say so). A pending test names the
+// milestone of the repair that makes it pass
+// and the id of its entry in the catalogue of numerical defects
 // (design_summaries/gpu_mip_presolve/numeric_defects/CATALOGUE.md, design/REPAIR_DESIGN.md).
 
 #include "harness.hpp"
@@ -122,6 +126,76 @@ model_t model_A5_seed_20000017657()
      {-inf, -10., {{0, 3.000000000032742}, {3, -2.}, {6, 0.000244140625}}}});
 }
 
+// A5 skew huge_equations 4300500178824. milestone M3 of the numerical repair, gate G4: the
+// model that the presolve gets for seed 4300500178824 of gprs_fuzz --skew-singletons,
+// profile huge_equations (the skewed model; its base model has no skew). -x0 - 3 x1 = -1
+// next to -(1 + 2^-38) x0 - 3 x1 + 2^-7 x4 = -1 with integers x0 in [0, 2] and x4 in [0, 1]:
+// x0 = x4 = 0, x1 = 1/3, and the cost -3 takes x3 to 1e15. The alias x1 = fl(-1/3) x0 +
+// fl(1/3) leaves c x0 + 2^-7 x4 = -2^-54 with c about -3.6e-12 in the second row (class A:
+// what a substitution leaves). With the band of the tolerance share x4 leaves as a free
+// singleton column, since the row gives it [-7.1e-15, 9.3e-10]; with the band of rounding it
+// stays (its bound 0 has no rounding), bound propagation reads the row as exact, makes x0 >=
+// 1.5e-5 into x0 >= 1 and then finds x0 <= 0: status infeasible for a model with a point.
+model_t model_A5_skew_huge_equations_4300500178824()
+{
+  return numeric::make_model({{0., 2., 1, 0.},
+                              {-4e+19, inf, 0, 0.},
+                              {-3e+19, 2e+20, 1, 0.},
+                              {-2e+20, 1000000000000000., 1, -3.},
+                              {0., 1., 1, 0.}},
+                             {{-1., -1., {{0, -1.}, {1, -3.}}},
+                              {-1., -1., {{0, -1.000000000003638}, {1, -3.}, {4, 0.0078125}}}},
+                             5.);
+}
+
+// A5 skew huge_parallel 9200500011310. the merge of milestones M1 and M3 of the numerical
+// repair, gate G4: the model that the presolve gets for seed 9200500011310 of gprs_fuzz
+// --skew-singletons, profile huge_parallel, variant 0 (the skewed model; its base model has
+// no skew). The one seed of the gate whose result is wrong for the model that the presolve
+// got on the merged engine and right in the base. (-2 x0 + 3 x1 = -4 next to -2 (1 + 2^-38)
+// x0 + 3 x1 - 2^-7 x3 = -4 and 2 (1 + 2^-36) x0 - 3 x1 + 2^-10 x4 >= -3, with integers x0 in
+// [0, 3], x3 in [-1, 0], x4 in [-2, -1] and x1 >= -3e19. Optimum -608. The base and M1 alone
+// give it; M3 alone reports infeasible; the merged engine returns -605 at the default
+// options (judge.py: within the tolerance; the oracle of the campaign and its exact judge:
+// the optimum is lost) and an infeasible reduced model with the row rules or bound
+// propagation off; exact with the doubleton rule off.)
+model_t model_A5_skew_huge_parallel_9200500011310()
+{
+  return numeric::make_model({{0., 3., 1, 3.},
+                              {-4e+19, inf, 0, 0.},
+                              {0., 2.5, 1, 0.},
+                              {-1., 0., 1, -1.},
+                              {-2., -1., 1, 1.},
+                              {0., 303., 1, -2.}},
+                             {{-4., -4., {{0, -2.}, {1, 3.}}},
+                              {-4., -4., {{0, -2.000000000007276}, {1, 3.}, {3, -0.0078125}}},
+                              {-3., inf, {{0, 2.000000000029104}, {1, -3.}, {4, 0.0009765625}}},
+                              {3., 7., {{0, 2.}, {2, 3.}}},
+                              {-inf, inf, {{0, 3.}, {2, 2.}}},
+                              {-inf, inf, {{0, 3.0000000000436557}, {2, 2.}, {5, 0.00390625}}}});
+}
+
+// A5 skew open_ends 4300500047988. milestone M3 of the numerical repair, gate G4: the model
+// that the presolve gets for seed 4300500047988 of gprs_fuzz --skew-singletons, profile
+// open_ends. -3 x1 + x2 = -1 next to -3 x1 + (1 + 2^-38) x2 - 2^-7 x3 = -1 with integers x2
+// in [0, 3] and x3 in [-1, 0]: x2 = x3 = 0, x1 = 1/3. The alias x1 = fl(1/3) x2 + fl(1/3)
+// leaves c x2 - 2^-7 x3 = -2^-54 with c about 3.6e-12; with the budgets of the seed (variant
+// 8) the doubleton equations reach it before the parallel rows do. With the band of the
+// tolerance share x3 leaves as a free singleton column (the row gives it [7.1e-15, 1.4e-9]
+// above its bound 0); with the band of rounding it stays, and bound propagation makes x2 <=
+// -1.5e-5 into x2 <= -1: status infeasible for a model with a point. At the default options
+// both bands give the empty model.
+model_t model_A5_skew_open_ends_4300500047988()
+{
+  return numeric::make_model(
+    {{-1e+21, inf, 1, 0.}, {-inf, inf, 0, 0.}, {0., 3., 1, 0.}, {-1., 0., 1, 0.}},
+    {{1., inf, {{0, -1.}, {2, 1.}}},
+     {-1., -1., {{1, -3.}, {2, 1.}}},
+     {-1., -1., {{1, -3.}, {2, 1.000000000003638}, {3, -0.0078125}}},
+     {-inf, 3., {{1, -3.}, {2, -3.}}}},
+    -3.);
+}
+
 // A6 lost_head. numeric_defects/models/triage/lost_head.txt
 model_t model_A6_lost_head()
 {
@@ -130,6 +204,65 @@ model_t model_A6_lost_head()
     {{-inf, -3., {{0, -3.}, {1, 3.}}},
      {-1., -1., {{0, -2.}, {1, 3.}, {2, -2.}, {3, 2.}}},
      {-inf, -1., {{0, 2.}, {1, -3.}, {4, 1.}}}});
+}
+
+// B2 after a zero-cost singleton column, planted seed 51 #1081. milestone M3 of the
+// numerical repair, gate G3: model 1081 of seed 51 of tools/numeric/campaign.py with knob k2
+// in every model (--knobs k2=1), with the doubleton equations switched off. 8 x0 + 2 x1 =
+// 18.0000012 with x0 in [0, 2] and x1 integer in [1, 3]: x1 = 1 would need x0 = 2.00000015.
+// With the band of the tolerance share x0 leaves as a free singleton column and is restored
+// 1.5e-7 above its bound at x1 = 1: within the tolerance. With the band of rounding x0
+// leaves as a zero-cost singleton column, the row becomes 2 x1 >= 2.0000012, and the
+// singleton row rounds x1 >= 1.0000006 to x1 >= 1 with the tolerance in the units of the
+// column (class B2): the row is 1.2e-6 off at x1 = 1.
+model_t model_B2_after_zero_cost_singleton()
+{
+  return numeric::make_model({{0., 2., 0, 0.},
+                              {1., 3., 1, 0.},
+                              {0., 10., 1, 1.},
+                              {3., 1303., 0, 0.},
+                              {0., 1., 0, 0.},
+                              {-inf, 6.99999981, 0, -1.},
+                              {0., 1., 0, -1.}},
+                             {{18.0000012, 18.0000012, {{0, 8.}, {1, 2.}}},
+                              {2.999998362825194, inf, {{3, 1.}, {4, 1.}}},
+                              {10., 10., {{3, 1.}, {5, 1.}, {6, 1.}}}});
+}
+
+// strengthened row, planted seed 22 #5039. milestone M3 of the numerical repair, gate G3:
+// model 5039 of seed 22 of tools/numeric/campaign.py (no knob). Optimum 1. Dual fixing takes
+// x0 to -1 and x1 to 1, row tightening scales and strengthens the first row to 1e-4 x2 -
+// (1e-4 + 1 unit in the last place) x3 >= 2e-4 + 3 units: read as the doubles they are, the
+// two optimal points (x2, x3) = (2, 0) and (3, 1) miss it by 8e-20 and 9e-20, and the exact
+// optimum of the reduced model is 2 (the validity critique of the repair design: a
+// strengthened row written a unit in the last place inward). With the band of the tolerance
+// share x2 leaves first, as a free singleton column by the dual rule, and the result is the
+// empty model with the optimum 1; with the band of rounding x2 stays (the row gives its
+// upper bound 3 to within the rounding of the terms of the row, not of the bound), as with
+// the singleton columns switched off in either position.
+model_t model_strengthened_planted_22_5039()
+{
+  return numeric::make_model(
+    {{-1., 0., 0, 1.}, {0., 1., 0, 0.}, {2., 3., 1, 1.}, {0., 10., 1, -1.}},
+    {{0.00030000000000000003, inf, {{1, 0.001}, {2, 0.0001}, {3, -0.001}}},
+     {-inf, 9e-07, {{0, 1000.}, {3, 0.0001}}}});
+}
+
+// VS1 planted seed 11 #7124. milestone M3 of the numerical repair, gate G3: model 7124 of
+// seed 11 of tools/numeric/campaign.py (no knob). Infeasible in exact terms by 9e-7 in the
+// bound of x2 and feasible with every row within 1e-6. The alias x2 = 1000 x0 - 996.9991
+// leaves -2001 x0 + 1e-4 x1 = -2000.9982009 with x0 in [0.9979991, 0.9999991]: the row gives
+// x0 at least 0.9999991009, 9e-10 above its upper bound. With the band of the tolerance
+// share x0 leaves as a free singleton column (the reduced model is empty and its point is
+// 9e-7 off the bound of x2: within the tolerance; in primal-only mode x1 stays and a point
+// is 5e-5 off). With the band of rounding x0 stays, leaves as a zero-cost singleton column,
+// and the row 1e-4 x1 <= -1.8e-6 is beyond the tolerance in its units: status infeasible, as
+// with the singleton columns switched off in either position. The verdict is M5's.
+model_t model_VS1_planted_11_7124()
+{
+  return numeric::make_model({{0., 2., 0, 0.}, {0., 1., 1, 1.}, {1., 3., 0, 0.}},
+                             {{-0.9969991, -0.9969991, {{0, -1.}, {2, 0.001}}},
+                              {-7.0000009, -7.0000009, {{0, -1.}, {1, 0.0001}, {2, -2.}}}});
 }
 
 // A6 lost_head_b. numeric_defects/models/triage/lost_head_b.txt
@@ -313,6 +446,19 @@ model_t model_B10_seed_163040003575()
       -6000018.,
       {{0, -3000009.}, {1, 1000003.}, {3, 3000009.}, {5, 2000006.}, {7, -1000003.}}},
      {-6., -6., {{0, -3.}, {1, 1.}, {3, 3.}, {5, 2.}}}});
+}
+
+// B10 minimal model of campaign seed 7000069906455, row factor 1e9.
+// numeric_defects/models/b10_m2c1/triage/models/m2c1_minimal.txt (3 x0 + 11 x1 = 26; 3 x0 +
+// 12 x1 >= 27; x0 free, x1 binary) with its second row times 1e9, as oracle::make_case
+// scales it; the unit test numeric_B10_minimal_factor_1e9_row_rules_off (the exact point is
+// x0 = 5, x1 = 1; the alias x0 = fl(-11/3) x1 + fl(26/3) shifts the side of the second row
+// to 1e9 + 1.79e-6)
+model_t model_B10_minimal_row_factor_1e9()
+{
+  return numeric::make_model(
+    {{-inf, inf, 0, 0.}, {0., 1., 1, 0.}},
+    {{26., 26., {{0, 3.}, {1, 11.}}}, {27000000000., inf, {{0, 3000000000.}, {1, 12000000000.}}}});
 }
 
 // extra parallel_rows/side_off_5923523.
@@ -1336,9 +1482,9 @@ GPRS_PENDING_TEST(numeric_A4_reg1_parallel_off, "M2", "A4")
 
 // A5 seed 20000361780 [A5], options: the defaults.
 // Exact: optimal 1.3333333333333333 = 4/3; relaxed by 1e-6: optimal 1.3333330000000001.
-// Today: status infeasible.
-// Fails today: status infeasible; status infeasible.
-GPRS_PENDING_TEST(numeric_A5_seed_20000361780, "M2", "A5")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 1.3333333333333333;
+// over 1 postsolved points row 2.22e-16, bound 0.
+GPRS_TEST(numeric_A5_seed_20000361780)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_A5_seed_20000361780(), options);
@@ -1350,9 +1496,9 @@ GPRS_PENDING_TEST(numeric_A5_seed_20000361780, "M2", "A5")
 
 // A5 seed 20000361780 [A5], options: variant 20000361780.
 // Exact: optimal 1.3333333333333333 = 4/3; relaxed by 1e-6: optimal 1.3333330000000001.
-// Today: status infeasible.
-// Fails today: status infeasible; status infeasible.
-GPRS_PENDING_TEST(numeric_A5_seed_20000361780_seed, "M2", "A5")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 1.3333333333333333;
+// over 1 postsolved points row 2.22e-16, bound 0.
+GPRS_TEST(numeric_A5_seed_20000361780_seed)
 {
   options_t options;
   options.alias_scale_limit = 100000000.;
@@ -1379,9 +1525,9 @@ GPRS_TEST(numeric_A5_seed_9000001738_default)
 
 // A5 seed 9000001738 [A5], options: variant 9000001738.
 // Exact: optimal -8; relaxed by 1e-6: optimal -8.0000009999999993.
-// Today: status infeasible.
-// Fails today: status infeasible; status infeasible.
-GPRS_PENDING_TEST(numeric_A5_seed_9000001738, "M2", "A5")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -8; over 1 postsolved
+// points row 2.22e-16, bound 0.
+GPRS_TEST(numeric_A5_seed_9000001738)
 {
   options_t options;
   options.budget.fill(budget_t{0.25, 0.125, 0});
@@ -1425,9 +1571,9 @@ GPRS_TEST(numeric_A5_seed_20000017657_seed)
 
 // A5 seed 20000017657 [A5], options: flags --parallel-skew-units inf.
 // Exact: optimal 11; relaxed by 1e-6: optimal 10.999999000000001.
-// Today: status infeasible.
-// Fails today: status infeasible; status infeasible.
-GPRS_PENDING_TEST(numeric_A5_seed_20000017657_skew_limit_off, "M1", "A5")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 11.000000000130967;
+// over 1 postsolved points row 1.31e-10, bound 0.
+GPRS_TEST(numeric_A5_seed_20000017657_skew_limit_off)
 {
   options_t options;
   options.parallel_skew_units = inf;
@@ -1438,10 +1584,207 @@ GPRS_PENDING_TEST(numeric_A5_seed_20000017657_skew_limit_off, "M1", "A5")
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
+// A5 skew huge_equations 4300500178824 [A5], options: flags --implied-band rounding.
+// Exact: optimal -2999999999999995; relaxed by 1e-6: optimal -2999999999999995.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995;
+// over 1 postsolved points row 3.64e-12, bound 0.
+GPRS_TEST(numeric_A5_skew_huge_equations_4300500178824)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)0;
+  numeric::judged_t j  = numeric::judge(model_A5_skew_huge_equations_4300500178824(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew huge_equations 4300500178824 [A5], options: flags --implied-band tolerance-share.
+// Exact: optimal -2999999999999995; relaxed by 1e-6: optimal -2999999999999995.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995;
+// over 1 postsolved points row 5.55e-17, bound 0.
+GPRS_TEST(numeric_A5_skew_huge_equations_4300500178824_tolerance_share)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)1;
+  numeric::judged_t j  = numeric::judge(model_A5_skew_huge_equations_4300500178824(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew huge_equations 4300500178824 [A5], options: off row_rules --implied-band rounding.
+// Exact: optimal -2999999999999995; relaxed by 1e-6: optimal -2999999999999995.
+// Today: status reduced, reduced model 1 rows 0 cols: infeasible; over 0 postsolved points
+// row 0, bound 0.
+// Fails today: the reduced model is infeasible; reduced model infeasible, exact optimal
+// -2999999999999995.
+GPRS_PENDING_TEST(numeric_A5_skew_huge_equations_4300500178824_off_row_rules, "M2", "A5")
+{
+  options_t options;
+  options.enabled[rule::row_rules] = false;
+  options.implied_band             = (implied_band_t)0;
+  numeric::judged_t j = numeric::judge(model_A5_skew_huge_equations_4300500178824(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew huge_equations 4300500178824 [A5], options: off propagation --implied-band
+// rounding.
+// Exact: optimal -2999999999999995; relaxed by 1e-6: optimal -2999999999999995.
+// Today: status reduced, reduced model 1 rows 2 cols: infeasible; over 0 postsolved points
+// row 0, bound 0.
+// Fails today: the reduced model is infeasible; reduced model infeasible, exact optimal
+// -2999999999999995.
+GPRS_PENDING_TEST(numeric_A5_skew_huge_equations_4300500178824_off_propagation, "M2", "A5")
+{
+  options_t options;
+  options.enabled[rule::propagation] = false;
+  options.implied_band               = (implied_band_t)0;
+  numeric::judged_t j = numeric::judge(model_A5_skew_huge_equations_4300500178824(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew huge_equations 4300500178824 [A5], options: off row_rules --implied-band
+// tolerance-share.
+// Exact: optimal -2999999999999995; relaxed by 1e-6: optimal -2999999999999995.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995;
+// over 1 postsolved points row 5.55e-17, bound 0.
+GPRS_TEST(numeric_A5_skew_huge_equations_4300500178824_off_row_rules_tolerance_share)
+{
+  options_t options;
+  options.enabled[rule::row_rules] = false;
+  options.implied_band             = (implied_band_t)1;
+  numeric::judged_t j = numeric::judge(model_A5_skew_huge_equations_4300500178824(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew huge_equations 4300500178824 [A5], options: off propagation --implied-band
+// tolerance-share.
+// Exact: optimal -2999999999999995; relaxed by 1e-6: optimal -2999999999999995.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2999999999999995;
+// over 1 postsolved points row 5.55e-17, bound 0.
+GPRS_TEST(numeric_A5_skew_huge_equations_4300500178824_off_propagation_tolerance_share)
+{
+  options_t options;
+  options.enabled[rule::propagation] = false;
+  options.implied_band               = (implied_band_t)1;
+  numeric::judged_t j = numeric::judge(model_A5_skew_huge_equations_4300500178824(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-2999999999999995", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew huge_parallel 9200500011310 [A5], options: flags --implied-band rounding.
+// Exact: optimal -608; relaxed by 1e-6: optimal -608.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -605; over 1
+// postsolved points row 7.28e-12, bound 0.
+// Fails today: reduced model optimal -605, exact optimal -608.
+GPRS_PENDING_TEST(numeric_A5_skew_huge_parallel_9200500011310, "M2", "A5")
+{
+  options_t options;
+  options.implied_band = (implied_band_t)0;
+  numeric::judged_t j  = numeric::judge(model_A5_skew_huge_parallel_9200500011310(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-608", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-608", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew huge_parallel 9200500011310 [A5], options: flags --implied-band tolerance-share.
+// Exact: optimal -608; relaxed by 1e-6: optimal -608.
+// Today: status reduced, reduced model 1 rows 2 cols: optimal -608; over 5 postsolved points
+// row 2.18e-11, bound 0.
+GPRS_TEST(numeric_A5_skew_huge_parallel_9200500011310_tolerance_share)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)1;
+  numeric::judged_t j  = numeric::judge(model_A5_skew_huge_parallel_9200500011310(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-608", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-608", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew open_ends 4300500047988 [A5], options: variant 4300500047988 --implied-band
+// rounding.
+// Exact: optimal -3; relaxed by 1e-6: optimal -3.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved
+// points row 5.55e-17, bound 0.
+GPRS_TEST(numeric_A5_skew_open_ends_4300500047988)
+{
+  options_t options;
+  options.budget.fill(budget_t{0., 0., 20});
+  options.alias_scale_limit = 2.;
+  options.implied_band      = (implied_band_t)0;
+  numeric::judged_t j       = numeric::judge(model_A5_skew_open_ends_4300500047988(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew open_ends 4300500047988 [A5], options: variant 4300500047988 --implied-band
+// tolerance-share.
+// Exact: optimal -3; relaxed by 1e-6: optimal -3.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved
+// points row 5.55e-17, bound 0.
+GPRS_TEST(numeric_A5_skew_open_ends_4300500047988_tolerance_share)
+{
+  options_t options;
+  options.budget.fill(budget_t{0., 0., 20});
+  options.alias_scale_limit = 2.;
+  options.implied_band      = (implied_band_t)1;
+  numeric::judged_t j       = numeric::judge(model_A5_skew_open_ends_4300500047988(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew open_ends 4300500047988 [A5], options: the defaults.
+// Exact: optimal -3; relaxed by 1e-6: optimal -3.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved
+// points row 5.55e-17, bound 0.
+GPRS_TEST(numeric_A5_skew_open_ends_4300500047988_default)
+{
+  options_t options;
+  numeric::judged_t j = numeric::judge(model_A5_skew_open_ends_4300500047988(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A5 skew open_ends 4300500047988 [A5], options: flags --implied-band rounding.
+// Exact: optimal -3; relaxed by 1e-6: optimal -3.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -3; over 1 postsolved
+// points row 5.55e-17, bound 0.
+GPRS_TEST(numeric_A5_skew_open_ends_4300500047988_rounding)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)0;
+  numeric::judged_t j  = numeric::judge(model_A5_skew_open_ends_4300500047988(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-3", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
 // A6 lost_head [A6], options: the defaults.
 // Exact: optimal -10; relaxed by 1e-6: optimal -10.
-// Today: status reduced, reduced model 3 rows 4 cols: optimal -10; over 9 postsolved points
-// row 4.44e-16, bound 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -10; over 1
+// postsolved points row 4.88e-15, bound 0.
 GPRS_TEST(numeric_A6_lost_head)
 {
   options_t options;
@@ -1453,10 +1796,9 @@ GPRS_TEST(numeric_A6_lost_head)
 
 // A6 lost_head [A6], options: flags --parallel-skew-units inf.
 // Exact: optimal -10; relaxed by 1e-6: optimal -10.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -8; over 1 postsolved
-// points row 0, bound 0.
-// Fails today: reduced model optimal -8, exact optimal -10.
-GPRS_PENDING_TEST(numeric_A6_lost_head_skew_limit_off, "M1", "A6")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -10; over 1
+// postsolved points row 4.88e-15, bound 0.
+GPRS_TEST(numeric_A6_lost_head_skew_limit_off)
 {
   options_t options;
   options.parallel_skew_units = inf;
@@ -1466,15 +1808,140 @@ GPRS_PENDING_TEST(numeric_A6_lost_head_skew_limit_off, "M1", "A6")
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
+// B2 after a zero-cost singleton column, planted seed 51 #1081 [B2], options: off doubleton
+// --implied-band rounding.
+// Exact: optimal -7; relaxed by 1e-6: optimal -7.0000020000000003.
+// Today: status reduced, reduced model 1 rows 2 cols: optimal -7; over 5 postsolved points
+// row 0, bound 0.
+GPRS_TEST(numeric_B2_after_zero_cost_singleton)
+{
+  options_t options;
+  options.enabled[rule::doubleton] = false;
+  options.implied_band             = (implied_band_t)0;
+  numeric::judged_t j              = numeric::judge(model_B2_after_zero_cost_singleton(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-7", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-7", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// B2 after a zero-cost singleton column, planted seed 51 #1081 [B2], options: off doubleton
+// --implied-band tolerance-share.
+// Exact: optimal -7; relaxed by 1e-6: optimal -7.0000020000000003.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -7; over 1 postsolved
+// points row 0, bound 1.9e-07.
+GPRS_TEST(numeric_B2_after_zero_cost_singleton_tolerance_share)
+{
+  options_t options;
+  options.enabled[rule::doubleton] = false;
+  options.implied_band             = (implied_band_t)1;
+  numeric::judged_t j              = numeric::judge(model_B2_after_zero_cost_singleton(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-7", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-7", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// strengthened row, planted seed 22 #5039 [strengthened_row], options: flags --implied-band
+// rounding.
+// Exact: optimal 1; relaxed by 1e-6: optimal 0.99999899999999997.
+// Today: status reduced, reduced model 1 rows 2 cols: optimal 2; over 5 postsolved points
+// row 0, bound 0.
+// Fails today: reduced model optimal 2, exact optimal 1.
+GPRS_PENDING_TEST(numeric_strengthened_planted_22_5039, "M4", "strengthened_row")
+{
+  options_t options;
+  options.implied_band = (implied_band_t)0;
+  numeric::judged_t j  = numeric::judge(model_strengthened_planted_22_5039(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "1", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "1", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// strengthened row, planted seed 22 #5039 [strengthened_row], options: flags --implied-band
+// tolerance-share.
+// Exact: optimal 1; relaxed by 1e-6: optimal 0.99999899999999997.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 1.0000000000000009;
+// over 1 postsolved points row 0, bound 0.
+GPRS_TEST(numeric_strengthened_planted_22_5039_tolerance_share)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)1;
+  numeric::judged_t j  = numeric::judge(model_strengthened_planted_22_5039(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "1", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "1", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// VS1 planted seed 11 #7124 [VS1], options: flags --implied-band rounding.
+// Exact: infeasible; relaxed by 1e-6: optimal 0.
+// Today: status infeasible.
+// Fails today: status infeasible.
+GPRS_PENDING_TEST(numeric_VS1_planted_11_7124, "M5", "VS1")
+{
+  options_t options;
+  options.implied_band = (implied_band_t)0;
+  numeric::judged_t j  = numeric::judge(model_VS1_planted_11_7124(), options);
+  numeric::expect_exact(j, numeric::outcome_t::infeasible, "", GPRS_NUMERIC_AT);
+  numeric::expect_no_infeasible_status(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// VS1 planted seed 11 #7124 [VS1], options: flags --implied-band tolerance-share.
+// Exact: infeasible; relaxed by 1e-6: optimal 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0; over 1 postsolved
+// points row 1.24e-13, bound 9e-07.
+GPRS_TEST(numeric_VS1_planted_11_7124_tolerance_share)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)1;
+  numeric::judged_t j  = numeric::judge(model_VS1_planted_11_7124(), options);
+  numeric::expect_exact(j, numeric::outcome_t::infeasible, "", GPRS_NUMERIC_AT);
+  numeric::expect_no_infeasible_status(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
 // A6 lost_head_b [A6], options: the defaults.
 // Exact: optimal -10; relaxed by 1e-6: optimal -10.
-// Today: status reduced, reduced model 3 rows 4 cols: optimal -10; over 9 postsolved points
-// row 4.44e-16, bound 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -10; over 1
+// postsolved points row 4.88e-15, bound 0.
 GPRS_TEST(numeric_A6_lost_head_b)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_A6_lost_head_b(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A6 lost_head [A6], options: off row_rules.
+// Exact: optimal -10; relaxed by 1e-6: optimal -10.
+// Today: status reduced, reduced model 1 rows 0 cols: infeasible; over 0 postsolved points
+// row 0, bound 0.
+// Fails today: the reduced model is infeasible; reduced model infeasible, exact optimal -10.
+GPRS_PENDING_TEST(numeric_A6_lost_head_off_row_rules, "M6", "B10")
+{
+  options_t options;
+  options.enabled[rule::row_rules] = false;
+  numeric::judged_t j              = numeric::judge(model_A6_lost_head(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// A6 lost_head_b [A6], options: off row_rules.
+// Exact: optimal -10; relaxed by 1e-6: optimal -10.
+// Today: status reduced, reduced model 1 rows 0 cols: infeasible; over 0 postsolved points
+// row 0, bound 0.
+// Fails today: the reduced model is infeasible; reduced model infeasible, exact optimal -10.
+GPRS_PENDING_TEST(numeric_A6_lost_head_b_off_row_rules, "M6", "B10")
+{
+  options_t options;
+  options.enabled[rule::row_rules] = false;
+  numeric::judged_t j              = numeric::judge(model_A6_lost_head_b(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-10", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_reduced_optimum(j, "-10", GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
@@ -1584,11 +2051,9 @@ GPRS_PENDING_TEST(numeric_B1_alias_both_orders_second_only_doubleton, "M2", "B1"
 
 // B2 1e4 x >= 20000.004 [B2], options: the defaults.
 // Exact: optimal 3; relaxed by 1e-6: optimal 3.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 2; over 1 postsolved
-// points row 0.004, bound 0.
-// Fails today: reduced model optimal 2, exact optimal 3; a postsolved point is off: row
-// 0.004, bound 0, integer 0.
-GPRS_PENDING_TEST(numeric_B2_int_singleton_1e4, "M1", "B2")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 3; over 1 postsolved
+// points row 0, bound 0.
+GPRS_TEST(numeric_B2_int_singleton_1e4)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_B2_1e4_x_20000_004(), options);
@@ -1599,11 +2064,9 @@ GPRS_PENDING_TEST(numeric_B2_int_singleton_1e4, "M1", "B2")
 
 // B2 1e4 x + y >= 20000.004, y <= 0 [B2], options: the defaults.
 // Exact: optimal 3; relaxed by 1e-6: optimal 3.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 2; over 1 postsolved
-// points row 0.004, bound 0.
-// Fails today: reduced model optimal 2, exact optimal 3; a postsolved point is off: row
-// 0.004, bound 0, integer 0.
-GPRS_PENDING_TEST(numeric_B2_int_singleton_1e4_two_columns, "M1", "B2")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 3; over 1 postsolved
+// points row 0, bound 0.
+GPRS_TEST(numeric_B2_int_singleton_1e4_two_columns)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_B2_1e4_x_y_20000_004_y_0(), options);
@@ -1612,16 +2075,31 @@ GPRS_PENDING_TEST(numeric_B2_int_singleton_1e4_two_columns, "M1", "B2")
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
+// B4 band_chain [B4], options: flags --implied-band rounding.
+// Exact: optimal -1; relaxed by 1e-6: optimal -2.0000010000000001.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2; over 1 postsolved
+// points row 1.5e-07, bound 0.
+// The optimum is not asked for: y >= 1.5e-7 is within the tolerance of y = 0, and the reading
+// with y = 0 has the optimum -2, which is what the engine gives. With the band of the
+// implied-bound test at the rounding of the bound (options_t::implied_band, milestone M3) y
+// is no free singleton column; the result is -2 with the row 1.5e-7 off and no bound off:
+// within the tolerance, as band_chain5 is.
+GPRS_TEST(numeric_B4_band_chain)
+{
+  options_t options;
+  options.implied_band = (implied_band_t)0;
+  numeric::judged_t j  = numeric::judge(model_B4_band_chain(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-1", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
 // B4 band_chain [B4], options: the defaults.
 // Exact: optimal -1; relaxed by 1e-6: optimal -2.0000010000000001.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2; over 1 postsolved
 // points row 0, bound 0.00015.
 // Fails today: a postsolved point is off: row 0, bound 0.00015, integer 0.
-// The optimum is not asked for: y >= 1.5e-7 is within the tolerance of y = 0, and the reading
-// with y = 0 has the optimum -2, which is what the engine gives. With the band of the
-// implied-bound test at the rounding of the bound (the repair of B4) the result is -2 with
-// the row 1.5e-7 off and no bound off: within the tolerance, as band_chain5 is today.
-GPRS_PENDING_TEST(numeric_B4_band_chain, "M3", "B4")
+GPRS_PENDING_TEST(numeric_B4_band_chain_default, "M3", "B4")
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_B4_band_chain(), options);
@@ -1704,11 +2182,9 @@ GPRS_PENDING_TEST(numeric_B7_stack_a_off_simple_probing, "M4", "B7")
 
 // B8 both_800068 [B8], options: the defaults.
 // Exact: optimal -7; relaxed by 1e-6: optimal -7.0000030000000004.
-// Today: status reduced, reduced model 2 rows 3 cols: optimal -11.999999600000001; over 7
-// postsolved points row 2.4e-06, bound 0.
-// Fails today: reduced model optimal -11.999999600000001, exact optimal -7; a postsolved
-// point is off: row 2.4e-06, bound 0, integer 0.
-GPRS_PENDING_TEST(numeric_B8_both_800068, "M1", "B8")
+// Today: status reduced, reduced model 1 rows 2 cols: optimal -7; over 5 postsolved points
+// row 8.88e-16, bound 0.
+GPRS_TEST(numeric_B8_both_800068)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_B8_both_800068(), options);
@@ -1842,6 +2318,36 @@ GPRS_TEST(numeric_B10_seed_163040003575_seed_dbl_off)
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
+// B10 minimal model of campaign seed 7000069906455, row factor 1e9 [B10], options: the
+// defaults.
+// Exact: optimal 0; relaxed by 1e-6: optimal 0.
+// Today: status infeasible.
+// Fails today: status infeasible.
+GPRS_PENDING_TEST(numeric_B10_minimal_factor_1e9, "M2", "B10")
+{
+  options_t options;
+  numeric::judged_t j = numeric::judge(model_B10_minimal_row_factor_1e9(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// B10 minimal model of campaign seed 7000069906455, row factor 1e9 [B10], options: off
+// row_rules.
+// Exact: optimal 0; relaxed by 1e-6: optimal 0.
+// Today: status reduced, reduced model 1 rows 0 cols: infeasible; over 0 postsolved points
+// row 0, bound 0.
+// Fails today: the reduced model is infeasible.
+GPRS_PENDING_TEST(numeric_B10_minimal_factor_1e9_row_rules_off, "M2", "B10")
+{
+  options_t options;
+  options.enabled[rule::row_rules] = false;
+  numeric::judged_t j              = numeric::judge(model_B10_minimal_row_factor_1e9(), options);
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
 // extra parallel_rows/side_off_5923523 [extra], options: the defaults.
 // Exact: infeasible; relaxed by 1e-6: optimal 1.166666.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 1.1666670000000001;
@@ -1871,8 +2377,8 @@ GPRS_PENDING_TEST(numeric_side_off_5923523_skew_limit_off, "M5", "side_off_59235
 
 // extra part3/probe2 [extra], options: the defaults.
 // Exact: optimal -2; relaxed by 1e-6: optimal -2.
-// Today: status reduced, reduced model 3 rows 4 cols: optimal -2; over 9 postsolved points
-// row 4.44e-16, bound 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2; over 1 postsolved
+// points row 4.88e-15, bound 0.
 GPRS_TEST(numeric_probe2)
 {
   options_t options;
@@ -1884,10 +2390,9 @@ GPRS_TEST(numeric_probe2)
 
 // extra part3/probe2 [extra], options: flags --parallel-skew-units inf.
 // Exact: optimal -2; relaxed by 1e-6: optimal -2.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0; over 1 postsolved
-// points row 0, bound 0.
-// Fails today: reduced model optimal 0, exact optimal -2.
-GPRS_PENDING_TEST(numeric_probe2_skew_limit_off, "M1", "probe2")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2; over 1 postsolved
+// points row 4.88e-15, bound 0.
+GPRS_TEST(numeric_probe2_skew_limit_off)
 {
   options_t options;
   options.parallel_skew_units = inf;
@@ -2102,12 +2607,13 @@ GPRS_TEST(numeric_B5_dbl_3461_one)
 // C1 a2 open_ends 5302642968 --singletons [C1], options: the defaults.
 // Exact: optimal 0; relaxed by 1e-6: optimal -0.00051199999999999998.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal
-// -1.1093365115399934e-09; over 1 postsolved points row 2.17e-12, bound 0.
+// -8.8817841970012523e-16; over 1 postsolved points row 1.73e-18, bound 0.
 GPRS_TEST(numeric_C1_open_ends_5302642968_singletons)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_C1_a2_open_ends_5302642968_singletons(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "0", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
@@ -2115,9 +2621,8 @@ GPRS_TEST(numeric_C1_open_ends_5302642968_singletons)
 // C1 a2 open_ends 5302642968 --singletons [C1], options: variant 5302642968.
 // Exact: optimal 0; relaxed by 1e-6: optimal -0.00051199999999999998.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal
-// -1.1093365115399934e-09; over 1 postsolved points row 2.17e-12, bound 0.
-// Fails today: reduced model optimal -1.1093365115399934e-09, exact optimal 0.
-GPRS_PENDING_TEST(numeric_C1_open_ends_5302642968_singletons_seed, "M1", "C1")
+// -8.8817841970012523e-16; over 1 postsolved points row 1.73e-18, bound 0.
+GPRS_TEST(numeric_C1_open_ends_5302642968_singletons_seed)
 {
   options_t options;
   options.budget.fill(budget_t{0., 0., 20});
@@ -2143,10 +2648,9 @@ GPRS_TEST(numeric_C1_huge_parallel_10100538218)
 
 // C1 a3 huge_parallel 10100538218 [C1], options: variant 10100538218.
 // Exact: optimal 1; relaxed by 1e-6: optimal 0.99948800000000004.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0.99999999889066382;
-// over 1 postsolved points row 2.17e-12, bound 0.
-// Fails today: reduced model optimal 0.99999999889066382, exact optimal 1.
-GPRS_PENDING_TEST(numeric_C1_huge_parallel_10100538218_seed, "M1", "C1")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0.99999999999999944;
+// over 1 postsolved points row 1.08e-18, bound 0.
+GPRS_TEST(numeric_C1_huge_parallel_10100538218_seed)
 {
   options_t options;
   options.budget.fill(budget_t{0.25, 0.125, 0});
@@ -2159,23 +2663,23 @@ GPRS_PENDING_TEST(numeric_C1_huge_parallel_10100538218_seed, "M1", "C1")
 
 // C1 n1 dense 1000003670828 [C1], options: the defaults.
 // Exact: optimal 0.33333333333333331 = 1/3; relaxed by 1e-6: optimal 0.33332266666666666.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0.33333333210073723;
-// over 1 postsolved points row 1.16e-10, bound 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0.33333333333333215;
+// over 1 postsolved points row 1.11e-16, bound 0.
 GPRS_TEST(numeric_C1_dense_1000003670828)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_C1_n1_dense_1000003670828(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "1/3", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "1/3", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
 // C1 n1 dense 1000003670828 [C1], options: variant 1000003670828.
 // Exact: optimal 0.33333333333333331 = 1/3; relaxed by 1e-6: optimal 0.33332266666666666.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0.33333333210073723;
-// over 1 postsolved points row 1.16e-10, bound 0.
-// Fails today: reduced model optimal 0.33333333210073723, exact optimal 0.33333333333333331.
-GPRS_PENDING_TEST(numeric_C1_dense_1000003670828_seed, "M1", "C1")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0.33333333333333215;
+// over 1 postsolved points row 1.11e-16, bound 0.
+GPRS_TEST(numeric_C1_dense_1000003670828_seed)
 {
   options_t options;
   options.budget.fill(budget_t{0., 0., 20});
@@ -2187,23 +2691,23 @@ GPRS_PENDING_TEST(numeric_C1_dense_1000003670828_seed, "M1", "C1")
 
 // C1 n2 huge_parallel 1000052005627 [C1], options: the defaults.
 // Exact: optimal -1; relaxed by 1e-6: optimal -1.0010239999999999.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000011093362;
-// over 1 postsolved points row 1.08e-12, bound 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000000000004;
+// over 1 postsolved points row 4.34e-19, bound 0.
 GPRS_TEST(numeric_C1_huge_parallel_1000052005627)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_C1_n2_huge_parallel_1000052005627(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-1", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-1", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
 // C1 n2 huge_parallel 1000052005627 [C1], options: variant 1000052005627.
 // Exact: optimal -1; relaxed by 1e-6: optimal -1.0010239999999999.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000011093362;
-// over 1 postsolved points row 1.08e-12, bound 0.
-// Fails today: reduced model optimal -1.0000000011093362, exact optimal -1.
-GPRS_PENDING_TEST(numeric_C1_huge_parallel_1000052005627_seed, "M1", "C1")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000000000004;
+// over 1 postsolved points row 4.34e-19, bound 0.
+GPRS_TEST(numeric_C1_huge_parallel_1000052005627_seed)
 {
   options_t options;
   options.rebuild_dead_fraction  = 2.;
@@ -2216,23 +2720,23 @@ GPRS_PENDING_TEST(numeric_C1_huge_parallel_1000052005627_seed, "M1", "C1")
 
 // C1 n3 huge_equations 1000052005627 [C1], options: the defaults.
 // Exact: optimal -1; relaxed by 1e-6: optimal -1.0010239999999999.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000011093362;
-// over 1 postsolved points row 1.08e-12, bound 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000000000004;
+// over 1 postsolved points row 4.34e-19, bound 0.
 GPRS_TEST(numeric_C1_huge_equations_1000052005627)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_C1_n3_huge_equations_1000052005627(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-1", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-1", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
 // C1 n3 huge_equations 1000052005627 [C1], options: variant 1000052005627.
 // Exact: optimal -1; relaxed by 1e-6: optimal -1.0010239999999999.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000011093362;
-// over 1 postsolved points row 1.08e-12, bound 0.
-// Fails today: reduced model optimal -1.0000000011093362, exact optimal -1.
-GPRS_PENDING_TEST(numeric_C1_huge_equations_1000052005627_seed, "M1", "C1")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000000000004;
+// over 1 postsolved points row 4.34e-19, bound 0.
+GPRS_TEST(numeric_C1_huge_equations_1000052005627_seed)
 {
   options_t options;
   options.rebuild_dead_fraction  = 2.;
@@ -2246,12 +2750,13 @@ GPRS_PENDING_TEST(numeric_C1_huge_equations_1000052005627_seed, "M1", "C1")
 // C1 n4 dense 1000070054017 [C1], options: the defaults.
 // Exact: optimal 0; relaxed by 1e-6: optimal -0.001024.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal
-// -1.8488932607141351e-09; over 1 postsolved points row 1.81e-12, bound 0.
+// -5.5511151231257827e-16; over 1 postsolved points row 5.42e-19, bound 0.
 GPRS_TEST(numeric_C1_dense_1000070054017)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_C1_n4_dense_1000070054017(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "0", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
@@ -2259,9 +2764,8 @@ GPRS_TEST(numeric_C1_dense_1000070054017)
 // C1 n4 dense 1000070054017 [C1], options: variant 1000070054017.
 // Exact: optimal 0; relaxed by 1e-6: optimal -0.001024.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal
-// -1.8488932607141351e-09; over 1 postsolved points row 1.81e-12, bound 0.
-// Fails today: reduced model optimal -1.8488932607141351e-09, exact optimal 0.
-GPRS_PENDING_TEST(numeric_C1_dense_1000070054017_seed, "M1", "C1")
+// -5.5511151231257827e-16; over 1 postsolved points row 5.42e-19, bound 0.
+GPRS_TEST(numeric_C1_dense_1000070054017_seed)
 {
   options_t options;
   options.rebuild_dead_fraction  = 2.;
@@ -2275,12 +2779,13 @@ GPRS_PENDING_TEST(numeric_C1_dense_1000070054017_seed, "M1", "C1")
 // C1 m4 open_ends 1000294564032 --columns [C1], options: the defaults.
 // Exact: optimal 0; relaxed by 1e-6: optimal -0.00051199999999999998.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal
-// -1.4791147195936105e-09; over 1 postsolved points row 2.89e-12, bound 0.
+// -5.5511151231257827e-16; over 1 postsolved points row 1.08e-18, bound 0.
 GPRS_TEST(numeric_C1_open_ends_1000294564032_columns)
 {
   options_t options;
   numeric::judged_t j = numeric::judge(model_C1_m4_open_ends_1000294564032_columns(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "0", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
@@ -2288,9 +2793,8 @@ GPRS_TEST(numeric_C1_open_ends_1000294564032_columns)
 // C1 m4 open_ends 1000294564032 --columns [C1], options: variant 1000294564032.
 // Exact: optimal 0; relaxed by 1e-6: optimal -0.00051199999999999998.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal
-// -1.4791147195936105e-09; over 1 postsolved points row 2.89e-12, bound 0.
-// Fails today: reduced model optimal -1.4791147195936105e-09, exact optimal 0.
-GPRS_PENDING_TEST(numeric_C1_open_ends_1000294564032_columns_seed, "M1", "C1")
+// -5.5511151231257827e-16; over 1 postsolved points row 1.08e-18, bound 0.
+GPRS_TEST(numeric_C1_open_ends_1000294564032_columns_seed)
 {
   options_t options;
   options.alias_scale_limit = 2.;
@@ -2320,7 +2824,7 @@ GPRS_TEST(numeric_C1_bounded_continuous_1000427998608_singletons)
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 1.999999997781327;
 // over 1 postsolved points row 2.17e-12, bound 0.
 // Fails today: reduced model optimal 1.999999997781327, exact optimal 2.
-GPRS_PENDING_TEST(numeric_C1_bounded_continuous_1000427998608_singletons_seed, "M1", "C1")
+GPRS_PENDING_TEST(numeric_C1_bounded_continuous_1000427998608_singletons_seed, "M1b", "C1")
 {
   options_t options;
   options.budget.fill(budget_t{0., 0., 20});
@@ -2657,24 +3161,24 @@ GPRS_TEST(numeric_X_huge_parallel_1000130321033_singletons_seed)
 
 // C1 s1 binary 2000288957215 --columns --switches [C1], options: the defaults.
 // Exact: optimal -1; relaxed by 1e-6: optimal -1.0000640000000001.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000014791146;
-// over 1 postsolved points row 2.31e-11, bound 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000000000004;
+// over 1 postsolved points row 6.94e-18, bound 0.
 GPRS_TEST(numeric_C1_binary_2000288957215_columns_switches)
 {
   options_t options;
   numeric::judged_t j =
     numeric::judge(model_C1_s1_binary_2000288957215_columns_switches(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "-1", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "-1", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
 // C1 s1 binary 2000288957215 --columns --switches [C1], options: switches 2000288957215.
 // Exact: optimal -1; relaxed by 1e-6: optimal -1.0000640000000001.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000014791146;
-// over 1 postsolved points row 2.31e-11, bound 0.
-// Fails today: reduced model optimal -1.0000000014791146, exact optimal -1.
-GPRS_PENDING_TEST(numeric_C1_binary_2000288957215_columns_switches_seed, "M1", "C1")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -1.0000000000000004;
+// over 1 postsolved points row 6.94e-18, bound 0.
+GPRS_TEST(numeric_C1_binary_2000288957215_columns_switches_seed)
 {
   options_t options;
   options.enabled[rule::singleton_cols] = false;
@@ -2697,14 +3201,15 @@ GPRS_PENDING_TEST(numeric_C1_binary_2000288957215_columns_switches_seed, "M1", "
 
 // C1 s2 huge_parallel 2000219054768 --columns --switches [C1], options: the defaults.
 // Exact: optimal 1; relaxed by 1e-6: optimal 0.99897599999999998.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0.99999999815110674;
-// over 1 postsolved points row 1.81e-12, bound 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0.99999999999999944;
+// over 1 postsolved points row 5.42e-19, bound 0.
 GPRS_TEST(numeric_C1_huge_parallel_2000219054768_columns_switches)
 {
   options_t options;
   numeric::judged_t j =
     numeric::judge(model_C1_s2_huge_parallel_2000219054768_columns_switches(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "1", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "1", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
@@ -2712,10 +3217,9 @@ GPRS_TEST(numeric_C1_huge_parallel_2000219054768_columns_switches)
 // C1 s2 huge_parallel 2000219054768 --columns --switches [C1], options: switches
 // 2000219054768.
 // Exact: optimal 1; relaxed by 1e-6: optimal 0.99897599999999998.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0.99999999815110674;
-// over 1 postsolved points row 1.81e-12, bound 0.
-// Fails today: reduced model optimal 0.99999999815110674, exact optimal 1.
-GPRS_PENDING_TEST(numeric_C1_huge_parallel_2000219054768_columns_switches_seed, "M1", "C1")
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 0.99999999999999944;
+// over 1 postsolved points row 5.42e-19, bound 0.
+GPRS_TEST(numeric_C1_huge_parallel_2000219054768_columns_switches_seed)
 {
   options_t options;
   options.budget.fill(budget_t{0., 0., 20});
@@ -2745,9 +3249,8 @@ GPRS_TEST(numeric_C1_huge_parallel_2000290657558_columns_switches)
 // 2000290657558.
 // Exact: optimal 0; relaxed by 1e-6: optimal -0.001024.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal
-// -1.109336178473086e-09; over 1 postsolved points row 1.08e-12, bound 0.
-// Fails today: reduced model optimal -1.109336178473086e-09, exact optimal 0.
-GPRS_PENDING_TEST(numeric_C1_huge_parallel_2000290657558_columns_switches_seed, "M1", "C1")
+// -5.5511151231257827e-16; over 1 postsolved points row 5.42e-19, bound 0.
+GPRS_TEST(numeric_C1_huge_parallel_2000290657558_columns_switches_seed)
 {
   options_t options;
   options.budget.fill(budget_t{0.25, 0.125, 0});
@@ -2765,13 +3268,14 @@ GPRS_PENDING_TEST(numeric_C1_huge_parallel_2000290657558_columns_switches_seed, 
 // C1 s4 huge_equations 2000046240541 --switches [C1], options: the defaults.
 // Exact: optimal 0; relaxed by 1e-6: optimal -0.00051199999999999998.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal
-// -1.4791152747051228e-09; over 1 postsolved points row 2.89e-12, bound 0.
+// -1.1102230246251565e-15; over 1 postsolved points row 2.17e-18, bound 0.
 GPRS_TEST(numeric_C1_huge_equations_2000046240541_switches)
 {
   options_t options;
   numeric::judged_t j =
     numeric::judge(model_C1_s4_huge_equations_2000046240541_switches(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "0", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "0", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
@@ -2779,9 +3283,8 @@ GPRS_TEST(numeric_C1_huge_equations_2000046240541_switches)
 // C1 s4 huge_equations 2000046240541 --switches [C1], options: switches 2000046240541.
 // Exact: optimal 0; relaxed by 1e-6: optimal -0.00051199999999999998.
 // Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal
-// -1.4791152747051228e-09; over 1 postsolved points row 2.89e-12, bound 0.
-// Fails today: reduced model optimal -1.4791152747051228e-09, exact optimal 0.
-GPRS_PENDING_TEST(numeric_C1_huge_equations_2000046240541_switches_seed, "M1", "C1")
+// -1.1102230246251565e-15; over 1 postsolved points row 2.17e-18, bound 0.
+GPRS_TEST(numeric_C1_huge_equations_2000046240541_switches_seed)
 {
   options_t options;
   options.alias_scale_limit = 2.;
@@ -2795,24 +3298,24 @@ GPRS_PENDING_TEST(numeric_C1_huge_equations_2000046240541_switches_seed, "M1", "
 
 // C1 s5 binary 2000143400775 --singletons --switches [C1], options: the defaults.
 // Exact: optimal 1.3333333333333333 = 4/3; relaxed by 1e-6: optimal 1.3326506666666667.
-// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 1.3333333313611804;
-// over 1 postsolved points row 2.89e-12, bound 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal 1.3333333333333326;
+// over 1 postsolved points row 1.08e-18, bound 0.
 GPRS_TEST(numeric_C1_binary_2000143400775_singletons_switches)
 {
   options_t options;
   numeric::judged_t j =
     numeric::judge(model_C1_s5_binary_2000143400775_singletons_switches(), options);
   numeric::expect_exact(j, numeric::outcome_t::optimal, "4/3", GPRS_NUMERIC_AT);
+  numeric::expect_reduced_optimum(j, "4/3", GPRS_NUMERIC_AT);
   numeric::expect_feasible(j, GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
 
 // C1 s5 binary 2000143400775 --singletons --switches [C1], options: switches 2000143400775.
 // Exact: optimal 1.3333333333333333 = 4/3; relaxed by 1e-6: optimal 1.3326506666666667.
-// Today: status reduced, reduced model 0 rows 1 cols: optimal 1.3333333313611804; over 3
-// postsolved points row 2.89e-12, bound 0.
-// Fails today: reduced model optimal 1.3333333313611804, exact optimal 1.3333333333333333.
-GPRS_PENDING_TEST(numeric_C1_binary_2000143400775_singletons_switches_seed, "M1", "C1")
+// Today: status reduced, reduced model 0 rows 1 cols: optimal 1.3333333333333326; over 3
+// postsolved points row 1.08e-18, bound 0.
+GPRS_TEST(numeric_C1_binary_2000143400775_singletons_switches_seed)
 {
   options_t options;
   options.primal_only                       = true;
@@ -3202,8 +3705,8 @@ GPRS_TEST(numeric_sub_skew)
 
 // extra part3/probe1 [extra], options: the defaults.
 // Exact: optimal -2; relaxed by 1e-6: optimal -2.
-// Today: status reduced, reduced model 2 rows 5 cols: optimal -2; over 11 postsolved points
-// row 4.44e-16, bound 0.
+// Today: status reduced_to_empty, reduced model 0 rows 0 cols: optimal -2; over 1 postsolved
+// points row 4.88e-15, bound 0.
 GPRS_TEST(numeric_probe1)
 {
   options_t options;

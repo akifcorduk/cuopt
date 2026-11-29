@@ -1,0 +1,66 @@
+The oracle failures of the skew and wide sets of gate G4, judged exactly for the model that
+the presolve got (results/numeric/m1m3/tools/judge_failures_m1m3.sh: attack_dump and
+exact_judge.py of results/stage1c/campaign/s1c_switch_table_attack/tools; judge_table.py).
+Every seed on which the oracle fails for one of the four engines of table.txt, in four
+positions: base (attack_dump built from the export of 2f83cdca4 against its library), m1
+(the merged engine with --set implied_band_tolerance_share), m3 (the merged engine with
+the three switches of M1 set back) and new (the merged engine as it is).
+class=engine is a wrong result: wrong_infeasible (reported infeasible, the model has a
+point as doubles), lost (the reduced model, even relaxed by the tolerance, is infeasible or
+has a higher optimum), relaxed (the reduced model has a lower optimum than the model
+relaxed by the tolerance). ok infeasible_as_doubles_only: reported infeasible, the model
+has no point as doubles and one within the tolerance (the verdict class of M5). ok -:
+the exact answer for the model that the presolve got; ok within_tolerance: an answer that
+a reading of the two models within the tolerance gives.
+
+== skew: 127 seeds with an oracle failure in a position
+  base oracle fails 115; wrong by the exact judgement 2; engine wrong_infeasible 2, ok - 50, ok infeasible_as_doubles_only 64, ok within_tolerance 11
+  m1   oracle fails 92; wrong by the exact judgement 0; ok - 74, ok infeasible_as_doubles_only 6, ok within_tolerance 47
+  m3   oracle fails 127; wrong by the exact judgement 4; engine wrong_infeasible 4, ok - 52, ok infeasible_as_doubles_only 69, ok within_tolerance 2
+  new  oracle fails 101; wrong by the exact judgement 0; ok - 78, ok infeasible_as_doubles_only 8, ok within_tolerance 41
+  wrong (class=engine): in the base and not in new 2; in new and not in the base 0 (of them in m1 alone 0, in m3 alone 0, in neither branch alone 0)
+  infeasible as doubles only: in the base and not in new 58; in new and not in the base 2 (of them in m1 alone 0, in m3 alone 2, in neither branch alone 0)
+    default 9200400135004: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    equations 9200400135004: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+== skew_singletons: 1186 seeds with an oracle failure in a position
+  base oracle fails 1181; wrong by the exact judgement 34; engine lost 3, engine wrong_infeasible 31, ok - 491, ok infeasible_as_doubles_only 645, ok within_tolerance 16
+  m1   oracle fails 806; wrong by the exact judgement 5; engine lost 5, ok - 541, ok infeasible_as_doubles_only 62, ok within_tolerance 578
+  m3   oracle fails 1186; wrong by the exact judgement 35; engine lost 3, engine wrong_infeasible 32, ok - 492, ok infeasible_as_doubles_only 647, ok within_tolerance 12
+  new  oracle fails 810; wrong by the exact judgement 6; engine lost 6, ok - 542, ok infeasible_as_doubles_only 62, ok within_tolerance 576
+  wrong (class=engine): in the base and not in new 29; in new and not in the base 1 (of them in m1 alone 0, in m3 alone 1, in neither branch alone 0)
+    huge_parallel 9200500011310: base ok - (oracle ok); m1 ok - (oracle ok); m3 engine wrong_infeasible; new engine lost
+  infeasible as doubles only: in the base and not in new 583; in new and not in the base 0 (of them in m1 alone 0, in m3 alone 0, in neither branch alone 0)
+== skew_kept: 78 seeds with an oracle failure in a position
+  base oracle fails 77; wrong by the exact judgement 11; engine lost 2, engine wrong_infeasible 9, ok - 32, ok infeasible_as_doubles_only 33, ok within_tolerance 2
+  m1   oracle fails 54; wrong by the exact judgement 3; engine lost 3, ok - 43, ok infeasible_as_doubles_only 4, ok within_tolerance 28
+  m3   oracle fails 78; wrong by the exact judgement 11; engine lost 2, engine wrong_infeasible 9, ok - 33, ok infeasible_as_doubles_only 33, ok within_tolerance 1
+  new  oracle fails 55; wrong by the exact judgement 3; engine lost 3, ok - 44, ok infeasible_as_doubles_only 4, ok within_tolerance 27
+  wrong (class=engine): in the base and not in new 8; in new and not in the base 0 (of them in m1 alone 0, in m3 alone 0, in neither branch alone 0)
+  infeasible as doubles only: in the base and not in new 29; in new and not in the base 0 (of them in m1 alone 0, in m3 alone 0, in neither branch alone 0)
+== skew_columns: 315 seeds with an oracle failure in a position
+  base oracle fails 201; wrong by the exact judgement 8; engine wrong_infeasible 8, ok - 110, ok infeasible_as_doubles_only 100, ok within_tolerance 97
+  m1   oracle fails 154; wrong by the exact judgement 0; ok - 127, ok infeasible_as_doubles_only 8, ok within_tolerance 180
+  m3   oracle fails 314; wrong by the exact judgement 17; engine wrong_infeasible 17, ok - 135, ok infeasible_as_doubles_only 157, ok within_tolerance 6
+  new  oracle fails 236; wrong by the exact judgement 0; ok - 161, ok infeasible_as_doubles_only 21, ok within_tolerance 133
+  wrong (class=engine): in the base and not in new 8; in new and not in the base 0 (of them in m1 alone 0, in m3 alone 0, in neither branch alone 0)
+  infeasible as doubles only: in the base and not in new 92; in new and not in the base 13 (of them in m1 alone 0, in m3 alone 13, in neither branch alone 0)
+    bounded_continuous 9200800032770: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    equations 9200800020845: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    equations 9200800090152: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    huge_equations 9200800041890: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    huge_equations 9200800054750: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    huge_equations 9200800184594: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    huge_parallel 9200800067194: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    huge_parallel 9200800184594: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    parallel_equations 9200800010919: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    parallel_equations 9200800036980: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    parallel_equations 9200800093194: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    parallel_equations 9200800173405: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+    parallel_equations 9200800192636: base ok within_tolerance (oracle ok); m1 ok within_tolerance (oracle ok); m3 ok infeasible_as_doubles_only; new ok infeasible_as_doubles_only
+== probing_wide: 50 seeds with an oracle failure in a position
+  base oracle fails 50; wrong by the exact judgement 46; engine relaxed 46, ok - 4
+  m1   oracle fails 4; wrong by the exact judgement 0; ok - 50
+  m3   oracle fails 50; wrong by the exact judgement 46; engine relaxed 46, ok - 4
+  new  oracle fails 4; wrong by the exact judgement 0; ok - 50
+  wrong (class=engine): in the base and not in new 46; in new and not in the base 0 (of them in m1 alone 0, in m3 alone 0, in neither branch alone 0)
+  infeasible as doubles only: in the base and not in new 0; in new and not in the base 0 (of them in m1 alone 0, in m3 alone 0, in neither branch alone 0)

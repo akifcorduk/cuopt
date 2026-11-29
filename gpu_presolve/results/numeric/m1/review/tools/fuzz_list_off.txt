@@ -1,0 +1,17 @@
+off_rows_plain|7400000000000|row_rules|
+off_rows_skew_singletons|7400100000000|row_rules|--skew-singletons
+off_rows_wide|7400200000000|row_rules|--probing-wide
+off_rows_columns|7400300000000|row_rules|--columns
+off_rows_singletons_switches|7400400000000|row_rules|--singletons --switches
+off_prop_plain|7400500000000|propagation|
+off_prop_wide|7400600000000|propagation|--probing-wide
+off_prop_skew_kept|7400700000000|propagation|--skew-kept
+off_tight_wide|7400800000000|tightening|--probing-wide
+off_tight_skew|7400900000000|tightening|--skew
+off_dual_plain|7401000000000|dual_fixing|
+off_dual_columns|7401100000000|dual_fixing|--columns
+off_doubleton_skew|7401200000000|doubleton|--skew
+off_doubleton_wide|7401300000000|doubleton|--probing-wide
+off_parallel_skew_singletons|7401400000000|parallel_rows|--skew-singletons
+off_probing_wide|7401500000000|simple_probing|--probing-wide
+off_singleton_cols_columns|7401600000000|singleton_cols|--columns

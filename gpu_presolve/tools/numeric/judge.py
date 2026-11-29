@@ -69,6 +69,16 @@ import exact as X  # noqa: E402
 
 TOL = F(1, 10**6)
 EQ = F(1, 10**9)
+# The counters of the numerical repair that the driver prints per result
+# (NS lines: numeric_stats_t of rules.hpp, in the order of the struct).
+NUMERIC = [
+    "row_unit_bounds",
+    "rows_kept",
+    "crossings_row",
+    "crossings_propagation",
+    "crossings_explicit",
+    "rest_sums",
+]
 FAMILIES = [
     "row_rules",
     "propagation",
@@ -103,8 +113,18 @@ def parse(text):
                 "ps": [],
                 "cr": [],
                 "sc": None,
+                "numeric": None,
+                "guards": {},
             }
             block.append(current)
+        elif w[0] == "NS":
+            current["numeric"] = [int(v) for v in w[2:]]
+        elif w[0] == "GC":
+            # The guard counters of the repair; a driver of an engine
+            # before them prints no such line.
+            current["guards"] = {
+                w[k]: int(w[k + 1]) for k in range(2, len(w) - 1, 2)
+            }
         elif w[0] == "SC":
             current["sc"] = (w[2] == "1", line)
         elif w[0] == "RM":
@@ -198,6 +218,8 @@ def judge_result(m, base, rel, tight, res):
         "findings": res["findings"],
         "structure_silent": None if res["sc"] is None else res["sc"][0],
     }
+    if res.get("numeric") is not None:
+        out["numeric"] = dict(zip(NUMERIC, res["numeric"]))
     why_exact, why_wrong = [], []
     status = res["status"]
     if status in ("infeasible", "unbounded_or_infeasible"):

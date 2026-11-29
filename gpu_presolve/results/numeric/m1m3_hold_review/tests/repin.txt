@@ -1,0 +1,72 @@
+the tree as it is: 847 tests, 783 pass, 0 FAIL, 64 pending
+== generated (catalogue, critics): rounding -> tolerance share: 10 tests change their line: numeric_A5_skew_huge_equations_4300500178824_off_propagation pending->FAIL, numeric_A5_skew_huge_equations_4300500178824_off_row_rules pending->FAIL, numeric_A5_skew_huge_parallel_9200500011310 pending->FAIL, numeric_B4_band_chain pass->FAIL, numeric_BCH6_band_chain_of_six pass->FAIL, numeric_UB1_band_times_alias_scale pass->FAIL, numeric_VS1_planted_11_7124 pending->FAIL, numeric_XL1_band_after_singleton pass->FAIL, numeric_band_bound pass->FAIL, numeric_strengthened_planted_22_5039 pending->FAIL
+   numeric_A5_skew_huge_equations_4300500178824                           enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_A5_skew_huge_equations_4300500178824_off_propagation           pending | pending -> FAIL
+   numeric_A5_skew_huge_equations_4300500178824_off_row_rules             pending | pending -> FAIL
+   numeric_A5_skew_huge_parallel_9200500011310                            pending | pending -> FAIL
+   numeric_A5_skew_open_ends_4300500047988                                enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_A5_skew_open_ends_4300500047988_rounding                       enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_B2_after_zero_cost_singleton                                   enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_B4_band_chain                                                  enabled | pass -> FAIL
+   numeric_BCH6_band_chain_of_six                                         enabled | pass -> FAIL
+   numeric_UB1_band_times_alias_scale                                     enabled | pass -> FAIL
+   numeric_VS1_planted_11_7124                                            pending | pending -> FAIL
+   numeric_XL1_band_after_singleton                                       enabled | pass -> FAIL
+   numeric_band_bound                                                     enabled | pass -> FAIL
+   numeric_strengthened_planted_22_5039                                   pending | pending -> FAIL
+== generated, no assignment of the band (the default options): the tests that set the tolerance share
+   numeric_A5_skew_huge_equations_4300500178824_off_propagation_tolerance_share   enabled | pass -> pass
+   numeric_A5_skew_huge_equations_4300500178824_off_row_rules_tolerance_share     enabled | pass -> pass
+   numeric_A5_skew_huge_equations_4300500178824_tolerance_share                   enabled | pass -> pass
+   numeric_A5_skew_huge_parallel_9200500011310_tolerance_share                    enabled | pass -> pass
+   numeric_A5_skew_open_ends_4300500047988_tolerance_share                        enabled | pass -> pass
+   numeric_B2_after_zero_cost_singleton_tolerance_share                           enabled | pass -> pass
+   numeric_VS1_planted_11_7124_tolerance_share                                    enabled | pass -> pass
+   numeric_strengthened_planted_22_5039_tolerance_share                           enabled | pass -> pass
+== generated, the switches of M1 set back and the band at rounding: 3 tests change their line: numeric_A5_skew_huge_equations_4300500178824 pass->FAIL, numeric_A5_skew_open_ends_4300500047988 pass->FAIL, numeric_B2_after_zero_cost_singleton pass->FAIL
+   numeric_A5_skew_huge_equations_4300500178824                           enabled | pass -> FAIL
+   numeric_A5_skew_huge_equations_4300500178824_off_propagation           pending | pending -> pending   <-- THE PIN DECIDES NOTHING
+   numeric_A5_skew_huge_equations_4300500178824_off_row_rules             pending | pending -> pending   <-- THE PIN DECIDES NOTHING
+   numeric_A5_skew_huge_parallel_9200500011310                            pending | pending -> pending   <-- THE PIN DECIDES NOTHING
+   numeric_A5_skew_open_ends_4300500047988                                enabled | pass -> FAIL
+   numeric_A5_skew_open_ends_4300500047988_rounding                       enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_B2_after_zero_cost_singleton                                   enabled | pass -> FAIL
+   numeric_B4_band_chain                                                  enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_BCH6_band_chain_of_six                                         enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_UB1_band_times_alias_scale                                     enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_VS1_planted_11_7124                                            pending | pending -> pending   <-- THE PIN DECIDES NOTHING
+   numeric_XL1_band_after_singleton                                       enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_band_bound                                                     enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_strengthened_planted_22_5039                                   pending | pending -> pending   <-- THE PIN DECIDES NOTHING
+== generated, the switches of M1 set back and the band at the tolerance share: 10 tests change their line: numeric_A5_skew_huge_equations_4300500178824_off_propagation pending->FAIL, numeric_A5_skew_huge_equations_4300500178824_off_row_rules pending->FAIL, numeric_A5_skew_huge_parallel_9200500011310 pending->FAIL, numeric_B4_band_chain pass->FAIL, numeric_BCH6_band_chain_of_six pass->FAIL, numeric_UB1_band_times_alias_scale pass->FAIL, numeric_VS1_planted_11_7124 pending->FAIL, numeric_XL1_band_after_singleton pass->FAIL, numeric_band_bound pass->FAIL, numeric_strengthened_planted_22_5039 pending->FAIL
+   numeric_A5_skew_huge_equations_4300500178824                           enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_A5_skew_huge_equations_4300500178824_off_propagation           pending | pending -> FAIL
+   numeric_A5_skew_huge_equations_4300500178824_off_row_rules             pending | pending -> FAIL
+   numeric_A5_skew_huge_parallel_9200500011310                            pending | pending -> FAIL
+   numeric_A5_skew_open_ends_4300500047988                                enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_A5_skew_open_ends_4300500047988_rounding                       enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_B2_after_zero_cost_singleton                                   enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_B4_band_chain                                                  enabled | pass -> FAIL
+   numeric_BCH6_band_chain_of_six                                         enabled | pass -> FAIL
+   numeric_UB1_band_times_alias_scale                                     enabled | pass -> FAIL
+   numeric_VS1_planted_11_7124                                            pending | pending -> FAIL
+   numeric_XL1_band_after_singleton                                       enabled | pass -> FAIL
+   numeric_band_bound                                                     enabled | pass -> FAIL
+   numeric_strengthened_planted_22_5039                                   pending | pending -> FAIL
+== test_numeric_band.cpp: with_rounding() gives the tolerance share: 4 tests change their line: numeric_A4_skew_columns_7701400149608 pending->FAIL, numeric_band_models_fire_the_guard pass->FAIL, numeric_band_of_rounding_times_the_growth_within_the_tolerance pass->FAIL, numeric_band_times_the_growth_of_a_chain pass->FAIL
+   numeric_A4_skew_columns_7701400149608                                  pending | pending -> FAIL
+   numeric_band_models_fire_the_guard                                     enabled | pass -> FAIL
+   numeric_band_of_rounding_times_the_growth_and_an_alias_scale           pending | pending -> pending   <-- THE PIN DECIDES NOTHING
+   numeric_band_of_rounding_times_the_growth_and_an_alias_scale_one_unit  enabled | pass -> pass   <-- THE PIN DECIDES NOTHING
+   numeric_band_of_rounding_times_the_growth_at_2p26                      pending | pending -> pending   <-- THE PIN DECIDES NOTHING
+   numeric_band_of_rounding_times_the_growth_within_the_tolerance         enabled | pass -> FAIL
+   numeric_band_times_the_growth_of_a_chain                               enabled | pass -> FAIL
+== test_columns_singleton.cpp: all 5 sites: 3 tests change their line: columns_band_of_rounding_at_a_bound_of_zero pass->FAIL, columns_band_of_rounding_keeps_the_slack_of_the_candidate pass->FAIL, columns_singleton_needs_implied_bounds_within_rounding pass->FAIL
+   columns_band_of_rounding_at_a_bound_of_zero                            enabled | pass -> FAIL
+   columns_band_of_rounding_keeps_the_slack_of_the_candidate              enabled | pass -> FAIL
+   columns_singleton_needs_implied_bounds_within_rounding                 enabled | pass -> FAIL
+== test_columns_singleton.cpp: site 0 (line 203, in ['columns_singleton_needs_implied_bounds_within_rounding']): 1 tests change their line: columns_singleton_needs_implied_bounds_within_rounding pass->FAIL
+== test_columns_singleton.cpp: site 1 (line 226, in ['columns_singleton_needs_implied_bounds_within_rounding']): 1 tests change their line: columns_singleton_needs_implied_bounds_within_rounding pass->FAIL
+== test_columns_singleton.cpp: site 2 (line 251, in ['columns_band_of_rounding_at_a_bound_of_zero']): 0 tests change their line:
+== test_columns_singleton.cpp: site 3 (line 269, in ['columns_band_of_rounding_at_a_bound_of_zero']): 1 tests change their line: columns_band_of_rounding_at_a_bound_of_zero pass->FAIL
+== test_columns_singleton.cpp: site 4 (line 303, in ['columns_band_of_rounding_keeps_the_slack_of_the_candidate']): 1 tests change their line: columns_band_of_rounding_keeps_the_slack_of_the_candidate pass->FAIL

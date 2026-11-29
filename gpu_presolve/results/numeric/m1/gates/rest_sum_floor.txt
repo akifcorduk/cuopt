@@ -1,0 +1,21 @@
+The rest sum of rest_error = rest_only (F12 of the design) and its floor on the error
+bound. As the design writes the rule, the rest is summed by itself when the own term is
+the largest of the activity and the error bound is above the rounding of the candidate.
+A candidate of exactly 0 has the rounding 0, so every such candidate in a row whose
+largest term is that of the column asks for a sum of the row. The branch adds: only an
+error bound above tol.zero * tol.feasibility counts (the size from which the row rules
+sum an activity again, refresh_activity).
+results/numeric/m1/tools/work_compare.py on the runs of identity_m1.sh, release build,
+the new position against the base. The work of a rest sum is the used slots of its row.
+
+Without the floor (a build of the branch before it):
+the 240, default: rest sums 4508535; propagation work 333488113 -> 354897475 (1.0642), differs on 189 of 240 instances, largest ratio 1.762 (co-100); singleton-column work 125188229 -> 126527493 (1.0107); hashes that differ 0
+the 240, primal: rest sums 4344242; propagation work 330325141 -> 351365230 (1.0637), differs on 188 of 240 instances, largest ratio 1.762 (co-100); singleton-column work 126928999 -> 127250129 (1.0025); hashes that differ 0
+the 17, default: rest sums 824249; propagation work 24668619 -> 27140408 (1.1002), differs on 15 of 17 instances, largest ratio 1.302 (piperout-d27); singleton-column work 14721142 -> 14732052 (1.0007); hashes that differ 0
+the 17, primal: rest sums 825246; propagation work 24686329 -> 27158149 (1.1001), differs on 15 of 17 instances, largest ratio 1.302 (piperout-d27); singleton-column work 14831553 -> 14842452 (1.0007); hashes that differ 0
+
+With the floor (the branch):
+the 240, default: rest sums 0; propagation work 333488113 -> 333488113 (1.0000), differs on 0 of 240 instances, largest ratio 1.000 (markshare_4_0); singleton-column work 125188229 -> 125188229 (1.0000); hashes that differ 0
+the 240, primal: rest sums 0; propagation work 330325141 -> 330325141 (1.0000), differs on 0 of 240 instances, largest ratio 1.000 (markshare_4_0); singleton-column work 126928999 -> 126928999 (1.0000); hashes that differ 0
+the 17, default: rest sums 0; propagation work 24668619 -> 24668619 (1.0000), differs on 0 of 17 instances, largest ratio 1.000 (istanbul-no-cutoff); singleton-column work 14721142 -> 14721142 (1.0000); hashes that differ 0
+the 17, primal: rest sums 0; propagation work 24686329 -> 24686329 (1.0000), differs on 0 of 17 instances, largest ratio 1.000 (istanbul-no-cutoff); singleton-column work 14831553 -> 14831553 (1.0000); hashes that differ 0

@@ -1,0 +1,38 @@
+{
+ "by_knob": {},
+ "count": 20000,
+ "flags": [],
+ "guard_results": {
+  "band_refused": 107
+ },
+ "guards": {
+  "band_refused": 140
+ },
+ "guards_by_set": {
+  "default": {
+   "band_refused": 140
+  }
+ },
+ "kinds": {
+  "no_reading": 6,
+  "point_off": 313,
+  "point_off_gt_1e-4": 130,
+  "point_off_le_1e-4": 183,
+  "reduced_infeasible": 1,
+  "verdict_hard": 1541,
+  "verdict_soft": 818
+ },
+ "knobs": {},
+ "planted": {},
+ "seed": 23,
+ "sets": "default",
+ "tally": {
+  "WRONG": 2679,
+  "deferred_infeasible_reading_all": 1,
+  "deferred_infeasible_reading_none": 2,
+  "deferred_infeasible_reading_rows": 4,
+  "exact": 12313,
+  "handed_probe_ok": 32,
+  "tol": 5008
+ }
+}

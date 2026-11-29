@@ -1,0 +1,37 @@
+=========== A4_skew_columns_7701400149608
+--- base
+   exact: optimal -5.333333333333333 | relaxed by 1e-6: optimal -5.3333339999999998 | tightened by 1e-6: optimal -5.333333333333333
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 2 cols: optimal -5.333333333333333 | row 2.91e-11 bound 9.7e-12 (5 points)
+   off_row_rules        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (1 points)
+   off_propagation      WRONG reduced                  reduced 1 rows 3 cols: infeasible | row 0 bound 0 (0 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (1 points)
+   off_doubleton        exact reduced                  reduced 2 rows 3 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (7 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 2 cols: optimal -5.333333333333333 | row 2.91e-11 bound 9.7e-12 (5 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (1 points)
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -3.9999999999805973 | row 2.91e-11 bound 9.7e-12 (1 points)
+--- tip, implied_band rounding
+   exact: optimal -5.333333333333333 | relaxed by 1e-6: optimal -5.3333339999999998 | tightened by 1e-6: optimal -5.333333333333333
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -3.9999999999805973 | row 2.91e-11 bound 9.7e-12 (1 points)
+   primal               tol   reduced                  reduced 0 rows 1 cols: optimal -3.9999999999805973 | row 2.91e-11 bound 9.7e-12 (3 points)
+   off_row_rules        WRONG reduced                  reduced 1 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+   off_propagation      WRONG reduced                  reduced 1 rows 3 cols: infeasible | row 0 bound 0 (0 points)
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -3.9999999999805973 | row 2.91e-11 bound 9.7e-12 (1 points)
+   off_doubleton        exact reduced                  reduced 2 rows 3 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (7 points)
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -3.9999999999805973 | row 2.91e-11 bound 9.7e-12 (1 points)
+   off_dual_fixing      tol   reduced                  reduced 0 rows 1 cols: optimal -3.9999999999805973 | row 2.91e-11 bound 9.7e-12 (3 points)
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -3.9999999999805973 | row 2.91e-11 bound 9.7e-12 (1 points)
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -3.9999999999805973 | row 2.91e-11 bound 9.7e-12 (1 points)
+--- tip, implied_band tolerance_share
+   exact: optimal -5.333333333333333 | relaxed by 1e-6: optimal -5.3333339999999998 | tightened by 1e-6: optimal -5.333333333333333
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 2 cols: optimal -5.333333333333333 | row 2.91e-11 bound 9.7e-12 (5 points)
+   off_row_rules        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (1 points)
+   off_propagation      WRONG reduced                  reduced 1 rows 3 cols: infeasible | row 0 bound 0 (0 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (1 points)
+   off_doubleton        exact reduced                  reduced 2 rows 3 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (7 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 2 cols: optimal -5.333333333333333 | row 2.91e-11 bound 9.7e-12 (5 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -5.333333333333333 | row 5.55e-17 bound 0 (1 points)
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -3.9999999999805973 | row 2.91e-11 bound 9.7e-12 (1 points)

@@ -1,0 +1,109 @@
+== a3: first seed 5600000000000, 9000 seeds per profile; a = base ; b = merged --set singleton_rounding=1 --set column_crossing=1 --set rest_error=1 --set implied_band=1
+default_plain: lines 135000 | 135000, differing 0, exit 0 | 0
+default_singletons: lines 135000 | 135000, differing 0, exit 0 | 0
+default_columns: lines 135000 | 135000, differing 0, exit 0 | 0
+default_probing: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_plain: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_singletons: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_columns: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_probing: lines 135000 | 135000, differing 0, exit 0 | 0
+sum: lines 1080000, differing 0
+   exit 0 at 19:41:13
+== a3h: first seed 5600000000000, 9000 seeds per profile; a = base ; b = hold --set singleton_rounding=1 --set column_crossing=1 --set rest_error=1
+default_plain: lines 135000 | 135000, differing 0, exit 0 | 0
+default_singletons: lines 135000 | 135000, differing 0, exit 0 | 0
+default_columns: lines 135000 | 135000, differing 0, exit 0 | 0
+default_probing: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_plain: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_singletons: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_columns: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_probing: lines 135000 | 135000, differing 0, exit 0 | 0
+sum: lines 1080000, differing 0
+   exit 0 at 19:41:28
+== b5pin: first seed 5610000000000, 9000 seeds per profile; a = merged ; b = hold --set implied_band=0
+default_plain: lines 135000 | 135000, differing 0, exit 0 | 0
+default_singletons: lines 135000 | 135000, differing 0, exit 0 | 0
+default_columns: lines 135000 | 135000, differing 0, exit 0 | 0
+default_probing: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_plain: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_singletons: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_columns: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_probing: lines 135000 | 135000, differing 0, exit 0 | 0
+sum: lines 1080000, differing 0
+   exit 0 at 19:41:42
+== b5m1: first seed 5620000000000, 9000 seeds per profile; a = m1 ; b = hold
+default_plain: lines 135000 | 135000, differing 0, exit 0 | 0
+default_singletons: lines 135000 | 135000, differing 0, exit 0 | 0
+default_columns: lines 135000 | 135000, differing 0, exit 0 | 0
+default_probing: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_plain: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_singletons: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_columns: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_probing: lines 135000 | 135000, differing 0, exit 0 | 0
+sum: lines 1080000, differing 0
+   exit 0 at 19:41:57
+== control_merged_base: first seed 5600000000000, 300 seeds per profile; a = base ; b = merged
+default_plain: lines 4500 | 4500, differing 228, exit 0 | 0
+default_singletons: lines 4500 | 4500, differing 177, exit 0 | 0
+default_columns: lines 4500 | 4500, differing 229, exit 0 | 0
+default_probing: lines 4500 | 4500, differing 283, exit 0 | 0
+primal_plain: lines 4500 | 4500, differing 226, exit 0 | 0
+primal_singletons: lines 4500 | 4500, differing 175, exit 0 | 0
+primal_columns: lines 4500 | 4500, differing 225, exit 0 | 0
+primal_probing: lines 4500 | 4500, differing 281, exit 0 | 0
+sum: lines 36000, differing 1824
+   exit 1 at 19:41:58
+== control_hold_merged: first seed 5610000000000, 300 seeds per profile; a = merged ; b = hold
+default_plain: lines 4500 | 4500, differing 0, exit 0 | 0
+default_singletons: lines 4500 | 4500, differing 0, exit 0 | 0
+default_columns: lines 4500 | 4500, differing 0, exit 0 | 0
+default_probing: lines 4500 | 4500, differing 0, exit 0 | 0
+primal_plain: lines 4500 | 4500, differing 0, exit 0 | 0
+primal_singletons: lines 4500 | 4500, differing 0, exit 0 | 0
+primal_columns: lines 4500 | 4500, differing 0, exit 0 | 0
+primal_probing: lines 4500 | 4500, differing 0, exit 0 | 0
+sum: lines 36000, differing 0
+   exit 0 at 19:41:59
+== control_hold_base: first seed 5600000000000, 300 seeds per profile; a = base ; b = hold
+default_plain: lines 4500 | 4500, differing 228, exit 0 | 0
+default_singletons: lines 4500 | 4500, differing 177, exit 0 | 0
+default_columns: lines 4500 | 4500, differing 229, exit 0 | 0
+default_probing: lines 4500 | 4500, differing 283, exit 0 | 0
+primal_plain: lines 4500 | 4500, differing 226, exit 0 | 0
+primal_singletons: lines 4500 | 4500, differing 175, exit 0 | 0
+primal_columns: lines 4500 | 4500, differing 225, exit 0 | 0
+primal_probing: lines 4500 | 4500, differing 281, exit 0 | 0
+sum: lines 36000, differing 1824
+   exit 1 at 19:41:59
+== control_m3_m1: first seed 5620000000000, 300 seeds per profile; a = m1 ; b = merged
+default_plain: lines 4500 | 4500, differing 0, exit 0 | 0
+default_singletons: lines 4500 | 4500, differing 0, exit 0 | 0
+default_columns: lines 4500 | 4500, differing 0, exit 0 | 0
+default_probing: lines 4500 | 4500, differing 0, exit 0 | 0
+primal_plain: lines 4500 | 4500, differing 0, exit 0 | 0
+primal_singletons: lines 4500 | 4500, differing 0, exit 0 | 0
+primal_columns: lines 4500 | 4500, differing 0, exit 0 | 0
+primal_probing: lines 4500 | 4500, differing 0, exit 0 | 0
+sum: lines 36000, differing 0
+   exit 0 at 19:42:00
+19:42:00 end
+== control on the 1,080,000 results from 5610000000000: the merged engine as it is | the hold tip as it is
+default_plain: lines 135000 | 135000, differing 1, exit 0 | 0
+default_singletons: lines 135000 | 135000, differing 10, exit 0 | 0
+default_columns: lines 135000 | 135000, differing 4, exit 0 | 0
+default_probing: lines 135000 | 135000, differing 3, exit 0 | 0
+primal_plain: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_singletons: lines 135000 | 135000, differing 3, exit 0 | 0
+primal_columns: lines 135000 | 135000, differing 1, exit 0 | 0
+primal_probing: lines 135000 | 135000, differing 2, exit 0 | 0
+sum: lines 1080000, differing 24
+== control on the 1,080,000 results from 5620000000000: M1 as it is | the merged engine as it is
+default_plain: lines 135000 | 135000, differing 2, exit 0 | 0
+default_singletons: lines 135000 | 135000, differing 11, exit 0 | 0
+default_columns: lines 135000 | 135000, differing 11, exit 0 | 0
+default_probing: lines 135000 | 135000, differing 4, exit 0 | 0
+primal_plain: lines 135000 | 135000, differing 0, exit 0 | 0
+primal_singletons: lines 135000 | 135000, differing 2, exit 0 | 0
+primal_columns: lines 135000 | 135000, differing 1, exit 0 | 0
+primal_probing: lines 135000 | 135000, differing 4, exit 0 | 0
+sum: lines 1080000, differing 35

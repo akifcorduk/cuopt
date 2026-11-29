@@ -1,0 +1,55 @@
+equal    hold tip with the flag | merged engine, catalogue .tsv
+equal    hold tip with the flag | merged engine, critics .tsv
+equal    hold tip as it is | M1 alone, catalogue .tsv
+equal    hold tip as it is | M1 alone, critics .tsv
+equal    merged engine | stored m1m3/catalogue/m1m3.tsv
+equal    merged engine | stored m1m3/catalogue/critics_m1m3.tsv
+equal    M1 alone | stored m1/catalogue/m1.tsv
+equal    M1 alone | stored m1/catalogue/critics_m1.tsv
+equal    hold tip as it is | stored m1m3_hold/catalogue/hold.tsv
+equal    hold tip as it is | stored m1m3_hold/catalogue/critics_hold.tsv
+equal    base | stored s0/catalogue/tip.tsv
+equal    base | stored s0/catalogue/critics_tip.tsv
+equal    hold tip with the flag | merged engine, catalogue .txt
+equal    hold tip with the flag | merged engine, critics .txt
+equal    hold tip as it is | M1 alone, catalogue .txt
+equal    hold tip as it is | M1 alone, critics .txt
+equal    merged engine | stored m1m3/catalogue/m1m3.txt
+equal    merged engine | stored m1m3/catalogue/critics_m1m3.txt
+equal    M1 alone | stored m1/catalogue/m1.txt
+equal    M1 alone | stored m1/catalogue/critics_m1.txt
+equal    hold tip as it is | stored m1m3_hold/catalogue/hold.txt
+equal    hold tip as it is | stored m1m3_hold/catalogue/critics_hold.txt
+equal    base | stored s0/catalogue/tip.txt
+equal    base | stored s0/catalogue/critics_tip.txt
+DIFFER   control: hold tip as it is | merged engine, catalogue .tsv (must differ) (18 lines)
+DIFFER   control: hold tip as it is | merged engine, critics .tsv (must differ) (120 lines)
+-- judge.py compare, the base against the hold tip as it is (catalogue): results that go to WRONG
+873 results in both tables, 138 differ, 115 of them in the verdict; 0 results in one table only
+2
+A6 lost_head | default
+A6 lost_head | off_row_rules
+--
+A6 lost_head_b | default
+A6 lost_head_b | off_row_rules
+462 results in both tables, 39 differ, 30 of them in the verdict; 0 results in one table only
+0
+-- the merged engine against the hold tip as it is: what the hold gives up
+873 results in both tables, 9 differ, 9 of them in the verdict; 0 results in one table only
+462 results in both tables, 59 differ, 52 of them in the verdict; 0 results in one table only
+== the moves of the verdict (verdict_moves.py)
+diff_base_hold.txt: 873 results in both tables, 138 differ, 115 of them in the verdict; 0 results in one table only | WRONG -> exact 35, exact -> WRONG 2, tol -> exact 78 | to WRONG by model: A6 lost_head 1, A6 lost_head_b 1
+diff_base_hold_critics.txt: 462 results in both tables, 39 differ, 30 of them in the verdict; 0 results in one table only | WRONG -> exact 12, WRONG -> tol 18 | to WRONG by model: none
+diff_merged_hold.txt: 873 results in both tables, 9 differ, 9 of them in the verdict; 0 results in one table only | exact -> WRONG 1, tol -> WRONG 8 | to WRONG by model: B4 band_chain 9
+diff_merged_hold_critics.txt: 462 results in both tables, 59 differ, 52 of them in the verdict; 0 results in one table only | exact -> WRONG 30, exact -> tol 8, tol -> WRONG 14 | to WRONG by model: BCH6_band_chain_of_six 9, S1r_redundant_gain_then_int_root 1, UB1_band_times_alias_scale 8, XL1_band_after_singleton 8, XL2_band_after_redundant 2, XU_band_bound 8, XU_band_bound_b 8
+== the runs
+base_asis: 83 models, 873 results: exact 517, tol 206, WRONG 150 | at the defaults: exact 44, tol 23, WRONG 16
+base_asis_critics: 46 models, 462 results: exact 94, tol 149, WRONG 219 | at the defaults: exact 6, tol 16, WRONG 24
+hold_asis: 83 models, 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12
+hold_asis_critics: 46 models, 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21
+hold_pin: 83 models, 873 results: exact 629, tol 136, WRONG 108 | at the defaults: exact 58, tol 14, WRONG 11
+hold_pin_critics: 46 models, 462 results: exact 144, tol 173, WRONG 145 | at the defaults: exact 11, tol 19, WRONG 16
+m1_asis: 83 models, 873 results: exact 628, tol 128, WRONG 117 | at the defaults: exact 58, tol 13, WRONG 12
+m1_asis_critics: 46 models, 462 results: exact 106, tol 167, WRONG 189 | at the defaults: exact 7, tol 18, WRONG 21
+merged_asis: 83 models, 873 results: exact 629, tol 136, WRONG 108 | at the defaults: exact 58, tol 14, WRONG 11
+merged_asis_critics: 46 models, 462 results: exact 144, tol 173, WRONG 145 | at the defaults: exact 11, tol 19, WRONG 16

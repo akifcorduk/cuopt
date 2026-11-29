@@ -1,0 +1,189 @@
+The boundary models that the two reviews stored, on the merged engine:
+results/numeric/m1m3/tools/boundary_m1m3.sh (judge_dir.py of results/numeric/m1/review/
+tools, catalogue_four.py). Each model in the ten option sets of the judge, for the base
+(2f83cdca4), the merged engine with implied_band in today's position (M1), with the
+three switches of M1 in today's position (M3), and as it is (merged).
+S H N C T: the 1,033 models of results/numeric/m1/review/tools/boundary_models.py;
+m1_review, m3_review: the model files of results/numeric/m1/review/models and
+results/numeric/m3_review/models; tests: tools/numeric/models/tests.
+
+== S: 550 models
+  base: 550 models, 5500 results: exact 2361, tol 2295, WRONG 844 | at the defaults: exact 221, tol 242, WRONG 87
+  m1: 550 models, 5500 results: exact 3007, tol 2295, WRONG 198 | at the defaults: exact 288, tol 242, WRONG 20
+  m3: 550 models, 5500 results: exact 2361, tol 2295, WRONG 844 | at the defaults: exact 221, tol 242, WRONG 87
+  new: 550 models, 5500 results: exact 3007, tol 2295, WRONG 198 | at the defaults: exact 288, tol 242, WRONG 20
+  5500 results in all four tables
+    base   exact 2361, tol 2295, WRONG 844; at the default options 221, 242, 87
+    M1     exact 3007, tol 2295, WRONG 198; at the default options 288, 242, 20
+    M3     exact 2361, tol 2295, WRONG 844; at the default options 221, 242, 87
+    merged exact 3007, tol 2295, WRONG 198; at the default options 288, 242, 20
+  verdicts that change from the base to the merged engine: 646 (WRONG -> exact 646)
+  from exact or tol to WRONG: 0
+  results that M1 alone moves: 660, M3 alone: 0, both: 0, neither: 4840
+  interactions: neither branch moves it and the merged engine does: 0; one branch moves it and the merged engine has another line: 0; both branches move it: 0
+== H: 180 models
+  base: 180 models, 1800 results: exact 922, tol 168, WRONG 710 | at the defaults: exact 76, tol 20, WRONG 84
+  m1: 180 models, 1800 results: exact 1562, tol 168, WRONG 70 | at the defaults: exact 152, tol 20, WRONG 8
+  m3: 180 models, 1800 results: exact 922, tol 168, WRONG 710 | at the defaults: exact 76, tol 20, WRONG 84
+  new: 180 models, 1800 results: exact 1562, tol 168, WRONG 70 | at the defaults: exact 152, tol 20, WRONG 8
+  1800 results in all four tables
+    base   exact 922, tol 168, WRONG 710; at the default options 76, 20, 84
+    M1     exact 1562, tol 168, WRONG 70; at the default options 152, 20, 8
+    M3     exact 922, tol 168, WRONG 710; at the default options 76, 20, 84
+    merged exact 1562, tol 168, WRONG 70; at the default options 152, 20, 8
+  verdicts that change from the base to the merged engine: 640 (WRONG -> exact 640)
+  from exact or tol to WRONG: 0
+  results that M1 alone moves: 700, M3 alone: 0, both: 0, neither: 1100
+  interactions: neither branch moves it and the merged engine does: 0; one branch moves it and the merged engine has another line: 0; both branches move it: 0
+== N: 84 models
+  base: 84 models, 840 results: exact 423, tol 216, WRONG 201 | at the defaults: exact 42, tol 24, WRONG 18
+  m1: 84 models, 840 results: exact 458, tol 360, WRONG 22 | at the defaults: exact 42, tol 40, WRONG 2
+  m3: 84 models, 840 results: exact 423, tol 216, WRONG 201 | at the defaults: exact 42, tol 24, WRONG 18
+  new: 84 models, 840 results: exact 458, tol 360, WRONG 22 | at the defaults: exact 42, tol 40, WRONG 2
+  840 results in all four tables
+    base   exact 423, tol 216, WRONG 201; at the default options 42, 24, 18
+    M1     exact 458, tol 360, WRONG 22; at the default options 42, 40, 2
+    M3     exact 423, tol 216, WRONG 201; at the default options 42, 24, 18
+    merged exact 458, tol 360, WRONG 22; at the default options 42, 40, 2
+  verdicts that change from the base to the merged engine: 179 (WRONG -> exact 35, WRONG -> tol 144)
+  from exact or tol to WRONG: 0
+  results that M1 alone moves: 179, M3 alone: 0, both: 0, neither: 661
+  interactions: neither branch moves it and the merged engine does: 0; one branch moves it and the merged engine has another line: 0; both branches move it: 0
+== C: 187 models
+  base: 187 models, 1870 results: exact 484, tol 512, WRONG 874 | at the defaults: exact 41, tol 58, WRONG 88
+  m1: 187 models, 1870 results: exact 539, tol 644, WRONG 687 | at the defaults: exact 41, tol 74, WRONG 72
+  m3: 187 models, 1870 results: exact 484, tol 512, WRONG 874 | at the defaults: exact 41, tol 58, WRONG 88
+  new: 187 models, 1870 results: exact 539, tol 644, WRONG 687 | at the defaults: exact 41, tol 74, WRONG 72
+  1870 results in all four tables
+    base   exact 484, tol 512, WRONG 874; at the default options 41, 58, 88
+    M1     exact 539, tol 644, WRONG 687; at the default options 41, 74, 72
+    M3     exact 484, tol 512, WRONG 874; at the default options 41, 58, 88
+    merged exact 539, tol 644, WRONG 687; at the default options 41, 74, 72
+  verdicts that change from the base to the merged engine: 187 (WRONG -> exact 55, WRONG -> tol 132)
+  from exact or tol to WRONG: 0
+  results that M1 alone moves: 187, M3 alone: 0, both: 0, neither: 1683
+  interactions: neither branch moves it and the merged engine does: 0; one branch moves it and the merged engine has another line: 0; both branches move it: 0
+== T: 32 models
+  base: 32 models, 320 results: exact 320, tol 0, WRONG 0 | at the defaults: exact 32, tol 0, WRONG 0
+  m1: 32 models, 320 results: exact 320, tol 0, WRONG 0 | at the defaults: exact 32, tol 0, WRONG 0
+  m3: 32 models, 320 results: exact 320, tol 0, WRONG 0 | at the defaults: exact 32, tol 0, WRONG 0
+  new: 32 models, 320 results: exact 320, tol 0, WRONG 0 | at the defaults: exact 32, tol 0, WRONG 0
+  320 results in all four tables
+    base   exact 320, tol 0, WRONG 0; at the default options 32, 0, 0
+    M1     exact 320, tol 0, WRONG 0; at the default options 32, 0, 0
+    M3     exact 320, tol 0, WRONG 0; at the default options 32, 0, 0
+    merged exact 320, tol 0, WRONG 0; at the default options 32, 0, 0
+  verdicts that change from the base to the merged engine: 0 ()
+  from exact or tol to WRONG: 0
+  results that M1 alone moves: 0, M3 alone: 0, both: 0, neither: 320
+  interactions: neither branch moves it and the merged engine does: 0; one branch moves it and the merged engine has another line: 0; both branches move it: 0
+== m1_review: 6 models
+  base: 6 models, 60 results: exact 4, tol 8, WRONG 48 | at the defaults: exact 0, tol 1, WRONG 5
+  m1: 6 models, 60 results: exact 6, tol 1, WRONG 53 | at the defaults: exact 0, tol 0, WRONG 6
+  m3: 6 models, 60 results: exact 4, tol 8, WRONG 48 | at the defaults: exact 0, tol 1, WRONG 5
+  new: 6 models, 60 results: exact 6, tol 1, WRONG 53 | at the defaults: exact 0, tol 0, WRONG 6
+  50 results in all four tables
+    base   exact 3, tol 0, WRONG 47; at the default options 0, 0, 5
+    M1     exact 5, tol 1, WRONG 44; at the default options 0, 0, 5
+    M3     exact 3, tol 0, WRONG 47; at the default options 0, 0, 5
+    merged exact 5, tol 1, WRONG 44; at the default options 0, 0, 5
+  verdicts that change from the base to the merged engine: 3 (WRONG -> exact 2, WRONG -> tol 1)
+  from exact or tol to WRONG: 0
+  results that M1 alone moves: 18, M3 alone: 0, both: 0, neither: 32
+  interactions: neither branch moves it and the merged engine does: 0; one branch moves it and the merged engine has another line: 0; both branches move it: 0
+== m3_review: 35 models
+  base: 35 models, 350 results: exact 77, tol 185, WRONG 88 | at the defaults: exact 5, tol 20, WRONG 10
+  m1: 35 models, 350 results: exact 77, tol 185, WRONG 88 | at the defaults: exact 5, tol 20, WRONG 10
+  m3: 35 models, 350 results: exact 89, tol 207, WRONG 54 | at the defaults: exact 5, tol 24, WRONG 6
+  new: 35 models, 350 results: exact 89, tol 207, WRONG 54 | at the defaults: exact 5, tol 24, WRONG 6
+  350 results in all four tables
+    base   exact 77, tol 185, WRONG 88; at the default options 5, 20, 10
+    M1     exact 77, tol 185, WRONG 88; at the default options 5, 20, 10
+    M3     exact 89, tol 207, WRONG 54; at the default options 5, 24, 6
+    merged exact 89, tol 207, WRONG 54; at the default options 5, 24, 6
+  verdicts that change from the base to the merged engine: 56 (WRONG -> exact 5, WRONG -> tol 30, exact -> WRONG 1, exact -> tol 6, tol -> exact 14)
+  from exact or tol to WRONG: 1
+    A4_skew_columns_7701400149608 | off_row_rules: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 1 rows 0 cols (infeasible), row 0, bound 0
+  results that M1 alone moves: 0, M3 alone: 97, both: 0, neither: 253
+  interactions: neither branch moves it and the merged engine does: 0; one branch moves it and the merged engine has another line: 0; both branches move it: 0
+== tests: 13 models
+  base: 13 models, 134 results: exact 68, tol 17, WRONG 49 | at the defaults: exact 6, tol 2, WRONG 5
+  m1: 13 models, 134 results: exact 83, tol 18, WRONG 33 | at the defaults: exact 8, tol 2, WRONG 3
+  m3: 13 models, 134 results: exact 36, tol 17, WRONG 81 | at the defaults: exact 2, tol 2, WRONG 9
+  new: 13 models, 134 results: exact 61, tol 24, WRONG 49 | at the defaults: exact 5, tol 3, WRONG 5
+  133 results in all four tables
+    base   exact 67, tol 17, WRONG 49; at the default options 6, 2, 5
+    M1     exact 82, tol 18, WRONG 33; at the default options 8, 2, 3
+    M3     exact 36, tol 17, WRONG 80; at the default options 2, 2, 9
+    merged exact 60, tol 24, WRONG 49; at the default options 5, 3, 5
+  verdicts that change from the base to the merged engine: 44 (WRONG -> exact 15, WRONG -> tol 1, exact -> WRONG 10, exact -> tol 12, tol -> WRONG 6)
+  from exact or tol to WRONG: 16
+    A4 skew columns parallel_equations 7701400149608 | off_row_rules: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 1 rows 0 cols (infeasible), row 0, bound 0
+    A5 skew huge_equations 4300500178824 | off_row_rules: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 1 rows 0 cols (infeasible), row 0, bound 0
+    A5 skew huge_equations 4300500178824 | off_propagation: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 1 rows 2 cols (infeasible), row 0, bound 0
+    A5 skew huge_parallel 9200500011310 | off_row_rules: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 4 rows 1 cols (infeasible), row 0, bound 0
+    A5 skew huge_parallel 9200500011310 | off_propagation: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 2 rows 3 cols (infeasible), row 0, bound 0
+    VS1 planted seed 11 #7124 | default: base tol; M1 tol; M3 WRONG; merged WRONG infeasible, reduced - (-), row -, bound -
+    VS1 planted seed 11 #7124 | off_row_rules: base tol; M1 tol; M3 WRONG; merged WRONG infeasible, reduced - (-), row -, bound -
+    VS1 planted seed 11 #7124 | off_propagation: base tol; M1 tol; M3 WRONG; merged WRONG infeasible, reduced - (-), row -, bound -
+    VS1 planted seed 11 #7124 | off_tightening: base tol; M1 tol; M3 WRONG; merged WRONG infeasible, reduced - (-), row -, bound -
+    VS1 planted seed 11 #7124 | off_parallel_rows: base tol; M1 tol; M3 WRONG; merged WRONG infeasible, reduced - (-), row -, bound -
+    VS1 planted seed 11 #7124 | off_simple_probing: base tol; M1 tol; M3 WRONG; merged WRONG infeasible, reduced - (-), row -, bound -
+    strengthened row, planted seed 22 #5039 | default: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 1 rows 2 cols (optimal 2), row 0, bound 0
+    strengthened row, planted seed 22 #5039 | off_row_rules: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 2 rows 2 cols (optimal 2), row 0, bound 0
+    strengthened row, planted seed 22 #5039 | off_doubleton: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 1 rows 2 cols (optimal 2), row 0, bound 0
+    strengthened row, planted seed 22 #5039 | off_parallel_rows: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 1 rows 2 cols (optimal 2), row 0, bound 0
+    strengthened row, planted seed 22 #5039 | off_simple_probing: base exact; M1 exact; M3 WRONG; merged WRONG reduced, reduced 1 rows 2 cols (optimal 2), row 0, bound 0
+  results that M1 alone moves: 16, M3 alone: 47, both: 0, neither: 70
+  interactions: neither branch moves it and the merged engine does: 0; one branch moves it and the merged engine has another line: 17; both branches move it: 0
+    M3 moves it, merged differs (better) | A5 skew huge_equations 4300500178824 | default: base exact reduced_to_empty, reduced 0 rows 0 cols (optimal -2999999999999995), row 5.55112e-17, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged exact reduced_to_empty, reduced 0 rows 0 cols (optimal -2999999999999995), row 3.63798e-12, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_equations 4300500178824 | primal: base exact reduced, reduced 0 rows 3 cols (optimal -2999999999999995), row 7.27601e-12, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged exact reduced, reduced 0 rows 2 cols (optimal -2999999999999995), row 3.63798e-12, bound 0
+    M3 moves it, merged differs (same verdict) | A5 skew huge_equations 4300500178824 | off_row_rules: base exact reduced_to_empty, reduced 0 rows 0 cols (optimal -2999999999999995), row 5.55112e-17, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged WRONG reduced, reduced 1 rows 0 cols (infeasible), row 0, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_equations 4300500178824 | off_tightening: base exact reduced_to_empty, reduced 0 rows 0 cols (optimal -2999999999999995), row 5.55112e-17, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged exact reduced_to_empty, reduced 0 rows 0 cols (optimal -2999999999999995), row 3.63798e-12, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_equations 4300500178824 | off_parallel_rows: base exact reduced_to_empty, reduced 0 rows 0 cols (optimal -2999999999999995), row 5.55112e-17, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged exact reduced_to_empty, reduced 0 rows 0 cols (optimal -2999999999999995), row 3.63798e-12, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_equations 4300500178824 | off_dual_fixing: base exact reduced, reduced 0 rows 3 cols (optimal -2999999999999995), row 7.27601e-12, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged exact reduced, reduced 0 rows 2 cols (optimal -2999999999999995), row 3.63798e-12, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_equations 4300500178824 | off_simple_probing: base exact reduced_to_empty, reduced 0 rows 0 cols (optimal -2999999999999995), row 5.55112e-17, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged exact reduced_to_empty, reduced 0 rows 0 cols (optimal -2999999999999995), row 3.63798e-12, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_parallel 9200500011310 | default: base exact reduced, reduced 1 rows 2 cols (optimal -608), row 2.18277e-11, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged tol reduced_to_empty, reduced 0 rows 0 cols (optimal -605), row 7.27585e-12, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_parallel 9200500011310 | primal: base exact reduced, reduced 1 rows 4 cols (optimal -608), row 2.18277e-11, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged tol reduced, reduced 0 rows 2 cols (optimal -605), row 7.27585e-12, bound 0
+    M3 moves it, merged differs (same verdict) | A5 skew huge_parallel 9200500011310 | off_row_rules: base exact reduced, reduced 3 rows 3 cols (optimal -608), row 2.18277e-11, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged WRONG reduced, reduced 4 rows 1 cols (infeasible), row 0, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_parallel 9200500011310 | off_tightening: base exact reduced, reduced 1 rows 2 cols (optimal -608), row 2.18277e-11, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged tol reduced_to_empty, reduced 0 rows 0 cols (optimal -605), row 7.27585e-12, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_parallel 9200500011310 | off_parallel_rows: base exact reduced, reduced 1 rows 2 cols (optimal -608), row 2.18277e-11, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged tol reduced_to_empty, reduced 0 rows 0 cols (optimal -605), row 7.27585e-12, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_parallel 9200500011310 | off_dual_fixing: base exact reduced, reduced 1 rows 4 cols (optimal -608), row 2.18277e-11, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged tol reduced, reduced 0 rows 2 cols (optimal -605), row 7.27585e-12, bound 0
+    M3 moves it, merged differs (better) | A5 skew huge_parallel 9200500011310 | off_simple_probing: base exact reduced, reduced 1 rows 2 cols (optimal -608), row 2.18277e-11, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged tol reduced_to_empty, reduced 0 rows 0 cols (optimal -605), row 7.27585e-12, bound 0
+    M3 moves it, merged differs (better) | A5 skew open_ends 4300500047988 | off_parallel_rows: base exact reduced_to_empty, reduced 0 rows 0 cols (optimal -3), row 5.55112e-17, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged exact reduced_to_empty, reduced 0 rows 0 cols (optimal -3), row 5.55112e-17, bound 0
+    M3 moves it, merged differs (better) | A5 skew open_ends 4300500047988 | seed: base exact reduced_to_empty, reduced 0 rows 0 cols (optimal -3), row 5.55112e-17, bound 0
+        M3 WRONG infeasible, reduced - (-), row -, bound -
+        merged exact reduced_to_empty, reduced 0 rows 0 cols (optimal -3), row 5.55112e-17, bound 0
+    M3 moves it, merged differs (better) | B2 after a zero-cost singleton column, planted seed 51 #1081 | off_doubleton: base exact reduced_to_empty, reduced 0 rows 0 cols (optimal -7), row 0, bound 1.9e-07
+        M3 WRONG reduced, reduced 1 rows 2 cols (optimal -7), row 1.2e-06, bound 0
+        merged exact reduced, reduced 1 rows 2 cols (optimal -7), row 0, bound 0

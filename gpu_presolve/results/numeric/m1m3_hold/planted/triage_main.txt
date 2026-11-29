@@ -1,0 +1,92 @@
+47 results right in the base and wrong in the new run, of 51 seeds
+seed 11 model 5938 | off_propagation | verdict_soft | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -7.0000017000000003 | verdict soft
+seed 22 model 4988 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -1.0000042291358113e-11 | verdict hard
+seed 22 model 10809 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 5 | verdict hard
+seed 23 model 14097 | default | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 10 | verdict hard
+seed 23 model 14097 | primal | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 10 | verdict hard
+seed 23 model 14097 | off_tightening | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 10 | verdict hard
+seed 23 model 14097 | off_doubleton | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 10 | verdict hard
+seed 23 model 14097 | off_parallel_rows | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 10 | verdict hard
+seed 23 model 14097 | off_dual_fixing | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 10 | verdict hard
+seed 23 model 14097 | off_simple_probing | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 10 | verdict hard
+seed 23 model 14097 | off_singleton_cols | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 10 | verdict hard
+seed 24 model 8654 | off_propagation | verdict_soft | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict soft
+seed 303 model 10510 | default | point_off+point_off_gt_1e-4 | base infeasible exact | new reduced_to_empty WRONG | today's position exact, with the band of rounding WRONG | right again with: column_crossing | point off: row 0 by 0.0009 | without that row (exact infeasible, relaxed optimal -1): base infeasible WRONG, new reduced_to_empty tol | point hidden
+seed 303 model 10510 | primal | point_off+point_off_gt_1e-4 | base infeasible exact | new reduced_to_empty WRONG | today's position exact, with the band of rounding WRONG | right again with: column_crossing | point off: row 0 by 0.0009 | without that row (exact infeasible, relaxed optimal -1): base infeasible WRONG, new reduced_to_empty tol | point hidden
+seed 303 model 10510 | off_tightening | point_off+point_off_gt_1e-4 | base infeasible exact | new reduced_to_empty WRONG | today's position exact, with the band of rounding WRONG | right again with: column_crossing | point off: row 0 by 0.0009 | without that row (exact infeasible, relaxed optimal -1): base infeasible WRONG, new reduced_to_empty tol | point hidden
+seed 303 model 10510 | off_parallel_rows | point_off+point_off_gt_1e-4 | base infeasible exact | new reduced_to_empty WRONG | today's position exact, with the band of rounding WRONG | right again with: column_crossing | point off: row 0 by 0.0009 | without that row (exact infeasible, relaxed optimal -1): base infeasible WRONG, new reduced_to_empty tol | point hidden
+seed 303 model 10510 | off_dual_fixing | point_off+point_off_gt_1e-4 | base infeasible exact | new reduced_to_empty WRONG | today's position exact, with the band of rounding WRONG | right again with: column_crossing | point off: row 0 by 0.0009 | without that row (exact infeasible, relaxed optimal -1): base infeasible WRONG, new reduced_to_empty tol | point hidden
+seed 303 model 10510 | off_simple_probing | point_off+point_off_gt_1e-4 | base infeasible exact | new reduced_to_empty WRONG | today's position exact, with the band of rounding WRONG | right again with: column_crossing | point off: row 0 by 0.0009 | without that row (exact infeasible, relaxed optimal -1): base infeasible WRONG, new reduced_to_empty tol | point hidden
+seed 303 model 10510 | off_singleton_cols | point_off+point_off_gt_1e-4 | base infeasible exact | new reduced_to_empty WRONG | today's position exact, with the band of rounding WRONG | right again with: column_crossing | point off: row 0 by 0.0009 | without that row (exact infeasible, relaxed optimal -1): base infeasible WRONG, new reduced_to_empty tol | point hidden
+seed 304 model 2664 | off_propagation | verdict_soft | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -1.0000009999999999 | verdict soft
+seed 306 model 17486 | off_doubleton | verdict_soft | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -5.0000010000000001 | verdict soft
+seed 309 model 17127 | off_propagation | verdict_soft | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -3.0000010000000001 | verdict soft
+seed 313 model 18838 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict hard
+seed 316 model 10706 | off_propagation | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -13 | verdict hard
+seed 320 model 16061 | off_propagation | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict hard
+seed 321 model 2933 | off_propagation | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 999.999999 | verdict hard
+seed 324 model 2380 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -6 | verdict hard
+seed 324 model 3515 | off_propagation | verdict_soft | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -1.0000009999999999 | verdict soft
+seed 324 model 3515 | off_doubleton | verdict_soft | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -1.0000009999999999 | verdict soft
+seed 326 model 6814 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 1 | verdict hard
+seed 328 model 16646 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict hard
+seed 329 model 7673 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 3 | verdict hard
+seed 329 model 17611 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -2 | verdict hard
+seed 331 model 3669 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict hard
+seed 331 model 9407 | off_propagation | verdict_soft | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict soft
+seed 335 model 6443 | off_propagation | point_off+point_off_le_1e-4 | base infeasible exact | new reduced_to_empty WRONG | today's position exact, with the band of rounding WRONG | right again with: column_crossing | point off: row 1 by 1.2e-06 | without that row (exact optimal 3, relaxed optimal 3): base reduced exact, new reduced exact | point lost
+seed 335 model 15969 | default | verdict_soft | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict soft
+seed 335 model 15969 | off_propagation | verdict_soft | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict soft
+seed 335 model 15969 | off_tightening | verdict_soft | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict soft
+seed 335 model 15969 | off_parallel_rows | verdict_soft | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict soft
+seed 335 model 15969 | off_simple_probing | verdict_soft | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict soft
+seed 335 model 15969 | off_singleton_cols | verdict_soft | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 0 | verdict soft
+seed 337 model 10329 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal 4 | verdict hard
+seed 342 model 3185 | off_tightening | verdict_hard | base reduced exact | new infeasible WRONG | today's position exact, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -7.0000000004688441e-07 | verdict hard
+seed 342 model 5169 | off_propagation | point_off+point_off_le_1e-4 | base infeasible exact | new reduced_to_empty WRONG | today's position exact, with the band of rounding WRONG | right again with: column_crossing | point off: row 0 by 1.2e-06 | without that row (exact infeasible, relaxed optimal 2.9999990019989999): base infeasible WRONG, new reduced_to_empty tol | point hidden
+seed 342 model 9536 | off_propagation | verdict_hard | base reduced tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -4 | verdict hard
+seed 343 model 2981 | off_propagation | verdict_hard | base reduced_to_empty tol | new infeasible WRONG | today's position tol, with the band of rounding WRONG | right again with: singleton_rounding | exact infeasible, relaxed optimal -3 | verdict hard
+by set and kind:
+  all sets | all kinds: 47
+  all sets | point hidden: 8
+  all sets | point lost: 1
+  all sets | verdict hard: 24
+  all sets | verdict soft: 14
+  default | all kinds: 3
+  default | point hidden: 1
+  default | verdict hard: 1
+  default | verdict soft: 1
+  off_doubleton | all kinds: 3
+  off_doubleton | verdict hard: 1
+  off_doubleton | verdict soft: 2
+  off_dual_fixing | all kinds: 2
+  off_dual_fixing | point hidden: 1
+  off_dual_fixing | verdict hard: 1
+  off_parallel_rows | all kinds: 3
+  off_parallel_rows | point hidden: 1
+  off_parallel_rows | verdict hard: 1
+  off_parallel_rows | verdict soft: 1
+  off_propagation | all kinds: 24
+  off_propagation | point hidden: 1
+  off_propagation | point lost: 1
+  off_propagation | verdict hard: 15
+  off_propagation | verdict soft: 7
+  off_simple_probing | all kinds: 3
+  off_simple_probing | point hidden: 1
+  off_simple_probing | verdict hard: 1
+  off_simple_probing | verdict soft: 1
+  off_singleton_cols | all kinds: 3
+  off_singleton_cols | point hidden: 1
+  off_singleton_cols | verdict hard: 1
+  off_singleton_cols | verdict soft: 1
+  off_tightening | all kinds: 4
+  off_tightening | point hidden: 1
+  off_tightening | verdict hard: 2
+  off_tightening | verdict soft: 1
+  primal | all kinds: 2
+  primal | point hidden: 1
+  primal | verdict hard: 1
+  today's position | exact: 29
+  today's position | tol: 18
+  with the band of rounding | WRONG: 47
+against the stored triage results/numeric/m1m3/planted/triage_main.txt (read): 47 results wrong on M1 alone there, 47 here; in both 47, only here 0, only there 0

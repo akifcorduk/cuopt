@@ -1,0 +1,161 @@
+Gate G1 for the unit tests: results/numeric/m1m3/tools/tests_in_todays_position.sh, a
+copy of the tree in which the defaults of singleton_rounding, column_crossing, rest_error
+and implied_band are today's positions and nothing else is changed; then
+tests_today_table.py against the test sources of the base (2f83cdca4) and the run of
+the tree as it is.
+
+== assert build: 838 tests, 61 failed, 50 pending
+838 tests in the tree, 794 in the base; in today's position: FAIL 61, pass 727, pending 50
+  base pending, enabled      FAIL     28
+  base pending, same text    pending  46
+  base test, changed text    FAIL     10
+  base test, changed text    pass     21
+  base test, same text       FAIL     1
+  base test, same text       pass     688
+  new pending                FAIL     8
+  new pending                pending  4
+  new test                   FAIL     14
+  new test                   pass     18
+tests that fail in today's position:
+  new test                   columns_band_of_rounding_at_a_bound_of_zero (as it is: pass)
+  new test                   columns_band_of_rounding_keeps_the_slack_of_the_candidate (as it is: pass)
+  new test                   columns_implied_band (as it is: pass)
+  new test                   columns_singleton_needs_implied_bounds_within_rounding (as it is: pass)
+  new pending                numeric_A4_skew_columns_7701400149608 (as it is: pending)
+  base pending, enabled      numeric_A5_seed_20000017657_skew_limit_off (as it is: pass)
+  base pending, enabled      numeric_A5_seed_20000361780 (as it is: pass)
+  base pending, enabled      numeric_A5_seed_20000361780_seed (as it is: pass)
+  base pending, enabled      numeric_A5_seed_9000001738 (as it is: pass)
+  new pending                numeric_A5_skew_huge_equations_4300500178824_off_propagation (as it is: pending)
+  new pending                numeric_A5_skew_huge_equations_4300500178824_off_row_rules (as it is: pending)
+  new pending                numeric_A5_skew_huge_parallel_9200500011310 (as it is: pending)
+  new pending                numeric_A6_lost_head_b_off_row_rules (as it is: pending)
+  new pending                numeric_A6_lost_head_off_row_rules (as it is: pending)
+  base pending, enabled      numeric_A6_lost_head_skew_limit_off (as it is: pass)
+  base pending, enabled      numeric_B2_int_singleton_1e4 (as it is: pass)
+  base pending, enabled      numeric_B2_int_singleton_1e4_two_columns (as it is: pass)
+  base pending, enabled      numeric_B2_singleton_row_integer_bound_of_3e19 (as it is: pass)
+  new test                   numeric_B2_singleton_row_integer_lower_bound_of_3e19 (as it is: pass)
+  base pending, enabled      numeric_B4_band_chain (as it is: pass)
+  base pending, enabled      numeric_B8_both_800068 (as it is: pass)
+  base pending, enabled      numeric_BCH6_band_chain_of_six (as it is: pass)
+  base test, changed text    numeric_C1_binary_2000143400775_singletons_switches (as it is: pass)
+  base pending, enabled      numeric_C1_binary_2000143400775_singletons_switches_seed (as it is: pass)
+  base test, changed text    numeric_C1_binary_2000288957215_columns_switches (as it is: pass)
+  base pending, enabled      numeric_C1_binary_2000288957215_columns_switches_seed (as it is: pass)
+  base test, changed text    numeric_C1_dense_1000003670828 (as it is: pass)
+  base pending, enabled      numeric_C1_dense_1000003670828_seed (as it is: pass)
+  base test, changed text    numeric_C1_dense_1000070054017 (as it is: pass)
+  base pending, enabled      numeric_C1_dense_1000070054017_seed (as it is: pass)
+  base test, changed text    numeric_C1_huge_equations_1000052005627 (as it is: pass)
+  base pending, enabled      numeric_C1_huge_equations_1000052005627_seed (as it is: pass)
+  base test, changed text    numeric_C1_huge_equations_2000046240541_switches (as it is: pass)
+  base pending, enabled      numeric_C1_huge_equations_2000046240541_switches_seed (as it is: pass)
+  base test, changed text    numeric_C1_huge_parallel_1000052005627 (as it is: pass)
+  base pending, enabled      numeric_C1_huge_parallel_1000052005627_seed (as it is: pass)
+  base pending, enabled      numeric_C1_huge_parallel_10100538218_seed (as it is: pass)
+  base test, changed text    numeric_C1_huge_parallel_2000219054768_columns_switches (as it is: pass)
+  base pending, enabled      numeric_C1_huge_parallel_2000219054768_columns_switches_seed (as it is: pass)
+  base pending, enabled      numeric_C1_huge_parallel_2000290657558_columns_switches_seed (as it is: pass)
+  base test, changed text    numeric_C1_open_ends_1000294564032_columns (as it is: pass)
+  base pending, enabled      numeric_C1_open_ends_1000294564032_columns_seed (as it is: pass)
+  base test, changed text    numeric_C1_open_ends_5302642968_singletons (as it is: pass)
+  base pending, enabled      numeric_C1_open_ends_5302642968_singletons_seed (as it is: pass)
+  base pending, enabled      numeric_UB1_band_times_alias_scale (as it is: pass)
+  new pending                numeric_VS1_planted_11_7124 (as it is: pending)
+  base pending, enabled      numeric_X3_propagation_crossing (as it is: pass)
+  base pending, enabled      numeric_XL1_band_after_singleton (as it is: pass)
+  base pending, enabled      numeric_band_bound (as it is: pass)
+  new test                   numeric_band_models_fire_the_guard (as it is: pass)
+  new test                   numeric_band_of_rounding_times_the_growth_within_the_tolerance (as it is: pass)
+  new test                   numeric_band_times_the_growth_of_a_chain (as it is: pass)
+  base pending, enabled      numeric_probe2_skew_limit_off (as it is: pass)
+  new pending                numeric_strengthened_planted_22_5039 (as it is: pending)
+  new test                   parallel_no_skewed_rows_without_the_own_term_in_the_error (as it is: pass)
+  new test                   propagation_crossing_is_infeasible_beyond_both_tolerances (as it is: pass)
+  new test                   propagation_rest_sum_needs_an_error_bound_that_counts (as it is: pass)
+  new test                   rows_singleton_row_crossing_is_judged_in_the_units_of_the_row (as it is: pass)
+  new test                   rows_singleton_row_stays_when_its_term_is_rounded (as it is: pass)
+  new test                   switch_table_positions_before_the_repair_are_pinned_only (as it is: pass)
+  base test, same text       switch_table_values_set_another_value (as it is: pass)
+tests of the base with the same text that do not pass, and pending tests of the base with the same text that do not stay pending: 1
+  switch_table_values_set_another_value: FAIL
+exit code of tests_today_table.py: 1
+
+== release build: 838 tests, 61 failed, 50 pending
+838 tests in the tree, 794 in the base; in today's position: FAIL 61, pass 727, pending 50
+  base pending, enabled      FAIL     28
+  base pending, same text    pending  46
+  base test, changed text    FAIL     10
+  base test, changed text    pass     21
+  base test, same text       FAIL     1
+  base test, same text       pass     688
+  new pending                FAIL     8
+  new pending                pending  4
+  new test                   FAIL     14
+  new test                   pass     18
+tests that fail in today's position:
+  new test                   columns_band_of_rounding_at_a_bound_of_zero (as it is: pass)
+  new test                   columns_band_of_rounding_keeps_the_slack_of_the_candidate (as it is: pass)
+  new test                   columns_implied_band (as it is: pass)
+  new test                   columns_singleton_needs_implied_bounds_within_rounding (as it is: pass)
+  new pending                numeric_A4_skew_columns_7701400149608 (as it is: pending)
+  base pending, enabled      numeric_A5_seed_20000017657_skew_limit_off (as it is: pass)
+  base pending, enabled      numeric_A5_seed_20000361780 (as it is: pass)
+  base pending, enabled      numeric_A5_seed_20000361780_seed (as it is: pass)
+  base pending, enabled      numeric_A5_seed_9000001738 (as it is: pass)
+  new pending                numeric_A5_skew_huge_equations_4300500178824_off_propagation (as it is: pending)
+  new pending                numeric_A5_skew_huge_equations_4300500178824_off_row_rules (as it is: pending)
+  new pending                numeric_A5_skew_huge_parallel_9200500011310 (as it is: pending)
+  new pending                numeric_A6_lost_head_b_off_row_rules (as it is: pending)
+  new pending                numeric_A6_lost_head_off_row_rules (as it is: pending)
+  base pending, enabled      numeric_A6_lost_head_skew_limit_off (as it is: pass)
+  base pending, enabled      numeric_B2_int_singleton_1e4 (as it is: pass)
+  base pending, enabled      numeric_B2_int_singleton_1e4_two_columns (as it is: pass)
+  base pending, enabled      numeric_B2_singleton_row_integer_bound_of_3e19 (as it is: pass)
+  new test                   numeric_B2_singleton_row_integer_lower_bound_of_3e19 (as it is: pass)
+  base pending, enabled      numeric_B4_band_chain (as it is: pass)
+  base pending, enabled      numeric_B8_both_800068 (as it is: pass)
+  base pending, enabled      numeric_BCH6_band_chain_of_six (as it is: pass)
+  base test, changed text    numeric_C1_binary_2000143400775_singletons_switches (as it is: pass)
+  base pending, enabled      numeric_C1_binary_2000143400775_singletons_switches_seed (as it is: pass)
+  base test, changed text    numeric_C1_binary_2000288957215_columns_switches (as it is: pass)
+  base pending, enabled      numeric_C1_binary_2000288957215_columns_switches_seed (as it is: pass)
+  base test, changed text    numeric_C1_dense_1000003670828 (as it is: pass)
+  base pending, enabled      numeric_C1_dense_1000003670828_seed (as it is: pass)
+  base test, changed text    numeric_C1_dense_1000070054017 (as it is: pass)
+  base pending, enabled      numeric_C1_dense_1000070054017_seed (as it is: pass)
+  base test, changed text    numeric_C1_huge_equations_1000052005627 (as it is: pass)
+  base pending, enabled      numeric_C1_huge_equations_1000052005627_seed (as it is: pass)
+  base test, changed text    numeric_C1_huge_equations_2000046240541_switches (as it is: pass)
+  base pending, enabled      numeric_C1_huge_equations_2000046240541_switches_seed (as it is: pass)
+  base test, changed text    numeric_C1_huge_parallel_1000052005627 (as it is: pass)
+  base pending, enabled      numeric_C1_huge_parallel_1000052005627_seed (as it is: pass)
+  base pending, enabled      numeric_C1_huge_parallel_10100538218_seed (as it is: pass)
+  base test, changed text    numeric_C1_huge_parallel_2000219054768_columns_switches (as it is: pass)
+  base pending, enabled      numeric_C1_huge_parallel_2000219054768_columns_switches_seed (as it is: pass)
+  base pending, enabled      numeric_C1_huge_parallel_2000290657558_columns_switches_seed (as it is: pass)
+  base test, changed text    numeric_C1_open_ends_1000294564032_columns (as it is: pass)
+  base pending, enabled      numeric_C1_open_ends_1000294564032_columns_seed (as it is: pass)
+  base test, changed text    numeric_C1_open_ends_5302642968_singletons (as it is: pass)
+  base pending, enabled      numeric_C1_open_ends_5302642968_singletons_seed (as it is: pass)
+  base pending, enabled      numeric_UB1_band_times_alias_scale (as it is: pass)
+  new pending                numeric_VS1_planted_11_7124 (as it is: pending)
+  base pending, enabled      numeric_X3_propagation_crossing (as it is: pass)
+  base pending, enabled      numeric_XL1_band_after_singleton (as it is: pass)
+  base pending, enabled      numeric_band_bound (as it is: pass)
+  new test                   numeric_band_models_fire_the_guard (as it is: pass)
+  new test                   numeric_band_of_rounding_times_the_growth_within_the_tolerance (as it is: pass)
+  new test                   numeric_band_times_the_growth_of_a_chain (as it is: pass)
+  base pending, enabled      numeric_probe2_skew_limit_off (as it is: pass)
+  new pending                numeric_strengthened_planted_22_5039 (as it is: pending)
+  new test                   parallel_no_skewed_rows_without_the_own_term_in_the_error (as it is: pass)
+  new test                   propagation_crossing_is_infeasible_beyond_both_tolerances (as it is: pass)
+  new test                   propagation_rest_sum_needs_an_error_bound_that_counts (as it is: pass)
+  new test                   rows_singleton_row_crossing_is_judged_in_the_units_of_the_row (as it is: pass)
+  new test                   rows_singleton_row_stays_when_its_term_is_rounded (as it is: pass)
+  new test                   switch_table_positions_before_the_repair_are_pinned_only (as it is: pass)
+  base test, same text       switch_table_values_set_another_value (as it is: pass)
+tests of the base with the same text that do not pass, and pending tests of the base with the same text that do not stay pending: 1
+  switch_table_values_set_another_value: FAIL
+exit code of tests_today_table.py: 1

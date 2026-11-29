@@ -1,0 +1,12 @@
+models 20000000 reduced 8841225 oracle failures 0 reduced outside the oracle class 0 base outside 0
+structure check: results with a reduced model 9329972 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 7.76579e-12
+rows: left the model 14278386 kept 2534521 kept and not tested 172713 | results with a subtraction 5116 rows made of equations 5307 tested with an equation 2359 not tested 3 largest multiplier of an equation 3072
+crush test: results 9173922 of them with a dual finding 5873518 points crushed 203255523 points left out 0 dual findings 18257306 | second presolves of a fixed point 2149663 changed 0
+singleton columns, results and findings: free_singleton 389858 399816 free_singleton_dual 122292 124682 zero_cost_singleton 38569 38701 forcing_column 78185 78825
+results with a record: defined 389858 defined by a dual rule 122292 interval 38569 forcing 78185 | boxes tested 835643 snapshots tested 38043 not tested 9 results with limited 877
+simple probing: results with an alias 789 aliases 1579 without a row 0 | rows in a batch 789 deleted 789 left with a cut edge 0
+rows left: columns connected 2 bounds one apart, not 0 and 1: 5756 scale limit 2 range of rounding size 2 size of an offset 12 | calls with an alias depth above 1: 473 largest depth 2 | rows left for the slack of a continuous column: 0
+side points (profiles scale_pair, scale_chain): results 0 points 0 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 0 reported infeasible 0 with an exact point 0 rejected by the reduced model 0
+findings: row_rules 41803377 propagation 12334129 tightening 2199691 doubleton 1807712 parallel_rows 569748 dual_fixing 18132624 simple_probing 1579 singleton_cols 642024 dual_cols 0 parallel_cols 0
+numerical repair, results and counts: row_unit_bounds 0 0 rows_kept 91851 107973 crossings_row 1266458 1266458 crossings_propagation 0 0 crossings_explicit 0 0 rest_sums 1455439 2611317

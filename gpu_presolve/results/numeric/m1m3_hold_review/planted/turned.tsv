@@ -1,0 +1,4 @@
+seed	model	set	base	kinds	status	worst row	worst bound
+9102	23182	off_propagation	t	verdict_hard	infeasible	-	-
+9104	1956	off_propagation	e	verdict_soft	infeasible	-	-
+9104	16694	off_propagation	e	verdict_soft	infeasible	-	-

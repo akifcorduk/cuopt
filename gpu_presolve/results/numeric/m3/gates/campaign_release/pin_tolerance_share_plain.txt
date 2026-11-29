@@ -1,0 +1,36 @@
+models 3000015 reduced 1545077 oracle failures 0 reduced outside the oracle class 0 base outside 400002
+structure check: results with a reduced model 1621874 failed 0 failed alone 0 missed with a reduced model 0 of them relaxed 0 missed without one 0 largest passing violation 8.63613e-07
+rows: left the model 2639712 kept 1555498 kept and not tested 21150 | results with a subtraction 522 rows made of equations 547 tested with an equation 233 not tested 0 largest multiplier of an equation 1536
+crush test: results 1234019 of them with a dual finding 700525 points crushed 30829796 points left out 0 dual findings 2222159 | second presolves of a fixed point 624987 changed 0
+singleton columns, results and findings: free_singleton 25030 25338 free_singleton_dual 29080 30001 zero_cost_singleton 46637 46652 forcing_column 15899 16251
+results with a record: defined 25030 defined by a dual rule 29080 interval 46637 forcing 15899 | boxes tested 72754 snapshots tested 46509 not tested 5 results with limited 3113
+simple probing: results with an alias 122 aliases 248 without a row 0 | rows in a batch 122 deleted 122 left with a cut edge 0
+rows left: columns connected 0 bounds one apart, not 0 and 1: 886 scale limit 0 range of rounding size 0 size of an offset 0 | calls with an alias depth above 1: 79 largest depth 2 | rows left for the slack of a continuous column: 0
+guards of the numerical repair: band_refused 0 in results 0
+switches: models 3000015 with a result that the drawn values changed 62
+  no_dual_integer_pivots: alone 0 changed 0 among several 0
+  primal_projections: alone 0 changed 0 among several 0
+  growth_ratio_continuous: alone 0 changed 0 among several 0
+  growth_ratio_integer_exempt: alone 0 changed 0 among several 0
+  zero_cost_one_sided: alone 0 changed 0 among several 0
+  zero_cost_whole_row: alone 0 changed 0 among several 0
+  order_largest_pivot: alone 0 changed 0 among several 0
+  order_zero_cost_first: alone 0 changed 0 among several 0
+  order_single_pass: alone 0 changed 0 among several 0
+  interval_start_upper: alone 0 changed 0 among several 0
+  interval_start_nearest_zero: alone 0 changed 0 among several 0
+  interval_start_middle: alone 0 changed 0 among several 0
+  interval_order_descending: alone 0 changed 0 among several 0
+  forcing_rounding_units_0: alone 0 changed 0 among several 0
+  side_guard_scale_0.01: alone 0 changed 0 among several 0
+  side_guard_scale_8: alone 0 changed 0 among several 0
+  singleton_cols_early: alone 0 changed 0 among several 0
+  alias_scale_limit_1: alone 0 changed 0 among several 0
+  probing_balance_0: alone 0 changed 0 among several 0
+  probing_slack_0: alone 0 changed 0 among several 0
+  parallel_tolerance_share_0.5: alone 0 changed 0 among several 0
+  parallel_side_share_0: alone 0 changed 0 among several 0
+  parallel_skew_units_0: alone 0 changed 0 among several 0
+  implied_band_tolerance_share: alone 3000015 changed 62 among several 0
+side points (profiles scale_pair, scale_chain): results 503781 points 1419719 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 270544 reported infeasible 0 with an exact point 92624 rejected by the reduced model 0

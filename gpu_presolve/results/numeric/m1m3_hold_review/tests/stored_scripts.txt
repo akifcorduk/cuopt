@@ -1,0 +1,13 @@
+equal   g4_table.py
+equal   judged_table.py
+equal   readme_m1m3.py
+equal   g3.py
+equal   tests_moves.py
+equal   verdict_moves.py
+equal   fuzz_m1_hold.py
+equal   tooltest_judge.py
+equal   vident.py cmp
+equal   vfuzz.py sum
+equal   trace_model.py
+wrong engines of check/make_mutants.py that find their text:
+exit 0, 207 written

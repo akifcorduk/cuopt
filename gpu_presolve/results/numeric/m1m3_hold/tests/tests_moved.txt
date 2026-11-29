@@ -1,0 +1,40 @@
+tests in the sources: the merge 838 (58 pending), the tree 846 (63 pending)
+tests of the merge that the tree does not have by that name: 1
+  switch_table_positions_before_the_repair_are_pinned_only (test_oracle_switch_table.cpp, -)
+tests of the tree that the merge does not have: 9
+  numeric_A5_skew_huge_equations_4300500178824_off_propagation_tolerance_share (test_numeric_catalogue.cpp, enabled)
+  numeric_A5_skew_huge_equations_4300500178824_off_row_rules_tolerance_share (test_numeric_catalogue.cpp, enabled)
+  numeric_A5_skew_open_ends_4300500047988_rounding (test_numeric_catalogue.cpp, enabled)
+  numeric_B4_band_chain_default (test_numeric_catalogue.cpp, pending M3)
+  numeric_BCH6_band_chain_of_six_default (test_numeric_critics.cpp, pending M3)
+  numeric_UB1_band_times_alias_scale_default (test_numeric_critics.cpp, pending M3)
+  numeric_XL1_band_after_singleton_default (test_numeric_critics.cpp, pending M3)
+  numeric_band_bound_default (test_numeric_critics.cpp, pending M3)
+  switch_table_other_positions_of_the_repair_are_pinned_only (test_oracle_switch_table.cpp, enabled)
+tests whose pending mark or milestone changed: 0
+the table of the model tests: the merge 189 lines, the tree 197 lines
+lines that are gone: 0
+lines that are new: 8
+  numeric_A5_skew_huge_equations_4300500178824_off_propagation_tolerance_share | enabled | options: off propagation --implied-band tolerance-share | passes
+  numeric_A5_skew_huge_equations_4300500178824_off_row_rules_tolerance_share | enabled | options: off row_rules --implied-band tolerance-share | passes
+  numeric_A5_skew_open_ends_4300500047988_rounding | enabled | options: flags --implied-band rounding | passes
+  numeric_B4_band_chain_default | M3 | options: defaults | a postsolved point is off: row 0, bound 0.00015, integer 0
+  numeric_BCH6_band_chain_of_six_default | M3 | options: defaults | a postsolved point is off: row 0, bound 1.14e-06, integer 0
+  numeric_UB1_band_times_alias_scale_default | M3 | options: defaults | a postsolved point is off: row 1.83419903e-23, bound 0.006, integer 0
+  numeric_XL1_band_after_singleton_default | M3 | options: defaults | reduced model optimal -1, exact optimal -0.5; a postsolved point is off: row 0.0015, bound 1.5e-07, integer 0
+  numeric_band_bound_default | M3 | options: defaults | reduced model optimal 1.99999985, exact optimal 2; a postsolved point is off: row 0.0015, bound 0, integer 0
+lines that changed: 13
+  numeric_A5_skew_huge_equations_4300500178824 | options: defaults -> flags --implied-band rounding
+  numeric_A5_skew_huge_equations_4300500178824_off_propagation | options: off propagation -> off propagation --implied-band rounding
+  numeric_A5_skew_huge_equations_4300500178824_off_row_rules | options: off row_rules -> off row_rules --implied-band rounding
+  numeric_A5_skew_huge_parallel_9200500011310 | options: defaults -> flags --implied-band rounding
+  numeric_A5_skew_open_ends_4300500047988 | options: variant 4300500047988 -> variant 4300500047988 --implied-band rounding
+  numeric_B2_after_zero_cost_singleton | options: off doubleton -> off doubleton --implied-band rounding
+  numeric_B4_band_chain | options: defaults -> flags --implied-band rounding
+  numeric_BCH6_band_chain_of_six | options: defaults -> flags --implied-band rounding
+  numeric_UB1_band_times_alias_scale | options: defaults -> flags --implied-band rounding
+  numeric_VS1_planted_11_7124 | options: defaults -> flags --implied-band rounding
+  numeric_XL1_band_after_singleton | options: defaults -> flags --implied-band rounding
+  numeric_band_bound | options: defaults -> flags --implied-band rounding
+  numeric_strengthened_planted_22_5039 | options: defaults -> flags --implied-band rounding
+lines equal byte for byte: 176

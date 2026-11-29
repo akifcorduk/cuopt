@@ -124,7 +124,9 @@ python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/planted       
 python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/all --sets all       # and with each family off in turn
 python3 tools/numeric/campaign.py run B/gprs_numeric 41 20000 out/knobs --knobs k1,k3=0.2
 python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/x --flags "--offset-low dropped"
+python3 tools/numeric/campaign.py run B/gprs_numeric 11 10000 out/y --flags "--implied-band rounding"
 python3 tools/numeric/campaign.py total out/planted                                    # the seeds of a directory, summed
+python3 tools/numeric/campaign.py compare out/y out/planted                            # verdicts of two runs, model by model
 python3 tools/numeric/campaign.py show 11 6069                                         # one model as a model file
 ```
 
@@ -161,10 +163,58 @@ The label of a k3 model gives its units in 2^-52 of the coefficient (two roundin
 it was drawn: with a factor that is no power of two the coefficients cancel to within a third
 of a unit of that (units_1 with the factor 3 leaves 4/3).
 
+`compare` reads the verdict files of the seeds that two directories both hold and prints how
+many results go from one letter to another and every result that is right (`e`, `t`) in the
+first and wrong (`W`) in the second: the gate "no model that was right turns wrong" of a
+milestone, against the stored baseline or against the same binary with a switch in its other
+position.
+
+The driver prints the counters of the repair per result in two lines, and the totals hold
+both in one form (below): `NS`, the counters of `numeric_stats_t` (milestone M1), and `GC`,
+the guards by name (what a guard of a milestone refused; `band_refused` of milestone M3 is a
+free singleton column that the band of rounding leaves and the tolerance share took). A gate
+of a milestone asks that its guards fire at least 100 times and that the knobs it names fire
+them.
+
+The default of `implied_band` is held at `tolerance_share`, the engine before the switch,
+until milestone M2 is merged and the gates G3 and G4 of the band are rerun
+(`include/gprs/presolve.hpp`, `options_t::implied_band`; results/numeric/m1m3_hold). The
+position of the repair, `rounding`, is `--flags "--implied-band rounding"` here,
+`--implied-band rounding` for the tools of `tools/option_flags.hpp`, `--pin
+implied_band_rounding` for `gprs_fuzz` (a value of `pinned_only_values`,
+`tools/switch_values.hpp`; `--switches` never draws the band) and `--set implied_band=0` for
+`gprs_ident`. `band_refused` counts in that position only: at the defaults it is 0. The value
+`implied_band_tolerance_share`, which stored commands of the milestones M3 and M1+M3 pin
+(results/numeric/m3, m3_review, m1m3), is no value any more: what it set is the default.
+
 The totals name, per knob, the models it was planted in and their verdicts. The kinds of a
 wrong result are in the head of `campaign.py`; `point_off` (a postsolved point off by more
 than 1e-6) and `verdict_hard` ("infeasible" for a model that has a point with every row
 within 1e-6 and every bound exact) are the two that the design counts.
+
+The counters of the repair (`numeric_stats_t`, include/gprs/rules.hpp) say how often a switch
+of the repair, in its new position, did something that the engine before does not do: the
+guards of a milestone. The driver prints them per result (`NS` lines), `judge.py` keeps them
+in the `.json` of a table, and the totals of `campaign.py` end with their sums and the results
+in which each is not zero, in all and per knob. `gprs_presolve` reports them as `"numeric"`,
+`gprs_fuzz` in its line `numeric`. Since milestone M1: `row_unit_bounds` and `rows_kept`
+(singleton_rounding), `crossings_row`, `crossings_propagation` and `crossings_explicit`
+(column_crossing), `rest_sums` (rest_error). Knob k1 fires the first five, k8 the last.
+Since the merge of M1 and M3 the totals of `campaign.py` hold the guards of the `GC` line in
+the same form: `"guards"` is, per counter of either line, the pair (results in which it is
+not zero, sum), `"guards_by_set"` the sums per option set, and a knob counts the results of
+its models in which a counter is not zero. `band_refused` is a counter of the column rules
+(`column_count::band_refused`), which `gprs_presolve` reports under `"column_counts"` and
+`gprs_fuzz` in its line `guards`; knob k2 fires it. `campaign.py total` still reads the totals
+that the campaign of M3 wrote (the sum under `"guards"`, the results under
+`"guard_results"`); their count of a guard per knob is its sum, not the results with one, and
+is printed as `<guard> fired <n>` where the totals of today print `<guard> in <n>`.
+An infeasible reduced model whose reading relaxed by 1e-6 the exact solver does not decide is
+in the tally as `probe_<outcome>` (`handed_probe_not_solved` in the totals that the campaign
+of M3 wrote); `total` prints one line `handed_probe_not_solved` for both. Until the check of
+the default hold (results/numeric/m1m3_hold_review) it printed the name of M3 alone, so the
+stored tables of results/numeric/m1m3 and m1m3_hold lack that line (the base has one such
+result on seed 321).
 
 ## Models as unit tests
 
@@ -193,12 +243,14 @@ the run when it cannot stand for its defect:
 - it fails at a requirement and not at a check (`pending test fails at a requirement, not at
   its defect`): `GPRS_REQUIRE` and the stated outcome of the model (`expect_exact`) are what a
   test presupposes, the other `expect_*` checks are what it tests;
-- its milestone is none of `M1` to `M7` (`pending test names no milestone of the repair`).
+- its milestone is none of `M1` to `M7` or `M1b` (`pending test names no milestone of the
+  repair`).
 
 A test states the exact optimum only where the repair of its defect gives it. Where a reading
 within the tolerance has another optimum and the repaired engine returns that one, the test
-asks for the points and not for the optimum (B4 band_chain: exact -1, with the band repaired
-by hand -2 with the row 1.5e-7 off, which is within the tolerance).
+asks for the points and not for the optimum (B4 band_chain: exact -1, with the band of the
+implied-bound test at the rounding of the bound -2 with the row 1.5e-7 off, which is within the
+tolerance).
 
 The table is in `unit_tests.py`: `EXPLICIT` and `CRITICS` (the tests that the design names,
 with their checks), and `PENDING` (test name to milestone and catalogue id). The script judges
@@ -222,6 +274,71 @@ Hand-written, in `tests/test_numeric_more.cpp`: the two models of `huge_knob` (C
 an integer forcing column at a residue side (D2), the scan of 200 offsets of S4, and the model
 that the review of S0 found (`models/tests/B2_singleton_row_bound_3e19.txt`: the integer bound
 of a singleton row at 3e19 is moved outward by three doubles, and the optimum -10 comes back
-as -36874; pending for M1).
+as -36874 with `singleton_rounding` at `column`; repaired by M1), and its mirror from the
+review of M1 (`models/tests/B2_singleton_row_lower_bound_3e19.txt`: the same with a lower
+bound, which the tests of the kept row did not read).
+`models/tests/B10_minimal_row_factor_1e9.txt` is the minimal model of campaign seed
+7000069906455 with its row factor at 1e9 (two tests of the table, pending for M2).
+Hand-written as well, in `tests/test_numeric_band.cpp`: the two models that the review of
+milestone M3 found, where the band of rounding of the implied-bound test is still beyond the
+tolerance (`models/tests/B4_band_chain_2p26.txt`: eight rounding units of a bound of 2^26
+times a growth of 512, a column 3.05e-5 beyond its bound; and
+`models/tests/UB1_band_chain_behind_an_alias.txt`: bounds of size 1, a growth of 512 and an
+alias of scale 2^23 behind it, 3.8e-6). Both are wrong in either position of `implied_band`
+and in the engine before the option; their tests are pending with the milestone that the
+review proposes (M4), which the design does not name. The third model of that review,
+`models/tests/A4_skew_columns_7701400149608.txt`, is the model of a seed of
+`gprs_fuzz --skew --columns` on which the band of rounding loses the optimum -16/3 (a residue
+row of class A4 that a free singleton column no longer takes away; pending for M2, with a
+sibling that passes at the tolerance share).
+Three of the tests that milestone M3 wrote as pending for another milestone pass since M1 and
+M3 are merged and are enabled: `numeric_A5_skew_huge_equations_4300500178824`,
+`numeric_A5_skew_open_ends_4300500047988` (written for M2) and
+`numeric_B2_after_zero_cost_singleton` (written for M1). With the band of rounding the first
+two pass through `column_crossing` at `row_judges`, the third through `singleton_rounding` at
+`row`; at the tolerance share all three pass whatever the switches of M1 are, as in the engine
+before the repair (results/numeric/m1m3_hold/tests/three_tests.txt). The A5 residue row is
+still written: with the band of rounding the first model is wrong with the row rules or bound
+propagation off, where the engine before the two milestones is right (two pending tests for
+M2, `..._off_row_rules` and `..._off_propagation`, each with a sibling that passes at the
+tolerance share; results/numeric/m1m3).
+`models/tests/A5_skew_huge_parallel_9200500011310.txt` is the one seed of gate G4 of the merge
+whose result is wrong for the model that the presolve got and right in the engine before:
+the same residue row, on which M3 alone reports "infeasible" and the merged engine, with
+`column_crossing` at `row_judges`, returns the optimum -605 for -608 (pending for M2, with a
+sibling that passes at the tolerance share).
+
+The tests of the band while its default is held (results/numeric/m1m3_hold). A test whose
+subject is the band of rounding sets it (`--implied-band rounding` in the table, a line
+`options.implied_band` in the written test, `with_rounding()` in `tests/test_numeric_band.cpp`),
+and keeps the name it had while rounding was the default: the five tests of the models of
+milestone M3 (`numeric_B4_band_chain`, `numeric_UB1_band_times_alias_scale`,
+`numeric_BCH6_band_chain_of_six`, `numeric_XL1_band_after_singleton`, `numeric_band_bound`),
+which pass; the three above; and the pending tests of what the band of rounding uncovers
+(`numeric_A4_skew_columns_7701400149608`, `numeric_A5_skew_huge_parallel_9200500011310`, the
+two option sets of `numeric_A5_skew_huge_equations_4300500178824` for M2,
+`numeric_strengthened_planted_22_5039` for M4, `numeric_VS1_planted_11_7124` for M5). The
+pending ones of M2 are what M2 has to close before the default moves. A test with the suffix
+`_tolerance_share` sets that position, also while it is the default (`pinned_band` of
+`unit_tests.py`), so no test of the band changes its meaning when the default moves. At the
+default options the five models of M3 are open again: `numeric_<model>_default` is pending for
+M3 and passes when the default is rounding, which is the sign to enable it.
+
+Hand-written, in `tests/test_numeric_crossing_residue.cpp`, from the check of the hold
+(results/numeric/m1m3_hold_review): two models of `gprs_fuzz` seeds on which the engine loses
+an optimum at its default options, the band at the tolerance share
+(`models/tests/A5_skew_dense_5500800142434.txt`, `--skew --columns`: 5/3 for 4/3;
+`models/tests/A5_skew_huge_equations_5500500189686.txt`, `--skew-singletons`: 14 for 10). The
+engine before the repair reports "infeasible" for both, which is wrong as well. It is the
+residue row of class A5 with `column_crossing` at `row_judges` on it, as in
+`A5_skew_huge_parallel_9200500011310`, without the band of rounding: bound propagation rounds
+the lower bound of the integer column up in the units of the column, and the crossing with the
+bound from the other side, which is no verdict in the units of the row, leaves the column at
+that bound. Four pending tests for M2: each model at the default options and with
+`column_crossing` at `column_tolerance`. The flags of `tools/option_flags.hpp` for the five
+switches of the repair have a test of their own,
+`switch_flags_of_the_repair_set_the_position_they_name` (`tests/test_oracle_switch_table.cpp`):
+no test read the parser before, and one that took `--implied-band rounding` and set nothing
+passed every test.
 `tests/test_numeric_offset.cpp` has the offset pair (C2) writer by writer, and
 `tests/test_numeric_exact.cpp` the exact arithmetic itself.
