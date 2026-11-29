@@ -298,6 +298,14 @@ class image_memory_impl_t final : public image_memory_t {
     GPRS_CUDA_CHECK(cudaMemPrefetchAsync(a.host, a.bytes, cudaCpuDeviceId, (cudaStream_t)stream));
   }
 
+  bool attached_fit(size_t more) const override
+  {
+    if (path_ != memory_path_t::managed || attached_ == 0) { return true; }
+    size_t free_bytes, total_bytes;
+    GPRS_CUDA_CHECK(cudaMemGetInfo(&free_bytes, &total_bytes));
+    return free_bytes >= more && free_bytes - more >= attached_;
+  }
+
   void detach(shared_array_t& a) noexcept override
   {
     if (a.device == nullptr) { return; }

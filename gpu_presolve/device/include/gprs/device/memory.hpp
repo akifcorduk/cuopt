@@ -120,6 +120,14 @@ class image_memory_t {
   // Managed path: asks the runtime to move the array to the host, on the stream, before the
   // host's first read. Pinned: nothing.
   virtual void prefetch_to_host(void* stream, const shared_array_t& a) = 0;
+  // Whether the device has room for the attached arrays beside `more` further bytes of device
+  // blocks that the build still asks for. Pinned: true, an attached array is a device block
+  // already. Managed: the attached arrays live in device memory while kernels write them and
+  // are no allocation of the device; when the device has no room for them a kernel that writes
+  // them ends the process with an error of the runtime (an illegal memory access), which no
+  // build can turn into a fallback. So a build asks here before it launches, and returns false
+  // when the answer is no. The free memory of the device is read for it.
+  virtual bool attached_fit(size_t more) const = 0;
   // Gives a.device back and sets it null. pinned: the device block. managed: nothing.
   virtual void detach(shared_array_t& a) noexcept = 0;
 

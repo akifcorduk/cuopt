@@ -172,6 +172,12 @@ void check_path(context_t& context, gprs::memory_path_t path, device_blocks_t bl
            where + ": the device writes the host array itself on the managed path only");
     expect(mem.device_bytes_now() == 3 * rounded(bytes), where + ": the attached array is counted");
 
+    // The device has room for the attached array, and not beside more blocks than it has
+    // memory; on the pinned path the question has one answer, the array is a block already.
+    expect(mem.attached_fit(0) &&
+             mem.attached_fit((size_t)1 << 50) == (path == gprs::memory_path_t::pinned),
+           where + ": attached_fit reads the free memory of the device on the managed path only");
+
     CUDA_CHECK(cudaMemsetAsync(shared.device, 0x7b, bytes, stream));
     mem.host_access(handle, shared, access_t::read);
     CUDA_CHECK(cudaStreamSynchronize(stream));

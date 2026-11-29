@@ -934,7 +934,10 @@ bool build_state(context_t& context,
   image_counters_t counters_begin = mem.counters();
   bool begun                      = false;
   try {
-    if (!mem.begin_build(planned.peak, variants.device_blocks)) {
+    // The one block of a build holds its device blocks: on the managed path the arrays of the
+    // state are counted in the plan and are no part of it.
+    size_t block_bytes = planned.peak - (path == memory_path_t::managed ? planned.outputs : 0);
+    if (!mem.begin_build(block_bytes, variants.device_blocks)) {
       throw build_failure_t{fallback_t::device_memory};
     }
     begun = true;
@@ -976,6 +979,11 @@ bool build_state(context_t& context,
       b.allocate(id_t::csc_start_d);
       b.allocate(id_t::csc_size_d);
     }
+    // The managed arrays need room on the device beside the blocks, those included that the
+    // phases still ask the runtime for.
+    size_t later =
+      variants.device_blocks == device_blocks_t::per_array ? planned.scratch + planned.library : 0;
+    if (!mem.attached_fit(later)) { throw build_failure_t{fallback_t::device_memory}; }
     if (variants.poison) {
       // No part of a column of the report: a test aid.
       for (int k = 0; k < image_arrays; ++k) {

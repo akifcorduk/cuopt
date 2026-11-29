@@ -25,8 +25,11 @@
 //        state_build_test --managed-edge [<megabytes>]
 //                                            one build on the managed path while the device
 //                                            has room for the device blocks of the build and
-//                                            <megabytes> more, not for the managed arrays: no
-//                                            test, it shows what the runtime does then
+//                                            <megabytes> more (default 16), not for the
+//                                            managed arrays: the build must return false. (A
+//                                            kernel that writes managed arrays on a device
+//                                            without room for them ends the process: seen with
+//                                            16 megabytes before the build asked first.)
 //        state_build_test --big [<nonzeros>] [--groups <mask>] [--path pinned|managed]
 //                                            one generated model above 2^31 nonzeros through
 //                                            the build, groups 1 to 4 (or those of the mask)
@@ -490,12 +493,16 @@ struct tester_t {
         holds(report.seconds_failed_attempt == 0 && report.huge_bytes_asked == 0 &&
                 report.minor_faults == 0,
               "the build filled a figure of the report that is the caller's");
+        // The device blocks of the plan: on the managed path the arrays of the state are
+        // counted and are no block.
+        size_t planned_blocks =
+          planned.peak - (path == gprs::memory_path_t::managed ? planned.outputs : 0);
         if (run.variants.device_blocks == device_blocks_t::one_block) {
-          holds(allocations == (planned.peak > 0 ? 1 : 0),
+          holds(allocations == (planned_blocks > 0 ? 1 : 0),
                 "one_block did not make exactly one allocation of the runtime");
         } else {
-          holds((allocations > 0) == (report.device_bytes_peak > 0),
-                "per_array: allocations of the runtime and device bytes do not go together");
+          holds((allocations > 0) == (planned_blocks > 0),
+                "per_array: allocations of the runtime and device blocks do not go together");
         }
         holds((report.seconds_device_alloc > 0) == (allocations > 0),
               "seconds_device_alloc does not go with the allocations of the runtime");
@@ -1013,11 +1020,12 @@ size_t free_device_bytes()
   return free_bytes;
 }
 
-constexpr size_t managed_kept_megabytes = 64;
+// Device memory that the CUDA runtime may keep for itself after managed memory was freed.
+constexpr size_t managed_kept_bytes = (size_t)256 << 20;
 
 // One build on the managed path while another allocation leaves `over` megabytes more than the
 // device blocks of the build need, so that the managed arrays of the state do not fit the
-// device beside them. Not a part of a test: it shows what the runtime does then.
+// device beside them: the build asks the image memory first and returns false.
 int managed_edge(size_t over)
 {
   tester_t tester;
@@ -1043,20 +1051,26 @@ int managed_edge(size_t over)
     plan.outputs / megabyte,
     leave / megabyte);
   fflush(stdout);
-  bool equal = false;
-  bool built = tester.build(
+  bool equal              = false;
+  gprs::fallback_t reason = gprs::fallback_t::none;
+  bool built              = tester.build(
     model,
     tol,
     run,
     "managed edge",
     [&](bool ok, const gprs::built_arrays_t& out, const gprs::state_build_report_t& report) {
-      printf("build returned %s, fallback %s\n", ok ? "true" : "false", name(report.fallback));
+      reason = report.fallback;
       if (ok) { equal = tester.add_checks("managed edge", check_built(out, st, out.groups)); }
     });
   if (hold) { CUDA_CHECK(cudaFree(hold)); }
-  printf("managed edge: build returned %s%s, %d failures\n",
+  bool room = over * megabyte >= plan.outputs + 64 * megabyte;
+  tester.expect(room ? built && equal : !built && reason == gprs::fallback_t::device_memory,
+                "managed edge: a device without room for the managed arrays must end the build "
+                "with device_memory");
+  printf("managed edge: build returned %s%s, fallback %s, %d failures\n",
          built ? "true" : "false",
          built ? (equal ? ", bits equal" : ", bits differ") : "",
+         name(reason),
          tester.failures);
   return tester.failures ? 3 : 0;
 }
@@ -1073,7 +1087,8 @@ int memory_test()
     pattern_model(200000, 1000, 7, [](int32_t i, int32_t j) { return (i * 7 + j) % 10 == 0; });
   gprs::tolerances_t tol;
   gprs::state_t st(model, tol);
-  size_t megabyte = 1 << 20;
+  size_t megabyte   = 1 << 20;
+  size_t free_start = free_device_bytes();
   for (gprs::memory_path_t path : {gprs::memory_path_t::pinned, gprs::memory_path_t::managed}) {
     for (transpose_t transpose :
          {transpose_t::cusparse, transpose_t::radix_sort, transpose_t::scatter_sort}) {
@@ -1086,9 +1101,10 @@ int memory_test()
         std::string where          = std::string(name(path)) + " " + name(transpose) +
                             (blocks == device_blocks_t::one_block ? " one_block" : " per_array");
         size_t peak = 0;
-        size_t plan =
-          state_build_bytes(model.nrows, model.ncols, model.nnz(), path, run.variants).peak;
-        bool built = tester.build(
+        state_build_bytes_t plan_bytes =
+          state_build_bytes(model.nrows, model.ncols, model.nnz(), path, run.variants);
+        size_t plan = plan_bytes.peak;
+        bool built  = tester.build(
           model,
           tol,
           run,
@@ -1104,19 +1120,23 @@ int memory_test()
                peak / megabyte,
                plan / megabyte);
         tester.failures += !built;
-        // On the managed path the arrays of the state are device memory too, and the runtime
-        // moves them when the device is short, so only the device blocks of the build can be
-        // refused: what is held leaves less than those.
-        size_t blocks_bytes =
-          path == gprs::memory_path_t::managed
-            ? peak - std::min<size_t>(
-                       peak, gprs::state_array_bytes(model.nrows, model.ncols, model.nnz()))
-            : peak;
+        // The device blocks of the build: all of it on the pinned path; on the managed path
+        // the arrays of the state are no allocation of the device, but they need its memory
+        // while kernels write them, so the build asks the image memory whether they fit
+        // before it launches. What is held leaves less than the blocks, between the blocks and
+        // the whole build (managed path: the blocks fit and the arrays do not), and more than
+        // the whole build.
+        size_t arrays       = path == gprs::memory_path_t::managed ? plan_bytes.outputs : 0;
+        size_t blocks_bytes = peak - std::min(peak, arrays);
         for (size_t leave : {8 * megabyte,
                              blocks_bytes / 4,
                              blocks_bytes / 2,
                              blocks_bytes / 4 * 3,
+                             blocks_bytes + arrays / 16,
+                             blocks_bytes + arrays / 2,
                              peak + 1024 * megabyte}) {
+          // On the pinned path the two levels between are the whole build itself.
+          if (leave == peak) { continue; }
           size_t free_before = free_device_bytes();
           void* hold         = nullptr;
           if (free_before > leave) { CUDA_CHECK(cudaMalloc(&hold, free_before - leave)); }
@@ -1139,28 +1159,37 @@ int memory_test()
           // What the build held is counted by the image memory and by the host resource, and
           // both are held against zero in every build. The free memory of the device is a
           // second look from outside: it must be back but for what the runtime keeps for
-          // itself (measured on an H200: nothing on the pinned path, and on the managed path
-          // up to MANAGED_KEPT_MB megabytes after a build with one allocation per array).
-          size_t kept =
-            (path == gprs::memory_path_t::managed ? managed_kept_megabytes : 2) * megabyte;
+          // itself. On an H200 that is nothing on the pinned path; on the managed path 108 MB
+          // stay with the runtime after a build with one allocation per array on a device
+          // that is nearly full, and they do not add up over the builds (the end of the test).
+          size_t kept   = path == gprs::memory_path_t::managed ? managed_kept_bytes : 2 * megabyte;
           bool restored = missing <= kept;
           bool ok       = built == expected &&
                     (built ? equal : reason == gprs::fallback_t::device_memory) && restored;
           printf(
             "%s %s with %zu MB of the device free: build returned %s%s, fallback %s, free "
-            "device memory %.1f MB less than before\n",
+            "device memory %.1f MB before and %.1f MB less after\n",
             ok ? "ok  " : "FAIL",
             where.c_str(),
             leave / megabyte,
             built ? "true" : "false",
             built ? (equal ? ", bits equal" : ", bits differ") : "",
             name(reason),
+            (double)free_before / megabyte,
             (double)missing / megabyte);
           tester.failures += !ok;
         }
       }
     }
   }
+  // What the runtime keeps does not grow with the builds.
+  size_t free_end = free_device_bytes();
+  bool no_growth  = free_end + managed_kept_bytes >= free_start;
+  printf("%s free device memory: %.1f MB before the first build, %.1f MB after the last\n",
+         no_growth ? "ok  " : "FAIL",
+         (double)free_start / megabyte,
+         (double)free_end / megabyte);
+  tester.failures += !no_growth;
   printf("memory test: %lld builds, %d failures\n", (long long)tester.builds, tester.failures);
   return tester.failures ? 3 : 0;
 }
