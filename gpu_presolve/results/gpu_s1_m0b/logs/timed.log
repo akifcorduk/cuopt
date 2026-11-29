@@ -20,3 +20,7 @@
 2026-11-29T06:16:08Z stage time9: done before
 2026-11-29T06:16:08Z stage captime: start on ipp2-0041 (e2920f2e3635), 48 CPUs, load 4.04 4.05 4.00
 2026-11-29T06:16:08Z cap time: 120 runs, load 4.04 4.05 4.00
+2026-11-29T06:29:11Z cap time: done, load 4.84 4.72 4.37
+2026-11-29T06:29:11Z stage captime: exit code 0, load 4.84 4.72 4.37
+2026-11-29T06:29:11Z stage time9h2: start on ipp2-0041 (e2920f2e3635), 48 CPUs, load 4.84 4.72 4.37
+2026-11-29T06:29:11Z drive large9 on ipp2-0041 (e2920f2e3635), 48 CPUs, load 4.84 4.72 4.37
