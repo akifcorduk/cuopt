@@ -1485,7 +1485,9 @@ def main():
         "prototype at 7b0660504 (batch rounds in source files of their own), GPRS_BATCH unset and "
         "7. One process at a time, alternating passes, the order of the sides turning with every "
         "pass. Every figure is measured on the node named with its set; seconds of another "
-        "machine are not used."
+        "machine are not used. CPUs: the container has 28; the first records of the "
+        "240 name 224, the count of the machine (tools/m0_pn_time.py stored that until "
+        "its commit 524828b55)."
     )
     checks = Table()
     checks.add(
