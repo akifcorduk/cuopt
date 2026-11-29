@@ -1,0 +1,11 @@
+2026-11-29 01:22:35 e406ff673ea0 start: tag s1c_m2c commit 1913c9b88a9061802893a6fb0751915f25757fa3, first seed 7000000000000, seeds per profile 100000000, processes 24, options: --switches --probing, load 8.12 10.31 15.36
+2026-11-29 02:05:03 release_plain: exit 1 in 2548 s, first seed 7000000000000, seeds per profile 100000000, models 1499999760
+2026-11-29 03:07:14 release_singletons: exit 0 in 3731 s, first seed 7000100000000, seeds per profile 100000000, models 1499999760
+2026-11-29 04:02:25 61531c899557 start: tag s1c_m2c commit 1913c9b88a9061802893a6fb0751915f25757fa3, first seed 7000000000000, seeds per profile 100000000, processes 44, options: --switches --probing, load 1.93 1.35 1.10
+2026-11-29 04:41:46 release_columns: exit 1 in 2361 s, first seed 7000200000000, seeds per profile 100000000, models 1499999820
+2026-11-29 04:41:46 end; runs that did not exit with 0: release_columns
+2026-11-29 04:41:46 61531c899557 start: tag s1c_m2c commit 1913c9b88a9061802893a6fb0751915f25757fa3, first seed 7000000000000, seeds per profile 100000000, processes 44, options: --switches --probing, load 31.27 42.09 40.99
+2026-11-29 05:03:13 assert_plain: exit 0 in 1287 s, first seed 7000300000000, seeds per profile 50000000, models 749999580
+2026-11-29 05:32:37 assert_singletons: exit 0 in 1764 s, first seed 7000400000000, seeds per profile 50000000, models 749999580
+2026-11-29 06:01:25 assert_columns: exit 0 in 1728 s, first seed 7000500000000, seeds per profile 50000000, models 749999580
+2026-11-29 06:01:25 end; runs that did not exit with 0: none
