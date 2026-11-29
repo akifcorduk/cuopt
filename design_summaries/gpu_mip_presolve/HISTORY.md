@@ -5345,7 +5345,8 @@ processes, seeds from 7100000000000, 06:01 to 09:15 UTC.
   points and the accepted points of the scale profiles: 0 failed.
 - 84,016,058 results differ from the result without the drawn option values, so the 23
   values are exercised (every value has "changed" counts above 0 except
-  `interval_order_descending`, which never changed a result in this campaign either).
+  `interval_order_descending`: that count compares reduced models, and the value acts in
+  the postsolve only, `presolve.cpp:580`; it has 0 in every stored campaign).
 - All five failures: profile `parallel_scale`, message "the reduced model is infeasible,
   the base model is optimal". That profile gets 1/15 of the models: 5 in 450 million,
   next to 3 in 450 million in `m2c1`.
