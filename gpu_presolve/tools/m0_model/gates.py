@@ -75,10 +75,31 @@ def highs_sizes(key):
     return h1, hs
 
 
+def cheap_sizes(key):
+    """Reduced sizes of HiGHS with all its cheap rules (the ladder's top)."""
+    rel = {
+        "bench240": ("bench240", "highs_cheap_all"),
+        "dev31": ("stage1c", "refs", "cheap_dev"),
+        "large9": ("stage1c", "refs", "cheap_large"),
+    }[key]
+    d = json.load(open(os.path.join(G, "results", *rel, "summary.json")))
+    return {
+        r["name"]: dict(
+            rows=r["rows_after"],
+            cols=r["cols_after"],
+            nnz=r["nnz_after"],
+            limit=bool(r.get("reached_time_limit")),
+            status=r.get("status"),
+        )
+        for r in d["instances"]
+    }
+
+
 def collect(key):
     insts = M.load(key)
     st, _ = stored_summary(SETS[key]["stored"])
     h1s, hss = highs_sizes(key)
+    hcs = cheap_sizes(key)
     rows = []
     res = {}
     for setting in M.SETTINGS:
@@ -106,6 +127,7 @@ def collect(key):
                 status=st[x.name]["status"],
                 h1_red=h1s.get(x.name),
                 hs_red=hss.get(x.name),
+                hc_red=hcs.get(x.name),
             )
         )
     return rows
@@ -247,8 +269,12 @@ def report(key, rows, out):
         "  the 31 and the nine, so the modelled engine has today's sizes."
     )
     for ref, rlab in (
-        ("h1_red", "HiGHS Stage 1 reference"),
-        ("hs_red", "stock HiGHS"),
+        ("h1_red", "HiGHS Stage 1 reference (the rule set that is built)"),
+        (
+            "hc_red",
+            "HiGHS with all its cheap rules (where Stage 1 ends by the decision of 2026-11-28; not timed on this machine)",
+        ),
+        ("hs_red", "stock HiGHS (its whole presolve)"),
     ):
         have = [r for r in rows if r[ref] is not None]
         out.append(
@@ -291,7 +317,7 @@ def report(key, rows, out):
                     / max(1, sum(r[ref]["nnz"] for r in rs)),
                 )
             )
-            if line == 1e6 and bad:
+            if min(r["nnz"] for r in rs) >= 1e6 and bad:
                 out.append(
                     "        the instances (engine nonzeros / HiGHS nonzeros): "
                     + "; ".join(

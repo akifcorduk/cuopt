@@ -200,6 +200,188 @@
     "n": 147
    }
   },
+  "hc_red": {
+   "100000": {
+    "engine_leaves_more": [
+     "highschool1-aigio",
+     "nw04",
+     "brazil3",
+     "supportcase12",
+     "radiationm40-10-02",
+     "neos-2987310-joes",
+     "var-smallemery-m6j6",
+     "rail02",
+     "neos-4722843-widden",
+     "n3div36",
+     "irish-electricity",
+     "co-100",
+     "neos-5093327-huahum",
+     "cryptanalysiskb128n5obj14",
+     "cryptanalysiskb128n5obj16",
+     "physiciansched6-2",
+     "unitcal_7",
+     "physiciansched3-3",
+     "fiball",
+     "rail01",
+     "ns1952667",
+     "rail507",
+     "fast0507",
+     "cmflsp50-24-8-8",
+     "satellites2-60-fs",
+     "blp-ar98",
+     "academictimetablesmall",
+     "mzzv11",
+     "opm2-z10-s4",
+     "supportcase7",
+     "atlanta-ip",
+     "mzzv42z",
+     "neos-5104907-jarama",
+     "snp-02-004-104",
+     "neos-5049753-cuanza",
+     "satellites2-40",
+     "neos-5114902-kasavu",
+     "mushroom-best",
+     "supportcase42",
+     "lectsched-5-obj",
+     "netdiversion",
+     "neos-2746589-doon",
+     "bab6",
+     "neos-957323",
+     "bab2",
+     "neos-5052403-cygnet",
+     "savsched1",
+     "neos-960392",
+     "sp97ar"
+    ],
+    "more_nonzeros": 49,
+    "n": 126
+   },
+   "1e+06": {
+    "engine_leaves_more": [
+     "highschool1-aigio",
+     "supportcase12",
+     "co-100",
+     "physiciansched3-3",
+     "supportcase7",
+     "neos-5104907-jarama",
+     "neos-5049753-cuanza",
+     "neos-5114902-kasavu",
+     "bab6",
+     "bab2",
+     "neos-5052403-cygnet",
+     "savsched1"
+    ],
+    "more_nonzeros": 12,
+    "n": 30
+   },
+   "200000": {
+    "engine_leaves_more": [
+     "highschool1-aigio",
+     "nw04",
+     "supportcase12",
+     "radiationm40-10-02",
+     "neos-2987310-joes",
+     "var-smallemery-m6j6",
+     "rail02",
+     "neos-4722843-widden",
+     "n3div36",
+     "irish-electricity",
+     "co-100",
+     "neos-5093327-huahum",
+     "cryptanalysiskb128n5obj14",
+     "cryptanalysiskb128n5obj16",
+     "physiciansched6-2",
+     "physiciansched3-3",
+     "rail01",
+     "ns1952667",
+     "rail507",
+     "fast0507",
+     "blp-ar98",
+     "academictimetablesmall",
+     "opm2-z10-s4",
+     "supportcase7",
+     "atlanta-ip",
+     "neos-5104907-jarama",
+     "snp-02-004-104",
+     "neos-5049753-cuanza",
+     "satellites2-40",
+     "neos-5114902-kasavu",
+     "supportcase42",
+     "lectsched-5-obj",
+     "netdiversion",
+     "neos-2746589-doon",
+     "bab6",
+     "neos-957323",
+     "bab2",
+     "neos-5052403-cygnet",
+     "savsched1",
+     "sp97ar"
+    ],
+    "more_nonzeros": 40,
+    "n": 97
+   },
+   "50000": {
+    "engine_leaves_more": [
+     "highschool1-aigio",
+     "nw04",
+     "brazil3",
+     "supportcase12",
+     "decomp2",
+     "radiationm40-10-02",
+     "radiationm18-12-05",
+     "neos-2987310-joes",
+     "var-smallemery-m6j6",
+     "rail02",
+     "neos-4722843-widden",
+     "n3div36",
+     "irish-electricity",
+     "co-100",
+     "neos-5093327-huahum",
+     "irp",
+     "cryptanalysiskb128n5obj14",
+     "cryptanalysiskb128n5obj16",
+     "physiciansched6-2",
+     "unitcal_7",
+     "physiciansched3-3",
+     "fiball",
+     "rail01",
+     "ns1952667",
+     "rail507",
+     "fast0507",
+     "cmflsp50-24-8-8",
+     "satellites2-60-fs",
+     "blp-ar98",
+     "academictimetablesmall",
+     "mzzv11",
+     "opm2-z10-s4",
+     "supportcase7",
+     "atlanta-ip",
+     "mzzv42z",
+     "neos-5104907-jarama",
+     "snp-02-004-104",
+     "neos-5049753-cuanza",
+     "satellites2-40",
+     "neos-5114902-kasavu",
+     "mushroom-best",
+     "supportcase42",
+     "lectsched-5-obj",
+     "neos-3656078-kumeu",
+     "netdiversion",
+     "neos-2746589-doon",
+     "bab6",
+     "neos-957323",
+     "bab2",
+     "neos-5052403-cygnet",
+     "savsched1",
+     "neos-960392",
+     "neos-3216931-puriri",
+     "sp97ar",
+     "piperout-27"
+    ],
+    "more_nonzeros": 54,
+    "n": 147
+   }
+  },
   "hs": {
    "100000": {
     "batch_host": {
@@ -923,6 +1105,79 @@
     "n": 31
    }
   },
+  "hc_red": {
+   "100000": {
+    "engine_leaves_more": [
+     "brazil3",
+     "neos-4306827-ravan",
+     "supportcase12",
+     "var-smallemery-m6j6",
+     "unitcal_7",
+     "satellites2-60-fs",
+     "supportcase7",
+     "neos-5116085-kenana",
+     "neos-5114902-kasavu",
+     "supportcase42",
+     "bab6",
+     "neos-5052403-cygnet",
+     "savsched1",
+     "piperout-d27"
+    ],
+    "more_nonzeros": 14,
+    "n": 26
+   },
+   "1e+06": {
+    "engine_leaves_more": [
+     "supportcase12",
+     "supportcase7",
+     "neos-5116085-kenana",
+     "neos-5114902-kasavu",
+     "bab6",
+     "neos-5052403-cygnet",
+     "savsched1"
+    ],
+    "more_nonzeros": 7,
+    "n": 10
+   },
+   "200000": {
+    "engine_leaves_more": [
+     "neos-4306827-ravan",
+     "supportcase12",
+     "var-smallemery-m6j6",
+     "supportcase7",
+     "neos-5116085-kenana",
+     "neos-5114902-kasavu",
+     "supportcase42",
+     "bab6",
+     "neos-5052403-cygnet",
+     "savsched1",
+     "piperout-d27"
+    ],
+    "more_nonzeros": 11,
+    "n": 20
+   },
+   "50000": {
+    "engine_leaves_more": [
+     "brazil3",
+     "neos-4306827-ravan",
+     "supportcase12",
+     "radiationm18-12-05",
+     "var-smallemery-m6j6",
+     "unitcal_7",
+     "satellites2-60-fs",
+     "supportcase7",
+     "neos-5116085-kenana",
+     "neos-5114902-kasavu",
+     "supportcase42",
+     "bab6",
+     "neos-5052403-cygnet",
+     "savsched1",
+     "piperout-d27"
+    ],
+    "more_nonzeros": 15,
+    "n": 31
+   }
+  },
   "hs": {
    "100000": {
     "batch_host": {
@@ -1249,6 +1504,18 @@
    "50000": {
     "engine_leaves_more": [],
     "more_nonzeros": 0,
+    "n": 9
+   }
+  },
+  "hc_red": {
+   "50000": {
+    "engine_leaves_more": [
+     "neos-4332810-sesia",
+     "dlr2",
+     "t11nonreg",
+     "hawaiiv10-130"
+    ],
+    "more_nonzeros": 4,
     "n": 9
    }
   },

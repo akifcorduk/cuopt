@@ -53,12 +53,18 @@ the 240 (240 instances; 30 from 1e6 nonzeros)
   reductions (stored runs; the engine at its defaults against the stored HiGHS runs; 'leaves more' = more rows,
   columns or nonzeros than HiGHS). The batch order changes sizes on 2 of 240 instances (both smaller), on none of
   the 31 and the nine, so the modelled engine has today's sizes.
-    against the HiGHS Stage 1 reference: 240 instances with a stored reduced model
+    against the HiGHS Stage 1 reference (the rule set that is built): 240 instances with a stored reduced model
       from 5e+04   n 147: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 100012613, HiGHS 101991253 (0.9806)
       from 1e+05   n 126: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 98724592, HiGHS 100692212 (0.9805)
       from 2e+05   n  97: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 95121499, HiGHS 97030065 (0.9803)
       from 1e+06   n  30: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 71278745, HiGHS 73032273 (0.9760)
-    against the stock HiGHS: 240 instances with a stored reduced model (1 of them stopped at HiGHS's time limit)
+    against the HiGHS with all its cheap rules (where Stage 1 ends by the decision of 2026-11-28; not timed on this machine): 240 instances with a stored reduced model
+      from 5e+04   n 147: the engine leaves more on 55 (more nonzeros on 54); summed nonzeros engine 100012613, HiGHS 98240771 (1.0180)
+      from 1e+05   n 126: the engine leaves more on 49 (more nonzeros on 49); summed nonzeros engine 98724592, HiGHS 96978674 (1.0180)
+      from 2e+05   n  97: the engine leaves more on 40 (more nonzeros on 40); summed nonzeros engine 95121499, HiGHS 93417574 (1.0182)
+      from 1e+06   n  30: the engine leaves more on 12 (more nonzeros on 12); summed nonzeros engine 71278745, HiGHS 70247697 (1.0147)
+        the instances (engine nonzeros / HiGHS nonzeros): highschool1-aigio 1153577 / 379495 (3.040); supportcase12 338051 / 192634 (1.755); co-100 1594642 / 1510275 (1.056); physiciansched3-3 377879 / 370925 (1.019); supportcase7 454699 / 452096 (1.006); neos-5104907-jarama 1340672 / 1335940 (1.004); neos-5049753-cuanza 1437216 / 1432464 (1.003); neos-5114902-kasavu 4232928 / 4226012 (1.002); bab6 1157469 / 1157029 (1.000); bab2 1819630 / 1819242 (1.000); neos-5052403-cygnet 2449152 / 2448853 (1.000); savsched1 1744926 / 1744828 (1.000)
+    against the stock HiGHS (its whole presolve): 240 instances with a stored reduced model (1 of them stopped at HiGHS's time limit)
       from 5e+04   n 147: the engine leaves more on 123 (more nonzeros on 108); summed nonzeros engine 100012613, HiGHS 92154200 (1.0853)
       from 1e+05   n 126: the engine leaves more on 105 (more nonzeros on 92); summed nonzeros engine 98724592, HiGHS 90991095 (1.0850)
       from 2e+05   n  97: the engine leaves more on 83 (more nonzeros on 73); summed nonzeros engine 95121499, HiGHS 87696187 (1.0847)
@@ -115,12 +121,18 @@ the 31 (31 instances; 10 from 1e6 nonzeros)
   reductions (stored runs; the engine at its defaults against the stored HiGHS runs; 'leaves more' = more rows,
   columns or nonzeros than HiGHS). The batch order changes sizes on 2 of 240 instances (both smaller), on none of
   the 31 and the nine, so the modelled engine has today's sizes.
-    against the HiGHS Stage 1 reference: 31 instances with a stored reduced model
+    against the HiGHS Stage 1 reference (the rule set that is built): 31 instances with a stored reduced model
       from 5e+04   n  31: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 26206278, HiGHS 26344818 (0.9947)
       from 1e+05   n  26: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 25941027, HiGHS 26071440 (0.9950)
       from 2e+05   n  20: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 25472163, HiGHS 25593066 (0.9953)
       from 1e+06   n  10: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 21430744, HiGHS 21530387 (0.9954)
-    against the stock HiGHS: 31 instances with a stored reduced model
+    against the HiGHS with all its cheap rules (where Stage 1 ends by the decision of 2026-11-28; not timed on this machine): 31 instances with a stored reduced model
+      from 5e+04   n  31: the engine leaves more on 15 (more nonzeros on 15); summed nonzeros engine 26206278, HiGHS 25724363 (1.0187)
+      from 1e+05   n  26: the engine leaves more on 14 (more nonzeros on 14); summed nonzeros engine 25941027, HiGHS 25464088 (1.0187)
+      from 2e+05   n  20: the engine leaves more on 11 (more nonzeros on 11); summed nonzeros engine 25472163, HiGHS 25032690 (1.0176)
+      from 1e+06   n  10: the engine leaves more on 7 (more nonzeros on 7); summed nonzeros engine 21430744, HiGHS 21268055 (1.0076)
+        the instances (engine nonzeros / HiGHS nonzeros): supportcase12 338051 / 192634 (1.755); supportcase7 454699 / 452096 (1.006); neos-5116085-kenana 3027472 / 3020556 (1.002); neos-5114902-kasavu 4232928 / 4226012 (1.002); bab6 1157469 / 1157029 (1.000); neos-5052403-cygnet 2449152 / 2448853 (1.000); savsched1 1744926 / 1744828 (1.000)
+    against the stock HiGHS (its whole presolve): 31 instances with a stored reduced model
       from 5e+04   n  31: the engine leaves more on 28 (more nonzeros on 26); summed nonzeros engine 26206278, HiGHS 24182510 (1.0837)
       from 1e+05   n  26: the engine leaves more on 24 (more nonzeros on 22); summed nonzeros engine 25941027, HiGHS 23930717 (1.0840)
       from 2e+05   n  20: the engine leaves more on 19 (more nonzeros on 17); summed nonzeros engine 25472163, HiGHS 23517357 (1.0831)
@@ -145,7 +157,11 @@ the nine (9 instances; 9 from 1e6 nonzeros)
   reductions (stored runs; the engine at its defaults against the stored HiGHS runs; 'leaves more' = more rows,
   columns or nonzeros than HiGHS). The batch order changes sizes on 2 of 240 instances (both smaller), on none of
   the 31 and the nine, so the modelled engine has today's sizes.
-    against the HiGHS Stage 1 reference: 9 instances with a stored reduced model
+    against the HiGHS Stage 1 reference (the rule set that is built): 9 instances with a stored reduced model
       from 5e+04   n   9: the engine leaves more on 0 (more nonzeros on 0); summed nonzeros engine 521462905, HiGHS 616627388 (0.8457)
-    against the stock HiGHS: 9 instances with a stored reduced model (1 of them stopped at HiGHS's time limit)
+    against the HiGHS with all its cheap rules (where Stage 1 ends by the decision of 2026-11-28; not timed on this machine): 9 instances with a stored reduced model
+      from 5e+04   n   9: the engine leaves more on 4 (more nonzeros on 4); summed nonzeros engine 521462905, HiGHS 520570233 (1.0017)
+        the instances (engine nonzeros / HiGHS nonzeros): neos-4332810-sesia 937449 / 407609 (2.300); dlr2 10899543 / 10542701 (1.034); t11nonreg 32435856 / 32431422 (1.000); hawaiiv10-130 180919548 / 180916328 (1.000)
+    against the stock HiGHS (its whole presolve): 9 instances with a stored reduced model (1 of them stopped at HiGHS's time limit)
       from 5e+04   n   9: the engine leaves more on 8 (more nonzeros on 6); summed nonzeros engine 521462905, HiGHS 449607181 (1.1598)
+        the instances (engine nonzeros / HiGHS nonzeros): neos-4332810-sesia 937449 / 202093 (4.639); hawaiiv10-130 180919548 / 123181910 (1.469); t11nonreg 32435856 / 26047664 (1.245); dlr2 10899543 / 9104759 (1.197); neos-4535459-waipa 256962403 / 251791275 (1.021); usafa 3025062 / 2995720 (1.010); neos-3740487-motru 26433226 / 26433322 (1.000); a2864-99blp 1378816 / 1379436 (1.000)
