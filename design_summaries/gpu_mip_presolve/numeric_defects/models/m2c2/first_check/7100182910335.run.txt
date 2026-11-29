@@ -1,0 +1,57 @@
+OPTIONS (differences from options_t() are marked *)
+  enabled: row_rules=0* propagation=0* tightening=0* doubleton=0* parallel_rows=1 dual_fixing=1 simple_probing=1 singleton_cols=1 dual_cols=1 parallel_cols=1
+  sub_enabled: free_singleton=1 zero_cost_singleton=0* forcing_column=1 free_singleton_dual=1 parallel_dominance=1 dual_bound=1 lock_alias=1 parallel_merge=1
+  primal_only=0 merge_integers=1 dual_integer_pivots=1 primal_projections=0
+  alias_scale_limit=1e+06 probing_balance=1 probing_slack=1 max_rounds=20 max_cascade_passes=100 parallel_bucket_limit=4
+  rebuild_dead_fraction=0.25 rebuild_fixed_fraction=0.25 pivot_growth_limit=1000 saved_row_factor=4 growth_ratio=1 singleton_order=0 interval_start=0 interval_order=0 forcing_rounding_units=8 side_guard_scale=1 singleton_cols_early=0 zero_cost_one_sided=0 zero_cost_whole_row=0
+  tol: feasibility=1e-06 zero=1e-09 cancellation=1e-12 side_error=1e-14 integrality=1e-05
+  budgets: row_rules={16,2,100000} propagation={16,2,100000} tightening={16,2,100000} doubleton={16,4,100000} parallel_rows={8,8,100000} dual_fixing={4,2,100000} simple_probing={4,2,100000} singleton_cols={8,4,100000} dual_cols={8,4,100000} parallel_cols={8,8,100000}
+  drawn switches: growth_ratio_continuous
+MODEL (what presolve() gets): 7 rows, 9 columns, 24 nonzeros, offset 0 (0x0p+0)
+  row 0: 6291456 (0x1.8p+22) <= -1572864 (-0x1.8p+20) y0 +1572864 (0x1.8p+20) y2 +1048576 (0x1p+20) y4 -1572864 (-0x1.8p+20) y6 <= 6291456 (0x1.8p+22)
+  row 1: -12 (-0x1.8p+3) <= +3 (0x1.8p+1) y0 -3 (-0x1.8p+1) y2 -2 (-0x1p+1) y4 +1 (0x1p+0) y7 <= -12 (-0x1.8p+3)
+  row 2: 12 (0x1.8p+3) <= -3 (-0x1.8p+1) y0 +3 (0x1.8p+1) y2 +2 (0x1p+1) y4 +1 (0x1p+0) y8 <= 12 (0x1.8p+3)
+  row 3: -12000 (-0x1.77p+13) <= +3000 (0x1.77p+11) y0 -3000 (-0x1.77p+11) y2 -2000 (-0x1.f4p+10) y4 <= -12000 (-0x1.77p+13)
+  row 4: -12 (-0x1.8p+3) <= +2 (0x1p+1) y1 -3 (-0x1.8p+1) y3 +1 (0x1p+0) y5 <= inf (inf)
+  row 5: -12 (-0x1.8p+3) <= +3 (0x1.8p+1) y0 -3 (-0x1.8p+1) y2 -2 (-0x1p+1) y4 <= inf (inf)
+  row 6: -11999988 (-0x1.6e35e8p+23) <= +2999997 (0x1.6e35e8p+21) y0 -2999997 (-0x1.6e35e8p+21) y2 -1999998 (-0x1.e847ep+20) y4 <= -11999988 (-0x1.6e35e8p+23)
+  col 0 cont: [-1 (-0x1p+0), inf (inf)] cost 0 (0x0p+0)
+  col 1 int: [0 (0x0p+0), 2 (0x1p+1)] cost -3 (-0x1.8p+1)
+  col 2 int: [12 (0x1.8p+3), 12 (0x1.8p+3)] cost 2 (0x1p+1)
+  col 3 int: [-1e+22 (-0x1.0f0cf064dd592p+73), 5 (0x1.4p+2)] cost 1 (0x1p+0)
+  col 4 int: [-0.5 (-0x1p-1), 2 (0x1p+1)] cost 3 (0x1.8p+1)
+  col 5 int: [0 (0x0p+0), 1 (0x1p+0)] cost 1 (0x1p+0)
+  col 6 int: [-1 (-0x1p+0), 0 (0x0p+0)] cost 0 (0x0p+0)
+  col 7 int: [-2 (-0x1p+1), 0 (0x0p+0)] cost 0 (0x0p+0)
+  col 8 int: [0 (0x0p+0), 2 (0x1p+1)] cost 3 (0x1.8p+1)
+  row scales: 524288 1 1 1000 1 1 999999
+RESULT: status reduced, rounds 4, explicit rounds 0, rebuilds 5, fixed_point 0, dual_findings 3, start findings 2
+  findings (calls): row_rules 0 (0) propagation 0 (0) tightening 0 (0) doubleton 0 (0) parallel_rows 5 (3) dual_fixing 3 (3) simple_probing 0 (2) singleton_cols 2 (2) dual_cols 0 (2) parallel_cols 0 (2)
+REDUCED MODEL: 3 rows, 3 columns, 3 nonzeros, offset -1e+22 (-0x1.0f0cf064dd592p+73)
+  row 0 (model row 0): -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) y1 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+  row 1 (model row 1): 2.3100926282559192e-15 (0x1.4ceb6p-49) <= +1 (0x1p+0) y2 <= 2.3100926282559192e-15 (0x1.4ceb6p-49)
+  row 2 (model row 4): -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) y0 <= inf (inf)
+  col 0 (model x5) int: [0 (0x0p+0), 1 (0x1p+0)] cost 1 (0x1p+0)
+  col 1 (model x6) int: [-1 (-0x1p+0), 0 (0x0p+0)] cost 0 (0x0p+0)
+  col 2 (model x7) int: [-2 (-0x1p+1), 0 (0x0p+0)] cost -3 (-0x1.8p+1)
+RECORDS in order (11)
+  [0] fixed x2 = 12 (0x1.8p+3)
+  [1] fixed x1 = 2 (0x1p+1)
+  [2] fixed x3 = -1e+22 (-0x1.0f0cf064dd592p+73)
+  [3] row 2 -= -1 (-0x1p+0) * row 1
+  [4] parallel row 5 = 0.001 (0x1.0624dd2f1a9fcp-10) * row 3
+  [5] parallel row 3 = 0.001000001000001 (0x1.0624ee5d27a82p-10) * row 6
+  [6] row 0 -= -0.52428852428852424 (-0x1.0c6f8ba2f9812p-1) * row 6
+  [7] col_from_rows kind 0 dual 0: cols x8 [0, 2] prefer 0; saved row 2: 0 (0x0p+0) <= +1 x7 <= 0 (0x0p+0); coefficients from 0
+  [8] row 1 -= 1.0000010000009999e-06 (0x1.0c6f8ba2f9812p-20) * row 6
+  [9] col_from_rows kind 0 dual 0: cols x0 [-1, inf] prefer -1; saved row 6: 23999976 (0x1.6e35e8p+24) <= -1999998 x4 <= 23999976 (0x1.6e35e8p+24); coefficients from 1
+  [10] fixed x4 = -0 (-0x0p+0)
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal
+  base model: optimal, objective -1e+22
+  base optimal point (base columns): 8 0 12 -1e+22 -0 0 0 0 0
+  in the model: row violation 0, bound violation 0, objective -1e+22
+  crushed (reduced columns): 0 0 0
+  in the reduced model: row violation 1.2111538438830394e-09, bound violation 0, integrality 0, objective -1e+22
+  postsolved again (model columns): 8 2 12 -1e+22 -0 0 0 0 0
+  postsolved point in the model: row violation 0, bound violation 0, integrality 0, objective -1e+22
+  reduced model (oracle, solve_tolerance 1e-09): infeasible

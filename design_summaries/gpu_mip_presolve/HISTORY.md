@@ -5317,3 +5317,106 @@ None since Entry 60.
 - Due: M1b and M2 of the repair after the integration; the register round for Entries 67
   to 80; a fair lock helper; M2 of the GPU plan after the timing run; the timed passes for
   S0.
+
+## Entry 81 — 2026-11-29 — Node campaign `m2c2` (the option table of 23) has ended: 6.75 billion models, 5 oracle failures, no structure failure; four are B10 by a first check, one is not closed by any repair prototype
+
+Written at 10:22 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (watcher of the campaign sequence on slot b)
+
+Campaign `m2c2`: engine of tag `s1c_sw` (commit `afffe2113`), options `--switches`, 44
+processes, seeds from 7100000000000, 06:01 to 09:15 UTC.
+
+| run | models | oracle failures | results with a reduced model | structure failures |
+|---|---|---|---|---|
+| release, plain | 1,499,999,820 | 1 | 811,332,304 | 0 |
+| release, `--singletons` | 1,499,999,820 | 2 | 809,805,941 | 0 |
+| release, `--columns` | 1,499,999,820 | 0 | 850,974,616 | 0 |
+| assertion, plain | 749,999,580 | 0 | 405,643,090 | 0 |
+| assertion, `--singletons` | 749,999,580 | 0 | 404,933,969 | 0 |
+| assertion, `--columns` | 749,999,580 | 2 | 425,466,907 | 0 |
+| all | 6,749,998,200 | 5 | 3,708,156,827 | 0 |
+
+- No assertion fired. The second presolve of a fixed point changed nothing; the side
+  points and the accepted points of the scale profiles: 0 failed.
+- 84,016,058 results differ from the result without the drawn option values, so the 23
+  values are exercised (every value has "changed" counts above 0 except
+  `interval_order_descending`, which never changed a result in this campaign either).
+- All five failures: profile `parallel_scale`, message "the reduced model is infeasible,
+  the base model is optimal". That profile gets 1/15 of the models: 5 in 450 million,
+  next to 3 in 450 million in `m2c1`.
+
+| seed | run | variant | drawn value | row factors |
+|---|---|---|---|---|
+| 7100015400985 | release, plain | 5 | zero_cost_whole_row | 1, 1000003 |
+| 7100127812169 | release, `--singletons` | 9 | order_largest_pivot | 1, 999999, 1, 1 |
+| 7100182910335 | release, `--singletons` | 5 | growth_ratio_continuous | 524288, 1, 1, 1000, 1, 1, 999999 |
+| 7100541412075 | assertion, `--columns` | 5 | interval_start_upper | 64, 999999, 1, 1, 999999, 1 |
+| 7100548915655 | assertion, `--columns` | 5 | singleton_cols_early | 32, 1, 1, 999999, 16 |
+
+After `m2c2` the detached script started campaign `sw1` (`--switches --probing`, seeds
+from 7200000000000) at 09:15 UTC. One campaign takes about 3 h 15 min and the node
+reservation ends about 11:55 UTC, so `sw1` will be cut after about four of its six runs;
+the missing runs are restarted with their own seed ranges after the nodes are reserved
+again.
+
+### My first check of the five seeds (this Mac, the builds of the earlier triage, sources of `afffe2113`)
+
+Reports of the driver: `numeric_defects/models/m2c2/first_check/<seed>.run.txt`.
+
+| seed | fails without its drawn value | default options | high-precision alias maps (prototype, `GPRS_EXACT=128`) | empty-row rule at extraction (sketch) | `max_rounds` 20 |
+|---|---|---|---|---|---|
+| 7100015400985 | yes | passes | passes | passes | fails |
+| 7100127812169 | yes | passes | passes | fails | passes |
+| 7100541412075 | yes | passes | passes | passes | fails |
+| 7100548915655 | yes | passes | passes | passes | fails |
+| 7100182910335 | yes | passes | **fails** | **fails** | fails |
+
+- The first four behave as the catalogued B10 seeds do: the three of variant 5 (row rules
+  off) are closed by either prototype, the one of variant 9 (one round, every family on)
+  by the alias maps and by more rounds. Seed 7100015400985 shows the catalogue's picture
+  to the digit: an alias with scale 1/3, an empty row with the side -1.776e-9 =
+  1000003 * 2^-49.
+- **Seed 7100182910335 is not that chain.** Its option set has the row rules, propagation,
+  tightening and the doubleton substitution off; no alias exists. The parallel rows
+  subtract an equation from two rows ("row 0 -= -0.524288524 * row 6", "row 1 -=
+  1.000001e-06 * row 6"); the coefficients go, the sides keep -1.21e-9 and 2.31e-15, and
+  the reduced model holds the row -1.21e-9 <= -1572864 y <= -1.21e-9 for an integer
+  column. No prototype of the repair design closes it: the exact prototype with every
+  mask I tried (1 to 4095), the ledger, the synthesis (1 to 3), the units (1 to 255) and
+  the empty-row sketch all fail the same way.
+- This is a first check with ready-made tools, not a triage: "B10" for the four is a
+  statement about which prototype closes them, not yet about the chain in each.
+
+### What I did with it
+
+- Stored and committed the totals and the failing models of both campaigns:
+  `gpu_presolve/results/stage1c/campaign/s1c_m2c_m2c1/` and `s1c_sw_m2c2/` (commit
+  `7d4c75407`, pushed). The project branch moved by result files only; the integration of
+  M1 and M3 of the repair still merges cleanly onto it.
+- Started workflow `wf_0c8e49d1-6bf`: a full triage of seed 7100182910335 (chain to the
+  bit, the residue as a formula, which settings it needs, a search for a model of the same
+  path that is wrong at the default options, the exact judge's verdict, a minimal model,
+  the rate, which function of the repair design should cover a subtraction and why no
+  prototype does, hand patches as candidates), then an agent that tries to refute it; and
+  beside it an agent that tries to refute "B10" for the other four seeds (chain in each,
+  a second defect behind the first; two of the models carry bounds of 1e20 and -3e19).
+  All on the Mac, at most 3 processes each, nothing in the repository changed.
+- Armed the watcher for the end of `sw1`.
+
+### Decided under A14
+
+- No oracle allowance for the new seed either; it is triaged as a defect until shown
+  otherwise. Reversal: none needed, nothing in the engine or the tools changed.
+
+### State
+
+Running: M1 (implementer, since 06:29) and M3 (built at 09:08, under attack) of the
+numerical repair; the timing run of the batch engine on slot a; campaign `sw1` on slot b;
+the triage of the `m2c2` seeds. Due: M1b and M2 of the repair after the integration; the
+register round for Entries 67 to 81; a fair lock helper; M2 of the GPU plan after the
+timing run; the timed passes for S0; the nodes' reservation ends about 12:55 CET.
