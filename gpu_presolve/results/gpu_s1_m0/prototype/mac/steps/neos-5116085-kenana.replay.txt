@@ -1,15 +1,15 @@
 neos-5116085-kenana.prop.c0.s0.step: neos-5116085-kenana, propagation, call 0 step 0, GPRS_BATCH 7, 690242 listed rows
 replay: 178 arrays compared with replay/neos-5116085-kenana.c0.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 39958.8 us, median 52113.7 us, largest 62548.2 us over 5 runs; work 7044128, findings 0
+host step: smallest 26027.5 us, median 26138.4 us, largest 26479.7 us over 3 runs; work 7044128, findings 0
 neos-5116085-kenana.prop.c1.s0.step: neos-5116085-kenana, propagation, call 1 step 0, GPRS_BATCH 7, 186368 listed rows
 replay: 178 arrays compared with replay/neos-5116085-kenana.c1.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 53425.7 us, median 66873.8 us, largest 78715.8 us over 5 runs; work 4108104, findings 12740
+host step: smallest 36619.5 us, median 36857.9 us, largest 36948.8 us over 3 runs; work 4108104, findings 12740
 neos-5116085-kenana.prop.c1.s1.step: neos-5116085-kenana, propagation, call 1 step 1, GPRS_BATCH 7, 28168 listed rows
 replay: 178 arrays compared with replay/neos-5116085-kenana.c1.s1.replay.prop.c0.s0.step, 0 differ
-host step: smallest 8950.3 us, median 16241.6 us, largest 25589.8 us over 5 runs; work 616784, findings 0
+host step: smallest 7774.8 us, median 7802.2 us, largest 7857.7 us over 3 runs; work 616784, findings 0
 neos-5116085-kenana.rows.c0.s0.step: neos-5116085-kenana, row rules, call 0 step 0, GPRS_BATCH 7, 690242 listed rows
 replay: 174 arrays compared with replay/neos-5116085-kenana.c0.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 12103.5 us, median 17715.5 us, largest 43456.9 us over 5 runs; work 5521936, findings 0
+host step: smallest 9363.8 us, median 9409.2 us, largest 9424.5 us over 3 runs; work 5521936, findings 0
 neos-5116085-kenana.rows.c2.s0.step: neos-5116085-kenana, row rules, call 2 step 0, GPRS_BATCH 7, 28308 listed rows
 replay: 174 arrays compared with replay/neos-5116085-kenana.c2.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 484.4 us, median 500.6 us, largest 2986.6 us over 5 runs; work 226464, findings 0
+host step: smallest 400.6 us, median 415.0 us, largest 432.8 us over 3 runs; work 226464, findings 0

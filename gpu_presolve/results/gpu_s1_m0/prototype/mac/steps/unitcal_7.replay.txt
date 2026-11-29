@@ -1,24 +1,24 @@
 unitcal_7.prop.c0.s0.step: unitcal_7, propagation, call 0 step 0, GPRS_BATCH 7, 48939 listed rows
 replay: 178 arrays compared with replay/unitcal_7.c0.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 1820.5 us, median 3559.0 us, largest 5334.8 us over 5 runs; work 477272, findings 7
+host step: smallest 1586.5 us, median 1590.0 us, largest 1611.3 us over 3 runs; work 477272, findings 7
 unitcal_7.prop.c336.s0.step: unitcal_7, propagation, call 336 step 0, GPRS_BATCH 7, 22715 listed rows
 replay: 178 arrays compared with replay/unitcal_7.c336.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 1337.0 us, median 1424.5 us, largest 7271.6 us over 5 runs; work 245590, findings 56
+host step: smallest 1264.1 us, median 1294.9 us, largest 1349.8 us over 3 runs; work 245590, findings 56
 unitcal_7.prop.c336.s42.step: unitcal_7, propagation, call 336 step 42, GPRS_BATCH 7, 103 listed rows
 replay: 178 arrays compared with replay/unitcal_7.c336.s42.replay.prop.c0.s0.step, 0 differ
-host step: smallest 115.8 us, median 126.9 us, largest 132.8 us over 5 runs; work 1273, findings 35
+host step: smallest 23.4 us, median 25.0 us, largest 37.0 us over 3 runs; work 1273, findings 35
 unitcal_7.prop.c337.s0.step: unitcal_7, propagation, call 337 step 0, GPRS_BATCH 7, 3030 listed rows
 replay: 178 arrays compared with replay/unitcal_7.c337.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 150.2 us, median 157.9 us, largest 199.3 us over 5 runs; work 30310, findings 0
+host step: smallest 141.2 us, median 146.6 us, largest 176.1 us over 3 runs; work 30310, findings 0
 unitcal_7.rows.c0.s0.step: unitcal_7, row rules, call 0 step 0, GPRS_BATCH 7, 48939 listed rows
 replay: 174 arrays compared with replay/unitcal_7.c0.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 612.2 us, median 627.2 us, largest 661.5 us over 5 runs; work 391845, findings 966
+host step: smallest 583.8 us, median 606.7 us, largest 630.9 us over 3 runs; work 391845, findings 966
 unitcal_7.rows.c0.s2.step: unitcal_7, row rules, call 0 step 2, GPRS_BATCH 7, 102 listed rows
 replay: 174 arrays compared with replay/unitcal_7.c0.s2.replay.rows.c0.s0.step, 0 differ
-host step: smallest 9.1 us, median 28.7 us, largest 34.7 us over 5 runs; work 680, findings 0
+host step: smallest 1.5 us, median 2.1 us, largest 4.7 us over 3 runs; work 680, findings 0
 unitcal_7.rows.c100.s1.step: unitcal_7, row rules, call 100 step 1, GPRS_BATCH 7, 847 listed rows
 replay: 174 arrays compared with replay/unitcal_7.c100.s1.replay.rows.c0.s0.step, 0 differ
-host step: smallest 28.2 us, median 33.5 us, largest 38.5 us over 5 runs; work 5416, findings 167
+host step: smallest 27.5 us, median 30.2 us, largest 31.0 us over 3 runs; work 5416, findings 167
 unitcal_7.rows.c337.s0.step: unitcal_7, row rules, call 337 step 0, GPRS_BATCH 7, 15429 listed rows
 replay: 174 arrays compared with replay/unitcal_7.c337.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 202.8 us, median 205.3 us, largest 243.9 us over 5 runs; work 123582, findings 270
+host step: smallest 181.9 us, median 183.1 us, largest 203.0 us over 3 runs; work 123582, findings 270

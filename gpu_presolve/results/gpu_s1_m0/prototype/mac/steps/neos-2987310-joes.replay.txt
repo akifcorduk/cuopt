@@ -1,6 +1,6 @@
 neos-2987310-joes.prop.c0.s0.step: neos-2987310-joes, propagation, call 0 step 0, GPRS_BATCH 7, 29015 listed rows
 replay: 178 arrays compared with replay/neos-2987310-joes.c0.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 5501.8 us, median 5565.5 us, largest 5610.5 us over 3 runs; work 849779, findings 0
+host step: smallest 5703.9 us, median 5773.1 us, largest 5935.2 us over 3 runs; work 849779, findings 0
 neos-2987310-joes.rows.c0.s0.step: neos-2987310-joes, row rules, call 0 step 0, GPRS_BATCH 7, 29015 listed rows
 replay: 174 arrays compared with replay/neos-2987310-joes.c0.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 378.2 us, median 383.0 us, largest 390.8 us over 3 runs; work 232120, findings 0
+host step: smallest 357.0 us, median 357.5 us, largest 371.0 us over 3 runs; work 232120, findings 0

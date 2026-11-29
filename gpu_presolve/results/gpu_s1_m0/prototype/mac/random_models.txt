@@ -1,5 +1,5 @@
 Random models of the campaign generator (tests/oracle.cpp, the profiles of tools/gprs_fuzz.cpp),
-Mac, release build of build_host_local.sh at commit 369727fc9. Every figure is measured.
+Mac, release build of build_host_local.sh at commit 7b0660504. Every figure is measured.
 
 1. The library of the project branch (aa757b81f) against this branch with GPRS_BATCH unset,
    tools/run_ident.sh: one line per model (status, hash of the reduced model, hash of the
@@ -54,17 +54,17 @@ Mac, release build of build_host_local.sh at commit 369727fc9. Every figure is m
 3. The exact oracle (tools/gprs_fuzz.cpp: oracle, second presolve, structure check) in
    the positions of GPRS_BATCH, seeds 1 to 20000, 240,000 models plain and 240,000 with
    --columns per position. First summary line of each run:
-   off plain: models 240000 mutated 0 reduced 109387 failures 0 reduced-outside-class 0 base-outside-class 0
-   off columns: models 240000 mutated 0 reduced 117015 failures 0 reduced-outside-class 0 base-outside-class 1
-   0 plain: models 240000 mutated 0 reduced 109387 failures 0 reduced-outside-class 0 base-outside-class 0
-   0 columns: models 240000 mutated 0 reduced 117015 failures 0 reduced-outside-class 0 base-outside-class 1
-   7 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0
-   7 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1
-   15 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0
-   15 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1
-   23 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0
-   23 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1
-   31 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0
-   31 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1
-   39 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0
-   39 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1
+   off plain: models 240000 mutated 0 reduced 109387 failures 0 reduced-outside-class 0 base-outside-class 0 
+   off columns: models 240000 mutated 0 reduced 117015 failures 0 reduced-outside-class 0 base-outside-class 1 
+   0 plain: models 240000 mutated 0 reduced 109387 failures 0 reduced-outside-class 0 base-outside-class 0 
+   0 columns: models 240000 mutated 0 reduced 117015 failures 0 reduced-outside-class 0 base-outside-class 1 
+   7 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0 
+   7 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1 
+   15 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0 
+   15 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1 
+   23 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0 
+   23 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1 
+   31 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0 
+   31 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1 
+   39 plain: models 240000 mutated 0 reduced 108760 failures 0 reduced-outside-class 0 base-outside-class 0 
+   39 columns: models 240000 mutated 0 reduced 116746 failures 0 reduced-outside-class 1 base-outside-class 1 

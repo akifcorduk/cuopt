@@ -1,5 +1,5 @@
 Instrumented engine (compile flag GPRS_TRACE, trace build of build_host_local.sh at commit
-369727fc9) on the 240 benchmark dumps, Mac, tools/m0_trace_check.sh: trace level 1 (one pass)
+7b0660504) on the 240 benchmark dumps, Mac, tools/m0_trace_check.sh: trace level 1 (one pass)
 and level 2 (one pass), three jobs, other agents on the machine. Compared with the files of
 the measurement step of the design round (bench240_*.csv and bench240_tables.txt of its
 scratch directory). Seconds are of one loaded pass and are not a timing; every count is
@@ -10,19 +10,19 @@ Level 2 run against the stored node run of the project branch
 equal status 240, hash 240, sizes 240, every count 240, all of these 240 of 240
 
 CSV files of this run against those of the measurement step, cell by cell:
-trace_bench240_calls.csv: 7385 rows, 89 columns (4 with seconds left out), 0 cells differ
-trace_bench240_generations.csv: 6247 rows, 14 columns (1 with seconds left out), 0 cells differ
-trace_bench240_parts.csv: 8400 rows, 10 columns (1 with seconds left out), 0 cells differ
-trace_bench240_instances.csv: 240 rows, 124 columns (20 with seconds left out), 0 cells differ
+trace_bench240_calls.csv: 7385 rows, 89 columns (4 with seconds left out), 0 cells differ 
+trace_bench240_generations.csv: 6247 rows, 14 columns (1 with seconds left out), 0 cells differ 
+trace_bench240_parts.csv: 8400 rows, 10 columns (1 with seconds left out), 0 cells differ 
+trace_bench240_instances.csv: 240 rows, 124 columns (20 with seconds left out), 0 cells differ 
 
 19 tables in the file of the measurement step; 10 equal as text below the heading
-tables with a line that differs (they hold seconds or shares of seconds): TABLE 0 (19 of 22 lines), TABLE 1 (7 of 9 lines), TABLE 1b (35 of 41 lines), TABLE 2c (25 of 34 lines), TABLE 4a (40 of 46 lines), TABLE 4b (19 of 26 lines), TAB
+tables with a line that differs (they hold seconds or shares of seconds): TABLE 0 (19 of 22 lines), TABLE 1 (7 of 9 lines), TABLE 1b (34 of 41 lines), TABLE 2c (24 of 34 lines), TABLE 4a (40 of 46 lines), TABLE 4b (17 of 26 lines), TAB
 
 --- TABLE 1, this run
 family            inst   calls   med   max        items   findings          work   seconds | first call:  items   find   work   secs | first 3:   work   secs | median first-call work share
-row_rules           30     112     3    16     11376349    2238570     130391554    0.8736 |              74.8%  66.8%  81.8%  79.5% |           93.4%  86.9% |  88.1%
-propagation         30     106     2    16      8601641     112260     211120791    2.0747 |              88.6%  52.9%  75.4%  65.0% |           98.0%  96.7% |  76.9%
-tightening          30      94     2    16      9303620     549019     386957402    0.7099 |              80.1%  96.1%  79.8%  82.3% |           98.1%  98.5% |  85.7%
+row_rules           30     112     3    16     11376349    2238570     130391554    0.5108 |              74.8%  66.8%  81.8%  77.0% |           93.4%  84.7% |  88.1%
+propagation         30     106     2    16      8601641     112260     211120791    1.1526 |              88.6%  52.9%  75.4%  64.7% |           98.0%  97.0% |  76.9%
+tightening          30      94     2    16      9303620     549019     386957402    0.4481 |              80.1%  96.1%  79.8%  81.8% |           98.1%  98.2% |  85.7%
 --- TABLE 1, measurement step
 family            inst   calls   med   max        items   findings          work   seconds | first call:  items   find   work   secs | first 3:   work   secs | median first-call work share
 row_rules           30     112     3    16     11376349    2238570     130391554    0.5193 |              74.8%  66.8%  81.8%  78.5% |           93.4%  85.9% |  88.1%
@@ -50,3 +50,4 @@ family               units        1        2        3        4        5        6
 row_rules          2321794    62.7%    22.5%     5.5%     2.0%     1.0%     0.9%     0.8%     4.5%
 propagation         290120    37.9%    11.0%     1.1%     0.8%     0.8%     0.7%     0.6%    47.1%
 singleton_cols       33920    94.2%     1.5%     1.6%     0.6%     0.4%     0.3%     0.2%     1.1%
+

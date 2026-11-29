@@ -1,24 +1,24 @@
 irish-electricity.prop.c0.s0.step: irish-electricity, propagation, call 0 step 0, GPRS_BATCH 7, 104259 listed rows
 replay: 178 arrays compared with replay/irish-electricity.c0.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 6168.2 us, median 7110.8 us, largest 11515.3 us over 3 runs; work 1091416, findings 0
+host step: smallest 5758.6 us, median 5791.5 us, largest 5805.1 us over 3 runs; work 1091416, findings 0
 irish-electricity.prop.c1.s0.step: irish-electricity, propagation, call 1 step 0, GPRS_BATCH 7, 10853 listed rows
 replay: 178 arrays compared with replay/irish-electricity.c1.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 1115.3 us, median 1141.5 us, largest 1474.2 us over 3 runs; work 176823, findings 0
+host step: smallest 989.0 us, median 1008.0 us, largest 1045.2 us over 3 runs; work 176823, findings 0
 irish-electricity.prop.c2.s0.step: irish-electricity, propagation, call 2 step 0, GPRS_BATCH 7, 1984 listed rows
 replay: 178 arrays compared with replay/irish-electricity.c2.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 535.2 us, median 564.5 us, largest 601.9 us over 3 runs; work 52961, findings 0
+host step: smallest 390.2 us, median 399.8 us, largest 478.5 us over 3 runs; work 52961, findings 0
 irish-electricity.prop.c3.s1.step: irish-electricity, propagation, call 3 step 1, GPRS_BATCH 7, 101 listed rows
 replay: 178 arrays compared with replay/irish-electricity.c3.s1.replay.prop.c0.s0.step, 0 differ
-host step: smallest 70.8 us, median 88.2 us, largest 139.2 us over 3 runs; work 2509, findings 24
+host step: smallest 58.3 us, median 66.9 us, largest 106.9 us over 3 runs; work 2509, findings 24
 irish-electricity.rows.c0.s0.step: irish-electricity, row rules, call 0 step 0, GPRS_BATCH 7, 104259 listed rows
 replay: 174 arrays compared with replay/irish-electricity.c0.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 3931.1 us, median 4231.4 us, largest 4347.9 us over 3 runs; work 904078, findings 32786
+host step: smallest 3322.8 us, median 3468.0 us, largest 3578.0 us over 3 runs; work 904078, findings 32786
 irish-electricity.rows.c0.s2.step: irish-electricity, row rules, call 0 step 2, GPRS_BATCH 7, 751 listed rows
 replay: 174 arrays compared with replay/irish-electricity.c0.s2.replay.rows.c0.s0.step, 0 differ
-host step: smallest 91.2 us, median 93.9 us, largest 141.4 us over 3 runs; work 5233, findings 483
+host step: smallest 41.4 us, median 46.2 us, largest 81.0 us over 3 runs; work 5233, findings 483
 irish-electricity.rows.c0.s28.step: irish-electricity, row rules, call 0 step 28, GPRS_BATCH 7, 100 listed rows
 replay: 174 arrays compared with replay/irish-electricity.c0.s28.replay.rows.c0.s0.step, 0 differ
-host step: smallest 33.5 us, median 37.3 us, largest 71.6 us over 3 runs; work 856, findings 27
+host step: smallest 11.2 us, median 11.9 us, largest 22.0 us over 3 runs; work 856, findings 27
 irish-electricity.rows.c1.s0.step: irish-electricity, row rules, call 1 step 0, GPRS_BATCH 7, 10853 listed rows
 replay: 174 arrays compared with replay/irish-electricity.c1.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 138.5 us, median 142.2 us, largest 148.4 us over 3 runs; work 86824, findings 21
+host step: smallest 130.0 us, median 133.3 us, largest 136.3 us over 3 runs; work 86824, findings 21

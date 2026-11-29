@@ -1,18 +1,18 @@
 neos-1122047.prop.c0.s0.step: neos-1122047, propagation, call 0 step 0, GPRS_BATCH 7, 57791 listed rows
 replay: 178 arrays compared with replay/neos-1122047.c0.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 859.1 us, median 877.9 us, largest 921.0 us over 3 runs; work 520220, findings 0
+host step: smallest 796.2 us, median 805.8 us, largest 834.4 us over 3 runs; work 520220, findings 0
 neos-1122047.prop.c12.s32.step: neos-1122047, propagation, call 12 step 32, GPRS_BATCH 7, 10192 listed rows
 replay: 178 arrays compared with replay/neos-1122047.c12.s32.replay.prop.c0.s0.step, 0 differ
-host step: smallest 1011.4 us, median 1020.1 us, largest 1040.0 us over 3 runs; work 128224, findings 776
+host step: smallest 921.4 us, median 962.5 us, largest 1030.8 us over 3 runs; work 128224, findings 776
 neos-1122047.prop.c12.s45.step: neos-1122047, propagation, call 12 step 45, GPRS_BATCH 7, 956 listed rows
 replay: 178 arrays compared with replay/neos-1122047.c12.s45.replay.prop.c0.s0.step, 0 differ
-host step: smallest 101.0 us, median 106.5 us, largest 137.6 us over 3 runs; work 11467, findings 54
+host step: smallest 67.7 us, median 69.9 us, largest 87.9 us over 3 runs; work 11467, findings 54
 neos-1122047.prop.c12.s49.step: neos-1122047, propagation, call 12 step 49, GPRS_BATCH 7, 88 listed rows
 replay: 178 arrays compared with replay/neos-1122047.c12.s49.replay.prop.c0.s0.step, 0 differ
-host step: smallest 11.8 us, median 15.3 us, largest 23.4 us over 3 runs; work 960, findings 0
+host step: smallest 4.5 us, median 5.1 us, largest 11.2 us over 3 runs; work 960, findings 0
 neos-1122047.rows.c0.s0.step: neos-1122047, row rules, call 0 step 0, GPRS_BATCH 7, 57791 listed rows
 replay: 174 arrays compared with replay/neos-1122047.c0.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 734.2 us, median 777.0 us, largest 823.0 us over 3 runs; work 462328, findings 0
+host step: smallest 645.8 us, median 648.3 us, largest 652.0 us over 3 runs; work 462328, findings 0
 neos-1122047.rows.c9.s1.step: neos-1122047, row rules, call 9 step 1, GPRS_BATCH 7, 74 listed rows
 replay: 174 arrays compared with replay/neos-1122047.c9.s1.replay.rows.c0.s0.step, 0 differ
-host step: smallest 7.8 us, median 8.3 us, largest 11.5 us over 3 runs; work 560, findings 0
+host step: smallest 1.2 us, median 1.4 us, largest 7.3 us over 3 runs; work 560, findings 0

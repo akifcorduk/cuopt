@@ -1,18 +1,18 @@
 atlanta-ip.prop.c0.s0.step: atlanta-ip, propagation, call 0 step 0, GPRS_BATCH 7, 21732 listed rows
 replay: 178 arrays compared with replay/atlanta-ip.c0.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 4206.5 us, median 5822.8 us, largest 8220.3 us over 3 runs; work 454369, findings 108
+host step: smallest 3835.7 us, median 3881.8 us, largest 3962.5 us over 3 runs; work 454369, findings 108
 atlanta-ip.prop.c1.s0.step: atlanta-ip, propagation, call 1 step 0, GPRS_BATCH 7, 1679 listed rows
 replay: 178 arrays compared with replay/atlanta-ip.c1.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 846.0 us, median 880.2 us, largest 974.8 us over 3 runs; work 113211, findings 0
+host step: smallest 765.9 us, median 801.8 us, largest 887.8 us over 3 runs; work 113211, findings 0
 atlanta-ip.prop.c7.s0.step: atlanta-ip, propagation, call 7 step 0, GPRS_BATCH 7, 95 listed rows
 replay: 178 arrays compared with replay/atlanta-ip.c7.s0.replay.prop.c0.s0.step, 0 differ
-host step: smallest 43.5 us, median 50.6 us, largest 98.6 us over 3 runs; work 2955, findings 0
+host step: smallest 25.1 us, median 26.5 us, largest 48.3 us over 3 runs; work 2955, findings 0
 atlanta-ip.rows.c0.s0.step: atlanta-ip, row rules, call 0 step 0, GPRS_BATCH 7, 21732 listed rows
 replay: 174 arrays compared with replay/atlanta-ip.c0.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 351.9 us, median 363.8 us, largest 417.8 us over 3 runs; work 178790, findings 407
+host step: smallest 376.5 us, median 381.9 us, largest 412.0 us over 3 runs; work 178790, findings 407
 atlanta-ip.rows.c4.s0.step: atlanta-ip, row rules, call 4 step 0, GPRS_BATCH 7, 583 listed rows
 replay: 174 arrays compared with replay/atlanta-ip.c4.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 24.5 us, median 27.6 us, largest 37.8 us over 3 runs; work 4664, findings 0
+host step: smallest 14.1 us, median 15.7 us, largest 25.3 us over 3 runs; work 4664, findings 0
 atlanta-ip.rows.c7.s0.step: atlanta-ip, row rules, call 7 step 0, GPRS_BATCH 7, 95 listed rows
 replay: 174 arrays compared with replay/atlanta-ip.c7.s0.replay.rows.c0.s0.step, 0 differ
-host step: smallest 11.2 us, median 12.3 us, largest 19.5 us over 3 runs; work 760, findings 0
+host step: smallest 2.6 us, median 3.0 us, largest 7.8 us over 3 runs; work 760, findings 0
