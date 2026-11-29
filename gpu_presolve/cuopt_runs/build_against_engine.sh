@@ -17,14 +17,15 @@
 # Start it detached from the worktree root, inside the dev container:
 #   setsid nohup bash gpu_presolve/cuopt_runs/build_against_engine.sh <tag> \
 #     > /dev/null 2>&1 < /dev/null &
-# Logs: $DEPS/results/stage1c/dependents/<tag>/<step>.log; steps.log has one line per step;
-# ENDED lists the failed steps (empty: none).
+# Logs: $DEPS/results/stage1c/dependents/<tag>/<step>.log (another directory with the
+# environment variable GPRS_DEPENDENTS_OUT); steps.log has one line per step; ENDED lists the
+# failed steps (empty: none).
 
 set -u -o pipefail
 
 TAG=${1:?usage: build_against_engine.sh <tag>}
 DEPS=/home/scratch.acoerduek_sw/gpu_presolve_deps
-OUT=$DEPS/results/stage1c/dependents/$TAG
+OUT=${GPRS_DEPENDENTS_OUT:-$DEPS/results/stage1c/dependents/$TAG}
 SRC=$DEPS/src/$TAG
 BUILD=$DEPS/build/$TAG
 mkdir -p "$OUT"

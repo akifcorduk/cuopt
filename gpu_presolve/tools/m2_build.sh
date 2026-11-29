@@ -28,8 +28,8 @@
 #   device_assert   device project with -DGPRS_ASSERT=ON against assert/libgprs_host.a; CTest
 #   device_cccl3    as device with the CCCL of RAPIDS (-DCCCL_DIR); CTest
 #   flags_faults    the proof of the flags check on wrong builds: the device project is
-#                   configured (not built) once per planted fault of GPRS_FLAGS_FAULT, and
-#                   device/test/flags_check.py must refuse each one
+#                   configured (not built) once per planted fault of GPRS_FLAGS_FAULT, and the
+#                   CTest flags_check of that directory must fail with the finding of the fault
 # A device part needs the host part of its library, from this run or an earlier one.
 # Default parts by name:
 #   base     release assert, targets gprs_presolve gprs_ident gprs_tests (the base engine B)
@@ -67,7 +67,7 @@ usage() {
 
 NAME=${1:-}
 COMMIT=${2:-}
-[[ "$NAME" =~ ^[A-Za-z0-9_.-]+$ ]] || usage
+[[ "$NAME" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || usage
 if ! [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
   echo "m2_build.sh: <commit> must be a full hash" >&2
   usage
@@ -108,13 +108,26 @@ if (($# > 0)); then
 else
   read -r -a PARTS <<< "${M2_PARTS:-$default_parts}"
 fi
+for part in "${PARTS[@]}"; do
+  case "$part" in
+    release | assert | device | device_assert | device_cccl3 | flags_faults) ;;
+    *)
+      echo "m2_build.sh: unknown part $part" >&2
+      usage
+      ;;
+  esac
+done
 read -r -a TARGETS <<< "${M2_TARGETS-$default_targets}"
 PATCH=${M2_PATCH-$default_patch}
 read -r -a CTEST_ARGS <<< "${M2_CTEST_ARGS:-}"
 
-# The wrong builds of the part flags_faults: "<fault>:<target>" of GPRS_FLAGS_FAULT.
+# The wrong builds of the part flags_faults: "<fault>:<target>" of GPRS_FLAGS_FAULT, each with
+# the finding that flags_check.py must print for it.
 FLAGS_FAULTS=(no_fmad:gprs_device no_fp_contract:gprs_device no_fp_contract:fold_test
   no_mfma:state_build_bench fast_math:gprs_device fast_math:singletons_test)
+FLAGS_FINDINGS=("fold.cu: lacks --fmad=false" "fold.cu: lacks -Xcompiler=-ffp-contract=off"
+  "fold_test.cpp: lacks -ffp-contract=off" "state_build_bench.cpp: lacks -mfma"
+  "fold.cu: has --use_fast_math" "singletons_test.cpp: has -ffast-math")
 
 say() { echo "$(date -u +%FT%TZ) $*"; }
 
@@ -233,13 +246,16 @@ device_part() {
   SECONDS_LINE=$seconds
 }
 
-# flags_faults_part: every wrong build must be refused, and its directory is removed again.
+# flags_faults_part: in the directory of every wrong build the CTest flags_check must fail and
+# print the finding of the fault; the directory is removed again.
 flags_faults_part() {
-  local part=flags_faults fault dir code refused=0 begin
+  local part=flags_faults fault finding dir code refused=0 begin k
   begin=$(date +%s)
   mkdir -p "$BUILD/$part"
   : > "$BUILD/$part.tests.log"
-  for fault in "${FLAGS_FAULTS[@]}"; do
+  for k in "${!FLAGS_FAULTS[@]}"; do
+    fault=${FLAGS_FAULTS[$k]}
+    finding=${FLAGS_FINDINGS[$k]}
     dir=$BUILD/$part/${fault/:/.}
     if ! cmake -S "$SRC/gpu_presolve/device" -B "$dir" -G Ninja \
       "-DGPRS_HOST_LIBRARY=$BUILD/release/libgprs_host.a" "-DGPRS_FLAGS_FAULT=$fault" \
@@ -247,22 +263,21 @@ flags_faults_part() {
       say "$TAG $part: the configuration with $fault failed, see $BUILD/$part.configure.log"
       return 1
     fi
-    python3 "$SRC/gpu_presolve/device/test/flags_check.py" "$dir/compile_commands.json" \
-      --sources "$dir/flags_check_sources.txt" > "$dir.check.log" 2>&1
+    ctest --test-dir "$dir" -R '^flags_check$' --output-on-failure > "$dir.check.log" 2>&1
     code=$?
     {
-      echo "== $fault: flags_check.py exit $code"
-      cat "$dir.check.log"
+      echo "== $fault: ctest -R '^flags_check\$' exit $code, expected finding \"$finding\""
+      grep -E '^FAIL |^flags_check: |Test +#|tests (passed|failed)' "$dir.check.log"
     } >> "$BUILD/$part.tests.log"
-    rm -rf "$dir" "$dir.check.log"
-    if ((code == 1)); then
+    if ((code != 0)) && grep -qF -- "$finding" "$dir.check.log"; then
       refused=$((refused + 1))
     else
-      say "$TAG $part: flags_check.py did not refuse $fault (exit $code)"
+      say "$TAG $part: flags_check did not refuse $fault with \"$finding\" (ctest exit $code)"
     fi
+    rm -rf "$dir" "$dir.check.log"
   done
   SECONDS_LINE="$(($(date +%s) - begin)) s"
-  TESTS="flags_check.py refused $refused of ${#FLAGS_FAULTS[@]} wrong builds (${FLAGS_FAULTS[*]})"
+  TESTS="the CTest flags_check failed with the expected finding in $refused of ${#FLAGS_FAULTS[@]} wrong builds (${FLAGS_FAULTS[*]})"
   ((refused == ${#FLAGS_FAULTS[@]}))
 }
 
@@ -296,10 +311,6 @@ for part in "${PARTS[@]}"; do
     release | assert) host_part "$part" || code=1 ;;
     device | device_assert | device_cccl3) device_part "$part" || code=1 ;;
     flags_faults) flags_faults_part || code=1 ;;
-    *)
-      say "$TAG $part: unknown part"
-      code=1
-      ;;
   esac
   if ((code != 0)); then
     FAILED="$FAILED $part"
@@ -321,6 +332,7 @@ for part in "${PARTS[@]}"; do
     fi
     case "$part" in
       device*) compile_lines "$BUILD/$part/compile_commands.json" ;;
+      flags_faults) sed 's/^/  /' "$BUILD/$part.tests.log" ;;
     esac
   } >> "$REPORT"
   say "$TAG $part: $SECONDS_LINE; $TESTS"
