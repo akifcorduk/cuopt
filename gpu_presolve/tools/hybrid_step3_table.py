@@ -64,6 +64,7 @@ def split(report):
     out = report["seconds_outside_rules"]
     filters = report.get("filters", {})
     build = report.get("state_build", {})
+    device = build.get("device") or {}
     items = {
         "total": report["seconds"],
         "state": out["state"],
@@ -80,8 +81,8 @@ def split(report):
         "storage": out["storage"],
         "finish": out["finish"],
         "hash": out["hash"],
-        "context": build.get("context_seconds", 0.0),
-        "warm_up": build.get("warm_up_seconds", 0.0),
+        "context": device.get("context_seconds", 0.0),
+        "warm_up": device.get("warm_up_seconds", 0.0),
         "wall": report["tool_wall_seconds"],
     }
     if filters.get("source") == "host":
@@ -450,6 +451,54 @@ def main():
             )
         text.append(
             "\n== per instance, %s: the state build of the hybrid\n%s"
+            % (SET_NAMES[set_name], table.text())
+        )
+        # What the families of the hybrid still do: the lines of 0.05 s and more.
+        table = Table(
+            [
+                "instance",
+                "family",
+                "seconds",
+                "b CPU huge",
+                "calls",
+                "findings",
+                "listed at the start",
+                "of",
+                "work of the first call",
+            ]
+        )
+        for n in names:
+            report = best[(set_name, n, "hybrid")]["_report"]
+            listed = report["filters"]["families"]
+            for family in FAMILIES:
+                r = report["rules"][family]
+                if r["seconds"] < 0.05:
+                    continue
+                columns = family in ("dual_fixing", "singleton_cols")
+                size = report["original"]["cols" if columns else "rows"]
+                share = (
+                    "%.0f%%" % (100.0 * r["first_work"] / r["work"])
+                    if r["work"] > 0
+                    else "-"
+                )
+                table.add(
+                    [
+                        n,
+                        family,
+                        f3(r["seconds"]),
+                        f3(best[(set_name, n, "cpu_huge")][family]),
+                        r["calls"],
+                        r["findings"],
+                        listed.get(family, {}).get("listed", "-"),
+                        size,
+                        share,
+                    ]
+                )
+        text.append(
+            "\n== per instance, %s: the families of the hybrid from 0.05 s (listed at the "
+            "start: rows, or columns for dual_fixing and singleton_cols, on the start list of "
+            "the filter, of that many; work of the first call: its share of the work units of "
+            "all calls of the family)\n%s"
             % (SET_NAMES[set_name], table.text())
         )
 

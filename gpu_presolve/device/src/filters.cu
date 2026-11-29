@@ -187,7 +187,8 @@ __global__ void col_constants_kernel(int64_t ncols, col_status_t* col_status)
 
 // One thread per row, after the walks: the lists of the row at the start from the flags of its
 // entries, and its key among the parallel rows from the number and the hash of its core
-// entries. Only the factor of an integer row is still read entry by entry by one thread.
+// entries. Only the factor of an integer row that has a coefficient which is no integer is
+// still read entry by entry by the thread of the row (tighten_parts::integral_factor).
 __global__ void row_filters_kernel(filter_view_t view,
                                    uint32_t families,
                                    const uint32_t* row_flags,
