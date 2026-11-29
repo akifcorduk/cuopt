@@ -1,0 +1,2 @@
+skew_columns parallel_drift_share_0 bounded_continuous 343000018494 removed: the reduced optimum is -14., the base optimum -18.
+skew_kept_columns parallel_drift_share_0 huge_parallel 344000011013 removed: feasible point {-1e+20, 3.6666666666666665, 1., 2., 0.} of the model crushes to {-1e+20, 2.}, infeasible for the reduced

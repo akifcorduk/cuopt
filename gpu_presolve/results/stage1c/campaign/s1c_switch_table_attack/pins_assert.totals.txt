@@ -1,0 +1,91 @@
+skew default: models 300000 oracle failures 5 | structure 0 second 0/62378 sides 0/50224 worst 0 accepted 0+0/26919
+skew alias_scale_limit_1: models 300000 changed 4 oracle failures 5 added 0 removed 0 other 0 | structure 0 second 0/62378 sides 0/50224 worst 0 accepted 0+0/26919
+skew alias_scale_limit_inf: models 300000 changed 0 oracle failures 5 added 0 removed 0 other 0 | structure 0 second 0/62378 sides 0/50224 worst 0 accepted 0+0/26919
+skew parallel_drift_share_0: models 300000 changed 4453 oracle failures 8 added 3 removed 0 other 0 | structure 0 second 0/58672 sides 0/50224 worst 0 accepted 0+0/26919
+skew parallel_side_share_0: models 300000 changed 4 oracle failures 5 added 0 removed 0 other 0 | structure 0 second 0/62375 sides 0/50224 worst 0 accepted 0+0/26919
+skew parallel_skew_units_0: models 300000 changed 0 oracle failures 5 added 0 removed 0 other 0 | structure 0 second 0/62378 sides 0/50224 worst 0 accepted 0+0/26919
+skew parallel_tolerance_share_0.5: models 300000 changed 3402 oracle failures 5 added 0 removed 0 other 0 | structure 0 second 0/60068 sides 0/51973 worst 0 accepted 0+0/26919
+skew parallel_tolerance_share_0.95: models 300000 changed 373 oracle failures 5 added 0 removed 0 other 0 | structure 0 second 0/62436 sides 0/49968 worst 0 accepted 0+0/26919
+skew probing_balance_0: models 300000 changed 0 oracle failures 5 added 0 removed 0 other 0 | structure 0 second 0/62378 sides 0/50224 worst 0 accepted 0+0/26919
+skew probing_slack_0: models 300000 changed 0 oracle failures 5 added 0 removed 0 other 0 | structure 0 second 0/62378 sides 0/50224 worst 0 accepted 0+0/26919
+skew_columns default: models 300000 oracle failures 24 | structure 1 second 0/63835 sides 0/50331 worst 0 accepted 0+0/27019
+skew_columns alias_scale_limit_1: models 300000 changed 10 oracle failures 24 added 0 removed 0 other 0 | structure 1 second 0/63835 sides 0/50331 worst 0 accepted 0+0/27019
+skew_columns alias_scale_limit_inf: models 300000 changed 0 oracle failures 24 added 0 removed 0 other 0 | structure 1 second 0/63835 sides 0/50331 worst 0 accepted 0+0/27019
+skew_columns parallel_drift_share_0: models 300000 changed 4157 oracle failures 32 added 9 removed 1 other 0 | structure 1 second 0/60144 sides 0/50331 worst 0 accepted 0+0/27019
+skew_columns parallel_side_share_0: models 300000 changed 7 oracle failures 24 added 0 removed 0 other 0 | structure 1 second 0/63834 sides 0/50331 worst 0 accepted 0+0/27019
+skew_columns parallel_skew_units_0: models 300000 changed 0 oracle failures 24 added 0 removed 0 other 0 | structure 1 second 0/63835 sides 0/50331 worst 0 accepted 0+0/27019
+skew_columns parallel_tolerance_share_0.5: models 300000 changed 3383 oracle failures 24 added 0 removed 0 other 0 | structure 1 second 0/61491 sides 0/52034 worst 0 accepted 0+0/27019
+skew_columns parallel_tolerance_share_0.95: models 300000 changed 392 oracle failures 24 added 0 removed 0 other 0 | structure 1 second 0/63887 sides 0/50100 worst 0 accepted 0+0/27019
+skew_columns probing_balance_0: models 300000 changed 2 oracle failures 24 added 0 removed 0 other 0 | structure 1 second 0/63835 sides 0/50331 worst 0 accepted 0+0/27019
+skew_columns probing_slack_0: models 300000 changed 1 oracle failures 24 added 0 removed 0 other 0 | structure 1 second 0/63835 sides 0/50331 worst 0 accepted 0+0/27019
+skew_kept default: models 300000 oracle failures 2 | structure 0 second 0/62713 sides 0/50449 worst 0 accepted 0+0/27142
+skew_kept alias_scale_limit_1: models 300000 changed 1 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/62713 sides 0/50449 worst 0 accepted 0+0/27142
+skew_kept alias_scale_limit_inf: models 300000 changed 0 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/62713 sides 0/50449 worst 0 accepted 0+0/27142
+skew_kept parallel_drift_share_0: models 300000 changed 4299 oracle failures 5 added 3 removed 0 other 0 | structure 0 second 0/59108 sides 0/50449 worst 0 accepted 0+0/27142
+skew_kept parallel_side_share_0: models 300000 changed 2 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/62713 sides 0/50449 worst 0 accepted 0+0/27142
+skew_kept parallel_skew_units_0: models 300000 changed 1 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/62713 sides 0/50449 worst 0 accepted 0+0/27142
+skew_kept parallel_tolerance_share_0.5: models 300000 changed 3405 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/60189 sides 0/52048 worst 0 accepted 0+0/27142
+skew_kept parallel_tolerance_share_0.95: models 300000 changed 379 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/62760 sides 0/50200 worst 0 accepted 0+0/27142
+skew_kept probing_balance_0: models 300000 changed 0 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/62713 sides 0/50449 worst 0 accepted 0+0/27142
+skew_kept probing_slack_0: models 300000 changed 0 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/62713 sides 0/50449 worst 0 accepted 0+0/27142
+skew_kept_columns default: models 300000 oracle failures 16 | structure 0 second 0/63814 sides 0/50291 worst 0 accepted 0+0/26930
+skew_kept_columns alias_scale_limit_1: models 300000 changed 14 oracle failures 16 added 0 removed 0 other 0 | structure 0 second 0/63814 sides 0/50291 worst 0 accepted 0+0/26930
+skew_kept_columns alias_scale_limit_inf: models 300000 changed 0 oracle failures 16 added 0 removed 0 other 0 | structure 0 second 0/63814 sides 0/50291 worst 0 accepted 0+0/26930
+skew_kept_columns parallel_drift_share_0: models 300000 changed 4133 oracle failures 29 added 14 removed 1 other 0 | structure 0 second 0/60174 sides 0/50291 worst 0 accepted 0+0/26930
+skew_kept_columns parallel_side_share_0: models 300000 changed 3 oracle failures 16 added 0 removed 0 other 0 | structure 0 second 0/63813 sides 0/50291 worst 0 accepted 0+0/26930
+skew_kept_columns parallel_skew_units_0: models 300000 changed 0 oracle failures 16 added 0 removed 0 other 0 | structure 0 second 0/63814 sides 0/50291 worst 0 accepted 0+0/26930
+skew_kept_columns parallel_tolerance_share_0.5: models 300000 changed 3438 oracle failures 16 added 0 removed 0 other 0 | structure 0 second 0/61450 sides 0/51984 worst 0 accepted 0+0/26930
+skew_kept_columns parallel_tolerance_share_0.95: models 300000 changed 415 oracle failures 16 added 0 removed 0 other 0 | structure 0 second 0/63862 sides 0/50039 worst 0 accepted 0+0/26930
+skew_kept_columns probing_balance_0: models 300000 changed 0 oracle failures 16 added 0 removed 0 other 0 | structure 0 second 0/63814 sides 0/50291 worst 0 accepted 0+0/26930
+skew_kept_columns probing_slack_0: models 300000 changed 2 oracle failures 16 added 0 removed 0 other 0 | structure 0 second 0/63814 sides 0/50291 worst 0 accepted 0+0/26930
+skew_singletons default: models 300000 oracle failures 108 | structure 0 second 0/62007 sides 0/50515 worst 0 accepted 0+0/27245
+skew_singletons alias_scale_limit_1: models 300000 changed 2 oracle failures 108 added 0 removed 0 other 0 | structure 0 second 0/62007 sides 0/50515 worst 0 accepted 0+0/27245
+skew_singletons alias_scale_limit_inf: models 300000 changed 0 oracle failures 108 added 0 removed 0 other 0 | structure 0 second 0/62007 sides 0/50515 worst 0 accepted 0+0/27245
+skew_singletons parallel_drift_share_0: models 300000 changed 3542 oracle failures 117 added 9 removed 0 other 0 | structure 0 second 0/58584 sides 0/50515 worst 0 accepted 0+0/27245
+skew_singletons parallel_side_share_0: models 300000 changed 13 oracle failures 108 added 0 removed 0 other 0 | structure 0 second 0/62006 sides 0/50515 worst 0 accepted 0+0/27245
+skew_singletons parallel_skew_units_0: models 300000 changed 1 oracle failures 108 added 0 removed 0 other 0 | structure 0 second 0/62007 sides 0/50515 worst 0 accepted 0+0/27245
+skew_singletons parallel_tolerance_share_0.5: models 300000 changed 3364 oracle failures 108 added 0 removed 0 other 0 | structure 0 second 0/59596 sides 0/52136 worst 0 accepted 0+0/27245
+skew_singletons parallel_tolerance_share_0.95: models 300000 changed 370 oracle failures 108 added 0 removed 0 other 0 | structure 0 second 0/62057 sides 0/50296 worst 0 accepted 0+0/27245
+skew_singletons probing_balance_0: models 300000 changed 0 oracle failures 108 added 0 removed 0 other 0 | structure 0 second 0/62007 sides 0/50515 worst 0 accepted 0+0/27245
+skew_singletons probing_slack_0: models 300000 changed 0 oracle failures 108 added 0 removed 0 other 0 | structure 0 second 0/62007 sides 0/50515 worst 0 accepted 0+0/27245
+skew_singletons_probing default: models 300000 oracle failures 170 | structure 0 second 0/55892 sides 0/50342 worst 0 accepted 0+0/26940
+skew_singletons_probing alias_scale_limit_1: models 300000 changed 2585 oracle failures 170 added 0 removed 0 other 0 | structure 0 second 0/56132 sides 0/50342 worst 0 accepted 0+0/26940
+skew_singletons_probing alias_scale_limit_inf: models 300000 changed 270 oracle failures 170 added 0 removed 0 other 0 | structure 0 second 0/55868 sides 0/50342 worst 0 accepted 0+0/26940
+skew_singletons_probing parallel_drift_share_0: models 300000 changed 3613 oracle failures 177 added 7 removed 0 other 0 | structure 0 second 0/52469 sides 0/50342 worst 0 accepted 0+0/26940
+skew_singletons_probing parallel_side_share_0: models 300000 changed 6 oracle failures 170 added 0 removed 0 other 0 | structure 0 second 0/55892 sides 0/50342 worst 0 accepted 0+0/26940
+skew_singletons_probing parallel_skew_units_0: models 300000 changed 0 oracle failures 170 added 0 removed 0 other 0 | structure 0 second 0/55892 sides 0/50342 worst 0 accepted 0+0/26940
+skew_singletons_probing parallel_tolerance_share_0.5: models 300000 changed 3411 oracle failures 170 added 0 removed 0 other 0 | structure 0 second 0/53376 sides 0/51921 worst 0 accepted 0+0/26940
+skew_singletons_probing parallel_tolerance_share_0.95: models 300000 changed 372 oracle failures 170 added 0 removed 0 other 0 | structure 0 second 0/55944 sides 0/50108 worst 0 accepted 0+0/26940
+skew_singletons_probing probing_balance_0: models 300000 changed 4 oracle failures 170 added 0 removed 0 other 0 | structure 0 second 0/55892 sides 0/50342 worst 0 accepted 0+0/26940
+skew_singletons_probing probing_slack_0: models 300000 changed 39 oracle failures 170 added 0 removed 0 other 0 | structure 0 second 0/55886 sides 0/50342 worst 0 accepted 0+0/26940
+wide default: models 300000 oracle failures 4 | structure 1 second 0/56937 sides 0/50427 worst 0 accepted 0+0/27124
+wide alias_scale_limit_1: models 300000 changed 2624 oracle failures 4 added 0 removed 0 other 0 | structure 1 second 0/57205 sides 0/50427 worst 0 accepted 0+0/27124
+wide alias_scale_limit_inf: models 300000 changed 296 oracle failures 4 added 0 removed 0 other 0 | structure 1 second 0/56911 sides 0/50427 worst 0 accepted 0+0/27124
+wide parallel_drift_share_0: models 300000 changed 2460 oracle failures 4 added 0 removed 0 other 0 | structure 1 second 0/53539 sides 0/50427 worst 0 accepted 0+0/27124
+wide parallel_side_share_0: models 300000 changed 2 oracle failures 4 added 0 removed 0 other 0 | structure 1 second 0/56937 sides 0/50427 worst 0 accepted 0+0/27124
+wide parallel_skew_units_0: models 300000 changed 0 oracle failures 4 added 0 removed 0 other 0 | structure 1 second 0/56937 sides 0/50427 worst 0 accepted 0+0/27124
+wide parallel_tolerance_share_0.5: models 300000 changed 3360 oracle failures 4 added 0 removed 0 other 0 | structure 1 second 0/54572 sides 0/52062 worst 0 accepted 0+0/27124
+wide parallel_tolerance_share_0.95: models 300000 changed 363 oracle failures 4 added 0 removed 0 other 0 | structure 1 second 0/56987 sides 0/50193 worst 0 accepted 0+0/27124
+wide probing_balance_0: models 300000 changed 2 oracle failures 4 added 0 removed 0 other 0 | structure 1 second 0/56937 sides 0/50427 worst 0 accepted 0+0/27124
+wide probing_slack_0: models 300000 changed 30 oracle failures 4 added 0 removed 0 other 0 | structure 1 second 0/56934 sides 0/50427 worst 0 accepted 0+0/27124
+wide_columns default: models 300000 oracle failures 1 | structure 0 second 0/58052 sides 0/50322 worst 0 accepted 0+0/27026
+wide_columns alias_scale_limit_1: models 300000 changed 3393 oracle failures 1 added 0 removed 0 other 0 | structure 0 second 0/58405 sides 0/50322 worst 0 accepted 0+0/27026
+wide_columns alias_scale_limit_inf: models 300000 changed 425 oracle failures 1 added 0 removed 0 other 0 | structure 0 second 0/58014 sides 0/50322 worst 0 accepted 0+0/27026
+wide_columns parallel_drift_share_0: models 300000 changed 2482 oracle failures 1 added 0 removed 0 other 0 | structure 0 second 0/54679 sides 0/50322 worst 0 accepted 0+0/27026
+wide_columns parallel_side_share_0: models 300000 changed 6 oracle failures 1 added 0 removed 0 other 0 | structure 0 second 0/58052 sides 0/50322 worst 0 accepted 0+0/27026
+wide_columns parallel_skew_units_0: models 300000 changed 0 oracle failures 1 added 0 removed 0 other 0 | structure 0 second 0/58052 sides 0/50322 worst 0 accepted 0+0/27026
+wide_columns parallel_tolerance_share_0.5: models 300000 changed 3404 oracle failures 1 added 0 removed 0 other 0 | structure 0 second 0/55654 sides 0/52003 worst 0 accepted 0+0/27026
+wide_columns parallel_tolerance_share_0.95: models 300000 changed 393 oracle failures 1 added 0 removed 0 other 0 | structure 0 second 0/58101 sides 0/50086 worst 0 accepted 0+0/27026
+wide_columns probing_balance_0: models 300000 changed 6 oracle failures 1 added 0 removed 0 other 0 | structure 0 second 0/58052 sides 0/50322 worst 0 accepted 0+0/27026
+wide_columns probing_slack_0: models 300000 changed 41 oracle failures 1 added 0 removed 0 other 0 | structure 0 second 0/58051 sides 0/50322 worst 0 accepted 0+0/27026
+wide_singletons default: models 300000 oracle failures 2 | structure 0 second 0/56172 sides 0/50227 worst 0 accepted 0+0/26969
+wide_singletons alias_scale_limit_1: models 300000 changed 1605 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/56328 sides 0/50227 worst 0 accepted 0+0/26969
+wide_singletons alias_scale_limit_inf: models 300000 changed 156 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/56157 sides 0/50227 worst 0 accepted 0+0/26969
+wide_singletons parallel_drift_share_0: models 300000 changed 2530 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/52694 sides 0/50227 worst 0 accepted 0+0/26969
+wide_singletons parallel_side_share_0: models 300000 changed 7 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/56169 sides 0/50227 worst 0 accepted 0+0/26969
+wide_singletons parallel_skew_units_0: models 300000 changed 0 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/56172 sides 0/50227 worst 0 accepted 0+0/26969
+wide_singletons parallel_tolerance_share_0.5: models 300000 changed 3479 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/53704 sides 0/51952 worst 0 accepted 0+0/26969
+wide_singletons parallel_tolerance_share_0.95: models 300000 changed 379 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/56232 sides 0/49993 worst 0 accepted 0+0/26969
+wide_singletons probing_balance_0: models 300000 changed 3 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/56172 sides 0/50227 worst 0 accepted 0+0/26969
+wide_singletons probing_slack_0: models 300000 changed 23 oracle failures 2 added 0 removed 0 other 0 | structure 0 second 0/56171 sides 0/50227 worst 0 accepted 0+0/26969
+added failures in all: 45

@@ -54,8 +54,12 @@
 //     2^25 with x in [-(2^35 - 2^-18), 2^35 - 2^-16]: the range rounds up by 2^-18, and with
 //     p = 1 the alias puts x 3.8e-6 below its lower bound, 1.2e-4 with bounds of 2^40 (test
 //     switch_table_alias_scale_without_a_limit; models scale_range_2p36 and scale_range_2p41).
-//     No generated model reaches it: a probing row counts a huge bound as an open end, and the
-//     widest range that --probing-wide draws is 2e7, which the 1e8 of variant() passes as well.
+//     No generated model reaches that rounding: a probing row counts a huge bound as an open
+//     end, and the widest range that --probing-wide draws is 2e7, which the 1e8 of variant()
+//     passes as well. With --probing-wide the value adds 8 wrong results in 13.5 million
+//     models to the 133 of the defaults, through the row rules on a row that an alias gave a
+//     coefficient of 1e7 (seed 330000026116, profile bounded_continuous: the optimum
+//     9,999,983 becomes -26).
 //   probing_balance above 2: no reduction that 2 does not make. The balance is the difference
 //     of the two gaps (rules_simple_probing.cpp, collect and gaps), and each forcing test holds
 //     its gap, with its error bound, to one tolerance. The results are those of 2 only where

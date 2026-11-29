@@ -1,6 +1,14 @@
 The campaign draws the options of simple probing and of the parallel rows
 ==========================================================================
 
+Note of the review (results/stage1c/campaign/s1c_switch_table_attack/README.txt): this file
+is the record of commit 5f4d7f7a5, whose table had 26 values. Three of its nine appended values
+are not valid and left the table in commit f65a9e078 (alias_scale_limit_inf,
+parallel_drift_share_0, parallel_tolerance_share_0.95): the table has 23 values, --switches
+draws the second group otherwise than in the runs below, and --pin still takes the three. Two
+statements below are corrected there as well: the model that shows probing_slack inf wrong, and
+"probing_balance above 2: the results of 2".
+
 2026-11-29, on the Mac (shared, at most three processes at a time). Engine and tools: commit
 5f4d7f7a5 on branch stage1c-switch-table (20f600536 of feat/gpu-presolve plus the table; no
 engine source changes), built from a git archive of that commit with build_host_local.sh,

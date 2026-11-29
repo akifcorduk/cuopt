@@ -1,0 +1,120 @@
+assert_columns: models 3000000 reduced 1622108 oracle failures 0 reduced outside the oracle class 8 base outside 400029
+assert_columns: structure check: results with a reduced model 1699344 failed 0 failed alone 0 missed with a
+assert_columns: second presolves of a fixed point 636160 changed 0
+assert_columns: side points (profiles scale_pair, scale_chain): results 505602 points 1408511 results with a point that failed 0 largest violation 0
+assert_columns: accepted points (profile scale_chain): presolves 270707 reported infeasible 0 with an exact point 92230 rejected by the reduced model 0
+assert_columns: switches: models 3000000 with a result that the drawn values changed 45394
+assert_plain: models 3000000 reduced 1546209 oracle failures 0 reduced outside the oracle class 0 base outside 400000
+assert_plain: structure check: results with a reduced model 1623696 failed 0 failed alone 0 missed with a
+assert_plain: second presolves of a fixed point 623500 changed 0
+assert_plain: side points (profiles scale_pair, scale_chain): results 505527 points 1410549 results with a point that failed 0 largest violation 0
+assert_plain: accepted points (profile scale_chain): presolves 270534 reported infeasible 0 with an exact point 92220 rejected by the reduced model 0
+assert_plain: switches: models 3000000 with a result that the drawn values changed 28829
+assert_probing: models 3000000 reduced 1310817 oracle failures 0 reduced outside the oracle class 0 base outside 400000
+assert_probing: structure check: results with a reduced model 1373902 failed 0 failed alone 0 missed with a
+assert_probing: second presolves of a fixed point 563118 changed 0
+assert_probing: side points (profiles scale_pair, scale_chain): results 505506 points 1411408 results with a point that failed 0 largest violation 0
+assert_probing: accepted points (profile scale_chain): presolves 270571 reported infeasible 0 with an exact point 92508 rejected by the reduced model 0
+assert_probing: switches: models 3000000 with a result that the drawn values changed 32200
+assert_probing_columns: models 3000000 reduced 1383417 oracle failures 0 reduced outside the oracle class 7 base outside 400016
+assert_probing_columns: structure check: results with a reduced model 1447158 failed 0 failed alone 0 missed with a
+assert_probing_columns: second presolves of a fixed point 576477 changed 0
+assert_probing_columns: side points (profiles scale_pair, scale_chain): results 505223 points 1410891 results with a point that failed 0 largest violation 0
+assert_probing_columns: accepted points (profile scale_chain): presolves 270568 reported infeasible 0 with an exact point 92880 rejected by the reduced model 0
+assert_probing_columns: switches: models 3000000 with a result that the drawn values changed 48262
+assert_probing_singletons: models 3000000 reduced 1316199 oracle failures 0 reduced outside the oracle class 10 base outside 400348
+assert_probing_singletons: structure check: results with a reduced model 1379930 failed 0 failed alone 0 missed with a
+assert_probing_singletons: second presolves of a fixed point 561161 changed 0
+assert_probing_singletons: side points (profiles scale_pair, scale_chain): results 505262 points 1410100 results with a point that failed 0 largest violation 0
+assert_probing_singletons: accepted points (profile scale_chain): presolves 270407 reported infeasible 0 with an exact point 92414 rejected by the reduced model 0
+assert_probing_singletons: switches: models 3000000 with a result that the drawn values changed 39589
+assert_singletons: models 3000000 reduced 1536926 oracle failures 0 reduced outside the oracle class 10 base outside 400283
+assert_singletons: structure check: results with a reduced model 1616587 failed 0 failed alone 0 missed with a
+assert_singletons: second presolves of a fixed point 618416 changed 0
+assert_singletons: side points (profiles scale_pair, scale_chain): results 505301 points 1411535 results with a point that failed 0 largest violation 0
+assert_singletons: accepted points (profile scale_chain): presolves 270687 reported infeasible 0 with an exact point 93302 rejected by the reduced model 0
+assert_singletons: switches: models 3000000 with a result that the drawn values changed 37220
+release_columns: models 9000000 reduced 4871116 oracle failures 0 reduced outside the oracle class 31 base outside 1200073
+release_columns: structure check: results with a reduced model 5106703 failed 0 failed alone 0 missed with a
+release_columns: second presolves of a fixed point 1911154 changed 0
+release_columns: side points (profiles scale_pair, scale_chain): results 1516363 points 4233886 results with a point that failed 0 largest violation 0
+release_columns: accepted points (profile scale_chain): presolves 812221 reported infeasible 0 with an exact point 278776 rejected by the reduced model 0
+release_columns: switches: models 9000000 with a result that the drawn values changed 136909
+release_plain: models 9000000 reduced 4635392 oracle failures 0 reduced outside the oracle class 0 base outside 1200000
+release_plain: structure check: results with a reduced model 4867104 failed 0 failed alone 0 missed with a
+release_plain: second presolves of a fixed point 1867273 changed 0
+release_plain: side points (profiles scale_pair, scale_chain): results 1515642 points 4230432 results with a point that failed 0 largest violation 0
+release_plain: accepted points (profile scale_chain): presolves 811838 reported infeasible 0 with an exact point 278116 rejected by the reduced model 0
+release_plain: switches: models 9000000 with a result that the drawn values changed 87184
+release_probing: models 9000000 reduced 3938418 oracle failures 0 reduced outside the oracle class 0 base outside 1200000
+release_probing: structure check: results with a reduced model 4126026 failed 0 failed alone 0 missed with a
+release_probing: second presolves of a fixed point 1689376 changed 0
+release_probing: side points (profiles scale_pair, scale_chain): results 1515030 points 4230611 results with a point that failed 0 largest violation 0
+release_probing: accepted points (profile scale_chain): presolves 810427 reported infeasible 0 with an exact point 277938 rejected by the reduced model 0
+release_probing: switches: models 9000000 with a result that the drawn values changed 97318
+release_probing_columns: models 9000000 reduced 4151215 oracle failures 0 reduced outside the oracle class 43 base outside 1200075
+release_probing_columns: structure check: results with a reduced model 4338895 failed 0 failed alone 0 missed with a
+release_probing_columns: second presolves of a fixed point 1729840 changed 0
+release_probing_columns: side points (profiles scale_pair, scale_chain): results 1516571 points 4231709 results with a point that failed 0 largest violation 0
+release_probing_columns: accepted points (profile scale_chain): presolves 812041 reported infeasible 0 with an exact point 278354 rejected by the reduced model 0
+release_probing_columns: switches: models 9000000 with a result that the drawn values changed 144932
+release_probing_singletons: models 9000000 reduced 3948889 oracle failures 0 reduced outside the oracle class 19 base outside 1201041
+release_probing_singletons: structure check: results with a reduced model 4140018 failed 0 failed alone 0 missed with a
+release_probing_singletons: second presolves of a fixed point 1684773 changed 0
+release_probing_singletons: side points (profiles scale_pair, scale_chain): results 1516656 points 4231007 results with a point that failed 0 largest violation 0
+release_probing_singletons: accepted points (profile scale_chain): presolves 811508 reported infeasible 0 with an exact point 278132 rejected by the reduced model 0
+release_probing_singletons: switches: models 9000000 with a result that the drawn values changed 117467
+release_singletons: models 9000000 reduced 4618784 oracle failures 0 reduced outside the oracle class 37 base outside 1200812
+release_singletons: structure check: results with a reduced model 4857471 failed 0 failed alone 0 missed with a
+release_singletons: second presolves of a fixed point 1858011 changed 0
+release_singletons: side points (profiles scale_pair, scale_chain): results 1516772 points 4236500 results with a point that failed 0 largest violation 0
+release_singletons: accepted points (profile scale_chain): presolves 811967 reported infeasible 0 with an exact point 279306 rejected by the reduced model 0
+release_singletons: switches: models 9000000 with a result that the drawn values changed 111857
+== release: per value, over the six runs: models with it alone, those of them whose result it changed, models with it among several
+  no_dual_integer_pivots: alone 1911750 changed 10807 among several 4865235
+  primal_projections: alone 1904130 changed 12510 among several 4847145
+  growth_ratio_continuous: alone 1905330 changed 1632 among several 4865250
+  growth_ratio_integer_exempt: alone 1908600 changed 524 among several 4865295
+  zero_cost_one_sided: alone 1894995 changed 12005 among several 4862085
+  zero_cost_whole_row: alone 1910205 changed 1351 among several 4857630
+  order_largest_pivot: alone 1913865 changed 271 among several 4855425
+  order_zero_cost_first: alone 1901310 changed 6862 among several 4848480
+  order_single_pass: alone 1918425 changed 142 among several 4857780
+  interval_start_upper: alone 1913760 changed 30023 among several 4849515
+  interval_start_nearest_zero: alone 1909755 changed 3619 among several 4859880
+  interval_start_middle: alone 1915995 changed 29889 among several 4858725
+  interval_order_descending: alone 1910400 changed 0 among several 4860000
+  forcing_rounding_units_0: alone 1905990 changed 15 among several 4850955
+  side_guard_scale_0.01: alone 1902000 changed 16962 among several 4853310
+  side_guard_scale_8: alone 1903335 changed 11464 among several 4856655
+  singleton_cols_early: alone 1912140 changed 55410 among several 4851870
+  alias_scale_limit_1: alone 627795 changed 2609 among several 5252595
+  probing_balance_0: alone 623655 changed 2 among several 5259465
+  probing_slack_0: alone 624585 changed 36 among several 5252025
+  parallel_tolerance_share_0.5: alone 618345 changed 6935 among several 5257065
+  parallel_side_share_0: alone 622860 changed 9 among several 5248245
+  parallel_skew_units_0: alone 626325 changed 1 among several 5242680
+== assert: per value, over the six runs: models with it alone, those of them whose result it changed, models with it among several
+  no_dual_integer_pivots: alone 631470 changed 3798 among several 1621065
+  primal_projections: alone 629400 changed 4114 among several 1622445
+  growth_ratio_continuous: alone 637890 changed 490 among several 1621080
+  growth_ratio_integer_exempt: alone 637455 changed 188 among several 1613715
+  zero_cost_one_sided: alone 635220 changed 3914 among several 1615830
+  zero_cost_whole_row: alone 634920 changed 481 among several 1618860
+  order_largest_pivot: alone 632850 changed 99 among several 1621920
+  order_zero_cost_first: alone 635940 changed 2359 among several 1613610
+  order_single_pass: alone 640350 changed 50 among several 1617555
+  interval_start_upper: alone 636195 changed 10164 among several 1618650
+  interval_start_nearest_zero: alone 636675 changed 1240 among several 1624185
+  interval_start_middle: alone 635820 changed 9707 among several 1612035
+  interval_order_descending: alone 637005 changed 0 among several 1622655
+  forcing_rounding_units_0: alone 637710 changed 6 among several 1617390
+  side_guard_scale_0.01: alone 634470 changed 5761 among several 1618305
+  side_guard_scale_8: alone 636135 changed 3820 among several 1614960
+  singleton_cols_early: alone 639120 changed 18647 among several 1614300
+  alias_scale_limit_1: alone 206670 changed 819 among several 1749600
+  probing_balance_0: alone 206565 changed 2 among several 1753965
+  probing_slack_0: alone 207465 changed 4 among several 1758525
+  parallel_tolerance_share_0.5: alone 210270 changed 2370 among several 1762710
+  parallel_side_share_0: alone 207255 changed 2 among several 1750965
+  parallel_skew_units_0: alone 206850 changed 0 among several 1759335
