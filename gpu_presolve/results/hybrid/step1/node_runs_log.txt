@@ -1,0 +1,10 @@
+2026-11-29T22:11:37Z pages: start, load 3.77 2.98 3.03, GPU 0 MiB, 0 %
+2026-11-29T22:16:38Z pages: end, exit 0
+2026-11-29T22:16:38Z highs240: start, load 2.66 2.90 2.98, GPU 0 MiB, 0 %
+2026-11-29T22:28:32Z highs240: end, exit 0
+2026-11-29T22:28:32Z ctest: start, load 3.74 3.37 3.15, GPU 0 MiB, 0 %
+1/8 Test #1: flags_check_self_test ............   Passed    0.06 sec
+2/8 Test #2: flags_check ......................   Passed    0.09 sec
+1/2 Test #1: flags_check_self_test ............   Passed    0.06 sec
+2/2 Test #2: flags_check ......................   Passed    0.07 sec
+100% tests passed out of 2

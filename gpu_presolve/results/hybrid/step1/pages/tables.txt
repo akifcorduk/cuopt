@@ -1,0 +1,44 @@
+Seconds, the smallest of the passes 1, 2 per instance and side. GPU state = kernels + transfers (upload, download) + dev mem (device allocation and free) + landing (making the host arrays) + host part (what the host still writes of the state).
+
+== nine: the 9 instances from 1000000 nonzeros (of 9)
+instance                  nnz  CPU total  hybrid  speedup  hybrid+ctx  speedup  CPU state  GPU state  speedup  kernels  transfers  dev mem  landing  host part
+neos-4535459-waipa  256963402     10.761   7.247     1.48       7.674     1.40      5.042      1.529     3.30    0.047      0.861    0.017    0.000      0.603
+hawaiiv10-130       183263061     13.263  10.605     1.25      11.045     1.20      3.697      0.910     4.06    0.024      0.645    0.015    0.000      0.225
+dlr2                 78091589     12.901  12.131     1.06      12.560     1.03      2.003      1.204     1.66    0.018      0.448    0.012    0.000      0.725
+neos-4332810-sesia   47513027     18.187  17.460     1.04      17.892     1.02      1.793      1.078     1.66    0.019      0.412    0.011    0.000      0.636
+t11nonreg            46841437      5.337   4.622     1.15       5.045     1.06      1.084      0.361     3.00    0.006      0.177    0.006    0.000      0.172
+square47             27329856      1.584   1.247     1.27       1.672     0.95      0.473      0.137     3.45    0.003      0.098    0.004    0.000      0.032
+neos-3740487-motru   26433474      3.521   2.782     1.27       3.226     1.09      0.920      0.298     3.09    0.005      0.142    0.008    0.000      0.143
+a2864-99blp          20078717      1.017   0.739     1.38       1.028     0.99      0.424      0.143     2.97    0.003      0.070    0.004    0.000      0.066
+usafa                16485102      1.796   1.536     1.17       1.953     0.92      0.378      0.121     3.13    0.003      0.070    0.006    0.000      0.041
+SUM from 1000000                  68.367  58.368     1.17      62.096     1.10     15.814      5.781     2.74    0.128      2.923    0.084    0.000      2.646
+SUM all 9                         68.367  58.368     1.17      62.096     1.10     15.814      5.781     2.74    0.128      2.923    0.084    0.000      2.646
+computed, not run: device from 1300000 nonzeros, host below: CPU 68.367 s, hybrid 58.368 s, speedup 1.17 (9 instances on the device)
+hybrid slower than CPU on 0 of 9 instances
+context + warm-up seconds per process: median 0.427, smallest 0.289, largest 0.446 (hybrid+ctx above pays it once per instance: every instance is a process)
+one context for the whole set (the median, once), from 1000000: CPU 68.367 s, hybrid 58.795 s, speedup 1.16
+one context for the whole set (the median, once), all 9: CPU 68.367 s, hybrid 58.795 s, speedup 1.16
+
+CPU engine (host tool, fastest pass): seconds per rule family and outside the rules (state = the state build, start = the start step, storage = compaction and rebuilds, finish = reading the reduced model out, hash = the hash of the reduced model, other = the rest of the total).
+
+== nine: the 9 instances from 1000000 nonzeros
+instance                  nnz   total  row_rules  propagati  tightenin  doubleton  parallel_  dual_fixi  simple_pr  singleton  dual_cols  parallel_   state  start  storage  finish   hash  other
+neos-4535459-waipa  256963402  10.761      0.002      0.033      0.299      0.004      1.792      0.005      0.001      0.053      0.000      0.000   5.042  0.002    0.000   1.500  2.027  0.000
+hawaiiv10-130       183263061  13.263      0.080      3.056      2.064      0.014      1.683      0.003      0.005      0.114      0.001      0.001   3.697  0.003    0.050   1.033  1.440  0.021
+dlr2                 78091589  12.901      0.602      1.539      0.304      0.436      1.704      0.960      0.069      4.293      0.020      0.020   2.003  0.088    0.439   0.244  0.174  0.006
+neos-4332810-sesia   47513027  18.187      1.924      1.582      3.540      3.871      2.445      1.284      0.081      0.698      0.023      0.023   1.793  0.064    0.755   0.087  0.015  0.000
+t11nonreg            46841437   5.337      0.227      1.128      0.999      0.017      0.527      0.015      0.000      0.183      0.003      0.002   1.084  0.011    0.415   0.249  0.305  0.172
+square47             27329856   1.584      0.162      0.215      0.238      0.001      0.059      0.000      0.001      0.001      0.000      0.000   0.473  0.000    0.317   0.050  0.067  0.000
+neos-3740487-motru   26433474   3.521      0.064      0.968      0.163      0.147      0.597      0.004      0.014      0.032      0.001      0.001   0.920  0.008    0.000   0.310  0.292  0.000
+a2864-99blp          20078717   1.017      0.288      0.027      0.030      0.001      0.012      0.000      0.000      0.002      0.000      0.000   0.424  0.000    0.211   0.009  0.011  0.000
+usafa                16485102   1.796      0.024      0.233      0.525      0.004      0.483      0.001      0.003      0.008      0.000      0.000   0.378  0.002    0.078   0.027  0.030  0.000
+SUM from 1000000               68.367      3.374      8.781      8.163      4.495      9.301      2.275      0.174      5.383      0.048      0.047  15.814  0.178    2.265   3.509  4.362  0.198
+share                            100%       4.9%      12.8%      11.9%       6.6%      13.6%       3.3%       0.3%       7.9%       0.1%       0.1%   23.1%   0.3%     3.3%    5.1%   6.4%   0.3%
+SUM all 9                      68.367      3.374      8.781      8.163      4.495      9.301      2.275      0.174      5.383      0.048      0.047  15.814  0.178    2.265   3.509  4.362  0.198
+share                            100%       4.9%      12.8%      11.9%       6.6%      13.6%       3.3%       0.3%       7.9%       0.1%       0.1%   23.1%   0.3%     3.3%    5.1%   6.4%   0.3%
+
+Results of the device side against the host side:
+  nine: 18 compared (instance x pass), 18 equal, 0 differing, 0 failed runs, 18 states built by the device, 0 fallbacks
+differing: none
+fallbacks: none
+failed runs: none
