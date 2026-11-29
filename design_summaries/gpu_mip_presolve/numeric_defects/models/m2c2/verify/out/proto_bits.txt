@@ -1,0 +1,56 @@
+== v_default_min_dyadic at the default options
+   GPRS_EXACT=1     status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=2     status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=4     status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=8     status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=16    status reduced_to_empty oracle ok | findings row_rules 0 propagation 0 tightening 3 
+   GPRS_EXACT=32    status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=64    status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=128   status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=256   status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=512   status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=1024  status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=2048  status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=4095  status reduced_to_empty oracle ok | findings row_rules 0 propagation 0 tightening 3 
+== v_default_min_decimal at the default options
+   GPRS_EXACT=1     status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=2     status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=4     status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=8     status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=16    status reduced_to_empty oracle ok | findings row_rules 0 propagation 0 tightening 3 
+   GPRS_EXACT=32    status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=64    status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=128   status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=256   status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=512   status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=1024  status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=2048  status infeasible oracle FAIL: presolve returned infeasible, the base model is optim
+   GPRS_EXACT=4095  status reduced_to_empty oracle ok | findings row_rules 0 propagation 0 tightening 3 
+== v_default_min_lost at the default options
+   GPRS_EXACT=1     status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=2     status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=4     status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=8     status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=16    status reduced oracle ok | findings row_rules 0 propagation 0 tightening 2 doubleton
+   GPRS_EXACT=32    status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=64    status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=128   status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=256   status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=512   status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=1024  status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=2048  status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base optimum -1.
+   GPRS_EXACT=4095  status reduced oracle ok | findings row_rules 0 propagation 0 tightening 2 doubleton
+== v_default_obj_A2_13885 at the default options
+   GPRS_EXACT=1     status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=2     status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=4     status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=8     status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=16    status reduced_to_empty oracle ok | findings row_rules 0 propagation 1 tightening 2 
+   GPRS_EXACT=32    status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=64    status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=128   status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=256   status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=512   status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=1024  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=2048  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the
+   GPRS_EXACT=4095  status reduced_to_empty oracle ok | findings row_rules 0 propagation 1 tightening 2 

@@ -1,0 +1,203 @@
+diff -ru src/gpu_presolve/include/gprs/numerics.hpp proto/hand/gpu_presolve/include/gprs/numerics.hpp
+--- a/gpu_presolve/include/gprs/numerics.hpp	2026-11-29 05:57:09
++++ b/gpu_presolve/include/gprs/numerics.hpp	2026-11-29 10:42:27
+@@ -10,6 +10,21 @@
+ #include <cmath>
+ #include <cstdint>
+ #include <limits>
++#include <cstdlib>
++
++namespace gprs {
++// HAND PATCH (triage of seed 7100182910335): candidates by environment variable.
++inline int hand_sub()
++{
++  static int v = std::getenv("GPRS_SUB") ? std::atoi(std::getenv("GPRS_SUB")) : 0;
++  return v;
++}
++inline int hand_extract()
++{
++  static int v = std::getenv("GPRS_EXTRACT") ? std::atoi(std::getenv("GPRS_EXTRACT")) : 0;
++  return v;
++}
++}  // namespace gprs
+ 
+ // Every translation unit that includes this file is compiled with -ffp-contract=off: the only
+ // fused multiply-add is the explicit one in two_prod.
+diff -ru src/gpu_presolve/include/gprs/state.hpp proto/hand/gpu_presolve/include/gprs/state.hpp
+--- a/gpu_presolve/include/gprs/state.hpp	2026-11-29 05:57:09
++++ b/gpu_presolve/include/gprs/state.hpp	2026-11-29 10:42:27
+@@ -403,6 +403,8 @@
+   // Subtracts a * b from the finite sides of a live row, both at once, as a substitution or a
+   // removed constant term requires (row_event::side). O(1).
+   void shift_row_sides(int32_t row, double a, double b);
++  // HAND PATCH: the same with the shift given as a pair.
++  void shift_row_sides_by(int32_t row, dd_t shift);
+ 
+   // The terms of the fixed columns leave their rows for the sides, as in rebuild() but without
+   // a pass over the stores: every live entry of a fixed column is tombstoned in both stores; the
+diff -ru src/gpu_presolve/src/presolve.cpp proto/hand/gpu_presolve/src/presolve.cpp
+--- a/gpu_presolve/src/presolve.cpp	2026-11-29 05:57:09
++++ b/gpu_presolve/src/presolve.cpp	2026-11-29 10:42:27
+@@ -514,8 +514,9 @@
+     result.fixed_point      = settled && !limited && !out_of_time && !fixed_terms_matter() &&
+                          !cascade_pending() && !waiting(rule::doubleton) && !column_rules_waiting();
+ 
+-    if (opt.enabled[rule::row_rules]) {
+-      if (result.fixed_point) {
++    // HAND PATCH: GPRS_EXTRACT runs the pass whatever the switches are.
++    if (opt.enabled[rule::row_rules] || hand_extract() != 0) {
++      if (opt.enabled[rule::row_rules] && result.fixed_point && hand_extract() != 2) {
+         gprs_assert(no_empty_row());
+       } else {
+         sizes_t before                   = sizes();
+diff -ru src/gpu_presolve/src/rules_parallel_rows.cpp proto/hand/gpu_presolve/src/rules_parallel_rows.cpp
+--- a/gpu_presolve/src/rules_parallel_rows.cpp	2026-11-29 05:57:09
++++ b/gpu_presolve/src/rules_parallel_rows.cpp	2026-11-29 10:42:27
+@@ -10,6 +10,7 @@
+ #include <gprs/rules.hpp>
+ 
+ #include <algorithm>
++#include <cstdio>
+ #include <array>
+ #include <cmath>
+ #include <cstring>
+@@ -351,6 +352,53 @@
+   return parts;
+ }
+ 
++// HAND PATCH: rhs * numerator / denominator as a pair. The product is read without rounding and
++// the quotient carries its remainder: the value is exact wherever it is a double.
++inline dd_t exact_shift(double rhs, double numerator, double denominator)
++{
++  parts_t n = parts_of(numerator), d = parts_of(denominator);
++  double product_error;
++  double product   = two_prod(rhs, n.mantissa, product_error);
++  double quotient  = product / d.mantissa;
++  double remainder = std::fma(-quotient, d.mantissa, product) + product_error;
++  int exponent     = n.exponent - d.exponent;
++  return dd_t{std::ldexp(quotient, exponent), std::ldexp(remainder / d.mantissa, exponent)};
++}
++
++// HAND PATCH, GPRS_SUB_COUNT=1: counts the subtractions whose side shift differs between today's
++// arithmetic (rounded factor) and the image form, and the sizes of the difference; printed to
++// stderr at exit.
++struct hand_counts_t {
++  long long made = 0, differ = 0, above_1e9 = 0, above_1e8 = 0, zero_exact = 0, zero_differ = 0;
++  double worst = 0.;
++  bool on = std::getenv("GPRS_SUB_COUNT") != nullptr;
++  ~hand_counts_t()
++  {
++    if (on) {
++      std::fprintf(stderr, "SUBCOUNT subtractions with a side shift %lld | side differs from the image form %lld | "
++                   "by more than 1e-9: %lld | by more than 1e-8: %lld | largest difference %.6g | "
++                   "image side exactly 0: %lld, of them today's side not 0: %lld\n",
++                   made, differ, above_1e9, above_1e8, worst, zero_exact, zero_differ);
++    }
++  }
++};
++inline void hand_count(double side, double factor, double rhs, dd_t shift)
++{
++  static hand_counts_t counts;
++  if (!counts.on) { return; }
++  dd_t product;
++  product.hi = two_prod(factor, rhs, product.lo);
++  double today = dd_residual(side, product), image = dd_residual(side, shift);
++  double difference = std::fabs(today - image);
++  ++counts.made;
++  counts.differ += difference != 0.;
++  counts.above_1e9 += difference > 1e-9;
++  counts.above_1e8 += difference > 1e-8;
++  counts.worst = std::fmax(counts.worst, difference);
++  counts.zero_exact += image == 0.;
++  counts.zero_differ += image == 0. && today != 0.;
++}
++
+ // What the removed row can differ by from its multiple of the kept row, in its own units, over
+ // the explicit bounds of the core columns. With a and b the core coefficients of the kept and
+ // of the removed row, and af and bf those of the smallest core column, the removed row is the
+@@ -796,7 +844,33 @@
+     st.delete_entry(slots[k]);
+   }
+   if (factor * rhs != 0. && (lower > -inf || upper < inf)) {
+-    st.shift_row_sides(target.row, factor, rhs);
++    hand_count(lower > -inf ? lower : upper, factor, rhs, exact_shift(rhs, target.first, equation.first));
++    int hand = hand_sub();
++    if (hand == 1) {
++      st.shift_row_sides_by(target.row, exact_shift(rhs, target.first, equation.first));
++    } else if (hand == 2) {
++      double factor_low = std::fma(-factor, equation.first, target.first) / equation.first;
++      dd_t shift;
++      shift.hi = two_prod(factor, rhs, shift.lo);
++      shift.lo += factor_low * rhs;
++      st.shift_row_sides_by(target.row, shift);
++    } else {
++      st.shift_row_sides(target.row, factor, rhs);
++      if (hand == 3) {
++        double moved = std::fabs(factor * rhs);
++        double new_lower = st.row_lower[target.row], new_upper = st.row_upper[target.row];
++        if (lower > -inf && std::fabs(new_lower) <= rounding_unit * (std::fabs(lower) + moved)) {
++          new_lower = 0.;
++        }
++        if (upper < inf && std::fabs(new_upper) <= rounding_unit * (std::fabs(upper) + moved)) {
++          new_upper = 0.;
++        }
++        if (new_lower <= new_upper) {
++          st.row_lower[target.row] = new_lower;
++          st.row_upper[target.row] = new_upper;
++        }
++      }
++    }
+   }
+   ps.push_row_addition(target.row, equation.row, factor);
+   return subtraction_t::made;
+diff -ru src/gpu_presolve/src/rules_rows.cpp proto/hand/gpu_presolve/src/rules_rows.cpp
+--- a/gpu_presolve/src/rules_rows.cpp	2026-11-29 05:57:09
++++ b/gpu_presolve/src/rules_rows.cpp	2026-11-29 10:42:27
+@@ -250,6 +250,19 @@
+   rule_result_t result;
+   work_budget_t budget;
+   context_t c{st, budget, ps, opt.tol, *work, result};
++  if (hand_extract() == 2) {
++    // HAND PATCH: empty and singleton rows, until a pass finds none.
++    for (bool found = true; found;) {
++      found = false;
++      for (int32_t row = 0; row < st.nrows; ++row) {
++        if (!st.row_alive[row] || st.row_free_size[row] > 1) { continue; }
++        result.outcome = st.row_free_size[row] == 0 ? empty_row(c, row) : singleton_row(c, row);
++        if (result.outcome != rule_outcome_t::ok) { return result; }
++        found = true;
++      }
++    }
++    return result;
++  }
+   for (int32_t row = 0; row < st.nrows; ++row) {
+     if (!st.row_alive[row] || st.row_free_size[row] != 0) { continue; }
+     result.outcome = empty_row(c, row);
+diff -ru src/gpu_presolve/src/state_ops.cpp proto/hand/gpu_presolve/src/state_ops.cpp
+--- a/gpu_presolve/src/state_ops.cpp	2026-11-29 05:57:09
++++ b/gpu_presolve/src/state_ops.cpp	2026-11-29 10:42:27
+@@ -436,6 +436,24 @@
+   row_frontier.push(row_event::side, row);
+ }
+ 
++void state_t::shift_row_sides_by(int32_t row, dd_t shift)
++{
++  gprs_assert(row_alive[row]);
++  bool ordered = row_lower[row] <= row_upper[row];
++  if (row_lower[row] > -inf) {
++    row_lower[row] = dd_residual(row_lower[row], shift);
++    ++side_changes;
++  }
++  if (row_upper[row] < inf) {
++    row_upper[row] = dd_residual(row_upper[row], shift);
++    ++side_changes;
++  }
++  gprs_assert(!ordered || row_lower[row] <= row_upper[row]);
++  (void)ordered;
++  ++row_version[row];
++  row_frontier.push(row_event::side, row);
++}
++
+ void state_t::scale_row(int32_t row, double factor, bool integral)
+ {
+   gprs_assert(row_alive[row]);

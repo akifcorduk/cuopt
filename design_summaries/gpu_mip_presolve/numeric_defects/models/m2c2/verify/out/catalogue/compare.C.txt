@@ -1,0 +1,69 @@
+A1 two_stage_b | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A2 decimal_c | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A4 reg1 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A5 seed 20000017657 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          4 rows 0 cols  ->  0 rows 0 cols
+A5 seed 20000211590 | off_row_rules
+    reduced          2 rows 1 cols  ->  1 rows 1 cols
+B2 1e4 x + y >= 20000.004, y <= 0 | off_row_rules
+    reduced          2 rows 1 cols  ->  1 rows 1 cols
+B5 dbl_3461_two | off_row_rules
+    reduced          6 rows 1 cols  ->  5 rows 1 cols
+B5 dbl_35265 | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          6 rows 1 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+B8 both_800068 | off_row_rules
+    reduced          6 rows 2 cols  ->  3 rows 2 cols
+B9 edge_5475757 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal -2.7166666666666668
+    worst row        0  ->  1e-06
+B9 tiny gap seed 830892 | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          4 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+B10 seed 163040003575 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          2 rows 0 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal 4
+    worst row        0  ->  3.55272e-09
+C1 s3 huge_parallel 2000290657558 --columns --switches | off_row_rules
+    reduced          4 rows 1 cols  ->  3 rows 1 cols
+C1 s4 huge_equations 2000046240541 --switches | off_row_rules
+    reduced          3 rows 2 cols  ->  2 rows 2 cols
+extra parallel_rows/side_off_5923523 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          exact  ->  tol
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal 1.1666670000000001
+    worst row        0  ->  9.9685e-07
+extra parallel_rows/sub_drift_S_2231 | off_row_rules
+    reduced          3 rows 2 cols  ->  2 rows 2 cols
+extra parallel_rows/sub_owed | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+extra switches_review/alias_drift | off_row_rules
+    reduced          2 rows 3 cols  ->  1 rows 3 cols
+extra part3/two_stage_a | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+873 results in both tables, 19 differ, 5 of them in the verdict; 0 results in one table only

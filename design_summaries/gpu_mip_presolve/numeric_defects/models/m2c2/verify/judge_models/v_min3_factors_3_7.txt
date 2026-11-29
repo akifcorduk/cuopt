@@ -1,0 +1,8 @@
+M v_min3_factors_3_7 3 2 0
+C -inf inf 0 0
+C 0 2 1 0
+C -1 0 1 0
+R -72 -72 3 0 -9 1 6 2 -9
+R 168 168 2 0 21 1 -14
+O variant5 variant 7100182910335
+O four_off off row_rules,propagation,tightening,doubleton

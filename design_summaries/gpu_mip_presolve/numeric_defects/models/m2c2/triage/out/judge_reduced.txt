@@ -1,0 +1,12 @@
+model seed.model.txt: exact optimal -1e+22 | relaxed 1e-6 optimal -1e+22
+reduced seed.reduced.txt:                            exact infeasible | relaxed 1e-9 infeasible | relaxed 1e-6 optimal -1e+22
+    row 0: -1.2111538438830394e-09 <= -1572864 y1 <= -1.2111538438830394e-09
+    row 1: 2.3100926282559192e-15 <= +1 y2 <= 2.3100926282559192e-15
+    row 2: -3e+22 <= +1 y0 <= inf
+model min_3col.model.txt: exact optimal 0 | relaxed 1e-6 optimal 0
+reduced min_3col.reduced_seed_options.txt:           exact infeasible | relaxed 1e-9 infeasible | relaxed 1e-6 optimal 0
+    row 0: -1.2111538438830394e-09 <= -1572864 y0 <= -1.2111538438830394e-09
+reduced min_3col.reduced_rowrules_off.txt:           exact infeasible | relaxed 1e-9 infeasible | relaxed 1e-6 optimal 0
+    row 0: -1.2111538438830394e-09 <= (empty) <= -1.2111538438830394e-09
+reduced min_3col.reduced_maxrounds1.txt:             exact infeasible | relaxed 1e-9 infeasible | relaxed 1e-6 optimal 0
+    row 0: -1.2111538438830394e-09 <= -1572864 y1 <= -1.2111538438830394e-09

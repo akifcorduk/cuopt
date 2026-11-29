@@ -1,0 +1,15 @@
+A   CANDIDATE: models 40000 | subtractions 9153 | finite sides 14675 | kept side == the exact row side rounded to the nearest double: 14675 | exact side 0: 6034 of them kept side 0: 6034 | largest deviation where not nearest: 0.0
+A2  CANDIDATE: models 40000 | subtractions 9153 | finite sides 14675 | kept side == the exact row side rounded to the nearest double: 14374 | exact side 0: 6034 of them kept side 0: 5733 | largest deviation where not nearest: 4.1359030627651384e-25
+    (sT, sE, m, bE, delta, kind, fixed, kept side, nearest double): (3, 1000, 1, 7, 0, 'eq', False, -4.930380657631324e-32, 0.0)
+    (sT, sE, m, bE, delta, kind, fixed, kept side, nearest double): (3, 1000, 1, 7, 0, 'eq', False, -4.930380657631324e-32, 0.0)
+    (sT, sE, m, bE, delta, kind, fixed, kept side, nearest double): (3, 999983, 1, -24, 0, 'le', True, 3.944304526105059e-31, 0.0)
+    (sT, sE, m, bE, delta, kind, fixed, kept side, nearest double): (1000, 3000017, 1, 24, 0, 'eq', False, -2.0194839173657902e-28, 0.0)
+    (sT, sE, m, bE, delta, kind, fixed, kept side, nearest double): (1000, 3000017, 1, 24, 0, 'eq', False, -2.0194839173657902e-28, 0.0)
+B   CANDIDATE: models 40000 | subtractions 9153 | finite sides 14675 | kept side == the exact row side rounded to the nearest double: 11864 | exact side 0: 6034 of them kept side 0: 5877 | largest deviation where not nearest: 7.450580596923828e-09
+    (sT, sE, m, bE, delta, kind, fixed, kept side, nearest double): (678797, 759773, 1, 24, 1, 'eq', False, 678797.0000000001, 678797.0)
+    (sT, sE, m, bE, delta, kind, fixed, kept side, nearest double): (678797, 759773, 1, 24, 1, 'eq', False, 678797.0000000001, 678797.0)
+    (sT, sE, m, bE, delta, kind, fixed, kept side, nearest double): (1000, 1000003, -2, 7, 2, 'ge', True, 2000.000000000001, 2000.0)
+    (sT, sE, m, bE, delta, kind, fixed, kept side, nearest double): (189210, 823177, 1, 7, 2, 'range', False, 378420.00000000006, 378420.0)
+    (sT, sE, m, bE, delta, kind, fixed, kept side, nearest double): (829270, 3616697, -2, 24, -1, 'range', False, -829270.0000000017, -829270.0)
+own control CANDIDATE: models 40000 | subtractions 9153 | finite sides 14675 | kept side == the exact row side rounded to the nearest double: 14675 | exact side 0: 6034 of them kept side 0: 6034 | largest deviation where not nearest: 0.0
+engine CANDIDATE: models 40000 | subtractions 9153 | finite sides 14675 | kept side == the exact row side rounded to the nearest double: 7969 | exact side 0: 6034 of them kept side 0: 1987 | largest deviation where not nearest: 7.450580596923828e-09

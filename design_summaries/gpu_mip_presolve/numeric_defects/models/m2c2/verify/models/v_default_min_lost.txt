@@ -1,0 +1,11 @@
+# DEFAULT OPTIONS, minimal by hand: a lost optimum (0 for -1). All data are integers or 1023/512.
+# T: 14 x0 + 14 x1 + (1023/512) x2 + (1023/512) x3 <= 28000000 + 1023/512     (exact row: (1023/512)(x2 + x3) <= 1023/512, so x2 + x3 <= 1)
+# E: 41 x0 + 41 x1 = 82000000
+# x0 continuous free, x1 integer in [0,1], x2, x3 integer in [-1,1] with cost -1: optimum -1 (x2 + x3 = 1)
+2 4 0
+-inf 0x1.ab3f01ff80000p+24 4 0 14 1 14 2 0x1.ff8p+0 3 0x1.ff8p+0
+82000000 82000000 2 0 41 1 41
+-inf inf 0 0
+0 1 0 1
+-1 1 -1 1
+-1 1 -1 1

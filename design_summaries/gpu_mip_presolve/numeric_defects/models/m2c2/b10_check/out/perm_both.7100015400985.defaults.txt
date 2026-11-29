@@ -1,0 +1,4 @@
+=== perm --seed 7100015400985 parallel_scale --defaults
+perm: the identity order gives the model of the case: yes
+perm: orders 1440 failures 0 | status reduced_to_empty 1440
+exit 0

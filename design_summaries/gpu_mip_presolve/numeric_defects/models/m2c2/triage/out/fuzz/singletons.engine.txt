@@ -1,0 +1,8 @@
+SUBCOUNT subtractions with a side shift 36524 | side differs from the image form 462 | by more than 1e-9: 0 | by more than 1e-8: 0 | largest difference 1.49479e-10 | image side exactly 0: 15602, of them today's side not 0: 312
+models 3000000 mutated 1802175 reduced 1538250 failures 0 reduced-outside-class 10 base-outside-class 400277 | findings row_rules 4732883 propagation 2321111 tightening 683200 doubleton 221510 parallel_rows 521327 dual_fixing 2858730 simple_probing 695 singleton_cols 197565 dual_cols 0 parallel_cols 0
+structure carried 1618092 failed 0 alone 0 missed 0 missed_no_model 0 worst 8.64427e-07 both 0 undecided 0 rows 2447411 kept 1745102 parallel 297275 untested 11692 subtracted 16906 added 19121 added_tested 14541 added_untested 21 multiplier 3.14573e+06 missed_relaxed 0
+crush results 1230011 with_dual 788752 points 44460875 skipped 0 dual_findings 2909119 second 621885 changed 0
+columns free_singleton 59841 61872 free_singleton_dual 48209 50389 zero_cost_singleton 53467 53564 forcing_column 30930 31740 | records defined 59841 defined_dual 48209 interval 53467 forcing 30930 | box_tested 138519 snapshot_tested 52920 snapshot_untested 14 limited 3539
+probing results 346 aliases 695 without_row 0 | rows 346 deleted 346 cut 0 | connected 0 unit_refused 3040 scale_refused 0 narrow_refused 0 size_refused 1 | deep_batches 238 depth 2 | slack_refused 0
+sides results 503438 points 1420861 failed 0 worst 0
+accepted models 270352 infeasible 0 exact 93432 rejected 0

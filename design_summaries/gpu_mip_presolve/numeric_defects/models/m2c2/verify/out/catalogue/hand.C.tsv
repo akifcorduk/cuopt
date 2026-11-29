@@ -1,0 +1,874 @@
+id	set	status	verdict	reduced	reduced exact	optimum diff	worst row	worst bound	points	structure silent	notes
+A1 two_stage_b	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	3	0	0	1	1	crushed exact optimal point has the higher objective by 3
+A1 two_stage_b	primal	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	3	0	0	1	1	crushed exact optimal point has the higher objective by 3
+A1 two_stage_b	off_row_rules	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	3	0	0	1	1	crushed exact optimal point has the higher objective by 3
+A1 two_stage_b	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	3	0	0	1	1	crushed exact optimal point has the higher objective by 3
+A1 two_stage_b	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	3	0	0	1	1	crushed exact optimal point has the higher objective by 3
+A1 two_stage_b	off_doubleton	reduced	exact	3 rows 5 cols	optimal -3	0	6.93889e-17	0	11	1
+A1 two_stage_b	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	3	0	0	1	1	crushed exact optimal point has the higher objective by 3
+A1 two_stage_b	off_dual_fixing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	3	0	0	1	1	crushed exact optimal point has the higher objective by 3
+A1 two_stage_b	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	3	0	0	1	1	crushed exact optimal point has the higher objective by 3
+A1 two_stage_b	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	3	0	0	1	1	crushed exact optimal point has the higher objective by 3
+A2 decimal_c	default	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+A2 decimal_c	primal	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+A2 decimal_c	off_row_rules	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+A2 decimal_c	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+A2 decimal_c	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+A2 decimal_c	off_doubleton	unchanged	exact	3 rows 5 cols	optimal 0	0	0	0	11	1
+A2 decimal_c	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+A2 decimal_c	off_dual_fixing	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+A2 decimal_c	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+A2 decimal_c	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	0	0	1	1
+A3 a_sub68	default	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A3 a_sub68	primal	reduced	tol	0 rows 2 cols	optimal -10199	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+A3 a_sub68	off_row_rules	reduced	tol	1 rows 1 cols	optimal -10199	1	0	0	3	1	crushed exact optimal point is off in the reduced model: row 1 bound 1
+A3 a_sub68	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A3 a_sub68	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A3 a_sub68	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A3 a_sub68	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A3 a_sub68	off_dual_fixing	reduced	tol	0 rows 2 cols	optimal -10199	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+A3 a_sub68	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A3 a_sub68	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A4 reg1	default	reduced_to_empty	exact	0 rows 0 cols	optimal -1	5.55112e-17	5.55112e-17	0	1	1
+A4 reg1	primal	reduced	exact	0 rows 1 cols	optimal -1	5.55112e-17	7.27601e-12	0	3	1
+A4 reg1	off_row_rules	reduced_to_empty	exact	0 rows 0 cols	optimal -1	5.55112e-17	5.55112e-17	0	1	1
+A4 reg1	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal -1	5.55112e-17	5.55112e-17	0	1	1
+A4 reg1	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal -1	5.55112e-17	5.55112e-17	0	1	1
+A4 reg1	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -1	0	5.55112e-17	0	1	1
+A4 reg1	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 4	5	7.27601e-12	0	1	1	crushed exact optimal point has the higher objective by 5
+A4 reg1	off_dual_fixing	reduced	exact	0 rows 1 cols	optimal -1	5.55112e-17	7.27601e-12	0	3	1
+A4 reg1	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal -1	5.55112e-17	5.55112e-17	0	1	1
+A4 reg1	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal -1	5.55112e-17	5.55112e-17	0	1	1
+A5 seed 20000361780	default	infeasible	WRONG	-	-	-	-	-	-	-
+A5 seed 20000361780	primal	infeasible	WRONG	-	-	-	-	-	-	-
+A5 seed 20000361780	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
+A5 seed 20000361780	off_propagation	reduced	WRONG	1 rows 2 cols	infeasible	-	0	0	0	1
+A5 seed 20000361780	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
+A5 seed 20000361780	off_doubleton	reduced	exact	2 rows 3 cols	optimal 1.3333333333333333	0	2.22045e-16	0	7	1
+A5 seed 20000361780	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+A5 seed 20000361780	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+A5 seed 20000361780	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
+A5 seed 20000361780	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
+A5 seed 20000361780	seed	infeasible	WRONG	-	-	-	-	-	-	-
+A5 seed 9000001738	default	reduced_to_empty	exact	0 rows 0 cols	optimal -8	-2.22045e-16	2.22045e-16	0	1	1
+A5 seed 9000001738	primal	reduced	exact	0 rows 1 cols	optimal -8	-2.22045e-16	3.2742e-11	0	3	1
+A5 seed 9000001738	off_row_rules	reduced_to_empty	exact	0 rows 0 cols	optimal -8	-2.22045e-16	2.22045e-16	0	1	1
+A5 seed 9000001738	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal -8	-2.22045e-16	2.22045e-16	0	1	1
+A5 seed 9000001738	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal -8	-2.22045e-16	2.22045e-16	0	1	1
+A5 seed 9000001738	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -8	0	2.22045e-16	0	1	1
+A5 seed 9000001738	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal -8	-2.22045e-16	2.22045e-16	0	1	1
+A5 seed 9000001738	off_dual_fixing	reduced	exact	0 rows 1 cols	optimal -8	-2.22045e-16	3.2742e-11	0	3	1
+A5 seed 9000001738	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal -8	-2.22045e-16	2.22045e-16	0	1	1
+A5 seed 9000001738	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal -8	-2.22045e-16	2.22045e-16	0	1	1
+A5 seed 9000001738	seed	infeasible	WRONG	-	-	-	-	-	-	-
+A5 seed 20000017657	default	reduced_to_empty	exact	0 rows 0 cols	optimal 11	0	0	0	1	1
+A5 seed 20000017657	primal	reduced	exact	0 rows 2 cols	optimal 11	0	0	0	5	1
+A5 seed 20000017657	off_row_rules	reduced_to_empty	exact	0 rows 0 cols	optimal 11	0	0	0	1	1
+A5 seed 20000017657	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal 11	0	0	0	1	1
+A5 seed 20000017657	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal 11	0	0	0	1	1
+A5 seed 20000017657	off_doubleton	reduced	exact	3 rows 3 cols	optimal 11	0	0	0	7	1
+A5 seed 20000017657	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal 11	0	0	0	1	1
+A5 seed 20000017657	off_dual_fixing	reduced	exact	0 rows 2 cols	optimal 11	0	0	0	5	1
+A5 seed 20000017657	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal 11	0	0	0	1	1
+A5 seed 20000017657	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal 11	0	0	0	1	1
+A5 seed 20000017657	seed	reduced_to_empty	exact	0 rows 0 cols	optimal 11	0	0	0	1	1
+A5 seed 20000211590	default	reduced_to_empty	exact	0 rows 0 cols	optimal -10	5.55112e-17	5.55112e-17	0	1	1
+A5 seed 20000211590	primal	reduced	exact	0 rows 3 cols	optimal -10	5.55112e-17	7.27601e-12	0	7	1
+A5 seed 20000211590	off_row_rules	reduced	exact	1 rows 1 cols	optimal -10	5.55112e-17	7.27601e-12	0	3	1
+A5 seed 20000211590	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal -10	5.55112e-17	5.55112e-17	0	1	1
+A5 seed 20000211590	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal -10	5.55112e-17	5.55112e-17	0	1	1
+A5 seed 20000211590	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -10	0	5.55112e-17	0	1	1
+A5 seed 20000211590	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -5	5	7.27601e-12	0	1	1	crushed exact optimal point has the higher objective by 5
+A5 seed 20000211590	off_dual_fixing	reduced	exact	0 rows 3 cols	optimal -10	5.55112e-17	7.27601e-12	0	7	1
+A5 seed 20000211590	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal -10	5.55112e-17	5.55112e-17	0	1	1
+A5 seed 20000211590	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal -10	5.55112e-17	5.55112e-17	0	1	1
+A5 seed 20000211590	seed	reduced_to_empty	exact	0 rows 0 cols	optimal -10	5.55112e-17	5.55112e-17	0	1	1
+A6 lost_1000213883241	default	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_1000213883241	primal	reduced	exact	3 rows 5 cols	optimal -10	0	4.44089e-16	0	11	1
+A6 lost_1000213883241	off_row_rules	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_1000213883241	off_propagation	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_1000213883241	off_tightening	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_1000213883241	off_doubleton	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_1000213883241	off_parallel_rows	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_1000213883241	off_dual_fixing	reduced	exact	3 rows 5 cols	optimal -10	0	4.44089e-16	0	11	1
+A6 lost_1000213883241	off_simple_probing	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_1000213883241	off_singleton_cols	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head	default	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head	primal	reduced	exact	3 rows 5 cols	optimal -10	0	4.44089e-16	0	11	1
+A6 lost_head	off_row_rules	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head	off_propagation	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head	off_tightening	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head	off_doubleton	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head	off_parallel_rows	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head	off_dual_fixing	reduced	exact	3 rows 5 cols	optimal -10	0	4.44089e-16	0	11	1
+A6 lost_head	off_simple_probing	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head	off_singleton_cols	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head_b	default	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head_b	primal	reduced	exact	3 rows 5 cols	optimal -10	0	4.44089e-16	0	11	1
+A6 lost_head_b	off_row_rules	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head_b	off_propagation	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head_b	off_tightening	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head_b	off_doubleton	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head_b	off_parallel_rows	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head_b	off_dual_fixing	reduced	exact	3 rows 5 cols	optimal -10	0	4.44089e-16	0	11	1
+A6 lost_head_b	off_simple_probing	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A6 lost_head_b	off_singleton_cols	reduced	exact	3 rows 4 cols	optimal -10	0	4.44089e-16	0	9	1
+A7 a_side60	default	reduced	tol	1 rows 2 cols	optimal -402653183	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+A7 a_side60	primal	reduced	tol	1 rows 2 cols	optimal -402653183	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+A7 a_side60	off_row_rules	reduced	tol	1 rows 2 cols	optimal -402653183	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+A7 a_side60	off_propagation	reduced	tol	1 rows 2 cols	optimal -402653183	1	0	0	5	1
+A7 a_side60	off_tightening	reduced	tol	1 rows 2 cols	optimal -402653183	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+A7 a_side60	off_doubleton	reduced	tol	1 rows 2 cols	optimal -402653183	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+A7 a_side60	off_parallel_rows	reduced	exact	2 rows 2 cols	optimal -402653184	0	0	0	5	1
+A7 a_side60	off_dual_fixing	reduced	tol	1 rows 2 cols	optimal -402653183	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+A7 a_side60	off_simple_probing	reduced	tol	1 rows 2 cols	optimal -402653183	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+A7 a_side60	off_singleton_cols	reduced	tol	1 rows 2 cols	optimal -402653183	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 2.61934e-09 bound 1
+A7 a_sub60	default	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A7 a_sub60	primal	reduced	tol	0 rows 2 cols	optimal -10199	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+A7 a_sub60	off_row_rules	reduced	tol	1 rows 1 cols	optimal -10199	1	0	0	3	1	crushed exact optimal point is off in the reduced model: row 1 bound 1
+A7 a_sub60	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A7 a_sub60	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A7 a_sub60	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A7 a_sub60	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A7 a_sub60	off_dual_fixing	reduced	tol	0 rows 2 cols	optimal -10199	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+A7 a_sub60	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+A7 a_sub60	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -10199	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+B1 alias, large row first	default	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row first	primal	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row first	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row first	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row first	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row first	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row first	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row first	off_dual_fixing	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row first	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row first	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row first	only_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row second	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+B1 alias, large row second	primal	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+B1 alias, large row second	off_row_rules	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+B1 alias, large row second	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+B1 alias, large row second	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+B1 alias, large row second	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 0	-	5e-07	0	1	1
+B1 alias, large row second	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+B1 alias, large row second	off_dual_fixing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+B1 alias, large row second	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+B1 alias, large row second	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+B1 alias, large row second	only_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	0.005	0	1	0
+B2 1e4 x >= 20000.004	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x >= 20000.004	primal	reduced	WRONG	0 rows 1 cols	optimal 2	-1	0.004	0	3	1
+B2 1e4 x >= 20000.004	off_row_rules	reduced	exact	1 rows 1 cols	optimal 3	0	0	0	3	1
+B2 1e4 x >= 20000.004	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x >= 20000.004	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x >= 20000.004	off_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x >= 20000.004	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x >= 20000.004	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal 2	-1	0.004	0	3	1
+B2 1e4 x >= 20000.004	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x >= 20000.004	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x + y >= 20000.004, y <= 0	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x + y >= 20000.004, y <= 0	primal	reduced	WRONG	0 rows 1 cols	optimal 2	-1	0.004	0	3	1
+B2 1e4 x + y >= 20000.004, y <= 0	off_row_rules	reduced	exact	1 rows 1 cols	optimal 3	0	0	0	3	1
+B2 1e4 x + y >= 20000.004, y <= 0	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x + y >= 20000.004, y <= 0	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x + y >= 20000.004, y <= 0	off_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x + y >= 20000.004, y <= 0	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x + y >= 20000.004, y <= 0	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal 2	-1	0.004	0	3	1
+B2 1e4 x + y >= 20000.004, y <= 0	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 1e4 x + y >= 20000.004, y <= 0	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 2	-1	0.004	0	1	1
+B2 x >= 2.0000004	default	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-1	4e-07	0	1	1
+B2 x >= 2.0000004	primal	reduced	tol	0 rows 1 cols	optimal 2	-1	4e-07	0	3	1
+B2 x >= 2.0000004	off_row_rules	reduced	tol	1 rows 1 cols	optimal 2	-1	4e-07	0	3	1
+B2 x >= 2.0000004	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-1	4e-07	0	1	1
+B2 x >= 2.0000004	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-1	4e-07	0	1	1
+B2 x >= 2.0000004	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-1	4e-07	0	1	1
+B2 x >= 2.0000004	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-1	4e-07	0	1	1
+B2 x >= 2.0000004	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal 2	-1	4e-07	0	3	1
+B2 x >= 2.0000004	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-1	4e-07	0	1	1
+B2 x >= 2.0000004	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 2	-1	4e-07	0	1	1
+B3 merge, small row first	default	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, small row first	primal	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, small row first	off_row_rules	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, small row first	off_propagation	unchanged	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, small row first	off_tightening	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, small row first	off_doubleton	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, small row first	off_parallel_rows	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, small row first	off_dual_fixing	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, small row first	off_simple_probing	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, small row first	off_singleton_cols	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, small row first	only_parallel	unchanged	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	default	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	primal	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	off_row_rules	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	off_propagation	unchanged	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	off_tightening	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	off_doubleton	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	off_parallel_rows	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	off_dual_fixing	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	off_simple_probing	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	off_singleton_cols	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B3 merge, large row first	only_parallel	unchanged	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B4 band_chain	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	-1	0	0.00015	1	1
+B4 band_chain	primal	reduced	WRONG	0 rows 3 cols	optimal -2	-1	0	0.00015	7	1
+B4 band_chain	off_row_rules	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	-1	0	0.00015	1	1
+B4 band_chain	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	-1	0	0.00015	1	1
+B4 band_chain	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	-1	0	0.00015	1	1
+B4 band_chain	off_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	-1	0	0.00015	1	1
+B4 band_chain	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	-1	0	0.00015	1	1
+B4 band_chain	off_dual_fixing	reduced	WRONG	0 rows 3 cols	optimal -2	-1	0	0.00015	7	1
+B4 band_chain	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2	-1	0	0.00015	1	1
+B4 band_chain	off_singleton_cols	unchanged	exact	2 rows 5 cols	optimal -1	0	0	0	11	1
+B4 band_chain5	default	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-1	9.5e-07	0	1	1
+B4 band_chain5	primal	reduced	exact	1 rows 4 cols	optimal -1	0	0	0	9	1
+B4 band_chain5	off_row_rules	reduced_to_empty	exact	0 rows 0 cols	optimal -1	0	0	0	1	1
+B4 band_chain5	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-1	9.5e-07	0	1	1
+B4 band_chain5	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-1	9.5e-07	0	1	1
+B4 band_chain5	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-1	9.5e-07	0	1	1
+B4 band_chain5	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-1	9.5e-07	0	1	1
+B4 band_chain5	off_dual_fixing	reduced	tol	0 rows 3 cols	optimal -2	-1	9.5e-07	0	7	1
+B4 band_chain5	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -2	-1	9.5e-07	0	1	1
+B4 band_chain5	off_singleton_cols	unchanged	exact	2 rows 5 cols	optimal -1	0	0	0	11	1
+B5 dbl_3461_one	default	reduced	exact	3 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_one	primal	reduced	exact	3 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_one	off_row_rules	reduced	exact	5 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_one	off_propagation	reduced	exact	3 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_one	off_tightening	reduced	exact	3 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_one	off_doubleton	reduced	exact	3 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_one	off_parallel_rows	reduced	exact	3 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_one	off_dual_fixing	reduced	exact	3 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_one	off_simple_probing	reduced	exact	3 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_one	off_singleton_cols	reduced	exact	3 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_two	default	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_3461_two	primal	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_3461_two	off_row_rules	reduced	exact	5 rows 1 cols	optimal -0.099999999976716936	2.32831e-11	2.32831e-11	0	3	1
+B5 dbl_3461_two	off_propagation	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_3461_two	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_3461_two	off_doubleton	reduced	exact	2 rows 2 cols	optimal -0.10000000000000001	0	2.32831e-11	0	5	1
+B5 dbl_3461_two	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_3461_two	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_3461_two	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_3461_two	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_35265	default	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_35265	primal	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_35265	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_35265	off_propagation	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_35265	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_35265	off_doubleton	reduced	exact	3 rows 2 cols	infeasible	-	0	0	0	1
+B5 dbl_35265	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -90750267.799999997	-	2.91038e-09	0	1	1
+B5 dbl_35265	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_35265	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
+B5 dbl_35265	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
+B6 stack_c	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0.3749997625	-	1.75e-06	0	1	1
+B6 stack_c	primal	reduced	WRONG	0 rows 1 cols	optimal 0.3749997625	-	1.75e-06	0	3	1
+B6 stack_c	off_row_rules	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0.3749997625	-	1.75e-06	0	1	1
+B6 stack_c	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0.3749997625	-	1.75e-06	0	1	1
+B6 stack_c	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0.3749997625	-	1.75e-06	0	1	1
+B6 stack_c	off_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0.3749997625	-	1.75e-06	0	1	1
+B6 stack_c	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	8e-07	0	1	1
+B6 stack_c	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal 0.3749997625	-	1.75e-06	0	3	1
+B6 stack_c	off_simple_probing	reduced	tol	1 rows 3 cols	optimal 1	-	8e-07	0	7	1
+B6 stack_c	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0.3749997625	-	1.75e-06	0	1	1
+B7 stack_a	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	1.75e-06	0	1	1
+B7 stack_a	primal	reduced	WRONG	0 rows 1 cols	optimal 0	-	1.75e-06	0	3	1
+B7 stack_a	off_row_rules	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	1.75e-06	0	1	1
+B7 stack_a	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	1.75e-06	0	1	1
+B7 stack_a	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	1.75e-06	0	1	1
+B7 stack_a	off_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	1.75e-06	0	1	1
+B7 stack_a	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 1	-	8e-07	0	1	1
+B7 stack_a	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal 0	-	1.75e-06	0	3	1
+B7 stack_a	off_simple_probing	reduced	WRONG	1 rows 2 cols	optimal 0	-	1.75e-06	0	5	1
+B7 stack_a	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	-	1.75e-06	0	1	1
+B8 both_800068	default	reduced	WRONG	2 rows 3 cols	optimal -11.999999600000001	-5	2.4e-06	0	7	1
+B8 both_800068	primal	reduced	WRONG	2 rows 5 cols	optimal -11.999999600000001	-5	2.4e-06	0	11	1
+B8 both_800068	off_row_rules	reduced	exact	3 rows 2 cols	optimal -7	0	8.88178e-16	0	5	1
+B8 both_800068	off_propagation	reduced	WRONG	2 rows 3 cols	optimal -11.999999600000001	-5	2.4e-06	0	7	1
+B8 both_800068	off_tightening	reduced	WRONG	2 rows 3 cols	optimal -11.999999600000001	-5	2.4e-06	0	7	1
+B8 both_800068	off_doubleton	reduced	WRONG	2 rows 3 cols	optimal -11.999999600000001	-5	2.4e-06	0	7	1
+B8 both_800068	off_parallel_rows	reduced	WRONG	2 rows 3 cols	optimal -11.999999600000001	-5	2.4e-06	0	7	1
+B8 both_800068	off_dual_fixing	reduced	WRONG	2 rows 4 cols	optimal -11.999999600000001	-5	2.4e-06	0	9	1
+B8 both_800068	off_simple_probing	reduced	exact	3 rows 5 cols	optimal -7	0	8.88178e-16	0	11	1
+B8 both_800068	off_singleton_cols	reduced	WRONG	2 rows 4 cols	optimal -11.999999600000001	-5	2.4e-06	0	9	1
+B9 edge_5475757	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2.7166666666666668	-	1e-06	0	1	1
+B9 edge_5475757	primal	reduced	WRONG	0 rows 1 cols	optimal -2.7166666666666668	-	1e-06	0	3	1
+B9 edge_5475757	off_row_rules	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2.7166666666666668	-	1e-06	0	1	1
+B9 edge_5475757	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2.7166666666666668	-	1e-06	0	1	1
+B9 edge_5475757	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2.7166666666666668	-	1e-06	0	1	1
+B9 edge_5475757	off_doubleton	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+B9 edge_5475757	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2.7166666666666668	-	1e-06	0	1	1
+B9 edge_5475757	off_dual_fixing	reduced	WRONG	0 rows 1 cols	optimal -2.7166666666666668	-	1e-06	0	3	1
+B9 edge_5475757	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2.7166666666666668	-	1e-06	0	1	1
+B9 edge_5475757	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal -2.7166666666666668	-	1e-06	0	1	1
+B9 tiny gap seed 830892	default	infeasible	WRONG	-	-	-	-	-	-	-
+B9 tiny gap seed 830892	primal	infeasible	WRONG	-	-	-	-	-	-	-
+B9 tiny gap seed 830892	off_row_rules	infeasible	WRONG	-	-	-	-	-	-	-
+B9 tiny gap seed 830892	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1.2000000000345068e-06	-	2.55e-06	0	1	1
+B9 tiny gap seed 830892	off_tightening	infeasible	WRONG	-	-	-	-	-	-	-
+B9 tiny gap seed 830892	off_doubleton	infeasible	WRONG	-	-	-	-	-	-	-
+B9 tiny gap seed 830892	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+B9 tiny gap seed 830892	off_dual_fixing	infeasible	WRONG	-	-	-	-	-	-	-
+B9 tiny gap seed 830892	off_simple_probing	infeasible	WRONG	-	-	-	-	-	-	-
+B9 tiny gap seed 830892	off_singleton_cols	infeasible	WRONG	-	-	-	-	-	-	-
+B9 tiny gap seed 830892	four	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1.2000000000345068e-06	-	2.55e-06	0	1	1
+B9 tiny gap seed 830892	three	reduced_to_empty	WRONG	0 rows 0 cols	optimal 1.2000000000345068e-06	-	2.55e-06	0	1	1
+B10 seed 163040003575	default	reduced_to_empty	exact	0 rows 0 cols	optimal 4	0	3.55272e-09	0	1	1
+B10 seed 163040003575	primal	reduced	exact	0 rows 2 cols	optimal 4	0	3.55272e-09	0	5	1
+B10 seed 163040003575	off_row_rules	reduced_to_empty	exact	0 rows 0 cols	optimal 4	0	3.55272e-09	0	1	1
+B10 seed 163040003575	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal 4	0	3.55272e-09	0	1	1
+B10 seed 163040003575	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal 4	0	3.55272e-09	0	1	1
+B10 seed 163040003575	off_doubleton	reduced	exact	2 rows 3 cols	optimal 4	0	1.77636e-09	0	7	1
+B10 seed 163040003575	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal 4	0	3.55272e-09	0	1	1
+B10 seed 163040003575	off_dual_fixing	reduced	exact	0 rows 2 cols	optimal 4	0	3.55272e-09	0	5	1
+B10 seed 163040003575	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal 4	0	3.55272e-09	0	1	1
+B10 seed 163040003575	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal 4	0	3.55272e-09	0	1	1
+B10 seed 163040003575	seed	reduced	WRONG	2 rows 4 cols	infeasible	-	0	0	0	1
+B10 seed 163040003575	seed_dbl_off	reduced	exact	2 rows 3 cols	optimal 4	0	1.77636e-09	0	7	1
+C1 a2 open_ends 5302642968 --singletons	default	reduced_to_empty	tol	0 rows 0 cols	optimal -1.1093365115399934e-09	-1.10934e-09	2.16667e-12	0	1	1
+C1 a2 open_ends 5302642968 --singletons	primal	reduced	tol	0 rows 2 cols	optimal -1.1093365115399934e-09	-1.10934e-09	2.16667e-12	0	5	1
+C1 a2 open_ends 5302642968 --singletons	off_row_rules	reduced	exact	3 rows 2 cols	optimal 0	0	0	0	5	1
+C1 a2 open_ends 5302642968 --singletons	off_propagation	reduced	exact	3 rows 5 cols	optimal 0	0	0	0	11	1
+C1 a2 open_ends 5302642968 --singletons	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -1.1093365115399934e-09	-1.10934e-09	2.16667e-12	0	1	1
+C1 a2 open_ends 5302642968 --singletons	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -1.1093365115399934e-09	-1.10934e-09	2.16667e-12	0	1	1
+C1 a2 open_ends 5302642968 --singletons	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -1.1093365115399934e-09	-1.10934e-09	2.16667e-12	0	1	1
+C1 a2 open_ends 5302642968 --singletons	off_dual_fixing	reduced	tol	0 rows 2 cols	optimal -1.1093365115399934e-09	-1.10934e-09	2.16667e-12	0	5	1
+C1 a2 open_ends 5302642968 --singletons	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -1.1093365115399934e-09	-1.10934e-09	2.16667e-12	0	1	1
+C1 a2 open_ends 5302642968 --singletons	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -1.1093365115399934e-09	-1.10934e-09	2.16667e-12	0	1	1
+C1 a2 open_ends 5302642968 --singletons	seed	reduced_to_empty	tol	0 rows 0 cols	optimal -1.1093365115399934e-09	-1.10934e-09	2.16667e-12	0	1	1
+C1 a3 huge_parallel 10100538218	default	reduced_to_empty	exact	0 rows 0 cols	optimal 1	-5.55112e-17	1.0842e-19	0	1	1
+C1 a3 huge_parallel 10100538218	primal	reduced	exact	2 rows 4 cols	optimal 1	0	1.0842e-19	0	9	1
+C1 a3 huge_parallel 10100538218	off_row_rules	reduced	exact	2 rows 1 cols	optimal 1	0	1.0842e-19	0	3	1
+C1 a3 huge_parallel 10100538218	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal 1	-5.55112e-17	1.0842e-19	0	1	1
+C1 a3 huge_parallel 10100538218	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal 1	-5.55112e-17	1.0842e-19	0	1	1
+C1 a3 huge_parallel 10100538218	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal 1	-5.55112e-17	1.0842e-19	0	1	1
+C1 a3 huge_parallel 10100538218	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal 1	-5.55112e-17	1.0842e-19	0	1	1
+C1 a3 huge_parallel 10100538218	off_dual_fixing	reduced	exact	2 rows 4 cols	optimal 1	0	1.0842e-19	0	9	1
+C1 a3 huge_parallel 10100538218	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal 1	-5.55112e-17	1.0842e-19	0	1	1
+C1 a3 huge_parallel 10100538218	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal 1	-5.55112e-17	1.0842e-19	0	1	1
+C1 a3 huge_parallel 10100538218	seed	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99999999889066382	-1.10934e-09	2.16667e-12	0	1	1
+C1 n1 dense 1000003670828	default	reduced_to_empty	tol	0 rows 0 cols	optimal 0.33333333210073723	-1.2326e-09	1.15556e-10	0	1	1
+C1 n1 dense 1000003670828	primal	reduced	exact	2 rows 5 cols	optimal 0.33333333333333331	0	6.93889e-18	0	11	1
+C1 n1 dense 1000003670828	off_row_rules	reduced	exact	2 rows 2 cols	optimal 0.33333333333333331	0	0	0	5	1
+C1 n1 dense 1000003670828	off_propagation	reduced	exact	2 rows 2 cols	optimal 0.33333333333333331	0	0	0	5	1
+C1 n1 dense 1000003670828	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 0.33333333210073723	-1.2326e-09	1.15556e-10	0	1	1
+C1 n1 dense 1000003670828	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 0.33333333210073723	-1.2326e-09	1.15556e-10	0	1	1
+C1 n1 dense 1000003670828	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 0.33333333210073723	-1.2326e-09	1.15556e-10	0	1	1
+C1 n1 dense 1000003670828	off_dual_fixing	reduced	exact	2 rows 5 cols	optimal 0.33333333333333331	0	6.93889e-18	0	11	1
+C1 n1 dense 1000003670828	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 0.33333333210073723	-1.2326e-09	1.15556e-10	0	1	1
+C1 n1 dense 1000003670828	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 0.33333333210073723	-1.2326e-09	1.15556e-10	0	1	1
+C1 n1 dense 1000003670828	seed	reduced_to_empty	tol	0 rows 0 cols	optimal 0.33333333210073723	-1.2326e-09	1.15556e-10	0	1	1
+C1 n2 huge_parallel 1000052005627	default	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n2 huge_parallel 1000052005627	primal	reduced	exact	1 rows 3 cols	optimal -1	0	0	0	6	1
+C1 n2 huge_parallel 1000052005627	off_row_rules	reduced	exact	2 rows 2 cols	optimal -1	0	0	0	5	1
+C1 n2 huge_parallel 1000052005627	off_propagation	reduced	exact	2 rows 2 cols	optimal -1	0	0	0	5	1
+C1 n2 huge_parallel 1000052005627	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n2 huge_parallel 1000052005627	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n2 huge_parallel 1000052005627	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n2 huge_parallel 1000052005627	off_dual_fixing	reduced	exact	0 rows 2 cols	optimal -1	0	0	0	4	1
+C1 n2 huge_parallel 1000052005627	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n2 huge_parallel 1000052005627	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n2 huge_parallel 1000052005627	seed	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n3 huge_equations 1000052005627	default	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n3 huge_equations 1000052005627	primal	reduced	exact	1 rows 3 cols	optimal -1	0	0	0	6	1
+C1 n3 huge_equations 1000052005627	off_row_rules	reduced	exact	2 rows 2 cols	optimal -1	0	0	0	5	1
+C1 n3 huge_equations 1000052005627	off_propagation	reduced	exact	2 rows 2 cols	optimal -1	0	0	0	5	1
+C1 n3 huge_equations 1000052005627	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n3 huge_equations 1000052005627	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n3 huge_equations 1000052005627	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n3 huge_equations 1000052005627	off_dual_fixing	reduced	exact	0 rows 2 cols	optimal -1	0	0	0	4	1
+C1 n3 huge_equations 1000052005627	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n3 huge_equations 1000052005627	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n3 huge_equations 1000052005627	seed	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000011093362	-1.10934e-09	1.08334e-12	0	1	1
+C1 n4 dense 1000070054017	default	reduced_to_empty	tol	0 rows 0 cols	optimal -1.8488932607141351e-09	-1.84889e-09	1.80556e-12	0	1	1
+C1 n4 dense 1000070054017	primal	reduced	exact	2 rows 5 cols	optimal 0	0	1.0842e-19	0	11	1
+C1 n4 dense 1000070054017	off_row_rules	reduced	exact	3 rows 3 cols	optimal 0	0	5.42101e-20	0	7	1
+C1 n4 dense 1000070054017	off_propagation	reduced	exact	3 rows 3 cols	optimal 0	0	5.42101e-20	0	7	1
+C1 n4 dense 1000070054017	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -1.8488932607141351e-09	-1.84889e-09	1.80556e-12	0	1	1
+C1 n4 dense 1000070054017	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -1.8488932607141351e-09	-1.84889e-09	1.80556e-12	0	1	1
+C1 n4 dense 1000070054017	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -1.8488932607141351e-09	-1.84889e-09	1.80556e-12	0	1	1
+C1 n4 dense 1000070054017	off_dual_fixing	reduced	exact	2 rows 5 cols	optimal 0	0	1.0842e-19	0	11	1
+C1 n4 dense 1000070054017	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -1.8488932607141351e-09	-1.84889e-09	1.80556e-12	0	1	1
+C1 n4 dense 1000070054017	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -1.8488932607141351e-09	-1.84889e-09	1.80556e-12	0	1	1
+C1 n4 dense 1000070054017	seed	reduced_to_empty	tol	0 rows 0 cols	optimal -1.8488932607141351e-09	-1.84889e-09	1.80556e-12	0	1	1
+C1 m4 open_ends 1000294564032 --columns	default	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791147195936105e-09	-1.47911e-09	2.8889e-12	0	1	1
+C1 m4 open_ends 1000294564032 --columns	primal	reduced	exact	2 rows 5 cols	optimal 0	0	1.0842e-19	0	11	1
+C1 m4 open_ends 1000294564032 --columns	off_row_rules	reduced	exact	4 rows 4 cols	optimal 0	0	1.0842e-19	0	9	1
+C1 m4 open_ends 1000294564032 --columns	off_propagation	reduced	exact	4 rows 4 cols	optimal 0	0	1.0842e-19	0	9	1
+C1 m4 open_ends 1000294564032 --columns	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791147195936105e-09	-1.47911e-09	2.8889e-12	0	1	1
+C1 m4 open_ends 1000294564032 --columns	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791147195936105e-09	-1.47911e-09	2.8889e-12	0	1	1
+C1 m4 open_ends 1000294564032 --columns	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791147195936105e-09	-1.47911e-09	2.8889e-12	0	1	1
+C1 m4 open_ends 1000294564032 --columns	off_dual_fixing	reduced	exact	2 rows 5 cols	optimal 0	0	1.0842e-19	0	11	1
+C1 m4 open_ends 1000294564032 --columns	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791147195936105e-09	-1.47911e-09	2.8889e-12	0	1	1
+C1 m4 open_ends 1000294564032 --columns	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791147195936105e-09	-1.47911e-09	2.8889e-12	0	1	1
+C1 m4 open_ends 1000294564032 --columns	seed	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791147195936105e-09	-1.47911e-09	2.8889e-12	0	1	1
+C1 m6 bounded_continuous 1000427998608 --singletons	default	reduced_to_empty	exact	0 rows 0 cols	optimal 2	2.22045e-16	0	0	1	1
+C1 m6 bounded_continuous 1000427998608 --singletons	primal	reduced	exact	5 rows 8 cols	optimal 2	0	1.0842e-19	0	17	1
+C1 m6 bounded_continuous 1000427998608 --singletons	off_row_rules	reduced	exact	6 rows 6 cols	optimal 2	0	0	0	13	1
+C1 m6 bounded_continuous 1000427998608 --singletons	off_propagation	reduced	exact	6 rows 8 cols	optimal 2	0	0	0	17	1
+C1 m6 bounded_continuous 1000427998608 --singletons	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal 2	2.22045e-16	0	0	1	1
+C1 m6 bounded_continuous 1000427998608 --singletons	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal 2	2.22045e-16	0	0	1	1
+C1 m6 bounded_continuous 1000427998608 --singletons	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal 2	2.22045e-16	0	0	1	1
+C1 m6 bounded_continuous 1000427998608 --singletons	off_dual_fixing	reduced	exact	5 rows 7 cols	optimal 2	0	1.0842e-19	0	15	1
+C1 m6 bounded_continuous 1000427998608 --singletons	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal 2	2.22045e-16	0	0	1	1
+C1 m6 bounded_continuous 1000427998608 --singletons	off_singleton_cols	reduced	exact	5 rows 7 cols	optimal 2	0	0	0	15	1
+C1 m6 bounded_continuous 1000427998608 --singletons	seed	reduced_to_empty	tol	0 rows 0 cols	optimal 1.999999997781327	-2.21867e-09	2.16667e-12	0	1	1
+C2 b open_ends 403349198	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 b open_ends 403349198	primal	reduced	exact	1 rows 7 cols	unbounded	-	0	0	11	1
+C2 b open_ends 403349198	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 b open_ends 403349198	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 b open_ends 403349198	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 b open_ends 403349198	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 b open_ends 403349198	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 b open_ends 403349198	off_dual_fixing	reduced	exact	0 rows 6 cols	unbounded	-	0	0	10	1
+C2 b open_ends 403349198	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 b open_ends 403349198	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 b open_ends 403349198	seed	reduced	exact	1 rows 5 cols	unbounded	-	0	0	8	1
+C2 n5 huge_parallel 1000074524938	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n5 huge_parallel 1000074524938	primal	reduced	exact	1 rows 6 cols	unbounded	-	0	0	11	1
+C2 n5 huge_parallel 1000074524938	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n5 huge_parallel 1000074524938	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n5 huge_parallel 1000074524938	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n5 huge_parallel 1000074524938	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n5 huge_parallel 1000074524938	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n5 huge_parallel 1000074524938	off_dual_fixing	reduced	exact	1 rows 6 cols	unbounded	-	0	0	11	1
+C2 n5 huge_parallel 1000074524938	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n5 huge_parallel 1000074524938	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n5 huge_parallel 1000074524938	seed	reduced	exact	1 rows 4 cols	unbounded	-	0	0	7	1
+C2 n6 huge_equations 1000149468558 --singletons	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n6 huge_equations 1000149468558 --singletons	primal	reduced	exact	1 rows 6 cols	unbounded	-	0	0	11	1
+C2 n6 huge_equations 1000149468558 --singletons	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n6 huge_equations 1000149468558 --singletons	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n6 huge_equations 1000149468558 --singletons	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n6 huge_equations 1000149468558 --singletons	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n6 huge_equations 1000149468558 --singletons	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n6 huge_equations 1000149468558 --singletons	off_dual_fixing	reduced	exact	1 rows 6 cols	unbounded	-	0	0	11	1
+C2 n6 huge_equations 1000149468558 --singletons	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n6 huge_equations 1000149468558 --singletons	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n6 huge_equations 1000149468558 --singletons	seed	reduced	exact	1 rows 4 cols	unbounded	-	0	0	7	1
+C2 n7 open_ends 1000110929538 --singletons	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n7 open_ends 1000110929538 --singletons	primal	reduced	exact	2 rows 5 cols	unbounded	-	0	0	9	1
+C2 n7 open_ends 1000110929538 --singletons	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n7 open_ends 1000110929538 --singletons	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n7 open_ends 1000110929538 --singletons	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n7 open_ends 1000110929538 --singletons	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n7 open_ends 1000110929538 --singletons	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n7 open_ends 1000110929538 --singletons	off_dual_fixing	reduced	exact	2 rows 5 cols	unbounded	-	0	0	9	1
+C2 n7 open_ends 1000110929538 --singletons	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n7 open_ends 1000110929538 --singletons	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n7 open_ends 1000110929538 --singletons	seed	reduced	exact	2 rows 4 cols	unbounded	-	0	0	7	1
+C2 n8 equations 1000118664898 --singletons	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n8 equations 1000118664898 --singletons	primal	reduced	exact	1 rows 8 cols	unbounded	-	0	0	15	1
+C2 n8 equations 1000118664898 --singletons	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n8 equations 1000118664898 --singletons	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n8 equations 1000118664898 --singletons	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n8 equations 1000118664898 --singletons	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n8 equations 1000118664898 --singletons	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n8 equations 1000118664898 --singletons	off_dual_fixing	reduced	exact	1 rows 8 cols	unbounded	-	0	0	15	1
+C2 n8 equations 1000118664898 --singletons	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n8 equations 1000118664898 --singletons	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 n8 equations 1000118664898 --singletons	seed	reduced	exact	1 rows 5 cols	unbounded	-	0	0	9	1
+C2 m1 huge_parallel 1000209869848 --columns	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m1 huge_parallel 1000209869848 --columns	primal	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 m1 huge_parallel 1000209869848 --columns	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m1 huge_parallel 1000209869848 --columns	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m1 huge_parallel 1000209869848 --columns	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m1 huge_parallel 1000209869848 --columns	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m1 huge_parallel 1000209869848 --columns	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m1 huge_parallel 1000209869848 --columns	off_dual_fixing	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 m1 huge_parallel 1000209869848 --columns	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m1 huge_parallel 1000209869848 --columns	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m1 huge_parallel 1000209869848 --columns	seed	reduced	exact	1 rows 6 cols	unbounded	-	0	0	11	1
+C2 m3 huge_parallel 1000242124018 --columns	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m3 huge_parallel 1000242124018 --columns	primal	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 m3 huge_parallel 1000242124018 --columns	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m3 huge_parallel 1000242124018 --columns	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m3 huge_parallel 1000242124018 --columns	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m3 huge_parallel 1000242124018 --columns	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m3 huge_parallel 1000242124018 --columns	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m3 huge_parallel 1000242124018 --columns	off_dual_fixing	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 m3 huge_parallel 1000242124018 --columns	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m3 huge_parallel 1000242124018 --columns	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m3 huge_parallel 1000242124018 --columns	seed	reduced	exact	1 rows 3 cols	unbounded	-	0	0	5	1
+C2 m5 huge_parallel 1000342975398	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m5 huge_parallel 1000342975398	primal	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 m5 huge_parallel 1000342975398	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m5 huge_parallel 1000342975398	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m5 huge_parallel 1000342975398	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m5 huge_parallel 1000342975398	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m5 huge_parallel 1000342975398	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m5 huge_parallel 1000342975398	off_dual_fixing	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 m5 huge_parallel 1000342975398	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m5 huge_parallel 1000342975398	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m5 huge_parallel 1000342975398	seed	reduced	exact	1 rows 6 cols	unbounded	-	0	0	11	1
+C2 m7 huge_equations 1000409012258 --singletons	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m7 huge_equations 1000409012258 --singletons	primal	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 m7 huge_equations 1000409012258 --singletons	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m7 huge_equations 1000409012258 --singletons	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m7 huge_equations 1000409012258 --singletons	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m7 huge_equations 1000409012258 --singletons	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m7 huge_equations 1000409012258 --singletons	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m7 huge_equations 1000409012258 --singletons	off_dual_fixing	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 m7 huge_equations 1000409012258 --singletons	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m7 huge_equations 1000409012258 --singletons	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m7 huge_equations 1000409012258 --singletons	seed	reduced	exact	1 rows 6 cols	unbounded	-	0	0	11	1
+C2 m8 huge_parallel 1000409012258 --singletons	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m8 huge_parallel 1000409012258 --singletons	primal	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 m8 huge_parallel 1000409012258 --singletons	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m8 huge_parallel 1000409012258 --singletons	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m8 huge_parallel 1000409012258 --singletons	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m8 huge_parallel 1000409012258 --singletons	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m8 huge_parallel 1000409012258 --singletons	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m8 huge_parallel 1000409012258 --singletons	off_dual_fixing	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 m8 huge_parallel 1000409012258 --singletons	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m8 huge_parallel 1000409012258 --singletons	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m8 huge_parallel 1000409012258 --singletons	seed	reduced	exact	1 rows 6 cols	unbounded	-	0	0	11	1
+C2 m9 open_ends 1000407955258 --singletons	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m9 open_ends 1000407955258 --singletons	primal	reduced	exact	1 rows 8 cols	unbounded	-	0	0	14	1
+C2 m9 open_ends 1000407955258 --singletons	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m9 open_ends 1000407955258 --singletons	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m9 open_ends 1000407955258 --singletons	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m9 open_ends 1000407955258 --singletons	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m9 open_ends 1000407955258 --singletons	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m9 open_ends 1000407955258 --singletons	off_dual_fixing	reduced	exact	1 rows 8 cols	unbounded	-	0	0	14	1
+C2 m9 open_ends 1000407955258 --singletons	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m9 open_ends 1000407955258 --singletons	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 m9 open_ends 1000407955258 --singletons	seed	reduced	exact	1 rows 5 cols	unbounded	-	0	0	9	1
+X n9 huge_parallel 1000130321033 --singletons	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+X n9 huge_parallel 1000130321033 --singletons	primal	reduced	exact	0 rows 8 cols	unbounded	-	1.11022e-16	0	14	1
+X n9 huge_parallel 1000130321033 --singletons	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+X n9 huge_parallel 1000130321033 --singletons	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+X n9 huge_parallel 1000130321033 --singletons	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+X n9 huge_parallel 1000130321033 --singletons	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+X n9 huge_parallel 1000130321033 --singletons	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+X n9 huge_parallel 1000130321033 --singletons	off_dual_fixing	reduced	exact	0 rows 8 cols	unbounded	-	1.11022e-16	0	14	1
+X n9 huge_parallel 1000130321033 --singletons	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+X n9 huge_parallel 1000130321033 --singletons	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+X n9 huge_parallel 1000130321033 --singletons	seed	reduced	exact	0 rows 8 cols	unbounded	-	1.11022e-16	0	14	1
+C1 s1 binary 2000288957215 --columns --switches	default	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000014791146	-1.47911e-09	2.31112e-11	0	1	1
+C1 s1 binary 2000288957215 --columns --switches	primal	reduced	tol	0 rows 1 cols	optimal -1.0000000014791146	-1.47911e-09	2.31112e-11	0	3	1
+C1 s1 binary 2000288957215 --columns --switches	off_row_rules	reduced	exact	3 rows 1 cols	optimal -1	0	5.68434e-14	0	3	1
+C1 s1 binary 2000288957215 --columns --switches	off_propagation	unchanged	exact	3 rows 5 cols	optimal -1	0	5.68434e-14	0	11	1
+C1 s1 binary 2000288957215 --columns --switches	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000014791146	-1.47911e-09	2.31112e-11	0	1	1
+C1 s1 binary 2000288957215 --columns --switches	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000014791146	-1.47911e-09	2.31112e-11	0	1	1
+C1 s1 binary 2000288957215 --columns --switches	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000014791146	-1.47911e-09	2.31112e-11	0	1	1
+C1 s1 binary 2000288957215 --columns --switches	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal -1.0000000014791146	-1.47911e-09	2.31112e-11	0	3	1
+C1 s1 binary 2000288957215 --columns --switches	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000014791146	-1.47911e-09	2.31112e-11	0	1	1
+C1 s1 binary 2000288957215 --columns --switches	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000014791146	-1.47911e-09	2.31112e-11	0	1	1
+C1 s1 binary 2000288957215 --columns --switches	seed	reduced_to_empty	tol	0 rows 0 cols	optimal -1.0000000014791146	-1.47911e-09	2.31112e-11	0	1	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	default	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99999999815110674	-1.84889e-09	1.80556e-12	0	1	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	primal	reduced	exact	2 rows 6 cols	optimal 1	0	2.1684e-19	0	13	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	off_row_rules	reduced	exact	3 rows 2 cols	optimal 1	0	5.42101e-20	0	5	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	off_propagation	reduced	exact	2 rows 2 cols	optimal 1	0	5.42101e-20	0	5	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99999999815110674	-1.84889e-09	1.80556e-12	0	1	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99999999815110674	-1.84889e-09	1.80556e-12	0	1	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99999999815110674	-1.84889e-09	1.80556e-12	0	1	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	off_dual_fixing	reduced	exact	1 rows 5 cols	optimal 1	0	2.1684e-19	0	11	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99999999815110674	-1.84889e-09	1.80556e-12	0	1	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99999999815110674	-1.84889e-09	1.80556e-12	0	1	1
+C1 s2 huge_parallel 2000219054768 --columns --switches	seed	reduced_to_empty	tol	0 rows 0 cols	optimal 0.99999999815110674	-1.84889e-09	1.80556e-12	0	1	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	default	reduced_to_empty	exact	0 rows 0 cols	optimal -5.5511151231257827e-17	-5.55112e-17	5.42101e-20	0	1	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	primal	reduced	exact	1 rows 3 cols	optimal -5.5511151231257827e-17	-5.55112e-17	1.11022e-16	0	7	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	off_row_rules	reduced	exact	3 rows 1 cols	optimal 0	0	1.11022e-16	0	3	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal -5.5511151231257827e-17	-5.55112e-17	5.42101e-20	0	1	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal -5.5511151231257827e-17	-5.55112e-17	5.42101e-20	0	1	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -5.5511151231257827e-17	-5.55112e-17	5.42101e-20	0	1	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal -5.5511151231257827e-17	-5.55112e-17	5.42101e-20	0	1	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	off_dual_fixing	reduced	exact	1 rows 3 cols	optimal -5.5511151231257827e-17	-5.55112e-17	1.11022e-16	0	7	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal -5.5511151231257827e-17	-5.55112e-17	5.42101e-20	0	1	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal -5.5511151231257827e-17	-5.55112e-17	5.42101e-20	0	1	1
+C1 s3 huge_parallel 2000290657558 --columns --switches	seed	reduced_to_empty	tol	0 rows 0 cols	optimal -1.109336178473086e-09	-1.10934e-09	1.08334e-12	0	1	1
+C1 s4 huge_equations 2000046240541 --switches	default	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791152747051228e-09	-1.47912e-09	2.8889e-12	0	1	1
+C1 s4 huge_equations 2000046240541 --switches	primal	reduced	exact	2 rows 6 cols	optimal 0	0	2.1684e-19	0	12	1
+C1 s4 huge_equations 2000046240541 --switches	off_row_rules	reduced	exact	2 rows 2 cols	optimal 0	0	2.1684e-19	0	5	1
+C1 s4 huge_equations 2000046240541 --switches	off_propagation	reduced	exact	2 rows 2 cols	optimal 0	0	2.1684e-19	0	5	1
+C1 s4 huge_equations 2000046240541 --switches	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791152747051228e-09	-1.47912e-09	2.8889e-12	0	1	1
+C1 s4 huge_equations 2000046240541 --switches	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791152747051228e-09	-1.47912e-09	2.8889e-12	0	1	1
+C1 s4 huge_equations 2000046240541 --switches	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791152747051228e-09	-1.47912e-09	2.8889e-12	0	1	1
+C1 s4 huge_equations 2000046240541 --switches	off_dual_fixing	reduced	exact	1 rows 5 cols	optimal 0	0	8.67362e-19	0	10	1
+C1 s4 huge_equations 2000046240541 --switches	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791152747051228e-09	-1.47912e-09	2.8889e-12	0	1	1
+C1 s4 huge_equations 2000046240541 --switches	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791152747051228e-09	-1.47912e-09	2.8889e-12	0	1	1
+C1 s4 huge_equations 2000046240541 --switches	seed	reduced_to_empty	tol	0 rows 0 cols	optimal -1.4791152747051228e-09	-1.47912e-09	2.8889e-12	0	1	1
+C1 s5 binary 2000143400775 --singletons --switches	default	reduced_to_empty	tol	0 rows 0 cols	optimal 1.3333333313611804	-1.97215e-09	2.8889e-12	0	1	1
+C1 s5 binary 2000143400775 --singletons --switches	primal	reduced	tol	0 rows 1 cols	optimal 1.3333333313611804	-1.97215e-09	2.8889e-12	0	3	1
+C1 s5 binary 2000143400775 --singletons --switches	off_row_rules	reduced	exact	2 rows 1 cols	optimal 1.3333333333333333	0	1.0842e-19	0	3	1
+C1 s5 binary 2000143400775 --singletons --switches	off_propagation	reduced	exact	2 rows 3 cols	optimal 1.3333333333333333	0	1.0842e-19	0	7	1
+C1 s5 binary 2000143400775 --singletons --switches	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 1.3333333313611804	-1.97215e-09	2.8889e-12	0	1	1
+C1 s5 binary 2000143400775 --singletons --switches	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal 1.3333333313611804	-1.97215e-09	2.8889e-12	0	1	1
+C1 s5 binary 2000143400775 --singletons --switches	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 1.3333333313611804	-1.97215e-09	2.8889e-12	0	1	1
+C1 s5 binary 2000143400775 --singletons --switches	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal 1.3333333313611804	-1.97215e-09	2.8889e-12	0	3	1
+C1 s5 binary 2000143400775 --singletons --switches	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 1.3333333313611804	-1.97215e-09	2.8889e-12	0	1	1
+C1 s5 binary 2000143400775 --singletons --switches	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 1.3333333313611804	-1.97215e-09	2.8889e-12	0	1	1
+C1 s5 binary 2000143400775 --singletons --switches	seed	reduced	tol	0 rows 1 cols	optimal 1.3333333313611804	-1.97215e-09	2.8889e-12	0	3	1
+C2 s6 huge_equations 2000441508493 --singletons --switches	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s6 huge_equations 2000441508493 --singletons --switches	primal	reduced	exact	0 rows 6 cols	unbounded	-	1.11022e-16	0	10	1
+C2 s6 huge_equations 2000441508493 --singletons --switches	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s6 huge_equations 2000441508493 --singletons --switches	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s6 huge_equations 2000441508493 --singletons --switches	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s6 huge_equations 2000441508493 --singletons --switches	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s6 huge_equations 2000441508493 --singletons --switches	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s6 huge_equations 2000441508493 --singletons --switches	off_dual_fixing	reduced	exact	0 rows 6 cols	unbounded	-	1.11022e-16	0	10	1
+C2 s6 huge_equations 2000441508493 --singletons --switches	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s6 huge_equations 2000441508493 --singletons --switches	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s6 huge_equations 2000441508493 --singletons --switches	seed	reduced	exact	0 rows 6 cols	unbounded	-	1.11022e-16	0	10	1
+C2 s7 huge_equations 2000221017098 --columns --switches	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s7 huge_equations 2000221017098 --columns --switches	primal	reduced	exact	1 rows 9 cols	unbounded	-	0	0	17	1
+C2 s7 huge_equations 2000221017098 --columns --switches	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s7 huge_equations 2000221017098 --columns --switches	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s7 huge_equations 2000221017098 --columns --switches	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s7 huge_equations 2000221017098 --columns --switches	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s7 huge_equations 2000221017098 --columns --switches	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s7 huge_equations 2000221017098 --columns --switches	off_dual_fixing	reduced	exact	1 rows 9 cols	unbounded	-	0	0	17	1
+C2 s7 huge_equations 2000221017098 --columns --switches	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s7 huge_equations 2000221017098 --columns --switches	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s7 huge_equations 2000221017098 --columns --switches	seed	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 s8 huge_equations 2000282741238 --columns --switches	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s8 huge_equations 2000282741238 --columns --switches	primal	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 s8 huge_equations 2000282741238 --columns --switches	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s8 huge_equations 2000282741238 --columns --switches	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s8 huge_equations 2000282741238 --columns --switches	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s8 huge_equations 2000282741238 --columns --switches	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s8 huge_equations 2000282741238 --columns --switches	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s8 huge_equations 2000282741238 --columns --switches	off_dual_fixing	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 s8 huge_equations 2000282741238 --columns --switches	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s8 huge_equations 2000282741238 --columns --switches	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s8 huge_equations 2000282741238 --columns --switches	seed	reduced	exact	1 rows 5 cols	unbounded	-	0	0	9	1
+C2 s9 huge_equations 2000054779158 --switches	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s9 huge_equations 2000054779158 --switches	primal	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 s9 huge_equations 2000054779158 --switches	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s9 huge_equations 2000054779158 --switches	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s9 huge_equations 2000054779158 --switches	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s9 huge_equations 2000054779158 --switches	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s9 huge_equations 2000054779158 --switches	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s9 huge_equations 2000054779158 --switches	off_dual_fixing	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 s9 huge_equations 2000054779158 --switches	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s9 huge_equations 2000054779158 --switches	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s9 huge_equations 2000054779158 --switches	seed	reduced	exact	1 rows 5 cols	unbounded	-	0	0	9	1
+C2 s10 huge_parallel 2000054779158 --switches	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s10 huge_parallel 2000054779158 --switches	primal	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 s10 huge_parallel 2000054779158 --switches	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s10 huge_parallel 2000054779158 --switches	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s10 huge_parallel 2000054779158 --switches	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s10 huge_parallel 2000054779158 --switches	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s10 huge_parallel 2000054779158 --switches	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s10 huge_parallel 2000054779158 --switches	off_dual_fixing	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 s10 huge_parallel 2000054779158 --switches	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s10 huge_parallel 2000054779158 --switches	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s10 huge_parallel 2000054779158 --switches	seed	reduced	exact	1 rows 5 cols	unbounded	-	0	0	9	1
+C2 s11 huge_parallel 2000078578158 --switches	default	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s11 huge_parallel 2000078578158 --switches	primal	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 s11 huge_parallel 2000078578158 --switches	off_row_rules	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s11 huge_parallel 2000078578158 --switches	off_propagation	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s11 huge_parallel 2000078578158 --switches	off_tightening	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s11 huge_parallel 2000078578158 --switches	off_doubleton	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s11 huge_parallel 2000078578158 --switches	off_parallel_rows	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s11 huge_parallel 2000078578158 --switches	off_dual_fixing	reduced	exact	1 rows 7 cols	unbounded	-	0	0	13	1
+C2 s11 huge_parallel 2000078578158 --switches	off_simple_probing	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s11 huge_parallel 2000078578158 --switches	off_singleton_cols	unbounded_or_infeasible	exact	-	-	-	-	-	-	-
+C2 s11 huge_parallel 2000078578158 --switches	seed	reduced	exact	2 rows 6 cols	unbounded	-	0	0	11	1
+extra parallel_rows/chain3	default	infeasible	exact	-	-	-	-	-	-	-
+extra parallel_rows/chain3	primal	infeasible	exact	-	-	-	-	-	-	-
+extra parallel_rows/chain3	off_row_rules	infeasible	exact	-	-	-	-	-	-	-
+extra parallel_rows/chain3	off_propagation	infeasible	exact	-	-	-	-	-	-	-
+extra parallel_rows/chain3	off_tightening	infeasible	exact	-	-	-	-	-	-	-
+extra parallel_rows/chain3	off_doubleton	infeasible	exact	-	-	-	-	-	-	-
+extra parallel_rows/chain3	off_parallel_rows	unchanged	exact	3 rows 2 cols	infeasible	-	0	0	0	1
+extra parallel_rows/chain3	off_dual_fixing	infeasible	exact	-	-	-	-	-	-	-
+extra parallel_rows/chain3	off_simple_probing	infeasible	exact	-	-	-	-	-	-	-
+extra parallel_rows/chain3	off_singleton_cols	infeasible	exact	-	-	-	-	-	-	-
+extra parallel_rows/decimal3	default	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3	primal	reduced	tol	0 rows 1 cols	optimal 10000.099999999999	-	6.92256e-07	0	3	1
+extra parallel_rows/decimal3	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3	off_doubleton	reduced	tol	1 rows 2 cols	optimal 10000.099999999999	-	6.92256e-07	0	5	1
+extra parallel_rows/decimal3	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+extra parallel_rows/decimal3	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal 10000.099999999999	-	6.92256e-07	0	3	1
+extra parallel_rows/decimal3	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3_order2	default	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3_order2	primal	reduced	tol	0 rows 1 cols	optimal 10000.099999999999	-	6.92256e-07	0	3	1
+extra parallel_rows/decimal3_order2	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3_order2	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3_order2	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3_order2	off_doubleton	reduced	tol	1 rows 2 cols	optimal 10000.099999999999	-	6.92256e-07	0	5	1
+extra parallel_rows/decimal3_order2	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3_order2	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal 10000.099999999999	-	6.92256e-07	0	3	1
+extra parallel_rows/decimal3_order2	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/decimal3_order2	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.099999999999	-	6.92256e-07	0	1	1
+extra parallel_rows/exact3	default	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.500000007451	-	7.45058e-09	0	1	1
+extra parallel_rows/exact3	primal	reduced	tol	0 rows 1 cols	optimal 10000.500000007451	-	7.45058e-09	0	3	1
+extra parallel_rows/exact3	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.500000007451	-	7.45058e-09	0	1	1
+extra parallel_rows/exact3	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.500000007451	-	7.45058e-09	0	1	1
+extra parallel_rows/exact3	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.500000007451	-	7.45058e-09	0	1	1
+extra parallel_rows/exact3	off_doubleton	reduced	tol	1 rows 2 cols	optimal 10000.500000007451	-	7.45058e-09	0	5	1
+extra parallel_rows/exact3	off_parallel_rows	infeasible	WRONG	-	-	-	-	-	-	-
+extra parallel_rows/exact3	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal 10000.500000007451	-	7.45058e-09	0	3	1
+extra parallel_rows/exact3	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.500000007451	-	7.45058e-09	0	1	1
+extra parallel_rows/exact3	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 10000.500000007451	-	7.45058e-09	0	1	1
+extra parallel_rows/kept_off_A_40	default	reduced	WRONG	2 rows 2 cols	optimal -524313.98000019905	0	1.77006e-05	0	5	1
+extra parallel_rows/kept_off_A_40	primal	reduced	WRONG	2 rows 2 cols	optimal -524313.98000019905	0	1.77006e-05	0	5	1
+extra parallel_rows/kept_off_A_40	off_row_rules	reduced	WRONG	2 rows 2 cols	optimal -524313.98000019905	0	1.77006e-05	0	5	1
+extra parallel_rows/kept_off_A_40	off_propagation	reduced	WRONG	2 rows 2 cols	optimal -524313.98000019905	0	1.77006e-05	0	5	1
+extra parallel_rows/kept_off_A_40	off_tightening	reduced	WRONG	2 rows 2 cols	optimal -524313.98000019905	0	1.77006e-05	0	5	1
+extra parallel_rows/kept_off_A_40	off_doubleton	reduced	WRONG	2 rows 2 cols	optimal -524313.98000019905	0	1.77006e-05	0	5	1
+extra parallel_rows/kept_off_A_40	off_parallel_rows	reduced	WRONG	3 rows 2 cols	optimal -524313.98000019905	0	1.77006e-05	0	5	1
+extra parallel_rows/kept_off_A_40	off_dual_fixing	reduced	WRONG	2 rows 2 cols	optimal -524313.98000019905	0	1.77006e-05	0	5	1
+extra parallel_rows/kept_off_A_40	off_simple_probing	reduced	WRONG	2 rows 2 cols	optimal -524313.98000019905	0	1.77006e-05	0	5	1
+extra parallel_rows/kept_off_A_40	off_singleton_cols	reduced	WRONG	2 rows 2 cols	optimal -524313.98000019905	0	1.77006e-05	0	5	1
+extra parallel_rows/kept_off_A_958	default	reduced	WRONG	1 rows 2 cols	optimal -595854.95960036456	-4.98267e-11	9.35993e-05	0	5	1
+extra parallel_rows/kept_off_A_958	primal	reduced	WRONG	1 rows 2 cols	optimal -595854.95960036456	-4.98267e-11	9.35993e-05	0	5	1
+extra parallel_rows/kept_off_A_958	off_row_rules	reduced	WRONG	1 rows 2 cols	optimal -595854.95960036456	-4.98267e-11	9.35993e-05	0	5	1
+extra parallel_rows/kept_off_A_958	off_propagation	reduced	WRONG	1 rows 2 cols	optimal -595854.95960036456	-4.98267e-11	9.35993e-05	0	5	1
+extra parallel_rows/kept_off_A_958	off_tightening	reduced	WRONG	1 rows 2 cols	optimal -595854.95960036456	-4.98267e-11	9.35993e-05	0	5	1
+extra parallel_rows/kept_off_A_958	off_doubleton	reduced	WRONG	1 rows 2 cols	optimal -595854.95960036456	-4.98267e-11	9.35993e-05	0	5	1
+extra parallel_rows/kept_off_A_958	off_parallel_rows	reduced	WRONG	3 rows 2 cols	optimal -595854.95960036456	-4.98267e-11	9.35993e-05	0	5	1
+extra parallel_rows/kept_off_A_958	off_dual_fixing	reduced	WRONG	1 rows 2 cols	optimal -595854.95960036456	-4.98267e-11	9.35993e-05	0	5	1
+extra parallel_rows/kept_off_A_958	off_simple_probing	reduced	WRONG	1 rows 2 cols	optimal -595854.95960036456	-4.98267e-11	9.35993e-05	0	5	1
+extra parallel_rows/kept_off_A_958	off_singleton_cols	reduced	WRONG	1 rows 2 cols	optimal -595854.95960036456	-4.98267e-11	9.35993e-05	0	5	1
+extra parallel_rows/side_chain	default	reduced	exact	3 rows 2 cols	optimal 0.99999997019767761	0	0	0	5	1
+extra parallel_rows/side_chain	primal	reduced	exact	3 rows 2 cols	optimal 0.99999997019767761	0	0	0	5	1
+extra parallel_rows/side_chain	off_row_rules	reduced	exact	3 rows 2 cols	optimal 0.99999997019767761	0	0	0	5	1
+extra parallel_rows/side_chain	off_propagation	unchanged	exact	3 rows 2 cols	optimal 0.99999997019767761	0	0	0	5	1
+extra parallel_rows/side_chain	off_tightening	reduced	exact	3 rows 2 cols	optimal 0.99999997019767761	0	0	0	5	1
+extra parallel_rows/side_chain	off_doubleton	reduced	exact	3 rows 2 cols	optimal 0.99999997019767761	0	0	0	5	1
+extra parallel_rows/side_chain	off_parallel_rows	reduced	exact	3 rows 2 cols	optimal 0.99999997019767761	0	0	0	5	1
+extra parallel_rows/side_chain	off_dual_fixing	reduced	exact	3 rows 2 cols	optimal 0.99999997019767761	0	0	0	5	1
+extra parallel_rows/side_chain	off_simple_probing	reduced	exact	3 rows 2 cols	optimal 0.99999997019767761	0	0	0	5	1
+extra parallel_rows/side_chain	off_singleton_cols	reduced	exact	3 rows 2 cols	optimal 0.99999997019767761	0	0	0	5	1
+extra parallel_rows/side_no_multiple	default	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	1.49012e-08	0	1	1
+extra parallel_rows/side_no_multiple	primal	reduced	exact	0 rows 1 cols	optimal 0	0	4.42378e-08	0	3	1
+extra parallel_rows/side_no_multiple	off_row_rules	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	1.49012e-08	0	1	1
+extra parallel_rows/side_no_multiple	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	1.49012e-08	0	1	1
+extra parallel_rows/side_no_multiple	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	1.49012e-08	0	1	1
+extra parallel_rows/side_no_multiple	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	4.42378e-08	0	1	1
+extra parallel_rows/side_no_multiple	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	6.93889e-18	0	1	1
+extra parallel_rows/side_no_multiple	off_dual_fixing	reduced	exact	0 rows 1 cols	optimal 0	0	4.42378e-08	0	3	1
+extra parallel_rows/side_no_multiple	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	1.49012e-08	0	1	1
+extra parallel_rows/side_no_multiple	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal 0	0	1.49012e-08	0	1	1
+extra parallel_rows/side_off_5923523	default	reduced_to_empty	tol	0 rows 0 cols	optimal 1.1666670000000001	-	9.9685e-07	0	1	1
+extra parallel_rows/side_off_5923523	primal	reduced_to_empty	tol	0 rows 0 cols	optimal 1.1666670000000001	-	9.9685e-07	0	1	1
+extra parallel_rows/side_off_5923523	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal 1.1666670000000001	-	9.9685e-07	0	1	1
+extra parallel_rows/side_off_5923523	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 1.1666670000000001	-	9.9685e-07	0	1	1
+extra parallel_rows/side_off_5923523	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 1.1666670000000001	-	9.9685e-07	0	1	1
+extra parallel_rows/side_off_5923523	off_doubleton	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+extra parallel_rows/side_off_5923523	off_parallel_rows	reduced_to_empty	tol	0 rows 0 cols	optimal 1.1666670000000001	-	9.9685e-07	0	1	1
+extra parallel_rows/side_off_5923523	off_dual_fixing	reduced_to_empty	tol	0 rows 0 cols	optimal 1.1666670000000001	-	9.9685e-07	0	1	1
+extra parallel_rows/side_off_5923523	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 1.1666670000000001	-	9.9685e-07	0	1	1
+extra parallel_rows/side_off_5923523	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 1.1666670000000001	-	9.9685e-07	0	1	1
+extra parallel_rows/sub_drift_S_2231	default	reduced_to_empty	exact	0 rows 0 cols	optimal -35.999249999999996	3.58917e-15	5.68434e-14	0	1	1
+extra parallel_rows/sub_drift_S_2231	primal	reduced	exact	1 rows 2 cols	optimal -35.999249999999996	3.58917e-15	1.76212e-12	0	5	1
+extra parallel_rows/sub_drift_S_2231	off_row_rules	reduced	exact	2 rows 2 cols	optimal -35.999249999999996	3.58917e-15	1.76212e-12	0	5	1
+extra parallel_rows/sub_drift_S_2231	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal -35.999249999999996	3.58917e-15	5.68434e-14	0	1	1
+extra parallel_rows/sub_drift_S_2231	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal -35.999249999999996	3.58917e-15	5.68434e-14	0	1	1
+extra parallel_rows/sub_drift_S_2231	off_doubleton	reduced	exact	2 rows 2 cols	optimal -35.999250000000004	0	5.68434e-14	0	5	1
+extra parallel_rows/sub_drift_S_2231	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal -35.999249999999996	3.58917e-15	5.69128e-14	0	1	1
+extra parallel_rows/sub_drift_S_2231	off_dual_fixing	reduced	exact	0 rows 1 cols	optimal -35.999249999999996	3.58917e-15	1.76212e-12	0	3	1
+extra parallel_rows/sub_drift_S_2231	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal -35.999249999999996	3.58917e-15	5.68434e-14	0	1	1
+extra parallel_rows/sub_drift_S_2231	off_singleton_cols	reduced	exact	1 rows 2 cols	optimal -35.999249999999996	3.58917e-15	1.76212e-12	0	5	1
+extra parallel_rows/sub_owed	default	reduced_to_empty	tol	0 rows 0 cols	optimal 5	-	5e-07	0	1	1
+extra parallel_rows/sub_owed	primal	reduced	tol	0 rows 1 cols	optimal 5	-	5e-07	0	3	1
+extra parallel_rows/sub_owed	off_row_rules	reduced_to_empty	tol	0 rows 0 cols	optimal 5	-	5e-07	0	1	1
+extra parallel_rows/sub_owed	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal 5	-	5e-07	0	1	1
+extra parallel_rows/sub_owed	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal 5	-	5e-07	0	1	1
+extra parallel_rows/sub_owed	off_doubleton	reduced_to_empty	WRONG	0 rows 0 cols	optimal 5	-	5e-07	0	1	1
+extra parallel_rows/sub_owed	off_parallel_rows	reduced	exact	2 rows 2 cols	infeasible	-	0	0	0	1
+extra parallel_rows/sub_owed	off_dual_fixing	reduced	tol	0 rows 1 cols	optimal 5	-	5e-07	0	3	1
+extra parallel_rows/sub_owed	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal 5	-	5e-07	0	1	1
+extra parallel_rows/sub_owed	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal 5	-	5e-07	0	1	1
+extra switches_review/alias_drift	default	reduced	tol	1 rows 3 cols	optimal -100	-100	5e-08	0	7	1
+extra switches_review/alias_drift	primal	reduced	tol	1 rows 3 cols	optimal -100	-100	5e-08	0	7	1
+extra switches_review/alias_drift	off_row_rules	reduced	tol	1 rows 3 cols	optimal -100	-100	5e-08	0	7	1
+extra switches_review/alias_drift	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -100	-100	5e-08	0	1	1
+extra switches_review/alias_drift	off_tightening	reduced	tol	1 rows 3 cols	optimal -100	-100	5e-08	0	7	1
+extra switches_review/alias_drift	off_doubleton	reduced	tol	1 rows 3 cols	optimal -100	-100	5e-08	0	7	1
+extra switches_review/alias_drift	off_parallel_rows	reduced	tol	1 rows 3 cols	optimal -100	-100	5e-08	0	7	1
+extra switches_review/alias_drift	off_dual_fixing	reduced	tol	1 rows 3 cols	optimal -100	-100	5e-08	0	7	1
+extra switches_review/alias_drift	off_simple_probing	reduced	tol	1 rows 3 cols	optimal -100	-100	5e-08	0	7	1
+extra switches_review/alias_drift	off_singleton_cols	reduced	tol	1 rows 3 cols	optimal -100	-100	5e-08	0	7	1
+extra switches_review/behind	default	reduced_to_empty	exact	0 rows 0 cols	optimal -15	0	0	0	1	1
+extra switches_review/behind	primal	reduced	exact	1 rows 2 cols	optimal -15	0	0	0	5	1
+extra switches_review/behind	off_row_rules	reduced_to_empty	exact	0 rows 0 cols	optimal -15	0	0	0	1	1
+extra switches_review/behind	off_propagation	unchanged	exact	1 rows 2 cols	optimal -15	0	0	0	5	1
+extra switches_review/behind	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal -15	0	0	0	1	1
+extra switches_review/behind	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -15	0	0	0	1	1
+extra switches_review/behind	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal -15	0	0	0	1	1
+extra switches_review/behind	off_dual_fixing	reduced	exact	0 rows 1 cols	optimal -15	0	0	0	3	1
+extra switches_review/behind	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal -15	0	0	0	1	1
+extra switches_review/behind	off_singleton_cols	reduced	exact	1 rows 2 cols	optimal -15	0	0	0	5	1
+extra switches_review/forcing_units	default	reduced_to_empty	exact	0 rows 0 cols	optimal 3	0	0	0	1	1
+extra switches_review/forcing_units	primal	reduced	exact	2 rows 3 cols	optimal 3	0	0	0	6	1
+extra switches_review/forcing_units	off_row_rules	reduced_to_empty	exact	0 rows 0 cols	optimal 3	0	0	0	1	1
+extra switches_review/forcing_units	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal 3	0	0	0	1	1
+extra switches_review/forcing_units	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal 3	0	0	0	1	1
+extra switches_review/forcing_units	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal 3	0	0	0	1	1
+extra switches_review/forcing_units	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal 3	0	0	0	1	1
+extra switches_review/forcing_units	off_dual_fixing	reduced	exact	0 rows 1 cols	optimal 3	0	0	0	3	1
+extra switches_review/forcing_units	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal 3	0	0	0	1	1
+extra switches_review/forcing_units	off_singleton_cols	reduced	exact	2 rows 3 cols	optimal 3	0	0	0	6	1
+extra switches_review/seed1038167	default	reduced	exact	1 rows 3 cols	optimal -1	0	0	0	7	1
+extra switches_review/seed1038167	primal	reduced	exact	1 rows 7 cols	optimal -1	0	0	0	14	1
+extra switches_review/seed1038167	off_row_rules	reduced	exact	1 rows 3 cols	optimal -1	0	0	0	7	1
+extra switches_review/seed1038167	off_propagation	reduced	exact	1 rows 3 cols	optimal -1	0	0	0	7	1
+extra switches_review/seed1038167	off_tightening	reduced	exact	1 rows 3 cols	optimal -1	0	0	0	7	1
+extra switches_review/seed1038167	off_doubleton	reduced	exact	1 rows 3 cols	optimal -1	0	0	0	7	1
+extra switches_review/seed1038167	off_parallel_rows	reduced	exact	1 rows 3 cols	optimal -1	0	0	0	7	1
+extra switches_review/seed1038167	off_dual_fixing	reduced	exact	1 rows 5 cols	optimal -1	0	0	0	10	1
+extra switches_review/seed1038167	off_simple_probing	reduced	exact	1 rows 3 cols	optimal -1	0	0	0	7	1
+extra switches_review/seed1038167	off_singleton_cols	reduced	exact	1 rows 5 cols	optimal -1	0	0	0	11	1
+extra switches_review/zero_cost_integer	default	reduced_to_empty	exact	0 rows 0 cols	optimal -1	0	0	0	1	1
+extra switches_review/zero_cost_integer	primal	reduced	exact	0 rows 1 cols	optimal -1	0	0	0	3	1
+extra switches_review/zero_cost_integer	off_row_rules	reduced_to_empty	exact	0 rows 0 cols	optimal -1	0	0	0	1	1
+extra switches_review/zero_cost_integer	off_propagation	reduced_to_empty	exact	0 rows 0 cols	optimal -1	0	0	0	1	1
+extra switches_review/zero_cost_integer	off_tightening	reduced_to_empty	exact	0 rows 0 cols	optimal -1	0	0	0	1	1
+extra switches_review/zero_cost_integer	off_doubleton	reduced_to_empty	exact	0 rows 0 cols	optimal -1	0	0	0	1	1
+extra switches_review/zero_cost_integer	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal -1	0	0	0	1	1
+extra switches_review/zero_cost_integer	off_dual_fixing	reduced	exact	0 rows 1 cols	optimal -1	0	0	0	3	1
+extra switches_review/zero_cost_integer	off_simple_probing	reduced_to_empty	exact	0 rows 0 cols	optimal -1	0	0	0	1	1
+extra switches_review/zero_cost_integer	off_singleton_cols	reduced_to_empty	exact	0 rows 0 cols	optimal -1	0	0	0	1	1
+extra triage/sub_skew	default	reduced_to_empty	tol	0 rows 0 cols	optimal -199.05699999999999	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+extra triage/sub_skew	primal	reduced	tol	0 rows 2 cols	optimal -199.05699999999999	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+extra triage/sub_skew	off_row_rules	reduced	tol	3 rows 2 cols	optimal -199.05699999999999	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 1 bound 1
+extra triage/sub_skew	off_propagation	reduced_to_empty	tol	0 rows 0 cols	optimal -199.05699999999999	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+extra triage/sub_skew	off_tightening	reduced_to_empty	tol	0 rows 0 cols	optimal -199.05699999999999	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+extra triage/sub_skew	off_doubleton	reduced_to_empty	tol	0 rows 0 cols	optimal -199.05699999999999	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+extra triage/sub_skew	off_parallel_rows	reduced_to_empty	exact	0 rows 0 cols	optimal -200.05699999999999	0	0	0	1	1
+extra triage/sub_skew	off_dual_fixing	reduced	tol	0 rows 2 cols	optimal -199.05699999999999	1	0	0	5	1	crushed exact optimal point is off in the reduced model: row 0 bound 1
+extra triage/sub_skew	off_simple_probing	reduced_to_empty	tol	0 rows 0 cols	optimal -199.05699999999999	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+extra triage/sub_skew	off_singleton_cols	reduced_to_empty	tol	0 rows 0 cols	optimal -199.05699999999999	1	0	0	1	1	crushed exact optimal point has the higher objective by 1
+extra part3/two_stage_a	default	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	5	0	0	1	1	crushed exact optimal point has the higher objective by 5
+extra part3/two_stage_a	primal	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	5	0	0	1	1	crushed exact optimal point has the higher objective by 5
+extra part3/two_stage_a	off_row_rules	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	5	0	0	1	1	crushed exact optimal point has the higher objective by 5
+extra part3/two_stage_a	off_propagation	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	5	0	0	1	1	crushed exact optimal point has the higher objective by 5
+extra part3/two_stage_a	off_tightening	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	5	0	0	1	1	crushed exact optimal point has the higher objective by 5
+extra part3/two_stage_a	off_doubleton	reduced	exact	3 rows 5 cols	optimal -5	0	1.11022e-16	0	11	1
+extra part3/two_stage_a	off_parallel_rows	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	5	0	0	1	1	crushed exact optimal point has the higher objective by 5
+extra part3/two_stage_a	off_dual_fixing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	5	0	0	1	1	crushed exact optimal point has the higher objective by 5
+extra part3/two_stage_a	off_simple_probing	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	5	0	0	1	1	crushed exact optimal point has the higher objective by 5
+extra part3/two_stage_a	off_singleton_cols	reduced_to_empty	WRONG	0 rows 0 cols	optimal 0	5	0	0	1	1	crushed exact optimal point has the higher objective by 5
+extra part3/probe1	default	reduced	exact	2 rows 5 cols	optimal -2	0	4.44089e-16	0	11	1
+extra part3/probe1	primal	reduced	exact	3 rows 6 cols	optimal -2	0	4.44089e-16	0	13	1
+extra part3/probe1	off_row_rules	reduced	exact	3 rows 5 cols	optimal -2	0	4.44089e-16	0	11	1
+extra part3/probe1	off_propagation	reduced	exact	2 rows 5 cols	optimal -2	0	4.44089e-16	0	11	1
+extra part3/probe1	off_tightening	reduced	exact	2 rows 5 cols	optimal -2	0	4.44089e-16	0	11	1
+extra part3/probe1	off_doubleton	reduced	exact	2 rows 5 cols	optimal -2	0	4.44089e-16	0	11	1
+extra part3/probe1	off_parallel_rows	reduced	exact	2 rows 5 cols	optimal -2	0	4.44089e-16	0	11	1
+extra part3/probe1	off_dual_fixing	reduced	exact	3 rows 6 cols	optimal -2	0	4.44089e-16	0	13	1
+extra part3/probe1	off_simple_probing	reduced	exact	2 rows 5 cols	optimal -2	0	4.44089e-16	0	11	1
+extra part3/probe1	off_singleton_cols	reduced	exact	2 rows 5 cols	optimal -2	0	4.44089e-16	0	11	1
+extra part3/probe2	default	reduced	exact	3 rows 4 cols	optimal -2	0	4.44089e-16	0	9	1
+extra part3/probe2	primal	reduced	exact	3 rows 5 cols	optimal -2	0	4.44089e-16	0	11	1
+extra part3/probe2	off_row_rules	reduced	exact	3 rows 4 cols	optimal -2	0	4.44089e-16	0	9	1
+extra part3/probe2	off_propagation	reduced	exact	3 rows 4 cols	optimal -2	0	4.44089e-16	0	9	1
+extra part3/probe2	off_tightening	reduced	exact	3 rows 4 cols	optimal -2	0	4.44089e-16	0	9	1
+extra part3/probe2	off_doubleton	reduced	exact	3 rows 4 cols	optimal -2	0	4.44089e-16	0	9	1
+extra part3/probe2	off_parallel_rows	reduced	exact	3 rows 4 cols	optimal -2	0	4.44089e-16	0	9	1
+extra part3/probe2	off_dual_fixing	reduced	exact	3 rows 5 cols	optimal -2	0	4.44089e-16	0	11	1
+extra part3/probe2	off_simple_probing	reduced	exact	3 rows 4 cols	optimal -2	0	4.44089e-16	0	9	1
+extra part3/probe2	off_singleton_cols	reduced	exact	3 rows 4 cols	optimal -2	0	4.44089e-16	0	9	1
+extra part2/a_side3000	default	reduced	exact	2 rows 2 cols	optimal -12582912	0	0	0	5	1
+extra part2/a_side3000	primal	reduced	exact	2 rows 2 cols	optimal -12582912	0	0	0	5	1
+extra part2/a_side3000	off_row_rules	reduced	exact	2 rows 2 cols	optimal -12582912	0	0	0	5	1
+extra part2/a_side3000	off_propagation	unchanged	exact	2 rows 2 cols	optimal -12582912	0	0	0	5	1
+extra part2/a_side3000	off_tightening	reduced	exact	2 rows 2 cols	optimal -12582912	0	0	0	5	1
+extra part2/a_side3000	off_doubleton	reduced	exact	2 rows 2 cols	optimal -12582912	0	0	0	5	1
+extra part2/a_side3000	off_parallel_rows	reduced	exact	2 rows 2 cols	optimal -12582912	0	0	0	5	1
+extra part2/a_side3000	off_dual_fixing	reduced	exact	2 rows 2 cols	optimal -12582912	0	0	0	5	1
+extra part2/a_side3000	off_simple_probing	reduced	exact	2 rows 2 cols	optimal -12582912	0	0	0	5	1
+extra part2/a_side3000	off_singleton_cols	reduced	exact	2 rows 2 cols	optimal -12582912	0	0	0	5	1

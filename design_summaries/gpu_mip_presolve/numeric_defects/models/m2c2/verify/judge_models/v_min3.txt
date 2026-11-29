@@ -1,0 +1,10 @@
+M v_min3 3 2 0
+C -inf inf 0 0
+C 0 2 1 0
+C -1 0 1 0
+R -12582912 -12582912 3 0 -1572864 1 1048576 2 -1572864
+R 23999976 23999976 2 0 2999997 1 -1999998
+O seed switches@23 7100182910335
+O variant5 variant 7100182910335
+O only_parallel only parallel_rows
+O rows_tight_off off row_rules,tightening

@@ -1,0 +1,6 @@
+== v_default_min_lost [-]
+   exact: optimal -1 | relaxed by 1e-6: optimal -1 | tightened by 1e-6: optimal 0
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+        - reduced optimum 0, exact -1 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   default: tol | exact with one family off: none | within the tolerance with one family off: none

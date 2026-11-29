@@ -1,0 +1,10 @@
+== the reduced models of the candidates, solved exactly (judge_reduced.py)
+model seed.model.txt: exact optimal -1e+22 | relaxed 1e-6 optimal -1e+22
+reduced seed.reduced.A.txt:                          exact optimal -1e+22 | relaxed 1e-9 optimal -1e+22 | relaxed 1e-6 optimal -1e+22 | exact reduced optimum - exact optimum = -18
+reduced seed.reduced.A2.txt:                         exact optimal -1e+22 | relaxed 1e-9 optimal -1e+22 | relaxed 1e-6 optimal -1e+22 | exact reduced optimum - exact optimum = -18
+reduced seed.reduced.B.txt:                          exact optimal -1e+22 | relaxed 1e-9 optimal -1e+22 | relaxed 1e-6 optimal -1e+22 | exact reduced optimum - exact optimum = -18
+reduced seed.reduced.C2.txt:                         exact optimal -1e+22 | relaxed 1e-9 optimal -1e+22 | relaxed 1e-6 optimal -1e+22 | exact reduced optimum - exact optimum = -18
+model min_3col.model.txt: exact optimal 0 | relaxed 1e-6 optimal 0
+reduced min_3col.reduced.A.txt:                      exact optimal 0 | relaxed 1e-9 optimal 0 | relaxed 1e-6 optimal 0 | exact reduced optimum - exact optimum = 0
+reduced min_3col.reduced.A2.txt:                     exact optimal 0 | relaxed 1e-9 optimal 0 | relaxed 1e-6 optimal 0 | exact reduced optimum - exact optimum = 0
+reduced min_3col.reduced.B.txt:                      exact optimal 0 | relaxed 1e-9 optimal 0 | relaxed 1e-6 optimal 0 | exact reduced optimum - exact optimum = 0

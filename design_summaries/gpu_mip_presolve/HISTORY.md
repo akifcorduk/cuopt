@@ -5621,3 +5621,99 @@ Project branch `d2e49ffc3` (pushed). Running: M1 of the numerical repair under a
 (M3 attacked), the verification of the triage of seed 7100182910335, campaign `sw1` on
 slot b. The nodes' reservation ends about 12:55 CET. Next: the brief of M2 of the GPU
 plan.
+
+## Entry 84 — 2026-11-29 — The fifth `m2c2` seed is a new defect (B13) and it is wrong at the default options: "infeasible" for a feasible model of 2 rows and 4 columns; its repair is started as step M1c
+
+Written at 12:23 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_0c8e49d1-6bf`: triage, refutation of "B10" for four seeds, independent check; none failed)
+
+**Seed 7100182910335 (the triage, confirmed by the check on every step of the chain).**
+No alias takes part. The parallel rows subtract an equation from a row whose core is an
+exact multiple of it. The core entries go, rightly. The side is shifted by fl(f) * rhs,
+with the factor f = target.first / equation.first as one rounded double; where the exact
+side is 0 the row keeps -(fl(f) - f) * rhs, here -1.2111538438830394e-09. The residue is
+0 when f is a double and at most 1.11e-8 (the step is refused for sizes above 1e8). It
+fails in every row and column order. No rule of the repair design and none of its
+prototypes covers the factor of a subtraction.
+
+**The check refuted the triage's severity.** The triage had concluded that nothing fails
+at the default options. The checker built other model families and found, with every
+family on:
+
+| model (default options) | engine | exact |
+|---|---|---|
+| T: 2 x0 + 2 x1 + 0.999 x2 + 0.999 x3 = 2e7; E: 3 x0 + 3 x1 = 3e7; x1 in [0,1], x2, x3 integer in [-1,1] | infeasible | optimal, 0 |
+| `v_default_min_lost` (coefficients 1023/512, cost -1 on x2, x3) | optimum 0 | optimum -1 |
+| `v_default_obj_A2_13885` (all data integers, inside the oracle's class) | -2.0000000025724418 | -2 |
+
+Row tightening scales the kept row by up to 1000 to make its coefficients integral and
+rounds the side with 1e-6 in the scaled row, so a residue above 1e-9 moves an integer
+side by a whole unit. On integer data the singleton columns take the kept row as a pivot
+before the row rules see it. I ran the three models through the exact judge on the tip
+build myself: WRONG (infeasible), tol with a difference of 1, tol with -2.57e-9, as the
+checker says. In an attack family built for it 657 + 196 of 70,678 models are wrong at
+the defaults, 0 with an exact shift.
+
+The campaign could not draw these forms: `--singletons` scales a singleton column's
+coefficient with its row. That is why 6.75 billion models showed the defect once, and
+only with the row rules off.
+
+**Candidates, measured by the checker.** Only one is exact on everything run: the shift
+from the exact quotient with the product first (the kept side is the exact side rounded
+once on 14,675 of 14,675 sides; the 873 catalogue and 462 critics results and 6 million
+generated models unchanged). The factor carried as a pair leaves residues up to 4e-25;
+"set a small side to 0" leaves every residue whose exact side is not 0 and most of the
+default-option failures; the empty-row rule at extraction does not touch the default
+failures and turns seven judged results from exact to WRONG.
+
+**The other four seeds** (7100015400985, 7100127812169, 7100541412075, 7100548915655) are
+B10: the refutation attempt failed for each (one doubleton alias with a non-integer
+offset, side residue exactly factor * 2^-49, no second defect, all pass at the defaults).
+
+**Seen on the way, not traced:** at the default options the doubleton map gives optimum
+errors of about 1.4e-9 on integer data with sides of 7e6 to 2.4e7 (10 attack models).
+The catalogue had placed B10's default-option failures at row factors of 5.6e8 and more.
+
+### What I did with it
+
+- Report: `stage1c_reports/m2/triage_m2c2_seeds.json`. Models, scripts and tables of the
+  three agents: `numeric_defects/models/m2c2/{triage,verify,b10_check}/`.
+- `CATALOGUE.md`: new entry B13; B10 extended by the four seeds and the untraced
+  default-option errors. `REPAIR_DESIGN.md`, "Additions": step M1c; a note for M4 (the
+  verdict of row tightening in the units of the scaled row is the second half of the
+  chain); a test and an attack family for M2.
+- Started workflow `wf_1b375e75-79d` (implement, attack, independent merge check) on
+  branch `numeric-m1c` from `d2e49ffc3`.
+
+### Decided under A14
+
+1. **B13 is a defect at the default options and is repaired first**, as step M1c, beside
+   the attack on M1 and merged after M1 and M3. Reason: a wrong status on a model of 2
+   rows and 4 columns with ordinary data (coefficients 2, 3 and 0.999, sides of 2e7).
+   Reversal: its switch (`subtraction_shift` = `factor` is today's engine).
+2. **The repair is the exact quotient** (product first), not one of the three other
+   candidates. Reason: the measurements above. Reversal: the switch.
+3. **A generator flag for singleton columns that are not scaled with their row** is part
+   of M1c, so that node campaigns can draw the default-option forms. Reason: the campaign
+   was blind to this class by construction. Reversal: none needed; seeds without the flag
+   stay as they are.
+4. **No oracle allowance** for the class.
+
+### Lesson
+
+The triage attacked the default options with models whose singleton coefficients were
+scaled like the campaign's, found nothing, and concluded "no failure at the default
+options". The checker changed the family and found it within the hour. A negative result
+on the severity of a defect needs an attack by someone who did not build the first
+generator; and a campaign's silence says only what its generator can draw.
+
+### State
+
+Project branch `d2e49ffc3`. Running: M1c (implementer); the attack on M1 of the repair;
+the spec of the device state build (`wf_ee450c4a-36c`); campaign `sw1` on slot b. The
+nodes' reservation ends about 12:55 CET.

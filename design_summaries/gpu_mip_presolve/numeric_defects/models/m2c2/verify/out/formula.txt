@@ -1,0 +1,21 @@
+models 40000 | subtraction made 9153 | not made 30847 | not made although |f| <= 1, rhs != 0 and every size <= 1e8: 10
+made with |f| > 1: 0
+finite sides of made subtractions: 14675 | engine == replay of its double arithmetic: 14675 (of them in the form without a rebuild before the subtraction: 778)
+  of the 13897 sides in the rebuilt form: engine == exact side - fl(f)*rhs: 8039 | == (side - f*rhs) - (fl(f)-f)*rhs: 8039 | within 2^-53 |f*rhs| of the exact row: 13897
+  largest |engine side - exact row side|: 5.587935447692871e-09 | largest in units of 2^-53 |f*rhs|: 1.698313309211528
+  sides whose exact row side is 0: 5513 | engine side not 0 there: 3890
+  exact row side 0: engine side == -(fl(f)-f)*rhs exactly: 5513 | |side| <= 2^-53 |f*rhs|: 5513 | largest |side|: 5.429001248558052e-09 | largest in units of 2^-53 |f*rhs|: 0.9710673089111421 | above 1e-9: 335
+  exact row side not 0: 8384 | engine side == side - fl(f)*rhs exactly: 2526 | engine side == that value rounded to the nearest double: 8384
+anomalies: 10
+   ('refused although |f| <= 1 and sizes <= 1e8', {'k': 5827, 'sT': 1138345, 'sE': 4771320, 'm': 1, 'a': [-5, 7], 'bE': -24, 'delta': 0, 'kind': 'eq', 'fixed': True, 'afix': -3, 'fixed_value': -3, 'lowT': -17075175, 'upT': -17075175, 'tindex': 0, 'Tfirst': -5691725, 'Efirst': -23856600, 'sideE': -71569800, 'c': [3]}, '5827 reduced unjudged rounds 1 add 0 alias 0 red 2x3 || R @0 -0x1.a0dfd8p+24 -0x
+   ('refused although |f| <= 1 and sizes <= 1e8', {'k': 6179, 'sT': 2236388, 'sE': 5128626, 'm': 1, 'a': [-3, -3], 'bE': 24, 'delta': 1, 'kind': 'ge', 'fixed': True, 'afix': 2, 'fixed_value': -3, 'lowT': 42491372, 'upT': inf, 'tindex': 0, 'Tfirst': -6709164, 'Efirst': -15385878, 'sideE': 92315268, 'c': [3]}, '6179 reduced unjudged rounds 1 add 0 alias 0 red 2x3 || R @0 0x1.aa8ea2p+25 inf 3 0 -0x1.
+   ('refused although |f| <= 1 and sizes <= 1e8', {'k': 8696, 'sT': 12345, 'sE': 4166667, 'm': 1, 'a': [-2, -5], 'bE': 24, 'delta': 0, 'kind': 'ge', 'fixed': True, 'afix': 5, 'fixed_value': -3, 'lowT': 111105, 'upT': inf, 'tindex': 0, 'Tfirst': -24690, 'Efirst': -8333334, 'sideE': 37500003, 'c': [-1]}, '8696 reduced unjudged rounds 1 add 0 alias 0 red 2x3 || R @0 0x1.2156p+18 inf 3 0 -0x1.81c8p+14
+models 60000 | subtraction made 13917 | not made 46083 | not made although |f| <= 1, rhs != 0 and every size <= 1e8: 22
+made with |f| > 1: 0
+finite sides of made subtractions: 22322 | engine == replay of its double arithmetic: 22322 (of them in the form without a rebuild before the subtraction: 1140)
+  of the 21182 sides in the rebuilt form: engine == exact side - fl(f)*rhs: 12446 | == (side - f*rhs) - (fl(f)-f)*rhs: 12446 | within 2^-53 |f*rhs| of the exact row: 21182
+  largest |engine side - exact row side|: 7.450580596923828e-09 | largest in units of 2^-53 |f*rhs|: 1.6
+  sides whose exact row side is 0: 8656 | engine side not 0 there: 6076
+  exact row side 0: engine side == -(fl(f)-f)*rhs exactly: 8656 | |side| <= 2^-53 |f*rhs|: 8656 | largest |side|: 5.2390038973726405e-09 | largest in units of 2^-53 |f*rhs|: 0.9692234848484849 | above 1e-9: 528
+  exact row side not 0: 12526 | engine side == side - fl(f)*rhs exactly: 3790 | engine side == that value rounded to the nearest double: 12526
+anomalies: 10

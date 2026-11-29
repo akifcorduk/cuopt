@@ -1,0 +1,36 @@
+(eval):1: no such file or directory: /private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/tri_m2c2/new_seed/verify/out/catalogue/hand.none.tsv
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+== candidate none: catalogue lines , differing from the tip: 0 lines of output | critics: 0
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: /private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/tri_m2c2/new_seed/verify/out/catalogue/hand.A.tsv
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+== candidate A: catalogue lines , differing from the tip: 0 lines of output | critics: 0
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: /private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/tri_m2c2/new_seed/verify/out/catalogue/hand.A2.tsv
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+== candidate A2: catalogue lines , differing from the tip: 0 lines of output | critics: 0
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: /private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/tri_m2c2/new_seed/verify/out/catalogue/hand.B.tsv
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+== candidate B: catalogue lines , differing from the tip: 0 lines of output | critics: 0
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: /private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/tri_m2c2/new_seed/verify/out/catalogue/hand.C.tsv
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+== candidate C: catalogue lines , differing from the tip: 0 lines of output | critics: 0
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: /private/tmp/claude-502/-Users-acoerduek-Documents-workspace-cuopt-wt-cuopt-b/c660eb6b-7edc-4afc-bf62-0442cb32d870/scratchpad/tri_m2c2/new_seed/verify/out/catalogue/hand.C2.tsv
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+== candidate C2: catalogue lines , differing from the tip: 0 lines of output | critics: 0
+(eval):1: no such file or directory: python3 tools/numeric/judge.py
+(eval):1: no such file or directory: python3 tools/numeric/judge.py

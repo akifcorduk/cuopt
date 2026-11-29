@@ -1,0 +1,25 @@
+== the generator flags of the seed (options of the failing run)
+flags: --singletons                  | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | reduced 3 x 3 nnz 3
+flags:                               | status reduced oracle ok | reduced 1 x 1 nnz 1
+flags: --columns                     | status reduced oracle ok | reduced 5 x 8 nnz 12
+flags: --probing                     | status reduced oracle ok | reduced 3 x 4 nnz 8
+flags: --singletons --columns        | status reduced oracle ok | reduced 5 x 10 nnz 14
+flags: --singletons --probing        | status reduced oracle ok | reduced 6 x 7 nnz 14
+flags: --singletons --columns --probing | status reduced oracle ok | reduced 7 x 10 nnz 19
+== the model without --singletons
+7 6 0
+12 12 3 0 -3 2 3 4 2
+-12 -12 3 0 3 2 -3 4 -2
+12 12 3 0 -3 2 3 4 2
+-12 -12 3 0 3 2 -3 4 -2
+-12 inf 3 1 2 3 -3 5 1
+-12 inf 3 0 3 2 -3 4 -2
+-12 -12 3 0 3 2 -3 4 -2
+-1 inf 0 0
+0 2 -3 1
+12 12 2 1
+-1e+22 5 1 1
+-0.5 2 3 1
+0 1 1 1
+# row scales: 524288 1 1 1000 1 1 999999
+# column scales: 1 1 1 1 1 1

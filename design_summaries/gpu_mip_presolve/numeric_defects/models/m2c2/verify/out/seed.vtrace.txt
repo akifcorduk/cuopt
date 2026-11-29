@@ -1,0 +1,252 @@
+VT STATE after the start step
+VT   row 0: 6291456 (0x1.8p+22) <= -1572864 (-0x1.8p+20) x0 +1572864 (0x1.8p+20) x2[fixed] +1048576 (0x1p+20) x4 -1572864 (-0x1.8p+20) x6 <= 6291456 (0x1.8p+22)
+VT   row 1: -12 (-0x1.8p+3) <= +3 (0x1.8p+1) x0 -3 (-0x1.8p+1) x2[fixed] -2 (-0x1p+1) x4 +1 (0x1p+0) x7 <= -12 (-0x1.8p+3)
+VT   row 2: 12 (0x1.8p+3) <= -3 (-0x1.8p+1) x0 +3 (0x1.8p+1) x2[fixed] +2 (0x1p+1) x4 +1 (0x1p+0) x8 <= 12 (0x1.8p+3)
+VT   row 3: -12000 (-0x1.77p+13) <= +3000 (0x1.77p+11) x0 -3000 (-0x1.77p+11) x2[fixed] -2000 (-0x1.f4p+10) x4 <= -12000 (-0x1.77p+13)
+VT   row 4: -12 (-0x1.8p+3) <= +2 (0x1p+1) x1 -3 (-0x1.8p+1) x3 +1 (0x1p+0) x5 <= inf (inf)
+VT   row 5: -12 (-0x1.8p+3) <= +3 (0x1.8p+1) x0 -3 (-0x1.8p+1) x2[fixed] -2 (-0x1p+1) x4 <= inf (inf)
+VT   row 6: -11999988 (-0x1.6e35e8p+23) <= +2999997 (0x1.6e35e8p+21) x0 -2999997 (-0x1.6e35e8p+21) x2[fixed] -1999998 (-0x1.e847ep+20) x4 <= -11999988 (-0x1.6e35e8p+23)
+VT   col 0 cont live [-1, inf] cost 0 entries 6
+VT   col 1 int live [0, 2] cost -3 entries 1
+VT   col 2 int fixed [12, 12] cost 2 entries 6
+VT   col 3 int live [-1e+22, 5] cost 1 entries 1
+VT   col 4 int live [-0, 2] cost 3 entries 6
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost 0 entries 1
+VT   col 8 int live [0, 2] cost 3 entries 1
+VT CALL round 1 dual_fixing: findings 2 outcome 0 stopped 0 limited 0
+VT STATE dual_fixing
+VT   row 0: 6291456 (0x1.8p+22) <= -1572864 (-0x1.8p+20) x0 +1572864 (0x1.8p+20) x2[fixed] +1048576 (0x1p+20) x4 -1572864 (-0x1.8p+20) x6 <= 6291456 (0x1.8p+22)
+VT   row 1: -12 (-0x1.8p+3) <= +3 (0x1.8p+1) x0 -3 (-0x1.8p+1) x2[fixed] -2 (-0x1p+1) x4 +1 (0x1p+0) x7 <= -12 (-0x1.8p+3)
+VT   row 2: 12 (0x1.8p+3) <= -3 (-0x1.8p+1) x0 +3 (0x1.8p+1) x2[fixed] +2 (0x1p+1) x4 +1 (0x1p+0) x8 <= 12 (0x1.8p+3)
+VT   row 3: -12000 (-0x1.77p+13) <= +3000 (0x1.77p+11) x0 -3000 (-0x1.77p+11) x2[fixed] -2000 (-0x1.f4p+10) x4 <= -12000 (-0x1.77p+13)
+VT   row 4: -12 (-0x1.8p+3) <= +2 (0x1p+1) x1[fixed] -3 (-0x1.8p+1) x3[fixed] +1 (0x1p+0) x5 <= inf (inf)
+VT   row 5: -12 (-0x1.8p+3) <= +3 (0x1.8p+1) x0 -3 (-0x1.8p+1) x2[fixed] -2 (-0x1p+1) x4 <= inf (inf)
+VT   row 6: -11999988 (-0x1.6e35e8p+23) <= +2999997 (0x1.6e35e8p+21) x0 -2999997 (-0x1.6e35e8p+21) x2[fixed] -1999998 (-0x1.e847ep+20) x4 <= -11999988 (-0x1.6e35e8p+23)
+VT   col 0 cont live [-1, inf] cost 0 entries 6
+VT   col 1 int fixed [2, 2] cost -3 entries 1
+VT   col 2 int fixed [12, 12] cost 2 entries 6
+VT   col 3 int fixed [-1e+22, -1e+22] cost 1 entries 1
+VT   col 4 int live [-0, 2] cost 3 entries 6
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost 0 entries 1
+VT   col 8 int live [0, 2] cost 3 entries 1
+VT move_fixed_terms row 0 side 6291456 (0x1.8p+22) fixed hi 18874368 (0x1.2p+24) lo 0 -> -12582912 (-0x1.8p+23) two_sum error 0
+VT move_fixed_terms row 0 side 6291456 (0x1.8p+22) fixed hi 18874368 (0x1.2p+24) lo 0 -> -12582912 (-0x1.8p+23) two_sum error 0
+VT move_fixed_terms row 1 side -12 (-0x1.8p+3) fixed hi -36 (-0x1.2p+5) lo 0 -> 24 (0x1.8p+4) two_sum error 0
+VT move_fixed_terms row 1 side -12 (-0x1.8p+3) fixed hi -36 (-0x1.2p+5) lo 0 -> 24 (0x1.8p+4) two_sum error 0
+VT move_fixed_terms row 2 side 12 (0x1.8p+3) fixed hi 36 (0x1.2p+5) lo 0 -> -24 (-0x1.8p+4) two_sum error 0
+VT move_fixed_terms row 2 side 12 (0x1.8p+3) fixed hi 36 (0x1.2p+5) lo 0 -> -24 (-0x1.8p+4) two_sum error 0
+VT move_fixed_terms row 3 side -12000 (-0x1.77p+13) fixed hi -36000 (-0x1.194p+15) lo 0 -> 24000 (0x1.77p+14) two_sum error 0
+VT move_fixed_terms row 3 side -12000 (-0x1.77p+13) fixed hi -36000 (-0x1.194p+15) lo 0 -> 24000 (0x1.77p+14) two_sum error 0
+VT move_fixed_terms row 4 side -12 (-0x1.8p+3) fixed hi 3e+22 (0x1.969368974c05bp+74) lo 4 -> -3e+22 (-0x1.969368974c05bp+74) two_sum error -12
+VT move_fixed_terms row 5 side -12 (-0x1.8p+3) fixed hi -36 (-0x1.2p+5) lo 0 -> 24 (0x1.8p+4) two_sum error 0
+VT move_fixed_terms row 6 side -11999988 (-0x1.6e35e8p+23) fixed hi -35999964 (-0x1.12a86ep+25) lo 0 -> 23999976 (0x1.6e35e8p+24) two_sum error 0
+VT move_fixed_terms row 6 side -11999988 (-0x1.6e35e8p+23) fixed hi -35999964 (-0x1.12a86ep+25) lo 0 -> 23999976 (0x1.6e35e8p+24) two_sum error 0
+VT STATE after a rebuild at the end of a phase
+VT   row 0: -12582912 (-0x1.8p+23) <= -1572864 (-0x1.8p+20) x0 +1048576 (0x1p+20) x4 -1572864 (-0x1.8p+20) x6 <= -12582912 (-0x1.8p+23)
+VT   row 1: 24 (0x1.8p+4) <= +3 (0x1.8p+1) x0 -2 (-0x1p+1) x4 +1 (0x1p+0) x7 <= 24 (0x1.8p+4)
+VT   row 2: -24 (-0x1.8p+4) <= -3 (-0x1.8p+1) x0 +2 (0x1p+1) x4 +1 (0x1p+0) x8 <= -24 (-0x1.8p+4)
+VT   row 3: 24000 (0x1.77p+14) <= +3000 (0x1.77p+11) x0 -2000 (-0x1.f4p+10) x4 <= 24000 (0x1.77p+14)
+VT   row 4: -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) x5 <= inf (inf)
+VT   row 5: 24 (0x1.8p+4) <= +3 (0x1.8p+1) x0 -2 (-0x1p+1) x4 <= inf (inf)
+VT   row 6: 23999976 (0x1.6e35e8p+24) <= +2999997 (0x1.6e35e8p+21) x0 -1999998 (-0x1.e847ep+20) x4 <= 23999976 (0x1.6e35e8p+24)
+VT   col 0 cont live [-1, inf] cost 0 entries 6
+VT   col 1 int removed [2, 2] cost -3 entries 0
+VT   col 2 int removed [12, 12] cost 2 entries 0
+VT   col 3 int removed [-1e+22, -1e+22] cost 1 entries 0
+VT   col 4 int live [-0, 2] cost 3 entries 6
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost 0 entries 1
+VT   col 8 int live [0, 2] cost 3 entries 1
+VT compare scattered row 0 other row 1 col 0 a -1572864 (-0x1.8p+20) b 3 (0x1.8p+1) ratio -1.9073486328125e-06 (-0x1p-19) off 0 limit 3.0000000000000004e-09
+VT compare scattered row 0 other row 1 col 4 a 1048576 (0x1p+20) b -2 (-0x1p+1) ratio -1.9073486328125e-06 (-0x1p-19) off 0 limit 2.0000000000000001e-09
+VT subtract equation row 0 (first -1572864 (-0x1.8p+20) singles 1) target row 1 (first 3 (0x1.8p+1) singles 1 single_min 1) factor -1.9073486328125e-06 (-0x1p-19)
+VT compare scattered row 0 other row 2 col 0 a -1572864 (-0x1.8p+20) b -3 (-0x1.8p+1) ratio 1.9073486328125e-06 (0x1p-19) off 0 limit 3.0000000000000004e-09
+VT compare scattered row 0 other row 2 col 4 a 1048576 (0x1p+20) b 2 (0x1p+1) ratio 1.9073486328125e-06 (0x1p-19) off 0 limit 2.0000000000000001e-09
+VT subtract equation row 0 (first -1572864 (-0x1.8p+20) singles 1) target row 2 (first -3 (-0x1.8p+1) singles 1 single_min 1) factor 1.9073486328125e-06 (0x1p-19)
+VT compare scattered row 0 other row 3 col 0 a -1572864 (-0x1.8p+20) b 3000 (0x1.77p+11) ratio -0.0019073486328125 (-0x1.f4p-10) off 0 limit 3.0000000000000001e-06
+VT compare scattered row 0 other row 3 col 4 a 1048576 (0x1p+20) b -2000 (-0x1.f4p+10) ratio -0.0019073486328125 (-0x1.f4p-10) off 0 limit 2.0000000000000003e-06
+VT subtract equation row 3 (first 3000 (0x1.77p+11) singles 0) target row 0 (first -1572864 (-0x1.8p+20) singles 1 single_min 1572864) factor -524.28800000000001 (-0x1.0624dd2f1a9fcp+9)
+VT compare scattered row 0 other row 5 col 0 a -1572864 (-0x1.8p+20) b 3 (0x1.8p+1) ratio -1.9073486328125e-06 (-0x1p-19) off 0 limit 3.0000000000000004e-09
+VT compare scattered row 0 other row 5 col 4 a 1048576 (0x1p+20) b -2 (-0x1p+1) ratio -1.9073486328125e-06 (-0x1p-19) off 0 limit 2.0000000000000001e-09
+VT subtract equation row 0 (first -1572864 (-0x1.8p+20) singles 1) target row 5 (first 3 (0x1.8p+1) singles 0 single_min inf) factor -1.9073486328125e-06 (-0x1p-19)
+VT compare scattered row 1 other row 2 col 0 a 3 (0x1.8p+1) b -3 (-0x1.8p+1) ratio -1 (-0x1p+0) off 0 limit 3.0000000000000004e-09
+VT compare scattered row 1 other row 2 col 4 a -2 (-0x1p+1) b 2 (0x1p+1) ratio -1 (-0x1p+0) off 0 limit 2.0000000000000001e-09
+VT subtract equation row 1 (first 3 (0x1.8p+1) singles 1) target row 2 (first -3 (-0x1.8p+1) singles 1 single_min 1) factor -1 (-0x1p+0)
+VT subtract grow_equation 1 grow_target 1 rhs 24 (0x1.8p+4) [equation side 24 fixed hi 0 lo 0] target lower -24 (-0x1.8p+4) upper -24 (-0x1.8p+4) target fixed hi 0 | factor*rhs -24 limit 100000000
+VT subtract MADE target row 2: 2 core entries deleted, shift 1
+VT shifted_side side -24 (-0x1.8p+4) a -1 (-0x1p+0) b 24 (0x1.8p+4) | prod hi -24 (-0x1.8p+4) lo 0 (0x0p+0) | two_sum d 0 (0x0p+0) err 0 (0x0p+0) | result 0 (0x0p+0)
+VT shifted_side side -24 (-0x1.8p+4) a -1 (-0x1p+0) b 24 (0x1.8p+4) | prod hi -24 (-0x1.8p+4) lo 0 (0x0p+0) | two_sum d 0 (0x0p+0) err 0 (0x0p+0) | result 0 (0x0p+0)
+VT subtract new sides of row 2: lower 0 (0x0p+0) upper 0 (0x0p+0) | control lower 0 (0x0p+0) upper 0 (0x0p+0)
+VT compare scattered row 3 other row 5 col 0 a 3000 (0x1.77p+11) b 3 (0x1.8p+1) ratio 0.001 (0x1.0624dd2f1a9fcp-10) off 0 limit 3.0000000000000004e-09
+VT compare scattered row 3 other row 5 col 4 a -2000 (-0x1.f4p+10) b -2 (-0x1p+1) ratio 0.001 (0x1.0624dd2f1a9fcp-10) off 0 limit 2.0000000000000001e-09
+VT core_drift col 0 of_removed 0x1.194p-1 err 0x0p+0 of_kept 0x1.194p-1 err 0x0p+0 shift 0 difference 0
+VT core_drift col 4 of_removed -0x1.77p-2 err 0x0p+0 of_kept -0x1.77p-1 err 0x0p+0 shift 1 difference 0
+VT compare scattered row 3 other row 6 col 0 a 3000 (0x1.77p+11) b 2999997 (0x1.6e35e8p+21) ratio 999.99900000000002 (0x1.f3ffdf3b645a2p+9) off 0 limit 0.0029999970000000003
+VT compare scattered row 3 other row 6 col 4 a -2000 (-0x1.f4p+10) b -1999998 (-0x1.e847ep+20) ratio 999.99900000000002 (0x1.f3ffdf3b645a2p+9) off 0 limit 0.0019999980000000002
+VT core_drift col 0 of_removed 0x1.0c387b6cp-1 err 0x0p+0 of_kept 0x1.0c387b6cp-1 err 0x0p+0 shift 0 difference 0
+VT core_drift col 4 of_removed -0x1.65a0a49p-1 err 0x0p+0 of_kept -0x1.65a0a49p-1 err 0x0p+0 shift 0 difference 0
+VT compare scattered row 6 other row 0 col 0 a -1572864 (-0x1.8p+20) b 2999997 (0x1.6e35e8p+21) ratio -1.9073467254638672 (-0x1.e847ep+0) off 0 limit 0.0029999970000000003
+VT compare scattered row 6 other row 0 col 4 a 1048576 (0x1p+20) b -1999998 (-0x1.e847ep+20) ratio -1.9073467254638672 (-0x1.e847ep+0) off 0 limit 0.0019999980000000002
+VT subtract equation row 6 (first 2999997 (0x1.6e35e8p+21) singles 0) target row 0 (first -1572864 (-0x1.8p+20) singles 1 single_min 1572864) factor -0.52428852428852424 (-0x1.0c6f8ba2f9812p-1)
+VT subtract grow_equation 1 grow_target 1 rhs 23999976 (0x1.6e35e8p+24) [equation side 23999976 fixed hi 0 lo 0] target lower -12582912 (-0x1.8p+23) upper -12582912 (-0x1.8p+23) target fixed hi 0 | factor*rhs -12582911.999999998 limit 100000000
+VT core_drift col 0 of_removed -0x1.12a86ep-1 err 0x0p+0 of_kept -0x1.12a86ep-1 err 0x0p+0 shift 0 difference 0
+VT core_drift col 4 of_removed 0x1.6e35e8p-2 err 0x0p+0 of_kept 0x1.6e35e8p-1 err 0x0p+0 shift 1 difference 0
+VT subtract core_drift 0 limit 9.9999999999999995e-08 skew 0
+VT subtract MADE target row 0: 2 core entries deleted, shift 1
+VT shifted_side side -12582912 (-0x1.8p+23) a -0.52428852428852424 (-0x1.0c6f8ba2f9812p-1) b 23999976 (0x1.6e35e8p+24) | prod hi -12582911.999999998 (-0x1.7ffffffffffffp+23) lo -6.5149130534791766e-10 (-0x1.66294p-31) | two_sum d -1.862645149230957e-09 (-0x1p-29) err 0 (0x0p+0) | result -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT shifted_side side -12582912 (-0x1.8p+23) a -0.52428852428852424 (-0x1.0c6f8ba2f9812p-1) b 23999976 (0x1.6e35e8p+24) | prod hi -12582911.999999998 (-0x1.7ffffffffffffp+23) lo -6.5149130534791766e-10 (-0x1.66294p-31) | two_sum d -1.862645149230957e-09 (-0x1p-29) err 0 (0x0p+0) | result -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT subtract new sides of row 0: lower -1.2111538438830394e-09 (-0x1.4ceb6p-30) upper -1.2111538438830394e-09 (-0x1.4ceb6p-30) | control lower 0 (0x0p+0) upper 0 (0x0p+0)
+VT CALL round 1 parallel_rows: findings 4 outcome 0 stopped 0 limited 1
+VT STATE parallel_rows
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x6 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 24 (0x1.8p+4) <= +3 (0x1.8p+1) x0 -2 (-0x1p+1) x4 +1 (0x1p+0) x7 <= 24 (0x1.8p+4)
+VT   row 2: 0 (0x0p+0) <= +1 (0x1p+0) x7 +1 (0x1p+0) x8 <= 0 (0x0p+0)
+VT   row 4: -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) x5 <= inf (inf)
+VT   row 6: 23999976 (0x1.6e35e8p+24) <= +2999997 (0x1.6e35e8p+21) x0 -1999998 (-0x1.e847ep+20) x4 <= 23999976 (0x1.6e35e8p+24)
+VT   col 0 cont live [-1, inf] cost 0 entries 2
+VT   col 1 int removed [2, 2] cost -3 entries 0
+VT   col 2 int removed [12, 12] cost 2 entries 0
+VT   col 3 int removed [-1e+22, -1e+22] cost 1 entries 0
+VT   col 4 int live [-0, 2] cost 3 entries 2
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost 0 entries 2
+VT   col 8 int live [0, 2] cost 3 entries 1
+VT STATE after a rebuild at the end of a phase
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x6 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 24 (0x1.8p+4) <= +3 (0x1.8p+1) x0 -2 (-0x1p+1) x4 +1 (0x1p+0) x7 <= 24 (0x1.8p+4)
+VT   row 2: 0 (0x0p+0) <= +1 (0x1p+0) x7 +1 (0x1p+0) x8 <= 0 (0x0p+0)
+VT   row 4: -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) x5 <= inf (inf)
+VT   row 6: 23999976 (0x1.6e35e8p+24) <= +2999997 (0x1.6e35e8p+21) x0 -1999998 (-0x1.e847ep+20) x4 <= 23999976 (0x1.6e35e8p+24)
+VT   col 0 cont live [-1, inf] cost 0 entries 2
+VT   col 1 int removed [2, 2] cost -3 entries 0
+VT   col 2 int removed [12, 12] cost 2 entries 0
+VT   col 3 int removed [-1e+22, -1e+22] cost 1 entries 0
+VT   col 4 int live [-0, 2] cost 3 entries 2
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost 0 entries 2
+VT   col 8 int live [0, 2] cost 3 entries 1
+VT CALL round 1 simple_probing: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 1 singleton_cols: findings 1 outcome 0 stopped 0 limited 0
+VT STATE singleton_cols
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x6 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 24 (0x1.8p+4) <= +3 (0x1.8p+1) x0 -2 (-0x1p+1) x4 +1 (0x1p+0) x7 <= 24 (0x1.8p+4)
+VT   row 4: -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) x5 <= inf (inf)
+VT   row 6: 23999976 (0x1.6e35e8p+24) <= +2999997 (0x1.6e35e8p+21) x0 -1999998 (-0x1.e847ep+20) x4 <= 23999976 (0x1.6e35e8p+24)
+VT   col 0 cont live [-1, inf] cost 0 entries 2
+VT   col 1 int removed [2, 2] cost -3 entries 0
+VT   col 2 int removed [12, 12] cost 2 entries 0
+VT   col 3 int removed [-1e+22, -1e+22] cost 1 entries 0
+VT   col 4 int live [-0, 2] cost 3 entries 2
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost -3 entries 1
+VT   col 8 int removed [0, 2] cost 0 entries 0
+VT CALL round 1 dual_cols: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 1 parallel_cols: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 2 dual_fixing: findings 0 outcome 0 stopped 0 limited 0
+VT compare scattered row 1 other row 6 col 0 a 3 (0x1.8p+1) b 2999997 (0x1.6e35e8p+21) ratio 999999 (0x1.e847ep+19) off 0 limit 0.0029999970000000003
+VT compare scattered row 1 other row 6 col 4 a -2 (-0x1p+1) b -1999998 (-0x1.e847ep+20) ratio 999999 (0x1.e847ep+19) off 0 limit 0.0019999980000000002
+VT subtract equation row 6 (first 2999997 (0x1.6e35e8p+21) singles 0) target row 1 (first 3 (0x1.8p+1) singles 1 single_min 1) factor 1.0000010000009999e-06 (0x1.0c6f8ba2f9812p-20)
+VT subtract grow_equation 1 grow_target 1 rhs 23999976 (0x1.6e35e8p+24) [equation side 23999976 fixed hi 0 lo 0] target lower 24 (0x1.8p+4) upper 24 (0x1.8p+4) target fixed hi 0 | factor*rhs 23.999999999999996 limit 100000000
+VT core_drift col 0 of_removed 0x1.12a86ep-1 err 0x0p+0 of_kept 0x1.12a86ep-1 err 0x0p+0 shift 0 difference 0
+VT core_drift col 4 of_removed -0x1.6e35e8p-2 err 0x0p+0 of_kept -0x1.6e35e8p-1 err 0x0p+0 shift 1 difference 0
+VT subtract core_drift 0 limit 9.9999999999999995e-08 skew 0
+VT subtract MADE target row 1: 2 core entries deleted, shift 1
+VT shifted_side side 24 (0x1.8p+4) a 1.0000010000009999e-06 (0x1.0c6f8ba2f9812p-20) b 23999976 (0x1.6e35e8p+24) | prod hi 23.999999999999996 (0x1.7ffffffffffffp+4) lo 1.2426210505445817e-15 (0x1.66294p-50) | two_sum d 3.5527136788005009e-15 (0x1p-48) err 0 (0x0p+0) | result 2.3100926282559192e-15 (0x1.4ceb6p-49)
+VT shifted_side side 24 (0x1.8p+4) a 1.0000010000009999e-06 (0x1.0c6f8ba2f9812p-20) b 23999976 (0x1.6e35e8p+24) | prod hi 23.999999999999996 (0x1.7ffffffffffffp+4) lo 1.2426210505445817e-15 (0x1.66294p-50) | two_sum d 3.5527136788005009e-15 (0x1p-48) err 0 (0x0p+0) | result 2.3100926282559192e-15 (0x1.4ceb6p-49)
+VT subtract new sides of row 1: lower 2.3100926282559192e-15 (0x1.4ceb6p-49) upper 2.3100926282559192e-15 (0x1.4ceb6p-49) | control lower 0 (0x0p+0) upper 0 (0x0p+0)
+VT CALL round 2 parallel_rows: findings 1 outcome 0 stopped 0 limited 0
+VT STATE parallel_rows
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x6 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 2.3100926282559192e-15 (0x1.4ceb6p-49) <= +1 (0x1p+0) x7 <= 2.3100926282559192e-15 (0x1.4ceb6p-49)
+VT   row 4: -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) x5 <= inf (inf)
+VT   row 6: 23999976 (0x1.6e35e8p+24) <= +2999997 (0x1.6e35e8p+21) x0 -1999998 (-0x1.e847ep+20) x4 <= 23999976 (0x1.6e35e8p+24)
+VT   col 0 cont live [-1, inf] cost 0 entries 1
+VT   col 1 int removed [2, 2] cost -3 entries 0
+VT   col 2 int removed [12, 12] cost 2 entries 0
+VT   col 3 int removed [-1e+22, -1e+22] cost 1 entries 0
+VT   col 4 int live [-0, 2] cost 3 entries 1
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost -3 entries 1
+VT   col 8 int removed [0, 2] cost 0 entries 0
+VT STATE after a rebuild at the end of a phase
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x6 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 2.3100926282559192e-15 (0x1.4ceb6p-49) <= +1 (0x1p+0) x7 <= 2.3100926282559192e-15 (0x1.4ceb6p-49)
+VT   row 4: -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) x5 <= inf (inf)
+VT   row 6: 23999976 (0x1.6e35e8p+24) <= +2999997 (0x1.6e35e8p+21) x0 -1999998 (-0x1.e847ep+20) x4 <= 23999976 (0x1.6e35e8p+24)
+VT   col 0 cont live [-1, inf] cost 0 entries 1
+VT   col 1 int removed [2, 2] cost -3 entries 0
+VT   col 2 int removed [12, 12] cost 2 entries 0
+VT   col 3 int removed [-1e+22, -1e+22] cost 1 entries 0
+VT   col 4 int live [-0, 2] cost 3 entries 1
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost -3 entries 1
+VT   col 8 int removed [0, 2] cost 0 entries 0
+VT CALL round 2 simple_probing: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 2 singleton_cols: findings 1 outcome 0 stopped 0 limited 0
+VT STATE singleton_cols
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x6 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 2.3100926282559192e-15 (0x1.4ceb6p-49) <= +1 (0x1p+0) x7 <= 2.3100926282559192e-15 (0x1.4ceb6p-49)
+VT   row 4: -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) x5 <= inf (inf)
+VT   col 0 cont removed [-1, inf] cost 0 entries 0
+VT   col 1 int removed [2, 2] cost -3 entries 0
+VT   col 2 int removed [12, 12] cost 2 entries 0
+VT   col 3 int removed [-1e+22, -1e+22] cost 1 entries 0
+VT   col 4 int live [-0, 2] cost 3 entries 0
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost -3 entries 1
+VT   col 8 int removed [0, 2] cost 0 entries 0
+VT STATE after a rebuild at the end of a phase
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x6 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 2.3100926282559192e-15 (0x1.4ceb6p-49) <= +1 (0x1p+0) x7 <= 2.3100926282559192e-15 (0x1.4ceb6p-49)
+VT   row 4: -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) x5 <= inf (inf)
+VT   col 0 cont removed [-1, inf] cost 0 entries 0
+VT   col 1 int removed [2, 2] cost -3 entries 0
+VT   col 2 int removed [12, 12] cost 2 entries 0
+VT   col 3 int removed [-1e+22, -1e+22] cost 1 entries 0
+VT   col 4 int live [-0, 2] cost 3 entries 0
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost -3 entries 1
+VT   col 8 int removed [0, 2] cost 0 entries 0
+VT CALL round 2 dual_cols: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 2 parallel_cols: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 3 dual_fixing: findings 1 outcome 0 stopped 0 limited 0
+VT STATE dual_fixing
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x6 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 2.3100926282559192e-15 (0x1.4ceb6p-49) <= +1 (0x1p+0) x7 <= 2.3100926282559192e-15 (0x1.4ceb6p-49)
+VT   row 4: -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) x5 <= inf (inf)
+VT   col 0 cont removed [-1, inf] cost 0 entries 0
+VT   col 1 int removed [2, 2] cost -3 entries 0
+VT   col 2 int removed [12, 12] cost 2 entries 0
+VT   col 3 int removed [-1e+22, -1e+22] cost 1 entries 0
+VT   col 4 int fixed [-0, -0] cost 3 entries 0
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost -3 entries 1
+VT   col 8 int removed [0, 2] cost 0 entries 0
+VT CALL round 3 parallel_rows: findings 0 outcome 0 stopped 0 limited 0
+VT END rounds 4 fixed_point 0 settled 1 limited 1
+VT STATE before the extraction
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x6 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 2.3100926282559192e-15 (0x1.4ceb6p-49) <= +1 (0x1p+0) x7 <= 2.3100926282559192e-15 (0x1.4ceb6p-49)
+VT   row 4: -3e+22 (-0x1.969368974c05bp+74) <= +1 (0x1p+0) x5 <= inf (inf)
+VT   col 0 cont removed [-1, inf] cost 0 entries 0
+VT   col 1 int removed [2, 2] cost -3 entries 0
+VT   col 2 int removed [12, 12] cost 2 entries 0
+VT   col 3 int removed [-1e+22, -1e+22] cost 1 entries 0
+VT   col 4 int fixed [-0, -0] cost 3 entries 0
+VT   col 5 int live [0, 1] cost 1 entries 1
+VT   col 6 int live [-1, 0] cost 0 entries 1
+VT   col 7 int live [-2, 0] cost -3 entries 1
+VT   col 8 int removed [0, 2] cost 0 entries 0

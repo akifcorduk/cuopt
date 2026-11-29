@@ -1,0 +1,31 @@
+== v_default_lost_optimum [-]
+   exact: optimal -8 | relaxed by 1e-6: optimal -8 | tightened by 1e-6: optimal -7
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -7 | row 0 bound 0 (1 points)
+        - reduced optimum -7, exact -8 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   primal               tol   reduced                  reduced 0 rows 2 cols: optimal -7 | row 2.85e-09 bound 0 (5 points)
+        - reduced optimum -7, exact -8 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 0 bound 1
+   off_row_rules        WRONG reduced                  reduced 2 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -8; exact optimal -8)
+        - crushed exact optimal point is off in the reduced model: row 1 bound 1
+   off_propagation      tol   reduced                  reduced 2 rows 4 cols: optimal -7 | row 0 bound 0 (9 points)
+        - reduced optimum -7, exact -8 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 1 bound 0
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -8 | row 0 bound 0 (1 points)
+   off_doubleton        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -7 | row 0 bound 0 (1 points)
+        - reduced optimum -7, exact -8 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_parallel_rows    tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -7 | row 0 bound 0 (1 points)
+        - reduced optimum -7, exact -8 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_dual_fixing      tol   reduced                  reduced 0 rows 2 cols: optimal -7 | row 2.85e-09 bound 0 (5 points)
+        - reduced optimum -7, exact -8 (diff 1)
+        - crushed exact optimal point is off in the reduced model: row 0 bound 1
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -7 | row 0 bound 0 (1 points)
+        - reduced optimum -7, exact -8 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   off_singleton_cols   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -7 | row 0 bound 0 (1 points)
+        - reduced optimum -7, exact -8 (diff 1)
+        - crushed exact optimal point has the higher objective by 1
+   default: tol | exact with one family off: tightening | within the tolerance with one family off: propagation, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols

@@ -1,0 +1,6 @@
+seed      --defaults --budget row_rules 0 0 0                                                                | status reduced oracle ok | reduced 1 x 1 nnz 1
+min_3col  --defaults --budget row_rules 0 0 0                                                                | status reduced_to_empty oracle ok | reduced 0 x 0 nnz 0
+seed      --defaults --budget row_rules 0 0 0 --budget tightening 0 0 0                                      | status reduced oracle ok | reduced 1 x 1 nnz 1
+min_3col  --defaults --budget row_rules 0 0 0 --budget tightening 0 0 0                                      | status reduced_to_empty oracle ok | reduced 0 x 0 nnz 0
+seed      --defaults --budget row_rules 0 0 0 --budget tightening 0 0 0 --budget propagation 0 0 0           | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | reduced 3 x 3 nnz 3
+min_3col  --defaults --budget row_rules 0 0 0 --budget tightening 0 0 0 --budget propagation 0 0 0           | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | reduced 1 x 1 nnz 1

@@ -1,0 +1,13 @@
+A plain exit 0
+engine plain exit 0
+A2 plain exit 0
+B plain exit 0
+C plain exit 0
+C2 plain exit 1
+engine singletons exit 0
+A singletons exit 0
+A2 singletons exit 0
+B singletons exit 0
+C2 singletons exit 1
+C singletons exit 0
+finished

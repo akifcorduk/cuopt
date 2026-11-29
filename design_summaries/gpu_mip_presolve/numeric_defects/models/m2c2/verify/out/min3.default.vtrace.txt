@@ -1,0 +1,60 @@
+VT STATE after the start step
+VT   row 0: -12582912 (-0x1.8p+23) <= -1572864 (-0x1.8p+20) x0 +1048576 (0x1p+20) x1 -1572864 (-0x1.8p+20) x2 <= -12582912 (-0x1.8p+23)
+VT   row 1: 23999976 (0x1.6e35e8p+24) <= +2999997 (0x1.6e35e8p+21) x0 -1999998 (-0x1.e847ep+20) x1 <= 23999976 (0x1.6e35e8p+24)
+VT   col 0 cont live [-inf, inf] cost 0 entries 2
+VT   col 1 int live [0, 2] cost 0 entries 2
+VT   col 2 int live [-1, 0] cost 0 entries 1
+VT CALL round 1 row_rules: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 1 propagation: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 1 tightening: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 1 dual_fixing: findings 0 outcome 0 stopped 0 limited 0
+VT subtract equation row 1 (first 2999997 (0x1.6e35e8p+21) singles 0) target row 0 (first -1572864 (-0x1.8p+20) singles 1 single_min 1572864) factor -0.52428852428852424 (-0x1.0c6f8ba2f9812p-1)
+VT subtract MADE target row 0: 2 core entries deleted, shift 1
+VT subtract new sides of row 0: lower -1.2111538438830394e-09 (-0x1.4ceb6p-30) upper -1.2111538438830394e-09 (-0x1.4ceb6p-30) | control lower 0 (0x0p+0) upper 0 (0x0p+0)
+VT CALL round 1 parallel_rows: findings 1 outcome 0 stopped 0 limited 0
+VT STATE parallel_rows
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x2 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 23999976 (0x1.6e35e8p+24) <= +2999997 (0x1.6e35e8p+21) x0 -1999998 (-0x1.e847ep+20) x1 <= 23999976 (0x1.6e35e8p+24)
+VT   col 0 cont live [-inf, inf] cost 0 entries 1
+VT   col 1 int live [0, 2] cost 0 entries 1
+VT   col 2 int live [-1, 0] cost 0 entries 1
+VT STATE after a rebuild at the end of a phase
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x2 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   row 1: 23999976 (0x1.6e35e8p+24) <= +2999997 (0x1.6e35e8p+21) x0 -1999998 (-0x1.e847ep+20) x1 <= 23999976 (0x1.6e35e8p+24)
+VT   col 0 cont live [-inf, inf] cost 0 entries 1
+VT   col 1 int live [0, 2] cost 0 entries 1
+VT   col 2 int live [-1, 0] cost 0 entries 1
+VT CALL round 1 doubleton: findings 1 outcome 0 stopped 0 limited 0
+VT STATE doubleton
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x2 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   col 0 cont removed [-inf, inf] cost 0 entries 0
+VT   col 1 int live [0, 2] cost 0 entries 0
+VT   col 2 int live [-1, 0] cost 0 entries 1
+VT STATE after a rebuild at the end of a phase
+VT   row 0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x2 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+VT   col 0 cont removed [-inf, inf] cost 0 entries 0
+VT   col 1 int live [0, 2] cost 0 entries 0
+VT   col 2 int live [-1, 0] cost 0 entries 1
+VT CALL round 1 simple_probing: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 1 singleton_cols: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 1 dual_cols: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 1 parallel_cols: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 2 row_rules: findings 2 outcome 0 stopped 0 limited 0
+VT STATE row_rules
+VT   col 0 cont removed [-inf, inf] cost 0 entries 0
+VT   col 1 int live [0, 2] cost 0 entries 0
+VT   col 2 int fixed [0, 0] cost 0 entries 0
+VT CALL round 2 propagation: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 2 tightening: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 2 dual_fixing: findings 1 outcome 0 stopped 0 limited 0
+VT STATE dual_fixing
+VT   col 0 cont removed [-inf, inf] cost 0 entries 0
+VT   col 1 int fixed [0, 0] cost 0 entries 0
+VT   col 2 int fixed [0, 0] cost 0 entries 0
+VT STATE after a rebuild at the end of a phase
+VT   col 0 cont removed [-inf, inf] cost 0 entries 0
+VT   col 1 int removed [0, 0] cost 0 entries 0
+VT   col 2 int removed [0, 0] cost 0 entries 0
+VT CALL round 2 parallel_rows: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 2 singleton_cols: findings 0 outcome 0 stopped 0 limited 0
+VT CALL round 2 dual_cols: findings 0 outcome 0 stopped 0 limited 0

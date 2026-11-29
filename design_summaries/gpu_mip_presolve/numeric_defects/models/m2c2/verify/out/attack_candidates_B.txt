@@ -1,0 +1,19 @@
+models 70678 | judged (outputs not all equal): 6267
+  engine   {'LOST OPTIMUM (reduced worse)': 196, 'WRONG infeasible': 657, 'exact': 3568, 'objective off by <= 1e-6': 28, 'reduced_infeasible tol': 834, 'skipped': 984} | largest objective error within 1e-6: 2.79e-09
+       e.g. WRONG infeasible: B2_57 WRONG infeasible (the model has a point; exact optimum -3448236.0)
+       e.g. reduced_infeasible tol: B2_136 reduced_infeasible tol (feasible with sides relaxed by 1e-6, optimum then 6, base 6)
+       e.g. LOST OPTIMUM (reduced worse): B2_624 objective_off 1 (reduced -7, base -8)
+       e.g. objective off by <= 1e-6: B2_3429 objective_off -1.7061e-09 (reduced -12.000000001706097, base -12)
+  control  {'exact': 5282, 'reduced_infeasible tol': 1, 'skipped': 984} | largest objective error within 1e-6: 0
+       e.g. reduced_infeasible tol: B2_74362 reduced_infeasible tol (feasible with sides relaxed by 1e-6, optimum then -16, base -16)
+  A        {'exact': 5282, 'reduced_infeasible tol': 1, 'skipped': 984} | largest objective error within 1e-6: 0
+       e.g. reduced_infeasible tol: B2_74362 reduced_infeasible tol (feasible with sides relaxed by 1e-6, optimum then -16, base -16)
+  A2       {'LOST OPTIMUM (reduced worse)': 3, 'exact': 5261, 'reduced_infeasible tol': 19, 'skipped': 984} | largest objective error within 1e-6: 0
+       e.g. reduced_infeasible tol: B2_5516 reduced_infeasible tol (feasible with sides relaxed by 1e-6, optimum then -13, base -13)
+       e.g. LOST OPTIMUM (reduced worse): B2_15116 objective_off 1 (reduced -1, base -2)
+  B        {'LOST OPTIMUM (reduced worse)': 156, 'WRONG infeasible': 457, 'exact': 4067, 'objective off by <= 1e-6': 23, 'reduced_infeasible tol': 580, 'skipped': 984} | largest objective error within 1e-6: 2.79e-09
+       e.g. WRONG infeasible: B2_57 WRONG infeasible (the model has a point; exact optimum -3448236.0)
+       e.g. reduced_infeasible tol: B2_136 reduced_infeasible tol (feasible with sides relaxed by 1e-6, optimum then 6, base 6)
+       e.g. LOST OPTIMUM (reduced worse): B2_624 objective_off 1 (reduced -7, base -8)
+       e.g. objective off by <= 1e-6: B2_3429 objective_off -1.7061e-09 (reduced -12.000000001706097, base -12)
+done

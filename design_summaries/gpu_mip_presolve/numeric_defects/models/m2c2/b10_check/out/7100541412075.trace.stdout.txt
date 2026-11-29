@@ -1,0 +1,1 @@
+status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | findings row_rules 0 propagation 0 tightening 3 doubleton 1 parallel_rows 0 dual_fixing 0 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 | reduced 5 x 4 nnz 4

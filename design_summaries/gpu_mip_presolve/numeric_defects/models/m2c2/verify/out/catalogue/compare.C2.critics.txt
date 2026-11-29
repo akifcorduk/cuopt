@@ -1,0 +1,92 @@
+S1_gain_then_int_root | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+S1b_gain_then_cont_root_cross | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+S1c_gain_then_int_root_scale | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+S4_gain_then_transfer_rounding | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+S4b_gain_then_transfer_rounding | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+T1b_parallel_cross_then_int_alias | off_row_rules
+    status           reduced  ->  infeasible
+    reduced          2 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+P3_half_cont | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          exact  ->  tol
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal 0
+    worst row        0  ->  6e-07
+LD1_drop_7units_reach1e9 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+LD1b_drop_2units_reach1e9 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+LD2_three_drops_reach1e8 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+LD3_drop_1e-13_reach1e7 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+UC3a_hidden_reader | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 1  ->  crushed exact optimal point is off in the reduced model: row 0 bound 1
+UC3b_hidden_reader_alias_first | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 1  ->  crushed exact optimal point is off in the reduced model: row 0 bound 1
+UC3ref_a_sub68 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 1  ->  crushed exact optimal point is off in the reduced model: row 0 bound 1
+IBPR_product_rounding | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+    notes            crushed exact optimal point is off in the reduced model: row 8.88178e-09 bound 1  ->  crushed exact optimal point is off in the reduced model: row 0 bound 1
+XU_band_bound | off_row_rules
+    reduced          2 rows 1 cols  ->  0 rows 1 cols
+XU_band_bound_b | off_row_rules
+    reduced          2 rows 3 cols  ->  1 rows 3 cols
+XL1_band_after_singleton | off_row_rules
+    status           unchanged  ->  reduced
+    reduced          2 rows 3 cols  ->  1 rows 3 cols
+XL2_band_after_redundant | off_row_rules
+    reduced          3 rows 3 cols  ->  1 rows 3 cols
+S1r_redundant_gain_then_int_root | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+S1r2_redundant_gain2 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+VS1_three_rows_spread | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          2 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS2_alias_then_row | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS3_int | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+ZONE_24_2600 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          2 rows 0 cols  ->  0 rows 0 cols
+462 results in both tables, 25 differ, 5 of them in the verdict; 0 results in one table only

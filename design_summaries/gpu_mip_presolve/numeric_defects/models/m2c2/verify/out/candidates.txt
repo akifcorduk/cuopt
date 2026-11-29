@@ -1,0 +1,91 @@
+== seed at its options
+  engine                 status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;2.3100926282559192e-15 <= row <= 2.3100926282559192e-15;-3e+22 <= row <= inf;
+  A                      status reduced oracle ok | rounds 4 fixed_point 0 | findings row_rules 0 pro | 0 <= row <= 0;0 <= row <= 0;-3e+22 <= row <= inf;
+  A2                     status reduced oracle ok | rounds 4 fixed_point 0 | findings row_rules 0 pro | 0 <= row <= 0;0 <= row <= 0;-3e+22 <= row <= inf;
+  B                      status reduced oracle ok | rounds 4 fixed_point 0 | findings row_rules 0 pro | 0 <= row <= 0;0 <= row <= 0;-3e+22 <= row <= inf;
+  C                      status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;2.3100926282559192e-15 <= row <= 2.3100926282559192e-15;-3e+22 <= row <= inf;
+  C2                     status reduced oracle ok | rounds 4 fixed_point 0 | findings row_rules 5 pro | 
+== min3, variant(7100182910335)
+  engine                 status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;
+  A                      status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;
+  A2                     status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;
+  B                      status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;
+  C                      status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;
+  C2                     status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+== min3, defaults, row_rules and tightening off
+  engine                 status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;
+  A                      status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;
+  A2                     status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;
+  B                      status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;
+  C                      status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  C2                     status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+== min3, defaults, row_rules off
+  engine                 status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;
+  A                      status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;
+  A2                     status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;
+  B                      status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;
+  C                      status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  C2                     status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+== min3, only parallel_rows
+  engine                 status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;23999976 <= row <= 23999976;
+  A                      status reduced oracle ok | rounds 2 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;23999976 <= row <= 23999976;
+  A2                     status reduced oracle ok | rounds 2 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;23999976 <= row <= 23999976;
+  B                      status reduced oracle ok | rounds 2 fixed_point 1 | findings row_rules 0 pro | 0 <= row <= 0;23999976 <= row <= 23999976;
+  C                      status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;23999976 <= row <= 23999976;
+  C2                     status reduced oracle ok | rounds 2 fixed_point 1 | findings row_rules 2 pro | 23999976 <= row <= 23999976;
+== min3, defaults, max_rounds 1
+  engine                 status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;
+  A                      status reduced oracle ok | rounds 1 fixed_point 0 | findings row_rules 0 pro | 0 <= row <= 0;
+  A2                     status reduced oracle ok | rounds 1 fixed_point 0 | findings row_rules 0 pro | 0 <= row <= 0;
+  B                      status reduced oracle ok | rounds 1 fixed_point 0 | findings row_rules 0 pro | 0 <= row <= 0;
+  C                      status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;
+  C2                     status reduced oracle ok | rounds 1 fixed_point 0 | findings row_rules 2 pro | 
+== min3, defaults, budgets 0 (row_rules, tightening, propagation)
+  engine                 status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;
+  A                      status reduced oracle ok | rounds 3 fixed_point 0 | findings row_rules 0 pro | 0 <= row <= 0;
+  A2                     status reduced oracle ok | rounds 3 fixed_point 0 | findings row_rules 0 pro | 0 <= row <= 0;
+  B                      status reduced oracle ok | rounds 3 fixed_point 0 | findings row_rules 0 pro | 0 <= row <= 0;
+  C                      status reduced oracle FAIL: the reduced model is infeasible, the base model  | -1.2111538438830394e-09 <= row <= -1.2111538438830394e-09;
+  C2                     status reduced_to_empty oracle ok | rounds 3 fixed_point 0 | findings row_ru | 
+== DEFAULT: v_default_min_dyadic (infeasible for a feasible model)
+  engine                 status infeasible oracle FAIL: presolve returned infeasible, the base model  | 
+  A                      status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  A2                     status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  B                      status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  C                      status infeasible oracle FAIL: presolve returned infeasible, the base model  | 
+  C2                     status infeasible oracle FAIL: presolve returned infeasible, the base model  | 
+== DEFAULT: v_default_min_decimal (infeasible for a feasible model)
+  engine                 status infeasible oracle FAIL: presolve returned infeasible, the base model  | 
+  A                      status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  A2                     status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  B                      status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  C                      status infeasible oracle FAIL: presolve returned infeasible, the base model  | 
+  C2                     status infeasible oracle FAIL: presolve returned infeasible, the base model  | 
+== DEFAULT: v_default_min_lost (optimum 0 for -1)
+  engine                 status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base opt | 
+  A                      status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | -inf <= row <= 1;
+  A2                     status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 pro | -inf <= row <= 1;
+  B                      status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base opt | 
+  C                      status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base opt | 
+  C2                     status reduced_to_empty oracle FAIL: the reduced optimum is 0., the base opt | 
+== DEFAULT: v_default_obj_A2_13885 (integer data, optimum off by 2.6e-9)
+  engine                 status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724 | 
+  A                      status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  A2                     status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  B                      status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724 | 
+  C                      status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724 | 
+  C2                     status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724 | 
+== DEFAULT: v_default_infeasible (attack B1_10023)
+  engine                 status infeasible oracle FAIL: presolve returned infeasible, the base model  | 
+  A                      status reduced_to_empty oracle ok | rounds 4 fixed_point 1 | findings row_ru | 
+  A2                     status reduced_to_empty oracle ok | rounds 4 fixed_point 1 | findings row_ru | 
+  B                      status reduced_to_empty oracle ok | rounds 4 fixed_point 1 | findings row_ru | 
+  C                      status infeasible oracle FAIL: presolve returned infeasible, the base model  | 
+  C2                     status infeasible oracle FAIL: presolve returned infeasible, the base model  | 
+== DEFAULT: v_default_lost_optimum (attack B2_624)
+  engine                 status reduced_to_empty oracle FAIL: the reduced optimum is -7., the base op | 
+  A                      status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  A2                     status reduced_to_empty oracle ok | rounds 3 fixed_point 1 | findings row_ru | 
+  B                      status reduced_to_empty oracle FAIL: the reduced optimum is -7., the base op | 
+  C                      status reduced_to_empty oracle FAIL: the reduced optimum is -7., the base op | 
+  C2                     status reduced_to_empty oracle FAIL: the reduced optimum is -7., the base op | 

@@ -1,0 +1,6 @@
+s1 999999 first s0 with |residue| > 1e-9: 500007 | count over s0 = 1..s1: 124700 | over s0 = 375300 ..s1: 124700 of 624700 | largest 1.3322649650149287e-09 at s0 828764
+s1 1000003 first s0 with |residue| > 1e-9: 500002 | count over s0 = 1..s1: 124702 | over s0 = 375300 ..s1: 124702 of 624704 | largest 1.332270294085447e-09 at s0 726077
+s1 4166666 first s0 with |residue| > 1e-9: 520840 | count over s0 = 1..s1: 2519935 | over s0 = 375300 ..s1: 2519935 of 3791367 | largest 5.551111570412104e-09 at s0 3081360
+2^-53 * 24 * s0 < 1e-9 for s0 < 375299.9689475414
+seed pair residue -1.2111538438830394e-09
+s1 = 1048576: nonzero residues for s0 = 1..1048576: 0 (every 7th s0)

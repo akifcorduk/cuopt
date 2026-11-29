@@ -1,0 +1,25 @@
+== family A (default options)
+models 70404 | judged (outputs not all equal): 1486
+  engine   {'exact': 1403, 'objective off by <= 1e-6': 26, 'skipped': 57} | largest objective error within 1e-6: 2.57e-09
+       e.g. objective off by <= 1e-6: A2_13885 objective_off -2.57244e-09 (reduced -2.0000000025724418, base -2)
+  control  {'exact': 1429, 'skipped': 57} | largest objective error within 1e-6: 0
+  A        {'exact': 1429, 'skipped': 57} | largest objective error within 1e-6: 0
+  A2       {'exact': 1429, 'skipped': 57} | largest objective error within 1e-6: 0
+  B        {'exact': 1406, 'objective off by <= 1e-6': 23, 'skipped': 57} | largest objective error within 1e-6: 2.57e-09
+       e.g. objective off by <= 1e-6: A2_13885 objective_off -2.57244e-09 (reduced -2.0000000025724418, base -2)
+== family D (default options)
+models 53390 | judged (outputs not all equal): 1870
+  engine   {'exact': 1685, 'objective off by <= 1e-6': 22, 'skipped': 163} | largest objective error within 1e-6: 2.92e-09
+       e.g. objective off by <= 1e-6: D2_6162 objective_off -1.13343e-09 (reduced -7.0000000011334329, base -7)
+  control  {'exact': 1707, 'skipped': 163} | largest objective error within 1e-6: 0
+  A        {'exact': 1707, 'skipped': 163} | largest objective error within 1e-6: 0
+  A2       {'exact': 1707, 'skipped': 163} | largest objective error within 1e-6: 0
+  B        {'exact': 1687, 'objective off by <= 1e-6': 20, 'skipped': 163} | largest objective error within 1e-6: 2.92e-09
+       e.g. objective off by <= 1e-6: D2_7730 objective_off 1.17552e-09 (reduced 2.0000000011755157, base 2)
+== family E2 (default options)
+models 70544 | judged (outputs not all equal): 144
+  engine   {'exact': 140, 'skipped': 4} | largest objective error within 1e-6: 0
+  control  {'exact': 140, 'skipped': 4} | largest objective error within 1e-6: 0
+  A        {'exact': 140, 'skipped': 4} | largest objective error within 1e-6: 0
+  A2       {'exact': 140, 'skipped': 4} | largest objective error within 1e-6: 0
+  B        {'exact': 140, 'skipped': 4} | largest objective error within 1e-6: 0

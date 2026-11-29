@@ -1,0 +1,42 @@
+== flag set plain
+  engine models 3000000 reduced 1546150 failures 0 second changed 0 | findings row_rules 5598078 propagation 1856271 tightening 526364 doubleton 200954 parallel_rows 534428 dual_fixing 2200479 simple_probing 331 singleton_cols 117066 dual_cols 0 parallel_cols 0
+         differences from the engine: none
+  A      models 3000000 reduced 1546150 failures 0 second changed 0 | findings row_rules 5598078 propagation 1856271 tightening 526364 doubleton 200954 parallel_rows 534428 dual_fixing 2200479 simple_probing 331 singleton_cols 117066 dual_cols 0 parallel_cols 0
+         differences from the engine: none
+         output identical to the engine's: True
+  A2     models 3000000 reduced 1546150 failures 0 second changed 0 | findings row_rules 5598078 propagation 1856271 tightening 526364 doubleton 200954 parallel_rows 534428 dual_fixing 2200479 simple_probing 331 singleton_cols 117066 dual_cols 0 parallel_cols 0
+         differences from the engine: none
+         output identical to the engine's: True
+  B      models 3000000 reduced 1546150 failures 0 second changed 0 | findings row_rules 5598078 propagation 1856271 tightening 526364 doubleton 200954 parallel_rows 534428 dual_fixing 2200479 simple_probing 331 singleton_cols 117066 dual_cols 0 parallel_cols 0
+         differences from the engine: none
+         output identical to the engine's: True
+  C      models 3000000 reduced 1540724 failures 0 second changed 0 | findings row_rules 5657206 propagation 1856271 tightening 526364 doubleton 200954 parallel_rows 534428 dual_fixing 2200479 simple_probing 331 singleton_cols 117066 dual_cols 0 parallel_cols 0
+         differences from the engine: {'reduced': -5426, 'row_rules': 59128}
+         output identical to the engine's: False
+  C2     models 3000000 reduced 1538950 failures 0 second changed 679 | findings row_rules 5698023 propagation 1856271 tightening 526364 doubleton 200954 parallel_rows 534428 dual_fixing 2200479 simple_probing 331 singleton_cols 117066 dual_cols 0 parallel_cols 0
+         differences from the engine: {'reduced': -7200, 'second_changed': 679, 'row_rules': 99945}
+          SECOND profile default seed 9810000018615 variant 5: the presolve of the reduced model of a fixed point changes it
+          SECOND profile default seed 9810000019804 variant 4: the presolve of the reduced model of a fixed point changes it
+          SECOND profile default seed 9810000023584 variant 4: the presolve of the reduced model of a fixed point changes it
+         output identical to the engine's: False
+== flag set singletons
+  engine models 3000000 reduced 1539850 failures 0 second changed 0 | findings row_rules 4740187 propagation 2315403 tightening 678912 doubleton 221299 parallel_rows 520985 dual_fixing 2863119 simple_probing 715 singleton_cols 195874 dual_cols 0 parallel_cols 0
+         differences from the engine: none
+  A      models 3000000 reduced 1539850 failures 0 second changed 0 | findings row_rules 4740187 propagation 2315403 tightening 678906 doubleton 221299 parallel_rows 520985 dual_fixing 2863119 simple_probing 715 singleton_cols 195874 dual_cols 0 parallel_cols 0
+         differences from the engine: {'tightening': -6}
+         output identical to the engine's: False
+  A2     models 3000000 reduced 1539850 failures 0 second changed 0 | findings row_rules 4740187 propagation 2315403 tightening 678906 doubleton 221299 parallel_rows 520985 dual_fixing 2863119 simple_probing 715 singleton_cols 195874 dual_cols 0 parallel_cols 0
+         differences from the engine: {'tightening': -6}
+         output identical to the engine's: False
+  B      models 3000000 reduced 1539850 failures 0 second changed 0 | findings row_rules 4740187 propagation 2315403 tightening 678903 doubleton 221299 parallel_rows 520985 dual_fixing 2863119 simple_probing 715 singleton_cols 195874 dual_cols 0 parallel_cols 0
+         differences from the engine: {'tightening': -9}
+         output identical to the engine's: False
+  C      models 3000000 reduced 1540130 failures 0 second changed 0 | findings row_rules 4782569 propagation 2315403 tightening 678912 doubleton 221299 parallel_rows 520985 dual_fixing 2863119 simple_probing 715 singleton_cols 195874 dual_cols 0 parallel_cols 0
+         differences from the engine: {'reduced': 280, 'row_rules': 42382}
+         output identical to the engine's: False
+  C2     models 3000000 reduced 1538000 failures 0 second changed 817 | findings row_rules 4824500 propagation 2315403 tightening 678912 doubleton 221299 parallel_rows 520985 dual_fixing 2863119 simple_probing 715 singleton_cols 195874 dual_cols 0 parallel_cols 0
+         differences from the engine: {'reduced': -1850, 'second_changed': 817, 'row_rules': 84313}
+          SECOND profile default seed 9810000002195 variant 5: the presolve of the reduced model of a fixed point changes it
+          SECOND profile default seed 9810000003784 variant 4: the presolve of the reduced model of a fixed point changes it
+          SECOND profile default seed 9810000018615 variant 5: the presolve of the reduced model of a fixed point changes it
+         output identical to the engine's: False

@@ -1,0 +1,15 @@
+seed model, all 5040 row orders, the seed's options: {'FAIL: the reduced model is infeasible, the base model is optimal': 5040}
+seed model, all 5040 row orders, defaults: {'ok': 5040}
+seed model, 3000 random row and column orders, the seed's options: {'FAIL: the reduced model is infeasible, the base model is optimal': 3000}
+seed model, 3000 random row and column orders, defaults: {'ok': 3000}
+models/v_min3.txt, all 12 row and column orders, variant(7100182910335): {'FAIL: the reduced model is infeasible, the base model is optimal': 12}
+models/v_min3.txt, all 12 row and column orders, row_rules and tightening off: {'FAIL: the reduced model is infeasible, the base model is optimal': 12}
+models/v_min3.txt, all 12 row and column orders, row_rules off: {'FAIL: the reduced model is infeasible, the base model is optimal': 12}
+models/v_min3.txt, all 12 row and column orders, only parallel_rows: {'FAIL: the reduced model is infeasible, the base model is optimal': 12}
+models/v_min3.txt, all 12 row and column orders, max_rounds 1: {'FAIL: the reduced model is infeasible, the base model is optimal': 12}
+models/v_min3.txt, all 12 row and column orders, budgets 0: {'FAIL: the reduced model is infeasible, the base model is optimal': 12}
+models/v_min3.txt, all 12 row and column orders, defaults: {'ok': 12}
+models/v_default_min_dyadic.txt, all 48 row and column orders, defaults: {'status infeasible, FAIL: presolve returned infeasible, the base model is optimal': 48}
+models/v_default_min_decimal.txt, all 48 row and column orders, defaults: {'status infeasible, FAIL: presolve returned infeasible, the base model is optimal': 48}
+models/v_default_min_lost.txt, all 48 row and column orders, defaults: {'FAIL: the reduced optimum is 0., the base optimum -1.': 48}
+models/v_default_obj_A2_13885.txt, all 48 row and column orders, defaults: {'FAIL: the reduced optimum is -2.0000000025724418, the base optimum -2.': 48}

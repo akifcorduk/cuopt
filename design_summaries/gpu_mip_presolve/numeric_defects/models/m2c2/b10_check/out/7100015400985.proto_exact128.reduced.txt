@@ -1,0 +1,4 @@
+1 2 -0x1.aaaaaaaaaaaabp+4
+0 0 0
+2 3 0x1.2aaaaaaaaaaabp+1 1
+-10 1 0 0

@@ -1,0 +1,59 @@
+== 1. the model that presolve() gets (oracle::make_case: base row times its factor, exact here)
+  r0 = 524288 * (-3 x0 +3 x2 +2 x4 -3 x6 = 12)  ->  side 6291456, entries -1572864 x0 +1572864 x2 +1048576 x4 -1572864 x6
+  r1 = 1 * (+3 x0 -3 x2 -2 x4 +1 x7 = -12)  ->  side -12, entries +3 x0 -3 x2 -2 x4 +1 x7
+  r6 = 999999 * (+3 x0 -3 x2 -2 x4 = -12)  ->  side -11999988, entries +2999997 x0 -2999997 x2 -1999998 x4
+  x2 is an integer column with the bounds [12, 12]; x0 continuous in [-1, inf); x4 integer in [-0.5, 2];
+  x6 integer in [-1, 0] (singleton column of r0), x7 integer in [-2, 0] (singleton column of r1)
+== 2. start step and first rebuild: x2 = 12 is fixed, its terms leave the sides (state_storage.cpp, move_fixed_terms)
+  r0: side 6291456 - (1572864 * 12 = 18874368) = -12582912   (exact, asserted against the trace)
+  r1: side -12 - (-3 * 12 = -36) = 24   (exact, asserted against the trace)
+  r6: side -11999988 - (-2999997 * 12 = -35999964) = 23999976   (exact, asserted against the trace)
+== 3. round 1, parallel rows: r0 -= factor * r6 (rules_parallel_rows.cpp, subtract, lines 684-803)
+  factor (line 701) = fl(-1572864 / 2999997) = -0.5242885242885242 = -0x1.0c6f8ba2f9812p-1
+    exact factor -524288/999999; stored - exact = 227273/4503595123770868629504 = 5.04648e-17 = 0.8670 * 2^-53 * |factor|
+  the cores: target entry * equation.first - equation entry * target.first = 0 for x0 and x4 in exact arithmetic
+    (core_drift, lines 364-396, reads the two products without rounding: drift 0, asserted): the cores are exact multiples
+  the core entries of the target are deleted without a computation (delete_entry, lines 795-797):
+    x0: -1572864 - factor * 2999997  =  -681819/4503599627370496 = -1.51394e-10 with the stored factor   |   0 with the exact factor
+    x4: 1048576 - factor * -1999998  =  227273/2251799813685248 = 1.00929e-10 with the stored factor   |   0 with the exact factor
+  side shift (state_ops.cpp shifted_side 160-165, shift_row_sides 419-437; called at rules_parallel_rows.cpp:799):
+    rhs of the equation = 23999976; side of the target = -12582912
+    two_prod(factor, rhs) = hi -12582911.999999998 lo -6.514913053479177e-10; hi + lo = factor * rhs exactly (asserted)
+    new side = side - (hi + lo) = -1.2111538438830394e-09 = -0x1.4ceb600000000p-30: NO rounding in the product, none in the difference (asserted: new side == side - stored factor * rhs as rationals)
+    = -(stored factor - exact factor) * rhs = -681819/562949953421312  (asserted)
+    with the exact factor -524288/999999: side - factor * rhs = 0
+    (a plain double product would give side - fl(factor * rhs) = -1.862645149230957e-09: also no zero)
+    product first: rhs * target.first = -37748698251264 (a double), / equation.first = -12582912 (a double: True): side - that = 0
+  the row that stays: -1.2111538438830394e-09 <= -1572864 x6 <= -1.2111538438830394e-09; in exact arithmetic 0 <= -1572864 x6 <= 0
+    the row needs x6 = 227273/295147905179352825856 = 7.70031e-16; x6 is an integer column: no integer value, and at x6 = 0 the row is off by 1.2111538438830394e-09
+    the oracle's row tolerance is 1e-9: beyond it -> the reduced model is infeasible for the oracle
+    the row with the stored factor as an exact combination: -1.51394e-10 x0 +1.00929e-10 x4 -1572864 x6 = -1.21115e-09, which the model's points with x6 = 0 meet (8 * -1.51394e-10 = -1.21115e-09)
+== 4. round 2, parallel rows: r1 -= factor * r6 (rules_parallel_rows.cpp, subtract, lines 684-803)
+  factor (line 701) = fl(3 / 2999997) = 1.000001000001e-06 = 0x1.0c6f8ba2f9812p-20
+    exact factor 1/999999; stored - exact = -227273/2361180880251581172025393152 = -9.6254e-23 = -0.8670 * 2^-53 * |factor|
+  the cores: target entry * equation.first - equation entry * target.first = 0 for x0 and x4 in exact arithmetic
+    (core_drift, lines 364-396, reads the two products without rounding: drift 0, asserted): the cores are exact multiples
+  the core entries of the target are deleted without a computation (delete_entry, lines 795-797):
+    x0: 3 - factor * 2999997  =  681819/2361183241434822606848 = 2.88762e-16 with the stored factor   |   0 with the exact factor
+    x4: -2 - factor * -1999998  =  -227273/1180591620717411303424 = -1.92508e-16 with the stored factor   |   0 with the exact factor
+  side shift (state_ops.cpp shifted_side 160-165, shift_row_sides 419-437; called at rules_parallel_rows.cpp:799):
+    rhs of the equation = 23999976; side of the target = 24
+    two_prod(factor, rhs) = hi 23.999999999999996 lo 1.2426210505445817e-15; hi + lo = factor * rhs exactly (asserted)
+    new side = side - (hi + lo) = 2.3100926282559192e-15 = 0x1.4ceb600000000p-49: NO rounding in the product, none in the difference (asserted: new side == side - stored factor * rhs as rationals)
+    = -(stored factor - exact factor) * rhs = 681819/295147905179352825856  (asserted)
+    with the exact factor 1/999999: side - factor * rhs = 0
+    (a plain double product would give side - fl(factor * rhs) = 3.552713678800501e-15: also no zero)
+    product first: rhs * target.first = 71999928 (a double), / equation.first = 24 (a double: True): side - that = 0
+  the row that stays: 2.3100926282559192e-15 <= 1 x7 <= 2.3100926282559192e-15; in exact arithmetic 0 <= 1 x7 <= 0
+    the row needs x7 = 681819/295147905179352825856 = 2.31009e-15; x7 is an integer column: no integer value, and at x7 = 0 the row is off by 2.3100926282559192e-15
+    the oracle's row tolerance is 1e-9: within it
+    the row with the stored factor as an exact combination: +2.88762e-16 x0 -1.92508e-16 x4 +1 x7 = 2.31009e-15, which the model's points with x7 = 0 meet (8 * 2.88762e-16 = 2.31009e-15)
+== 5. after the rounds: r6 leaves with the free singleton column x0 (singleton_cols), x4 = 0 by dual fixing;
+   the row rules are off, so the two singleton rows stay and are extracted:
+  r0: -1.2111538438830394e-09 (-0x1.4ceb6p-30) <= -1572864 (-0x1.8p+20) x6 <= -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+  r1: 2.3100926282559192e-15 (0x1.4ceb6p-49) <= +1 (0x1p+0) x7 <= 2.3100926282559192e-15 (0x1.4ceb6p-49)
+== the residue as a formula of the model
+  residue(r0) = -(fl(-s0/s6) + s0/s6) * s6 * 24 with s0 = 524288, s6 = 999999: -681819/562949953421312 = -1.2111538438830394e-09
+  residue(r1) = -(fl(1/s6) - 1/s6) * s6 * 24: 681819/295147905179352825856 = 2.3100926282559192e-15
+  bound: |residue| <= 2^-53 * |exact factor * rhs| = 2^-53 * |side of the target less its fixed terms| = 1.39698e-09 for r0
+all assertions passed

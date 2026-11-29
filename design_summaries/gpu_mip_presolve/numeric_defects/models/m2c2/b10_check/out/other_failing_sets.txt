@@ -1,0 +1,92 @@
+=== --seed 7100015400985 parallel_scale --defaults --off row_rules --off parallel_rows
+RESULT: status reduced, rounds 3, explicit rounds 0, rebuilds 3, fixed_point 1, dual_findings 2, start findings 2
+REDUCED MODEL: 1 rows, 0 columns, 0 nonzeros, offset -22 (-0x1.6p+4)
+  row 0 (model row 1): -1.7763621684707687e-09 (-0x1.e8486p-30) <= <= -1.7763621684707687e-09 (-0x1.e8486p-30)
+RECORDS in order (6)
+  [0] fixed x0 = 1 (0x1p+0)
+  [1] fixed x3 = -6 (-0x1.8p+2)
+  [2] fixed x1 = 4 (0x1p+2)
+  [3] fixed x5 = -10 (-0x1.4p+3)
+  [4] alias x4 = 0.33333333333333331 (0x1.5555555555555p-2) * x2 + 9.3333333333333339 (0x1.2aaaaaaaaaaabp+3), row 0, origin doubleton
+  [5] fixed x2 = 2 (0x1p+1)
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal
+=== --seed 7100127812169 parallel_scale --singletons --defaults --off row_rules
+RESULT: status reduced, rounds 3, explicit rounds 0, rebuilds 4, fixed_point 1, dual_findings 2, start findings 0
+REDUCED MODEL: 3 rows, 0 columns, 0 nonzeros, offset -1 (-0x1p+0)
+  row 0 (model row 1): -1.7763550630434111e-09 (-0x1.e847ep-30) <= <= -1.7763550630434111e-09 (-0x1.e847ep-30)
+  row 1 (model row 2): -inf (-inf) <= <= 0 (0x0p+0)
+  row 2 (model row 3): 0 (0x0p+0) <= <= inf (inf)
+RECORDS in order (8)
+  [0] fixed x0 = -2 (-0x1p+1)
+  [1] fixed x1 = 0 (0x0p+0)
+  [2] fixed x2 = 3 (0x1.8p+1)
+  [3] fixed x5 = 0 (0x0p+0)
+  [4] fixed x4 = 1 (0x1p+0)
+  [5] fixed x7 = 0 (0x0p+0)
+  [6] alias x3 = 0.66666666666666663 (0x1.5555555555555p-1) * x6 + 8.3333333333333339 (0x1.0aaaaaaaaaaabp+3), row 0, origin doubleton
+  [7] fixed x6 = 0 (0x0p+0)
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal
+=== --seed 7100127812169 parallel_scale --singletons --defaults --max-rounds 1 --max-cascade-passes 1
+RESULT: status reduced, rounds 1, explicit rounds 0, rebuilds 3, fixed_point 0, dual_findings 1, start findings 0
+REDUCED MODEL: 1 rows, 1 columns, 1 nonzeros, offset -1 (-0x1p+0)
+  row 0 (model row 1): -1.7763550630434111e-09 (-0x1.e847ep-30) <= +1999998 (0x1.e847ep+20) y0 <= -1.7763550630434111e-09 (-0x1.e847ep-30)
+  col 0 (model x6) int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+RECORDS in order (7)
+  [0] fixed x1 = 0 (0x0p+0)
+  [1] fixed x7 = 0 (0x0p+0)
+  [2] fixed x0 = -2 (-0x1p+1)
+  [3] fixed x2 = 3 (0x1.8p+1)
+  [4] fixed x5 = 0 (0x0p+0)
+  [5] fixed x4 = 1 (0x1p+0)
+  [6] alias x3 = 0.66666666666666663 (0x1.5555555555555p-1) * x6 + 8.3333333333333339 (0x1.0aaaaaaaaaaabp+3), row 0, origin doubleton
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal
+=== --seed 7100541412075 parallel_scale --columns --defaults --off row_rules
+RESULT: status reduced, rounds 2, explicit rounds 0, rebuilds 4, fixed_point 1, dual_findings 3, start findings 2
+REDUCED MODEL: 2 rows, 1 columns, 1 nonzeros, offset -34 (-0x1.1p+5)
+  row 0 (model row 1): -inf (-inf) <= <= -1.7763550630434111e-09 (-0x1.e847ep-30)
+  row 1 (model row 3): -1e+20 (-0x1.5af1d78b58c4p+66) <= +1 (0x1p+0) y0 <= inf (inf)
+  col 0 (model x3) int: [0 (0x0p+0), 3 (0x1.8p+1)] cost 5 (0x1.4p+2)
+RECORDS in order (9)
+  [0] fixed x0 = -12 (-0x1.8p+3)
+  [1] fixed x2 = 7 (0x1.cp+2)
+  [2] fixed x4 = 1 (0x1p+0)
+  [3] fixed x5 = -2 (-0x1p+1)
+  [4] fixed x6 = 1e+20 (0x1.5af1d78b58c4p+66)
+  [5] parallel row 0 = -6.4000064000063994e-05 (-0x1.0c6f8ba2f9812p-14) * row 1
+  [6] parallel row 4 = -1 (-0x1p+0) * row 1
+  [7] parallel row 5 = 1.0000010000009999e-06 (0x1.0c6f8ba2f9812p-20) * row 1
+  [8] alias x1 = -1 (-0x1p+0) * x3 + 9.6666666666666661 (0x1.3555555555555p+3), row 2, origin doubleton
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal
+=== --seed 7100548915655 parallel_scale --columns --defaults --off row_rules
+RESULT: status reduced, rounds 3, explicit rounds 0, rebuilds 4, fixed_point 1, dual_findings 2, start findings 1
+REDUCED MODEL: 4 rows, 1 columns, 1 nonzeros, offset 0 (0x0p+0)
+  row 0 (model row 1): -9e+19 (-0x1.38400eca364ap+66) <= -1 (-0x1p+0) y0 <= inf (inf)
+  row 1 (model row 2): 1.7763568394002505e-15 (0x1p-49) <= <= 1.7763568394002505e-15 (0x1p-49)
+  row 2 (model row 3): -1.7763550630434111e-09 (-0x1.e847ep-30) <= <= -1.7763550630434111e-09 (-0x1.e847ep-30)
+  row 3 (model row 4): 2.8421709430404007e-14 (0x1p-45) <= <= 2.8421709430404007e-14 (0x1p-45)
+  col 0 (model x5) int: [0 (0x0p+0), 1 (0x1p+0)] cost -3 (-0x1.8p+1)
+RECORDS in order (7)
+  [0] fixed x0 = 8 (0x1p+3)
+  [1] fixed x3 = 1 (0x1p+0)
+  [2] fixed x2 = -3e+19 (-0x1.a055690d9db8p+64)
+  [3] fixed x6 = 0 (0x0p+0)
+  [4] alias x1 = -0.66666666666666663 (-0x1.5555555555555p-1) * x4 + -8.6666666666666661 (-0x1.1555555555555p+3), row 0, origin doubleton
+  [5] fixed x4 = 0 (0x0p+0)
+  [6] fixed x7 = 0 (0x0p+0)
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal
+=== --seed 7100548915655 parallel_scale --columns --defaults --max-rounds 1 --off propagation
+RESULT: status reduced, rounds 1, explicit rounds 0, rebuilds 3, fixed_point 0, dual_findings 3, start findings 1
+REDUCED MODEL: 2 rows, 2 columns, 2 nonzeros, offset -3 (-0x1.8p+1)
+  row 0 (model row 0): -1.1368683772161603e-13 (-0x1p-43) <= -64 (-0x1p+6) y0 <= -1.1368683772161603e-13 (-0x1p-43)
+  row 1 (model row 3): 3.5527101260868221e-09 (0x1.e847ep-29) <= -999999 (-0x1.e847ep+19) y1 <= 3.5527101260868221e-09 (0x1.e847ep-29)
+  col 0 (model x4) int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+  col 1 (model x7) int: [0 (0x0p+0), 1 (0x1p+0)] cost -3 (-0x1.8p+1)
+RECORDS in order (7)
+  [0] fixed x0 = 8 (0x1p+3)
+  [1] fixed x2 = -3e+19 (-0x1.a055690d9db8p+64)
+  [2] fixed x6 = 0 (0x0p+0)
+  [3] fixed x5 = 1 (0x1p+0)
+  [4] parallel row 2 = 0.0625 (0x1p-4) * row 4
+  [5] fixed x3 = 1 (0x1p+0)
+  [6] fixed x1 = -8.6666666666666679 (-0x1.1555555555556p+3)
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal

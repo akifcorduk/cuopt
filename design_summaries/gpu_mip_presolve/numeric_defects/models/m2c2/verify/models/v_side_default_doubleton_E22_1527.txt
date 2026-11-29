@@ -1,0 +1,8 @@
+# side finding, NOT this path: default options, oracle fails with and without the residue; passes with the doubleton equations off
+2 4 0
+-7340032 -7340032 2 0 3145728 1 -1048576
+-11099281 -11099281 4 0 4756836 1 -1585612 2 1 3 2
+-inf inf 0 0
+-1 1 2 1
+-3 -1 2 1
+2 3 3 1

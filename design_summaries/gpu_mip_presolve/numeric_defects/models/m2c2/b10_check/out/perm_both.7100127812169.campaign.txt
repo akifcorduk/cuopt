@@ -1,0 +1,12 @@
+=== perm --seed 7100127812169 parallel_scale --singletons --draw 7100127812169
+perm: the identity order gives the model of the case: yes
+PERM-FAIL rows 0 1 2 3 | cols 0 1 2 3 4 5 6 7 | status reduced | the reduced model is infeasible, the base model is optimal
+PERM-FAIL rows 0 1 2 3 | cols 0 1 2 3 4 5 7 6 | status reduced | the reduced model is infeasible, the base model is optimal
+PERM-FAIL rows 0 1 2 3 | cols 0 1 2 3 4 6 5 7 | status reduced | the reduced model is infeasible, the base model is optimal
+PERM-FAIL rows 0 1 2 3 | cols 0 1 2 3 4 6 7 5 | status reduced | the reduced model is infeasible, the base model is optimal
+PERM-FAIL rows 0 1 2 3 | cols 0 1 2 3 4 7 5 6 | status reduced | the reduced model is infeasible, the base model is optimal
+PERM-FAIL rows 0 1 2 3 | cols 0 1 2 3 4 7 6 5 | status reduced | the reduced model is infeasible, the base model is optimal
+PERM-FAIL rows 0 1 2 3 | cols 0 1 2 3 5 4 6 7 | status reduced | the reduced model is infeasible, the base model is optimal
+PERM-FAIL rows 0 1 2 3 | cols 0 1 2 3 5 4 7 6 | status reduced | the reduced model is infeasible, the base model is optimal
+perm: orders 967680 failures 967680 | status reduced 967680 | 967680 x the reduced model is infeasible, the base model is optimal
+exit 1

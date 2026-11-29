@@ -1,0 +1,13 @@
+SECOND profile default seed 9700000003984 variant 4: the presolve of the reduced model of a fixed point changes it
+
+SECOND profile default seed 9700000005825 variant 5: the presolve of the reduced model of a fixed point changes it
+
+SECOND profile default seed 9700000016095 variant 5: the presolve of the reduced model of a fixed point changes it
+
+models 3000000 mutated 0 reduced 1535585 failures 0 reduced-outside-class 0 base-outside-class 400000 | findings row_rules 5693391 propagation 1855304 tightening 528358 doubleton 200071 parallel_rows 534799 dual_fixing 2189835 simple_probing 316 singleton_cols 117701 dual_cols 0 parallel_cols 0
+structure carried 1606411 failed 0 alone 0 missed 0 missed_no_model 0 worst 8.64427e-07 both 0 undecided 0 rows 2704337 kept 1443893 parallel 325892 untested 1791 subtracted 544 added 570 added_tested 223 added_untested 0 multiplier 3072 missed_relaxed 0
+crush results 1232116 with_dual 701088 points 30906395 skipped 0 dual_findings 2219830 second 621678 changed 749
+columns free_singleton 24749 25083 free_singleton_dual 29108 29995 zero_cost_singleton 46173 46183 forcing_column 16088 16440 | records defined 24749 defined_dual 29108 interval 46173 forcing 16088 | box_tested 72157 snapshot_tested 46023 snapshot_untested 0 limited 3061
+probing results 156 aliases 316 without_row 0 | rows 156 deleted 156 cut 0 | connected 0 unit_refused 860 scale_refused 0 narrow_refused 0 size_refused 0 | deep_batches 96 depth 2 | slack_refused 0
+sides results 503438 points 1420861 failed 0 worst 0
+accepted models 270352 infeasible 0 exact 93432 rejected 0

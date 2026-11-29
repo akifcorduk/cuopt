@@ -1,0 +1,20 @@
+sides after the fixed term of x2 = 12 left: r0 -12582912 r1 24 r6 23999976
+compare ratio -1.9073467254638672 -0x1.e847e00000000p+0
+  col 0 off 0.0 limit 0.0029999970000000003
+  col 4 off 0.0 limit 0.0019999980000000002
+factor -0.5242885242885242 -0x1.0c6f8ba2f9812p-1 exact -524288/999999
+stored - exact = 227273/4503595123770868629504 = 5.04647939599206e-17 | in units of 2^-53 |f|: 0.8669776916503906
+|factor*rhs| = 12582911.999999998 limit 1e8
+cross products of the cores: 0 for x0 and x4 (exact)
+  exact T - stored factor * E on col 0 = -681819/4503599627370496 = -1.5139423048537992e-10
+  exact T - stored factor * E on col 4 = 227273/2251799813685248 = 1.0092948699025328e-10
+two_prod hi -12582911.999999998 -0x1.7ffffffffffffp+23 lo -6.514913053479177e-10 -0x1.6629400000000p-31
+two_sum(side, -hi) = -1.862645149230957e-09 -0x1.0000000000000p-29 error 0.0
+new side of r0 = -1.2111538438830394e-09 -0x1.4ceb600000000p-30 = -681819/562949953421312
+  == side - stored factor * rhs exactly, == -(stored - exact) * rhs; exact factor gives 0
+product first: rhs * T.first / E.first = -12582912 ; side - that = 0
+|residue| / (2^-53 |f*rhs|) = 0.8669776916503906
+exact combination with the stored factor at (x0, x4, x6) = (8, 0, 0): -681819/562949953421312 side -681819/562949953421312 equal True
+r1: factor 1.000001000001e-06 0x1.0c6f8ba2f9812p-20 new side 2.3100926282559192e-15 0x1.4ceb600000000p-49 = 681819/295147905179352825856
+x6 needed: 7.700308760853064e-16 ; violation at x6 = 0: 1.2111538438830394e-09 > 1e-9: True
+without the rebuild: new side 18874368.0 exact difference -1.2111538438830394e-09 | equals 18874368: True

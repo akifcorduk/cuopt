@@ -1,0 +1,4 @@
+=== GPRS_EXACT=128 perm --seed 7100015400985 parallel_scale --draw 7100015400985
+perm: the identity order gives the model of the case: yes
+perm: orders 1440 failures 0 | status reduced 1440
+exit 0

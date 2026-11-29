@@ -1,0 +1,8 @@
+7100015400985: oracle with solve_tolerance 2e-9, unchanged engine, campaign options: status reduced oracle ok | reduced 1 x 2 nnz 0
+  reduced model (oracle, solve_tolerance 2e-09): optimal, objective -22
+7100127812169: oracle with solve_tolerance 2e-9, unchanged engine, campaign options: status reduced oracle ok | reduced 1 x 1 nnz 1
+  reduced model (oracle, solve_tolerance 2e-09): optimal, objective -1
+7100541412075: oracle with solve_tolerance 2e-9, unchanged engine, campaign options: status reduced oracle ok | reduced 5 x 4 nnz 4
+  reduced model (oracle, solve_tolerance 2e-09): optimal, objective -34
+7100548915655: oracle with solve_tolerance 2e-9, unchanged engine, campaign options: status reduced oracle ok | reduced 4 x 1 nnz 1
+  reduced model (oracle, solve_tolerance 2e-09): optimal, objective -3

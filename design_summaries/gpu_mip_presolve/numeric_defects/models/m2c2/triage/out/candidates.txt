@@ -1,0 +1,143 @@
+== engine (build/hand without a variable)
+   seed, options of the failing run                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [2.3100926282559192e-15, 2.3100926282559192e-15] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, options of the failing run                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with the row rules off                  reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with max_rounds 1                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, only the parallel rows                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== release build of the earlier triage (must equal the line above)
+   seed, options of the failing run                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [2.3100926282559192e-15, 2.3100926282559192e-15] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, options of the failing run                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with the row rules off                  reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with max_rounds 1                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, only the parallel rows                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== A  GPRS_SUB=1: the shift as rhs * target.first / equation.first, product first (image form)
+   seed, options of the failing run                           reduced           ok                                                             r0 [0, 0] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           ok                                                             r0 [0, 0] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           ok                                                             r0 [0, 0] r1 [0, 0] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           ok                                                             r0 [0, 0] 
+   min_3col, options of the failing run                       reduced           ok                                                             r0 [0, 0] 
+   min_3col, defaults with the row rules off                  reduced           ok                                                             r0 [0, 0] 
+   min_3col, defaults with max_rounds 1                       reduced           ok                                                             r0 [0, 0] 
+   min_3col, only the parallel rows                           reduced           ok                                                             r0 [0, 0] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== A2 GPRS_SUB=2: the factor as a pair of doubles
+   seed, options of the failing run                           reduced           ok                                                             r0 [0, 0] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           ok                                                             r0 [0, 0] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           ok                                                             r0 [0, 0] r1 [0, 0] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           ok                                                             r0 [0, 0] 
+   min_3col, options of the failing run                       reduced           ok                                                             r0 [0, 0] 
+   min_3col, defaults with the row rules off                  reduced           ok                                                             r0 [0, 0] 
+   min_3col, defaults with max_rounds 1                       reduced           ok                                                             r0 [0, 0] 
+   min_3col, only the parallel rows                           reduced           ok                                                             r0 [0, 0] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== B  GPRS_SUB=3: today's shift, a side within 2^-53 * (|side| + |shift|) becomes 0
+   seed, options of the failing run                           reduced           ok                                                             r0 [0, 0] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           ok                                                             r0 [0, 0] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           ok                                                             r0 [0, 0] r1 [0, 0] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           ok                                                             r0 [0, 0] 
+   min_3col, options of the failing run                       reduced           ok                                                             r0 [0, 0] 
+   min_3col, defaults with the row rules off                  reduced           ok                                                             r0 [0, 0] 
+   min_3col, defaults with max_rounds 1                       reduced           ok                                                             r0 [0, 0] 
+   min_3col, only the parallel rows                           reduced           ok                                                             r0 [0, 0] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== C  GPRS_EXTRACT=1: the empty-row rule before the extraction whatever the switches are
+   seed, options of the failing run                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [2.3100926282559192e-15, 2.3100926282559192e-15] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           ok                                                             r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, options of the failing run                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with the row rules off                  reduced_to_empty  ok                                                             
+   min_3col, defaults with max_rounds 1                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, only the parallel rows                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== C' GPRS_EXTRACT=2: the empty-row and the singleton-row rule before the extraction
+   seed, options of the failing run                           reduced           ok                                                             
+   seed, defaults with the row rules off                      reduced           ok                                                             
+   seed, defaults with max_rounds 1                           reduced           ok                                                             
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced_to_empty  ok                                                             
+   min_3col, options of the failing run                       reduced_to_empty  ok                                                             
+   min_3col, defaults with the row rules off                  reduced_to_empty  ok                                                             
+   min_3col, defaults with max_rounds 1                       reduced           ok                                                             
+   min_3col, only the parallel rows                           reduced           ok                                                             r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== prototype exact, GPRS_EXACT=128 (high-precision alias maps)
+   seed, options of the failing run                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [2.3100926282559192e-15, 2.3100926282559192e-15] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, options of the failing run                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with the row rules off                  reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with max_rounds 1                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, only the parallel rows                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== prototype exact, GPRS_EXACT=4095
+   seed, options of the failing run                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [2.3100926282559192e-15, 2.3100926282559192e-15] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           ok                                                             
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, options of the failing run                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with the row rules off                  reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with max_rounds 1                       reduced           ok                                                             
+   min_3col, only the parallel rows                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== prototype ledger, GPRS_LEDGER=1 GPRS_LEDGER_WIDEN=1
+   seed, options of the failing run                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [2.3100926282559192e-15, 2.3100926282559192e-15] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [-1.0658141036401503e-14, 1.0658141036401503e-14] r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [-1.0658141036401503e-14, 1.0658141036401503e-14] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, options of the failing run                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with the row rules off                  reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with max_rounds 1                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, only the parallel rows                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== prototype units, GPRS_NUM=255
+   seed, options of the failing run                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [2.3100926282559192e-15, 2.3100926282559192e-15] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, options of the failing run                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with the row rules off                  reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with max_rounds 1                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, only the parallel rows                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== prototype synthesis F6, GPRS_SYN=3
+   seed, options of the failing run                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [2.3100926282559192e-15, 2.3100926282559192e-15] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, options of the failing run                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with the row rules off                  reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with max_rounds 1                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, only the parallel rows                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             
+== sketch of M6's empty-row rule of the earlier triage, GPRS_M6_SKETCH=1
+   seed, options of the failing run                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [2.3100926282559192e-15, 2.3100926282559192e-15] r4 [-3e+22, inf] 
+   seed, defaults with the row rules off                      reduced           ok                                                             r4 [-3e+22, inf] 
+   seed, defaults with max_rounds 1                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [0, 0] 
+   seed, defaults                                             reduced_to_empty  ok                                                             
+   reduced_seed_options (2 x 4), options of the failing run   reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, options of the failing run                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, defaults with the row rules off                  reduced_to_empty  ok                                                             
+   min_3col, defaults with max_rounds 1                       reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] 
+   min_3col, only the parallel rows                           reduced           FAIL: the reduced model is infeasible, the base model is optimal r0 [-1.2111538438830394e-09, -1.2111538438830394e-09] r1 [23999976, 23999976] 
+   min_3col, defaults                                         reduced_to_empty  ok                                                             

@@ -1,0 +1,1 @@
+./build/v/gprs_fuzz 9800000000000 20000 --singletons --switches >  2>&1  7.84s user 0.00s system 96% cpu 8.106 total

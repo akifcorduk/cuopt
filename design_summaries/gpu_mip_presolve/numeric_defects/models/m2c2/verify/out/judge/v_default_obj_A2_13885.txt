@@ -1,0 +1,20 @@
+== v_default_obj_A2_13885 [-]
+   exact: optimal -2 | relaxed by 1e-6: optimal -2 | tightened by 1e-6: optimal 1
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2.0000000025724418 | row 0 bound 0 (1 points)
+        - reduced optimum -2.0000000025724418, exact -2 (diff -2.57244e-09)
+   primal               exact reduced                  reduced 1 rows 3 cols: optimal -2 | row 0 bound 0 (7 points)
+   off_row_rules        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2.0000000025724418 | row 0 bound 0 (1 points)
+        - reduced optimum -2.0000000025724418, exact -2 (diff -2.57244e-09)
+   off_propagation      tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2.0000000025724418 | row 0 bound 0 (1 points)
+        - reduced optimum -2.0000000025724418, exact -2 (diff -2.57244e-09)
+   off_tightening       tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2.0000000025724418 | row 0 bound 0 (1 points)
+        - reduced optimum -2.0000000025724418, exact -2 (diff -2.57244e-09)
+   off_doubleton        tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2.0000000025724418 | row 0 bound 0 (1 points)
+        - reduced optimum -2.0000000025724418, exact -2 (diff -2.57244e-09)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -2 | row 0 bound 0 (1 points)
+   off_dual_fixing      tol   reduced                  reduced 0 rows 2 cols: optimal -2.0000000025724418 | row 0 bound 0 (5 points)
+        - reduced optimum -2.0000000025724418, exact -2 (diff -2.57244e-09)
+   off_simple_probing   tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -2.0000000025724418 | row 0 bound 0 (1 points)
+        - reduced optimum -2.0000000025724418, exact -2 (diff -2.57244e-09)
+   off_singleton_cols   exact reduced                  reduced 1 rows 2 cols: optimal -2 | row 0 bound 0 (5 points)
+   default: tol | exact with one family off: parallel_rows, singleton_cols | within the tolerance with one family off: row_rules, propagation, tightening, doubleton, dual_fixing, simple_probing

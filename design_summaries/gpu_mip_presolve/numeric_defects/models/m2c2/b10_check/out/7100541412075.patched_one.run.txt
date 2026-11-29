@@ -1,0 +1,109 @@
+OPTIONS (differences from options_t() are marked *)
+  enabled: row_rules=0* propagation=0* tightening=1 doubleton=1 parallel_rows=0* dual_fixing=0* simple_probing=1 singleton_cols=1 dual_cols=1 parallel_cols=1
+  sub_enabled: free_singleton=1 zero_cost_singleton=1 forcing_column=1 free_singleton_dual=1 parallel_dominance=1 dual_bound=1 lock_alias=1 parallel_merge=1
+  primal_only=1* merge_integers=2* dual_integer_pivots=1 primal_projections=0
+  alias_scale_limit=1e+06 probing_balance=2* probing_slack=1 max_rounds=20 max_cascade_passes=100 parallel_bucket_limit=4
+  rebuild_dead_fraction=0.25 rebuild_fixed_fraction=0.25 pivot_growth_limit=1000 saved_row_factor=4 growth_ratio=0 singleton_order=0 interval_start=1 interval_order=0 forcing_rounding_units=8 side_guard_scale=1 singleton_cols_early=0 zero_cost_one_sided=0 zero_cost_whole_row=0
+  tol: feasibility=1e-06 zero=1e-09 cancellation=1e-12 side_error=1e-14 integrality=1e-05
+  budgets: row_rules={16,2,100000} propagation={16,2,100000} tightening={16,2,100000} doubleton={16,4,100000} parallel_rows={8,8,100000} dual_fixing={4,2,100000} simple_probing={4,2,100000} singleton_cols={8,4,100000} dual_cols={8,4,100000} parallel_cols={8,8,100000}
+  drawn switches: interval_start_upper
+MODEL (what presolve() gets): 6 rows, 7 columns, 24 nonzeros, offset -2 (-0x1p+1)
+  row 0: 192 (0x1.8p+7) <= +64 (0x1p+6) y0 +192 (0x1.8p+7) y1 -128 (-0x1p+7) y2 +192 (0x1.8p+7) y3 +128 (0x1p+7) y4 -192 (-0x1.8p+7) y5 <= inf (inf)
+  row 1: -inf (-inf) <= -999999 (-0x1.e847ep+19) y0 -2999997 (-0x1.6e35e8p+21) y1 +1999998 (0x1.e847ep+20) y2 -2999997 (-0x1.6e35e8p+21) y3 <= -2999997 (-0x1.6e35e8p+21)
+  row 2: 3 (0x1.8p+1) <= +1 (0x1p+0) y0 +3 (0x1.8p+1) y1 -2 (-0x1p+1) y2 +3 (0x1.8p+1) y3 <= 3 (0x1.8p+1)
+  row 3: -3 (-0x1.8p+1) <= +3 (0x1.8p+1) y3 +3 (0x1.8p+1) y6 <= inf (inf)
+  row 4: -2999997 (-0x1.6e35e8p+21) <= +999999 (0x1.e847ep+19) y0 +2999997 (0x1.6e35e8p+21) y1 -1999998 (-0x1.e847ep+20) y2 +2999997 (0x1.6e35e8p+21) y3 <= inf (inf)
+  row 5: -inf (-inf) <= -1 (-0x1p+0) y0 -3 (-0x1.8p+1) y1 +2 (0x1p+1) y2 -3 (-0x1.8p+1) y3 <= inf (inf)
+  col 0 int: [-12 (-0x1.8p+3), -12 (-0x1.8p+3)] cost 2 (0x1p+1)
+  col 1 cont: [-inf (-inf), inf (inf)] cost -3 (-0x1.8p+1)
+  col 2 int: [7 (0x1.cp+2), 7 (0x1.cp+2)] cost 3 (0x1.8p+1)
+  col 3 int: [0 (0x0p+0), 3 (0x1.8p+1)] cost 2 (0x1p+1)
+  col 4 int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+  col 5 int: [-2 (-0x1p+1), -1 (-0x1p+0)] cost 0 (0x0p+0)
+  col 6 int: [-inf (-inf), 1e+20 (0x1.5af1d78b58c4p+66)] cost 0 (0x0p+0)
+  row scales: 64 999999 1 1 999999 1
+RESULT: status reduced, rounds 3, explicit rounds 0, rebuilds 3, fixed_point 1, dual_findings 0, start findings 2
+  findings (calls): row_rules 0 (0) propagation 0 (0) tightening 3 (2) doubleton 1 (2) parallel_rows 0 (0) dual_fixing 0 (0) simple_probing 0 (2) singleton_cols 0 (2) dual_cols 0 (2) parallel_cols 0 (2)
+REDUCED MODEL: 5 rows, 4 columns, 4 nonzeros, offset -34 (-0x1.1p+5)
+  row 0 (model row 0): -0 (-0x0p+0) <= +2 (0x1p+1) y1 -3 (-0x1.8p+1) y2 <= inf (inf)
+  row 1 (model row 1): -inf (-inf) <= <= -1.7763550630434111e-09 (-0x1.e847ep-30)
+  row 2 (model row 3): -1 (-0x1p+0) <= +1 (0x1p+0) y0 +1 (0x1p+0) y3 <= inf (inf)
+  row 3 (model row 4): -5999993.9999999981 (-0x1.6e35e7ffffffep+22) <= <= inf (inf)
+  row 4 (model row 5): -inf (-inf) <= <= inf (inf)
+  col 0 (model x3) int: [0 (0x0p+0), 3 (0x1.8p+1)] cost 5 (0x1.4p+2)
+  col 1 (model x4) int: [0 (0x0p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+  col 2 (model x5) int: [-2 (-0x1p+1), -1 (-0x1p+0)] cost 0 (0x0p+0)
+  col 3 (model x6) int: [-inf (-inf), 1e+20 (0x1.5af1d78b58c4p+66)] cost 0 (0x0p+0)
+RECORDS in order (3)
+  [0] fixed x0 = -12 (-0x1.8p+3)
+  [1] fixed x2 = 7 (0x1.cp+2)
+  [2] alias x1 = -1 (-0x1p+0) * x3 + 9.6666666666666661 (0x1.3555555555555p+3), row 2, origin doubleton
+ORACLE: FAIL: the reduced model is infeasible, the base model is optimal
+  base model: optimal, objective -34
+  base optimal point (base columns): -12 9.6666666666666661 7 0 0 -2 -1
+  base optimal point (hex): -0x1.8p+3 0x1.3555555555555p+3 0x1.cp+2 0x0p+0 0x0p+0 -0x1p+1 -0x1p+0
+  in the model: row violation 1.7763550630434111e-09, bound violation 0, objective -34
+  crushed (reduced columns): 0 0 -2 -1
+  in the reduced model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -34
+  postsolved again (model columns): -12 9.6666666666666661 7 0 0 -2 -1
+  crushed (hex): 0x0p+0 0x0p+0 -0x1p+1 -0x1p+0
+  postsolved again (hex): -0x1.8p+3 0x1.3555555555555p+3 0x1.cp+2 0x0p+0 0x0p+0 -0x1p+1 -0x1p+0
+  postsolved point in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -34
+  reduced model (oracle, solve_tolerance 1e-09): infeasible
+PATCH reduced row 1 (model row 1): [-inf (-inf), -1.7763550630434111e-09 (-0x1.e847ep-30)] -> [-inf, 0]
+PATCHED ORACLE: ok (crushed points 33, skipped 0)
+  patched reduced model (oracle): optimal, objective -34 (-0x1.1p+5)
+  patched reduced optimal point: 0 0 -2 -1
+  patched reduced optimal point (hex): 0x0p+0 0x0p+0 -0x1p+1 -0x1p+0
+  its postsolved point (model columns): -12 9.6666666666666661 7 0 0 -2 -1
+  its postsolved point (hex): -0x1.8p+3 0x1.3555555555555p+3 0x1.cp+2 0x0p+0 0x0p+0 -0x1p+1 -0x1p+0
+  that point in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -34
+  feasible points kept by the oracle's solve: 16
+    reduced feasible point (hex): 0x0p+0 0x0p+0 -0x1p+1 -0x1p+0
+    postsolved (hex): -0x1.8p+3 0x1.3555555555555p+3 0x1.cp+2 0x0p+0 0x0p+0 -0x1p+1 -0x1p+0
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -34
+    reduced feasible point (hex): 0x0p+0 0x0p+0 -0x1p+0 -0x1p+0
+    postsolved (hex): -0x1.8p+3 0x1.3555555555555p+3 0x1.cp+2 0x0p+0 0x0p+0 -0x1p+0 -0x1p+0
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -34
+    reduced feasible point (hex): 0x0p+0 0x1p+0 -0x1p+1 -0x1p+0
+    postsolved (hex): -0x1.8p+3 0x1.3555555555555p+3 0x1.cp+2 0x0p+0 0x1p+0 -0x1p+1 -0x1p+0
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -34
+    reduced feasible point (hex): 0x0p+0 0x1p+0 -0x1p+0 -0x1p+0
+    postsolved (hex): -0x1.8p+3 0x1.3555555555555p+3 0x1.cp+2 0x0p+0 0x1p+0 -0x1p+0 -0x1p+0
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -34
+    reduced feasible point (hex): 0x1p+0 0x0p+0 -0x1p+1 -0x1p+1
+    postsolved (hex): -0x1.8p+3 0x1.1555555555555p+3 0x1.cp+2 0x1p+0 0x0p+0 -0x1p+1 -0x1p+1
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -29
+    reduced feasible point (hex): 0x1p+0 0x0p+0 -0x1p+0 -0x1p+1
+    postsolved (hex): -0x1.8p+3 0x1.1555555555555p+3 0x1.cp+2 0x1p+0 0x0p+0 -0x1p+0 -0x1p+1
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -29
+    reduced feasible point (hex): 0x1p+0 0x1p+0 -0x1p+1 -0x1p+1
+    postsolved (hex): -0x1.8p+3 0x1.1555555555555p+3 0x1.cp+2 0x1p+0 0x1p+0 -0x1p+1 -0x1p+1
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -29
+    reduced feasible point (hex): 0x1p+0 0x1p+0 -0x1p+0 -0x1p+1
+    postsolved (hex): -0x1.8p+3 0x1.1555555555555p+3 0x1.cp+2 0x1p+0 0x1p+0 -0x1p+0 -0x1p+1
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -29
+    reduced feasible point (hex): 0x1p+1 0x0p+0 -0x1p+1 -0x1.8p+1
+    postsolved (hex): -0x1.8p+3 0x1.eaaaaaaaaaaaap+2 0x1.cp+2 0x1p+1 0x0p+0 -0x1p+1 -0x1.8p+1
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -24
+    reduced feasible point (hex): 0x1p+1 0x0p+0 -0x1p+0 -0x1.8p+1
+    postsolved (hex): -0x1.8p+3 0x1.eaaaaaaaaaaaap+2 0x1.cp+2 0x1p+1 0x0p+0 -0x1p+0 -0x1.8p+1
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -24
+    reduced feasible point (hex): 0x1p+1 0x1p+0 -0x1p+1 -0x1.8p+1
+    postsolved (hex): -0x1.8p+3 0x1.eaaaaaaaaaaaap+2 0x1.cp+2 0x1p+1 0x1p+0 -0x1p+1 -0x1.8p+1
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -24
+    reduced feasible point (hex): 0x1p+1 0x1p+0 -0x1p+0 -0x1.8p+1
+    postsolved (hex): -0x1.8p+3 0x1.eaaaaaaaaaaaap+2 0x1.cp+2 0x1p+1 0x1p+0 -0x1p+0 -0x1.8p+1
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -24
+    reduced feasible point (hex): 0x1.8p+1 0x0p+0 -0x1p+1 -0x1p+2
+    postsolved (hex): -0x1.8p+3 0x1.aaaaaaaaaaaaap+2 0x1.cp+2 0x1.8p+1 0x0p+0 -0x1p+1 -0x1p+2
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -19
+    reduced feasible point (hex): 0x1.8p+1 0x0p+0 -0x1p+0 -0x1p+2
+    postsolved (hex): -0x1.8p+3 0x1.aaaaaaaaaaaaap+2 0x1.cp+2 0x1.8p+1 0x0p+0 -0x1p+0 -0x1p+2
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -19
+    reduced feasible point (hex): 0x1.8p+1 0x1p+0 -0x1p+1 -0x1p+2
+    postsolved (hex): -0x1.8p+3 0x1.aaaaaaaaaaaaap+2 0x1.cp+2 0x1.8p+1 0x1p+0 -0x1p+1 -0x1p+2
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -19
+    reduced feasible point (hex): 0x1.8p+1 0x1p+0 -0x1p+0 -0x1p+2
+    postsolved (hex): -0x1.8p+3 0x1.aaaaaaaaaaaaap+2 0x1.cp+2 0x1.8p+1 0x1p+0 -0x1p+0 -0x1p+2
+    in the model: row violation 1.7763550630434111e-09, bound violation 0, integrality 0, objective -19

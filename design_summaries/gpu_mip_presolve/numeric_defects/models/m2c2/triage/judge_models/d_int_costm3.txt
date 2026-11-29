@@ -1,0 +1,11 @@
+# id: m2c2 seed 7100182910335, default options: x0 free continuous, x2 integer in [-1, 1] with cost -3
+# class: NEW (subtraction of an equation with a rounded factor leaves a side residue)
+# r0 = 100347 * (3 x0 - 2 x1) + x2 = 10034700; r1 = 200684 * (3 x0 - 2 x1 = 100)
+M d_int_costm3 3 2 0
+C -inf inf 0 0
+C 1 4 1 0
+C -1 1 1 -3
+R 10034700 10034700 3 0 301041 1 -200694 2 1
+R 20068400 20068400 2 0 602052 1 -401368
+O four_off off row_rules,propagation,tightening,doubleton
+O rows_tight_off off row_rules,tightening

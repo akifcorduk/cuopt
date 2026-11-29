@@ -1,0 +1,4 @@
+=== perm --seed 7100127812169 parallel_scale --singletons --defaults
+perm: the identity order gives the model of the case: yes
+perm: orders 967680 failures 0 | status reduced_to_empty 967680
+exit 0

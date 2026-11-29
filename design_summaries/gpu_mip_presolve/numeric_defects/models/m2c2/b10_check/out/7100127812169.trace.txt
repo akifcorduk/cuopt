@@ -1,0 +1,205 @@
+  STATE input: live rows 4, live cols 8, free nnz 14, fixed nnz 0, offset hi 8 lo 0
+    r0: 10 (0x1.4p+3) <= +3 (0x1.8p+1) x0 +2 (0x1p+1) x1 -3 (-0x1.8p+1) x2 +3 (0x1.8p+1) x3 -2 (-0x1p+1) x5 -2 (-0x1p+1) x6 <= 10 (0x1.4p+3)   | free size 6, min act 7 (inf 0), max act 5 (inf 1)
+    r1: 9999990 (0x1.312cecp+23) <= +2999997 (0x1.6e35e8p+21) x0 +1999998 (0x1.e847ep+20) x1 -2999997 (-0x1.6e35e8p+21) x2 +2999997 (0x1.6e35e8p+21) x3 -1999998 (-0x1.e847ep+20) x5 <= 9999990 (0x1.312cecp+23)   | free size 5, min act 8999991 (inf 0), max act 4999995 (inf 1)
+    r2: -inf (-inf) <= +3 (0x1.8p+1) x1 <= 0 (0x0p+0)   | free size 1, min act 0 (inf 0), max act 3 (inf 0)
+    r3: -0 (-0x0p+0) <= -3 (-0x1.8p+1) x1 -3 (-0x1.8p+1) x7 <= inf (inf)   | free size 2, min act -18 (inf 0), max act 0 (inf 0)
+    x0 live int: [-2 (-0x1p+1), -1 (-0x1p+0)] cost 0 (0x0p+0)
+    x1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 1 (0x1p+0)
+    x2 live int: [0 (0x0p+0), 3 (0x1.8p+1)] cost -3 (-0x1.8p+1)
+    x3 live cont: [8 (0x1p+3), inf (inf)] cost 0 (0x0p+0)
+    x4 live int: [1 (0x1p+0), inf (inf)] cost 0 (0x0p+0)
+    x5 live int: [-3 (-0x1.8p+1), 0 (0x0p+0)] cost 2 (0x1p+1)
+    x6 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+    x7 live cont: [0 (0x0p+0), 5 (0x1.4p+2)] cost 2 (0x1p+1)
+START STEP
+  STATE after the start step: live rows 4, live cols 8, free nnz 14, fixed nnz 0, offset hi 8 lo 0
+    r0: 10 (0x1.4p+3) <= +3 (0x1.8p+1) x0 +2 (0x1p+1) x1 -3 (-0x1.8p+1) x2 +3 (0x1.8p+1) x3 -2 (-0x1p+1) x5 -2 (-0x1p+1) x6 <= 10 (0x1.4p+3)   | free size 6, min act 7 (inf 0), max act 5 (inf 1)
+    r1: 9999990 (0x1.312cecp+23) <= +2999997 (0x1.6e35e8p+21) x0 +1999998 (0x1.e847ep+20) x1 -2999997 (-0x1.6e35e8p+21) x2 +2999997 (0x1.6e35e8p+21) x3 -1999998 (-0x1.e847ep+20) x5 <= 9999990 (0x1.312cecp+23)   | free size 5, min act 8999991 (inf 0), max act 4999995 (inf 1)
+    r2: -inf (-inf) <= +3 (0x1.8p+1) x1 <= 0 (0x0p+0)   | free size 1, min act 0 (inf 0), max act 3 (inf 0)
+    r3: -0 (-0x0p+0) <= -3 (-0x1.8p+1) x1 -3 (-0x1.8p+1) x7 <= inf (inf)   | free size 2, min act -18 (inf 0), max act 0 (inf 0)
+    x0 live int: [-2 (-0x1p+1), -1 (-0x1p+0)] cost 0 (0x0p+0)
+    x1 live int: [0 (0x0p+0), 1 (0x1p+0)] cost 1 (0x1p+0)
+    x2 live int: [0 (0x0p+0), 3 (0x1.8p+1)] cost -3 (-0x1.8p+1)
+    x3 live cont: [8 (0x1p+3), inf (inf)] cost 0 (0x0p+0)
+    x4 live int: [1 (0x1p+0), inf (inf)] cost 0 (0x0p+0)
+    x5 live int: [-3 (-0x1.8p+1), 0 (0x0p+0)] cost 2 (0x1p+1)
+    x6 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+    x7 live cont: [0 (0x0p+0), 5 (0x1.4p+2)] cost 2 (0x1p+1)
+ROUND 1
+  round 1: CALL row_rules
+      delete_row r2: sides [-inf (-inf), 0 (0x0p+0)]
+      fix_col x1 = 0 (0x0p+0); bounds were [0, 1], cost 1
+      objective_offset += 1 (0x1p+0) * 0 (0x0p+0): now hi 8 (0x1p+3) lo 0 (0x0p+0)
+      delete_row r3: sides [-0 (-0x0p+0), inf (inf)]
+      fix_col x7 = 0 (0x0p+0); bounds were [0, 5], cost 2
+      objective_offset += 2 (0x1p+1) * 0 (0x0p+0): now hi 8 (0x1p+3) lo 0 (0x0p+0)
+  round 1: row_rules returned findings 4 records 0 outcome 0 stopped 0 limited 0
+  STATE row_rules: live rows 2, live cols 6, free nnz 9, fixed nnz 2, offset hi 8 lo 0
+    r0: 10 (0x1.4p+3) <= +3 (0x1.8p+1) x0 +2 (0x1p+1) x1[fixed] -3 (-0x1.8p+1) x2 +3 (0x1.8p+1) x3 -2 (-0x1p+1) x5 -2 (-0x1p+1) x6 <= 10 (0x1.4p+3)   | free size 5, min act 7 (inf 0), max act 3 (inf 1)
+    r1: 9999990 (0x1.312cecp+23) <= +2999997 (0x1.6e35e8p+21) x0 +1999998 (0x1.e847ep+20) x1[fixed] -2999997 (-0x1.6e35e8p+21) x2 +2999997 (0x1.6e35e8p+21) x3 -1999998 (-0x1.e847ep+20) x5 <= 9999990 (0x1.312cecp+23)   | free size 4, min act 8999991 (inf 0), max act 2999997 (inf 1)
+    r2 deleted
+    r3 deleted
+    x0 live int: [-2 (-0x1p+1), -1 (-0x1p+0)] cost 0 (0x0p+0)
+    x1 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 1 (0x1p+0)
+    x2 live int: [0 (0x0p+0), 3 (0x1.8p+1)] cost -3 (-0x1.8p+1)
+    x3 live cont: [8 (0x1p+3), inf (inf)] cost 0 (0x0p+0)
+    x4 live int: [1 (0x1p+0), inf (inf)] cost 0 (0x0p+0)
+    x5 live int: [-3 (-0x1.8p+1), 0 (0x0p+0)] cost 2 (0x1p+1)
+    x6 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+    x7 fixed cont: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+  round 1: CALL propagation
+    candidate r0 (upper side 10 (0x1.4p+3)) x0 <=: (side - rest) / a, rest hi 13 (0x1.ap+3) lo 0 (0x0p+0), a 3 (0x1.8p+1): -1 (-0x1p+0); bounds [-2, -1]
+    propagate x0 <= -1 (-0x1p+0) (rounding allowance 4.4408920985006262e-16 (0x1p-51))
+    candidate r0 (upper side 10 (0x1.4p+3)) x2 >=: (side - rest) / a, rest hi 16 (0x1p+4) lo 0 (0x0p+0), a -3 (-0x1.8p+1): 2 (0x1p+1); bounds [0, 3]
+    propagate x2 >= 2 (0x1p+1) (rounding allowance 8.8817841970012523e-16 (0x1p-50))
+      set_col_lower x2: 0 (0x0p+0) -> 2 (0x1p+1)
+    candidate r0 (upper side 10 (0x1.4p+3)) x3 <=: (side - rest) / a, rest hi -17 (-0x1.1p+4) lo 0 (0x0p+0), a 3 (0x1.8p+1): 9 (0x1.2p+3); bounds [8, inf]
+      record_implied_upper x3 <= 9 (0x1.2p+3) from r0
+    candidate r0 (upper side 10 (0x1.4p+3)) x5 >=: (side - rest) / a, rest hi 7 (0x1.cp+2) lo 0 (0x0p+0), a -2 (-0x1p+1): -1.5 (-0x1.8p+0); bounds [-3, 0]
+    propagate x5 >= -1.5 (-0x1.8p+0) (rounding allowance 6.6613381477509392e-16 (0x1.8p-51))
+      set_col_lower x5: -3 (-0x1.8p+1) -> -1 (-0x1p+0)
+    candidate r0 (upper side 10 (0x1.4p+3)) x6 >=: (side - rest) / a, rest hi 9 (0x1.2p+3) lo 0 (0x0p+0), a -2 (-0x1p+1): -0.5 (-0x1p-1); bounds [0, 1]
+    propagate x6 >= -0.5 (-0x1p-1) (rounding allowance 2.2204460492503131e-16 (0x1p-52))
+    candidate r0 (lower side 10 (0x1.4p+3)) x3 >=: (side - rest) / a, rest hi -7 (-0x1.cp+2) lo 0 (0x0p+0), a 3 (0x1.8p+1): 5.666666666666667 (0x1.6aaaaaaaaaaabp+2); bounds [8, inf]
+      record_implied_lower x3 >= 5.6666666666666643 (0x1.6aaaaaaaaaaa8p+2) from r0
+    candidate r1 (upper side 9999990 (0x1.312cecp+23)) x0 <=: (side - rest) / a, rest hi 14999985 (0x1.c9c362p+23) lo 0 (0x0p+0), a 2999997 (0x1.6e35e8p+21): -1.6666666666666667 (-0x1.aaaaaaaaaaaabp+0); bounds [-2, -1]
+    propagate x0 <= -1.6666666666666667 (-0x1.aaaaaaaaaaaabp+0) (rounding allowance 7.4014868308343773e-16 (0x1.aaaaaaaaaaaabp-51))
+      fix_col x0 = -2 (-0x1p+1); bounds were [-2, -1], cost 0
+      objective_offset += 0 (0x0p+0) * -2 (-0x1p+1): now hi 8 (0x1p+3) lo 0 (0x0p+0)
+    candidate r1 (upper side 9999990 (0x1.312cecp+23)) x2 >=: (side - rest) / a, rest hi 17999982 (0x1.12a86ep+24) lo 0 (0x0p+0), a -2999997 (-0x1.6e35e8p+21): 2.6666666666666665 (0x1.5555555555555p+1); bounds [2, 3]
+    propagate x2 >= 2.6666666666666665 (0x1.5555555555555p+1) (rounding allowance 1.1842378929335002e-15 (0x1.5555555555555p-50))
+      fix_col x2 = 3 (0x1.8p+1); bounds were [2, 3], cost -3
+      objective_offset += -3 (-0x1.8p+1) * 3 (0x1.8p+1): now hi -1 (-0x1p+0) lo 0 (0x0p+0)
+    candidate r1 (upper side 9999990 (0x1.312cecp+23)) x3 <=: (side - rest) / a, rest hi -14999985 (-0x1.c9c362p+23) lo 0 (0x0p+0), a 2999997 (0x1.6e35e8p+21): 8.3333333333333339 (0x1.0aaaaaaaaaaabp+3); bounds [8, inf]
+      record_implied_upper x3 <= 8.3333333333333375 (0x1.0aaaaaaaaaaadp+3) from r1
+    candidate r1 (upper side 9999990 (0x1.312cecp+23)) x5 >=: (side - rest) / a, rest hi 8999991 (0x1.12a86ep+23) lo 0 (0x0p+0), a -1999998 (-0x1.e847ep+20): -0.5 (-0x1p-1); bounds [-1, 0]
+    propagate x5 >= -0.5 (-0x1p-1) (rounding allowance 2.2204460492503131e-16 (0x1p-52))
+      fix_col x5 = 0 (0x0p+0); bounds were [-1, 0], cost 2
+      objective_offset += 2 (0x1p+1) * 0 (0x0p+0): now hi -1 (-0x1p+0) lo 0 (0x0p+0)
+    candidate r1 (lower side 9999990 (0x1.312cecp+23)) x3 >=: (side - rest) / a, rest hi -14999985 (-0x1.c9c362p+23) lo 0 (0x0p+0), a 2999997 (0x1.6e35e8p+21): 8.3333333333333339 (0x1.0aaaaaaaaaaabp+3); bounds [8, inf]
+      record_implied_lower x3 >= 8.3333333333333304 (0x1.0aaaaaaaaaaa9p+3) from r1
+    candidate r0 (upper side 10 (0x1.4p+3)) x3 <=: (side - rest) / a, rest hi -17 (-0x1.1p+4) lo 0 (0x0p+0), a 3 (0x1.8p+1): 9 (0x1.2p+3); bounds [8, inf]
+    candidate r0 (upper side 10 (0x1.4p+3)) x6 >=: (side - rest) / a, rest hi 9 (0x1.2p+3) lo 0 (0x0p+0), a -2 (-0x1p+1): -0.5 (-0x1p-1); bounds [0, 1]
+    propagate x6 >= -0.5 (-0x1p-1) (rounding allowance 2.2204460492503131e-16 (0x1p-52))
+    candidate r0 (lower side 10 (0x1.4p+3)) x3 >=: (side - rest) / a, rest hi -15 (-0x1.ep+3) lo 0 (0x0p+0), a 3 (0x1.8p+1): 8.3333333333333339 (0x1.0aaaaaaaaaaabp+3); bounds [8, inf]
+    candidate r1 (upper side 9999990 (0x1.312cecp+23)) x3 <=: (side - rest) / a, rest hi -14999985 (-0x1.c9c362p+23) lo 0 (0x0p+0), a 2999997 (0x1.6e35e8p+21): 8.3333333333333339 (0x1.0aaaaaaaaaaabp+3); bounds [8, inf]
+    candidate r1 (lower side 9999990 (0x1.312cecp+23)) x3 >=: (side - rest) / a, rest hi -14999985 (-0x1.c9c362p+23) lo 0 (0x0p+0), a 2999997 (0x1.6e35e8p+21): 8.3333333333333339 (0x1.0aaaaaaaaaaabp+3); bounds [8, inf]
+  round 1: propagation returned findings 5 records 4 outcome 0 stopped 0 limited 0
+  STATE propagation: live rows 2, live cols 3, free nnz 3, fixed nnz 8, offset hi -1 lo 0
+    r0: 10 (0x1.4p+3) <= +3 (0x1.8p+1) x0[fixed] +2 (0x1p+1) x1[fixed] -3 (-0x1.8p+1) x2[fixed] +3 (0x1.8p+1) x3 -2 (-0x1p+1) x5[fixed] -2 (-0x1p+1) x6 <= 10 (0x1.4p+3)   | free size 2, min act 7 (inf 0), max act -15 (inf 1)
+    r1: 9999990 (0x1.312cecp+23) <= +2999997 (0x1.6e35e8p+21) x0[fixed] +1999998 (0x1.e847ep+20) x1[fixed] -2999997 (-0x1.6e35e8p+21) x2[fixed] +2999997 (0x1.6e35e8p+21) x3 -1999998 (-0x1.e847ep+20) x5[fixed] <= 9999990 (0x1.312cecp+23)   | free size 1, min act 8999991 (inf 0), max act -14999985 (inf 1)
+    r2 deleted
+    r3 deleted
+    x0 fixed int: [-2 (-0x1p+1), -2 (-0x1p+1)] cost 0 (0x0p+0)
+    x1 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 1 (0x1p+0)
+    x2 fixed int: [3 (0x1.8p+1), 3 (0x1.8p+1)] cost -3 (-0x1.8p+1)
+    x3 live cont: [8 (0x1p+3), inf (inf)] cost 0 (0x0p+0) implied lower 8.3333333333333304 from r1 implied upper 8.3333333333333375 from r1
+    x4 live int: [1 (0x1p+0), inf (inf)] cost 0 (0x0p+0)
+    x5 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+    x6 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+    x7 fixed cont: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+  round 1: CALL tightening
+  round 1: tightening returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL dual_fixing
+      fix_col x4 = 1 (0x1p+0); bounds were [1, inf], cost 0
+      objective_offset += 0 (0x0p+0) * 1 (0x1p+0): now hi -1 (-0x1p+0) lo 0 (0x0p+0)
+  round 1: dual_fixing returned findings 1 records 0 outcome 0 stopped 0 limited 0
+  STATE dual_fixing: live rows 2, live cols 2, free nnz 3, fixed nnz 8, offset hi -1 lo 0
+    r0: 10 (0x1.4p+3) <= +3 (0x1.8p+1) x0[fixed] +2 (0x1p+1) x1[fixed] -3 (-0x1.8p+1) x2[fixed] +3 (0x1.8p+1) x3 -2 (-0x1p+1) x5[fixed] -2 (-0x1p+1) x6 <= 10 (0x1.4p+3)   | free size 2, min act 7 (inf 0), max act -15 (inf 1)
+    r1: 9999990 (0x1.312cecp+23) <= +2999997 (0x1.6e35e8p+21) x0[fixed] +1999998 (0x1.e847ep+20) x1[fixed] -2999997 (-0x1.6e35e8p+21) x2[fixed] +2999997 (0x1.6e35e8p+21) x3 -1999998 (-0x1.e847ep+20) x5[fixed] <= 9999990 (0x1.312cecp+23)   | free size 1, min act 8999991 (inf 0), max act -14999985 (inf 1)
+    r2 deleted
+    r3 deleted
+    x0 fixed int: [-2 (-0x1p+1), -2 (-0x1p+1)] cost 0 (0x0p+0)
+    x1 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 1 (0x1p+0)
+    x2 fixed int: [3 (0x1.8p+1), 3 (0x1.8p+1)] cost -3 (-0x1.8p+1)
+    x3 live cont: [8 (0x1p+3), inf (inf)] cost 0 (0x0p+0) implied lower 8.3333333333333304 from r1 implied upper 8.3333333333333375 from r1
+    x4 fixed int: [1 (0x1p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+    x5 fixed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+    x6 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+    x7 fixed cont: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+  end of phase: rebuild
+    rebuild
+      move_fixed_terms r0: side 10 (0x1.4p+3) less fixed terms (hi -15 (-0x1.ep+3) lo 0 (0x0p+0)) = 25 (0x1.9p+4)
+      move_fixed_terms r0: side 10 (0x1.4p+3) less fixed terms (hi -15 (-0x1.ep+3) lo 0 (0x0p+0)) = 25 (0x1.9p+4)
+      move_fixed_terms r1: side 9999990 (0x1.312cecp+23) less fixed terms (hi -14999985 (-0x1.c9c362p+23) lo 0 (0x0p+0)) = 24999975 (0x1.7d7827p+24)
+      move_fixed_terms r1: side 9999990 (0x1.312cecp+23) less fixed terms (hi -14999985 (-0x1.c9c362p+23) lo 0 (0x0p+0)) = 24999975 (0x1.7d7827p+24)
+  STATE after rebuild: live rows 2, live cols 2, free nnz 3, fixed nnz 0, offset hi -1 lo 0
+    r0: 25 (0x1.9p+4) <= +3 (0x1.8p+1) x3 -2 (-0x1p+1) x6 <= 25 (0x1.9p+4)   | free size 2, min act 22 (inf 0), max act 0 (inf 1)
+    r1: 24999975 (0x1.7d7827p+24) <= +2999997 (0x1.6e35e8p+21) x3 <= 24999975 (0x1.7d7827p+24)   | free size 1, min act 23999976 (inf 0), max act 0 (inf 1)
+    r2 deleted
+    r3 deleted
+    x0 removed int: [-2 (-0x1p+1), -2 (-0x1p+1)] cost 0 (0x0p+0)
+    x1 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 1 (0x1p+0)
+    x2 removed int: [3 (0x1.8p+1), 3 (0x1.8p+1)] cost -3 (-0x1.8p+1)
+    x3 live cont: [8 (0x1p+3), inf (inf)] cost 0 (0x0p+0) implied lower 8.3333333333333304 from r1 implied upper 8.3333333333333375 from r1
+    x4 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+    x5 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+    x6 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+    x7 removed cont: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+  round 1: CALL parallel_rows
+  round 1: parallel_rows returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL doubleton
+    read_edge r0: side 25 (0x1.9p+4) less fixed terms (hi 0 (0x0p+0) lo 0 (0x0p+0)) = rhs 25 (0x1.9p+4)
+    edge r0: 3 (0x1.8p+1) x3 + -2 (-0x1p+1) x6 = 25 (0x1.9p+4)
+    map x3 = 0.66666666666666663 (0x1.5555555555555p-1) * x6 + 8.3333333333333339 (0x1.0aaaaaaaaaaabp+3)  (row r0)
+      delete_row r0: sides [25 (0x1.9p+4), 25 (0x1.9p+4)]
+    transfer_bounds x3 [8, inf] -> root x6 (int): raw [-0.50000000000000089 (-0x1.0000000000008p-1), inf (inf)], root bounds [0, 1]
+    transfer_bounds: integer root, slack 9.9999999999999995e-07 (0x1.0c6f7a0b5ed8dp-20): rounded [-0, inf]
+    substitute x3 in r1: a 2999997 (0x1.6e35e8p+21), moved = a * scale = 1999998 (0x1.e847ep+20)
+      shift_row_sides r1 by -(2999997 (0x1.6e35e8p+21)) * (8.3333333333333339 (0x1.0aaaaaaaaaaabp+3)): lower 24999975 (0x1.7d7827p+24) -> -1.7763550630434111e-09 (-0x1.e847ep-30), upper 24999975 (0x1.7d7827p+24) -> -1.7763550630434111e-09 (-0x1.e847ep-30)
+      move_entry r1: x3 (2999997 (0x1.6e35e8p+21)) becomes x6 (1999998 (0x1.e847ep+20))
+      remove_col x3
+  round 1: doubleton returned findings 1 records 0 outcome 0 stopped 0 limited 0
+  STATE doubleton: live rows 1, live cols 1, free nnz 1, fixed nnz 0, offset hi -1 lo 0
+    r0 deleted
+    r1: -1.7763550630434111e-09 (-0x1.e847ep-30) <= +1999998 (0x1.e847ep+20) x6 <= -1.7763550630434111e-09 (-0x1.e847ep-30)   | free size 1, min act 0 (inf 0), max act 1999998 (inf 0)
+    r2 deleted
+    r3 deleted
+    x0 removed int: [-2 (-0x1p+1), -2 (-0x1p+1)] cost 0 (0x0p+0)
+    x1 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 1 (0x1p+0)
+    x2 removed int: [3 (0x1.8p+1), 3 (0x1.8p+1)] cost -3 (-0x1.8p+1)
+    x3 removed cont: [8 (0x1p+3), inf (inf)] cost 0 (0x0p+0) implied lower 8.3333333333333304 from r1 (void) implied upper 8.3333333333333375 from r1 (void)
+    x4 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+    x5 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+    x6 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+    x7 removed cont: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+  end of phase: rebuild
+    rebuild
+  STATE after rebuild: live rows 1, live cols 1, free nnz 1, fixed nnz 0, offset hi -1 lo 0
+    r0 deleted
+    r1: -1.7763550630434111e-09 (-0x1.e847ep-30) <= +1999998 (0x1.e847ep+20) x6 <= -1.7763550630434111e-09 (-0x1.e847ep-30)   | free size 1, min act 0 (inf 0), max act 1999998 (inf 0)
+    r2 deleted
+    r3 deleted
+    x0 removed int: [-2 (-0x1p+1), -2 (-0x1p+1)] cost 0 (0x0p+0)
+    x1 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 1 (0x1p+0)
+    x2 removed int: [3 (0x1.8p+1), 3 (0x1.8p+1)] cost -3 (-0x1.8p+1)
+    x3 removed cont: [8 (0x1p+3), inf (inf)] cost 0 (0x0p+0) implied lower 8.3333333333333304 from r1 (void) implied upper 8.3333333333333375 from r1 (void)
+    x4 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+    x5 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+    x6 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+    x7 removed cont: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+  round 1: CALL simple_probing
+  round 1: simple_probing returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL singleton_cols
+  round 1: singleton_cols returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL dual_cols
+  round 1: dual_cols returned findings 0 records 0 outcome 0 stopped 0 limited 0
+  round 1: CALL parallel_cols
+  round 1: parallel_cols returned findings 0 records 0 outcome 0 stopped 0 limited 0
+MAKE EXPLICIT
+  make_explicit findings 0
+END OF ROUNDS: settled 0 limited 0 fixed_terms_matter 0 absorbable 1 fixed_point 0 row_rules on 1
+  STATE before the extraction: live rows 1, live cols 1, free nnz 1, fixed nnz 0, offset hi -1 lo 0
+    r0 deleted
+    r1: -1.7763550630434111e-09 (-0x1.e847ep-30) <= +1999998 (0x1.e847ep+20) x6 <= -1.7763550630434111e-09 (-0x1.e847ep-30)   | free size 1, min act 0 (inf 0), max act 1999998 (inf 0)
+    r2 deleted
+    r3 deleted
+    x0 removed int: [-2 (-0x1p+1), -2 (-0x1p+1)] cost 0 (0x0p+0)
+    x1 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 1 (0x1p+0)
+    x2 removed int: [3 (0x1.8p+1), 3 (0x1.8p+1)] cost -3 (-0x1.8p+1)
+    x3 removed cont: [8 (0x1p+3), inf (inf)] cost 0 (0x0p+0) implied lower 8.3333333333333304 from r1 (void) implied upper 8.3333333333333375 from r1 (void)
+    x4 removed int: [1 (0x1p+0), 1 (0x1p+0)] cost 0 (0x0p+0)
+    x5 removed int: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+    x6 live int: [0 (0x0p+0), 1 (0x1p+0)] cost -2 (-0x1p+1)
+    x7 removed cont: [0 (0x0p+0), 0 (0x0p+0)] cost 2 (0x1p+1)
+EXTRACTION (reduced_model)

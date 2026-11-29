@@ -1,0 +1,35 @@
+=== seed 7100015400985
+proto_exact GPRS_EXACT=0   : status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+proto_exact GPRS_EXACT=128 : status reduced oracle ok | findings row_rules 0 propagation 2 tightening 0 doubleton 1 par
+REDUCED MODEL: 1 rows, 2 columns, 0 nonzeros, offset -26.666666666666668 (-0x1.aaaaaaaaaaaabp+4)
+  row 0 (model row 1): 0 (0x0p+0) <= <= 0 (0x0p+0)
+proto_m6 GPRS_M6_SKETCH=0  : status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+proto_m6 GPRS_M6_SKETCH=1  : status reduced oracle ok | reduced 0 x 2 nnz 0
+=== seed 7100127812169
+proto_exact GPRS_EXACT=0   : status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+proto_exact GPRS_EXACT=128 : status reduced oracle ok | findings row_rules 4 propagation 5 tightening 0 doubleton 1 par
+REDUCED MODEL: 1 rows, 1 columns, 1 nonzeros, offset -1 (-0x1p+0)
+  row 0 (model row 1): 0 (0x0p+0) <= +1999998 (0x1.e847ep+20) y0 <= 0 (0x0p+0)
+proto_m6 GPRS_M6_SKETCH=0  : status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+proto_m6 GPRS_M6_SKETCH=1  : status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | reduced 1 x 1 nnz 1
+=== seed 7100541412075
+proto_exact GPRS_EXACT=0   : status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+proto_exact GPRS_EXACT=128 : status reduced oracle ok | findings row_rules 0 propagation 0 tightening 2 doubleton 1 par
+REDUCED MODEL: 5 rows, 4 columns, 4 nonzeros, offset -34 (-0x1.1p+5)
+  row 0 (model row 0): 0 (0x0p+0) <= +2 (0x1p+1) y1 -3 (-0x1.8p+1) y2 <= inf (inf)
+  row 1 (model row 1): -inf (-inf) <= <= 0 (0x0p+0)
+  row 2 (model row 3): -1 (-0x1p+0) <= +1 (0x1p+0) y0 +1 (0x1p+0) y3 <= inf (inf)
+  row 3 (model row 4): -5999994 (-0x1.6e35e8p+22) <= <= inf (inf)
+  row 4 (model row 5): -inf (-inf) <= <= inf (inf)
+proto_m6 GPRS_M6_SKETCH=0  : status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+proto_m6 GPRS_M6_SKETCH=1  : status reduced oracle ok | reduced 2 x 4 nnz 4
+=== seed 7100548915655
+proto_exact GPRS_EXACT=0   : status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+proto_exact GPRS_EXACT=128 : status reduced oracle ok | findings row_rules 0 propagation 4 tightening 0 doubleton 1 par
+REDUCED MODEL: 4 rows, 1 columns, 1 nonzeros, offset 0 (0x0p+0)
+  row 0 (model row 1): -9e+19 (-0x1.38400eca364ap+66) <= -1 (-0x1p+0) y0 <= inf (inf)
+  row 1 (model row 2): 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 2 (model row 3): 0 (0x0p+0) <= <= 0 (0x0p+0)
+  row 3 (model row 4): 0 (0x0p+0) <= <= 0 (0x0p+0)
+proto_m6 GPRS_M6_SKETCH=0  : status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | f
+proto_m6 GPRS_M6_SKETCH=1  : status reduced oracle ok | reduced 1 x 1 nnz 1

@@ -1,0 +1,10 @@
+# DEFAULT OPTIONS, neighbour that PASSES: one integer singleton column with a cost (the row rules take the singleton row and round the bound). All data integers.
+# E: 41 * (-2 x0 + 2 x1) = 99999000          ->  -82 x0 + 82 x1 = 99999000
+# T: 14 * (-2 x0 + 2 x1) + 3 x2 >= 34145994  (exact row: 3 x2 >= -6)
+# x0 continuous free, x1 integer in [3,5], x2 integer in [-5,5] with cost 2: optimum 2 * (-2) = -4
+2 3 0
+99999000 99999000 2 0 -82 1 82
+34145994 inf 3 0 -28 1 28 2 3
+-inf inf 0 0
+3 5 0 1
+-5 5 2 1

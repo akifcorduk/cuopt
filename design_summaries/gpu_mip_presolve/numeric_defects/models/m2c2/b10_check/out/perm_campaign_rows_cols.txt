@@ -1,0 +1,15 @@
+=== campaign options, seed 7100015400985, row orders (identity columns)
+perm: the identity order gives the model of the case: yes
+PERM-FAIL rows 0 1 | cols 0 1 2 3 4 5 | status reduced | the reduced model is infeasible, the base model is optimal
+perm: orders 2 failures 1 | status reduced 2 | 1 x the reduced model is infeasible, the base model is optimal
+=== campaign options, seed 7100015400985, column orders (identity rows)
+perm: the identity order gives the model of the case: yes
+perm: orders 720 failures 720 | status reduced 720 | 720 x the reduced model is infeasible, the base model is optimal
+=== campaign options, seed 7100548915655 --columns, row orders (identity columns)
+perm: the identity order gives the model of the case: yes
+perm: orders 120 failures 120 | status reduced 120 | 120 x the reduced model is infeasible, the base model is optimal
+=== campaign options, seed 7100548915655 --columns, column orders (identity rows)
+perm: the identity order gives the model of the case: yes
+perm: orders 40320 failures 20160 | status reduced 40320 | 20160 x the reduced model is infeasible, the base model is optimal
+=== seed 7100548915655: failing column orders by which of x1 (the child) and x4 (the root) comes first
+failing 20160 of 40320 Counter({'x4 before x1': 13440, 'x1 before x4': 6720}) | passing Counter({'x1 before x4': 13440, 'x4 before x1': 6720})

@@ -1,0 +1,22 @@
+=== seed 7100015400985: its model under the option sets variant(k) + draw_switches(k), k = 7300000000000 .. +200000
+engine (release):            opts: option sets 200000 failures 691
+  691 x the reduced model is infeasible, the base model is optimal | k: 7300000000065 7300000000135 7300000000705 7300000001125 7300000002295 7300000002395 7300000002585 7300000003995 7300000004075 7300000004085 7300000004225 7300000004385
+proto_exact GPRS_EXACT=0:    opts: option sets 200000 failures 691
+proto_exact GPRS_EXACT=128:  opts: option sets 200000 failures 0
+=== seed 7100127812169: its model under the option sets variant(k) + draw_switches(k), k = 7300000000000 .. +200000
+engine (release):            opts: option sets 200000 failures 8940
+  8940 x the reduced model is infeasible, the base model is optimal | k: 7300000000009 7300000000049 7300000000065 7300000000084 7300000000089 7300000000129 7300000000135 7300000000169 7300000000209 7300000000249 7300000000264 7300000000285
+proto_exact GPRS_EXACT=0:    opts: option sets 200000 failures 8940
+proto_exact GPRS_EXACT=128:  opts: option sets 200000 failures 0
+=== seed 7100541412075: its model under the option sets variant(k) + draw_switches(k), k = 7300000000000 .. +200000
+engine (release):            opts: option sets 200000 failures 4855
+  4855 x the reduced model is infeasible, the base model is optimal | k: 7300000000065 7300000000084 7300000000095 7300000000115 7300000000135 7300000000264 7300000000285 7300000000295 7300000000345 7300000000385 7300000000444 7300000000465
+proto_exact GPRS_EXACT=0:    opts: option sets 200000 failures 4855
+proto_exact GPRS_EXACT=128:  opts: option sets 200000 failures 0
+=== seed 7100548915655: its model under the option sets variant(k) + draw_switches(k), k = 7300000000000 .. +200000
+engine (release):            opts: option sets 200000 failures 9172
+  9172 x the reduced model is infeasible, the base model is optimal | k: 7300000000009 7300000000049 7300000000065 7300000000084 7300000000089 7300000000129 7300000000135 7300000000169 7300000000209 7300000000249 7300000000264 7300000000285
+proto_exact GPRS_EXACT=0:    opts: option sets 200000 failures 9172
+proto_exact GPRS_EXACT=128:  opts: option sets 200000 failures 232
+  232 x the reduced model is infeasible, the base model is optimal | k: 7300000000965 7300000002485 7300000005885 7300000006735 7300000006785 7300000007025 7300000007295 7300000007535 7300000008875 7300000008895 7300000009225 7300000010175
+( o 7100015400985; o 7100127812169 --singletons; o 7100541412075 --columns; o)  42.79s user 0.16s system 96% cpu 44.573 total

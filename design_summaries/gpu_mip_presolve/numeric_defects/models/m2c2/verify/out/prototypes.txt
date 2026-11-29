@@ -1,0 +1,40 @@
+release (engine)               seed:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               min3:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               default infeasible model: status infeasible oracle FAIL: presolve returned infeasible, the base model is o
+                               default objective model:  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the base optimum -2. | findin
+exact GPRS_EXACT=128           seed:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               min3:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               default infeasible model: status infeasible oracle FAIL: presolve returned infeasible, the base model is o
+                               default objective model:  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the base optimum -2. | findin
+exact GPRS_EXACT=201           seed:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               min3:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               default infeasible model: status infeasible oracle FAIL: presolve returned infeasible, the base model is o
+                               default objective model:  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the base optimum -2. | findin
+exact GPRS_EXACT=4095          seed:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               min3:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               default infeasible model: status reduced_to_empty oracle ok | findings row_rules 0 propagation 2 tightenin
+                               default objective model:  status reduced_to_empty oracle ok | findings row_rules 0 propagation 1 tightening 2 doubleton 1 parallel_rows 
+ledger GPRS_LEDGER=1           seed:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               min3:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               default infeasible model: status infeasible oracle FAIL: presolve returned infeasible, the base model is o
+                               default objective model:  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the base optimum -2. | findin
+ledger + WIDEN                 seed:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               min3:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               default infeasible model: status infeasible oracle FAIL: presolve returned infeasible, the base model is o
+                               default objective model:  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the base optimum -2. | findin
+units GPRS_NUM=255             seed:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               min3:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               default infeasible model: status infeasible oracle FAIL: presolve returned infeasible, the base model is o
+                               default objective model:  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the base optimum -2. | findin
+units GPRS_NUM=2047            seed:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               min3:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               default infeasible model: status infeasible oracle FAIL: presolve returned infeasible, the base model is o
+                               default objective model:  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the base optimum -2. | findin
+synthesis GPRS_SYN=3           seed:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               min3:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               default infeasible model: status infeasible oracle FAIL: presolve returned infeasible, the base model is o
+                               default objective model:  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the base optimum -2. | findin
+m6 sketch GPRS_M6_SKETCH=1     seed:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               min3:    status reduced oracle FAIL: the reduced model is infeasible, the base model is o
+                               default infeasible model: status infeasible oracle FAIL: presolve returned infeasible, the base model is o
+                               default objective model:  status reduced_to_empty oracle FAIL: the reduced optimum is -2.0000000025724418, the base optimum -2. | findin

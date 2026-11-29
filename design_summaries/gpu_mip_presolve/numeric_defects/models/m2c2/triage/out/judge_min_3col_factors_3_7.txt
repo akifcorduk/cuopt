@@ -1,0 +1,11 @@
+== m2c2 seed 7100182910335, minimal with the row factors 3 and 7: r0 = 3 * (-3 x0 + 2 x1 - 3 x2 = -24), r1 = 7 * (3 x0 - 2 x1 = 24) [NEW (subtraction of an equation with a rounded factor leaves a side residue)]
+   exact: optimal 0 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 0
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   variant5             WRONG reduced                  reduced 1 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 0; exact optimal 0)
+   four_off             WRONG reduced                  reduced 1 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 0; exact optimal 0)
+   default: exact | exact with one family off: none | within the tolerance with one family off: none
+  row 0 (model row 0): -3.9968028886505635e-15 (-0x1.2p-48) <= -9 (-0x1.2p+3) y0 <= -3.9968028886505635e-15 (-0x1.2p-48)
+  [0] row 0 -= -0.42857142857142855 (-0x1.b6db6db6db6dbp-2) * row 1
+ORACLE: ok

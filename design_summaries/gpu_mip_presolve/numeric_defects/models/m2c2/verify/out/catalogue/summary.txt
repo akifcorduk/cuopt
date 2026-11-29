@@ -1,0 +1,137 @@
+tip build against the stored table results/numeric/s0/catalogue/tip.tsv:        1 lines of difference; critics:        1
+results: catalogue 874 lines, critics 463 lines (with the header)
+id	set	status	verdict	reduced	reduced exact	optimum diff	worst row	worst bound	points	structure silent	notes
+== candidate none (X=1): catalogue compare output        1 lines, critics        1 lines
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+== candidate A (GPRS_SUB=1): catalogue compare output        1 lines, critics        1 lines
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+== candidate A2 (GPRS_SUB=2): catalogue compare output        1 lines, critics        1 lines
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+== candidate B (GPRS_SUB=3): catalogue compare output        1 lines, critics        1 lines
+873 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+462 results in both tables, 0 differ, 0 of them in the verdict; 0 results in one table only
+== candidate C (GPRS_EXTRACT=1): catalogue compare output       69 lines, critics       55 lines
+A1 two_stage_b | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A2 decimal_c | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A4 reg1 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A5 seed 20000017657 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          4 rows 0 cols  ->  0 rows 0 cols
+A5 seed 20000211590 | off_row_rules
+    reduced          2 rows 1 cols  ->  1 rows 1 cols
+B2 1e4 x + y >= 20000.004, y <= 0 | off_row_rules
+    reduced          2 rows 1 cols  ->  1 rows 1 cols
+B5 dbl_3461_two | off_row_rules
+    reduced          6 rows 1 cols  ->  5 rows 1 cols
+B5 dbl_35265 | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          6 rows 1 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+B8 both_800068 | off_row_rules
+    reduced          6 rows 2 cols  ->  3 rows 2 cols
+B9 edge_5475757 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal -2.7166666666666668
+    worst row        0  ->  1e-06
+B9 tiny gap seed 830892 | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          4 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+S1b_gain_then_cont_root_cross | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+T1b_parallel_cross_then_int_alias | off_row_rules
+    status           reduced  ->  infeasible
+    reduced          2 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+P3_half_cont | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          exact  ->  tol
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal 0
+== candidate C2 (GPRS_EXTRACT=2): catalogue compare output      103 lines, critics       92 lines
+A1 two_stage_b | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A2 decimal_c | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A3 a_sub68 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 1  ->  crushed exact optimal point is off in the reduced model: row 0 bound 1
+A4 reg1 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A5 seed 20000017657 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          4 rows 0 cols  ->  0 rows 0 cols
+A5 seed 20000211590 | off_row_rules
+    reduced          2 rows 1 cols  ->  0 rows 1 cols
+A7 a_sub60 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 1  ->  crushed exact optimal point is off in the reduced model: row 0 bound 1
+B2 1e4 x >= 20000.004 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+B2 1e4 x + y >= 20000.004, y <= 0 | off_row_rules
+    reduced          2 rows 1 cols  ->  0 rows 1 cols
+B2 x >= 2.0000004 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+B5 dbl_3461_two | off_row_rules
+    reduced          6 rows 1 cols  ->  0 rows 1 cols
+B5 dbl_35265 | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          6 rows 1 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+B8 both_800068 | off_row_rules
+    reduced          6 rows 2 cols  ->  1 rows 2 cols
+B9 edge_5475757 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+S1_gain_then_int_root | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+S1b_gain_then_cont_root_cross | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+S1c_gain_then_int_root_scale | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+S4_gain_then_transfer_rounding | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+S4b_gain_then_transfer_rounding | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+T1b_parallel_cross_then_int_alias | off_row_rules
+    status           reduced  ->  infeasible
+    reduced          2 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -

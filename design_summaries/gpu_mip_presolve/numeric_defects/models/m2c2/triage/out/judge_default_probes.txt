@@ -1,0 +1,48 @@
+== m2c2 seed 7100182910335, default options: x0 free continuous, x2 free continuous with cost 3 [NEW (subtraction of an equation with a rounded factor leaves a side residue)]
+   exact: optimal 0 | relaxed by 1e-6: optimal -4.5000747443742397e-06 | tightened by 1e-6: optimal 0
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal -3.3414604416748261e-09 | row 1.11e-09 bound 0 (1 points)
+        - reduced optimum -3.3414604416748261e-09, exact 0 (diff -3.34146e-09)
+   four_off             tol   reduced                  reduced 1 rows 1 cols: optimal -3.3414604416748261e-09 | row 1.11e-09 bound 0 (3 points)
+        - reduced optimum -3.3414604416748261e-09, exact 0 (diff -3.34146e-09)
+   rows_tight_off       tol   reduced                  reduced 1 rows 0 cols: optimal -3.3414604416748261e-09 | row 1.11e-09 bound 0 (1 points)
+        - reduced optimum -3.3414604416748261e-09, exact 0 (diff -3.34146e-09)
+== m2c2 seed 7100182910335, default options: x0 free continuous, x2 free continuous with cost -3 [NEW (subtraction of an equation with a rounded factor leaves a side residue)]
+   exact: optimal 0 | relaxed by 1e-6: optimal -4.5000747443742397e-06 | tightened by 1e-6: optimal 0
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 3.3414604416748261e-09 | row 1.11e-09 bound 0 (1 points)
+        - reduced optimum 3.3414604416748261e-09, exact 0 (diff 3.34146e-09)
+        - crushed exact optimal point has the higher objective by 3.34146e-09
+   four_off             tol   reduced                  reduced 1 rows 1 cols: optimal 3.3414604416748261e-09 | row 1.11e-09 bound 0 (3 points)
+        - reduced optimum 3.3414604416748261e-09, exact 0 (diff 3.34146e-09)
+   rows_tight_off       tol   reduced                  reduced 1 rows 0 cols: optimal 3.3414604416748261e-09 | row 1.11e-09 bound 0 (1 points)
+        - reduced optimum 3.3414604416748261e-09, exact 0 (diff 3.34146e-09)
+        - crushed exact optimal point has the higher objective by 3.34146e-09
+== m2c2 seed 7100182910335, default options: x0 free continuous, x2 continuous in [0, 5] with cost 3 [NEW (subtraction of an equation with a rounded factor leaves a side residue)]
+   exact: optimal 0 | relaxed by 1e-6: optimal -3.0000000000000001e-06 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   four_off             WRONG reduced                  reduced 1 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -3.0000000000000001e-06; exact optimal 0)
+   rows_tight_off       WRONG reduced                  reduced 1 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -3.0000000000000001e-06; exact optimal 0)
+== m2c2 seed 7100182910335, default options: x0 free continuous, x2 continuous in [-5, 0] with cost -3 [NEW (subtraction of an equation with a rounded factor leaves a side residue)]
+   exact: optimal 0 | relaxed by 1e-6: optimal -3.0000000000000001e-06 | tightened by 1e-6: infeasible
+   default              tol   reduced_to_empty         reduced 0 rows 0 cols: optimal 3.3414604416748261e-09 | row 1.11e-09 bound 0 (1 points)
+        - reduced optimum 3.3414604416748261e-09, exact 0 (diff 3.34146e-09)
+        - crushed exact optimal point has the higher objective by 3.34146e-09
+   four_off             tol   reduced                  reduced 1 rows 1 cols: optimal 3.3414604416748261e-09 | row 1.11e-09 bound 0 (3 points)
+        - reduced optimum 3.3414604416748261e-09, exact 0 (diff 3.34146e-09)
+   rows_tight_off       tol   reduced                  reduced 1 rows 1 cols: optimal 3.3414604416748261e-09 | row 1.11e-09 bound 0 (3 points)
+        - reduced optimum 3.3414604416748261e-09, exact 0 (diff 3.34146e-09)
+== m2c2 seed 7100182910335, default options: x0 free continuous, x2 integer in [-1, 1] with cost 3 [NEW (subtraction of an equation with a rounded factor leaves a side residue)]
+   exact: optimal 0 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 0
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   four_off             WRONG reduced                  reduced 1 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 0; exact optimal 0)
+   rows_tight_off       WRONG reduced                  reduced 1 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 0; exact optimal 0)
+== m2c2 seed 7100182910335, default options: x0 free continuous, x2 integer in [-1, 1] with cost -3 [NEW (subtraction of an equation with a rounded factor leaves a side residue)]
+   exact: optimal 0 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 0
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal 0 | row 0 bound 0 (1 points)
+   four_off             WRONG reduced                  reduced 1 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 0; exact optimal 0)
+   rows_tight_off       WRONG reduced                  reduced 1 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 0; exact optimal 0)

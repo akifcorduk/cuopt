@@ -1,0 +1,35 @@
+== catalogue: 873 results; tip verdicts: {'WRONG': 150, 'exact': 517, 'tol': 206}
+  candidate none results that differ 0 | verdict changes 0: {}
+  candidate A    results that differ 0 | verdict changes 0: {}
+  candidate A2   results that differ 0 | verdict changes 0: {}
+  candidate B    results that differ 0 | verdict changes 0: {}
+  candidate C    results that differ 19 | verdict changes 5: {('exact', 'WRONG'): 3, ('WRONG', 'exact'): 1, ('exact', 'tol'): 1}
+       B5 dbl_35265 | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+       B9 edge_5475757 | off_row_rules: exact -> WRONG (status reduced -> reduced_to_empty)
+       B9 tiny gap seed 830892 | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+       B10 seed 163040003575 | off_row_rules: WRONG -> exact (status reduced -> reduced_to_empty)
+       extra parallel_rows/side_off_5923523 | off_row_rules: exact -> tol (status reduced -> reduced_to_empty)
+  candidate C2   results that differ 31 | verdict changes 6: {('exact', 'WRONG'): 3, ('WRONG', 'exact'): 2, ('exact', 'tol'): 1}
+       B5 dbl_35265 | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+       B9 edge_5475757 | off_row_rules: exact -> WRONG (status reduced -> reduced_to_empty)
+       B9 tiny gap seed 830892 | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+       B10 seed 163040003575 | off_row_rules: WRONG -> exact (status reduced -> reduced_to_empty)
+       B10 seed 163040003575 | seed: WRONG -> exact (status reduced -> reduced)
+       extra parallel_rows/side_off_5923523 | off_row_rules: exact -> tol (status reduced -> reduced_to_empty)
+== critics: 462 results; tip verdicts: {'WRONG': 219, 'exact': 94, 'tol': 149}
+  candidate none results that differ 0 | verdict changes 0: {}
+  candidate A    results that differ 0 | verdict changes 0: {}
+  candidate A2   results that differ 0 | verdict changes 0: {}
+  candidate B    results that differ 0 | verdict changes 0: {}
+  candidate C    results that differ 9 | verdict changes 5: {('exact', 'WRONG'): 4, ('exact', 'tol'): 1}
+       S1b_gain_then_cont_root_cross | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+       P3_half_cont | off_row_rules: exact -> tol (status reduced -> reduced_to_empty)
+       VS1_three_rows_spread | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+       VS2_alias_then_row | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+       VS3_int | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+  candidate C2   results that differ 25 | verdict changes 5: {('exact', 'WRONG'): 4, ('exact', 'tol'): 1}
+       S1b_gain_then_cont_root_cross | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+       P3_half_cont | off_row_rules: exact -> tol (status reduced -> reduced_to_empty)
+       VS1_three_rows_spread | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+       VS2_alias_then_row | off_row_rules: exact -> WRONG (status reduced -> infeasible)
+       VS3_int | off_row_rules: exact -> WRONG (status reduced -> infeasible)

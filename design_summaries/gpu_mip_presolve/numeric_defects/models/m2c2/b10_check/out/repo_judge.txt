@@ -1,0 +1,67 @@
+=== judge.py model: seed 7100015400985, every set of the judge and the campaign's own (O campaign switches@23 7100015400985)
+== 7100015400985.tagged [-]
+   exact: optimal -22 | relaxed by 1e-6: optimal -22.000000000000668 | tightened by 1e-6: optimal -19.666666666666668
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -22 | row 0 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 2 cols: optimal -22 | row 1.78e-09 bound 0 (5 points)
+   off_row_rules        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -22 | row 0 bound 0 (1 points)
+   off_propagation      exact reduced                  reduced 1 rows 3 cols: optimal -22 | row 1.78e-09 bound 0 (7 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -22 | row 0 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -22 | row 0 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -22 | row 0 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 2 cols: optimal -22 | row 1.78e-09 bound 0 (5 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -22 | row 0 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -22 | row 0 bound 0 (1 points)
+   campaign             WRONG reduced                  reduced 1 rows 2 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -22.000000000000668; exact optimal -22)
+   default: exact | exact with one family off: row_rules, propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+=== judge.py model: seed 7100127812169, every set of the judge and the campaign's own (O campaign switches@23 7100127812169)
+== 7100127812169.tagged [-]
+   exact: optimal -1 | relaxed by 1e-6: optimal -1.0000020000000001 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 1.78e-09 bound 0 (1 points)
+   primal               exact reduced                  reduced 0 rows 1 cols: optimal -1 | row 1.78e-09 bound 0 (2 points)
+   off_row_rules        WRONG reduced                  reduced 3 rows 0 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -1.0000020000000001; exact optimal -1)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 1.78e-09 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 1.78e-09 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 1.78e-09 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 1.78e-09 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 0 rows 1 cols: optimal -1 | row 1.78e-09 bound 0 (2 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 1.78e-09 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -1 | row 1.78e-09 bound 0 (1 points)
+   campaign             WRONG reduced                  reduced 1 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -1.0000020000000001; exact optimal -1)
+   default: exact | exact with one family off: propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+=== judge.py model: seed 7100541412075, every set of the judge and the campaign's own (O campaign switches@23 7100541412075)
+== 7100541412075.tagged [-]
+   exact: optimal -34 | relaxed by 1e-6: optimal -34.000000999999997 | tightened by 1e-6: infeasible
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -34 | row 1.78e-09 bound 0 (1 points)
+   primal               exact reduced                  reduced 1 rows 4 cols: optimal -34 | row 1.78e-09 bound 0 (9 points)
+   off_row_rules        WRONG reduced                  reduced 2 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -34.000000999999997; exact optimal -34)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal -34 | row 1.78e-09 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -34 | row 1.78e-09 bound 0 (1 points)
+   off_doubleton        exact reduced                  reduced 2 rows 2 cols: optimal -34 | row 1.78e-09 bound 0 (5 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -34 | row 1.78e-09 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 1 rows 4 cols: optimal -34 | row 1.78e-09 bound 0 (9 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -34 | row 1.78e-09 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -34 | row 1.78e-09 bound 0 (1 points)
+   campaign             WRONG reduced                  reduced 5 rows 4 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -34.000000999999997; exact optimal -34)
+   default: exact | exact with one family off: propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none
+=== judge.py model: seed 7100548915655, every set of the judge and the campaign's own (O campaign switches@23 7100548915655)
+== 7100548915655.tagged [-]
+   exact: optimal -3 | relaxed by 1e-6: optimal -3 | tightened by 1e-6: optimal -3
+   default              exact reduced_to_empty         reduced 0 rows 0 cols: optimal -3 | row 1.78e-09 bound 0 (1 points)
+   primal               exact reduced                  reduced 1 rows 3 cols: optimal -3 | row 1.78e-09 bound 0 (7 points)
+   off_row_rules        WRONG reduced                  reduced 4 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -3; exact optimal -3)
+   off_propagation      exact reduced_to_empty         reduced 0 rows 0 cols: optimal -3 | row 3.55e-09 bound 0 (1 points)
+   off_tightening       exact reduced_to_empty         reduced 0 rows 0 cols: optimal -3 | row 1.78e-09 bound 0 (1 points)
+   off_doubleton        exact reduced_to_empty         reduced 0 rows 0 cols: optimal -3 | row 1.78e-09 bound 0 (1 points)
+   off_parallel_rows    exact reduced_to_empty         reduced 0 rows 0 cols: optimal -3 | row 1.78e-09 bound 0 (1 points)
+   off_dual_fixing      exact reduced                  reduced 1 rows 3 cols: optimal -3 | row 1.78e-09 bound 0 (7 points)
+   off_simple_probing   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -3 | row 1.78e-09 bound 0 (1 points)
+   off_singleton_cols   exact reduced_to_empty         reduced 0 rows 0 cols: optimal -3 | row 1.78e-09 bound 0 (1 points)
+   campaign             WRONG reduced                  reduced 4 rows 1 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal -3; exact optimal -3)
+   default: exact | exact with one family off: propagation, tightening, doubleton, parallel_rows, dual_fixing, simple_probing, singleton_cols | within the tolerance with one family off: none

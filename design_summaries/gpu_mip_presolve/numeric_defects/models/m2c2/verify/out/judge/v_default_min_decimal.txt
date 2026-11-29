@@ -1,0 +1,5 @@
+== v_default_min_decimal [-]
+   exact: optimal 0 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 0
+   default              WRONG infeasible              
+        - infeasible for a model with optimal 0 (relaxed by 1e-6: optimal 0, tightened by 1e-6: optimal 0)
+   default: WRONG | exact with one family off: none | within the tolerance with one family off: none

@@ -1,0 +1,43 @@
+seed options (variant + draw)                              status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+variant alone (no drawn switch)                            status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+defaults                                                   status reduced_to_empty oracle ok | rounds 3 fixed_point 0 | findings row_rules 5 propagation 0 tightening 0 doubleton
+defaults + pin growth_ratio_continuous                     status reduced_to_empty oracle ok | rounds 3 fixed_point 0 | findings row_rules 5 propagation 0 tightening 0 doubleton
+seed options, parallel_rows off                            status reduced oracle ok | rounds 2 fixed_point 1 | findings row_rules 0 propagation 0 tightening 0 doubleton 0 parall
+seed options, dual_fixing off                              status reduced oracle ok | rounds 3 fixed_point 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 0 parall
+seed options, simple_probing off                           status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+seed options, singleton_cols off                           status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 2 fixed_point 0 | find
+seed options, dual_cols off                                status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+seed options, parallel_cols off                            status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+seed options, row_rules back on                            status reduced_to_empty oracle ok | rounds 4 fixed_point 0 | findings row_rules 5 propagation 0 tightening 0 doubleton
+seed options, propagation back on                          status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+seed options, tightening back on                           status reduced oracle ok | rounds 4 fixed_point 0 | findings row_rules 0 propagation 0 tightening 5 doubleton 0 parall
+seed options, doubleton back on                            status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 3 fixed_point 0 | find
+seed options, zero_cost_singleton back on                  status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+seed options, primal_only 1                                status reduced oracle ok | rounds 3 fixed_point 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 0 parall
+seed options, row_rules+propagation on (tight off)         status reduced_to_empty oracle ok | rounds 4 fixed_point 0 | findings row_rules 5 propagation 0 tightening 0 doubleton
+seed options, propagation+tightening on (rows off)         status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+seed options, propagation+doubleton on                     status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 3 fixed_point 0 | find
+seed options, max_rounds 1                                 status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 1 fixed_point 0 | find
+seed options, max_rounds 2                                 status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 2 fixed_point 0 | find
+seed options, max_rounds 3                                 status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 3 fixed_point 0 | find
+seed options, max_rounds 20                                status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+seed options, max_passes 1                                 status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+seed options, bucket_limit 1                               status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 4 fixed_point 0 | find
+defaults, row_rules off                                    status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 3 fixed_point 0 | find
+defaults, propagation off                                  status reduced_to_empty oracle ok | rounds 3 fixed_point 0 | findings row_rules 5 propagation 0 tightening 0 doubleton
+defaults, tightening off                                   status reduced_to_empty oracle ok | rounds 3 fixed_point 0 | findings row_rules 5 propagation 0 tightening 0 doubleton
+defaults, doubleton off                                    status reduced_to_empty oracle ok | rounds 4 fixed_point 0 | findings row_rules 5 propagation 0 tightening 0 doubleton
+defaults, row_rules+tightening off                         status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 3 fixed_point 0 | find
+defaults, row_rules+tightening+propagation off             status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 3 fixed_point 0 | find
+defaults, only parallel_rows                               status reduced oracle ok | rounds 2 fixed_point 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 0 parall
+defaults, only parallel_rows,dual_fixing                   status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 2 fixed_point 0 | find
+defaults, max_rounds 1                                     status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 1 fixed_point 0 | find
+defaults, max_rounds 2                                     status reduced_to_empty oracle ok | rounds 2 fixed_point 0 | findings row_rules 5 propagation 0 tightening 0 doubleton
+defaults, max_rounds 3                                     status reduced_to_empty oracle ok | rounds 3 fixed_point 0 | findings row_rules 5 propagation 0 tightening 0 doubleton
+defaults, budget0 row_rules                                status reduced oracle ok | rounds 3 fixed_point 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parall
+defaults, budget0 row_rules,tightening                     status reduced oracle ok | rounds 3 fixed_point 0 | findings row_rules 2 propagation 2 tightening 0 doubleton 2 parall
+defaults, budget0 row_rules,tightening,propagation         status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | rounds 3 fixed_point 0 | find
+defaults, budget0 tightening                               status reduced_to_empty oracle ok | rounds 3 fixed_point 0 | findings row_rules 5 propagation 0 tightening 0 doubleton
+seed, no --singletons                                      status reduced oracle ok | rounds 3 fixed_point 1 | findings row_rules 0 propagation 0 tightening 0 doubleton 0 parall
+seed, --singletons --columns                               status reduced oracle ok | rounds 2 fixed_point 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 0 parall
+seed, --singletons --probing                               status reduced oracle ok | rounds 3 fixed_point 0 | findings row_rules 0 propagation 0 tightening 0 doubleton 0 parall

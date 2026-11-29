@@ -1,0 +1,12 @@
+== min_3col at the options of the failing run with one more setting (the seed's lines are in options_matrix.txt)
+--off dual_fixing      | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | reduced 1 x 2 nnz 1
+--primal-only 1        | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | reduced 1 x 2 nnz 1
+--on tightening        | status reduced oracle ok | reduced 1 x 1 nnz 1
+--on row_rules         | status reduced_to_empty oracle ok | reduced 0 x 0 nnz 0
+--on propagation       | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | reduced 1 x 0 nnz 0
+--on doubleton         | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | reduced 1 x 1 nnz 1
+--off parallel_rows    | status unchanged oracle ok | reduced 2 x 3 nnz 5
+--max-rounds 1         | status reduced oracle FAIL: the reduced model is infeasible, the base model is optimal | reduced 1 x 2 nnz 1
+== seed model without its fixed column's rebuild: the options of the failing run, dual fixing off, trace of the shift
+      shift_row_sides r0 by -(-0.52428852428852424 (-0x1.0c6f8ba2f9812p-1)) * (23999976 (0x1.6e35e8p+24)): lower 6291456 (0x1.8p+22) -> 18874368 (0x1.2p+24), upper 6291456 (0x1.8p+22) -> 18874368 (0x1.2p+24)
+status reduced oracle ok | findings row_rules 0 propagation 0 tightening 0 doubleton 0 parallel_rows 5 dual_fixing 0 simple_probing 0 singleton_cols 2 dual_cols 0 parallel_cols 0 | reduced 3 x 6 nnz 5

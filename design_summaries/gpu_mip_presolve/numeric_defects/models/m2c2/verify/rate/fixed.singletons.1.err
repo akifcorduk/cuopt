@@ -1,0 +1,1 @@
+VCOUNT shifted 899024 | engine side differs from control 154904 | by > 1e-9 0 | by > 1e-8 0 | largest 9.31323e-10 | control side 0: 444982, engine side not 0 there: 120338 | divided by the smallest singleton coefficient: > 1e-9 0, > 1e-8 0, > 1e-7 0, largest 7.10543e-15

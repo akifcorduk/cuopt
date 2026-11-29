@@ -1,0 +1,103 @@
+A1 two_stage_b | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A2 decimal_c | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A3 a_sub68 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 1  ->  crushed exact optimal point is off in the reduced model: row 0 bound 1
+A4 reg1 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+A5 seed 20000017657 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          4 rows 0 cols  ->  0 rows 0 cols
+A5 seed 20000211590 | off_row_rules
+    reduced          2 rows 1 cols  ->  0 rows 1 cols
+A7 a_sub60 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 1  ->  crushed exact optimal point is off in the reduced model: row 0 bound 1
+B2 1e4 x >= 20000.004 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+B2 1e4 x + y >= 20000.004, y <= 0 | off_row_rules
+    reduced          2 rows 1 cols  ->  0 rows 1 cols
+B2 x >= 2.0000004 | off_row_rules
+    reduced          1 rows 1 cols  ->  0 rows 1 cols
+B5 dbl_3461_two | off_row_rules
+    reduced          6 rows 1 cols  ->  0 rows 1 cols
+B5 dbl_35265 | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          6 rows 1 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+B8 both_800068 | off_row_rules
+    reduced          6 rows 2 cols  ->  1 rows 2 cols
+B9 edge_5475757 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal -2.7166666666666668
+    worst row        0  ->  1e-06
+B9 tiny gap seed 830892 | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          4 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+B10 seed 163040003575 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          WRONG  ->  exact
+    reduced          2 rows 0 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal 4
+    worst row        0  ->  3.55272e-09
+B10 seed 163040003575 | seed
+    verdict          WRONG  ->  exact
+    reduced          2 rows 4 cols  ->  0 rows 2 cols
+    reduced exact    infeasible  ->  optimal 4
+    worst row        0  ->  3.55272e-09
+C1 a2 open_ends 5302642968 --singletons | off_row_rules
+    reduced          3 rows 2 cols  ->  0 rows 2 cols
+    reduced exact    optimal 0  ->  optimal 1.1102230246251565e-16
+C1 a3 huge_parallel 10100538218 | off_row_rules
+    reduced          2 rows 1 cols  ->  0 rows 1 cols
+C1 s1 binary 2000288957215 --columns --switches | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          3 rows 1 cols  ->  0 rows 0 cols
+C1 s2 huge_parallel 2000219054768 --columns --switches | off_row_rules
+    reduced          3 rows 2 cols  ->  2 rows 2 cols
+C1 s3 huge_parallel 2000290657558 --columns --switches | off_row_rules
+    reduced          4 rows 1 cols  ->  0 rows 1 cols
+    reduced exact    optimal 0  ->  optimal -5.5511151231257827e-17
+C1 s4 huge_equations 2000046240541 --switches | off_row_rules
+    reduced          3 rows 2 cols  ->  2 rows 2 cols
+C1 s5 binary 2000143400775 --singletons --switches | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          2 rows 1 cols  ->  0 rows 0 cols
+extra parallel_rows/side_off_5923523 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          exact  ->  tol
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal 1.1666670000000001
+    worst row        0  ->  9.9685e-07
+extra parallel_rows/sub_drift_S_2231 | off_row_rules
+    reduced          3 rows 2 cols  ->  0 rows 1 cols
+extra parallel_rows/sub_owed | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+extra switches_review/alias_drift | off_row_rules
+    reduced          2 rows 3 cols  ->  1 rows 3 cols
+extra triage/sub_skew | off_row_rules
+    reduced          3 rows 2 cols  ->  0 rows 2 cols
+    notes            crushed exact optimal point is off in the reduced model: row 1 bound 1  ->  crushed exact optimal point is off in the reduced model: row 0 bound 1
+extra part3/two_stage_a | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+extra part3/probe1 | off_row_rules
+    reduced          3 rows 5 cols  ->  2 rows 5 cols
+873 results in both tables, 31 differ, 6 of them in the verdict; 0 results in one table only

@@ -1,0 +1,7 @@
+M v_default_min_lost 4 2 0
+C -inf inf 0 0
+C 0 1 1 0
+C -1 1 1 -1
+C -1 1 1 -1
+R -inf 0x1.ab3f01ff80000p+24 4 0 14 1 14 2 0x1.ff8p+0 3 0x1.ff8p+0
+R 82000000 82000000 2 0 41 1 41

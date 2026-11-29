@@ -404,3 +404,46 @@ TESTS TO REWRITE. Not counted for this design. Read (GPU critique): 9 of 558 uni
 - **For every milestone**: "the row rules off" is not the only way to a state the row rules
   would have cleaned: a work budget of 0 for them, and max_rounds = 1, do the same with the
   family on. Tests of residue rows run in all three settings.
+
+- **M1c, new, from the triage of campaign `m2c2`** (seed 7100182910335, catalogue B13;
+  `../../stage1c_reports/m2/triage_m2c2_seeds.json`, files in `../models/m2c2/`): the design
+  covers no rounding of the *factor* of a row subtraction. Section 4.10 books the drift of the
+  two cores (exactly 0 here) and F9 the residual of the alias batch's side shift; the parallel
+  rows shift the side of the target by fl(target.first / equation.first) * rhs, and where the
+  exact side is 0 the row keeps the rounding of that one double times rhs (up to 1.11e-8).
+  **This is a defect at the default options** (the independent check, confirmed on the tip):
+  row tightening scales the kept row by up to 1000 and rounds its side with 1e-6 in the scaled
+  row, so the presolve reports "infeasible" for a feasible model of 2 rows and 4 columns, or
+  loses an optimum; the singleton columns use the kept row as a pivot before the row rules see
+  it. So it goes first: it is built now, beside the attack on M1, from the project head, and
+  is merged after M1 and M3.
+  Repair: the shift from the exact quotient, product first (rhs * target.first /
+  equation.first, the product read without rounding, the quotient with its remainder, carried
+  as a pair into the side), behind a switch whose other position is today's rounded factor
+  (working name `subtraction_shift` = `exact` | `factor`). The hand patch is
+  `../models/m2c2/triage/proto/hand.diff`, candidate A (GPRS_SUB=1). Not to build: the factor
+  as a pair (not exact), zero by rounding (hides a real side, leaves most default failures),
+  the empty-row rule at extraction as a repair of this (M6 keeps it for the alias residues).
+  Tests: the exact side of the kept row, not the oracle's verdict (the model with the row
+  factors 3 and 7 leaves -4.0e-15, which the oracle passes); the seed and min_3col in the five
+  settings that return the row (variant 5; row rules and tightening off; only the parallel
+  rows; max_rounds 1; budgets of 0), in every row and column order; a target whose side is one
+  off the consistent value (the kept side must be the exact difference rounded once, not 0);
+  the four default-option models `v_default_min_decimal`, `v_default_min_dyadic`,
+  `v_default_min_lost`, `v_default_obj_A2_13885` and the two continuous ones of the triage.
+  The campaign generator cannot draw the default-option forms (`--singletons` scales the
+  singleton coefficients with the row): M1c adds a generator flag for singleton columns whose
+  coefficients are not scaled with the row, on rows with a non-dyadic ratio and sides up to
+  1e8, so that the node campaigns see this class.
+- **M4 (F11), from the same check**: bit 16 of the exact prototype (row tightening and the
+  integer ratios by rounding only) alone turns the four default-option models right. It is the
+  second half of the chain: a verdict taken with 1e-6 in the units of the *scaled* row. M1c
+  removes the source; M4 still has to make row tightening read what the row has left in its own
+  units, and its gate takes the four models with the switch of M1c in today's position.
+- **M2, from the same check**: the doubleton map gives optimum errors of about 1.4e-9 at the
+  default options on integer data with sides of 7e6 to 2.4e7 (model
+  `../models/m2c2/verify/models/v_side_default_doubleton_E22_1527.txt`; not traced). M2 takes
+  the model as a test and runs the checker's attack families (`../models/m2c2/verify/vattack.py`)
+  at the default options; whether row tightening amplifies an alias residue in the same way is
+  to be answered there.
+

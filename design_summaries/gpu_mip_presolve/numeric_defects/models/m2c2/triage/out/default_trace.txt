@@ -1,0 +1,114 @@
+=== d3_int_m1_0 (x2: -1 0 0 1), row factors 524288 and 999999, default options
+status reduced_to_empty oracle ok | findings row_rules 2 propagation 0
+      shift_row_sides r0 by -(-0.52428852428852424 (-0x1.0c6f8ba2f9812p-1)) * (23999976 (0x1.6e35e8p+24)): lower -12582912 (-0x1.8p+23) -> -1.2111538438830394e-09 (-0x1.4ceb6p-30), upper -12582912 (-0x1.8p+23) -> -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+  round 2: CALL row_rules
+      delete_row r0: sides [-1.2111538438830394e-09 (-0x1.4ceb6p-30), -1.2111538438830394e-09 (-0x1.4ceb6p-30)]
+      fix_col x2 = 0 (0x0p+0); bounds were [-1, 0], cost 0
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_m1_0 (x2: -1 0 0 1), row factors 600000 and 4166666, default options
+status reduced_to_empty oracle ok | findings row_rules 2 propagation 0
+      shift_row_sides r0 by -(-0.1440000230400037 (-0x1.26e97beca3f7cp-3)) * (99999984 (0x1.7d783cp+26)): lower -14400000 (-0x1.b774p+23) -> 1.3169785262334699e-09 (0x1.6a022p-30), upper -14400000 (-0x1.b774p+23) -> 1.3169785262334699e-09 (0x1.6a022p-30)
+  round 2: CALL row_rules
+      delete_row r0: sides [1.3169785262334699e-09 (0x1.6a022p-30), 1.3169785262334699e-09 (0x1.6a022p-30)]
+      fix_col x2 = 0 (0x0p+0); bounds were [-1, 0], cost 0
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_m1_0 (x2: -1 0 0 1), row factors 2097152 and 4166666, default options
+status reduced_to_empty oracle ok | findings row_rules 2 propagation 0
+      shift_row_sides r0 by -(-0.50331656053064966 (-0x1.01b2b54e07583p-1)) * (99999984 (0x1.7d783cp+26)): lower -50331648 (-0x1.8p+25) -> -2.5626487598628955e-09 (-0x1.60353p-29), upper -50331648 (-0x1.8p+25) -> -2.5626487598628955e-09 (-0x1.60353p-29)
+  round 2: CALL row_rules
+      delete_row r0: sides [-2.5626487598628955e-09 (-0x1.60353p-29), -2.5626487598628955e-09 (-0x1.60353p-29)]
+      fix_col x2 = 0 (0x0p+0); bounds were [-1, 0], cost 0
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_0_1 (x2: 0 1 0 1), row factors 524288 and 999999, default options
+status reduced_to_empty oracle ok | findings row_rules 2 propagation 0
+      shift_row_sides r0 by -(-0.52428852428852424 (-0x1.0c6f8ba2f9812p-1)) * (23999976 (0x1.6e35e8p+24)): lower -12582912 (-0x1.8p+23) -> -1.2111538438830394e-09 (-0x1.4ceb6p-30), upper -12582912 (-0x1.8p+23) -> -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+  round 2: CALL row_rules
+      delete_row r0: sides [-1.2111538438830394e-09 (-0x1.4ceb6p-30), -1.2111538438830394e-09 (-0x1.4ceb6p-30)]
+      fix_col x2 = 0 (0x0p+0); bounds were [0, 1], cost 0
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_0_1 (x2: 0 1 0 1), row factors 600000 and 4166666, default options
+status reduced_to_empty oracle ok | findings row_rules 2 propagation 0
+      shift_row_sides r0 by -(-0.1440000230400037 (-0x1.26e97beca3f7cp-3)) * (99999984 (0x1.7d783cp+26)): lower -14400000 (-0x1.b774p+23) -> 1.3169785262334699e-09 (0x1.6a022p-30), upper -14400000 (-0x1.b774p+23) -> 1.3169785262334699e-09 (0x1.6a022p-30)
+  round 2: CALL row_rules
+      delete_row r0: sides [1.3169785262334699e-09 (0x1.6a022p-30), 1.3169785262334699e-09 (0x1.6a022p-30)]
+      fix_col x2 = 0 (0x0p+0); bounds were [0, 1], cost 0
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_0_1 (x2: 0 1 0 1), row factors 2097152 and 4166666, default options
+status reduced_to_empty oracle ok | findings row_rules 2 propagation 0
+      shift_row_sides r0 by -(-0.50331656053064966 (-0x1.01b2b54e07583p-1)) * (99999984 (0x1.7d783cp+26)): lower -50331648 (-0x1.8p+25) -> -2.5626487598628955e-09 (-0x1.60353p-29), upper -50331648 (-0x1.8p+25) -> -2.5626487598628955e-09 (-0x1.60353p-29)
+  round 2: CALL row_rules
+      delete_row r0: sides [-2.5626487598628955e-09 (-0x1.60353p-29), -2.5626487598628955e-09 (-0x1.60353p-29)]
+      fix_col x2 = 0 (0x0p+0); bounds were [0, 1], cost 0
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_m3_3_cost (x2: -3 3 3 1), row factors 524288 and 999999, default options
+status reduced_to_empty oracle ok | findings row_rules 3 propagation 0
+      shift_row_sides r0 by -(-0.52428852428852424 (-0x1.0c6f8ba2f9812p-1)) * (23999976 (0x1.6e35e8p+24)): lower -12582912 (-0x1.8p+23) -> -1.2111538438830394e-09 (-0x1.4ceb6p-30), upper -12582912 (-0x1.8p+23) -> -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+  round 2: CALL row_rules
+      delete_row r0: sides [-1.2111538438830394e-09 (-0x1.4ceb6p-30), -1.2111538438830394e-09 (-0x1.4ceb6p-30)]
+      set_col_lower x2: -3 (-0x1.8p+1) -> -0 (-0x0p+0)
+      fix_col x2 = -0 (-0x0p+0); bounds were [-0, 3], cost 3
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_m3_3_cost (x2: -3 3 3 1), row factors 600000 and 4166666, default options
+status reduced_to_empty oracle ok | findings row_rules 3 propagation 0
+      shift_row_sides r0 by -(-0.1440000230400037 (-0x1.26e97beca3f7cp-3)) * (99999984 (0x1.7d783cp+26)): lower -14400000 (-0x1.b774p+23) -> 1.3169785262334699e-09 (0x1.6a022p-30), upper -14400000 (-0x1.b774p+23) -> 1.3169785262334699e-09 (0x1.6a022p-30)
+  round 2: CALL row_rules
+      delete_row r0: sides [1.3169785262334699e-09 (0x1.6a022p-30), 1.3169785262334699e-09 (0x1.6a022p-30)]
+      set_col_lower x2: -3 (-0x1.8p+1) -> -0 (-0x0p+0)
+      fix_col x2 = -0 (-0x0p+0); bounds were [-0, 3], cost 3
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_m3_3_cost (x2: -3 3 3 1), row factors 2097152 and 4166666, default options
+status reduced_to_empty oracle ok | findings row_rules 3 propagation 0
+      shift_row_sides r0 by -(-0.50331656053064966 (-0x1.01b2b54e07583p-1)) * (99999984 (0x1.7d783cp+26)): lower -50331648 (-0x1.8p+25) -> -2.5626487598628955e-09 (-0x1.60353p-29), upper -50331648 (-0x1.8p+25) -> -2.5626487598628955e-09 (-0x1.60353p-29)
+  round 2: CALL row_rules
+      delete_row r0: sides [-2.5626487598628955e-09 (-0x1.60353p-29), -2.5626487598628955e-09 (-0x1.60353p-29)]
+      set_col_lower x2: -3 (-0x1.8p+1) -> -0 (-0x0p+0)
+      fix_col x2 = -0 (-0x0p+0); bounds were [-0, 3], cost 3
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_wide (x2: -1000000 1000000 -3 1), row factors 524288 and 999999, default options
+status reduced_to_empty oracle FAIL: the base model is outside the ora
+      shift_row_sides r0 by -(-0.52428852428852424 (-0x1.0c6f8ba2f9812p-1)) * (23999976 (0x1.6e35e8p+24)): lower -12582912 (-0x1.8p+23) -> -1.2111538438830394e-09 (-0x1.4ceb6p-30), upper -12582912 (-0x1.8p+23) -> -1.2111538438830394e-09 (-0x1.4ceb6p-30)
+  round 2: CALL row_rules
+      delete_row r0: sides [-1.2111538438830394e-09 (-0x1.4ceb6p-30), -1.2111538438830394e-09 (-0x1.4ceb6p-30)]
+      set_col_lower x2: -1000000 (-0x1.e848p+19) -> -0 (-0x0p+0)
+      fix_col x2 = -0 (-0x0p+0); bounds were [-0, 1000000], cost -3
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_wide (x2: -1000000 1000000 -3 1), row factors 600000 and 4166666, default options
+status reduced_to_empty oracle FAIL: the base model is outside the ora
+      shift_row_sides r0 by -(-0.1440000230400037 (-0x1.26e97beca3f7cp-3)) * (99999984 (0x1.7d783cp+26)): lower -14400000 (-0x1.b774p+23) -> 1.3169785262334699e-09 (0x1.6a022p-30), upper -14400000 (-0x1.b774p+23) -> 1.3169785262334699e-09 (0x1.6a022p-30)
+  round 2: CALL row_rules
+      delete_row r0: sides [1.3169785262334699e-09 (0x1.6a022p-30), 1.3169785262334699e-09 (0x1.6a022p-30)]
+      set_col_lower x2: -1000000 (-0x1.e848p+19) -> -0 (-0x0p+0)
+      fix_col x2 = -0 (-0x0p+0); bounds were [-0, 1000000], cost -3
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows
+=== d3_int_wide (x2: -1000000 1000000 -3 1), row factors 2097152 and 4166666, default options
+status reduced_to_empty oracle FAIL: the base model is outside the ora
+      shift_row_sides r0 by -(-0.50331656053064966 (-0x1.01b2b54e07583p-1)) * (99999984 (0x1.7d783cp+26)): lower -50331648 (-0x1.8p+25) -> -2.5626487598628955e-09 (-0x1.60353p-29), upper -50331648 (-0x1.8p+25) -> -2.5626487598628955e-09 (-0x1.60353p-29)
+  round 2: CALL row_rules
+      delete_row r0: sides [-2.5626487598628955e-09 (-0x1.60353p-29), -2.5626487598628955e-09 (-0x1.60353p-29)]
+      set_col_lower x2: -1000000 (-0x1.e848p+19) -> -0 (-0x0p+0)
+      fix_col x2 = -0 (-0x0p+0); bounds were [-0, 1000000], cost -3
+  round 2: CALL propagation
+  round 2: CALL tightening
+  round 2: CALL parallel_rows

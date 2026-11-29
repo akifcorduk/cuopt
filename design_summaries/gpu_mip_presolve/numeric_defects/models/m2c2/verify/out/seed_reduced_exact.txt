@@ -1,0 +1,6 @@
+model (exact): skip 
+reduced model of the failing run, sides and continuous bounds relaxed by 0       : infeasible 
+reduced model of the failing run, sides and continuous bounds relaxed by 1e-09   : infeasible 
+reduced model of the failing run, sides and continuous bounds relaxed by 1.2e-09 : infeasible 
+reduced model of the failing run, sides and continuous bounds relaxed by 1.3e-09 : optimal optimum -1e+22; equal to the model's: False
+reduced model of the failing run, sides and continuous bounds relaxed by 1e-06   : optimal optimum -1e+22; equal to the model's: False

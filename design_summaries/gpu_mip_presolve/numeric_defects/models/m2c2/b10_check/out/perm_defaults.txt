@@ -1,0 +1,54 @@
+=== perm --seed 7100015400985 parallel_scale --defaults --rows
+perm: the identity order gives the model of the case: yes
+perm: orders 2 failures 0 | status reduced_to_empty 2
+real 0.00
+user 0.00
+sys 0.00
+=== perm --seed 7100015400985 parallel_scale --defaults --cols
+perm: the identity order gives the model of the case: yes
+perm: orders 720 failures 0 | status reduced_to_empty 720
+real 0.01
+user 0.01
+sys 0.00
+=== perm --seed 7100015400985 parallel_scale --defaults --both
+perm: the identity order gives the model of the case: yes
+perm: orders 1440 failures 0 | status reduced_to_empty 1440
+real 0.02
+user 0.02
+sys 0.00
+=== perm --seed 7100127812169 parallel_scale --singletons --defaults --rows
+perm: the identity order gives the model of the case: yes
+perm: orders 24 failures 0 | status reduced_to_empty 24
+real 0.00
+user 0.00
+sys 0.00
+=== perm --seed 7100127812169 parallel_scale --singletons --defaults --cols
+perm: the identity order gives the model of the case: yes
+perm: orders 40320 failures 0 | status reduced_to_empty 40320
+real 0.66
+user 0.64
+sys 0.00
+=== perm --seed 7100541412075 parallel_scale --columns --defaults --rows
+perm: the identity order gives the model of the case: yes
+perm: orders 720 failures 0 | status reduced_to_empty 720
+real 0.02
+user 0.02
+sys 0.00
+=== perm --seed 7100541412075 parallel_scale --columns --defaults --cols
+perm: the identity order gives the model of the case: yes
+perm: orders 5040 failures 0 | status reduced_to_empty 5040
+real 0.14
+user 0.13
+sys 0.00
+=== perm --seed 7100548915655 parallel_scale --columns --defaults --rows
+perm: the identity order gives the model of the case: yes
+perm: orders 120 failures 0 | status reduced_to_empty 120
+real 0.00
+user 0.00
+sys 0.00
+=== perm --seed 7100548915655 parallel_scale --columns --defaults --cols
+perm: the identity order gives the model of the case: yes
+perm: orders 40320 failures 0 | status reduced_to_empty 40320
+real 0.72
+user 0.72
+sys 0.00

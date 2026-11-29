@@ -1,0 +1,55 @@
+S1b_gain_then_cont_root_cross | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+T1b_parallel_cross_then_int_alias | off_row_rules
+    status           reduced  ->  infeasible
+    reduced          2 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+P3_half_cont | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    verdict          exact  ->  tol
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+    reduced exact    infeasible  ->  optimal 0
+    worst row        0  ->  6e-07
+S1r_redundant_gain_then_int_root | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+S1r2_redundant_gain2 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          1 rows 0 cols  ->  0 rows 0 cols
+VS1_three_rows_spread | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          2 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS2_alias_then_row | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+VS3_int | off_row_rules
+    status           reduced  ->  infeasible
+    verdict          exact  ->  WRONG
+    reduced          1 rows 0 cols  ->  -
+    reduced exact    infeasible  ->  -
+    worst row        0  ->  -
+    worst bound      0  ->  -
+    structure silent 1  ->  -
+ZONE_24_2600 | off_row_rules
+    status           reduced  ->  reduced_to_empty
+    reduced          2 rows 0 cols  ->  0 rows 0 cols
+462 results in both tables, 9 differ, 5 of them in the verdict; 0 results in one table only

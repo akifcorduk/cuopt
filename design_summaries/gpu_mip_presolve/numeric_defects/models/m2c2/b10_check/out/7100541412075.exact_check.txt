@@ -1,0 +1,61 @@
+SEED 7100541412075: 6 rows, 7 columns; row factors 64 999999 1 1 999999 1
+records: fixed before the alias {0: '-12', 2: '7'}; alias x1 = s x3 + o from row 2 (doubleton); fixed after {}
+
+== 1. the alias and the rows it is applied to (exact; the engine's doubles asserted against the trace)
+rows scaled by row tightening before the doubleton call: {3: '6004799503160661/18014398509481984 (0.33333333333333331)'}
+edge (model row 2, factor 1, fixed terms moved): 3 x1 + 3 x3 = 29
+child x1 (cont), root x3 (int)
+scale  exact -1 | double -0x1.0000000000000p+0 = -1.0 | double - exact = 0 = 0 * 2^-53
+offset exact 29/3 (9.6666666666666661) | double 0x1.3555555555555p+3 = 9.666666666666666 | double - exact = -1/1688849860263936 (-5.9211894646675012e-16) = -0.333333 * 2^-49
+scale is an integer: True; offset is an integer: False
+a_child * (offset_double - offset_exact) in the edge row = -1/562949953421312 (-1.7763568394002505e-15) = -1 * 2^-49
+row 0 (factor 64): child coefficient 192; root coefficient 192 -> engine 0, exact 0 (stored map exactly: 0)
+    lower side: before 1856 -> engine 0x1.0000000000000p-43 (1.1368683772161603e-13) | exact 0 | residue 1/8796093022208 (1.1368683772161603e-13) = 1.1368683772161603e-13
+        formula -a * (offset_double - offset_exact) = 1/8796093022208 (1.1368683772161603e-13) = 64 * 2^-49 = 1 * factor * 2^-49; rounding of the shifted side adds 0 (0); residue / (factor * 2^-49) = 1; tolerance 1e-6 / |residue| = 8796093.0
+row 1 (factor 999999): child coefficient -2999997; root coefficient -2999997 -> engine 0, exact 0 (stored map exactly: 0)
+    upper side: before -28999971 -> engine -0x1.e847e00000000p-30 (-1.776355063043411e-09) | exact 0 | residue -999999/562949953421312 (-1.7763550630434111e-09) = -1.7763550630434111e-09
+        formula -a * (offset_double - offset_exact) = -999999/562949953421312 (-1.7763550630434111e-09) = -999999 * 2^-49 = -1 * factor * 2^-49; rounding of the shifted side adds 0 (0); residue / (factor * 2^-49) = -1; tolerance 1e-6 / |residue| = 563.0
+row 4 (factor 999999): child coefficient 2999997; root coefficient 2999997 -> engine 0, exact 0 (stored map exactly: 0)
+    lower side: before 22999977 -> engine -0x1.6e35e7ffffffep+22 (-5999993.999999998) | exact -5999994 | residue 1/536870912 (1.862645149230957e-09) = 1.862645149230957e-09
+        formula -a * (offset_double - offset_exact) = 999999/562949953421312 (1.7763550630434111e-09) = 999999 * 2^-49 = 1 * factor * 2^-49; rounding of the shifted side adds 48577/562949953421312 (8.6290086187545967e-11) (8.63e-11); residue / (factor * 2^-49) = 1.04858; tolerance 1e-6 / |residue| = 536.9
+row 5 (factor 1): child coefficient -3; root coefficient -3 -> engine 0, exact 0 (stored map exactly: 0)
+
+== 4. the reduced model against the model with the records applied exactly
+reduced row 0 (model row 0, factor 64): ratio engine / exact 1/64 (0.015625); lower engine 0.0 exact 0 diff 0; upper inf; 
+reduced row 1 (model row 1, factor 999999): ratio engine / exact 1; lower inf; upper engine -1.776355063043411e-09 exact 0 diff -1.7763550630434111e-09 (-999999 * 2^-49, -1 * factor * 2^-49); 
+reduced row 2 (model row 3, factor 1): ratio engine / exact 1/3 (0.33333333333333331); lower engine -1.0 exact -1 diff 0; upper inf; 
+reduced row 3 (model row 4, factor 999999): ratio engine / exact 1; lower engine -5999993.999999998 exact -5999994 diff 1.862645149230957e-09 (1048576 * 2^-49, 1.04858 * factor * 2^-49); upper inf; 
+reduced row 4 (model row 5, factor 1): ratio engine / exact 1; lower inf; upper inf; 
+model row 2 is not in the reduced model; exactly it reads 0 <= (empty) <= 0 over the reduced columns (the edge row: 0 = 0)
+reduced col 0 (model x3, int): bounds [0, 3] model [0, 3]; cost engine 5.0 exact 5 diff 0
+reduced col 1 (model x4, int): bounds [0, 1] model [0, 1]; cost engine 0.0 exact 0 diff 0
+reduced col 2 (model x5, int): bounds [-2, -1] model [-2, -1]; cost engine 0.0 exact 0 diff 0
+reduced col 3 (model x6, int): bounds [-inf, 100000000000000000000] model [-inf, 100000000000000000000]; cost engine 0.0 exact 0 diff 0
+offset: engine -34.0 (-0x1.1000000000000p+5), exact -34, diff 0
+structural differences found in part 4 (columns of a row, coefficient ratios, lost sides, types): 0
+
+== 3. exact solves
+model: exact optimal -34 | every side and bound moved outward by 1e-6: optimal -34000001/1000000 (-34.000000999999997)
+reduced model as returned: exact infeasible | moved outward by 1e-9: infeasible | by 2e-9: optimal -34 | by 1e-6: optimal -34
+patched reduced row 1 (model row 1): [-inf, -1.776355063043411e-09] -> [-inf, 0]
+patched reduced model: exact optimal -34
+    patched reduced optimum - model optimum = 0 (0)
+    patched reduced optimal point (reduced columns): 0 0 -2 100000000000000000000
+    model optimal point of the exact solver: -12 29/3 (9.6666666666666661) 7 0 0 -1 100000000000000000000
+    the exact model optimum crushed (its reduced columns) in the patched reduced model: row violation 0, bound violation 0, integrality 0, objective -34
+    the same point in the reduced model as returned: row violation 999999/562949953421312 (1.7763550630434111e-09) = 1.7763550630434111e-09 (row 1)
+range of each reduced column: over the model (exact) | over the patched reduced model (exact)
+    y0 = x3: model [0, 3] | patched reduced [0, 3]
+    y1 = x4: model [0, 1] | patched reduced [0, 1]
+    y2 = x5: model [-2, -1] | patched reduced [-2, -1]
+    y3 = x6: model [-4, 100000000000000000000] | patched reduced [-4, 100000000000000000000]
+fixed records against the model (exact): range of the column over the model; the model's optimum with the column at the value
+    x0 = -12: range [-12, -12]; optimum with it fixed optimal -34
+    x2 = 7: range [7, 7]; optimum with it fixed optimal -34
+points of the oracle (b10_driver --fix-side, hexadecimal doubles), judged exactly:
+    postsolved optimum of the patched reduced model: -12 5441849549739349/562949953421312 (9.6666666666666661) 7 0 0 -2 -1
+    in the model: row violation 999999/562949953421312 (1.7763550630434111e-09) = 1.7763550630434111e-09 (row 1, factor 999999: 1.78e-15 in the units of its base row), bound violation 0, integrality 0
+    objective -19140298416324607/562949953421312 (-34); minus the exact model optimum: 1/562949953421312 (1.7763568394002505e-15) (1.78e-15)
+    the oracle's base optimum (doubles) in the model: row violation 999999/562949953421312 (1.7763550630434111e-09) = 1.7763550630434111e-09, bound violation 0; objective - exact optimum 1/562949953421312 (1.7763568394002505e-15)
+    it crushed, in the patched reduced model: row violation 0, bound violation 0, integrality 0, objective -34
+    16 feasible points of the patched reduced model postsolved by the engine: largest exact violation in the model (row, bound or integrality) 1.7763550630434111e-09

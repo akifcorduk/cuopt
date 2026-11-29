@@ -1,0 +1,22 @@
+== v_default_infeasible [-]
+   exact: optimal 0 | relaxed by 1e-6: optimal 0 | tightened by 1e-6: optimal 0
+   default              WRONG infeasible              
+        - infeasible for a model with optimal 0 (relaxed by 1e-6: optimal 0, tightened by 1e-6: optimal 0)
+   primal               WRONG infeasible              
+        - infeasible for a model with optimal 0 (relaxed by 1e-6: optimal 0, tightened by 1e-6: optimal 0)
+   off_row_rules        WRONG infeasible              
+        - infeasible for a model with optimal 0 (relaxed by 1e-6: optimal 0, tightened by 1e-6: optimal 0)
+   off_propagation      WRONG infeasible              
+        - infeasible for a model with optimal 0 (relaxed by 1e-6: optimal 0, tightened by 1e-6: optimal 0)
+   off_tightening       WRONG reduced                  reduced 2 rows 4 cols: infeasible | row 0 bound 0 (0 points)
+        - reduced model infeasible, the model relaxed by 1e-6 has a point (optimal 0; exact optimal 0)
+   off_doubleton        WRONG infeasible              
+        - infeasible for a model with optimal 0 (relaxed by 1e-6: optimal 0, tightened by 1e-6: optimal 0)
+   off_parallel_rows    exact reduced                  reduced 2 rows 5 cols: optimal 0 | row 2.79e-09 bound 0 (11 points)
+   off_dual_fixing      WRONG infeasible              
+        - infeasible for a model with optimal 0 (relaxed by 1e-6: optimal 0, tightened by 1e-6: optimal 0)
+   off_simple_probing   WRONG infeasible              
+        - infeasible for a model with optimal 0 (relaxed by 1e-6: optimal 0, tightened by 1e-6: optimal 0)
+   off_singleton_cols   WRONG infeasible              
+        - infeasible for a model with optimal 0 (relaxed by 1e-6: optimal 0, tightened by 1e-6: optimal 0)
+   default: WRONG | exact with one family off: parallel_rows | within the tolerance with one family off: none
