@@ -24,16 +24,22 @@ using namespace gprs;
 namespace {
 
 // Plain memory that fills every block it hands out with the byte 0x5a, so that a test sees
-// which bytes an array wrote, and that checks every block it gets back.
+// which bytes an array wrote; that puts guard bytes in front of every block and behind it and
+// looks at them when the block comes back; and that checks the size of every block it gets back.
 class marked_memory_t final : public memory_resource_t {
  public:
-  static constexpr unsigned char mark = 0x5a;
+  static constexpr unsigned char mark  = 0x5a;
+  static constexpr unsigned char guard = 0xc3;
+  static constexpr size_t guard_bytes  = memory_alignment;
 
   void* allocate(size_t bytes) override
   {
     if (refuse || bytes == 0) { return nullptr; }
-    void* block = plain_host_memory().allocate(bytes);
-    std::memset(block, mark, bytes);
+    unsigned char* whole = (unsigned char*)plain_host_memory().allocate(bytes + 2 * guard_bytes);
+    std::memset(whole, guard, guard_bytes);
+    std::memset(whole + guard_bytes, mark, bytes);
+    std::memset(whole + guard_bytes + bytes, guard, guard_bytes);
+    void* block   = whole + guard_bytes;
     blocks[block] = bytes;
     ++allocations;
     rounded_bytes += (bytes + memory_alignment - 1) / memory_alignment * memory_alignment;
@@ -49,7 +55,11 @@ class marked_memory_t final : public memory_resource_t {
       blocks.erase(found);
     }
     ++deallocations;
-    plain_host_memory().deallocate(block, bytes);
+    unsigned char* whole = (unsigned char*)block - guard_bytes;
+    for (size_t k = 0; k < guard_bytes; ++k) {
+      guards_written += whole[k] != guard || whole[guard_bytes + bytes + k] != guard;
+    }
+    plain_host_memory().deallocate(whole, bytes + 2 * guard_bytes);
   }
 
   memory_counters_t counters() const override
@@ -69,12 +79,18 @@ class marked_memory_t final : public memory_resource_t {
     return found == blocks.end() ? 0 : found->second;
   }
 
+  // Nothing is out, every block came back with its size, and no guard byte was written.
+  bool clean() const { return blocks.empty() && wrong_returns == 0 && guards_written == 0; }
+  // At the end of every test that used it, after its arrays are gone.
+  ~marked_memory_t() { GPRS_CHECK(clean()); }
+
   std::map<void*, size_t> blocks;
-  int64_t allocations   = 0;
-  int64_t deallocations = 0;
-  int64_t wrong_returns = 0;
-  size_t rounded_bytes  = 0;
-  bool refuse           = false;
+  int64_t allocations    = 0;
+  int64_t deallocations  = 0;
+  int64_t wrong_returns  = 0;
+  int64_t guards_written = 0;
+  size_t rounded_bytes   = 0;
+  bool refuse            = false;
 };
 
 template <typename T>
@@ -205,8 +221,7 @@ void against_vector(uint64_t seed, Make make)
       }
     }
   }
-  GPRS_CHECK(memory.blocks.empty() && other_memory.blocks.empty());
-  GPRS_CHECK_EQ(memory.wrong_returns + other_memory.wrong_returns, 0);
+  GPRS_CHECK(memory.clean() && other_memory.clean());
   GPRS_CHECK_EQ(memory.allocations, memory.deallocations);
 }
 
@@ -501,8 +516,7 @@ GPRS_TEST(array_returns_every_block)
     c.resize_for_overwrite(200000);
     GPRS_CHECK_EQ(memory.counters().bytes_now, (size_t)(100000 + 200000) * 8);
   }
-  GPRS_CHECK(memory.blocks.empty());
-  GPRS_CHECK_EQ(memory.wrong_returns, 0);
+  GPRS_CHECK(memory.clean());
   GPRS_CHECK_EQ(memory.allocations, memory.deallocations);
 }
 
@@ -613,8 +627,7 @@ GPRS_TEST(array_state_lives_on_its_memory)
     GPRS_CHECK_EQ(arrays_elsewhere(moved, memory), 0);
     GPRS_CHECK(moved.consistency_error().empty());
   }
-  GPRS_CHECK(memory.blocks.empty());
-  GPRS_CHECK_EQ(memory.wrong_returns, 0);
+  GPRS_CHECK(memory.clean());
 }
 
 GPRS_TEST(array_state_keeps_its_memory_through_a_rebuild)
@@ -647,6 +660,5 @@ GPRS_TEST(array_state_keeps_its_memory_through_a_rebuild)
     GPRS_CHECK(st.memory == &memory);
     GPRS_CHECK_EQ(arrays_elsewhere(st, memory), 0);
   }
-  GPRS_CHECK(memory.blocks.empty());
-  GPRS_CHECK_EQ(memory.wrong_returns, 0);
+  GPRS_CHECK(memory.clean());
 }

@@ -179,8 +179,11 @@ class array_t {
   void move_to_block(size_t n)
   {
     size_t kept = size();
-    T* block    = n > 0 ? obtain(memory(), n) : nullptr;
-    if (kept > 0) { std::memcpy((void*)block, (const void*)first_, kept * sizeof(T)); }
+    T* block    = nullptr;
+    if (n > 0) {
+      block = obtain(memory(), n);
+      if (kept > 0) { std::memcpy((void*)block, (const void*)first_, kept * sizeof(T)); }
+    }
     release();
     first_ = block;
     last_  = block + kept;

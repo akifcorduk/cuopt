@@ -33,6 +33,10 @@
 //    rules_dual_cols.cpp, rules_parallel_cols.cpp and the internal headers they share with C
 //    and D, src/implied.hpp, saved_row.hpp, forcing.hpp and alias_apply.hpp;
 //    tests/test_columns_*.cpp.
+// H  The state build of the GPU plan (its milestone M2): include/gprs/memory.hpp, array.hpp,
+//    state_compare.hpp, state_source.hpp; src/memory.cpp, state_compare.cpp;
+//    tools/state_flags.hpp; tests/test_memory.cpp, test_array.cpp, test_state_compare.cpp,
+//    test_state_source.cpp.
 
 #include <gprs/numerics.hpp>
 #include <gprs/postsolve.hpp>
