@@ -35,6 +35,9 @@ big_ebefa790_release.log, big_ebefa790_assert.log, big3e9_ebefa790_release.log
     `fold_test --big` (2,148,768,912 nonzeros) in both builds and `fold_test --big 3000000000`.
 unit_ebefa790_<build>_<test>.log
     The kernel tests on the hand-made models.
+t1_objects.txt
+    T1 (the macro GPRS_HD on numerics.hpp): the comparison of the host objects before and
+    after, on the Mac and on the node. Not made by driver.sh.
 nofmad_ebefa790.log
     The tests of a device library compiled without --fmad=false (GPRS_FLAGS_FAULT
     no_fmad:gprs_device, a build directory of its own, removed afterwards): fold_test,
