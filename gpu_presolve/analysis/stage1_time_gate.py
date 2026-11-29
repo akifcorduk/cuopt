@@ -10,11 +10,22 @@ in turn; or by baseline/bench240_timing_runs.sh on the 240 benchmark
 instances: ref_all_<k>, engine_all_<k>. Per instance the time of a side is
 the minimum over its passes.
 
-Time rule: t <= 1.2 * t(reference) + 0.02 s. It is a gate in bands A and B;
-the other bands are reported. An instance with fewer than three passes on a
-side is flagged, and so is a pass whose reduced model differs from the
-other passes. Exit code 1 when an instance of bands A or B is above the
-limit or has no time on a side.
+Time rule (amendment A13 of DESIGN.md, the owner's rule of 2026-11-28),
+split by the nonzeros of the model at the line of 1e6:
+
+  large (1e6 nonzeros and more): the engine has to beat the reference. Read
+  here as: the sum of the engine's times over the class is below the sum of
+  the reference's, with every instance on which the engine is slower listed.
+  This is the gate. The other half of "beat", at least the reference's
+  reductions, is not judged here (analysis/compare_runs.py does that).
+
+  small (below 1e6): t <= 1.2 * t(reference) + 0.02 s is reported per
+  instance and counted; it is no gate.
+
+An instance with fewer than three passes on a side is flagged, and so is a
+pass whose reduced model differs from the other passes. Exit code 1 when
+the large class is not faster in the sum or one of its instances has no
+time on a side.
 """
 
 import json
@@ -26,6 +37,7 @@ TIMING = (
     Path(__file__).resolve().parent.parent / "results" / "stage1" / "timing"
 )
 PASSES = (1, 2, 3)
+LARGE = 1000000
 
 
 def instances(path):
@@ -78,19 +90,20 @@ def main():
         "%-3s %-28s %10s | %9s %9s %8s %7s | %s"
         % ("", "instance", "nnz", "ref s", "engine s", "limit", "ratio", "")
     )
-    failed = []
+    missing = []
     above = []
+    slower = []
     by_band = {}
-    total_ref = total_eng = 0.0
+    sums = {"large": [0.0, 0.0, 0], "small": [0.0, 0.0, 0]}
     for n in names:
         row = (ref_rows.get(n) or eng_rows[n])[0]
         band = row["band"]
-        gated = band[0] in "AB"
+        size = "large" if row["nnz"] >= LARGE else "small"
         flags = []
         if n not in ref or n not in eng:
             flags.append("no time on a side")
-            if gated:
-                failed.append(n)
+            if size == "large":
+                missing.append(n)
             print("%-3s %-28s %10d | %s" % (band, n, row["nnz"], flags[0]))
             continue
         t_ref = min(ref[n])
@@ -102,13 +115,16 @@ def main():
             )
         if len({r.get("hash") for r in eng_rows[n]}) > 1:
             flags.append("engine results differ between passes")
-        if t_eng > limit:
-            flags.append("ABOVE THE LIMIT")
+        if size == "large":
+            if t_eng >= t_ref:
+                flags.append("SLOWER THAN THE REFERENCE")
+                slower.append(n)
+        elif t_eng > limit:
+            flags.append("above the limit")
             above.append(n)
-            if gated:
-                failed.append(n)
-        total_ref += t_ref
-        total_eng += t_eng
+        sums[size][0] += t_ref
+        sums[size][1] += t_eng
+        sums[size][2] += 1
         by_band.setdefault(band, []).append((t_ref, t_eng))
         print(
             "%-3s %-28s %10d | %9.3f %9.3f %8.3f %7.2f | %s"
@@ -136,19 +152,36 @@ def main():
             "%-4s %3d %10.3f %10.3f %8.2f"
             % (band, len(pairs), med_ref, med_eng, med_ref / med_eng)
         )
+    for size in ("large", "small"):
+        t_ref, t_eng, count = sums[size]
+        print(
+            "%s (%s 1e6 nonzeros), %d instances: sum of the minima reference "
+            "%.1f s, engine %.1f s, ratio %s"
+            % (
+                size,
+                "from" if size == "large" else "below",
+                count,
+                t_ref,
+                t_eng,
+                "%.2f" % (t_ref / t_eng) if t_eng > 0 else "-",
+            )
+        )
+    large_ref, large_eng, large_count = sums["large"]
+    failed = bool(missing) or (large_count > 0 and large_eng >= large_ref)
     print(
-        "sum of the minima: reference %.1f s, engine %.1f s, ratio %.2f"
-        % (total_ref, total_eng, total_ref / total_eng)
-    )
-    print(
-        "time rule: %s. %d of %d instances above 1.2 * t + 0.02 s; in bands "
-        "A and B (the gate): %d"
+        "time rule, large: %s. %d of %d instances slower than the reference%s"
         % (
             "FAIL" if failed else "pass",
-            len(above),
-            len(names),
-            len(failed),
+            len(slower),
+            large_count,
+            "; no time on a side: %d" % len(missing) if missing else "",
         )
+    )
+    if slower:
+        print("  slower: %s" % ", ".join(slower))
+    print(
+        "time rule, small (reported, no gate): %d of %d instances above "
+        "1.2 * t + 0.02 s" % (len(above), sums["small"][2])
     )
     for label, summary in eng_summaries:
         identity = summary.get("identity") or {}
