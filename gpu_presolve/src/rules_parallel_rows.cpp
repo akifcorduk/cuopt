@@ -9,6 +9,8 @@
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
 
+#include "parallel_key.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -21,111 +23,12 @@
 
 namespace gprs {
 
+using namespace parallel_key;
+
 namespace {
 
 constexpr rule_outcome_t ok         = rule_outcome_t::ok;
 constexpr rule_outcome_t infeasible = rule_outcome_t::infeasible;
-
-// A normalised coefficient enters the hash with its mantissa rounded to this many bits: far
-// coarser than tol.zero, so that two rows that are parallel within the tolerance differ in
-// their hash only when a coefficient lies on a rounding boundary.
-constexpr int32_t hash_mantissa_bits = 20;
-
-inline uint64_t mix(uint64_t x)
-{
-  x += 0x9e3779b97f4a7c15ull;
-  x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ull;
-  x = (x ^ (x >> 27)) * 0x94d049bb133111ebull;
-  return x ^ (x >> 31);
-}
-
-inline uint64_t entry_hash(int32_t col, double normalised)
-{
-  // The fields of a double.
-  constexpr int32_t fraction_bits = 52, sign_bit = 63, exponent_values = 2048;
-  constexpr int32_t exponent_of_half = 1022;
-  constexpr int32_t dropped_bits     = fraction_bits + 1 - hash_mantissa_bits;
-  constexpr uint64_t one             = 1;
-  int exponent                       = 0;
-  int64_t grid                       = 0;
-  uint64_t bits;
-  std::memcpy(&bits, &normalised, sizeof(bits));
-  int32_t biased = (bits >> fraction_bits) % exponent_values;
-  if (biased != 0 && biased != exponent_values - 1) {
-    // A normal number, where the bits give what frexp, ldexp and llround give below: the
-    // mantissa in [1/2, 1) is 1/2 + fraction / 2^53, and llround rounds a tie away from zero.
-    uint64_t fraction = bits % (one << fraction_bits);
-    grid =
-      (1 << (hash_mantissa_bits - 1)) + ((fraction + (one << (dropped_bits - 1))) >> dropped_bits);
-    exponent = biased - exponent_of_half;
-    if (bits >> sign_bit) { grid = -grid; }
-  } else if (std::isfinite(normalised) && normalised != 0.) {
-    grid = std::llround(std::ldexp(std::frexp(normalised, &exponent), hash_mantissa_bits));
-  }
-  // A mantissa that rounds up to 1 is the mantissa 1/2 of the next exponent.
-  if (grid == 1 << hash_mantissa_bits || grid == -(1 << hash_mantissa_bits)) {
-    grid /= 2;
-    ++exponent;
-  }
-  return mix(mix(mix(col) ^ grid) ^ exponent);
-}
-
-// A singleton column is a live column with one live entry. With `near` set, the core of a row
-// is its free entries outside singleton columns; without it, all its free entries.
-inline bool in_core(const state_t& st, int32_t col, bool near)
-{
-  return !near || st.csc.size[col] > 1;
-}
-
-struct row_key_t {
-  uint64_t hash  = 0;
-  int32_t length = 0;
-};
-
-// Hash and number of the core entries. The hash is a sum over them, so the storage order does
-// not enter; a multiple of the row has the same normalised coefficients.
-row_key_t row_key(const state_t& st, int32_t row, bool near)
-{
-  const line_store_t& csr = st.csr;
-  int32_t first           = st.ncols;
-  double first_value      = 0.;
-  row_key_t key;
-  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
-    if (!csr.live(e)) { continue; }
-    int32_t col = csr.index[e];
-    if (!st.is_live(col) || !in_core(st, col, near)) { continue; }
-    ++key.length;
-    if (col < first) {
-      first       = col;
-      first_value = csr.value[e];
-    }
-  }
-  for (int64_t e = csr.begin(row); e < csr.end(row); ++e) {
-    if (!csr.live(e)) { continue; }
-    int32_t col = csr.index[e];
-    if (!st.is_live(col) || !in_core(st, col, near)) { continue; }
-    key.hash += entry_hash(col, csr.value[e] / first_value);
-  }
-  return key;
-}
-
-struct bucket_key_t {
-  uint64_t hash;
-  int32_t length;
-  int32_t row;
-};
-
-inline bool operator<(const bucket_key_t& a, const bucket_key_t& b)
-{
-  if (a.hash != b.hash) { return a.hash < b.hash; }
-  if (a.length != b.length) { return a.length < b.length; }
-  return a.row < b.row;
-}
-
-inline bool same_bucket(const bucket_key_t& a, const bucket_key_t& b)
-{
-  return a.hash == b.hash && a.length == b.length;
-}
 
 constexpr int32_t no_row = -1;
 
@@ -133,64 +36,6 @@ constexpr int32_t no_row = -1;
 // this many rows; below that, each new key searches its bucket. The search of one key costs
 // about as much as the sort costs for this many rows.
 constexpr size_t sort_share = 32;
-
-// Keys up to which the comparison sort alone is used.
-constexpr size_t comparison_sort_size = 64;
-
-// Orders the keys by hash, free length, row. Stable counting passes on the leading bytes of
-// the hash, the lowest of them first, order the keys by those bytes, as many bytes as tell n
-// hashes that spread over their range apart; each run of equal leading bytes is then sorted by
-// comparison. With hashes that share their leading bytes the comparison sort does all the
-// work, so the cost is O(n log n) for any hashes and O(n) for spread ones.
-void sort_keys(std::vector<bucket_key_t>& keys)
-{
-  constexpr int32_t byte_bits = 8, hash_bits = 64, max_passes = 4;
-  constexpr size_t byte_values = 256;
-  size_t n                     = keys.size();
-  int32_t passes               = 0;
-  if (n > comparison_sort_size) {
-    for (size_t reach = 1; reach < n; reach *= byte_values) {
-      ++passes;
-    }
-  }
-  // A row index has 31 bits.
-  gprs_assert(passes <= max_passes);
-  int32_t low = hash_bits - byte_bits * passes;
-  if (passes > 0) {
-    std::array<std::array<size_t, byte_values>, max_passes> count{};
-    for (const bucket_key_t& key : keys) {
-      for (int32_t p = 0; p < passes; ++p) {
-        ++count[p][(key.hash >> (low + byte_bits * p)) % byte_values];
-      }
-    }
-    std::vector<bucket_key_t> other(n);
-    for (int32_t p = 0; p < passes; ++p) {
-      int32_t shift                         = low + byte_bits * p;
-      std::array<size_t, byte_values>& next = count[p];
-      if (next[(keys[0].hash >> shift) % byte_values] == n) { continue; }
-      size_t sum = 0;
-      for (size_t& slot : next) {
-        size_t size = slot;
-        slot        = sum;
-        sum += size;
-      }
-      for (const bucket_key_t& key : keys) {
-        other[next[(key.hash >> shift) % byte_values]++] = key;
-      }
-      keys.swap(other);
-    }
-  }
-  uint64_t lead = 0;
-  if (passes > 0) { lead = ~lead << low; }
-  for (size_t begin = 0; begin < n;) {
-    size_t end = begin + 1;
-    while (end < n && ((keys[end].hash ^ keys[begin].hash) & lead) == 0) {
-      ++end;
-    }
-    if (end - begin > 1) { std::sort(keys.begin() + begin, keys.begin() + end); }
-    begin = end;
-  }
-}
 
 // What an addition reads of one of two rows with parallel cores.
 struct near_row_t {
@@ -1016,6 +861,38 @@ struct parallel_rows_t::work_t {
 parallel_rows_t::parallel_rows_t() : work(new work_t) {}
 
 parallel_rows_t::~parallel_rows_t() = default;
+
+void parallel_rows_t::seed(const state_t& st, const options_t& opt, start_filters_t& filters)
+{
+  work_t& w = *work;
+  gprs_assert(filters.keys && filters.near == opt.near_parallel_rows);
+  gprs_assert(filters.key_length.size() == (size_t)st.nrows);
+  w.record.assign(st.nrows, row_record_t());
+  w.near = opt.near_parallel_rows;
+  w.above.assign(st.nrows, no_row);
+  w.below.assign(st.nrows, no_row);
+  w.carried.assign(st.nrows, carried_t());
+  w.recent.clear();
+  w.skip_up.clear();
+  w.skip_down.clear();
+  for (int32_t row = 0; row < st.nrows; ++row) {
+    if (!st.row_alive[row] || st.row_free_size[row] < 2) { continue; }
+    row_record_t& r = w.record[row];
+    r.free          = st.row_free_size[row];
+    r.version       = st.row_version[row];
+    if (filters.key_length[row] < 2) { continue; }
+    r.hash    = filters.key_hash[row];
+    r.length  = filters.key_length[row];
+    r.in_base = 1;
+  }
+  w.base = std::move(filters.sorted_keys);
+  filters.sorted_keys.clear();
+  for (size_t i = 1; i < w.base.size(); ++i) {
+    if (!same_bucket(w.base[i - 1], w.base[i])) { continue; }
+    w.above[w.base[i - 1].row] = w.base[i].row;
+    w.below[w.base[i].row]     = w.base[i - 1].row;
+  }
+}
 
 rule_result_t parallel_rows_t::run(state_t& st,
                                    work_budget_t& budget,

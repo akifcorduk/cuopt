@@ -6,6 +6,7 @@
 /* clang-format on */
 
 #include <gprs/assert.hpp>
+#include <gprs/filters.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/state_source.hpp>
 
@@ -687,6 +688,19 @@ result_t presolve(const model_t& model, const options_t& options, state_source_t
   }
   {
     engine_t engine(options, *state, result, start);
+    if (options.start_filters) {
+      engine_clock_t::time_point filter_begin = engine_clock_t::now();
+      start_filters_t filters                 = start_filters(*state, options);
+      result.seconds_filter                   = seconds_since(filter_begin);
+      result.seconds_filter_sort              = filters.seconds_sort;
+      result.filtered                         = filters.filtered;
+      result.filter_seconds                   = filters.seconds;
+      result.filter_listed                    = filters.listed;
+      engine_clock_t::time_point apply_begin  = engine_clock_t::now();
+      apply_start_filters(*state, filters);
+      if (filters.keys) { engine.parallel_rows.seed(*state, options, filters); }
+      result.seconds_filter_apply = seconds_since(apply_begin);
+    }
     result.status                         = engine.run(model);
     engine_clock_t::time_point hash_begin = engine_clock_t::now();
     result.hash                           = model_hash(result.reduced);

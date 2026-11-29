@@ -8,7 +8,7 @@
 // gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>]
 //               [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>]
 //               [--saved-row-factor <x>] [--integral-drift-share <x>] [--left]
-//               [the flags of option_flags.hpp]
+//               [--start-filters] [the flags of option_flags.hpp]
 // Reads a GPRSCSR1 dump, runs the presolve, prints sizes before and after, seconds and the
 // determinism hash of the reduced model, and writes the same as JSON.
 // --off takes the name of a rule family (rule_name) or of a reduction of the column rules
@@ -26,6 +26,13 @@
 // rules.hpp) and the objective offset of the reduced model as its pair ("objective_offset":
 // "high" is model_t::objective_offset, "low" result_t::objective_offset_low; null for a status
 // without a reduced model).
+// --start-filters: options_t::start_filters on: every family starts from the rows and columns
+// that its start filter names (gprs/filters.hpp). The report holds, with and without the flag,
+// "filters": whether they were on, the seconds of the filter functions ("seconds", with the
+// sort of the keys of the parallel rows inside it as "sort_seconds"), the seconds of turning
+// their results into lists and buckets ("apply_seconds"), and per family with a filter its
+// seconds and the rows or columns on its start list. These seconds are parts of "seconds" and
+// of no other item.
 // --left: what the singleton-column rules leave. The reduced model is presolved once more with
 // the same options and one round, in which the family is called once and serves every column:
 // "left" holds the counters of that call, so its refusals are the singleton columns of the
@@ -123,6 +130,25 @@ void write_report(FILE* out,
   gprs_tools::write_state_seconds(out, result);
   std::fprintf(out, "},\n");
   std::fprintf(out, "  \"hash\": \"%016llx\",\n", (unsigned long long)result.hash);
+  std::fprintf(out,
+               "  \"filters\": {\"on\": %s, \"seconds\": %.6f, \"sort_seconds\": %.6f, "
+               "\"apply_seconds\": %.6f, \"families\": {",
+               options.start_filters ? "true" : "false",
+               result.seconds_filter,
+               result.seconds_filter_sort,
+               result.seconds_filter_apply);
+  const char* filter_separator = "";
+  for (int32_t r = 0; r < gprs::rule::count; ++r) {
+    if (!result.filtered[r]) { continue; }
+    std::fprintf(out,
+                 "%s\"%s\": {\"seconds\": %.6f, \"listed\": %lld}",
+                 filter_separator,
+                 gprs::rule_name(r),
+                 result.filter_seconds[r],
+                 (long long)result.filter_listed[r]);
+    filter_separator = ", ";
+  }
+  std::fprintf(out, "}},\n");
   gprs_tools::write_state_build(out, options, result);
   if (result.status == gprs::status_t::infeasible ||
       result.status == gprs::status_t::unbounded_or_infeasible) {
@@ -256,7 +282,7 @@ int usage()
                "usage: gprs_presolve <model.csr> [--json <file>] [--primal-only] "
                "[--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] "
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
-               "[--integral-drift-share <x>] [--left] %s %s\n",
+               "[--integral-drift-share <x>] [--left] [--start-filters] %s %s\n",
                gprs_tools::switch_usage,
                gprs_tools::state_usage);
   return 2;
@@ -277,6 +303,8 @@ int main(int argc, char** argv)
       if (taken < 0) { return usage(); }
     } else if (arg == "--left") {
       left = true;
+    } else if (arg == "--start-filters") {
+      options.start_filters = true;
     } else if (arg == "--json" && i + 1 < argc) {
       json_path = argv[++i];
     } else if (arg == "--primal-only") {

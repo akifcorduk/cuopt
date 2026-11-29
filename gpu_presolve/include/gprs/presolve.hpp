@@ -456,6 +456,15 @@ struct options_t {
   // another state; the entries of result_t::phase_hash follow the phases as they run.
   bool singleton_cols_early = false;
 
+  // The lists of the families start from their start filters (filters.hpp) and not from every
+  // row and column: each family first visits the rows or columns in which its filter says it
+  // can find something, and the parallel rows start with the keys of their filter. Off: the
+  // engine as it was. On, a family does what it would have done on the rows and columns of its
+  // list; what it finds can differ where the order of the visits decides (the rows that share
+  // a bucket of the parallel rows, the records of bound propagation), and its work counts are
+  // smaller. result_t::seconds_filter is the time of the filters.
+  bool start_filters = false;
+
   // The low part of the objective offset in the result (offset_low_t). Either value gives the
   // same reduced model, record stack and hashes: only result_t::objective_offset_low differs.
   offset_low_t offset_low = offset_low_t::returned;
@@ -637,6 +646,20 @@ struct result_t {
   // Not one of the parts above: the seconds from the switch to explicit bounds to the end of the
   // last round, the calls of the families in them included.
   double seconds_explicit = 0.;
+  // The start filters (options_t::start_filters; filters.hpp), all zero without them, parts of
+  // `seconds` and of none of the parts above. seconds_filter is the time of the filter
+  // functions, the part that a device can take: per family in filter_seconds, and
+  // seconds_filter_sort is the sort of the keys of the parallel rows inside it.
+  // seconds_filter_apply is what the host does with their results: the lists from the masks
+  // and the buckets of the parallel rows from the sorted keys.
+  // filter_listed: the rows or columns on the start list of a family that has a filter
+  // (`filtered`).
+  double seconds_filter                          = 0.;
+  double seconds_filter_sort                     = 0.;
+  double seconds_filter_apply                    = 0.;
+  std::array<uint8_t, rule::count> filtered      = {};
+  std::array<double, rule::count> filter_seconds = {};
+  std::array<int64_t, rule::count> filter_listed = {};
 };
 
 // Runs the Stage 1 host engine on a well_formed model.

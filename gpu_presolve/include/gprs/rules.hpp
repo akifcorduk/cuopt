@@ -17,6 +17,7 @@
 namespace gprs {
 
 struct options_t;
+struct start_filters_t;
 
 // Work is counted in the units of the Stage 0 cost model: one unit per matrix entry read or
 // written, line_visit_work units per row or column visited. It never depends on time.
@@ -584,6 +585,12 @@ struct parallel_rows_t {
   parallel_rows_t();
   ~parallel_rows_t();
   rule_result_t run(state_t& st, work_budget_t& budget, postsolve_t& ps, const options_t& opt);
+  // Before the first call, on a freshly built state: every row gets the key and the bucket
+  // that its start filter gives it (filters.hpp), which are those of a first call that reads
+  // every row. The first call then reads only the rows of its list whose free entries have
+  // changed since the build, and a row that is not on the list is still found by a row that
+  // is. Takes filters.sorted_keys. O(rows).
+  void seed(const state_t& st, const options_t& opt, start_filters_t& filters);
   std::unique_ptr<work_t> work;
 };
 

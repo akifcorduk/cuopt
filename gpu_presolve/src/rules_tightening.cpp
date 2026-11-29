@@ -9,11 +9,15 @@
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
 
+#include "tightening_parts.hpp"
+
 #include <cmath>
 #include <numeric>
 #include <vector>
 
 namespace gprs {
+
+using namespace tighten_parts;
 
 struct row_tightening_t::work_t {
   std::vector<int32_t> rows;
@@ -24,18 +28,6 @@ row_tightening_t::row_tightening_t() : work(new work_t) {}
 row_tightening_t::~row_tightening_t() = default;
 
 namespace {
-
-// Largest factor that a row is multiplied with to make its coefficients integral.
-constexpr int64_t max_integral_scale = 1000;
-// Scaled coefficients above this are not taken as integers: a * (scale / gcd) must round to the
-// integer that a * scale divided by the gcd is.
-constexpr double max_integral_coefficient = 1e12;
-// Share of the feasibility tolerance by which rounding the scaled coefficients to integers may
-// move the activity of the row over the bounds of its columns.
-constexpr double coefficient_rounding_share = 0.1;
-// A side above this, in the row scaled to integers, is not rounded: below it the division of
-// the rounded side by the gcd, both integers, gives a quotient whose floor and ceiling are exact.
-constexpr double max_exact_side = 0x1p52;
 
 struct context_t {
   state_t& st;
@@ -49,35 +41,6 @@ struct context_t {
     budget.found();
   }
 };
-
-// Denominator q <= limit of a continued-fraction convergent of x >= 0 with x * q integral
-// within eps, or 0 when there is none.
-int64_t integral_denominator(double x, double eps, int64_t limit)
-{
-  double rest      = x - std::floor(x);
-  int64_t previous = 0, q = 1;
-  while (true) {
-    double scaled = x * q;
-    if (std::fabs(scaled - std::round(scaled)) <= eps) { return q; }
-    rest         = 1. / rest;
-    double digit = std::floor(rest);
-    rest -= digit;
-    // Also the end of an expansion whose last convergent missed eps by rounding (rest was 0).
-    if (!(digit <= limit)) { return 0; }
-    int64_t next = (int64_t)digit * q + previous;
-    if (next > limit) { return 0; }
-    previous = q;
-    q        = next;
-  }
-}
-
-// A side or a fixed term of this size is stored, as one double, with an error far below the
-// feasibility tolerance (2^-53 / side_error of it). Above it the error can exceed the tolerance,
-// and an edit that writes such a value changes the row by more than it proves.
-bool holds_tolerance(double size, const tolerances_t& tol)
-{
-  return size * tol.side_error <= tol.feasibility;
-}
 
 struct row_scan_t {
   int32_t free_entries = 0;
@@ -105,66 +68,6 @@ row_scan_t scan_row(const state_t& st, int32_t row)
   return scan;
 }
 
-// Factor scale / divisor that turns the free coefficients of the row into integers without a
-// common divisor; rounding is set when a product is not an integer exactly. False when the row
-// has no such factor within the limits above.
-bool integral_factor(
-  const context_t& c, int32_t row, double& scale, int64_t& divisor, bool& rounding)
-{
-  const state_t& st = c.st;
-  int64_t product   = 1;
-  for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
-    if (!st.csr.live(e) || !st.is_live(st.csr.index[e])) { continue; }
-    int64_t q =
-      integral_denominator(std::fabs(st.csr.value[e]) * product, c.tol.zero, max_integral_scale);
-    if (q == 0 || product * q > max_integral_scale) { return false; }
-    product *= q;
-  }
-  scale        = product;
-  divisor      = 0;
-  rounding     = false;
-  double drift = 0.;
-  for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
-    if (!st.csr.live(e)) { continue; }
-    int32_t col = st.csr.index[e];
-    if (!st.is_live(col)) { continue; }
-    double scaled  = st.csr.value[e] * scale;
-    double nearest = std::round(scaled);
-    double delta   = std::fabs(scaled - nearest);
-    if (delta > c.tol.zero || nearest == 0. || std::fabs(nearest) > max_integral_coefficient) {
-      return false;
-    }
-    if (delta != 0.) {
-      rounding = true;
-      drift += delta * std::fmax(std::fabs(st.col_lower[col]), std::fabs(st.col_upper[col]));
-    }
-    divisor = std::gcd(divisor, (int64_t)std::fabs(nearest));
-  }
-  gprs_assert(divisor >= 1);
-  // Infinite when a rounded coefficient belongs to a column without a finite bound.
-  return drift <= coefficient_rounding_share * c.tol.feasibility;
-}
-
-// One side of the free part of an integer row: scaled to integral coefficients, rounded within
-// the feasibility tolerance of that row, divided by the gcd and rounded again, exactly.
-struct rounded_side_t {
-  double value = 0.;
-  bool exact   = true;   // the scaled side is small enough for an exact division
-  bool moved   = false;  // by more than the tolerance
-};
-
-rounded_side_t round_side(
-  double side, dd_t fixed_terms, double scale, int64_t divisor, bool is_lower, double feas)
-{
-  rounded_side_t r;
-  double scaled   = dd_residual(side, fixed_terms) * scale;
-  double integral = is_lower ? std::ceil(scaled - feas) : std::floor(scaled + feas);
-  r.exact         = std::fabs(integral) <= max_exact_side;
-  r.value         = is_lower ? std::ceil(integral / divisor) : std::floor(integral / divisor);
-  r.moved         = std::fabs(r.value * divisor - scaled) > feas;
-  return r;
-}
-
 // Integral scaling and side rounding of a row whose free columns are all integer.
 rule_outcome_t integer_row(context_t& c, int32_t row, row_scan_t scan)
 {
@@ -173,7 +76,7 @@ rule_outcome_t integer_row(context_t& c, int32_t row, row_scan_t scan)
   int64_t divisor;
   bool rounding;
   c.budget.spend(2 * (int64_t)st.csr.used[row]);
-  if (!integral_factor(c, row, scale, divisor, rounding)) { return rule_outcome_t::ok; }
+  if (!integral_factor(c.st, c.tol, row, scale, divisor, rounding)) { return rule_outcome_t::ok; }
 
   bool has_lower = st.row_lower[row] > -inf;
   bool has_upper = st.row_upper[row] < inf;
