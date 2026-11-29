@@ -223,16 +223,34 @@ def pair_table(table, title, minima, names, nnz, a, b):
         return
     table.add("")
     table.add("%s. %s over %s: sums of the smallest seconds per size class." % (title, a, b))
-    table.add("  %-12s %5s %11s %11s %7s" % ("class", "n", b, a, "ratio"))
-    for name, members in class_rows(both, nnz):
-        sa = sum(minima[n][a]["seconds"] for n in members)
-        sb = sum(minima[n][b]["seconds"] for n in members)
-        table.add("  %-12s %5d %11.4f %11.4f %7s" % (name, len(members), sb, sa, ratio(sa, sb)))
     passes = sorted(
         set.intersection(
             *[set(minima[n][a]["by_pass"]) & set(minima[n][b]["by_pass"]) for n in both]
         )
     )
+    table.add(
+        "  %-12s %5s %11s %11s %7s   %s"
+        % ("class", "n", b, a, "ratio", "ratio of the sums of each pass: smallest to largest")
+    )
+    for name, members in class_rows(both, nnz):
+        sa = sum(minima[n][a]["seconds"] for n in members)
+        sb = sum(minima[n][b]["seconds"] for n in members)
+        values = [
+            sum(minima[n][a]["by_pass"][p] for n in members)
+            / sum(minima[n][b]["by_pass"][p] for n in members)
+            for p in passes
+        ]
+        table.add(
+            "  %-12s %5d %11.4f %11.4f %7s   %s"
+            % (
+                name,
+                len(members),
+                sb,
+                sa,
+                ratio(sa, sb),
+                "%.3f to %.3f" % (min(values), max(values)) if values else "-",
+            )
+        )
     per_pass = []
     for p in passes:
         sa = sum(minima[n][a]["by_pass"][p] for n in both)
