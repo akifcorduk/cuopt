@@ -17,6 +17,13 @@ the pass with that minimum. Printed: the sums and the ratio to the base,
 the same split into rules and the parts outside them, the work units of the
 rule families that both sides have, and the instances of at least 10 ms
 whose ratio is above the limit (default 3 percent).
+
+For a side that reports them (an engine with the device state build,
+milestone M2 of the GPU plan): the parts of the state seconds (upload,
+device allocation, device, device freeing, download, landing, the host's
+part, a failed attempt), which are in the state seconds and in no sum a
+second time; the release of the state, which is no part of the total; and
+the seconds of the device context and of the warm-up, which are in no sum.
 """
 
 import json
@@ -31,6 +38,19 @@ SETS = (
 )
 SIDES = ("base", "new", "off")
 PARTS = ("state", "start", "storage", "finish", "hash")
+# The parts of "state" of an engine with the device state build; in no sum of PARTS.
+STATE_PARTS = (
+    "state_upload",
+    "state_device_alloc",
+    "state_device",
+    "state_device_free",
+    "state_download",
+    "state_landing",
+    "state_host",
+    "state_failed_attempt",
+)
+RELEASE = "state_release"
+APART = ("context_seconds", "warm_up_seconds")
 
 
 def best(directory, side, set_name):
@@ -62,6 +82,42 @@ def split(rows, names):
         for p in PARTS:
             parts[p] += outside.get(p, 0.0)
     return rules, parts
+
+
+def state_split(rows, names):
+    """Return the text of the parts of the state seconds, or None when no instance has them."""
+    sums, release, apart, reported = {}, 0.0, {}, 0
+    for n in names:
+        outside = rows[n].get("seconds_outside_rules") or {}
+        if not any(p in outside for p in STATE_PARTS):
+            continue
+        reported += 1
+        for p in STATE_PARTS:
+            sums[p] = sums.get(p, 0.0) + outside.get(p, 0.0)
+        release += outside.get(RELEASE, 0.0)
+        build = rows[n].get("state_build") or {}
+        for key in APART:
+            if build.get(key) is not None:
+                apart[key] = apart.get(key, 0.0) + build[key]
+    if not reported:
+        return None
+    text = (
+        "state on %d instances: %s; release %.3f s (no part of the total)"
+        % (
+            reported,
+            ", ".join(
+                "%s %.3f s" % (p[len("state_") :], sums[p])
+                for p in STATE_PARTS
+            ),
+            release,
+        )
+    )
+    if apart:
+        text += "; in no sum: " + ", ".join(
+            "%s %.3f s" % (key.replace("_", " "), value)
+            for key, value in sorted(apart.items())
+        )
+    return text
 
 
 def work(rows, names, families):
@@ -117,6 +173,9 @@ def report(directory, set_name, label, limit):
                 work(rows, names, families),
             )
         )
+        state = state_split(rows, names)
+        if state:
+            print("       %s" % state)
         if side == "base":
             continue
         changes = [
