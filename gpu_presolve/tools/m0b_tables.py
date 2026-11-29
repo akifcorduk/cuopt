@@ -1061,6 +1061,86 @@ def reductions(root, out_dir, stored, table):
             )
 
 
+def differ_tables(root, table):
+    """The strength notes of the instances whose hashes differ between O and B."""
+    for set_name in SETS:
+        path = Path(root) / "cap" / ("differ_%s.jsonl" % set_name)
+        if not path.is_file():
+            continue
+        notes = []
+        with open(path) as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if "strength" in r:
+                    notes.append(r["strength"])
+        if not notes:
+            continue
+        table.add("")
+        table.add(
+            "  Q4, strength. %s: gprs_strength (build m0b_cap, cap 16) on the %d instances "
+            "whose hashes differ between O (a) and B (b). Bounds and sides: tighter in O | "
+            "tighter in B; rounding = at most 1e-9 relative."
+            % (SET_NAME[set_name], len(notes))
+        )
+        table.add(
+            "    %-26s %-10s %12s %12s %14s %14s %12s %10s %10s"
+            % (
+                "instance",
+                "verdict",
+                "col lower",
+                "col upper",
+                "row sides",
+                "coef smaller",
+                "rows only",
+                "cols only",
+                "rounding",
+            )
+        )
+        verdicts = defaultdict(int)
+        for s in sorted(notes, key=lambda x: x["n"]):
+            verdicts[s["verdict"]] += 1
+            if s["verdict"] == "identical":
+                table.add("    %-26s identical" % s["n"])
+                continue
+            sides_a = (
+                s["row_lower"]["tighter_a"]
+                + s["row_upper"]["tighter_a"]
+                + s["scaled_row_lower"]["tighter_a"]
+                + s["scaled_row_upper"]["tighter_a"]
+            )
+            sides_b = (
+                s["row_lower"]["tighter_b"]
+                + s["row_upper"]["tighter_b"]
+                + s["scaled_row_lower"]["tighter_b"]
+                + s["scaled_row_upper"]["tighter_b"]
+            )
+            rounding = sum(
+                s[k]["rounding"]
+                for k in ("col_lower", "col_upper", "row_lower", "row_upper", "cost")
+            )
+            table.add(
+                "    %-26s %-10s %12s %12s %14s %14s %12s %10s %10d"
+                % (
+                    s["n"],
+                    s["verdict"],
+                    "%d | %d" % (s["col_lower"]["tighter_a"], s["col_lower"]["tighter_b"]),
+                    "%d | %d" % (s["col_upper"]["tighter_a"], s["col_upper"]["tighter_b"]),
+                    "%d | %d" % (sides_a, sides_b),
+                    "%d | %d"
+                    % (s["coefficients_smaller_in_a"], s["coefficients_smaller_in_b"]),
+                    "%d | %d" % (s["rows_only_a"], s["rows_only_b"]),
+                    "%d | %d" % (s["cols_only_a"], s["cols_only_b"]),
+                    rounding,
+                )
+            )
+        table.add(
+            "    verdicts: " + ", ".join("%s %d" % kv for kv in sorted(verdicts.items()))
+        )
+
+
 def cap_name(cap):
     """Return the name of a cap value."""
     return "none" if str(cap) == "0" else str(cap)
@@ -1236,12 +1316,26 @@ def cap_tables(root, out_dir, table):
     for label, name in (("The 240", "sweep"), ("The 31", "sweep_dev31"), ("The nine", "sweep_large9")):
         sweep = read_table(root / "cap" / (name + ".runs.csv"))
         if sweep:
-            sweep_table(table, out_dir, label, name, sweep, caps)
+            set_name = {"sweep": "bench240"}.get(name, name[len("sweep_") :])
+            check = load_set(root, "check", set_name)
+            sweep_table(table, out_dir, label, name, sweep, caps, check)
 
 
-def sweep_table(table, out_dir, label, name, sweep, caps):
+def sweep_table(table, out_dir, label, name, sweep, caps, check):
     """One set with every side and cap against cap 16 of the same side."""
     sw = {(r["instance"], r["side"], r["cap"]): r for r in sweep if r["hash"]}
+    for side in ("O", "B"):
+        both = [
+            n
+            for n in check
+            if side in check[n] and check[n][side][-1]["hash"] and (n, side, "16") in sw
+        ]
+        same = [n for n in both if key_of(check[n][side][-1]) == key_of(sw[(n, side, "16")])]
+        table.add(
+            "  %s: the cap build with cap 16, side %s, gives the status, sizes and hash of the "
+            "check pass (build m0b_probe) on %d of %d instances"
+            % (label, side, len(same), len(both))
+        )
     errors = [r for r in sweep if r["error"]]
     names = sorted({k[0] for k in sw})
     table.add("")
@@ -1352,6 +1446,7 @@ def main():
     table.write(os.path.join(args.out, "time_tables.txt"))
     table = Table()
     reductions(args.root, args.out, args.stored, table)
+    differ_tables(args.root, table)
     table.write(os.path.join(args.out, "reductions_tables.txt"))
     table = Table()
     cap_tables(args.root, args.out, table)

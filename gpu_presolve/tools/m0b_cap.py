@@ -12,6 +12,8 @@ with the caps 16, 32, 64, 256 and none.
                                      B(cap) and O(16) against O(cap)
     m0b_cap.py sweep    [--jobs 12] [--set dev31|large9]
                                      untimed: the 240 (or another set), every mode and cap once
+    m0b_cap.py differ   --set <set>  untimed: gprs_strength, O against B (cap 16), on the
+                                     instances of the set whose hashes differ in the check pass
     m0b_cap.py time     [--until HH:MM]  timed, one process at a time under the node lock:
                                      the four instances, every mode and cap, three runs
     m0b_cap.py timed-runs            (what time calls under the lock)
@@ -219,6 +221,48 @@ def sweep(args):
     return 1 if errors else 0
 
 
+def differ(args):
+    """gprs_strength, O against B at cap 16, on the instances of a set whose hashes differ."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    spec = m0b_time.SETS[args.set]
+    check = DEPS / "results" / "gpu_s1_m0b" / "check" / (args.set + ".runs.jsonl")
+    hashes = {}
+    with open(check) as f:
+        for line in f:
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if "report" in r and r["side"] in ("O", "B"):
+                hashes.setdefault(r["instance"], {})[r["side"]] = r["report"]["hash"]
+    names = [n for n, h in hashes.items() if len(h) == 2 and h["O"] != h["B"]]
+    path = OUT / ("differ_%s.jsonl" % args.set)
+    done = read_keys(path, ("instance", "mode_a", "cap_a", "mode_b", "cap_b"))
+    pairs = [(n, 0, 16, 239, 16) for n in names if (n, 0, 16, 239, 16) not in done]
+    m0b_time.say(
+        "strength of the %d instances of %s whose hashes differ: %d runs, %d jobs"
+        % (len(names), args.set, len(pairs), args.jobs)
+    )
+    global DUMP_DIRS
+    DUMP_DIRS = [spec["dumps"]]
+    lock = threading.Lock()
+    errors = 0
+    with open(path, "a") as f:
+
+        def one(pair):
+            record = strength_run(*pair)
+            record["set"] = args.set
+            with lock:
+                f.write(json.dumps(record) + "\n")
+                f.flush()
+            return "error" in record
+
+        with ThreadPoolExecutor(args.jobs) as pool:
+            errors = sum(pool.map(one, pairs))
+    m0b_time.say("strength %s: done, %d errors" % (args.set, errors))
+    return 1 if errors else 0
+
+
 def timed_runs(args):
     """Three runs of every mode and cap on the four instances, one process at a time."""
     OUT.mkdir(parents=True, exist_ok=True)
@@ -268,7 +312,7 @@ def main():
     """Parse the command line and run the mode."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument(
-        "mode", choices=["probe", "sweep", "time", "timed-runs", "all"]
+        "mode", choices=["probe", "sweep", "differ", "time", "timed-runs", "all"]
     )
     parser.add_argument("--jobs", type=int, default=6)
     parser.add_argument("--set", default="bench240", help="of the mode sweep")
@@ -279,6 +323,7 @@ def main():
     modes = {
         "probe": probe,
         "sweep": sweep,
+        "differ": differ,
         "time": timed,
         "timed-runs": timed_runs,
     }
