@@ -5421,3 +5421,103 @@ numerical repair; the timing run of the batch engine on slot a; campaign `sw1` o
 the triage of the `m2c2` seeds. Due: M1b and M2 of the repair after the integration; the
 register round for Entries 67 to 81; a fair lock helper; M2 of the GPU plan after the
 timing run; the timed passes for S0; the nodes' reservation ends about 12:55 CET.
+
+## Entry 82 — 2026-11-29 — Register round 4 has returned: 533 entries up to Entry 81; seven statements of this history are wrong, three of them in Entry 81
+
+Written at 12:02 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_8aac6d58-fdb`, six agents, none failed)
+
+Four drafters (checks, numerical repair, GPU plan, decisions), one assembler, one critic
+that repairs. Nothing was built or run; all agents read the code at `7d4c75407`.
+
+- `ASSUMPTIONS.md` now has 533 entries (AS-001 to AS-533): 71 new (AS-463 to AS-533), 128
+  older ones changed, 334 identical to the copy from before. Per section 1 to 9: 45, 28,
+  91, 44, 42, 113, 40, 81, 49.
+- Switch lines: 180 entries name an option, constant, flag or script argument; 353 have
+  none (230 "no switch yet: needs one", 31 "not built", 92 other wordings). Of the 71 new
+  entries 14 have a setting.
+- Set by, first value: design 308, code 129, the owner 38, decided under A14 32, taken as
+  recommended 25, my reading 1. No new entry names the owner as the decider.
+- The critic repaired: 18 overview rows whose text differed from the entry's title; 16
+  entries that named a decision under A14 without its reversal or without "the owner has
+  not seen it"; a wrong date in AS-413; 12 raw assumptions of the reports that no entry
+  held (now in AS-506, AS-518, AS-494, AS-481, AS-529, AS-348). It found no damaged entry.
+- Not covered, as the critic states it: the several thousand copied figures were
+  spot-checked, not opened one by one; the roughly 500 open / unsure items of the reports
+  were checked through the drafters' maps; nothing on the work branches was opened.
+
+My own check of the result: 533 headings, each number once, 1 to 533 without a gap; 533
+overview rows; the fields Assumption, Set by, Where, Switch, Test at the end and State are
+in all 533. Reports stored in `stage1c_reports/register_r4/` (`drafts.json`,
+`assembled.json`, `checked.json`).
+
+### Wrong in this history (found by the round; the first three checked by me)
+
+1. **Entry 81**, "84,016,058 results differ from the result without the drawn option
+   values". Right: **84,015,958**, the sum of the six stored lines (18,634,188 +
+   14,529,542 + 22,851,987 + 7,262,085 + 11,432,873 + 9,305,283). I had added them wrong.
+2. **Entry 81**, "5 in 450 million, next to 3 in 450 million in `m2c1`" for the profile
+   `parallel_scale`. Right: **2** in `m2c1` (seeds 7000069906455 and 7000268437029); its
+   third failure, seed 7000272996995, is on the profile `binary`.
+3. **Entry 81**, the sentence I corrected after writing it: the "changed" count of a
+   drawn value "compares reduced models". Wrong again. `same_result`
+   (`gpu_presolve/tools/gprs_fuzz.cpp:685-705`) compares the status, the hash of the
+   reduced model, the hash of the record stack and the postsolved images of two points.
+   `interval_order_descending` still shows 0 (0 of 240,238,350 and 0 of 238,478,415), for
+   another reason: it writes `postsolve_t::interval_descending`, which is no part of the
+   stack hash, and no generated model has an interval record with two columns (AS-355,
+   AS-360). So **no campaign exercises this value**; that is a gap of the generator, not
+   a proof that the value is harmless.
+4. **Entry 69**, the adapter and device build of tag `s1c_m1sw` ended with "all eight
+   steps with exit 0". `gpu_presolve/cuopt_runs/build_against_engine.sh` has five steps.
+   The step log is on the node scratch; what the eight were is not known (AS-357).
+5. **Entry 71**, the reductions half of "beat" "is with `compare_runs.py`".
+   `gpu_presolve/tools/compare_runs.py` compares two runs of the engine for identity and
+   reads no HiGHS run. No script of the repository holds the reductions half; the
+   docstring of `analysis/stage1_time_gate.py` names `analysis/compare_runs.py`, which
+   does not exist (AS-407, AS-504).
+6. **Entry 69**, "the 14 decisions under A14 as the register states them". The register
+   of that round stated thirteen; the fourteenth item of the critic's list names what was
+   started without the mark.
+7. **Entry 68**, the reservation "lasts about nine hours". Right: eight (Entry 71 already
+   says so).
+
+None of the seven changes a decision. Points 3 and 5 leave work:
+
+- A generated model with an interval record of two columns, so that the campaign draws
+  `interval_order_descending` on a model where it acts (and the undo flag in the stack
+  hash, or the count stays blind to it).
+- A script for the reductions half of the gate from 1e6 nonzeros (per instance against
+  the HiGHS Stage 1 reference, amendment AM-43), and the right name in the time gate's
+  docstring. The gate was set under A14 in Entry 77 and has no tool yet.
+
+Both go into the brief of the next engine workflow that touches the tools (the
+integration of M1 and M3, or M1b); neither is urgent enough to interrupt the running work.
+
+### Lists for the owner's return
+
+`stage1c_reports/register_r4/checked.json` holds them: `a14_decisions` (44 items for
+Entries 67 to 81; with round 3 the register counts 55 decisions under A14) and
+`owner_open` (24 points: the 16 of amendment AM-68, the verdict policy M5, the row
+accounts in the result interface, the two parallel shares in the draw, the range of
+`alias_scale_limit`, whether B12 and the residue rows of B10 are defects, the reading of
+A14 itself and its reach past A12, the timed passes owed for S0).
+
+### Lesson
+
+A corrected sentence needs the same check as the first one: I replaced an unchecked
+claim in Entry 81 by a reason I had read from one line of the driver, without opening the
+function that does the comparison. And a sum of six numbers is taken from a script.
+
+### State
+
+At 12:01 CET: campaign `sw1` on slot b has ended two of six runs (release plain 09:42
+UTC, release `--singletons` 10:25 UTC), the third runs; the reservation ends about 12:55
+CET and will cut the assertion runs. The timing run of the batch engine on slot a is in
+its audit reruns (last at 10:58 UTC). Running besides: M1 and M3 of the numerical repair,
+the triage of the `m2c2` seeds.
