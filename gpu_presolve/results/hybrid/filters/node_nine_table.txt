@@ -1,0 +1,23 @@
+nine largest MIPLIB dumps, node ipp2-0050, commit 763b4abbc: node_nine.jsonl, up to 3 passes
+reductions: 9 instances, 9 equal, 0 differ, 0 with a failed run
+seconds: 9 instances with at least 0 nonzeros, 702999665 input nonzeros, minimum over the passes per instance, summed
+family                 off         on   gone %     filter listed %
+row_rules            2.994      2.546     15.0      0.284     5.72
+propagation          8.884      5.786     34.9      3.954     8.85
+tightening           8.438      5.171     38.7      6.293    37.58
+doubleton            5.256      5.205      1.0      0.077    20.00
+parallel_rows       12.433      7.066     43.2      6.859     4.14
+dual_fixing          2.344      2.320      1.0      0.147     0.36
+simple_probing       0.174      0.143     17.9      0.078     0.00
+singleton_cols       5.488      5.328      2.9      0.181    13.37
+dual_cols            0.048      0.048      0.9          -        -
+parallel_cols        0.048      0.047      1.1          -        -
+all families        46.107     33.659     27.0     17.873
+filters 17.968 (sort of the parallel-row keys in it 0.751), applying them 1.455
+state               35.199     35.394
+start                0.181      0.182
+storage              3.651      3.662
+finish               3.533      3.524
+hash                 4.384      4.384
+engine              93.471    100.663
+engine on without its filter seconds (the part a device takes): 82.695, 11.5% below off

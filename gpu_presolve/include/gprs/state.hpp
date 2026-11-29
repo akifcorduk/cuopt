@@ -149,6 +149,30 @@ struct frontier_set_t {
     }
   }
 
+  // The indices that `masks` puts on each list (bit l of masks[i]: index i is on list l),
+  // ascending. O(indices * lists).
+  void init(int32_t n_lists, const std::vector<list_mask_t>& masks)
+  {
+    pending = masks;
+    list.assign(n_lists, std::vector<int32_t>());
+    std::vector<size_t> count(n_lists, 0);
+    for (list_mask_t mask : masks) {
+      for (int32_t l = 0; mask != 0; ++l, mask >>= 1) {
+        count[l] += mask & 1;
+      }
+    }
+    for (int32_t l = 0; l < n_lists; ++l) {
+      list[l].reserve(count[l]);
+    }
+    int32_t n = masks.size();
+    for (int32_t i = 0; i < n; ++i) {
+      list_mask_t mask = masks[i];
+      for (int32_t l = 0; mask != 0; ++l, mask >>= 1) {
+        if (mask & 1) { list[l].push_back(i); }
+      }
+    }
+  }
+
   // O(1).
   void push(list_mask_t lists, int32_t index)
   {

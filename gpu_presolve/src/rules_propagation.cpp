@@ -47,16 +47,6 @@ constexpr uint8_t upper_stale   = 8;
 // needs 3. A bound that has had its steps stays where it is, and the call reports limited.
 constexpr uint8_t max_explicit_steps = 16;
 
-// What a bound of a continuous column must improve on to count: implied_bound_step feasibility
-// tolerances, or as many times what a bound of its size loses when it is stored, and never less
-// than two candidates of one bound can differ by (implied_tolerance).
-inline double improvement_step(const tolerances_t& tol, double bound)
-{
-  double step =
-    tol.implied_bound_step * std::fmax(tol.feasibility, tol.side_error * std::fabs(bound));
-  return std::fmax(step, implied_tolerance(tol, bound));
-}
-
 struct context_t {
   state_t& st;
   work_budget_t& budget;

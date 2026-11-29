@@ -1,0 +1,81 @@
+usafa: 1377561 x 228648, 16485102 nnz -> 216408 x 225572, 3025062 nnz (reduced); engine 2.22 | 2.27, state 0.79, filters 0.84, apply 0.04, passes 3 | 3
+   row_rules         0.026 |   0.007  filter  0.012  listed   0.0%  findings 1 | 1  calls 3 | 2
+   propagation       0.233 |   0.018  filter  0.166  listed   0.0%  findings 0 | 0  calls 3 | 2
+   tightening        0.543 |   0.083  filter  0.465  listed  11.1%  findings 226919 | 226919  calls 3 | 3
+   doubleton         0.004 |   0.003  filter  0.002  listed   0.0%  findings 15 | 15  calls 1 | 1
+   parallel_rows     0.468 |   0.316  filter  0.193  listed  97.9%  findings 1158079 | 1158079  calls 2 | 2
+   dual_fixing       0.001 |   0.001  filter  0.000  listed   0.0%  findings 3 | 3  calls 3 | 3
+   simple_probing    0.004 |   0.003  filter  0.004  listed   0.0%  findings 0 | 0  calls 1 | 1
+   singleton_cols    0.008 |   0.008  filter  0.001  listed  10.5%  findings 3058 | 3058  calls 1 | 1
+a2864-99blp: 22117 x 200787, 20078717 nnz -> 20669 x 13824, 1378816 nnz (reduced); engine 1.44 | 2.36, state 0.82, filters 0.92, apply 0.00, passes 3 | 3
+   row_rules         0.301 |   0.306  filter  0.000  listed   0.1%  findings 188187 | 188187  calls 1 | 1
+   propagation       0.029 |   0.029  filter  0.200  listed   0.1%  findings 0 | 0  calls 2 | 2
+   tightening        0.031 |   0.031  filter  0.574  listed   0.0%  findings 0 | 0  calls 2 | 2
+   doubleton         0.001 |   0.001  filter  0.000  listed   0.0%  findings 0 | 0  calls 1 | 1
+   parallel_rows     0.012 |   0.012  filter  0.147  listed   0.0%  findings 224 | 224  calls 1 | 1
+   dual_fixing       0.001 |   0.000  filter  0.000  listed   0.0%  findings 0 | 0  calls 2 | 2
+   simple_probing    0.000 |   0.000  filter  0.000  listed   0.0%  findings 0 | 0  calls 1 | 1
+   singleton_cols    0.002 |   0.002  filter  0.000  listed   0.0%  findings 0 | 0  calls 1 | 1
+neos-3740487-motru: 4936372 x 1689612, 26433474 nnz -> 4936248 x 1689550, 26433226 nnz (reduced); engine 4.61 | 4.30, state 1.81, filters 1.13, apply 0.13, passes 3 | 3
+   row_rules         0.068 |   0.000  filter  0.041  listed   0.0%  findings 0 | 0  calls 3 | 2
+   propagation       0.920 |   0.171  filter  0.466  listed   0.0%  findings 0 | 0  calls 3 | 2
+   tightening        0.164 |   0.029  filter  0.112  listed   0.1%  findings 5028 | 5028  calls 2 | 2
+   doubleton         0.327 |   0.316  filter  0.010  listed   0.0%  findings 62 | 62  calls 2 | 2
+   parallel_rows     0.612 |   0.080  filter  0.473  listed   0.0%  findings 62 | 62  calls 2 | 2
+   dual_fixing       0.004 |   0.000  filter  0.004  listed   0.0%  findings 0 | 0  calls 2 | 2
+   simple_probing    0.014 |   0.000  filter  0.011  listed   0.0%  findings 0 | 0  calls 1 | 1
+   singleton_cols    0.031 |   0.023  filter  0.004  listed   0.0%  findings 0 | 0  calls 1 | 1
+square47: 61591 x 95030, 27329856 nnz -> 2294 x 35733, 8471002 nnz (reduced); engine 2.19 | 3.63, state 1.04, filters 1.45, apply 0.00, passes 3 | 3
+   row_rules         0.164 |   0.164  filter  0.000  listed  96.3%  findings 118594 | 118594  calls 2 | 2
+   propagation       0.217 |   0.218  filter  0.509  listed  96.3%  findings 43 | 43  calls 2 | 2
+   tightening        0.247 |   0.246  filter  0.747  listed   0.0%  findings 0 | 0  calls 2 | 2
+   doubleton         0.001 |   0.001  filter  0.000  listed   0.0%  findings 0 | 0  calls 1 | 1
+   parallel_rows     0.060 |   0.059  filter  0.192  listed   0.0%  findings 0 | 0  calls 1 | 1
+   dual_fixing       0.000 |   0.000  filter  0.000  listed   0.0%  findings 0 | 0  calls 1 | 1
+   simple_probing    0.001 |   0.001  filter  0.000  listed   0.0%  findings 0 | 0  calls 2 | 2
+   singleton_cols    0.001 |   0.001  filter  0.000  listed   0.0%  findings 0 | 0  calls 2 | 2
+t11nonreg: 27375 x 4596905, 46841437 nnz -> 22605 x 3269027, 32435856 nnz (reduced); engine 7.01 | 9.21, state 2.20, filters 2.38, apply 0.04, passes 3 | 3
+   row_rules         0.236 |   0.246  filter  0.000  listed  16.2%  findings 1314365 | 1314365  calls 4 | 4
+   propagation       1.147 |   1.020  filter  0.949  listed  31.6%  findings 15 | 15  calls 3 | 3
+   tightening        1.036 |   0.950  filter  1.045  listed   0.0%  findings 0 | 0  calls 3 | 3
+   doubleton         0.017 |   0.015  filter  0.000  listed   0.0%  findings 332 | 332  calls 2 | 2
+   parallel_rows     0.968 |   0.931  filter  0.353  listed   0.0%  findings 97 | 97  calls 3 | 3
+   dual_fixing       0.015 |   0.010  filter  0.010  listed   0.0%  findings 0 | 0  calls 3 | 3
+   simple_probing    0.000 |   0.000  filter  0.000  listed   0.9%  findings 0 | 0  calls 2 | 2
+   singleton_cols    0.183 |   0.173  filter  0.010  listed   0.4%  findings 13070 | 13070  calls 2 | 2
+neos-4332810-sesia: 19912111 x 20682487, 47513027 nnz -> 365798 x 236973, 937449 nnz (reduced); engine 22.47 | 24.31, state 4.82, filters 3.52, apply 0.68, passes 3 | 3
+   row_rules         1.513 |   1.194  filter  0.174  listed   0.0%  findings 13012452 | 13012452  calls 7 | 6
+   propagation       1.632 |   0.740  filter  0.634  listed   0.0%  findings 2252 | 2252  calls 7 | 7
+   tightening        3.696 |   3.243  filter  1.064  listed  65.3%  findings 13001754 | 13001754  calls 6 | 6
+   doubleton         4.407 |   4.381  filter  0.046  listed  32.8%  findings 6541880 | 6541880  calls 3 | 3
+   parallel_rows     2.487 |   1.752  filter  1.419  listed   0.1%  findings 9951 | 9951  calls 3 | 3
+   dual_fixing       1.346 |   1.316  filter  0.045  listed   0.0%  findings 13885660 | 13885660  calls 5 | 5
+   simple_probing    0.082 |   0.075  filter  0.042  listed   0.0%  findings 0 | 0  calls 3 | 3
+   singleton_cols    0.700 |   0.664  filter  0.058  listed   4.5%  findings 2 | 2  calls 3 | 3
+dlr2: 7132926 x 38868107, 78091589 nnz -> 3248731 x 3235338, 10899543 nnz (reduced); engine 18.09 | 19.06, state 5.70, filters 1.44, apply 0.51, passes 3 | 3
+   row_rules         0.595 |   0.547  filter  0.044  listed  26.9%  findings 4544207 | 4544207  calls 10 | 10
+   propagation       1.565 |   1.487  filter  0.164  listed  41.4%  findings 2382701 | 2382701  calls 9 | 9
+   tightening        0.297 |   0.221  filter  0.179  listed   0.0%  findings 33069 | 33069  calls 8 | 8
+   doubleton         0.481 |   0.468  filter  0.014  listed   6.6%  findings 535396 | 535396  calls 4 | 4
+   parallel_rows     2.409 |   1.711  filter  0.799  listed   1.1%  findings 231922 | 231922  calls 4 | 4
+   dual_fixing       0.967 |   0.987  filter  0.084  listed   0.6%  findings 26009316 | 26009316  calls 7 | 7
+   simple_probing    0.068 |   0.060  filter  0.017  listed   0.0%  findings 0 | 0  calls 4 | 4
+   singleton_cols    4.392 |   4.290  filter  0.102  listed  20.8%  findings 7470906 | 7470906  calls 3 | 3
+hawaiiv10-130: 1388052 x 685130, 183263061 nnz -> 1234274 x 665838, 180919548 nnz (reduced); engine 18.51 | 18.63, state 6.98, filters 4.08, apply 0.03, passes 3 | 3
+   row_rules         0.088 |   0.080  filter  0.011  listed   1.6%  findings 145573 | 145573  calls 8 | 8
+   propagation       3.107 |   2.103  filter  0.840  listed   5.2%  findings 88372 | 88372  calls 8 | 8
+   tightening        2.112 |   0.364  filter  1.853  listed   0.0%  findings 935 | 935  calls 6 | 6
+   doubleton         0.016 |   0.017  filter  0.005  listed   0.0%  findings 145 | 145  calls 3 | 3
+   parallel_rows     3.499 |   2.190  filter  1.367  listed   0.0%  findings 4222 | 4222  calls 4 | 4
+   dual_fixing       0.003 |   0.003  filter  0.002  listed   0.5%  findings 4610 | 4610  calls 7 | 7
+   simple_probing    0.005 |   0.004  filter  0.004  listed   0.0%  findings 0 | 0  calls 3 | 3
+   singleton_cols    0.116 |   0.114  filter  0.002  listed   3.3%  findings 12319 | 12319  calls 4 | 4
+neos-4535459-waipa: 163001 x 961401, 256963402 nnz -> 163001 x 960402, 256962403 nnz (reduced); engine 16.93 | 16.90, state 11.04, filters 2.20, apply 0.01, passes 3 | 3
+   row_rules         0.002 |   0.000  filter  0.001  listed   0.0%  findings 0 | 0  calls 4 | 3
+   propagation       0.034 |   0.002  filter  0.025  listed   0.0%  findings 800 | 800  calls 3 | 3
+   tightening        0.312 |   0.003  filter  0.256  listed   0.0%  findings 0 | 0  calls 3 | 2
+   doubleton         0.003 |   0.004  filter  0.000  listed   0.0%  findings 0 | 0  calls 2 | 1
+   parallel_rows     1.917 |   0.014  filter  1.916  listed   0.0%  findings 0 | 0  calls 2 | 1
+   dual_fixing       0.006 |   0.002  filter  0.002  listed   0.0%  findings 0 | 0  calls 2 | 1
+   simple_probing    0.001 |   0.000  filter  0.000  listed   0.0%  findings 0 | 0  calls 3 | 2
+   singleton_cols    0.056 |   0.052  filter  0.002  listed   0.3%  findings 999 | 999  calls 2 | 2

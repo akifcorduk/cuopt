@@ -39,6 +39,16 @@ inline double implied_tolerance(const tolerances_t& tol, double bound)
   return 2. * (bound_rounding(bound) + tol.activity_error_share * tol.feasibility);
 }
 
+// What a bound of a continuous column must improve on to count: implied_bound_step feasibility
+// tolerances, or as many times what a bound of its size loses when it is stored, and never less
+// than two candidates of one bound can differ by (implied_tolerance).
+inline double improvement_step(const tolerances_t& tol, double bound)
+{
+  double step =
+    tol.implied_bound_step * std::fmax(tol.feasibility, tol.side_error * std::fabs(bound));
+  return std::fmax(step, implied_tolerance(tol, bound));
+}
+
 // The activity of the row has no infinite term outside entry e: its rest, the activity without
 // the term of the column of e, is finite.
 inline bool rest_finite(const activity_t& act, int32_t row, int64_t e)

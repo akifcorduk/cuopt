@@ -6,9 +6,11 @@
 /* clang-format on */
 
 #include <gprs/assert.hpp>
+#include <gprs/filters.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/state_source.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <utility>
 
@@ -323,7 +325,8 @@ struct engine_t {
     work_budget_t budget             = make_budget(opt.budget[rule], st);
     sizes_t before                   = sizes();
     engine_clock_t::time_point begin = engine_clock_t::now();
-    rule_result_t r                  = family.run(st, budget, result.postsolve, opt);
+    if (opt.start_filters && result.stats[rule].calls == 0) { sort_start_list(rule); }
+    rule_result_t r = family.run(st, budget, result.postsolve, opt);
     if (result.stats[rule].calls == 0) { result.stats[rule].first_work = budget.used; }
     ++result.stats[rule].calls;
     result.stats[rule].work += budget.used;
@@ -333,6 +336,45 @@ struct engine_t {
     round_stopped = round_stopped || r.stopped;
     limited       = limited || r.limited;
     return true;
+  }
+
+  // With the start filters the list of a family holds, at its first call, the rows or columns
+  // of its filter and behind them those that events have listed since. The first call takes
+  // them in index order, the order in which it takes every row or column without the filters.
+  // A short list is sorted; a long one is read off the marks of the lists in one pass over the
+  // rows or columns. The seconds are those of the family.
+  void sort_start_list(int32_t rule)
+  {
+    frontier_set_t* frontier = &st.row_frontier;
+    int32_t l                = rule;
+    switch (rule) {
+      case rule::dual_fixing:
+        frontier = &st.col_frontier;
+        l        = col_list::dual_fixing;
+        break;
+      case rule::singleton_cols:
+        frontier = &st.col_frontier;
+        l        = col_list::singleton_cols;
+        break;
+      case rule::simple_probing: l = row_list::simple_probing; break;
+      case rule::dual_cols:
+      case rule::parallel_cols: return;
+      default: break;
+    }
+    std::vector<int32_t>& list = frontier->list[l];
+    if (std::is_sorted(list.begin(), list.end())) { return; }
+    constexpr size_t sort_share = 16;
+    size_t n                    = frontier->pending.size();
+    if (sort_share * list.size() < n) {
+      std::sort(list.begin(), list.end());
+      return;
+    }
+    list_mask_t bit = list_bit(l);
+    size_t at       = 0;
+    for (size_t i = 0; i < n; ++i) {
+      if (frontier->pending[i] & bit) { list[at++] = i; }
+    }
+    gprs_assert(at == list.size());
   }
 
   // The family is switched on and its list holds a row or a column.
@@ -687,6 +729,19 @@ result_t presolve(const model_t& model, const options_t& options, state_source_t
   }
   {
     engine_t engine(options, *state, result, start);
+    if (options.start_filters) {
+      engine_clock_t::time_point filter_begin = engine_clock_t::now();
+      start_filters_t filters                 = start_filters(*state, options);
+      result.seconds_filter                   = seconds_since(filter_begin);
+      result.seconds_filter_sort              = filters.seconds_sort;
+      result.filtered                         = filters.filtered;
+      result.filter_seconds                   = filters.seconds;
+      result.filter_listed                    = filters.listed;
+      engine_clock_t::time_point apply_begin  = engine_clock_t::now();
+      apply_start_filters(*state, filters);
+      if (filters.keys) { engine.parallel_rows.seed(*state, options, filters); }
+      result.seconds_filter_apply = seconds_since(apply_begin);
+    }
     result.status                         = engine.run(model);
     engine_clock_t::time_point hash_begin = engine_clock_t::now();
     result.hash                           = model_hash(result.reduced);
