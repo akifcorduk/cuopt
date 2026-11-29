@@ -88,6 +88,41 @@ model_t band_bound()
     {{20000., inf, {{0, 10000.}}}, {0., 0., {{0, 1.}, {1, -1.}, {2, -1.}}}});
 }
 
+// From the review of the milestone. B4 with y near `big`, a power of two, and a pivot of 2^-9
+// in the row of x: 2^-9 x + y + w = big + 1/2 and y + 0.5 z + 0.5 v = big + 1. The lower bound
+// of y is `units` units in the last place of big inside what its row gives (big); the upper
+// bound of x is what its row gives with that bound of y. Every number is a double as written:
+// both bounds of both columns follow from their rows to the last bit or within those units.
+model_t band_chain_at(double big, double units)
+{
+  double inside = units * big * 0x1p-52;
+  return numeric::make_model({{-768., 256. - 512. * inside, 0, 0.},
+                              {big + inside, big + 1., 0, 0.},
+                              {0., 1., 0, 1.},
+                              {0., 1., 1, -1.},
+                              {0., 1., 1, -1.}},
+                             {{big + 0.5, big + 0.5, {{0, 0x1p-9}, {1, 1.}, {2, 1.}}},
+                              {big + 1., big + 1., {{1, 1.}, {3, 0.5}, {4, 0.5}}}});
+}
+
+// The same chain with bounds of size 1 and an alias behind it: 2^10 p + 2^-13 c = 0, which is
+// c = -2^23 p, with c in [-2^20, 0] (p in [0, 1/8]); 2^-9 p + y + w = 1 + 2^-12 + e;
+// y + 2^-14 z + 2^-14 v = 1 + 2^-13 with y >= 1 + e, where its row gives 1; e is `units` units
+// in the last place of 1.
+model_t band_chain_behind_an_alias(double units)
+{
+  double e = units * 0x1p-52;
+  return numeric::make_model({{-0x1p20, 0., 0, 0.},
+                              {-1., 1., 0, 0.},
+                              {1. + e, 1. + 0x1p-13, 0, 0.},
+                              {0., 0x1p-13 + e, 0, 1.},
+                              {0., 1., 1, -1.},
+                              {0., 1., 1, -1.}},
+                             {{0., 0., {{0, 0x1p-13}, {1, 0x1p10}}},
+                              {1. + 0x1p-12 + e, 1. + 0x1p-12 + e, {{1, 0x1p-9}, {2, 1.}, {3, 1.}}},
+                              {1. + 0x1p-13, 1. + 0x1p-13, {{2, 1.}, {4, 0x1p-14}, {5, 0x1p-14}}}});
+}
+
 struct band_model_t {
   const char* name;
   model_t model;
@@ -178,4 +213,81 @@ GPRS_TEST(numeric_band_times_the_growth_of_a_chain)
     GPRS_REQUIRE(j.carries);
     GPRS_CHECK(near(j.worst.bound.value(), 1000. * inside));
   }
+}
+
+// From the review of the milestone: where the band of rounding ends. The band is eight
+// rounding units of the bound, which are four units in the last place of a power of two (up
+// to eight elsewhere), and a bound that lies so far inside what its row gives still counts as
+// implied. The column then passes
+// its bound by that, and the column that is restored after it by that times their ratio (512
+// here; options_t::pivot_growth_limit allows 1000). With bounds up to 2^20 this stays within
+// the tolerance: y leaves, and x passes its bound by 512 times the units, 4.8e-7 at 2^20.
+GPRS_TEST(numeric_band_of_rounding_times_the_growth_within_the_tolerance)
+{
+  for (double big : {1., 0x1p10, 0x1p20}) {
+    for (double units : {3., 4.}) {
+      numeric::judged_t j = numeric::judge(band_chain_at(big, units), options_t());
+      GPRS_REQUIRE(j.carries);
+      numeric::expect_points(j, GPRS_NUMERIC_AT);
+      GPRS_CHECK(near(j.worst.bound.value(), 512. * units * big * 0x1p-52));
+      GPRS_CHECK_EQ(j.result.columns.counts[column_count::band_refused], 0);
+    }
+    // Five units are beyond the band: y stays, and no bound is passed.
+    numeric::judged_t j = numeric::judge(band_chain_at(big, 5.), options_t());
+    GPRS_REQUIRE(j.carries);
+    numeric::expect_points(j, GPRS_NUMERIC_AT);
+    GPRS_CHECK_EQ(j.worst.bound.value(), 0.);
+    GPRS_CHECK(j.result.columns.counts[column_count::band_refused] >= 1);
+  }
+}
+
+// From the review of the milestone: class B4 is not closed for large bounds. The same chain
+// with y near 2^26 (sides up to 1e8 are read): the lower bound of y is four units in its last
+// place (6e-8) inside what its row gives, y leaves, and x is restored at 256, which is 3.05e-5
+// above its bound. Exact optimum -1 (y >= 2^26 + 2^-24 forbids z = v = 1); the engine gives -2
+// with that point, in both positions of options_t::implied_band and in the engine before the
+// option. The band of rounding is rounding of the bound of y; in the units of x, whose row
+// subtracts terms of 2^26 from each other, it is not rounding. No milestone of the repair
+// design owns this (its section 2.1 holds that a bound is never passed beyond its own
+// rounding); "M4" is the reviewer's proposal, the next milestone that changes the
+// singleton-column rules. Model file: tools/numeric/models/tests/B4_band_chain_2p26.txt.
+GPRS_PENDING_TEST(numeric_band_of_rounding_times_the_growth_at_2p26,
+                  "M4",
+                  "B4 (new: a bound of 2^26)")
+{
+  numeric::judged_t j = numeric::judge(band_chain_at(0x1p26, 4.), options_t());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-1", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// From the review of the milestone: the band of rounding times the growth of a chain times the
+// scale of an alias, with bounds of size 1 (classes B4 and UB1 together). c = -2^23 p with c in
+// [-2^20, 0]; p is restored from 2^-9 p + y + w = 1 + 2^-12 + 2^-50 after y, whose lower bound
+// 1 + 2^-50 is four units in its last place inside what y + 2^-14 z + 2^-14 v = 1 + 2^-13
+// gives. y leaves and is restored at 1; p passes its bound 1/8 by 512 * 2^-50, and c its bound
+// -2^20 by 2^23 times that, 3.8e-6. Exact optimum -1; the engine gives -2 with that point, in
+// both positions of options_t::implied_band and in the engine before the option. With
+// pivot_growth_limit 1000 and a scale of 1e7 one unit in the last place of 1 is enough (2e-6),
+// so no band above zero closes it: what is missing is a limit on the product of the factors
+// behind a column that may pass its bound. "M4" is the reviewer's proposal, as above. Model
+// file: tools/numeric/models/tests/UB1_band_chain_behind_an_alias.txt.
+GPRS_PENDING_TEST(numeric_band_of_rounding_times_the_growth_and_an_alias_scale,
+                  "M4",
+                  "UB1 (new: growth times scale)")
+{
+  numeric::judged_t j = numeric::judge(band_chain_behind_an_alias(4.), options_t());
+  numeric::expect_exact(j, numeric::outcome_t::optimal, "-1", GPRS_NUMERIC_AT);
+  numeric::expect_feasible(j, GPRS_NUMERIC_AT);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+}
+
+// The same model one unit in the last place inside: y leaves as well, and c passes its bound
+// by 9.5e-7, within the tolerance.
+GPRS_TEST(numeric_band_of_rounding_times_the_growth_and_an_alias_scale_one_unit)
+{
+  numeric::judged_t j = numeric::judge(band_chain_behind_an_alias(1.), options_t());
+  GPRS_REQUIRE(j.carries);
+  numeric::expect_points(j, GPRS_NUMERIC_AT);
+  GPRS_CHECK(near(j.worst.bound.value(), 0x1p-20));
 }

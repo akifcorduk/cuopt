@@ -45,7 +45,11 @@ inline double implied_tolerance(const tolerances_t& tol, double bound)
 // rounding: the rounding of the bound itself, as two candidates of one bound have it when their
 // activities are exact. The column then passes its bound by rounding only, and no later
 // reduction multiplies a share of the tolerance (the growth of a free singleton column, the
-// scale of an alias, a coefficient of 1e4 in a row that gave the bound).
+// scale of an alias, a coefficient of 1e4 in a row that gave the bound). What a later reduction
+// multiplies is the rounding of the bound, four to eight units in its last place, and that is no
+// rounding in the units of a column that is restored as a difference of larger terms: the bound
+// times the growth and the scales behind it must stay below about 1e9 for the tolerance
+// (tests/test_numeric_band.cpp, the two pending tests of the review of the milestone).
 // tolerance_share: implied_tolerance, which gives the test one answer before and after the
 // candidate has become the explicit bound whatever the error bounds of the two activities
 // are, and takes 2e-7 in the units of the column for it.

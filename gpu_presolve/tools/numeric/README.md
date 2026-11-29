@@ -238,5 +238,13 @@ an integer forcing column at a residue side (D2), the scan of 200 offsets of S4,
 that the review of S0 found (`models/tests/B2_singleton_row_bound_3e19.txt`: the integer bound
 of a singleton row at 3e19 is moved outward by three doubles, and the optimum -10 comes back
 as -36874; pending for M1).
+Hand-written as well, in `tests/test_numeric_band.cpp`: the two models that the review of
+milestone M3 found, where the band of rounding of the implied-bound test is still beyond the
+tolerance (`models/tests/B4_band_chain_2p26.txt`: eight rounding units of a bound of 2^26
+times a growth of 512, a column 3.05e-5 beyond its bound; and
+`models/tests/UB1_band_chain_behind_an_alias.txt`: bounds of size 1, a growth of 512 and an
+alias of scale 2^23 behind it, 3.8e-6). Both are wrong in either position of `implied_band`
+and in the engine before the option; their tests are pending with the milestone that the
+review proposes (M4), which the design does not name.
 `tests/test_numeric_offset.cpp` has the offset pair (C2) writer by writer, and
 `tests/test_numeric_exact.cpp` the exact arithmetic itself.

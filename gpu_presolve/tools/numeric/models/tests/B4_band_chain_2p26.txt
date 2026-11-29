@@ -1,0 +1,12 @@
+# id: B4 band chain with a bound of 2^26
+# class: B4
+# source: the review of milestone M3 of the numerical repair (review-numeric-m3); the unit test numeric_band_of_rounding_times_the_growth_at_2p26
+# note: 2^-9 x + y + w = 2^26 + 1/2; y + 0.5 z + 0.5 v = 2^26 + 1; y >= 2^26 + 2^-24, four units in its last place inside what its row gives; x <= 256 - 2^-15, what its row gives with that bound. Optimum -1; y leaves within the band of rounding and x is restored 3.05e-5 above its bound
+M B4_band_chain_2p26 5 2 0.0
+C -0x1.8000000000000p+9 0x1.fffffc0000000p+7 0 0x0.0p+0
+C 0x1.0000000000004p+26 0x1.0000004000000p+26 0 0x0.0p+0
+C 0x0.0p+0 0x1.0000000000000p+0 0 0x1.0000000000000p+0
+C 0x0.0p+0 0x1.0000000000000p+0 1 -0x1.0000000000000p+0
+C 0x0.0p+0 0x1.0000000000000p+0 1 -0x1.0000000000000p+0
+R 0x1.0000002000000p+26 0x1.0000002000000p+26 3 0 0x1.0000000000000p-9 1 0x1.0000000000000p+0 2 0x1.0000000000000p+0
+R 0x1.0000004000000p+26 0x1.0000004000000p+26 3 1 0x1.0000000000000p+0 3 0x1.0000000000000p-1 4 0x1.0000000000000p-1

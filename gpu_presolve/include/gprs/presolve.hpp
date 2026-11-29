@@ -392,7 +392,13 @@ struct options_t {
   // tolerance share both x and y leave, and z = v = 1 gives y = 0 and x = 500, which is
   // 9.5e-4 above its bound. With the tolerance share y stays (the bound is not within 2e-7 of
   // what the row gives), and the same chain is at most 2e-4, which is beyond the tolerance as
-  // well: the default is the rounding of the bound, with which the chain is rounding. What
+  // well: the default is the rounding of the bound, with which the chain is eight rounding
+  // units of the bound of y times the ratio. That is within the tolerance while the bound
+  // times the factors behind it stays below about 1e9: a bound of 2^26 with a ratio of 512,
+  // or a bound of 1 with that ratio and an alias of scale 2^23 behind it, puts a column
+  // 3e-5 and 4e-6 beyond its bound in either position (the pending tests
+  // numeric_band_of_rounding_times_the_growth_at_2p26 and
+  // numeric_band_of_rounding_times_the_growth_and_an_alias_scale). What
   // the rounding gives up is the reason the tolerance share was the rule: that share is what
   // two candidates of one bound can differ by, so a bound that is the candidate of the row
   // itself passes the test in every presolve. With the rounding alone such a bound fails the

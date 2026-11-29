@@ -1883,6 +1883,45 @@ MUTANTS = {
         "    c.count(column_count::band_refused, share);",
         "    (void)share;",
     ),
+    # From the review of the milestone. The candidate is compared without
+    # its slack (F10 of the design keeps it: "moved outward by
+    # candidate_slack before the comparison"): with the band of rounding
+    # the slack is what keeps a candidate out whose own rounding or error
+    # bound exceeds the rounding of the bound
+    # (columns_band_of_rounding_keeps_the_slack_of_the_candidate).
+    "ib_no_slack": [
+        (
+            "rules_singleton_cols.cpp",
+            "    if (!(k.bound + candidate_slack(k) <= "
+            "upper + implied_band(band, c.tol, upper))) {",
+            "    if (!(k.bound <= upper + implied_band(band, c.tol, upper))) {",
+        ),
+        (
+            "rules_singleton_cols.cpp",
+            "    if (!(k.bound - candidate_slack(k) >= "
+            "lower - implied_band(band, c.tol, lower))) {",
+            "    if (!(k.bound >= lower - implied_band(band, c.tol, lower))) {",
+        ),
+    ],
+    # A bound that the row gives exactly is refused: at a bound of 0 the
+    # band of rounding is 0, and the test must still hold with equality
+    # (columns_band_of_rounding_at_a_bound_of_zero).
+    "ib_strict": [
+        (
+            "rules_singleton_cols.cpp",
+            "    if (!(k.bound + candidate_slack(k) <= "
+            "upper + implied_band(band, c.tol, upper))) {",
+            "    if (!(k.bound + candidate_slack(k) < "
+            "upper + implied_band(band, c.tol, upper))) {",
+        ),
+        (
+            "rules_singleton_cols.cpp",
+            "    if (!(k.bound - candidate_slack(k) >= "
+            "lower - implied_band(band, c.tol, lower))) {",
+            "    if (!(k.bound - candidate_slack(k) > "
+            "lower - implied_band(band, c.tol, lower))) {",
+        ),
+    ],
 }
 
 

@@ -231,6 +231,79 @@ GPRS_TEST(columns_singleton_needs_implied_bounds_within_rounding)
   }
 }
 
+// A bound of 0 has a band of 0 with the band of rounding. The column leaves when the row gives
+// the bound to the last bit; it stays when the row gives it only within the rounding of its
+// terms, which the tolerance share takes: the doubles 0.3, 0.1 and 0.2, read exactly, give
+// 0.3 - 0.1 - 0.2 = -2^-55, so k + 0.1 y + 0.2 z = 0.3 gives k at least -2^-55 and a bound of
+// 0 is 2^-55 inside that. Such a refusal is one of the band alone and is counted.
+GPRS_TEST(columns_band_of_rounding_at_a_bound_of_zero)
+{
+  auto rows = [](double a, double b, double side) {
+    return std::vector<row_t>{{{{0, 1.}, {1, a}, {2, b}}, side, side},
+                              {{{1, 1.}, {2, 1.}}, -inf, 2.},
+                              {{{1, 1.}, {2, -1.}}, -1., inf}};
+  };
+  // k = 5 - 2 y - 3 z lies in [0, 5] exactly.
+  call_t exact({{0., 5., false}, unit, unit}, rows(2., 3., 5.), {1., 0., 0.});
+  GPRS_CHECK(exact.opt.implied_band == implied_band_t::rounding);
+  exact.run();
+  GPRS_CHECK_EQ(exact.result.findings, 1);
+  GPRS_CHECK_EQ(exact.result.columns.counts[column_count::band_refused], 0);
+  structure_report_t s = exact.structure();
+  GPRS_CHECK(silent(s));
+  GPRS_CHECK_EQ(s.box_tested, 2);
+
+  struct decimal_t {
+    double sign;
+    double lower;
+    double upper;
+  };
+  // The bound of 0 as the lower bound of k = 0.3 - 0.1 y - 0.2 z, and as the upper bound of
+  // k = -0.3 + 0.1 y + 0.2 z.
+  for (decimal_t d : {decimal_t{1., 0., 0.3}, decimal_t{-1., -0.3, 0.}}) {
+    std::vector<row_t> decimal = rows(d.sign * 0.1, d.sign * 0.2, d.sign * 0.3);
+    call_t c({{d.lower, d.upper, false}, unit, unit}, decimal, {1., 0., 0.});
+    c.run();
+    GPRS_CHECK_EQ(c.result.findings, 0);
+    GPRS_CHECK(c.st.row_alive[0] && c.st.is_live(0));
+    GPRS_CHECK_EQ(c.result.columns.counts[column_count::refused_bound], 1);
+    GPRS_CHECK_EQ(c.result.columns.counts[column_count::band_refused], 1);
+    call_t share({{d.lower, d.upper, false}, unit, unit}, decimal, {1., 0., 0.});
+    share.opt.implied_band = implied_band_t::tolerance_share;
+    share.run();
+    GPRS_CHECK_EQ(share.result.findings, 1);
+    GPRS_CHECK_EQ(share.result.columns.counts[column_count::band_refused], 0);
+  }
+}
+
+// The candidate is moved outward by its slack before it is compared with the band of rounding
+// (F10 of the repair design). 3 k + 2 y + 3 z = 6 gives k >= 1/3, a quotient that is rounded,
+// so the candidate has a slack of four rounding units of its size (2.67 units in its last
+// place). A lower bound two units in the last place above the candidate is within the band
+// (5.33 units) less the slack; one four units above is within the band alone, and the column
+// stays.
+GPRS_TEST(columns_band_of_rounding_keeps_the_slack_of_the_candidate)
+{
+  std::vector<row_t> rows = {{{{0, 3.}, {1, 2.}, {2, 3.}}, 6., 6.},
+                             {{{1, 1.}, {2, 1.}}, -inf, 2.},
+                             {{{1, 1.}, {2, -1.}}, -1., inf}};
+  double third = 1. / 3., unit_in_last_place = 0x1p-54;
+  GPRS_CHECK(third + unit_in_last_place > third && third + 0.25 * unit_in_last_place == third);
+  struct bound_t {
+    double units;
+    bool taken;
+  };
+  for (bound_t b : {bound_t{0., true}, bound_t{2., true}, bound_t{4., false}, bound_t{6., false}}) {
+    double lower = third + b.units * unit_in_last_place;
+    call_t c({{lower, 2., false}, unit, unit}, rows, {1., 0., 0.});
+    GPRS_CHECK(c.opt.implied_band == implied_band_t::rounding);
+    c.run();
+    GPRS_CHECK_EQ(c.result.findings, b.taken ? 1 : 0);
+    GPRS_CHECK_EQ(c.result.columns.counts[column_count::band_refused], b.taken ? 0 : 1);
+    if (b.taken) { GPRS_CHECK(silent(c.structure())); }
+  }
+}
+
 // The structure check recomputes the test on the reduced model: a record whose column has
 // bounds that the saved row does not imply fails its box.
 GPRS_TEST(columns_singleton_box_is_proved_by_the_check)
