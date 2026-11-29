@@ -1,0 +1,40 @@
+compiler /opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-c++; engine options: -O2 -std=c++17 -ffp-contract=off -mfma
+== 1. probe: hash of the out-of-line functions
+  probe alone:                 f82c114bba98f8fc
+  engine object linked first:  f82c114bba98f8fc
+  plain object linked first:  f82c114bba98f8fc
+  fma object linked first:  f82c114bba98f8fc
+  fast object linked first:  a61f9bc3d6bfe1c9
+  text bytes of the copies per object (objdump -d, without addresses):
+    evil_engine.o 3928dfd11cf13519
+    evil_plain.o 272d053926768c80
+    evil_fma.o 4c4c51937d1f5584
+    evil_fast.o 132fb66b50401eb4
+== 2. out-of-line copies of functions of numerics.hpp in the built objects (nm -C, weak)
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_kernels_attack/release/libgprs_host.a: 0 copies
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_kernels_attack/assert/libgprs_host.a: 0 copies
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_kernels_attack/device/libgprs_device.a: 0 copies
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_kernels_attack/device_assert/libgprs_device.a: 0 copies
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_kernels_attack/release: 0 objects with a copy
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_kernels_attack/assert: 0 objects with a copy
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_kernels_attack/device: 0 objects with a copy
+  /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_kernels_attack/device_assert: 0 objects with a copy
+== 3. gprs_tests of the host project with the wrong object first
+  engine first: exit 0: 794 tests, 0 failed, 74 pending; the copy in the executable: 0 symbols
+  plain first: exit 0: 794 tests, 0 failed, 74 pending; the copy in the executable: 0 symbols
+  fma first: exit 0: 794 tests, 0 failed, 74 pending; the copy in the executable: 0 symbols
+  fast first: exit 0: 794 tests, 0 failed, 74 pending; the copy in the executable: 0 symbols
+== 4. kernels_attack with the wrong object first (host state against the device arrays)
+  engine first, models cancel: exit 0: models: 1 models, 26 launches, 3456 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  engine first, models lengths/finite: exit 0: models: 2 models, 52 launches, 3168 rows folded, 752 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  engine first, models heavy: exit 0: models: 2 models, 52 launches, 103200 rows folded, 752 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  plain first, models cancel: exit 0: models: 1 models, 26 launches, 3456 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  plain first, models lengths/finite: exit 0: models: 2 models, 52 launches, 3168 rows folded, 752 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  plain first, models heavy: exit 0: models: 2 models, 52 launches, 103200 rows folded, 752 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  fma first, models cancel: exit 0: models: 1 models, 26 launches, 3456 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  fma first, models lengths/finite: exit 0: models: 2 models, 52 launches, 3168 rows folded, 752 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  fma first, models heavy: exit 0: models: 2 models, 52 launches, 103200 rows folded, 752 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  fast first, models cancel: exit 0: models: 1 models, 26 launches, 3456 rows folded, 376 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  fast first, models lengths/finite: exit 0: models: 2 models, 52 launches, 3168 rows folded, 752 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+  fast first, models heavy: exit 0: models: 2 models, 52 launches, 103200 rows folded, 752 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+done

@@ -1,0 +1,325 @@
+The scripts of the review as they ran on the node (results directory
+$DEPS/results/gpu_s1_m2/kernels_attack), one after the other. A record, not tools.
+
+===== dumps_run.sh
+#!/bin/bash
+# The review driver on the three dump sets, three runs of every launch, default limit.
+D=/home/scratch.acoerduek_sw/gpu_presolve_deps
+A=$D/build/m2_kernels_attack/attack
+X=${1:-attack_device}
+T=${2:-release}
+shift 2
+for set in bench dev big; do
+  case $set in bench) dir=$D/csr_dumps_bench ;; dev) dir=$D/csr_dumps_dev ;; big) dir=$D/csr_dumps ;; esac
+  echo "$(date -u +%FT%TZ) $set start"
+  $A/$X dumps "$@" $dir/*.csr > dumps_${T}_$set.log 2>&1
+  echo "$(date -u +%FT%TZ) $set exit $?: $(tail -1 dumps_${T}_$set.log)"
+done
+echo "$(date -u +%FT%TZ) ALL DONE"
+
+===== seq2.sh
+#!/bin/bash
+# Second sequence of the review of the M2 kernels: other builds, other limits, determinism
+# under load, the link-order attack. One GPU (slot b), no node lock.
+D=/home/scratch.acoerduek_sw/gpu_presolve_deps
+B=$D/build/m2_kernels_attack
+A=$B/attack
+say() { echo "$(date -u +%FT%TZ) $*"; }
+one() { # one <log> <command...>
+  local log=$1; shift
+  "$@" > $log 2>&1
+  say "$log: exit $?: $(grep -E "^(models|dumps|repeat):" $log | tail -1)"
+}
+say "start on $(hostname), GPU $(nvidia-smi --query-gpu=name,uuid --format=csv,noheader | head -1)"
+one models_assert.log $A/attack2_device_assert models
+one models_release_oddlimits.log $A/attack2_device models --limits 0,-1,nan,5e-324,1e-300
+for set in bench dev big; do
+  case $set in bench) dir=$D/csr_dumps_bench ;; dev) dir=$D/csr_dumps_dev ;; big) dir=$D/csr_dumps ;; esac
+  one dumps_release_limits50_0_$set.log $A/attack2_device dumps --limits 50,0 $dir/*.csr
+  one dumps_assert_$set.log $A/attack2_device_assert dumps $dir/*.csr
+done
+one dumps_cccl3_bench.log $A/attack2_device_cccl3 dumps $D/csr_dumps_bench/*.csr
+one models_cccl3_part.log $A/attack2_device_cccl3 models --only lengths
+# Determinism: the heavy-row comparisons 100 times, alone, then with a second process that
+# folds on the same GPU, then two comparing processes and the load at once.
+one repeat_alone.log $A/attack2_device repeat 100
+$A/attack2_device burn 420 > burn_1.log 2>&1 &
+sleep 5
+nvidia-smi --query-compute-apps=pid,name,used_memory --format=csv,noheader > load_apps_1.txt 2>&1
+one repeat_load.log $A/attack2_device repeat 100
+($A/attack2_device repeat 100 > repeat_two_a.log 2>&1; say "repeat_two_a.log: exit $?: $(grep "^repeat:" repeat_two_a.log)") &
+($A/attack2_device_assert repeat 100 > repeat_two_b.log 2>&1; say "repeat_two_b.log: exit $?: $(grep "^repeat:" repeat_two_b.log)") &
+sleep 20
+nvidia-smi --query-compute-apps=pid,name,used_memory --format=csv,noheader > load_apps_2.txt 2>&1
+wait
+say "burn: $(tail -1 burn_1.log)"
+say "ALL DONE"
+
+===== seq3.sh
+#!/bin/bash
+# Third sequence of the review of the M2 kernels: the repaired flags check on the tampered
+# compile lines, the link-order attack, a device library without --fmad=false, the model above
+# 2^31 nonzeros. It waits for the second sequence. One GPU (slot b), no node lock.
+D=/home/scratch.acoerduek_sw/gpu_presolve_deps
+B=$D/build/m2_kernels_attack
+A=$B/attack
+S=$D/src/m2_kernels_attack
+C=190a49bac3d5c3bddf99125697b7f9d481004a74
+say() { echo "$(date -u +%FT%TZ) $*"; }
+one() {
+  local log=$1; shift
+  "$@" > $log 2>&1
+  say "$log: exit $?: $(grep -E "^(models|dumps|repeat|big):" $log | tail -1)"
+}
+while ! grep -q "ALL DONE" seq2.log; do sleep 10; done
+say "start; driver and scripts of $C"
+git -C $D/src/v4 fetch -q origin $C
+for f in kernels_attack.cpp build_kernels_attack.sh link_order_attack.sh flags_check.py; do
+  git -C $D/src/v4 show $C:gpu_presolve/device/test/$f > $A/$f
+done
+for f in device device_assert; do
+  bash $A/build_kernels_attack.sh $B/$f $A/kernels_attack.cpp $A/attack3_$f > $A/build3_$f.log 2>&1 || say "BUILD FAILED $f"
+done
+python3 flags_tamper.py $B/device $A/flags_check.py > flags_tamper_repaired.txt 2>&1
+say "flags_tamper with the repaired check: $(tail -1 flags_tamper_repaired.txt)"
+python3 $A/flags_check.py --self-test > flags_selftest_repaired.txt 2>&1
+say "self-test of the repaired check: exit $?: $(tail -1 flags_selftest_repaired.txt)"
+for f in device device_assert device_cccl3; do
+  python3 $A/flags_check.py $B/$f/compile_commands.json --sources $B/$f/flags_check_sources.txt > flags_repaired_$f.txt 2>&1
+  say "the repaired check on the build $f: exit $?: $(tail -1 flags_repaired_$f.txt)"
+done
+bash $A/link_order_attack.sh $B $S $A/lo $A/attack3_device.o > link_order.txt 2>&1
+say "link order: exit $?: $(grep -c . link_order.txt) lines"
+rm -rf $A/lo
+
+# The device code of fold.cu with and without --fmad=false: the PTX of both.
+python3 - $B/device/compile_commands.json $A > $A/ptx_lines.sh << "PY"
+import json, shlex, sys
+for e in json.load(open(sys.argv[1])):
+    if e["file"].endswith("/src/fold.cu"):
+        t = shlex.split(e["command"]) if "command" in e else e["arguments"]
+        k = t.index("-o")
+        del t[k:k + 2]
+        t[t.index("-c")] = "-ptx"
+        with_flag = t + ["-o", sys.argv[2] + "/fold_fmad_false.ptx"]
+        without = [x for x in t if x != "--fmad=false"] + ["-o", sys.argv[2] + "/fold_fmad_default.ptx"]
+        print("cd " + shlex.quote(e["directory"]))
+        print(" ".join(shlex.quote(x) for x in with_flag))
+        print(" ".join(shlex.quote(x) for x in without))
+PY
+bash $A/ptx_lines.sh > $A/ptx.log 2>&1
+say "PTX of fold.cu: with --fmad=false $(grep -c . $A/fold_fmad_false.ptx) lines, $(grep -c "fma.rn.f64" $A/fold_fmad_false.ptx) fma.rn.f64, $(grep -cE "mul.f64" $A/fold_fmad_false.ptx) mul.f64; default $(grep -c . $A/fold_fmad_default.ptx) lines, $(grep -c "fma.rn.f64" $A/fold_fmad_default.ptx) fma.rn.f64, $(grep -cE "mul.f64" $A/fold_fmad_default.ptx) mul.f64; files $(cmp -s $A/fold_fmad_false.ptx $A/fold_fmad_default.ptx && echo equal || echo differ)"
+
+# A device library without --fmad=false, the review driver on it.
+N=$B/device_nofmad
+rm -rf $N
+cmake -S $S/gpu_presolve/device -B $N -G Ninja -DGPRS_HOST_LIBRARY=$B/release/libgprs_host.a -DGPRS_FLAGS_FAULT=no_fmad:gprs_device > nofmad.configure.log 2>&1 &&
+  cmake --build $N -j 12 --target gprs_device fold_test > nofmad.build.log 2>&1
+say "no fmad: build exit $?; compile lines of the library with --fmad=false: $(grep -c "fmad=false.*/src/" $N/compile_commands.json)"
+bash $A/build_kernels_attack.sh $N $A/kernels_attack.cpp $A/attack3_nofmad > $A/build3_nofmad.log 2>&1 || say "BUILD FAILED nofmad"
+one models_nofmad.log $A/attack3_nofmad models
+one dumps_nofmad_bench.log $A/attack3_nofmad dumps $D/csr_dumps_bench/*.csr
+one dumps_nofmad_dev.log $A/attack3_nofmad dumps $D/csr_dumps_dev/*.csr
+one dumps_nofmad_big.log $A/attack3_nofmad dumps $D/csr_dumps/*.csr
+python3 $S/gpu_presolve/device/test/flags_check.py $N/compile_commands.json --sources $N/flags_check_sources.txt > nofmad.flags.txt 2>&1
+say "no fmad: the flags check of the commit under review: exit $?: $(tail -1 nofmad.flags.txt)"
+rm -rf $N $A/attack3_nofmad $A/attack3_nofmad.o
+
+# Above 2^31 nonzeros, against the host state of the whole model.
+one big_release.log $A/attack3_device big
+one big_assert.log $A/attack3_device_assert big 2300000000
+say "ALL DONE"
+
+===== seq4.sh
+#!/bin/bash
+# Fourth sequence of the review of the M2 kernels: the head of the review branch built from a
+# clean directory with all parts, and the comparisons again on that build; models of random
+# shape; the model whose lane groups take more than 2^31 threads. It waits for the third
+# sequence. One GPU (slot b), no node lock.
+D=/home/scratch.acoerduek_sw/gpu_presolve_deps
+B=$D/build/m2_kernels_attack
+A=$B/attack
+S=$D/src/m2_kernels_attack
+C=793ede65fb3da8f246f6cf06200c676d8df6f4f1
+say() { echo "$(date -u +%FT%TZ) $*"; }
+one() {
+  local log=$1; shift
+  "$@" > $log 2>&1
+  say "$log: exit $?: $(grep -E "^(models|dumps|repeat|big|fuzz):" $log | tail -1)"
+}
+while ! grep -q "ALL DONE" seq3.log; do sleep 10; done
+say "start; head $C"
+git -C $D/src/v4 fetch -q origin $C
+git -C $D/src/v4 show $C:gpu_presolve/tools/m2_build.sh > m2_build_head.sh
+bash m2_build_head.sh kernels_attack $C release assert device device_assert device_cccl3 flags_faults > build_793ede65.log 2>&1
+say "build of the head: exit $?: $(tail -1 build_793ede65.log)"
+grep -E "m2_kernels_attack (release|assert|device|device_assert|device_cccl3|flags_faults):" build_793ede65.log
+rm -f $A/attack_device* $A/attack2_* $A/attack3_*
+for f in device device_assert device_cccl3; do
+  bash $S/gpu_presolve/device/test/build_kernels_attack.sh $B/$f $S/gpu_presolve/device/test/kernels_attack.cpp $A/attack4_$f > $A/build4_$f.log 2>&1 || say "BUILD FAILED $f"
+done
+python3 flags_tamper.py $B/device $S/gpu_presolve/device/test/flags_check.py > flags_tamper_head.txt 2>&1
+say "flags_tamper on the head build: $(tail -1 flags_tamper_head.txt)"
+one head_selfcheck.log $A/attack4_device selfcheck
+say "selfcheck: $(tail -1 head_selfcheck.log)"
+one head_models_release.log $A/attack4_device models
+one head_models_assert.log $A/attack4_device_assert models
+for set in bench dev big; do
+  case $set in bench) dir=$D/csr_dumps_bench ;; dev) dir=$D/csr_dumps_dev ;; big) dir=$D/csr_dumps ;; esac
+  one head_dumps_release_$set.log $A/attack4_device dumps $dir/*.csr
+done
+one head_fuzz_release.log $A/attack4_device fuzz 1500 1
+one head_fuzz_assert.log $A/attack4_device_assert fuzz 700 2
+one head_fuzz_cccl3.log $A/attack4_device_cccl3 fuzz 300 3
+$A/attack4_device burn 150 > head_burn.log 2>&1 &
+sleep 5
+($A/attack4_device repeat 400 > head_repeat_a.log 2>&1; say "head_repeat_a.log: exit $?: $(grep "^repeat:" head_repeat_a.log)") &
+($A/attack4_device_assert repeat 400 > head_repeat_b.log 2>&1; say "head_repeat_b.log: exit $?: $(grep "^repeat:" head_repeat_b.log)") &
+wait
+say "burn: $(tail -1 head_burn.log)"
+one head_big_threads.log $A/attack4_device big 2700000000 1
+say "ALL DONE"
+
+===== seq5.sh
+#!/bin/bash
+# Fifth sequence of the review of the M2 kernels: the model of products that underflow, on the
+# builds of the head and on a device library without --fmad=false. It waits for the fourth
+# sequence. One GPU (slot b), no node lock.
+D=/home/scratch.acoerduek_sw/gpu_presolve_deps
+B=$D/build/m2_kernels_attack
+A=$B/attack
+S=$D/src/m2_kernels_attack
+C=b70b90dea6a191af8f26394f820e6d95be8049c7
+say() { echo "$(date -u +%FT%TZ) $*"; }
+one() {
+  local log=$1; shift
+  "$@" > $log 2>&1
+  say "$log: exit $?: $(grep -E "^(models|dumps|repeat|big|fuzz):" $log | tail -1)"
+}
+while ! grep -q "ALL DONE" seq4.log; do sleep 10; done
+say "start; driver of $C on the builds of $(git -C $S rev-parse HEAD)"
+git -C $D/src/v4 fetch -q origin $C
+git -C $D/src/v4 show $C:gpu_presolve/device/test/kernels_attack.cpp > $A/kernels_attack5.cpp
+for f in device device_assert device_cccl3; do
+  bash $S/gpu_presolve/device/test/build_kernels_attack.sh $B/$f $A/kernels_attack5.cpp $A/attack5_$f > $A/build5_$f.log 2>&1 || say "BUILD FAILED $f"
+  one underflow_$f.log $A/attack5_$f models --only underflow
+done
+N=$B/device_nofmad
+rm -rf $N
+cmake -S $S/gpu_presolve/device -B $N -G Ninja -DGPRS_HOST_LIBRARY=$B/release/libgprs_host.a -DGPRS_FLAGS_FAULT=no_fmad:gprs_device > nofmad5.configure.log 2>&1 &&
+  cmake --build $N -j 12 --target gprs_device fold_test singletons_test fills_test > nofmad5.build.log 2>&1
+say "no fmad: build exit $?; compile lines of the library with --fmad=false: $(grep -c "fmad=false.*/src/" $N/compile_commands.json)"
+bash $S/gpu_presolve/device/test/build_kernels_attack.sh $N $A/kernels_attack5.cpp $A/attack5_nofmad > $A/build5_nofmad.log 2>&1 || say "BUILD FAILED nofmad"
+one nofmad5_underflow.log $A/attack5_nofmad models --only underflow
+grep -m12 "DIFFER" nofmad5_underflow.log | cut -c1-260
+one nofmad5_models.log $A/attack5_nofmad models
+one nofmad5_fuzz.log $A/attack5_nofmad fuzz 500 1
+one nofmad5_dumps_bench.log $A/attack5_nofmad dumps $D/csr_dumps_bench/*.csr
+(cd $N && ./fold_test > $O/nofmad5_fold_test.log 2>&1; echo "exit $?" >> $O/nofmad5_fold_test.log)
+say "no fmad: fold_test of the kernels track: $(tail -2 nofmad5_fold_test.log | tr "\n" " " | cut -c1-200)"
+rm -rf $N $A/attack5_nofmad $A/attack5_nofmad.o
+say "ALL DONE"
+
+===== seq6.sh
+#!/bin/bash
+# Sixth sequence of the review of the M2 kernels: the review driver under the tools of
+# compute-sanitizer (memcheck with arrays of exactly their length, racecheck, synccheck), on the
+# release build of the head. First the proof that memcheck reports: an input array that is one
+# element short on purpose. One GPU (slot b), no node lock.
+D=/home/scratch.acoerduek_sw/gpu_presolve_deps
+B=$D/build/m2_kernels_attack
+A=$B/attack
+S=$D/src/m2_kernels_attack
+C=40f36a0cc225fb85f7e56fee1cccb903f1ccf4f7
+say() { echo "$(date -u +%FT%TZ) $*"; }
+git -C $D/src/v4 fetch -q origin $C
+git -C $D/src/v4 show $C:gpu_presolve/device/test/kernels_attack.cpp > $A/kernels_attack7.cpp
+bash $S/gpu_presolve/device/test/build_kernels_attack.sh $B/device $A/kernels_attack7.cpp $A/attack7_device > $A/build7_device.log 2>&1 || say "BUILD FAILED"
+say "start; $(compute-sanitizer --version 2>&1 | head -1); driver of $C on the release build of $(git -C $S rev-parse --short HEAD)"
+san() { # san <tool> <guard> <name> <driver arguments...>
+  local tool=$1 guard=$2 name=$3 begin=$(date +%s); shift 3
+  KERNELS_ATTACK_GUARD=$guard compute-sanitizer --tool $tool --print-limit 5 $A/attack7_device "$@" > san_${tool}_$name.log 2>&1
+  say "$tool $name: exit $?, $(($(date +%s) - begin)) s: $(grep "ERROR SUMMARY\|RACECHECK SUMMARY" san_${tool}_$name.log | tail -1 | sed "s/=========//"); $(grep -E "^(models|fuzz):" san_${tool}_$name.log | tail -1 | cut -c1-110)"
+}
+KERNELS_ATTACK_SHORT=1 san memcheck 0 planted_short_row_start models --only empty/one_entry
+grep -m3 "Invalid\|out of bounds\|Address" san_memcheck_planted_short_row_start.log | cut -c1-220
+KERNELS_ATTACK_SHORT=1 san memcheck 0 planted_short_row_start_lengths models --only lengths/finite_plain
+for group in empty dense lengths/all_kinds lengths/finite_wild cancel underflow singleton border/51 outside heavy infinite; do
+  san memcheck 0 ${group/\//_} models --only $group
+done
+san memcheck 0 fuzz fuzz 200 4
+for group in dense lengths/all_kinds cancel underflow border/51; do
+  san racecheck 512 ${group/\//_} models --only $group
+done
+san racecheck 512 fuzz fuzz 60 5
+for group in dense lengths/all_kinds border/102 underflow; do
+  san synccheck 512 ${group/\//_} models --only $group
+done
+san synccheck 512 fuzz fuzz 60 6
+say "ALL DONE"
+
+===== t1_same_path.sh
+#!/bin/bash
+# T1 on the node, same compiler and paths of equal length: the host project of 248f4c63b with
+# its numerics.hpp ("after_") and with the numerics.hpp of 5b1c27acb ("before"), release and
+# assertion build. Compared per object: the disassembly with relocations, and the whole file
+# with the six bytes of the directory name made equal.
+D=/home/scratch.acoerduek_sw/gpu_presolve_deps
+T=$D/build/m2_kernels_attack/attack/t1
+rm -rf $T; mkdir -p $T/before $T/after_
+for side in before after_; do
+  git -C $D/src/v4 archive 248f4c63b48c05f61eb38acd85c5561f37449e85 gpu_presolve/include gpu_presolve/src gpu_presolve/tests gpu_presolve/tools gpu_presolve/check gpu_presolve/CMakeLists.txt | tar -x -C $T/$side
+done
+git -C $D/src/v4 show 5b1c27acbd87d8ebf34d606d11df0efde831d9eb:gpu_presolve/include/gprs/numerics.hpp > $T/before/gpu_presolve/include/gprs/numerics.hpp
+echo "numerics.hpp lines that differ: $(diff $T/before/gpu_presolve/include/gprs/numerics.hpp $T/after_/gpu_presolve/include/gprs/numerics.hpp | grep -c "^[<>]")"
+for part in release assert; do
+  flag=""; [[ $part == assert ]] && flag=-DGPRS_ASSERT=ON
+  for side in before after_; do
+    cmake -S $T/$side/gpu_presolve -B $T/$side/$part -G Ninja $flag > $T/$side.$part.configure.log 2>&1
+    cmake --build $T/$side/$part -j 12 > $T/$side.$part.build.log 2>&1 || echo "BUILD FAILED $side $part"
+    $T/$side/$part/gprs_tests > $T/$side.$part.tests.log 2>&1
+    echo "$side $part: gprs_tests exit $?: $(tail -1 $T/$side.$part.tests.log)"
+  done
+  n=0; code=0; whole=0; list=""
+  while read -r object; do
+    rel=${object#$T/before/$part/}
+    other=$T/after_/$part/$rel
+    n=$((n + 1))
+    a=$(objdump -d -r --no-show-raw-insn "$object" | tail -n +3 | sha256sum)
+    b=$(objdump -d -r --no-show-raw-insn "$other" | tail -n +3 | sha256sum)
+    if [[ "$a" == "$b" ]]; then code=$((code + 1)); else list="$list $rel"; fi
+    if cmp -s <(sed "s#/t1/before/#/t1/after_/#g" "$object") "$other"; then whole=$((whole + 1)); fi
+  done < <(find "$T/before/$part" -name "*.o" | sort)
+  echo "$part: $n objects; disassembly with relocations equal in $code; whole file equal (directory name replaced) in $whole; code differs in:$list"
+done
+du -sh $T | cut -f1
+
+===== t1_objects.sh
+#!/bin/bash
+# T1 on the node: the objects of the host project before the macro GPRS_HD (5b1c27acb, the build
+# of the track "build") and after it (248f4c63b, my build): the disassembly with relocations of
+# every object, and two hot functions by name.
+D=/home/scratch.acoerduek_sw/gpu_presolve_deps
+for part in release assert; do
+  P=$D/build/m2_build/$part
+  Q=$D/build/m2_kernels_attack/$part
+  n=0; same=0; sizes=0; diff_list=""
+  while read -r object; do
+    rel=${object#$P/}
+    other=$Q/$rel
+    n=$((n + 1))
+    a=$(objdump -d -r --no-show-raw-insn "$object" | tail -n +3 | sha256sum)
+    b=$(objdump -d -r --no-show-raw-insn "$other" | tail -n +3 | sha256sum)
+    if [[ "$a" == "$b" ]]; then same=$((same + 1)); else diff_list="$diff_list $rel"; fi
+    sa=$(nm -S --size-sort "$object" | grep -v " \.LC" | awk "{print \$2, \$3, \$4}" | sha256sum)
+    sb=$(nm -S --size-sort "$other" | grep -v " \.LC" | awk "{print \$2, \$3, \$4}" | sha256sum)
+    [[ "$sa" == "$sb" ]] && sizes=$((sizes + 1))
+  done < <(find "$P" -name "*.o" | sort)
+  echo "$part: $n objects; disassembly with relocations equal in $same; symbol sizes equal in $sizes; differ:$diff_list"
+  for fn in "gprs::state_t::state_t(gprs::model_t const&, gprs::tolerances_t const&)" "gprs::state_t::recompute_row_activity(int)" "gprs::state_t::fold_row_activity(int, gprs::side_sum_t&, gprs::side_sum_t&)"; do
+    for side in $P $Q; do
+      obj=$(find $side -name "state_build.cpp.o")
+      echo "  $(basename $(dirname $(dirname $(dirname $(dirname $side)))))/$(basename $side) $fn: size $(nm -C -S "$obj" | grep -F " $fn" | head -1 | awk "{print \$2}") disassembly $(objdump -d -r -C --no-show-raw-insn "$obj" | awk -v f="<$fn>:" "index(\$0, f) {p=1; next} p && /^[0-9a-f]+ </ {p=0} p" | sed -E "s/^ *[0-9a-f]+:\s*//" | sha256sum | cut -c1-16)"
+    done
+  done
+done

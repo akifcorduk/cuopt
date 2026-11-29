@@ -1,0 +1,10 @@
+models_release_b40df17b.log: models: 134 models, 3468 launches, 789459960 rows folded, 50144 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+models_assert.log: models: 130 models, 3364 launches, 789171960 rows folded, 48640 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+models_release_oddlimits.log: models: 134 models, 5596 launches, 1315766568 rows folded, 82064 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+models_cccl3_part.log: models: 5 models, 130 launches, 5232 rows folded, 1880 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+repeat_alone.log: repeat: 2 models, 2000 launches, 18460800 rows folded, 25616 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+repeat_load.log: repeat: 2 models, 2000 launches, 18460800 rows folded, 25616 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+repeat_two_a.log: repeat: 2 models, 2000 launches, 18460800 rows folded, 25616 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+repeat_two_b.log: repeat: 2 models, 2000 launches, 18460800 rows folded, 25616 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+repeat_long_a.log: repeat: 2 models, 30000 launches, 276912000 rows folded, 384016 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+repeat_long_b.log: repeat: 2 models, 30000 launches, 276912000 rows folded, 384016 checks, 0 differ; host states with a NaN 0, checks that differ there 0

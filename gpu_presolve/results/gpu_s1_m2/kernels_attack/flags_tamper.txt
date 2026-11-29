@@ -1,0 +1,24 @@
+unchanged                                                      exit 0 as expected
+fold.cu without --fmad=false                                   exit 1 as expected | fold.cu: lacks --fmad=false
+singletons.cu without -Xcompiler=-ffp-contract=off             exit 1 as expected | singletons.cu: lacks -Xcompiler=-ffp-contract=off
+fills.cu without -Xcompiler=-mfma                              exit 1 as expected | fills.cu: lacks -Xcompiler=-mfma
+fold_test.cpp without -ffp-contract=off                        exit 1 as expected | fold_test.cpp: lacks -ffp-contract=off
+fills_test.cpp without -mfma                                   exit 1 as expected | fills_test.cpp: lacks -mfma
+fills_test.cpp with -ffast-math                                exit 1 as expected | fills_test.cpp: has -ffast-math
+state_build_bench.cpp with -Ofast                              exit 1 as expected | state_build_bench.cpp: has -Ofast
+fold_test.cpp with -funsafe-math-optimizations                 exit 1 as expected | fold_test.cpp: has -funsafe-math-optimizations
+fold_test.cpp with -ffp-contract=fast behind off               exit 1 as expected | fold_test.cpp: has -ffp-contract=fast, -ffp-contract=off
+fold.cu with --use_fast_math                                   exit 1 as expected | fold.cu: has --use_fast_math
+fold.cu with --fmad=true behind false                          exit 1 as expected | fold.cu: has --fmad=false,true
+fills.cu with -Xcompiler=-ffast-math                           exit 1 as expected | fills.cu: has -ffast-math
+fills.cu with -Xcompiler -ffast-math (two arguments)           exit 1 as expected | fills.cu: has -ffast-math
+fold.cu with -ffast-math forwarded                             exit 1 as expected | fold.cu: has -ffast-math
+fold.cu has no compile line                                    exit 1 as expected | fold.cu: no compile line
+a source nobody listed                                         exit 1 as expected | stranger.cpp: lacks -ffp-contract=off
+fold_test.cpp with -fno-signed-zeros                           exit 1 as expected | fold_test.cpp: has -fno-signed-zeros
+fold_test.cpp with a response file @hidden.rsp                 exit 0 NOT AS EXPECTED
+fold.cu with --options-file hidden.txt                         exit 0 NOT AS EXPECTED
+fold_test.cpp with -mno-fma behind -mfma                       exit 0 NOT AS EXPECTED
+fold_test.cpp with -ffp-contract=on                            exit 1 as expected | fold_test.cpp: has -ffp-contract=on
+fold_test.cpp with -frounding-math -fno-trapping-math (harmless) exit 0 as expected
+flags_tamper: 23 cases, 3 not as expected

@@ -1,0 +1,24 @@
+2026-11-29T16:59:20Z start; head 793ede65fb3da8f246f6cf06200c676d8df6f4f1
+2026-11-29T17:04:28Z build of the head: exit 0: 2026-11-29T17:04:28Z end: failed parts: none; report /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/kernels_attack/m2_kernels_attack.txt
+2026-11-29T17:00:04Z m2_kernels_attack release: configure 1 s, build 18 s, tests 15 s; gprs_tests: 794 tests, 0 failed, 74 pending
+2026-11-29T17:00:43Z m2_kernels_attack assert: configure 1 s, build 18 s, tests 20 s; gprs_tests: 794 tests, 0 failed, 74 pending
+2026-11-29T17:01:40Z m2_kernels_attack device: configure 8 s, build 14 s, tests 35 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T17:02:36Z m2_kernels_attack device_assert: configure 8 s, build 13 s, tests 35 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T17:03:37Z m2_kernels_attack device_cccl3: configure 8 s, build 18 s, tests 35 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T17:04:28Z m2_kernels_attack flags_faults: 51 s; the CTest flags_check failed with the expected finding in 6 of 6 wrong builds (no_fmad:gprs_device no_fp_contract:gprs_device no_fp_contract:fold_test no_mfma:state_build_bench fast_math:gprs_device fast_math:singletons_test)
+2026-11-29T17:04:37Z flags_tamper on the head build: flags_tamper: 23 cases, 0 not as expected
+2026-11-29T17:04:38Z head_selfcheck.log: exit 0:
+2026-11-29T17:04:38Z selfcheck: selfcheck: the planted fault differs in hi and lo 32 times, elsewhere 0 times: the driver sees a wrong fold
+2026-11-29T17:06:26Z head_models_release.log: exit 0: models: 134 models, 3468 launches, 789459960 rows folded, 50144 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+2026-11-29T17:08:16Z head_models_assert.log: exit 0: models: 130 models, 3364 launches, 789171960 rows folded, 48640 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+2026-11-29T17:08:37Z head_dumps_release_bench.log: exit 0: dumps: 240 models, 7200 launches, 327603144 rows folded, 94080 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:08:56Z head_dumps_release_dev.log: exit 0: dumps: 35 models, 1050 launches, 547401672 rows folded, 13720 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:10:03Z head_dumps_release_big.log: exit 0: dumps: 9 models, 270 launches, 840506544 rows folded, 3528 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:10:27Z head_fuzz_release.log: exit 0: fuzz: 1500 models, 39000 launches, 13596576 rows folded, 564000 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:10:40Z head_fuzz_assert.log: exit 0: fuzz: 700 models, 18200 launches, 6934416 rows folded, 263200 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:10:45Z head_fuzz_cccl3.log: exit 0: fuzz: 300 models, 7800 launches, 2849232 rows folded, 112800 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:11:27Z head_repeat_b.log: exit 0: repeat: 2 models, 8000 launches, 73843200 rows folded, 102416 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:11:27Z head_repeat_a.log: exit 0: repeat: 2 models, 8000 launches, 73843200 rows folded, 102416 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:13:20Z burn: burn: 23158 rounds of 8 folds of 35550297 nonzeros in 150 s
+2026-11-29T17:19:00Z head_big_threads.log: exit 0: big: 1 models, 10 launches, 574855856 rows folded, 136 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T17:19:00Z ALL DONE

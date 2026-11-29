@@ -1,0 +1,35 @@
+T1 (the macro GPRS_HD on include/gprs/numerics.hpp), checked by the review of the kernels track
+on 2026-11-29. "Before" is numerics.hpp of 5b1c27acb, "after" that of 248f4c63b; every other
+source is that of 248f4c63b. Both sides were built at one source path (Mac) or at two paths of
+equal length (node), so that a path string cannot move anything.
+
+Mac (arm64, Apple clang, build_host_local.sh with JOBS=2, measured by me)
+  after,  assertion build: 794 tests, 0 failed, 74 pending
+  after,  release build:   794 tests, 0 failed, 74 pending
+  before, assertion build: 794 tests, 0 failed, 74 pending
+  before, release build:   794 tests, 0 failed, 74 pending
+  assertion build: 85 objects, 85 identical files (cmp), 85 identical text sections (otool -t)
+  release build:   85 objects, 85 identical files (cmp), 85 identical text sections (otool -t)
+  gprs_tests has the same sha1 before and after in both builds. Identical object files mean
+  identical disassembly of every function, the fold of src/state_build.cpp included.
+
+Node viking-prod-218, slot b (x86-64, g++ 14.4.0 of the conda environment, cmake and ninja as
+tools/m2_build.sh uses them, 12 jobs, measured by me; t1_same_path.sh)
+  before release: gprs_tests exit 0: 794 tests, 0 failed, 74 pending
+  after_ release: gprs_tests exit 0: 794 tests, 0 failed, 74 pending
+  release: 88 objects; disassembly with relocations (objdump -d -r) equal in 88; whole file
+           equal with the directory name replaced in 88
+  before assert: gprs_tests exit 0: 794 tests, 0 failed, 74 pending
+  after_ assert: gprs_tests exit 0: 794 tests, 0 failed, 74 pending
+  assert: 88 objects; disassembly with relocations equal in 88; whole file equal with the
+          directory name replaced in 88
+
+The build of 5b1c27acb that the build track left in $DEPS/build/m2_build against my build of
+248f4c63b in $DEPS/build/m2_kernels_attack (two paths of different length): symbol sizes
+(nm -S --size-sort without .LC*) equal in 88 of 88 objects of each build; state_t::state_t,
+state_t::recompute_row_activity and state_t::fold_row_activity have the same size and the same
+disassembly in both (release: 0x3a88, 0x10af, 0xf16 bytes; assertion: 0x3bdd, 0x1151, 0xf3d).
+
+The comment line of numerics.hpp that the review changed (bc23c2c7a) keeps the line count; ten
+objects compiled with it on the Mac (state_build, rules_parallel_rows, rules_propagation,
+test_numerics, test_state_fold, each in both builds) are identical to the objects before it.

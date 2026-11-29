@@ -1,0 +1,56 @@
+252 distinct instances
+0..100000: 114 instances
+   groups/atomic/map           4.321 ms
+   groups/tree/map             4.527 ms
+   thread/atomic/map           7.294 ms
+   thread/tree/map             7.299 ms
+   groups/atomic/in_fold       4.597 ms
+   groups/tree/in_fold         4.547 ms
+   thread/atomic/in_fold       7.355 ms
+   thread/tree/in_fold         7.364 ms
+   singletons(map)             1.060 ms  fills    1.302
+100000..1e+06: 98 instances
+   groups/atomic/map           5.356 ms
+   groups/tree/map             5.512 ms
+   thread/atomic/map           9.791 ms
+   thread/tree/map             9.723 ms
+   groups/atomic/in_fold       5.822 ms
+   groups/tree/in_fold         5.646 ms
+   thread/atomic/in_fold      10.143 ms
+   thread/tree/in_fold        10.057 ms
+   singletons(map)             1.068 ms  fills    1.232
+1e+06..1e+07: 29 instances
+   groups/atomic/map           5.138 ms
+   groups/tree/map             4.823 ms
+   thread/atomic/map           7.821 ms
+   thread/tree/map             7.517 ms
+   groups/atomic/in_fold       5.513 ms
+   groups/tree/in_fold         5.022 ms
+   thread/atomic/in_fold       8.329 ms
+   thread/tree/in_fold         7.868 ms
+   singletons(map)             0.368 ms  fills    0.523
+1e+07..1e+12: 11 instances
+   groups/atomic/map          23.533 ms
+   groups/tree/map            22.822 ms
+   thread/atomic/map          31.763 ms
+   thread/tree/map            31.149 ms
+   groups/atomic/in_fold      30.172 ms
+   groups/tree/in_fold        26.633 ms
+   thread/atomic/in_fold      38.910 ms
+   thread/tree/in_fold        35.335 ms
+   singletons(map)             1.627 ms  fills    2.141
+default slower than groups/tree/map by more than max(5%, 2 ms) on 0 instances []
+   groups/tree/map slower than default by more than max(5%, 2 ms) on 0 instances []
+default slower than thread/atomic/map by more than max(5%, 2 ms) on 0 instances []
+   thread/atomic/map slower than default by more than max(5%, 2 ms) on 2 instances [('hawaiiv10-130.csr', 6.314, 2.748), ('usafa.csr', 3.129, 0.964)]
+default slower than thread/tree/map by more than max(5%, 2 ms) on 0 instances []
+   thread/tree/map slower than default by more than max(5%, 2 ms) on 2 instances [('hawaiiv10-130.csr', 6.619, 2.748), ('usafa.csr', 3.134, 0.964)]
+dlr2.csr 78091589 7132926 groups/atomic=3.703 groups/tree=2.447 thread/atomic=4.730 thread/tree=3.486 in_fold(g/a)=4.075 single=0.865
+neos-4535459-waipa.csr 256963402 163001 groups/atomic=2.356 groups/tree=2.585 thread/atomic=2.355 thread/tree=2.587 in_fold(g/a)=2.816 single=0.015
+neos-4332810-sesia.csr 47513027 19912111 groups/atomic=9.079 groups/tree=9.025 thread/atomic=9.286 thread/tree=9.250 in_fold(g/a)=14.180 single=0.596
+square47.csr 27329856 61591 groups/atomic=0.185 groups/tree=0.187 thread/atomic=0.212 thread/tree=0.215 in_fold(g/a)=0.235 single=0.012
+hawaiiv10-130.csr 183263061 1388052 groups/atomic=2.748 groups/tree=3.025 thread/atomic=6.314 thread/tree=6.619 in_fold(g/a)=2.993 single=0.016
+usafa.csr 16485102 1377561 groups/atomic=0.964 groups/tree=0.959 thread/atomic=3.129 thread/tree=3.134 in_fold(g/a)=1.156 single=0.014
+a2864-99blp.csr 20078717 22117 groups/atomic=0.298 groups/tree=0.324 thread/atomic=0.295 thread/tree=0.327 in_fold(g/a)=0.337 single=0.013
+t11nonreg.csr 46841437 27375 groups/atomic=0.369 groups/tree=0.366 thread/atomic=0.435 thread/tree=0.442 in_fold(g/a)=0.468 single=0.025
+neos-3740487-motru.csr 26433474 4936372 groups/atomic=1.165 groups/tree=1.230 thread/atomic=1.627 thread/tree=1.713 in_fold(g/a)=1.219 single=0.021

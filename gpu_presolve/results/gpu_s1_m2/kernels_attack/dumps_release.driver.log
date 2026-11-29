@@ -1,0 +1,7 @@
+2026-11-29T16:24:09Z bench start
+2026-11-29T16:24:29Z bench exit 0: dumps: 240 models, 7200 launches, 327603144 rows folded, 94080 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:24:29Z dev start
+2026-11-29T16:24:48Z dev exit 0: dumps: 35 models, 1050 launches, 547401672 rows folded, 13720 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:24:48Z big start
+2026-11-29T16:25:56Z big exit 0: dumps: 9 models, 270 launches, 840506544 rows folded, 3528 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+2026-11-29T16:25:56Z ALL DONE

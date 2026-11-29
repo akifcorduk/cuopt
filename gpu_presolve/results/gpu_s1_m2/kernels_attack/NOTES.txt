@@ -1,0 +1,145 @@
+Review of the kernels of M2 of the GPU plan (T1, T9, T10, T11) and of the build rules of T12
+Branch under review: gpu-m2/kernels at 248f4c63b. Review branch: review-gpu-m2/kernels.
+2026-11-29, 16:10 to 17:35 UTC. Everything below was run by the review; nothing is taken from the
+implementer's tests except where a line says so.
+
+Machines
+  Node viking-prod-218, slot b (container cuopt-dev-b), one NVIDIA H200
+  (GPU-6131babb-de15-a005-cd00-d15dca1e909a), nvcc 12.9.86, g++ 14.4.0, cmake 4.4.4. No node lock;
+  another agent used slot a of the same host. Sources $DEPS/src/m2_kernels_attack, builds
+  $DEPS/build/m2_kernels_attack, results $DEPS/results/gpu_s1_m2/kernels_attack.
+  Mac (arm64, Apple clang): the host project only.
+
+The driver
+  device/test/kernels_attack.cpp, built by device/test/build_kernels_attack.sh with the compile
+  and link line a build directory has for fold_test. It takes the three launch functions of
+  src/kernels.hpp from the code under review and nothing else: its own models, its own device
+  blocks (a guard of 512 bytes before and behind every array, poison 0xA5 on outputs, guards and
+  scratch before every launch), its own comparison (memcmp of every output with the array of
+  state_t(model, tol); the inputs compared with what was uploaded after the last launch).
+  Per model and limit of an infinite term: launch_singletons (1 array), launch_fills (15
+  arrays), launch_fold in the 8 variants light_rows x fold_counts x singletons (12 arrays, and
+  row_singletons equal to the host's when the fold counts it, untouched when not; the guard of
+  the scratch).
+  selfcheck: with fault_t::fold_merge_order the driver reports min.hi, min.lo, max.hi, max.lo in
+  all 8 variants (32 checks) and no other array: it sees a wrong fold.
+
+Builds (tools/m2_build.sh, clean directories, 12 jobs)
+  248f4c63b: release, assert (gprs_tests 794 tests, 0 failed, 74 pending each), device,
+  device_assert, device_cccl3 (CTest 10 of 10 passed, of which context_test and warm_up_test are
+  skipped), flags_faults 6 of 6 refused. build_248f4c63.log
+  793ede65f (the review branch with the repaired flags check and the comment of numerics.hpp;
+  the kernel sources are those of 248f4c63b): the same parts with the same results.
+  build_793ede65.log. The commits of the review branch after 793ede65f change
+  device/test/kernels_attack.cpp (no target of CMakeLists.txt), add device/test/flags_tamper.py
+  and these result files; none changes a file that CMake builds.
+
+1. Hand-made models (kernels_attack models), each with the limits 1e20, 50 and 1e300
+  135 models: without rows, columns, entries; one entry; 5,000 empty rows; one dense row, one
+  dense column, a dense 300 x 300, heavy rows only; row lengths 0, 1, 2, 3, 4, 5, 8, 9, 16, 17,
+  32, 33, 64, 65, 255, 256, 257, 8,192, 8,193, 65,535, 65,536, 65,537 three times each on
+  columns of every kind (binary, integer with fractional bounds, fixed, crossed, zero, -0.0,
+  denormal, +-1e300, +-DBL_MAX, infinite on either side and both, around the limits 50 and 1e20)
+  with coefficients of every magnitude (denormal to DBL_MAX); a row of 4,194,305 entries
+  (1,734,425 infinite terms, slot sum 3.6e12) and one of 3,000,001; rows with exactly 0, 1, 2,
+  65,535, 65,536, 65,537, 100,001 and 300,000 infinite terms in the minimum only, the maximum
+  only and both, behind 300,000 slots (the host counts equal the planned counts in all 3,076
+  rows; 55 sides with a slot sum above 2^32, the largest 2,130,499,130,880), rows of infinite
+  terms only; rows on fixed columns whose terms cancel, are denormal, underflow or differ by
+  1e300; rows whose products underflow to a zero of either sign; every used column a singleton,
+  100,000 and 300,000 singleton columns in one row, fixed singletons, empty columns, 1,048,577
+  columns; 81 models of 511 to 513, 1,023 to 1,025, 4,095 to 4,097 rows times the same column
+  counts; 524,287 to 524,289, 262,144 and 2,097,152 rows and columns; 18 models of 1,048,575 to
+  3,300,000 rows in four patterns of the length classes (the list of the rows over several tiles
+  and groups); 4,000 heavy rows; a limit at the largest double with sums that overflow (the host
+  state has a NaN: reported as such; the device bits are the host's there too); four models
+  outside the contract in the release build (rows in random order, duplicate entries, explicit
+  zeros, all three).
+    build of 248f4c63b, release:  134 models, 3,468 launches, 50,144 checks, 0 differ
+    assertion build:              130 models, 3,364 launches, 48,640 checks, 0 differ
+    release, limits 0, -1, NaN, 5e-324, 1e-300: 134 models, 82,064 checks, 0 differ
+    build of the head, release:   134 models, 50,144 checks, 0 differ; assertion 130 models,
+                                  48,640 checks, 0 differ
+    the model of products that underflow (added later): 376 checks, 0 differ in release,
+                                  assertion and CCCL 3.6.0
+  Models of random shape (kernels_attack fuzz), build of the head: 1,500 models (release),
+  564,000 checks; 700 (assertion), 263,200 checks; 300 (CCCL 3.6.0), 112,800 checks; 0 differ.
+
+2. The instances, three launches of everything, default limit (dumps_release.driver.log, seq2.log)
+    the 240 (csr_dumps_bench): 13,650,131 rows; 7,200 launches, 94,080 checks, 0 differ
+    the 35 of csr_dumps_dev:   22,808,403 rows; 1,050 launches, 13,720 checks, 0 differ
+    the nine (csr_dumps):      35,021,106 rows; 270 launches, 3,528 checks, 0 differ
+  the same in the assertion build: 0 differ; the 240 with CCCL 3.6.0: 0 differ; all three sets
+  again on the build of the head: 0 differ.
+  Limits 50 and 0 (release): 184,320, 26,880 and 6,912 checks, 0 differ. With the limit 0 every
+  row of the nine has an infinite term, the largest count is 3,732,481 (the long row of sesia)
+  and 760,401 sides have a slot sum above 2^32.
+
+3. Above 2^31 nonzeros, against the host state of the whole model (kernels_attack big)
+    2,200,000,128 nonzeros, 8,408,365 rows of every class, 198,752 rows from slot 2^31 on,
+      8,906,005 sides with a slot sum above 2^32: 136 checks, 0 differ (release, 248 s)
+    2,300,000,879 nonzeros, 8,791,258 rows, assertion build: 136 checks, 0 differ
+    2,700,000,012 nonzeros, 71,856,982 rows of which 70,638,757 have 33 to 64 entries: the lane
+      groups take 2,264,094,656 threads (2^31 is 2,147,483,648), 14,704,871 rows from slot 2^31
+      on, 124,457,953 sides with a slot sum above 2^32: 136 checks, 0 differ (release, 338 s)
+  The implementer's default fold_test --big (63,162,080 rows) stays below 2^31 threads of the
+  lane-group kernel (63,162,080 x 32 = 2,021,186,560); only its run with 3e9 nonzeros passes it.
+
+4. Determinism (kernels_attack repeat: 20,000 heavy rows, all with infinite terms, 24,096 sides
+   with a slot sum above 2^32; and the model of planned infinite counts at the limit 50)
+    100 repetitions alone; 100 while a second process folds on the same GPU; two comparing
+    processes and the load at once: 25,616 checks each, 0 differ
+    1,500 repetitions in each of two processes (release and assertion build) with the load
+    process, three processes on the GPU at 100% utilisation: 384,016 checks each, 0 differ
+    on the build of the head: 400 repetitions in two processes with the load: 0 differ
+  compute-sanitizer on the release build of the head (seq6.log): memcheck with arrays of exactly
+  their length (KERNELS_ATTACK_GUARD=0) reports the read behind an input array that is one
+  element short on purpose (3 errors) and 0 errors on 11 groups of models and 200 random ones;
+  racecheck 0 hazards on 5 groups and 60 random models; synccheck 0 errors on 4 groups and 60
+  random models. racecheck and synccheck were not seen to fail on a wrong kernel.
+
+5. The flags
+  Compile commands of the build trees (not the CMake text): device, device_assert,
+  device_cccl3: 21 entries each, 8 CUDA sources with --fmad=false, -Xcompiler=-ffp-contract=off
+  and -Xcompiler=-mfma once each, 13 C++ sources with -ffp-contract=off and -mfma once each;
+  host release and assert: 88 entries each with both. No fast-math option anywhere. The CUDA
+  sources are compiled with -O3 -DNDEBUG (CMake's default), the C++ sources with -O2; the conda
+  environment adds -march=nocona -mtune=haswell -ftree-vectorize and others to every line.
+  flags_check.py at 248f4c63b: the six wrong builds of m2_build.sh are refused; of 21 compile
+  databases that are wrong on purpose (flags_tamper.py) 18 are refused and three pass: options
+  in a response file (@file), options in --options-file of nvcc, and -mno-fma behind -mfma
+  (flags_tamper.txt). Repaired on the review branch (190a49bac): 21 of 21 refused, the
+  unchanged database accepted, a harmless option accepted (flags_tamper_head.txt); the
+  self-test has 36 compile lines.
+  --fmad=false and the device code: the PTX of fold.cu has 80 mul.rn.f64 and 346 add.rn.f64
+  with the flag and the same instructions without a rounding mode without it (40 fma.rn.f64 in
+  both: the explicit ones). The device code in the object (.nv_fatbin) of fold.cu, singletons.cu
+  and fills.cu is byte for byte the same with and without the flag (fatbin_fmad.txt), so with
+  this compiler and this GPU no array can differ: a device library without the flag gave 0
+  differ on 135 models, 500 random models and the three dump sets, and the flags check failed
+  there (8 findings).
+  Link order (link_order.txt): no object of the host library, of the device library, of the
+  tools or of the tests holds an out-of-line copy of a function of numerics.hpp (nm, release
+  and assertion build). Called out of line on purpose (a probe through volatile pointers, 22^3
+  grid points and 2,000,000 random triples), the functions give the same bits when an object
+  compiled without -ffp-contract=off and -mfma, or with -mfma and the compiler's default
+  contraction, is linked first; with -ffast-math the bits change. gprs_tests (794 tests, 0
+  failed) and the review driver (0 differ) are unchanged with each of these objects first.
+
+6. T1: t1_objects.txt (Mac and node: no object changes).
+
+7. First timings of the variants (variant_times_first.txt: the release build of 248f4c63b, one
+   process per dump set, the smallest of three launches, launch plus wait for the stream, 252
+   distinct instances, no node lock, nothing else of the review on the GPU at that time; for
+   orientation only, T13 decides). Sums in ms for lane_groups/atomic, lane_groups/tree,
+   one_thread/atomic, one_thread/tree with the column map:
+     below 1e5 nonzeros (114):  4.32  4.53  7.29  7.30
+     1e5 to 1e6 (98):           5.36  5.51  9.79  9.72
+     1e6 to 1e7 (29):           5.14  4.82  7.82  7.52
+     from 1e7 (11):            23.53 22.82 31.76 31.15
+   launch_singletons 1.06, 1.07, 0.37, 1.63 ms; counting in the fold instead adds 0.28, 0.47,
+   0.38 and 6.64 ms. dlr2: 3.70 ms with atomic counts, 2.45 ms with tree counts; the model of
+   20,000 heavy rows with infinite terms: 1.38 ms against 1.07 ms.
+
+Left on the node: $DEPS/src/m2_kernels_attack (296 MB, at 793ede65f), $DEPS/build/m2_kernels_attack
+(98 MB), $DEPS/results/gpu_s1_m2/kernels_attack (2.4 MB). Nothing of the review is running.
