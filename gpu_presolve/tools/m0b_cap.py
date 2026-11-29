@@ -10,7 +10,8 @@ with the caps 16, 32, 64, 256 and none.
     m0b_cap.py probe    [--jobs 6]   untimed: the four named instances, every mode and cap once,
                                      and gprs_strength for O(cap) against B(cap), O(16) against
                                      B(cap) and O(16) against O(cap)
-    m0b_cap.py sweep    [--jobs 12]  untimed: the 240, every mode and cap once
+    m0b_cap.py sweep    [--jobs 12] [--set dev31|large9]
+                                     untimed: the 240 (or another set), every mode and cap once
     m0b_cap.py time     [--until HH:MM]  timed, one process at a time under the node lock:
                                      the four instances, every mode and cap, three runs
     m0b_cap.py timed-runs            (what time calls under the lock)
@@ -199,11 +200,12 @@ def probe(args):
 
 
 def sweep(args):
-    """The 240 with every mode and cap, once, untimed."""
+    """A set (default the 240) with every mode and cap, once, untimed."""
     OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / "sweep.runs.jsonl"
+    name = "sweep" if args.set == "bench240" else "sweep_" + args.set
+    path = OUT / (name + ".runs.jsonl")
     done = read_keys(path, ("instance", "side", "cap", "rep"))
-    entries, _ = m0b_time.entries_of(m0b_time.SETS["bench240"])
+    entries, _ = m0b_time.entries_of(m0b_time.SETS[args.set])
     todo = [
         (e["name"], side, mode, cap, 0)
         for cap in CAPS
@@ -211,7 +213,7 @@ def sweep(args):
         for e in entries
         if (e["name"], side, cap, 0) not in done
     ]
-    m0b_time.say("cap sweep: %d runs, %d jobs" % (len(todo), args.jobs))
+    m0b_time.say("cap sweep %s: %d runs, %d jobs" % (args.set, len(todo), args.jobs))
     errors = run_many(path, todo, args.jobs)
     m0b_time.say("cap sweep: done, %d errors" % errors)
     return 1 if errors else 0
@@ -269,6 +271,7 @@ def main():
         "mode", choices=["probe", "sweep", "time", "timed-runs", "all"]
     )
     parser.add_argument("--jobs", type=int, default=6)
+    parser.add_argument("--set", default="bench240", help="of the mode sweep")
     parser.add_argument("--until")
     args = parser.parse_args()
     if args.mode == "all":

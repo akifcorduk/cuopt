@@ -35,6 +35,7 @@ seconds of the presolve):
           the stored run results/bench240/highs_cheap_all (variant cheap_all)
     HS    stock HiGHS, its whole presolve, with a time limit; only on the
           three of the nine that M0 did not time, once, after the passes
+    HSL   the same with a limit of 3600 s, once, after HS
 In every pass each instance is run by every side of the pass before the next
 instance; the order of the sides turns by one with every pass.
 
@@ -99,6 +100,12 @@ HIGHS_SIDES = {
         "env": {},
         "args": [],
     },
+    # The same with a limit of an hour, after everything else, where the clock allows it.
+    "HSL": {
+        "tool": "build/baseline_stock/baseline_tool",
+        "env": {},
+        "args": [],
+    },
 }
 # sides: the engine sides. passes: of the engine sides. highs: side -> (passes, time limit),
 # run inside the alternating passes. last: side -> (instances, time limit), once after them.
@@ -154,13 +161,15 @@ SETS = {
         # its reading of the MPS file, which takes 107 to 129 s for these three in the stored
         # runs, so the limit is 240 s here: at least 60 s of presolve after the reading.
         "last": {
-            "HS": (("dlr2", "hawaiiv10-130", "neos-4535459-waipa"), 240.0)
+            "HS": (("dlr2", "hawaiiv10-130", "neos-4535459-waipa"), 240.0),
+            "HSL": (("dlr2", "hawaiiv10-130", "neos-4535459-waipa"), 3600.0),
         },
         "stored": "results/stage1/host/s1c_m1sw/release_large/summary.json",
         "stored_highs": {
             "H1": "results/stage1/refs/stage1c_large",
             "HA": "results/stage1c/refs/cheap_large",
             "HS": "results/stage0/stock_large",
+            "HSL": "results/stage0/stock_large",
         },
     },
 }

@@ -14,7 +14,7 @@ and the stored runs of the project tree, and writes into the output directory:
     reductions_<set>.csv       status, sizes, hash, fixed point, stopped and limited calls of
                                every engine side, the HiGHS sizes beside them
     reductions_tables.txt      questions 4 and 5
-    cap_instances.csv, cap_sweep.csv, cap_tables.txt     question 6
+    cap_instances.csv, cap_sweep*.csv, cap_tables.txt    question 6
 
     m0b_tables.py <result dir> <out dir> [--stored <project dir with the stored runs>]
 
@@ -54,7 +54,7 @@ FAMILIES = [
 ]
 PARTS = ["seconds"] + ["s_" + p for p in OUTSIDE + FAMILIES]
 ENGINE = ["P", "O", "B", "T", "B7", "F232"]
-HIGHS = ["H1", "HA", "HS"]
+HIGHS = ["H1", "HA", "HS", "HSL"]
 CLASSES = [
     (0, 5e4, "below 5e4"),
     (5e4, 1e5, "5e4 to 1e5"),
@@ -330,7 +330,8 @@ def highs_tables(table, set_name, minima, highs, names, nnz):
     for h, label in (
         ("H1", "the HiGHS Stage 1 reference (build diag2, switch set of the time rule)"),
         ("HA", "HiGHS with all its cheap rules (build diag2, switch set of highs_cheap_all)"),
-        ("HS", "stock HiGHS, its whole presolve, with a time limit"),
+        ("HS", "stock HiGHS, its whole presolve, with a time limit of 240 s (reading included)"),
+        ("HSL", "stock HiGHS, its whole presolve, with a time limit of 3600 s"),
     ):
         have = [n for n in names if h in highs.get(n, {})]
         if not have:
@@ -464,7 +465,7 @@ def highs_tables(table, set_name, minima, highs, names, nnz):
                         else "",
                     )
                 )
-        if h == "HS" or set_name == "large9":
+        if h in ("HS", "HSL") or set_name == "large9":
             table.add("  per instance:")
             table.add(
                 "    %-24s %10s %10s %6s" % ("instance", "nnz", h, "limit")
@@ -1070,7 +1071,6 @@ def cap_tables(root, out_dir, table):
     root = Path(root)
     probe = read_table(root / "cap" / "probe.runs.csv")
     timed = read_table(root / "cap" / "time.runs.csv")
-    sweep = read_table(root / "cap" / "sweep.runs.csv")
     strength = []
     path = root / "cap" / "strength.jsonl"
     if path.is_file():
@@ -1080,7 +1080,7 @@ def cap_tables(root, out_dir, table):
                     strength.append(json.loads(line))
                 except ValueError:
                     pass
-    if not probe and not sweep:
+    if not probe:
         return
     caps = ["16", "32", "64", "256", "0"]
     by = {(r["instance"], r["side"], r["cap"]): r for r in probe if r["hash"]}
@@ -1233,16 +1233,22 @@ def cap_tables(root, out_dir, table):
             + ["O16_verdict", "O16_tighter_bounds", "Bcap_tighter_bounds", "O16_smaller_coef", "Bcap_smaller_coef"]
         )
         w.writerows(rows_out)
-    if not sweep:
-        return
+    for label, name in (("The 240", "sweep"), ("The 31", "sweep_dev31"), ("The nine", "sweep_large9")):
+        sweep = read_table(root / "cap" / (name + ".runs.csv"))
+        if sweep:
+            sweep_table(table, out_dir, label, name, sweep, caps)
+
+
+def sweep_table(table, out_dir, label, name, sweep, caps):
+    """One set with every side and cap against cap 16 of the same side."""
     sw = {(r["instance"], r["side"], r["cap"]): r for r in sweep if r["hash"]}
     errors = [r for r in sweep if r["error"]]
     names = sorted({k[0] for k in sw})
     table.add("")
     table.add(
-        "  The 240, one untimed pass per side and cap (16 processes at a time; the seconds are "
+        "  %s, one untimed pass per side and cap (several processes at a time; the seconds are "
         "rough): against cap 16 of the same side. %d runs, %d with an error%s."
-        % (len(sweep), len(errors), " (%s)" % ", ".join("%s %s %s" % (r["instance"], r["side"], cap_name(r["cap"])) for r in errors[:8]) if errors else "")
+        % (label, len(sweep), len(errors), " (%s)" % ", ".join("%s %s %s" % (r["instance"], r["side"], cap_name(r["cap"])) for r in errors[:8]) if errors else "")
     )
     table.add(
         "    %-4s %5s %5s %7s %7s %-34s %-34s %9s %9s %10s %10s %9s"
@@ -1320,7 +1326,7 @@ def cap_tables(root, out_dir, table):
         "    instances with a limited propagation call at cap 16: %s"
         % (", ".join("%s %s %s" % x for x in lim16) or "none")
     )
-    with open(os.path.join(out_dir, "cap_sweep.csv"), "w", newline="") as f:
+    with open(os.path.join(out_dir, "cap_%s.csv" % name), "w", newline="") as f:
         w = csv.writer(f)
         fields = ["status", "rows", "cols", "nnz", "hash", "limited_propagation", "findings_tightening", "findings_propagation", "seconds_untimed"]
         w.writerow(["side", "cap", "instance"] + ["cap16_" + k for k in fields] + ["cap_" + k for k in fields])
