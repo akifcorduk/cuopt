@@ -754,7 +754,7 @@ GPRS_TEST(state_ops_absorb_fixed_terms)
   st.fix_col(3, 2.);
   st.record_implied_lower(2, 0.5, 0);
   clear_rule_lists(st);
-  std::vector<uint32_t> versions = st.row_version;
+  std::vector<uint32_t> versions(st.row_version);
   GPRS_CHECK_EQ(st.fixed_nnz, 5);
   std::vector<int32_t> row_origin, col_origin;
   model_t before  = reduced_model(st, row_origin, col_origin);

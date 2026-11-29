@@ -72,7 +72,7 @@ using slots_t = std::vector<int64_t>;
 
 void check_consistent(state_t& st) { GPRS_CHECK_EQ(st.consistency_error(), std::string()); }
 
-int64_t differing(const list_t& a, const list_t& b)
+int64_t differing(const list_t& a, const array_t<int32_t>& b)
 {
   int64_t count = 0;
   for (size_t k = 0; k < a.size(); ++k) {
@@ -107,7 +107,7 @@ GPRS_TEST(state_storage_deletion_cost)
   GPRS_CHECK_EQ(st.slot_visits, 0);
 
   for (int32_t i = 0; i < m.nrows; i += 40) {
-    list_t csr_before = st.csr.index, csc_before = st.csc.index;
+    list_t csr_before(st.csr.index), csc_before(st.csc.index);
     int64_t visits = st.slot_visits;
     st.delete_row(i);
     GPRS_CHECK_EQ(st.slot_visits - visits, 3);
@@ -206,7 +206,7 @@ GPRS_TEST(state_storage_rebuild)
   st.set_col_upper(0, 3.);
   st.set_cost(4, 1.);
   std::vector<list_t> row_lists = st.row_frontier.list, col_lists = st.col_frontier.list;
-  std::vector<uint32_t> versions = st.row_version;
+  std::vector<uint32_t> versions(st.row_version);
   check_consistent(st);
 
   st.rebuild();

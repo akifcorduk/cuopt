@@ -23,6 +23,15 @@ using namespace gprs;
 
 namespace {
 
+// An array becomes a vector by name only: an array passed where a vector is expected, or
+// assigned to one, does not compile, so no line copies an array of a state without saying so.
+static_assert(!std::is_convertible<array_t<double>, std::vector<double>>::value &&
+                !std::is_convertible<const array_t<int32_t>&, std::vector<int32_t>>::value &&
+                !std::is_assignable<std::vector<double>&, const array_t<double>&>::value,
+              "no implicit copy of an array into a vector");
+static_assert(std::is_constructible<std::vector<double>, const array_t<double>&>::value,
+              "std::vector<T>(array) is the named conversion");
+
 // Plain memory that fills every block it hands out with the byte 0x5a, so that a test sees
 // which bytes an array wrote; that puts guard bytes in front of every block and behind it and
 // looks at them when the block comes back; and that checks the size of every block it gets back.
@@ -206,7 +215,7 @@ void against_vector(uint64_t seed, Make make)
         a.push_back(a[k]);
         v.push_back(T(v[k]));
       } else if (op == 16) {
-        std::vector<T> as_vector = a;
+        std::vector<T> as_vector(a);
         GPRS_CHECK(as_vector == v);
       } else if (op == 17) {
         std::fill(a.begin(), a.end(), value);

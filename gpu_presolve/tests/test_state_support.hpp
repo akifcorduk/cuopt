@@ -490,10 +490,25 @@ inline model_t reference_model(const state_t& st,
   return m;
 }
 
+inline bool same_doubles(const double* a, size_t a_size, const double* b, size_t b_size)
+{
+  return a_size == b_size && (a_size == 0 || std::memcmp(a, b, a_size * sizeof(double)) == 0);
+}
+
 inline bool same_doubles(const std::vector<double>& a, const std::vector<double>& b)
 {
-  return a.size() == b.size() &&
-         (a.empty() || std::memcmp(a.data(), b.data(), a.size() * sizeof(double)) == 0);
+  return same_doubles(a.data(), a.size(), b.data(), b.size());
+}
+
+// An array of a state against another or against a vector: no copy is made.
+inline bool same_doubles(const array_t<double>& a, const array_t<double>& b)
+{
+  return same_doubles(a.data(), a.size(), b.data(), b.size());
+}
+
+inline bool same_doubles(const array_t<double>& a, const std::vector<double>& b)
+{
+  return same_doubles(a.data(), a.size(), b.data(), b.size());
 }
 
 // Bit for bit.

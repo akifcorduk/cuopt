@@ -1355,7 +1355,7 @@ struct reference_t {
     call_t call;
     rows.resize(st.nrows);
     std::vector<int32_t> size(st.csc.size.begin(), st.csc.size.end());
-    dense_t lower = st.row_lower, upper = st.row_upper;
+    dense_t lower(st.row_lower), upper(st.row_upper);
     std::vector<uint8_t> removed(st.nrows, 0);
     // A row that an entry or a side has changed in since the model was read.
     std::vector<uint8_t> touched(st.nrows, 0);

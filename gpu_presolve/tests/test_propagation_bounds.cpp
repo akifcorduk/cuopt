@@ -63,7 +63,7 @@ struct naive_t {
 
 naive_t naive_propagation(const state_t& st, double feas)
 {
-  naive_t n{st.col_lower, st.col_upper};
+  naive_t n{std::vector<double>(st.col_lower), std::vector<double>(st.col_upper)};
   for (int32_t round = 0; round < 300; ++round) {
     bool changed = false;
     for (int32_t i = 0; i < st.nrows; ++i) {

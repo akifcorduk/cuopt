@@ -159,9 +159,10 @@ class array_t {
     return memory_ != nullptr ? *memory_ : plain_host_memory();
   }
 
-  // A copy of the elements as a vector: for the tests, which keep and compare arrays of a state
-  // as vectors. The engine never converts.
-  operator std::vector<T>() const { return std::vector<T>(first_, last_); }
+  // A copy of the elements as a vector, by name only: std::vector<T>(array) or a static_cast.
+  // A state array passed where a vector is expected does not compile, so nothing copies an
+  // array without saying so. The engine never converts.
+  explicit operator std::vector<T>() const { return std::vector<T>(first_, last_); }
 
  private:
   static T* obtain(memory_resource_t& memory, size_t n)
