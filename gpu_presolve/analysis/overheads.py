@@ -4,6 +4,8 @@
 
 Usage: overheads.py <tag> [timing name]
        overheads.py --bench <tag> [cuOpt report directory [timing name]]
+       overheads.py --dir <run name> <run directory> [<run directory> ...]
+       overheads.py --track <file> <one of the forms above>
 
 The engine reports its seconds as rule families plus the parts outside them:
 state (the state built from the model, and the postsolve stack), start,
@@ -11,6 +13,17 @@ storage (compaction and rebuilds between phases), finish (the reduced model
 read from the state) and hash (the hash of the reduced model). These parts
 are the overheads. They are tracked with every run and optimised only when
 they stand between the engine and HiGHS on time.
+
+An engine with the device state build (milestone M2 of the GPU plan) also
+reports what the state seconds are made of: upload, device allocation,
+device, device freeing, download, landing, the host's part and a failed
+attempt. These are parts of state and are not added to the overheads a
+second time. The release of the state is no part of the total and stands
+beside it; the seconds of the device context and of the warm-up are in no
+sum at all. The columns exist for a run that reports them. A run in which
+a part is negative (a negative host part: parts that overlap) or in which
+the parts do not add up to the state seconds is refused: exit code 1 and
+no line in the tracking file.
 
 First form: results/stage1/host/<tag>/release_dev and release_large, against
 the HiGHS Stage 1 reference: the minimum over the passes of
@@ -20,13 +33,16 @@ which were measured on another machine and are printed with that warning.
 Second form: results/bench240/<tag>/release_all against HiGHS with the Stage 1
 rule set on the 240 benchmark instances (results/bench240/highs_stage1c), and
 what the same presolve costs inside cuOpt when a report directory is given.
+Third form: any directories with a summary.json in the form of
+tools/run_engine.py (tools/m2_time.py summary writes one per side and set of
+a time series), without a HiGHS reference.
 
 Printed: the summed seconds split into rules and overheads, per size class;
 the time allowance of the plan, 1.2 * t(HiGHS) + 0.02 s per instance, and how
 much of it the engine and its overheads alone use; the instances where the
 overheads alone use more than half of the allowance. A line per tag is kept
 in results/stage1/overheads.csv, so that the overheads can be followed from
-run to run.
+run to run; --track names another file for it (a trial run).
 """
 
 import csv
@@ -38,6 +54,23 @@ RESULTS = Path(__file__).resolve().parent.parent / "results"
 STAGE1 = RESULTS / "stage1"
 BENCH = RESULTS / "bench240"
 PARTS = ("state", "start", "storage", "finish", "hash")
+# The parts of "state" of an engine with the device state build; in no sum of PARTS.
+STATE_PARTS = (
+    "state_upload",
+    "state_device_alloc",
+    "state_device",
+    "state_device_free",
+    "state_download",
+    "state_landing",
+    "state_host",
+    "state_failed_attempt",
+)
+# Outside the total.
+RELEASE = "state_release"
+# Once per process, in no sum: keys of "state_build" of a report of a device tool.
+APART = ("context_seconds", "warm_up_seconds")
+# A report prints six decimals: eight parts and their sum, each rounded by half a microsecond.
+PARTS_TOLERANCE = 5e-6
 TRACK = STAGE1 / "overheads.csv"
 
 
@@ -61,14 +94,139 @@ def engine_rows(directories):
                 family: stats.get("seconds", 0.0)
                 for family, stats in (r.get("rules") or {}).items()
             }
+            build = r.get("state_build") or {}
             out[name] = {
                 "band": r.get("band") or "?",
                 "nnz": r["nnz"],
                 "total": r["seconds"],
                 "rules": rules,
                 "parts": {p: outside.get(p, 0.0) for p in PARTS},
+                "state_parts": {
+                    p: outside[p] for p in STATE_PARTS if p in outside
+                },
+                "release": outside.get(RELEASE),
+                "apart": {
+                    k: build[k] for k in APART if build.get(k) is not None
+                },
             }
     return out
+
+
+def state_parts_misfits(rows, names):
+    """Return the instances whose parts of the state seconds cannot be read as overheads.
+
+    The parts are parts of the state seconds: none is negative (the host part is what is left
+    after the others, so a negative one means that parts overlap), and together they are the
+    state seconds, up to the six decimals of a report. The release is not negative either.
+    """
+    misfits = []
+    for n in names:
+        parts = rows[n].get("state_parts")
+        if not parts:
+            continue
+        state = rows[n]["parts"]["state"]
+        negative = sorted(p for p, v in parts.items() if v < 0)
+        release = rows[n].get("release")
+        if release is not None and release < 0:
+            negative.append(RELEASE)
+        total = sum(parts.values())
+        if negative:
+            misfits.append(
+                "%s: negative %s"
+                % (
+                    n,
+                    ", ".join(
+                        "%s (%.6f s)" % (p, parts.get(p, release))
+                        for p in negative
+                    ),
+                )
+            )
+        elif not abs(total - state) <= PARTS_TOLERANCE:
+            misfits.append(
+                "%s: the parts sum to %.6f s, the state seconds are %.6f s"
+                % (n, total, state)
+            )
+    return misfits
+
+
+def state_report(rows, names, line):
+    """Print the parts of the state seconds, the release and what stands apart."""
+    reported = [n for n in names if rows[n].get("state_parts")]
+    if not reported:
+        return
+    misfits = state_parts_misfits(rows, reported)
+    if misfits:
+        print(
+            "\n  REFUSED: the parts of the state seconds of %d instances are not parts of "
+            "them; no line is kept" % len(misfits)
+        )
+        for text in misfits[:10]:
+            print("    %s" % text)
+        sys.exit(1)
+    state = sum(rows[n]["parts"]["state"] for n in reported)
+    sums = {
+        p: sum(rows[n]["state_parts"].get(p, 0.0) for n in reported)
+        for p in STATE_PARTS
+    }
+    print(
+        "  state     %7.2f s on the %d instances that report its parts   (%s)"
+        % (
+            state,
+            len(reported),
+            ", ".join(
+                "%s %.3f s" % (p[len("state_") :], sums[p])
+                for p in STATE_PARTS
+                if sums[p] > 0
+            )
+            or "all parts 0",
+        )
+    )
+    shown = ("upload", "device", "download", "landing", "host")
+    print(
+        "\n  %-5s %4s %9s %9s %9s %9s %9s %9s %10s"
+        % (("class", "n", "state s") + shown + ("alloc+free",))
+    )
+    for band in sorted({rows[n]["band"] for n in reported}):
+        chosen = [n for n in reported if rows[n]["band"] == band]
+
+        def part(name):
+            return sum(
+                rows[n]["state_parts"].get("state_" + name, 0.0)
+                for n in chosen
+            )
+
+        print(
+            "  %-5s %4d %9.3f %9.3f %9.3f %9.3f %9.3f %9.3f %10.3f"
+            % (
+                (
+                    band,
+                    len(chosen),
+                    sum(rows[n]["parts"]["state"] for n in chosen),
+                )
+                + tuple(part(name) for name in shown)
+                + (part("device_alloc") + part("device_free"),)
+            )
+        )
+    line.update({p + "_seconds": round(sums[p], 3) for p in STATE_PARTS})
+    released = [
+        rows[n]["release"] for n in names if rows[n]["release"] is not None
+    ]
+    if released:
+        print(
+            "\n  release of the state, beside the total and no part of it: %.3f s"
+            % sum(released)
+        )
+        line[RELEASE + "_seconds"] = round(sum(released), 3)
+    for key in APART:
+        values = [
+            rows[n]["apart"][key] for n in names if key in rows[n]["apart"]
+        ]
+        if values:
+            print(
+                "  %s, once per process and in no sum: %.3f s over %d runs"
+                % (key.replace("_", " "), sum(values), len(values))
+            )
+            line[key] = round(sum(values), 3)
 
 
 def timed_reference(name):
@@ -157,6 +315,7 @@ def report(rows, reference, label, source):
         "overhead_seconds": round(overhead, 3),
     }
     line.update({p + "_seconds": round(part_seconds[p], 3) for p in PARTS})
+    state_report(rows, names, line)
     if not timed:
         print("\n  no HiGHS reference seconds: the allowance is not computed")
         return line
@@ -272,7 +431,11 @@ def cuopt_cost(directory, rows):
 
 def main():
     """Print the overhead report of one run."""
+    global TRACK
     args = sys.argv[1:]
+    if len(args) > 2 and args[0] == "--track":
+        TRACK = Path(args[1])
+        args = args[2:]
     if not args:
         sys.exit(__doc__)
     if args[0] == "--bench":
@@ -293,6 +456,13 @@ def main():
         line = report(rows, reference, "bench240 " + tag, source)
         if len(args) > 2:
             cuopt_cost(args[2], rows)
+    elif args[0] == "--dir":
+        if len(args) < 3:
+            sys.exit(__doc__)
+        rows = engine_rows([Path(d) for d in args[2:]])
+        if not rows:
+            sys.exit("no engine results in %s" % ", ".join(args[2:]))
+        line = report(rows, {}, args[1], "none")
     else:
         tag = args[0]
         host = STAGE1 / "host" / tag

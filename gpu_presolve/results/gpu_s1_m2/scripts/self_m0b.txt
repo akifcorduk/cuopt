@@ -1,0 +1,105 @@
+The per-instance time clause of the gate of M2 of the GPU plan (t(side) at most the larger of
+1.05 t(host) and t(host) + 2 ms, whole-call and state seconds) on one engine against itself.
+
+Recomputed from the stored run records of the run m0b (results/gpu_s1_m0b/time): node
+ipp2-0041, one process at a time under the node lock; engine sides P (build m0b_P), O and B
+(build m0b_probe without and with GPRS_PROBE=239), T (build m0b_T). The 240 and the 31 have ten
+runs of each of P, O and B (five passes of the main series and five of the second series, the
+sets bench240m and dev31m) and five of T; the nine have three runs of P and T and six of O and
+B. The runs of one side of one instance, in the order of the files, are dealt alternately to
+"the side" and to "the host"; one evaluation is one rotation of the runs. The evaluations of a
+side share runs: they are not independent trials.
+
+The confirmation of the gate takes eight more runs per side. The stored runs give one to three
+more, so every "after the confirmation" below is the confirmation with fewer runs than the
+rule has. An evaluation here has one host and one side; the gate has two hosts.
+
+== the two pass sets of the gate (the smallest of 3 and of 4), one more run per side to confirm
+$ python3 tools/m2_gate.py self results/gpu_s1_m0b/time/bench240.runs.csv.gz results/gpu_s1_m0b/time/bench240m.runs.csv.gz results/gpu_s1_m0b/time/dev31.runs.csv.gz results/gpu_s1_m0b/time/dev31m.runs.csv.gz results/gpu_s1_m0b/time/large9.runs.csv.gz results/gpu_s1_m0b/time/large9m.runs.csv.gz --side P,O,B --join m --per-side 3,4 --more 1
+side P: 280 instances with 3/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 3 and the smallest of 4 per side for the clause, 1 more per side for the confirmation)
+  the clause as written (the smallest of 3 and the smallest of 4 of each side): 4 of 10 evaluations fail on at least one instance; 8 of 10840 cells; ratios 1.050 to 1.096; 7 of the cells are state seconds
+  after the confirmation (1 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: bab6, gfd-schedulen180f7d50m30k18, highschool1-aigio, physiciansched6-2, s250r10
+side O: 280 instances with 6/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 3 and the smallest of 4 per side for the clause, 1 more per side for the confirmation)
+  the clause as written (the smallest of 3 and the smallest of 4 of each side): 0 of 10 evaluations fail on at least one instance; 0 of 10840 cells; ratios -; 0 of the cells are state seconds
+  after the confirmation (1 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: -
+side B: 280 instances with 6/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 3 and the smallest of 4 per side for the clause, 1 more per side for the confirmation)
+  the clause as written (the smallest of 3 and the smallest of 4 of each side): 0 of 10 evaluations fail on at least one instance; 0 of 10840 cells; ratios -; 0 of the cells are state seconds
+  after the confirmation (1 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: -
+all sides: 4 of 30 evaluations fail as written, 0 after the confirmation (the evaluations of a side share runs: they are not independent trials)
+
+== the smallest of 3 (passes 1 to 3 as written), two more runs per side to confirm
+$ python3 tools/m2_gate.py self results/gpu_s1_m0b/time/bench240.runs.csv.gz results/gpu_s1_m0b/time/bench240m.runs.csv.gz results/gpu_s1_m0b/time/dev31.runs.csv.gz results/gpu_s1_m0b/time/dev31m.runs.csv.gz results/gpu_s1_m0b/time/large9.runs.csv.gz results/gpu_s1_m0b/time/large9m.runs.csv.gz --side P,O,B --join m --per-side 3 --more 2
+side P: 280 instances with 3/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 3 per side for the clause, 2 more per side for the confirmation)
+  the clause as written (the smallest of 3 of each side): 4 of 10 evaluations fail on at least one instance; 6 of 5420 cells; ratios 1.050 to 1.096; 5 of the cells are state seconds
+  after the confirmation (2 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: bab6, gfd-schedulen180f7d50m30k18, highschool1-aigio, physiciansched6-2, s250r10
+side O: 280 instances with 6/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 3 per side for the clause, 2 more per side for the confirmation)
+  the clause as written (the smallest of 3 of each side): 0 of 10 evaluations fail on at least one instance; 0 of 5420 cells; ratios -; 0 of the cells are state seconds
+  after the confirmation (2 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: -
+side B: 280 instances with 6/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 3 per side for the clause, 2 more per side for the confirmation)
+  the clause as written (the smallest of 3 of each side): 0 of 10 evaluations fail on at least one instance; 0 of 5420 cells; ratios -; 0 of the cells are state seconds
+  after the confirmation (2 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: -
+all sides: 4 of 30 evaluations fail as written, 0 after the confirmation (the evaluations of a side share runs: they are not independent trials)
+
+== the smallest of 4 (all four passes), one more run per side to confirm
+$ python3 tools/m2_gate.py self results/gpu_s1_m0b/time/bench240.runs.csv.gz results/gpu_s1_m0b/time/bench240m.runs.csv.gz results/gpu_s1_m0b/time/dev31.runs.csv.gz results/gpu_s1_m0b/time/dev31m.runs.csv.gz results/gpu_s1_m0b/time/large9.runs.csv.gz results/gpu_s1_m0b/time/large9m.runs.csv.gz --side P,O,B --join m --per-side 4 --more 1
+side P: 280 instances with 3/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 4 per side for the clause, 1 more per side for the confirmation)
+  the clause as written (the smallest of 4 of each side): 2 of 10 evaluations fail on at least one instance; 2 of 5420 cells; ratios 1.050 to 1.054; 2 of the cells are state seconds
+  after the confirmation (1 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: gfd-schedulen180f7d50m30k18, s250r10
+side O: 280 instances with 6/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 4 per side for the clause, 1 more per side for the confirmation)
+  the clause as written (the smallest of 4 of each side): 0 of 10 evaluations fail on at least one instance; 0 of 5420 cells; ratios -; 0 of the cells are state seconds
+  after the confirmation (1 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: -
+side B: 280 instances with 6/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 4 per side for the clause, 1 more per side for the confirmation)
+  the clause as written (the smallest of 4 of each side): 0 of 10 evaluations fail on at least one instance; 0 of 5420 cells; ratios -; 0 of the cells are state seconds
+  after the confirmation (1 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: -
+all sides: 2 of 30 evaluations fail as written, 0 after the confirmation (the evaluations of a side share runs: they are not independent trials)
+
+== the smallest of 2, three more runs per side to confirm
+$ python3 tools/m2_gate.py self results/gpu_s1_m0b/time/bench240.runs.csv.gz results/gpu_s1_m0b/time/bench240m.runs.csv.gz results/gpu_s1_m0b/time/dev31.runs.csv.gz results/gpu_s1_m0b/time/dev31m.runs.csv.gz results/gpu_s1_m0b/time/large9.runs.csv.gz results/gpu_s1_m0b/time/large9m.runs.csv.gz --side P,O,B --join m --per-side 2 --more 3
+side P: 280 instances with 3/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 2 per side for the clause, 3 more per side for the confirmation)
+  the clause as written (the smallest of 2 of each side): 5 of 10 evaluations fail on at least one instance; 18 of 5420 cells; ratios 1.050 to 1.107; 15 of the cells are state seconds
+  after the confirmation (3 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: bab6, buildingenergy, gfd-schedulen180f7d50m30k18, highschool1-aigio, map10, neos-3402294-bobin, neos-4306827-ravan, neos-4647030-tutaki, neos-848589, netdiversion, physiciansched3-3, physiciansched6-2, s250r10
+side O: 280 instances with 6/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 2 per side for the clause, 3 more per side for the confirmation)
+  the clause as written (the smallest of 2 of each side): 2 of 10 evaluations fail on at least one instance; 4 of 5420 cells; ratios 1.065 to 1.080; 4 of the cells are state seconds
+  after the confirmation (3 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: bab6, eilA101-2, snp-02-004-104, var-smallemery-m6j6
+side B: 280 instances with 6/10 runs each; 271 have the 10 runs of an evaluation (the smallest of 2 per side for the clause, 3 more per side for the confirmation)
+  the clause as written (the smallest of 2 of each side): 1 of 10 evaluations fail on at least one instance; 1 of 5420 cells; ratios 1.063 to 1.063; 1 of the cells are state seconds
+  after the confirmation (3 more runs per side, every failing cell once on all 5 runs of each side): 0 of 10 evaluations still fail; 0 cells
+  instances with a failing cell: neos-3402294-bobin
+all sides: 8 of 30 evaluations fail as written, 0 after the confirmation (the evaluations of a side share runs: they are not independent trials)
+
+== the nine alone, sides O and B (six runs): the smallest of 3, no run left to confirm
+$ python3 tools/m2_gate.py self results/gpu_s1_m0b/time/large9.runs.csv.gz results/gpu_s1_m0b/time/large9m.runs.csv.gz --side O,B --join m --per-side 3 --more 0
+side O: 9 instances with 6 runs each; 9 have the 6 runs of an evaluation (the smallest of 3 per side for the clause, 0 more per side for the confirmation)
+  the clause as written (the smallest of 3 of each side): 0 of 6 evaluations fail on at least one instance; 0 of 108 cells; ratios -; 0 of the cells are state seconds
+  instances with a failing cell: -
+side B: 9 instances with 6 runs each; 9 have the 6 runs of an evaluation (the smallest of 3 per side for the clause, 0 more per side for the confirmation)
+  the clause as written (the smallest of 3 of each side): 0 of 6 evaluations fail on at least one instance; 0 of 108 cells; ratios -; 0 of the cells are state seconds
+  instances with a failing cell: -
+all sides: 0 of 12 evaluations fail as written (the evaluations of a side share runs: they are not independent trials)
+
+== the main series alone (five runs), the smallest of 2: the form of the performance critic of the M2 spec
+$ python3 tools/m2_gate.py self results/gpu_s1_m0b/time/bench240.runs.csv.gz results/gpu_s1_m0b/time/dev31.runs.csv.gz results/gpu_s1_m0b/time/large9.runs.csv.gz --side P,O,B,T --per-side 2 --more 0
+side P: 280 instances with 3/5 runs each; 271 have the 4 runs of an evaluation (the smallest of 2 per side for the clause, 0 more per side for the confirmation)
+  the clause as written (the smallest of 2 of each side): 5 of 5 evaluations fail on at least one instance; 11 of 2710 cells; ratios 1.052 to 1.107; 10 of the cells are state seconds
+  instances with a failing cell: bab6, buildingenergy, gfd-schedulen180f7d50m30k18, highschool1-aigio, neos-4306827-ravan, neos-848589, netdiversion, physiciansched6-2, rd-rplusc-21
+side O: 280 instances with 3/5 runs each; 271 have the 4 runs of an evaluation (the smallest of 2 per side for the clause, 0 more per side for the confirmation)
+  the clause as written (the smallest of 2 of each side): 2 of 5 evaluations fail on at least one instance; 4 of 2710 cells; ratios 1.052 to 1.080; 3 of the cells are state seconds
+  instances with a failing cell: bab6, eilA101-2, physiciansched6-2, var-smallemery-m6j6
+side B: 280 instances with 3/5 runs each; 271 have the 4 runs of an evaluation (the smallest of 2 per side for the clause, 0 more per side for the confirmation)
+  the clause as written (the smallest of 2 of each side): 2 of 5 evaluations fail on at least one instance; 2 of 2710 cells; ratios 1.057 to 1.063; 2 of the cells are state seconds
+  instances with a failing cell: bab6, neos-3402294-bobin
+side T: 280 instances with 3/5 runs each; 271 have the 4 runs of an evaluation (the smallest of 2 per side for the clause, 0 more per side for the confirmation)
+  the clause as written (the smallest of 2 of each side): 1 of 5 evaluations fail on at least one instance; 1 of 2710 cells; ratios 1.052 to 1.052; 1 of the cells are state seconds
+  instances with a failing cell: map10
+all sides: 10 of 20 evaluations fail as written (the evaluations of a side share runs: they are not independent trials)

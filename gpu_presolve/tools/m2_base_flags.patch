@@ -1,0 +1,52 @@
+diff --git a/gpu_presolve/tools/gprs_presolve.cpp b/gpu_presolve/tools/gprs_presolve.cpp
+index 4bcb92a59..6c5191b9f 100644
+--- a/gpu_presolve/tools/gprs_presolve.cpp
++++ b/gpu_presolve/tools/gprs_presolve.cpp
+@@ -46,6 +46,12 @@
+ 
+ namespace {
+ 
++// tools/m2_base_flags.patch (the hash clause of the gate of M2 of the GPU plan): with
++// --phase-hashes the report holds "build_hash", the hash of the state as the constructor builds
++// it from the model, and "phase_hashes", the sequence of options_t::phase_hashes. The build hash
++// is computed here, outside the presolve call and its seconds.
++uint64_t build_hash = 0;
++
+ void write_stats(FILE* out, const gprs::rule_stats_t& s)
+ {
+   std::fprintf(out,
+@@ -112,6 +118,15 @@ void write_report(FILE* out,
+                result.seconds_finish,
+                result.seconds_hash);
+   std::fprintf(out, "  \"hash\": \"%016llx\",\n", (unsigned long long)result.hash);
++  if (options.phase_hashes) {
++    std::fprintf(out, "  \"build_hash\": \"%016llx\",\n", (unsigned long long)build_hash);
++    std::fprintf(out, "  \"phase_hashes\": [");
++    for (size_t k = 0; k < result.phase_hash.size(); ++k) {
++      std::fprintf(
++        out, "%s\"%016llx\"", k > 0 ? ", " : "", (unsigned long long)result.phase_hash[k]);
++    }
++    std::fprintf(out, "],\n");
++  }
+   if (result.status == gprs::status_t::infeasible ||
+       result.status == gprs::status_t::unbounded_or_infeasible) {
+     std::fprintf(out, "  \"objective_offset\": null,\n");
+@@ -263,6 +278,8 @@ int main(int argc, char** argv)
+       if (taken < 0) { return usage(); }
+     } else if (arg == "--left") {
+       left = true;
++    } else if (arg == "--phase-hashes") {
++      options.phase_hashes = true;
+     } else if (arg == "--json" && i + 1 < argc) {
+       json_path = argv[++i];
+     } else if (arg == "--primal-only") {
+@@ -309,6 +326,9 @@ int main(int argc, char** argv)
+   }
+ 
+   gprs::result_t result = gprs::presolve(model, options);
++  if (options.phase_hashes) {
++    build_hash = gprs::state_hash(gprs::state_t(model, options.tol));
++  }
+   gprs::result_t again;
+   left = left &&
+          (result.status == gprs::status_t::reduced || result.status == gprs::status_t::unchanged);
