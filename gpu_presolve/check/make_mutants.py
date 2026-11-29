@@ -62,6 +62,17 @@ FORCING_WRONG = [
     ),
 ]
 SUBTRACT_SHIFT = "st.shift_row_sides(target.row, factor, rhs);"
+# The same shift from the exact quotient (options_t::subtraction_shift exact,
+# the default): the a_sub_* engines that move the sides wrongly do so in
+# both positions of the option.
+SUBTRACT_EXACT = (
+    "st.shift_row_sides(target.row, "
+    "exact_shift(rhs, target.first, equation.first));"
+)
+SUBTRACT_EXACT_WITH = (
+    "st.shift_row_sides(target.row, "
+    "exact_shift(%s, target.first, equation.first));"
+)
 SUBTRACT_RECORD = "  ps.push_row_addition(target.row, equation.row, factor);\n"
 EXPLICIT_BOUND = "    bound        = is_upper ? bound + slack : bound - slack;"
 EXPLICIT_SLACK = "    double slack = candidate_slack(k);\n" + EXPLICIT_BOUND
@@ -371,19 +382,33 @@ MUTANTS = {
     # (for the oracle and the crush check), by the signs of the instance.
     # The sides of the row move with the wrong sign: off by twice the
     # factor times the right-hand side.
-    "a_sub_sign": (
-        "rules_parallel_rows.cpp",
-        SUBTRACT_SHIFT,
-        "st.shift_row_sides(target.row, -factor, rhs);",
-    ),
+    "a_sub_sign": [
+        (
+            "rules_parallel_rows.cpp",
+            SUBTRACT_SHIFT,
+            "st.shift_row_sides(target.row, -factor, rhs);",
+        ),
+        (
+            "rules_parallel_rows.cpp",
+            SUBTRACT_EXACT,
+            SUBTRACT_EXACT_WITH % "-rhs",
+        ),
+    ],
     # The sides of the row are not moved: off by the factor times the
     # right-hand side.
-    "a_sub_side": (
-        "rules_parallel_rows.cpp",
-        "  if (factor * rhs != 0. && (lower > -inf || upper < inf)) {\n"
-        "    " + SUBTRACT_SHIFT + "\n  }\n",
-        "",
-    ),
+    "a_sub_side": [
+        (
+            "rules_parallel_rows.cpp",
+            SUBTRACT_SHIFT,
+            "st.shift_row_sides(target.row, 0., rhs);",
+        ),
+        (
+            "rules_parallel_rows.cpp",
+            SUBTRACT_EXACT,
+            "st.shift_row_sides(target.row, 0., "
+            "exact_shift(rhs, target.first, equation.first).hi);",
+        ),
+    ],
     # A wrong factor, 1.5 times the ratio of the first shared entries, in
     # the sides, in the entry that enters the row and in the record: the
     # sides are off by half the factor times the right-hand side, and the
@@ -439,18 +464,32 @@ MUTANTS = {
     # The sides of the row are off by the factor, whatever the right-hand
     # side is: an error that does not grow with the sides of the equation,
     # for the scaling of a violation (a huge side must not forgive it).
-    "a_sub_unit": (
-        "rules_parallel_rows.cpp",
-        SUBTRACT_SHIFT,
-        "st.shift_row_sides(target.row, factor, rhs - 1.);",
-    ),
+    "a_sub_unit": [
+        (
+            "rules_parallel_rows.cpp",
+            SUBTRACT_SHIFT,
+            "st.shift_row_sides(target.row, factor, rhs - 1.);",
+        ),
+        (
+            "rules_parallel_rows.cpp",
+            SUBTRACT_EXACT,
+            SUBTRACT_EXACT_WITH % "rhs - 1.",
+        ),
+    ],
     # ... off by a thousandth of the factor: 100 times the tolerance of the
     # structure check on a row with terms of size 1.
-    "a_sub_small": (
-        "rules_parallel_rows.cpp",
-        SUBTRACT_SHIFT,
-        "st.shift_row_sides(target.row, factor, rhs - 1e-3);",
-    ),
+    "a_sub_small": [
+        (
+            "rules_parallel_rows.cpp",
+            SUBTRACT_SHIFT,
+            "st.shift_row_sides(target.row, factor, rhs - 1e-3);",
+        ),
+        (
+            "rules_parallel_rows.cpp",
+            SUBTRACT_EXACT,
+            SUBTRACT_EXACT_WITH % "rhs - 1e-3",
+        ),
+    ],
     # The last entry that the two rows share stays in the row.
     "a_sub_keep": (
         "rules_parallel_rows.cpp",
@@ -464,6 +503,57 @@ MUTANTS = {
         "rules_parallel_rows.cpp",
         "equation.singles == 1 ? -factor * equation.single_value : 0.;",
         "equation.singles == 1 ? -0.5 * factor * equation.single_value : 0.;",
+    ),
+    # The numerical repair, step M1c: the side shift of a subtraction from
+    # the exact quotient (options_t::subtraction_shift exact, class B13 of
+    # the numerical defects). Each of the five leaves a side that is off by
+    # rounding only (1e-9 and less), which no campaign at the campaign
+    # options sees; the tests are those of tests/test_numeric_subtraction.cpp
+    # and tests/test_numeric_shift.cpp, which hold the kept side to the last
+    # bit.
+    # The remainder of the quotient is dropped: the shift is the rounded
+    # quotient alone, and the kept side is the exact one only where the
+    # quotient is a double that the first division finds
+    # (numeric_B13_edge_a_quotient_that_is_no_double,
+    # numeric_B13_random_pairs_against_rationals).
+    "ss_remainder": (
+        "rules_parallel_rows.cpp",
+        "  double rest      = remainder / d.mantissa;",
+        "  double rest      = 0. * remainder / d.mantissa;",
+    ),
+    # The factor is rounded first and the product with the right-hand side
+    # is exact: the engine before the option under the name of the new
+    # position (numeric_B13_min_3col_kept_side_is_zero and every test of
+    # the default-option models).
+    "ss_factor_first": (
+        "rules_parallel_rows.cpp",
+        SUBTRACT_EXACT,
+        "st.shift_row_sides(target.row, exact_shift(rhs, factor, 1.));",
+    ),
+    # The shift goes into the lower side only: an equation becomes a range
+    # (numeric_B13_min_3col_kept_side_is_zero,
+    # numeric_shift_of_a_pair_is_rounded_once).
+    "ss_one_side": (
+        "state_ops.cpp",
+        "    row_upper[row] = shifted_side(row_upper[row], shift);",
+        "    row_upper[row] = shifted_side(row_upper[row], dd_t{});",
+    ),
+    # The low part of the pair enters the side with the wrong sign: off by
+    # twice the low part, 2^-52 of the shift
+    # (numeric_shift_of_a_pair_is_rounded_once,
+    # numeric_B13_edge_a_quotient_that_is_no_double).
+    "ss_low_sign": (
+        "state_ops.cpp",
+        "  double high = two_sum(-shift.hi, -shift.lo, low);",
+        "  double high = two_sum(-shift.hi, shift.lo, low);",
+    ),
+    # The sum of the two errors is rounded to nearest and not to odd: the
+    # side is rounded twice, and a tie of the second rounding goes the
+    # wrong way (numeric_shift_of_a_pair_is_rounded_once).
+    "ss_no_odd": (
+        "state_ops.cpp",
+        "  if (error == 0. || bits % 2 == 1) { return sum; }",
+        "  if (error == 0. || bits % 2 == 1 || true) { return sum; }",
     ),
     # Then the rounds on explicit bounds. Both restrict: a bound of the
     # reduced model that is tighter than the rows allow cuts feasible
