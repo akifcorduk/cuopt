@@ -145,6 +145,96 @@ default is held at today's position (decision in `design/REPAIR_DESIGN.md`, Addi
   the same. 12 of 13 such results on the reviewer's seeds are "hard" in the judge's reading;
   the implementer's report called them soft, which its own tables do not support.
 
+## Updates from step M1c of the repair (2026-11-29)
+
+Branch `review-numeric-m1c` (`418f61c5a`, on the fork; the implementer's tip `43a45e3db`
+plus seven commits of its attacker; base `d2e49ffc3`, the engine of `2f83cdca4`). The three
+reports (implementer, attacker, independent merge check) are
+`../stage1c_reports/numeric/m1c.json`; the tables are under
+`gpu_presolve/results/numeric/m1c/` and `.../m1c/review/` on that branch, model files
+under `gpu_presolve/tools/numeric/models/tests/`. All figures are the reports' own
+measurements on the Mac (read by me, not rerun), unless a line says otherwise.
+
+- **B13 is repaired at the default options** by the option `subtraction_shift` (exact |
+  factor; default exact; today's engine is `factor`, pinned value
+  `subtraction_shift_factor`). In the exact position the sides of the target move by
+  rhs * target.first / equation.first, carried as a pair of doubles into each finite side
+  with one rounding. Where that quotient is a double the kept side is the exact side
+  rounded once (proven); elsewhere the pair is within 2^-104 (1 + 2^-50) of the quotient
+  (with a pair right-hand side within 2^-103). The 13 B13 models of the implementer, 148
+  results: factor 57 exact / 48 tol / 43 WRONG, exact 145 / 3 / 0; the 3 tol are with the
+  parallel rows off and belong to B10. The 873 stored results of the catalogue do not
+  change in either position. The catalogue run is 98 models and 1,041 results on the
+  review tip (`results/numeric/m1c/review/judge/catalogue_exact.tsv`).
+- **B13, the form with a fixed column in both rows** (found by the attacker; model
+  `B13_fixed_column_default_decimal`: T: 2 x0 + 2 x1 + 0.999 x2 + 0.999 x3 + 2 x4 = 4e7;
+  E: 3 x0 + 3 x1 + 3 x4 = 6e7; x4 fixed at 0.1): the implementer's exact position read
+  the right-hand side of the equation less its fixed terms as one double (3.0e-9 off) and
+  reported "infeasible" at the default options for a model with the optimum 0, in 240 of
+  240 row and column orders; the rounded factor is right on it. On 4,000 such models
+  (`review/tools/scan_fixcore.py`) the default options report infeasible on 1,672 with
+  `43a45e3db`, 2,075 with factor, 0 with the review tip. Repaired in the review: the
+  right-hand side is read as a pair.
+- **B13, the form with a merged equation** (model `B13_merged_equation_fixed_term`,
+  optimum -2): the attacker's first repair (the pair for every equation) was wrong on 9 of
+  3,000,000 free-singleton models, three at the default options (seed 8101200036792:
+  "infeasible" for the optimum -6). Dual fixing fixes singleton columns of an inequality,
+  the merge with a parallel equation writes the image of the side plus the fixed terms
+  into one double (6.1e-9 off), and the pair keeps that rounding where the one double
+  rounds it away. The rule on the review tip: **the pair is read only where `row_version`
+  of the equation is 0** (a row as the model gave it), the one double elsewhere. Open on
+  it: `absorb_fixed_terms` and the rebuild write a side without raising `row_version`
+  (the merge check read this in the code and built no model); an equation that another
+  rule only scaled or shifted gets the one double. Both are tasks of the integration of
+  the step, which also gives the rule its switch.
+- **The reader is one defect with many sources** (attacker). Row tightening rounds a side
+  with 1e-6 in a row scaled by up to 1000, so any residue above 1e-9 in a row with
+  coefficients such as 0.999 becomes "infeasible" or a lost unit. Sources seen at the
+  default options: the factor (repaired by the step), the right-hand side as one double
+  (repaired in the review), the alias (B10), the value of a fixed column (N1), a fixed
+  term in a large side (N3), the target's fixed term (N4), the data's own rounding (N5).
+  Milestone M4 owns the reader.
+
+New classes of the step, each with a model file and a test (pending tests name the
+milestone):
+
+| Id | Model | What happens | Status |
+|---|---|---|---|
+| N1 | `N1_fixed_value_then_tightening`: -35 x0 = 62999986; -30 x0 + 0.999 x1 + 0.999 x2 = 53999988, x0 free, x1, x2 integer in [-1, 1] | A singleton equation fixes its column at a rounded quotient (`rules_rows.cpp` 93, 96); the term leaves the other row with that rounding; row tightening reads it. "Infeasible" at the default options for a feasible model, in both positions and in the base. | M4; pending test numeric_fixed_value_then_row_tightening |
+| N2 | `N2_pivot_offset`: 3 x + 6 y + 6 w = 99999999 with the objective x + 2 y + 2 w - 33333333 | The pivot of a free singleton column moves the cost into the row with q = cost / a as one double (`rules_singleton_cols.cpp` 265, 300): reduced optimum -1.85e-9 where 0 is exact, at the default options, also in the base. An inexact offset, no infeasibility. | M2 (decided under A14: the same residue as the alias offset, and M2 builds the pair for it); pending test numeric_offset_of_a_free_singleton_column_is_the_exact_one |
+| N3 | `N3_fixed_term_then_subtraction` (with a rebuild after every phase) and `N3_default_seed_8101200088282` (gprs_fuzz --free-singletons, profile binary; 9 columns, 4 rows; at the default options) | A rebuild moves the term of a fixed column into a side while the side is large (17640660: 5.4e-9 off); the exact shift takes the large part away and leaves -0.5009999946 for -0.501; row tightening rounds the scaled side by a unit. Optimum 0 for -3 with exact; factor returns -2.9999999998972666 because its own residue has the other sign. **The one class where the new default is worse than today's.** | M4; two pending tests |
+| N4 | `N4_fixed_term_of_the_target`: T: 28 x0 + 28 x1 + 1.251 x2 + 1.251 x3 + 28 x4 = 4501700; E: 82 x0 + 82 x1 + 82 x4 = 13183550; x4 fixed at 1000000.1 | After the exact shift the target holds the side 28 * 1000000.1 next to its entry 28 x4; the product is no double and its rounding (1.4e-9) is the side when the term leaves. Wrong at the default options in both positions and in the base; no shift repairs it. Of 4,000 models with large fixed values (`scan_fixlarge.py`): 426 infeasible on the review tip, 1,329 with `43a45e3db`, 1,813 with factor; of the 426, 167 this rounding, 247 through the doubleton equations, 12 through a rebuild. | M4; pending test |
+| N5 | `N5_rounded_target_side`: E: 3 x0 + 3 x1 = 30000002; T: 2 x0 + 2 x1 + 0.999 x2 + 0.999 x3 = 20000001.333333332 (the nearest double of 2/3 of the side of E) | The model holds within 1.24e-9 by its own data; the exact shift keeps -1.24e-9, which is what the row has; row tightening reads it in the row scaled by 1000: "infeasible". On this model WRONG at the default options **only in the new position** (the merge check: 8 of 10 option sets); factor is right by the sign of its own rounding and wrong on the neighbour 30000001. Of 6,000 such models (`scan_rounded.py`): 2,180 infeasible with exact, 2,526 with factor; 887 only with exact, 1,233 only with factor. | M4; pending test numeric_rounded_target_side_then_row_tightening |
+
+- **B10 at the default options** (new model `B10_default_alias_then_tightening`: 7 x0 +
+  3 x1 = 70000001; 14 x0 + 6 x1 + 0.999 x2 + 0.999 x3 = 140000002): the alias offset
+  times 14 stays in the side, then row tightening: "infeasible" for a feasible model, also
+  in the base. M2; pending test numeric_B10_alias_side_then_row_tightening.
+- **The new generator flag `--free-singletons`** of gprs_fuzz draws the B13 structure
+  (singleton columns whose coefficients are not scaled with the row, non-dyadic ratios,
+  sides up to 1e8); seeds without the flag do not change. On 3,000,000 models (review
+  seeds from 8101200000000; reproduced by the merge check): 72,692 oracle failures with
+  factor, 8,989 with exact; 63,814 fail only with factor, **111 only with exact** (32 at
+  the option variants 0 to 2); at the default engine options 21,019 and 1,703. The exact
+  judge calls none of the exact-only seeds WRONG (attacker: 312 tol, 9 exact of 321
+  judged; the optimum is off by 1 to 3 where the lost point lies on a side). Of the 8,989
+  that remain, 6,174 pass with the doubleton equations off (B10, M2). The flag draws no
+  column with equal bounds in both rows of a pair and no target side that is a rounded
+  multiple, so it sees neither the fixed-column form nor N5.
+- **Not traced**: (1) gprs_fuzz --free-singletons profile default, seed 6200800082702:
+  optimum -24 for -26 at the default options in both positions and in the base; exact
+  with propagation off or with the parallel rows off. (2) Seeds 6200800009771 (no single
+  family switch removes it; judged sample of its class 14 WRONG, 46 tol) and
+  6200800012720 (passes with row tightening off). (3) The structure check fails in its
+  part postsolve on 77 to 265 results per 3,000,000 free-singleton models, about equal in
+  both positions, all on models the oracle cannot decide (seed 6200800031798: the judge
+  calls the result exact, it still fails with the parallel rows off and passes with the
+  doubleton equations or the singleton columns off): engine or check is open. (4) One
+  structure failure in part kept_rows with --free-singletons --columns and one in part
+  objective with --skew-kept (merge check, own seeds; the same in the base). (5)
+  `--probing-wide`: 48 oracle failures and 27 structure failures on 3,000,000 models,
+  identical in the base and in both positions (older than the step).
+
 ## What is known about cost
 
 - The limit of 64 units on skewed pairs (A6), the guard of B6 and the strict slack of simple

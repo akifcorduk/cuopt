@@ -511,3 +511,77 @@ TESTS TO REWRITE. Not counted for this design. Read (GPU critique): 9 of 558 uni
   line GC); a later milestone picks one. (6) Not traced: the segmentation fault of the test
   program on the wrong engine m1_rest_max_as_min, and the abort of the wrong engines
   m_propcut and m_bound_sparse, which the base has as well.
+- **Decisions at the return of step M1c** (2026-11-29, 20:22 CET; decided under amendment
+  A14 of DESIGN.md; the owner has not seen them). Reports
+  `../../stage1c_reports/numeric/m1c.json` (implementer, attacker, independent merge check),
+  branch `review-numeric-m1c` (`418f61c5a`, on the fork). Catalogue: section "Updates from
+  step M1c".
+  (a) **M1c is done as an engine step at the attacker's tip, not at the implementer's**
+  (`43a45e3db` reports "infeasible" at the default options on a model with a fixed column in
+  both rows; repaired in the review). The exactness statement: the kept side is the exact
+  side rounded once where the quotient rhs * target.first / equation.first is a double; the
+  pair is within 2^-104 (1 + 2^-50) of the quotient elsewhere, within 2^-103 with a pair
+  right-hand side; that the pair equals every finite binary quotient is measured (2,814,805
+  cases), not proven.
+  (b) **The default of `subtraction_shift` is `exact`.** By rule (c) of the merge of M1 and
+  M3: on twelve flag sets of 3,000,000 models the step adds no failing seed against the
+  base (G1 to G3 hold; G3 changes 1 of 10,000,000 planted results, from WRONG to exact). On
+  the step's own flag set `--free-singletons` 63,814 of 3,000,000 models fail only in
+  today's position and 111 only in the new one (32 at the option variants 0 to 2); none of
+  the exact-only seeds is WRONG by the exact judge. Accepted and listed: those 111 (class
+  N3, optimum off by 1 to 3) and the model `N5_rounded_target_side` ("infeasible" at the
+  default options only in the new position; in its family of 6,000 the new position has
+  2,180 such results, today's 2,526). Both have the reader of M4 as their cause. The weak
+  point of this reading: the judge calls a lost optimum "tol" when the lost point lies on a
+  side, so "not WRONG" does not say that no optimum is lost; the verdict policy (M5) is the
+  owner's. Reversal: one default line.
+  (c) **The rule "the right-hand side is a pair where `row_version` of the equation is 0"
+  gets a switch at the integration** (`subtraction_rhs`: unchanged_pair | single | pair; the
+  two other positions are the implementer's engine and the attacker's first repair, each
+  wrong on a model at the default options, so both are pinned values only). The rule makes a
+  result depend on whether the presolve has touched the equation; without it one of two
+  models is wrong at the default options. The integration also builds the two models the
+  reports left open (a row whose fixed terms were absorbed without a new `row_version`; an
+  equation that another rule only scaled or shifted).
+  (d) **N2, the pivot offset of a free singleton column, goes to M2**: it is the residue of
+  the alias offset (a cost times a rounded quotient into the objective), and M2 builds the
+  pair for that.
+  (e) The integration runs as an implement and verify workflow on the tip of the band hold
+  (`ac40d4a39`), before that tip's own verifier has ended; if the verifier adds commits they
+  are merged in afterwards.
+- **M4, from step M1c**: (1) pending tests with their models: N1
+  (numeric_fixed_value_then_row_tightening), N3 (numeric_fixed_term_in_a_side_then_subtraction
+  and its form at the default options), N4 (numeric_fixed_term_of_the_target_at_a_subtraction),
+  N5 (numeric_rounded_target_side_then_row_tightening). All fail for one reason: row
+  tightening reads a residue of 1e-9 to 1e-8 in a row scaled by up to 1000. (2) Gates:
+  `results/numeric/m1c/review/tools/scan_rounded.py` (today 2,180 of 6,000 infeasible at the
+  default options), `scan_fixlarge.py` (426 of 4,000), `scan_fixcore.py` (0 of 4,000); the
+  exact-only seeds of `results/numeric/m1c/free_singletons/only_exact_fails.judged.tsv` (97)
+  and of the review (111) go to 0; 2,393 of the remaining free-singleton failures pass with
+  the row rules off. (3) The merge of two parallel rows with a fixed term in the kept row
+  rounds the kept side (`image_of`: fixed = dd_value(kept_fixed)), and the subtraction relies
+  on reading that side less the fixed terms as one double: if M4 changes how sides with
+  fixed terms are written or booked, test numeric_B13_merged_equation_with_a_fixed_term and
+  the `row_version` test in subtract() are looked at together. (4) Row tightening's
+  scale_row(row, scale / divisor) is a rounded quotient on sides as well.
+- **M2, from step M1c**: the default-option model `B10_default_alias_then_tightening` and its
+  pending test; `state_t::shift_row_sides(row, dd_t)` and `shifted_side(side, dd_t)` take
+  a * rhs / c as a pair the same way; N2 (decision (d)); measures: 6,174 of the 8,989
+  remaining free-singleton failures pass with the doubleton equations off, 38 WRONG and 6
+  tol of 52,787 attack models (`vattack.py`, seed 4711; `review/judge/attack_families.txt`),
+  the 3 tol results of the B13 models with the parallel rows off. After M2 and after M4:
+  gprs_fuzz --free-singletons again on the seeds from 6200800000000 and from 8101200000000.
+- **M1b's brief, from step M1c** (tool items): trace the structure-check failures in part
+  postsolve with `--free-singletons` (`results/numeric/m1c/tools/structure_bisect.sh`; seed
+  6200800031798) before a node campaign runs that kind as a gate, until then the node
+  campaign counts them against the stored count; let the generator flag draw a column with
+  equal bounds in both rows of a pair and a target side that is a rounded multiple; trace the
+  seeds 6200800082702, 6200800009771 and 6200800012720.
+- **For every milestone, from step M1c**: (1) a wrong engine that drops the split into
+  mantissas and exponents passed all 840 tests: arithmetic on pairs needs an edge test with
+  coefficients near 2^998 and 2^-1010. (2) Three tests of the step pass for another reason
+  than the one they name (at subnormal sizes the rounded factor gives the same sides); a
+  test of a repair is shown to fail with the repair removed. (3) Counts of tests that a
+  wrong engine fails depend on the test count of the commit they were made on; the table
+  names its commit. (4) An attacker's own repair is attacked too: the first repair of the
+  review was wrong and only its own campaign showed it.

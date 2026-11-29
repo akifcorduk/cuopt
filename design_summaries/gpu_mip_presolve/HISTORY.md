@@ -6046,3 +6046,138 @@ Project branch `68e68fe5e` (unchanged). Running: the default hold of the band wi
 verifier; repair step M1c (attack); the device state build, part A. Waiting: the merge of
 M1, M3 and M1c onto the project branch, then M1b, M2, the node chain of the merged engine
 and the three-sided timed run. Nodes: viking-prod-218, both slots, until about 21:10 CET.
+
+## Entry 89 — 2026-11-29 — Step M1c of the numerical repair (the exact side shift of the row subtraction) came back attacked and merge-checked; its default moves; its merge onto the M1+M3 branch is started
+
+Written at 20:24 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back (workflow `wf_1b375e75-79d`: one implementer, one attacker, one independent merge check; none failed; about 7.7 hours)
+
+Reports: `stage1c_reports/numeric/m1c.json` (keys impl, attack, merge_check). Branches:
+`numeric-m1c` (`43a45e3db`, the implementer's tip, local) and `review-numeric-m1c`
+(`418f61c5a`, the attacker's seven commits on top; pushed to the fork in this entry). Base
+`d2e49ffc3` (the engine of `2f83cdca4`). Everything ran on the Mac; nothing on a node, no
+timing (G5).
+
+- **The step**: option `subtraction_shift` (exact | factor; default exact; today's engine
+  is factor, pinned value `subtraction_shift_factor`). In the exact position the sides of
+  the target of a row subtraction move by rhs * target.first / equation.first, carried as
+  a pair of doubles into each side with one rounding. Proven exact where the quotient is a
+  double; within 2^-104 (1 + 2^-50) elsewhere. New generator flag `--free-singletons` of
+  gprs_fuzz for the default-option forms of catalogue class B13.
+- **The implementer's gates**: today's position is the engine before on 240 of 240 and 17
+  of 17 dumps in both modes and byte for byte on 36,000,000 random models; the new position
+  changes none of the 257 dumps (15,734 subtractions on 15 of the 240, 1,442 moved sides, 0
+  sides differ between the positions); 0 verdict changes in 10,000,000 planted results; 0
+  new oracle failures on eight flag sets of 3,000,015 models. The 13 B13 models: 57 exact /
+  48 tol / 43 WRONG with factor, 145 / 3 / 0 with exact.
+- **The attacker found a defect in the step itself**: the exact position read the
+  right-hand side of the equation less its fixed terms as one double. With a column fixed
+  at 0.1 in both rows (2 rows, 5 columns) the new default reported "infeasible" at the
+  default options for a model with the optimum 0, where today's engine is right. The
+  attacker's first repair (the pair for every equation) was wrong too: its own campaign
+  found nine seeds, three at the default options. The second repair reads the pair only
+  where `row_version` of the equation is 0. On the repaired engine: 841 tests in both
+  builds, 0 failed, 81 pending; G1 and G2 hold; 1 of 10,000,000 planted results changes
+  (from WRONG to exact); 0 new oracle failures on twelve flag sets of 3,000,000 models.
+- **Where the new default is worse**: on 3,000,000 free-singleton models 111 fail the
+  oracle only with exact (32 at the option variants 0 to 2; the optimum is off by 1 to 3;
+  the exact judge calls none WRONG), against 63,814 that fail only with factor. The model
+  `N5_rounded_target_side` is "infeasible" at the default options only in the new position.
+  Cause of both: row tightening reads a residue of 1e-9 in a row scaled by 1000 (M4).
+- **The merge check** (a third agent, own seeds) reproduced the figures it reran, found the
+  test counts of wrong engines 1 or 2 lower in the attacker's table than on the final
+  commit (made on an earlier commit; all 16 are caught either way), corrected one heading
+  of the attacker (N5 is wrong only in the new position on the model, in both for the
+  family), and made a trial merge onto the hold tip `ac40d4a39`: four files, six hunks, all
+  append-at-end; 893 tests, 0 failed, 70 pending in both builds. It read in the code that
+  `absorb_fixed_terms` and the rebuild write a side without raising `row_version`, and
+  built no model of it.
+- **New classes** N1 to N5 and a default-option model of B10 are in the catalogue (section
+  "Updates from step M1c"), each with a model file and a pending test.
+
+### Decided under A14
+
+1. **The default of `subtraction_shift` is `exact`**, at the attacker's tip. Reason: rule
+   (c) of Entry 88 holds (no failing seed added on twelve flag sets; nothing WRONG by the
+   exact judge among the exact-only seeds), and on the step's own flag set the new position
+   removes 63,814 failures and adds 111. Accepted and listed: the 111 and the model N5,
+   both with the reader of M4 as their cause. The weak point, stated in the design: the
+   judge calls a lost optimum "tol" when the lost point lies on a side. Reversal: one
+   default line. Implementer, attacker and merge check each recommend it.
+2. **The `row_version` rule gets a switch** (`subtraction_rhs`: unchanged_pair | single |
+   pair) at the integration, because every assumption has one. The two other positions are
+   each wrong on a model at the default options and are pinned values only. Reversal: the
+   switch stays, the default is one line.
+3. **N2 (the pivot offset of a free singleton column) goes to M2 of the repair.**
+4. **The integration starts now on the tip of the band hold** (`ac40d4a39`), before that
+   tip's own verifier has ended. Reason: the trial merge onto that tip already built and
+   passed, and the Mac has room for three more processes since the step's agents ended. If
+   the hold's verifier adds commits they are merged in afterwards. Reversal: none needed.
+5. **Both attacked branches are pushed to the fork** (`numeric-m1m3-hold`,
+   `review-numeric-m1c`) as checkpoints and so that a node can fetch them.
+6. **A first build with the node's compiler before the merge**: a small script
+   (`gpu_presolve/tools/node_build_check.sh`, new, not committed yet) fetches a commit as
+   the engine chain does, builds both builds and runs the unit tests; no instance run, no
+   timing. It runs under the node lock, so it waits for a timed run. Started for the hold
+   tip and the M1c tip.
+
+### Started
+
+- Workflow `wf_1500ec9c-9cb` (task `wfuuv7epu`): the integration of M1c. Implementer:
+  branch `numeric-m1c-int` from `ac40d4a39`, merge of `418f61c5a`, the switch
+  `subtraction_rhs` with tests and wrong engines, a model of the absorbed row, gates on
+  the Mac (identity against the hold tip in today's position, the 257 dumps, catalogue,
+  oracle campaign on nine flag sets and `--free-singletons`, planted campaign). Verifier:
+  own merge, own seeds, three engines on the same seeds (hold tip, M1c tip, merged), the
+  switch, the two open models of the `row_version` rule; verdict "Mergeable" or "Not
+  mergeable".
+- The node build check `nm1` (tags `nm_hold`, `nm_m1c`), log
+  `$DEPS/results/build_check/nm1.log`.
+
+### Notes updated
+
+`numeric_defects/CATALOGUE.md` (new section for the step: B13's status and two further
+forms, N1 to N5, the default-option model of B10, the free-singleton figures, the untraced
+seeds); `numeric_defects/design/REPAIR_DESIGN.md` (decisions at the return of M1c; items
+for M4, M2, M1b's brief and for every milestone).
+
+### Findings
+
+- The repair of the factor was right and still left a default-option failure, because the
+  quantity next to it in the same product (the right-hand side less fixed terms) was a
+  rounded double. A repair of one rounded quantity has to list every operand of the
+  expression it sits in.
+- The same row gives two models with opposite needs: a fixed column in a row as the model
+  gave it needs the pair, a merged row with a fixed term needs the one double. The rule
+  that separates them reads whether the presolve has touched the row. It is an assumption,
+  and two ways around it are known but not built into models yet.
+- Seven sources feed one reader. Row tightening turns any residue above 1e-9 into
+  "infeasible" or a lost unit in a row scaled by 1000. Repairing sources one by one moves
+  failures between classes; M4 (the reader) decides how many remain.
+- A `cuopt exec` takes several minutes now: the synced tree holds 90,152 files and each
+  call waits for a sync cycle. Node commands are batched into as few calls as possible.
+  The scratch has 12 GB free of 200 GB; a source tree of a tag takes about 300 MB.
+
+### Lessons
+
+- The attacker's own repair needed an attack: its first form was wrong and only its own
+  campaign showed it. A repair made inside a review is rerun through the same gates.
+- A wrong engine that drops a whole mechanism (the split into mantissas and exponents)
+  passed 840 tests. Arithmetic on pairs needs tests at the ends of the exponent range.
+- A sizing query (`du` over twenty source trees on the scratch) took about ten minutes on
+  the node. Sizes are read from one tree, not from all.
+
+### State
+
+Project branch `68e68fe5e` (unchanged). On the fork as checkpoints: `numeric-m1m3-hold`
+(`ac40d4a39`), `review-numeric-m1c` (`418f61c5a`). Running: the verifier of the band hold;
+the integration of M1c (implement, then verify); the device state build, part A (its merge
+`gpu-m2/a` is at `6d45e6c59` and runs on the node); the node build check. Waiting: the
+merge onto the project branch (hold verdict, then the integration's verdict), then M1b,
+M2, the node chain of the merged engine and the three-sided timed run; register round 5.
+Nodes: viking-prod-218, both slots, until about 21:10 CET.
