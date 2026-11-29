@@ -1345,6 +1345,70 @@ GPRS_TEST(review_m2_constructor_takes_blocks_and_recomputes_nothing)
   }
 }
 
+GPRS_TEST(review_m2_constructor_with_every_subset_of_the_groups)
+{
+  // All 64 subsets, on models with no row, no column, no entry, lengths around the alignment
+  // and a row above the light rows, with two infinite-term limits: the state equals the host's
+  // byte for byte, has its hash, and only the arrays that were not handed in are allocated.
+  struct shape_t {
+    int32_t nrows, ncols;
+    double density;
+    int32_t long_rows;
+  };
+  std::vector<shape_t> shapes = {{0, 0, 0., 0},
+                                 {0, 5, 0., 0},
+                                 {6, 0, 0., 0},
+                                 {5, 7, 0., 0},
+                                 {1, 1, 1., 1},
+                                 {9, 13, 0.4, 0},
+                                 {16, 17, 0.3, 1},
+                                 {3, 300, 0.1, 1},
+                                 {65, 63, 0.1, 0}};
+  uint32_t all_groups[]       = {built_group::column_store,
+                                 built_group::locks,
+                                 built_group::singletons,
+                                 built_group::activities,
+                                 built_group::derived,
+                                 built_group::input_copies};
+  int32_t built_states        = 0;
+  for (size_t s = 0; s < shapes.size(); ++s) {
+    const shape_t& shape = shapes[s];
+    model_t model = random_model(100 + s, shape.nrows, shape.ncols, shape.density, shape.long_rows);
+    tolerances_t tol;
+    if (s % 2 == 1) { tol.infinite_term = 50.; }
+    state_t host(model, tol);
+    uint64_t hash       = state_hash(host);
+    int32_t host_filled = arrays_of(host, plain_host_memory()).filled;
+    for (uint32_t groups = 0; groups <= built_group::all; ++groups) {
+      ledger_memory_t memory;
+      {
+        state_t donor(model, tol, memory);
+        built_arrays_t built(memory);
+        for (uint32_t group : all_groups) {
+          if (groups & group) { move_group(donor, group, built); }
+        }
+        built.groups   = groups;
+        int64_t before = memory.allocations;
+        state_t st(model, tol, memory, std::move(built));
+        ++built_states;
+        std::string why;
+        if (!equal_states(host, st, &why) || state_hash(st) != hash) {
+          GPRS_CHECK(why.empty());
+          GPRS_CHECK_EQ(state_hash(st), hash);
+          GPRS_CHECK_EQ(groups, (uint32_t)999);
+          return;
+        }
+        GPRS_CHECK(arrays_not_on(st, memory) == 0 && st.consistency_error().empty());
+        GPRS_CHECK_EQ(memory.allocations - before, (int64_t)arrays_of(donor, memory).filled);
+        GPRS_CHECK_EQ(arrays_of(st, memory).filled, host_filled);
+        GPRS_CHECK_EQ(st.lane_scratch.size(), host.lane_scratch.size());
+      }
+      GPRS_CHECK(memory.clean());
+    }
+  }
+  GPRS_CHECK_EQ(built_states, 9 * 64);
+}
+
 GPRS_TEST(review_m2_size_switch_at_its_edges)
 {
   model_t model = random_model(41, 10, 12, 0.4, 0);
