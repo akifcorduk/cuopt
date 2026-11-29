@@ -1,0 +1,10 @@
+seed	models	exact	tol	WRONG	not_judged	not_well_formed	handed_probe_ok	handed_probe_off_gt_2e-6	handed_probe_off_gt_1e-4	deferred_infeasible_reading_rows	deferred_infeasible_reading_all	deferred_infeasible_reading_none	point_off	point_off_le_1e-4	point_off_gt_1e-4	verdict_hard	verdict_soft	status_wrong	reduced_infeasible	reduced_unbounded	no_reading	other
+72	20000	8707	6178	5115	0	0	149	3	7	0	1	18	699	483	216	3205	1196	2	0	0	13	0
+knob k1: planted in 5067 models; results of those models: exact 2183, tol 1446, WRONG 1438, point_off 278, point_off_le_1e-4 171, point_off_gt_1e-4 107, verdict_hard 846, verdict_soft 312, no_reading 2
+knob k2: planted in 4968 models; results of those models: exact 2136, tol 1529, WRONG 1303, point_off 198, point_off_le_1e-4 119, point_off_gt_1e-4 79, verdict_hard 796, verdict_soft 307, no_reading 2
+knob k3: planted in 5046 models; results of those models: exact 1731, tol 1921, WRONG 1394, point_off 183, point_off_le_1e-4 122, point_off_gt_1e-4 61, verdict_hard 901, verdict_soft 298, status_wrong 2, no_reading 10
+knob k4: planted in 5062 models; results of those models: exact 2130, tol 1612, WRONG 1320, point_off 302, point_off_le_1e-4 256, point_off_gt_1e-4 46, verdict_hard 787, verdict_soft 231
+knob k5: planted in 5008 models; results of those models: exact 2159, tol 1524, WRONG 1325, point_off 199, point_off_le_1e-4 143, point_off_gt_1e-4 56, verdict_hard 811, verdict_soft 310, status_wrong 1, no_reading 4
+knob k6: planted in 5030 models; results of those models: exact 2145, tol 1591, WRONG 1294, point_off 168, point_off_le_1e-4 113, point_off_gt_1e-4 55, verdict_hard 829, verdict_soft 291, status_wrong 2, no_reading 4
+knob k7: planted in 4996 models; results of those models: exact 1419, tol 1218, WRONG 2359, point_off 85, point_off_le_1e-4 62, point_off_gt_1e-4 23, verdict_hard 1697, verdict_soft 577
+knob k8: planted in 4979 models; results of those models: exact 2100, tol 1511, WRONG 1368, point_off 192, point_off_le_1e-4 131, point_off_gt_1e-4 61, verdict_hard 843, verdict_soft 328, status_wrong 1, no_reading 4

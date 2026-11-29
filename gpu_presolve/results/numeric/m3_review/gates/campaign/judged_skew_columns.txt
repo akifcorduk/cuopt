@@ -1,0 +1,12 @@
+== skew_columns, base: failing seeds judged 292
+ 103 class=ok kind=infeasible_as_doubles_only
+ 103 class=ok kind=-
+  74 class=ok kind=within_tolerance
+   9 class=engine kind=wrong_infeasible
+   3 class=engine kind=lost
+== skew_columns, new: failing seeds judged 292
+ 140 class=ok kind=infeasible_as_doubles_only
+ 126 class=ok kind=-
+  16 class=engine kind=wrong_infeasible
+   6 class=ok kind=within_tolerance
+   4 class=engine kind=lost

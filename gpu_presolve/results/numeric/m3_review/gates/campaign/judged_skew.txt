@@ -1,0 +1,10 @@
+== skew, base: failing seeds judged 129
+  73 class=ok kind=infeasible_as_doubles_only
+  51 class=ok kind=-
+   3 class=engine kind=wrong_infeasible
+   2 class=ok kind=within_tolerance
+== skew, new: failing seeds judged 129
+  74 class=ok kind=infeasible_as_doubles_only
+  51 class=ok kind=-
+   3 class=engine kind=wrong_infeasible
+   1 class=ok kind=within_tolerance

@@ -1,0 +1,8 @@
+== probing_wide, base: failing seeds judged 64
+  54 class=engine kind=relaxed
+   9 class=ok kind=-
+   1 class=ok kind=within_tolerance
+== probing_wide, new: failing seeds judged 64
+  54 class=engine kind=relaxed
+   9 class=ok kind=-
+   1 class=ok kind=within_tolerance

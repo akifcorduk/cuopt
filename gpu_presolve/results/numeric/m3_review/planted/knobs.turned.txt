@@ -1,0 +1,17 @@
+1 seeds, 20000 models, 20000 results
+verdicts changed: W->e 5, e->W 1, t->W 2, t->e 161
+  default W->e 5
+  default e->W 1
+  default t->W 2
+  default t->e 161
+right in a, wrong in b: 3; kinds of the result of b:
+  reduced_infeasible 3
+wrong in a, right in b: 5; kinds of the result of a:
+  point_off+point_off_gt_1e-4 4
+  point_off+point_off_le_1e-4 1
+at the default options: 3 turned wrong, 0 of them wrong with the singleton columns off as well; by kind:
+  reduced_infeasible 3, with the singleton columns off as well 0
+seed	index	set	was	kinds	status	worst row	worst bound	planted	singleton columns off
+seed_72	3449	default	e	reduced_infeasible	reduced	0	0	k2:redundant_chain,k3:units_7_stages_2_batches_1	-
+seed_72	6853	default	t	reduced_infeasible	reduced	0	0	k3:units_0_stages_2_batches_1_decimal,k8:row_bound	-
+seed_72	11823	default	t	reduced_infeasible	reduced	0	0	k1:propagation,k2:singleton_chain,k3:units_0_stages_2_batches_1_decimal,k8:row_bound	-
