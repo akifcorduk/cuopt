@@ -5772,3 +5772,61 @@ None since Entry 60.
 
 Running on the Mac: repair step M1c (implementer), the attack on M1 of the repair, the
 spec of the device state build. On the node: the last run of `sw1` on slot b.
+
+## Entry 86 — 2026-11-29 — Node campaign `sw1` (option draw of 23 with the probing profile) has ended: 6.75 billion models, no oracle failure, no structure failure, no assertion
+
+Written at 14:12 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back
+
+Engine tag `s1c_sw` (`afffe2113`), `gprs_fuzz --switches --probing`, seeds from
+7200000000000. Five runs on node ipp2-0047 with 44 processes (09:15 to 11:56 UTC); the
+last on viking-prod-218 with 28 processes (12:22 to 13:04 UTC). Totals computed by
+script from the stored files.
+
+| run | models | oracle failures | results with a reduced model | structure failures | changed by drawn values |
+|---|---|---|---|---|---|
+| release, plain | 1,499,999,820 | 0 | 687,639,110 | 0 | 16,255,590 |
+| release, `--singletons` | 1,499,999,820 | 0 | 690,524,438 | 0 | 19,696,087 |
+| release, `--columns` | 1,499,999,820 | 0 | 723,624,464 | 0 | 24,205,604 |
+| assertion, plain | 749,999,580 | 0 | 343,856,481 | 0 | 8,126,048 |
+| assertion, `--singletons` | 749,999,580 | 0 | 345,230,574 | 0 | 9,846,528 |
+| assertion, `--columns` | 749,999,880 | 0 | 361,796,182 | 0 | 12,086,518 |
+| all | 6,749,998,500 | 0 | 3,152,671,249 | 0 | 90,216,375 |
+
+- No oracle failure, where `m2c2` (the same engine without the probing profile) had 5 in
+  as many models. Both counts are small numbers of one class with a rate near 1 in a
+  billion; the difference says nothing about the profile.
+- What the campaign cannot see stays as Entry 84 says: its generator draws no singleton
+  column that is not scaled with its row, so the default-option forms of B13 are outside
+  it. A clean campaign is no statement about that class.
+- Values of the option draw that acted rarely, summed over the six runs (models on which
+  the value was the one drawn value, and results it changed):
+
+| value | alone on | changed |
+|---|---|---|
+| `interval_order_descending` | 238,511,040 | 0 |
+| `parallel_skew_units_0` | 77,921,580 | 65 |
+| `parallel_side_share_0` | 77,981,340 | 1,262 |
+| `probing_balance_0` | 77,921,430 | 1,399 |
+| `forcing_rounding_units_0` | 238,479,195 | 1,464 |
+| `probing_slack_0` | 77,975,865 | 7,851 |
+| `alias_scale_limit_1` | 77,933,655 | 644,260 |
+
+  With the probing profile `alias_scale_limit_1` is exercised now (1,514 in `m2c2`). The
+  two probing values still act on few models; `interval_order_descending` on none (the
+  gap of Entry 82).
+
+### What I did with it
+
+Stored and committed the totals: `gpu_presolve/results/stage1c/campaign/s1c_sw_sw1/`
+(commit `68e68fe5e`, pushed; results only).
+
+### State
+
+Both slots idle on viking-prod-218. Running on the Mac: repair step M1c, the attack on M1
+of the repair, the spec of the device state build.
