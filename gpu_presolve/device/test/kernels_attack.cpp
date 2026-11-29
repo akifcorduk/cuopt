@@ -18,6 +18,8 @@
 //   kernels_attack models [--limits a,b,...] [--only <text>]   the hand-made models
 //   kernels_attack dumps [--runs n] [--limits a,b,...] <file.csr>...
 //   kernels_attack repeat <n>          the heavy-row model n times, every launch compared
+//   kernels_attack big [<nonzeros>]    one model above 2^31 nonzeros (default 2.2e9) against the
+//                                      host state of the whole model
 //   kernels_attack burn <seconds>      the fold of the heavy-row model in a loop (a GPU load)
 //   kernels_attack selfcheck           the planted fault fold_merge_order must be reported in
 //                                      hi and lo and nowhere else
@@ -1044,6 +1046,32 @@ model_t many_rows(uint64_t seed, int32_t nrows, int pattern)
   return b.m;
 }
 
+// A model of at least target_nnz nonzeros with rows of every class, for slots above 2^31: the
+// reference is the host state of the whole model, which needs about 55 bytes of host memory
+// per nonzero.
+model_t big_model(uint64_t seed, int64_t target_nnz)
+{
+  rng_t g(seed);
+  builder_t b;
+  const int32_t ncols = 3000;
+  for (int32_t j = 0; j < ncols; ++j) {
+    add_column(b, g, 1);
+  }
+  b.m.col_index.reserve((size_t)target_nnz + 4096);
+  b.m.value.reserve((size_t)target_nnz + 4096);
+  const int32_t lengths[] = {0, 1, 2, 3, 5, 9, 17, 33, 64, 65, 200, 1000, 2000};
+  const int count         = (int)(sizeof(lengths) / sizeof(lengths[0]));
+  while (b.m.nnz() < target_nnz) {
+    int32_t n     = lengths[g.below((uint64_t)count)];
+    int32_t begin = (int32_t)g.below((uint64_t)(ncols - n + 1));
+    for (int32_t k = 0; k < n; ++k) {
+      b.entry(begin + k, coefficient(g, 1));
+    }
+    b.end_row();
+  }
+  return b.m;
+}
+
 // Rows above 64 entries only, many of them with infinite terms: the block kernel.
 model_t heavy_rows(uint64_t seed, int32_t nrows, int32_t max_length)
 {
@@ -1250,7 +1278,7 @@ std::vector<double> parse_limits(const char* text)
 int main(int argc, char** argv)
 {
   if (argc < 2) {
-    fprintf(stderr, "usage: kernels_attack models|dumps|repeat|burn|selfcheck ...\n");
+    fprintf(stderr, "usage: kernels_attack models|dumps|repeat|big|burn|selfcheck ...\n");
     return 2;
   }
   std::string mode = argv[1];
@@ -1315,6 +1343,25 @@ int main(int argc, char** argv)
         return infinite_counts(72, expected);
       }(),
       options);
+  } else if (mode == "big") {
+    int64_t target = argc > 2 ? atoll(argv[2]) : 2200000000ll;
+    options.limits = {1e20};
+    double begin   = seconds_now();
+    model_t model  = big_model(91, target);
+    printf("big: the model of %lld nonzeros was made in %.0f s\n",
+           (long long)model.nnz(),
+           seconds_now() - begin);
+    fflush(stdout);
+    int64_t above = 0;
+    for (int32_t i = 0; i < model.nrows; ++i) {
+      above += model.row_start[i] >= (1ll << 31);
+    }
+    printf("big: %lld rows begin at a slot of 2^31 or above\n", (long long)above);
+    run_model(tally, "big/" + std::to_string(model.nnz()), model, options);
+    CU(cudaMemGetInfo(&free_bytes, &total_bytes));
+    printf("big: device memory free at the end %.1f GB; host and device compared in %.0f s\n",
+           (double)free_bytes / 1e9,
+           seconds_now() - begin);
   } else if (mode == "burn") {
     double seconds = argc > 2 ? atof(argv[2]) : 60.;
     model_t model  = heavy_rows(81, 20000, 70001);
