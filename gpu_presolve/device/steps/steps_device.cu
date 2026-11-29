@@ -13,7 +13,12 @@
 // of a list come by class. A line of class c < 6 has at most 2 << c slots and is served by
 // 1 << c neighbouring lanes of a warp, two slots each; the lanes are merged by shuffles in the
 // tree lane[l] (+)= lane[l + off], off = lanes / 2, ..., 1, which is the tree of the activity
-// fold. A line of class 6 gets a block of 256 threads and the same tree over shared memory.
+// fold. A longer line gets a block of 256 threads and the same tree over shared memory when the
+// kernel reduces over the line (the fold, the reduction of the candidates of a column); a kernel
+// that only maps over the entries splits it over 1, 4, 16, ... blocks by its length class
+// (line_class of steps_core.hpp), because one block walks a line of n entries in n / 256 rounds
+// of about 3 to 13 microseconds each, whatever else the device does (measured: one row of
+// 137,000 entries, 7 ms).
 
 #include "steps_device.hpp"
 
