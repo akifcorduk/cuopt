@@ -1,0 +1,65 @@
+2026-11-29T15:38:01Z driver: commit ebefa790bee4e7484bdfa592552d087b411254be on 25e7dbe2cfdb, GPU NVIDIA H200, GPU-6131babb-de15-a005-cd00-d15dca1e909a
+2026-11-29T15:38:08Z start: m2_kernels at ebefa790bee4e7484bdfa592552d087b411254be, parts release assert device device_assert device_cccl3, 12 jobs, on 25e7dbe2cfdb (28 CPUs, load 10.14 10.91 12.53)
+2026-11-29T15:38:08Z tools: Cuda compilation tools, release 12.9, V12.9.86, cmake version 4.4.4, g++ (conda-forge gcc 14.4.0-7) 14.4.0, ninja 1.13.2
+2026-11-29T15:38:09Z source: /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_kernels, ebefa790b The kernel tests of M2 on instance dumps: rows with infinite terms, a table of the variant times
+2026-11-29T15:38:44Z m2_kernels release: configure 1 s, build 18 s, tests 15 s; gprs_tests: 794 tests, 0 failed, 74 pending
+2026-11-29T15:39:22Z m2_kernels assert: configure 1 s, build 18 s, tests 19 s; gprs_tests: 794 tests, 0 failed, 74 pending
+2026-11-29T15:40:18Z m2_kernels device: configure 8 s, build 14 s, tests 34 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T15:41:15Z m2_kernels device_assert: configure 8 s, build 13 s, tests 35 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T15:42:16Z m2_kernels device_cccl3: configure 8 s, build 18 s, tests 34 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T15:42:16Z end: failed parts: none; report /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/kernels/m2_kernels.txt
+2026-11-29T15:42:16Z dev: 35 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev, 3 launches each
+dev (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+2026-11-29T15:42:53Z bench: 240 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_bench, 3 launches each
+bench (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+2026-11-29T15:43:16Z big: 9 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps, 3 launches each
+big (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+2026-11-29T15:44:54Z end, failed: 0
+2026-11-29T15:44:54Z dev: 35 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev, 3 launches each
+dev (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+2026-11-29T15:45:31Z bench: 240 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_bench, 3 launches each
+bench (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+2026-11-29T15:45:55Z big: 9 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps, 3 launches each
+big (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+2026-11-29T15:47:35Z end, failed: 0
+2026-11-29T15:47:35Z dev: 35 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev, 3 launches each
+dev (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 50, 1999506 rows with infinite terms, 287 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+2026-11-29T15:48:12Z bench: 240 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_bench, 3 launches each
+bench (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 50, 3668029 rows with infinite terms, 326 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+2026-11-29T15:48:35Z big: 9 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps, 3 launches each
+big (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 50, 7466298 rows with infinite terms, 241843 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+2026-11-29T15:50:15Z end, failed: 0
+2026-11-29T15:50:15Z dev: 35 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev, 3 launches each
+dev (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+300, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+2026-11-29T15:50:51Z bench: 240 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_bench, 3 launches each
+bench (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+300, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+2026-11-29T15:51:15Z big: 9 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps, 3 launches each
+big (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+300, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+2026-11-29T15:52:52Z end, failed: 0
+2026-11-29T15:52:52Z dev: 35 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_dev, 3 launches each
+dev (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+2026-11-29T15:53:29Z bench: 240 dumps of /home/scratch.acoerduek_sw/gpu_presolve_deps/csr_dumps_bench, 3 launches each
+bench (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+2026-11-29T15:53:52Z end, failed: 0
+2026-11-29T15:54:23Z big release: exit 0
+2026-11-29T15:54:54Z big assert: exit 0
+2026-11-29T15:55:36Z big 3e9 release: exit 0
+2026-11-29T15:55:48Z device fold_test: exit 0: fold_test: 32 models with 1106715 rows, 4656 launches, 65136 arrays compared, 0 differ, 0 failures
+2026-11-29T15:55:50Z device singletons_test: exit 0: singletons_test: 25 models, 375 launches, 4350 arrays compared, 0 differ, 0 failures
+2026-11-29T15:55:53Z device fills_test: exit 0: fills_test: 24 models, 72 launches, 1296 arrays compared, 0 differ, 0 failures
+2026-11-29T15:55:53Z device device_arrays_test: exit 0: device_arrays_test: 0 failures
+2026-11-29T15:56:02Z device_assert fold_test: exit 0: fold_test: 29 models with 1097715 rows, 4440 launches, 62085 arrays compared, 0 differ, 0 failures
+2026-11-29T15:56:03Z device_assert singletons_test: exit 0: singletons_test: 25 models, 375 launches, 4350 arrays compared, 0 differ, 0 failures
+2026-11-29T15:56:05Z device_assert fills_test: exit 0: fills_test: 24 models, 72 launches, 1296 arrays compared, 0 differ, 0 failures
+2026-11-29T15:56:05Z device_assert device_arrays_test: exit 0: device_arrays_test: 0 failures
+2026-11-29T15:56:14Z device_cccl3 fold_test: exit 0: fold_test: 32 models with 1106715 rows, 4656 launches, 65136 arrays compared, 0 differ, 0 failures
+2026-11-29T15:56:15Z device_cccl3 singletons_test: exit 0: singletons_test: 25 models, 375 launches, 4350 arrays compared, 0 differ, 0 failures
+2026-11-29T15:56:16Z device_cccl3 fills_test: exit 0: fills_test: 24 models, 72 launches, 1296 arrays compared, 0 differ, 0 failures
+2026-11-29T15:56:17Z device_cccl3 device_arrays_test: exit 0: device_arrays_test: 0 failures
+2026-11-29T15:56:54Z four at once, a: fold_test: 32 models with 1106715 rows, 4656 launches, 65136 arrays compared, 0 differ, 0 failures exit 0
+2026-11-29T15:56:54Z four at once, b: fold_test: 32 models with 1106715 rows, 4656 launches, 65136 arrays compared, 0 differ, 0 failures exit 0
+2026-11-29T15:56:54Z four at once, c: dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures exit 0
+2026-11-29T15:56:54Z four at once, d: dumps: 2 instances, 1551053 rows (366576 above 64 entries), 1646531 columns, 440226463 nonzeros, infinite_term 1e+20, 312247 rows with infinite terms, 354 of them with a slot sum above 2^32, 3 runs each; 60 launches, 786 arrays compared, 0 differ, 0 failures exit 0
+2026-11-29T15:57:16Z no fmad: build exit 0; fold.cu compiled with --fmad=false: 0
+2026-11-29T15:58:03Z no fmad: fold_test: 32 models with 1106715 rows, 4656 launches, 65136 arrays compared, 0 differ, 0 failures|singletons_test: 25 models, 375 launches, 4350 arrays compared, 0 differ, 0 failures|dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures|0% tests passed, 1 tests failed out of 1|
+2026-11-29T15:58:03Z ALL DONE

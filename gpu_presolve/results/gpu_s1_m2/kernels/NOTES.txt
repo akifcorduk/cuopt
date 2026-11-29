@@ -1,0 +1,42 @@
+The kernels of M2 of the GPU plan (T9 singleton counts, T10 fold, T11 fills) against the host
+state, on plain device pointers: before the device build delivers them, without the device
+context and the memory interface.
+
+Where and when: node viking-prod-218, slot b (container cuopt-dev-b, host name 25e7dbe2cfdb in
+the files), one NVIDIA H200 (GPU-6131babb-de15-a005-cd00-d15dca1e909a), nvcc 12.9.86,
+g++ 14.4.0, cmake 4.4.4; 2026-11-29, 15:38 to 15:58 UTC. Commit
+ebefa790bee4e7484bdfa592552d087b411254be of branch gpu-m2/kernels of the fork. No node lock:
+another agent used the other slot of the same host, so every millisecond here is for
+orientation and no figure of a gate.
+
+How: driver.sh ran everything, one step after the other; driver_ebefa790.log is its output.
+
+m2_kernels.txt
+    The report of tools/m2_build.sh: the builds of the commits 0e65355d, 31811b63 and
+    ebefa790, last the five parts of ebefa790 (host release and assertion, device release,
+    device assertion, device with CCCL 3.6.0), with the test summaries, the checksums and the
+    compile line of every device source.
+dumps_ebefa790_<build>[_limit<x>].totals.txt
+    `fold_test --dumps` (device/test/run_kernel_dumps.sh): one line per set. dev is
+    $DEPS/csr_dumps_dev (35 dumps), bench is $DEPS/csr_dumps_bench (the 240), big is
+    $DEPS/csr_dumps (the nine). Per instance and launch: row_singletons of
+    launch_singletons(); the twelve activity arrays of launch_fold() in its eight variants,
+    with row_singletons in the four that count them in the fold; the fifteen arrays of
+    launch_fills(); once per instance the nine copies of the input. Three launches of
+    everything. release, assert, cccl3: the device build; limit50 and limit1e300: the
+    release build with tolerances.infinite_term 50 and 1e300 on the host and on the device.
+dumps_ebefa790_release.<set>.log, dumps_ebefa790_release_limit50.<set>.log
+    The same runs, one line per instance, with the smallest milliseconds of a launch (launch
+    and wait for the stream) per variant.
+variant_times_ebefa790.txt
+    device/test/kernel_dumps_table.py on the three logs of the release run: the sums of those
+    milliseconds by size class.
+big_ebefa790_release.log, big_ebefa790_assert.log, big3e9_ebefa790_release.log
+    `fold_test --big` (2,148,768,912 nonzeros) in both builds and `fold_test --big 3000000000`.
+unit_ebefa790_<build>_<test>.log
+    The kernel tests on the hand-made models.
+nofmad_ebefa790.log
+    The tests of a device library compiled without --fmad=false (GPRS_FLAGS_FAULT
+    no_fmad:gprs_device, a build directory of its own, removed afterwards): fold_test,
+    singletons_test, the 35 dumps of dev, and the CTest flags_check of that directory, which
+    must fail and does.

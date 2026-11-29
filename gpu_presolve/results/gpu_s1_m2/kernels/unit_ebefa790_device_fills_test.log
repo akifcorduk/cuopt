@@ -1,0 +1,26 @@
+ok   no rows, no columns: 0 rows, 0 columns, 0 nonzeros
+ok   rows, no columns: 3 rows, 0 columns, 0 nonzeros
+ok   columns, no rows: 0 rows, 3 columns, 0 nonzeros
+ok   rows and columns, no entry: 5 rows, 7 columns, 0 nonzeros
+ok   one entry: 1 rows, 1 columns, 1 nonzeros
+ok   one dense row of 1,000: 1 rows, 1000 columns, 1000 nonzeros
+ok   one dense column of 1,000: 1000 rows, 1 columns, 1000 nonzeros
+ok   dense 37 x 41: 37 rows, 41 columns, 1517 nonzeros
+ok   row lengths at the borders: 48 rows, 70001 columns, 608042 nonzeros
+ok   column kinds and bounds at the limits: 740 rows, 43 columns, 9818 nonzeros
+ok   singleton columns: 9 rows, 3000 columns, 1907 nonzeros
+ok   mixed rows, 255 rows and columns: 255 rows, 255 columns, 2183 nonzeros
+ok   mixed rows, 256 rows and columns: 256 rows, 256 columns, 1941 nonzeros
+ok   mixed rows, 257 rows and columns: 257 rows, 257 columns, 2267 nonzeros
+ok   mixed rows, 511 rows and columns: 511 rows, 511 columns, 4360 nonzeros
+ok   mixed rows, 512 rows and columns: 512 rows, 512 columns, 4937 nonzeros
+ok   mixed rows, 513 rows and columns: 513 rows, 513 columns, 4310 nonzeros
+ok   mixed rows, 1023 rows and columns: 1023 rows, 1023 columns, 9442 nonzeros
+ok   mixed rows, 1024 rows and columns: 1024 rows, 1024 columns, 9021 nonzeros
+ok   mixed rows, 1025 rows and columns: 1025 rows, 1025 columns, 10141 nonzeros
+ok   mixed rows, 4095 rows and columns: 4095 rows, 4095 columns, 40685 nonzeros
+ok   mixed rows, 4096 rows and columns: 4096 rows, 4096 columns, 36011 nonzeros
+ok   mixed rows, 4097 rows and columns: 4097 rows, 4097 columns, 35237 nonzeros
+ok   mixed rows, 524,288 rows, 2,097,152 columns: 524288 rows, 2097152 columns, 4737239 nonzeros
+     implied_lower filled with 0: reported in implied_lower, in no other array
+fills_test: 24 models, 72 launches, 1296 arrays compared, 0 differ, 0 failures
