@@ -4309,3 +4309,54 @@ None since Entry 60.
 - For the repair work: both are one more instance of the remedy named under C2 (return
   the low part of the compensated offset with the result); it would make the allowance
   unnecessary.
+
+
+## Entry 68 — 2026-11-29 — The seed-triage integration is node-verified; the node sequence for the current commit is running
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### The node chain of the integrated engine (tag `s1c_m2t`, commit `f9a33bb48`, base `s1c_m2`, viking-cr-194 slot b, 74 minutes)
+
+- Identity against the engine before (`s1c_m2`): 240 of 240 benchmark instances, 31 of 31
+  and 9 of 9 testbed instances equal in status, sizes, hash and every count. The skew limit
+  stops nothing on these instances, as the Mac runs said.
+- The node's release run equals my Mac run of the same engine sources on 240 of 240; the
+  assertion build equals the release build on 240 of 240.
+- Checks: structure and crush clean on the 240, the 31, the 3 status instances and 8 of the
+  9 large ones; hawaiiv10-130 fails `solution_points` (no usable stored point), as always.
+  The check with a solver is clean on the 31. The CMake build of the check tool against
+  `options_t` with the new field passed.
+- Time, three alternating passes on the shared machine: +0.57% on the 240 (17.347 to
+  17.446 s), +0.46% on the 31 (4.311 to 4.331 s), -0.22% on the nine (82.508 to 82.327 s).
+  The parallel rows themselves change by +0.000 s on the 31 and -0.059 s on the nine: the
+  differences are the machine's noise.
+- Stored and pushed: `1913c9b88` on `feat/gpu-presolve` (31 summary files,
+  `results/stage1c/timing/s1c_m2t/report.txt` and `identity.txt`).
+
+### Started on slot b, one after the other in one detached shell (log `$DEPS/results/stage1c/seq_s1c_m2c.log`)
+
+1. Node chain `s1c_m2c` of `1913c9b88` (the current head: the same engine sources, the
+   repaired structure check, 578 tests), without the timing passes and without the check
+   with a solver. It gives the node build that the next two steps use, and the first run
+   of the repaired check through the check tool on the 240, the 31 and the 9.
+2. `cuopt_runs/build_against_engine.sh s1c_m2c`: the cuOpt adapter and the device tests
+   against this engine. It runs in slot b's container this time (slot a's CPUs and GPU are
+   with the M0 measurements); the build tree is the one of the gpu-presolve worktree on
+   the shared scratch.
+3. Node campaign `m2c1`: `--switches --probing`, first seed 7000000000000, 100 million
+   seeds per profile (15 profiles: 1.5 billion models per kind in the release build, half
+   in the assertion build), 24 processes.
+4. Node campaign `m2c2`: `--switches` without the probing profile, first seed
+   7100000000000, same size.
+- The reservation of both slots was made around 20:50 and lasts about nine hours; the two
+  campaigns will not both fit. When the slots end I re-reserve them (the owner's
+  permission) and restart the runs that are missing.
+
+### Decided under A14
+
+- The node campaign of the merged engine runs with the repaired check and both with and
+  without the probing profile. Reason: the last two node campaigns showed a class of one
+  failure in 300 million models, and the merged engine has had about 170 million campaign
+  models on the Mac.
