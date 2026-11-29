@@ -437,174 +437,270 @@ T3 HA, the 31. Against HiGHS with all its cheap rules (build diag2, switch set o
     T     below 1e6, not faster than HA: 0
 
 ====================================================================================================
-the nine: 2 instances. 16 runs (0 with an error), 1-minute load 4.79 to 4.90, 2026-11-29T06:29:11Z to 2026-11-29T06:31:29Z
-  passes per side: P 1 to 1, O 1 to 1, B 1 to 1, T 1 to 1, B7 1 to 1, F232 1 to 1; H1 1 to 1, HA 1 to 1
+the nine: 9 instances. 201 runs (0 with an error), 1-minute load 3.60 to 6.02, 2026-11-29T06:29:11Z to 2026-11-29T08:47:58Z
+  passes per side: P 3 to 3, O 3 to 3, B 3 to 3, T 3 to 3, B7 3 to 3, F232 3 to 3; H1 2 to 2, HA 2 to 2, HS 1 to 1
   the hash of every side is the same in every pass: yes
-  1-minute load per pass: pass 1 4.79 to 4.90
+  1-minute load per pass: pass 1 3.64 to 6.02, pass 2 3.60 to 5.01, pass 3 3.65 to 5.12
 
   class            n          P          O          B          T         B7       F232
-  from 1e7         2     3.4252     3.5540     3.7728     3.4155     3.7318     3.7084
-  all              2     3.4252     3.5540     3.7728     3.4155     3.7318     3.7084
+  from 1e7         9    88.3886    92.5964   116.6773    88.7465   118.0704   111.5089
+  all              9    88.3886    92.5964   116.6773    88.7465   118.0704   111.5089
 
 T1a the nine. B over P: sums of the smallest seconds per size class.
   class            n           P           B   ratio   ratio of the sums of each pass: smallest to largest
-  from 1e7         2      3.4252      3.7728   1.101   1.101 to 1.101
-  all              2      3.4252      3.7728   1.101   1.101 to 1.101
-  per pass (sums of the seconds of that pass): pass 1 1.101; spread 1.101 to 1.101
-  instances of at least 10 ms in P: 2; above 1.10: 1, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  from 1e7         9     88.3886    116.6773   1.320   1.314 to 1.318
+  all              9     88.3886    116.6773   1.320   1.314 to 1.318
+  per pass (sums of the seconds of that pass): pass 1 1.317, pass 2 1.318, pass 3 1.314; spread 1.314 to 1.318
+  instances of at least 10 ms in P: 9; above 1.10: 5, above 1.25: 2, above 1.5: 2, above 2: 0; below 0.9: 0
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          P          B   ratio
-    usafa                          16485102     2.0240     2.2426   1.108
-    a2864-99blp                    20078717     1.4012     1.5302   1.092
+    neos-4332810-sesia             47513027    21.3398    35.9026   1.682
+    dlr2                           78091589    17.0647    26.8604   1.574
+    t11nonreg                      46841437     6.7685     8.1595   1.206
+    square47                       27329856     2.0726     2.2934   1.107
+    usafa                          16485102     2.0180     2.2300   1.105
+    hawaiiv10-130                 183263061    17.5787    19.1714   1.091
+    a2864-99blp                    20078717     1.3749     1.4924   1.085
+    neos-3740487-motru             26433474     4.3066     4.5530   1.057
+    neos-4535459-waipa            256963402    15.8648    16.0147   1.009
 
 T1b the nine. B over O: sums of the smallest seconds per size class.
   class            n           O           B   ratio   ratio of the sums of each pass: smallest to largest
-  from 1e7         2      3.5540      3.7728   1.062   1.062 to 1.062
-  all              2      3.5540      3.7728   1.062   1.062 to 1.062
-  per pass (sums of the seconds of that pass): pass 1 1.062; spread 1.062 to 1.062
-  instances of at least 10 ms in O: 2; above 1.10: 1, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  from 1e7         9     92.5964    116.6773   1.260   1.256 to 1.260
+  all              9     92.5964    116.6773   1.260   1.256 to 1.260
+  per pass (sums of the seconds of that pass): pass 1 1.258, pass 2 1.260, pass 3 1.256; spread 1.256 to 1.260
+  instances of at least 10 ms in O: 9; above 1.10: 4, above 1.25: 2, above 1.5: 2, above 2: 0; below 0.9: 0
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          O          B   ratio
-    a2864-99blp                    20078717     1.3796     1.5302   1.109
-    usafa                          16485102     2.1744     2.2426   1.031
+    neos-4332810-sesia             47513027    22.4086    35.9026   1.602
+    dlr2                           78091589    17.4944    26.8604   1.535
+    t11nonreg                      46841437     7.2951     8.1595   1.118
+    a2864-99blp                    20078717     1.3489     1.4924   1.106
+    square47                       27329856     2.1563     2.2934   1.064
+    usafa                          16485102     2.1458     2.2300   1.039
+    neos-4535459-waipa            256963402    15.8377    16.0147   1.011
+    hawaiiv10-130                 183263061    19.2896    19.1714   0.994
+    neos-3740487-motru             26433474     4.6200     4.5530   0.985
 
 T1c the nine. O over P: sums of the smallest seconds per size class.
   class            n           P           O   ratio   ratio of the sums of each pass: smallest to largest
-  from 1e7         2      3.4252      3.5540   1.038   1.038 to 1.038
-  all              2      3.4252      3.5540   1.038   1.038 to 1.038
-  per pass (sums of the seconds of that pass): pass 1 1.038; spread 1.038 to 1.038
-  instances of at least 10 ms in P: 2; above 1.10: 0, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  from 1e7         9     88.3886     92.5964   1.048   1.046 to 1.047
+  all              9     88.3886     92.5964   1.048   1.046 to 1.047
+  per pass (sums of the seconds of that pass): pass 1 1.047, pass 2 1.046, pass 3 1.046; spread 1.046 to 1.047
+  instances of at least 10 ms in P: 9; above 1.10: 0, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          P          O   ratio
-    usafa                          16485102     2.0240     2.1744   1.074
-    a2864-99blp                    20078717     1.4012     1.3796   0.985
+    hawaiiv10-130                 183263061    17.5787    19.2896   1.097
+    t11nonreg                      46841437     6.7685     7.2951   1.078
+    neos-3740487-motru             26433474     4.3066     4.6200   1.073
+    usafa                          16485102     2.0180     2.1458   1.063
+    neos-4332810-sesia             47513027    21.3398    22.4086   1.050
+    square47                       27329856     2.0726     2.1563   1.040
+    dlr2                           78091589    17.0647    17.4944   1.025
+    neos-4535459-waipa            256963402    15.8648    15.8377   0.998
+    a2864-99blp                    20078717     1.3749     1.3489   0.981
 
 T2 the nine. T over P: sums of the smallest seconds per size class.
   class            n           P           T   ratio   ratio of the sums of each pass: smallest to largest
-  from 1e7         2      3.4252      3.4155   0.997   0.997 to 0.997
-  all              2      3.4252      3.4155   0.997   0.997 to 0.997
-  per pass (sums of the seconds of that pass): pass 1 0.997; spread 0.997 to 0.997
-  instances of at least 10 ms in P: 2; above 1.10: 0, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  from 1e7         9     88.3886     88.7465   1.004   1.003 to 1.004
+  all              9     88.3886     88.7465   1.004   1.003 to 1.004
+  per pass (sums of the seconds of that pass): pass 1 1.003, pass 2 1.004, pass 3 1.003; spread 1.003 to 1.004
+  instances of at least 10 ms in P: 9; above 1.10: 0, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          P          T   ratio
-    usafa                          16485102     2.0240     2.0473   1.011
-    a2864-99blp                    20078717     1.4012     1.3683   0.976
+    neos-3740487-motru             26433474     4.3066     4.3733   1.015
+    usafa                          16485102     2.0180     2.0473   1.015
+    neos-4332810-sesia             47513027    21.3398    21.6346   1.014
+    dlr2                           78091589    17.0647    17.1536   1.005
+    neos-4535459-waipa            256963402    15.8648    15.8723   1.000
+    hawaiiv10-130                 183263061    17.5787    17.5381   0.998
+    a2864-99blp                    20078717     1.3749     1.3654   0.993
+    square47                       27329856     2.0726     2.0579   0.993
+    t11nonreg                      46841437     6.7685     6.7040   0.990
 
 T7a the nine. B7 over P: sums of the smallest seconds per size class.
   class            n           P          B7   ratio   ratio of the sums of each pass: smallest to largest
-  from 1e7         2      3.4252      3.7318   1.090   1.090 to 1.090
-  all              2      3.4252      3.7318   1.090   1.090 to 1.090
-  per pass (sums of the seconds of that pass): pass 1 1.090; spread 1.090 to 1.090
-  instances of at least 10 ms in P: 2; above 1.10: 1, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  from 1e7         9     88.3886    118.0704   1.336   1.330 to 1.335
+  all              9     88.3886    118.0704   1.336   1.330 to 1.335
+  per pass (sums of the seconds of that pass): pass 1 1.332, pass 2 1.335, pass 3 1.330; spread 1.330 to 1.335
+  instances of at least 10 ms in P: 9; above 1.10: 7, above 1.25: 2, above 1.5: 2, above 2: 0; below 0.9: 0
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          P         B7   ratio
-    usafa                          16485102     2.0240     2.3108   1.142
-    a2864-99blp                    20078717     1.4012     1.4210   1.014
+    neos-4332810-sesia             47513027    21.3398    36.6456   1.717
+    dlr2                           78091589    17.0647    26.6577   1.562
+    t11nonreg                      46841437     6.7685     8.3587   1.235
+    usafa                          16485102     2.0180     2.3017   1.141
+    neos-3740487-motru             26433474     4.3066     4.8777   1.133
+    hawaiiv10-130                 183263061    17.5787    19.5782   1.114
+    square47                       27329856     2.0726     2.2870   1.103
+    a2864-99blp                    20078717     1.3749     1.3890   1.010
+    neos-4535459-waipa            256963402    15.8648    15.9747   1.007
 
 T7b the nine. F232 over P: sums of the smallest seconds per size class.
   class            n           P        F232   ratio   ratio of the sums of each pass: smallest to largest
-  from 1e7         2      3.4252      3.7084   1.083   1.083 to 1.083
-  all              2      3.4252      3.7084   1.083   1.083 to 1.083
-  per pass (sums of the seconds of that pass): pass 1 1.083; spread 1.083 to 1.083
-  instances of at least 10 ms in P: 2; above 1.10: 0, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  from 1e7         9     88.3886    111.5089   1.262   1.260 to 1.260
+  all              9     88.3886    111.5089   1.262   1.260 to 1.260
+  per pass (sums of the seconds of that pass): pass 1 1.260, pass 2 1.260, pass 3 1.260; spread 1.260 to 1.260
+  instances of at least 10 ms in P: 9; above 1.10: 3, above 1.25: 2, above 1.5: 1, above 2: 0; below 0.9: 0
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          P       F232   ratio
-    usafa                          16485102     2.0240     2.2130   1.093
-    a2864-99blp                    20078717     1.4012     1.4954   1.067
+    neos-4332810-sesia             47513027    21.3398    33.3789   1.564
+    dlr2                           78091589    17.0647    24.5252   1.437
+    t11nonreg                      46841437     6.7685     8.1749   1.208
+    square47                       27329856     2.0726     2.2710   1.096
+    hawaiiv10-130                 183263061    17.5787    19.0937   1.086
+    usafa                          16485102     2.0180     2.1823   1.081
+    a2864-99blp                    20078717     1.3749     1.4759   1.073
+    neos-3740487-motru             26433474     4.3066     4.4369   1.030
+    neos-4535459-waipa            256963402    15.8648    15.9701   1.007
 
 T7c the nine. F232 over O: sums of the smallest seconds per size class.
   class            n           O        F232   ratio   ratio of the sums of each pass: smallest to largest
-  from 1e7         2      3.5540      3.7084   1.043   1.043 to 1.043
-  all              2      3.5540      3.7084   1.043   1.043 to 1.043
-  per pass (sums of the seconds of that pass): pass 1 1.043; spread 1.043 to 1.043
-  instances of at least 10 ms in O: 2; above 1.10: 0, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  from 1e7         9     92.5964    111.5089   1.204   1.204 to 1.205
+  all              9     92.5964    111.5089   1.204   1.204 to 1.205
+  per pass (sums of the seconds of that pass): pass 1 1.204, pass 2 1.205, pass 3 1.205; spread 1.204 to 1.205
+  instances of at least 10 ms in O: 9; above 1.10: 3, above 1.25: 2, above 1.5: 0, above 2: 0; below 0.9: 0
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz          O       F232   ratio
-    a2864-99blp                    20078717     1.3796     1.4954   1.084
-    usafa                          16485102     2.1744     2.2130   1.018
+    neos-4332810-sesia             47513027    22.4086    33.3789   1.490
+    dlr2                           78091589    17.4944    24.5252   1.402
+    t11nonreg                      46841437     7.2951     8.1749   1.121
+    a2864-99blp                    20078717     1.3489     1.4759   1.094
+    square47                       27329856     2.1563     2.2710   1.053
+    usafa                          16485102     2.1458     2.1823   1.017
+    neos-4535459-waipa            256963402    15.8377    15.9701   1.008
+    hawaiiv10-130                 183263061    19.2896    19.0937   0.990
+    neos-3740487-motru             26433474     4.6200     4.4369   0.960
 
 T7d the nine. B7 over F232: sums of the smallest seconds per size class.
   class            n        F232          B7   ratio   ratio of the sums of each pass: smallest to largest
-  from 1e7         2      3.7084      3.7318   1.006   1.006 to 1.006
-  all              2      3.7084      3.7318   1.006   1.006 to 1.006
-  per pass (sums of the seconds of that pass): pass 1 1.006; spread 1.006 to 1.006
-  instances of at least 10 ms in F232: 2; above 1.10: 0, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
+  from 1e7         9    111.5089    118.0704   1.059   1.055 to 1.060
+  all              9    111.5089    118.0704   1.059   1.055 to 1.060
+  per pass (sums of the seconds of that pass): pass 1 1.057, pass 2 1.060, pass 3 1.055; spread 1.055 to 1.060
+  instances of at least 10 ms in F232: 9; above 1.10: 0, above 1.25: 0, above 1.5: 0, above 2: 0; below 0.9: 0
   the ten largest ratios (instances of at least 10 ms):
     instance                            nnz       F232         B7   ratio
-    usafa                          16485102     2.2130     2.3108   1.044
-    a2864-99blp                    20078717     1.4954     1.4210   0.950
+    neos-3740487-motru             26433474     4.4369     4.8777   1.099
+    neos-4332810-sesia             47513027    33.3789    36.6456   1.098
+    dlr2                           78091589    24.5252    26.6577   1.087
+    usafa                          16485102     2.1823     2.3017   1.055
+    hawaiiv10-130                 183263061    19.0937    19.5782   1.025
+    t11nonreg                      46841437     8.1749     8.3587   1.022
+    square47                       27329856     2.2710     2.2870   1.007
+    neos-4535459-waipa            256963402    15.9701    15.9747   1.000
+    a2864-99blp                    20078717     1.4759     1.3890   0.941
 
-T1d the nine. Seconds per part (sum over 2 instances of the smallest seconds of the part; the parts of an instance can come from different passes, so they do not add up to its total exactly).
+T1d the nine. Seconds per part (sum over 9 instances of the smallest seconds of the part; the parts of an instance can come from different passes, so they do not add up to its total exactly).
   part                     P         O         B         T         B-O         B-P         T-P      B/O      B/P      T/P
-  total               3.4252    3.5540    3.7728    3.4155      0.2189      0.3476     -0.0097    1.062    1.101    0.997
-  state               1.3922    1.3831    1.3751    1.3504     -0.0080     -0.0170     -0.0418    0.994    0.988    0.970
-  start               0.0021    0.0024    0.0020    0.0026     -0.0003     -0.0000      0.0005    0.854    0.979    1.264
-  storage             0.3078    0.2911    0.2992    0.3034      0.0081     -0.0086     -0.0044    1.028    0.972    0.986
-  finish              0.0367    0.0372    0.0365    0.0364     -0.0007     -0.0002     -0.0003    0.982    0.995    0.992
-  hash                0.0413    0.0412    0.0413    0.0415      0.0001      0.0000      0.0002    1.002    1.001    1.006
-  row_rules           0.3534    0.3511    0.3331    0.3478     -0.0181     -0.0203     -0.0056    0.949    0.942    0.984
-  propagation         0.2642    0.4151    0.4485    0.2618      0.0335      0.1843     -0.0024    1.081    1.698    0.991
-  tightening          0.5639    0.5714    0.6985    0.5633      0.1271      0.1345     -0.0006    1.222    1.239    0.999
-  doubleton           0.0043    0.0044    0.0053    0.0045      0.0008      0.0010      0.0002    1.191    1.236    1.056
-  parallel_rows       0.4476    0.4449    0.4946    0.4876      0.0497      0.0470      0.0400    1.112    1.105    1.089
-  dual_fixing         0.0016    0.0018    0.0121    0.0016      0.0104      0.0105      0.0000    6.770    7.558    1.016
-  simple_probing      0.0005    0.0006    0.0011    0.0036      0.0005      0.0005      0.0031    1.902    1.962    6.628
-  singleton_cols      0.0091    0.0091    0.0166    0.0102      0.0075      0.0075      0.0011    1.828    1.829    1.120
-  dual_cols           0.0003    0.0003    0.0045    0.0004      0.0042      0.0042      0.0001   14.104   16.489    1.537
-  parallel_cols       0.0003    0.0003    0.0043    0.0003      0.0041      0.0041     -0.0000   16.445   15.959    0.989
+  total              88.3886   92.5964  116.6773   88.7465     24.0809     28.2887      0.3579    1.260    1.320    1.004
+  state              30.4279   30.3949   30.4858   30.4422      0.0909      0.0579      0.0143    1.003    1.002    1.000
+  start               0.1763    0.1818    0.1821    0.1907      0.0003      0.0058      0.0144    1.002    1.033    1.082
+  storage             3.6615    3.6358    5.2191    3.6582      1.5833      1.5576     -0.0033    1.435    1.425    0.999
+  finish              3.5431    3.5555    3.4948    3.5516     -0.0608     -0.0483      0.0085    0.983    0.986    1.002
+  hash                4.3812    4.3768    4.3810    4.3808      0.0042     -0.0002     -0.0004    1.001    1.000    1.000
+  row_rules           3.0339    3.0554    4.6990    3.0121      1.6435      1.6651     -0.0218    1.538    1.549    0.993
+  propagation         8.8792   12.7267   17.8954    8.8752      5.1687      9.0162     -0.0040    1.406    2.015    1.000
+  tightening          8.4436    8.7450    9.5440    8.4879      0.7990      1.1004      0.0442    1.091    1.130    1.005
+  doubleton           5.1740    5.2390    8.1181    5.2872      2.8791      2.9441      0.1132    1.550    1.569    1.022
+  parallel_rows      12.2297   12.0972   12.8071   12.3792      0.7099      0.5775      0.1495    1.059    1.047    1.012
+  dual_fixing         2.3614    2.4177    4.1720    2.3594      1.7543      1.8106     -0.0020    1.726    1.767    0.999
+  simple_probing      0.0233    0.0236    0.5269    0.1703      0.5032      0.5036      0.1470   22.285   22.646    7.320
+  singleton_cols      5.5221    5.6289   11.3661    5.4763      5.7372      5.8440     -0.0458    2.019    2.058    0.992
+  dual_cols           0.0481    0.0480    1.6416    0.0477      1.5936      1.5934     -0.0004   34.233   34.104    0.992
+  parallel_cols       0.0474    0.0473    1.6405    0.0471      1.5931      1.5931     -0.0003   34.666   34.629    0.993
 
-T7e the nine. Seconds per part (sum over 2 instances of the smallest seconds of the part; the parts of an instance can come from different passes, so they do not add up to its total exactly).
+T7e the nine. Seconds per part (sum over 9 instances of the smallest seconds of the part; the parts of an instance can come from different passes, so they do not add up to its total exactly).
   part                     P         O        B7      F232         B        B7-P      F232-O     B7-F232     B7/P   F232/O  B7/F232
-  total               3.4252    3.5540    3.7318    3.7084    3.7728      0.3066      0.1544      0.0234    1.090    1.043    1.006
-  state               1.3922    1.3831    1.3678    1.3749    1.3751     -0.0243     -0.0082     -0.0070    0.983    0.994    0.995
-  start               0.0021    0.0024    0.0020    0.0023    0.0020     -0.0000     -0.0001     -0.0002    0.984    0.958    0.896
-  storage             0.3078    0.2911    0.3103    0.2972    0.2992      0.0025      0.0061      0.0131    1.008    1.021    1.044
-  finish              0.0367    0.0372    0.0356    0.0370    0.0365     -0.0011     -0.0002     -0.0014    0.971    0.996    0.962
-  hash                0.0413    0.0412    0.0412    0.0412    0.0413     -0.0001     -0.0000     -0.0000    0.997    1.000    0.999
-  row_rules           0.3534    0.3511    0.3631    0.3201    0.3331      0.0097     -0.0310      0.0430    1.027    0.912    1.134
-  propagation         0.2642    0.4151    0.4888    0.4479    0.4485      0.2245      0.0328      0.0409    1.850    1.079    1.091
-  tightening          0.5639    0.5714    0.5763    0.6973    0.6985      0.0124      0.1259     -0.1209    1.022    1.220    0.827
-  doubleton           0.0043    0.0044    0.0176    0.0052    0.0053      0.0133      0.0008      0.0124    4.128    1.181    3.368
-  parallel_rows       0.4476    0.4449    0.4689    0.4505    0.4946      0.0213      0.0056      0.0183    1.047    1.013    1.041
-  dual_fixing         0.0016    0.0018    0.0152    0.0121    0.0121      0.0136      0.0103      0.0031    9.453    6.760    1.253
-  simple_probing      0.0005    0.0006    0.0131    0.0009    0.0011      0.0126      0.0004      0.0122   24.059    1.671   13.960
-  singleton_cols      0.0091    0.0091    0.0168    0.0131    0.0166      0.0077      0.0040      0.0037    1.849    1.438    1.285
-  dual_cols           0.0003    0.0003    0.0075    0.0043    0.0045      0.0073      0.0040      0.0032   27.680   13.481    1.756
-  parallel_cols       0.0003    0.0003    0.0075    0.0043    0.0043      0.0072      0.0040      0.0032   27.720   16.354    1.747
+  total              88.3886   92.5964  118.0704  111.5089  116.6773     29.6818     18.9125      6.5615    1.336    1.204    1.059
+  state              30.4279   30.3949   30.4021   30.3632   30.4858     -0.0258     -0.0317      0.0389    0.999    0.999    1.001
+  start               0.1763    0.1818    0.1762    0.1816    0.1821     -0.0001     -0.0002     -0.0054    1.000    0.999    0.970
+  storage             3.6615    3.6358    5.1724    5.1310    5.2191      1.5109      1.4952      0.0414    1.413    1.411    1.008
+  finish              3.5431    3.5555    3.5463    3.5422    3.4948      0.0032     -0.0134      0.0042    1.001    0.996    1.001
+  hash                4.3812    4.3768    4.3813    4.3828    4.3810      0.0001      0.0060     -0.0015    1.000    1.001    1.000
+  row_rules           3.0339    3.0554    5.9112    4.6786    4.6990      2.8773      1.6232      1.2326    1.948    1.531    1.263
+  propagation         8.8792   12.7267   19.0666   17.8429   17.8954     10.1874      5.1163      1.2237    2.147    1.402    1.069
+  tightening          8.4436    8.7450    9.5631    9.5340    9.5440      1.1194      0.7890      0.0291    1.133    1.090    1.003
+  doubleton           5.1740    5.2390    6.1159    5.7887    8.1181      0.9419      0.5497      0.3272    1.182    1.105    1.057
+  parallel_rows      12.2297   12.0972   12.9781   12.4457   12.8071      0.7484      0.3485      0.5324    1.061    1.029    1.043
+  dual_fixing         2.3614    2.4177    4.9371    4.2503    4.1720      2.5757      1.8327      0.6868    2.091    1.758    1.162
+  simple_probing      0.0233    0.0236    0.8884    0.5361    0.5269      0.8651      0.5124      0.3523   38.185   22.674    1.657
+  singleton_cols      5.5221    5.6289    9.7508    9.0833   11.3661      4.2287      3.4545      0.6675    1.766    1.614    1.073
+  dual_cols           0.0481    0.0480    2.3631    1.6540    1.6416      2.3150      1.6061      0.7091   49.093   34.493    1.429
+  parallel_cols       0.0474    0.0473    2.3608    1.6466    1.6405      2.3134      1.5992      0.7142   49.834   34.795    1.434
 
 T7f. Per instance: smallest seconds and ratios.
   instance                        nnz        P        O        B        T       B7     F232     B/P     B/O     T/P    B7/P  F232/O
-  usafa                      16485102    2.024    2.174    2.243    2.047    2.311    2.213   1.108   1.031   1.011   1.142   1.018
-  a2864-99blp                20078717    1.401    1.380    1.530    1.368    1.421    1.495   1.092   1.109   0.976   1.014   1.084
+  usafa                      16485102    2.018    2.146    2.230    2.047    2.302    2.182   1.105   1.039   1.015   1.141   1.017
+  a2864-99blp                20078717    1.375    1.349    1.492    1.365    1.389    1.476   1.085   1.106   0.993   1.010   1.094
+  neos-3740487-motru         26433474    4.307    4.620    4.553    4.373    4.878    4.437   1.057   0.985   1.015   1.133   0.960
+  square47                   27329856    2.073    2.156    2.293    2.058    2.287    2.271   1.107   1.064   0.993   1.103   1.053
+  t11nonreg                  46841437    6.768    7.295    8.159    6.704    8.359    8.175   1.206   1.118   0.990   1.235   1.121
+  neos-4332810-sesia         47513027   21.340   22.409   35.903   21.635   36.646   33.379   1.682   1.602   1.014   1.717   1.490
+  dlr2                       78091589   17.065   17.494   26.860   17.154   26.658   24.525   1.574   1.535   1.005   1.562   1.402
+  hawaiiv10-130             183263061   17.579   19.290   19.171   17.538   19.578   19.094   1.091   0.994   0.998   1.114   0.990
+  neos-4535459-waipa        256963402   15.865   15.838   16.015   15.872   15.975   15.970   1.009   1.011   1.000   1.007   1.008
 
-T3 H1, the nine. Against the HiGHS Stage 1 reference (build diag2, switch set of the time rule); HiGHS seconds are its core seconds (the presolve itself), the smallest of its runs in the same passes. 2 instances, 1 to 1 runs each; 0 reached the time limit of HiGHS in every run.
+T3 H1, the nine. Against the HiGHS Stage 1 reference (build diag2, switch set of the time rule); HiGHS seconds are its core seconds (the presolve itself), the smallest of its runs in the same passes. 9 instances, 2 to 2 runs each; 0 reached the time limit of HiGHS in every run.
+  H1 seconds per pass (sum): 642.13, 639.16
   class            n         H1         P     /H1         O     /H1         B     /H1         T     /H1        B7     /H1      F232     /H1
-  from 1e7         2     45.290     3.425   0.076     3.554   0.078     3.773   0.083     3.416   0.075     3.732   0.082     3.708   0.082
-  all              2     45.290     3.425   0.076     3.554   0.078     3.773   0.083     3.416   0.075     3.732   0.082     3.708   0.082
-  from 1e6 nonzeros (2 instances): the largest engine seconds over H1 seconds
-    P     largest 0.131 (usafa), then 0.047 (a2864-99blp); not faster than H1: 0
-    O     largest 0.141 (usafa), then 0.046 (a2864-99blp); not faster than H1: 0
-    B     largest 0.145 (usafa), then 0.051 (a2864-99blp); not faster than H1: 0
-    T     largest 0.133 (usafa), then 0.046 (a2864-99blp); not faster than H1: 0
-    B7    largest 0.150 (usafa), then 0.048 (a2864-99blp); not faster than H1: 0
-    F232  largest 0.143 (usafa), then 0.050 (a2864-99blp); not faster than H1: 0
+  from 1e7         9    638.717    88.389   0.138    92.596   0.145   116.677   0.183    88.747   0.139   118.070   0.185   111.509   0.175
+  all              9    638.717    88.389   0.138    92.596   0.145   116.677   0.183    88.747   0.139   118.070   0.185   111.509   0.175
+  from 1e6 nonzeros (9 instances): the largest engine seconds over H1 seconds
+    P     largest 0.240 (dlr2), then 0.148 (neos-4535459-waipa), 0.142 (neos-4332810-sesia), 0.139 (neos-3740487-motru); not faster than H1: 0
+    O     largest 0.246 (dlr2), then 0.149 (neos-3740487-motru), 0.149 (neos-4332810-sesia), 0.148 (neos-4535459-waipa); not faster than H1: 0
+    B     largest 0.378 (dlr2), then 0.239 (neos-4332810-sesia), 0.161 (t11nonreg), 0.150 (neos-4535459-waipa); not faster than H1: 0
+    T     largest 0.242 (dlr2), then 0.148 (neos-4535459-waipa), 0.144 (neos-4332810-sesia), 0.141 (neos-3740487-motru); not faster than H1: 0
+    B7    largest 0.375 (dlr2), then 0.244 (neos-4332810-sesia), 0.165 (t11nonreg), 0.158 (neos-3740487-motru); not faster than H1: 0
+    F232  largest 0.345 (dlr2), then 0.222 (neos-4332810-sesia), 0.162 (t11nonreg), 0.149 (neos-4535459-waipa); not faster than H1: 0
   per instance:
     instance                        nnz         H1  limit        P    /H1        O    /H1        B    /H1        T    /H1       B7    /H1     F232    /H1
-    usafa                      16485102     15.432     no    2.024  0.131    2.174  0.141    2.243  0.145    2.047  0.133    2.311  0.150    2.213  0.143
-    a2864-99blp                20078717     29.859     no    1.401  0.047    1.380  0.046    1.530  0.051    1.368  0.046    1.421  0.048    1.495  0.050
+    usafa                      16485102     15.384     no    2.018  0.131    2.146  0.139    2.230  0.145    2.047  0.133    2.302  0.150    2.182  0.142
+    a2864-99blp                20078717     29.709     no    1.375  0.046    1.349  0.045    1.492  0.050    1.365  0.046    1.389  0.047    1.476  0.050
+    neos-3740487-motru         26433474     30.932     no    4.307  0.139    4.620  0.149    4.553  0.147    4.373  0.141    4.878  0.158    4.437  0.143
+    square47                   27329856     22.015     no    2.073  0.094    2.156  0.098    2.293  0.104    2.058  0.093    2.287  0.104    2.271  0.103
+    t11nonreg                  46841437     50.594     no    6.768  0.134    7.295  0.144    8.159  0.161    6.704  0.133    8.359  0.165    8.175  0.162
+    neos-4332810-sesia         47513027    150.301     no   21.340  0.142   22.409  0.149   35.903  0.239   21.635  0.144   36.646  0.244   33.379  0.222
+    dlr2                       78091589     71.002     no   17.065  0.240   17.494  0.246   26.860  0.378   17.154  0.242   26.658  0.375   24.525  0.345
+    hawaiiv10-130             183263061    161.693     no   17.579  0.109   19.290  0.119   19.171  0.119   17.538  0.108   19.578  0.121   19.094  0.118
+    neos-4535459-waipa        256963402    107.087     no   15.865  0.148   15.838  0.148   16.015  0.150   15.872  0.148   15.975  0.149   15.970  0.149
 
-T3 HA, the nine. Against HiGHS with all its cheap rules (build diag2, switch set of highs_cheap_all); HiGHS seconds are its core seconds (the presolve itself), the smallest of its runs in the same passes. 2 instances, 1 to 1 runs each; 0 reached the time limit of HiGHS in every run.
+T3 HA, the nine. Against HiGHS with all its cheap rules (build diag2, switch set of highs_cheap_all); HiGHS seconds are its core seconds (the presolve itself), the smallest of its runs in the same passes. 9 instances, 2 to 2 runs each; 0 reached the time limit of HiGHS in every run.
+  HA seconds per pass (sum): 716.32, 716.36
   class            n         HA         P     /HA         O     /HA         B     /HA         T     /HA        B7     /HA      F232     /HA
-  from 1e7         2     56.081     3.425   0.061     3.554   0.063     3.773   0.067     3.416   0.061     3.732   0.067     3.708   0.066
-  all              2     56.081     3.425   0.061     3.554   0.063     3.773   0.067     3.416   0.061     3.732   0.067     3.708   0.066
-  from 1e6 nonzeros (2 instances): the largest engine seconds over HA seconds
-    P     largest 0.081 (usafa), then 0.045 (a2864-99blp); not faster than HA: 0
-    O     largest 0.087 (usafa), then 0.045 (a2864-99blp); not faster than HA: 0
-    B     largest 0.089 (usafa), then 0.049 (a2864-99blp); not faster than HA: 0
-    T     largest 0.081 (usafa), then 0.044 (a2864-99blp); not faster than HA: 0
-    B7    largest 0.092 (usafa), then 0.046 (a2864-99blp); not faster than HA: 0
-    F232  largest 0.088 (usafa), then 0.048 (a2864-99blp); not faster than HA: 0
+  from 1e7         9    714.930    88.389   0.124    92.596   0.130   116.677   0.163    88.747   0.124   118.070   0.165   111.509   0.156
+  all              9    714.930    88.389   0.124    92.596   0.130   116.677   0.163    88.747   0.124   118.070   0.165   111.509   0.156
+  from 1e6 nonzeros (9 instances): the largest engine seconds over HA seconds
+    P     largest 0.421 (neos-4332810-sesia), then 0.224 (dlr2), 0.135 (neos-4535459-waipa), 0.129 (neos-3740487-motru); not faster than HA: 0
+    O     largest 0.442 (neos-4332810-sesia), then 0.230 (dlr2), 0.139 (neos-3740487-motru), 0.135 (neos-4535459-waipa); not faster than HA: 0
+    B     largest 0.708 (neos-4332810-sesia), then 0.352 (dlr2), 0.137 (neos-3740487-motru), 0.137 (neos-4535459-waipa); not faster than HA: 0
+    T     largest 0.427 (neos-4332810-sesia), then 0.225 (dlr2), 0.135 (neos-4535459-waipa), 0.131 (neos-3740487-motru); not faster than HA: 0
+    B7    largest 0.723 (neos-4332810-sesia), then 0.350 (dlr2), 0.147 (neos-3740487-motru), 0.136 (neos-4535459-waipa); not faster than HA: 0
+    F232  largest 0.658 (neos-4332810-sesia), then 0.322 (dlr2), 0.136 (neos-4535459-waipa), 0.133 (neos-3740487-motru); not faster than HA: 0
   per instance:
     instance                        nnz         HA  limit        P    /HA        O    /HA        B    /HA        T    /HA       B7    /HA     F232    /HA
-    usafa                      16485102     25.124     no    2.024  0.081    2.174  0.087    2.243  0.089    2.047  0.081    2.311  0.092    2.213  0.088
-    a2864-99blp                20078717     30.957     no    1.401  0.045    1.380  0.045    1.530  0.049    1.368  0.044    1.421  0.046    1.495  0.048
+    usafa                      16485102     25.047     no    2.018  0.081    2.146  0.086    2.230  0.089    2.047  0.082    2.302  0.092    2.182  0.087
+    a2864-99blp                20078717     30.947     no    1.375  0.044    1.349  0.044    1.492  0.048    1.365  0.044    1.389  0.045    1.476  0.048
+    neos-3740487-motru         26433474     33.286     no    4.307  0.129    4.620  0.139    4.553  0.137    4.373  0.131    4.878  0.147    4.437  0.133
+    square47                   27329856     22.706     no    2.073  0.091    2.156  0.095    2.293  0.101    2.058  0.091    2.287  0.101    2.271  0.100
+    t11nonreg                  46841437     84.108     no    6.768  0.080    7.295  0.087    8.159  0.097    6.704  0.080    8.359  0.099    8.175  0.097
+    neos-4332810-sesia         47513027     50.716     no   21.340  0.421   22.409  0.442   35.903  0.708   21.635  0.427   36.646  0.723   33.379  0.658
+    dlr2                       78091589     76.212     no   17.065  0.224   17.494  0.230   26.860  0.352   17.154  0.225   26.658  0.350   24.525  0.322
+    hawaiiv10-130             183263061    274.646     no   17.579  0.064   19.290  0.070   19.171  0.070   17.538  0.064   19.578  0.071   19.094  0.070
+    neos-4535459-waipa        256963402    117.261     no   15.865  0.135   15.838  0.135   16.015  0.137   15.872  0.135   15.975  0.136   15.970  0.136
+
+T3 HS, the nine. Against stock HiGHS, its whole presolve, with a time limit of 240 s (reading included); HiGHS seconds are its core seconds (the presolve itself), the smallest of its runs in the same passes. 3 instances, 1 to 1 runs each; 2 reached the time limit of HiGHS in every run (hawaiiv10-130, neos-4535459-waipa): HiGHS takes at least that long.
+  class            n         HS         P     /HS         O     /HS         B     /HS         T     /HS        B7     /HS      F232     /HS
+  from 1e7         3    732.063    50.508   0.069    52.622   0.072    62.046   0.085    50.564   0.069    62.211   0.085    59.589   0.081
+  all              3    732.063    50.508   0.069    52.622   0.072    62.046   0.085    50.564   0.069    62.211   0.085    59.589   0.081
+  from 1e6 nonzeros (3 instances): the largest engine seconds over HS seconds
+    P     largest 0.074 (dlr2), then 0.072 (hawaiiv10-130), 0.061 (neos-4535459-waipa); not faster than HS: 0
+    O     largest 0.079 (hawaiiv10-130), then 0.076 (dlr2), 0.061 (neos-4535459-waipa); not faster than HS: 0
+    B     largest 0.117 (dlr2), then 0.079 (hawaiiv10-130), 0.062 (neos-4535459-waipa); not faster than HS: 0
+    T     largest 0.075 (dlr2), then 0.072 (hawaiiv10-130), 0.061 (neos-4535459-waipa); not faster than HS: 0
+    B7    largest 0.116 (dlr2), then 0.081 (hawaiiv10-130), 0.062 (neos-4535459-waipa); not faster than HS: 0
+    F232  largest 0.107 (dlr2), then 0.079 (hawaiiv10-130), 0.062 (neos-4535459-waipa); not faster than HS: 0
+  per instance:
+    instance                        nnz         HS  limit        P    /HS        O    /HS        B    /HS        T    /HS       B7    /HS     F232    /HS
+    dlr2                       78091589    229.503     no   17.065  0.074   17.494  0.076   26.860  0.117   17.154  0.075   26.658  0.116   24.525  0.107
+    hawaiiv10-130             183263061    243.044    yes   17.579  0.072   19.290  0.079   19.171  0.079   17.538  0.072   19.578  0.081   19.094  0.079
+    neos-4535459-waipa        256963402    259.516    yes   15.865  0.061   15.838  0.061   16.015  0.062   15.872  0.061   15.975  0.062   15.970  0.062

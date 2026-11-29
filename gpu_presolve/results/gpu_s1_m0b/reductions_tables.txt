@@ -143,7 +143,7 @@ the nine: 9 instances, untimed check pass (63 runs (0 with an error), 1-minute l
   B7 against F232 (two builds of one batch form): 9 instances; status, sizes and hash equal on 9; hashes differ on 0; statuses differ on 0
   P against the stored run results/stage1/host/s1c_m1sw/release_large/summary.json: 9 of 9 instances with equal status, sizes and hash
   T against the stored run results/stage1/host/s1c_m2c/release_large/summary.json: 9 of 9 instances with equal status, sizes and hash
-  HA on this node against the stored run results/stage1c/refs/cheap_large/summary.json: 2 of 2 instances with equal sizes
+  HA on this node against the stored run results/stage1c/refs/cheap_large/summary.json: 9 of 9 instances with equal sizes
 
   Q5. the nine, from 1e6 nonzeros (9 instances): rows, columns, nonzeros left by P, B, T and by HiGHS with all its cheap rules (stored run results/stage1c/refs/cheap_large/summary.json). A '+' marks a size above that of HA.
     instance                         nnz |             HA rows cols nnz |                               P |                               B |                               T

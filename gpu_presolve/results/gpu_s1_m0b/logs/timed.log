@@ -24,3 +24,21 @@
 2026-11-29T06:29:11Z stage captime: exit code 0, load 4.84 4.72 4.37
 2026-11-29T06:29:11Z stage time9h2: start on ipp2-0041 (e2920f2e3635), 48 CPUs, load 4.84 4.72 4.37
 2026-11-29T06:29:11Z drive large9 on ipp2-0041 (e2920f2e3635), 48 CPUs, load 4.84 4.72 4.37
+2026-11-29T06:37:23Z chunk: 38 runs in 492 s, more is left
+2026-11-29T06:44:49Z chunk: 8 runs in 441 s, more is left
+2026-11-29T06:54:08Z chunk: 8 runs in 554 s, more is left
+2026-11-29T07:02:46Z chunk: 8 runs in 513 s, more is left
+2026-11-29T07:08:01Z chunk: 1 runs in 310 s, more is left
+2026-11-29T07:17:02Z chunk: 7 runs in 535 s, more is left
+2026-11-29T07:26:47Z chunk: 7 runs in 580 s, more is left
+2026-11-29T07:34:44Z chunk: 32 runs in 472 s, more is left
+2026-11-29T07:41:53Z chunk: 8 runs in 424 s, more is left
+2026-11-29T07:51:16Z chunk: 8 runs in 558 s, more is left
+2026-11-29T07:59:52Z chunk: 8 runs in 512 s, more is left
+2026-11-29T08:05:09Z chunk: 1 runs in 312 s, more is left
+2026-11-29T08:14:13Z chunk: 7 runs in 538 s, more is left
+2026-11-29T08:24:16Z chunk: 13 runs in 598 s, more is left
+2026-11-29T08:34:11Z chunk: 40 runs in 590 s, more is left
+2026-11-29T08:41:17Z chunk: 5 runs in 421 s, more is left
+2026-11-29T08:47:53Z chunk: 1 runs in 391 s, more is left
+2026-11-29T08:55:08Z chunk: 1 runs in 430 s, more is left
