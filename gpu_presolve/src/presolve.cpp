@@ -341,21 +341,40 @@ struct engine_t {
   // With the start filters the list of a family holds, at its first call, the rows or columns
   // of its filter and behind them those that events have listed since. The first call takes
   // them in index order, the order in which it takes every row or column without the filters.
-  // The seconds are those of the family.
+  // A short list is sorted; a long one is read off the marks of the lists in one pass over the
+  // rows or columns. The seconds are those of the family.
   void sort_start_list(int32_t rule)
   {
-    std::vector<int32_t>* list = nullptr;
+    frontier_set_t* frontier = &st.row_frontier;
+    int32_t l                = rule;
     switch (rule) {
-      case rule::dual_fixing: list = &st.col_frontier.list[col_list::dual_fixing]; break;
-      case rule::singleton_cols: list = &st.col_frontier.list[col_list::singleton_cols]; break;
-      case rule::simple_probing: list = &st.row_frontier.list[row_list::simple_probing]; break;
+      case rule::dual_fixing:
+        frontier = &st.col_frontier;
+        l        = col_list::dual_fixing;
+        break;
+      case rule::singleton_cols:
+        frontier = &st.col_frontier;
+        l        = col_list::singleton_cols;
+        break;
+      case rule::simple_probing: l = row_list::simple_probing; break;
       case rule::dual_cols:
-      case rule::parallel_cols: break;
-      default: list = &st.row_frontier.list[rule];
+      case rule::parallel_cols: return;
+      default: break;
     }
-    if (list != nullptr && !std::is_sorted(list->begin(), list->end())) {
-      std::sort(list->begin(), list->end());
+    std::vector<int32_t>& list = frontier->list[l];
+    if (std::is_sorted(list.begin(), list.end())) { return; }
+    constexpr size_t sort_share = 16;
+    size_t n                    = frontier->pending.size();
+    if (sort_share * list.size() < n) {
+      std::sort(list.begin(), list.end());
+      return;
     }
+    list_mask_t bit = list_bit(l);
+    size_t at       = 0;
+    for (size_t i = 0; i < n; ++i) {
+      if (frontier->pending[i] & bit) { list[at++] = i; }
+    }
+    gprs_assert(at == list.size());
   }
 
   // The family is switched on and its list holds a row or a column.
