@@ -1,0 +1,15 @@
+240 instances, 9799 steps; GPRS_BATCH=7, Mac (counts only; the seconds are of a loaded machine)
+family           kind        steps             work     findings      seconds
+doubleton        call          443        109952444       485837     0.408220
+dual_cols        call          456                0            0     0.121174
+dual_fixing      call         1098        102156765       433143     0.131794
+parallel_cols    call          456                0            0     0.119620
+parallel_rows    call          472        591548933       359965     1.179908
+propagation      batch        2142        386182491       745294     3.264155
+row_rules        batch        2420        199072194      3747952     0.989613
+simple_probing   call          448                0            0     0.073054
+singleton_cols   list          584        127182832        52435     0.158292
+tightening       list         1280        582042508      1405547     0.915872
+work of the calls per family: doubleton 109952444, dual_cols 0, dual_fixing 102156765, parallel_cols 0, parallel_rows 591548933, propagation 386182491, row_rules 199072194, simple_probing 0, singleton_cols 127182832, tightening 582042508
+instances without a level 1 trace: none
+calls whose steps do not add up to the call: 0

@@ -1,0 +1,192 @@
+All 9 instances of the set: share of a family in its first call and in the first list of that call (for the families that take their list once, the first list is the first call), and the width and depth over all calls.
+  family            calls            work  first call  first list  sec. first   sec. list       units   level 1   chain
+  row_rules            42       668346907       54.5%       48.6%       57.5%       41.8%    15840845    98.2%      57
+  propagation          40      1032878431       65.0%       64.6%       63.3%       62.1%     1082978    44.4%     799
+  tightening           35      2080199028       77.9%       67.6%       83.2%       72.5%    13188167   100.0%       2
+  doubleton            19       370412421       98.9%       98.9%       99.3%       99.3%     6964151   100.0%       1
+  parallel_rows        22      2618499557       95.6%       95.6%       82.6%       82.6%      434429   100.0%       1
+  dual_fixing          32       963734815       53.9%       53.9%       11.1%       11.1%    39899589   100.0%       1
+  singleton_cols       19      1397921730       97.1%       52.2%       97.2%       44.9%     1056397    39.2%       5
+
+neos-4332810-sesia (47513027 nonzeros), 43 calls
+  family          calls       n  found           work   share      units  level 1  batch 1  chain  batches  lists (max)   seconds
+  row_rules       first       1      0      159296888   37.9%          0        -        -      0        0        1 (1)    0.2806
+  row_rules       later       6      3      260785046   62.1%   12994480    99.6%    99.6%      5        7       10 (5)    0.9187
+  propagation     first       1      0      212428084   52.0%          0        -        -      0        0        1 (1)    0.7383
+  propagation     later       6      0      195983505   48.0%          0        -        -      0        0        6 (1)    0.5861
+  tightening      first       1      1      548140038   83.8%   13001724   100.0%   100.0%      2        2        3 (3)    1.9858
+  tightening      later       5      2      105700093   16.2%         14   100.0%   100.0%      1        1        7 (2)    0.2768
+  doubleton       first       1      1      198904957   99.6%    6541730   100.0%   100.0%      1       21        0 (0)    3.4192
+  doubleton       later       2      1         882928    0.4%          2   100.0%   100.0%      1        1        0 (0)    0.0275
+  parallel_rows   first       1      1      461152751   99.2%       9945   100.0%   100.0%      1        1        0 (0)    2.1885
+  parallel_rows   later       2      1        3743835    0.8%          2   100.0%   100.0%      1        1        0 (0)    0.8248
+  dual_fixing     first       1      1      165459896   45.7%       1600   100.0%   100.0%      1        1        0 (0)    0.0534
+  dual_fixing     later       4      2      196298062   54.3%   13884060   100.0%   100.0%      1        1        0 (0)    0.8357
+  singleton_cols  first       1      1      307251000  100.0%          2   100.0%   100.0%      1        1        2 (2)    0.6041
+  singleton_cols  later       2      0         115120    0.0%          0        -        -      0        0        2 (1)    0.0328
+  later calls that are deep (chain above 3) or hold at least 100 units and 1% of the units of their family:
+    row_rules       call   12 (of family   3, round 2, pass 1): units     53908, level 1   0.0%, chain    5, batches   7, lists   5, listed   6661050, work     53192382
+    row_rules       call   16 (of family   4, round 2, pass 2): units  12940568, level 1 100.0%, chain    1, batches   1, lists   1, listed  12940582, work    103524656
+    dual_fixing     call   15 (of family   2, round 2, pass 1): units   7413774, level 1 100.0%, chain    1, batches   1, lists   0, listed  20580296, work    131595154
+    dual_fixing     call   19 (of family   3, round 2, pass 2): units   6470286, level 1 100.0%, chain    1, batches   1, lists   0, listed   6470286, work     64702860
+  lists of the call with the most lists (row_rules, call 12): live rows / live entries: 6579232/13245212 32634/81578 18669/38542 2128/4736 480/960
+
+dlr2 (78091589 nonzeros), 55 calls
+  family          calls       n  found           work   share      units  level 1  batch 1  chain  batches  lists (max)   seconds
+  row_rules       first       1      1       82700139   67.1%    1956289    93.9%    93.9%      5        6        2 (2)    0.4638
+  row_rules       later       9      4       40629289   32.9%     684991   100.0%   100.0%      1        1       10 (2)    0.1874
+  propagation     first       1      1       56894450   52.7%      75512    55.3%    55.3%     11       11        5 (5)    0.3582
+  propagation     later       8      1       51081066   47.3%     983883    43.4%    43.4%     48       48      55 (48)    0.9962
+  tightening      first       1      1      127980545   75.2%      25860   100.0%   100.0%      2        2        3 (3)    0.1675
+  tightening      later       7      2       42312785   24.8%       2166    99.6%    99.6%      2        2       10 (3)    0.0772
+  doubleton       first       1      1      114278239   97.3%     421865   100.0%    18.3%      1       64        0 (0)    0.4332
+  doubleton       later       3      0        3125360    2.7%          0        -        -      0        0        0 (0)    0.0022
+  parallel_rows   first       1      1      294615873   88.1%     231922   100.0%   100.0%      1        1        0 (0)    1.9653
+  parallel_rows   later       3      0       39845567   11.9%          0        -        -      0        0        0 (0)    0.5445
+  dual_fixing     first       1      1      298542069   56.1%     242955   100.0%   100.0%      1        1        0 (0)    0.1229
+  dual_fixing     later       6      4      233279503   43.9%   25766361   100.0%   100.0%      1        1        0 (0)    0.7565
+  singleton_cols  first       1      1      942771956   96.8%     826552    22.3%    22.3%      5        5        6 (6)    4.0636
+  singleton_cols  later       2      1       31205072    3.2%     202758   100.0%   100.0%      1        1        3 (2)    0.0993
+  later calls that are deep (chain above 3) or hold at least 100 units and 1% of the units of their family:
+    row_rules       call    4 (of family   2, round 1, pass 2): units    457528, level 1 100.0%, chain    1, batches   1, lists   2, listed    949198, work      7672784
+    row_rules       call   24 (of family   6, round 2, pass 1): units    211641, level 1 100.0%, chain    1, batches   1, lists   1, listed    470315, work      3757984
+    propagation     call   42 (of family   8, round 4, pass 1): units    983883, level 1  43.4%, chain   48, batches  48, lists  48, listed   2978609, work     45302515
+    tightening      call   10 (of family   3, round 1, pass 3): units      2165, level 1  99.6%, chain    2, batches   2, lists   3, listed     18115, work       470433
+    dual_fixing     call   27 (of family   5, round 2, pass 1): units  25731705, level 1 100.0%, chain    1, batches   1, lists   0, listed  35931263, work    225030635
+    singleton_cols  call   31 (of family   2, round 2, pass 0): units    202758, level 1 100.0%, chain    1, batches   1, lists   2, listed   1022676, work      7946840
+  lists of the call with the most lists (propagation, call 42): live rows / live entries: 756686/3439251 1255300/4833368 401919/1361208 101365/866550 19413/115400 23006/178615 26589/79767 19413/115400 29453/220705 29465/85519 19413/113962 22264/181925 22277/66112 16537/99298 20824/165096 22273/66100 16533/99276 16510/147825 11498/33775 8628/57760 10760/99839 4312/12217 2876/19019 7884/59660 ...
+
+usafa (16485102 nonzeros), 19 calls
+  family          calls       n  found           work   share      units  level 1  batch 1  chain  batches  lists (max)   seconds
+  row_rules       first       1      0       11020488   89.9%          0        -        -      0        0        1 (1)    0.0181
+  row_rules       later       2      1        1236512   10.1%          1   100.0%   100.0%      1        1        2 (1)    0.0058
+  propagation     first       1      0       27717850   93.0%          0        -        -      0        0        1 (1)    0.1880
+  propagation     later       2      0        2080526    7.0%          0        -        -      0        0        2 (1)    0.0129
+  tightening      first       1      1       82073381   99.9%     152579   100.0%   100.0%      1        1        2 (2)    0.2339
+  tightening      later       2      0         105392    0.1%          0        -        -      0        0        2 (1)    0.0004
+  doubleton       first       1      1        1756181  100.0%         15   100.0%   100.0%      1        1        0 (0)    0.0044
+  parallel_rows   first       1      1       85037147   99.9%     191073   100.0%   100.0%      1        1        0 (0)    0.3736
+  parallel_rows   later       1      0          86577    0.1%          0        -        -      0        0        0 (0)    0.0063
+  dual_fixing     first       1      1        1829186   52.9%          2   100.0%   100.0%      1        1        0 (0)    0.0006
+  dual_fixing     later       2      1        1628081   47.1%          1   100.0%   100.0%      1        1        0 (0)    0.0006
+  singleton_cols  first       1      1        2517443  100.0%       3058   100.0%   100.0%      1        1        2 (2)    0.0070
+  later calls that are deep (chain above 3) or hold at least 100 units and 1% of the units of their family:
+    none
+  lists of the call with the most lists (tightening, call 2): live rows / live entries: 1377561/16485102 152579/821642
+
+a2864-99blp (20078717 nonzeros), 13 calls
+  family          calls       n  found           work   share      units  level 1  batch 1  chain  batches  lists (max)   seconds
+  row_rules       first       1      1       19849907  100.0%       1224     1.4%     1.4%     57       57        3 (3)    0.2755
+  propagation     first       1      0        3420448   72.3%          0        -        -      0        0        1 (1)    0.0115
+  propagation     later       1      0        1308168   27.7%          0        -        -      0        0        1 (1)    0.0139
+  tightening      first       1      0        3449396   50.3%          0        -        -      0        0        1 (1)    0.0061
+  tightening      later       1      0        3409520   49.7%          0        -        -      0        0        1 (1)    0.0089
+  doubleton       first       1      0         165352  100.0%          0        -        -      0        0        0 (0)    0.0007
+  parallel_rows   first       1      1        4485072  100.0%        112   100.0%   100.0%      1        1        0 (0)    0.0098
+  dual_fixing     first       1      0         110592   88.5%          0        -        -      0        0        0 (0)    0.0005
+  dual_fixing     later       1      0          14336   11.5%          0        -        -      0        0        0 (0)    0.0000
+  singleton_cols  first       1      0         275944  100.0%          0        -        -      0        0        1 (1)    0.0017
+  later calls that are deep (chain above 3) or hold at least 100 units and 1% of the units of their family:
+    none
+  lists of the call with the most lists (row_rules, call 0): live rows / live entries: 22117/20078717 1556/5097516 20909/19292199
+
+neos-3740487-motru (26433474 nonzeros), 18 calls
+  family          calls       n  found           work   share      units  level 1  batch 1  chain  batches  lists (max)   seconds
+  row_rules       first       1      0       39490976   99.9%          0        -        -      0        0        1 (1)    0.0646
+  row_rules       later       2      0          49952    0.1%          0        -        -      0        0        2 (1)    0.0002
+  propagation     first       1      0       65969970   90.5%          0        -        -      0        0        1 (1)    0.9166
+  propagation     later       2      0        6962190    9.5%          0        -        -      0        0        2 (1)    0.3085
+  tightening      first       1      1       92786004   87.1%       4992   100.0%   100.0%      1        1        2 (2)    0.1523
+  tightening      later       1      0       13772924   12.9%          0        -        -      0        0        1 (1)    0.0149
+  doubleton       first       1      1       39492154  100.0%         62   100.0%    19.4%      1        6        0 (0)    0.3207
+  doubleton       later       1      0          10016    0.0%          0        -        -      0        0        0 (0)    0.0000
+  parallel_rows   first       1      1      158282498   88.5%         62   100.0%   100.0%      1        1        0 (0)    0.5919
+  parallel_rows   later       1      0       20664394   11.5%          0        -        -      0        0        0 (0)    0.0635
+  dual_fixing     first       1      0       13516896  100.0%          0        -        -      0        0        0 (0)    0.0045
+  dual_fixing     later       1      0            496    0.0%          0        -        -      0        0        0 (0)    0.0000
+  singleton_cols  first       1      0       13566352  100.0%          0        -        -      0        0        1 (1)    0.0285
+  later calls that are deep (chain above 3) or hold at least 100 units and 1% of the units of their family:
+    none
+  lists of the call with the most lists (tightening, call 2): live rows / live entries: 4936372/26433474 4992/30784
+
+square47 (27329856 nonzeros), 17 calls
+  family          calls       n  found           work   share      units  level 1  batch 1  chain  batches  lists (max)   seconds
+  row_rules       first       1      1       19428687  100.0%      59297   100.0%   100.0%      1        1        2 (2)    0.1367
+  row_rules       later       1      0            680    0.0%          0        -        -      0        0        1 (1)    0.0000
+  propagation     first       1      0       17670892   68.5%          0        -        -      0        0        1 (1)    0.1043
+  propagation     later       1      1        8137286   31.5%         43   100.0%   100.0%      1        1        2 (2)    0.0805
+  tightening      first       1      0       17663069   52.5%          0        -        -      0        0        1 (1)    0.0430
+  tightening      later       1      0       15974293   47.5%          0        -        -      0        0        1 (1)    0.0466
+  doubleton       first       1      0          18352  100.0%          0        -        -      0        0        0 (0)    0.0007
+  parallel_rows   first       1      0       25449710  100.0%          0        -        -      0        0        0 (0)    0.0488
+  dual_fixing     first       1      0         285864  100.0%          0        -        -      0        0        0 (0)    0.0002
+  singleton_cols  first       1      0         303672   99.8%          0        -        -      0        0        1 (1)    0.0009
+  singleton_cols  later       1      0            680    0.2%          0        -        -      0        0        1 (1)    0.0000
+  later calls that are deep (chain above 3) or hold at least 100 units and 1% of the units of their family:
+    none
+  lists of the call with the most lists (row_rules, call 0): live rows / live entries: 61591/27329856 2226/27257449
+
+t11nonreg (46841437 nonzeros), 26 calls
+  family          calls       n  found           work   share      units  level 1  batch 1  chain  batches  lists (max)   seconds
+  row_rules       first       1      1       16547004   99.4%       4437    94.9%    94.9%     21       21        3 (3)    0.2107
+  row_rules       later       3      0         104688    0.6%          0        -        -      0        0        3 (1)    0.0002
+  propagation     first       1      1       88405258   82.9%         15    13.3%    13.3%     13       13        2 (2)    0.8602
+  propagation     later       2      0       18215304   17.1%          0        -        -      0        0        2 (1)    0.1724
+  tightening      first       1      0      114404955   80.8%          0        -        -      0        0        1 (1)    0.3528
+  tightening      later       2      0       27270680   19.2%          0        -        -      0        0        2 (1)    0.1002
+  doubleton       first       1      1         184915   63.6%        235   100.0%   100.0%      1        1        0 (0)    0.0143
+  doubleton       later       1      1         105813   36.4%         97   100.0%   100.0%      1        1        0 (0)    0.0001
+  parallel_rows   first       1      0      132696627   77.0%          0        -        -      0        0        0 (0)    0.2737
+  parallel_rows   later       2      1       39549213   23.0%         97   100.0%   100.0%      1        1        0 (0)    0.6425
+  dual_fixing     first       1      0       26259432   80.4%          0        -        -      0        0        0 (0)    0.0126
+  dual_fixing     later       2      0        6399728   19.6%          0        -        -      0        0        0 (0)    0.0034
+  singleton_cols  first       1      1       47199938   86.7%      13070   100.0%   100.0%      1        1        2 (2)    0.1613
+  singleton_cols  later       1      0        7253832   13.3%          0        -        -      0        0        1 (1)    0.0085
+  later calls that are deep (chain above 3) or hold at least 100 units and 1% of the units of their family:
+    none
+  lists of the call with the most lists (row_rules, call 0): live rows / live entries: 27375/46841437 8782/38910199 3/9
+
+hawaiiv10-130 (183263061 nonzeros), 51 calls
+  family          calls       n  found           work   share      units  level 1  batch 1  chain  batches  lists (max)   seconds
+  row_rules       first       1      1       14277001   89.9%     129385    16.0%    15.3%      2        3        2 (2)    0.0709
+  row_rules       later       7      6        1598450   10.1%      10741   100.0%   100.0%      1        1        8 (2)    0.0115
+  propagation     first       1      0      195416007   71.7%          0        -        -      0        0        1 (1)    1.8717
+  propagation     later       7      1       77290639   28.3%      22726    56.3%    49.3%     74       64      55 (49)    0.7702
+  tightening      first       1      1      372486945   59.9%        121   100.0%   100.0%      1        1        2 (2)    0.7472
+  tightening      later       5      3      249565223   40.1%        711   100.0%   100.0%      1        1        8 (2)    0.2681
+  doubleton       first       1      1       10142897   99.7%        100   100.0%   100.0%      1        1        0 (0)    0.0183
+  doubleton       later       2      1          33265    0.3%         45   100.0%   100.0%      1        1        0 (0)    0.0001
+  parallel_rows   first       1      1      566987465   98.7%       1148   100.0%   100.0%      1        1        0 (0)    3.0398
+  parallel_rows   later       3      1        7604071    1.3%         68   100.0%   100.0%      1        1        0 (0)    0.0237
+  dual_fixing     first       1      1        5466850   75.1%       3224   100.0%   100.0%      1        1        0 (0)    0.0019
+  dual_fixing     later       6      1        1815072   24.9%       1386   100.0%   100.0%      1        1        0 (0)    0.0013
+  singleton_cols  first       1      1       28120722   95.7%       9959   100.0%   100.0%      1        1        2 (2)    0.1058
+  singleton_cols  later       3      0        1274695    4.3%          0        -        -      0        0        3 (1)    0.0020
+  later calls that are deep (chain above 3) or hold at least 100 units and 1% of the units of their family:
+    row_rules       call    4 (of family   2, round 1, pass 2): units      2537, level 1 100.0%, chain    1, batches   1, lists   2, listed      2795, work        32385
+    row_rules       call   42 (of family   8, round 5, pass 2): units      6924, level 1 100.0%, chain    1, batches   1, lists   1, listed     55607, work       444856
+    propagation     call   39 (of family   7, round 5, pass 1): units     22726, level 1  56.3%, chain   74, batches  64, lists  49, listed    111314, work     73764586
+    tightening      call   10 (of family   3, round 1, pass 3): units       588, level 1 100.0%, chain    1, batches   1, lists   2, listed      2682, work      2083276
+    tightening      call   40 (of family   6, round 5, pass 1): units       120, level 1 100.0%, chain    1, batches   1, lists   2, listed    133189, work    242957619
+    dual_fixing     call    7 (of family   2, round 1, pass 2): units      1386, level 1 100.0%, chain    1, batches   1, lists   0, listed      3874, work        34472
+  lists of the call with the most lists (propagation, call 39): live rows / live entries: 78229/48318158 32099/23785469 196/63399 76/51853 72/50055 61/41439 58/40305 50/35013 44/30284 36/25215 29/20908 22/14965 15/9002 12/5767 8/3181 8/3335 8/3485 8/3631 8/3773 8/3911 8/4045 8/4175 8/4301 8/4423 ...
+
+neos-4535459-waipa (256963402 nonzeros), 25 calls
+  family          calls       n  found           work   share      units  level 1  batch 1  chain  batches  lists (max)   seconds
+  row_rules       first       1      0        1304008   98.0%          0        -        -      0        0        1 (1)    0.0016
+  row_rules       later       3      0          27192    2.0%          0        -        -      0        0        3 (1)    0.0001
+  propagation     first       1      0        3864009   99.2%          0        -        -      0        0        1 (1)    0.0293
+  propagation     later       2      1          32779    0.8%        799     0.1%     0.1%    799       64    801 (800)    0.0004
+  tightening      first       1      0      260827410   99.1%          0        -        -      0        0        1 (1)    0.2575
+  tightening      later       2      0        2276375    0.9%          0        -        -      0        0        2 (1)    0.0030
+  doubleton       first       1      0        1304008   99.4%          0        -        -      0        0        0 (0)    0.0033
+  doubleton       later       1      0           7984    0.6%          0        -        -      0        0        0 (0)    0.0000
+  parallel_rows   first       1      0      773482222   99.4%          0        -        -      0        0        0 (0)    1.5440
+  parallel_rows   later       1      0        4816535    0.6%          0        -        -      0        0        0 (0)    0.0105
+  dual_fixing     first       1      0        7691208   60.0%          0        -        -      0        0        0 (0)    0.0023
+  dual_fixing     later       1      0        5137544   40.0%          0        -        -      0        0        0 (0)    0.0043
+  singleton_cols  first       1      1       16042904   99.9%        998   100.0%   100.0%      1        1        2 (2)    0.0583
+  singleton_cols  later       1      0          22400    0.1%          0        -        -      0        0        1 (1)    0.0001
+  later calls that are deep (chain above 3) or hold at least 100 units and 1% of the units of their family:
+    propagation     call   18 (of family   3, round 3, pass 1): units       799, level 1   0.1%, chain  799, batches  64, lists 800, listed      2400, work        24794
+  lists of the call with the most lists (propagation, call 18): live rows / live entries: 4/1807 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 3/1608 ...

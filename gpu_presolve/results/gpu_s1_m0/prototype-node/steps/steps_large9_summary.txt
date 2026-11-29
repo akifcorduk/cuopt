@@ -1,0 +1,15 @@
+9 instances, 1221 steps; GPRS_BATCH=7, node 60e1dd75aaed, 28 CPUs, load 45.91 29.69 24.76
+family           kind        steps             work     findings      seconds
+doubleton        call           20        370412421      7077830     5.056145
+dual_cols        call           18                0            0     2.330013
+dual_fixing      call           32        963741935     39900301     4.522184
+parallel_cols    call           18                0            0     2.334406
+parallel_rows    call           22       2618499557      1404557    12.906281
+propagation      batch         951       1075107420      1314645    11.224428
+row_rules        batch          61        669564090     19323109     2.281686
+simple_probing   call           20                0            0     0.898356
+singleton_cols   list           29       1398715362      7500354     6.181160
+tightening       list           50       2080199028     13267705     4.780403
+work of the calls per family: doubleton 370412421, dual_cols 0, dual_fixing 963741935, parallel_cols 0, parallel_rows 2618499557, propagation 1075107420, row_rules 669564090, simple_probing 0, singleton_cols 1398715362, tightening 2080199028
+instances without a level 1 trace: none
+calls whose steps do not add up to the call: 0

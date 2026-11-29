@@ -1,0 +1,37 @@
+TABLE 6. Calls of the seven families without a finding, work outside the visits that made a finding, and what takes the host less than one fixed device step (85 microseconds: 8 empty launches, a synchronisation, a read-back and a compaction, STAGE0_REPORT.md section 6, measured on an H200; the host seconds are of the machine that ran the traces).
+size class      inst   engine s | no-finding calls, share of engine seconds         | work outside finding visits (6 families, without doubleton)         | calls below one step:  calls   share     host s  x 85 us = s    of engine s | lists below one step:  lists   share     host s  x 85 us = s
+1e6 and above      9    85.8533 |                                           10.7% |                                                               86.9% |                           49   23.4%     0.0007       0.0042           0.0% |                          887   82.5%     0.0025       0.0754
+all                9    85.8533 |                                           10.7% |                                                               86.9% |                           49   23.4%     0.0007       0.0042           0.0% |                          887   82.5%     0.0025       0.0754
+
+TABLE 7. The ten instances where calls below one fixed device step (85 microseconds of host time) are most numerous against the engine seconds of the instance: what those calls would cost at one step each.
+  instance                            nnz   calls       host s  x 85 us = s     engine s    ratio
+  usafa                          16485102       2     0.000043     0.000170     1.692818     0.00
+  square47                       27329856       2     0.000006     0.000170     2.372108     0.00
+  hawaiiv10-130                 183263061      13     0.000244     0.001105    16.933047     0.00
+  neos-3740487-motru             26433474       4     0.000173     0.000340     5.355858     0.00
+  t11nonreg                      46841437       5     0.000043     0.000425     7.058862     0.00
+  neos-4332810-sesia             47513027      11     0.000133     0.000935    18.408230     0.00
+  a2864-99blp                    20078717       1     0.000029     0.000085     1.693415     0.00
+  dlr2                           78091589       7     0.000013     0.000595    17.016549     0.00
+  neos-4535459-waipa            256963402       4     0.000059     0.000340    15.322423     0.00
+  of the instances with at least 5e4 nonzeros:
+  usafa                          16485102       2     0.000043     0.000170     1.692818     0.00
+  square47                       27329856       2     0.000006     0.000170     2.372108     0.00
+  hawaiiv10-130                 183263061      13     0.000244     0.001105    16.933047     0.00
+  neos-3740487-motru             26433474       4     0.000173     0.000340     5.355858     0.00
+  t11nonreg                      46841437       5     0.000043     0.000425     7.058862     0.00
+  neos-4332810-sesia             47513027      11     0.000133     0.000935    18.408230     0.00
+  a2864-99blp                    20078717       1     0.000029     0.000085     1.693415     0.00
+  dlr2                           78091589       7     0.000013     0.000595    17.016549     0.00
+  neos-4535459-waipa            256963402       4     0.000059     0.000340    15.322423     0.00
+
+TABLE 8. Engine seconds by the chain length of the call (seven families): calls without a finding, and calls whose longest chain is 1, 2 to 3, 4 to 10, 11 to 64, above 64. Share of the engine seconds of the class, number of calls, number of instances. The rest of the engine seconds is outside the calls of the families.
+  1e6 and above  no finding: 10.7% (135 calls, 9 instances); chain 1: 22.5% (60 calls, 9 instances); chain 2-3: 2.6% (4 calls, 3 instances); chain 4-10: 5.4% (3 calls, 2 instances); chain 11-64: 3.1% (5 calls, 3 instances); chain above 64: 0.9% (2 calls, 2 instances)
+  all            no finding: 10.7% (135 calls, 9 instances); chain 1: 22.5% (60 calls, 9 instances); chain 2-3: 2.6% (4 calls, 3 instances); chain 4-10: 5.4% (3 calls, 2 instances); chain 11-64: 3.1% (5 calls, 3 instances); chain above 64: 0.9% (2 calls, 2 instances)
+  row_rules       calls with a chain above 3: 4 on 4 instances, 1.0482 s = 1.22% of the engine seconds of the set
+  propagation     calls with a chain above 3: 5 on 4 instances, 2.9009 s = 3.38% of the engine seconds of the set
+  tightening      calls with a chain above 3: 0 on 0 instances, 0.0000 s = 0.00% of the engine seconds of the set
+  doubleton       calls with a chain above 3: 0 on 0 instances, 0.0000 s = 0.00% of the engine seconds of the set
+  parallel_rows   calls with a chain above 3: 0 on 0 instances, 0.0000 s = 0.00% of the engine seconds of the set
+  dual_fixing     calls with a chain above 3: 0 on 0 instances, 0.0000 s = 0.00% of the engine seconds of the set
+  singleton_cols  calls with a chain above 3: 1 on 1 instances, 4.0636 s = 4.73% of the engine seconds of the set

@@ -1,0 +1,12 @@
+instance,a,b,same_hash,compared,a_status,b_status,a_rows,a_cols,a_nnz,a_rounds,a_fixed_point,b_rows,b_cols,b_nnz,b_rounds,b_fixed_point,cols_both,cols_only_a,cols_only_b,lower_a_tighter,lower_b_tighter,upper_a_tighter,upper_b_tighter,bounds_equal_other_bits,cost_differs,rows_both,rows_only_a,rows_only_b,rows_same_entries,rows_proportional,rows_other_coefficients,rows_other_columns,entries_smaller_in_a,entries_smaller_in_b,sides_a_tighter,sides_b_tighter,only_a_rows_redundant_in_b,only_a_rows_not_redundant_in_b,only_a_rows_not_tested,only_b_rows_redundant_in_a,only_b_rows_not_redundant_in_a,only_b_rows_not_tested
+a2864-99blp,0,7,1,1,reduced,reduced,20669,13824,1378816,2,0,20669,13824,1378816,2,0,13824,0,0,0,0,0,0,0,0,20669,0,0,20669,0,0,0,0,0,0,0,0,0,0,0,0,0
+a2864-99blp,7,31,1,1,reduced,reduced,20669,13824,1378816,2,0,20669,13824,1378816,2,0,13824,0,0,0,0,0,0,0,0,20669,0,0,20669,0,0,0,0,0,0,0,0,0,0,0,0,0
+neos-3740487-motru,0,7,1,1,reduced,reduced,4936248,1689550,26433226,2,1,4936248,1689550,26433226,2,1,1689550,0,0,0,0,0,0,0,0,4936248,0,0,4936248,0,0,0,0,0,0,0,0,0,0,0,0,0
+neos-3740487-motru,7,31,1,1,reduced,reduced,4936248,1689550,26433226,2,1,4936248,1689550,26433226,2,1,1689550,0,0,0,0,0,0,0,0,4936248,0,0,4936248,0,0,0,0,0,0,0,0,0,0,0,0,0
+neos-4332810-sesia,0,7,1,1,reduced,reduced,365798,236973,937449,4,1,365798,236973,937449,4,1,236973,0,0,0,0,0,0,0,0,365798,0,0,365798,0,0,0,0,0,0,0,0,0,0,0,0,0
+square47,0,7,1,1,reduced,reduced,2294,35733,8471002,3,1,2294,35733,8471002,2,1,35733,0,0,0,0,0,0,0,0,2294,0,0,2294,0,0,0,0,0,0,0,0,0,0,0,0,0
+square47,7,31,1,1,reduced,reduced,2294,35733,8471002,2,1,2294,35733,8471002,2,1,35733,0,0,0,0,0,0,0,0,2294,0,0,2294,0,0,0,0,0,0,0,0,0,0,0,0,0
+t11nonreg,0,7,1,1,reduced,reduced,22605,3269027,32435856,3,1,22605,3269027,32435856,3,1,3269027,0,0,0,0,0,0,0,0,22605,0,0,22605,0,0,0,0,0,0,0,0,0,0,0,0,0
+t11nonreg,7,31,1,1,reduced,reduced,22605,3269027,32435856,3,1,22605,3269027,32435856,3,1,3269027,0,0,0,0,0,0,0,0,22605,0,0,22605,0,0,0,0,0,0,0,0,0,0,0,0,0
+usafa,0,7,1,1,reduced,reduced,216408,225572,3025062,2,1,216408,225572,3025062,2,1,225572,0,0,0,0,0,0,0,0,216408,0,0,216408,0,0,0,0,0,0,0,0,0,0,0,0,0
+usafa,7,31,1,1,reduced,reduced,216408,225572,3025062,2,1,216408,225572,3025062,2,1,225572,0,0,0,0,0,0,0,0,216408,0,0,216408,0,0,0,0,0,0,0,0,0,0,0,0,0

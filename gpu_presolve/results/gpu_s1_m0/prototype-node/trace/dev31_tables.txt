@@ -1,0 +1,507 @@
+Instance set: the 31 testbed instances below 1e7 nonzeros, node 60e1dd75aaed, 28 CPUs, load 20.92 22.51 21.80. 31 instances; by nonzeros: below 5e4: 0, 5e4 to 5e5: 16, 5e5 to 1e6: 5, 1e6 and above: 10
+Seconds are of the node (60e1dd75aaed, 28 CPUs, load 20.92 22.51 21.80), release build with the trace compiled in, one process at a time, the smallest of 3 repetitions per record (call, list, part).
+Engine seconds (sum of all calls and all parts outside the rules): 4.537; reported total of the same runs: 4.563
+
+TABLE 0. Engine seconds by part and size class (sums over the instances of the class; share of the class).
+part                               below 5e4            5e4 to 5e5            5e5 to 1e6         1e6 and above                   all
+row_rules                   0.0000 s     -       0.0140 s   4.0%      0.0143 s   3.5%      0.1522 s   4.0%      0.1805 s   4.0%
+propagation                 0.0000 s     -       0.0463 s  13.2%      0.0363 s   8.9%      0.7288 s  19.3%      0.8114 s  17.9%
+tightening                  0.0000 s     -       0.0279 s   8.0%      0.0391 s   9.6%      0.2233 s   5.9%      0.2903 s   6.4%
+doubleton                   0.0000 s     -       0.0236 s   6.7%      0.0219 s   5.4%      0.0305 s   0.8%      0.0760 s   1.7%
+parallel_rows               0.0000 s     -       0.0462 s  13.2%      0.0676 s  16.5%      0.3958 s  10.5%      0.5096 s  11.2%
+dual_fixing                 0.0000 s     -       0.0013 s   0.4%      0.0035 s   0.9%      0.0123 s   0.3%      0.0171 s   0.4%
+singleton_cols              0.0000 s     -       0.0063 s   1.8%      0.0076 s   1.9%      0.0723 s   1.9%      0.0862 s   1.9%
+stubs                       0.0000 s     -       0.0006 s   0.2%      0.0009 s   0.2%      0.0088 s   0.2%      0.0103 s   0.2%
+postsolve_init              0.0000 s     -       0.0002 s   0.1%      0.0003 s   0.1%      0.0033 s   0.1%      0.0037 s   0.1%
+state_build                 0.0000 s     -       0.1218 s  34.8%      0.1435 s  35.1%      1.4934 s  39.5%      1.7586 s  38.8%
+start_step                  0.0000 s     -       0.0014 s   0.4%      0.0012 s   0.3%      0.0121 s   0.3%      0.0148 s   0.3%
+compact_pass                0.0000 s     -       0.0002 s   0.0%      0.0001 s   0.0%      0.0008 s   0.0%      0.0010 s   0.0%
+compact_phase               0.0000 s     -       0.0000 s   0.0%      0.0000 s   0.0%      0.0004 s   0.0%      0.0005 s   0.0%
+rebuild                     0.0000 s     -       0.0109 s   3.1%      0.0266 s   6.5%      0.0884 s   2.3%      0.1258 s   2.8%
+make_explicit               0.0000 s     -       0.0015 s   0.4%      0.0014 s   0.3%      0.1079 s   2.9%      0.1107 s   2.4%
+absorb_fixed_terms          0.0000 s     -       0.0009 s   0.3%      0.0005 s   0.1%      0.0007 s   0.0%      0.0021 s   0.0%
+remove_empty_rows           0.0000 s     -       0.0000 s   0.0%      0.0000 s   0.0%      0.0000 s   0.0%      0.0000 s   0.0%
+finish                      0.0000 s     -       0.0216 s   6.2%      0.0197 s   4.8%      0.2170 s   5.7%      0.2583 s   5.7%
+hash                        0.0000 s     -       0.0250 s   7.1%      0.0249 s   6.1%      0.2299 s   6.1%      0.2797 s   6.2%
+ENGINE                      0.0000 s     -       0.3499 s 100.0%      0.4093 s 100.0%      3.7778 s 100.0%      4.5370 s 100.0%
+
+TABLE 1 (all, 31 instances). Calls of each family: counts, and the share of the first call and of the first three calls.
+family            inst   calls   med   max        items   findings          work   seconds | first call:  items   find   work   secs | first 3:   work   secs | median first-call work share
+row_rules           31     456     3   342      5450398    1034492      50374351    0.1805 |              61.0%  90.1%  65.8%  77.9% |           94.2%  93.7% |  83.4%
+propagation         31     449     3   342      3790535      66401      85983906    0.8114 |              77.9%  25.2%  64.5%  48.9% |           96.1%  96.7% |  82.2%
+tightening          31     432     2   341      4871959     233896     157564498    0.2903 |              60.0%   8.7%  68.0%  74.5% |           92.6%  94.5% |  90.6%
+doubleton           31      57     2     5      2897976      47920      23872093    0.0760 |              96.8% 100.0%  96.8%  94.4% |           99.9% 100.0% | 100.0%
+parallel_rows       31      64     2     5      3043549     116613     168364852    0.5096 |              95.9%  99.8%  89.1%  89.5% |           98.9%  98.2% |  97.5%
+dual_fixing         31     432     2   343      4208471      53832      34054940    0.0171 |              93.4%  45.4%  93.2%  81.2% |           99.3%  96.8% |  84.7%
+singleton_cols      31      62     2     5      5841617      42157      49508980    0.0862 |              69.5% 100.0%  71.1%  81.6% |           99.4%  99.4% |  95.6%
+
+TABLE 1 (1e6 and above, 10 instances). Calls of each family: counts, and the share of the first call and of the first three calls.
+family            inst   calls   med   max        items   findings          work   seconds | first call:  items   find   work   secs | first 3:   work   secs | median first-call work share
+row_rules           10      31     3     7      4157989     871128      39605481    0.1522 |              57.7%  99.9%  64.5%  82.3% |           99.4%  99.5% |  85.1%
+propagation         10      28     2     6      2655752      40334      70288113    0.7288 |              78.2%   0.0%  61.0%  45.4% |           98.5%  97.8% |  64.2%
+tightening          10      25     2     6      3745740       9451     121850563    0.2233 |              55.0% 100.0%  69.8%  76.2% |           98.9%  99.4% |  66.3%
+doubleton           10      14     1     2      2063677        942      16518409    0.0305 |              99.3% 100.0%  99.3%  99.8% |          100.0% 100.0% | 100.0%
+parallel_rows       10      16     2     2      2112164      27807     133237383    0.3958 |              98.3% 100.0%  89.1%  92.6% |          100.0% 100.0% |  99.4%
+dual_fixing         10      26     2     6      3507306      29772      28068883    0.0123 |              95.4%  60.2%  95.4%  85.0% |           99.9%  99.9% |  80.1%
+singleton_cols      10      18     2     3      5055112      41663      42069262    0.0723 |              67.3% 100.0%  68.5%  80.7% |          100.0% 100.0% |  97.4%
+
+TABLE 1b. How much of a family is testing and how much is applying. Calls without a finding (a bound that propagation only records is not a finding); visits that made a finding (units) among the rows and columns examined; work units spent in those visits among the work of the family (the doubleton rule spends its budget when it collects, not when it substitutes: no figure).
+size class     family            calls | calls without a finding:   calls  seconds     work |     examined      units    share | work in finding visits         , of it in visits at chain level 1
+
+5e4 to 5e5     row_rules           394 |                           7.4%   23.3%   39.8% |       637171      62552    9.8% |                         14.5%                                      61.6%
+5e4 to 5e5     propagation         392 |                          54.8%   58.5%   59.3% |       549711      14537    2.6% |                          4.2%                                      29.2%
+5e4 to 5e5     tightening          382 |                          96.1%   44.9%   52.9% |       534728      15394    2.9% |                          5.8%                                     100.0%
+5e4 to 5e5     doubleton            31 |                          77.4%    6.9%   62.4% |       447933      15759    3.5% |                            -                                          -
+5e4 to 5e5     parallel_rows        35 |                          62.9%   55.2%   54.1% |       458029       5299    1.2% |                          1.6%                                     100.0%
+5e4 to 5e5     dual_fixing         378 |                          52.1%   44.9%   66.0% |       322710       8350    2.6% |                          3.6%                                     100.0%
+5e4 to 5e5     singleton_cols       34 |                          85.3%   66.5%   66.1% |       323441        308    0.1% |                          1.2%                                      94.2%
+
+5e5 to 1e6     row_rules            31 |                          45.2%   33.9%   57.7% |       655238      58452    8.9% |                         11.5%                                      14.7%
+5e5 to 1e6     propagation          29 |                          82.8%   39.2%   60.9% |       585072        565    0.1% |                          1.6%                                      13.3%
+5e5 to 1e6     tightening           25 |                          64.0%   47.1%   50.8% |       591491      54553    9.2% |                          7.1%                                     100.0%
+5e5 to 1e6     doubleton            12 |                          66.7%    2.7%   13.8% |       386366      10689    2.8% |                            -                                          -
+5e5 to 1e6     parallel_rows        13 |                          61.5%   25.4%   31.2% |       473356      59692   12.6% |                         13.3%                                     100.0%
+5e5 to 1e6     dual_fixing          28 |                          53.6%   12.4%   43.2% |       378455      15710    4.2% |                         14.0%                                     100.0%
+5e5 to 1e6     singleton_cols       10 |                          70.0%   49.9%   53.0% |       463064         18    0.0% |                          2.5%                                       3.4%
+
+1e6 and above  row_rules            31 |                          64.5%   33.0%   76.1% |      4157989     139547    3.4% |                         18.8%                                       1.3%
+1e6 and above  propagation          28 |                          85.7%   71.3%   80.8% |      2655752      40264    1.5% |                          1.5%                                      98.5%
+1e6 and above  tightening           25 |                          88.0%   74.2%   83.0% |      3745740       3324    0.1% |                          5.9%                                     100.0%
+1e6 and above  doubleton            14 |                          78.6%   45.2%   82.8% |      2063677        374    0.0% |                            -                                          -
+1e6 and above  parallel_rows        16 |                          56.2%   27.2%   34.2% |      2112164      27743    1.3% |                         10.6%                                     100.0%
+1e6 and above  dual_fixing          26 |                          61.5%   58.0%   82.6% |      3507306      29772    0.8% |                          0.9%                                     100.0%
+1e6 and above  singleton_cols       18 |                          66.7%   57.3%   85.1% |      5055112      23584    0.5% |                          1.5%                                      89.6%
+
+all            row_rules           456 |                          13.8%   32.3%   70.3% |      5450398     260551    4.8% |                         17.6%                                       7.5%
+all            propagation         449 |                          58.6%   69.2%   77.0% |      3790535      55366    1.5% |                          1.8%                                      76.6%
+all            tightening          432 |                          93.8%   67.7%   75.9% |      4871959      73271    1.5% |                          6.1%                                     100.0%
+all            doubleton            57 |                          75.4%   21.1%   69.5% |      2897976      26822    0.9% |                            -                                          -
+all            parallel_rows        64 |                          60.9%   29.5%   35.7% |      3043549      92734    3.0% |                         10.1%                                     100.0%
+all            dual_fixing         432 |                          52.8%   47.6%   77.4% |      4208471      53832    1.3% |                          2.4%                                     100.0%
+all            singleton_cols       62 |                          77.4%   57.3%   81.1% |      5841617      23910    0.4% |                          1.6%                                      78.1%
+
+TABLE 2a (all, 31 instances). Width of the calls that made a finding, summed over the calls of the family. Share of the units that are at chain level 1, and that the greedy pass puts into the first batch, the first 3 and the first 10 batches under each sharing rule (order-keeping: a unit is never placed before a unit whose write it read). Last three columns: first batch when the order is not kept.
+family           calls     units   findings | level 1   units    find | merge:  batch1  first3 first10 | reservation:  batch1  first3 first10 | strict:  batch1  first3 first10 | order not kept, batch 1:   merge  reserv  strict
+row_rules          393    260551    1034492 |          20.4%    7.1% |         20.4%   48.5%   76.2% |               17.9%   38.6%   73.3% |           9.9%   15.1%   35.0% |                          56.2%   53.3%   45.1%
+propagation        186     55366      66401 |          79.5%   72.1% |         79.4%   89.9%   91.7% |               61.3%   89.9%   91.4% |          59.5%   86.3%   87.8% |                          85.5%   64.5%   62.5%
+tightening          27     73271     233896 |         100.0%  100.0% |        100.0%  100.0%  100.0% |               13.8%   23.2%   25.5% |           9.8%   18.8%   21.4% |                         100.0%   13.8%    9.8%
+doubleton           14     26822      47920 |         100.0%  100.0% |         58.8%   87.3%   94.2% |               58.8%   87.3%   94.2% |          58.8%   87.3%   94.2% |                          58.8%   58.8%   58.8%
+parallel_rows       25     92734     116613 |         100.0%  100.0% |        100.0%  100.0%  100.0% |               23.3%   26.6%   28.0% |          23.3%   26.6%   28.0% |                         100.0%   23.3%   23.3%
+dual_fixing        204     53832      53832 |         100.0%  100.0% |        100.0%  100.0%  100.0% |              100.0%  100.0%  100.0% |         100.0%  100.0%  100.0% |                         100.0%  100.0%  100.0%
+singleton_cols      14     23910      42157 |          99.4%   99.7% |         99.4%  100.0%  100.0% |               99.4%  100.0%  100.0% |          99.4%  100.0%  100.0% |                          99.8%   99.8%   99.8%
+
+TABLE 2b (all). Batches that a call with a finding needs: share of the calls that need 1, at most 3, at most 10, more than 64; median, 90th percentile and largest count (65 stands for more than 64).
+family          rule                          calls       1     <=3    <=10     >64   med   p90   max
+row_rules       chain length                    393  52.4%   98.0%   99.7%    0.0%     1     3    32
+row_rules       merge, order kept               393  52.4%   98.0%   99.7%    0.0%     1     3    32
+row_rules       reservation, order kept         393  47.6%   94.1%   97.7%    1.0%     3     3    65
+row_rules       strict, order kept              393  45.5%   49.4%   96.7%    2.3%     4    10    65
+row_rules       strict, order not kept          393  45.5%   49.6%   96.7%    2.3%     4     7    65
+propagation     chain length                    186  93.5%   96.8%   98.4%    0.5%     1     1   141
+propagation     merge, order kept               186  93.5%   96.2%   98.4%    0.5%     1     1    65
+propagation     reservation, order kept         186  92.5%   96.2%   98.4%    0.5%     1     1    65
+propagation     strict, order kept              186  92.5%   95.7%   96.8%    1.6%     1     1    65
+propagation     strict, order not kept          186  92.5%   95.7%   97.3%    1.1%     1     1    65
+tightening      chain length                     27  92.6%  100.0%  100.0%    0.0%     1     1     2
+tightening      merge, order kept                27  92.6%  100.0%  100.0%    0.0%     1     1     2
+tightening      reservation, order kept          27  25.9%   59.3%   63.0%   18.5%     2    65    65
+tightening      strict, order kept               27  14.8%   33.3%   55.6%   29.6%    10    65    65
+tightening      strict, order not kept           27  14.8%   33.3%   55.6%   29.6%    10    65    65
+doubleton       chain length                     14 100.0%  100.0%  100.0%    0.0%     1     1     1
+doubleton       merge, order kept                14  35.7%   57.1%   78.6%    7.1%     2    25    65
+doubleton       reservation, order kept          14  35.7%   57.1%   78.6%    7.1%     2    25    65
+doubleton       strict, order kept               14  35.7%   57.1%   78.6%    7.1%     2    25    65
+doubleton       strict, order not kept           14  35.7%   57.1%   78.6%    7.1%     2    25    65
+parallel_rows   chain length                     25 100.0%  100.0%  100.0%    0.0%     1     1     1
+parallel_rows   merge, order kept                25 100.0%  100.0%  100.0%    0.0%     1     1     1
+parallel_rows   reservation, order kept          25  44.0%   64.0%   76.0%   12.0%     2    65    65
+parallel_rows   strict, order kept               25  44.0%   64.0%   76.0%   12.0%     2    65    65
+parallel_rows   strict, order not kept           25  44.0%   64.0%   76.0%   12.0%     2    65    65
+dual_fixing     chain length                    204 100.0%  100.0%  100.0%    0.0%     1     1     1
+dual_fixing     merge, order kept               204 100.0%  100.0%  100.0%    0.0%     1     1     1
+dual_fixing     reservation, order kept         204 100.0%  100.0%  100.0%    0.0%     1     1     1
+dual_fixing     strict, order kept              204 100.0%  100.0%  100.0%    0.0%     1     1     1
+dual_fixing     strict, order not kept          204 100.0%  100.0%  100.0%    0.0%     1     1     1
+singleton_cols  chain length                     14  64.3%   92.9%  100.0%    0.0%     1     3     4
+singleton_cols  merge, order kept                14  64.3%   92.9%  100.0%    0.0%     1     3     4
+singleton_cols  reservation, order kept          14  64.3%   85.7%  100.0%    0.0%     1     4     4
+singleton_cols  strict, order kept               14  64.3%   85.7%  100.0%    0.0%     1     4     4
+singleton_cols  strict, order not kept           14  64.3%   92.9%  100.0%    0.0%     1     3     4
+
+TABLE 2d (all). The same per instance (instances with a finding of the family): median and quartiles over the instances of the share of the units at chain level 1 and in the first batch (merge rule, order kept); instances that hold half of the units of the family.
+family           inst | level 1 share:    min    q25    med    q75 | merge batch 1 share:    min    q25    med    q75 | reservation batch 1 share:    q25    med | instances holding half of the units
+row_rules          20 |                  2.3%  54.3%  87.7% 100.0% |                        2.3%  54.3%  87.7% 100.0% |                             46.7%  59.5% | 1: supportcase12 137987
+propagation        15 |                  3.3%  16.9%  75.0% 100.0% |                        3.3%  11.7%  75.0% 100.0% |                             11.7%  72.9% | 2: neos-5114902-kasavu 22568; neos-5116085-kenana 17472
+tightening         15 |                 99.8% 100.0% 100.0% 100.0% |                       99.8% 100.0% 100.0% 100.0% |                              1.8%  48.2% | 1: rd-rplusc-21 51921
+doubleton          12 |                100.0% 100.0% 100.0% 100.0% |                       12.0%  62.7%  95.8% 100.0% |                             62.7%  95.8% | 2: neos-4306827-ravan 10630; radiationm18-12-05 9542
+parallel_rows      20 |                100.0% 100.0% 100.0% 100.0% |                      100.0% 100.0% 100.0% 100.0% |                             39.3%  79.7% | 1: rd-rplusc-21 47541
+dual_fixing        16 |                100.0% 100.0% 100.0% 100.0% |                      100.0% 100.0% 100.0% 100.0% |                            100.0% 100.0% | 3: neos-4306827-ravan 13434; supportcase12 12499; savsched1 11931
+singleton_cols     13 |                  1.3%  50.0% 100.0% 100.0% |                        1.3%  50.0% 100.0% 100.0% |                             50.0% 100.0% | 1: supportcase12 15271
+
+TABLE 2a (1e6 and above, 10 instances). Width of the calls that made a finding, summed over the calls of the family. Share of the units that are at chain level 1, and that the greedy pass puts into the first batch, the first 3 and the first 10 batches under each sharing rule (order-keeping: a unit is never placed before a unit whose write it read). Last three columns: first batch when the order is not kept.
+family           calls     units   findings | level 1   units    find | merge:  batch1  first3 first10 | reservation:  batch1  first3 first10 | strict:  batch1  first3 first10 | order not kept, batch 1:   merge  reserv  strict
+row_rules           11    139547     871128 |           6.5%    1.3% |          6.5%    7.9%   55.5% |                6.0%    7.4%   55.1% |           6.0%    7.3%   37.7% |                          59.1%   58.5%   55.0%
+propagation          4     40264      40334 |          99.7%   99.7% |         99.5%   99.7%  100.0% |               76.0%   99.7%  100.0% |          75.9%   99.7%  100.0% |                          99.6%   76.1%   75.9%
+tightening           3      3324       9451 |         100.0%  100.0% |        100.0%  100.0%  100.0% |                0.1%    0.3%    4.6% |           0.1%    0.3%    4.5% |                         100.0%    0.1%    0.1%
+doubleton            3       374        942 |         100.0%  100.0% |         99.2%   99.7%  100.0% |               99.2%   99.7%  100.0% |          99.2%   99.7%  100.0% |                          99.2%   99.2%   99.2%
+parallel_rows        7     27743      27807 |         100.0%  100.0% |        100.0%  100.0%  100.0% |               26.6%   27.8%   31.8% |          26.6%   27.8%   31.8% |                         100.0%   26.6%   26.6%
+dual_fixing         10     29772      29772 |         100.0%  100.0% |        100.0%  100.0%  100.0% |              100.0%  100.0%  100.0% |         100.0%  100.0%  100.0% |                         100.0%  100.0%  100.0%
+singleton_cols       6     23584      41663 |          99.8%   99.9% |         99.8%  100.0%  100.0% |               99.8%  100.0%  100.0% |          99.8%  100.0%  100.0% |                          99.8%   99.8%   99.8%
+
+TABLE 2b (1e6 and above). Batches that a call with a finding needs: share of the calls that need 1, at most 3, at most 10, more than 64; median, 90th percentile and largest count (65 stands for more than 64).
+family          rule                          calls       1     <=3    <=10     >64   med   p90   max
+row_rules       chain length                     11  81.8%   81.8%   90.9%    0.0%     1     6    32
+row_rules       merge, order kept                11  81.8%   81.8%   90.9%    0.0%     1     7    32
+row_rules       reservation, order kept          11  72.7%   72.7%   81.8%    9.1%     1    32    65
+row_rules       strict, order kept               11  45.5%   72.7%   81.8%    9.1%     2    53    65
+row_rules       strict, order not kept           11  45.5%   72.7%   81.8%    9.1%     2    18    65
+propagation     chain length                      4  75.0%   75.0%  100.0%    0.0%     1     4     4
+propagation     merge, order kept                 4  75.0%   75.0%  100.0%    0.0%     1     6     6
+propagation     reservation, order kept           4  25.0%   75.0%  100.0%    0.0%     2     6     6
+propagation     strict, order kept                4  25.0%   75.0%  100.0%    0.0%     2     7     7
+propagation     strict, order not kept            4  25.0%   75.0%  100.0%    0.0%     2     7     7
+tightening      chain length                      3 100.0%  100.0%  100.0%    0.0%     1     1     1
+tightening      merge, order kept                 3 100.0%  100.0%  100.0%    0.0%     1     1     1
+tightening      reservation, order kept           3   0.0%   33.3%   66.7%   33.3%    10    65    65
+tightening      strict, order kept                3   0.0%   33.3%   66.7%   33.3%    10    65    65
+tightening      strict, order not kept            3   0.0%   33.3%   66.7%   33.3%    10    65    65
+doubleton       chain length                      3 100.0%  100.0%  100.0%    0.0%     1     1     1
+doubleton       merge, order kept                 3  66.7%   66.7%  100.0%    0.0%     1     4     4
+doubleton       reservation, order kept           3  66.7%   66.7%  100.0%    0.0%     1     4     4
+doubleton       strict, order kept                3  66.7%   66.7%  100.0%    0.0%     1     4     4
+doubleton       strict, order not kept            3  66.7%   66.7%  100.0%    0.0%     1     4     4
+parallel_rows   chain length                      7 100.0%  100.0%  100.0%    0.0%     1     1     1
+parallel_rows   merge, order kept                 7 100.0%  100.0%  100.0%    0.0%     1     1     1
+parallel_rows   reservation, order kept           7  57.1%   71.4%   71.4%   28.6%     1    65    65
+parallel_rows   strict, order kept                7  57.1%   71.4%   71.4%   28.6%     1    65    65
+parallel_rows   strict, order not kept            7  57.1%   71.4%   71.4%   28.6%     1    65    65
+dual_fixing     chain length                     10 100.0%  100.0%  100.0%    0.0%     1     1     1
+dual_fixing     merge, order kept                10 100.0%  100.0%  100.0%    0.0%     1     1     1
+dual_fixing     reservation, order kept          10 100.0%  100.0%  100.0%    0.0%     1     1     1
+dual_fixing     strict, order kept               10 100.0%  100.0%  100.0%    0.0%     1     1     1
+dual_fixing     strict, order not kept           10 100.0%  100.0%  100.0%    0.0%     1     1     1
+singleton_cols  chain length                      6  66.7%   83.3%  100.0%    0.0%     1     4     4
+singleton_cols  merge, order kept                 6  66.7%   83.3%  100.0%    0.0%     1     4     4
+singleton_cols  reservation, order kept           6  66.7%   83.3%  100.0%    0.0%     1     4     4
+singleton_cols  strict, order kept                6  66.7%   83.3%  100.0%    0.0%     1     4     4
+singleton_cols  strict, order not kept            6  66.7%  100.0%  100.0%    0.0%     1     3     3
+
+TABLE 2d (1e6 and above). The same per instance (instances with a finding of the family): median and quartiles over the instances of the share of the units at chain level 1 and in the first batch (merge rule, order kept); instances that hold half of the units of the family.
+family           inst | level 1 share:    min    q25    med    q75 | merge batch 1 share:    min    q25    med    q75 | reservation batch 1 share:    q25    med | instances holding half of the units
+row_rules           4 |                  6.3%  17.3%  58.7% 100.0% |                        6.3%  15.7%  57.9% 100.0% |                             11.1%  55.5% | 1: supportcase12 137987
+propagation         4 |                 39.0% 100.0% 100.0% 100.0% |                       11.7% 100.0% 100.0% 100.0% |                             72.9%  76.0% | 1: neos-5114902-kasavu 22568
+tightening          3 |                100.0% 100.0% 100.0% 100.0% |                      100.0% 100.0% 100.0% 100.0% |                              0.1%   0.8% | 1: splice1k1 3192
+doubleton           3 |                100.0% 100.0% 100.0% 100.0% |                       98.3%  98.3% 100.0% 100.0% |                             98.3% 100.0% | 1: supportcase12 200
+parallel_rows       7 |                100.0% 100.0% 100.0% 100.0% |                      100.0% 100.0% 100.0% 100.0% |                              0.8% 100.0% | 1: neos-5052403-cygnet 19134
+dual_fixing         4 |                100.0% 100.0% 100.0% 100.0% |                      100.0% 100.0% 100.0% 100.0% |                            100.0% 100.0% | 2: supportcase12 12499; savsched1 11931
+singleton_cols      5 |                 31.2%  99.5% 100.0% 100.0% |                       31.2%  99.5% 100.0% 100.0% |                             99.5% 100.0% | 1: supportcase12 15271
+
+TABLE 2c (all). Lists (generations) of the families that serve their list until it stays empty: by the number of rows (for the singleton columns: rows and columns) the list holds when it is taken.
+family          list size                 lists   listed  visited     work  seconds findings
+row_rules       first list, first call       31  56.6%   57.2%   49.9%   22.8%    6.0%
+row_rules       first list, any call        456  94.3%   95.0%   82.8%   41.3%    8.5%
+row_rules       later lists                 724   5.7%    5.0%   17.2%   58.7%   91.5%
+row_rules       below 100                  1040   0.2%    0.2%    0.3%    0.6%    0.7%
+row_rules       100 to 999                   44   0.4%    0.3%    5.3%   11.9%   12.2%
+row_rules       1,000 to 9,999               53   3.7%    3.6%    6.9%   19.5%   19.2%
+row_rules       10,000 and above             43  95.7%   95.8%   87.5%   68.1%   67.9%
+row_rules       all                        1180   totals: listed 5501356, visited 5450398, work 50374351, seconds 0.1768, findings 1034492
+propagation     first list, first call       31  76.8%   77.4%   63.9%   48.4%   22.7%
+propagation     first list, any call        449  97.4%   97.2%   97.3%   96.1%   92.8%
+propagation     later lists                 256   2.6%    2.8%    2.7%    3.9%    7.2%
+propagation     below 100                   599   0.3%    0.2%    0.5%    0.5%    3.5%
+propagation     100 to 999                   34   0.4%    0.3%    2.6%    2.8%    0.2%
+propagation     1,000 to 9,999               38   3.3%    3.1%   21.0%   29.4%    8.8%
+propagation     10,000 and above             34  96.0%   96.4%   75.9%   67.3%   87.6%
+propagation     all                         705   totals: listed 4054488, visited 3790535, work 85983906, seconds 0.8094, findings 66401
+tightening      first list, first call       31  60.2%   59.8%   64.1%   69.4%    8.7%
+tightening      first list, any call        432  98.6%   98.5%   95.2%   94.1%  100.0%
+tightening      later lists                  29   1.4%    1.5%    4.8%    5.9%    0.0%
+tightening      below 100                   366   0.2%    0.2%    0.3%    0.3%    0.0%
+tightening      100 to 999                   29   0.2%    0.2%    7.6%    7.2%    0.3%
+tightening      1,000 to 9,999               34   2.3%    2.1%   19.6%   17.6%   11.2%
+tightening      10,000 and above             32  97.2%   97.6%   72.5%   74.9%   88.5%
+tightening      all                         461   totals: listed 5179378, visited 4871959, work 157564498, seconds 0.2875, findings 233896
+singleton_cols  first list, first call       31  71.5%   68.0%   69.3%   72.6%   99.8%
+singleton_cols  first list, any call         62  98.1%   98.5%   98.2%   97.8%   99.8%
+singleton_cols  later lists                  17   1.9%    1.5%    1.8%    2.2%    0.2%
+singleton_cols  below 100                    14   0.0%    0.0%    0.0%    0.1%    0.2%
+singleton_cols  100 to 999                    9   0.1%    0.1%    0.1%    0.2%    0.0%
+singleton_cols  1,000 to 9,999               22   1.4%    1.4%    1.4%    1.2%    0.0%
+singleton_cols  10,000 and above             34  98.5%   98.5%   98.5%   98.4%   99.8%
+singleton_cols  all                          79   totals: listed 7028971, visited 5841617, work 49508980, seconds 0.0588, findings 42157
+
+TABLE 2c (1e6 and above). Lists (generations) of the families that serve their list until it stays empty: by the number of rows (for the singleton columns: rows and columns) the list holds when it is taken.
+family          list size                 lists   listed  visited     work  seconds findings
+row_rules       first list, first call       10  53.1%   53.3%   44.8%   17.7%    1.3%
+row_rules       first list, any call         31  95.4%   95.6%   80.3%   35.1%    1.4%
+row_rules       later lists                  27   4.6%    4.4%   19.7%   64.9%   98.6%
+row_rules       below 100                     9   0.0%    0.0%    0.0%    0.1%    0.0%
+row_rules       100 to 999                   11   0.1%    0.1%    6.5%   13.5%   14.0%
+row_rules       1,000 to 9,999               19   2.1%    2.0%    6.2%   20.3%   19.4%
+row_rules       10,000 and above             19  97.8%   97.8%   87.3%   66.1%   66.5%
+row_rules       all                          58   totals: listed 4167762, visited 4157989, work 39605481, seconds 0.1491, findings 871128
+propagation     first list, first call       10  79.2%   78.2%   61.0%   45.3%    0.0%
+propagation     first list, any call         28  97.6%   97.5%   97.8%   96.4%  100.0%
+propagation     later lists                   5   2.4%    2.5%    2.2%    3.6%    0.0%
+propagation     below 100                     9   0.0%    0.0%    0.1%    0.1%    0.0%
+propagation     100 to 999                    3   0.0%    0.0%    1.1%    1.0%    0.0%
+propagation     1,000 to 9,999                7   1.0%    1.0%   22.7%   30.5%    0.7%
+propagation     10,000 and above             14  98.9%   98.9%   76.2%   68.3%   99.3%
+propagation     all                          33   totals: listed 2795299, visited 2655752, work 70288113, seconds 0.7275, findings 40334
+tightening      first list, first call       10  56.4%   54.9%   65.1%   70.0%  100.0%
+tightening      first list, any call         25  99.9%   99.9%   95.3%   93.5%  100.0%
+tightening      later lists                   3   0.1%    0.1%    4.7%    6.5%    0.0%
+tightening      below 100                     5   0.0%    0.0%    0.0%    0.0%    0.0%
+tightening      100 to 999                    3   0.0%    0.0%    2.2%    3.1%    0.0%
+tightening      1,000 to 9,999                8   0.9%    0.8%   21.2%   17.6%   97.3%
+tightening      10,000 and above             12  99.1%   99.2%   76.6%   79.3%    2.7%
+tightening      all                          28   totals: listed 3926844, visited 3745740, work 121850563, seconds 0.2211, findings 9451
+singleton_cols  first list, first call       10  70.7%   66.1%   67.4%   72.0%  100.0%
+singleton_cols  first list, any call         18  98.3%   98.8%   98.8%   98.4%  100.0%
+singleton_cols  later lists                   6   1.7%    1.2%    1.2%    1.6%    0.0%
+singleton_cols  below 100                     2   0.0%    0.0%    0.0%    0.0%    0.0%
+singleton_cols  100 to 999                    1   0.0%    0.0%    0.0%    0.0%    0.0%
+singleton_cols  1,000 to 9,999                6   0.4%    0.5%    0.5%    0.6%    0.0%
+singleton_cols  10,000 and above             15  99.6%   99.5%   99.5%   99.4%  100.0%
+singleton_cols  all                          24   totals: listed 5997429, visited 5055112, work 42069262, seconds 0.0491, findings 41663
+
+TABLE 2e. Frontiers of bound propagation and of row tightening in the order they occur, for the largest instance of each size class and the three instances with the most lists in one propagation call. One entry per list: live rows / their live entries; "|" starts a new call; calls without a live row are left out; at most 14 lists per call and 8 calls are printed (the CSV has all).
+  supportcase42 (18439 rows, 435653 nonzeros), propagation: r1: 18439/435653
+  supportcase42 (18439 rows, 435653 nonzeros), tightening: r1: 18439/435653
+  rd-rplusc-21 (125899 rows, 852384 nonzeros), propagation: r1: 125566/851522 | r1: 3596/10092 | r2: 48335/335042 13/37 2/8 | r2: 251/706 | r4: 50725/342220 311/940 | r4: 48075/334305
+  rd-rplusc-21 (125899 rows, 852384 nonzeros), tightening: r1: 125566/851522 3595/10089 | r1: 5/15 | r2: 48896/336680 251/706 | r4: 52758/348412 48075/334305
+  neos-5052403-cygnet (38268 rows, 4898304 nonzeros), propagation: r1: 38268/4898304 | r2: 19134/2449152
+  neos-5052403-cygnet (38268 rows, 4898304 nonzeros), tightening: r1: 38268/4898304 | r2: 19134/2449152
+  unitcal_7 (48939 rows, 127595 nonzeros), propagation: r1: 47966/126557 63/1316 | r1: 55/1306 | r1: 10/44 20/386 | r1: 24/726 | r1: 4/12 20/386 | r1: 24/726 | r1: 4/12 20/386 | r1: 24/726 | ... (341 calls with a live row)
+  unitcal_7 (48939 rows, 127595 nonzeros), tightening: r1: 47966/126557 6/18 | r1: 56/1302 | r1: 30/426 | r1: 31/755 | r1: 24/394 | r1: 31/755 | r1: 24/394 | r1: 31/755 | ... (340 calls with a live row)
+  triptim1 (15706 rows, 515436 nonzeros), propagation: r1: 15699/511069 81/18691 20/9622 14/9598 14/4823 10/4807 10/4807 10/4807 10/4807 10/4807 10/4807 5/2232 2/6
+  triptim1 (15706 rows, 515436 nonzeros), tightening: r1: 15699/511069 | r2: 841/69068
+  piperout-d27 (17470 rows, 224457 nonzeros), propagation: r1: 17418/224353 2630/42989 147/622 41/810 202/8804 424/3961 8/16 | r1: 42/863 | r2: 559/1972 | r2: 2/6 | r3: 16/46
+  piperout-d27 (17470 rows, 224457 nonzeros), tightening: r1: 17418/224353 40/857 | r1: 2/6 | r2: 559/1972 2/6 | r3: 16/46
+
+TABLE 3a (all 31). Depth per call with a finding: chain length (longest sequence of units of one call in which each read a cell that the one before wrote) and lists per call.
+family           calls | chain:   med   p90   p99    max  calls>3        calls>10        inst>10      | lists per call (all calls):   med   p90   p99    max
+row_rules          393 |            1     3     7     32            2.0%            0.3%         1 |                                 2     4     4     24
+propagation        186 |            1     1    13    141            3.2%            1.6%         3 |                                 1     2     4     46
+tightening          27 |            1     1     2      2            0.0%            0.0%         0 |                                 1     1     2      3
+doubleton           14 |            1     1     1      1            0.0%            0.0%         0 |                                 0     0     0      0
+parallel_rows       25 |            1     1     1      1            0.0%            0.0%         0 |                                 0     0     0      0
+dual_fixing        204 |            1     1     1      1            0.0%            0.0%         0 |                                 0     0     0      0
+singleton_cols      14 |            1     3     4      4            7.1%            0.0%         0 |                                 1     2     4      4
+
+TABLE 3b (all 31). Units by chain level, summed over the calls of the family: level 1 needs nothing of the same call, level k read what a unit of level k-1 wrote.
+family               units        1        2        3        4        5        6        7       8+
+row_rules           260551    20.4%    14.3%    13.9%     6.8%     5.3%     3.7%     2.7%    33.0%
+propagation          55366    79.5%    10.2%     0.4%     0.4%     0.3%     0.2%     0.3%     8.6%
+tightening           73271   100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
+doubleton            26822   100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
+parallel_rows        92734   100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
+dual_fixing          53832   100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
+singleton_cols       23910    99.4%     0.2%     0.4%     0.0%     0.0%     0.0%     0.0%     0.0%
+
+TABLE 3c (all 31). Alias forest of the doubleton rule: 14 calls with a substitution on 12 instances, 47920 substituted columns.
+  substituted columns by the number of tree edges to their root: 1: 35164 (73.4%), 2: 9025 (18.8%), 3-4: 3710 (7.7%), 5-8: 10 (0.0%), 9-16: 8 (0.0%), 17-64: 3 (0.0%), 65-1024: 0 (0.0%), above 1024: 0 (0.0%)
+  largest depth per instance: median 1, 90th percentile 5, largest 19; instances with depth 1: 7, 2: 1, 3 to 8: 3, 9 to 64: 1, above 64: 0
+  roots (trees with a substitution): 26822; largest tree of a call: median 2, largest 20 columns
+  doubleton calls per instance: median 2, largest 5; calls with a substitution per instance (those that have one): median 1, largest 2
+
+TABLE 3d (all 31). Driver rounds per instance: median 3, 90th percentile 4, largest 7; histogram: 1 rounds: 4, 2 rounds: 11, 3 rounds: 7, 4 rounds: 6, 5 rounds: 1, 6 rounds: 1, 7 rounds: 1
+  Cascade passes (row rules, propagation, tightening, dual fixing) in one round, largest per instance: median 2, 90th percentile 3, largest 100; histogram: 1: 8, 2: 15, 3: 5, 4: 1, 9: 1, 100: 1
+  5e4 to 5e5     rounds median 2, largest 7; cascade passes in a round median 2, largest 100
+  5e5 to 1e6     rounds median 3, largest 4; cascade passes in a round median 3, largest 9
+  1e6 and above  rounds median 3, largest 4; cascade passes in a round median 2, largest 4
+
+TABLE 3e. The ten instances with the longest chain in one call (all families).
+instance                            nnz family           call round   chain     units  findings   lists  rounds    forest
+unitcal_7                        127595 propagation      1369     6     141      4014      4021      46       7         0
+supportcase12                   2334437 row_rules           0     1      32    136987    751522      24       4         2
+satellites2-60-fs                125048 propagation        27     4      13      2815      2899       3       6         1
+triptim1                         515436 propagation         1     1      13       142       142      13       2         1
+brazil3                          133184 row_rules           0     1       8      2932      6498       4       2         1
+wachplan                          89361 row_rules           0     1       8       129       486       4       2         0
+ns1830653                        100933 row_rules           0     1       7      1190      2085       2       2         0
+piperout-d27                     224457 propagation         1     1       6       517      1137       7       3         5
+supportcase7                    2845545 row_rules           0     1       6      1469    118514       4       4         0
+neos-4306827-ravan               639474 row_rules          16     2       5     53884     71848       5       4         3
+
+TABLE 3f. The ten instances with the deepest alias forest, the ten with the most lists in one call, and the ten with the most rounds and cascade passes.
+  alias forest depth: rd-rplusc-21 19; piperout-d27 5; neos-4306827-ravan 3; radiationm18-12-05 3; supportcase12 2; bab6 1; brazil3 1; istanbul-no-cutoff 1; satellites2-60-fs 1; savsched1 1
+  lists in one call: unitcal_7 46 (propagation); supportcase12 24 (row_rules); triptim1 13 (propagation); piperout-d27 7 (propagation); neos-4306827-ravan 5 (row_rules); radiationm18-12-05 5 (propagation); brazil3 4 (singleton_cols); supportcase7 4 (row_rules); wachplan 4 (row_rules); rd-rplusc-21 3 (propagation)
+  rounds (cascade passes summed over the rounds): unitcal_7 7 (343); satellites2-60-fs 6 (8); istanbul-no-cutoff 5 (7); neos-4306827-ravan 4 (9); rd-rplusc-21 4 (8); supportcase7 4 (7); supportcase12 4 (5); trento1 4 (4); uccase9 4 (4); var-smallemery-m6j6 3 (12)
+  cascade passes in one round: unitcal_7 100; var-smallemery-m6j6 9; supportcase7 4; istanbul-no-cutoff 3; neos-4306827-ravan 3; radiationm18-12-05 3; rd-rplusc-21 3; satellites2-60-fs 3; bab6 2; brazil3 2
+
+TABLE 4a. Tail by calls: share of the work units and of the seconds of a family that lies in calls with fewer than 100, 1,000 and 10,000 items examined, per size class. "all rules" is the seven families together; the last column pair is that tail as a share of the engine seconds (rules and everything outside them).
+size class     family            calls           work    seconds | work:    <100    <1e3    <1e4 | seconds:    <100    <1e3    <1e4 | calls:    <100    <1e3    <1e4
+
+5e4 to 5e5     row_rules           394        5374005     0.0140 |         2.1%   3.2%  15.4% |            5.7%  10.2%  27.3% |           88.6%  91.6%  96.4%
+5e4 to 5e5     propagation         392        8060982     0.0463 |         2.0%   4.1%  23.8% |            3.2%   7.0%  34.9% |           90.3%  92.9%  96.9%
+5e4 to 5e5     tightening          382       13114366     0.0279 |         1.3%   5.9%  28.9% |            1.0%   6.5%  35.3% |           91.4%  93.5%  96.3%
+5e4 to 5e5     doubleton            31        3935386     0.0236 |         0.0%   0.5%   7.8% |            0.0%   0.1%   1.8% |           16.1%  35.5%  67.7%
+5e4 to 5e5     parallel_rows        35       16026544     0.0462 |         0.1%   1.8%  23.1% |            0.2%   3.2%  27.6% |           22.9%  40.0%  71.4%
+5e4 to 5e5     dual_fixing         378        2609803     0.0013 |         0.7%   2.3%  23.5% |            4.1%   6.4%  51.2% |           90.7%  93.4%  97.4%
+5e4 to 5e5     singleton_cols       34        3159241     0.0063 |         0.0%   1.6%  14.2% |            0.1%   2.5%  20.9% |           14.7%  32.4%  70.6%
+5e4 to 5e5     all rules          1646       52280327     0.1658 |         0.9%   3.2%  22.2% |            1.6%   5.0%  27.2% |           85.8%  89.4%  95.1% | of engine seconds: <1e3   2.4% <1e4  12.9%
+
+5e5 to 1e6     row_rules            31        5394865     0.0143 |         0.0%   0.7%   3.5% |            0.0%   1.1%   4.4% |           16.1%  58.1%  74.2%
+5e5 to 1e6     propagation          29        7634811     0.0363 |         0.0%  16.0%  18.6% |            0.0%  35.4%  38.0% |           17.2%  58.6%  75.9%
+5e5 to 1e6     tightening           25       22599569     0.0391 |         0.0%  43.2%  43.9% |            0.0%  35.5%  36.8% |           16.0%  64.0%  72.0%
+5e5 to 1e6     doubleton            12        3418298     0.0219 |         0.0%   0.3%   4.5% |            0.0%   1.9%  20.5% |           25.0%  41.7%  66.7%
+5e5 to 1e6     parallel_rows        13       19100925     0.0676 |         0.5%   9.9%  13.9% |            0.4%   7.0%  25.3% |           15.4%  38.5%  61.5%
+5e5 to 1e6     dual_fixing          28        3376254     0.0035 |         0.7%   2.2%  13.3% |            4.5%  11.9%  64.6% |           35.7%  67.9%  82.1%
+5e5 to 1e6     singleton_cols       10        4280477     0.0076 |         0.0%   0.1%   4.1% |            0.0%   0.2%   9.9% |            0.0%  20.0%  50.0%
+5e5 to 1e6     all rules           148       65805199     0.1903 |         0.2%  19.8%  22.7% |            0.2%  17.0%  28.1% |           19.6%  55.4%  72.3% | of engine seconds: <1e3   7.9% <1e4  13.1%
+
+1e6 and above  row_rules            31       39605481     0.1522 |         0.0%   0.0%   0.5% |            0.1%   0.1%   0.4% |           19.4%  32.3%  51.6%
+1e6 and above  propagation          28       70288113     0.7288 |         0.0%   1.1%  23.8% |            0.0%   1.0%  31.6% |           25.0%  32.1%  57.1%
+1e6 and above  tightening           25      121850563     0.2233 |         0.0%   0.2%  21.4% |            0.0%   0.3%  17.7% |           20.0%  24.0%  52.0%
+1e6 and above  doubleton            14       16518409     0.0305 |         0.0%   0.0%   0.9% |            0.0%   0.0%   1.9% |           14.3%  21.4%  42.9%
+1e6 and above  parallel_rows        16      133237383     0.3958 |         0.0%   0.2%  20.4% |            0.3%   0.4%  18.6% |           12.5%  18.8%  43.8%
+1e6 and above  dual_fixing          26       28068883     0.0123 |         0.0%   0.0%   1.1% |            0.0%   0.0%   2.2% |            7.7%  23.1%  50.0%
+1e6 and above  singleton_cols       18       42069262     0.0723 |         0.0%   0.0%   0.4% |            0.0%   0.0%   0.4% |            5.6%  16.7%  33.3%
+1e6 and above  all rules           158      451638094     1.6151 |         0.0%   0.3%  15.7% |            0.1%   0.6%  21.4% |           15.8%  25.3%  48.7% | of engine seconds: <1e3   0.3% <1e4   9.1%
+
+all            row_rules           456       50374351     0.1805 |         0.2%   0.4%   2.4% |            0.5%   1.0%   2.8% |           78.9%  85.3%  91.9%
+all            propagation         449       85983906     0.8114 |         0.2%   2.7%  23.3% |            0.2%   2.9%  32.1% |           81.5%  86.9%  93.1%
+all            tightening          432      157564498     0.2903 |         0.1%   6.8%  25.2% |            0.1%   5.6%  21.9% |           82.9%  87.7%  92.4%
+all            doubleton            57       23872093     0.0760 |         0.0%   0.1%   2.6% |            0.0%   0.6%   7.2% |           17.5%  33.3%  61.4%
+all            parallel_rows        64      168364852     0.5096 |         0.1%   1.4%  19.9% |            0.3%   1.5%  20.3% |           18.8%  34.4%  62.5%
+all            dual_fixing         432       34054940     0.0171 |         0.1%   0.4%   4.0% |            1.3%   3.0%  18.9% |           82.2%  87.5%  93.5%
+all            singleton_cols       62       49508980     0.0862 |         0.0%   0.1%   1.6% |            0.0%   0.2%   2.7% |            9.7%  25.8%  56.5%
+all            all rules          1952      569723620     1.9712 |         0.1%   2.8%  17.1% |            0.2%   2.6%  22.5% |           75.2%  81.6%  89.7% | of engine seconds: <1e3   1.1% <1e4   9.8%
+
+TABLE 4b. Tail by lists (generations) for the four families that serve their list until it stays empty: share of the work and seconds of the family in lists of fewer than 100, 1,000 and 10,000 rows (singleton columns: rows and columns).
+size class     family             lists | work:    <100    <1e3    <1e4 | seconds:    <100    <1e3    <1e4
+
+5e4 to 5e5     row_rules           1084 |         2.3%   3.9%  19.1% |            6.4%  11.6%  36.0% |
+5e4 to 5e5     propagation          626 |         2.3%   5.0%  30.4% |            3.9%   8.3%  41.3% |
+5e4 to 5e5     tightening           398 |         2.5%   5.4%  36.1% |            2.5%   5.9%  44.2% |
+5e4 to 5e5     singleton_cols        42 |         0.1%   1.4%  13.4% |            0.7%   3.6%  11.2% |
+
+5e5 to 1e6     row_rules             38 |         0.0%   0.7%   4.6% |            0.0%   1.4%   7.1% |
+5e5 to 1e6     propagation           46 |         2.0%  18.1%  19.6% |            4.1%  39.9%  41.3% |
+5e5 to 1e6     tightening            35 |         0.3%  39.7%  44.3% |            0.2%  33.6%  36.9% |
+5e5 to 1e6     singleton_cols        13 |         0.0%   0.3%   2.7% |            0.0%   0.3%   2.6% |
+
+1e6 and above  row_rules             58 |         0.0%   6.5%  12.7% |            0.1%  13.6%  33.9% |
+1e6 and above  propagation           33 |         0.1%   1.2%  23.8% |            0.1%   1.2%  31.7% |
+1e6 and above  tightening            28 |         0.0%   2.2%  23.4% |            0.0%   3.1%  20.7% |
+1e6 and above  singleton_cols        24 |         0.0%   0.0%   0.5% |            0.0%   0.0%   0.6% |
+
+all            row_rules           1180 |         0.3%   5.6%  12.5% |            0.6%  12.5%  31.9% |
+all            propagation          705 |         0.5%   3.0%  24.1% |            0.5%   3.3%  32.7% |
+all            tightening           461 |         0.3%   7.9%  27.5% |            0.3%   7.5%  25.1% |
+all            singleton_cols        79 |         0.0%   0.1%   1.5% |            0.1%   0.3%   1.6% |
+
+TABLE 4d. Tail by the work of a call: share of the work units and of the seconds of a family in calls that spend fewer than 1,000, 20,000 (the provisional threshold of DESIGN.md 2.1 for a frontier sweep on the GPU) and 100,000 work units.
+size class     family            calls | work:    <1e3    <2e4    <1e5 | seconds:    <1e3    <2e4    <1e5 | calls:    <1e3    <2e4    <1e5
+
+5e4 to 5e5     row_rules           394 |         2.1%   5.0%  13.5% |            5.7%  12.4%  22.0% |           88.8%  93.4%  96.2%
+5e4 to 5e5     propagation         392 |         1.4%   2.4%  10.5% |            2.3%   3.5%  14.0% |           89.3%  92.1%  95.4%
+5e4 to 5e5     tightening          382 |         0.7%   1.6%   4.6% |            0.7%   1.3%   4.6% |           77.5%  92.4%  94.8%
+5e4 to 5e5     doubleton            31 |         0.1%   2.3%   9.9% |            0.1%   0.6%   4.4% |           22.6%  54.8%  71.0%
+5e4 to 5e5     parallel_rows        35 |         0.0%   0.2%   2.1% |            0.1%   1.2%   7.5% |           17.1%  31.4%  45.7%
+5e4 to 5e5     dual_fixing         378 |         0.7%   5.0%  27.2% |            4.1%  15.2%  54.0% |           90.7%  94.7%  97.6%
+5e4 to 5e5     singleton_cols       34 |         0.0%   3.6%  14.2% |            0.1%   9.9%  20.9% |           14.7%  47.1%  70.6%
+5e4 to 5e5     all rules          1646 |         0.7%   2.0%   7.8% |            1.3%   3.2%  10.5% |           82.4%  90.2%  93.9% | of engine seconds: <2e4   1.5% <1e5   5.0%
+
+5e5 to 1e6     row_rules            31 |         0.0%   1.2%   3.5% |            0.0%   2.2%   4.4% |           16.1%  64.5%  74.2%
+5e5 to 1e6     propagation          29 |         0.0%   0.7%   3.2% |            0.0%   0.9%   3.5% |           17.2%  58.6%  72.4%
+5e5 to 1e6     tightening           25 |         0.0%   0.0%   0.1% |            0.0%   0.0%   0.2% |           16.0%  20.0%  24.0%
+5e5 to 1e6     doubleton            12 |         0.0%   0.6%   4.5% |            0.0%   1.9%  20.5% |           25.0%  50.0%  66.7%
+5e5 to 1e6     parallel_rows        13 |         0.0%   0.1%   0.2% |            0.0%   1.1%   7.6% |            7.7%  23.1%  30.8%
+5e5 to 1e6     dual_fixing          28 |         0.0%   3.2%   3.9% |            0.1%  12.2%  13.7% |           25.0%  75.0%  78.6%
+5e5 to 1e6     singleton_cols       10 |         0.0%   0.1%   4.1% |            0.0%   0.2%   9.9% |            0.0%  20.0%  50.0%
+5e5 to 1e6     all rules           148 |         0.0%   0.4%   1.5% |            0.0%   1.2%   6.8% |           16.9%  50.0%  60.1% | of engine seconds: <2e4   0.6% <1e5   3.1%
+
+1e6 and above  row_rules            31 |         0.0%   0.1%   0.7% |            0.1%   0.1%   0.5% |           19.4%  38.7%  54.8%
+1e6 and above  propagation          28 |         0.0%   0.0%   0.0% |            0.0%   0.0%   0.0% |           21.4%  25.0%  25.0%
+1e6 and above  tightening           25 |         0.0%   0.0%   0.0% |            0.0%   0.0%   0.0% |           20.0%  20.0%  20.0%
+1e6 and above  doubleton            14 |         0.0%   0.0%   1.4% |            0.0%   0.0%  16.1% |           14.3%  21.4%  50.0%
+1e6 and above  parallel_rows        16 |         0.0%   0.0%   0.0% |            0.0%   0.3%   0.3% |            0.0%  12.5%  12.5%
+1e6 and above  dual_fixing          26 |         0.0%   0.1%   1.1% |            0.0%   0.1%   2.2% |           19.2%  26.9%  50.0%
+1e6 and above  singleton_cols       18 |         0.0%   0.0%   0.4% |            0.0%   0.0%   0.4% |           11.1%  22.2%  33.3%
+1e6 and above  all rules           158 |         0.0%   0.0%   0.2% |            0.0%   0.1%   0.5% |           16.5%  25.3%  36.1% | of engine seconds: <2e4   0.0% <1e5   0.2%
+
+all            row_rules           456 |         0.2%   0.7%   2.4% |            0.5%   1.3%   2.5% |           79.2%  87.7%  91.9%
+all            propagation         449 |         0.1%   0.3%   1.3% |            0.1%   0.2%   1.0% |           80.4%  85.7%  89.5%
+all            tightening          432 |         0.1%   0.1%   0.4% |            0.1%   0.1%   0.5% |           70.6%  84.0%  86.3%
+all            doubleton            57 |         0.0%   0.5%   3.3% |            0.0%   0.7%  13.8% |           21.1%  45.6%  64.9%
+all            parallel_rows        64 |         0.0%   0.0%   0.2% |            0.0%   0.5%   1.9% |           10.9%  25.0%  34.4%
+all            dual_fixing         432 |         0.1%   0.8%   3.4% |            0.4%   3.8%   8.6% |           82.2%  89.4%  93.5%
+all            singleton_cols       62 |         0.0%   0.3%   1.6% |            0.0%   0.8%   2.7% |           11.3%  35.5%  56.5%
+all            all rules          1952 |         0.1%   0.2%   1.1% |            0.1%   0.5%   1.9% |           72.1%  81.9%  86.7% | of engine seconds: <2e4   0.2% <1e5   0.8%
+
+TABLE 4c. The ten instances with the largest tail: share of the seconds of the seven families in calls with fewer than 1,000 items; instances of at least 5e4 nonzeros (31), then all.
+  at least 5e4 nonzeros, calls with fewer than 1,000 items:
+  instance                          rows      cols        nnz sec share work share   rule sec engine sec   calls   small  rounds  passes
+  supportcase6                       771    130052     584976     92.0%     66.8%    0.02379    0.06481       9       7       2       3
+  var-smallemery-m6j6              13416      5608     850621     53.2%     69.3%    0.01693    0.06317      47      37       3      12
+  wachplan                          1553      3361      89361     42.4%     40.2%    0.00304    0.00580      13       5       2       2
+  ns1208400                         4289      2883      81746     35.5%     33.9%    0.00461    0.00830      16       9       3       3
+  unitcal_7                        48939     25755     127595     14.2%      7.1%    0.01646    0.02694    1383    1361       7     343
+  bab6                             29904    114240    1283181     11.1%      6.2%    0.07827    0.15847      15       7       2       3
+  istanbul-no-cutoff               20346      5282      71477     11.0%      4.4%    0.00542    0.01033      29      19       5       7
+  brazil3                          14646     23968     133184      6.0%      5.7%    0.00896    0.01791      15       6       2       3
+  piperout-d27                     17470     13104     224457      3.6%      1.9%    0.01252    0.02226      26      18       3       5
+  uccase9                          49565     33242     332316      2.8%      1.2%    0.02728    0.05217      20       4       4       4
+  at least 5e4 nonzeros, calls with fewer than 20,000 work units:
+  instance                          rows      cols        nnz sec share work share   rule sec engine sec   calls   small  rounds  passes
+  unitcal_7                        48939     25755     127595     14.4%      7.5%    0.01646    0.02694    1383    1363       7     343
+  wachplan                          1553      3361      89361     13.1%      5.9%    0.00304    0.00580      13       6       2       2
+  istanbul-no-cutoff               20346      5282      71477      7.7%      5.4%    0.00542    0.01033      29      20       5       7
+  var-smallemery-m6j6              13416      5608     850621      5.3%      1.2%    0.01693    0.06317      47      29       3      12
+  supportcase40                    38192     16440     104420      4.2%      2.6%    0.00437    0.01111      16       8       2       3
+  piperout-d27                     17470     13104     224457      3.6%      1.9%    0.01252    0.02226      26      18       3       5
+  ns1830653                         2932      1629     100933      3.6%      7.3%    0.00224    0.00618      14      10       2       3
+  ns1208400                         4289      2883      81746      3.2%      3.6%    0.00461    0.00830      16       6       3       3
+  trento1                           1265      7687      93571      3.1%      7.3%    0.00261    0.00676      20      13       4       4
+  brazil3                          14646     23968     133184      2.5%      1.8%    0.00896    0.01791      15       4       2       3
+  all, calls with fewer than 1,000 items:
+  instance                          rows      cols        nnz sec share work share   rule sec engine sec   calls   small  rounds  passes
+  supportcase6                       771    130052     584976     92.0%     66.8%    0.02379    0.06481       9       7       2       3
+  var-smallemery-m6j6              13416      5608     850621     53.2%     69.3%    0.01693    0.06317      47      37       3      12
+  wachplan                          1553      3361      89361     42.4%     40.2%    0.00304    0.00580      13       5       2       2
+  ns1208400                         4289      2883      81746     35.5%     33.9%    0.00461    0.00830      16       9       3       3
+  unitcal_7                        48939     25755     127595     14.2%      7.1%    0.01646    0.02694    1383    1361       7     343
+  bab6                             29904    114240    1283181     11.1%      6.2%    0.07827    0.15847      15       7       2       3
+  istanbul-no-cutoff               20346      5282      71477     11.0%      4.4%    0.00542    0.01033      29      19       5       7
+  brazil3                          14646     23968     133184      6.0%      5.7%    0.00896    0.01791      15       6       2       3
+  piperout-d27                     17470     13104     224457      3.6%      1.9%    0.01252    0.02226      26      18       3       5
+  uccase9                          49565     33242     332316      2.8%      1.2%    0.02728    0.05217      20       4       4       4
+  all, calls with fewer than 20,000 work units:
+  instance                          rows      cols        nnz sec share work share   rule sec engine sec   calls   small  rounds  passes
+  unitcal_7                        48939     25755     127595     14.4%      7.5%    0.01646    0.02694    1383    1363       7     343
+  wachplan                          1553      3361      89361     13.1%      5.9%    0.00304    0.00580      13       6       2       2
+  istanbul-no-cutoff               20346      5282      71477      7.7%      5.4%    0.00542    0.01033      29      20       5       7
+  var-smallemery-m6j6              13416      5608     850621      5.3%      1.2%    0.01693    0.06317      47      29       3      12
+  supportcase40                    38192     16440     104420      4.2%      2.6%    0.00437    0.01111      16       8       2       3
+  piperout-d27                     17470     13104     224457      3.6%      1.9%    0.01252    0.02226      26      18       3       5
+  ns1830653                         2932      1629     100933      3.6%      7.3%    0.00224    0.00618      14      10       2       3
+  ns1208400                         4289      2883      81746      3.2%      3.6%    0.00461    0.00830      16       6       3       3
+  trento1                           1265      7687      93571      3.1%      7.3%    0.00261    0.00676      20      13       4       4
+  brazil3                          14646     23968     133184      2.5%      1.8%    0.00896    0.01791      15       4       2       3
+
+TABLE 5. Share of the engine seconds in parts that are one map, sort or scan over the whole matrix, per size class (sum over the instances of the class over the sum of their engine seconds; in brackets the median of the shares of the instances).
+part                                                               below 5e4              5e4 to 5e5              5e5 to 1e6           1e6 and above                     all
+state build (with postsolve init)                               -  (  0.0%)         34.9% ( 35.3%)         35.1% ( 34.9%)         39.6% ( 42.5%)         38.8% ( 38.7%)
+first propagation sweep                                         -  (  0.0%)          9.2% (  9.9%)          7.3% (  6.1%)          8.7% (  7.4%)          8.6% (  9.5%)
+parallel-row keys, all calls                                    -  (  0.0%)          6.2% (  6.0%)          6.5% (  5.5%)          5.2% (  5.0%)          5.4% (  5.8%)
+output (reduced model)                                          -  (  0.0%)          6.2% (  5.4%)          4.8% (  5.1%)          5.7% (  6.2%)          5.7% (  5.4%)
+hash of the reduced model                                       -  (  0.0%)          7.1% (  7.4%)          6.1% (  6.3%)          6.1% (  7.1%)          6.2% (  7.3%)
+THE FIVE NAMED PARTS                                            -  (  0.0%)         63.6% ( 64.9%)         59.9% ( 63.8%)         65.4% ( 66.7%)         64.7% ( 65.2%)
+parallel-row key sort and bucket links, all calls               -  (  0.0%)          4.4% (  2.7%)          6.1% (  1.3%)          2.1% (  0.4%)          2.6% (  1.3%)
+start step                                                      -  (  0.0%)          0.4% (  0.4%)          0.3% (  0.2%)          0.3% (  0.3%)          0.3% (  0.4%)
+first sweep of the row rules                                    -  (  0.0%)          2.5% (  2.0%)          1.3% (  1.4%)          0.7% (  0.2%)          0.9% (  1.3%)
+first sweep of row tightening                                   -  (  0.0%)          6.3% (  5.2%)          5.5% (  6.9%)          4.1% (  3.4%)          4.4% (  5.0%)
+first call of dual fixing                                       -  (  0.0%)          0.2% (  0.2%)          0.7% (  0.3%)          0.3% (  0.2%)          0.3% (  0.2%)
+first pass of the singleton columns                             -  (  0.0%)          1.0% (  0.6%)          1.0% (  0.6%)          0.9% (  0.5%)          0.9% (  0.6%)
+first collection of doubleton rows                              -  (  0.0%)          0.9% (  0.3%)          0.3% (  0.1%)          0.1% (  0.0%)          0.2% (  0.1%)
+rebuilds, compaction, absorbing fixed terms                     -  (  0.0%)          3.4% (  1.6%)          6.6% (  6.4%)          2.4% (  0.1%)          2.9% (  1.4%)
+make_explicit                                                   -  (  0.0%)          0.4% (  0.1%)          0.3% (  0.2%)          2.9% (  0.2%)          2.4% (  0.1%)
+THE FIVE AND THE FURTHER WHOLE-MATRIX PARTS                     -  (  0.0%)         83.1% ( 83.1%)         82.1% ( 84.7%)         79.2% ( 80.4%)         79.7% ( 82.6%)
+parallel-row keys, first call only                              -  (  0.0%)          5.3% (  5.5%)          5.1% (  5.3%)          4.5% (  4.9%)          4.6% (  5.2%)
+parallel-row comparisons in buckets, first call                 -  (  0.0%)          0.9% (  0.5%)          2.4% (  0.3%)          2.2% (  0.5%)          2.1% (  0.5%)
+all rule calls                                                  -  (  0.0%)         47.6% ( 51.3%)         46.7% ( 49.5%)         43.0% ( 43.5%)         43.7% ( 45.3%)
+everything outside the rule calls                               -  (  0.0%)         52.4% ( 48.7%)         53.3% ( 50.5%)         57.0% ( 56.5%)         56.3% ( 54.7%)
+engine seconds                                                        0.0000                  0.3499                  0.4093                  3.7778                  4.5370

@@ -1,3 +1,21 @@
 2026-11-28T22:48:20Z waiting driver stopped by hand and started again with another order of the stages
 2026-11-28T23:39:51Z stage trace: start on 60e1dd75aaed, 28 CPUs, load 20.92 22.51 21.80
 2026-11-28T23:39:52Z dev31: equal status 31, hash 31, sizes 31, every count 31, all of these 31 of 31
+2026-11-28T23:48:59Z large9 level 1 : exit code 0, 9 instances, 0 with a failure
+2026-11-28T23:51:40Z large9 level 2 : exit code 0, 9 instances, 0 with a failure
+2026-11-28T23:52:00Z large9: equal status 9, hash 9, sizes 9, every count 9, all of these 9 of 9
+2026-11-28T23:52:00Z stage trace: exit code 0, load 45.91 29.69 24.76
+2026-11-28T23:52:00Z stage steps: start on 60e1dd75aaed, 28 CPUs, load 45.91 29.69 24.76
+2026-11-29T00:00:06Z bench240 level 1 : exit code 0, 240 instances, 0 with a failure
+2026-11-29T00:01:07Z bench240 level 2 : exit code 0, 240 instances, 0 with a failure
+2026-11-29T00:01:29Z bench240: 240 instances, 9799 steps; GPRS_BATCH=7, node 60e1dd75aaed, 28 CPUs, load 45.91 29.69 24.76
+2026-11-29T00:08:38Z dev31 level 1 : exit code 0, 31 instances, 0 with a failure
+2026-11-29T00:09:08Z dev31 level 2 : exit code 0, 31 instances, 0 with a failure
+2026-11-29T00:09:28Z dev31: 31 instances, 3240 steps; GPRS_BATCH=7, node 60e1dd75aaed, 28 CPUs, load 45.91 29.69 24.76
+2026-11-29T00:12:30Z large9 level 1 : exit code 0, 9 instances, 0 with a failure
+2026-11-29T00:15:30Z large9 level 2 : exit code 0, 9 instances, 0 with a failure
+2026-11-29T00:15:51Z large9: 9 instances, 1221 steps; GPRS_BATCH=7, node 60e1dd75aaed, 28 CPUs, load 45.91 29.69 24.76
+2026-11-29T00:15:51Z stage steps: exit code 0, load 43.52 57.47 44.17
+2026-11-29T00:15:51Z stage strength: start on 60e1dd75aaed, 28 CPUs, load 43.52 57.47 44.17
+2026-11-29T00:15:51Z dev31 0 against 7: 31 of 31 files
+2026-11-29T00:15:51Z dev31 7 against 31: 31 of 31 files

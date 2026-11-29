@@ -1,0 +1,43 @@
+TABLE 6. Calls of the seven families without a finding, work outside the visits that made a finding, and what takes the host less than one fixed device step (85 microseconds: 8 empty launches, a synchronisation, a read-back and a compaction, STAGE0_REPORT.md section 6, measured on an H200; the host seconds are of the machine that ran the traces).
+size class      inst   engine s | no-finding calls, share of engine seconds         | work outside finding visits (6 families, without doubleton)         | calls below one step:  calls   share     host s  x 85 us = s    of engine s | lists below one step:  lists   share     host s  x 85 us = s
+5e4 to 5e5        16     0.3499 |                                           21.4% |                                                               95.3% |                         1510   91.7%     0.0050       0.1284          36.7% |                         2044   95.1%     0.0050       0.1737
+5e5 to 1e6         5     0.4093 |                                           14.5% |                                                               91.2% |                           75   50.7%     0.0012       0.0064           1.6% |                           69   52.3%     0.0012       0.0059
+1e6 and above     10     3.7778 |                                           24.0% |                                                               92.9% |                           48   30.4%     0.0005       0.0041           0.1% |                           43   30.1%     0.0007       0.0037
+all               31     4.5370 |                                           22.9% |                                                               92.9% |                         1633   83.7%     0.0068       0.1388           3.1% |                         2156   88.9%     0.0069       0.1833
+
+TABLE 7. The ten instances where calls below one fixed device step (85 microseconds of host time) are most numerous against the engine seconds of the instance: what those calls would cost at one step each.
+  instance                            nnz   calls       host s  x 85 us = s     engine s    ratio
+  unitcal_7                        127595    1367     0.002465     0.116195     0.026940     4.31
+  trento1                           93571      16     0.000222     0.001360     0.006755     0.20
+  istanbul-no-cutoff                71477      21     0.000377     0.001785     0.010332     0.17
+  ns1830653                        100933      10     0.000081     0.000850     0.006184     0.14
+  satellites2-60-fs                125048      22     0.000343     0.001870     0.017098     0.11
+  wachplan                          89361       7     0.000129     0.000595     0.005805     0.10
+  ns1208400                         81746       8     0.000154     0.000680     0.008300     0.08
+  supportcase40                    104420       9     0.000222     0.000765     0.011108     0.07
+  piperout-d27                     224457      18     0.000182     0.001530     0.022265     0.07
+  var-smallemery-m6j6              850621      29     0.000788     0.002465     0.063171     0.04
+  of the instances with at least 5e4 nonzeros:
+  unitcal_7                        127595    1367     0.002465     0.116195     0.026940     4.31
+  trento1                           93571      16     0.000222     0.001360     0.006755     0.20
+  istanbul-no-cutoff                71477      21     0.000377     0.001785     0.010332     0.17
+  ns1830653                        100933      10     0.000081     0.000850     0.006184     0.14
+  satellites2-60-fs                125048      22     0.000343     0.001870     0.017098     0.11
+  wachplan                          89361       7     0.000129     0.000595     0.005805     0.10
+  ns1208400                         81746       8     0.000154     0.000680     0.008300     0.08
+  supportcase40                    104420       9     0.000222     0.000765     0.011108     0.07
+  piperout-d27                     224457      18     0.000182     0.001530     0.022265     0.07
+  var-smallemery-m6j6              850621      29     0.000788     0.002465     0.063171     0.04
+
+TABLE 8. Engine seconds by the chain length of the call (seven families): calls without a finding, and calls whose longest chain is 1, 2 to 3, 4 to 10, 11 to 64, above 64. Share of the engine seconds of the class, number of calls, number of instances. The rest of the engine seconds is outside the calls of the families.
+  5e4 to 5e5     no finding: 21.4% (883 calls, 16 instances); chain 1: 19.2% (571 calls, 13 instances); chain 2-3: 3.4% (183 calls, 7 instances); chain 4-10: 2.5% (7 calls, 6 instances); chain 11-64: 0.2% (1 calls, 1 instances); chain above 64: 0.7% (1 calls, 1 instances)
+  5e5 to 1e6     no finding: 14.5% (92 calls, 5 instances); chain 1: 24.7% (47 calls, 5 instances); chain 2-3: 4.0% (7 calls, 3 instances); chain 4-10: 1.6% (1 calls, 1 instances); chain 11-64: 1.7% (1 calls, 1 instances); chain above 64: 0.0% (0 calls, 0 instances)
+  1e6 and above  no finding: 24.0% (114 calls, 10 instances); chain 1: 15.6% (39 calls, 10 instances); chain 2-3: 0.3% (1 calls, 1 instances); chain 4-10: 0.7% (3 calls, 1 instances); chain 11-64: 2.1% (1 calls, 1 instances); chain above 64: 0.0% (0 calls, 0 instances)
+  all            no finding: 22.9% (1089 calls, 31 instances); chain 1: 16.7% (657 calls, 28 instances); chain 2-3: 0.9% (191 calls, 11 instances); chain 4-10: 1.0% (11 calls, 8 instances); chain 11-64: 1.9% (3 calls, 3 instances); chain above 64: 0.1% (1 calls, 1 instances)
+  row_rules       calls with a chain above 3: 8 on 8 instances, 0.1113 s = 2.45% of the engine seconds of the set
+  propagation     calls with a chain above 3: 6 on 6 instances, 0.0204 s = 0.45% of the engine seconds of the set
+  tightening      calls with a chain above 3: 0 on 0 instances, 0.0000 s = 0.00% of the engine seconds of the set
+  doubleton       calls with a chain above 3: 0 on 0 instances, 0.0000 s = 0.00% of the engine seconds of the set
+  parallel_rows   calls with a chain above 3: 0 on 0 instances, 0.0000 s = 0.00% of the engine seconds of the set
+  dual_fixing     calls with a chain above 3: 0 on 0 instances, 0.0000 s = 0.00% of the engine seconds of the set
+  singleton_cols  calls with a chain above 3: 1 on 1 instances, 0.0019 s = 0.04% of the engine seconds of the set
