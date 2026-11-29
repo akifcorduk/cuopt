@@ -8,9 +8,11 @@
 // The kernel variants and the test aids of the device state build. Every value of every variant
 // gives the same bits; the engine uses the defaults. This header has no CUDA type and no other
 // header of the device library, so that a kernel source, its test and the public headers can
-// all include it.
+// all include it. Of the host library it takes gprs/state.hpp, for the groups of built_group.
 
 #pragma once
+
+#include <gprs/state.hpp>
 
 #include <cstdint>
 
@@ -88,9 +90,8 @@ struct build_variants_t {
   bool managed_prefetch = false;
   // 64-bit positions in the two sorts even when the nonzeros fit 32 bits.
   bool wide_positions = false;
-  // Test aid: the groups the device delivers, bits of built_group (gprs/state.hpp). 63 is
-  // built_group::all.
-  uint32_t groups = 63;
+  // Test aid: the groups the device delivers, bits of built_group (gprs/state.hpp).
+  uint32_t groups = built_group::all;
   // Fills the device outputs with 0xff before anything else, so that an element a variant does
   // not write cannot hold the right value from an earlier run. For checks; it costs time.
   bool poison   = false;
