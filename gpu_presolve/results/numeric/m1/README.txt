@@ -291,3 +291,11 @@ tools/       The scripts that wrote the files above. Each has its usage in its h
   planted_run.sh, planted_compare.py, planted_sets.py, planted_points.py,
   planted_regressed.py, planted_s0.sh, planted_show.sh, planted_letters.py
                                          planted/
+
+review/      The review of the milestone (branch review-numeric-m1; README.txt there): the
+             gates again on other seeds from exports of the two commits, 1,033 boundary
+             models, the triage of every planted result that turns wrong, and eight more
+             wrong engines. It changes no engine source. It adds tests for four guards that
+             a wrong engine passed (a lower bound that keeps its singleton row, the floor
+             of the rest sum, the verdict on a recorded upper bound, the rest of a maximum
+             activity): 808 tests, 55 pending.

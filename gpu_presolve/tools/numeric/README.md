@@ -232,7 +232,9 @@ Hand-written, in `tests/test_numeric_more.cpp`: the two models of `huge_knob` (C
 an integer forcing column at a residue side (D2), the scan of 200 offsets of S4, and the model
 that the review of S0 found (`models/tests/B2_singleton_row_bound_3e19.txt`: the integer bound
 of a singleton row at 3e19 is moved outward by three doubles, and the optimum -10 comes back
-as -36874 with `singleton_rounding` at `column`; repaired by M1).
+as -36874 with `singleton_rounding` at `column`; repaired by M1), and its mirror from the
+review of M1 (`models/tests/B2_singleton_row_lower_bound_3e19.txt`: the same with a lower
+bound, which the tests of the kept row did not read).
 `models/tests/B10_minimal_row_factor_1e9.txt` is the minimal model of campaign seed
 7000069906455 with its row factor at 1e9 (two tests of the table, pending for M2).
 `tests/test_numeric_offset.cpp` has the offset pair (C2) writer by writer, and
