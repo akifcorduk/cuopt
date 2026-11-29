@@ -6347,3 +6347,145 @@ build, part A; register round 5; the node cross check. Waiting: M1b, M2, the nod
 the merged engine and the three-sided timed run. Nodes: viking-prod-218, both slots, until
 about 21:10 CET; the cross check may be cut by the end of the reservation and is then
 started again.
+
+## Entry 92 — 2026-11-29 — The GCC build on the node fails the oracle on the same seeds as the Mac build (33 million models); part A of the device state build is back, attacked and merged on its branch; the reservation ended and is being renewed
+
+Written at 21:06 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back
+
+**The node cross check `x1`** (Entry 91; tag `nm_hold` = `ac40d4a39`, slot b of
+viking-prod-218, gcc 14.4.0, three processes per set, 20:58:59 to 21:00:49 CET). Summary
+and the listed failure lines: `gpu_presolve/results/numeric/node_cross/nm_hold_x1/`.
+
+| flag set | models | oracle failures, node | oracle failures, Mac (verifier) |
+|---|---|---|---|
+| plain, `--columns`, `--singletons`, `--probing --switches` | 3,000,015 each | 0, 0, 0, 0 | 0, 0, 0, 0 |
+| `--skew` | 3,000,015 | 77 | 77 |
+| `--skew-singletons` | 3,000,015 | 804 | 804 |
+| `--skew-kept` | 3,000,015 | 74 | 74 |
+| `--probing-wide` | 3,000,015 | 6 | 6 |
+| `--skew --columns` | 3,000,015 | 174 | 174 |
+| `--skew --columns --singletons` | 3,000,015 | 96 | 96 |
+| `--skew-kept --columns` | 3,000,015 | 171 | 171 |
+
+Structure failures on the node: 0 in every set. The failure lines that the tool lists
+(the first six of each process, 114 lines in the seven sets with failures) are the same
+lines on both machines, 114 of 114 (my comparison with the verifier's Mac part files in
+its scratch directory). The complete part files of the node were copied into the synced
+directory at 21:02:42 CET and had not reached the Mac when the reservation ended; the
+comparison of every line is owed.
+
+**Part A of the device state build** (GPU plan M2; workflow `wf_2f796c22-ccb`: four
+implementers, three attackers, one merger; none failed; about 6.6 hours). Reports:
+`stage1_gpu_design/m2/part_a.json` (keys by branch). Branch `gpu-m2/a` on the fork, tip
+`4ed063795` (last commit of code `6d45e6c59`), base `68e68fe5e`.
+
+- **Host library** (T2 to T6; reviewed tip `47887e818`): a memory resource with a plain and
+  a huge-page form; `array_t` in place of `std::vector` for the 45 arrays of the state;
+  `compare_states` with a compile-time guard on the size of the state; the options of the
+  state build, the hook `state_source_t`, the build report and the tool flags; two reserved
+  empty arrays. The attacker found three edge defects that no model reaches and repaired
+  them; 428,507 random state operations and whole presolves of the 257 dumps on a poisoned,
+  fenced memory resource show nothing.
+- **Build rules and kernels** (T12, T1, T9, T10, T11; reviewed tip `bee644e08`): the flags
+  check of the device project, the singleton counts, the fold of the activities and the
+  fills as kernels with tests on plain device pointers. The attacker found the flags check
+  accepting three kinds of compile lines it should refuse (repaired), and one integer
+  atomic in a variant that is not the default and that the spec does not name.
+- **Gate scripts** (T14; reviewed tip `f4529b849`): the attacker's verdict on the
+  implementer's tip was "not mergeable": `m2_gate.py` ended with exit code 0 on failing
+  series in 20 of its own cases (a run written twice, seconds that are no measurement, a
+  second confirmation that cleared a real loss, the wrong builder in the off position, a
+  release on one side only) and the other scripts in 8. All repaired with tests on the
+  review branch.
+- **The merge**: no textual conflict. Three things did not fit and were found only by
+  building: `gprs_tests` did not link on the node (the thread library; the compiler's
+  sysroot is older than the container's glibc), a default written as a literal, and the
+  kernel review's driver, which is no CMake target and did not compile against the new
+  array type. Each repaired in one commit.
+- **Measured on the merged branch.** The Mac: 850 tests, 0 failed, 74 pending in both
+  builds; 0 of 240 and 0 of 17 dumps differ from the base in both modes and both builds;
+  514 runs with 11,668 phase hashes equal; 2,400,000 random models equal. The node
+  (viking-prod-218, slot a, g++ 14.4.0, nvcc 12.9.86, one H200): all six builds from clean
+  directories; 850 tests in both host builds; CTest 8 passed and 2 skipped in the release,
+  the assertion and the CCCL 3.6.0 device build; the kernels against the host arrays on the
+  240, the 35 and the nine: 0 differences in 1,562,568 array checks over 14 passes; one
+  model of 2.1 billion nonzeros through the fold: 0 of 115 arrays differ; the address
+  sanitizer on the host tests: no report; 0 of 240, 31 and 4 differ from the base in both
+  modes; 550 runs with equal hashes.
+- **Not done by part A**: nothing is delivered through `build_state` yet (T7); no device
+  tool (T8); cuOpt's own build with the new host sources; the timed off series of T3 and T5
+  on the node; the variant benchmark (T13).
+
+### What I checked
+
+A trial merge of `gpu-m2/a` (`4ed063795`) with the project head `642c9b068` is clean as
+text. I built that tree on the Mac: 907 tests, 0 failed, 67 pending. Nothing more was run
+on it (no identity run, no node).
+
+### Decided under A14
+
+1. **Part A is taken as the base of T7 and T8 at `4ed063795`. It stays on its own branch**
+   and is not merged onto the project branch now. Reason: its timed off series is owed, and
+   the project branch is the base of the timed comparisons of the repair; the spec merges
+   M2 at its gate. Reversal: a merge at any time; today it is clean as text.
+2. **The Mac's gates of the repair stand for the node** for random models, as far as counts
+   and listed seeds show (the table above). M1b and M2 are gated on the Mac the same way;
+   each merged engine gets the build check and this cross check on the node.
+3. **The integer atomic of the non-default variant** (the count of singleton columns with
+   `in_fold` and atomic counts) stays as a variant; the spec's section 4.5 gets its sentence
+   at T16. Reason: integer additions give the same result in any order, and the owner's
+   rule is about results; the benchmark of T13 chooses the default. Reversal: take the
+   count through the tree.
+4. **The implicit conversion of `array_t` to `std::vector` becomes explicit**, as the first
+   commit of T7's branch. Reason: a state array passed where a vector is expected compiles
+   and copies silently, and this work is about time. Cost: 16 test lines by the attacker's
+   count. Reversal: one keyword.
+5. **Kept as built, the spec text follows at T16**: the CUDA sources are compiled with
+   `-O3 -DNDEBUG` (the spec says `-O2`; the bits are equal in every pass); `device_blocks_t`
+   lives in `variants.hpp`; the three-argument `presolve` is declared in `presolve.hpp`;
+   `gpu_presolve/CMakeLists.txt` links the thread library to `gprs_tests`; the commit titled
+   "wip" stays in the history.
+6. **Given to T7**: `state_build_test --dump-models` (the gate script calls it and no task
+   adds it); the kernel review's driver becomes a CMake target. **Given to T8**: the names
+   the gate scripts expect of its tools; `m2_gate.py` refuses a series that is not balanced.
+7. **Part B is T7 and then T8, each with an attacker.** Their node commands go through the
+   checkout of slot b, where a `cuopt exec` returns in seconds (the checkout of slot a holds
+   90,764 files and a call there took up to 16 minutes). The variant benchmark (T13), T15
+   and the off series of T3 and T5 are timed and form part C, under the node lock, when no
+   campaign runs.
+
+### Node
+
+The reservation ended at 21:02:34 CET (I had noted 21:10). Both slots showed no job at
+21:05; I started `cuopt nodes up a b --gpu h200 --timeout 1800` at 21:05 (permission of
+amendment A14). Part B, the adapter build of the project head inside cuOpt
+(`cuopt_runs/build_against_engine.sh`) and the copy of the cross check's part files wait
+for the new reservation.
+
+### Findings
+
+- The engine built by GCC 14 on x86-64 and by Apple clang on arm64 gives the same oracle
+  failures on 33 million random models. The Mac can gate the repair.
+- Three defects of part A's merge were visible only in a build: a link, a literal and a
+  driver outside the build system. None was a textual conflict.
+- The gate scripts computed every clause correctly and accepted series that were no
+  series. An attack on a gate asks what it takes as input, not only what it computes.
+
+### Lessons
+
+- The end of a reservation is read from the node status, not from a note of mine.
+- A tool that is no build target breaks unseen.
+
+### State
+
+Project branch `642c9b068` (pushed). On the fork: `gpu-m2/a` (`4ed063795`),
+`numeric-m1m3-hold`, `review-numeric-m1c`. Running: the integration of M1c; register round
+5; the renewal of the node reservation. Waiting for the nodes: part B of the device state
+build, the adapter build, the part files of the cross check. Waiting: M1b, M2, the node
+chain of the merged engine, the three-sided timed run, part C of the device state build.
