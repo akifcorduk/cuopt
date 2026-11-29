@@ -1,0 +1,180 @@
+The merged M2 branch gpu-m2/a on the Mac (Apple clang, arm64), 2026-11-29. Scratch paths are
+cut. Times are local (CET). build_host_local.sh with JOBS=2; run_engine.py --reps 1 --jobs 2
+(the hash clause: 2 repetitions of the merged release tool).
+
+== mac_chain.sh: the export of a151774bb (the three merges) and of the base 68e68fe5e
+18:55:55 build merged
+18:58:20 build merged: exit 0; == assert: built build_merged/assert/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident, gprs_numeric;850 tests, 0 failed, 74 pending;== release: built build_merged/release/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident, gprs_numeric;850 tests, 0 failed, 74 pending;== both builds passed;
+18:58:20 build base
+19:00:41 build base: exit 0; == assert: built build_base/assert/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident, gprs_numeric;794 tests, 0 failed, 74 pending;== release: built build_base/release/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident, gprs_numeric;794 tests, 0 failed, 74 pending;== both builds passed;
+19:00:51 base_release b240_default: exit 0; 240 instances, 0 with a failure
+19:00:59 base_release b240_primal: exit 0; 240 instances, 0 with a failure
+19:00:59 base_release l17_default: exit 0; 17 instances, 0 with a failure
+19:01:00 base_release l17_primal: exit 0; 17 instances, 0 with a failure
+19:01:09 merged_release b240_default: exit 0; 240 instances, 0 with a failure
+19:01:17 merged_release b240_primal: exit 0; 240 instances, 0 with a failure
+19:01:18 merged_release l17_default: exit 0; 17 instances, 0 with a failure
+19:01:19 merged_release l17_primal: exit 0; 17 instances, 0 with a failure
+19:01:19 == merged_release/b240_default against base_release/b240_default
+240 instances compared, 0 differ, 0 differences
+19:01:19 compare exit 0
+19:01:19 == merged_release/b240_primal against base_release/b240_primal
+240 instances compared, 0 differ, 0 differences
+19:01:19 compare exit 0
+19:01:19 == merged_release/l17_default against base_release/l17_default
+17 instances compared, 0 differ, 0 differences
+19:01:19 compare exit 0
+19:01:19 == merged_release/l17_primal against base_release/l17_primal
+17 instances compared, 0 differ, 0 differences
+19:01:19 compare exit 0
+19:02:01 merged_assert b240_default: exit 0; 240 instances, 0 with a failure
+19:02:43 merged_assert b240_primal: exit 0; 240 instances, 0 with a failure
+19:02:48 merged_assert l17_default: exit 0; 17 instances, 0 with a failure
+19:02:53 merged_assert l17_primal: exit 0; 17 instances, 0 with a failure
+19:02:53 == merged_assert/b240_default against base_release/b240_default
+240 instances compared, 0 differ, 0 differences
+19:02:53 compare exit 0
+19:02:53 == merged_assert/b240_primal against base_release/b240_primal
+240 instances compared, 0 differ, 0 differences
+19:02:53 compare exit 0
+19:02:53 == merged_assert/l17_default against base_release/l17_default
+17 instances compared, 0 differ, 0 differences
+19:02:53 compare exit 0
+19:02:53 == merged_assert/l17_primal against base_release/l17_primal
+17 instances compared, 0 differ, 0 differences
+19:02:53 compare exit 0
+19:02:53 chain ended
+
+== mac_final.sh: the export of a583f98dd (the merges and the two repairs), against the same
+   runs of the base
+19:38:25 build final
+19:41:23 build final: exit 0; == assert: built build_final/assert/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident, gprs_numeric;850 tests, 0 failed, 74 pending;== release: built build_final/release/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident, gprs_numeric;850 tests, 0 failed, 74 pending;== both builds passed;
+19:41:34 final_release b240_default: exit 0; 240 instances, 0 with a failure
+19:41:45 final_release b240_primal: exit 0; 240 instances, 0 with a failure
+19:41:46 final_release l17_default: exit 0; 17 instances, 0 with a failure
+19:41:47 final_release l17_primal: exit 0; 17 instances, 0 with a failure
+19:41:47 == final_release/b240_default against base_release/b240_default
+240 instances compared, 0 differ, 0 differences
+19:41:47 compare exit 0
+19:41:47 == final_release/b240_primal against base_release/b240_primal
+240 instances compared, 0 differ, 0 differences
+19:41:48 compare exit 0
+19:41:48 == final_release/l17_default against base_release/l17_default
+17 instances compared, 0 differ, 0 differences
+19:41:48 compare exit 0
+19:41:48 == final_release/l17_primal against base_release/l17_primal
+17 instances compared, 0 differ, 0 differences
+19:41:48 compare exit 0
+19:42:39 final_assert b240_default: exit 0; 240 instances, 0 with a failure
+19:43:28 final_assert b240_primal: exit 0; 240 instances, 0 with a failure
+19:43:34 final_assert l17_default: exit 0; 17 instances, 0 with a failure
+19:43:39 final_assert l17_primal: exit 0; 17 instances, 0 with a failure
+19:43:39 == final_assert/b240_default against base_release/b240_default
+240 instances compared, 0 differ, 0 differences
+19:43:40 compare exit 0
+19:43:40 == final_assert/b240_primal against base_release/b240_primal
+240 instances compared, 0 differ, 0 differences
+19:43:40 compare exit 0
+19:43:40 == final_assert/l17_default against base_release/l17_default
+17 instances compared, 0 differ, 0 differences
+19:43:40 compare exit 0
+19:43:40 == final_assert/l17_primal against base_release/l17_primal
+17 instances compared, 0 differ, 0 differences
+19:43:40 compare exit 0
+19:43:40 chain ended
+
+== mac_last.sh (mac_final.sh for the next export): the export of 6d45e6c59, the last commit
+   of code, against the same runs of the base
+20:01:59 build last
+20:04:21 build last: exit 0; == assert: built build_last/assert/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident, gprs_numeric;850 tests, 0 failed, 74 pending;== release: built build_last/release/libgprs_host.a, gprs_tests, gprs_presolve, gprs_fuzz, gprs_quality, gprs_ident, gprs_numeric;850 tests, 0 failed, 74 pending;== both builds passed;
+20:04:30 last_release b240_default: exit 0; 240 instances, 0 with a failure
+20:04:39 last_release b240_primal: exit 0; 240 instances, 0 with a failure
+20:04:40 last_release l17_default: exit 0; 17 instances, 0 with a failure
+20:04:41 last_release l17_primal: exit 0; 17 instances, 0 with a failure
+20:04:41 == last_release/b240_default against base_release/b240_default
+240 instances compared, 0 differ, 0 differences
+20:04:41 compare exit 0
+20:04:41 == last_release/b240_primal against base_release/b240_primal
+240 instances compared, 0 differ, 0 differences
+20:04:41 compare exit 0
+20:04:41 == last_release/l17_default against base_release/l17_default
+17 instances compared, 0 differ, 0 differences
+20:04:41 compare exit 0
+20:04:41 == last_release/l17_primal against base_release/l17_primal
+17 instances compared, 0 differ, 0 differences
+20:04:41 compare exit 0
+20:05:25 last_assert b240_default: exit 0; 240 instances, 0 with a failure
+20:06:08 last_assert b240_primal: exit 0; 240 instances, 0 with a failure
+20:06:13 last_assert l17_default: exit 0; 17 instances, 0 with a failure
+20:06:17 last_assert l17_primal: exit 0; 17 instances, 0 with a failure
+20:06:17 == last_assert/b240_default against base_release/b240_default
+240 instances compared, 0 differ, 0 differences
+20:06:17 compare exit 0
+20:06:17 == last_assert/b240_primal against base_release/b240_primal
+240 instances compared, 0 differ, 0 differences
+20:06:17 compare exit 0
+20:06:17 == last_assert/l17_default against base_release/l17_default
+17 instances compared, 0 differ, 0 differences
+20:06:17 compare exit 0
+20:06:17 == last_assert/l17_primal against base_release/l17_primal
+17 instances compared, 0 differ, 0 differences
+20:06:18 compare exit 0
+20:06:18 chain ended
+
+== mac_scripts.sh: the gate scripts of the merged tree against its host tool. Tools: the
+   build of the a151774bb export; 6d45e6c59 differs from it in gpu_presolve/CMakeLists.txt,
+   device/include/gprs/device/variants.hpp and device/test/kernels_attack.cpp only, which
+   no Mac build reads.
+19:22:16 m2_selftest.py: exit 0; 25 tests, 0 failed
+19:23:57 m2_review_test.py: exit 0; 23 tests, 0 failed
+19:24:01 patch on the base: exit 0; patching file 'gpu_presolve/tools/gprs_presolve.cpp'
+19:24:01 base tool with the patch: exit 0
+19:24:44 m2_dry_run.sh host: exit 0; 22 steps, 0 with another exit code than they must have
+19:26:02 baseh b240_default: exit 0
+19:27:15 baseh b240_primal: exit 0
+19:27:24 baseh l17_default: exit 0
+19:27:33 baseh l17_primal: exit 0
+19:30:09 merged b240_default: exit 0
+19:32:39 merged b240_primal: exit 0
+19:32:57 merged l17_default: exit 0
+19:33:15 merged l17_primal: exit 0
+19:35:11 merged_assert b240_default: exit 0
+19:36:58 merged_assert b240_primal: exit 0
+19:37:10 merged_assert l17_default: exit 0
+19:37:23 merged_assert l17_primal: exit 0
+19:37:23 == m2_hashes.py b240_default: base with the flag, merged release, merged assertion
+reference hashes/baseh/b240_default: 240 instances, 1 repetitions; 0 without a report, 0 whose repetitions differ, 0 without hash or phase_hashes or build_hash; 0 with an empty sequence of phase hashes
+hashes/merged/b240_default: 240 instances, 480 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+hashes/merged_assert/b240_default: 240 instances, 240 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+the hashes of these runs are those of the reference; no run of these forces the device, so they do not show clause 2
+19:37:24 m2_hashes.py exit 0
+19:37:24 == m2_hashes.py b240_primal: base with the flag, merged release, merged assertion
+reference hashes/baseh/b240_primal: 240 instances, 1 repetitions; 0 without a report, 0 whose repetitions differ, 0 without hash or phase_hashes or build_hash; 0 with an empty sequence of phase hashes
+hashes/merged/b240_primal: 240 instances, 480 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+hashes/merged_assert/b240_primal: 240 instances, 240 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+the hashes of these runs are those of the reference; no run of these forces the device, so they do not show clause 2
+19:37:24 m2_hashes.py exit 0
+19:37:24 == m2_hashes.py l17_default: base with the flag, merged release, merged assertion
+reference hashes/baseh/l17_default: 17 instances, 1 repetitions; 0 without a report, 0 whose repetitions differ, 0 without hash or phase_hashes or build_hash; 0 with an empty sequence of phase hashes
+hashes/merged/l17_default: 17 instances, 34 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+hashes/merged_assert/l17_default: 17 instances, 17 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+the hashes of these runs are those of the reference; no run of these forces the device, so they do not show clause 2
+19:37:24 m2_hashes.py exit 0
+19:37:24 == m2_hashes.py l17_primal: base with the flag, merged release, merged assertion
+reference hashes/baseh/l17_primal: 17 instances, 1 repetitions; 0 without a report, 0 whose repetitions differ, 0 without hash or phase_hashes or build_hash; 0 with an empty sequence of phase hashes
+hashes/merged/l17_primal: 17 instances, 34 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+hashes/merged_assert/l17_primal: 17 instances, 17 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+the hashes of these runs are those of the reference; no run of these forces the device, so they do not show clause 2
+19:37:24 m2_hashes.py exit 0
+19:37:24 scripts chain ended
+
+== tools/run_ident.sh: the library of the base against the library of a583f98dd, release,
+   random 1 20000
+random_default_plain: lines      300, differing 0, a: models 300000 , b: models 300000
+random_default_singletons: lines      300, differing 0, a: models 300000 , b: models 300000
+random_default_columns: lines      300, differing 0, a: models 300000 , b: models 300000
+random_default_probing: lines      300, differing 0, a: models 300000 , b: models 300000
+random_primal_plain: lines      300, differing 0, a: models 300000 , b: models 300000
+random_primal_singletons: lines      300, differing 0, a: models 300000 , b: models 300000
+random_primal_columns: lines      300, differing 0, a: models 300000 , b: models 300000
+random_primal_probing: lines      300, differing 0, a: models 300000 , b: models 300000

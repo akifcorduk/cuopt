@@ -1,0 +1,1137 @@
+The merged M2 branch gpu-m2/a on the node viking-prod-218, slot a (container f2258eedd39a, 28 CPUs,
+NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa), 2026-11-29, times in UTC. No node lock.
+Paths are below /home/scratch.acoerduek_sw/gpu_presolve_deps.
+
+== tools/m2_build.sh a <commit>: the lines of every start
+-- build1.log
+2026-11-29T17:54:55Z start: m2_a at a151774bbe55446aa47f1f1f3071c596f9b22aa7, parts release assert device device_assert, 12 jobs, on f2258eedd39a (28 CPUs, load 7.08 7.85 9.27)
+2026-11-29T17:54:55Z tools: Cuda compilation tools, release 12.9, V12.9.86, cmake version 4.4.4, g++ (conda-forge gcc 14.4.0-7) 14.4.0, ninja 1.13.2
+2026-11-29T17:55:29Z source: src/m2_a, a151774b Merge the gate scripts of M2 of the GPU plan (T14) into gpu-m2/a
+2026-11-29T17:55:50Z m2_a release: build FAILED (exit 1), the end of build/m2_a/release.build.log:
+[84/103] Building CXX object CMakeFiles/gprs_quality.dir/tools/gprs_quality.cpp.o
+[85/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_state_random.cpp.o
+[86/103] Linking CXX executable gprs_presolve
+[87/103] Linking CXX executable gprs_quality
+[88/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_state_source.cpp.o
+[89/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_review_m2_host.cpp.o
+[90/103] Building CXX object CMakeFiles/gprs_ident.dir/tools/gprs_ident.cpp.o
+[91/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_state_storage.cpp.o
+[92/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_tightening_rows.cpp.o
+[93/103] Building CXX object CMakeFiles/gprs_fuzz.dir/tests/oracle.cpp.o
+[94/103] Building CXX object CMakeFiles/gprs_ident.dir/tests/oracle.cpp.o
+[95/103] Linking CXX executable gprs_ident
+[96/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_parallel_rows.cpp.o
+[97/103] Building CXX object CMakeFiles/gprs_fuzz.dir/tools/gprs_fuzz.cpp.o
+[98/103] Building CXX object CMakeFiles/gprs_numeric.dir/tests/oracle.cpp.o
+[99/103] Linking CXX executable gprs_fuzz
+[100/103] Linking CXX executable gprs_tests
+/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-ld: CMakeFiles/gprs_tests.dir/tests/test_memory.cpp.o: in function `std::thread::_M_thread_deps_never_run()':
+test_memory.cpp:(.text._ZNSt6thread24_M_thread_deps_never_runEv[_ZNSt6thread24_M_thread_deps_never_runEv]+0x6): undefined reference to `pthread_create'
+/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-ld: test_memory.cpp:(.text._ZNSt6thread24_M_thread_deps_never_runEv[_ZNSt6thread24_M_thread_deps_never_runEv]+0x10): undefined reference to `pthread_join'
+collect2: error: ld returned 1 exit status
+[101/103] Building CXX object CMakeFiles/gprs_numeric.dir/tools/gprs_numeric.cpp.o
+ninja: build stopped: subcommand failed.
+2026-11-29T17:55:50Z m2_a release: FAILED
+2026-11-29T17:56:10Z m2_a assert: build FAILED (exit 1), the end of build/m2_a/assert.build.log:
+[84/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_state_random.cpp.o
+[85/103] Building CXX object CMakeFiles/gprs_quality.dir/tools/gprs_quality.cpp.o
+[86/103] Linking CXX executable gprs_presolve
+[87/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_state_source.cpp.o
+[88/103] Linking CXX executable gprs_quality
+[89/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_review_m2_host.cpp.o
+[90/103] Building CXX object CMakeFiles/gprs_ident.dir/tools/gprs_ident.cpp.o
+[91/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_tightening_rows.cpp.o
+[92/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_state_storage.cpp.o
+[93/103] Building CXX object CMakeFiles/gprs_fuzz.dir/tests/oracle.cpp.o
+[94/103] Building CXX object CMakeFiles/gprs_ident.dir/tests/oracle.cpp.o
+[95/103] Linking CXX executable gprs_ident
+[96/103] Building CXX object CMakeFiles/gprs_tests.dir/tests/test_parallel_rows.cpp.o
+[97/103] Building CXX object CMakeFiles/gprs_fuzz.dir/tools/gprs_fuzz.cpp.o
+[98/103] Building CXX object CMakeFiles/gprs_numeric.dir/tests/oracle.cpp.o
+[99/103] Linking CXX executable gprs_fuzz
+[100/103] Linking CXX executable gprs_tests
+/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-ld: CMakeFiles/gprs_tests.dir/tests/test_memory.cpp.o: in function `std::thread::_M_thread_deps_never_run()':
+test_memory.cpp:(.text._ZNSt6thread24_M_thread_deps_never_runEv[_ZNSt6thread24_M_thread_deps_never_runEv]+0x6): undefined reference to `pthread_create'
+/opt/conda/envs/cuopt_dev/bin/x86_64-conda-linux-gnu-ld: test_memory.cpp:(.text._ZNSt6thread24_M_thread_deps_never_runEv[_ZNSt6thread24_M_thread_deps_never_runEv]+0x10): undefined reference to `pthread_join'
+collect2: error: ld returned 1 exit status
+[101/103] Building CXX object CMakeFiles/gprs_numeric.dir/tools/gprs_numeric.cpp.o
+ninja: build stopped: subcommand failed.
+2026-11-29T17:56:10Z m2_a assert: FAILED
+2026-11-29T17:57:05Z m2_a device: configure 8 s, build 13 s, tests 34 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T17:58:02Z m2_a device_assert: configure 9 s, build 13 s, tests 35 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T17:58:02Z end: failed parts: release assert; report results/gpu_s1_m2/a/m2_a.txt
+-- build2.log
+2026-11-29T18:06:43Z start: m2_a at 99ff811044ba1c52a4865a17884d116badf832a6, parts release assert device device_assert, 12 jobs, on f2258eedd39a (28 CPUs, load 7.24 7.49 8.42)
+2026-11-29T18:06:43Z tools: Cuda compilation tools, release 12.9, V12.9.86, cmake version 4.4.4, g++ (conda-forge gcc 14.4.0-7) 14.4.0, ninja 1.13.2
+2026-11-29T18:06:44Z source: src/m2_a, 99ff81104 gprs M2 merge: gprs_tests links the thread library
+2026-11-29T18:07:23Z m2_a release: configure 2 s, build 20 s, tests 17 s; gprs_tests: 850 tests, 0 failed, 74 pending
+2026-11-29T18:08:06Z m2_a assert: configure 1 s, build 20 s, tests 21 s; gprs_tests: 850 tests, 0 failed, 74 pending
+2026-11-29T18:09:02Z m2_a device: configure 8 s, build 13 s, tests 34 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T18:09:58Z m2_a device_assert: configure 7 s, build 13 s, tests 35 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T18:09:58Z end: failed parts: none; report results/gpu_s1_m2/a/m2_a.txt
+-- node_final.log
+2026-11-29T18:34:24Z start: m2_a at a583f98dd48d05f775a78ecdd4bb35f27af4c956, parts release assert device device_assert device_cccl3 flags_faults, 12 jobs, on f2258eedd39a (28 CPUs, load 12.68 10.81 9.87)
+2026-11-29T18:34:24Z tools: Cuda compilation tools, release 12.9, V12.9.86, cmake version 4.4.4, g++ (conda-forge gcc 14.4.0-7) 14.4.0, ninja 1.13.2
+2026-11-29T18:34:25Z source: src/m2_a, a583f98dd gprs M2 merge: build_variants_t::groups is built_group::all
+2026-11-29T18:35:06Z m2_a release: configure 3 s, build 21 s, tests 17 s; gprs_tests: 850 tests, 0 failed, 74 pending
+2026-11-29T18:35:50Z m2_a assert: configure 2 s, build 20 s, tests 22 s; gprs_tests: 850 tests, 0 failed, 74 pending
+2026-11-29T18:36:47Z m2_a device: configure 8 s, build 14 s, tests 35 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T18:37:45Z m2_a device_assert: configure 9 s, build 13 s, tests 36 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T18:38:51Z m2_a device_cccl3: configure 8 s, build 18 s, tests 40 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T18:39:43Z m2_a flags_faults: 52 s; the CTest flags_check failed with the expected finding in 6 of 6 wrong builds (no_fmad:gprs_device no_fp_contract:gprs_device no_fp_contract:fold_test no_mfma:state_build_bench fast_math:gprs_device fast_math:singletons_test)
+2026-11-29T18:39:43Z end: failed parts: none; report results/gpu_s1_m2/a/m2_a.txt
+2026-11-29T18:39:43Z m2_build.sh: exit 0
+2026-11-29T18:39:44Z start on f2258eedd39a: source a583f98dd48d05f775a78ecdd4bb35f27af4c956, ended file: '', results in results/gpu_s1_m2/a/a583f98dd
+2026-11-29T18:39:44Z GPU: NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa, 0 MiB
+2026-11-29T18:39:44Z dumps_run1: start
+2026-11-29T18:42:38Z dumps_run1: exit 0
+2026-11-29T18:42:38Z memory: start
+2026-11-29T18:43:22Z memory: exit 0
+2026-11-29T18:43:22Z bench: start
+2026-11-29T18:43:41Z bench: exit 0
+2026-11-29T18:43:41Z tools: start
+2026-11-29T18:43:58Z tools: exit 0
+2026-11-29T18:43:58Z dumps_run2: start
+2026-11-29T18:46:40Z dumps_run2: exit 0
+2026-11-29T18:46:40Z dumps_run3: start
+2026-11-29T18:49:23Z dumps_run3: exit 0
+2026-11-29T18:49:23Z dumps_assert: start
+2026-11-29T18:52:05Z dumps_assert: exit 0
+2026-11-29T18:52:05Z ident: start
+2026-11-29T18:53:27Z ident: exit 0
+2026-11-29T18:53:27Z attack: start
+2026-11-29T18:53:28Z attack: exit 1
+2026-11-29T18:53:28Z dumps_cccl3: start
+2026-11-29T18:56:37Z dumps_cccl3: exit 0
+2026-11-29T18:56:37Z end
+2026-11-29T18:56:37Z node_checks.sh: exit 0
+-- node_final2.log
+2026-11-29T19:01:11Z start: m2_a at 6d45e6c59264c939311424e4cada11183167a193, parts release assert device device_assert device_cccl3 flags_faults, 12 jobs, on f2258eedd39a (28 CPUs, load 15.02 13.76 12.97)
+2026-11-29T19:01:12Z tools: Cuda compilation tools, release 12.9, V12.9.86, cmake version 4.4.4, g++ (conda-forge gcc 14.4.0-7) 14.4.0, ninja 1.13.2
+2026-11-29T19:01:12Z source: src/m2_a, 6d45e6c59 gprs M2 merge: the review driver of the kernels takes the arrays of a state
+2026-11-29T19:01:52Z m2_a release: configure 1 s, build 21 s, tests 17 s; gprs_tests: 850 tests, 0 failed, 74 pending
+2026-11-29T19:02:36Z m2_a assert: configure 2 s, build 20 s, tests 22 s; gprs_tests: 850 tests, 0 failed, 74 pending
+2026-11-29T19:03:32Z m2_a device: configure 8 s, build 14 s, tests 34 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T19:04:29Z m2_a device_assert: configure 8 s, build 13 s, tests 35 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T19:05:31Z m2_a device_cccl3: configure 8 s, build 19 s, tests 35 s; ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+2026-11-29T19:06:22Z m2_a flags_faults: 51 s; the CTest flags_check failed with the expected finding in 6 of 6 wrong builds (no_fmad:gprs_device no_fp_contract:gprs_device no_fp_contract:fold_test no_mfma:state_build_bench fast_math:gprs_device fast_math:singletons_test)
+2026-11-29T19:06:22Z end: failed parts: none; report results/gpu_s1_m2/a/m2_a.txt
+2026-11-29T19:06:22Z m2_build.sh: exit 0
+2026-11-29T19:06:22Z start on f2258eedd39a: source 6d45e6c59264c939311424e4cada11183167a193, ended file: '', results in results/gpu_s1_m2/a/6d45e6c59
+2026-11-29T19:06:22Z GPU: NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa, 0 MiB
+2026-11-29T19:06:22Z attack: start
+2026-11-29T19:09:44Z attack: exit 0
+2026-11-29T19:09:44Z dumps_run1: start
+2026-11-29T19:12:30Z dumps_run1: exit 0
+2026-11-29T19:12:30Z memory: start
+2026-11-29T19:13:14Z memory: exit 0
+2026-11-29T19:13:14Z bench: start
+2026-11-29T19:13:36Z bench: exit 0
+2026-11-29T19:13:36Z tools: start
+2026-11-29T19:13:52Z tools: exit 0
+2026-11-29T19:13:52Z end
+2026-11-29T19:13:52Z node_checks.sh, first part: exit 0
+2026-11-29T19:13:52Z start on f2258eedd39a: source 6d45e6c59264c939311424e4cada11183167a193, results in results/gpu_s1_m2/a/6d45e6c59
+2026-11-29T19:13:52Z big: start
+2026-11-29T19:14:23Z big: exit 0
+2026-11-29T19:14:23Z baseh: start
+2026-11-29T19:14:24Z baseh: exit 0
+2026-11-29T19:14:24Z dryrun: start
+2026-11-29T19:14:51Z dryrun: exit 0
+2026-11-29T19:14:51Z hashes: start
+2026-11-29T19:36:49Z hashes: exit 0
+2026-11-29T19:36:49Z asan: start
+2026-11-29T19:39:22Z asan: exit 0
+2026-11-29T19:39:22Z end
+2026-11-29T19:39:22Z node_extra.sh: exit 0
+2026-11-29T19:39:22Z start on f2258eedd39a: source 6d45e6c59264c939311424e4cada11183167a193, ended file: '', results in results/gpu_s1_m2/a/6d45e6c59
+2026-11-29T19:39:22Z GPU: NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa, 0 MiB
+2026-11-29T19:39:22Z dumps_run2: start
+2026-11-29T19:42:10Z dumps_run2: exit 0
+2026-11-29T19:42:10Z dumps_run3: start
+2026-11-29T19:44:54Z dumps_run3: exit 0
+2026-11-29T19:44:54Z dumps_assert: start
+2026-11-29T19:47:43Z dumps_assert: exit 0
+2026-11-29T19:47:43Z ident: start
+2026-11-29T19:49:05Z ident: exit 0
+2026-11-29T19:49:05Z dumps_cccl3: start
+2026-11-29T19:52:13Z dumps_cccl3: exit 0
+2026-11-29T19:52:13Z end
+2026-11-29T19:52:13Z node_checks.sh, second part: exit 0
+
+== the report of the builds (m2_a.txt) without checksums and compile lines
+== m2_a device, 2026-11-29T17:57:05Z
+  commit a151774bbe55446aa47f1f1f3071c596f9b22aa7, ctest
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 8 s, build 13 s, tests 34 s
+  tests ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 2.8.2.0 in /opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib/cmake/cccl, host library build/m2_a/release/libgprs_host.a
+  size 16M
+== m2_a device_assert, 2026-11-29T17:58:02Z
+  commit a151774bbe55446aa47f1f1f3071c596f9b22aa7, ctest
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 9 s, build 13 s, tests 35 s
+  tests ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 2.8.2.0 in /opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib/cmake/cccl, host library build/m2_a/assert/libgprs_host.a
+  size 16M
+== m2_a release, 2026-11-29T18:07:23Z
+  commit 99ff811044ba1c52a4865a17884d116badf832a6, targets
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 2 s, build 20 s, tests 17 s
+  tests gprs_tests: 850 tests, 0 failed, 74 pending
+  size 26M
+== m2_a assert, 2026-11-29T18:08:06Z
+  commit 99ff811044ba1c52a4865a17884d116badf832a6, targets
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 1 s, build 20 s, tests 21 s
+  tests gprs_tests: 850 tests, 0 failed, 74 pending
+  size 26M
+== m2_a device, 2026-11-29T18:09:02Z
+  commit 99ff811044ba1c52a4865a17884d116badf832a6, ctest
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 8 s, build 13 s, tests 34 s
+  tests ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 2.8.2.0 in /opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib/cmake/cccl, host library build/m2_a/release/libgprs_host.a
+  size 16M
+== m2_a device_assert, 2026-11-29T18:09:58Z
+  commit 99ff811044ba1c52a4865a17884d116badf832a6, ctest
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 7 s, build 13 s, tests 35 s
+  tests ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 2.8.2.0 in /opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib/cmake/cccl, host library build/m2_a/assert/libgprs_host.a
+  size 16M
+== m2_a release, 2026-11-29T18:35:06Z
+  commit a583f98dd48d05f775a78ecdd4bb35f27af4c956, targets
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 3 s, build 21 s, tests 17 s
+  tests gprs_tests: 850 tests, 0 failed, 74 pending
+  size 26M
+== m2_a assert, 2026-11-29T18:35:50Z
+  commit a583f98dd48d05f775a78ecdd4bb35f27af4c956, targets
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 2 s, build 20 s, tests 22 s
+  tests gprs_tests: 850 tests, 0 failed, 74 pending
+  size 26M
+== m2_a device, 2026-11-29T18:36:47Z
+  commit a583f98dd48d05f775a78ecdd4bb35f27af4c956, ctest
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 8 s, build 14 s, tests 35 s
+  tests ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 2.8.2.0 in /opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib/cmake/cccl, host library build/m2_a/release/libgprs_host.a
+  size 16M
+== m2_a device_assert, 2026-11-29T18:37:45Z
+  commit a583f98dd48d05f775a78ecdd4bb35f27af4c956, ctest
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 9 s, build 13 s, tests 36 s
+  tests ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 2.8.2.0 in /opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib/cmake/cccl, host library build/m2_a/assert/libgprs_host.a
+  size 16M
+== m2_a device_cccl3, 2026-11-29T18:38:51Z
+  commit a583f98dd48d05f775a78ecdd4bb35f27af4c956, ctest
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 8 s, build 18 s, tests 40 s
+  tests ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 3.6.0.0 in /opt/conda/envs/cuopt_dev/lib/rapids/cmake/cccl, host library build/m2_a/release/libgprs_host.a
+  size 16M
+== m2_a flags_faults, 2026-11-29T18:39:43Z
+  commit a583f98dd48d05f775a78ecdd4bb35f27af4c956
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds 52 s
+  tests the CTest flags_check failed with the expected finding in 6 of 6 wrong builds (no_fmad:gprs_device no_fp_contract:gprs_device no_fp_contract:fold_test no_mfma:state_build_bench fast_math:gprs_device fast_math:singletons_test)
+  == no_fmad:gprs_device: ctest -R '^flags_check$' exit 8, expected finding "fold.cu: lacks --fmad=false"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/src/state_build.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/context.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/memory.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/self_test.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/state_source.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/singletons.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/fold.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/fills.cu: lacks --fmad=false
+  flags_check: 20 sources for x86_64, 8 findings
+  0% tests passed, 1 tests failed out of 1
+  == no_fp_contract:gprs_device: ctest -R '^flags_check$' exit 8, expected finding "fold.cu: lacks -Xcompiler=-ffp-contract=off"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/src/state_build.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/context.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/memory.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/self_test.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/state_source.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/singletons.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/fold.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/fills.cu: lacks -Xcompiler=-ffp-contract=off
+  flags_check: 20 sources for x86_64, 8 findings
+  0% tests passed, 1 tests failed out of 1
+  == no_fp_contract:fold_test: ctest -R '^flags_check$' exit 8, expected finding "fold_test.cpp: lacks -ffp-contract=off"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/test/fold_test.cpp: lacks -ffp-contract=off
+  flags_check: 20 sources for x86_64, 1 findings
+  0% tests passed, 1 tests failed out of 1
+  == no_mfma:state_build_bench: ctest -R '^flags_check$' exit 8, expected finding "state_build_bench.cpp: lacks -mfma"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/bench/state_build_bench.cpp: lacks -mfma
+  flags_check: 20 sources for x86_64, 1 findings
+  0% tests passed, 1 tests failed out of 1
+  == fast_math:gprs_device: ctest -R '^flags_check$' exit 8, expected finding "fold.cu: has --use_fast_math"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/src/state_build.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/context.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/memory.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/self_test.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/state_source.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/singletons.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/fold.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/fills.cu: has --use_fast_math
+  flags_check: 20 sources for x86_64, 8 findings
+  0% tests passed, 1 tests failed out of 1
+  == fast_math:singletons_test: ctest -R '^flags_check$' exit 8, expected finding "singletons_test.cpp: has -ffast-math"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/test/singletons_test.cpp: has -ffast-math
+  flags_check: 20 sources for x86_64, 1 findings
+  0% tests passed, 1 tests failed out of 1
+== m2_a release, 2026-11-29T19:01:52Z
+  commit 6d45e6c59264c939311424e4cada11183167a193, targets
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 1 s, build 21 s, tests 17 s
+  tests gprs_tests: 850 tests, 0 failed, 74 pending
+  size 26M
+== m2_a assert, 2026-11-29T19:02:36Z
+  commit 6d45e6c59264c939311424e4cada11183167a193, targets
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 2 s, build 20 s, tests 22 s
+  tests gprs_tests: 850 tests, 0 failed, 74 pending
+  size 26M
+== m2_a device, 2026-11-29T19:03:32Z
+  commit 6d45e6c59264c939311424e4cada11183167a193, ctest
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 8 s, build 14 s, tests 34 s
+  tests ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 2.8.2.0 in /opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib/cmake/cccl, host library build/m2_a/release/libgprs_host.a
+  size 16M
+== m2_a device_assert, 2026-11-29T19:04:29Z
+  commit 6d45e6c59264c939311424e4cada11183167a193, ctest
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 8 s, build 13 s, tests 35 s
+  tests ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 2.8.2.0 in /opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib/cmake/cccl, host library build/m2_a/assert/libgprs_host.a
+  size 16M
+== m2_a device_cccl3, 2026-11-29T19:05:31Z
+  commit 6d45e6c59264c939311424e4cada11183167a193, ctest
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 8 s, build 19 s, tests 35 s
+  tests ctest : 100% tests passed out of 10; skipped: context_test warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 3.6.0.0 in /opt/conda/envs/cuopt_dev/lib/rapids/cmake/cccl, host library build/m2_a/release/libgprs_host.a
+  size 16M
+== m2_a flags_faults, 2026-11-29T19:06:22Z
+  commit 6d45e6c59264c939311424e4cada11183167a193
+  host f2258eedd39a, GPU NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds 51 s
+  tests the CTest flags_check failed with the expected finding in 6 of 6 wrong builds (no_fmad:gprs_device no_fp_contract:gprs_device no_fp_contract:fold_test no_mfma:state_build_bench fast_math:gprs_device fast_math:singletons_test)
+  == no_fmad:gprs_device: ctest -R '^flags_check$' exit 8, expected finding "fold.cu: lacks --fmad=false"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/src/state_build.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/context.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/memory.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/self_test.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/state_source.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/singletons.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/fold.cu: lacks --fmad=false
+  FAIL src/m2_a/gpu_presolve/device/src/fills.cu: lacks --fmad=false
+  flags_check: 20 sources for x86_64, 8 findings
+  0% tests passed, 1 tests failed out of 1
+  == no_fp_contract:gprs_device: ctest -R '^flags_check$' exit 8, expected finding "fold.cu: lacks -Xcompiler=-ffp-contract=off"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/src/state_build.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/context.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/memory.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/self_test.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/state_source.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/singletons.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/fold.cu: lacks -Xcompiler=-ffp-contract=off
+  FAIL src/m2_a/gpu_presolve/device/src/fills.cu: lacks -Xcompiler=-ffp-contract=off
+  flags_check: 20 sources for x86_64, 8 findings
+  0% tests passed, 1 tests failed out of 1
+  == no_fp_contract:fold_test: ctest -R '^flags_check$' exit 8, expected finding "fold_test.cpp: lacks -ffp-contract=off"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/test/fold_test.cpp: lacks -ffp-contract=off
+  flags_check: 20 sources for x86_64, 1 findings
+  0% tests passed, 1 tests failed out of 1
+  == no_mfma:state_build_bench: ctest -R '^flags_check$' exit 8, expected finding "state_build_bench.cpp: lacks -mfma"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/bench/state_build_bench.cpp: lacks -mfma
+  flags_check: 20 sources for x86_64, 1 findings
+  0% tests passed, 1 tests failed out of 1
+  == fast_math:gprs_device: ctest -R '^flags_check$' exit 8, expected finding "fold.cu: has --use_fast_math"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/src/state_build.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/context.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/memory.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/self_test.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/state_source.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/singletons.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/fold.cu: has --use_fast_math
+  FAIL src/m2_a/gpu_presolve/device/src/fills.cu: has --use_fast_math
+  flags_check: 20 sources for x86_64, 8 findings
+  0% tests passed, 1 tests failed out of 1
+  == fast_math:singletons_test: ctest -R '^flags_check$' exit 8, expected finding "singletons_test.cpp: has -ffast-math"
+  1/1 Test #2: flags_check ......................***Failed    0.06 sec
+  FAIL src/m2_a/gpu_presolve/device/test/singletons_test.cpp: has -ffast-math
+  flags_check: 20 sources for x86_64, 1 findings
+  0% tests passed, 1 tests failed out of 1
+
+==== results in results/gpu_s1_m2/a
+-- node_checks.log
+2026-11-29T18:15:55Z start on f2258eedd39a: source 99ff811044ba1c52a4865a17884d116badf832a6, ended file: ''
+2026-11-29T18:15:55Z GPU: NVIDIA H200, GPU-816030b9-1a76-04c2-7fe1-febab5b069aa, 0 MiB
+2026-11-29T18:15:55Z dumps_run1: start
+2026-11-29T18:18:38Z dumps_run1: exit 0
+2026-11-29T18:18:38Z memory: start
+2026-11-29T18:19:22Z memory: exit 0
+2026-11-29T18:19:22Z bench: start
+2026-11-29T18:19:41Z bench: exit 0
+2026-11-29T18:19:41Z tools: start
+2026-11-29T18:19:57Z tools: exit 0
+2026-11-29T18:19:57Z dumps_run2: start
+2026-11-29T18:22:36Z dumps_run2: exit 0
+2026-11-29T18:22:36Z dumps_run3: start
+2026-11-29T18:25:15Z dumps_run3: exit 0
+2026-11-29T18:25:15Z dumps_assert: start
+2026-11-29T18:27:57Z dumps_assert: exit 0
+2026-11-29T18:27:57Z ident: start
+2026-11-29T18:29:17Z ident: exit 0
+2026-11-29T18:29:17Z end
+-- fold_test --dumps, 3 launches of every variant per instance (run_kernel_dumps.sh): totals
+assert1:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+run1:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+run2:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+run3:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+-- memory.log
+ok   cusparse on the free device: build returned true, inputs and outputs 767 MB, peak 1075 MB
+ok   cusparse with 8 MB of the device free: build returned false
+ok   cusparse with 921 MB of the device free: build returned false
+ok   cusparse with 1587 MB of the device free: build returned true, bits equal
+ok   radix_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1228 MB
+ok   radix_sort with 8 MB of the device free: build returned false
+ok   radix_sort with 998 MB of the device free: build returned false
+ok   radix_sort with 1740 MB of the device free: build returned true, bits equal
+ok   scatter_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1072 MB
+ok   scatter_sort with 8 MB of the device free: build returned false
+ok   scatter_sort with 920 MB of the device free: build returned false
+ok   scatter_sort with 1584 MB of the device free: build returned true, bits equal
+device state_build_test --memory: exit 0
+ok   cusparse on the free device: build returned true, inputs and outputs 767 MB, peak 1075 MB
+ok   cusparse with 8 MB of the device free: build returned false
+ok   cusparse with 921 MB of the device free: build returned false
+ok   cusparse with 1587 MB of the device free: build returned true, bits equal
+ok   radix_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1228 MB
+ok   radix_sort with 8 MB of the device free: build returned false
+ok   radix_sort with 998 MB of the device free: build returned false
+ok   radix_sort with 1740 MB of the device free: build returned true, bits equal
+ok   scatter_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1072 MB
+ok   scatter_sort with 8 MB of the device free: build returned false
+ok   scatter_sort with 920 MB of the device free: build returned false
+ok   scatter_sort with 1584 MB of the device free: build returned true, bits equal
+device_assert state_build_test --memory: exit 0
+device state_build_test: exit 0; 486 builds, 0 failures
+device_assert state_build_test: exit 0; 486 builds, 0 failures
+-- bench.log
+cusparse pageable: total 0.0006 s, 4 of 4 runs equal
+radix_sort pageable: total 0.0006 s, 4 of 4 runs equal
+scatter_sort pageable: total 0.0006 s, 4 of 4 runs equal
+cusparse pinned: total 0.0004 s, 4 of 4 runs equal
+radix_sort pinned: total 0.0004 s, 4 of 4 runs equal
+scatter_sort pinned: total 0.0004 s, 4 of 4 runs equal
+cusparse pinned_chunked: total 0.0005 s, 4 of 4 runs equal
+radix_sort pinned_chunked: total 0.0005 s, 4 of 4 runs equal
+scatter_sort pinned_chunked: total 0.0005 s, 4 of 4 runs equal
+fastxgemm-n2r6s0t2: 5998 rows, 784 columns, 19376 nonzeros
+host (min of 3): state_t 0.0007 s, fold 0.0001 s, state_t without fold 0.0006 s, derived arrays alone 0.0002 s
+bench fastxgemm-n2r6s0t2: exit 0
+cusparse pageable: total 0.0127 s, 4 of 4 runs equal
+radix_sort pageable: total 0.0129 s, 4 of 4 runs equal
+scatter_sort pageable: total 0.0130 s, 4 of 4 runs equal
+cusparse pinned: total 0.0117 s, 4 of 4 runs equal
+radix_sort pinned: total 0.0109 s, 4 of 4 runs equal
+scatter_sort pinned: total 0.0109 s, 4 of 4 runs equal
+cusparse pinned_chunked: total 0.0102 s, 4 of 4 runs equal
+radix_sort pinned_chunked: total 0.0106 s, 4 of 4 runs equal
+scatter_sort pinned_chunked: total 0.0107 s, 4 of 4 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 3): state_t 0.0186 s, fold 0.0041 s, state_t without fold 0.0146 s, derived arrays alone 0.0120 s
+bench rail02: exit 0
+cusparse pageable: total 0.1789 s, 4 of 4 runs equal
+radix_sort pageable: total 0.1791 s, 4 of 4 runs equal
+scatter_sort pageable: total 0.1847 s, 4 of 4 runs equal
+cusparse pinned: total 0.2103 s, 4 of 4 runs equal
+radix_sort pinned: total 0.2099 s, 4 of 4 runs equal
+scatter_sort pinned: total 0.2119 s, 4 of 4 runs equal
+cusparse pinned_chunked: total 0.1649 s, 4 of 4 runs equal
+radix_sort pinned_chunked: total 0.1684 s, 4 of 4 runs equal
+scatter_sort pinned_chunked: total 0.1674 s, 4 of 4 runs equal
+square41: 40160 rows, 62234 columns, 13566426 nonzeros
+host (min of 3): state_t 0.6565 s, fold 0.0604 s, state_t without fold 0.5961 s, derived arrays alone 0.5215 s
+bench square41: exit 0
+cusparse pageable: total 0.0129 s, 0 of 3 runs equal
+radix_sort pageable: total 0.0126 s, 0 of 3 runs equal
+scatter_sort pageable: total 0.0125 s, 0 of 3 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 1): state_t 0.0407 s, fold 0.0041 s, state_t without fold 0.0366 s, derived arrays alone 0.0165 s
+fault reverse_column: exit 3 (3 expected)
+cusparse pageable: total 0.0138 s, 0 of 3 runs equal
+radix_sort pageable: total 0.0135 s, 0 of 3 runs equal
+scatter_sort pageable: total 0.0130 s, 0 of 3 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 1): state_t 0.0405 s, fold 0.0041 s, state_t without fold 0.0364 s, derived arrays alone 0.0166 s
+fault drop_lock: exit 3 (3 expected)
+cusparse pageable: total 0.0126 s, 3 of 3 runs equal
+radix_sort pageable: total 0.0126 s, 3 of 3 runs equal
+scatter_sort pageable: total 0.0125 s, 3 of 3 runs equal
+cusparse pinned: total 0.0107 s, 3 of 3 runs equal
+radix_sort pinned: total 0.0107 s, 3 of 3 runs equal
+scatter_sort pinned: total 0.0106 s, 3 of 3 runs equal
+cusparse pinned_chunked: total 0.0101 s, 3 of 3 runs equal
+radix_sort pinned_chunked: total 0.0104 s, 3 of 3 runs equal
+scatter_sort pinned_chunked: total 0.0104 s, 3 of 3 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 1): state_t 0.0417 s, fold 0.0041 s, state_t without fold 0.0376 s, derived arrays alone 0.0165 s
+bench rail02 in the assertion build: exit 0
+-- tools.log
+host tool --state-build device: exit 2 (2 expected); usage: gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>] [--saved-row-factor <x>] [--integral-drift-share
+host tool fastxgemm-n2r6s0t2: exit 0
+host tool --huge-pages fastxgemm-n2r6s0t2: exit 0
+gprs_presolve_device fastxgemm-n2r6s0t2: exit 0
+host tool rail02: exit 0
+host tool --huge-pages rail02: exit 0
+gprs_presolve_device rail02: exit 0
+host tool square41: exit 0
+host tool --huge-pages square41: exit 0
+gprs_presolve_device square41: exit 0
+fastxgemm-n2r6s0t2 huge: status, hash, build_hash and 16 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 2097152
+fastxgemm-n2r6s0t2 device_tool: status, hash, build_hash and 16 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 0
+rail02 huge: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 67108864
+rail02 device_tool: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 0
+square41 huge: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 553648128
+square41 device_tool: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 0
+gprs_presolve: host dc9c98be362ac32eb884889d5a87a51c5de0a0fa3ce146ab57a7cc71cfffa0b4, device variant 8887b5720e956106c7a202956bf13bd83db397974f85e140f75621f5e1ba5099
+gprs_ident: host a4061965326235e1308d57520f96e5b7c31ffd7c24b31487b587d154286c91b0, device variant a4061965326235e1308d57520f96e5b7c31ffd7c24b31487b587d154286c91b0
+61:pass columns_probing_review_error_bound_next_to_huge_fixed_terms
+136:pass dual_fixing_huge_finite_bound_is_a_value
+165:pass e2e_check_accepts_a_row_side_made_huge_by_a_fixed_column
+313:    after touching 64 MiB of the huge-page resource: AnonHugePages:     65536 kB
+314:pass memory_huge_block_of_64_mib
+-- ident.log
+base tool: build/m2_build/release/gprs_presolve, source tree at 5b1c27acbd87d8ebf34d606d11df0efde831d9eb
+host sources of that tree against 68e68fe5e:
+(end of the difference)
+base b240_default: exit 0
+base b240_primal: exit 0
+base dev_default: exit 0
+base dev_primal: exit 0
+base status_default: exit 0
+base status_primal: exit 0
+mine b240_default: exit 0
+mine b240_primal: exit 0
+mine dev_default: exit 0
+mine dev_primal: exit 0
+mine status_default: exit 0
+mine status_primal: exit 0
+== mine/b240_default against base/b240_default
+240 instances compared, 0 differ, 0 differences
+== mine/b240_primal against base/b240_primal
+240 instances compared, 0 differ, 0 differences
+== mine/dev_default against base/dev_default
+31 instances compared, 0 differ, 0 differences
+== mine/dev_primal against base/dev_primal
+31 instances compared, 0 differ, 0 differences
+== mine/status_default against base/status_default
+4 instances compared, 0 differ, 0 differences
+== mine/status_primal against base/status_primal
+4 instances compared, 0 differ, 0 differences
+state_build_test.device.txt: 486 builds, 0 failures
+state_build_test.device_assert.txt: 486 builds, 0 failures
+
+==== results in results/gpu_s1_m2/a/a583f98dd
+-- fold_test --dumps, 3 launches of every variant per instance (run_kernel_dumps.sh): totals
+assert1:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+cccl3:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+run1:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+run2:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+run3:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+-- memory.log
+ok   cusparse on the free device: build returned true, inputs and outputs 767 MB, peak 1075 MB
+ok   cusparse with 8 MB of the device free: build returned false
+ok   cusparse with 921 MB of the device free: build returned false
+ok   cusparse with 1587 MB of the device free: build returned true, bits equal
+ok   radix_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1228 MB
+ok   radix_sort with 8 MB of the device free: build returned false
+ok   radix_sort with 998 MB of the device free: build returned false
+ok   radix_sort with 1740 MB of the device free: build returned true, bits equal
+ok   scatter_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1072 MB
+ok   scatter_sort with 8 MB of the device free: build returned false
+ok   scatter_sort with 920 MB of the device free: build returned false
+ok   scatter_sort with 1584 MB of the device free: build returned true, bits equal
+device state_build_test --memory: exit 0
+ok   cusparse on the free device: build returned true, inputs and outputs 767 MB, peak 1075 MB
+ok   cusparse with 8 MB of the device free: build returned false
+ok   cusparse with 921 MB of the device free: build returned false
+ok   cusparse with 1587 MB of the device free: build returned true, bits equal
+ok   radix_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1228 MB
+ok   radix_sort with 8 MB of the device free: build returned false
+ok   radix_sort with 998 MB of the device free: build returned false
+ok   radix_sort with 1740 MB of the device free: build returned true, bits equal
+ok   scatter_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1072 MB
+ok   scatter_sort with 8 MB of the device free: build returned false
+ok   scatter_sort with 920 MB of the device free: build returned false
+ok   scatter_sort with 1584 MB of the device free: build returned true, bits equal
+device_assert state_build_test --memory: exit 0
+device state_build_test: exit 0; 486 builds, 0 failures
+device_assert state_build_test: exit 0; 486 builds, 0 failures
+-- bench.log
+cusparse pageable: total 0.0006 s, 4 of 4 runs equal
+radix_sort pageable: total 0.0006 s, 4 of 4 runs equal
+scatter_sort pageable: total 0.0006 s, 4 of 4 runs equal
+cusparse pinned: total 0.0005 s, 4 of 4 runs equal
+radix_sort pinned: total 0.0004 s, 4 of 4 runs equal
+scatter_sort pinned: total 0.0004 s, 4 of 4 runs equal
+cusparse pinned_chunked: total 0.0005 s, 4 of 4 runs equal
+radix_sort pinned_chunked: total 0.0005 s, 4 of 4 runs equal
+scatter_sort pinned_chunked: total 0.0005 s, 4 of 4 runs equal
+fastxgemm-n2r6s0t2: 5998 rows, 784 columns, 19376 nonzeros
+host (min of 3): state_t 0.0007 s, fold 0.0001 s, state_t without fold 0.0006 s, derived arrays alone 0.0002 s
+bench fastxgemm-n2r6s0t2: exit 0
+cusparse pageable: total 0.0138 s, 4 of 4 runs equal
+radix_sort pageable: total 0.0138 s, 4 of 4 runs equal
+scatter_sort pageable: total 0.0134 s, 4 of 4 runs equal
+cusparse pinned: total 0.0111 s, 4 of 4 runs equal
+radix_sort pinned: total 0.0109 s, 4 of 4 runs equal
+scatter_sort pinned: total 0.0109 s, 4 of 4 runs equal
+cusparse pinned_chunked: total 0.0110 s, 4 of 4 runs equal
+radix_sort pinned_chunked: total 0.0110 s, 4 of 4 runs equal
+scatter_sort pinned_chunked: total 0.0113 s, 4 of 4 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 3): state_t 0.0217 s, fold 0.0041 s, state_t without fold 0.0176 s, derived arrays alone 0.0124 s
+bench rail02: exit 0
+cusparse pageable: total 0.1809 s, 4 of 4 runs equal
+radix_sort pageable: total 0.1815 s, 4 of 4 runs equal
+scatter_sort pageable: total 0.1842 s, 4 of 4 runs equal
+cusparse pinned: total 0.2125 s, 4 of 4 runs equal
+radix_sort pinned: total 0.2128 s, 4 of 4 runs equal
+scatter_sort pinned: total 0.2148 s, 4 of 4 runs equal
+cusparse pinned_chunked: total 0.1726 s, 4 of 4 runs equal
+radix_sort pinned_chunked: total 0.1775 s, 4 of 4 runs equal
+scatter_sort pinned_chunked: total 0.1751 s, 4 of 4 runs equal
+square41: 40160 rows, 62234 columns, 13566426 nonzeros
+host (min of 3): state_t 0.6568 s, fold 0.0600 s, state_t without fold 0.5968 s, derived arrays alone 0.5176 s
+bench square41: exit 0
+cusparse pageable: total 0.0143 s, 0 of 3 runs equal
+radix_sort pageable: total 0.0141 s, 0 of 3 runs equal
+scatter_sort pageable: total 0.0143 s, 0 of 3 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 1): state_t 0.0422 s, fold 0.0041 s, state_t without fold 0.0381 s, derived arrays alone 0.0173 s
+fault reverse_column: exit 3 (3 expected)
+cusparse pageable: total 0.0143 s, 0 of 3 runs equal
+radix_sort pageable: total 0.0145 s, 0 of 3 runs equal
+scatter_sort pageable: total 0.0145 s, 0 of 3 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 1): state_t 0.0422 s, fold 0.0041 s, state_t without fold 0.0381 s, derived arrays alone 0.0172 s
+fault drop_lock: exit 3 (3 expected)
+cusparse pageable: total 0.0139 s, 3 of 3 runs equal
+radix_sort pageable: total 0.0138 s, 3 of 3 runs equal
+scatter_sort pageable: total 0.0139 s, 3 of 3 runs equal
+cusparse pinned: total 0.0123 s, 3 of 3 runs equal
+radix_sort pinned: total 0.0126 s, 3 of 3 runs equal
+scatter_sort pinned: total 0.0123 s, 3 of 3 runs equal
+cusparse pinned_chunked: total 0.0154 s, 3 of 3 runs equal
+radix_sort pinned_chunked: total 0.0114 s, 3 of 3 runs equal
+scatter_sort pinned_chunked: total 0.0112 s, 3 of 3 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 1): state_t 0.0412 s, fold 0.0041 s, state_t without fold 0.0371 s, derived arrays alone 0.0161 s
+bench rail02 in the assertion build: exit 0
+-- tools.log
+host tool --state-build device: exit 2 (2 expected); usage: gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>] [--saved-row-factor <x>] [--integral-drift-share
+host tool fastxgemm-n2r6s0t2: exit 0
+host tool --huge-pages fastxgemm-n2r6s0t2: exit 0
+gprs_presolve_device fastxgemm-n2r6s0t2: exit 0
+host tool rail02: exit 0
+host tool --huge-pages rail02: exit 0
+gprs_presolve_device rail02: exit 0
+host tool square41: exit 0
+host tool --huge-pages square41: exit 0
+gprs_presolve_device square41: exit 0
+fastxgemm-n2r6s0t2 huge: status, hash, build_hash and 16 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 2097152
+fastxgemm-n2r6s0t2 device_tool: status, hash, build_hash and 16 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 0
+rail02 huge: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 67108864
+rail02 device_tool: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 0
+square41 huge: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 553648128
+square41 device_tool: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 0
+gprs_presolve: host dc9c98be362ac32eb884889d5a87a51c5de0a0fa3ce146ab57a7cc71cfffa0b4, device variant 8887b5720e956106c7a202956bf13bd83db397974f85e140f75621f5e1ba5099
+gprs_ident: host a4061965326235e1308d57520f96e5b7c31ffd7c24b31487b587d154286c91b0, device variant a4061965326235e1308d57520f96e5b7c31ffd7c24b31487b587d154286c91b0
+61:pass columns_probing_review_error_bound_next_to_huge_fixed_terms
+136:pass dual_fixing_huge_finite_bound_is_a_value
+165:pass e2e_check_accepts_a_row_side_made_huge_by_a_fixed_column
+313:    after touching 64 MiB of the huge-page resource: AnonHugePages:     65536 kB
+314:pass memory_huge_block_of_64_mib
+-- ident.log
+base tool: build/m2_build/release/gprs_presolve, source tree at 5b1c27acbd87d8ebf34d606d11df0efde831d9eb
+host sources of that tree against 68e68fe5e:
+(end of the difference)
+base b240_default: exit 0
+base b240_primal: exit 0
+base dev_default: exit 0
+base dev_primal: exit 0
+base status_default: exit 0
+base status_primal: exit 0
+mine b240_default: exit 0
+mine b240_primal: exit 0
+mine dev_default: exit 0
+mine dev_primal: exit 0
+mine status_default: exit 0
+mine status_primal: exit 0
+== mine/b240_default against base/b240_default
+240 instances compared, 0 differ, 0 differences
+== mine/b240_primal against base/b240_primal
+240 instances compared, 0 differ, 0 differences
+== mine/dev_default against base/dev_default
+31 instances compared, 0 differ, 0 differences
+== mine/dev_primal against base/dev_primal
+31 instances compared, 0 differ, 0 differences
+== mine/status_default against base/status_default
+4 instances compared, 0 differ, 0 differences
+== mine/status_primal against base/status_primal
+4 instances compared, 0 differ, 0 differences
+-- attack.log
+      |     ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:158:6: note: candidate: 'template<class T> void {anonymous}::check(tally_t&, const context_t&, const char*, const block_t&, const std::vector<T>&)'
+  158 | void check(tally_t& tally,
+      |      ^~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:158:6: note:   template argument deduction/substitution failed:
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:474:10: note:   'const gprs::array_t<unsigned int>' is not derived from 'const std::vector<T>'
+  474 |     check(tally, context, "implied_lower_version", fills[13], st.implied_lower_version);
+      |     ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:475:10: error: no matching function for call to 'check({anonymous}::tally_t&, const {anonymous}::context_t&, const char [22], {anonymous}::block_t&, const gprs::array_t<unsigned int>&)'
+  475 |     check(tally, context, "implied_upper_version", fills[14], st.implied_upper_version);
+      |     ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:158:6: note: candidate: 'template<class T> void {anonymous}::check(tally_t&, const context_t&, const char*, const block_t&, const std::vector<T>&)'
+  158 | void check(tally_t& tally,
+      |      ^~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:158:6: note:   template argument deduction/substitution failed:
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:475:10: note:   'const gprs::array_t<unsigned int>' is not derived from 'const std::vector<T>'
+  475 |     check(tally, context, "implied_upper_version", fills[14], st.implied_upper_version);
+      |     ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp: In member function 'void {anonymous}::image_t::check_inputs({anonymous}::tally_t&, const {anonymous}::context_t&, const gprs::model_t&, const gprs::state_t&)':
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:491:10: error: no matching function for call to 'check({anonymous}::tally_t&, const {anonymous}::context_t&, const char [16], {anonymous}::block_t&, const gprs::array_t<int>&)'
+  491 |     check(tally, context, "input csc_index", csc_index, st.csc.index);
+      |     ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:158:6: note: candidate: 'template<class T> void {anonymous}::check(tally_t&, const context_t&, const char*, const block_t&, const std::vector<T>&)'
+  158 | void check(tally_t& tally,
+      |      ^~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:158:6: note:   template argument deduction/substitution failed:
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:491:10: note:   'const gprs::array_t<int>' is not derived from 'const std::vector<T>'
+  491 |     check(tally, context, "input csc_index", csc_index, st.csc.index);
+      |     ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp: In function 'void {anonymous}::run_model(tally_t&, const std::string&, const gprs::model_t&, const run_options_t&)':
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:605:14: error: no matching function for call to 'check({anonymous}::tally_t&, {anonymous}::context_t&, const char [15], {anonymous}::block_t&, gprs::array_t<int>&)'
+  605 |         check(tally, context, "row_singletons", image.row_singletons, st.row_singletons);
+      |         ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:158:6: note: candidate: 'template<class T> void {anonymous}::check(tally_t&, const context_t&, const char*, const block_t&, const std::vector<T>&)'
+  158 | void check(tally_t& tally,
+      |      ^~~~~
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:158:6: note:   template argument deduction/substitution failed:
+src/m2_a/gpu_presolve/device/test/kernels_attack.cpp:605:14: note:   'gprs::array_t<int>' is not derived from 'const std::vector<T>'
+  605 |         check(tally, context, "row_singletons", image.row_singletons, st.row_singletons);
+      |         ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+state_build_test.device.txt: 486 builds, 0 failures
+state_build_test.device_assert.txt: 486 builds, 0 failures
+
+==== results in results/gpu_s1_m2/a/6d45e6c59
+-- fold_test --dumps, 3 launches of every variant per instance (run_kernel_dumps.sh): totals
+assert1:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+cccl3:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+run1:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+run2:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+run3:
+bench240 (exit 0): dumps: 240 instances, 13650131 rows (218218 above 64 entries), 12341172 columns, 151266949 nonzeros, infinite_term 1e+20, 3201686 rows with infinite terms, 130 of them with a slot sum above 2^32, 3 runs each; 7200 launches, 94320 arrays compared, 0 differ, 0 failures
+dev35 (exit 0): dumps: 35 instances, 22808403 rows (132648 above 64 entries), 4916661 columns, 102996437 nonzeros, infinite_term 1e+20, 1940747 rows with infinite terms, 118 of them with a slot sum above 2^32, 3 runs each; 1050 launches, 13755 arrays compared, 0 differ, 0 failures
+large9 (exit 0): dumps: 9 instances, 35021106 rows (532993 above 64 entries), 68008107 columns, 702999665 nonzeros, infinite_term 1e+20, 6909687 rows with infinite terms, 73369 of them with a slot sum above 2^32, 3 runs each; 270 launches, 3537 arrays compared, 0 differ, 0 failures
+-- memory.log
+ok   cusparse on the free device: build returned true, inputs and outputs 767 MB, peak 1075 MB
+ok   cusparse with 8 MB of the device free: build returned false
+ok   cusparse with 921 MB of the device free: build returned false
+ok   cusparse with 1587 MB of the device free: build returned true, bits equal
+ok   radix_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1228 MB
+ok   radix_sort with 8 MB of the device free: build returned false
+ok   radix_sort with 998 MB of the device free: build returned false
+ok   radix_sort with 1740 MB of the device free: build returned true, bits equal
+ok   scatter_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1072 MB
+ok   scatter_sort with 8 MB of the device free: build returned false
+ok   scatter_sort with 920 MB of the device free: build returned false
+ok   scatter_sort with 1584 MB of the device free: build returned true, bits equal
+device state_build_test --memory: exit 0
+ok   cusparse on the free device: build returned true, inputs and outputs 767 MB, peak 1075 MB
+ok   cusparse with 8 MB of the device free: build returned false
+ok   cusparse with 921 MB of the device free: build returned false
+ok   cusparse with 1587 MB of the device free: build returned true, bits equal
+ok   radix_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1228 MB
+ok   radix_sort with 8 MB of the device free: build returned false
+ok   radix_sort with 998 MB of the device free: build returned false
+ok   radix_sort with 1740 MB of the device free: build returned true, bits equal
+ok   scatter_sort on the free device: build returned true, inputs and outputs 767 MB, peak 1072 MB
+ok   scatter_sort with 8 MB of the device free: build returned false
+ok   scatter_sort with 920 MB of the device free: build returned false
+ok   scatter_sort with 1584 MB of the device free: build returned true, bits equal
+device_assert state_build_test --memory: exit 0
+device state_build_test: exit 0; 486 builds, 0 failures
+device_assert state_build_test: exit 0; 486 builds, 0 failures
+-- bench.log
+cusparse pageable: total 0.0006 s, 4 of 4 runs equal
+radix_sort pageable: total 0.0006 s, 4 of 4 runs equal
+scatter_sort pageable: total 0.0006 s, 4 of 4 runs equal
+cusparse pinned: total 0.0005 s, 4 of 4 runs equal
+radix_sort pinned: total 0.0004 s, 4 of 4 runs equal
+scatter_sort pinned: total 0.0004 s, 4 of 4 runs equal
+cusparse pinned_chunked: total 0.0005 s, 4 of 4 runs equal
+radix_sort pinned_chunked: total 0.0005 s, 4 of 4 runs equal
+scatter_sort pinned_chunked: total 0.0005 s, 4 of 4 runs equal
+fastxgemm-n2r6s0t2: 5998 rows, 784 columns, 19376 nonzeros
+host (min of 3): state_t 0.0007 s, fold 0.0001 s, state_t without fold 0.0006 s, derived arrays alone 0.0002 s
+bench fastxgemm-n2r6s0t2: exit 0
+cusparse pageable: total 0.0126 s, 4 of 4 runs equal
+radix_sort pageable: total 0.0127 s, 4 of 4 runs equal
+scatter_sort pageable: total 0.0126 s, 4 of 4 runs equal
+cusparse pinned: total 0.0107 s, 4 of 4 runs equal
+radix_sort pinned: total 0.0114 s, 4 of 4 runs equal
+scatter_sort pinned: total 0.0109 s, 4 of 4 runs equal
+cusparse pinned_chunked: total 0.0107 s, 4 of 4 runs equal
+radix_sort pinned_chunked: total 0.0105 s, 4 of 4 runs equal
+scatter_sort pinned_chunked: total 0.0106 s, 4 of 4 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 3): state_t 0.0192 s, fold 0.0041 s, state_t without fold 0.0151 s, derived arrays alone 0.0121 s
+bench rail02: exit 0
+cusparse pageable: total 0.1824 s, 4 of 4 runs equal
+radix_sort pageable: total 0.1896 s, 4 of 4 runs equal
+scatter_sort pageable: total 0.1852 s, 4 of 4 runs equal
+cusparse pinned: total 0.2119 s, 4 of 4 runs equal
+radix_sort pinned: total 0.2113 s, 4 of 4 runs equal
+scatter_sort pinned: total 0.2135 s, 4 of 4 runs equal
+cusparse pinned_chunked: total 0.1652 s, 4 of 4 runs equal
+radix_sort pinned_chunked: total 0.2551 s, 4 of 4 runs equal
+scatter_sort pinned_chunked: total 0.1674 s, 4 of 4 runs equal
+square41: 40160 rows, 62234 columns, 13566426 nonzeros
+host (min of 3): state_t 0.6648 s, fold 0.0601 s, state_t without fold 0.6047 s, derived arrays alone 0.5161 s
+bench square41: exit 0
+cusparse pageable: total 0.0133 s, 0 of 3 runs equal
+radix_sort pageable: total 0.0130 s, 0 of 3 runs equal
+scatter_sort pageable: total 0.0129 s, 0 of 3 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 1): state_t 0.0416 s, fold 0.0041 s, state_t without fold 0.0375 s, derived arrays alone 0.0168 s
+fault reverse_column: exit 3 (3 expected)
+cusparse pageable: total 0.0157 s, 0 of 3 runs equal
+radix_sort pageable: total 0.0139 s, 0 of 3 runs equal
+scatter_sort pageable: total 0.0135 s, 0 of 3 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 1): state_t 0.0408 s, fold 0.0041 s, state_t without fold 0.0367 s, derived arrays alone 0.0163 s
+fault drop_lock: exit 3 (3 expected)
+cusparse pageable: total 0.0132 s, 3 of 3 runs equal
+radix_sort pageable: total 0.0126 s, 3 of 3 runs equal
+scatter_sort pageable: total 0.0128 s, 3 of 3 runs equal
+cusparse pinned: total 0.0110 s, 3 of 3 runs equal
+radix_sort pinned: total 0.0109 s, 3 of 3 runs equal
+scatter_sort pinned: total 0.0107 s, 3 of 3 runs equal
+cusparse pinned_chunked: total 0.0107 s, 3 of 3 runs equal
+radix_sort pinned_chunked: total 0.0107 s, 3 of 3 runs equal
+scatter_sort pinned_chunked: total 0.0106 s, 3 of 3 runs equal
+rail02: 95791 rows, 270869 columns, 756228 nonzeros
+host (min of 1): state_t 0.0422 s, fold 0.0041 s, state_t without fold 0.0381 s, derived arrays alone 0.0162 s
+bench rail02 in the assertion build: exit 0
+-- tools.log
+host tool --state-build device: exit 2 (2 expected); usage: gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>] [--saved-row-factor <x>] [--integral-drift-share
+host tool fastxgemm-n2r6s0t2: exit 0
+host tool --huge-pages fastxgemm-n2r6s0t2: exit 0
+gprs_presolve_device fastxgemm-n2r6s0t2: exit 0
+host tool rail02: exit 0
+host tool --huge-pages rail02: exit 0
+gprs_presolve_device rail02: exit 0
+host tool square41: exit 0
+host tool --huge-pages square41: exit 0
+gprs_presolve_device square41: exit 0
+fastxgemm-n2r6s0t2 huge: status, hash, build_hash and 16 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 2097152
+fastxgemm-n2r6s0t2 device_tool: status, hash, build_hash and 16 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 0
+rail02 huge: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 67108864
+rail02 device_tool: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 0
+square41 huge: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 553648128
+square41 device_tool: status, hash, build_hash and 23 phase hashes equal to the host tool: True; built_by host, memory_path auto, huge_bytes_asked 0
+gprs_presolve: host dc9c98be362ac32eb884889d5a87a51c5de0a0fa3ce146ab57a7cc71cfffa0b4, device variant 8887b5720e956106c7a202956bf13bd83db397974f85e140f75621f5e1ba5099
+gprs_ident: host a4061965326235e1308d57520f96e5b7c31ffd7c24b31487b587d154286c91b0, device variant a4061965326235e1308d57520f96e5b7c31ffd7c24b31487b587d154286c91b0
+61:pass columns_probing_review_error_bound_next_to_huge_fixed_terms
+136:pass dual_fixing_huge_finite_bound_is_a_value
+165:pass e2e_check_accepts_a_row_side_made_huge_by_a_fixed_column
+313:    after touching 64 MiB of the huge-page resource: AnonHugePages:     65536 kB
+314:pass memory_huge_block_of_64_mib
+-- ident.log
+base tool: build/m2_build/release/gprs_presolve, source tree at 5b1c27acbd87d8ebf34d606d11df0efde831d9eb
+host sources of that tree against 68e68fe5e:
+(end of the difference)
+base b240_default: exit 0
+base b240_primal: exit 0
+base dev_default: exit 0
+base dev_primal: exit 0
+base status_default: exit 0
+base status_primal: exit 0
+mine b240_default: exit 0
+mine b240_primal: exit 0
+mine dev_default: exit 0
+mine dev_primal: exit 0
+mine status_default: exit 0
+mine status_primal: exit 0
+== mine/b240_default against base/b240_default
+240 instances compared, 0 differ, 0 differences
+== mine/b240_primal against base/b240_primal
+240 instances compared, 0 differ, 0 differences
+== mine/dev_default against base/dev_default
+31 instances compared, 0 differ, 0 differences
+== mine/dev_primal against base/dev_primal
+31 instances compared, 0 differ, 0 differences
+== mine/status_default against base/status_default
+4 instances compared, 0 differ, 0 differences
+== mine/status_primal against base/status_primal
+4 instances compared, 0 differ, 0 differences
+-- attack.log
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/tree/map: min.hi 25 of 66 elements, first 10: host c22025863fad88f5 device c22025863fad88f6 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/tree/map: min.lo 34 of 66 elements, first 10: host bed6041b0f61895e device 3ec3f7c9e13ced46 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/tree/map: max.hi 20 of 66 elements, first 13: host 44199eb8df455e9c device 44199eb8df455e9d (row of 65 entries at slot 194)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/tree/map: max.lo 31 of 66 elements, first 10: host c063e6b37afc6cbe device c063e6b37afc6cbf (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/atomic/map: min.hi 25 of 66 elements, first 10: host c22025863fad88f5 device c22025863fad88f6 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/atomic/map: min.lo 34 of 66 elements, first 10: host bed6041b0f61895e device 3ec3f7c9e13ced46 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/atomic/map: max.hi 20 of 66 elements, first 13: host 44199eb8df455e9c device 44199eb8df455e9d (row of 65 entries at slot 194)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/atomic/map: max.lo 31 of 66 elements, first 10: host c063e6b37afc6cbe device c063e6b37afc6cbf (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/tree/map: min.hi 25 of 66 elements, first 10: host c22025863fad88f5 device c22025863fad88f6 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/tree/map: min.lo 34 of 66 elements, first 10: host bed6041b0f61895e device 3ec3f7c9e13ced46 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/tree/map: max.hi 20 of 66 elements, first 13: host 44199eb8df455e9c device 44199eb8df455e9d (row of 65 entries at slot 194)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/tree/map: max.lo 31 of 66 elements, first 10: host c063e6b37afc6cbe device c063e6b37afc6cbf (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/atomic/in_fold: min.hi 25 of 66 elements, first 10: host c22025863fad88f5 device c22025863fad88f6 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/atomic/in_fold: min.lo 34 of 66 elements, first 10: host bed6041b0f61895e device 3ec3f7c9e13ced46 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/atomic/in_fold: max.hi 20 of 66 elements, first 13: host 44199eb8df455e9c device 44199eb8df455e9d (row of 65 entries at slot 194)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/atomic/in_fold: max.lo 31 of 66 elements, first 10: host c063e6b37afc6cbe device c063e6b37afc6cbf (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/tree/in_fold: min.hi 25 of 66 elements, first 10: host c22025863fad88f5 device c22025863fad88f6 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/tree/in_fold: min.lo 34 of 66 elements, first 10: host bed6041b0f61895e device 3ec3f7c9e13ced46 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/tree/in_fold: max.hi 20 of 66 elements, first 13: host 44199eb8df455e9c device 44199eb8df455e9d (row of 65 entries at slot 194)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold groups/tree/in_fold: max.lo 31 of 66 elements, first 10: host c063e6b37afc6cbe device c063e6b37afc6cbf (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/atomic/in_fold: min.hi 25 of 66 elements, first 10: host c22025863fad88f5 device c22025863fad88f6 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/atomic/in_fold: min.lo 34 of 66 elements, first 10: host bed6041b0f61895e device 3ec3f7c9e13ced46 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/atomic/in_fold: max.hi 20 of 66 elements, first 13: host 44199eb8df455e9c device 44199eb8df455e9d (row of 65 entries at slot 194)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/atomic/in_fold: max.lo 31 of 66 elements, first 10: host c063e6b37afc6cbe device c063e6b37afc6cbf (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/tree/in_fold: min.hi 25 of 66 elements, first 10: host c22025863fad88f5 device c22025863fad88f6 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/tree/in_fold: min.lo 34 of 66 elements, first 10: host bed6041b0f61895e device 3ec3f7c9e13ced46 (row of 32 entries at slot 65)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/tree/in_fold: max.hi 20 of 66 elements, first 13: host 44199eb8df455e9c device 44199eb8df455e9d (row of 65 entries at slot 194)
+DIFFER selfcheck/lengths_finite_wild limit 1e+20 fold thread/tree/in_fold: max.lo 31 of 66 elements, first 10: host c063e6b37afc6cbe device c063e6b37afc6cbf (row of 32 entries at slot 65)
+  selfcheck/lengths_finite_wild: 136 checks, 32 differ
+selfcheck: 1 models, 10 launches, 528 rows folded, 136 checks, 32 differ; host states with a NaN 0, checks that differ there 0
+  differ in max.hi: 8 checks
+  differ in max.lo: 8 checks
+  differ in min.hi: 8 checks
+  differ in min.lo: 8 checks
+selfcheck: the planted fault differs in hi and lo 32 times, elsewhere 0 times: the driver sees a wrong fold
+kernels_attack selfcheck: exit 0
+kernels_attack models: exit 0; models: 135 models, 3494 launches, 789462240 rows folded, 50520 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+kernels_attack dumps bench240: exit 0; dumps: 240 models, 2400 launches, 109201048 rows folded, 32640 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+kernels_attack dumps dev35: exit 0; dumps: 35 models, 350 launches, 182467224 rows folded, 4760 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+kernels_attack dumps large9: exit 0; dumps: 9 models, 90 launches, 280168848 rows folded, 1224 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+-- big.log
+--big: 2104 copies of a block of 30020 rows and 1021278 entries: 63162080 rows, 2148768912 nonzeros
+--big: rows that start above slot 2^31 with one, two and more infinite terms: minimum 1282, 1485, 25539; maximum 1191, 1447, 25668
+ok   --big, groups/atomic: 0.089 s for the launch (0.04 ns per nonzero), 14 arrays compared
+ok   --big, groups/tree: 0.088 s for the launch (0.04 ns per nonzero), 14 arrays compared
+ok   --big, threads/atomic: 0.272 s for the launch (0.13 ns per nonzero), 14 arrays compared
+ok   --big, threads/tree: 0.271 s for the launch (0.13 ns per nonzero), 14 arrays compared
+ok   --big, groups/atomic/in_fold: 0.090 s for the launch (0.04 ns per nonzero), 14 arrays compared
+ok   --big, groups/tree/in_fold: 0.090 s for the launch (0.04 ns per nonzero), 14 arrays compared
+ok   --big, threads/atomic/in_fold: 0.281 s for the launch (0.13 ns per nonzero), 14 arrays compared
+ok   --big, threads/tree/in_fold: 0.281 s for the launch (0.13 ns per nonzero), 14 arrays compared
+--big: 8 launches, 115 arrays compared, 0 differ, 0 failures; 31.9 GB on the device
+-- baseh.log
+patching file gpu_presolve/tools/gprs_presolve.cpp
+566501256fd9cb74f35445607e61d24d8c72d9903a9302c6bfd7432f97a86fcb  build/m2_a/baseh/gprs_presolve
+-- dryrun.log
+$ python3 src/m2_a/gpu_presolve/tools/m2_common.py dumps
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_handmade.py --out results/gpu_s1_m2/a/6d45e6c59/dry_run/handmade_dumps --list results/gpu_s1_m2/a/6d45e6c59/dry_run/handmade_m2.json --check-tool build/m2_build/release/gprs_presolve
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/run_engine.py --tool build/m2_a/baseh/gprs_presolve --dumps csr_dumps_dev --set dev --only wachplan,ns1830653,splice1k1 --reps 1 --jobs 2 --out results/gpu_s1_m2/a/6d45e6c59/dry_run/hashes/base --tool-arg=--phase-hashes
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/run_engine.py --tool build/m2_a/release/gprs_presolve --dumps csr_dumps_dev --set dev --only wachplan,ns1830653,splice1k1 --reps 2 --jobs 2 --out results/gpu_s1_m2/a/6d45e6c59/dry_run/hashes/host --tool-arg=--phase-hashes
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_hashes.py results/gpu_s1_m2/a/6d45e6c59/dry_run/hashes/base results/gpu_s1_m2/a/6d45e6c59/dry_run/hashes/host
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/compare_runs.py results/gpu_s1_m2/a/6d45e6c59/dry_run/hashes/base results/gpu_s1_m2/a/6d45e6c59/dry_run/hashes/host
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py drive --series off --set dev31 --only wachplan,ns1830653,splice1k1 --out results/gpu_s1_m2/a/6d45e6c59/dry_run/time_off --no-lock --dumps csr_dumps_dev --tool base=build/m2_build/release/gprs_presolve --tool pre
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py summary results/gpu_s1_m2/a/6d45e6c59/dry_run/time_off
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py compact results/gpu_s1_m2/a/6d45e6c59/dry_run/time_off
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py drive --series on --set dev31 --only wachplan,ns1830653,splice1k1 --out results/gpu_s1_m2/a/6d45e6c59/dry_run/time_on --no-lock --dumps csr_dumps_dev --tool base=build/m2_build/release/gprs_presolve --tool pre15
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py summary results/gpu_s1_m2/a/6d45e6c59/dry_run/time_on
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py compact results/gpu_s1_m2/a/6d45e6c59/dry_run/time_on
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py drive --series extra --set dev31 --only wachplan,ns1830653,splice1k1 --out results/gpu_s1_m2/a/6d45e6c59/dry_run/time_extra --no-lock --dumps csr_dumps_dev --tool base=build/m2_build/release/gprs_presolve --tool
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py summary results/gpu_s1_m2/a/6d45e6c59/dry_run/time_extra
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py compact results/gpu_s1_m2/a/6d45e6c59/dry_run/time_extra
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py order --series on
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_gate.py off results/gpu_s1_m2/a/6d45e6c59/dry_run/time_off
+-- exit 1
+$ python3 src/m2_a/gpu_presolve/tools/m2_gate.py crossover results/gpu_s1_m2/a/6d45e6c59/dry_run/time_on
+-- exit 1
+$ python3 src/m2_a/gpu_presolve/tools/m2_gate.py default results/gpu_s1_m2/a/6d45e6c59/dry_run/time_on --min-nnz 1300000
+-- exit 1
+$ python3 src/m2_a/gpu_presolve/tools/m2_time.py confirm results/gpu_s1_m2/a/6d45e6c59/dry_run/time_on --out results/gpu_s1_m2/a/6d45e6c59/dry_run/confirm --no-lock --runs 2 --dumps csr_dumps_dev
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/tools/m2_gate.py default results/gpu_s1_m2/a/6d45e6c59/dry_run/time_on --confirm results/gpu_s1_m2/a/6d45e6c59/dry_run/confirm --runs 2 --verdict confirmed --min-nnz 1300000
+-- exit 1
+$ python3 src/m2_a/gpu_presolve/tools/m2_gate.py extra results/gpu_s1_m2/a/6d45e6c59/dry_run/time_extra
+-- exit 0
+$ python3 src/m2_a/gpu_presolve/analysis/overheads.py --track results/gpu_s1_m2/a/6d45e6c59/dry_run/overheads.csv --dir m2 dry run, side C results/gpu_s1_m2/a/6d45e6c59/dry_run/time_on/summary/dev31_C
+-- exit 0
+23 steps, 0 with another exit code than they must have
+-- hashes.log
+baseh b240_default: exit 0
+baseh b240_primal: exit 0
+baseh dev_default: exit 0
+baseh dev_primal: exit 0
+baseh status_default: exit 0
+baseh status_primal: exit 0
+merged b240_default: exit 0
+merged b240_primal: exit 0
+merged dev_default: exit 0
+merged dev_primal: exit 0
+merged status_default: exit 0
+merged status_primal: exit 0
+merged_assert b240_default: exit 0
+merged_assert b240_primal: exit 0
+merged_assert dev_default: exit 0
+merged_assert dev_primal: exit 0
+merged_assert status_default: exit 0
+merged_assert status_primal: exit 0
+== m2_hashes.py b240_default
+reference hashes/baseh/b240_default: 240 instances, 1 repetitions; 0 without a report, 0 whose repetitions differ, 0 without hash or phase_hashes or build_hash; 0 with an empty sequence of phase hashes
+hashes/merged/b240_default: 240 instances, 480 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+hashes/merged_assert/b240_default: 240 instances, 240 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+the hashes of these runs are those of the reference; no run of these forces the device, so they do not show clause 2
+== m2_hashes.py b240_primal
+reference hashes/baseh/b240_primal: 240 instances, 1 repetitions; 0 without a report, 0 whose repetitions differ, 0 without hash or phase_hashes or build_hash; 0 with an empty sequence of phase hashes
+hashes/merged/b240_primal: 240 instances, 480 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+hashes/merged_assert/b240_primal: 240 instances, 240 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+the hashes of these runs are those of the reference; no run of these forces the device, so they do not show clause 2
+== m2_hashes.py dev_default
+reference hashes/baseh/dev_default: 31 instances, 1 repetitions; 0 without a report, 0 whose repetitions differ, 0 without hash or phase_hashes or build_hash; 0 with an empty sequence of phase hashes
+hashes/merged/dev_default: 31 instances, 62 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+hashes/merged_assert/dev_default: 31 instances, 31 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+the hashes of these runs are those of the reference; no run of these forces the device, so they do not show clause 2
+== m2_hashes.py dev_primal
+reference hashes/baseh/dev_primal: 31 instances, 1 repetitions; 0 without a report, 0 whose repetitions differ, 0 without hash or phase_hashes or build_hash; 0 with an empty sequence of phase hashes
+hashes/merged/dev_primal: 31 instances, 62 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+hashes/merged_assert/dev_primal: 31 instances, 31 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+the hashes of these runs are those of the reference; no run of these forces the device, so they do not show clause 2
+== m2_hashes.py status_default
+reference hashes/baseh/status_default: 4 instances, 1 repetitions; 0 without a report, 0 whose repetitions differ, 0 without hash or phase_hashes or build_hash; 0 with an empty sequence of phase hashes
+hashes/merged/status_default: 4 instances, 8 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+hashes/merged_assert/status_default: 4 instances, 4 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+the hashes of these runs are those of the reference; no run of these forces the device, so they do not show clause 2
+== m2_hashes.py status_primal
+reference hashes/baseh/status_primal: 4 instances, 1 repetitions; 0 without a report, 0 whose repetitions differ, 0 without hash or phase_hashes or build_hash; 0 with an empty sequence of phase hashes
+hashes/merged/status_primal: 4 instances, 8 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+hashes/merged_assert/status_primal: 4 instances, 4 repetitions, 0 reports whose "hash" differs, 0 reports whose "phase_hashes" differs, 0 reports whose "build_hash" differs, 0 reports not built by the host (the run forces nothing), 0 on another memory path than asked (none is asked), 0 repetitions without a report
+the hashes of these runs are those of the reference; no run of these forces the device, so they do not show clause 2
+-- asan.log
+gprs_tests under the address sanitizer: exit 0; 850 tests, 0 failed, 74 pending
+reports of the sanitizer: 0
+state_build_test.device.txt: 486 builds, 0 failures
+state_build_test.device_assert.txt: 486 builds, 0 failures
+attack_models.txt:   outside/all_three: 376 checks, 0 differ models: 135 models, 3494 launches, 789462240 rows folded, 50520 checks, 0 differ; host states with a NaN 1, checks that differ there 0
+attack_dumps.bench240.txt:   wachplan.csr: 136 checks, 0 differ dumps: 240 models, 2400 launches, 109201048 rows folded, 32640 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+attack_dumps.dev35.txt:   wachplan.csr: 136 checks, 0 differ dumps: 35 models, 350 launches, 182467224 rows folded, 4760 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+attack_dumps.large9.txt:   usafa.csr: 136 checks, 0 differ dumps: 9 models, 90 launches, 280168848 rows folded, 1224 checks, 0 differ; host states with a NaN 0, checks that differ there 0
+
+==== node_cxx20.sh at 6d45e6c59
+2026-11-29T19:40:39Z g++ (conda-forge gcc 14.4.0-7) 14.4.0, source 6d45e6c59264c939311424e4cada11183167a193
+release (-fno-trapping-math): 22 sources, 0 failed, 0 warnings
+assert (-DGPRS_ASSERT=1 -UNDEBUG): 22 sources, 0 failed, 0 warnings
+release_wall (-fno-trapping-math -Wall -Wextra): 22 sources, 0 failed, 0 warnings
+assert_wall (-DGPRS_ASSERT=1 -UNDEBUG -Wall -Wextra): 22 sources, 0 failed, 0 warnings
+m2_selftest.py: exit 0; 25 tests, 0 failed
+m2_review_test.py: exit 0; 23 tests, 0 failed
+2026-11-29T19:45:17Z end, exit 0
+
+==== the scratch
+126M	/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/a
+100M	/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_a
+298M	/home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_a
+after the run records of run_engine.py are removed:
+40M	/home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/a
+100M	/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_a
+298M	/home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_a
+dc7-cdot02-scr01:/vol/scratch216/scratch.acoerduek_sw  200G  190G   11G  95% /home/scratch.acoerduek_sw
+  67112       00:50 bash /home/scratch.acoerduek_sw/gpu_presolve_deps/results/gpu_s1_m2/a/node_wrap.sh
