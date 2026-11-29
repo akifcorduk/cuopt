@@ -13,6 +13,10 @@ tables.txt        tables of the final runs (third layout of the kernels), from s
                   of a propagation step, G parts, H fold, I hand-over, J fixed-cost mocks,
                   K the values of E over five passes (sets named and mid), K2 over two passes
                   (sets named, mid and large)
+sums.txt          sums over the final runs, from steps_sums.py: hand-over per class with the cost
+                  of creating the host memory, spread inside the repetitions, summed seconds
+                  per instance set, host against device step by step with thresholds, the
+                  break-even of the row rules in listed rows
 steps.csv         one line per step file of the final runs
 json/             the result of step_bench per step file of the final runs, without the checks
                   that agree (steps_table.py --reduce)
