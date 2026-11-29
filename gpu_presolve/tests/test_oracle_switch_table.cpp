@@ -8,6 +8,7 @@
 // The table of option values that the campaign draws (tools/switch_values.hpp) and its rule:
 // the table is append-only, a seed draws of the first 17 values what it drew when the table had
 // only them, and every value sets an option to another value that the engine is right with.
+// The last three tests hold the models of three values that are not in the table.
 
 #include "../check/structure_check.hpp"
 #include "../tools/option_flags.hpp"
@@ -19,6 +20,7 @@
 #include <cstdio>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace gprs;
@@ -301,4 +303,154 @@ GPRS_TEST(switch_table_values_on_generated_models)
   }
   // The values are not all without an effect on these models.
   GPRS_CHECK(changed > 0);
+}
+
+namespace {
+
+struct column_t {
+  double lower, upper;
+  bool integer;
+  double cost;
+};
+
+struct row_t {
+  double lower, upper;
+  std::vector<std::pair<int32_t, double>> entries;
+};
+
+model_t model_of(const std::vector<column_t>& cols, const std::vector<row_t>& rows)
+{
+  model_t m;
+  m.ncols = cols.size();
+  m.nrows = rows.size();
+  for (const column_t& c : cols) {
+    m.col_lower.push_back(c.lower);
+    m.col_upper.push_back(c.upper);
+    m.col_type.push_back(c.integer ? 1 : 0);
+    m.cost.push_back(c.cost);
+  }
+  m.row_start.push_back(0);
+  for (const row_t& r : rows) {
+    m.row_lower.push_back(r.lower);
+    m.row_upper.push_back(r.upper);
+    for (const std::pair<int32_t, double>& e : r.entries) {
+      m.col_index.push_back(e.first);
+      m.value.push_back(e.second);
+    }
+    m.row_start.push_back(m.value.size());
+  }
+  return m;
+}
+
+// The one point of a reduced model without columns, postsolved, against the model.
+point_check_t only_point(const model_t& m, const result_t& result)
+{
+  std::vector<double> none, back;
+  result.postsolve.postsolve(none, back);
+  return check_point(m, back);
+}
+
+const gprs_tools::switch_value_t& value_named(const char* name)
+{
+  return switch_value(gprs_tools::switch_index(name));
+}
+
+// The value is one that only --pin takes.
+bool is_pinned_only(const char* name) { return gprs_tools::switch_index(name) >= switch_count; }
+
+}  // namespace
+
+// The three values that are not in the table although a campaign of them is clean
+// (tools/switch_values.hpp): each with a model that the engine gets right at the defaults and
+// wrong with the value. A test of them fails when the engine no longer has the defect that the
+// value opens, and the value can then be appended.
+
+// alias_scale_limit inf. 2^26 p + a x + 2^-26 y1 + 2^-29 y2 = 2^25 with x in
+// [-(R - u), R - 4 u], u the rounding step below R and a = 2^25 / R: the two gaps of the row
+// are zero, every term fits the size test of an offset (R a = 2^25), and the range of x,
+// 2 R - 5 u, is no double and rounds up by u. The alias x = upper - range * p then puts x at
+// -R for p = 1, u below its lower bound: 3.8e-6 with R = 2^35, 1.2e-4 with R = 2^40. At the
+// default the row is left for the scale.
+GPRS_TEST(switch_table_alias_scale_without_a_limit)
+{
+  GPRS_REQUIRE(is_pinned_only("alias_scale_limit_inf"));
+  tolerances_t tol;
+  for (double size : {0x1p35, 0x1p40}) {
+    double step  = size - std::nextafter(size, 0.);
+    double lower = -(size - step), upper = size - 4. * step;
+    GPRS_REQUIRE(upper - lower == 2. * size - 4. * step);
+    model_t m = model_of(
+      {{0., 1., true, -1.}, {lower, upper, false, 0.}, {0., 1., true, 0.}, {-2., 0., true, 0.}},
+      {{0x1p25, 0x1p25, {{0, 0x1p26}, {1, 0x1p25 / size}, {2, 0x1p-26}, {3, 0x1p-29}}}});
+    GPRS_REQUIRE(well_formed(m));
+    result_t right = presolve(m, options_t());
+    GPRS_REQUIRE(right.status == status_t::reduced_to_empty);
+    GPRS_CHECK_EQ(right.columns.probing_rows, 0);
+    GPRS_CHECK_EQ(right.columns.probing_scale_refused, 1);
+    GPRS_CHECK(point_feasible(only_point(m, right), tol));
+    options_t o;
+    value_named("alias_scale_limit_inf").set(o);
+    result_t wrong = presolve(m, o);
+    GPRS_REQUIRE(wrong.status == status_t::reduced_to_empty);
+    GPRS_CHECK_EQ(wrong.columns.probing_rows, 1);
+    point_check_t at = only_point(m, wrong);
+    GPRS_CHECK_EQ(at.bound_violation, step);
+    GPRS_CHECK(step > 3. * tol.feasibility);
+    GPRS_CHECK(!point_feasible(at, tol));
+  }
+}
+
+// parallel_tolerance_share 0.95. 2 p + x1 + x2 = 2 next to 2 p + x1 + x2 >= 2 + 9.2e-7, with
+// x1 in [0, 1 - 9.5e-7]: the model stack_c of the catalogue of numerical defects (B6) with its
+// crossing between 0.9 and 0.95 of the tolerance. The default leaves the pair, and the one
+// point of the result is 9.2e-7 off the second row. With 0.95 the pair is closed onto the
+// equation, simple probing takes the equation with its gap of 9.5e-7, and the point is
+// 1.87e-6 off.
+GPRS_TEST(switch_table_tolerance_share_above_the_default)
+{
+  GPRS_REQUIRE(is_pinned_only("parallel_tolerance_share_0.95"));
+  tolerances_t tol;
+  const double crossing = 9.2e-7;
+  model_t m             = model_of(
+    {{0., 1., true, 1.}, {0., 1. - 9.5e-7, false, 0.25}, {0., 1., true, 0.125}},
+    {{2., 2., {{0, 2.}, {1, 1.}, {2, 1.}}}, {2. + crossing, inf, {{0, 2.}, {1, 1.}, {2, 1.}}}});
+  GPRS_REQUIRE(well_formed(m));
+  result_t right = presolve(m, options_t());
+  GPRS_REQUIRE(right.status == status_t::reduced_to_empty);
+  point_check_t at = only_point(m, right);
+  GPRS_CHECK(point_feasible(at, tol));
+  GPRS_CHECK(at.row_violation > 0.99 * crossing && at.row_violation < 1.01 * crossing);
+  options_t o;
+  value_named("parallel_tolerance_share_0.95").set(o);
+  result_t wrong = presolve(m, o);
+  GPRS_REQUIRE(wrong.status == status_t::reduced_to_empty);
+  GPRS_CHECK(wrong.columns.probing_rows > 0);
+  at = only_point(m, wrong);
+  GPRS_CHECK(!point_feasible(at, tol));
+  GPRS_CHECK(at.row_violation > 1.86e-6 && at.row_violation < 1.88e-6);
+}
+
+// parallel_drift_share 0. The model reg1 of results/stage1c/attack_extreme_seeds/part5 (A4 of
+// the catalogue): 3 x0 - 2 x1 = -1 next to -3 x0 + 2 (1 + 2^-38) x1 + 2^-8 x2 = 1, x1 binary
+// and x2 an integer in [-1, 0]. At the default the equation is subtracted from the row that is
+// parallel to it up to x2. With 0 the cores are no multiples as stored, the pair is left, the
+// doubleton equations take it, and the optimum -1 becomes 4.
+GPRS_TEST(switch_table_drift_share_of_zero)
+{
+  GPRS_REQUIRE(is_pinned_only("parallel_drift_share_0"));
+  model_t m = model_of(
+    {{-10., 10., false, 3.}, {0., 1., true, 3.}, {-1., 0., true, 0.}},
+    {{-1., -1., {{0, 3.}, {1, -2.}}}, {1., 1., {{0, -3.}, {1, 2. * (1. + 0x1p-38)}, {2, 0x1p-8}}}});
+  GPRS_REQUIRE(well_formed(m));
+  oracle::case_t c = oracle::make_case(m, {}, {});
+  options_t o;
+  result_t right = presolve(m, o);
+  GPRS_CHECK(oracle::check_result(c, o, right).ok);
+  GPRS_CHECK_EQ(right.postsolve.row_additions.size(), 1u);
+  value_named("parallel_drift_share_0").set(o);
+  result_t wrong      = presolve(m, o);
+  oracle::verdict_t v = oracle::check_result(c, o, wrong);
+  GPRS_CHECK(!v.ok);
+  GPRS_CHECK_EQ(v.message, std::string("the reduced optimum is 4., the base optimum -1."));
+  GPRS_CHECK_EQ(wrong.postsolve.row_additions.size(), 0u);
 }

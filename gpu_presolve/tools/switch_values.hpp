@@ -31,22 +31,43 @@
 // each later value with probability 0.3 and none of the first 17, and 1 keeps the defaults.
 //
 // What may be appended: a value with which the engine is right on every model that the
-// generator draws. A value that only leaves reductions undone (a limit below its default) is
-// such a value; one above a default needs a reason and a pinned campaign. The values of the
-// nine options of simple probing and of the parallel rows that are not in the table, and why
-// (the runs are in results/stage1c/campaign/s1c_switch_table_mac):
+// generator draws, with and without the skew options of the campaign tool, and for which no
+// model is known that the engine gets right at the defaults and wrong with the value. A value
+// in doubt stays out: it can be appended later, and an entry cannot be removed.
+// A limit below its default is no such value by that alone. It leaves reductions of its own
+// rule undone, and the rows that the rule leaves go to the other rules, which are right only as
+// far as the catalogue of numerical defects says (parallel_drift_share 0, below). A value above
+// a default opens what the default closes and needs a model-free reason, which neither of the
+// two that were tried has (alias_scale_limit inf, parallel_tolerance_share 0.95).
+// The values of the nine options of simple probing and of the parallel rows that are not in
+// the table, and why (the runs are in results/stage1c/campaign/s1c_switch_table_mac and, for
+// the review of the table, s1c_switch_table_attack, whose directory models holds the model
+// files that are named here without a test):
 //   alias_scale_limit 2 and 1e8, probing_balance 2: valid, and drawn by variant() of
 //     tools/gprs_fuzz.cpp from the seed itself on three seeds in eight, with and without
 //     --switches. They stay there: in the table they would be new options of an old seed.
+//   alias_scale_limit inf: not valid. The scale of an alias is the range of its column, one
+//     rounded difference of two bounds, and no other test bounds it: the size test of the
+//     offset (offset_fits in rules_simple_probing.cpp) holds a bound times the largest
+//     coefficient of the column to 1e8, so a column with small coefficients passes it with a
+//     range whose rounding is above the tolerance. 2^26 p + 2^-10 x + 2^-26 y1 + 2^-29 y2 =
+//     2^25 with x in [-(2^35 - 2^-18), 2^35 - 2^-16]: the range rounds up by 2^-18, and with
+//     p = 1 the alias puts x 3.8e-6 below its lower bound, 1.2e-4 with bounds of 2^40 (test
+//     switch_table_alias_scale_without_a_limit; models scale_range_2p36 and scale_range_2p41).
+//     No generated model reaches it: a probing row counts a huge bound as an open end, and the
+//     widest range that --probing-wide draws is 2e7, which the 1e8 of variant() passes as well.
 //   probing_balance above 2: the results of 2. The balance is the difference of the two gaps
 //     (rules_simple_probing.cpp, collect and gaps), and each forcing test holds its gap, with
 //     its error bound, to one tolerance.
-//   probing_slack inf: not valid, it is the rule before its repair. (4e7 + 100) p + 100 x1 +
-//     100 x2 = 4e7 + 100 with x1 in [0, 4e5 + 6 rounding steps], x2 in [0, 1] and two rows that
-//     hold x2 with 1e7: the reduced model has no point with p = 0, optimum 1 for 0 (test
-//     columns_probing_review_slack_next_to_a_large_term). A finite value above 1 (1e6: a row
-//     moves by 1e-9) is not settled: no generated model has a probing row with such a slack,
-//     so a campaign cannot judge it.
+//   probing_slack inf: not valid, it is the rule without its slack test. 2 p + x1 + x2 +
+//     1e19 f1 - 1e19 f2 = 2 + 5e-13 with f1 = f2 = 1 fixed and two rows that hold x1 with 5e7:
+//     the error bound of the activity lets the gap pass, and the optimum -1 becomes 0 (the
+//     model of test columns_probing_review_error_bound_next_to_huge_fixed_terms, which runs it
+//     at the default; model slack_errterm with the value). The other model of that review,
+//     (4e7 + 100) p + 100 x1 + 100 x2 = 4e7 + 100, is left by the forcing test since its
+//     repair, whatever this option is. A finite value above 1 (1e6: a row moves by 1e-9) is
+//     not settled: no generated model has a probing row with such a slack, so a campaign
+//     cannot judge it.
 //   parallel_keep_larger off (parallel_keep_smaller_index): not valid. A removed row that is
 //     2^18 times the kept one is off by 1.6e-3 once the zero-cost singleton column leaves the
 //     kept row with a side rounded at 9e7 (test
@@ -65,6 +86,29 @@
 //     postsolves to a violation of 1e-6 plus 1e-18, where the sides take up fixed terms after
 //     the crossing was closed (test parallel_closing_leaves_the_rounding_of_the_sides_a_share).
 //     No generated model reaches either of the two: the pinned campaigns pass.
+//   parallel_tolerance_share 0.95 (any value between the default and 1): not valid with the
+//     other rules on. It closes a crossing between 0.9 and 0.95 of the tolerance, which the
+//     default leaves, and a rule that then takes its own tolerance on the kept row puts the
+//     removed row beyond the tolerance (class B6 of the catalogue of numerical defects, which
+//     the default has for the crossings that it closes). 2 p + x1 + x2 = 2 next to
+//     2 p + x1 + x2 >= 2 + 9.2e-7 with x1 in [0, 1 - 9.5e-7]: at the default the one point is
+//     9.2e-7 off; with 0.95 the pair is closed, simple probing takes the kept row, and the
+//     point is 1.87e-6 off (test switch_table_tolerance_share_above_the_default; models
+//     share_stack_91 to share_stack_94). With the parallel rows alone the value passes: no
+//     failure on the profile scale_chain, which draws such crossings, in the pinned campaigns.
+//   parallel_drift_share 0: not valid with the other rules on. Two rows that are parallel
+//     within tol.zero and no multiples as stored are left by the parallel rows and go to the
+//     doubleton equations, which read what a substitution leaves as exact (class A of the
+//     catalogue; rules_parallel_rows.cpp, subtract, names the same of a subtraction that
+//     refuses a skewed core). 3 x0 - 2 x1 = -1 next to -3 x0 + 2 (1 + 2^-38) x1 + 2^-8 x2 = 1
+//     with x1 binary and x2 in [-1, 0]: optimum -1, with the value 4 (model reg1 of
+//     results/stage1c/attack_extreme_seeds/part5; test switch_table_drift_share_of_zero).
+//     Without the skew options of the campaign tool no generated model fails with it; with
+//     them it adds 19 wrong results in 13.5 million models to the 68 of the defaults, by an
+//     exact judgement of the model that the presolve got (17 reported infeasible with a point,
+//     2 lost optima; campaign seed 321000005365, profile bounded_continuous,
+//     --skew-singletons, is one), and the seeds fail the same way at the defaults with the
+//     parallel rows switched off.
 //   parallel_drift_share inf and 0.5, parallel_side_share inf and 0.5: not settled. With the
 //     other limits at their defaults no model shows them wrong: what a row is off by stays
 //     within parallel_tolerance_share (test parallel_rows_that_are_not_exact_multiples), and
@@ -77,9 +121,11 @@
 //     huge_parallel, --columns) with its first row times 3 / 2: a pair skewed by 25,000 units
 //     becomes an equation and the optimum -10 becomes -8 (test
 //     parallel_skewed_rows_keep_the_optimum). The seed itself passes today, since its two rows
-//     are of unequal size. A finite value above 64 (4096) is not settled: the model a_side3000
-//     of results/stage1c/attack_extreme_seeds loses an optimum at 4,000 units, and generated
-//     models have no pair between 64 and 4,000 units.
+//     are of unequal size. A finite value above 64 (4096) is not valid either: the models
+//     a_side64, a_side68 and a_side3000 of results/stage1c/attack_extreme_seeds/part2, pairs
+//     skewed by 64, 68 and 3,000 units, are right at the default and lose an optimum with it
+//     (-402,653,183 for -402,653,184; -12,582,911 for -12,582,912). Generated models have no
+//     pair between 64 and 4,000 units, so a campaign shows nothing of it.
 // pinned_only_values holds these values for --pin, which runs one value on every model:
 // --switches never draws them.
 
@@ -129,28 +175,23 @@ const switch_value_t switch_values[] = {
   {"side_guard_scale_0.01", [](gprs::options_t& o) { o.side_guard_scale = 0.01; }},
   {"side_guard_scale_8", [](gprs::options_t& o) { o.side_guard_scale = 8.; }},
   {"singleton_cols_early", [](gprs::options_t& o) { o.singleton_cols_early = true; }},
-  // The second group: the settings of simple probing and the limits of the parallel rows.
-  // Seven values lie below a default and leave reductions undone; two lie above one.
+  // The second group: the settings of simple probing and the limits of the parallel rows. Six
+  // values, each below its default, and no model is known that one of them makes wrong: the
+  // pinned campaigns add no wrong result to those of the defaults (without the skew options
+  // no failure; with them only oracle failures that are the right answer for the model that
+  // the presolve got, by an exact judgement), and no model file of the catalogue of numerical
+  // defects is worse with one of them (results/stage1c/campaign/s1c_switch_table_attack). The
+  // top of this file has the three values that were in this group in commit 5f4d7f7a5 and
+  // are not valid.
   // Ranges up to 1 only: a probing row with any wider column is left for the scale.
   {"alias_scale_limit_1", [](gprs::options_t& o) { o.alias_scale_limit = 1.; }},
-  // Above the default, no limit on the scale: the size of the offset alone decides
-  // (offset_fits in rules_simple_probing.cpp), which holds a bound of the column times its
-  // largest coefficient to 1e8, and with it the scale.
-  {"alias_scale_limit_inf", [](gprs::options_t& o) { o.alias_scale_limit = gprs::inf; }},
   // Only a row whose two activities lie equally far from its side up to their error bounds.
   {"probing_balance_0", [](gprs::options_t& o) { o.probing_balance = 0.; }},
   // The rounding of the term of a continuous column alone.
   {"probing_slack_0", [](gprs::options_t& o) { o.probing_slack = 0.; }},
-  // Only rows that are multiples of each other as stored are merged or subtracted.
-  {"parallel_drift_share_0", [](gprs::options_t& o) { o.parallel_drift_share = 0.; }},
   // Half of the tolerance for the merges and subtractions on one row: a chain is cut earlier,
   // and crossing sides are infeasible from 1.5 tolerances on.
   {"parallel_tolerance_share_0.5", [](gprs::options_t& o) { o.parallel_tolerance_share = 0.5; }},
-  // Above the default: a crossing of 0.95 of the tolerance is closed (profile scale_chain).
-  // The 0.05 of the tolerance that are left, 5e-8, hold the rounding of the two sides that the
-  // rule does not see: a fixed term is at most 1e8 where a side is taken (keeps_sides), and
-  // takes half a rounding unit of its size from a side, 7.5e-9.
-  {"parallel_tolerance_share_0.95", [](gprs::options_t& o) { o.parallel_tolerance_share = 0.95; }},
   // A kept row takes a side only where it is the side it stands for.
   {"parallel_side_share_0", [](gprs::options_t& o) { o.parallel_side_share = 0.; }},
   // Only rows that are multiples of each other as stored change a kept row.
@@ -163,8 +204,13 @@ constexpr int32_t switch_count = sizeof(switch_values) / sizeof(switch_values[0]
 constexpr int32_t switch_table_lengths[] = {17, switch_count};
 
 // Values for measurements, which --pin takes and --switches never draws (see the top of this
-// file): the engine with one of them is wrong on a model, or nothing settles it.
+// file): the engine with one of them is wrong on a model, or nothing settles it. The first
+// three were in the table in commit 5f4d7f7a5, whose campaign
+// (results/stage1c/campaign/s1c_switch_table_mac) drew them.
 const switch_value_t pinned_only_values[] = {
+  {"alias_scale_limit_inf", [](gprs::options_t& o) { o.alias_scale_limit = gprs::inf; }},
+  {"parallel_drift_share_0", [](gprs::options_t& o) { o.parallel_drift_share = 0.; }},
+  {"parallel_tolerance_share_0.95", [](gprs::options_t& o) { o.parallel_tolerance_share = 0.95; }},
   {"probing_slack_inf", [](gprs::options_t& o) { o.probing_slack = gprs::inf; }},
   {"probing_slack_1e6", [](gprs::options_t& o) { o.probing_slack = 1e6; }},
   {"parallel_keep_smaller_index", [](gprs::options_t& o) { o.parallel_keep_larger = false; }},

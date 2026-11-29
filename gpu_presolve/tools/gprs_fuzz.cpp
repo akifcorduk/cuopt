@@ -64,7 +64,9 @@
 // seeds in ten give one of these choices another value, three give each value of the whole
 // table with probability 0.3, and one draws nothing of the group. The values behind them are
 // those of the settings of simple probing and of the limits of the parallel rows, each one
-// valid (the header names the values of these options that are not, with their models): that
+// valid (the header names the values of these options that are not, with their models; three
+// of them pass every campaign without the skew options, and one, parallel_drift_share 0, adds
+// wrong results to those of the defaults in a run with them): that
 // one seed in ten draws them by the same split, so that of 100 seeds 6 have one of them and
 // nothing else, 3 have each of them with probability 0.3 and 1 keeps the defaults. A drawn
 // value of alias_scale_limit or probing_balance stands in the place of what variant() set.
@@ -132,7 +134,10 @@
 // runs therefore do not judge the limit by their failure count: they list models
 // (GPRS_FUZZ_LIST) for a check of the model that the presolve got in exact arithmetic
 // (results/stage1c/attack_extreme_seeds/tools/classify.py), which tells a wrong result of the
-// engine from a model that the skew changed.
+// engine from a model that the skew changed. A value of --pin is judged the same way, against
+// the run at the defaults on the same seeds: what it adds is what the exact check finds wrong
+// with it and right without it (results/stage1c/campaign/s1c_switch_table_attack/tools,
+// compare_pins.py and triage_added.sh).
 // --skew-singletons is --skew with one more column in each such row: an
 // integer column that no other row holds, with a coefficient of 2^-7 to 2^-14 in size (below
 // 0.01, and 60 feasibility tolerances or more), in the base model as well. It is a line
