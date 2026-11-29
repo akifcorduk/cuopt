@@ -1,0 +1,29 @@
+commit 5f4d7f7a5 (tree of git archive), build_host_local.sh, JOBS=3:
+== assert
+585 tests, 0 failed
+== release
+585 tests, 0 failed
+== both builds passed
+commit 20f600536 (the worktree before the change):
+== assert
+578 tests, 0 failed
+== release
+578 tests, 0 failed
+== both builds passed
+the tests switch_table_* in the two builds of 5f4d7f7a5:
+== assert
+pass switch_table_is_append_only
+pass switch_table_keeps_the_draw_of_the_first_values
+pass switch_table_keeps_the_draws_of_a_stored_campaign
+pass switch_table_names
+pass switch_table_shares_of_the_draw
+pass switch_table_values_on_generated_models
+pass switch_table_values_set_another_value
+== release
+pass switch_table_is_append_only
+pass switch_table_keeps_the_draw_of_the_first_values
+pass switch_table_keeps_the_draws_of_a_stored_campaign
+pass switch_table_names
+pass switch_table_shares_of_the_draw
+pass switch_table_values_on_generated_models
+pass switch_table_values_set_another_value

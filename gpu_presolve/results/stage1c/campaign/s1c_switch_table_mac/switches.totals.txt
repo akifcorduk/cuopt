@@ -1,0 +1,41 @@
+run | processes (unfinished) | models | oracle failures | structure failures | second presolves (changed) | side results (failed, worst) | accepted presolves (infeasible, rejected) | results changed by the drawn values | pinned value: models, results changed
+assert_columns | 3 (0) | 10004985 | 0 | 0 | 2115089 (0) | 1683846 (0, 0) | 903300 (0, 0) | 158961 |
+assert_plain | 3 (0) | 10004985 | 0 | 0 | 2067162 (0) | 1682570 (0, 0) | 901745 (0, 0) | 103020 |
+assert_probing | 3 (0) | 10004985 | 0 | 0 | 1867963 (0) | 1682529 (0, 0) | 902110 (0, 0) | 112830 |
+assert_probing_columns | 3 (0) | 5009985 | 0 | 0 | 958231 (0) | 842900 (0, 0) | 452332 (0, 0) | 83123 |
+assert_probing_singletons | 3 (0) | 5009985 | 0 | 0 | 936424 (0) | 843693 (0, 0) | 452647 (0, 0) | 68299 |
+assert_singletons | 3 (0) | 10004985 | 0 | 0 | 2055733 (0) | 1682891 (0, 0) | 902152 (0, 0) | 130407 |
+release_columns | 3 (0) | 30015000 | 1 | 0 | 6348306 (0) | 5050206 (0, 0) | 2708485 (0, 0) | 476103 |
+release_plain | 3 (0) | 30015000 | 0 | 0 | 6205173 (0) | 5049874 (0, 0) | 2707409 (0, 0) | 309372 |
+release_probing | 3 (0) | 30015000 | 0 | 0 | 5604617 (0) | 5049267 (0, 0) | 2706275 (0, 0) | 338562 |
+release_probing_columns | 3 (0) | 15030000 | 0 | 0 | 2873167 (0) | 2527892 (0, 0) | 1355314 (0, 0) | 248539 |
+release_probing_singletons | 3 (0) | 15030000 | 0 | 0 | 2799260 (0) | 2528267 (0, 0) | 1355657 (0, 0) | 205182 |
+release_singletons | 3 (0) | 30015000 | 0 | 0 | 6168713 (0) | 5049948 (0, 0) | 2706564 (0, 0) | 392156 |
+total | runs 12 | models 200159910 | oracle failures 1 | structure failures 0 | second presolves changed 0 | side results failed 0 | accepted reported infeasible 0, rejected 0 | processes unfinished 0 | failure lines 2
+value | models with it alone | of them with a changed result | models with it among several drawn values
+no_dual_integer_pivots | 7064415 | 42393 | 18042225
+primal_projections | 7076325 | 45142 | 18017520
+growth_ratio_continuous | 7048725 | 5546 | 18004245
+growth_ratio_integer_exempt | 7066785 | 1867 | 18014835
+zero_cost_one_sided | 7062255 | 42321 | 18028440
+zero_cost_whole_row | 7077675 | 4514 | 18004095
+order_largest_pivot | 7063860 | 1004 | 18009540
+order_zero_cost_first | 7061250 | 23577 | 18047970
+order_single_pass | 7046340 | 585 | 18006810
+interval_start_upper | 7064685 | 109401 | 18035505
+interval_start_nearest_zero | 7081605 | 12742 | 18043125
+interval_start_middle | 7048695 | 109120 | 18018690
+interval_order_descending | 7048665 | 0 | 18021255
+forcing_rounding_units_0 | 7073625 | 58 | 18002115
+side_guard_scale_0.01 | 7063890 | 62864 | 18033600
+side_guard_scale_8 | 7059645 | 42395 | 18038235
+singleton_cols_early | 7068285 | 197297 | 18010605
+alias_scale_limit_1 | 1441170 | 4953 | 19734795
+alias_scale_limit_inf | 1431360 | 498 | 19731015
+probing_balance_0 | 1446885 | 2 | 19709100
+probing_slack_0 | 1444695 | 65 | 19732170
+parallel_drift_share_0 | 1439460 | 11968 | 19725255
+parallel_tolerance_share_0.5 | 1436550 | 15979 | 19742490
+parallel_tolerance_share_0.95 | 1444455 | 1810 | 19709565
+parallel_side_share_0 | 1442610 | 19 | 19741935
+parallel_skew_units_0 | 1441470 | 2 | 19702065

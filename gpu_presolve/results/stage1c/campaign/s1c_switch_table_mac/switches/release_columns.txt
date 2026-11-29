@@ -1,0 +1,39 @@
+models 30015000 reduced 16241035 oracle failures 1 reduced outside the oracle class 106 base outside 4002245
+structure check: results with a reduced model 17022083 failed 0 failed alone 0 missed with a reduced model 1 of them relaxed 0 missed without one 0 largest passing violation 8.99978e-07
+rows: left the model 25480431 kept 19595132 kept and not tested 117146 | results with a subtraction 131923 rows made of equations 149171 tested with an equation 101670 not tested 142 largest multiplier of an equation 3145730
+crush test: results 13135249 of them with a dual finding 8489314 points crushed 489302044 points left out 0 dual findings 33820376 | second presolves of a fixed point 6348306 changed 0
+singleton columns, results and findings: free_singleton 953838 1008423 free_singleton_dual 577202 605229 zero_cost_singleton 657163 664922 forcing_column 1002422 1131152
+results with a record: defined 953838 defined by a dual rule 577202 interval 657163 forcing 1002422 | boxes tested 1881772 snapshots tested 651926 not tested 340 results with limited 34584
+simple probing: results with an alias 5101 aliases 10315 without a row 0 | rows in a batch 5115 deleted 5115 left with a cut edge 0
+rows left: columns connected 6 bounds one apart, not 0 and 1: 32808 scale limit 39 range of rounding size 10 size of an offset 33 | calls with an alias depth above 1: 3157 largest depth 2 | rows left for the slack of a continuous column: 4
+switches: models 30015000 with a result that the drawn values changed 476103
+  no_dual_integer_pivots: alone 1055865 changed 9682 among several 2705760
+  primal_projections: alone 1057995 changed 11833 among several 2693850
+  growth_ratio_continuous: alone 1056195 changed 1274 among several 2696115
+  growth_ratio_integer_exempt: alone 1062615 changed 490 among several 2689965
+  zero_cost_one_sided: alone 1059375 changed 15409 among several 2702445
+  zero_cost_whole_row: alone 1061940 changed 618 among several 2691435
+  order_largest_pivot: alone 1057185 changed 170 among several 2706360
+  order_zero_cost_first: alone 1068660 changed 6001 among several 2700645
+  order_single_pass: alone 1051965 changed 183 among several 2693295
+  interval_start_upper: alone 1058805 changed 16939 among several 2706315
+  interval_start_nearest_zero: alone 1063545 changed 2767 among several 2694285
+  interval_start_middle: alone 1057680 changed 17062 among several 2703870
+  interval_order_descending: alone 1056645 changed 0 among several 2697285
+  forcing_rounding_units_0: alone 1059150 changed 25 among several 2695785
+  side_guard_scale_0.01: alone 1061130 changed 9569 among several 2701065
+  side_guard_scale_8: alone 1057470 changed 6357 among several 2700930
+  singleton_cols_early: alone 1060560 changed 33598 among several 2698620
+  alias_scale_limit_1: alone 216555 changed 0 among several 2955705
+  alias_scale_limit_inf: alone 212340 changed 0 among several 2960205
+  probing_balance_0: alone 214950 changed 0 among several 2955750
+  probing_slack_0: alone 216870 changed 0 among several 2959605
+  parallel_drift_share_0: alone 215865 changed 1815 among several 2957400
+  parallel_tolerance_share_0.5: alone 214395 changed 2346 among several 2957340
+  parallel_tolerance_share_0.95: alone 216930 changed 292 among several 2957760
+  parallel_side_share_0: alone 217635 changed 1 among several 2976135
+  parallel_skew_units_0: alone 216945 changed 0 among several 2957820
+side points (profiles scale_pair, scale_chain): results 5050206 points 14070420 results with a point that failed 0 largest violation 0
+accepted points (profile scale_chain): presolves 2708485 reported infeasible 0 with an exact point 929390 rejected by the reduced model 0
+MISSED profile parallel_scale seed 171201584049 variant 9 switches primal_projections,growth_ratio_continuous,growth_ratio_integer_exempt,zero_cost_whole_row,probing_balance_0,probing_slack_0,parallel
+FAIL profile parallel_scale seed 171201584049 variant 9 switches primal_projections,growth_ratio_continuous,growth_ratio_integer_exempt,zero_cost_whole_row,probing_balance_0,probing_slack_0,parallel_s

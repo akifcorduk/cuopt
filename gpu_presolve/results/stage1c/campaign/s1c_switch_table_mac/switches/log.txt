@@ -1,0 +1,12 @@
+2026-11-29 03:10:30 release_plain: exit 0 in 202 s, first seed 171000000000, seeds per profile 2001000, options:  --switches, models 30015000
+2026-11-29 03:15:22 release_singletons: exit 0 in 291 s, first seed 171100000000, seeds per profile 2001000, options: --singletons --switches, models 30015000
+2026-11-29 03:20:03 release_columns: exit 1 in 281 s, first seed 171200000000, seeds per profile 2001000, options: --columns --switches, models 30015000
+2026-11-29 03:23:10 release_probing: exit 0 in 188 s, first seed 171300000000, seeds per profile 2001000, options: --probing --switches, models 30015000
+2026-11-29 03:25:21 release_probing_columns: exit 0 in 130 s, first seed 171400000000, seeds per profile 1002000, options: --probing --columns --switches, models 15030000
+2026-11-29 03:27:48 release_probing_singletons: exit 0 in 147 s, first seed 171500000000, seeds per profile 1002000, options: --probing --singletons --switches, models 15030000
+2026-11-29 03:29:21 assert_plain: exit 0 in 93 s, first seed 171600000000, seeds per profile 667000, options:  --switches, models 10004985
+2026-11-29 03:31:23 assert_singletons: exit 0 in 122 s, first seed 171700000000, seeds per profile 667000, options: --singletons --switches, models 10004985
+2026-11-29 03:33:29 assert_columns: exit 0 in 126 s, first seed 171800000000, seeds per profile 667000, options: --columns --switches, models 10004985
+2026-11-29 03:35:12 assert_probing: exit 0 in 103 s, first seed 171900000000, seeds per profile 667000, options: --probing --switches, models 10004985
+2026-11-29 03:36:20 assert_probing_columns: exit 0 in 68 s, first seed 172000000000, seeds per profile 334000, options: --probing --columns --switches, models 5009985
+2026-11-29 03:37:25 assert_probing_singletons: exit 0 in 65 s, first seed 172100000000, seeds per profile 334000, options: --probing --singletons --switches, models 5009985

@@ -1,0 +1,14 @@
+run | processes (unfinished) | models | oracle failures | structure failures | second presolves (changed) | side results (failed, worst) | accepted presolves (infeasible, rejected) | results changed by the drawn values | pinned value: models, results changed
+release/parallel_drift_share_0.5 | 11 (0) | 3000000 | 0 | 0 | 663763 (0) | 630036 (0, 0) | 338463 (0, 0) | 0 | parallel_drift_share_0.5: 3000000, 0
+release/parallel_drift_share_inf | 11 (0) | 3000000 | 0 | 0 | 664752 (0) | 629869 (0, 0) | 338646 (0, 0) | 0 | parallel_drift_share_inf: 3000000, 0
+release/parallel_keep_smaller_index | 11 (0) | 3000000 | 0 | 0 | 576133 (0) | 562513 (12796, 0.00625) | 338542 (60840, 0) | 224775 | parallel_keep_smaller_index: 3000000, 224775
+release/parallel_side_share_0.5 | 11 (0) | 3000000 | 0 | 0 | 664220 (0) | 629556 (0, 0) | 338428 (0, 0) | 0 | parallel_side_share_0.5: 3000000, 0
+release/parallel_side_share_inf | 11 (0) | 3000000 | 0 | 0 | 664282 (0) | 629722 (0, 0) | 338377 (0, 0) | 0 | parallel_side_share_inf: 3000000, 0
+release/parallel_skew_units_4096 | 11 (0) | 3000000 | 0 | 0 | 664757 (0) | 629580 (0, 0) | 338294 (0, 0) | 0 | parallel_skew_units_4096: 3000000, 0
+release/parallel_skew_units_inf | 11 (0) | 3000000 | 0 | 0 | 663908 (0) | 629999 (0, 0) | 338501 (0, 0) | 0 | parallel_skew_units_inf: 3000000, 0
+release/parallel_tolerance_share_1 | 11 (0) | 3000000 | 0 | 0 | 663395 (0) | 623857 (0, 0) | 338335 (0, 0) | 7583 | parallel_tolerance_share_1: 3000000, 7583
+release/parallel_tolerance_share_inf | 11 (0) | 3000000 | 0 | 0 | 664743 (0) | 623920 (0, 0) | 338693 (0, 0) | 7545 | parallel_tolerance_share_inf: 3000000, 7545
+release/parallel_unequal_sides | 11 (0) | 3000000 | 0 | 0 | 609933 (0) | 614674 (0, 0) | 337727 (16389, 0) | 136704 | parallel_unequal_sides: 3000000, 136704
+release/probing_slack_1e6 | 11 (0) | 3000000 | 0 | 0 | 664513 (0) | 629789 (0, 0) | 338728 (0, 0) | 0 | probing_slack_1e6: 3000000, 0
+release/probing_slack_inf | 11 (0) | 3000000 | 0 | 0 | 664119 (0) | 629512 (0, 0) | 337960 (0, 0) | 0 | probing_slack_inf: 3000000, 0
+total | runs 12 | models 36000000 | oracle failures 0 | structure failures 0 | second presolves changed 0 | side results failed 12796 | accepted reported infeasible 77229, rejected 0 | processes unfinished 0 | failure lines 48

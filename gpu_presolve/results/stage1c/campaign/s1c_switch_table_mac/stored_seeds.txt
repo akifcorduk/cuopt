@@ -1,0 +1,67 @@
+yes assert_singletons profile huge_equations seed 2000441508493
+    stored line (5611b07df):  interval_order_descending
+    tool of 20f600536:        interval_order_descending
+    new tool, --table 17:     interval_order_descending   output equal to the old tool's: yes
+    new tool, whole table:    interval_order_descending
+    oracle failures today: old 0, --table 17 0, whole table 0
+yes release_columns profile binary seed 2000288957215
+    stored line (5611b07df):  no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01
+    tool of 20f600536:        no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01
+    new tool, --table 17:     no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01   output equal to the old tool's: yes
+    new tool, whole table:    no_dual_integer_pivots,primal_projections,growth_ratio_continuous,zero_cost_whole_row,order_zero_cost_first,interval_start_upper,interval_order_descending,forcing_rounding_units_0,side_guard_scale_0.01,alias_scale_limit_inf,parallel_drift_share_0,parallel_tolerance_share_0.5,parallel_tolerance_share_0.95,parallel_side_share_0
+    oracle failures today: old 0, --table 17 0, whole table 0
+yes release_columns profile huge_equations seed 2000221017098
+    stored line (5611b07df):  (none)
+    tool of 20f600536:        (none)
+    new tool, --table 17:     (none)   output equal to the old tool's: yes
+    new tool, whole table:    alias_scale_limit_inf
+    oracle failures today: old 0, --table 17 0, whole table 0
+yes release_columns profile huge_equations seed 2000282741238
+    stored line (5611b07df):  order_zero_cost_first
+    tool of 20f600536:        order_zero_cost_first
+    new tool, --table 17:     order_zero_cost_first   output equal to the old tool's: yes
+    new tool, whole table:    order_zero_cost_first
+    oracle failures today: old 0, --table 17 0, whole table 0
+yes release_columns profile huge_parallel seed 2000219054768
+    stored line (5611b07df):  (none)
+    tool of 20f600536:        (none)
+    new tool, --table 17:     (none)   output equal to the old tool's: yes
+    new tool, whole table:    parallel_tolerance_share_0.5
+    oracle failures today: old 0, --table 17 0, whole table 0
+yes release_columns profile huge_parallel seed 2000290657558
+    stored line (5611b07df):  growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early
+    tool of 20f600536:        growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early
+    new tool, --table 17:     growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early   output equal to the old tool's: yes
+    new tool, whole table:    growth_ratio_continuous,growth_ratio_integer_exempt,interval_start_upper,interval_order_descending,singleton_cols_early,probing_balance_0,parallel_tolerance_share_0.5,parallel_tolerance_share_0.95
+    oracle failures today: old 0, --table 17 0, whole table 0
+yes release_plain profile huge_equations seed 2000046240541
+    stored line (5611b07df):  interval_order_descending
+    tool of 20f600536:        interval_order_descending
+    new tool, --table 17:     interval_order_descending   output equal to the old tool's: yes
+    new tool, whole table:    interval_order_descending
+    oracle failures today: old 0, --table 17 0, whole table 0
+yes release_plain profile huge_equations seed 2000054779158
+    stored line (5611b07df):  primal_projections
+    tool of 20f600536:        primal_projections
+    new tool, --table 17:     primal_projections   output equal to the old tool's: yes
+    new tool, whole table:    primal_projections
+    oracle failures today: old 0, --table 17 0, whole table 0
+yes release_plain profile huge_parallel seed 2000054779158
+    stored line (5611b07df):  primal_projections
+    tool of 20f600536:        primal_projections
+    new tool, --table 17:     primal_projections   output equal to the old tool's: yes
+    new tool, whole table:    primal_projections
+    oracle failures today: old 0, --table 17 0, whole table 0
+yes release_plain profile huge_parallel seed 2000078578158
+    stored line (5611b07df):  no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8
+    tool of 20f600536:        no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8
+    new tool, --table 17:     no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8   output equal to the old tool's: yes
+    new tool, whole table:    no_dual_integer_pivots,growth_ratio_continuous,interval_order_descending,forcing_rounding_units_0,side_guard_scale_8,probing_slack_0,parallel_tolerance_share_0.5,parallel_tolerance_share_0.95,parallel_skew_units_0
+    oracle failures today: old 0, --table 17 0, whole table 0
+yes release_singletons profile binary seed 2000143400775
+    stored line (5611b07df):  growth_ratio_continuous
+    tool of 20f600536:        growth_ratio_continuous
+    new tool, --table 17:     growth_ratio_continuous   output equal to the old tool's: yes
+    new tool, whole table:    growth_ratio_continuous
+    oracle failures today: old 0, --table 17 0, whole table 0
+lines 11, with a draw or an output that differs 0
