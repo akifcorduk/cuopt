@@ -1,0 +1,3 @@
+wide alias_scale_limit_1 huge_equations 330000190843 removed: feasible point 0: reduced point {0.} postsolves to {0., 1., 0., -0.75}, infeasible for the model: row violation 0.5, bou
+wide alias_scale_limit_1 huge_parallel 330000190843 removed: feasible point 0: reduced point {0.} postsolves to {0., 1., 0., -0.75}, infeasible for the model: row violation 0.5, bou
+wide_singletons alias_scale_limit_1 binary 332000117715 removed: the reduced optimum is -21., the base optimum 39999999.

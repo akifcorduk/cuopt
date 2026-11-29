@@ -56,9 +56,13 @@
 //     switch_table_alias_scale_without_a_limit; models scale_range_2p36 and scale_range_2p41).
 //     No generated model reaches it: a probing row counts a huge bound as an open end, and the
 //     widest range that --probing-wide draws is 2e7, which the 1e8 of variant() passes as well.
-//   probing_balance above 2: the results of 2. The balance is the difference of the two gaps
-//     (rules_simple_probing.cpp, collect and gaps), and each forcing test holds its gap, with
-//     its error bound, to one tolerance.
+//   probing_balance above 2: no reduction that 2 does not make. The balance is the difference
+//     of the two gaps (rules_simple_probing.cpp, collect and gaps), and each forcing test holds
+//     its gap, with its error bound, to one tolerance. The results are those of 2 only where
+//     no budget ends a call: a row that passes the balance test is scanned for its binaries on
+//     the budget of the family, so with the tiny budgets of option variant 8 a call stops
+//     earlier (62 of 1,300,000 generated models with probing rows differ with inf, 2 with 1e4,
+//     none with 10; every one on variant 8, none fails the oracle).
 //   probing_slack inf: not valid, it is the rule without its slack test. 2 p + x1 + x2 +
 //     1e19 f1 - 1e19 f2 = 2 + 5e-13 with f1 = f2 = 1 fixed and two rows that hold x1 with 5e7:
 //     the error bound of the activity lets the gap pass, and the optimum -1 becomes 0 (the

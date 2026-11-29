@@ -1,0 +1,71 @@
+equal release plain []: models 45000 failures 0, 0 LIST lines, 1149 bytes
+equal release switches []: models 45000 failures 0, 0 LIST lines, 1770 bytes
+equal release plain [--singletons]: models 45000 failures 0, 0 LIST lines, 1166 bytes
+equal release switches [--singletons]: models 45000 failures 0, 0 LIST lines, 1791 bytes
+equal release plain [--columns]: models 45000 failures 0, 0 LIST lines, 1169 bytes
+equal release switches [--columns]: models 45000 failures 0, 0 LIST lines, 1792 bytes
+equal release plain [--probing]: models 45000 failures 0, 0 LIST lines, 1168 bytes
+equal release switches [--probing]: models 45000 failures 0, 0 LIST lines, 1789 bytes
+equal release plain [--probing --columns]: models 45000 failures 0, 0 LIST lines, 1181 bytes
+equal release switches [--probing --columns]: models 45000 failures 0, 0 LIST lines, 1803 bytes
+equal release plain [--skew]: models 45000 failures 1, 1 LIST lines, 2879 bytes
+equal release switches [--skew]: models 45000 failures 1, 1 LIST lines, 3602 bytes
+equal release plain [--skew-singletons]: models 45000 failures 26, 26 LIST lines, 9429 bytes
+equal release switches [--skew-singletons]: models 45000 failures 26, 26 LIST lines, 12543 bytes
+equal release plain [--skew-kept --columns]: models 45000 failures 4, 4 LIST lines, 4748 bytes
+equal release switches [--skew-kept --columns]: models 45000 failures 4, 4 LIST lines, 5667 bytes
+equal release plain [--probing-wide]: models 45000 failures 0, 0 LIST lines, 1168 bytes
+equal release switches [--probing-wide]: models 45000 failures 0, 0 LIST lines, 1789 bytes
+equal release pin no_dual_integer_pivots: models 45000 failures 0, 0 LIST lines, 1690 bytes
+equal release pin primal_projections: models 45000 failures 0, 0 LIST lines, 1690 bytes
+equal release pin growth_ratio_continuous: models 45000 failures 0, 0 LIST lines, 1688 bytes
+equal release pin growth_ratio_integer_exempt: models 45000 failures 0, 0 LIST lines, 1688 bytes
+equal release pin zero_cost_one_sided: models 45000 failures 0, 0 LIST lines, 1692 bytes
+equal release pin zero_cost_whole_row: models 45000 failures 0, 0 LIST lines, 1688 bytes
+equal release pin order_largest_pivot: models 45000 failures 0, 0 LIST lines, 1686 bytes
+equal release pin order_zero_cost_first: models 45000 failures 0, 0 LIST lines, 1694 bytes
+equal release pin order_single_pass: models 45000 failures 0, 0 LIST lines, 1686 bytes
+equal release pin interval_start_upper: models 45000 failures 0, 0 LIST lines, 1690 bytes
+equal release pin interval_start_nearest_zero: models 45000 failures 0, 0 LIST lines, 1690 bytes
+equal release pin interval_start_middle: models 45000 failures 0, 0 LIST lines, 1690 bytes
+equal release pin interval_order_descending: models 45000 failures 0, 0 LIST lines, 1686 bytes
+equal release pin forcing_rounding_units_0: models 45000 failures 0, 0 LIST lines, 1686 bytes
+equal release pin side_guard_scale_0.01: models 45000 failures 0, 0 LIST lines, 1690 bytes
+equal release pin side_guard_scale_8: models 45000 failures 0, 0 LIST lines, 1694 bytes
+equal release pin singleton_cols_early: models 45000 failures 0, 0 LIST lines, 1692 bytes
+equal assert plain []: models 15000 failures 0, 0 LIST lines, 1134 bytes
+equal assert switches []: models 15000 failures 0, 0 LIST lines, 1735 bytes
+equal assert plain [--singletons]: models 15000 failures 0, 0 LIST lines, 1148 bytes
+equal assert switches [--singletons]: models 15000 failures 0, 0 LIST lines, 1750 bytes
+equal assert plain [--columns]: models 15000 failures 0, 0 LIST lines, 1146 bytes
+equal assert switches [--columns]: models 15000 failures 0, 0 LIST lines, 1748 bytes
+equal assert plain [--probing]: models 15000 failures 0, 0 LIST lines, 1144 bytes
+equal assert switches [--probing]: models 15000 failures 0, 0 LIST lines, 1745 bytes
+equal assert plain [--probing --columns]: models 15000 failures 0, 0 LIST lines, 1160 bytes
+equal assert switches [--probing --columns]: models 15000 failures 0, 0 LIST lines, 1762 bytes
+equal assert plain [--skew]: models 15000 failures 0, 0 LIST lines, 1179 bytes
+equal assert switches [--skew]: models 15000 failures 0, 0 LIST lines, 1779 bytes
+equal assert plain [--skew-singletons]: models 15000 failures 12, 12 LIST lines, 5918 bytes
+equal assert switches [--skew-singletons]: models 15000 failures 12, 12 LIST lines, 7666 bytes
+equal assert plain [--skew-kept --columns]: models 15000 failures 0, 0 LIST lines, 1190 bytes
+equal assert switches [--skew-kept --columns]: models 15000 failures 0, 0 LIST lines, 1792 bytes
+equal assert plain [--probing-wide]: models 15000 failures 0, 0 LIST lines, 1144 bytes
+equal assert switches [--probing-wide]: models 15000 failures 0, 0 LIST lines, 1745 bytes
+equal assert pin no_dual_integer_pivots: models 15000 failures 0, 0 LIST lines, 1667 bytes
+equal assert pin primal_projections: models 15000 failures 0, 0 LIST lines, 1667 bytes
+equal assert pin growth_ratio_continuous: models 15000 failures 0, 0 LIST lines, 1665 bytes
+equal assert pin growth_ratio_integer_exempt: models 15000 failures 0, 0 LIST lines, 1665 bytes
+equal assert pin zero_cost_one_sided: models 15000 failures 0, 0 LIST lines, 1667 bytes
+equal assert pin zero_cost_whole_row: models 15000 failures 0, 0 LIST lines, 1665 bytes
+equal assert pin order_largest_pivot: models 15000 failures 0, 0 LIST lines, 1663 bytes
+equal assert pin order_zero_cost_first: models 15000 failures 0, 0 LIST lines, 1665 bytes
+equal assert pin order_single_pass: models 15000 failures 0, 0 LIST lines, 1663 bytes
+equal assert pin interval_start_upper: models 15000 failures 0, 0 LIST lines, 1667 bytes
+equal assert pin interval_start_nearest_zero: models 15000 failures 0, 0 LIST lines, 1665 bytes
+equal assert pin interval_start_middle: models 15000 failures 0, 0 LIST lines, 1667 bytes
+equal assert pin interval_order_descending: models 15000 failures 0, 0 LIST lines, 1663 bytes
+equal assert pin forcing_rounding_units_0: models 15000 failures 0, 0 LIST lines, 1663 bytes
+equal assert pin side_guard_scale_0.01: models 15000 failures 0, 0 LIST lines, 1666 bytes
+equal assert pin side_guard_scale_8: models 15000 failures 0, 0 LIST lines, 1665 bytes
+equal assert pin singleton_cols_early: models 15000 failures 0, 0 LIST lines, 1667 bytes
+pairs 70, differ 0

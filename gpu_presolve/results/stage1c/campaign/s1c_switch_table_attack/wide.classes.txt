@@ -1,0 +1,18 @@
+the oracle failures that a value adds, by exact class (set, value, run, class, kind):
+   4 wide alias_scale_limit_inf default class=ok kind=-
+   4 wide alias_scale_limit_inf pinned class=engine kind=relaxed
+   4 wide_columns alias_scale_limit_inf default class=ok kind=-
+   3 wide_columns alias_scale_limit_inf pinned class=engine kind=relaxed
+   1 wide_columns alias_scale_limit_inf pinned class=ok kind=-
+   3 wide_singletons alias_scale_limit_inf default class=ok kind=-
+   1 wide_singletons alias_scale_limit_inf pinned class=engine kind=relaxed
+   2 wide_singletons alias_scale_limit_inf pinned class=ok kind=-
+the oracle failures of the runs at the defaults, by exact class (set, class, kind):
+  63 wide class=engine kind=relaxed
+  10 wide class=ok kind=-
+   2 wide_columns class=engine kind=lost
+  57 wide_columns class=engine kind=relaxed
+  14 wide_columns class=ok kind=-
+  11 wide_singletons class=engine kind=relaxed
+  13 wide_singletons class=ok kind=-
+   4 wide_singletons class=ok kind=within_tolerance

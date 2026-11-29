@@ -1,0 +1,18 @@
+== balance_check 361000000000 100000
+DIFFER profile default seed 361000008208 variant 8 with inf: rounds 3 and 4, fixed point 0 and 0, probing rows 1 and 0, work of the family 94 and 68, oracle ok
+DIFFER profile default seed 361000036158 variant 8 with inf: rounds 4 and 2, fixed point 0 and 0, probing rows 1 and 0, work of the family 61 and 23, oracle ok
+of the results that differ with 10, 1e4 or inf: by option variant 0: 0 1: 0 2: 0 3: 0 4: 0 5: 0 6: 0 7: 0 8: 64 9: 0 | no fixed point with one of the two values: 63 | other probing rows: 50 | oracle failures: 0
+models 1300000, with a probing row taken at 2: 16824 | results that differ from those of probing_balance 2: with 10: 0, with 1e4: 2, with inf: 62 | with the default 1: 0, with 0: 21
+exit 1
+== balance_check 361000000000 50000 --probing-wide
+DIFFER profile default seed 361000008208 variant 8 with inf: rounds 3 and 4, fixed point 0 and 0, probing rows 1 and 0, work of the family 94 and 68, oracle ok
+DIFFER profile default seed 361000036158 variant 8 with inf: rounds 4 and 2, fixed point 0 and 0, probing rows 1 and 0, work of the family 61 and 23, oracle ok
+of the results that differ with 10, 1e4 or inf: by option variant 0: 0 1: 0 2: 0 3: 0 4: 0 5: 0 6: 0 7: 0 8: 29 9: 0 | no fixed point with one of the two values: 29 | other probing rows: 24 | oracle failures: 0
+models 650000, with a probing row taken at 2: 8396 | results that differ from those of probing_balance 2: with 10: 0, with 1e4: 0, with inf: 29 | with the default 1: 0, with 0: 14
+exit 1
+== balance_check 362000000000 50000 --singletons --columns
+DIFFER profile default seed 362000011558 variant 8 with inf: rounds 2 and 1, fixed point 0 and 0, probing rows 1 and 0, work of the family 42 and 12, oracle ok
+DIFFER profile default seed 362000013268 variant 8 with inf: rounds 2 and 3, fixed point 0 and 0, probing rows 1 and 1, work of the family 64 and 69, oracle ok
+of the results that differ with 10, 1e4 or inf: by option variant 0: 0 1: 0 2: 0 3: 0 4: 0 5: 0 6: 0 7: 0 8: 97 9: 0 | no fixed point with one of the two values: 89 | other probing rows: 47 | oracle failures: 0
+models 650000, with a probing row taken at 2: 6131 | results that differ from those of probing_balance 2: with 10: 0, with 1e4: 2, with inf: 95 | with the default 1: 0, with 0: 11
+exit 1
