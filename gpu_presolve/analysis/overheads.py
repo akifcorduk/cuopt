@@ -5,6 +5,7 @@
 Usage: overheads.py <tag> [timing name]
        overheads.py --bench <tag> [cuOpt report directory [timing name]]
        overheads.py --dir <run name> <run directory> [<run directory> ...]
+       overheads.py --track <file> <one of the forms above>
 
 The engine reports its seconds as rule families plus the parts outside them:
 state (the state built from the model, and the postsolve stack), start,
@@ -38,7 +39,7 @@ the time allowance of the plan, 1.2 * t(HiGHS) + 0.02 s per instance, and how
 much of it the engine and its overheads alone use; the instances where the
 overheads alone use more than half of the allowance. A line per tag is kept
 in results/stage1/overheads.csv, so that the overheads can be followed from
-run to run.
+run to run; --track names another file for it (a trial run).
 """
 
 import csv
@@ -379,7 +380,11 @@ def cuopt_cost(directory, rows):
 
 def main():
     """Print the overhead report of one run."""
+    global TRACK
     args = sys.argv[1:]
+    if len(args) > 2 and args[0] == "--track":
+        TRACK = Path(args[1])
+        args = args[2:]
     if not args:
         sys.exit(__doc__)
     if args[0] == "--bench":

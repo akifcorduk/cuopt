@@ -3,7 +3,10 @@
 """What the gate scripts of milestone M2 of the GPU plan share (the device state build).
 
 The scripts: m2_handmade.py, m2_arrays.py, m2_hashes.py, m2_seeds.py, m2_time.py, m2_gate.py;
-m2_selftest.py runs them on made-up inputs.
+m2_selftest.py runs them on made-up inputs, m2_dry_run.sh runs every gate command on three
+instances.
+
+    python3 tools/m2_common.py dumps [<set>...]    the lists against the dumps on the node
 
 Here: the instance sets and where their dumps are on the node, the six size classes of the
 plan, the order of the sides in the passes of a time series, the identity of a run (host, GPU,
@@ -31,6 +34,7 @@ import gzip
 import json
 import os
 import socket
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -254,9 +258,29 @@ def machine():
     }
 
 
+def build_of(tool):
+    """Return what a tool is the build of, as its build script wrote it, or None.
+
+    tools/m2_build.sh writes <build>/<part>.done beside the directory of a part (the commit,
+    the patch, the targets); the build scripts before it wrote <part>.commit.
+    """
+    part = Path(tool).resolve().parent
+    for suffix in (".done", ".commit"):
+        try:
+            return (part.parent / (part.name + suffix)).read_text().strip()
+        except OSError:
+            continue
+    return None
+
+
 def tool_identity(tool):
-    """Return the identity of a run with a tool: source tree, commit, checksum of the tool."""
+    """Return the identity of a run with a tool.
+
+    The source tree of the scripts and its commit, the checksum of the tool and the commit it
+    was built from, the machine.
+    """
     identity = run_info.run_identity(tool)
+    identity["tool_build"] = build_of(tool)
     identity.update(machine())
     identity.update(run_info.host_state())
     return identity
@@ -510,3 +534,74 @@ def run_files(directory, kind="runs"):
         for path in sorted(Path(directory).glob("*" + suffix)):
             found[path.name[: -len(suffix)]] = path
     return found
+
+
+# ---- the lists against the dumps ----
+
+
+def dump_sizes(path):
+    """Return rows, columns and nonzeros of the header of a dump, or None."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(32)
+    except OSError:
+        return None
+    if len(head) != 32 or head[:8] != b"GPRSCSR1":
+        return None
+    return struct.unpack("<qqq", head[8:])
+
+
+def check_dumps(sets):
+    """Print per set what the list and the dumps on the node hold; return the misfits.
+
+    A misfit is an instance of the list without a dump, or with a dump whose header has other
+    sizes than the list, so that the size classes of the list are those of the dumps.
+    """
+    misfits = 0
+    for set_name in sets:
+        try:
+            entries = entries_of(set_name)
+        except OSError:
+            print("%s: no list %s" % (set_name, SETS[set_name][0]))
+            misfits += 1
+            continue
+        directory = dumps_of(set_name)
+        missing, other = [], []
+        classes = [0] * len(CLASS_NAMES)
+        for e in entries:
+            sizes = dump_sizes(directory / (e["name"] + ".csr"))
+            if sizes is None:
+                missing.append(e["name"])
+                continue
+            classes[size_class(sizes[2])] += 1
+            if sizes != (e["rows"], e["cols"], e["nnz"]):
+                other.append(e["name"])
+        count = len(list(directory.glob("*.csr"))) if directory.is_dir() else 0
+        print(
+            "%s: %d instances in the list, %d dumps in %s, %d without a dump, %d with other "
+            "sizes than the list; by size class %s"
+            % (
+                set_name,
+                len(entries),
+                count,
+                directory,
+                len(missing),
+                len(other),
+                " ".join(str(c) for c in classes),
+            )
+        )
+        for label, names in (
+            ("without a dump", missing),
+            ("other sizes", other),
+        ):
+            if names:
+                print("  %s: %s" % (label, ", ".join(names[:10])))
+        misfits += len(missing) + len(other)
+    return misfits
+
+
+if __name__ == "__main__":
+    wanted = sys.argv[2:] or [s for s in SETS if s != "handmade"]
+    if len(sys.argv) < 2 or sys.argv[1] != "dumps" or set(wanted) - set(SETS):
+        sys.exit("usage: m2_common.py dumps [%s]..." % "|".join(SETS))
+    sys.exit(1 if check_dumps(wanted) else 0)

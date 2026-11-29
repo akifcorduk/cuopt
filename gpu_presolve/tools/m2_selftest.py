@@ -704,6 +704,12 @@ def a_series_is_refused():
             "state_build"
         ]["built_by"] = "device"
 
+    def peak_above_the_plan(records):
+        build = next(runs_of(records, "large9", side="D", passes=(3,)))[
+            "report"
+        ]["state_build"]
+        build["device_bytes_peak"] = build["device_bytes_planned"] + 1
+
     def forced_run_on_the_host(records):
         next(runs_of(records, "large9", side="D", passes=(1,)))["report"][
             "state_build"
@@ -747,15 +753,24 @@ def a_series_is_refused():
         refused(
             forced_run_on_the_host, "side D pass 1: built by host", mode=mode
         )
+        refused(
+            peak_above_the_plan,
+            "side D pass 3: device peak of",
+            mode=mode,
+        )
     refused(a_fallback, "calls that fell back to the host: 1")
     refused(host_built_above, "side C pass 1: built by host")
     refused(device_built_below, "side C pass 1: built by device")
 
+    # A line with "void" takes a run back; the run that follows it replaces it.
     records = series_copy("on")
     run = next(runs_of(records, "bench240", big, "D", (2,)))
-    again = copy.deepcopy(run)
-    run["void"] = "another process on the GPU"
-    records["bench240"].append(again)
+    marker = {k: run[k] for k in ("series", "set", "pass", "instance", "side")}
+    marker.update({"host": run["host"], "gpu": run["gpu"]})
+    marker["void"] = "another process on the GPU"
+    records["bench240"].append(marker)
+    expect(gate("default", records), 1, "REFUSED: 1 runs without a result")
+    records["bench240"].append(copy.deepcopy(run))
     expect(
         gate("default", records),
         0,
@@ -1472,6 +1487,8 @@ while os.environ.get("FAKE_PLAN"):
         break
     except FileExistsError:
         count += 1
+if count == 0 and tag in plan.get("gpu_busy", []):
+    open(os.environ["FAKE_SMI_APPS"], "w").write("GPU-fake, 4242, other_tool, 1000\n")
 code = plan.get("exit", {}).get(tag, 0)
 if code:
     sys.stderr.write("stand-in: asked to fail\n")
@@ -1773,6 +1790,126 @@ def driver_keeps_one_build_per_side():
         script("m2_time.py", "drive", *args, "--until", "00:00", env=env),
         4,
         "stopped at the deadline",
+    )
+
+
+FAKE_SMI = r'''#!/usr/bin/env python3
+"""A stand-in for nvidia-smi: one GPU; the compute processes are the lines of FAKE_SMI_APPS."""
+import os, sys
+
+query = sys.argv[1]
+if query == "--query-gpu=index,name,uuid":
+    print("0, Fake H200, GPU-fake")
+elif query.startswith("--query-gpu="):
+    print("0, GPU-fake, 12, 0")
+elif query.startswith("--query-compute-apps=") and os.path.exists(os.environ["FAKE_SMI_APPS"]):
+    sys.stdout.write(open(os.environ["FAKE_SMI_APPS"]).read())
+'''
+
+
+def gpu_setup(name, names, plan):
+    """As time_setup, with the stand-in for nvidia-smi and the GPU check on."""
+    root, args, env, _, _ = time_setup(name, names, plan)
+    stand_in(root, "nvidia-smi", FAKE_SMI)
+    apps = root / "apps"
+    env["PATH"] = "%s:%s" % (root, os.environ["PATH"])
+    env["FAKE_SMI_APPS"] = str(apps)
+    return root, [a for a in args if a != "--no-gpu-check"], env, apps
+
+
+@test
+def driver_voids_a_run_beside_another_process_on_the_gpu():
+    names = [e["name"] for e in LISTS["dev31"][:2]]
+    busy = names[0] + "|--state-build device"
+    root, args, env, apps = gpu_setup("time_gpu", names, {"gpu_busy": [busy]})
+    path = root / "out" / "dev31.runs.jsonl"
+    apps.write_text("GPU-fake, 1, other_tool, 500\n")
+    expect(
+        script("m2_time.py", "chunk", *args, env=env),
+        5,
+        "another process is on the GPU",
+    )
+    check(not path.read_text(), "nothing runs beside it")
+    apps.unlink()
+    expect(
+        script("m2_time.py", "chunk", *args, env=env),
+        5,
+        "another process is on the GPU: ['4242 other_tool 1000']",
+        "%s side D: void" % names[0],
+    )
+    records = records_of(path)
+    check(len(records) == 4, "three runs and the line that voids the third")
+    check(
+        records[-1].get("void") and "report" not in records[-1],
+        "the run before is taken back",
+    )
+    check(
+        [r["side"] for r in records] == ["A", "B", "D", "D"],
+        "the third run of the plan",
+    )
+    check(
+        records[0]["gpu"] == "Fake H200 GPU-fake"
+        and records[0]["gpu_before"]["apps"] == [],
+        "the GPU in the record",
+    )
+    expect(
+        script("m2_time.py", "plan", *args, env=env),
+        0,
+        "2 done (0 with an error, 1 voided runs), 30 left",
+    )
+    expect(
+        script(
+            "m2_time.py",
+            "drive",
+            *args,
+            "--busy-pause",
+            "0",
+            "--busy-limit",
+            "2",
+            env=env,
+        ),
+        5,
+        "another process stayed on the GPU",
+    )
+    apps.unlink()
+    expect(
+        script("m2_time.py", "drive", *args, env=env),
+        0,
+        "done: 0 runs with an error",
+    )
+    records = records_of(path)
+    check(
+        len(records) == 34 and sum(1 for r in records if r.get("void")) == 1,
+        "32 runs, the run that was taken back and the line that voids it: %d"
+        % len(records),
+    )
+    keys = [m2_time.key_of(r) for r in records if "report" in r]
+    check(len(set(keys)) == 32 and len(keys) == 33, "one run ran twice")
+    series = m2_gate.load_series(root / "out")
+    found = m2_gate.problems(series, lists=False, required=())
+    check(
+        not found and series.gpus == {"Fake H200 GPU-fake"},
+        "the series is whole: %s" % found,
+    )
+    # A run that is voided three times stays, as a run without a result.
+    root, args, env, apps = gpu_setup("time_gpu_stuck", names, {})
+    path = root / "out" / "dev31.runs.jsonl"
+    expect(script("m2_time.py", "chunk", *args, "--budget", "0", env=env), 3)
+    first = records_of(path)[0]
+    keys = ("series", "set", "pass", "instance", "side", "host", "gpu")
+    marker = {k: first[k] for k in keys}
+    marker["void"] = "another process on the GPU after the run"
+    with open(path, "a") as f:
+        for _ in range(3):
+            f.write(json.dumps(marker) + "\n")
+    expect(
+        script("m2_time.py", "drive", *args, env=env),
+        1,
+        "done: 1 runs with an error",
+    )
+    check(
+        m2_gate.load_series(root / "out").bad,
+        "the gate sees a run without a result",
     )
 
 

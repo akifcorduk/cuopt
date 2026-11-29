@@ -102,13 +102,17 @@ def slower(side_seconds, host_seconds):
 
 
 class series_t:
-    """The runs of a series: per set, side and instance the last good run of every pass."""
+    """The runs of a series: per set, side and instance the run of every pass.
+
+    Of several lines of one run the last one counts: a run that was repeated replaces a
+    failed one, and a line with "void" takes a run back (m2_time.py).
+    """
 
     def __init__(self, rows_by_set):
         self.runs = {}
         self.confirm = {}
         self.bad = {}
-        self.differ = []
+        self.differ = {}
         self.nnz = {}
         self.hosts = set()
         self.gpus = set()
@@ -134,16 +138,19 @@ class series_t:
                     and not row.get("void")
                     and row.get("seconds") is not None
                 )
+                self.bad.pop(key + (slot,), None)
+                self.differ.pop(key + (slot,), None)
                 if good:
                     where[slot] = row
-                    self.bad.pop(key + (slot,), None)
                     self.nnz[(set_name, row["instance"])] = row["nnz0"]
                     if row.get("hash_differs"):
-                        self.differ.append(
-                            "%s %s side %s"
-                            % (set_name, row["instance"], row["side"])
+                        self.differ[key + (slot,)] = "%s %s side %s" % (
+                            set_name,
+                            row["instance"],
+                            row["side"],
                         )
-                elif slot not in where:
+                else:
+                    where.pop(slot, None)
                     self.bad[key + (slot,)] = (
                         row.get("error") or row.get("void") or "no report"
                     )
@@ -155,8 +162,13 @@ class series_t:
         return sorted({k[1] for k in self.runs if k[0] == set_name})
 
     def instances(self, set_name):
-        names = {k[2] for k in self.runs if k[0] == set_name}
-        return sorted(names, key=lambda n: (self.nnz.get((set_name, n), 0), n))
+        """Return the instances of a set with a run, by size."""
+        names = {
+            k[2]
+            for k in self.runs
+            if k[0] == set_name and (set_name, k[2]) in self.nnz
+        }
+        return sorted(names, key=lambda n: (self.nnz[(set_name, n)], n))
 
     def passes(self, set_name):
         return sorted(
@@ -221,7 +233,10 @@ def problems(
     if series.differ:
         found.append(
             "%d runs with another status, size or hash than the first run of the instance (%s)"
-            % (len(series.differ), "; ".join(series.differ[:3]))
+            % (
+                len(series.differ),
+                "; ".join(sorted(series.differ.values())[:3]),
+            )
         )
     for set_name in sets:
         if set_name not in series.sets():
@@ -253,7 +268,11 @@ def problems(
 
 
 def builder_problems(series, min_nnz):
-    """Return the runs whose state was not built by whom the side says, and the fallbacks."""
+    """Return the runs whose state build is not what the gate takes it for, and the fallbacks.
+
+    A state that was not built by whom the side says; a build whose measured peak of device
+    bytes is above its plan (state_build_bytes must not undercount, M2 spec, section 3.8).
+    """
     wrong, fallbacks = [], 0
     for (set_name, side, instance), by_pass in series.runs.items():
         for p, row in by_pass.items():
@@ -262,13 +281,20 @@ def builder_problems(series, min_nnz):
                 builder == "host_after_device"
                 or (row.get("fallback") or "none") != "none"
             )
+            where = "%s %s side %s pass %s" % (set_name, instance, side, p)
             wanted = EXPECTED_BUILDER.get(side)
             if side == "C" and min_nnz is not None:
                 wanted = "device" if row["nnz0"] >= min_nnz else "host"
             if wanted is not None and builder != wanted:
+                wrong.append("%s: built by %s" % (where, builder))
+            peak, planned = (
+                row.get("device_bytes_peak") or 0,
+                row.get("device_bytes_planned") or 0,
+            )
+            if peak > planned:
                 wrong.append(
-                    "%s %s side %s pass %s: built by %s"
-                    % (set_name, instance, side, p, builder)
+                    "%s: device peak of %d bytes above the plan of %d"
+                    % (where, peak, planned)
                 )
     return wrong, fallbacks
 
@@ -821,7 +847,7 @@ def mode_crossover(args):
     if wrong or fallbacks:
         code = 1
         print(
-            "REFUSED: %d runs not built by the side's builder, %d fallbacks"
+            "REFUSED: %d runs with a state build that is not the side's, %d fallbacks"
             % (len(wrong), fallbacks)
         )
         for line in wrong[:5]:
@@ -1042,7 +1068,7 @@ def mode_default(args):
     print("calls that fell back to the host: %d (has to be 0)" % fallbacks)
     if wrong:
         print(
-            "runs whose state was not built by the builder of their side: %d"
+            "REFUSED: runs with a state build that is not the side's: %d"
             % len(wrong)
         )
         for line in wrong[:5]:

@@ -42,9 +42,13 @@ when a run failed or a side gave another hash than the first run of the instance
 at every run.
 
 Every record names the host, the GPU, the CPUs allowed, the load average, what the GPU held
-before the run and the checksum of the tool. A run with another process on the GPU before or
-after it is void and is repeated. <out>/<set>.series.json holds the sides with their tools; a
-tool that changed since the series started is refused, because a series has one build per side.
+before the run and the checksum of the tool. The GPU is looked at before every run
+(nvidia-smi, the compute processes of the GPU of CUDA_VISIBLE_DEVICES). With another process on
+it no run starts, and the run before is void: a line with "void" takes it back and it is run
+again; a run that was voided three times stays as a run without a result. drive waits
+--busy-pause seconds and gives up after --busy-limit such waits in a row (exit code 5).
+<out>/<set>.series.json holds the sides with their tools; a tool that changed since the series
+started is refused, because a series has one build per side.
 
 confirm is the confirmation of the per-instance time clause, fixed before the series starts:
 for every cell that fails (m2_gate.failing_cells), the instance is run --runs more times on
@@ -167,7 +171,11 @@ def key_of(record):
 
 
 def read_done(path, retry_errors=False):
-    """Return the records by key, and the voided runs counted by key."""
+    """Return the records by key, and the voided runs counted by key.
+
+    A line with "void" takes back the run of its key, which is then run again; a run that
+    was voided VOID_LIMIT times stays, as a run without a result.
+    """
     done, voids = {}, {}
     if path.is_file():
         with open(path) as f:
@@ -179,6 +187,7 @@ def read_done(path, retry_errors=False):
                 key = key_of(r)
                 if r.get("void"):
                     voids[key] = voids.get(key, 0) + 1
+                    done.pop(key, None)
                     if voids[key] < VOID_LIMIT:
                         continue
                 elif retry_errors and "error" in r:
@@ -252,6 +261,7 @@ def series_file(out, set_name, sides, wanted, args):
     path = out / (set_name + ".series.json")
     for side in sides:
         side["checksum"] = run_info.file_checksum(side["tool"])
+        side["build"] = m2_common.build_of(side["tool"])
         if side["checksum"] is None and side["side"] in wanted:
             sys.exit(
                 "cannot read the tool of side %s: %s"
@@ -327,7 +337,33 @@ def run_plan(args, path, plan, sides, dumps, header, expected_of):
     )
     begin = time.monotonic()
     ran = 0
+    last = None
     with tempfile.TemporaryDirectory() as tmp, open(path, "a") as f:
+
+        def write(record):
+            f.write(json.dumps(record) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+
+        def gpu_is_free():
+            """Look at the GPU; with another process on it, void the run before."""
+            gpu = None if args.no_gpu_check else m2_common.gpu_state()
+            if not gpu or not gpu["apps"]:
+                return True, gpu
+            say("another process is on the GPU: %s" % gpu["apps"])
+            if last is not None:
+                marker = dict(header)
+                marker.update(zip(fields, last))
+                marker["host"] = machine["host"]
+                marker["gpu"] = machine["gpu"]
+                marker["void"] = (
+                    "another process on the GPU after the run: %s"
+                    % gpu["apps"]
+                )
+                write(marker)
+                say("%s side %s: void" % (last[1], last[2]))
+            return False, gpu
+
         for key in plan:
             if key in done:
                 continue
@@ -335,19 +371,15 @@ def run_plan(args, path, plan, sides, dumps, header, expected_of):
             used = time.monotonic() - begin
             if ran > 0 and used + expected_of(instance, walls) > args.budget:
                 say("chunk: %d runs in %.0f s, more is left" % (ran, used))
-                return 3
+                return 3 if gpu_is_free()[0] else 5
             if past(args.until):
                 say(
                     "chunk: %d runs, the deadline %s has passed"
                     % (ran, args.until)
                 )
                 return 4
-            gpu = None if args.no_gpu_check else m2_common.gpu_state()
-            if gpu and gpu["apps"]:
-                say(
-                    "chunk: %d runs; another process is on the GPU: %s"
-                    % (ran, gpu["apps"])
-                )
+            free, gpu = gpu_is_free()
+            if not free:
                 return 5
             record = dict(header)
             record.update(zip(fields, key))
@@ -370,12 +402,6 @@ def run_plan(args, path, plan, sides, dumps, header, expected_of):
                     tmp, [by_side[side]["tool"], dump] + by_side[side]["args"]
                 )
             )
-            after = None if args.no_gpu_check else m2_common.gpu_state()
-            if after and after["apps"]:
-                record["void"] = (
-                    "another process on the GPU after the run: %s"
-                    % after["apps"]
-                )
             result = result_of(record)
             if (
                 result is not None
@@ -386,17 +412,13 @@ def run_plan(args, path, plan, sides, dumps, header, expected_of):
                     "%s side %s: status, sizes or hash differ from the first run"
                     % (instance, side)
                 )
-            f.write(json.dumps(record) + "\n")
-            f.flush()
-            os.fsync(f.fileno())
-            if record.get("void"):
-                voids[key] = voids.get(key, 0) + 1
-                say("%s side %s: void (%s)" % (instance, side, record["void"]))
-                if voids[key] < VOID_LIMIT:
-                    return 5
+            write(record)
             done[key] = record
             walls[instance] = max(walls.get(instance, 0.0), record["wall"])
+            last = key
             ran += 1
+        if not gpu_is_free()[0]:
+            return 5
     left = [k for k in plan if k not in done]
     say(
         "chunk: %d runs in %.0f s, %d left, load %.2f %.2f %.2f"
@@ -502,7 +524,7 @@ def loop(args, mode, path):
     command = [sys.executable, os.path.abspath(__file__), mode] + sys.argv[2:]
     if not args.no_lock:
         command = ["bash", str(LOCK), LABEL] + command
-    failures = 0
+    failures = busy = 0
     while True:
         code = subprocess.run(command).returncode
         if code == 0:
@@ -515,12 +537,20 @@ def loop(args, mode, path):
         if code == 4:
             say("stopped at the deadline")
             return 4
-        if code not in (3, 5):
+        if code == 5:
+            busy += 1
+            if busy > args.busy_limit:
+                say("another process stayed on the GPU: stopped")
+                return 5
+            time.sleep(args.busy_pause)
+            continue
+        busy = 0
+        if code != 3:
             failures += 1
             say("the chunk ended with exit code %d" % code)
             if code == 1 or failures >= 3:
                 return 1
-        time.sleep(60.0 if code == 5 else args.pause)
+        time.sleep(args.pause)
 
 
 def confirm_setup(args):
@@ -786,6 +816,8 @@ def main():
     parser.add_argument("--testbed", help="the list of the set")
     parser.add_argument("--budget", type=float, default=600.0)
     parser.add_argument("--pause", type=float, default=5.0)
+    parser.add_argument("--busy-pause", type=float, default=60.0)
+    parser.add_argument("--busy-limit", type=int, default=30)
     parser.add_argument(
         "--until", help="UTC time HH:MM after which no run starts"
     )
