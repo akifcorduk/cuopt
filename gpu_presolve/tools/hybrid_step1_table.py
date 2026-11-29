@@ -3,7 +3,7 @@
 """Tables of the runs of hybrid_step1_run.py: results, times, rule families.
 
 Usage: hybrid_step1_table.py <run dir> <out dir> [--large <nnz>]
-    [--switch <nnz>]
+    [--switch <nnz>] [--highs <label>=<summary.json>,...]...
 
 Reads <run dir>/pass<k>/<set>/<name>.<side>.json and writes into <out dir>:
   correctness.csv  per set, instance and pass: status, sizes and hash of both
@@ -15,6 +15,8 @@ Reads <run dir>/pass<k>/<set>/<name>.<side>.json and writes into <out dir>:
                    every rule family and of the parts outside the rules
   tables.txt       the same as text: the instances from --large nonzeros, the
                    sums per set, the family table, the result counts
+  highs.csv        with --highs: per column the smallest presolve seconds of
+                   HiGHS over the summaries of baseline/run_baseline.py
 "hybrid with context" is the smallest over the passes of total + context +
 warm-up of the device side. "switch" is computed, not run: the host seconds
 below --switch nonzeros and the device seconds from there on.
@@ -96,6 +98,22 @@ def context_of(report):
     )
 
 
+def highs_seconds(paths):
+    """Return per instance the smallest presolve seconds of the summaries."""
+    seconds = {}
+    for path in paths:
+        if not Path(path).is_file():
+            continue
+        with open(path) as f:
+            summary = json.load(f)
+        for r in summary["instances"]:
+            value = r.get("presolve_seconds")
+            if value is None:
+                continue
+            seconds[r["name"]] = min(value, seconds.get(r["name"], value))
+    return seconds
+
+
 def text_table(header, rows):
     """Return rows as an aligned text table."""
     cells = [header] + [[str(c) for c in row] for row in rows]
@@ -117,6 +135,7 @@ def main():
     parser.add_argument("out")
     parser.add_argument("--large", type=int, default=1000000)
     parser.add_argument("--switch", type=int, default=1300000)
+    parser.add_argument("--highs", action="append", default=[])
     args = parser.parse_args()
     run, out = Path(args.run), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -438,6 +457,71 @@ def main():
         table.append(family_row("SUM all %d" % len(group), "", group))
         table.append(family_row("share", "", group, True))
         text.append(text_table(family_header, table))
+
+    # HiGHS: the presolve seconds of summaries of baseline/run_baseline.py.
+    if args.highs:
+        columns_h = []
+        for item in args.highs:
+            label, paths = item.split("=", 1)
+            columns_h.append((label, highs_seconds(paths.split(","))))
+        text.append(
+            "\nHiGHS presolve seconds (the smallest over the summaries of a "
+            "column) beside the CPU engine and the hybrid, per set; a sum is "
+            "over the instances that have a time in every column."
+        )
+        highs_rows = []
+        for set_name in sets:
+            group = sorted(
+                (
+                    r
+                    for r in rows
+                    if r["set"] == set_name and r["nnz"] >= args.large
+                ),
+                key=lambda r: -r["nnz"],
+            )
+            table, complete = [], []
+            for r in group:
+                values = [c[1].get(r["instance"]) for c in columns_h]
+                if all(v is None for v in values):
+                    continue
+                if all(v is not None for v in values):
+                    complete.append((r, values))
+                table.append(
+                    [r["instance"], r["nnz"]]
+                    + ["%.3f" % r["cpu_total"], "%.3f" % r["hybrid_total"]]
+                    + ["-" if v is None else "%.3f" % v for v in values]
+                )
+                highs_rows.append(
+                    [set_name, r["instance"], r["nnz"]]
+                    + ["%.6f" % r["cpu_total"], "%.6f" % r["hybrid_total"]]
+                    + ["" if v is None else "%.6f" % v for v in values]
+                )
+            if not table:
+                continue
+            table.append(
+                ["SUM of %d" % len(complete), ""]
+                + ["%.3f" % sum(r["cpu_total"] for r, _ in complete)]
+                + ["%.3f" % sum(r["hybrid_total"] for r, _ in complete)]
+                + [
+                    "%.3f" % sum(values[k] for _, values in complete)
+                    for k in range(len(columns_h))
+                ]
+            )
+            text.append("\n== %s, from %d nonzeros" % (set_name, args.large))
+            text.append(
+                text_table(
+                    ["instance", "nnz", "CPU total", "hybrid"]
+                    + [c[0] for c in columns_h],
+                    table,
+                )
+            )
+        with open(out / "highs.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(
+                ["set", "instance", "nnz", "cpu_total", "hybrid_total"]
+                + [c[0] for c in columns_h]
+            )
+            w.writerows(highs_rows)
 
     text.append("\nResults of the device side against the host side:")
     for set_name in sorted(counts):
