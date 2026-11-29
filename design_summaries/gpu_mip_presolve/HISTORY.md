@@ -4187,3 +4187,97 @@ slot b if they disconnect").
   made.
 - The catalogue of the numerical defects now says that the skew limit and the oracle
   allowances are on the project branch.
+
+
+## Entry 67 — 2026-11-29 — The two structure-only failures are false alarms of the check; the check is repaired and merged
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### The triage and its attack (workflow `wf_a7f6f373-e37`, two agents, 3 h 17 min)
+
+- Subject: the two results of the option campaign `sw1` that only the structure check
+  failed, seeds 2000233967891 (profile parallel) and 2000296343710 (profile open_ends),
+  `--columns`, both with `singleton_cols_early`.
+- Verdict of the triage, which the attack tried to break and could not: false alarms of the
+  check. Not a defect of the engine with the option, not one at the defaults, and both
+  models are inside what the check may judge.
+- What happens (both agents recomputed it in rational arithmetic, each with its own copy of
+  the engine that prints its calls): row tightening divides an integer row by 3 while
+  entries of fixed columns are still in it. The stored side less the stored fixed terms is
+  -2^-54 (second seed) or -2^-53 (first seed) where the exact row has 0. An integer forcing
+  column is saved with that row. A later doubleton alias with an offset gives the other
+  column of the saved row the value 0 at some reduced points. The undo reads the saved row
+  as stored: floor(-2^-54 + band) = -1, its band being 8 rounding units of terms that are
+  2^-54 and 0. The check's second computation sums the composed row, where the residue is
+  lost in the constant of the alias: 0. Both values are feasible, the column is free at
+  that end and has no cost, the objective is the same. The old check asked that the floors
+  of two different float sums agree.
+- Not a property of the option: at the defaults the doubleton rule runs first and rounds
+  the residue away on these two seeds, but the author built two models and the attacker
+  found one generated model (seed 5400002342511, forcing columns forced on) that give the
+  same alarm at the default options. Rate with the old check, generated models with
+  forcing columns forced on, `--columns`: 6 in 100.8 million with the option, 1 in 100.8
+  million at the defaults.
+- The repair, in the check only (`check/structure_check.hpp`): where the two values differ,
+  the value of `postsolve()` stands if it is bit-identical to the rule of `postsolve.hpp`
+  recomputed on the saved rows as stored, and lies in the interval that the rule gives
+  when each row value is moved by the rounding of both computations; rows and bounds are
+  then tested with it. New: a stack whose `forcing_rounding_units` is outside 0 to 8 is a
+  stack error.
+- The check did not get weaker in what was run: 121 wrong engines of the repository and 7
+  of the attacker, 600,000 generated models each: no result that the old check fails
+  passes the new one; the same 76 of 121 are caught by both. The attacker added five tests
+  and one wrong engine because the author's six tests pinned 4 of 10 wrong copies of the
+  changed check; with them 9 of 10. One part is pinned by no test (the band of the undo at
+  the upper end of the window).
+- Branches: `stage1c-early-phase` (`8050d29fe`), `review-stage1c-early-phase`
+  (`9d3dad67a`), both on `694a644bb`. Reports: `stage1c_reports/m2/triage_early_phase.json`
+  and `attack_early_phase.json`.
+
+### My own check (Mac)
+
+- The merge of `9d3dad67a` into `f9a33bb48` is automatic (no conflict; the project branch
+  had not touched the check since `694a644bb`).
+- 578 tests pass in both builds of the merged tree (567 + 6 + 5). 163 wrong engines apply.
+- Both seeds, on the current engine: with the check before, STRUCTURE-ONLY in both builds;
+  with the repaired check, exit 0 in both builds (also the second seed with `--pin`).
+- Campaign with the repaired check on the current engine (simple probing in it):
+  `--switches` with `--columns`, `--probing`, `--singletons`, 3 million models each;
+  `--switches --pin singleton_cols_early --columns`, 21 million in the release build and 6
+  million in the assertion build: 0 oracle failures, 0 structure failures.
+- I read the diff of the check: a postsolved point is still tested against rows and bounds
+  with the value that stands.
+
+### Decided under A14
+
+- The check repair and the attacker's tests go onto the project branch: merge commit
+  `f45394ad4`, pushed. Reason: two independent agents agree with exact arithmetic, no
+  engine source changes, and a campaign with the old check would raise the alarm again.
+  Reversal: revert the merge.
+- `singleton_cols_early` stays as it is (default off), without a restriction. The pair
+  default against early stays in the register's plan for the cluster comparison.
+- The undo of an integer forcing column is left as it is: at a residue side it can stop
+  one unit before the largest value its row allows. Feasible, same objective, also at the
+  defaults (15,773 of 100.8 million generated models with forcing columns forced on; none
+  of the 112 integer forcing records of the 240). It goes to the repair work of the
+  numerical class as item D2 of the catalogue (same root: a residue of the engine's own
+  arithmetic read as exact) and to the owner's list.
+
+### Open from the attack, being checked
+
+- Two generated models with an oracle failure at the default options came out of the
+  attacker's run with forced forcing columns (seeds 5300006477578 and 5300002070458,
+  option variant 8; points with entries of 1e20 and 2e20 whose crushed point costs more).
+  The attacker took them for the known class at huge points without a trace. An agent is
+  checking both on the current commit in exact arithmetic.
+- `sw_order_stale` (a wrong engine) aborts in the release build with an uncaught
+  `std::length_error` in runs with `--switches`. Not looked into; it is a wrong engine, not
+  the engine.
+
+### State of the node work (02:00)
+
+- The chain `s1c_m2t` builds `f9a33bb48`, the commit before this merge; the engine sources
+  are the same. A build of `f45394ad4` on the node (for the campaign with the repaired
+  check and for the adapter build) follows it.
