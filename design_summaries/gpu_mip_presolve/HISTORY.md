@@ -5717,3 +5717,58 @@ generator; and a campaign's silence says only what its generator can draw.
 Project branch `d2e49ffc3`. Running: M1c (implementer); the attack on M1 of the repair;
 the spec of the device state build (`wf_ee450c4a-36c`); campaign `sw1` on slot b. The
 nodes' reservation ends about 12:55 CET.
+
+## Entry 85 — 2026-11-29 — The nodes' reservation ended and both slots are reserved again, on one shared node; campaign `sw1` had finished five of six runs without a failure
+
+Written at 13:23 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What happened
+
+- 12:56 CET: both node jobs were terminated on their time limit (the watcher reported it
+  at 13:01). The two slots were disconnected, so I reserved them again with
+  `cuopt nodes up a b --gpu h200 --timeout 1800`, as the owner allowed (A13, A14). Ready
+  at 13:13 CET. Nothing else of the remote setup was touched.
+- **Both slots are on one node now: viking-prod-218** (Intel Xeon Platinum 8480CL, 2
+  sockets, 224 logical CPUs, 2 TB; a shared host). Each slot has 28 CPUs and one H200 of
+  its own (slot a container `cuopt-dev`, host name f2258eedd39a; slot b `cuopt-dev-b`,
+  25e7dbe2cfdb). Load at the start 2.6. The node clock is UTC. The large scratch is not
+  mounted. By the last reservation (eight hours) this one ends about 21:10 CET.
+- Campaign `sw1` (engine tag `s1c_sw`, `--switches --probing`, seeds from 7200000000000):
+  five of its six runs had ended before the cut, the fifth three seconds before it.
+
+| run | models | oracle failures | structure failures |
+|---|---|---|---|
+| release, plain | 1,499,999,820 | 0 | 0 |
+| release, `--singletons` | 1,499,999,820 | 0 | 0 |
+| release, `--columns` | 1,499,999,820 | 0 | 0 |
+| assertion, plain | 749,999,580 | 0 | 0 |
+| assertion, `--singletons` | 749,999,580 | 0 | 0 |
+| assertion, `--columns` | cut after 3 s | | |
+
+  Every run ended with exit 0, so no assertion fired in 6.0 billion models. I restarted
+  the missing run alone on slot b with its original seed range
+  (`CAMPAIGN_BUILDS=assert CAMPAIGN_KINDS=columns`, first seed 7200500000000) at 12:22
+  UTC, with 28 processes instead of 44. A watcher waits for its end.
+
+### Decided under A14
+
+1. **At most 28 processes per slot** on this node (the slot's CPU count; other users'
+   jobs run on the host). Reversal: none; it is the rule of the setup.
+2. **No campaign beside a timed run.** The two slots share one machine now, so a timed
+   pass on slot a runs only while slot b is idle, and under the lock. Reversal: two
+   separate nodes again.
+3. **The timed passes owed since `f9a33bb48` are taken in one run** after M1, M3 and M1c
+   of the repair are merged: three sides in alternating passes (the last timed engine,
+   the engine with S0, the merged engine), ordered by the rule of AM-70 (c). Reason: it
+   gives the cost of each step on one machine in one run, instead of timing S0 alone now
+   and everything again in two hours. Reversal: time S0 alone first.
+4. Slot a is kept for the device state build (GPU plan M2), whose spec is being written.
+
+### State
+
+Running on the Mac: repair step M1c (implementer), the attack on M1 of the repair, the
+spec of the device state build. On the node: the last run of `sw1` on slot b.
