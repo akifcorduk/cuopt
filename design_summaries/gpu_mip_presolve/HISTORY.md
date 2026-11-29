@@ -4276,8 +4276,36 @@ None since Entry 60.
   `std::length_error` in runs with `--switches`. Not looked into; it is a wrong engine, not
   the engine.
 
-### State of the node work (02:00)
+### State of the node work (01:40)
 
 - The chain `s1c_m2t` builds `f9a33bb48`, the commit before this merge; the engine sources
   are the same. A build of `f45394ad4` on the node (for the campaign with the repaired
   check and for the adapter build) follows it.
+
+### Later, same entry (02:00): the two models at huge points are the known class
+
+- The agent reproduced both generated models bit for bit (seed 5300006477578, profiles
+  default and integer; seed 5300002070458, profile huge_equations; forcing columns forced
+  on) and judged them in rational arithmetic on `f45394ad4`, release and assertion build.
+- Verdict: both results are right. Each model is unbounded and the reduced model is
+  unbounded along the same column; every feasible point crushes to a feasible point and
+  every reduced point postsolves without a violation. The objective differs by 13 and by
+  12 because the reduced offset is -4e20 - 13 and -2e20 - 12 in exact terms and one double
+  holds -4e20 and -2e20 (doubles there are 65,536 and 32,768 apart). The engine's state
+  has the offset exactly as a compensated pair (low parts -13 and -12); the loss is only
+  in handing the offset over as one double. This is class C2 of the catalogue.
+- On the current commit neither model fails the oracle. The allowance that lets them pass
+  is `offset_rounding` alone: with it taken out both fail with the old lines, with the
+  other two taken out both pass.
+- A correction of the reviewer's sentence: "at the default options" held only in the
+  campaign's sense. Both failures need the tiny budgets of option variant 8, which stop
+  dual fixing before the unbounded column; with the engine's own default options the
+  presolve returns "unbounded or infeasible" in round 1 and nothing fails, on the old
+  commit too. The singleton-column rules make no finding on either model, as the reviewer
+  said.
+- Evidence copied to `numeric_defects/models/huge_knob/` (the exact script, the printed
+  models, the runner, the allowance table). Not done: nothing on the node; only these two
+  seeds.
+- For the repair work: both are one more instance of the remedy named under C2 (return
+  the low part of the compensated offset with the result); it would make the allowance
+  unnecessary.

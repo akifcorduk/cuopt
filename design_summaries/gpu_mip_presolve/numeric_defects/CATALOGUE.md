@@ -54,7 +54,7 @@ the tolerance, measured in the units of that row or bound.
 | Id | What | Engine remedy that would make the allowance unnecessary |
 |---|---|---|
 | C1 | An optimum off by 1.1e-9 to 2.2e-9: a bound moved outward by the error bound of an activity that counts the column's own huge term (1e19 to 1e22), times a cost. 8 seeds of the first node campaign, 5 of the second. | Sum the rest of the row again when the column's own term is the largest of the activity (taken 0 times on the 257 dump files; makes the seeds exact; removes the source of A6's 25,000 units). |
-| C2 | A reduced objective offset next to 1e19 to 1e22 that one double cannot hold: a crushed point has a higher objective. 11 seeds of the first campaign, 6 of the second. | Return the low part of the state's compensated offset with the result. |
+| C2 | A reduced objective offset next to 1e19 to 1e22 that one double cannot hold: a crushed point has a higher objective. 11 seeds of the first campaign, 6 of the second, and two generated models of the attack on the structure-check triage (seeds 5300006477578 and 5300002070458, forcing columns forced on, option variant 8: offsets -4e20 - 13 and -2e20 - 12; judged in rational arithmetic, `models/huge_knob/`). The state holds the offset exactly as a compensated pair; the loss is in handing it over as one double. | Return the low part of the state's compensated offset with the result. |
 
 ## D. Closed as a defect of the check; one question on the undo stays (2026-11-29)
 

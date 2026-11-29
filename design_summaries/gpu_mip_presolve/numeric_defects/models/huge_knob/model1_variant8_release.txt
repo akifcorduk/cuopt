@@ -1,0 +1,30 @@
+options: variant(5300006477578) = variant 8 | budget[0] passes 0.25 stall 0.125 floor 0 (default 16 2 100000) | alias_scale_limit 1e+06 probing_balance 1 primal_only 0 max_rounds 20
+model (c.model, what the presolve gets): 4 rows, 8 columns, offset -3
+  row 0: -inf <= -1 x2 +2 x3 +3 x4 <= inf
+  row 1: -1 <= -1 x0 +1 x5 -2 x7 <= inf
+  row 2: -4 <= -3 x1 -2 x2 -2 x7 <= inf
+  row 3: -inf <= -1 x2 +3 x6 <= inf
+  col 0: [0, 2] cost -1 type 1
+  col 1: [0, 1] cost -2 type 1
+  col 2: [2, 4] cost 1 type 1
+  col 3: [-12, -11] cost 1 type 1
+  col 4: [-inf, 2e+20] cost -2 type 1
+  col 5: [0, 1] cost 2 type 1
+  col 6: [-inf, 2e+20] cost 2 type 1
+  col 7: [-inf, inf] cost 0 type 1
+RESULT [variant(5300006477578) = variant 8] status reduced rows 2 cols 5 nnz 5 rounds 3 fixed_point 0 dual_findings 3 | findings row_rules 2 propagation 2 tightening 1 doubleton 0 parallel_rows 0 dual_fixing 3 simple_probing 0 singleton_cols 0 dual_cols 0 parallel_cols 0 start 0 | sub free_singleton 0 zero_cost_singleton 0 forcing_column 0 free_singleton_dual 0 parallel_dominance 0 dual_bound 0 lock_alias 0 parallel_merge 0 | calls 3 3 3 2 3 3 2 3 2 2 | base model unbounded | structure check passes
+ORACLE [variant(5300006477578) = variant 8] ok (crushed points 128, skipped 0)
+reduced model: 2 rows, 5 columns, offset -4e+20
+  row 0: -1 <= -1 x0 +1 x2 -1 x4 <= inf
+  row 1: 0 <= -3 x1 -2 x4 <= inf
+  col 0: [0, 2] cost -1 type 1
+  col 1: [0, 1] cost -2 type 1
+  col 2: [0, 1] cost 2 type 1
+  col 3: [-inf, 2e+20] cost 2 type 1
+  col 4: [-inf, 0] cost 0 type 1
+  reduced offset -0x1.5af1d78b58c4p+68, offset_rounding 32768, col_origin 0 1 5 6 7, row_origin 1 2
+  slack_in_objective 0
+  record 0: fixed_col x2 = 2 (0x1p+1)
+  record 1: fixed_col x3 = -12 (-0x1.8p+3)
+  record 2: fixed_col x4 = 2e+20 (0x1.5af1d78b58c4p+67)
+POINT [variant(5300006477578) = variant 8] model: row violation 0 bound 0 integrality 0, exact_objective -13 | crushed {0, 0, 0, 2e+20, 0}: row violation 0 bound 0 integrality 0, exact_objective 0 | postsolved back {0, 0, 2, -12, 2e+20, 0, 2e+20, 0}: row violation 0 bound 0 integrality 0, exact_objective -13
