@@ -6282,6 +6282,10 @@ verdict class, what `judge.py` does not see); `numeric_defects/design/REPAIR_DES
 Project branch `642c9b068` (pushed): the engine with S0, M1 and M3 of the repair, the band
 default held. Running: the integration of M1c (implement, then verify; based on
 `ac40d4a39`, so its result is merged with the project head afterwards); the device state
-build, part A; the node build check. Waiting: M1b, M2, the node chain of the merged engine
-and the three-sided timed run; register round 5. Nodes: viking-prod-218, both slots, until
-about 21:10 CET.
+build, part A; the node build check; register round 5 (started at 20:45 CET, workflow
+`wf_a286f907-228`, task `wd5c02drq`: four drafters, one assembler, one critic, for Entries
+82 to 90 at the project head `642c9b068`; it was planned for after the merge of M1c and is
+started now because the milestone of M1 and M3 is on the project branch; what M1c's
+integration adds goes into the next round). Waiting: M1b, M2, the node chain of the merged
+engine and the three-sided timed run. Nodes: viking-prod-218, both slots, until about
+21:10 CET.
