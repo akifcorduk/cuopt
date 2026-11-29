@@ -6,7 +6,7 @@
 /* clang-format on */
 
 // gprs_fuzz <first seed> <seeds per profile> [--singletons] [--columns] [--probing]
-//           [--probing-wide] [--profile <name>] [--switches] [--pin <value>]
+//           [--probing-wide] [--profile <name>] [--switches] [--table <n>] [--pin <value>]
 //           [--skew] [--skew-singletons] [--skew-kept] [--parallel-skew-units <x>]
 // Long random runs of the engine, for every rule change (tools/run_campaign.sh splits one run
 // over processes). For each seed and each generator profile: one generated model, the presolve
@@ -57,17 +57,31 @@
 // of disagreement. GPRS_FUZZ_OFF=<rule family> switches that family off for every seed, on top
 // of the options of the seed: with a family off the run can be compared, line by line, with
 // that of an engine that does not have it.
-// --switches draws the choices of the singleton-column rules as well (options_t, from
-// dual_integer_pivots on), from a random stream of the seed that nothing else reads: a seed
-// has the model and the other options that it has without --switches. Six seeds in ten give
-// one choice another value, three give each choice another value with probability 0.3, one
-// keeps the defaults. Every result is then compared with that of the presolve without the
-// drawn choices: the reduced model, the record stack and the postsolved images of two points
-// of the reduced model. The line "switches" lists, per other value, the models that ran with
-// it alone and those among them whose result it changed, and the models that ran with it
-// next to other drawn values.
-// --pin <value> gives every seed that one other value (a name of the line "switches") and
-// draws nothing: the run of one value on every model, compared with the defaults as above.
+// --switches draws other values of options as well, from the table of tools/switch_values.hpp
+// and from a random stream of the seed that nothing else reads: a seed has the model and the
+// other options that it has without --switches. The table has two groups. The first 17 values
+// are the choices of the singleton-column rules (options_t, from dual_integer_pivots on): six
+// seeds in ten give one of these choices another value, three give each value of the whole
+// table with probability 0.3, and one draws nothing of the group. The values behind them are
+// those of the settings of simple probing and of the limits of the parallel rows, each one
+// valid (the header names the values of these options that are not, with their models): that
+// one seed in ten draws them by the same split, so that of 100 seeds 6 have one of them and
+// nothing else, 3 have each of them with probability 0.3 and 1 keeps the defaults. A drawn
+// value of alias_scale_limit or probing_balance stands in the place of what variant() set.
+// What a seed draws of the first 17 values is what it drew when the table had only them, and
+// an append to the table leaves every draw of today as it is (switch_values.hpp).
+// Every result is then compared with that of the presolve without the drawn values: the
+// reduced model, the record stack and the postsolved images of two points of the reduced
+// model. The line "switches" lists, per other value, the models that ran with it alone and
+// those among them whose result it changed, and the models that ran with it next to other
+// drawn values.
+// --table <n>, with --switches, draws from the first n values of the table alone, n being a
+// length that the table has had (17): every seed then has the options, and the run the output,
+// of the tool whose table had n values, for a seed of a stored campaign.
+// --pin <value> gives every seed that one other value (a name of the line "switches", or one
+// of the values for measurements of switch_values.hpp, which are not valid or not settled and
+// which --switches never draws) and draws nothing: the run of one value on every model,
+// compared with the defaults as above.
 // The profiles are those of tests/test_e2e_presolve.cpp and seven more. Three of them are for
 // parallel rows of very different scale. parallel_scale: generated models whose multiples of a
 // row carry one more row factor up to 2^20 (oracle.hpp, p_parallel_scale); the three verdicts
@@ -82,9 +96,11 @@
 // feasibility tolerance; outside the class of the oracle as well. They are judged on presolves
 // with the parallel rows alone, since every other rule that takes a side of such a row as
 // exact (a doubleton substitution, a bound) may report them infeasible, which most of them are
-// in exact arithmetic: one with default options and, for the kinds that the limits of that
-// mode are made for, one with options_t::parallel_unequal_sides and without the limit
-// options_t::parallel_skew_units. The verdicts are sides,
+// in exact arithmetic: one with default options and the values that --switches drew or --pin
+// set (the limits of the parallel rows among them are judged here, on the models that are made
+// for them) and, for the kinds that the limits of that mode are made for, one with
+// options_t::parallel_unequal_sides and without the limit options_t::parallel_skew_units, which
+// takes no drawn value. The verdicts are sides,
 // second (on every such result that is a fixed point) and, where the generator knows a point
 // that the model accepts, with the larger rows exact,
 //   accepted   A model with a point that satisfies every row within the feasibility tolerance
@@ -145,6 +161,7 @@
 // the accepted points failed on any model.
 
 #include "scale_cases.hpp"
+#include "switch_values.hpp"
 
 #include "../check/structure_check.hpp"
 #include "../tests/oracle.hpp"
@@ -162,6 +179,8 @@ using gprs_tools::scale_chain_case;
 using gprs_tools::scale_chain_profile;
 using gprs_tools::scale_pair_case;
 using gprs_tools::scale_pair_profile;
+using gprs_tools::switch_count;
+using gprs_tools::switch_value;
 using gprs_tools::taken_t;
 using oracle::case_t;
 using oracle::generator_options_t;
@@ -592,7 +611,8 @@ generator_options_t with_probing(generator_options_t o, bool wide)
 // Whatever the variant is, three seeds in eight change a setting of simple probing: the limit
 // on the scale of an alias at 2, so that rows are left for it; the same at 1e8, so that a column
 // with the smallest huge bound passes it and the size of its offset decides; the balance test
-// with two tolerances.
+// with two tolerances. These three stay here, drawn from the seed itself: --switches draws other
+// values of the same settings from its table (switch_values.hpp), which then stand.
 options_t variant(uint64_t seed)
 {
   options_t o;
@@ -651,59 +671,8 @@ options_t variant(uint64_t seed)
   return o;
 }
 
-// The other values of the choices of the singleton-column rules that --switches draws.
-struct switch_value_t {
-  const char* name;
-  void (*set)(options_t&);
-};
-
-const switch_value_t switch_values[] = {
-  {"no_dual_integer_pivots", [](options_t& o) { o.dual_integer_pivots = false; }},
-  {"primal_projections", [](options_t& o) { o.primal_projections = true; }},
-  {"growth_ratio_continuous",
-   [](options_t& o) { o.growth_ratio = growth_ratio_t::continuous_columns; }},
-  {"growth_ratio_integer_exempt",
-   [](options_t& o) { o.growth_ratio = growth_ratio_t::integer_pivot_exempt; }},
-  {"zero_cost_one_sided", [](options_t& o) { o.zero_cost_one_sided = true; }},
-  {"zero_cost_whole_row", [](options_t& o) { o.zero_cost_whole_row = true; }},
-  {"order_largest_pivot",
-   [](options_t& o) { o.singleton_order = singleton_order_t::largest_pivot; }},
-  {"order_zero_cost_first",
-   [](options_t& o) { o.singleton_order = singleton_order_t::zero_cost_first; }},
-  {"order_single_pass", [](options_t& o) { o.singleton_order = singleton_order_t::single_pass; }},
-  {"interval_start_upper", [](options_t& o) { o.interval_start = interval_start_t::upper; }},
-  {"interval_start_nearest_zero",
-   [](options_t& o) { o.interval_start = interval_start_t::nearest_zero; }},
-  {"interval_start_middle", [](options_t& o) { o.interval_start = interval_start_t::middle; }},
-  {"interval_order_descending",
-   [](options_t& o) { o.interval_order = interval_order_t::descending; }},
-  {"forcing_rounding_units_0", [](options_t& o) { o.forcing_rounding_units = 0.; }},
-  // The generator has no side beyond 1e8: a small guard is one that its sides can reach, next
-  // to the term of a column that was fixed at a huge bound.
-  {"side_guard_scale_0.01", [](options_t& o) { o.side_guard_scale = 0.01; }},
-  {"side_guard_scale_8", [](options_t& o) { o.side_guard_scale = 8.; }},
-  {"singleton_cols_early", [](options_t& o) { o.singleton_cols_early = true; }},
-};
-constexpr int32_t switch_count = sizeof(switch_values) / sizeof(switch_values[0]);
-
-// The values of switch_values that the seed draws, applied to o and marked in `drawn`. Two
-// values of one choice can both be drawn: the later one of the table stands.
-void draw_switches(uint64_t seed, options_t& o, std::vector<uint8_t>& drawn)
-{
-  oracle::rng_t rng(seed * 0xd6e8feb86659fd93ull + 0x2545f4914f6cdd1dull);
-  drawn.assign(switch_count, 0);
-  int32_t kind = rng.uniform(0, 9);
-  if (kind < 6) {
-    drawn[rng.uniform(0, switch_count - 1)] = 1;
-  } else if (kind < 9) {
-    for (int32_t k = 0; k < switch_count; ++k) {
-      drawn[k] = rng.chance(0.3);
-    }
-  }
-  for (int32_t k = 0; k < switch_count; ++k) {
-    if (drawn[k]) { switch_values[k].set(o); }
-  }
-}
+// The values that --pin takes: the table and the values for measurements behind it.
+constexpr int32_t value_count = switch_count + gprs_tools::pinned_only_count;
 
 // The two results are one: the reduced model, the record stack, and the images of two points
 // of the reduced model (every column at its lower bound, or its upper bound, or 0; and the
@@ -763,9 +732,24 @@ int main(int argc, char** argv)
   if (argc < 3) {
     std::fprintf(stderr,
                  "usage: gprs_fuzz <first seed> <seeds per profile> [--singletons] [--columns] "
-                 "[--probing] [--probing-wide] [--profile <name>] [--switches] "
+                 "[--probing] [--probing-wide] [--profile <name>] [--switches] [--table <n>] "
                  "[--pin <value>] [--skew] [--skew-singletons] [--skew-kept] "
-                 "[--parallel-skew-units <x>]\n");
+                 "[--parallel-skew-units <x>]\n"
+                 "--switches draws from these values, --table <n> from the first n of them (");
+    for (int32_t length : gprs_tools::switch_table_lengths) {
+      if (length != switch_count) { std::fprintf(stderr, "%d, ", length); }
+    }
+    std::fprintf(stderr, "%d), and --pin sets one of them:\n", switch_count);
+    for (int32_t k = 0; k < switch_count; ++k) {
+      std::fprintf(stderr, " %s", switch_value(k).name);
+    }
+    std::fprintf(stderr,
+                 "\n--pin also sets one of these values for measurements, which are not valid "
+                 "or not settled and are never drawn:\n");
+    for (int32_t k = switch_count; k < value_count; ++k) {
+      std::fprintf(stderr, " %s", switch_value(k).name);
+    }
+    std::fprintf(stderr, "\n");
     return 2;
   }
   uint64_t first   = std::strtoull(argv[1], nullptr, 10);
@@ -776,6 +760,7 @@ int main(int argc, char** argv)
   bool wide        = false;
   bool switches    = false;
   int32_t pin      = -1;
+  int32_t table    = switch_count;
   const char* only = nullptr;
   bool skew = false, skew_singletons = false, skew_kept = false, has_skew_units = false;
   double skew_units = 0.;
@@ -793,11 +778,15 @@ int main(int argc, char** argv)
       skew_units     = std::atof(argv[++i]);
       has_skew_units = true;
     }
-    if (!std::strcmp(argv[i], "--pin") && i + 1 < argc) {
-      ++i;
-      for (int32_t k = 0; k < switch_count; ++k) {
-        if (!std::strcmp(argv[i], switch_values[k].name)) { pin = k; }
+    if (!std::strcmp(argv[i], "--table") && i + 1 < argc) {
+      table = std::atoi(argv[++i]);
+      if (!gprs_tools::is_table_length(table)) {
+        std::fprintf(stderr, "gprs_fuzz: the table never had %s values\n", argv[i]);
+        return 2;
       }
+    }
+    if (!std::strcmp(argv[i], "--pin") && i + 1 < argc) {
+      pin = gprs_tools::switch_index(argv[++i]);
       if (pin < 0) {
         std::fprintf(stderr, "gprs_fuzz: %s is no value of --pin\n", argv[i]);
         return 2;
@@ -830,8 +819,8 @@ int main(int argc, char** argv)
   column_stats_t probing_sum;
   // By value of switch_values: models with it alone, those of them whose result it changed,
   // and models with it next to other drawn values.
-  int64_t switch_alone[switch_count] = {}, switch_changed[switch_count] = {},
-          switch_combined[switch_count] = {};
+  int64_t switch_alone[value_count] = {}, switch_changed[value_count] = {},
+          switch_combined[value_count] = {};
   int64_t switch_models = 0, switch_differ = 0;
   std::vector<uint8_t> drawn;
   int64_t side_results = 0, side_tested = 0, side_failed = 0;
@@ -876,22 +865,22 @@ int main(int argc, char** argv)
       if (has_skew_units) { options.parallel_skew_units = skew_units; }
       options_t without = options;
       if (pin >= 0) {
-        drawn.assign(switch_count, 0);
+        drawn.assign(value_count, 0);
         drawn[pin] = 1;
-        switch_values[pin].set(options);
+        switch_value(pin).set(options);
       } else if (switches) {
-        draw_switches(seed, options, drawn);
+        gprs_tools::draw_switches(seed, table, options, drawn);
       }
       result_t result = presolve(c.model, options);
       // The drawn values, for the lines that report a failure.
       std::string with;
       if (switches) {
         int32_t count = 0, last = -1;
-        for (int32_t k = 0; k < switch_count; ++k) {
+        for (int32_t k = 0; k < value_count; ++k) {
           if (drawn[k]) {
             ++count;
             last = k;
-            with += std::string(with.empty() ? " switches " : ",") + switch_values[k].name;
+            with += std::string(with.empty() ? " switches " : ",") + switch_value(k).name;
           }
         }
         bool differs = count > 0 && !same_result(result, presolve(c.model, without));
@@ -901,7 +890,7 @@ int main(int argc, char** argv)
           ++switch_alone[last];
           switch_changed[last] += differs;
         } else {
-          for (int32_t k = 0; k < switch_count; ++k) {
+          for (int32_t k = 0; k < value_count; ++k) {
             switch_combined[k] += drawn[k];
           }
         }
@@ -1024,7 +1013,15 @@ int main(int argc, char** argv)
         options_t alone;
         alone.enabled.fill(false);
         alone.enabled[rule::parallel_rows] = true;
-        judge(presolve(c.model, alone), alone, ", parallel rows alone", true);
+        // The drawn values: those of the parallel rows act here, the others on no rule that is
+        // switched on.
+        options_t valued = alone;
+        if (switches) {
+          for (int32_t k = 0; k < value_count; ++k) {
+            if (drawn[k]) { switch_value(k).set(valued); }
+          }
+        }
+        judge(presolve(c.model, valued), valued, (", parallel rows alone" + with).c_str(), true);
         if (taken != taken_t::no) {
           alone.parallel_unequal_sides = true;
           alone.parallel_skew_units    = inf;
@@ -1283,9 +1280,11 @@ int main(int argc, char** argv)
     // result without it, and models with it among several drawn values.
     std::printf(
       "switches models %lld differ %lld |", (long long)switch_models, (long long)switch_differ);
-    for (int32_t k = 0; k < switch_count; ++k) {
+    // The values that the run could draw, and a pinned value for measurements.
+    for (int32_t k = 0; k < value_count; ++k) {
+      if (k >= table && k != pin) { continue; }
       std::printf(" %s %lld %lld %lld",
-                  switch_values[k].name,
+                  switch_value(k).name,
                   (long long)switch_alone[k],
                   (long long)switch_changed[k],
                   (long long)switch_combined[k]);

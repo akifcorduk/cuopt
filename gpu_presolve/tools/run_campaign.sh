@@ -86,9 +86,9 @@ grep -h "^probing " "$out"/part.*.txt |
                   "scale limit", h, "range of rounding size", n, "size of an offset", i,
                   "| calls with an alias depth above 1:", j, "largest depth", k + 0,
                   "| rows left for the slack of a continuous column:", s + 0}'
-# With --switches: per other value of a choice of the singleton-column rules the models that
-# ran with it alone, those of them whose result it changed, and the models that ran with it
-# among several drawn values.
+# With --switches: per other value of an option (the table of tools/switch_values.hpp) the
+# models that ran with it alone, those of them whose result it changed, and the models that
+# ran with it among several drawn values.
 grep -h "^switches " "$out"/part.*.txt |
   awk '{m += $3; d += $5;
         for (i = 7; i + 3 <= NF; i += 4) {
