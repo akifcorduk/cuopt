@@ -1,0 +1,8 @@
+# id: P1_X3
+# class: P1
+# source: validity critique, first batch (m_a.py)
+# note: 0.001 x + y <= -5e-7, x integer
+M P1_X3 2 1 0.0
+C 0.0 5.0 1 1.0
+C 0.0 1.0 0 1.0
+R -inf -5e-07 2 0 0.001 1 1.0

@@ -1,0 +1,9 @@
+# id: extra parallel_rows/decimal3_order2
+# class: extra
+# source: numeric_defects/models/parallel_rows/decimal3_order2.txt
+M extra_parallel_rows_decimal3_order2 2 3 0.0
+C 0.0 20000.0 0 1.0
+C 0.0 20000.0 0 1.0
+R -inf 30000000000.0 2 0 1000003.0 1 1000003.0
+R 10000130000.3 10000130000.3 2 0 1000003.0 1 1000003.0
+R 10000.1 10000.1 2 0 1.0 1 1.0

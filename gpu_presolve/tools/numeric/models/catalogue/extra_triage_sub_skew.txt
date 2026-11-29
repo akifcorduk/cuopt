@@ -1,0 +1,11 @@
+# id: extra triage/sub_skew
+# class: extra
+# source: numeric_defects/models/triage/sub_skew.txt
+M extra_triage_sub_skew 3 4 0.0
+C -60.0 60.0 1 0.0
+C -60.0 60.0 1 0.001
+C 0.0 300.0 1 -1.0
+R -inf 3.39999996 3 0 1.0 1 1.0000000009 2 0.002
+R 3.0 3.0 2 0 1.0 1 1.0
+R -180.0 180.0 2 0 1.0 1 -1.0
+R -180.0 180.0 2 0 1.0 1 2.0

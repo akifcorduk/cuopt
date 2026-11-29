@@ -144,7 +144,10 @@ def parse(text):
 
 def run(driver, lines, sets=None, env=None, flags=()):
     """Run the driver on the lines and return its output."""
-    cmd = [driver, "run", sets or "-"] + list(flags)
+    # "-" (every set) stands before flags only: the driver of the design
+    # round, which has no flags, takes a first word as a list of sets.
+    cmd = [driver, "run"] + ([sets] if sets else ["-"] if flags else [])
+    cmd += list(flags)
     return subprocess.run(
         cmd,
         input="\n".join(lines) + "\n",

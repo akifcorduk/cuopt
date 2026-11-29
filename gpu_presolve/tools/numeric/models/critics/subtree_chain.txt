@@ -1,0 +1,13 @@
+# id: subtree_chain
+# class: chain
+# source: GPU critique (critique-gpu-and-way/models/subtree_chain.txt)
+# note: a - 1e4 r = 0; r - c = 0; 1e4 c - d = 0; c in [5e-7, 1], r in [-1, 0]: a tolerance inside an alias tree, times the rows below
+M subtree_chain 4 3 0.0
+C -100000.0 100000.0 0 0.0
+C -1.0 0.0 0 0.0
+C 5e-07 1.0 0 0.0
+C -10000.0 10000.0 0 0.0
+R 0.0 0.0 2 0 1.0 1 -10000.0
+R 0.0 0.0 2 1 1.0 2 -1.0
+R 0.0 0.0 2 2 10000.0 3 -1.0
+O dbl only doubleton

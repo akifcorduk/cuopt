@@ -1,0 +1,14 @@
+# id: C2 b open_ends 403349198
+# class: C2
+# source: gprs_fuzz, profile open_ends, seed 403349198
+M C2_b_open_ends_403349198 7 1 -10.0
+C 0.0 3.0 1 1.0
+C 0.0 1.0 1 2.0
+C -3e+19 inf 1 3.0
+C 3.0 6.0 1 3.0
+C -3e+19 inf 1 -3.0
+C -inf inf 0 0.0
+C 0.0 2.0 1 0.0
+R -inf -4.0 5 0 -2.0 1 2.0 3 -2.0 5 -2.0 6 1.0
+O seed variant 403349198
+P 0.0 0.0 -3e+19 3.0 -3e+19 -1.0 0.0

@@ -1,0 +1,24 @@
+# id: BCH6_band_chain_of_six
+# class: BCH6
+# source: validity critique, second batch (m_b.py)
+# note: x_k + x_{k+1} + v_k = 10, k = 1..6; each bound of x_k is 1.9e-7 inside the implied one
+M BCH6_band_chain_of_six 13 6 0.0
+C -inf 3.99999886 0 0.0
+C 6.00000095 inf 0 0.0
+C -inf 2.99999924 0 0.0
+C 7.00000057 inf 0 0.0
+C -inf 1.99999962 0 0.0
+C 8.00000019 inf 0 0.0
+C 0.0 1.0 0 -1.0
+C 0.0 1.0 0 1.0
+C 0.0 1.0 0 -1.0
+C 0.0 1.0 0 1.0
+C 0.0 1.0 0 -1.0
+C 0.0 1.0 0 1.0
+C 0.0 1.0 0 -1.0
+R 10.0 10.0 3 0 1.0 1 1.0 7 1.0
+R 10.0 10.0 3 1 1.0 2 1.0 8 1.0
+R 10.0 10.0 3 2 1.0 3 1.0 9 1.0
+R 10.0 10.0 3 3 1.0 4 1.0 10 1.0
+R 10.0 10.0 3 4 1.0 5 1.0 11 1.0
+R 10.0 10.0 3 5 1.0 6 1.0 12 1.0

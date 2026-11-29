@@ -1,0 +1,12 @@
+# id: fz_7202714
+# class: fz
+# source: GPU critique (critique-gpu-and-way/models/fz_7202714.txt)
+# note: -3 x1 - x4 = -5, x1 integer in [0, 3], x4 integer in [0, 1]; campaign seed 7202714
+M fz_7202714 5 1 5.0
+C -4.0 -4.0 0 2.0
+C 0.0 3.0 1 0.0
+C -4.0 -2.0 1 -2.0
+C 1.0 4.0 1 -3.0
+C 0.0 1.0 1 -3.0
+R -5.0 -5.0 2 1 -3.0 4 -1.0
+O seedopt variant 7202714

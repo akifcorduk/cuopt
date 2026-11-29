@@ -1,0 +1,9 @@
+# id: B3 merge, small row first
+# class: B3
+# source: numeric_defects/models/plan_check/t_alias.cpp, written out by the reproduction step
+M B3_merge_small_row_first 2 2 0.0
+C 0.0 10.0 0 0.0
+C 0.0 10.0 0 0.0
+R -inf 5.0 2 0 1.0 1 1.0
+R 5000000.4 inf 2 0 1000000.0 1 1000000.0
+O only_parallel only parallel_rows

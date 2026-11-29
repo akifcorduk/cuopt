@@ -1,0 +1,8 @@
+# id: P2_half
+# class: P2
+# source: validity critique, first batch (m_a.py)
+# note: 0.5 x + y <= -6e-7, x integer
+M P2_half 2 1 0.0
+C 0.0 5.0 1 1.0
+C 0.0 1.0 0 1.0
+R -inf -6e-07 2 0 0.5 1 1.0

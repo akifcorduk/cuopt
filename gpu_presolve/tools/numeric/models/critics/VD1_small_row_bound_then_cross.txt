@@ -1,0 +1,8 @@
+# id: VD1_small_row_bound_then_cross
+# class: VD1
+# source: validity critique, first batch (m_a.py)
+# note: 1e-3 x >= 1e-3; x <= 0.9995 (row); x = 0.9995 is 5e-7 off
+M VD1_small_row_bound_then_cross 1 2 0.0
+C 0.0 10.0 0 1.0
+R 0.001 inf 1 0 0.001
+R -inf 0.9995 1 0 1.0

@@ -1,0 +1,16 @@
+# id: C1 s4 huge_equations 2000046240541 --switches
+# class: C1
+# source: gprs_fuzz, profile huge_equations, seed 2000046240541, --switches
+# note: generator of 5611b07df; the generator of 897d43eb0 draws the same model
+M C1_s4_huge_equations_2000046240541_switches 6 4 0.0
+C -80000000000.0 inf 0 0.0
+C -1.5625e+20 inf 0 -192.0
+C 0.0 2.0 1 1.0
+C 0.0 1.0 1 0.0
+C -inf 10000000.0 1 0.0
+C -1.0 1.0 1 -2.0
+R -inf 0.0 2 1 0.5 3 -0.015625
+R -0.001953125 inf 2 1 -0.125 3 0.00390625
+R -inf -0.00390625 3 1 0.375 2 0.005859375 3 0.005859375
+R -inf -0.1875 2 4 -0.1875 5 -0.1875
+O seed switches 2000046240541

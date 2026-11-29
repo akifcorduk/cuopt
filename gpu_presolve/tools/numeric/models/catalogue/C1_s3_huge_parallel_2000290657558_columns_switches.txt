@@ -1,0 +1,16 @@
+# id: C1 s3 huge_parallel 2000290657558 --columns --switches
+# class: C1
+# source: gprs_fuzz, profile huge_parallel, seed 2000290657558, --columns --switches
+# note: generator of 5611b07df; the generator of 897d43eb0 draws the same model
+M C1_s3_huge_parallel_2000290657558_columns_switches 6 4 0.0
+C 0.0 1.0 1 0.0
+C -1.28e+23 1.28e+24 0 0.0234375
+C -1e+22 2e+20 1 0.0
+C -1.5 -1.5 0 0.0
+C -1.0 0.0 1 1.0
+C 0.0 1.0 1 -2.0
+R -512.0 inf 2 0 256.0 1 -2.0
+R -1.5 inf 3 0 1.5 1 -0.01171875 4 -1.0
+R -inf -0.0009765625 2 0 0.0029296875 1 -2.288818359375e-05
+R 512.0 inf 3 0 -768.0 3 -512.0 5 -768.0
+O seed switches 2000290657558

@@ -1,0 +1,8 @@
+# id: extra part2/a_side3000
+# class: extra
+# source: commit 28f44bbc6, .../attack_extreme_seeds/part2/models/a_side3000.txt
+M extra_part2_a_side3000 2 2 0.0
+C 0.0 1.0 1 0.0
+C 0.0 12582922.0 1 -1.0
+R 1.0 inf 2 0 1.0 1 0.0009765625
+R -inf 12287.999999995907 2 0 1.0 1 0.0009765624999996747

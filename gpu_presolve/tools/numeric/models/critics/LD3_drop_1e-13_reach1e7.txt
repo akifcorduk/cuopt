@@ -1,0 +1,10 @@
+# id: LD3_drop_1e-13_reach1e7
+# class: LD3
+# source: validity critique, first batch (m_a.py)
+# note: c - p = 0; -p + (1 + 2^-43) c + z <= 5; ranges 1e7 (1.1e-6 in the row)
+M LD3_drop_1e-13_reach1e7 3 2 0.0
+C 0.0 10000000.0 0 -1.0
+C 0.0 10000000.0 0 0.0
+C 0.0 10.0 0 -1.0
+R 0.0 0.0 2 0 -1.0 1 1.0
+R -inf 5.0 3 0 -1.0 1 1.0000000000001137 2 1.0

@@ -1,0 +1,9 @@
+# id: T1b_parallel_cross_then_int_alias
+# class: T1b
+# source: validity critique, first batch (m_a.py)
+# note: 1000 x - 1000 y <= 1000+9e-7 and >= 1000+1.7e-6
+M T1b_parallel_cross_then_int_alias 2 2 0.0
+C 0.0 10.0 1 1.0
+C 0.0 10.0 1 0.0
+R -inf 1000.0000009 2 0 1000.0 1 -1000.0
+R 1000.0000017 inf 2 0 1000.0 1 -1000.0

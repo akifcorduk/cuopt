@@ -1,0 +1,9 @@
+# id: VD2_two_cols
+# class: VD2
+# source: validity critique, first batch (m_a.py)
+# note: 1e-3 x >= 1e-3; x + y <= 0.9995, y >= 0
+M VD2_two_cols 2 2 0.0
+C 0.0 10.0 0 1.0
+C 0.0 1.0 0 1.0
+R 0.001 inf 1 0 0.001
+R -inf 0.9995 2 0 1.0 1 1.0

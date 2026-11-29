@@ -1,0 +1,8 @@
+# id: XL5_start_cross_plus_redundancy
+# class: XL5
+# source: validity critique, second batch (m_b.py)
+# note: design-ledger L5
+M XL5_start_cross_plus_redundancy 2 1 0.0
+C 0.0 1.0 0 1.0
+C 0.0 1.0 0 1.0
+R 2.0000008 2.0 2 0 1.0 1 1.0

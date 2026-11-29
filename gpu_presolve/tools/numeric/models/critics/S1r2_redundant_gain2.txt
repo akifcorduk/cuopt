@@ -1,0 +1,10 @@
+# id: S1r2_redundant_gain2
+# class: S1r2
+# source: validity critique, minimal forms of campaign models (m_f.py)
+# note: 2 x1 + 2 x0 - 0.001 x2 <= 2004.0000004 (redundant), x1 - 3 p = 1000.0000009 - ... gain 2
+M S1r2_redundant_gain2 3 2 0.0
+C 0.0 2.0 1 -1.0
+C 0.0 1000.0 0 0.0
+C 0.0 10.0 1 0.0
+R 2000333.3333336334 2000333.3333336334 3 0 1000000.0 1 0.3333333333333333 2 1.0
+R -inf 2004.0000004 3 0 2.0 1 2.0 2 -0.001

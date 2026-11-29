@@ -1,0 +1,11 @@
+# id: UB1_band_times_alias_scale
+# class: UB1
+# source: validity critique, minimal forms of campaign models (m_f.py)
+# note: 1000 p + 1e-4 c = 6e-7 (c = 6e-3 - 1e7 p), c in [-1, 0]; p + w + v = 1e-7, w, v in [0, 5e-8]
+M UB1_band_times_alias_scale 4 2 0.0
+C 0.0 1000.0 0 0.0
+C -1.0 0.0 0 0.0
+C 0.0 5e-08 0 -1.0
+C 0.0 5e-08 0 -1.0
+R 6e-07 6e-07 2 0 1000.0 1 0.0001
+R 1e-07 1e-07 3 0 1.0 2 1.0 3 1.0

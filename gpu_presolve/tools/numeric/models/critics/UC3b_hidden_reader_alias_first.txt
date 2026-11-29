@@ -1,0 +1,12 @@
+# id: UC3b_hidden_reader_alias_first
+# class: UC3b
+# source: validity critique, second batch (m_b.py)
+# note: x0 + x1 = 3; x0 + (1 + 34*2^-52) x1 + 0.002 z <= 3.39999996; z - t = 0, t integer
+M UC3b_hidden_reader_alias_first 4 3 0.0
+C 0.0 300.0 0 0.0
+C 0.0 300.0 1 -1.0
+C -20000000.0 20000000.0 1 0.0
+C -10000000.0 10000000.0 1 0.001
+R 3.0 3.0 2 2 1.0 3 1.0
+R -inf 3.39999996 3 0 0.002 2 1.0 3 1.0000000000000075
+R 0.0 0.0 2 0 1.0 1 -1.0

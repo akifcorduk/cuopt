@@ -1,0 +1,11 @@
+# id: UB2_band_times_alias_scale_1e3
+# class: UB2
+# source: validity critique, minimal forms of campaign models (m_f.py)
+# note: p - 1e-3 c = 0 (c = 1e3 p), c in [0.2, 1000]; p + w + v = 1, w, v in [0, 0.5]
+M UB2_band_times_alias_scale_1e3 4 2 0.0
+C -10.0 10.0 0 0.0
+C 0.2 1000.0 0 0.0
+C 0.0 0.5 0 -1.0
+C 0.0 0.5 0 -1.0
+R 0.0 0.0 2 0 1.0 1 -0.001
+R 1.0 1.0 3 0 1.0 2 1.0 3 1.0

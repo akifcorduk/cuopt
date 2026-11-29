@@ -1,0 +1,8 @@
+# id: T3_start_cross_int_alias
+# class: T3
+# source: validity critique, start step and integer alias (m_h.py)
+# note: 1000 x - 1000 y in [1000+9.5e-7, 1000+3.5e-7], x, y integer (x = y + 1 is 9.5e-7 off)
+M T3_start_cross_int_alias 2 1 0.0
+C 0.0 10.0 1 1.0
+C 0.0 10.0 1 0.0
+R 1000.00000095 1000.00000035 2 0 1000.0 1 -1000.0

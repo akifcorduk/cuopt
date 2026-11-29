@@ -1,0 +1,9 @@
+# id: S1c_gain_then_int_root_scale
+# class: S1c
+# source: validity critique, first batch (m_a.py)
+# note: 1e4 c >= 20000.004; c - 0.5 p = 0; p integer root (scale 0.5)
+M S1c_gain_then_int_root_scale 2 2 0.0
+C 0.0 20.0 1 1.0
+C 0.0 10.0 0 0.0
+R 20000.004 inf 1 1 10000.0
+R 0.0 0.0 2 0 -0.5 1 1.0

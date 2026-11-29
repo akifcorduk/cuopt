@@ -1,0 +1,9 @@
+# id: B7 stack_a
+# class: B7
+# source: commit fcf572dae, .../s1c_m2_merged_attack/models/stack_a.txt
+M B7_stack_a 3 2 0.0
+C 0.0 1.0 1 1.0
+C 0.0 0.99999905 0 0.0
+C 0.0 1.0 1 0.0
+R 2.0 2.0 3 0 2.0 1 1.0 2 1.0
+R 2.0000008 inf 3 0 2.0 1 1.0 2 1.0

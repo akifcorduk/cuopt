@@ -1,0 +1,9 @@
+# id: extra parallel_rows/chain3
+# class: extra
+# source: numeric_defects/models/parallel_rows/chain3.txt
+M extra_parallel_rows_chain3 2 3 0.0
+C -10.0 10.0 0 1.0
+C -10.0 10.0 0 1.0
+R 1.75e-06 5.0 2 0 1.0 1 1.0
+R -5.0 1.7e-06 2 0 2.0 1 2.0
+R -5.0 1.6e-06 2 0 4.0 1 4.0

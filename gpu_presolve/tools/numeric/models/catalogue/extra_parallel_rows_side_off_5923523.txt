@@ -1,0 +1,11 @@
+# id: extra parallel_rows/side_off_5923523
+# class: extra
+# source: numeric_defects/models/parallel_rows/side_off_5923523.txt
+M extra_parallel_rows_side_off_5923523 2 5 0.0
+C 0.0 40000000.0 0 1.0
+C 0.0 8.0 0 1.0
+R -10000003.49999899 inf 2 0 -1.0 1 -3.0
+R -3.600002 inf 2 0 -1.0 1 -3.0
+R -3.5 inf 2 0 -1.0 1 -2.9999999973
+R 3.500001 3.500001 2 0 1.0 1 3.0
+R 3.20000099 inf 2 0 1.0 1 3.0

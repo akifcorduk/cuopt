@@ -1,0 +1,14 @@
+# id: C2 n6 huge_equations 1000149468558 --singletons
+# class: C2
+# source: gprs_fuzz, profile huge_equations, seed 1000149468558, --singletons
+M C2_n6_huge_equations_1000149468558_singletons 6 2 -6.0
+C -inf 1000000000000000.0 1 0.0
+C 0.0 1.0 1 0.0
+C -10000000.0 4e+19 1 -2.0
+C 0.0 2.0 1 0.0
+C -inf 4e+19 0 2.0
+C -1.0 0.0 1 2.0
+R -inf 0.0 0
+R 3.0 3.0 3 0 -2.0 3 2.0 5 3.0
+O seed variant 1000149468558
+P -3.0 0.0 4e+19 0.0 4e+19 -1.0

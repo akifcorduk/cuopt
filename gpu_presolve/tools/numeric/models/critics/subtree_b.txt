@@ -1,0 +1,10 @@
+# id: subtree_b
+# class: chain
+# source: GPU critique (critique-gpu-and-way/models/subtree_b.txt)
+# note: the same with the large row first
+M subtree_b 3 2 0.0
+C -1.0 0.0 0 1.0
+C 5e-07 1.0 0 0.0
+C -10.0 10000.0 0 -1.0
+R 0.0 0.0 2 1 10000.0 2 -1.0
+R 0.0 0.0 2 0 1.0 1 -1.0

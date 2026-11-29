@@ -1,0 +1,10 @@
+# id: XU_band_bound_b
+# class: XU
+# source: validity critique, second batch (m_b.py)
+# note: design-units: band_bound_b.txt
+M XU_band_bound_b 3 2 0.0
+C 0.0 10.0 0 0.0
+C 1.0 3.0 0 1.0
+C 0.99999985 3.0 0 1.0
+R 20000.0 inf 1 0 10000.0
+R 0.0 0.0 3 0 1.0 1 -1.0 2 -1.0

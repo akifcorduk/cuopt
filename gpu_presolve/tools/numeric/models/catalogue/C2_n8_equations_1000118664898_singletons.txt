@@ -1,0 +1,15 @@
+# id: C2 n8 equations 1000118664898 --singletons
+# class: C2
+# source: gprs_fuzz, profile equations, seed 1000118664898, --singletons
+M C2_n8_equations_1000118664898_singletons 8 1 -1.0
+C 0.0 3.0 1 2.0
+C 11.0 4e+19 1 -2.0
+C 0.0 1.0 1 -3.0
+C -2.0 1.0 1 3.0
+C 0.0 3.0 1 3.0
+C -inf 4e+19 1 2.0
+C 0.0 1.0 1 0.0
+C 0.0 4.0 0 -2.0
+R -12.0 -12.0 3 3 -3.0 4 -3.0 7 -1.0
+O seed variant 1000118664898
+P 0.0 4e+19 0.0 0.0 3.0 4e+19 0.0 3.0

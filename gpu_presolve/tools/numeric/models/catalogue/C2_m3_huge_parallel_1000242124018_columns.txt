@@ -1,0 +1,14 @@
+# id: C2 m3 huge_parallel 1000242124018 --columns
+# class: C2
+# source: gprs_fuzz, profile huge_parallel, seed 1000242124018, --columns
+M C2_m3_huge_parallel_1000242124018_columns 7 1 0.0
+C 0.0 2.0 1 0.0
+C 0.0 2.0 1 0.0
+C 2.0 4.0 1 -1.0
+C -1e+21 2e+20 1 -1.0
+C 0.0 3.0 1 -2.0
+C -10000000.0 4e+19 1 1.0
+C -inf 2e+20 1 1.0
+R -inf -128.0 5 0 -384.0 1 -256.0 2 -256.0 4 256.0 5 -384.0
+O seed variant 1000242124018
+P 0.0 0.0 2.0 2e+20 0.0 -1.0 2e+20

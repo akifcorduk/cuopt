@@ -1,0 +1,14 @@
+# id: C1 a2 open_ends 5302642968 --singletons
+# class: C1
+# source: gprs_fuzz, profile open_ends, seed 5302642968, --singletons
+M C1_a2_open_ends_5302642968_singletons 6 3 1.0
+C 0.0 0.0 1 -1.0
+C -5e+21 inf 0 -6.0
+C 0.0 3.0 1 -1.0
+C 0.0 3.0 1 -2.0
+C -2.0 0.0 1 -2.0
+C 2.0 3.0 1 1.0
+R -0.00390625 inf 2 1 -0.01171875 3 -0.005859375
+R -768.0 inf 4 0 -384.0 2 -384.0 3 -384.0 4 -384.0
+R -0.015625 0.046875 3 1 0.03125 2 0.015625 5 -0.03125
+O seed variant 5302642968

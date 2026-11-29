@@ -1,0 +1,12 @@
+# id: C1 s5 binary 2000143400775 --singletons --switches
+# class: C1
+# source: gprs_fuzz, profile binary, seed 2000143400775, --singletons --switches
+# note: generator of 5611b07df; the generator of 897d43eb0 draws the same model
+M C1_s5_binary_2000143400775_singletons_switches 4 2 0.0
+C 0.0 1.0 1 4.0
+C 0.0 1.0 1 0.0
+C -8e+22 inf 0 -0.5
+C -1.0 0.0 1 -1.0
+R -0.001953125 -0.001953125 3 0 0.0078125 2 0.000732421875 3 -0.0078125
+R 0.0 inf 3 0 0.125 1 0.25 2 0.03125
+O seed switches 2000143400775

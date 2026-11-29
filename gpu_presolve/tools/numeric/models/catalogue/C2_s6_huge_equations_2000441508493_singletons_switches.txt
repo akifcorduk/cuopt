@@ -1,0 +1,14 @@
+# id: C2 s6 huge_equations 2000441508493 --singletons --switches
+# class: C2
+# source: gprs_fuzz, profile huge_equations, seed 2000441508493, --singletons --switches
+# note: generator of 5611b07df; the generator of 897d43eb0 draws the same model
+M C2_s6_huge_equations_2000441508493_singletons_switches 7 1 1.0
+C -1e+22 inf 1 -3.0
+C -3.0 -1.0 1 2.0
+C 0.0 1.0 1 0.0
+C 0.0 3.0 1 0.0
+C -3.0 -1.0 1 0.0
+C -1e+22 inf 1 3.0
+C -inf inf 0 -1.0
+R 0.0 0.0 2 2 -2.0 6 -3.0
+O seed switches 2000441508493
