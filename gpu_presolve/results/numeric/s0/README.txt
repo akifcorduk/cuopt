@@ -69,24 +69,35 @@ planted_knobs/  One run with the eight knobs: seed 41, 20,000 models, each knob 
     python3 tools/numeric/campaign.py show 11 6069      one model as a model file
 
 tests/       The unit tests of the models (tests/test_numeric_*.cpp), release and assertion
-             build: 781 tests, 0 failed, 73 pending.
+             build, after the review of S0 (review/): 784 tests, 0 failed, 74 pending
+             (M1 21, M2 31, M3 5, M4 9, M5 4, M6 4). Before the review: 781 and 73.
   model_tests.tsv           one line per test of the two written files with the models (170:
                             142 of the catalogue, 28 of the critics' models): milestone and
                             catalogue id of a pending test, the model, the options, the
                             checks, the exact outcome (exact.py), what the engine does today
                             and which check fails (tools/numeric/unit_tests.py --table). 71
-                            are pending: M1 20, M2 30, M3 5, M4 9, M5 4, M6 3. Two more are
-                            written by hand (D2 for M6, the scan of S4 for M2).
+                            are pending: M1 20, M2 30, M3 5, M4 9, M5 4, M6 3. Three more are
+                            written by hand (D2 for M6, the scan of S4 for M2, the singleton
+                            row with an integer bound of 3e19 for M1).
   numeric_tests.txt         gprs_tests numeric_ of the release build: every numeric test, a
                             pending one with the reports of its checks, which is the wrong
                             value that it sees today. The assertion build prints the same
                             lines. For each of the 170 tests the checks that fail in the C++
                             test are those that the judge of tools/numeric names in
                             model_tests.tsv, and no test disagrees with exact.py on the exact
-                            outcome of its model.
-  pending_mechanism.txt     the pending mechanism of tests/harness.hpp on a four-line program:
-                            a pending test that fails does not fail the run, one that passes
-                            does, and a run that names tests prints what a pending test sees.
+                            outcome of its model. A test of an optimum reports two lines
+                            where the optimum is off: the reduced optimum and the objective
+                            of its postsolved point.
+  pending_mechanism.txt     the pending mechanism of tests/harness.hpp on small programs: a
+                            pending test that fails does not fail the run; one that passes,
+                            one whose milestone is mistyped or empty and one that fails at a
+                            requirement do; a run that names tests prints what a pending test
+                            sees; the run counts the pending tests per milestone.
+
+review/      The attack on S0 (README.txt there): the expected values recomputed with
+             another solver, the judge of the round against the moved one, the generator
+             against the round's, hand repairs of five defects, models of the offset pair,
+             identity, campaign and wrong engines again, and what the attack changed.
 
 gates/       The gates of S0, run on the Mac with at most 3 processes.
   identity_240_and_17.txt   G1. tools/run_engine.py --set all --reps 1 --jobs 3 on the 240

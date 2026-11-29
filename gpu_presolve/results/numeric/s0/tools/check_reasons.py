@@ -39,6 +39,7 @@ for name, w in table.items():
             f.startswith("reduced model")
             and "exact" in f
             or "stated optimum" in f
+            or f.startswith("the postsolved optimal point")
         ):
             kinds_py.add("optimum")
         elif f.startswith("a postsolved point"):
@@ -56,10 +57,13 @@ for name, w in table.items():
     kinds_cpp = set()
     for f in cpp:
         text = f.split(": ", 1)[1]
+        # the optimum is two reports where it is off: the reduced optimum and
+        # the objective of its postsolved point
         if (
             text.startswith("reduced optimum")
             or text.startswith("the reduced model is")
             and "the optimum is" in text
+            or text.startswith("the postsolved optimal point")
         ):
             kinds_cpp.add("optimum")
         elif text.startswith("a postsolved point"):

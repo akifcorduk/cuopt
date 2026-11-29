@@ -1,30 +1,42 @@
 pending numeric_A1_two_stage_b (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1118: reduced optimum 0, exact -3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1118: the postsolved optimal point of the reduced model has the objective 0, the optimum is -3
 pass numeric_A1_two_stage_b_off_doubleton
 pending numeric_A1_two_stage_b_off_dual_fixing (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1207: reduced optimum 0, exact -3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1207: the postsolved optimal point of the reduced model has the objective 0, the optimum is -3
 pending numeric_A1_two_stage_b_off_parallel_rows (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1192: reduced optimum 0, exact -3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1192: the postsolved optimal point of the reduced model has the objective 0, the optimum is -3
 pending numeric_A1_two_stage_b_off_propagation (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1148: reduced optimum 0, exact -3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1148: the postsolved optimal point of the reduced model has the objective 0, the optimum is -3
 pending numeric_A1_two_stage_b_off_row_rules (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1133: reduced optimum 0, exact -3 (status reduced)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1133: the postsolved optimal point of the reduced model has the objective 0, the optimum is -3
 pending numeric_A1_two_stage_b_off_simple_probing (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1222: reduced optimum 0, exact -3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1222: the postsolved optimal point of the reduced model has the objective 0, the optimum is -3
 pending numeric_A1_two_stage_b_off_singleton_cols (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1237: reduced optimum 0, exact -3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1237: the postsolved optimal point of the reduced model has the objective 0, the optimum is -3
 pending numeric_A1_two_stage_b_off_tightening (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1163: reduced optimum 0, exact -3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1163: the postsolved optimal point of the reduced model has the objective 0, the optimum is -3
 pending numeric_A2_decimal_c_one_batch (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1251: reduced optimum 0, exact -3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1251: the postsolved optimal point of the reduced model has the objective 0, the optimum is -3
 pass numeric_A2_two_batches
 pending numeric_A3_a_sub68 (M4): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1288: reduced optimum -10199 (rounded), exact -10200 (rounded) (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1288: the postsolved optimal point of the reduced model has the objective -10199 (rounded), the optimum is -10200 (rounded)
 pending numeric_A3_a_sub68_off_parallel_rows (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1305: reduced optimum -10199 (rounded), exact -10200 (rounded) (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1305: the postsolved optimal point of the reduced model has the objective -10199 (rounded), the optimum is -10200 (rounded)
 pass numeric_A4_reg1
 pending numeric_A4_reg1_parallel_off (M2): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1333: reduced optimum 4 (rounded), exact -1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1333: the postsolved optimal point of the reduced model has the objective 4 (rounded), the optimum is -1
 pass numeric_A5_seed_20000017657
 pass numeric_A5_seed_20000017657_seed
 pending numeric_A5_seed_20000017657_skew_limit_off (M1): fails as expected
@@ -47,100 +59,122 @@ pass numeric_A6_lost_head
 pass numeric_A6_lost_head_b
 pending numeric_A6_lost_head_skew_limit_off (M1): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1465: reduced optimum -8, exact -10 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1465: the postsolved optimal point of the reduced model has the objective -8, the optimum is -10
 pending numeric_A7_a_side60 (M4): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1492: reduced optimum -402653183, exact -402653184 (status reduced)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1492: the postsolved optimal point of the reduced model has the objective -402653183, the optimum is -402653184
 pending numeric_A7_a_sub60 (M4): fails as expected
     gpu_presolve/tests/test_numeric_catalogue.cpp:1508: reduced optimum -10199 (rounded), exact -10200 (rounded) (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1508: the postsolved optimal point of the reduced model has the objective -10199 (rounded), the optimum is -10200 (rounded)
 pending numeric_B10_seed_163040003575 (M6): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1821: the reduced model is infeasible (status reduced) for a model that is optimal 4 (relaxed by 1e-6: optimal 3.999997 (rounded))
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1822: the reduced model is infeasible, the optimum is 4
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1825: the reduced model is infeasible (status reduced) for a model that is optimal 4 (relaxed by 1e-6: optimal 3.999997 (rounded))
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1826: the reduced model is infeasible, the optimum is 4
 pass numeric_B10_seed_163040003575_default
 pass numeric_B10_seed_163040003575_seed_dbl_off
 pass numeric_B1_alias_both_orders_first
 pass numeric_B1_alias_both_orders_first_only_doubleton
 pending numeric_B1_alias_both_orders_second (M2): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1558: a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1559: a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_B1_alias_both_orders_second_only_doubleton (M2): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1581: a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1582: a postsolved point of the reduced model is off: row 0.005 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_B2_int_singleton_1e4 (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1595: reduced optimum 2, exact 3 (status reduced_to_empty)
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1596: a postsolved point of the reduced model is off: row 0.004 (row 0, point optimum), bound 0 (col -1), integer 0; 1 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1596: reduced optimum 2, exact 3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1596: the postsolved optimal point of the reduced model has the objective 2, the optimum is 3
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1597: a postsolved point of the reduced model is off: row 0.004 (row 0, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_B2_int_singleton_1e4_two_columns (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1610: reduced optimum 2, exact 3 (status reduced_to_empty)
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1611: a postsolved point of the reduced model is off: row 0.004 (row 0, point optimum), bound 0 (col -1), integer 0; 1 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1611: reduced optimum 2, exact 3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1611: the postsolved optimal point of the reduced model has the objective 2, the optimum is 3
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1612: a postsolved point of the reduced model is off: row 0.004 (row 0, point optimum), bound 0 (col -1), integer 0; 1 points
+pending numeric_B2_singleton_row_integer_bound_of_3e19 (M1): fails as expected
+    gpu_presolve/tests/test_numeric_more.cpp:204: reduced optimum -36874, exact -10 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_more.cpp:204: the postsolved optimal point of the reduced model has the objective -36874, the optimum is -10
+    gpu_presolve/tests/test_numeric_more.cpp:205: a postsolved point of the reduced model is off: row 12288 (row 0, point optimum), bound 0 (col -1), integer 0; 1 points
 pass numeric_B2_x_2_0000004
 pass numeric_B3_merge_large_row_first
 pass numeric_B3_merge_large_row_first_only_parallel
 pass numeric_B3_merge_small_row_first
 pass numeric_B3_merge_small_row_first_only_parallel
 pending numeric_B4_band_chain (M3): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1625: reduced optimum -2, exact -1 (status reduced_to_empty)
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1626: a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0), integer 0; 1 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1630: a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 0.00015 (col 0), integer 0; 1 points
 pass numeric_B4_band_chain5
 pass numeric_B5_dbl_3461_one
 pending numeric_B5_dbl_3461_two (M2): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1640: status infeasible for a model that is optimal -0.10000000000000001 (relaxed by 1e-6: optimal -0.10000100000000001 (rounded))
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1641: status infeasible for a model with the optimum -0.10000000000000001
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1644: status infeasible for a model that is optimal -0.10000000000000001 (relaxed by 1e-6: optimal -0.10000100000000001 (rounded))
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1645: status infeasible for a model with the optimum -0.10000000000000001
 pending numeric_B5_dbl_35265 (M2): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1654: status infeasible for a model that is infeasible (relaxed by 1e-6: optimal -90750267.800003007 (rounded))
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1658: status infeasible for a model that is infeasible (relaxed by 1e-6: optimal -90750267.800003007 (rounded))
 pending numeric_B6_stack_c (M4): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1669: a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1673: a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_B7_stack_a (M4): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1683: a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1687: a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_B7_stack_a_off_simple_probing (M4): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1698: a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 5 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1702: a postsolved point of the reduced model is off: row 1.75e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 5 points
 pending numeric_B8_both_800068 (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1712: reduced optimum -11.999999600000001 (rounded), exact -7 (status reduced)
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1713: a postsolved point of the reduced model is off: row 2.4e-06 (row 2, point optimum), bound 0 (col -1), integer 0; 7 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1716: reduced optimum -11.999999600000001 (rounded), exact -7 (status reduced)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1716: the postsolved optimal point of the reduced model has the objective -11.999999600000001 (rounded), the optimum is -7
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1717: a postsolved point of the reduced model is off: row 2.4e-06 (row 2, point optimum), bound 0 (col -1), integer 0; 7 points
 pending numeric_B9_edge_5475757 (M4): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1727: a postsolved point of the reduced model is off: row 1e-06 (row 3, point optimum), bound 0 (col -1), integer 0; 1 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1731: a postsolved point of the reduced model is off: row 1e-06 (row 3, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_B9_tiny_830892 (M2): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1761: a postsolved point of the reduced model is off: row 2.55e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1765: a postsolved point of the reduced model is off: row 2.55e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_B9_tiny_830892_default (M5): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1739: status infeasible for a model that is infeasible (relaxed by 1e-6: optimal -7.9999999996549322e-07 (rounded))
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1743: status infeasible for a model that is infeasible (relaxed by 1e-6: optimal -7.9999999996549322e-07 (rounded))
 pending numeric_B9_tiny_830892_four (M2): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1782: a postsolved point of the reduced model is off: row 2.55e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1786: a postsolved point of the reduced model is off: row 2.55e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_BCH6_band_chain_of_six (M3): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:328: a postsolved point of the reduced model is off: row 0 (row -1, point ), bound 1.14e-06 (col 0), integer 0; 1 points
 pass numeric_C1_binary_2000143400775_singletons_switches
 pending numeric_C1_binary_2000143400775_singletons_switches_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2823: reduced optimum 1.3333333313611804, exact 1.3333333333333333 (rounded) (status reduced)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2827: reduced optimum 1.3333333313611804, exact 1.3333333333333333 (rounded) (status reduced)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2827: the postsolved optimal point of the reduced model has the objective 1.3333333313611804, the optimum is 1.3333333333333333 (rounded)
 pass numeric_C1_binary_2000288957215_columns_switches
 pending numeric_C1_binary_2000288957215_columns_switches_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2690: reduced optimum -1.0000000014791146, exact -1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2694: reduced optimum -1.0000000014791146, exact -1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2694: the postsolved optimal point of the reduced model has the objective -1.0000000014791146, the optimum is -1
 pass numeric_C1_bounded_continuous_1000427998608_singletons
 pending numeric_C1_bounded_continuous_1000427998608_singletons_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2326: reduced optimum 1.999999997781327, exact 2 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2330: reduced optimum 1.999999997781327, exact 2 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2330: the postsolved optimal point of the reduced model has the objective 1.999999997781327, the optimum is 2
 pass numeric_C1_dense_1000003670828
 pending numeric_C1_dense_1000003670828_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2180: reduced optimum 0.33333333210073723, exact 0.33333333333333331 (rounded) (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2184: reduced optimum 0.33333333210073723, exact 0.33333333333333331 (rounded) (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2184: the postsolved optimal point of the reduced model has the objective 0.33333333210073723, the optimum is 0.33333333333333331 (rounded)
 pass numeric_C1_dense_1000070054017
 pending numeric_C1_dense_1000070054017_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2267: reduced optimum -1.8488932607141351e-09, exact 0 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2271: reduced optimum -1.8488932607141351e-09, exact 0 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2271: the postsolved optimal point of the reduced model has the objective -1.8488932607141351e-09, the optimum is 0
 pass numeric_C1_huge_equations_1000052005627
 pending numeric_C1_huge_equations_1000052005627_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2238: reduced optimum -1.0000000011093362 (rounded), exact -1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2242: reduced optimum -1.0000000011093362 (rounded), exact -1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2242: the postsolved optimal point of the reduced model has the objective -1.0000000011093362 (rounded), the optimum is -1
 pass numeric_C1_huge_equations_2000046240541_switches
 pending numeric_C1_huge_equations_2000046240541_switches_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2788: reduced optimum -1.4791152747051228e-09, exact 0 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2792: reduced optimum -1.4791152747051228e-09, exact 0 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2792: the postsolved optimal point of the reduced model has the objective -1.4791152747051228e-09, the optimum is 0
 pass numeric_C1_huge_parallel_1000052005627
 pending numeric_C1_huge_parallel_1000052005627_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2209: reduced optimum -1.0000000011093362 (rounded), exact -1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2213: reduced optimum -1.0000000011093362 (rounded), exact -1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2213: the postsolved optimal point of the reduced model has the objective -1.0000000011093362 (rounded), the optimum is -1
 pass numeric_C1_huge_parallel_10100538218
 pending numeric_C1_huge_parallel_10100538218_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2152: reduced optimum 0.99999999889066382, exact 1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2156: reduced optimum 0.99999999889066382, exact 1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2156: the postsolved optimal point of the reduced model has the objective 0.99999999889066382, the optimum is 1
 pass numeric_C1_huge_parallel_2000219054768_columns_switches
 pending numeric_C1_huge_parallel_2000219054768_columns_switches_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2721: reduced optimum 0.99999999815110674, exact 1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2725: reduced optimum 0.99999999815110674, exact 1 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2725: the postsolved optimal point of the reduced model has the objective 0.99999999815110674, the optimum is 1
 pass numeric_C1_huge_parallel_2000290657558_columns_switches
 pending numeric_C1_huge_parallel_2000290657558_columns_switches_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2757: reduced optimum -1.109336178473086e-09, exact 0 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2761: reduced optimum -1.109336178473086e-09, exact 0 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2761: the postsolved optimal point of the reduced model has the objective -1.109336178473086e-09, the optimum is 0
 pass numeric_C1_open_ends_1000294564032_columns
 pending numeric_C1_open_ends_1000294564032_columns_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2295: reduced optimum -1.4791147195936105e-09, exact 0 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2299: reduced optimum -1.4791147195936105e-09, exact 0 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2299: the postsolved optimal point of the reduced model has the objective -1.4791147195936105e-09, the optimum is 0
 pass numeric_C1_open_ends_5302642968_singletons
 pending numeric_C1_open_ends_5302642968_singletons_seed (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:2122: reduced optimum -1.1093365115399934e-09, exact 0 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2126: reduced optimum -1.1093365115399934e-09, exact 0 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:2126: the postsolved optimal point of the reduced model has the objective -1.1093365115399934e-09, the optimum is 0
 pass numeric_C2_equations_1000118664898_singletons
 pass numeric_C2_equations_1000118664898_singletons_seed
 pass numeric_C2_huge_equations_1000149468558_singletons
@@ -195,17 +229,19 @@ pass numeric_C2_oracle_open_ends_1000110929538_singletons
 pass numeric_C2_oracle_open_ends_1000407955258_singletons
 pass numeric_C2_oracle_open_ends_403349198
 pending numeric_D2_forcing_undo_at_a_residue_side (M6): fails as expected
-    gpu_presolve/tests/test_numeric_more.cpp:179: x[0] == 0. fails: -1 against 0
-    gpu_presolve/tests/test_numeric_more.cpp:179: x[0] == 0. fails: -1 against 0
+    gpu_presolve/tests/test_numeric_more.cpp:180: x[0] == 0. fails: -1 against 0
+    gpu_presolve/tests/test_numeric_more.cpp:180: x[0] == 0. fails: -1 against 0
 pending numeric_LD1 (M2): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:400: a postsolved point of the reduced model is off: row 1.55431223e-06 (row 1, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_LD2 (M2): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:416: a postsolved point of the reduced model is off: row 1.08801856e-06 (row 3, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_S1_gain_then_int_root (M2): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:233: reduced optimum 2, exact 3 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_critics.cpp:233: the postsolved optimal point of the reduced model has the objective 2, the optimum is 3
     gpu_presolve/tests/test_numeric_critics.cpp:234: a postsolved point of the reduced model is off: row 0.004 (row 0, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_S1c_gain_then_int_root_scale (M2): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:248: reduced optimum 4, exact 5 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_critics.cpp:248: the postsolved optimal point of the reduced model has the objective 4, the optimum is 5
     gpu_presolve/tests/test_numeric_critics.cpp:249: a postsolved point of the reduced model is off: row 0.004 (row 0, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_S1r2_redundant_gain2 (M2): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:278: a postsolved point of the reduced model is off: row 1.40024645e-06 (row 1, point optimum), bound 9.00123268e-07 (col 1), integer 0; 1 points
@@ -214,7 +250,7 @@ pending numeric_S1r_redundant_gain_then_int_root (M2): fails as expected
 pending numeric_S4_transfer_rounding (M2): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:294: a postsolved point of the reduced model is off: row 0.00139393797 (row 0, point optimum), bound 0 (col -1), integer 0; 1 points
 pending numeric_S4_transfer_rounding_scan (M2): fails as expected
-    gpu_presolve/tests/test_numeric_more.cpp:207: 125 of 200 offsets leave a row off by more than 1e-6, the largest by 0.001394
+    gpu_presolve/tests/test_numeric_more.cpp:233: 125 of 200 offsets leave a row off by more than 1e-6, the largest by 0.001394
 pending numeric_T4_start_cross_int_alias_over (M4): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:455: status reduced_to_empty, reduced model optimal 1 for a model that is infeasible (relaxed by 1e-6: infeasible)
 pending numeric_UB1_band_times_alias_scale (M3): fails as expected
@@ -225,6 +261,7 @@ pending numeric_VS1 (M5): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:441: status infeasible for a model that is infeasible (relaxed by 1e-6: optimal 1.9999981999999998 (rounded))
 pending numeric_X2_tightening_shared (M4): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:370: reduced optimum 50, exact 51 (status reduced)
+    gpu_presolve/tests/test_numeric_critics.cpp:370: the postsolved optimal point of the reduced model has the objective 50, the optimum is 51
     gpu_presolve/tests/test_numeric_critics.cpp:371: a postsolved point of the reduced model is off: row 1.04e-06 (row 0, point max x0), bound 0 (col -1), integer 0; 5 points
 pending numeric_X3_propagation_crossing (M1): fails as expected
     gpu_presolve/tests/test_numeric_critics.cpp:383: status infeasible for a model that is infeasible (relaxed by 1e-6: optimal -9.9999999999999995e-07 (rounded))
@@ -244,14 +281,15 @@ pass numeric_exact3
 pass numeric_exact_branch_and_bound
 pass numeric_exact_doubles
 pass numeric_exact_judge
+pass numeric_exact_judge_reads_the_objective_of_the_postsolved_point
 pass numeric_exact_rational_arithmetic
 pass numeric_exact_simplex
 pass numeric_exact_violations_and_readings
 pass numeric_forcing_units
 pending numeric_kept_off_A_40 (M6): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1909: a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1), integer 0; 5 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1913: a postsolved point of the reduced model is off: row 1.77006185e-05 (row 2, point max x0), bound 0 (col -1), integer 0; 5 points
 pending numeric_kept_off_A_958 (M6): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1927: a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1), integer 0; 5 points
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1931: a postsolved point of the reduced model is off: row 9.3599334e-05 (row 1, point optimum), bound 0 (col -1), integer 0; 5 points
 pass numeric_offset_dd_low
 pass numeric_offset_low_is_what_the_high_part_leaves
 pass numeric_offset_low_is_zero_where_one_double_holds_the_offset
@@ -259,16 +297,18 @@ pass numeric_offset_low_of_a_fixed_column
 pass numeric_offset_low_of_a_free_singleton_column
 pass numeric_offset_low_of_an_alias
 pass numeric_offset_low_of_several_writers
+pass numeric_pending_milestones_and_requirements
 pass numeric_probe1
 pass numeric_probe2
 pending numeric_probe2_skew_limit_off (M1): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1892: reduced optimum 0, exact -2 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1896: reduced optimum 0, exact -2 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1896: the postsolved optimal point of the reduced model has the objective 0, the optimum is -2
 pass numeric_seed1038167
 pass numeric_side_chain
 pass numeric_side_no_multiple
 pass numeric_side_off_5923523
 pending numeric_side_off_5923523_skew_limit_off (M5): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1864: status infeasible for a model that is infeasible (relaxed by 1e-6: optimal 1.166666 (rounded))
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1868: status infeasible for a model that is infeasible (relaxed by 1e-6: optimal 1.166666 (rounded))
 pass numeric_sub_drift_S_2231
 pass numeric_sub_owed
 pass numeric_sub_skew
@@ -286,7 +326,9 @@ pass numeric_subtree_chain_off_singleton_cols
 pass numeric_subtree_chain_off_tightening
 pass numeric_subtree_chain_primal
 pending numeric_two_stage_a (M2): fails as expected
-    gpu_presolve/tests/test_numeric_catalogue.cpp:1940: reduced optimum 0, exact -5 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1944: reduced optimum 0, exact -5 (status reduced_to_empty)
+    gpu_presolve/tests/test_numeric_catalogue.cpp:1944: the postsolved optimal point of the reduced model has the objective 0, the optimum is -5
 pass numeric_zero_cost_integer
 pass numeric_zone_24_2600
-204 tests, 0 failed, 73 pending
+pending by milestone: M1 21 M2 31 M3 5 M4 9 M5 4 M6 4
+207 tests, 0 failed, 74 pending
