@@ -8,6 +8,7 @@
 // gprs_fuzz <first seed> <seeds per profile> [--singletons] [--columns] [--probing]
 //           [--probing-wide] [--profile <name>] [--switches] [--table <n>] [--pin <value>]
 //           [--skew] [--skew-singletons] [--skew-kept] [--parallel-skew-units <x>]
+//           [--subtraction-shift <exact|factor>] [--free-singletons]
 // Long random runs of the engine, for every rule change (tools/run_campaign.sh splits one run
 // over processes). For each seed and each generator profile: one generated model, the presolve
 // with options chosen by the seed, and three verdicts.
@@ -159,6 +160,23 @@
 // options of the seed, with and without the values that --switches draws, and for its second
 // presolve (inf: no limit). The presolves of the profile scale_chain with the parallel rows
 // alone keep the default, and the one that takes unequal sides has no limit.
+// --free-singletons adds to the generated model a pair of rows with a common core in a ratio
+// that is no double (2 : 3, 14 : 41, row factors such as 524288 and 999999) and sides up to
+// 1e8: an equation and a row that is parallel to it up to singleton columns whose coefficients
+// are not scaled with the row (integers, values with three decimals, values k / 512; integer
+// columns and, one time in eight, a continuous one; with and without costs). It is what
+// --singletons cannot draw, whose singleton columns carry the factor of their row
+// (add_free_singletons). It draws from a generator of its own after the model and the columns
+// of --singletons are made and before the skew: without it no model of any seed changes. The
+// line "free_singletons" counts what was drawn.
+// --subtraction-shift <exact|factor> sets options_t::subtraction_shift for every presolve of the
+// run. With factor, the engine before the option, the run has the output of the tool before
+// the option, line by line; otherwise the line "subtractions" follows the line "accepted":
+// the subtractions of the parallel rows that moved a side of their target, those of them that
+// left a side another double than the rounded factor would have, those of these with a side
+// of exactly zero, the results with such a subtraction, and the largest difference of a side
+// (subtraction_stats_t, rules.hpp). --pin subtraction_shift_factor runs that engine as a value
+// of the table does, compared with the defaults on every model.
 // GPRS_FUZZ_LIST=1 prints one line "LIST <profile> <seed> <variant>[ switches <values>]:
 // <message>" for every oracle failure, for a triage of all of them (the lines FAIL show the
 // first six).
@@ -171,6 +189,7 @@
 #include "../check/structure_check.hpp"
 #include "../tests/oracle.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -587,6 +606,393 @@ case_t skew_rows(const case_t& c,
   return d;
 }
 
+// What --free-singletons drew.
+struct free_counts_t {
+  int64_t models     = 0;  // models with a pair of rows
+  int64_t targets    = 0;  // rows with singleton columns in those pairs
+  int64_t cols       = 0;  // singleton columns added to them
+  int64_t continuous = 0;  // of them, continuous ones: their row holds two line columns
+};
+
+// The width upper - lower of a new integer column, at most `wanted` and at least 1, that
+// leaves `room`, the factor that new columns may add to the assignments of the enumerated
+// columns, two values for each of `others` further columns; the room loses the width + 1
+// values of the column. Without room for two values the width is 1 and the model leaves the
+// class of the oracle.
+int32_t width_within(int32_t wanted, double& room, int32_t others)
+{
+  int32_t width = std::max(1, wanted);
+  while (width > 1 && (width + 1) * std::ldexp(1., others) > room) {
+    --width;
+  }
+  room /= width + 1;
+  return width;
+}
+
+// One singleton column of a target row of add_free_singletons, with its value at the point
+// that the pair is built around.
+struct free_single_t {
+  double value;
+  double lower, upper, cost;
+  int8_t integer;
+  double at;
+};
+
+// The singleton columns of one target row and the offset of its side from the multiple of the
+// right-hand side of the equation: integer coefficients; or one size with three decimals; or
+// one size k / 512, k / 1024, k / 256 or k / 64, all near 1, 2 or 1/2, which row tightening
+// has to scale by up to 1000 to make integral. In a row whose coefficients are no integers the
+// columns share the size, so that the values of the row lie that size apart and the tolerance
+// of the oracle on such a row (1e-9 of a side of up to 1e8) does not join two of them; with
+// three decimals the columns sit at 0 at the point, so that the side is an integer and the
+// model holds at the point as its doubles say. `continuous` makes the last column a
+// continuous one. `room` is the number of assignments that the integer columns may add
+// as a factor (width_within): it loses what they take.
+std::vector<free_single_t> free_singles(oracle::rng_t& rng,
+                                        bool continuous,
+                                        double& room,
+                                        double& offset)
+{
+  static const int32_t decimals[] = {999, 1001, 501, 1499, 1501, 1999, 2001, 2999, 751, 1251};
+  static const int32_t dens[]     = {512, 512, 512, 1024, 256, 64};
+  static const double costs[]     = {0., 0., 1., -1., 2., -3., 3.};
+  int32_t kind                    = rng.uniform(0, 19);
+  bool integers = kind < 7, dyadic = kind >= 13;
+  int32_t count = integers ? rng.uniform(1, 3) : rng.uniform(2, 3);
+  // Every column needs two values at least.
+  while (count > 1 && std::ldexp(1., count) > room) {
+    --count;
+  }
+  double size = 0.;
+  if (dyadic) {
+    int32_t den = dens[rng.uniform(0, 5)];
+    int32_t num = 0;
+    switch (rng.uniform(0, 5)) {
+      case 0: num = den - 1; break;
+      case 1: num = den + 1; break;
+      case 2: num = den - 3; break;
+      case 3: num = den + 5; break;
+      case 4: num = 2 * den - 1; break;
+      default: num = den / 2 + 1; break;
+    }
+    size = (double)num / den;
+  } else if (!integers) {
+    size = decimals[rng.uniform(0, 9)] / 1000.;
+  }
+  std::vector<free_single_t> singles;
+  offset = 0.;
+  for (int32_t k = 0; k < count; ++k) {
+    free_single_t s;
+    s.value = integers ? rng.uniform(1, 3) : size;
+    if (rng.chance(0.5)) { s.value = -s.value; }
+    bool wide = rng.chance(integers ? 0.3 : 0.8);
+    if (wide) {
+      s.lower = rng.uniform(-3, 0);
+      s.upper = s.lower + rng.uniform(2, 3);
+    } else {
+      s.lower = rng.uniform(-2, 2);
+      s.upper = s.lower + rng.uniform(1, 2);
+    }
+    // Three decimals: the column has 0 inside its bounds and sits there.
+    if (!integers && !dyadic) {
+      s.lower = -rng.uniform(0, 2);
+      s.upper = rng.uniform(s.lower == 0. ? 1 : 0, 2);
+    }
+    // No wider than the room allows, with the other columns of the row at two values each.
+    int32_t width = width_within((int32_t)(s.upper - s.lower), room, count - 1 - k);
+    while (s.upper - s.lower > width) {
+      if (s.lower < 0.) {
+        ++s.lower;
+      } else {
+        --s.upper;
+      }
+    }
+    s.at = rng.uniform((int32_t)s.lower, (int32_t)s.upper);
+    if ((s.lower <= 0. && s.upper >= 0. && rng.chance(0.7)) || (!integers && !dyadic)) {
+      s.at = 0.;
+    }
+    s.cost    = costs[rng.uniform(0, 6)];
+    s.integer = 1;
+    if (continuous && k == count - 1) {
+      s.integer    = 0;
+      int32_t ends = rng.uniform(0, 9);
+      if (ends < 3) {
+        s.lower = -INFINITY;
+        s.upper = INFINITY;
+      } else if (ends < 5) {
+        s.upper = INFINITY;
+      } else if (ends < 7) {
+        s.lower = -INFINITY;
+      }
+    }
+    offset += s.value * s.at;
+    singles.push_back(s);
+  }
+  return singles;
+}
+
+// --free-singletons: on top of the case, with a probability of 0.85, an equation
+// E = e * (a . x) = e * b and one row (one time in four, two rows)
+// T = t * m * (a . x) + c . s {=, >=, <=, range}, which is parallel to E up to its singleton
+// columns s. Their coefficients c are not scaled with the row (free_singles): the subtraction
+// of E leaves c . s next to a side that is exactly 0, or a small integer or a multiple of the
+// size of c, where the rows are multiples as their doubles say, and next to the rounding of
+// t * m / e times e * b where the engine forms that factor first (options_t::subtraction_shift
+// factor): a column then reads that rounding divided by a coefficient of size 1, and row
+// tightening reads it times up to 1000 (class B13 of the numerical defects). --singletons
+// cannot draw it: its columns are part of the base row and carry the factor of the row.
+// The pair, in a ratio t * m : e that is mostly no double:
+// - four times in ten small factors (2 : 3, 14 : 41, 28 : 82, 3 : 7, ...) and a right-hand
+//   side b of 1e5 to 1e7 and more, so that the sides lie between 1e5 and 1e8;
+// - four times in ten row factors of 1e5 to 4e6 as p_parallel_scale draws them (524288,
+//   999999, 1000003, ...) against another one, a small one or a random one below it, and a
+//   small b;
+// - else a random e up to 5e6 and a random t below it.
+//   Three times in ten the side of E lies within 50 * e of the limit of the step, 1e8.
+// The core a . x has two columns, one time in four three: a continuous column x0 of its own,
+// free or with one bound next to its value (an equation of integer columns alone is scaled
+// by row tightening before the parallel rows see it), and integer columns with the
+// coefficients +-1, 2, 3, 5: an enumerated column of the base model where it has one, half of
+// the time, else a new one with bounds one or two apart. E fixes x0 for every value of the
+// others, so the pair asks nothing of the base model through them while x0 is free.
+// The sides of T are those of the point that the pair is built around, an inequality one or
+// two units of an integer row off it one time in two. One target in eight gets a continuous
+// singleton column: its row then holds two line columns and the oracle cannot decide the
+// model (base-outside-class). Nothing here is scaled: the base rows are the rows of the
+// model.
+case_t add_free_singletons(const case_t& c,
+                           uint64_t seed,
+                           const generator_options_t& g,
+                           free_counts_t& counts)
+{
+  static const int32_t ratios[][2]   = {{2, 3},
+                                        {14, 41},
+                                        {28, 82},
+                                        {3, 7},
+                                        {5, 11},
+                                        {1, 3},
+                                        {2, 7},
+                                        {3, 5},
+                                        {5, 6},
+                                        {7, 9},
+                                        {10, 13},
+                                        {6, 7},
+                                        {9, 10},
+                                        {11, 13},
+                                        {5, 7},
+                                        {4, 6}};
+  static const int32_t large[]       = {99991,
+                                        262144,
+                                        524288,
+                                        786433,
+                                        999983,
+                                        999999,
+                                        1000003,
+                                        1048576,
+                                        1234567,
+                                        2097151,
+                                        3000017,
+                                        4166666};
+  static const int32_t medium[]      = {3, 7, 11, 100, 1000, 12345, 65537};
+  static const int32_t big_side[]    = {100000, 1000000, 3000000, 10000000, 8388608, 7654321};
+  static const int32_t low_side[]    = {1, 2, 8, 24, 24, 24, 50, 96};
+  static const int32_t any_side[]    = {1, 24, 1000, 100000};
+  static const int32_t core_values[] = {-5, -3, -2, -1, 1, 2, 3, 5};
+  static const int32_t multiples[]   = {1, 1, 1, 1, 1, 1, -1, -1, 2, -2};
+  // The size limit of a subtraction (tol.feasibility / tol.side_error), less room for the
+  // singleton columns of a target.
+  constexpr int32_t limit = 100000000 - 100;
+  const model_t& b        = c.base;
+  // The sizes of the base model go into the seed: the profiles of one seed get other pairs.
+  oracle::rng_t rng((seed + 1000003ull * (uint64_t)(b.nrows + 31 * b.ncols + 961 * b.nnz())) *
+                      0x9e3779b97f4a7c15ull +
+                    0x6672656573696e67ull);
+  if (!rng.chance(0.85)) { return c; }
+  std::vector<uint8_t> line, enumerated_wide;
+  if (!oracle::classify(b, g.max_width, line)) { return c; }
+  // The oracle enumerates up to check_max_assignments assignments, and the new integer
+  // columns are up to max_new_width wide: the factor that they may add to the assignments of
+  // the columns of the base model that are enumerated at that width. Without room for a
+  // target with one column of two values next to a core column of two values, no pair.
+  constexpr int32_t max_new_width = 3;
+  if (!oracle::classify(b, std::max(g.max_width, max_new_width), enumerated_wide)) { return c; }
+  double room =
+    oracle::check_max_assignments / std::fmax(1., oracle::assignments(b, enumerated_wide));
+  if (room < 4.) { return c; }
+
+  int32_t t = 1, e = 1, size = 1;
+  int32_t kind = rng.uniform(0, 9);
+  if (kind < 4) {
+    int32_t pick = rng.uniform(0, 15);
+    t            = ratios[pick][0];
+    e            = ratios[pick][1];
+    size         = big_side[rng.uniform(0, 5)];
+  } else if (kind < 8) {
+    e            = large[rng.uniform(0, 11)];
+    int32_t from = rng.uniform(0, 2);
+    t            = from == 0   ? large[rng.uniform(0, 11)]
+                   : from == 1 ? medium[rng.uniform(0, 6)]
+                               : rng.uniform(1, e);
+    size         = low_side[rng.uniform(0, 7)];
+  } else {
+    e    = rng.uniform(2, 5000000);
+    t    = rng.uniform(1, e);
+    size = any_side[rng.uniform(0, 3)];
+  }
+  if (t > e) { std::swap(t, e); }
+  // |b| is at most `most`, and at most four more with the rounding of x0 below.
+  int32_t most      = limit / e - 5;
+  int32_t magnitude = (int32_t)std::min<int64_t>((int64_t)size * rng.uniform(1, 4), most);
+  if (rng.chance(0.3)) { magnitude = std::max(1, most - rng.uniform(0, 50)); }
+  if (rng.chance(0.5)) { magnitude = -magnitude; }
+
+  // The core: column, coefficient and value at the point; x0 is the first new column.
+  model_t m                     = b;
+  std::vector<double> col_scale = c.col_scale;
+  auto new_col                  = [&](double lower, double upper, double cost, int8_t integer) {
+    m.col_lower.push_back(lower);
+    m.col_upper.push_back(upper);
+    m.cost.push_back(cost);
+    m.col_type.push_back(integer);
+    col_scale.push_back(1.);
+    return m.ncols++;
+  };
+  std::vector<int32_t> enumerated;
+  for (int32_t j = 0; j < b.ncols; ++j) {
+    if (!line[j] && std::ceil(b.col_lower[j]) <= std::floor(b.col_upper[j])) {
+      enumerated.push_back(j);
+    }
+  }
+  int32_t ncore = rng.chance(0.25) ? 3 : 2;
+  std::vector<int32_t> core_col(ncore), core_a(ncore);
+  int64_t rest = 0;
+  for (int32_t k = 0; k < ncore; ++k) {
+    core_a[k] = core_values[rng.uniform(0, 7)];
+  }
+  int32_t x0  = new_col(0., 0., 0., 0);
+  core_col[0] = x0;
+  for (int32_t k = 1; k < ncore; ++k) {
+    int32_t at = 0;
+    if (!enumerated.empty() && rng.chance(0.5)) {
+      int32_t pick = rng.uniform(0, (int32_t)enumerated.size() - 1);
+      core_col[k]  = enumerated[pick];
+      enumerated.erase(enumerated.begin() + pick);
+      at = rng.uniform((int32_t)std::ceil(b.col_lower[core_col[k]]),
+                       (int32_t)std::floor(b.col_upper[core_col[k]]));
+    } else {
+      int32_t lower = rng.uniform(-3, 3);
+      int32_t wide  = rng.uniform(1, 2);
+      // Room is left for one target with one column.
+      int32_t upper = lower + width_within(wide, room, ncore - 1 - k + 1);
+      int32_t cost  = rng.uniform(-3, 3);
+      core_col[k]   = new_col(lower, upper, cost, 1);
+      at            = rng.uniform(lower, upper);
+    }
+    rest += (int64_t)core_a[k] * at;
+  }
+  int64_t x0_at = (magnitude - rest) / core_a[0];
+  int64_t rhs   = core_a[0] * x0_at + rest;
+  int32_t ends  = rng.uniform(0, 3);
+  if (ends < 2) {
+    m.col_lower[x0] = -INFINITY;
+    m.col_upper[x0] = INFINITY;
+  } else if (ends == 2) {
+    m.col_lower[x0] = (double)(x0_at - rng.uniform(0, 3));
+    m.col_upper[x0] = INFINITY;
+    m.cost[x0]      = std::max(0, rng.uniform(-1, 2));
+  } else {
+    m.col_lower[x0] = -INFINITY;
+    m.col_upper[x0] = (double)(x0_at + rng.uniform(0, 3));
+    m.cost[x0]      = -std::max(0, rng.uniform(-1, 2));
+  }
+
+  // The rows, each as its entries by column and its sides; E is the first.
+  struct row_t {
+    std::map<int32_t, double> entries;
+    double lower, upper;
+  };
+  std::vector<row_t> rows(1);
+  for (int32_t k = 0; k < ncore; ++k) {
+    rows[0].entries[core_col[k]] = (double)e * core_a[k];
+  }
+  rows[0].lower = rows[0].upper = (double)e * (double)rhs;
+  int32_t targets               = rng.chance(0.25) && room >= 8. ? 2 : 1;
+  int64_t singles = 0, continuous = 0;
+  for (int32_t q = 0; q < targets; ++q) {
+    // The first target leaves the second one room for a column.
+    double mine = q + 1 < targets ? room / 2. : room;
+    room /= mine;
+    if (q > 0) {
+      int32_t from = rng.uniform(0, 2);
+      t            = from == 0   ? large[rng.uniform(0, 11)]
+                     : from == 1 ? ratios[rng.uniform(0, 15)][0]
+                                 : rng.uniform(1, e);
+      if (t > e) { t = rng.uniform(1, e); }
+    }
+    int32_t multiple = multiples[rng.uniform(0, 9)];
+    if (std::abs(multiple) > 1 && std::fabs((double)t * multiple * (double)rhs) > limit) {
+      multiple = multiple > 0 ? 1 : -1;
+    }
+    row_t row;
+    for (int32_t k = 0; k < ncore; ++k) {
+      row.entries[core_col[k]] = (double)t * multiple * core_a[k];
+    }
+    bool with_continuous             = rng.chance(0.125);
+    double offset                    = 0.;
+    std::vector<free_single_t> drawn = free_singles(rng, with_continuous, mine, offset);
+    room *= mine;
+    bool integral = true;
+    for (const free_single_t& s : drawn) {
+      row.entries[new_col(s.lower, s.upper, s.cost, s.integer)] = s.value;
+      integral = integral && s.value == std::floor(s.value);
+      continuous += s.integer == 0;
+    }
+    singles += drawn.size();
+    // The row at the point: exact, an integer or a multiple of a size k / 2^n below 1e8.
+    double at    = (double)t * multiple * (double)rhs + offset;
+    double unit  = integral ? 1. : std::fabs(drawn[0].value);
+    int32_t form = rng.uniform(0, 9);
+    // Three decimals: the sides of an inequality are those of the point, an integer.
+    bool exact_unit = integral || unit * 1024. == std::floor(unit * 1024.);
+    double delta    = exact_unit && rng.chance(0.5) ? unit * rng.uniform(1, 2) : 0.;
+    if (form < 5) {
+      row.lower = row.upper = at;
+    } else if (form < 7) {
+      row.lower = at - delta;
+      row.upper = INFINITY;
+    } else if (form < 9) {
+      row.lower = -INFINITY;
+      row.upper = at + delta;
+    } else {
+      row.lower = at - delta;
+      row.upper = at + (exact_unit ? unit * rng.uniform(0, 2) : 0.);
+    }
+    rows.push_back(row);
+  }
+  // In a random order behind the rows of the case.
+  for (size_t k = rows.size(); k > 1; --k) {
+    std::swap(rows[k - 1], rows[rng.uniform(0, (int32_t)k - 1)]);
+  }
+  std::vector<double> row_scale = c.row_scale;
+  for (const row_t& row : rows) {
+    for (const auto& entry : row.entries) {
+      m.col_index.push_back(entry.first);
+      m.value.push_back(entry.second);
+    }
+    m.row_start.push_back(m.col_index.size());
+    m.row_lower.push_back(row.lower);
+    m.row_upper.push_back(row.upper);
+    row_scale.push_back(1.);
+    ++m.nrows;
+  }
+  if (!well_formed(m)) { return c; }
+  ++counts.models;
+  counts.targets += targets;
+  counts.cols += singles;
+  counts.continuous += continuous;
+  return oracle::make_case(m, row_scale, col_scale);
+}
+
 // --columns: the knobs of the generator that draw singleton columns and forcing columns.
 generator_options_t with_columns(generator_options_t o)
 {
@@ -739,7 +1145,8 @@ int main(int argc, char** argv)
                  "usage: gprs_fuzz <first seed> <seeds per profile> [--singletons] [--columns] "
                  "[--probing] [--probing-wide] [--profile <name>] [--switches] [--table <n>] "
                  "[--pin <value>] [--skew] [--skew-singletons] [--skew-kept] "
-                 "[--parallel-skew-units <x>]\n"
+                 "[--parallel-skew-units <x>] [--subtraction-shift <exact|factor>] "
+                 "[--free-singletons]\n"
                  "--switches draws from these values, --table <n> from the first n of them (");
     for (int32_t length : gprs_tools::switch_table_lengths) {
       if (length != switch_count) { std::fprintf(stderr, "%d, ", length); }
@@ -769,7 +1176,21 @@ int main(int argc, char** argv)
   const char* only = nullptr;
   bool skew = false, skew_singletons = false, skew_kept = false, has_skew_units = false;
   double skew_units = 0.;
+  // --subtraction-shift: 0 for exact, 1 for factor, -1 without the flag.
+  int32_t shift        = -1;
+  bool free_singletons = false;
+  free_counts_t free_counts;
   for (int i = 3; i < argc; ++i) {
+    if (!std::strcmp(argv[i], "--free-singletons")) { free_singletons = true; }
+    if (!std::strcmp(argv[i], "--subtraction-shift") && i + 1 < argc) {
+      ++i;
+      shift = !std::strcmp(argv[i], "exact") ? 0 : !std::strcmp(argv[i], "factor") ? 1 : -1;
+      if (shift < 0) {
+        std::fprintf(stderr, "gprs_fuzz: %s is no value of --subtraction-shift\n", argv[i]);
+        return 2;
+      }
+      continue;
+    }
     if (!std::strcmp(argv[i], "--singletons")) { singletons = true; }
     if (!std::strcmp(argv[i], "--columns")) { columns = true; }
     if (!std::strcmp(argv[i], "--probing")) { probing = true; }
@@ -799,6 +1220,9 @@ int main(int argc, char** argv)
       switches = true;
     }
   }
+  // The side shifts of the subtractions, summed, and the results with one that differs.
+  subtraction_stats_t shifts;
+  int64_t shift_results = 0;
   skew_counts_t skew_counts;
   std::map<std::string, int64_t> tally;
   int64_t models = 0, outside = 0, base_outside = 0, failures = 0, reduced = 0, mutated = 0;
@@ -862,12 +1286,16 @@ int main(int argc, char** argv)
         mutated += d.model.ncols != c.model.ncols;
         c = d;
       }
+      if (free_singletons && !pairs && !chains) {
+        c = add_free_singletons(c, seed, profile.options, free_counts);
+      }
       if (skew && !pairs && !chains) {
         c = skew_rows(c, seed, profile.options, skew_singletons, skew_kept, skew_counts);
       }
       options_t options = variant(seed);
       if (off >= 0) { options.enabled[off] = false; }
       if (has_skew_units) { options.parallel_skew_units = skew_units; }
+      if (shift >= 0) { options.subtraction_shift = (subtraction_shift_t)shift; }
       options_t without = options;
       if (pin >= 0) {
         drawn.assign(value_count, 0);
@@ -938,6 +1366,8 @@ int main(int argc, char** argv)
       if (result.columns.alias_depth > probing_depth) {
         probing_depth = result.columns.alias_depth;
       }
+      shifts.add(result.subtractions);
+      shift_results += result.subtractions.differ > 0;
       // The verdicts sides, second and accepted on one result of a presolve with the options
       // `ran`; `how` names that presolve in a failure line.
       auto judge =
@@ -1018,6 +1448,7 @@ int main(int argc, char** argv)
         options_t alone;
         alone.enabled.fill(false);
         alone.enabled[rule::parallel_rows] = true;
+        if (shift >= 0) { alone.subtraction_shift = (subtraction_shift_t)shift; }
         // The drawn values: those of the parallel rows act here, the others on no rule that is
         // switched on.
         options_t valued = alone;
@@ -1311,6 +1742,25 @@ int main(int argc, char** argv)
               (long long)accepted_infeasible,
               (long long)accepted_exact,
               (long long)accepted_rejected);
+  // The side shifts of the subtractions of the parallel rows; no line with
+  // --subtraction-shift factor, which is the tool before the option.
+  if (shift != 1) {
+    std::printf("subtractions shifted %lld differ %lld at_zero %lld results %lld largest %g\n",
+                (long long)shifts.shifted,
+                (long long)shifts.differ,
+                (long long)shifts.differ_at_zero,
+                (long long)shift_results,
+                shifts.max_difference);
+  }
+  // --free-singletons: the models with a pair, the rows with singleton columns in the pairs,
+  // those columns, and the continuous ones among them.
+  if (free_singletons) {
+    std::printf("free_singletons models %lld targets %lld singleton_cols %lld continuous %lld\n",
+                (long long)free_counts.models,
+                (long long)free_counts.targets,
+                (long long)free_counts.cols,
+                (long long)free_counts.continuous);
+  }
   // --skew: the models with a skewed row, those rows, and the singleton columns added to them.
   if (skew) {
     std::printf("skew models %lld rows %lld singleton_cols %lld\n",

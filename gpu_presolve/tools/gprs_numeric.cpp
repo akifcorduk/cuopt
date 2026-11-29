@@ -12,9 +12,11 @@
 // those of the campaign tool and no copies.
 //
 //   gprs_numeric gen <id> <profile> <seed> [--singletons] [--columns] [--probing]
+//                    [--free-singletons]
 //       prints the model that gprs_fuzz presolves for that seed (case_t::model) as M/C/R lines
 //       and the base model as comment lines; no E line.
 //   gprs_numeric code <profile> <seed> [--singletons] [--columns] [--probing] [--switches]
+//                     [--free-singletons]
 //       prints C++ statements for a unit test: the case of the seed in a variable `c`
 //       (oracle::to_code) and its options in a variable `options` (every field of options_t
 //       that differs from the default; with --switches the choices that gprs_fuzz draws).
@@ -120,6 +122,8 @@ struct seed_flags_t {
   bool probing    = false;
   bool switches   = false;
   int32_t table   = stored_table_length;
+  // --free-singletons, behind the columns of --singletons as in gprs_fuzz.
+  bool free_singletons = false;
 };
 
 seed_flags_t seed_flags(int argc, char** argv, int from)
@@ -131,6 +135,7 @@ seed_flags_t seed_flags(int argc, char** argv, int from)
     if (!std::strcmp(argv[i], "--probing")) { f.probing = true; }
     if (!std::strcmp(argv[i], "--switches")) { f.switches = true; }
     if (!std::strcmp(argv[i], "--table") && i + 1 < argc) { f.table = std::atoi(argv[++i]); }
+    if (!std::strcmp(argv[i], "--free-singletons")) { f.free_singletons = true; }
   }
   return f;
 }
@@ -144,6 +149,10 @@ bool seed_case(const char* only, uint64_t seed, const seed_flags_t& f, case_t& c
     if (f.probing) { generator = with_probing(generator, false); }
     c = oracle::generate(seed, generator);
     if (f.singletons) { c = add_singletons(c, seed, profile.options); }
+    if (f.free_singletons) {
+      free_counts_t counts;
+      c = add_free_singletons(c, seed, profile.options, counts);
+    }
     return true;
   }
   std::fprintf(stderr, "gprs_numeric: no profile %s\n", only);
@@ -269,6 +278,8 @@ std::string options_code(const options_t& o)
   real("side_guard_scale", o.side_guard_scale, d.side_guard_scale);
   flag("singleton_cols_early", o.singleton_cols_early, d.singleton_cols_early);
   choice("offset_low", "offset_low_t", (int)o.offset_low, (int)d.offset_low);
+  choice(
+    "subtraction_shift", "subtraction_shift_t", (int)o.subtraction_shift, (int)d.subtraction_shift);
   return out;
 }
 
@@ -289,12 +300,13 @@ int code(int argc, char** argv)
       if (drawn[k]) { drawn_names += std::string(" ") + switch_value(k).name; }
     }
   }
-  std::printf("  // profile %s seed %llu%s%s%s%s: variant %llu%s%s\n",
+  std::printf("  // profile %s seed %llu%s%s%s%s%s: variant %llu%s%s\n",
               argv[2],
               (unsigned long long)seed,
               f.singletons ? " --singletons" : "",
               f.columns ? " --columns" : "",
               f.probing ? " --probing" : "",
+              f.free_singletons ? " --free-singletons" : "",
               f.switches ? " --switches" : "",
               (unsigned long long)(seed % 10),
               drawn_names.empty() ? "" : ", drawn",

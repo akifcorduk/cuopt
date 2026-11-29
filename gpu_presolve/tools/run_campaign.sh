@@ -108,6 +108,22 @@ grep -h "^accepted " "$out"/part.*.txt |
   awk '{m += $3; i += $5; e += $7; r += $9}
        END {print "accepted points (profile scale_chain): presolves", m, "reported infeasible", i,
                   "with an exact point", e, "rejected by the reduced model", r}'
+# The side shifts of the subtractions of the parallel rows (no line from a tool before the
+# option subtraction_shift, or with --subtraction-shift factor), and what --free-singletons drew.
+if grep -q "^subtractions " "$out"/part.*.txt; then
+  grep -h "^subtractions " "$out"/part.*.txt |
+    awk '{s += $3; d += $5; z += $7; r += $9; if ($11 + 0 > w) w = $11 + 0}
+         END {print "subtractions that moved a side:", s,
+                    "| with a side that the rounded factor leaves another double:", d,
+                    "of them at zero", z, "in results", r, "largest difference", w + 0}'
+fi
+if grep -q "^free_singletons " "$out"/part.*.txt; then
+  grep -h "^free_singletons " "$out"/part.*.txt |
+    awk '{m += $3; t += $5; c += $7; k += $9}
+         END {print "free singletons (--free-singletons): models with a pair", m,
+                    "rows with singleton columns", t, "singleton columns", c,
+                    "of them continuous", k}'
+fi
 if grep -q "^skew " "$out"/part.*.txt; then
   grep -h "^skew " "$out"/part.*.txt |
     awk '{m += $3; r += $5; c += $7}

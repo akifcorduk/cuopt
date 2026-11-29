@@ -6,16 +6,21 @@
 # stage1c_engine_runs.sh built ($DEPS/build/<tag>/release and assert), split over processes
 # by the tag's own tools/run_campaign.sh. The three kinds (no profile option, --singletons,
 # --columns) run one after the other, first in the release build, then in the assertion build.
+# The optional kind free-singletons (gprs_fuzz --free-singletons: pairs of rows with singleton
+# columns that are not scaled with the row) runs behind them when CAMPAIGN_KINDS names it.
 #
 # Start it detached inside the dev container (any directory):
 #   setsid nohup bash node_campaign.sh <tag> <name> <first seed> <seeds per profile> \
 #     <processes> [gprs_fuzz options] > /dev/null 2>&1 < /dev/null &
 # The run k (0 to 5, in the order above) uses the seeds from <first seed> + k * <seeds per
 # profile> on, so the six ranges do not overlap. The assertion build gets half the seeds.
+# The optional kind has the runs 6 (release) and 7 (assertion build), behind the six, so that
+# these keep their seeds whether it runs or not.
 #
 # Environment:
 #   CAMPAIGN_BUILDS  builds to run, separated by spaces (default: "release assert")
-#   CAMPAIGN_KINDS   kinds to run (default: "plain singletons columns")
+#   CAMPAIGN_KINDS   kinds to run (default: "plain singletons columns"; "free-singletons"
+#                    is the optional one)
 #
 # Results in $DEPS/results/campaign/<tag>/<name>/:
 #   log.txt                  one line per run: exit code, seconds, first seed, seeds
@@ -60,8 +65,11 @@ echo "$(date '+%F %T') $(hostname) start: tag $TAG commit $commit, first seed $F
 
 failed=()
 k=0
-for build in release assert; do
-  for kind in plain singletons columns; do
+# The kinds in two groups: the runs of the second group follow those of the first.
+for group in "plain singletons columns" "free-singletons"; do
+  read -r -a kinds <<< "$group"
+  for build in release assert; do
+    for kind in "${kinds[@]}"; do
     run=$k
     k=$((k + 1))
     case " $BUILDS " in *" $build "*) ;; *) continue ;; esac
@@ -80,6 +88,7 @@ for build in release assert; do
       "first seed $first, seeds per profile $count," \
       "$(grep -m1 '^models ' "$OUT/${build}_$kind.txt" | cut -d' ' -f1-2)" >> "$OUT/log.txt"
     [ "$code" -ne 0 ] && failed+=("${build}_$kind")
+    done
   done
 done
 echo "$(date '+%F %T') end; runs that did not exit with 0: ${failed[*]:-none}" >> "$OUT/log.txt"
