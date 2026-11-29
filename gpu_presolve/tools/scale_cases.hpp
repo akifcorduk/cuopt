@@ -10,6 +10,10 @@
 // The models of the campaign profiles scale_pair and scale_chain, which no options of the
 // generator make (tools/gprs_fuzz.cpp has the verdicts that judge them). Shared with
 // tools/gprs_ident.cpp, so that the two tools run one set of models.
+// As in tests/oracle.cpp, two draws never stand in one expression whose operands the language
+// does not sequence (the two sides of + or *, two arguments of a call): a seed has to give one
+// model with every compiler. tools/draw_order_scan.py lists such places, and
+// tests/test_generator_models.cpp holds the models of a list of seeds.
 
 #include "../tests/oracle.hpp"
 
@@ -157,10 +161,14 @@ inline case_t scale_chain_case(uint64_t seed, std::vector<double>& accepted, tak
     row_scale.push_back(factor);
   };
   // The side of the row with a lower side: below -3 / 2, where z = 0 is a point of the rows
-  // that hold y and z.
-  double from  = -(double)rng.uniform(2, 9) + grid * rng.uniform(-1000, 1000);
-  int32_t kind = rng.uniform(0, 6);
-  taken        = kind == 5 ? taken_t::no : taken_t::all;
+  // that hold y and z. The two draws were the operands of one sum until 2026-11-29, where the
+  // compiler chooses their order: Apple clang drew the integer first and GCC 14 the steps. The
+  // order of clang, which is that of the text, is what a seed stands for.
+  int32_t from_integer = rng.uniform(2, 9);
+  int32_t from_steps   = rng.uniform(-1000, 1000);
+  double from          = -(double)from_integer + grid * from_steps;
+  int32_t kind         = rng.uniform(0, 6);
+  taken                = kind == 5 ? taken_t::no : taken_t::all;
   if (kind >= 5) {
     constexpr double off = 0x1p-31;
     double factor        = std::ldexp(1., rng.uniform(10, 20));
