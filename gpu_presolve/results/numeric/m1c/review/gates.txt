@@ -20,7 +20,7 @@ G1, the switch in today's position (factor)
     untouched call st.shift_row_sides(target.row, factor, rhs); no branch reads a statistic
   unit tests (export of the commit, both builds of build_host_local.sh):
     before 794 tests, 0 failed, 74 pending; tip 829, 0, 78; final 838, 0, 80;
-    the review tip 840, 0, 81 (see the last line of this file)
+    the review tip 841, 0, 81 (see the last line of this file)
 
 G2, the new position on real instances, final
   exact against before: 0 of 240 and 0 of 17 differ in a field, in both modes

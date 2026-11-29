@@ -606,6 +606,17 @@ MUTANTS = {
         "  return dd_t{std::ldexp(high, exponent), "
         "0. * std::ldexp(low, exponent)};",
     ),
+    # The three numbers of the exact shift as they are, not as mantissas
+    # and exponents: the product of the right-hand side and the coefficient
+    # of the target overflows where the coefficients are huge (2e300 next
+    # to 3e300 and a right-hand side of 9.9e7), and the shift is not finite
+    # (numeric_B13_edge_huge_coefficients).
+    "ss_no_split": (
+        "rules_parallel_rows.cpp",
+        "  parts_t r = parts_of(rhs), n = parts_of(numerator), "
+        "d = parts_of(denominator);",
+        "  parts_t r{rhs, 0}, n{numerator, 0}, d{denominator, 0};",
+    ),
     # The exact shift for the lower side and the rounded factor for the
     # upper one: an equation becomes a range of the width of the residue
     # or two sides that cross by it (numeric_B13_min_3col_kept_side_is_zero

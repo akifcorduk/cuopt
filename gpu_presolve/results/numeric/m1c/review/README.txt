@@ -7,8 +7,8 @@ four commits on top of it,
   469d15cdd  a target side that is the rounded multiple (model N5, pending test for M4)
   18247db58  the pair only for an equation as the model gave it (repair of a6bc2af06, test)
   04f684a8c  a fixed term in a large side at the default options (model, pending test for M4)
-and the commit of this directory. The engine sources of 04f684a8c and of the tip are those of
-18247db58. Everything ran on the Mac (Apple clang, build_host_local.sh), at most 3 processes.
+and the commits of this directory (615b22198 and the one with the test of huge coefficients).
+The engine sources of all of them are those of 18247db58. Everything ran on the Mac (Apple clang, build_host_local.sh), at most 3 processes.
 "Engine before" is d2e49ffc3; "tip" is 43a45e3db; "final" is 18247db58. None of the scripts
 of results/numeric/m1c/tools was used; the tools here are the review's own, next to the
 project's tools/run_engine.py, tools/run_campaign.sh, tools/numeric/judge.py and campaign.py.
@@ -85,7 +85,8 @@ free_singletons/remaining_free_exact_classes.txt, remaining_free_exact_judged.ts
     tools/classify_remaining.py on the 8,989 failures that remain with exact (--free-singletons):
     the family whose switch makes the oracle pass, and 60 judged seeds per class.
 wrong_engines.txt
-    tools/wrong_engines.sh: fifteen wrong engines of check/make_mutants.py on the final engine.
+    tools/wrong_engines.sh: sixteen wrong engines of check/make_mutants.py on the final engine
+    (the last one against the tests of the review tip).
 local_check_18247db58_exact.txt
     tools/local_check.cpp + local_check_all.sh: the structure check on the 240 and the 17 and
     the crush check with the stored points of 13 of the 17 (no HiGHS on this machine).
@@ -107,5 +108,7 @@ tools/
 
 THE REVIEW TIP AS AN EXPORT
 git archive <the commit of this directory> gpu_presolve | tar -x, then build_host_local.sh
-(JOBS=3): 840 tests, 0 failed, 81 pending in the assertion build and in the release build
-(pending by milestone: M1 21, M2 33, M3 5, M4 14, M5 4, M6 4).
+(JOBS=3): 841 tests, 0 failed, 81 pending in the assertion build and in the release build
+(pending by milestone: M1 21, M2 33, M3 5, M4 14, M5 4, M6 4). The last test,
+numeric_B13_edge_huge_and_tiny_coefficients, came with the wrong engine ss_no_split, which
+the 840 tests before it did not catch (last line of wrong_engines.txt).

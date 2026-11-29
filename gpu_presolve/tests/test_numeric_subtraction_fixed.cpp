@@ -438,3 +438,36 @@ GPRS_TEST(numeric_fixed_term_at_the_defaults_is_offset_by_the_rounded_factor)
   numeric::expect_reduced_optimum(j, "-3", GPRS_NUMERIC_AT);
   numeric::expect_points(j, GPRS_NUMERIC_AT);
 }
+
+// Coefficients of 2^998 and of 2^-1010: the exact shift reads its three numbers as mantissas
+// and exponents, so that the product of the right-hand side and the coefficient of the target
+// neither overflows (9.9e7 * 2^998 is above the largest double) nor loses its error to a
+// subnormal (a right-hand side of 2^-40 times a coefficient of 2^-1010). T: n (x0 + x1) + x2 =
+// side and E: d (x0 + x1) = rhs under the parallel rows alone: the kept side is the exact one
+// rounded once, 0 on the first pair. No other test of the step has such coefficients: an
+// engine that multiplies the numbers as they are (wrong engine ss_no_split) passed them all.
+GPRS_TEST(numeric_B13_edge_huge_and_tiny_coefficients)
+{
+  struct pair_t {
+    double numerator, denominator, rhs, side;
+  };
+  const pair_t pairs[] = {{0x1p+998, 0x1.8p+998, 99000000., 66000000.},
+                          {0x1.0000000cp-1010, 0x1.8p-1010, 0x1.8000003p-40, 0x1.0000002p-40}};
+  for (const pair_t& p : pairs) {
+    model_t m =
+      numeric::make_model({{-inf, inf, 0, 0.}, {0., 1., 1, 0.}, {-1., 1., 1, 0.}},
+                          {{p.side, p.side, {{0, p.numerator}, {1, p.numerator}, {2, 1.}}},
+                           {p.rhs, p.rhs, {{0, p.denominator}, {1, p.denominator}}}});
+    result_t r  = presolve(m, only_parallel_rows());
+    kept_t kept = kept_row(r, 0);
+    GPRS_REQUIRE(kept.present && r.postsolve.row_additions.size() == 1);
+    rational_t exact = rational_t::of(p.side) - rational_t::of(p.rhs) *
+                                                  rational_t::of(p.numerator) /
+                                                  rational_t::of(p.denominator);
+    GPRS_CHECK_EQ(kept.lower, exact.value());
+    GPRS_CHECK_EQ(kept.upper, exact.value());
+  }
+  rational_t first =
+    rational_t::of(66000000.) - rational_t::of(99000000.) * rational_t(2) / rational_t(3);
+  GPRS_CHECK(first.is_zero());
+}
