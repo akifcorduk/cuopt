@@ -14,6 +14,10 @@
 //   fold_test --dumps [--repeat <n>] <dump> ...
 //                                    instance dumps (gprs/io.hpp): the three kernels of M2
 //                                    (singleton counts, fold, fills) against the host state
+//   fold_test --big [<nonzeros>]     a model of at least <nonzeros> entries (default
+//                                    2^31 + 2^20), so that slots need more than 31 bits and
+//                                    their sums more than 32; about 15 bytes of device memory
+//                                    per nonzero and little host memory
 //
 // Returns 0 when everything is equal, 3 otherwise.
 
@@ -21,7 +25,11 @@
 
 #include <gprs/state.hpp>
 
+#include <algorithm>
+#include <cstdint>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -205,12 +213,215 @@ gprs::model_t heavy_sums_model()
   return m.take();
 }
 
+// One device array of `copies` blocks of block_rows rows against what expected(copy, row) gives.
+template <typename T, typename expected_t>
+array_result_t compare_copies(const std::string& name,
+                              const device_array_t<T>& got,
+                              int64_t copies,
+                              int32_t block_rows,
+                              expected_t&& expected)
+{
+  array_result_t result = guard_result(name, got);
+  if (got.size() != (size_t)(copies * block_rows)) {
+    result.different = -1;
+    return result;
+  }
+  std::vector<T> host = got.download();
+  result.nans         = count_nans(host);
+  for (int64_t copy = 0; copy < copies; ++copy) {
+    for (int32_t i = 0; i < block_rows; ++i) {
+      T want      = expected(copy, i);
+      int64_t row = copy * block_rows + i;
+      if (memcmp(&host[row], &want, sizeof(T)) != 0) {
+        if (result.first < 0) { result.first = row; }
+        ++result.different;
+      }
+    }
+  }
+  return result;
+}
+
+// The fold on slots above 2^31. The model is a block of rows of 33 entries and some heavy rows,
+// on columns of which five in sixteen have an infinite bound, repeated until it has min_nnz
+// entries: copy k has the rows of the block at slots that are k times the entries of the block
+// higher. So its activities are those of the block, which a small host state gives, except
+// inf_slot, which is the block's plus the count of infinite terms times the shift of the copy;
+// and no column has one entry. The device arrays are filled copy by copy from the block: the
+// host never holds the model.
+int big_test(int64_t min_nnz)
+{
+  model_maker_t m(50);
+  m.add_columns(4096);
+  for (int32_t i = 0; i < 30000; ++i) {
+    m.add_random_row(33);
+  }
+  for (int32_t i = 0; i < 20; ++i) {
+    m.add_random_row(65 + m.rng.below(3000));
+  }
+  gprs::model_t block = m.take();
+  gprs::tolerances_t tol;
+  gprs::state_t st(block, tol);
+
+  int64_t block_nnz = block.nnz();
+  int64_t copies    = std::max<int64_t>(2, (min_nnz + block_nnz - 1) / block_nnz);
+  int64_t nnz       = copies * block_nnz;
+  if (copies * block.nrows > INT32_MAX) {
+    printf("FAIL --big: %lld rows do not fit\n", (long long)(copies * block.nrows));
+    return 3;
+  }
+  int32_t nrows = (int32_t)(copies * block.nrows);
+  printf("--big: %lld copies of a block of %d rows and %lld entries: %d rows, %lld nonzeros\n",
+         (long long)copies,
+         block.nrows,
+         (long long)block_nnz,
+         nrows,
+         (long long)nnz);
+  fflush(stdout);
+
+  stream_t stream;
+  device_array_t<int64_t> row_start;
+  {
+    std::vector<int64_t> start((size_t)nrows + 1);
+    for (int64_t copy = 0; copy < copies; ++copy) {
+      for (int32_t i = 0; i < block.nrows; ++i) {
+        start[copy * block.nrows + i] = copy * block_nnz + block.row_start[i];
+      }
+    }
+    start[nrows] = nnz;
+    row_start    = uploaded(start);
+  }
+  device_array_t<int32_t> col(nnz);
+  device_array_t<double> value(nnz);
+  for (int64_t copy = 0; copy < copies; ++copy) {
+    GPRS_TEST_CUDA(cudaMemcpy(col.data() + copy * block_nnz,
+                              block.col_index.data(),
+                              block_nnz * sizeof(int32_t),
+                              cudaMemcpyHostToDevice));
+    GPRS_TEST_CUDA(cudaMemcpy(value.data() + copy * block_nnz,
+                              block.value.data(),
+                              block_nnz * sizeof(double),
+                              cudaMemcpyHostToDevice));
+  }
+  device_array_t<double> col_lower = uploaded(block.col_lower);
+  device_array_t<double> col_upper = uploaded(block.col_upper);
+  std::vector<int32_t> size_d(block.ncols + 1, 0);
+  for (int32_t j = 0; j < block.ncols; ++j) {
+    size_d[j] = (int32_t)std::min<int64_t>(INT32_MAX, st.csc.size[j] * copies);
+  }
+  device_array_t<int32_t> csc_size_d = uploaded(size_d);
+
+  // What the rows above slot 2^31 hold of infinite terms.
+  int64_t first_high = (((int64_t)1 << 31) + block_nnz - 1) / block_nnz;
+  int64_t high[2][3] = {{0, 0, 0}, {0, 0, 0}};
+  for (int32_t i = 0; i < block.nrows; ++i) {
+    int32_t counts[2] = {st.min_act.inf_count[i], st.max_act.inf_count[i]};
+    for (int s = 0; s < 2; ++s) {
+      if (counts[s] > 0 && copies > first_high) {
+        high[s][std::min(counts[s], 3) - 1] += copies - first_high;
+      }
+    }
+  }
+  printf(
+    "--big: rows that start above slot 2^31 with one, two and more infinite terms: minimum "
+    "%lld, %lld, %lld; maximum %lld, %lld, %lld\n",
+    (long long)high[0][0],
+    (long long)high[0][1],
+    (long long)high[0][2],
+    (long long)high[1][0],
+    (long long)high[1][1],
+    (long long)high[1][2]);
+  if (min_nnz > (int64_t)1 << 31) {
+    bool reaches = high[0][0] > 0 && high[0][1] > 0 && high[0][2] > 0 && high[1][0] > 0 &&
+                   high[1][1] > 0 && high[1][2] > 0;
+    tally.expect(reaches, "--big: rows above slot 2^31 with one, two and more infinite terms");
+  }
+
+  fold_run_t run(nrows);
+  const gprs::activity_t* want[2] = {&st.min_act, &st.max_act};
+  const device_activity_t* got[2] = {&run.min_act, &run.max_act};
+  const char* side_name[2]        = {"min_act", "max_act"};
+  int32_t block_rows              = block.nrows;
+  for (const build_variants_t& variants : fold_variants()) {
+    double seconds = run.launch(stream,
+                                nrows,
+                                nnz,
+                                row_start.data(),
+                                col.data(),
+                                value.data(),
+                                col_lower.data(),
+                                col_upper.data(),
+                                csc_size_d.data(),
+                                tol,
+                                variants);
+    ++tally.launches;
+    results_t results;
+    for (int s = 0; s < 2; ++s) {
+      const gprs::activity_t& w = *want[s];
+      std::string side          = side_name[s];
+      results.push_back(compare_copies(
+        side + ".hi", got[s]->hi, copies, block_rows, [&](int64_t, int32_t i) { return w.hi[i]; }));
+      results.push_back(compare_copies(
+        side + ".lo", got[s]->lo, copies, block_rows, [&](int64_t, int32_t i) { return w.lo[i]; }));
+      results.push_back(compare_copies(
+        side + ".inf_count", got[s]->inf_count, copies, block_rows, [&](int64_t, int32_t i) {
+          return w.inf_count[i];
+        }));
+      results.push_back(compare_copies(
+        side + ".inf_slot", got[s]->inf_slot, copies, block_rows, [&](int64_t copy, int32_t i) {
+          return (int64_t)(w.inf_slot[i] + copy * block_nnz * w.inf_count[i]);
+        }));
+      results.push_back(compare_copies(
+        side + ".max_term", got[s]->max_term, copies, block_rows, [&](int64_t, int32_t i) {
+          return w.max_term[i];
+        }));
+      results.push_back(compare_copies(
+        side + ".updates", got[s]->updates, copies, block_rows, [&](int64_t, int32_t i) {
+          return w.updates[i];
+        }));
+    }
+    if (variants.singletons == singletons_t::in_fold) {
+      results.push_back(
+        compare_copies("row_singletons", run.singletons, copies, block_rows, [](int64_t, int32_t) {
+          return (int32_t)0;
+        }));
+    } else {
+      results.push_back(untouched_result("row_singletons, not asked", run.singletons));
+    }
+    results.push_back(guard_result("fold scratch", run.scratch));
+    bool equal = tally.add("--big, " + variant_name(variants), results);
+    printf("%s --big, %s: %.3f s for the launch (%.2f ns per nonzero), %zu arrays compared\n",
+           equal ? "ok  " : "FAIL",
+           variant_name(variants).c_str(),
+           seconds,
+           1e9 * seconds / (double)nnz,
+           results.size());
+    fflush(stdout);
+  }
+  results_t inputs = {
+    guard_result("row_start", row_start), guard_result("col", col), guard_result("value", value)};
+  tally.add("--big, the guards of the inputs", inputs);
+  size_t device_bytes = row_start.bytes() + col.bytes() + value.bytes() + run.scratch.bytes() +
+                        (size_t)nrows * (2 * (3 * 8 + 4 + 8 + 4) + 4);
+  printf(
+    "--big: %lld launches, %lld arrays compared, %lld differ, %d failures; %.1f GB on the "
+    "device\n",
+    (long long)tally.launches,
+    (long long)tally.arrays,
+    (long long)tally.different,
+    tally.failures,
+    (double)device_bytes / 1e9);
+  return tally.failures ? 3 : 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv)
 {
   std::string mode = argc > 1 ? argv[1] : "";
   if (mode == "--dumps") { return check_dumps(argc, argv); }
+  if (mode == "--big") {
+    return big_test(argc > 2 ? std::atoll(argv[2]) : ((int64_t)1 << 31) + ((int64_t)1 << 20));
+  }
   if (!fold_kernel_built()) {
     printf("fold_test: the fold kernel is not written, skipped\n");
     return 77;

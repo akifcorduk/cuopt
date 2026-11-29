@@ -647,7 +647,33 @@ struct fold_run_t {
                 const tolerances_t& tol,
                 const build_variants_t& variants)
   {
-    size_t bytes = fold_scratch_bytes(in.nrows, variants);
+    return launch(stream,
+                  in.nrows,
+                  in.nnz,
+                  in.row_start.data(),
+                  in.col.data(),
+                  in.value.data(),
+                  in.col_lower.data(),
+                  in.col_upper.data(),
+                  columns.csc_size_d.data(),
+                  tol,
+                  variants);
+  }
+
+  // The same on device pointers that the test filled itself.
+  double launch(const stream_t& stream,
+                int32_t nrows,
+                int64_t nnz,
+                const int64_t* row_start,
+                const int32_t* col,
+                const double* value,
+                const double* col_lower,
+                const double* col_upper,
+                const int32_t* csc_size_d,
+                const tolerances_t& tol,
+                const build_variants_t& variants)
+  {
+    size_t bytes = fold_scratch_bytes(nrows, variants);
     if (scratch.size() != bytes) {
       scratch = device_array_t<unsigned char>(bytes);
     } else {
@@ -660,15 +686,15 @@ struct fold_run_t {
     GPRS_TEST_CUDA(cudaDeviceSynchronize());
     double begin = seconds_now();
     launch_fold(stream.get(),
-                in.nrows,
-                in.nnz,
-                in.row_start.data(),
-                in.col.data(),
-                in.value.data(),
-                in.col_lower.data(),
-                in.col_upper.data(),
+                nrows,
+                nnz,
+                row_start,
+                col,
+                value,
+                col_lower,
+                col_upper,
                 tol,
-                columns.csc_size_d.data(),
+                csc_size_d,
                 min_act.out(),
                 max_act.out(),
                 in_fold ? singletons.data() : nullptr,
