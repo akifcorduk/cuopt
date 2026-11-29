@@ -26,6 +26,8 @@
 # At most [jobs] processes at a time (default 2).
 
 set -u -o pipefail
+# The order of the files in ident_chunks.txt and sha256.txt is that of their names as bytes.
+export LC_ALL=C
 
 BUILD=${1:?usage: generator_check.sh <build dir> <out dir> [jobs]}
 OUT=${2:?usage: generator_check.sh <build dir> <out dir> [jobs]}
