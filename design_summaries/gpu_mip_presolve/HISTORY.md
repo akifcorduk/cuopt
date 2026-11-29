@@ -6535,3 +6535,102 @@ part B of the device state build; the adapter build. Waiting: M1b, M2, the node 
 the merged engine, the three-sided timed run, part C of the device state build (the variant
 benchmark, T15, the timed off series), the line-by-line comparison of the cross check.
 Nodes: slot a ipp2-0050, slot b ipp2-0047, reserved at 21:09 CET.
+
+## Entry 94 — 2026-11-29 — The complete outputs of the node and the Mac are not equal: the generator of one campaign profile depends on the compiler; the engine agrees on every model both machines generate alike; the adapter build inside cuOpt passes
+
+Written at 21:30 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 60.
+
+### What came back
+
+**The line-by-line comparison of the cross check** (owed in Entry 92). The 33 part files
+of the node reached the Mac after the new reservation. None equals the Mac's file: the
+counts of models and of oracle failures are equal, the tallies are not (plain, first
+process: 513,583 reduced models on the Mac and 513,575 on the node of 1,000,005; the
+findings of the families differ by a few hundred in two million).
+
+**Traced with the identity tool** (`gprs_ident`, which prints per result the hash of the
+input model and of every part of the result; the Mac build of `642c9b068` against the node
+build of `ac40d4a39`, slot b, ipp2-0047; first seed 5500000000000):
+
+- 300,000 models (15 profiles, 20,000 seeds each, one hash per 1,000 seeds): 279 of 300
+  hashes equal. The 21 that differ are the 20 of profile `scale_chain` and one of
+  `scale_pair`.
+- The first 1,000 seeds with every line printed: 862 of 1,000 lines of `scale_chain`
+  differ, each in the hash of the input model. No line with the same input model has
+  another result. (One more line looked different in my comparison because two output
+  lines of the Mac run ran together; it is not a difference.)
+
+So the engine built with GCC 14 on x86-64 and with Apple clang on arm64 gives the same
+result, field for field, on every model that both machines generate alike (279,000 models
+here), and the generator of the profiles `scale_chain` and, rarely, `scale_pair`
+(`gpu_presolve/tools/scale_cases.hpp`) gives other models for the same seed. The likely
+cause, read in the source and not yet shown by a fix: two draws in one expression, whose
+order the language leaves to the compiler (line 161,
+`-(double)rng.uniform(2, 9) + grid * rng.uniform(-1000, 1000)`).
+
+**The adapter build of the project head inside cuOpt** (`build_against_engine.sh nm_hold`,
+slot a, ipp2-0050, 21:25 to 21:27 CET): every step ended with exit code 0. The target
+`NUMOPT_INTERNAL_TEST` builds with the engine sources of `642c9b068`; its gprs tests: 27
+passed (one disabled test, as before); the device project of `ac40d4a39` builds against the
+host library with M1 and M3 and passes its test.
+
+### Corrections of earlier entries
+
+- Entry 91, decision 1: "The campaign generator is the same on both machines (node seeds
+  were reproduced on the Mac in every triage)". Wrong for profile `scale_chain` and partly
+  for `scale_pair`. The triaged seeds were of other profiles.
+- Entry 92, title, finding 1 and decision 2: "fails the oracle on the same seeds" and "the
+  Mac's gates stand for the node" rested on equal counts and on the 114 listed lines. What
+  is shown now: equal counts in eleven flag sets, equal listed lines, and equal results on
+  all models with an equal input. The failures of the eleven sets lie in profiles the two
+  machines generate alike, or the counts would not agree by chance in seven sets; that
+  last step is an inference, and the fix below is to replace it by equal files.
+
+### Decided under A14
+
+1. **The Mac's order is the definition of the generator**: left to right, as the source
+   reads and as clang evaluates it. After the fix the Mac gives the models it gives today
+   (stored seeds of the Mac gates stay valid) and the node gives the Mac's. Node seeds of
+   profile `scale_chain` from before the fix cannot be reproduced on the Mac by seed; no
+   stored failure of a node campaign is in that profile as far as I know (the fixing agent
+   checks the catalogue). Reversal: the other order is one edit per place, and would cost
+   the stored Mac seeds of that profile.
+2. **The fix runs now as its own small branch** (`gen-order` from the project head),
+   implement and verify, so that the node campaign of the engine with M1c runs on a
+   generator that the Mac can reproduce. It touches no engine source.
+3. **The two node scripts and the results of the cross check are committed**: project
+   branch `10a797db8` (pushed): `tools/node_build_check.sh`, `tools/node_cross_check.sh`,
+   `results/numeric/node_cross/` with a README.
+
+### Started
+
+Workflow `wf_37532c2b-a79` (task `wyqz4amtb`): the fixer finds every expression with two
+draws that are not sequenced, in every generator file, fixes each to the left-to-right
+order, shows the Mac unchanged (chunk hashes and complete tool outputs before and after)
+and the node equal to the Mac after the fix, and adds a unit test with hashes of input
+models of fixed seeds; the verifier searches for every other way the generator, the option
+draw or a printed line can depend on compiler, library or machine, runs both machines on
+its own seeds, and explains the differing tallies of today's files by the two profiles.
+
+### Findings
+
+- Equal counts are not equal outputs. The cross check compared what its summary printed;
+  the complete files told more, and they arrived only because I had them copied.
+- "Reproduced on the Mac in every triage" was true of the seeds that were triaged and was
+  written as a statement about the generator.
+
+### Lessons
+
+- A check of identity compares whole outputs or hashes of them, not counts.
+- A generator that feeds two machines needs a test of its models on both; none existed.
+
+### State
+
+Project branch `10a797db8` (pushed). Running: the integration of M1c; register round 5;
+part B of the device state build (T7); the generator fix. Waiting: M1b, M2, the node chain
+and campaign of the merged engine, the three-sided timed run, part C of the device state
+build. Nodes: slot a ipp2-0050, slot b ipp2-0047, reserved at 21:09 CET.
