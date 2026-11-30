@@ -450,10 +450,32 @@ __global__ void forcing_cols_kernel(int64_t ncols,
 
 // ---- Bound propagation ----
 
+// The entries of every column in live rows: integer sums.
+__global__ void col_entries_kernel(int64_t nnz,
+                                   int nrows,
+                                   const int64_t* start,
+                                   const int32_t* col,
+                                   const uint8_t* row_alive,
+                                   int32_t* col_entries)
+{
+  GPRS_WALK_BEGIN(start, nrows, nnz)
+  if (row_alive[row]) {
+    for (int64_t k = e; k < part_end; ++k) {
+      atomicAdd(&col_entries[col[k]], 1);
+    }
+  }
+  GPRS_WALK_END
+}
+
 // propagate_side of the engine (src/rules_propagation.cpp) over the entries of a part, for the
 // integer columns: the candidates that would change a bound go to the cells of their columns.
-__global__ void propagation_kernel(
-  filter_view_t view, int64_t nnz, bool continuous, double* cand_lower, double* cand_upper)
+__global__ void propagation_kernel(filter_view_t view,
+                                   int64_t nnz,
+                                   bool continuous,
+                                   const int32_t* col_entries,
+                                   int32_t min_entries,
+                                   double* cand_lower,
+                                   double* cand_upper)
 {
   const tolerances_t& tol = view.tol;
   const int64_t* start    = view.csr.start;
@@ -477,7 +499,7 @@ __global__ void propagation_kernel(
         int32_t col = view.csr.index[k];
         if (!view.is_live(col)) { continue; }
         bool integer = view.is_integer(col);
-        if (!integer && !continuous) { continue; }
+        if (!integer && (!continuous || col_entries[col] < min_entries)) { continue; }
         candidate_t c;
         bool guarded = false;
         if (!candidate_of_finite_rest(view, tol, row, k, upper_side, c, guarded)) { continue; }
@@ -1524,8 +1546,22 @@ class phase_t {
   void propagate()
   {
     if (cur.nnz == 0) { return; }
+    // The entries per column, in the block of the up-locks, which dual fixing fills anew.
+    int32_t min_entries =
+      options.device_continuous_bounds ? options.device_continuous_min_entries : 0;
+    if (min_entries > 1) {
+      CUDA_CHECK(cudaMemsetAsync(up_locks, 0, (size_t)cur.ncols * sizeof(int32_t), stream));
+      col_entries_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
+        cur.nnz, cur.nrows, cur.row_start, cur.col, row_alive, up_locks);
+    }
     propagation_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
-      view(), cur.nnz, options.device_continuous_bounds, cand_lower, cand_upper);
+      view(),
+      cur.nnz,
+      options.device_continuous_bounds,
+      up_locks,
+      min_entries > 1 ? min_entries : 0,
+      cand_lower,
+      cand_upper);
     apply_bounds();
   }
 

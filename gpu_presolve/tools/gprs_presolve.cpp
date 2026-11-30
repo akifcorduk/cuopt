@@ -11,7 +11,7 @@
 //               [--start-filters] [--filter-source <host|device>] [--check-filters]
 //               [--no-hash] [--no-huge-pages] [--device-rounds] [--device-round-limit <n>]
 //               [--device-round-share <x>] [--device-keep-share <x>]
-//               [--device-integer-bounds]
+//               [--device-integer-bounds] [--device-continuous-min-entries <n>]
 //               [the flags of option_flags.hpp]
 // Reads a GPRSCSR1 dump, runs the presolve, prints sizes before and after, seconds and the
 // determinism hash of the reduced model, and writes the same as JSON.
@@ -48,8 +48,9 @@
 // --device-rounds: options_t::device_rounds on, in a tool with a device: the device applies
 // reductions in bulk before the host state exists (gprs/device/rounds.hpp);
 // --device-round-limit, --device-round-share and --device-keep-share are its settings
-// (options_t), and --device-integer-bounds switches options_t::device_continuous_bounds
-// off. The report holds
+// (options_t), --device-integer-bounds switches options_t::device_continuous_bounds off and
+// --device-continuous-min-entries sets options_t::device_continuous_min_entries. The report
+// holds
 // "device_rounds": whether the phase ran and is in the result ("kept", and "dropped" with the
 // reason when it is not), its rounds, its seconds with their parts ("upload", "alloc",
 // "kernels" by sub-step, "compaction", "download", "compose"), the findings by sub-step, what
@@ -163,7 +164,8 @@ void write_report(FILE* out,
                  "  \"device_rounds\": {\"on\": %s, \"ran\": %s, \"kept\": %s, "
                  "\"dropped\": \"%s\", \"rounds\": %d, \"round_limit\": %d, "
                  "\"round_share\": %.17g, \"keep_share\": %.17g, "
-                 "\"continuous_bounds\": %s, \"seconds\": %.6f, "
+                 "\"continuous_bounds\": %s, \"continuous_min_entries\": %d, "
+                 "\"seconds\": %.6f, "
                  "\"engine_seconds\": %.6f, "
                  "\"upload\": %.6f, \"alloc\": %.6f, \"compaction\": %.6f, "
                  "\"download\": %.6f, \"compose\": %.6f, \"bytes_uploaded\": %lld, "
@@ -177,6 +179,7 @@ void write_report(FILE* out,
                  options.device_round_share,
                  options.device_keep_share,
                  options.device_continuous_bounds ? "true" : "false",
+                 options.device_continuous_min_entries,
                  d.seconds,
                  result.seconds_engine,
                  d.seconds_upload,
@@ -399,7 +402,7 @@ int usage()
                "[--filter-source <host|device>] [--check-filters] [--no-hash] "
                "[--no-huge-pages] [--device-rounds] [--device-round-limit <n>] "
                "[--device-round-share <x>] [--device-keep-share <x>] "
-               "[--device-integer-bounds] %s %s\n",
+               "[--device-integer-bounds] [--device-continuous-min-entries <n>] %s %s\n",
                gprs_tools::switch_usage,
                gprs_tools::state_usage);
   return 2;
@@ -446,6 +449,8 @@ int main(int argc, char** argv)
       options.device_keep_share = std::atof(argv[++i]);
     } else if (arg == "--device-integer-bounds") {
       options.device_continuous_bounds = false;
+    } else if (arg == "--device-continuous-min-entries" && i + 1 < argc) {
+      options.device_continuous_min_entries = std::atoi(argv[++i]);
     } else if (arg == "--no-huge-pages") {
       options.state.huge_pages = false;
     } else if (arg == "--json" && i + 1 < argc) {

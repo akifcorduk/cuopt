@@ -517,6 +517,12 @@ struct options_t {
   // the bounds of integer columns only and leaves those of continuous columns to the engine,
   // which records them first and makes them explicit after its first rounds.
   bool device_continuous_bounds = true;
+  // ... of the continuous columns with at least this many entries in live rows. An explicit
+  // bound that another row gave a column keeps the column rules from taking the column later,
+  // when it has become a singleton column whose own row does not imply that bound (dlr2 keeps
+  // 29% more nonzeros with every continuous column tightened), and short columns are the
+  // ones that become singleton columns. 0 or 1: every continuous column.
+  int32_t device_continuous_min_entries = 8;
 };
 
 // The ranges that the contracts of forcing_rounding_units and side_guard_scale name.

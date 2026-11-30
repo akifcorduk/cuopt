@@ -23,8 +23,9 @@ namespace gprs {
 // options.state.state_build, so that a tool without the flags can be forced; in the same way
 // GPRS_START_FILTERS (0 or 1) replaces options.start_filters, GPRS_DEVICE_ROUNDS (0 or 1)
 // options.device_rounds, GPRS_DEVICE_ROUND_SHARE and GPRS_DEVICE_KEEP_SHARE (numbers) the
-// two shares of the device phase, and GPRS_DEVICE_CONTINUOUS_BOUNDS (0 or 1)
-// options.device_continuous_bounds. With options.device_rounds the call is
+// two shares of the device phase, GPRS_DEVICE_CONTINUOUS_BOUNDS (0 or 1)
+// options.device_continuous_bounds and GPRS_DEVICE_CONTINUOUS_MIN_ENTRIES (a number)
+// options.device_continuous_min_entries. With options.device_rounds the call is
 // device::presolve_rounds (gprs/device/rounds.hpp). With
 // GPRS_STATE_COMPARE set, the state of the call is first built by the host and by the device
 // and compared array by array (compare_states), with the result on the error output.

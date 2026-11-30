@@ -74,6 +74,8 @@ result_t tool_presolve(const model_t& model, const options_t& options)
   if (keep_share != nullptr) { o.device_keep_share = std::atof(keep_share); }
   const char* continuous = std::getenv("GPRS_DEVICE_CONTINUOUS_BOUNDS");
   if (continuous != nullptr) { o.device_continuous_bounds = continuous[0] == '1'; }
+  const char* min_entries = std::getenv("GPRS_DEVICE_CONTINUOUS_MIN_ENTRIES");
+  if (min_entries != nullptr) { o.device_continuous_min_entries = std::atoi(min_entries); }
   if (o.state.state_build == state_build_t::host) { return presolve(model, o, nullptr); }
   if (tool_device == nullptr) {
     tool_device                  = new tool_device_t;
