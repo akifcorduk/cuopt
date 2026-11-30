@@ -1845,8 +1845,10 @@ result_t presolve_rounds(context_t& context,
   if (!kept) {
     result_t result = presolve(model, options, &source);
     source.drop_preload();
+    // The phase and the engine: as result_t::seconds of presolve(), without the release of
+    // the engine's state, which has ended when the call returns.
     result.seconds_engine = result.seconds;
-    result.seconds        = seconds_since(begin);
+    result.seconds        = report.seconds + result.seconds_engine;
     result.device_rounds  = report;
     return result;
   }
@@ -1860,7 +1862,7 @@ result_t presolve_rounds(context_t& context,
   report.seconds_compose = seconds_since(compose_begin);
   report.seconds += report.seconds_compose;
   result.seconds_engine = result.seconds;
-  result.seconds        = seconds_since(begin);
+  result.seconds        = report.seconds + result.seconds_engine;
   result.device_rounds  = report;
   return result;
 }

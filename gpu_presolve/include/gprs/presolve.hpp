@@ -794,8 +794,9 @@ struct result_t {
   int64_t filter_differences_sorted                   = 0;
   double seconds_filter_check                         = 0.;
   // The device phase (options_t::device_rounds). With it in the result (dropped none) the
-  // statistics above are those of the engine on the model that the phase left, `seconds` is
-  // the whole call and seconds_engine the part of it that the engine ran on that model.
+  // statistics above are those of the engine on the model that the phase left, seconds_engine
+  // is result_t::seconds of that engine and `seconds` the sum of device_rounds.seconds and
+  // seconds_engine (as on every path, without the release of the engine's state).
   device_rounds_report_t device_rounds;
   double seconds_engine = 0.;
 };

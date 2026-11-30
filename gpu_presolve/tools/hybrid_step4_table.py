@@ -68,8 +68,28 @@ def split(report):
         + items["phase_download"]
         + items["phase_compose"]
     )
-    items["other"] -= items["phase"]
+    # The seconds of a run with the phase are its two parts, the phase (to the reduced model
+    # on the host, and the composition) and the engine on that model. The tool that ran
+    # reports the wall clock of the call instead, which also holds the release of the engine's
+    # state (the key state_release), a time that result_t::seconds of the other sides leaves
+    # out.
+    known = items["total"] - items["other"]
+    items["wall_total"] = items["total"]
+    items["total"] = total_seconds(report)
+    items["other"] = items["total"] - known - items["phase"]
+    items["no_hash"] = items["total"] - items["hash"]
+    items["release"] = report["seconds_outside_rules"].get(
+        "state_release", 0.0
+    )
     return items
+
+
+def total_seconds(report):
+    """Return the seconds of a run: phase and engine where the phase ran."""
+    d = report.get("device_rounds") or {}
+    if d.get("ran"):
+        return d["seconds"] + d["engine_seconds"]
+    return report["seconds"]
 
 
 SPLIT_ROWS = [
@@ -142,8 +162,8 @@ def main():
     for key, reports in runs.items():
         good = [r for r in reports if s3.ok(r)]
         if good:
-            best[key] = split(min(good, key=lambda r: r["seconds"]))
-            best[key]["_report"] = min(good, key=lambda r: r["seconds"])
+            best[key] = split(min(good, key=total_seconds))
+            best[key]["_report"] = min(good, key=total_seconds)
     nnz = {}
     for (set_name, name, _side), reports in runs.items():
         for r in reports:
@@ -202,8 +222,10 @@ def main():
         "passes per instance and side (passes: %s). a = CPU tool at its "
         "defaults, b = CPU tool with --huge-pages, c = hybrid of step 3 "
         "(device state build, device start filters), d = c with the device "
-        "phase (--device-rounds)."
-        % ", ".join("%s %d" % (s, passes[s]) for s in SIDES)
+        "phase (--device-rounds); the seconds of d are those of the phase "
+        "plus those of the engine on the model it left (the tool's own "
+        "figure also holds the release of that engine's state, which no "
+        "side counts)." % ", ".join("%s %d" % (s, passes[s]) for s in SIDES)
     )
 
     for title, item in (
