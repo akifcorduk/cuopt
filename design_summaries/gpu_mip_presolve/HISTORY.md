@@ -7149,3 +7149,53 @@ every second from ipp2-0708, all five sides run there, no hash, smallest of thre
 
 Project branch `10a797db8`; hybrid work on `hybrid/main` `936177348` (fork). Running: the
 combined run on slot a. Nodes: slot a 2u2g-spr-0417, slot b ipp2-0708 (free).
+
+## Entry 104 — 2026-11-30 — Hybrid steps 5 and 6 together on one node: the nine take 11.8 s (5.15 times faster than the CPU default, 40 times faster than the HiGHS reference with the same memory setting)
+
+Written at 08:18 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 99.
+
+### What I ran
+
+The merged build (`60d7065ef`, node build `m2_hy56`: 868 host tests, device CTest 10 of 10)
+on 2u2g-spr-0417 (slot a; H200 NVL, Xeon Gold 6444Y, 32 CPUs), script
+`results/hybrid/combined/combined_runs.sh`:
+- One pass of the full hybrid with the hash on all 284 dumps: status, reduced sizes, hash
+  and exit code equal step 5's stored results on 284 of 284.
+- Three timed passes, five sides in turn, no hash, smallest per instance (seconds):
+
+  | set | a CPU default | b CPU huge | c hybrid | d step 4 phase | e all | e vs a | e vs b |
+  |---|---|---|---|---|---|---|---|
+  | nine (9) | 60.72 | 44.49 | 31.40 | 25.69 | 11.79 | 5.15 | 3.77 |
+  | 35 all | 10.41 | 7.62 | 3.89 | 3.88 | 3.65 | 2.85 | 2.09 |
+  | 240 all | 13.55 | 10.83 | 7.41 | 6.29 | 5.93 | 2.29 | 1.83 |
+  | 240 from 1e6 nonzeros (30) | 9.29 | 7.43 | 4.90 | 3.54 | 3.11 | 2.99 | 2.39 |
+
+- HiGHS, the Stage 1 reference (HiGHS with the rule set of Stage 1, not stock HiGHS), on
+  the same node, one pass each: nine 522.2 s plain and 471.4 s with
+  `glibc.malloc.hugetlb=1` (44.3 and 40.0 times e); the 30: 100.2 and 91.2 s (32.3 and 29.4
+  times).
+- The nine per instance, e: waipa 2.82, hawaiiv10-130 3.33, dlr2 2.12, sesia 0.67,
+  t11nonreg 1.13, square47 0.16, motru 0.98, a2864-99blp 0.06, usafa 0.54.
+- Where e's 11.79 s go on the nine: state build 4.21 (transfers 2.87), device phase 3.36
+  (upload 0.93, download 1.06, kernels 0.79), host rules 2.24 (parallel rows 1.14), output
+  1.50. Moving arrays between host and device is 4.87 s (41%).
+- Outside every figure: reading the dump and the one-off cost of a device process (CUDA
+  context 0.24 s per process: 2.3 s for the nine processes of the nine, 60 s for the 240
+  processes of the 240).
+
+A fault of mine on the way: the run script took the build's marker of "no failed parts" (a
+file with one newline) for a failure and stopped; fixed and restarted after six minutes.
+
+Results, README and scripts are in `gpu_presolve/results/hybrid/combined/` on `hybrid/main`
+(`0972af944`, pushed).
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `0972af944` (fork): steps 1, 3, 4a,
+5, 6. Nothing is running; both nodes are idle (slot a 2u2g-spr-0417, slot b ipp2-0708).
+Agent tokens on the lean path: about 3.5 million (steps 1, filters, 3, 4a, 5, 6). The next
+step is the owner's call.
