@@ -73,6 +73,7 @@ def items(report):
         "finish": out["finish"],
         "rules": sum(report["rules"][k]["seconds"] for k in FAMILIES),
         "records": d.get("parallel_records", 0),
+        "calls": d.get("parallel_calls", 0),
         "kept": 1 if d.get("kept") else 0,
         "rounds": d.get("rounds", 0),
         "engine_nnz": (d.get("model") or {}).get("nnz", 0),
@@ -301,11 +302,12 @@ def main():
             "merged on the device and the nonzeros of the model that the engine got"
         )
         print(
-            "%-20s %17s %9s %17s %17s %9s %9s %23s"
+            "%-20s %17s %9s %5s %17s %17s %9s %9s %23s"
             % (
                 "instance",
                 "host rule p0 | p",
                 "sub-step",
+                "calls",
                 "phase p0 | p",
                 "state p0 | p",
                 "rounds",
@@ -316,12 +318,13 @@ def main():
         for n in nine:
             a, b = best[("nine", n, "p0")], best[("nine", n, "p")]
             print(
-                "%-20s %7.3f | %7.3f %9.3f %7.3f | %7.3f %7.3f | %7.3f %4d | %2d %9d %10d | %10d"
+                "%-20s %7.3f | %7.3f %9.3f %5d %7.3f | %7.3f %7.3f | %7.3f %4d | %2d %9d %10d | %10d"
                 % (
                     n[:20],
                     a["parallel_rows"],
                     b["parallel_rows"],
                     b["phase_parallel"],
+                    b["calls"],
                     a["phase"],
                     b["phase"],
                     a["state"],
