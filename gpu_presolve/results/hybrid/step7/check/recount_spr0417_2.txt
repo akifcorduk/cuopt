@@ -1,0 +1,25 @@
+time_spr0417_2: files per pass/set/side [9, 35, 240] groups 63
+nine a 60.570 (n=9) | a2 47.078 (n=9) | e0 12.263 (n=9) | e0t 11.714 (n=9) | e1 12.099 (n=9) | e2 7.828 (n=9) | e3 14.440 (n=9)
+nine call_seconds a 62.071 (n=9) | a2 47.399 (n=9) | e0 0.000 (n=0) | e0t 0.000 (n=0) | e1 12.186 (n=9) | e2 7.923 (n=9) | e3 15.495 (n=9)
+dev a 10.391 (n=35) | a2 7.991 (n=35) | e0 3.856 (n=35) | e0t 3.664 (n=35) | e1 3.878 (n=35) | e2 2.853 (n=35) | e3 4.745 (n=35)
+dev call_seconds a 10.744 (n=35) | a2 8.056 (n=35) | e0 0.000 (n=0) | e0t 0.000 (n=0) | e1 3.928 (n=35) | e2 2.908 (n=35) | e3 5.073 (n=35)
+bench a 13.506 (n=240) | a2 11.218 (n=240) | e0 6.341 (n=240) | e0t 5.930 (n=240) | e1 6.352 (n=240) | e2 5.701 (n=240) | e3 7.244 (n=240)
+bench call_seconds a 13.840 (n=240) | a2 11.274 (n=240) | e0 0.000 (n=0) | e0t 0.000 (n=0) | e1 6.386 (n=240) | e2 5.741 (n=240) | e3 7.441 (n=240)
+HiGHS plain instances 240 sum 130.562
+bench below 1e5 | n=114 | a 0.358 | a2 0.320 | e0 0.814 | e2 0.829 | highs 2.106
+bench 1e5 to 1e6 | n=96 | a 3.872 | a2 3.251 | e0 2.258 | e2 2.165 | highs 28.248
+bench from 1e6 | n=30 | a 9.275 | a2 7.647 | e0 3.269 | e2 2.706 | highs 100.209
+bench all | n=240 | a 13.506 | a2 11.218 | e0 6.341 | e2 5.701 | highs 130.562
+e2 faster than HiGHS plain on 192 of 240; the other 48 lose 0.175 s in sum; largest nnz among them 163640
+e2 faster than a (CPU default) on 120 of 240
+size switch at 1e5 nnz (a below, e2 from): 5.230 s; per-instance best of a and e2: 5.116 s
+equal locked_full              284 of 284 against base_full; without a hash 0; distinct statuses ['reduced', 'unchanged']
+equal locked_full_1_thread     284 of 284 against base_full; without a hash 0; distinct statuses ['reduced', 'unchanged']
+equal locked_full_small_pages  284 of 284 against base_full; without a hash 0; distinct statuses ['reduced', 'unchanged']
+equal locked_part              284 of 284 against base_part; without a hash 0; distinct statuses ['reduced', 'unchanged']
+equal staged_full              284 of 284 against base_full; without a hash 0; distinct statuses ['reduced', 'unchanged']
+equal staged_part              284 of 284 against base_part; without a hash 0; distinct statuses ['reduced', 'unchanged']
+parts c_staged  n=9 total 34.118 state 7.656 (upload 0.935 download 4.180 device 0.138 host 2.368)
+parts c_locked  n=9 total 29.129 state 2.818 (upload 0.414 download 0.699 device 0.138 host 1.523)
+parts staged    n=9 total 12.120 state 4.221 (upload 0.000 download 2.855 device 0.094 host 1.250)
+parts all       n=9 total 7.859 state 1.177 (upload 0.000 download 0.483 device 0.094 host 0.574)
