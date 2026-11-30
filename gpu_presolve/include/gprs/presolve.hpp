@@ -760,6 +760,9 @@ struct device_rounds_report_t {
   int64_t parallel_rows       = 0;
   int64_t parallel_candidates = 0;
   int64_t parallel_unlike     = 0;
+  // The calls of the sub-step: the first round, and the later rounds in which enough rows
+  // had changed since its last call.
+  int32_t parallel_calls = 0;
   // The model that the host engine got.
   int32_t rows = 0;
   int32_t cols = 0;

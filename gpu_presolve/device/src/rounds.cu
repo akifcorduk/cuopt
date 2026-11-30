@@ -2333,6 +2333,16 @@ class phase_t {
   int32_t* par_kept             = nullptr;
   double* par_ratio             = nullptr;
   int64_t parallel_count        = 0;  // rows that left by a parallel_row record
+  // After its first call the sub-step is called again only when it can reach the share of a
+  // round: with the findings since its last call that change entries or sides of rows
+  // (row_changes: the edits of row tightening and of the start step, fixed columns,
+  // substitutions, columns that left by saved rows) and the merges that it found then and
+  // did not make (par_left). A finding can change many rows, so this is no bound: what the
+  // sub-step misses by it is left to the engine.
+  int64_t row_changes    = 0;
+  int64_t par_changes_at = 0;
+  int64_t par_left       = 0;
+  bool par_called        = false;
 
   // Work arrays, sized for the input model.
   uint8_t* row_alive              = nullptr;
@@ -2656,6 +2666,7 @@ class phase_t {
     findings += found;
     pending_rows += sum[c_rows];
     pending_fixed += sum[c_fixed];
+    row_changes += sum[c_edits] + sum[c_fixed] + sum[c_alias] + sum[c_from_rows];
     alias_round += sum[c_alias];
     fixed_round += sum[c_fixed];
     rows_round += sum[c_rows];
@@ -3136,6 +3147,7 @@ class phase_t {
     if (!read_cells(rounds_step::doubleton, fresh)) { return false; }
     findings += found;
     alias_round += found;
+    row_changes += found;
     report.step_findings[rounds_step::doubleton] += found;
     batches.push_back(pre_batch_t{record_kind_t::alias, found});
     alias_count += found;
@@ -3171,10 +3183,16 @@ class phase_t {
   // thread per bucket merges the rows that are multiples of it, pair by pair in index order,
   // with the decisions of the engine (src/parallel_tests.hpp). The removed rows are dead until
   // the next compaction, the kept rows have their sides, and the records are those of the
-  // engine in the order of the buckets. False: the phase is dropped.
+  // engine in the order of the buckets. Called in the first round, and later when enough has
+  // changed since its last call (row_changes). False: the phase is dropped.
   bool parallel_rows(double least, bool& fresh)
   {
     if (cur.nrows < 2 || cur.nnz == 0) { return true; }
+    if (par_called && (double)(row_changes - par_changes_at + par_left) < least) { return true; }
+    par_called     = true;
+    par_changes_at = row_changes;
+    par_left       = 0;
+    ++report.parallel_calls;
     clock_type::time_point begin = clock_type::now();
     size_t rows                  = (size_t)cur.nrows;
     CUDA_CHECK(cudaMemsetAsync(par_key_a, 0, rows * sizeof(unsigned long long), stream));
@@ -3227,6 +3245,7 @@ class phase_t {
     report.parallel_unlike += take_counter(c_par_unlike);
     if (!status_clear()) { return false; }
     if (found == 0 || (double)found < least) {
+      par_left = found;
       report.step_seconds[rounds_step::parallel_rows] += seconds_since(begin);
       return true;
     }
@@ -3281,6 +3300,8 @@ class phase_t {
     findings += found;
     rows_round += found;
     pending_rows += found;
+    // A kept row with other sides can take a row that it left before.
+    row_changes += found;
     report.step_findings[rounds_step::parallel_rows] += found;
     report.step_seconds[rounds_step::parallel_rows] += seconds_since(begin);
     fresh = false;

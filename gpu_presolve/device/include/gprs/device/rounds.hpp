@@ -39,7 +39,10 @@ namespace device {
 //     thread per bucket then merges the rows that are multiples of that row as stored, pair by
 //     pair in index order with the decisions of the engine (src/parallel_tests.hpp: which row
 //     stays, the images of the sides, the limits, infeasible), and writes the parallel_row
-//     records in that order. Applied when the rows that leave reach the share of a round.
+//     records in that order. Applied when the rows that leave reach the share of a round;
+//     called in the first round, and in a later one when the findings since its last call
+//     that change rows (edits, fixed columns, substitutions), with the merges it left then,
+//     reach that share.
 //     Left to the engine: rows that are parallel within tol.zero and not as stored, a merge
 //     that takes from the tolerance (a crossing that is closed, a rounded image), a row with
 //     a term of a fixed column, and the subtraction of an equation from a row that is

@@ -263,7 +263,7 @@ void write_report(FILE* out,
                  "\"aliases\": %lld, \"from_rows_cols\": %lld, \"from_rows_records\": %lld, "
                  "\"singleton_rows\": %lld, \"singleton_rows_fixed\": %lld, "
                  "\"parallel_records\": %lld, \"parallel_candidates\": %lld, "
-                 "\"parallel_unlike\": %lld, "
+                 "\"parallel_unlike\": %lld, \"parallel_calls\": %d, "
                  "\"model\": {\"rows\": %d, \"cols\": %d, \"nnz\": %lld}},\n",
                  (long long)d.rows_removed,
                  (long long)d.cols_removed,
@@ -278,6 +278,7 @@ void write_report(FILE* out,
                  (long long)d.parallel_rows,
                  (long long)d.parallel_candidates,
                  (long long)d.parallel_unlike,
+                 d.parallel_calls,
                  d.rows,
                  d.cols,
                  (long long)d.nnz);
