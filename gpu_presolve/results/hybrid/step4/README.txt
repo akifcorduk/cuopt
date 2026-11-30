@@ -186,9 +186,10 @@ Files
      sizes; unitcal_7 (in the 35 and in the 240: other rows of parallel pairs are kept, same
      sizes); sct2 and physiciansched3-3 (one and three lower bounds of continuous columns
      differ by 5e-17 and 3e-15: the slack of a candidate from a freshly summed activity);
-     lectsched-5-obj (15 row sides are 0 where the engine has -0); dlr2 (equal sizes; not
-     read). Four of them were compared array by array (tools/hybrid_step4_diff.py on dumps
-     of --dump-reduced).
+     lectsched-5-obj (15 row sides are 0 where the engine has -0); dlr2 (8,102 of 3,235,338
+     upper bounds differ, by at most 6.5e-16 relative; every other array equal). Five of them
+     were compared array by array (tools/hybrid_step4_diff.py on dumps of --dump-reduced;
+     dlr2 with the build of the head).
    - Determinism: the three timed passes of d give the same status, sizes and hash on every
      one of the 284 instances (852 runs; correctness.csv), on the nine and on all of the 240,
      not only on twenty. Every state was built by the device; no phase was dropped for an
@@ -202,6 +203,9 @@ Files
      filters of results/hybrid/filters), as in step 3.
    - Device project at the commit that ran: ctest -LE device_alone 8 of 8 passed
      (state_build_test 390 s), with the changed state build (inputs that are on the device).
+   - The head of the branch at 934db946a2d6c5b4480512839215a1927bb9ac3a was built in the same
+     way and ran one pass of c and d on the nine: status, sizes and hash of d as in the timed
+     passes on all nine, "seconds" equal to the sum of its two parts (c 47.239, d 38.666 s).
    - Host, on the Mac: both builds (with and without assertions) and their unit tests, 864
      tests, 0 failed, 74 pending each (859 at the base; five are new, tests/
      test_device_rounds.cpp: the composition on a model with a doubleton equation, on a model
@@ -247,12 +251,19 @@ Files
    step 3. The one-off cost of a device process (context median 0.27 s, warm-up 0.012 s) is in
    no figure, as before.
 
-   Where d is slower than c: on 2 of the nine (waipa +0.057 s, motru +0.021 s: the phase is
-   dropped there; what is left of it is its kernels and its copies), on 25 of the 35 (0.180 s
-   in sum; bab6 +0.045 s, yuna +0.036 s), on 195 of the 240 (0.563 s in sum; bab6 +0.046 s,
-   neos-5093327-huahum +0.027 s) and on 14 of the 30 from 1e6 (0.121 s in sum). The phase costs
-   2 to 3 ms on a small model (its allocations and one round), which is most of the 195.
    The phase was kept on 7 of the nine, 19 of the 35 and 103 of the 240 (17 of the 30).
+   Where d is slower than c:
+   - a dropped phase costs its first round and its copies: the nine 0.078 s in sum (waipa
+     +0.057, motru +0.021); the 35: 0.129 s over 16 instances (bab6 +0.045, yuna +0.036); the
+     240: 0.341 s over 137 instances, 2.5 ms each on the mean. bab6 is the integral factor of
+     rows with coefficients that are no integers, read by one thread per row (the kernel that
+     was the slowest filter of step 3).
+   - a kept phase that does not pay: none of the 7 on the nine (they gain 9.08 s together);
+     9 of the 19 on the 35 (0.051 s in sum, against 0.265 s that the 19 gain together); 58
+     of the 103 on the 240 (0.222 s in sum, the largest neos-5093327-huahum +0.027 s, against
+     2.14 s that the 103 gain together).
+   In all d is slower than c on 2 of the nine, 25 of the 35, 195 of the 240 and 14 of the 30
+   from 1e6 nonzeros (0.121 s in sum there).
 
 5. The nine per instance (seconds)
 
@@ -452,16 +463,19 @@ Files
      the host (composition, shared decisions) run on the Mac only.
    - The settings were picked, not tuned: round share 0.002, round limit 12, keep share 0.15
      and 8 entries for the continuous columns are each the one value that was run on all
-     sets. The keep rule is a count, not a measurement: it keeps the phase on instances where
-     d is slower than c (section 4 names them).
+     sets. The keep rule is a count, not a measurement: 67 of the 129 kept phases leave d
+     slower than c, by milliseconds (section 4).
    - Continuous bounds: with every continuous column tightened (min entries 1) dlr2 keeps 29%
      more nonzeros (14,046,940 against 10,899,543; one run): a bound that another row gave a
      column is explicit when the column later becomes a singleton column, and its own row
-     does not imply it. The default (8 entries) avoids it on dlr2; the 284 dumps show one
-     instance above 0.5% (rocI-4-11, 68 nonzeros). The clean form (implied bounds recorded
-     apart from the explicit ones, as the engine does before make_explicit) is not built.
-   - Which arrays differ on dlr2, the largest of the ten instances whose hash is not the CPU
-     tool's, was not read (the two dumps are 0.3 GB each; four small ones were compared).
+     does not imply it; eight instances of the 240 lose reductions in the same way (section
+     3). The default (8 entries) avoids it: the 284 dumps show one instance above 0.5%
+     (rocI-4-11, 68 nonzeros). 3 entries are as clean on the 284 and faster on the nine in
+     the one pass that ran (section 7), and were not timed on the other sets. The clean form
+     (implied bounds recorded apart from the explicit ones, as the engine does before
+     make_explicit) is not built.
+   - Of the nine instances whose hash is not the CPU tool's, the four with other sizes
+     (momentum1, neos-1122047, rocI-4-11, rocII-5-11) were not compared array by array.
    - The solver checks ran with both shares at 0 (the phase kept wherever it finds something);
      with the default shares only the checks without a solver ran.
    - options_t::time_limit is not read inside the phase (its kernels take milliseconds; the
