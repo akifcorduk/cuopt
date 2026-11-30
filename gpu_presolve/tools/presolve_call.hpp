@@ -20,7 +20,10 @@ namespace gprs {
 // not a host build makes the one device context of the process and runs the warm-up build;
 // their seconds are in no figure of a result.
 // Where the environment has GPRS_STATE_BUILD (auto, host or device), it replaces
-// options.state.state_build, so that a tool without the flags can be forced. With
+// options.state.state_build, so that a tool without the flags can be forced; in the same way
+// GPRS_START_FILTERS (0 or 1) replaces options.start_filters and GPRS_DEVICE_ROUNDS (0 or 1)
+// options.device_rounds. With options.device_rounds the call is device::presolve_rounds
+// (gprs/device/rounds.hpp). With
 // GPRS_STATE_COMPARE set, the state of the call is first built by the host and by the device
 // and compared array by array (compare_states), with the result on the error output.
 result_t tool_presolve(const model_t& model, const options_t& options);

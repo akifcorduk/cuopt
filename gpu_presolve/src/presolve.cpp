@@ -5,6 +5,8 @@
  */
 /* clang-format on */
 
+#include "bulk_tests.hpp"
+
 #include <gprs/assert.hpp>
 #include <gprs/filters.hpp>
 #include <gprs/presolve.hpp>
@@ -155,16 +157,11 @@ bool start_step(state_t& st, postsolve_t& ps)
   for (int32_t j = 0; j < st.ncols; ++j) {
     double old_lower = st.col_lower[j];
     double old_upper = st.col_upper[j];
-    double lower     = old_lower;
-    double upper     = old_upper;
-    if (st.is_integer(j)) {
-      lower = round_lower_integer(lower, st.tol);
-      upper = round_upper_integer(upper, st.tol);
-    }
-    if (lower > upper) {
-      if (lower - upper > feasibility) { return false; }
-      lower = upper;
-    }
+    bulk::start_bounds_t bounds =
+      bulk::start_bounds(old_lower, old_upper, st.is_integer(j), st.tol);
+    if (bounds.infeasible) { return false; }
+    double lower = bounds.lower;
+    double upper = bounds.upper;
     // The state takes a bound only if lower <= upper holds afterwards, and the new lower bound
     // can lie above the old upper one (old bounds that cross, or [1.2, 1.9999999] of an integer
     // column, which becomes [2, 2]): the lower bound goes below the old upper bound first.

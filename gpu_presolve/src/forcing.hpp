@@ -35,7 +35,7 @@ struct forcing_entries_t {
   bool continuous      = false;
   double smallest_term = inf;
 
-  void add(double a, double value, bool is_continuous)
+  GPRS_HD void add(double a, double value, bool is_continuous)
   {
     double magnitude = std::fabs(a);
     if (magnitude < smallest) { smallest = magnitude; }
@@ -72,7 +72,7 @@ GPRS_HD inline bool forcing_possible(const tolerances_t& tol, double gap, double
 // the bound 1 sit 3.5e-10 off it, which a row that holds the column with 1e7 reads as 3.5e-3.)
 // An activity beyond the side, within the tolerance, has no such point and is forcing as
 // before.
-inline bool forcing(
+GPRS_HD inline bool forcing(
   const tolerances_t& tol, const forcing_entries_t& f, double gap, double error, bool at_minimum)
 {
   double tolerance = tol.feasibility * f.smallest / (f.largest > 1. ? f.largest : 1.);

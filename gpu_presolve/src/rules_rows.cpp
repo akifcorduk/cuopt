@@ -5,6 +5,7 @@
  */
 /* clang-format on */
 
+#include "bulk_tests.hpp"
 #include "forcing.hpp"
 
 #include <gprs/assert.hpp>
@@ -28,11 +29,6 @@ row_rules_t::row_rules_t() : work(new work_t) {}
 row_rules_t::~row_rules_t() = default;
 
 namespace {
-
-// A bound from a singleton row is rounded twice, in the side less the fixed terms and in the
-// division, by up to this many rounding units of its size in all. The integer rounding allows
-// for the feasibility tolerance only, which is less than that from about 1e10 on.
-constexpr double bound_rounding_units = 4.;
 
 struct context_t {
   state_t& st;
@@ -88,33 +84,18 @@ rule_outcome_t singleton_row(context_t& c, int32_t row)
   int32_t col = st.csr.index[free_slot];
   double a    = st.csr.value[free_slot];
 
-  double lower = -inf, upper = inf;
-  if (st.row_lower[row] > -inf) {
-    (a > 0 ? lower : upper) = dd_residual(st.row_lower[row], fixed_terms) / a;
-  }
-  if (st.row_upper[row] < inf) {
-    (a > 0 ? upper : lower) = dd_residual(st.row_upper[row], fixed_terms) / a;
-  }
-  // An integer bound is moved outward by its own rounding error, or an integer point that meets
-  // the row exactly would be cut off.
-  if (st.is_integer(col)) {
-    if (std::isfinite(lower)) { lower -= bound_rounding_units * rounding_unit * std::fabs(lower); }
-    if (std::isfinite(upper)) { upper += bound_rounding_units * rounding_unit * std::fabs(upper); }
-  }
-  // The row passed the infeasibility test in its own units. With |a| < 1 the same violation is
-  // larger in the units of the column, where tighten_lower / tighten_upper would reject it.
-  double magnitude = std::fabs(a);
-  if (lower > st.col_upper[col] && magnitude * (lower - st.col_upper[col]) <= c.tol.feasibility) {
-    lower = st.col_upper[col];
-  }
-  if (upper < st.col_lower[col] && magnitude * (st.col_lower[col] - upper) <= c.tol.feasibility) {
-    upper = st.col_lower[col];
-  }
-  // tighten_lower can fix the column at its upper bound, after which the upper bound from the
-  // row cannot be applied: a row that leaves no integer between its bounds is caught here.
-  if (st.is_integer(col) && round_lower_integer(lower, c.tol) > round_upper_integer(upper, c.tol)) {
-    return rule_outcome_t::infeasible;
-  }
+  // The bounds of the column from the row, an integer one moved outward by its rounding
+  // (bulk::singleton_bounds).
+  bulk::singleton_bounds_t bounds = bulk::singleton_bounds(st.row_lower[row],
+                                                           st.row_upper[row],
+                                                           fixed_terms,
+                                                           a,
+                                                           st.is_integer(col),
+                                                           st.col_lower[col],
+                                                           st.col_upper[col],
+                                                           c.tol);
+  if (bounds.infeasible) { return rule_outcome_t::infeasible; }
+  double lower = bounds.lower, upper = bounds.upper;
 
   st.delete_row(row);
   c.finding();
@@ -177,28 +158,11 @@ rule_outcome_t visit_row(context_t& c, int32_t row)
   if (st.row_free_size[row] == 0) { return empty_row(c, row); }
   if (refresh_activity(st, row)) { c.budget.spend(st.csr.used[row]); }
 
-  double lower    = st.row_lower[row];
-  double upper    = st.row_upper[row];
-  double feas     = c.tol.feasibility;
-  bool min_finite = st.min_act.inf_count[row] == 0;
-  bool max_finite = st.max_act.inf_count[row] == 0;
-  dd_t min_sum{st.min_act.hi[row], st.min_act.lo[row]};
-  dd_t max_sum{st.max_act.hi[row], st.max_act.lo[row]};
-  double min_error = st.min_activity_error(row);
-  double max_error = st.max_activity_error(row);
-  // upper - minimum activity and lower - maximum activity, where both are finite.
-  double upper_gap = upper < inf && min_finite ? dd_residual(upper, min_sum) : inf;
-  double lower_gap = lower > -inf && max_finite ? dd_residual(lower, max_sum) : -inf;
-
-  if (upper_gap < -(feas + min_error) || lower_gap > feas + max_error) {
-    return rule_outcome_t::infeasible;
-  }
-
-  bool upper_redundant =
-    upper == inf || (max_finite && dd_residual(upper, max_sum) >= max_error - feas);
-  bool lower_redundant =
-    lower == -inf || (min_finite && dd_residual(lower, min_sum) <= feas - min_error);
-  if (upper_redundant && lower_redundant) {
+  // upper - minimum activity and lower - maximum activity, where both are finite, and the
+  // tests on them (bulk::row_gaps).
+  bulk::row_gaps_t gaps = bulk::row_gaps(st, c.tol, row);
+  if (gaps.infeasible) { return rule_outcome_t::infeasible; }
+  if (gaps.redundant) {
     st.delete_row(row);
     c.finding();
     return rule_outcome_t::ok;
@@ -206,10 +170,10 @@ rule_outcome_t visit_row(context_t& c, int32_t row)
 
   if (st.row_free_size[row] == 1) { return singleton_row(c, row); }
 
-  if (upper_gap < inf && forcing_row(c, row, upper_gap, min_error, true)) {
+  if (gaps.upper_gap < inf && forcing_row(c, row, gaps.upper_gap, gaps.min_error, true)) {
     return rule_outcome_t::ok;
   }
-  if (lower_gap > -inf) { forcing_row(c, row, lower_gap, max_error, false); }
+  if (gaps.lower_gap > -inf) { forcing_row(c, row, gaps.lower_gap, gaps.max_error, false); }
   return rule_outcome_t::ok;
 }
 

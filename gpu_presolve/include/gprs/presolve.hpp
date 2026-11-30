@@ -487,6 +487,22 @@ struct options_t {
   // The low part of the objective offset in the result (offset_low_t). Either value gives the
   // same reduced model, record stack and hashes: only result_t::objective_offset_low differs.
   offset_low_t offset_low = offset_low_t::returned;
+
+  // The device phase (gprs/device_rounds.hpp; device::presolve_rounds of the device library):
+  // before any host state exists the device applies, in bulk and in rounds, the reductions of
+  // the families that need no column substitution (the start step, row rules, bound
+  // propagation of integer columns, row tightening, dual fixing), compacts, and the host engine
+  // runs on the reduced model; the result is composed in the indices of the input model. Read
+  // by a caller with a device only: presolve() itself never runs it. The reduced model is
+  // another one than without the phase (the same reductions in another order).
+  // Off with phase_hashes, whose hashes are those of the states of the engine on the input.
+  bool device_rounds = false;
+  // The largest number of rounds of the phase.
+  int32_t device_round_limit = 12;
+  // A round that finds less than this share of the rows and columns of its model is the last
+  // one. When the first round finds less, the phase is dropped: nothing of it is kept and the
+  // call goes on as without it, on the arrays that are on the device already.
+  double device_round_share = 0.002;
 };
 
 // The ranges that the contracts of forcing_rounding_units and side_guard_scale name.
@@ -590,6 +606,65 @@ struct rule_stats_t {
   int64_t rows_removed = 0;
   int64_t cols_removed = 0;
   int64_t nnz_removed  = 0;
+};
+
+// What the device phase of a call did (options_t::device_rounds); all zero without it.
+// dropped says why nothing of the phase is in the result.
+enum class rounds_dropped_t : uint8_t {
+  none        = 0,  // the phase is in the result
+  off         = 1,  // not asked for, or a mode that it does not serve
+  below_share = 2,  // the first round found less than options_t::device_round_share
+  infeasible  = 3,  // a row or a column without a value: the engine reports it on the input
+  unbounded   = 4,  // a column without a bound in the direction of its cost
+  unsure      = 5,  // two forcing rows ask for both bounds of a column, or a value is not finite
+  memory      = 6   // the device had not the memory
+};
+
+namespace rounds_step {
+constexpr int32_t start       = 0;  // the start step of presolve()
+constexpr int32_t refresh     = 1;  // free sizes and activities between the sub-steps
+constexpr int32_t rows        = 2;  // empty, redundant and singleton rows
+constexpr int32_t forcing     = 3;  // forcing rows
+constexpr int32_t propagation = 4;
+constexpr int32_t tightening  = 5;
+constexpr int32_t dual_fixing = 6;
+constexpr int32_t count       = 7;
+}  // namespace rounds_step
+
+const char* rounds_step_name(int32_t step);
+const char* rounds_dropped_name(rounds_dropped_t dropped);
+
+struct device_rounds_report_t {
+  bool ran                 = false;
+  rounds_dropped_t dropped = rounds_dropped_t::off;
+  int32_t rounds           = 0;
+  // Per sub-step (rounds_step::): the seconds of its kernels with their waits, and its
+  // findings (rows deleted, bounds and sides changed, columns fixed, rows edited).
+  std::array<double, rounds_step::count> step_seconds   = {};
+  std::array<int64_t, rounds_step::count> step_findings = {};
+  // What the phase took out of the model, and the columns it fixed (its records).
+  int64_t rows_removed  = 0;
+  int64_t cols_removed  = 0;
+  int64_t nnz_removed   = 0;
+  int64_t fixed_cols    = 0;
+  int64_t bound_changes = 0;
+  // The model that the host engine got.
+  int32_t rows = 0;
+  int32_t cols = 0;
+  int64_t nnz  = 0;
+  // All parts of result_t::seconds and of none of its other parts. seconds is the phase from
+  // its first device call to the reduced model on the host, with the composition of the
+  // result: upload (the model to the device), alloc (calls of the CUDA runtime that allocate
+  // and free), the kernels by sub-step, compaction, download (the reduced model, the maps and
+  // the records to the host), compose (the result in the indices of the input model).
+  double seconds            = 0.;
+  double seconds_upload     = 0.;
+  double seconds_alloc      = 0.;
+  double seconds_compaction = 0.;
+  double seconds_download   = 0.;
+  double seconds_compose    = 0.;
+  int64_t bytes_uploaded    = 0;
+  int64_t bytes_downloaded  = 0;
 };
 
 struct result_t {
@@ -698,6 +773,11 @@ struct result_t {
   int64_t filter_differences_keys                     = 0;
   int64_t filter_differences_sorted                   = 0;
   double seconds_filter_check                         = 0.;
+  // The device phase (options_t::device_rounds). With it in the result (dropped none) the
+  // statistics above are those of the engine on the model that the phase left, `seconds` is
+  // the whole call and seconds_engine the part of it that the engine ran on that model.
+  device_rounds_report_t device_rounds;
+  double seconds_engine = 0.;
 };
 
 // Runs the Stage 1 host engine on a well_formed model.

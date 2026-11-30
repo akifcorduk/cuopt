@@ -9,7 +9,8 @@
 //               [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>]
 //               [--saved-row-factor <x>] [--integral-drift-share <x>] [--left]
 //               [--start-filters] [--filter-source <host|device>] [--check-filters]
-//               [--no-hash] [--no-huge-pages] [the flags of option_flags.hpp]
+//               [--no-hash] [--no-huge-pages] [--device-rounds] [--device-round-limit <n>]
+//               [--device-round-share <x>] [the flags of option_flags.hpp]
 // Reads a GPRSCSR1 dump, runs the presolve, prints sizes before and after, seconds and the
 // determinism hash of the reduced model, and writes the same as JSON.
 // --off takes the name of a rule family (rule_name) or of a reduction of the column rules
@@ -42,6 +43,14 @@
 // are no part of the state seconds. --check-filters: with filters of the device the host
 // computes its own as well and "check" counts where the two differ (by family, "other" lists,
 // "keys" and "sorted_keys" of the parallel rows; all zero when they are equal).
+// --device-rounds: options_t::device_rounds on, in a tool with a device: the device applies
+// reductions in bulk before the host state exists (gprs/device/rounds.hpp);
+// --device-round-limit and --device-round-share are its two settings. The report holds
+// "device_rounds": whether the phase ran and is in the result ("kept", and "dropped" with the
+// reason when it is not), its rounds, its seconds with their parts ("upload", "alloc",
+// "kernels" by sub-step, "compaction", "download", "compose"), the findings by sub-step, what
+// it removed, the columns it fixed and the sizes of the model that the engine got ("model").
+// "seconds" is then the whole call and "engine_seconds" the engine on that model.
 // --no-hash: options_t::result_hash off: the hash of the reduced model is not computed
 // ("hash" is 0, and so are its seconds).
 // A tool with a device (GPRS_WITH_DEVICE) has the fast memory of the hybrid path as its
@@ -144,6 +153,57 @@ void write_report(FILE* out,
   gprs_tools::write_state_seconds(out, result);
   std::fprintf(out, "},\n");
   std::fprintf(out, "  \"hash\": \"%016llx\",\n", (unsigned long long)result.hash);
+  {
+    const gprs::device_rounds_report_t& d = result.device_rounds;
+    std::fprintf(out,
+                 "  \"device_rounds\": {\"on\": %s, \"ran\": %s, \"kept\": %s, "
+                 "\"dropped\": \"%s\", \"rounds\": %d, \"round_limit\": %d, "
+                 "\"round_share\": %.17g, \"seconds\": %.6f, \"engine_seconds\": %.6f, "
+                 "\"upload\": %.6f, \"alloc\": %.6f, \"compaction\": %.6f, "
+                 "\"download\": %.6f, \"compose\": %.6f, \"bytes_uploaded\": %lld, "
+                 "\"bytes_downloaded\": %lld, ",
+                 options.device_rounds ? "true" : "false",
+                 d.ran ? "true" : "false",
+                 d.ran && d.dropped == gprs::rounds_dropped_t::none ? "true" : "false",
+                 gprs::rounds_dropped_name(d.dropped),
+                 d.rounds,
+                 options.device_round_limit,
+                 options.device_round_share,
+                 d.seconds,
+                 result.seconds_engine,
+                 d.seconds_upload,
+                 d.seconds_alloc,
+                 d.seconds_compaction,
+                 d.seconds_download,
+                 d.seconds_compose,
+                 (long long)d.bytes_uploaded,
+                 (long long)d.bytes_downloaded);
+    std::fprintf(out, "\"kernels\": {");
+    for (int32_t s = 0; s < gprs::rounds_step::count; ++s) {
+      std::fprintf(
+        out, "%s\"%s\": %.6f", s > 0 ? ", " : "", gprs::rounds_step_name(s), d.step_seconds[s]);
+    }
+    std::fprintf(out, "}, \"findings\": {");
+    for (int32_t s = 0; s < gprs::rounds_step::count; ++s) {
+      std::fprintf(out,
+                   "%s\"%s\": %lld",
+                   s > 0 ? ", " : "",
+                   gprs::rounds_step_name(s),
+                   (long long)d.step_findings[s]);
+    }
+    std::fprintf(out,
+                 "}, \"removed\": {\"rows\": %lld, \"cols\": %lld, \"nnz\": %lld}, "
+                 "\"fixed_cols\": %lld, \"bound_changes\": %lld, "
+                 "\"model\": {\"rows\": %d, \"cols\": %d, \"nnz\": %lld}},\n",
+                 (long long)d.rows_removed,
+                 (long long)d.cols_removed,
+                 (long long)d.nnz_removed,
+                 (long long)d.fixed_cols,
+                 (long long)d.bound_changes,
+                 d.rows,
+                 d.cols,
+                 (long long)d.nnz);
+  }
   std::fprintf(out,
                "  \"filters\": {\"on\": %s, \"source\": \"%s\", \"seconds\": %.6f, "
                "\"sort_seconds\": %.6f, \"device_seconds\": %.6f, \"download_seconds\": %.6f, "
@@ -329,7 +389,8 @@ int usage()
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
                "[--integral-drift-share <x>] [--left] [--start-filters] "
                "[--filter-source <host|device>] [--check-filters] [--no-hash] "
-               "[--no-huge-pages] %s %s\n",
+               "[--no-huge-pages] [--device-rounds] [--device-round-limit <n>] "
+               "[--device-round-share <x>] %s %s\n",
                gprs_tools::switch_usage,
                gprs_tools::state_usage);
   return 2;
@@ -366,6 +427,12 @@ int main(int argc, char** argv)
       options.check_filters = true;
     } else if (arg == "--no-hash") {
       options.result_hash = false;
+    } else if (arg == "--device-rounds") {
+      options.device_rounds = true;
+    } else if (arg == "--device-round-limit" && i + 1 < argc) {
+      options.device_round_limit = std::atoi(argv[++i]);
+    } else if (arg == "--device-round-share" && i + 1 < argc) {
+      options.device_round_share = std::atof(argv[++i]);
     } else if (arg == "--no-huge-pages") {
       options.state.huge_pages = false;
     } else if (arg == "--json" && i + 1 < argc) {

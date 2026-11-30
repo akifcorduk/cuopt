@@ -9,6 +9,7 @@
 #include <gprs/presolve.hpp>
 #include <gprs/rules.hpp>
 
+#include "bulk_tests.hpp"
 #include "tightening_parts.hpp"
 
 #include <cmath>
@@ -166,42 +167,19 @@ void strengthen_row(context_t& c, int32_t row)
   bool upper_side = st.row_upper[row] < inf;
   if (upper_side == (st.row_lower[row] > -inf)) { return; }
   if (refresh_activity(st, row)) { c.budget.spend(st.csr.used[row]); }
-  const activity_t& act = upper_side ? st.max_act : st.min_act;
-  if (act.inf_count[row] != 0) { return; }
-  double side  = upper_side ? st.row_upper[row] : st.row_lower[row];
-  double error = activity_error(act.updates[row], act.max_term[row]);
-  double d     = dd_residual(side, dd_t{act.hi[row], act.lo[row]});
-  if (upper_side) { d = -d; }
-  if (!(d - error > c.tol.feasibility)) { return; }
-  // A coefficient below the true d would cut feasible points off, one above it does not.
-  double magnitude = d + error;
-  double threshold = magnitude + c.tol.feasibility;
-
-  auto strengthened = [&](int64_t e) {
-    if (!st.csr.live(e)) { return false; }
-    int32_t col = st.csr.index[e];
-    return st.is_live(col) && st.is_integer(col) && std::fabs(st.csr.value[e]) > threshold;
-  };
-  dd_t new_side{side, 0.};
-  bool changed = false;
+  // d, the coefficient that replaces a larger one and the threshold (bulk::strengthening), then
+  // the new side over the entries that are strengthened (bulk::strengthened_side).
+  bulk::strengthening_t s = bulk::strengthening(st, c.tol, row);
+  if (!s.possible) { return; }
+  double side      = s.side;
+  double magnitude = s.magnitude;
   c.budget.spend(st.csr.used[row]);
-  for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
-    if (!strengthened(e)) { continue; }
-    int32_t col  = st.csr.index[e];
-    double a     = st.csr.value[e];
-    double bound = upper_side ? max_activity_bound(a, st.col_lower[col], st.col_upper[col])
-                              : min_activity_bound(a, st.col_lower[col], st.col_upper[col]);
-    dd_sub_product(new_side, a, bound);
-    dd_add_product(new_side, a > 0 ? magnitude : -magnitude, bound);
-    changed = true;
-  }
-  if (!changed) { return; }
-  double value = dd_value(new_side);
-  if (!holds_tolerance(std::fabs(value), c.tol)) { return; }
+  double value;
+  if (!bulk::strengthened_side(st, c.tol, row, s, value)) { return; }
 
   c.budget.spend(st.csr.used[row]);
   for (int64_t e = st.csr.begin(row); e < st.csr.end(row); ++e) {
-    if (!strengthened(e)) { continue; }
+    if (!bulk::strengthens_entry(st, e, s.threshold)) { continue; }
     st.set_coefficient(e, st.csr.value[e] > 0 ? magnitude : -magnitude);
     c.finding();
   }

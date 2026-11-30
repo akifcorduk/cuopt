@@ -9,6 +9,7 @@
 // without the renaming of tools/presolve_call.hpp.
 
 #include <gprs/device/context.hpp>
+#include <gprs/device/rounds.hpp>
 #include <gprs/device/state_build.hpp>
 #include <gprs/presolve.hpp>
 #include <gprs/state_compare.hpp>
@@ -58,6 +59,15 @@ result_t tool_presolve(const model_t& model, const options_t& options)
       std::exit(2);
     }
   }
+  for (const char* name : {"GPRS_START_FILTERS", "GPRS_DEVICE_ROUNDS"}) {
+    const char* text = std::getenv(name);
+    if (text == nullptr) { continue; }
+    if (std::strcmp(text, "0") && std::strcmp(text, "1")) {
+      std::fprintf(stderr, "%s=%s: 0 or 1\n", name, text);
+      std::exit(2);
+    }
+    (name[5] == 'S' ? o.start_filters : o.device_rounds) = text[0] == '1';
+  }
   if (o.state.state_build == state_build_t::host) { return presolve(model, o, nullptr); }
   if (tool_device == nullptr) {
     tool_device                  = new tool_device_t;
@@ -80,7 +90,9 @@ result_t tool_presolve(const model_t& model, const options_t& options)
                  device_report.built_by == built_by_t::device ? "device" : "host",
                  differences.c_str());
   }
-  result_t result = presolve(model, o, &tool_device->source);
+  result_t result = o.device_rounds
+                      ? device::presolve_rounds(tool_device->context, tool_device->source, model, o)
+                      : presolve(model, o, &tool_device->source);
   ++tool_device->calls;
   tool_device->device_builds += result.state_build.built_by == built_by_t::device;
   tool_device->fallbacks += result.state_build.built_by == built_by_t::host_after_device;

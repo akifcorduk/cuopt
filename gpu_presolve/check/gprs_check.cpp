@@ -75,6 +75,12 @@
 #include <thread>
 #include <vector>
 
+#ifdef GPRS_WITH_DEVICE
+// gprs_check_device of the device project: the device behind the presolve calls of this tool
+// (gprs::tool_presolve; the environment says which path, tools/presolve_call.hpp).
+#include "../tools/presolve_call.hpp"
+#endif
+
 namespace {
 
 using gprs_check::crush_report_t;

@@ -1027,6 +1027,26 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
   }
 }
 
+// The device block of an input array among the blocks that a caller holds.
+const void* preloaded_input(const device_inputs_t& inputs, image_array_t id)
+{
+  using id_t = image_array_t;
+  switch (id) {
+    case id_t::in_row_start: return inputs.row_start;
+    case id_t::in_col: return inputs.col;
+    case id_t::in_value: return inputs.value;
+    case id_t::in_row_lower: return inputs.row_lower;
+    case id_t::in_row_upper: return inputs.row_upper;
+    case id_t::in_col_lower: return inputs.col_lower;
+    case id_t::in_col_upper: return inputs.col_upper;
+    case id_t::in_cost: return inputs.cost;
+    case id_t::in_col_type: return inputs.col_type;
+    default: break;
+  }
+  gprs_assert(false && "preloaded_input: not an input");
+  return nullptr;
+}
+
 // Every array of `out` empty again, on its resource.
 void clear(built_arrays_t& out)
 {
@@ -1110,10 +1130,14 @@ bool build_state(context_t& context,
                  const build_variants_t& variants,
                  built_arrays_t& out,
                  state_build_report_t& report,
-                 filter_job_t* filters)
+                 filter_job_t* filters,
+                 const device_inputs_t* inputs)
 {
-  using id_t          = image_array_t;
-  memory_path_t path  = context.resolve(options.memory_path);
+  using id_t         = image_array_t;
+  memory_path_t path = context.resolve(options.memory_path);
+  bool preloaded     = inputs != nullptr && path == memory_path_t::pinned &&
+                   inputs->nrows == model.nrows && inputs->ncols == model.ncols &&
+                   inputs->nnz == model.nnz();
   image_memory_t& mem = context.memory(path);
   plan_t plan =
     make_plan(model.nrows, model.ncols, model.nnz(), path, variants, filters != nullptr);
@@ -1184,6 +1208,10 @@ bool build_state(context_t& context,
       for_each_model_input(model, [&](image_array_t id, const auto& host) {
         if (plan.role_of(id) != role_t::input) { return; }
         gprs_assert(host.size() == plan.length(id));
+        if (preloaded) {
+          b.device[(int)id] = (void*)preloaded_input(*inputs, id);
+          return;
+        }
         input_view_t view;
         view.host  = host.data();
         view.bytes = host.size() * sizeof(host[0]);

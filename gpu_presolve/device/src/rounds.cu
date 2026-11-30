@@ -1,0 +1,1756 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+// The device phase (gprs/device/rounds.hpp): bulk reductions on the device arrays of the
+// model, the compaction, and presolve_rounds(), which runs the engine on what is left.
+
+#include "kernels.hpp"
+#include "runtime.hpp"
+
+#include "../../src/bulk_tests.hpp"
+#include "../../src/filter_tests.hpp"
+#include "../../src/forcing.hpp"
+
+#include <gprs/assert.hpp>
+#include <gprs/device/rounds.hpp>
+#include <gprs/device_rounds.hpp>
+
+#include <cub/device/device_scan.cuh>
+
+#include <algorithm>
+#include <cstring>
+#include <utility>
+#include <vector>
+
+namespace gprs {
+namespace device {
+
+namespace {
+
+#define CUDA_CHECK(call) GPRS_CUDA_CHECK(call)
+
+// Thrown where the phase cannot go on; presolve_rounds() then drops it.
+struct failure_t {
+  rounds_dropped_t reason;
+};
+
+constexpr int block_dim         = 256;
+constexpr int walk_chunk        = 32;
+constexpr int walk_linear_steps = 8;
+// A row above this many entries whose integral factor needs its entries one by one is left to
+// the engine: one thread reads them.
+constexpr int32_t long_row = 100000;
+
+// The bits of the status cell.
+constexpr unsigned stop_infeasible = 1;
+constexpr unsigned stop_unbounded  = 2;
+constexpr unsigned stop_unsure     = 4;
+
+// The counters: counter_cells cells each, so that the threads of a kernel do not all add to
+// one address; the host adds the cells.
+constexpr int counter_cells = 1024;
+enum counter_t : int {
+  c_rows = 0,   // rows deleted
+  c_fixed,      // columns fixed
+  c_bounds,     // bounds changed
+  c_edits,      // sides and rows edited by row tightening, sides closed by the start step
+  c_dual,       // of c_fixed: by dual fixing
+  c_kept_rows,  // rows that cannot take the terms of their fixed columns
+  c_count
+};
+
+unsigned blocks_for(int64_t n) { return (unsigned)((n + block_dim - 1) / block_dim); }
+
+unsigned walk_blocks_for(int64_t slots)
+{
+  return blocks_for((slots + walk_chunk - 1) / walk_chunk);
+}
+
+struct plus_i32_t {
+  __host__ __device__ int32_t operator()(int32_t a, int32_t b) const { return a + b; }
+};
+
+__device__ __forceinline__ int line_of(const int64_t* start, int lo, int hi, int64_t slot)
+{
+  while (hi - lo > 1) {
+    int mid = lo + (hi - lo) / 2;
+    if (start[mid] <= slot) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
+}
+
+__device__ __forceinline__ int next_line(const int64_t* start, int n_lines, int line, int64_t slot)
+{
+  for (int step = 0; start[line + 1] <= slot; ++step) {
+    if (step == walk_linear_steps) { return line_of(start, line, n_lines, slot); }
+    ++line;
+  }
+  return line;
+}
+
+// The walk over the entries of the state build: thread t owns the slots [t * walk_chunk,
+// (t + 1) * walk_chunk) and visits the rows that hold them part by part: between the two
+// macros `row` is the row and [e, part_end) its entries among the slots of the thread. No
+// `continue` at the level of the body.
+#define GPRS_WALK_BEGIN(start, nrows, nnz)                                  \
+  int64_t e = ((int64_t)blockIdx.x * block_dim + threadIdx.x) * walk_chunk; \
+  if (e >= nnz) { return; }                                                 \
+  int64_t walk_end = e + walk_chunk < nnz ? e + walk_chunk : nnz;           \
+  int row          = line_of(start, 0, nrows, e);                           \
+  while (e < walk_end) {                                                    \
+    row              = next_line(start, nrows, row, e);                     \
+    int64_t part_end = start[row + 1] < walk_end ? start[row + 1] : walk_end;
+
+#define GPRS_WALK_END \
+  e = part_end;       \
+  }
+
+__device__ __forceinline__ void count(unsigned long long* counter, int which, unsigned long long n)
+{
+  if (n == 0) { return; }
+  unsigned cell = (blockIdx.x * (unsigned)block_dim + threadIdx.x) & (counter_cells - 1);
+  atomicAdd(&counter[which * counter_cells + cell], n);
+}
+
+// The largest and the smallest of what the threads give a cell: the same in any order.
+__device__ __forceinline__ void atomic_max(double* cell, double value)
+{
+  unsigned long long* bits = (unsigned long long*)cell;
+  unsigned long long old   = *bits;
+  while (value > __longlong_as_double((long long)old)) {
+    unsigned long long seen = atomicCAS(bits, old, (unsigned long long)__double_as_longlong(value));
+    if (seen == old) { break; }
+    old = seen;
+  }
+}
+
+__device__ __forceinline__ void atomic_min(double* cell, double value)
+{
+  unsigned long long* bits = (unsigned long long*)cell;
+  unsigned long long old   = *bits;
+  while (value < __longlong_as_double((long long)old)) {
+    unsigned long long seen = atomicCAS(bits, old, (unsigned long long)__double_as_longlong(value));
+    if (seen == old) { break; }
+    old = seen;
+  }
+}
+
+// ---- The start step, which is also what a round starts from ----
+
+__global__ void start_cols_kernel(int64_t ncols,
+                                  tolerances_t tol,
+                                  const uint8_t* col_type,
+                                  double* col_lower,
+                                  double* col_upper,
+                                  col_status_t* col_status,
+                                  double* cand_lower,
+                                  double* cand_upper,
+                                  unsigned* col_mark,
+                                  unsigned* status,
+                                  unsigned long long* counter)
+{
+  int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (j >= ncols) { return; }
+  col_status[j]          = col_status_t::live;
+  cand_lower[j]          = -inf;
+  cand_upper[j]          = inf;
+  col_mark[j]            = 0;
+  bulk::start_bounds_t b = bulk::start_bounds(col_lower[j], col_upper[j], col_type[j] != 0, tol);
+  if (b.infeasible) {
+    atomicOr(status, stop_infeasible);
+    return;
+  }
+  count(counter, c_bounds, (b.lower != col_lower[j]) + (b.upper != col_upper[j]));
+  col_lower[j] = b.lower;
+  col_upper[j] = b.upper;
+  if (b.lower == b.upper) {
+    if (!isfinite(b.lower)) {
+      atomicOr(status, stop_unsure);
+      return;
+    }
+    col_status[j] = col_status_t::fixed;
+    count(counter, c_fixed, 1);
+  }
+}
+
+__global__ void start_rows_kernel(int64_t nrows,
+                                  tolerances_t tol,
+                                  const int64_t* row_start,
+                                  double* row_lower,
+                                  double* row_upper,
+                                  uint8_t* row_alive,
+                                  int32_t* row_size,
+                                  unsigned* status,
+                                  unsigned long long* counter)
+{
+  int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (i >= nrows) { return; }
+  row_alive[i] = 1;
+  row_size[i]  = (int32_t)(row_start[i + 1] - row_start[i]);
+  double lower = row_lower[i];
+  double upper = row_upper[i];
+  if (lower <= upper) { return; }
+  if (lower - upper > tol.feasibility) {
+    atomicOr(status, stop_infeasible);
+    return;
+  }
+  row_lower[i] = upper;
+  count(counter, c_edits, 1);
+}
+
+// ---- Free sizes ----
+
+__global__ void row_reset_kernel(int64_t nrows,
+                                 int32_t* row_free,
+                                 unsigned long long* row_slot,
+                                 uint32_t* row_flags,
+                                 unsigned long long* row_divisor)
+{
+  int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (i >= nrows) { return; }
+  row_free[i]    = 0;
+  row_slot[i]    = 0;
+  row_flags[i]   = 0;
+  row_divisor[i] = 0;
+}
+
+// Per live row the number of its entries in live columns and the last slot of one, plus one.
+__global__ void free_walk_kernel(int64_t nnz,
+                                 int nrows,
+                                 const int64_t* start,
+                                 const int32_t* col,
+                                 const col_status_t* col_status,
+                                 const uint8_t* row_alive,
+                                 int32_t* row_free,
+                                 unsigned long long* row_slot)
+{
+  GPRS_WALK_BEGIN(start, nrows, nnz)
+  if (row_alive[row]) {
+    int free                = 0;
+    unsigned long long last = 0;
+    for (int64_t k = e; k < part_end; ++k) {
+      if (col_status[col[k]] == col_status_t::live) {
+        ++free;
+        last = (unsigned long long)k + 1;
+      }
+    }
+    if (free != 0) {
+      atomicAdd(&row_free[row], free);
+      atomicMax(&row_slot[row], last);
+    }
+  }
+  GPRS_WALK_END
+}
+
+// ---- Empty, redundant and singleton rows ----
+
+__global__ void rows_kernel(filter_view_t view,
+                            uint8_t* row_alive,
+                            const unsigned long long* row_slot,
+                            double* cand_lower,
+                            double* cand_upper,
+                            unsigned* status,
+                            unsigned long long* counter)
+{
+  int64_t at = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (at >= view.nrows) { return; }
+  int32_t i = (int32_t)at;
+  if (!row_alive[i]) { return; }
+  const tolerances_t& tol = view.tol;
+  int32_t free            = view.row_free_size[i];
+  if (free == 0) {
+    // The constant sum of the terms of its fixed columns.
+    if (view.min_act.inf_count[i] != 0) { return; }
+    double value = dd_value(dd_t{view.min_act.hi[i], view.min_act.lo[i]});
+    if (value > view.row_upper[i] + tol.feasibility ||
+        value < view.row_lower[i] - tol.feasibility) {
+      atomicOr(status, stop_infeasible);
+      return;
+    }
+    row_alive[i] = 0;
+    count(counter, c_rows, 1);
+    return;
+  }
+  bulk::row_gaps_t gaps = bulk::row_gaps(view, tol, i);
+  if (gaps.infeasible) {
+    atomicOr(status, stop_infeasible);
+    return;
+  }
+  if (gaps.redundant) {
+    row_alive[i] = 0;
+    count(counter, c_rows, 1);
+    return;
+  }
+  if (free != 1) { return; }
+  int64_t e   = (int64_t)row_slot[i] - 1;
+  int32_t col = view.csr.index[e];
+  double a    = view.csr.value[e];
+  // The terms of the fixed columns: an activity of the row without the term of the column.
+  dd_t rest;
+  bool have = false;
+  for (int side = 0; side < 2 && !have; ++side) {
+    const filter_view_t::activity_view_t& act = side == 0 ? view.min_act : view.max_act;
+    int32_t infinite                          = act.inf_count[i];
+    if (infinite == 0) {
+      double own = side == 0 ? min_activity_bound(a, view.col_lower[col], view.col_upper[col])
+                             : max_activity_bound(a, view.col_lower[col], view.col_upper[col]);
+      rest       = dd_t{act.hi[i], act.lo[i]};
+      dd_sub_product(rest, a, own);
+      have = true;
+    } else if (infinite == 1 && act.inf_slot[i] == e) {
+      rest = dd_t{act.hi[i], act.lo[i]};
+      have = true;
+    }
+  }
+  if (!have) { return; }
+  bulk::singleton_bounds_t b = bulk::singleton_bounds(view.row_lower[i],
+                                                      view.row_upper[i],
+                                                      rest,
+                                                      a,
+                                                      view.is_integer(col),
+                                                      view.col_lower[col],
+                                                      view.col_upper[col],
+                                                      tol);
+  if (b.infeasible) {
+    atomicOr(status, stop_infeasible);
+    return;
+  }
+  // A bound that is no number, or the infinity of the wrong sign: left to the engine.
+  if (isnan(b.lower) || isnan(b.upper) || b.lower == inf || b.upper == -inf) { return; }
+  row_alive[i] = 0;
+  count(counter, c_rows, 1);
+  if (b.lower > -inf) { atomic_max(&cand_lower[col], b.lower); }
+  if (b.upper < inf) { atomic_min(&cand_upper[col], b.upper); }
+}
+
+// The candidates of a sub-step become the bounds of their columns.
+__global__ void bounds_kernel(int64_t ncols,
+                              tolerances_t tol,
+                              const uint8_t* col_type,
+                              double* col_lower,
+                              double* col_upper,
+                              col_status_t* col_status,
+                              double* cand_lower,
+                              double* cand_upper,
+                              unsigned* status,
+                              unsigned long long* counter)
+{
+  int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (j >= ncols) { return; }
+  double low = cand_lower[j];
+  double up  = cand_upper[j];
+  if (low == -inf && up == inf) { return; }
+  cand_lower[j] = -inf;
+  cand_upper[j] = inf;
+  if (col_status[j] != col_status_t::live) { return; }
+  bulk::bulk_bounds_t b =
+    bulk::bulk_bounds(col_lower[j], col_upper[j], low, up, col_type[j] != 0, tol);
+  if (b.infeasible) {
+    atomicOr(status, stop_infeasible);
+    return;
+  }
+  if (!b.changed_lower && !b.changed_upper) { return; }
+  if (b.fixed) {
+    if (!isfinite(b.value)) {
+      atomicOr(status, stop_unsure);
+      return;
+    }
+    col_status[j] = col_status_t::fixed;
+    count(counter, c_fixed, 1);
+  }
+  col_lower[j] = b.lower;
+  col_upper[j] = b.upper;
+  count(counter, c_bounds, (unsigned long long)b.changed_lower + b.changed_upper);
+}
+
+// ---- Forcing rows ----
+
+__global__ void forcing_kernel(filter_view_t view,
+                               uint8_t* row_alive,
+                               unsigned* col_mark,
+                               unsigned long long* counter)
+{
+  int64_t at = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (at >= view.nrows) { return; }
+  int32_t i = (int32_t)at;
+  if (!row_alive[i] || view.row_free_size[i] < 2) { return; }
+  const tolerances_t& tol = view.tol;
+  bulk::row_gaps_t gaps   = bulk::row_gaps(view, tol, i);
+  // The rows step of the next round, or the engine.
+  if (gaps.infeasible || gaps.redundant) { return; }
+  for (int pass = 0; pass < 2; ++pass) {
+    bool at_minimum = pass == 0;
+    double gap      = at_minimum ? gaps.upper_gap : gaps.lower_gap;
+    double error    = at_minimum ? gaps.min_error : gaps.max_error;
+    if (at_minimum ? !(gap < inf) : !(gap > -inf)) { continue; }
+    if (!forcing_possible(tol, gap, error)) { continue; }
+    forcing_entries_t entries;
+    for (int64_t e = view.csr.begin(i); e < view.csr.end(i); ++e) {
+      int32_t col = view.csr.index[e];
+      if (!view.is_live(col)) { continue; }
+      double a     = view.csr.value[e];
+      double value = at_minimum ? min_activity_bound(a, view.col_lower[col], view.col_upper[col])
+                                : max_activity_bound(a, view.col_lower[col], view.col_upper[col]);
+      entries.add(a, value, !view.is_integer(col));
+    }
+    if (!forcing(tol, entries, gap, error, at_minimum)) { continue; }
+    for (int64_t e = view.csr.begin(i); e < view.csr.end(i); ++e) {
+      int32_t col = view.csr.index[e];
+      if (!view.is_live(col)) { continue; }
+      bool to_lower = at_minimum == (view.csr.value[e] > 0);
+      atomicOr(&col_mark[col], to_lower ? 1u : 2u);
+    }
+    row_alive[i] = 0;
+    count(counter, c_rows, 1);
+    return;
+  }
+}
+
+__global__ void forcing_cols_kernel(int64_t ncols,
+                                    double* col_lower,
+                                    double* col_upper,
+                                    col_status_t* col_status,
+                                    unsigned* col_mark,
+                                    unsigned* status,
+                                    unsigned long long* counter)
+{
+  int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (j >= ncols) { return; }
+  unsigned mark = col_mark[j];
+  if (mark == 0) { return; }
+  col_mark[j] = 0;
+  if (col_status[j] != col_status_t::live) { return; }
+  // Two forcing rows that ask for both bounds of a live column: the engine says what that is.
+  if (mark == 3) {
+    atomicOr(status, stop_unsure);
+    return;
+  }
+  double value = mark == 1 ? col_lower[j] : col_upper[j];
+  if (!isfinite(value)) {
+    atomicOr(status, stop_unsure);
+    return;
+  }
+  col_lower[j]  = value;
+  col_upper[j]  = value;
+  col_status[j] = col_status_t::fixed;
+  count(counter, c_fixed, 1);
+}
+
+// ---- Bound propagation ----
+
+// propagate_side of the engine (src/rules_propagation.cpp) over the entries of a part, for the
+// integer columns: the candidates that would change a bound go to the cells of their columns.
+__global__ void propagation_kernel(filter_view_t view,
+                                   int64_t nnz,
+                                   double* cand_lower,
+                                   double* cand_upper)
+{
+  const tolerances_t& tol = view.tol;
+  const int64_t* start    = view.csr.start;
+  GPRS_WALK_BEGIN(start, view.nrows, nnz)
+  if (view.row_alive[row]) {
+    for (int s = 0; s < 2; ++s) {
+      bool upper_side = s == 0;
+      double side     = upper_side ? view.row_upper[row] : view.row_lower[row];
+      if (isinf(side) || fabs(side) * tol.side_error > tol.feasibility) { continue; }
+      const filter_view_t::activity_view_t& act = upper_side ? view.min_act : view.max_act;
+      int32_t infinite                          = act.inf_count[row];
+      if (infinite > 1) { continue; }
+      int64_t from = e, to = part_end;
+      if (infinite == 1) {
+        int64_t slot = act.inf_slot[row];
+        if (slot < e || slot >= part_end) { continue; }
+        from = slot;
+        to   = slot + 1;
+      }
+      for (int64_t k = from; k < to; ++k) {
+        int32_t col = view.csr.index[k];
+        if (!view.is_live(col) || !view.is_integer(col)) { continue; }
+        candidate_t c;
+        bool guarded = false;
+        if (!candidate_of_finite_rest(view, tol, row, k, upper_side, c, guarded)) { continue; }
+        bool is_upper   = (view.csr.value[k] > 0) == upper_side;
+        double rounding = bound_rounding(c.bound);
+        if (is_upper) {
+          double bound = c.bound + rounding;
+          if (round_upper_integer(bound, tol) < view.col_upper[col]) {
+            atomic_min(&cand_upper[col], bound);
+          }
+        } else {
+          double bound = c.bound - rounding;
+          if (round_lower_integer(bound, tol) > view.col_lower[col]) {
+            atomic_max(&cand_lower[col], bound);
+          }
+        }
+      }
+    }
+  }
+  GPRS_WALK_END
+}
+
+// ---- Row tightening ----
+
+// The flags of the entries of every row for row tightening and the gcd of its integer
+// coefficients, as the walk of the start filters collects them (device/src/filters.cu).
+__global__ void flags_kernel(filter_view_t view,
+                             int64_t nnz,
+                             uint32_t* row_flags,
+                             unsigned long long* row_divisor)
+{
+  const int64_t* start = view.csr.start;
+  GPRS_WALK_BEGIN(start, view.nrows, nnz)
+  int64_t divisor;
+  uint32_t flags =
+    filter_test::entry_flags(view, 1u << rule::tightening, row, e, part_end, divisor);
+  if (flags != 0) { atomicOr(&row_flags[row], flags); }
+  if (divisor != 0) {
+    unsigned long long* cell = &row_divisor[row];
+    unsigned long long old   = *cell;
+    while (true) {
+      unsigned long long merged =
+        (unsigned long long)tighten_parts::common_divisor((int64_t)old, divisor);
+      if (merged == old) { break; }
+      unsigned long long seen = atomicCAS(cell, old, merged);
+      if (seen == old) { break; }
+      old = seen;
+    }
+  }
+  GPRS_WALK_END
+}
+
+// integer_row and strengthen_row of the engine (src/rules_tightening.cpp) for a row without a
+// term of a fixed column. A row that the first edits is not strengthened in the same step:
+// its activities are those of before the edit.
+__global__ void tightening_kernel(filter_view_t view,
+                                  double* value,
+                                  double* row_lower,
+                                  double* row_upper,
+                                  const uint32_t* row_flags,
+                                  const unsigned long long* row_divisor,
+                                  unsigned* status,
+                                  unsigned long long* counter)
+{
+  using namespace filter_test;
+  int64_t at = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (at >= view.nrows) { return; }
+  int32_t i = (int32_t)at;
+  if (!view.row_alive[i]) { return; }
+  uint32_t flags = row_flags[i];
+  if (!(flags & entry_flag::has_free) || (flags & entry_flag::has_fixed)) { return; }
+  const tolerances_t& tol = view.tol;
+  int64_t begin           = view.csr.begin(i);
+  int64_t end             = view.csr.end(i);
+  double lower            = row_lower[i];
+  double upper            = row_upper[i];
+  if (!(flags & entry_flag::not_integer)) {
+    double scale    = 1.;
+    int64_t divisor = 1;
+    bool rounding   = false;
+    bool has        = true;
+    if (flags & entry_flag::not_plain) {
+      has = end - begin <= long_row &&
+            tighten_parts::integral_factor(view, tol, i, scale, divisor, rounding);
+    } else if (flags & entry_flag::factor_fails) {
+      has = false;
+    } else {
+      divisor = (int64_t)row_divisor[i];
+    }
+    if (has) {
+      bool has_lower = lower > -inf;
+      bool has_upper = upper < inf;
+      tighten_parts::rounded_side_t low, up;
+      if (has_lower) {
+        low = tighten_parts::round_side(lower, dd_t(), scale, divisor, true, tol.feasibility);
+      }
+      if (has_upper) {
+        up = tighten_parts::round_side(upper, dd_t(), scale, divisor, false, tol.feasibility);
+      }
+      bool round_sides = low.exact && up.exact;
+      if (round_sides && has_lower && has_upper && low.value > up.value) {
+        atomicOr(status, stop_infeasible);
+        return;
+      }
+      unsigned long long edits = 0;
+      if (scale != 1. || divisor != 1 || rounding) {
+        double factor = scale / divisor;
+        for (int64_t e = begin; e < end; ++e) {
+          value[e] = round(value[e] * factor);
+        }
+        if (has_lower) { lower *= factor; }
+        if (has_upper) { upper *= factor; }
+        ++edits;
+      }
+      if (round_sides) {
+        double new_lower = has_lower ? low.value : lower;
+        double new_upper = has_upper ? up.value : upper;
+        edits += (new_lower != lower) + (new_upper != upper);
+        lower = new_lower;
+        upper = new_upper;
+      }
+      if (edits != 0) {
+        row_lower[i] = lower;
+        row_upper[i] = upper;
+        count(counter, c_edits, edits);
+        return;
+      }
+    }
+  }
+  if (!(flags & entry_flag::strengthens)) { return; }
+  bulk::strengthening_t s = bulk::strengthening(view, tol, i);
+  if (!s.possible) { return; }
+  double side;
+  if (!bulk::strengthened_side(view, tol, i, s, side)) { return; }
+  unsigned long long edits = 0;
+  for (int64_t e = begin; e < end; ++e) {
+    if (!bulk::strengthens_entry(view, e, s.threshold)) { continue; }
+    value[e] = value[e] > 0 ? s.magnitude : -s.magnitude;
+    ++edits;
+  }
+  if (side != s.side) {
+    (s.upper_side ? row_upper : row_lower)[i] = side;
+    ++edits;
+  }
+  count(counter, c_edits, edits);
+}
+
+// ---- Dual fixing ----
+
+// The locks of the live columns from the live rows: integer sums, the same in any order.
+__global__ void locks_kernel(int64_t nnz,
+                             int nrows,
+                             const int64_t* start,
+                             const int32_t* col,
+                             const double* value,
+                             const double* row_lower,
+                             const double* row_upper,
+                             const uint8_t* row_alive,
+                             const col_status_t* col_status,
+                             int32_t* down_locks,
+                             int32_t* up_locks)
+{
+  GPRS_WALK_BEGIN(start, nrows, nnz)
+  if (row_alive[row]) {
+    int lower_finite = row_lower[row] > -inf;
+    int upper_finite = row_upper[row] < inf;
+    for (int64_t k = e; k < part_end; ++k) {
+      int32_t j = col[k];
+      if (col_status[j] != col_status_t::live) { continue; }
+      bool positive = value[k] > 0;
+      int up        = positive ? upper_finite : lower_finite;
+      int down      = positive ? lower_finite : upper_finite;
+      if (up != 0) { atomicAdd(&up_locks[j], up); }
+      if (down != 0) { atomicAdd(&down_locks[j], down); }
+    }
+  }
+  GPRS_WALK_END
+}
+
+__global__ void dual_kernel(int64_t ncols,
+                            const double* cost,
+                            const int32_t* down_locks,
+                            const int32_t* up_locks,
+                            double* col_lower,
+                            double* col_upper,
+                            col_status_t* col_status,
+                            unsigned* status,
+                            unsigned long long* counter)
+{
+  int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (j >= ncols || col_status[j] != col_status_t::live) { return; }
+  double value = 0.;
+  bulk::dual_fix_t fix =
+    bulk::dual_fix(cost[j], down_locks[j], up_locks[j], col_lower[j], col_upper[j], value);
+  if (fix == bulk::dual_fix_t::none) { return; }
+  if (fix == bulk::dual_fix_t::unbounded) {
+    atomicOr(status, stop_unbounded);
+    return;
+  }
+  if (!isfinite(value)) {
+    atomicOr(status, stop_unsure);
+    return;
+  }
+  col_lower[j]  = value;
+  col_upper[j]  = value;
+  col_status[j] = col_status_t::fixed;
+  count(counter, c_fixed, 1);
+  count(counter, c_dual, 1);
+}
+
+// ---- Compaction ----
+
+// The value of a fixed column that leaves the model, 0 for every other column: the fold on
+// these as both bounds gives every row the compensated sum of its fixed terms.
+__global__ void fixed_values_kernel(int64_t ncols,
+                                    const double* col_lower,
+                                    const col_status_t* col_status,
+                                    const unsigned* col_mark,
+                                    double* fixed_value)
+{
+  int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (j >= ncols) { return; }
+  bool leaves    = col_status[j] == col_status_t::fixed && col_mark[j] == 0;
+  fixed_value[j] = leaves ? col_lower[j] : 0.;
+}
+
+// A row with fixed terms takes them when its finite sides and the sum of their sizes stay
+// where a double holds the tolerance (the first test of state_t::fixed_terms_absorbable, with
+// the count of the fixed entries times their largest term as the bound of that sum).
+__global__ void absorb_test_kernel(int64_t nrows,
+                                   tolerances_t tol,
+                                   const uint8_t* row_alive,
+                                   const int32_t* row_size,
+                                   const int32_t* row_free,
+                                   const double* row_lower,
+                                   const double* row_upper,
+                                   const int32_t* fixed_infinite,
+                                   const double* fixed_max_term,
+                                   uint8_t* row_mark,
+                                   unsigned long long* counter)
+{
+  int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (i >= nrows) { return; }
+  row_mark[i] = 0;
+  if (!row_alive[i]) { return; }
+  int32_t fixed = row_size[i] - row_free[i];
+  if (fixed == 0) { return; }
+  double limit = tol.feasibility / tol.side_error;
+  bool takes   = fixed_infinite[i] == 0 && fixed * fixed_max_term[i] <= limit;
+  double lower = row_lower[i];
+  double upper = row_upper[i];
+  if (!isinf(lower) && !(fabs(lower) <= limit)) { takes = false; }
+  if (!isinf(upper) && !(fabs(upper) <= limit)) { takes = false; }
+  if (!takes) {
+    row_mark[i] = 1;
+    count(counter, c_kept_rows, 1);
+  }
+}
+
+// The fixed columns of a row that cannot take their terms stay in the model.
+__global__ void keep_walk_kernel(int64_t nnz,
+                                 int nrows,
+                                 const int64_t* start,
+                                 const int32_t* col,
+                                 const col_status_t* col_status,
+                                 const uint8_t* row_mark,
+                                 unsigned* col_mark)
+{
+  GPRS_WALK_BEGIN(start, nrows, nnz)
+  if (row_mark[row]) {
+    for (int64_t k = e; k < part_end; ++k) {
+      if (col_status[col[k]] == col_status_t::fixed) { col_mark[col[k]] = 1; }
+    }
+  }
+  GPRS_WALK_END
+}
+
+__global__ void absorb_sides_kernel(int64_t nrows,
+                                    const uint8_t* row_alive,
+                                    const double* fixed_hi,
+                                    const double* fixed_lo,
+                                    double* row_lower,
+                                    double* row_upper)
+{
+  int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (i >= nrows || !row_alive[i]) { return; }
+  dd_t fixed{fixed_hi[i], fixed_lo[i]};
+  if (fixed.hi == 0. && fixed.lo == 0.) { return; }
+  if (row_lower[i] > -inf) { row_lower[i] = dd_residual(row_lower[i], fixed); }
+  if (row_upper[i] < inf) { row_upper[i] = dd_residual(row_upper[i], fixed); }
+}
+
+// What stays: n + 1 flags each, the last one 0, so that the exclusive scan ends with the count.
+__global__ void row_keep_kernel(int64_t nrows, const uint8_t* row_alive, uint8_t* keep)
+{
+  int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (i > nrows) { return; }
+  keep[i] = i < nrows ? row_alive[i] : 0;
+}
+
+__global__ void col_keep_kernel(int64_t ncols,
+                                const col_status_t* col_status,
+                                const unsigned* col_mark,
+                                uint8_t* keep,
+                                uint8_t* leaves)
+{
+  int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (j > ncols) { return; }
+  bool live  = j < ncols && col_status[j] == col_status_t::live;
+  bool fixed = j < ncols && col_status[j] == col_status_t::fixed;
+  keep[j]    = live || (fixed && col_mark[j] != 0);
+  leaves[j]  = fixed && col_mark[j] == 0;
+}
+
+__global__ void entry_keep_kernel(int64_t nnz,
+                                  int nrows,
+                                  const int64_t* start,
+                                  const int32_t* col,
+                                  const uint8_t* row_alive,
+                                  const uint8_t* col_keep,
+                                  uint8_t* keep)
+{
+  if (blockIdx.x == 0 && threadIdx.x == 0) { keep[nnz] = 0; }
+  GPRS_WALK_BEGIN(start, nrows, nnz)
+  bool alive = row_alive[row];
+  for (int64_t k = e; k < part_end; ++k) {
+    keep[k] = alive && col_keep[col[k]];
+  }
+  GPRS_WALK_END
+}
+
+__global__ void gather_entries_kernel(int64_t nnz,
+                                      const uint8_t* keep,
+                                      const int32_t* position,
+                                      const int32_t* col,
+                                      const double* value,
+                                      const int32_t* col_new,
+                                      int32_t* new_col,
+                                      double* new_value)
+{
+  int64_t e = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (e >= nnz || !keep[e]) { return; }
+  int32_t p    = position[e];
+  new_col[p]   = col_new[col[e]];
+  new_value[p] = value[e];
+}
+
+__global__ void gather_rows_kernel(int64_t nrows,
+                                   int64_t new_nnz,
+                                   const uint8_t* keep,
+                                   const int32_t* row_new,
+                                   const int64_t* row_start,
+                                   const int32_t* position,
+                                   const double* row_lower,
+                                   const double* row_upper,
+                                   const int32_t* row_origin,
+                                   int64_t* new_row_start,
+                                   double* new_row_lower,
+                                   double* new_row_upper,
+                                   int32_t* new_row_origin)
+{
+  int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (i > nrows) { return; }
+  if (i == nrows) {
+    new_row_start[row_new[nrows]] = new_nnz;
+    return;
+  }
+  if (!keep[i]) { return; }
+  int32_t r         = row_new[i];
+  new_row_start[r]  = position[row_start[i]];
+  new_row_lower[r]  = row_lower[i];
+  new_row_upper[r]  = row_upper[i];
+  new_row_origin[r] = row_origin != nullptr ? row_origin[i] : (int32_t)i;
+}
+
+__global__ void gather_cols_kernel(int64_t ncols,
+                                   const uint8_t* keep,
+                                   const uint8_t* leaves,
+                                   const int32_t* col_new,
+                                   const int32_t* leave_new,
+                                   const double* col_lower,
+                                   const double* col_upper,
+                                   const double* cost,
+                                   const uint8_t* col_type,
+                                   const int32_t* col_origin,
+                                   double* new_col_lower,
+                                   double* new_col_upper,
+                                   double* new_cost,
+                                   uint8_t* new_col_type,
+                                   int32_t* new_col_origin,
+                                   int32_t* fixed_col,
+                                   double* fixed_value)
+{
+  int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (j >= ncols) { return; }
+  int32_t origin = col_origin != nullptr ? col_origin[j] : (int32_t)j;
+  if (keep[j]) {
+    int32_t c         = col_new[j];
+    new_col_lower[c]  = col_lower[j];
+    new_col_upper[c]  = col_upper[j];
+    new_cost[c]       = cost[j];
+    new_col_type[c]   = col_type[j];
+    new_col_origin[c] = origin;
+  } else if (leaves[j]) {
+    int32_t p      = leave_new[j];
+    fixed_col[p]   = origin;
+    fixed_value[p] = col_lower[j];
+  }
+}
+
+// ---- The phase ----
+
+// Device blocks of the phase (cudaMalloc), with the seconds of the runtime calls.
+struct blocks_t {
+  std::vector<void*> owned;
+  double seconds = 0.;
+
+  template <typename T>
+  T* take(size_t n)
+  {
+    clock_type::time_point begin = clock_type::now();
+    void* block                  = nullptr;
+    cudaError_t code             = cudaMalloc(&block, std::max<size_t>(n, 1) * sizeof(T));
+    seconds += seconds_since(begin);
+    if (code != cudaSuccess) {
+      cudaGetLastError();
+      throw failure_t{rounds_dropped_t::memory};
+    }
+    owned.push_back(block);
+    return (T*)block;
+  }
+
+  // The block is no longer the phase's; false when it never was.
+  bool release(const void* block)
+  {
+    auto at = std::find(owned.begin(), owned.end(), block);
+    if (at == owned.end()) { return false; }
+    owned.erase(at);
+    return true;
+  }
+
+  void give(const void* block)
+  {
+    if (block == nullptr || !release(block)) { return; }
+    clock_type::time_point begin = clock_type::now();
+    CUDA_CHECK(cudaFree((void*)block));
+    seconds += seconds_since(begin);
+  }
+
+  ~blocks_t()
+  {
+    for (void* block : owned) {
+      cudaFree(block);
+    }
+  }
+};
+
+// A model on the device, with the maps of its rows and columns to the input model (null: the
+// identity).
+struct device_model_t {
+  int32_t nrows       = 0;
+  int32_t ncols       = 0;
+  int64_t nnz         = 0;
+  int64_t* row_start  = nullptr;
+  int32_t* col        = nullptr;
+  double* value       = nullptr;
+  double* row_lower   = nullptr;
+  double* row_upper   = nullptr;
+  double* col_lower   = nullptr;
+  double* col_upper   = nullptr;
+  double* cost        = nullptr;
+  uint8_t* col_type   = nullptr;
+  int32_t* row_origin = nullptr;
+  int32_t* col_origin = nullptr;
+};
+
+struct activity_blocks_t {
+  activity_out_t out;
+
+  void take(blocks_t& blocks, size_t rows)
+  {
+    out.hi        = blocks.take<double>(rows);
+    out.lo        = blocks.take<double>(rows);
+    out.inf_count = blocks.take<int32_t>(rows);
+    out.inf_slot  = blocks.take<int64_t>(rows);
+    out.max_term  = blocks.take<double>(rows);
+    out.updates   = blocks.take<uint32_t>(rows);
+  }
+
+  filter_view_t::activity_view_t view() const
+  {
+    filter_view_t::activity_view_t v;
+    v.hi        = out.hi;
+    v.lo        = out.lo;
+    v.inf_count = out.inf_count;
+    v.inf_slot  = out.inf_slot;
+    v.max_term  = out.max_term;
+    v.updates   = out.updates;
+    return v;
+  }
+};
+
+class phase_t {
+ public:
+  phase_t(context_t& context,
+          const model_t& model_,
+          const options_t& options_,
+          device_rounds_report_t& report_)
+    : stream((cudaStream_t)context.stream()), model(model_), options(options_), report(report_)
+  {
+  }
+
+  ~phase_t()
+  {
+    cudaStreamSynchronize(stream);
+    cudaGetLastError();
+  }
+
+  // True: the reductions of the phase stand, and `cur` is the model they left. False: the
+  // phase is dropped and report.dropped says why.
+  bool run()
+  {
+    upload();
+    take_work();
+    double share       = options.device_round_share;
+    bool row_rules     = options.enabled[rule::row_rules];
+    bool propagation   = options.enabled[rule::propagation];
+    bool tightening    = options.enabled[rule::tightening];
+    bool dual          = options.enabled[rule::dual_fixing] && !options.primal_only;
+    int64_t input_nnz  = cur.nnz;
+    int32_t input_rows = cur.nrows;
+    int32_t input_cols = cur.ncols;
+    for (int32_t round = 0; round < options.device_round_limit; ++round) {
+      int64_t lines  = (int64_t)cur.nrows + cur.ncols;
+      int64_t before = findings;
+      removed        = 0;
+      step(rounds_step::start, [&] { start(); });
+      if (!read_cells(rounds_step::start)) { return false; }
+      bool fresh = false;
+      if (row_rules) {
+        refresh(fresh);
+        step(rounds_step::rows, [&] { rows(); });
+        if (!read_cells(rounds_step::rows, fresh)) { return false; }
+        refresh(fresh);
+        step(rounds_step::forcing, [&] { forcing_rows(); });
+        if (!read_cells(rounds_step::forcing, fresh)) { return false; }
+      }
+      if (propagation) {
+        refresh(fresh);
+        step(rounds_step::propagation, [&] { propagate(); });
+        if (!read_cells(rounds_step::propagation, fresh)) { return false; }
+      }
+      if (tightening) {
+        refresh(fresh);
+        step(rounds_step::tightening, [&] { tighten(); });
+        if (!read_cells(rounds_step::tightening, fresh)) { return false; }
+      }
+      if (dual) {
+        step(rounds_step::dual_fixing, [&] { dual_fixing(); });
+        if (!read_cells(rounds_step::dual_fixing, fresh)) { return false; }
+      }
+      ++report.rounds;
+      int64_t found = findings - before;
+      bool enough   = (double)found >= share * (double)lines && found > 0;
+      if (round == 0 && !enough) {
+        report.dropped = rounds_dropped_t::below_share;
+        return false;
+      }
+      bool kept_columns = false;
+      if (removed > 0) {
+        clock_type::time_point begin = clock_type::now();
+        kept_columns                 = compact();
+        report.seconds_compaction += seconds_since(begin);
+      }
+      if (!enough || kept_columns) { break; }
+    }
+    report.rows_removed = input_rows - cur.nrows;
+    report.cols_removed = input_cols - cur.ncols;
+    report.nnz_removed  = input_nnz - cur.nnz;
+    report.fixed_cols   = fixed_count;
+    report.rows         = cur.nrows;
+    report.cols         = cur.ncols;
+    report.nnz          = cur.nnz;
+    report.dropped      = rounds_dropped_t::none;
+    return true;
+  }
+
+  // The model that the phase left, the maps and the fixed columns, on the host.
+  void download(model_t& reduced, pre_reduction_t& pre)
+  {
+    clock_type::time_point begin = clock_type::now();
+    wait();
+    reduced.nrows = cur.nrows;
+    reduced.ncols = cur.ncols;
+    size_t rows = (size_t)cur.nrows, cols = (size_t)cur.ncols, entries = (size_t)cur.nnz;
+    to_host(reduced.row_start, cur.row_start, rows + 1);
+    to_host(reduced.col_index, cur.col, entries);
+    to_host(reduced.value, cur.value, entries);
+    to_host(reduced.row_lower, cur.row_lower, rows);
+    to_host(reduced.row_upper, cur.row_upper, rows);
+    to_host(reduced.col_lower, cur.col_lower, cols);
+    to_host(reduced.col_upper, cur.col_upper, cols);
+    to_host(reduced.cost, cur.cost, cols);
+    to_host(reduced.col_type, cur.col_type, cols);
+    if (cur.row_origin != nullptr) {
+      to_host(pre.row_origin, cur.row_origin, rows);
+      to_host(pre.col_origin, cur.col_origin, cols);
+    } else {
+      pre.row_origin.resize(rows);
+      pre.col_origin.resize(cols);
+      for (size_t i = 0; i < rows; ++i) {
+        pre.row_origin[i] = (int32_t)i;
+      }
+      for (size_t j = 0; j < cols; ++j) {
+        pre.col_origin[j] = (int32_t)j;
+      }
+    }
+    to_host(pre.fixed_col, fixed_col, (size_t)fixed_count);
+    to_host(pre.fixed_value, fixed_value, (size_t)fixed_count);
+    pre.dual_findings = dual_count;
+    report.seconds_download += seconds_since(begin);
+  }
+
+  // The device blocks of the model that the state build reads next: what the phase left, or
+  // after a drop the input model while its blocks are as they were uploaded. False: none.
+  bool hand_over(bool kept, device_inputs_t& inputs, std::vector<void*>& out)
+  {
+    wait();
+    if (!kept && !input_intact) { return false; }
+    const device_model_t& m = kept ? cur : input;
+    inputs.nrows            = m.nrows;
+    inputs.ncols            = m.ncols;
+    inputs.nnz              = m.nnz;
+    inputs.row_start        = m.row_start;
+    inputs.col              = m.col;
+    inputs.value            = m.value;
+    inputs.row_lower        = m.row_lower;
+    inputs.row_upper        = m.row_upper;
+    inputs.col_lower        = m.col_lower;
+    inputs.col_upper        = m.col_upper;
+    inputs.cost             = m.cost;
+    inputs.col_type         = m.col_type;
+    for (const void* block : {(const void*)m.row_start,
+                              (const void*)m.col,
+                              (const void*)m.value,
+                              (const void*)m.row_lower,
+                              (const void*)m.row_upper,
+                              (const void*)m.col_lower,
+                              (const void*)m.col_upper,
+                              (const void*)m.cost,
+                              (const void*)m.col_type}) {
+      if (blocks.release(block)) { out.push_back((void*)block); }
+    }
+    return true;
+  }
+
+  // Everything else of the phase goes back to the device.
+  void free_all()
+  {
+    wait();
+    clock_type::time_point begin = clock_type::now();
+    for (void* block : blocks.owned) {
+      CUDA_CHECK(cudaFree(block));
+    }
+    blocks.owned.clear();
+    blocks.seconds += seconds_since(begin);
+    report.seconds_alloc = blocks.seconds;
+  }
+
+ private:
+  cudaStream_t stream;
+  const model_t& model;
+  const options_t& options;
+  device_rounds_report_t& report;
+  blocks_t blocks;
+
+  device_model_t input;  // as uploaded; valid while input_intact
+  device_model_t cur;    // what the sub-steps read and write
+  bool input_intact = false;
+
+  // Work arrays, sized for the input model.
+  uint8_t* row_alive              = nullptr;
+  int32_t* row_size               = nullptr;
+  int32_t* row_free               = nullptr;
+  unsigned long long* row_slot    = nullptr;
+  uint32_t* row_flags             = nullptr;
+  unsigned long long* row_divisor = nullptr;
+  uint8_t* row_mark               = nullptr;
+  activity_blocks_t min_act, max_act;
+  col_status_t* col_status     = nullptr;
+  int32_t* down_locks          = nullptr;
+  int32_t* up_locks            = nullptr;
+  double* cand_lower           = nullptr;
+  double* cand_upper           = nullptr;
+  unsigned* col_mark           = nullptr;
+  void* fold_scratch           = nullptr;
+  size_t fold_bytes            = 0;
+  unsigned* status_cell        = nullptr;
+  unsigned long long* counters = nullptr;
+  int32_t* fixed_col           = nullptr;
+  double* fixed_value          = nullptr;
+
+  int64_t findings    = 0;  // of the phase so far
+  int64_t removed     = 0;  // rows deleted and columns fixed in the round
+  int64_t fixed_round = 0;  // columns fixed in the round
+  int64_t fixed_count = 0;  // columns that left the model, in fixed_col
+  int64_t dual_count  = 0;
+
+  void wait()
+  {
+    CUDA_CHECK(cudaStreamSynchronize(stream));
+    CUDA_CHECK(cudaGetLastError());
+  }
+
+  template <typename F>
+  void step(int32_t which, F&& f)
+  {
+    clock_type::time_point begin = clock_type::now();
+    f();
+    CUDA_CHECK(cudaGetLastError());
+    wait();
+    report.step_seconds[which] += seconds_since(begin);
+  }
+
+  template <typename T>
+  T* to_device(const std::vector<T>& host)
+  {
+    T* block = blocks.take<T>(host.size());
+    if (!host.empty()) {
+      CUDA_CHECK(cudaMemcpyAsync(
+        block, host.data(), host.size() * sizeof(T), cudaMemcpyHostToDevice, stream));
+      report.bytes_uploaded += (int64_t)(host.size() * sizeof(T));
+    }
+    return block;
+  }
+
+  template <typename T>
+  T* copy_of(const T* block, size_t n)
+  {
+    T* copy = blocks.take<T>(n);
+    if (n > 0) {
+      CUDA_CHECK(cudaMemcpyAsync(copy, block, n * sizeof(T), cudaMemcpyDeviceToDevice, stream));
+    }
+    return copy;
+  }
+
+  template <typename T>
+  void to_host(std::vector<T>& host, const T* block, size_t n)
+  {
+    host.resize(n);
+    if (n == 0) { return; }
+    CUDA_CHECK(cudaMemcpy(host.data(), block, n * sizeof(T), cudaMemcpyDeviceToHost));
+    report.bytes_downloaded += (int64_t)(n * sizeof(T));
+  }
+
+  void upload()
+  {
+    clock_type::time_point begin = clock_type::now();
+    double alloc                 = blocks.seconds;
+    input.nrows                  = model.nrows;
+    input.ncols                  = model.ncols;
+    input.nnz                    = model.nnz();
+    input.row_start              = to_device(model.row_start);
+    input.col                    = to_device(model.col_index);
+    input.value                  = to_device(model.value);
+    input.row_lower              = to_device(model.row_lower);
+    input.row_upper              = to_device(model.row_upper);
+    input.col_lower              = to_device(model.col_lower);
+    input.col_upper              = to_device(model.col_upper);
+    input.cost                   = to_device(model.cost);
+    input.col_type               = to_device(model.col_type);
+    wait();
+    report.seconds_upload = seconds_since(begin) - (blocks.seconds - alloc);
+    input_intact          = true;
+    // The sub-steps write the bounds and the sides of a copy; the coefficients get theirs
+    // before row tightening first writes one.
+    cur           = input;
+    cur.row_lower = copy_of(input.row_lower, (size_t)input.nrows);
+    cur.row_upper = copy_of(input.row_upper, (size_t)input.nrows);
+    cur.col_lower = copy_of(input.col_lower, (size_t)input.ncols);
+    cur.col_upper = copy_of(input.col_upper, (size_t)input.ncols);
+  }
+
+  void take_work()
+  {
+    size_t rows = (size_t)input.nrows, cols = (size_t)input.ncols;
+    row_alive   = blocks.take<uint8_t>(rows);
+    row_size    = blocks.take<int32_t>(rows);
+    row_free    = blocks.take<int32_t>(rows);
+    row_slot    = blocks.take<unsigned long long>(rows);
+    row_flags   = blocks.take<uint32_t>(rows);
+    row_divisor = blocks.take<unsigned long long>(rows);
+    row_mark    = blocks.take<uint8_t>(rows);
+    min_act.take(blocks, rows);
+    max_act.take(blocks, rows);
+    col_status = blocks.take<col_status_t>(cols);
+    down_locks = blocks.take<int32_t>(cols);
+    up_locks   = blocks.take<int32_t>(cols);
+    cand_lower = blocks.take<double>(cols);
+    cand_upper = blocks.take<double>(cols);
+    col_mark   = blocks.take<unsigned>(cols);
+    build_variants_t variants;
+    fold_bytes   = fold_scratch_bytes(input.nrows, variants);
+    fold_scratch = blocks.take<int64_t>((fold_bytes + 7) / 8);
+    status_cell  = blocks.take<unsigned>(1);
+    counters     = blocks.take<unsigned long long>((size_t)c_count * counter_cells);
+    fixed_col    = blocks.take<int32_t>(cols);
+    fixed_value  = blocks.take<double>(cols);
+    CUDA_CHECK(cudaMemsetAsync(status_cell, 0, sizeof(unsigned), stream));
+    CUDA_CHECK(cudaMemsetAsync(
+      counters, 0, (size_t)c_count * counter_cells * sizeof(unsigned long long), stream));
+  }
+
+  filter_view_t view() const
+  {
+    filter_view_t v;
+    v.nrows         = cur.nrows;
+    v.ncols         = cur.ncols;
+    v.tol           = options.tol;
+    v.csr.start     = cur.row_start;
+    v.csr.used      = row_size;
+    v.csr.size      = row_size;
+    v.csr.index     = cur.col;
+    v.csr.value     = cur.value;
+    v.row_lower     = cur.row_lower;
+    v.row_upper     = cur.row_upper;
+    v.row_alive     = row_alive;
+    v.row_free_size = row_free;
+    v.min_act       = min_act.view();
+    v.max_act       = max_act.view();
+    v.col_lower     = cur.col_lower;
+    v.col_upper     = cur.col_upper;
+    v.cost          = cur.cost;
+    v.col_type      = (const col_type_t*)cur.col_type;
+    v.col_status    = col_status;
+    v.down_locks    = down_locks;
+    v.up_locks      = up_locks;
+    return v;
+  }
+
+  // The status cell and the counters since the last read. False: the phase is dropped.
+  // Findings that change what an activity or a free size holds clear `fresh`.
+  bool read_cells(int32_t which)
+  {
+    bool fresh = false;
+    return read_cells(which, fresh);
+  }
+
+  bool read_cells(int32_t which, bool& fresh)
+  {
+    unsigned status = 0;
+    std::vector<unsigned long long> cells((size_t)c_count * counter_cells);
+    CUDA_CHECK(cudaMemcpy(&status, status_cell, sizeof(status), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(
+      cells.data(), counters, cells.size() * sizeof(unsigned long long), cudaMemcpyDeviceToHost));
+    if (status != 0) {
+      report.dropped = (status & stop_unsure)       ? rounds_dropped_t::unsure
+                       : (status & stop_infeasible) ? rounds_dropped_t::infeasible
+                                                    : rounds_dropped_t::unbounded;
+      return false;
+    }
+    int64_t sum[c_count] = {};
+    bool any             = false;
+    for (int c = 0; c < c_count; ++c) {
+      for (int k = 0; k < counter_cells; ++k) {
+        sum[c] += (int64_t)cells[(size_t)c * counter_cells + k];
+      }
+      any = any || sum[c] != 0;
+    }
+    if (any) {
+      CUDA_CHECK(cudaMemsetAsync(counters, 0, cells.size() * sizeof(unsigned long long), stream));
+    }
+    int64_t found = sum[c_rows] + sum[c_bounds] + sum[c_edits] + sum[c_fixed];
+    findings += found;
+    removed += sum[c_rows] + sum[c_fixed];
+    fixed_round += sum[c_fixed];
+    dual_count += sum[c_dual];
+    report.step_findings[which] += found;
+    report.bound_changes += sum[c_bounds];
+    if (found != 0) { fresh = false; }
+    return true;
+  }
+
+  void start()
+  {
+    fixed_round = 0;
+    if (cur.ncols > 0) {
+      start_cols_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(cur.ncols,
+                                                                         options.tol,
+                                                                         cur.col_type,
+                                                                         cur.col_lower,
+                                                                         cur.col_upper,
+                                                                         col_status,
+                                                                         cand_lower,
+                                                                         cand_upper,
+                                                                         col_mark,
+                                                                         status_cell,
+                                                                         counters);
+    }
+    if (cur.nrows > 0) {
+      start_rows_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(cur.nrows,
+                                                                         options.tol,
+                                                                         cur.row_start,
+                                                                         cur.row_lower,
+                                                                         cur.row_upper,
+                                                                         row_alive,
+                                                                         row_size,
+                                                                         status_cell,
+                                                                         counters);
+    }
+  }
+
+  void free_sizes()
+  {
+    if (cur.nrows == 0) { return; }
+    row_reset_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(
+      cur.nrows, row_free, row_slot, row_flags, row_divisor);
+    if (cur.nnz > 0) {
+      free_walk_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
+        cur.nnz, cur.nrows, cur.row_start, cur.col, col_status, row_alive, row_free, row_slot);
+    }
+  }
+
+  void fold(const double* lower, const double* upper)
+  {
+    if (cur.nrows == 0) { return; }
+    build_variants_t variants;
+    launch_fold(stream,
+                cur.nrows,
+                cur.nnz,
+                cur.row_start,
+                cur.col,
+                cur.value,
+                lower,
+                upper,
+                options.tol,
+                nullptr,
+                min_act.out,
+                max_act.out,
+                nullptr,
+                fold_scratch,
+                fold_bytes,
+                variants);
+  }
+
+  // The free sizes and both activities of the state as it is.
+  void refresh(bool& fresh)
+  {
+    if (fresh) { return; }
+    step(rounds_step::refresh, [&] {
+      free_sizes();
+      fold(cur.col_lower, cur.col_upper);
+    });
+    fresh = true;
+  }
+
+  void apply_bounds()
+  {
+    if (cur.ncols == 0) { return; }
+    bounds_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(cur.ncols,
+                                                                   options.tol,
+                                                                   cur.col_type,
+                                                                   cur.col_lower,
+                                                                   cur.col_upper,
+                                                                   col_status,
+                                                                   cand_lower,
+                                                                   cand_upper,
+                                                                   status_cell,
+                                                                   counters);
+  }
+
+  void rows()
+  {
+    if (cur.nrows == 0) { return; }
+    rows_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(
+      view(), row_alive, row_slot, cand_lower, cand_upper, status_cell, counters);
+    apply_bounds();
+  }
+
+  void forcing_rows()
+  {
+    if (cur.nrows == 0 || cur.ncols == 0) { return; }
+    forcing_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(
+      view(), row_alive, col_mark, counters);
+    forcing_cols_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
+      cur.ncols, cur.col_lower, cur.col_upper, col_status, col_mark, status_cell, counters);
+  }
+
+  void propagate()
+  {
+    if (cur.nnz == 0) { return; }
+    propagation_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
+      view(), cur.nnz, cand_lower, cand_upper);
+    apply_bounds();
+  }
+
+  void tighten()
+  {
+    if (cur.nnz == 0) { return; }
+    if (input_intact && cur.value == input.value) {
+      cur.value = copy_of(input.value, (size_t)input.nnz);
+    }
+    flags_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
+      view(), cur.nnz, row_flags, row_divisor);
+    tightening_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(view(),
+                                                                       cur.value,
+                                                                       cur.row_lower,
+                                                                       cur.row_upper,
+                                                                       row_flags,
+                                                                       row_divisor,
+                                                                       status_cell,
+                                                                       counters);
+  }
+
+  void dual_fixing()
+  {
+    if (cur.ncols == 0) { return; }
+    CUDA_CHECK(cudaMemsetAsync(down_locks, 0, (size_t)cur.ncols * sizeof(int32_t), stream));
+    CUDA_CHECK(cudaMemsetAsync(up_locks, 0, (size_t)cur.ncols * sizeof(int32_t), stream));
+    if (cur.nnz > 0) {
+      locks_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(cur.nnz,
+                                                                       cur.nrows,
+                                                                       cur.row_start,
+                                                                       cur.col,
+                                                                       cur.value,
+                                                                       cur.row_lower,
+                                                                       cur.row_upper,
+                                                                       row_alive,
+                                                                       col_status,
+                                                                       down_locks,
+                                                                       up_locks);
+    }
+    dual_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(cur.ncols,
+                                                                 cur.cost,
+                                                                 down_locks,
+                                                                 up_locks,
+                                                                 cur.col_lower,
+                                                                 cur.col_upper,
+                                                                 col_status,
+                                                                 status_cell,
+                                                                 counters);
+  }
+
+  template <typename in_t>
+  int32_t* scan(const in_t* flags, size_t n)
+  {
+    int32_t* out = blocks.take<int32_t>(n);
+    size_t bytes = 0;
+    CUDA_CHECK(cub::DeviceScan::ExclusiveScan(
+      nullptr, bytes, flags, out, plus_i32_t{}, (int32_t)0, (int)n, stream));
+    void* temp = blocks.take<char>(bytes);
+    CUDA_CHECK(cub::DeviceScan::ExclusiveScan(
+      temp, bytes, flags, out, plus_i32_t{}, (int32_t)0, (int)n, stream));
+    wait();
+    blocks.give(temp);
+    return out;
+  }
+
+  int32_t last_of(const int32_t* block, size_t n)
+  {
+    int32_t value = 0;
+    CUDA_CHECK(cudaMemcpy(&value, block + n - 1, sizeof(value), cudaMemcpyDeviceToHost));
+    return value;
+  }
+
+  // Rows that are deleted, fixed columns and their entries leave the arrays; the terms of the
+  // fixed columns go into the sides. True when fixed columns stay in the model.
+  bool compact()
+  {
+    size_t rows = (size_t)cur.nrows, cols = (size_t)cur.ncols, entries = (size_t)cur.nnz;
+    double* values      = blocks.take<double>(cols);
+    uint8_t* row_keep   = blocks.take<uint8_t>(rows + 1);
+    uint8_t* col_keep   = blocks.take<uint8_t>(cols + 1);
+    uint8_t* leaves     = blocks.take<uint8_t>(cols + 1);
+    uint8_t* entry_keep = blocks.take<uint8_t>(entries + 1);
+    bool kept_columns   = false;
+    if (fixed_round > 0 && cur.nrows > 0) {
+      // col_mark is 0 everywhere: no column is kept yet.
+      free_sizes();
+      fixed_values_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
+        cur.ncols, cur.col_lower, col_status, col_mark, values);
+      fold(values, values);
+      absorb_test_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(cur.nrows,
+                                                                          options.tol,
+                                                                          row_alive,
+                                                                          row_size,
+                                                                          row_free,
+                                                                          cur.row_lower,
+                                                                          cur.row_upper,
+                                                                          min_act.out.inf_count,
+                                                                          min_act.out.max_term,
+                                                                          row_mark,
+                                                                          counters);
+      wait();
+      unsigned long long cells[counter_cells];
+      CUDA_CHECK(cudaMemcpy(cells,
+                            counters + (size_t)c_kept_rows * counter_cells,
+                            sizeof(cells),
+                            cudaMemcpyDeviceToHost));
+      CUDA_CHECK(cudaMemsetAsync(
+        counters, 0, (size_t)c_count * counter_cells * sizeof(unsigned long long), stream));
+      int64_t kept_rows = 0;
+      for (unsigned long long cell : cells) {
+        kept_rows += (int64_t)cell;
+      }
+      if (kept_rows > 0) {
+        kept_columns = true;
+        if (cur.nnz > 0) {
+          keep_walk_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
+            cur.nnz, cur.nrows, cur.row_start, cur.col, col_status, row_mark, col_mark);
+        }
+        fixed_values_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
+          cur.ncols, cur.col_lower, col_status, col_mark, values);
+        fold(values, values);
+      }
+      absorb_sides_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(
+        cur.nrows, row_alive, min_act.out.hi, min_act.out.lo, cur.row_lower, cur.row_upper);
+    }
+    row_keep_kernel<<<blocks_for(cur.nrows + 1), block_dim, 0, stream>>>(
+      cur.nrows, row_alive, row_keep);
+    col_keep_kernel<<<blocks_for(cur.ncols + 1), block_dim, 0, stream>>>(
+      cur.ncols, col_status, col_mark, col_keep, leaves);
+    if (cur.nnz > 0) {
+      entry_keep_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
+        cur.nnz, cur.nrows, cur.row_start, cur.col, row_alive, col_keep, entry_keep);
+    } else {
+      CUDA_CHECK(cudaMemsetAsync(entry_keep, 0, 1, stream));
+    }
+    int32_t* row_new   = scan(row_keep, rows + 1);
+    int32_t* col_new   = scan(col_keep, cols + 1);
+    int32_t* leave_new = scan(leaves, cols + 1);
+    int32_t* position  = scan(entry_keep, entries + 1);
+    device_model_t next;
+    next.nrows      = last_of(row_new, rows + 1);
+    next.ncols      = last_of(col_new, cols + 1);
+    next.nnz        = last_of(position, entries + 1);
+    int32_t left    = last_of(leave_new, cols + 1);
+    size_t new_rows = (size_t)next.nrows, new_cols = (size_t)next.ncols;
+    next.row_start  = blocks.take<int64_t>(new_rows + 1);
+    next.col        = blocks.take<int32_t>((size_t)next.nnz);
+    next.value      = blocks.take<double>((size_t)next.nnz);
+    next.row_lower  = blocks.take<double>(new_rows);
+    next.row_upper  = blocks.take<double>(new_rows);
+    next.col_lower  = blocks.take<double>(new_cols);
+    next.col_upper  = blocks.take<double>(new_cols);
+    next.cost       = blocks.take<double>(new_cols);
+    next.col_type   = blocks.take<uint8_t>(new_cols);
+    next.row_origin = blocks.take<int32_t>(new_rows);
+    next.col_origin = blocks.take<int32_t>(new_cols);
+    if (cur.nnz > 0) {
+      gather_entries_kernel<<<blocks_for(cur.nnz), block_dim, 0, stream>>>(
+        cur.nnz, entry_keep, position, cur.col, cur.value, col_new, next.col, next.value);
+    }
+    gather_rows_kernel<<<blocks_for(cur.nrows + 1), block_dim, 0, stream>>>(cur.nrows,
+                                                                            next.nnz,
+                                                                            row_keep,
+                                                                            row_new,
+                                                                            cur.row_start,
+                                                                            position,
+                                                                            cur.row_lower,
+                                                                            cur.row_upper,
+                                                                            cur.row_origin,
+                                                                            next.row_start,
+                                                                            next.row_lower,
+                                                                            next.row_upper,
+                                                                            next.row_origin);
+    if (cur.ncols > 0) {
+      gather_cols_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
+        cur.ncols,
+        col_keep,
+        leaves,
+        col_new,
+        leave_new,
+        cur.col_lower,
+        cur.col_upper,
+        cur.cost,
+        cur.col_type,
+        cur.col_origin,
+        next.col_lower,
+        next.col_upper,
+        next.cost,
+        next.col_type,
+        next.col_origin,
+        fixed_col + fixed_count,
+        fixed_value + fixed_count);
+    }
+    wait();
+    fixed_count += left;
+    // The blocks of the model before: those of the input among them, once.
+    for (const void* block :
+         {(const void*)cur.row_start,  (const void*)cur.col,        (const void*)cur.value,
+          (const void*)cur.row_lower,  (const void*)cur.row_upper,  (const void*)cur.col_lower,
+          (const void*)cur.col_upper,  (const void*)cur.cost,       (const void*)cur.col_type,
+          (const void*)cur.row_origin, (const void*)cur.col_origin, (const void*)values,
+          (const void*)row_keep,       (const void*)col_keep,       (const void*)leaves,
+          (const void*)entry_keep,     (const void*)row_new,        (const void*)col_new,
+          (const void*)leave_new,      (const void*)position}) {
+      blocks.give(block);
+    }
+    if (input_intact) {
+      for (const void* block : {(const void*)input.value,
+                                (const void*)input.row_lower,
+                                (const void*)input.row_upper,
+                                (const void*)input.col_lower,
+                                (const void*)input.col_upper}) {
+        blocks.give(block);
+      }
+      input_intact = false;
+    }
+    cur = next;
+    return kept_columns;
+  }
+};
+
+}  // namespace
+
+result_t presolve_rounds(context_t& context,
+                         state_source_t& source,
+                         const model_t& model,
+                         const options_t& options)
+{
+  clock_type::time_point begin = clock_type::now();
+  bool wanted = options.device_rounds && options.device_round_limit > 0 && !options.phase_hashes &&
+                options.state.state_build != state_build_t::host &&
+                options.state.memory_path != memory_path_t::managed &&
+                model.nnz() < (int64_t)INT32_MAX - 1;
+  if (!wanted) {
+    result_t result              = presolve(model, options, &source);
+    result.seconds_engine        = result.seconds;
+    result.device_rounds.dropped = rounds_dropped_t::off;
+    return result;
+  }
+  gprs_assert(well_formed(model));
+  device_rounds_report_t report;
+  report.ran = true;
+  model_t reduced;
+  pre_reduction_t pre;
+  bool kept = false;
+  {
+    phase_t phase(context, model, options, report);
+    try {
+      kept = phase.run();
+      if (kept) { phase.download(reduced, pre); }
+      device_inputs_t inputs;
+      std::vector<void*> blocks;
+      if (phase.hand_over(kept, inputs, blocks)) { source.preload(inputs, std::move(blocks)); }
+      phase.free_all();
+    } catch (const failure_t& failure) {
+      kept           = false;
+      report.dropped = failure.reason;
+      cudaGetLastError();
+      source.drop_preload();
+    }
+  }
+  report.seconds = seconds_since(begin);
+  if (!kept) {
+    result_t result = presolve(model, options, &source);
+    source.drop_preload();
+    result.seconds_engine = result.seconds;
+    result.seconds        = seconds_since(begin);
+    result.device_rounds  = report;
+    return result;
+  }
+  reduced.objective_offset = fixed_offset(model, pre);
+  if (options.offset_low == offset_low_t::dropped) { pre.offset_low = 0.; }
+  report.seconds  = seconds_since(begin);
+  result_t result = presolve(reduced, options, &source);
+  source.drop_preload();
+  clock_type::time_point compose_begin = clock_type::now();
+  compose_result(model, pre, result);
+  report.seconds_compose = seconds_since(compose_begin);
+  report.seconds += report.seconds_compose;
+  result.seconds_engine = result.seconds;
+  result.seconds        = seconds_since(begin);
+  result.device_rounds  = report;
+  return result;
+}
+
+}  // namespace device
+}  // namespace gprs

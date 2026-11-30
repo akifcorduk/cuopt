@@ -58,7 +58,8 @@ set(GPRS_DEVICE_SOURCES
     src/singletons.cu
     src/fold.cu
     src/fills.cu
-    src/filters.cu)
+    src/filters.cu
+    src/rounds.cu)
 
 # The tests: test/<name>.cpp is the executable <name> and the CTest <name>.
 set(GPRS_DEVICE_TESTS
@@ -171,6 +172,25 @@ endfunction()
 
 gprs_device_tool(gprs_presolve_device tools/gprs_presolve.cpp)
 gprs_device_tool(gprs_ident_device tools/gprs_ident.cpp tests/oracle.cpp)
+
+# The check tool of the host project (../check) with the device behind its presolve calls, so
+# that its checks run on the path of a device tool (the environment of tools/presolve_call.hpp
+# says which: GPRS_STATE_BUILD, GPRS_START_FILTERS, GPRS_DEVICE_ROUNDS). Built where HiGHS is.
+set(HIGHS_ROOT "/home/scratch.acoerduek_sw/gpu_presolve_deps/highs_stock_install"
+    CACHE PATH "HiGHS install prefix of the check tool")
+find_package(highs QUIET CONFIG PATHS "${HIGHS_ROOT}" NO_DEFAULT_PATH)
+if(highs_FOUND)
+  # The source includes ../tools/presolve_call.hpp itself, behind the headers of HiGHS, which
+  # have functions of the name that it renames.
+  gprs_device_executable(gprs_check_device "${GPRS_HOST_DIR}/check/gprs_check.cpp"
+                         tools/tool_presolve.cpp)
+  target_compile_definitions(gprs_check_device PRIVATE GPRS_WITH_DEVICE)
+  target_link_libraries(gprs_check_device PRIVATE highs::highs ${CMAKE_DL_LIBS})
+  set_target_properties(gprs_check_device PROPERTIES BUILD_RPATH "${HIGHS_ROOT}/lib")
+  # As in the check project: its warnings are no errors.
+  set_source_files_properties("${GPRS_HOST_DIR}/check/gprs_check.cpp" PROPERTIES
+                              COMPILE_OPTIONS "-Wno-error")
+endif()
 
 enable_testing()
 

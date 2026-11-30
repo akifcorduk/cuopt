@@ -87,14 +87,37 @@ bool state_source_t::build(const model_t& model,
     job.near            = options.near_parallel_rows;
     job.families        = filtered_families(options);
   }
-  return build_state(context,
-                     model,
-                     options.tol,
-                     on_pinned(options.state),
-                     variants,
-                     out,
-                     report,
-                     computes ? &job : nullptr);
+  bool built = build_state(context,
+                           model,
+                           options.tol,
+                           on_pinned(options.state),
+                           variants,
+                           out,
+                           report,
+                           computes ? &job : nullptr,
+                           has_preload ? &preloaded : nullptr);
+  drop_preload();
+  return built;
+}
+
+state_source_t::~state_source_t() { drop_preload(); }
+
+void state_source_t::preload(const device_inputs_t& inputs, std::vector<void*>&& blocks)
+{
+  drop_preload();
+  preloaded        = inputs;
+  preloaded_blocks = std::move(blocks);
+  has_preload      = true;
+}
+
+void state_source_t::drop_preload()
+{
+  for (void* block : preloaded_blocks) {
+    GPRS_CUDA_CHECK(cudaFree(block));
+  }
+  preloaded_blocks.clear();
+  preloaded   = device_inputs_t();
+  has_preload = false;
 }
 
 bool state_source_t::take_start_filters(start_filters_t& filters)

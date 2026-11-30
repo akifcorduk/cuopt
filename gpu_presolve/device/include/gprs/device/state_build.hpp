@@ -22,6 +22,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace gprs {
 namespace device {
@@ -77,6 +78,24 @@ struct filter_job_t {
   bool delivered = false;
 };
 
+// The nine input arrays of a model as device blocks that the caller holds (the device phase,
+// gprs/device/rounds.hpp): a state build on the pinned path that is given them for its model
+// reads them as its inputs and uploads nothing. An array without an element may be null.
+struct device_inputs_t {
+  int32_t nrows            = 0;
+  int32_t ncols            = 0;
+  int64_t nnz              = 0;
+  const int64_t* row_start = nullptr;
+  const int32_t* col       = nullptr;
+  const double* value      = nullptr;
+  const double* row_lower  = nullptr;
+  const double* row_upper  = nullptr;
+  const double* col_lower  = nullptr;
+  const double* col_upper  = nullptr;
+  const double* cost       = nullptr;
+  const uint8_t* col_type  = nullptr;
+};
+
 // The groups of built_group that build_state() delivers for these variants on this path
 // (pinned or managed): variants.groups without the two groups of the host part when the host
 // part is the host's (host_part_t::automatic: the device's on the managed path, the host's on
@@ -102,6 +121,8 @@ uint32_t delivered_groups(memory_path_t path, const build_variants_t& variants);
 // singleton counts alone come from the map over the columns.
 // With `filters` the build computes the start filters as well (filter_job_t); their seconds
 // are in filters->filters and in no part of the report.
+// With `inputs`, on the pinned path and for a model of the same sizes, the inputs are those
+// device blocks, which hold the arrays of `model`: nothing is uploaded.
 bool build_state(context_t& context,
                  const model_t& model,
                  const tolerances_t& tol,
@@ -109,7 +130,8 @@ bool build_state(context_t& context,
                  const build_variants_t& variants,
                  built_arrays_t& out,
                  state_build_report_t& report,
-                 filter_job_t* filters = nullptr);
+                 filter_job_t* filters         = nullptr,
+                 const device_inputs_t* inputs = nullptr);
 
 // The device as the state source of presolve(): build_state() on the context, on the pinned
 // path unless options.state.memory_path asks for the managed one (automatic is pinned here).
@@ -125,11 +147,21 @@ class state_source_t final : public gprs::state_source_t {
              built_arrays_t& out,
              state_build_report_t& report) override;
   bool take_start_filters(start_filters_t& filters) override;
+  ~state_source_t() override;
+
+  // The inputs of the next build() are on the device already (device_inputs_t), in `blocks`
+  // (cudaMalloc), which the source owns from here on and frees after that build, at the next
+  // preload() or at drop_preload().
+  void preload(const device_inputs_t& inputs, std::vector<void*>&& blocks);
+  void drop_preload();
 
  private:
   context_t& context;
   build_variants_t variants;
   filter_job_t job;
+  device_inputs_t preloaded;
+  std::vector<void*> preloaded_blocks;
+  bool has_preload = false;
 };
 
 // One state build of a fixed generated model (about 4e5 nonzeros, rows of every length class
