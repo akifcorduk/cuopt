@@ -173,8 +173,10 @@ __global__ void start_cols_kernel(int64_t ncols,
     return;
   }
   count(counter, c_bounds, (b.lower != col_lower[j]) + (b.upper != col_upper[j]));
-  col_lower[j] = b.lower;
-  col_upper[j] = b.upper;
+  // As the engine: a bound is written only when its value changes, so that the 0 of an
+  // integer column does not become the -0 that the rounding gives.
+  if (b.lower != col_lower[j]) { col_lower[j] = b.lower; }
+  if (b.upper != col_upper[j]) { col_upper[j] = b.upper; }
   if (b.lower == b.upper) {
     if (!isfinite(b.lower)) {
       atomicOr(status, stop_unsure);
@@ -631,9 +633,16 @@ __global__ void tightening_kernel(filter_view_t view,
       if (round_sides) {
         double new_lower = has_lower ? low.value : lower;
         double new_upper = has_upper ? up.value : upper;
-        edits += (new_lower != lower) + (new_upper != upper);
-        lower = new_lower;
-        upper = new_upper;
+        // A side is written only when its value changes (0 stays 0 where the rounding
+        // gives -0), as in the engine.
+        if (new_lower != lower) {
+          lower = new_lower;
+          ++edits;
+        }
+        if (new_upper != upper) {
+          upper = new_upper;
+          ++edits;
+        }
       }
       if (edits != 0) {
         row_lower[i] = lower;
