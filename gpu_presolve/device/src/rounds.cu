@@ -485,6 +485,7 @@ __global__ void col_entries_kernel(int64_t nnz,
 // integer columns: the candidates that would change a bound go to the cells of their columns.
 __global__ void propagation_kernel(filter_view_t view,
                                    int64_t nnz,
+                                   bool integers,
                                    bool continuous,
                                    const int32_t* col_entries,
                                    int32_t min_entries,
@@ -513,7 +514,7 @@ __global__ void propagation_kernel(filter_view_t view,
         int32_t col = view.csr.index[k];
         if (!view.is_live(col)) { continue; }
         bool integer = view.is_integer(col);
-        if (!integer && (!continuous || col_entries[col] < min_entries)) { continue; }
+        if (integer ? !integers : !continuous || col_entries[col] < min_entries) { continue; }
         candidate_t c;
         bool guarded = false;
         if (!candidate_of_finite_rest(view, tol, row, k, upper_side, c, guarded)) { continue; }
@@ -1906,16 +1907,10 @@ class phase_t {
       step(rounds_step::start, [&] { start(); });
       if (!read_cells(rounds_step::start)) { return false; }
       bool fresh = false;
-      // The sub-steps that rewrite the model read one without dead rows, and without fixed
-      // columns other than those that a row keeps.
-      if (doubleton_on) {
-        clean();
-        if (!doubleton(share * (double)lines)) { return false; }
-      }
-      if (singletons_on) {
-        clean();
-        if (!singletons(share * (double)cur.nnz, fresh)) { return false; }
-      }
+      // The order of a round of the engine: the cascade (row rules, bound propagation, row
+      // tightening, dual fixing), the doubleton equations, the singleton columns. The
+      // bounds of continuous columns come last: an explicit bound that another row gave a
+      // column keeps the singleton sub-step from taking it.
       if (row_rules) {
         refresh(fresh);
         step(rounds_step::rows, [&] { rows(); });
@@ -1926,7 +1921,7 @@ class phase_t {
       }
       if (propagation) {
         refresh(fresh);
-        step(rounds_step::propagation, [&] { propagate(); });
+        step(rounds_step::propagation, [&] { propagate(true); });
         if (!read_cells(rounds_step::propagation, fresh)) { return false; }
       }
       if (tightening) {
@@ -1937,6 +1932,21 @@ class phase_t {
       if (dual) {
         step(rounds_step::dual_fixing, [&] { dual_fixing(); });
         if (!read_cells(rounds_step::dual_fixing, fresh)) { return false; }
+      }
+      // The sub-steps that rewrite the model read one without dead rows, and without fixed
+      // columns other than those that a row keeps.
+      if (doubleton_on) {
+        if (clean()) { fresh = false; }
+        if (!doubleton(share * (double)lines, fresh)) { return false; }
+      }
+      if (singletons_on) {
+        if (clean()) { fresh = false; }
+        if (!singletons(share * (double)cur.nnz, fresh)) { return false; }
+      }
+      if (propagation && options.device_continuous_bounds) {
+        refresh(fresh);
+        step(rounds_step::propagation, [&] { propagate(false); });
+        if (!read_cells(rounds_step::propagation, fresh)) { return false; }
       }
       ++report.rounds;
       int64_t found = findings - before;
@@ -2481,12 +2491,12 @@ class phase_t {
       cur.ncols, cur.col_lower, cur.col_upper, col_status, col_mark, status_cell, counters);
   }
 
-  void propagate()
+  // Bound propagation for the integer columns, or for the continuous ones.
+  void propagate(bool integers)
   {
     if (cur.nnz == 0) { return; }
     // The entries per column, in the block of the up-locks, which dual fixing fills anew.
-    int32_t min_entries =
-      options.device_continuous_bounds ? options.device_continuous_min_entries : 0;
+    int32_t min_entries = integers ? 0 : options.device_continuous_min_entries;
     if (min_entries > 1) {
       CUDA_CHECK(cudaMemsetAsync(up_locks, 0, (size_t)cur.ncols * sizeof(int32_t), stream));
       col_entries_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
@@ -2495,7 +2505,8 @@ class phase_t {
     propagation_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
       view(),
       cur.nnz,
-      options.device_continuous_bounds,
+      integers,
+      !integers,
       up_locks,
       min_entries > 1 ? min_entries : 0,
       cand_lower,
@@ -2621,9 +2632,12 @@ class phase_t {
   }
 
   // A model without dead rows and without fixed columns other than those that a row keeps.
-  void clean()
+  // True when it was compacted for that.
+  bool clean()
   {
-    if (pending_rows + pending_fixed > 0) { timed_compact(); }
+    if (pending_rows + pending_fixed == 0) { return false; }
+    timed_compact();
+    return true;
   }
 
   int64_t take_counter(int which)
@@ -2689,7 +2703,7 @@ class phase_t {
   // least `least`: the leaving columns are replaced in their rows, the costs, sides and bounds
   // follow, the alias records are written, and the model is built again without the equations
   // and the leaving columns. False: the phase is dropped.
-  bool doubleton(double least)
+  bool doubleton(double least, bool& fresh)
   {
     if (cur.nrows == 0 || cur.ncols == 0 || cur.nnz == 0) { return true; }
     clock_type::time_point begin = clock_type::now();
@@ -2837,7 +2851,7 @@ class phase_t {
       blocks.give(block);
     }
     report.step_seconds[rounds_step::doubleton] += seconds_since(begin);
-    bool fresh = false;
+    fresh = false;
     if (!read_cells(rounds_step::doubleton, fresh)) { return false; }
     findings += found;
     alias_round += found;

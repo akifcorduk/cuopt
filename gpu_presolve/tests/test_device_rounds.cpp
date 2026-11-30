@@ -395,3 +395,105 @@ GPRS_TEST(device_rounds_doubleton_decisions)
   GPRS_CHECK(bulk::merged_entry(tol, 1., 2., sum));
   GPRS_CHECK_EQ(sum, 3.);
 }
+
+// A step with a col_from_rows record: x0, a free singleton column of the equation r0, left
+// with it; its cost 3 moved onto x1 and x2 and 3 * 4 into the offset. The records of the
+// engine with saved rows follow those of the step, with their ranges behind its parts.
+//   r0: x0 + x1 + x2 = 4      r1: x1 + x2 + x3 = 3      r2: x1 - x2 <= 1
+GPRS_TEST(device_rounds_compose_saved_rows)
+{
+  model_t original =
+    make_model({{-inf, inf, false}, {0., 5., false}, {0., 5., false}, {-inf, inf, false}},
+               {{{{0, 1.}, {1, 1.}, {2, 1.}}, 4., 4.},
+                {{{1, 1.}, {2, 1.}, {3, 1.}}, 3., 3.},
+                {{{1, 1.}, {2, -1.}}, -inf, 1.}});
+  original.cost = {3., 5., 1., 0.};
+  model_t reduced =
+    make_model({{0., 5., false}, {0., 5., false}, {-inf, inf, false}},
+               {{{{0, 1.}, {1, 1.}, {2, 1.}}, 3., 3.}, {{{0, 1.}, {1, -1.}}, -inf, 1.}});
+  reduced.cost = {2., -2., 0.};
+  GPRS_REQUIRE(well_formed(original) && well_formed(reduced));
+
+  pre_reduction_t pre;
+  pre.row_origin = {1, 2};
+  pre.col_origin = {1, 2, 3};
+  pre.batches    = {{record_kind_t::col_from_rows, 1}};
+  pre.from_rows.push_back(
+    col_from_rows_record_t{col_from_rows_kind_t::defined, false, 0, 1, 0, 1, 0});
+  pre.record_cols.push_back(record_col_t{0, -inf, inf, 0.});
+  pre.saved_rows.push_back(saved_row_t{0, 4., 4., 0, 2});
+  pre.record_coefficients  = {1.};
+  pre.saved_entries.col    = {1, 2};
+  pre.saved_entries.value  = {1., 1.};
+  pre.from_rows_factor     = {3.};
+  pre.from_rows_side       = {4.};
+  reduced.objective_offset = fixed_offset(original, pre);
+  GPRS_CHECK_EQ(reduced.objective_offset, 12.);
+
+  options_t options;
+  result_t result = presolve(reduced, options);
+  GPRS_REQUIRE(result.status == status_t::reduced || result.status == status_t::reduced_to_empty ||
+               result.status == status_t::unchanged);
+  size_t engine_from_rows = result.postsolve.col_from_rows.size();
+  size_t engine_records   = result.postsolve.order.size();
+  compose_result(original, pre, result);
+  const postsolve_t& ps = result.postsolve;
+  GPRS_REQUIRE(ps.order.size() == engine_records + 1);
+  GPRS_CHECK(ps.order[0] == record_kind_t::col_from_rows);
+  GPRS_REQUIRE(ps.col_from_rows.size() == engine_from_rows + 1);
+  GPRS_CHECK_EQ(ps.record_cols[ps.col_from_rows[0].cols_begin].col, 0);
+  GPRS_CHECK_EQ(ps.saved_rows[ps.col_from_rows[0].rows_begin].row, 0);
+  for (size_t k = 1; k < ps.col_from_rows.size(); ++k) {
+    const col_from_rows_record_t& r = ps.col_from_rows[k];
+    GPRS_CHECK(r.cols_begin >= 1 && r.rows_begin >= 1 && r.coefficients >= 1);
+    GPRS_CHECK(ps.saved_rows[r.rows_begin].begin >= 2);
+    GPRS_CHECK(ps.record_cols[r.cols_begin].col >= 1);
+    GPRS_CHECK(ps.saved_rows[r.rows_begin].row >= 1);
+  }
+  GPRS_CHECK(ps.col_removed[0] == 1);
+  // A point of the reduced model inside its bounds that meets its rows goes back to a
+  // feasible point of the original model with the same objective value.
+  std::vector<double> z(result.reduced.ncols);
+  for (int32_t j = 0; j < result.reduced.ncols; ++j) {
+    double low = result.reduced.col_lower[j], up = result.reduced.col_upper[j];
+    z[j] = low > -inf ? low : up < inf ? up : 0.;
+  }
+  GPRS_REQUIRE(point_feasible(check_point(result.reduced, z), options.tol));
+  std::vector<double> x;
+  ps.postsolve(z, x);
+  GPRS_REQUIRE(x.size() == 4);
+  point_check_t back = check_point(original, x);
+  GPRS_CHECK(point_feasible(back, options.tol));
+  GPRS_CHECK(std::fabs(back.objective - (check_point(result.reduced, z).objective +
+                                         result.objective_offset_low)) <= 1e-9);
+  GPRS_CHECK(std::fabs(x[0] + x[1] + x[2] - 4.) <= 1e-9);
+}
+
+// The decisions of the singleton columns that the host rule and the device share.
+GPRS_TEST(device_rounds_singleton_decisions)
+{
+  tolerances_t tol;
+  double q = 0.;
+  GPRS_CHECK(bulk::pivot_cost(6., -2., 5., q));
+  GPRS_CHECK_EQ(q, -3.);
+  GPRS_CHECK(bulk::pivot_cost(0., -2., 5., q));
+  GPRS_CHECK(!bulk::pivot_cost(1e-320, 1e10, 5., q));
+  GPRS_CHECK(!bulk::pivot_cost(1., 2., inf, q));
+  // The growth tests: a bounded column next to a coefficient 2000 times its own is refused
+  // by its row; a free column passes and hands nothing on; a factor of 600 from earlier
+  // substitutions refuses a ratio of 2.
+  double growth = -1.;
+  GPRS_CHECK_EQ(bulk::pivot_growth(2000., 1., true, 0., 1000., growth), 1);
+  GPRS_CHECK_EQ(bulk::pivot_growth(2000., 1., false, 0., 1000., growth), 0);
+  GPRS_CHECK_EQ(growth, 0.);
+  GPRS_CHECK_EQ(bulk::pivot_growth(4., -2., true, 600., 1000., growth), 2);
+  GPRS_CHECK_EQ(bulk::pivot_growth(4., -2., true, 0., 1000., growth), 0);
+  GPRS_CHECK_EQ(growth, 1.);
+  GPRS_CHECK(bulk::free_side_readable(tol, 1e3));
+  GPRS_CHECK(!bulk::free_side_readable(tol, 1e30));
+  GPRS_CHECK(bulk::interval_term_readable(tol, 2., -inf, 10.));
+  GPRS_CHECK(!bulk::interval_term_readable(tol, 2., 0., 1e30));
+  GPRS_CHECK_EQ(bulk::preferred_value(-inf, 7.), 7.);
+  GPRS_CHECK_EQ(bulk::preferred_value(2., 7.), 2.);
+  GPRS_CHECK_EQ(bulk::preferred_value(-inf, inf), 0.);
+}
