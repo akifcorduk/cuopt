@@ -4,16 +4,18 @@
 
 Usage:
   hybrid_step5_table.py <time dir> <out dir> [--sizes <sizes dir>]
+      [--sizes-forced <sizes dir with both shares 0>]
       [--det <dir of the passes with the hash>]
-      [--step1-highs <highs.csv of step 1>] [--highs-nine <summary.csv>]
-      [--min-nnz <n>]
+      [--highs <set>=<summary.csv of a HiGHS run> ...] [--min-nnz <n>]
 
 <time dir> holds the sides cpu, cpu_huge, hybrid, rounds4 (the hybrid with
 the device phase of step 4: the two new sub-steps off) and rounds (the
 hybrid with everything), every side run with --no-hash; <sizes dir> the
 sides cpu_filters and rounds (results only, with the hash); <det dir>
 passes of rounds with the hash. Times are the smallest over the passes per
-instance and side; the split of a side is that of its fastest pass.
+instance and side; the split of a side is that of its fastest pass. The
+HiGHS seconds of an instance are the smallest of the summaries of its set
+(presolve_seconds of baseline/run_baseline.py).
 Writes tables.txt, timing.csv, sizes.csv, correctness.csv.
 """
 
@@ -63,9 +65,9 @@ def main():
     parser.add_argument("time_dir")
     parser.add_argument("out_dir")
     parser.add_argument("--sizes")
+    parser.add_argument("--sizes-forced")
     parser.add_argument("--det")
-    parser.add_argument("--step1-highs")
-    parser.add_argument("--highs-nine")
+    parser.add_argument("--highs", action="append", default=[])
     parser.add_argument("--min-nnz", type=int, default=1000000)
     args = parser.parse_args()
     out_dir = Path(args.out_dir)
@@ -96,19 +98,21 @@ def main():
                 nnz[(set_name, name)] = r["original"]["nnz"]
 
     highs = defaultdict(dict)
-    if args.step1_highs:
-        with open(args.step1_highs) as f:
+    highs_passes = Counter()
+    for item in args.highs:
+        set_name, path = item.split("=", 1)
+        highs_passes[set_name] += 1
+        with open(path) as f:
             for row in csv.DictReader(f):
-                value = row.get("HiGHS-S1ref-this-node")
-                if value not in (None, ""):
-                    highs[row["set"]][row["instance"]] = float(value)
-    if args.highs_nine:
-        with open(args.highs_nine) as f:
-            for row in csv.DictReader(f):
-                for column in ("presolve_seconds", "seconds", "min_seconds"):
-                    if row.get(column) not in (None, ""):
-                        highs["nine"][row["name"]] = float(row[column])
-                        break
+                value = row.get("presolve_seconds")
+                if value in (None, ""):
+                    continue
+                name = row["name"]
+                old = highs[set_name].get(name)
+                seconds = float(value)
+                highs[set_name][name] = (
+                    seconds if old is None else min(old, seconds)
+                )
 
     def groups():
         for set_name in ("nine", "dev", "bench"):
@@ -181,6 +185,15 @@ def main():
             + [h, "-" if h == "-" else "%.1fx" % (float(h) / sums[4])]
         )
     text.append("\n== top line (no side computes the hash)\n%s" % table.text())
+    text.append(
+        "HiGHS: the Stage 1 reference (build diag2, variant stage1c) on the "
+        "node of the timed passes, presolve seconds, the smallest of the "
+        "passes per instance (passes: %s)."
+        % (
+            ", ".join("%s %d" % kv for kv in sorted(highs_passes.items()))
+            or "none"
+        )
+    )
 
     # The split of e next to b, c and d.
     for set_name, label, names in groups():
@@ -541,9 +554,15 @@ def main():
             )
             writer.writerows(rows_csv)
 
-    # Reduced sizes against the CPU tool with --start-filters.
-    if args.sizes:
-        size_runs = s3.load(args.sizes)
+    # Reduced sizes against the CPU tool with --start-filters: at the default shares of
+    # the phase, and with both shares 0.
+    for directory, shares, csv_name in (
+        (args.sizes, "the default shares", "sizes.csv"),
+        (args.sizes_forced, "both shares 0", "sizes_forced.csv"),
+    ):
+        if not directory:
+            continue
+        size_runs = s3.load(directory)
         lines = []
         rows_csv = []
         more_all = []
@@ -640,14 +659,19 @@ def main():
         more_all.sort(reverse=True)
         text.append(
             "\n== reduced sizes of e against the CPU tool with "
-            "--start-filters (one run each)\n%s" % "\n".join(lines)
+            "--start-filters, %s (one run each)\n%s"
+            % (shares, "\n".join(lines))
         )
         text.append(
-            "\n== instances where e keeps more than 0.5%% more nonzeros (%d), "
-            "the largest difference first\n%s"
-            % (len(more_all), "\n".join(m[1] for m in more_all) or "none")
+            "\n== instances where e keeps more than 0.5%% more nonzeros, %s "
+            "(%d), the largest difference first\n%s"
+            % (
+                shares,
+                len(more_all),
+                "\n".join(m[1] for m in more_all) or "none",
+            )
         )
-        with open(out_dir / "sizes.csv", "w", newline="") as f:
+        with open(out_dir / csv_name, "w", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(
                 [
