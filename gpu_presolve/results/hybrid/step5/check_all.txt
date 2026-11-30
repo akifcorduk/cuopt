@@ -1,0 +1,481 @@
+markshare_4_0: ran
+gen-ip002: ran
+timtab1: ran
+enlight_hard: ran
+gen-ip054: ran
+sp150x300d: ran
+markshare2: ran
+pk1: ran
+mas76: ran
+neos-3046615-murg: ran
+neos-3754480-nidda: ran
+mas74: ran
+exp-1-500-5-5: ran
+neos5: ran
+neos-2657525-crna: ran
+glass4: ran
+graphdraw-domain: ran
+mad: ran
+assign1-5-8: ran
+50v-10: ran
+tr12-30: ran
+ic97_potential: ran
+neos-911970: ran
+supportcase26: ran
+neos-3381206-awhea: ran
+p200x1188c: ran
+pg: ran
+gmu-35-40: ran
+neos17: ran
+neos-3627168-kasai: ran
+beasleyC3: ran
+binkar10_1: ran
+mc11: ran
+pg5_34: ran
+csched008: ran
+neos-4338804-snowy: ran
+csched007: ran
+lotsize: ran
+mcsched: ran
+neos-4954672-berkel: ran
+ran14x18-disj-8: ran
+mik-250-20-75-4: ran
+gmu-35-50: ran
+n5-3: ran
+uct-subprob: ran
+rococoC10-001000: ran
+cost266-UUE: ran
+b1c1s1: ran
+reblock115: ran
+cvs16r128-89: ran
+milo-v12-6-r2-40-1: ran
+rococoB10-011000: ran
+fhnw-binpack4-48: ran
+neos-3024952-loue: ran
+qap10: ran
+nu25-pr12: ran
+graph20-20-1rand: ran
+neos-4738912-atrato: ran
+fastxgemm-n2r6s0t2: ran
+app1-1: ran
+neos-5107597-kakapo: ran
+bnatt400: ran
+icir97_tension: ran
+rmatr100-p10: ran
+neos-4387871-tavua: ran
+sct2: ran
+bppc4-08: ran
+neos-3083819-nubu: ran
+neos-1582420: ran
+peg-solitaire-a3: ran
+rocI-4-11: ran
+supportcase18: ran
+roll3000: ran
+h80x6320d: ran
+traininstance6: ran
+seymour: ran
+seymour1: ran
+swath1: ran
+swath3: ran
+neos-1456979: ran
+neos-1445765: ran
+drayage-100-23: ran
+traininstance2: ran
+neos-2978193-inde: ran
+drayage-25-23: ran
+eil33-2: ran
+nexp-150-20-8-5: ran
+neos-3004026-krka: ran
+air05: ran
+piperout-08: ran
+CMS750_4: ran
+dws008-01: ran
+cod105: ran
+piperout-27: ran
+neos-1171737: ran
+comp21-2idx: ran
+glass-sc: ran
+cbs-cta: ran
+decomp2: ran
+neos-3656078-kumeu: ran
+dano3_3: ran
+istanbul-no-cutoff: ran
+dano3_5: ran
+net12: ran
+ns1208400: ran
+neos-3216931-puriri: ran
+wachplan: ran
+comp07-2idx: ran
+trento1: ran
+irp: ran
+ns1830653: ran
+radiationm18-12-05: ran
+momentum1: ran
+supportcase40: ran
+neos-950242: ran
+30n20b8: ran
+fiball: ran
+neos-827175: ran
+rmatr200-p5: ran
+satellites2-60-fs: ran
+neos-1171448: ran
+leo1: ran
+brazil3: ran
+neos-5188808-nattai: ran
+unitcal_7: ran
+mzzv11: ran
+mzzv42z: ran
+chromaticindex512-7: ran
+cmflsp50-24-8-8: ran
+germanrr: ran
+n2seq36q: ran
+neos-1122047: ran
+neos-933966: ran
+neos-5195221-niemur: ran
+neos-1354092: ran
+mushroom-best: ran
+neos-4300652-rahue: ran
+neos-960392: ran
+neos-662469: ran
+blp-ic98: ran
+nursesched-sprint02: ran
+blp-ar98: ran
+app1-2: ran
+supportcase33: ran
+tbfp-network: ran
+leo2: ran
+lectsched-5-obj: ran
+thor50dday: ran
+atlanta-ip: ran
+academictimetablesmall: ran
+sing326: ran
+neos-4763324-toguru: ran
+neos-2746589-doon: ran
+chromaticindex1024-7: ran
+sing44: ran
+satellites2-40: ran
+sp97ar: ran
+rocII-5-11: ran
+neos-787933: ran
+cryptanalysiskb128n5obj16: ran
+ns1952667: ran
+neos8: ran
+uccase9: ran
+neos-4722843-widden: ran
+n3div36: ran
+neos-860300: ran
+sorrell3: ran
+opm2-z10-s4: ran
+fast0507: ran
+neos-873061: ran
+sp98ar: ran
+ns1116954: ran
+rail01: ran
+radiationm40-10-02: ran
+hypothyroid-k1: ran
+uccase12: ran
+supportcase42: ran
+rail507: ran
+neos-957323: ran
+triptim1: ran
+physiciansched6-2: ran
+proteindesign122trx11p8: ran
+ex9: ran
+neos-2987310-joes: ran
+neos-4532248-waihi: ran
+supportcase6: ran
+irish-electricity: ran
+map10: ran
+supportcase10: ran
+map16715-04: ran
+snp-02-004-104: ran
+nursesched-medium-hint03: ran
+nw04: ran
+proteindesign121hz512p9: ran
+netdiversion: ran
+neos-4413714-turia: ran
+neos-5093327-huahum: ran
+neos-3555904-turama: ran
+roi2alpha3n4: ran
+var-smallemery-m6j6: ran
+neos-631710: ran
+eilA101-2: ran
+buildingenergy: ran
+rd-rplusc-21: ran
+rail02: ran
+ex10: ran
+neos-848589: ran
+bab6: ran
+physiciansched3-3: ran
+k1mushroom: ran
+splice1k1: ran
+s250r10: ran
+neos-5049753-cuanza: ran
+co-100: ran
+highschool1-aigio: ran
+s100: ran
+bab2: ran
+ns1760995: ran
+gfd-schedulen180f7d50m30k18: ran
+ns1644855: ran
+savsched1: ran
+neos-3402294-bobin: ran
+roi5alpha10n8: ran
+supportcase22: ran
+supportcase7: ran
+neos-4647030-tutaki: ran
+bnatt500: ran
+neos-5052403-cygnet: ran
+square41: ran
+supportcase19: ran
+fhnw-binpack4-4: ran
+square47: ran
+cryptanalysiskb128n5obj14: ran
+neos-3988577-wolgan: ran
+neos-5114902-kasavu: ran
+neos859080: ran
+supportcase12: ran
+neos-2075418-temuka: ran
+neos-3402454-bohle: ran
+neos-5104907-jarama: ran
+markshare_4_0            reduced    lp not run      -> not run      mip not run            points  8 passed 32
+markshare2               reduced    lp not run      -> not run      mip not run            points  8 passed 32
+gen-ip054                reduced    lp not run      -> not run      mip not run            points 26 passed 32
+enlight_hard             reduced    lp not run      -> not run      mip not run            points  1 passed 32
+timtab1                  reduced    lp not run      -> not run      mip not run            points  8 passed 32
+pk1                      unchanged  lp not run      -> not run      mip not run            points  8 passed 32
+gen-ip002                unchanged  lp not run      -> not run      mip not run            points 30 passed 32
+sp150x300d               reduced    lp not run      -> not run      mip not run            points  6 passed 32
+neos-3046615-murg        reduced    lp not run      -> not run      mip not run            points  5 passed 31
+neos-3754480-nidda       reduced    lp not run      -> not run      mip not run            points  8 passed 32
+mas76                    reduced    lp not run      -> not run      mip not run            points  9 passed 31
+neos-2657525-crna        reduced    lp not run      -> not run      mip not run            points 16 passed 31
+mas74                    reduced    lp not run      -> not run      mip not run            points 24 passed 31
+glass4                   reduced    lp not run      -> not run      mip not run            points 22 passed 32
+exp-1-500-5-5            unchanged  lp not run      -> not run      mip not run            points  9 passed 32
+neos5                    unchanged  lp not run      -> not run      mip not run            points 28 passed 32
+supportcase26            reduced    lp not run      -> not run      mip not run            points 24 passed 32
+tr12-30                  reduced    lp not run      -> not run      mip not run            points 23 passed 32
+graphdraw-domain         reduced    lp not run      -> not run      mip not run            points 24 passed 32
+50v-10                   reduced    lp not run      -> not run      mip not run            points 18 passed 32
+mad                      reduced    lp not run      -> not run      mip not run            points  8 passed 32
+ic97_potential           reduced    lp not run      -> not run      mip not run            points 40 passed 32
+neos-911970              unchanged  lp not run      -> not run      mip not run            points  8 passed 32
+assign1-5-8              unchanged  lp not run      -> not run      mip not run            points 22 passed 32
+neos-3381206-awhea       unchanged  lp not run      -> not run      mip not run            points  6 passed 32
+binkar10_1               reduced    lp not run      -> not run      mip not run            points  8 passed 32
+p200x1188c               unchanged  lp not run      -> not run      mip not run            points  6 passed 32
+gmu-35-40                reduced    lp not run      -> not run      mip not run            points 40 passed 31
+neos17                   reduced    lp not run      -> not run      mip not run            points 32 passed 32
+beasleyC3                reduced    lp not run      -> not run      mip not run            points  9 passed 31
+neos-3627168-kasai       reduced    lp not run      -> not run      mip not run            points  5 passed 31
+pg                       reduced    lp not run      -> not run      mip not run            points  6 passed 32
+csched008                reduced    lp not run      -> not run      mip not run            points  7 passed 32
+mc11                     reduced    lp not run      -> not run      mip not run            points 15 passed 32
+neos-4338804-snowy       reduced    lp not run      -> not run      mip not run            points 40 passed 32
+csched007                reduced    lp not run      -> not run      mip not run            points  9 passed 31
+lotsize                  reduced    lp not run      -> not run      mip not run            points 18 passed 32
+pg5_34                   unchanged  lp not run      -> not run      mip not run            points 21 passed 32
+neos-4954672-berkel      reduced    lp not run      -> not run      mip not run            points 40 passed 31
+mcsched                  reduced    lp not run      -> not run      mip not run            points  8 passed 31
+gmu-35-50                reduced    lp not run      -> not run      mip not run            points 40 passed 31
+mik-250-20-75-4          reduced    lp not run      -> not run      mip not run            points 38 passed 32
+n5-3                     reduced    lp not run      -> not run      mip not run            points 26 passed 32
+uct-subprob              reduced    lp not run      -> not run      mip not run            points 24 passed 31
+ran14x18-disj-8          unchanged  lp not run      -> not run      mip not run            points 32 passed 32
+b1c1s1                   reduced    lp not run      -> not run      mip not run            points 32 passed 32
+rococoC10-001000         reduced    lp not run      -> not run      mip not run            points  6 passed 32
+cost266-UUE              reduced    lp not run      -> not run      mip not run            points 24 passed 32
+cvs16r128-89             unchanged  lp not run      -> not run      mip not run            points 16 passed 32
+reblock115               unchanged  lp not run      -> not run      mip not run            points 28 passed 32
+milo-v12-6-r2-40-1       reduced    lp not run      -> not run      mip not run            points  6 passed 32
+rococoB10-011000         reduced    lp not run      -> not run      mip not run            points  8 passed 32
+fhnw-binpack4-48         reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-3024952-loue        unchanged  lp not run      -> not run      mip not run            points  0 passed 21
+nu25-pr12                reduced    lp not run      -> not run      mip not run            points  5 passed 31
+qap10                    unchanged  lp not run      -> not run      mip not run            points  2 passed 32
+app1-1                   reduced    lp not run      -> not run      mip not run            points  2 passed 32
+graph20-20-1rand         reduced    lp not run      -> not run      mip not run            points  9 passed 32
+fastxgemm-n2r6s0t2       reduced    lp not run      -> not run      mip not run            points 24 passed 32
+neos-5107597-kakapo      reduced    lp not run      -> not run      mip not run            points  6 passed 32
+neos-4738912-atrato      reduced    lp not run      -> not run      mip not run            points 28 passed 32
+bnatt400                 reduced    lp not run      -> not run      mip not run            points  0 passed 21
+rmatr100-p10             unchanged  lp not run      -> not run      mip not run            points 12 passed 32
+icir97_tension           reduced    lp not run      -> not run      mip not run            points 21 passed 31
+neos-4387871-tavua       reduced    lp not run      -> not run      mip not run            points  8 passed 32
+sct2                     reduced    lp not run      -> not run      mip not run            points 10 passed 31
+bppc4-08                 reduced    lp not run      -> not run      mip not run            points  7 passed 32
+neos-3083819-nubu        reduced    lp not run      -> not run      mip not run            points  2 passed 32
+neos-1582420             reduced    lp not run      -> not run      mip not run            points 15 passed 31
+rocI-4-11                reduced    lp not run      -> not run      mip not run            points  4 passed 32
+peg-solitaire-a3         reduced    lp not run      -> not run      mip not run            points  0 passed 21
+supportcase18            unchanged  lp not run      -> not run      mip not run            points 10 passed 32
+roll3000                 reduced    lp not run      -> not run      mip not run            points 15 passed 31
+h80x6320d                reduced    lp not run      -> not run      mip not run            points 12 passed 31
+traininstance6           reduced    lp not run      -> not run      mip not run            points 20 passed 31
+seymour                  reduced    lp not run      -> not run      mip not run            points 38 passed 31
+seymour1                 reduced    lp not run      -> not run      mip not run            points 30 passed 31
+swath1                   reduced    lp not run      -> not run      mip not run            points  9 passed 31
+swath3                   reduced    lp not run      -> not run      mip not run            points 24 passed 31
+neos-1456979             reduced    lp not run      -> not run      mip not run            points 38 passed 31
+neos-1445765             reduced    lp not run      -> not run      mip not run            points 12 passed 31
+traininstance2           reduced    lp not run      -> not run      mip not run            points 11 passed 31
+drayage-100-23           reduced    lp not run      -> not run      mip not run            points 10 passed 32
+drayage-25-23            reduced    lp not run      -> not run      mip not run            points 10 passed 32
+neos-2978193-inde        unchanged  lp not run      -> not run      mip not run            points  6 passed 32
+neos-3004026-krka        unchanged  lp not run      -> not run      mip not run            points  0 passed 21
+nexp-150-20-8-5          reduced    lp not run      -> not run      mip not run            points  0 passed 21
+eil33-2                  unchanged  lp not run      -> not run      mip not run            points  6 passed 32
+CMS750_4                 reduced    lp not run      -> not run      mip not run            points 25 passed 32
+piperout-08              reduced    lp not run      -> not run      mip not run            points  1 passed 32
+air05                    reduced    lp not run      -> not run      mip not run            points  2 passed 32
+piperout-27              reduced    lp not run      -> not run      mip not run            points  1 passed 32
+dws008-01                reduced    lp not run      -> not run      mip not run            points  3 passed 32
+comp21-2idx              reduced    lp not run      -> not run      mip not run            points 10 passed 31
+cod105                   unchanged  lp not run      -> not run      mip not run            points 16 passed 32
+neos-1171737             reduced    lp not run      -> not run      mip not run            points 10 passed 32
+neos-3656078-kumeu       reduced    lp not run      -> not run      mip not run            points  0 passed 21
+glass-sc                 unchanged  lp not run      -> not run      mip not run            points 38 passed 32
+decomp2                  reduced    lp not run      -> not run      mip not run            points 10 passed 32
+cbs-cta                  reduced    lp not run      -> not run      mip not run            points  3 passed 32
+istanbul-no-cutoff       reduced    lp not run      -> not run      mip not run            points 21 passed 31
+dano3_3                  reduced    lp not run      -> not run      mip not run            points  4 passed 32
+dano3_5                  reduced    lp not run      -> not run      mip not run            points  2 passed 32
+net12                    unchanged  lp not run      -> not run      mip not run            points  8 passed 32
+ns1208400                reduced    lp not run      -> not run      mip not run            points  2 passed 32
+comp07-2idx              reduced    lp not run      -> not run      mip not run            points  3 passed 31
+wachplan                 reduced    lp not run      -> not run      mip not run            points 12 passed 31
+neos-3216931-puriri      reduced    lp not run      -> not run      mip not run            points  1 passed 32
+trento1                  reduced    lp not run      -> not run      mip not run            points 21 passed 31
+radiationm18-12-05       reduced    lp not run      -> not run      mip not run            points 10 passed 31
+irp                      unchanged  lp not run      -> not run      mip not run            points  3 passed 32
+ns1830653                reduced    lp not run      -> not run      mip not run            points 65 passed 31
+momentum1                reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-950242              reduced    lp not run      -> not run      mip not run            points  3 passed 32
+supportcase40            reduced    lp not run      -> not run      mip not run            points 71 passed 31
+fiball                   reduced    lp not run      -> not run      mip not run            points 15 passed 32
+30n20b8                  reduced    lp not run      -> not run      mip not run            points  3 passed 32
+neos-827175              reduced    lp not run      -> not run      mip not run            points 18 passed 31
+rmatr200-p5              unchanged  lp not run      -> not run      mip not run            points 24 passed 32
+satellites2-60-fs        reduced    lp not run      -> not run      mip not run            points 10 passed 31
+unitcal_7                reduced    lp not run      -> not run      mip not run            points 35 passed 31
+leo1                     reduced    lp not run      -> not run      mip not run            points  6 passed 32
+neos-1171448             reduced    lp not run      -> not run      mip not run            points 10 passed 32
+brazil3                  reduced    lp not run      -> not run      mip not run            points  1 passed 31
+neos-5188808-nattai      reduced    lp not run      -> not run      mip not run            points 26 passed 32
+mzzv11                   unchanged  lp not run      -> not run      mip not run            points  0 passed 21
+chromaticindex512-7      unchanged  lp not run      -> not run      mip not run            points  0 passed 21
+mzzv42z                  unchanged  lp not run      -> not run      mip not run            points  9 passed 32
+cmflsp50-24-8-8          reduced    lp not run      -> not run      mip not run            points 13 passed 31
+neos-1122047             reduced    lp not run      -> not run      mip not run            points 10 passed 31
+germanrr                 reduced    lp not run      -> not run      mip not run            points  1 passed 32
+neos-5195221-niemur      reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-933966              reduced    lp not run      -> not run      mip not run            points 15 passed 31
+n2seq36q                 reduced    lp not run      -> not run      mip not run            points  8 passed 32
+neos-4300652-rahue       reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-1354092             reduced    lp not run      -> not run      mip not run            points  0 passed 21
+mushroom-best            reduced    lp not run      -> not run      mip not run            points 20 passed 32
+neos-960392              reduced    lp not run      -> not run      mip not run            points  4 passed 31
+blp-ic98                 reduced    lp not run      -> not run      mip not run            points  6 passed 32
+app1-2                   reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-662469              reduced    lp not run      -> not run      mip not run            points 16 passed 32
+blp-ar98                 reduced    lp not run      -> not run      mip not run            points  6 passed 32
+nursesched-sprint02      reduced    lp not run      -> not run      mip not run            points  3 passed 31
+supportcase33            reduced    lp not run      -> not run      mip not run            points 25 passed 31
+thor50dday               reduced    lp not run      -> not run      mip not run            points 16 passed 32
+tbfp-network             unchanged  lp not run      -> not run      mip not run            points  0 passed 21
+leo2                     reduced    lp not run      -> not run      mip not run            points  8 passed 32
+lectsched-5-obj          reduced    lp not run      -> not run      mip not run            points  0 passed 21
+atlanta-ip               reduced    lp not run      -> not run      mip not run            points  5 passed 31
+neos-4763324-toguru      reduced    lp not run      -> not run      mip not run            points  4 passed 32
+sing326                  reduced    lp not run      -> not run      mip not run            points  1 passed 32
+academictimetablesmall   reduced    lp not run      -> not run      mip not run            points  0 passed 21
+chromaticindex1024-7     unchanged  lp not run      -> not run      mip not run            points  0 passed 21
+neos-2746589-doon        reduced    lp not run      -> not run      mip not run            points  5 passed 32
+sing44                   reduced    lp not run      -> not run      mip not run            points  1 passed 32
+satellites2-40           reduced    lp not run      -> not run      mip not run            points  0 passed 21
+sp97ar                   reduced    lp not run      -> not run      mip not run            points 15 passed 32
+cryptanalysiskb128n5obj1 reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-787933              reduced    lp not run      -> not run      mip not run            points 10 passed 31
+rocII-5-11               reduced    lp not run      -> not run      mip not run            points 38 passed 31
+neos-4722843-widden      reduced    lp not run      -> not run      mip not run            points  9 passed 31
+neos8                    reduced    lp not run      -> not run      mip not run            points  9 passed 32
+uccase9                  reduced    lp not run      -> not run      mip not run            points 12 passed 31
+ns1952667                reduced    lp not run      -> not run      mip not run            points  0 passed 21
+sorrell3                 unchanged  lp not run      -> not run      mip not run            points 42 passed 32
+n3div36                  reduced    lp not run      -> not run      mip not run            points 12 passed 32
+neos-873061              reduced    lp not run      -> not run      mip not run            points 25 passed 31
+opm2-z10-s4              reduced    lp not run      -> not run      mip not run            points  3 passed 31
+neos-860300              reduced    lp not run      -> not run      mip not run            points  1 passed 32
+rail01                   reduced    lp not run      -> not run      mip not run            points  0 passed 21
+radiationm40-10-02       reduced    lp not run      -> not run      mip not run            points  0 passed 21
+fast0507                 reduced    lp not run      -> not run      mip not run            points 27 passed 31
+ns1116954                reduced    lp not run      -> not run      mip not run            points  0 passed 21
+uccase12                 reduced    lp not run      -> not run      mip not run            points  2 passed 31
+sp98ar                   reduced    lp not run      -> not run      mip not run            points 48 passed 32
+hypothyroid-k1           reduced    lp not run      -> not run      mip not run            points  2 passed 32
+supportcase42            unchanged  lp not run      -> not run      mip not run            points 55 passed 32
+snp-02-004-104           reduced    lp not run      -> not run      mip not run            points  6 passed 31
+rail507                  reduced    lp not run      -> not run      mip not run            points 11 passed 31
+physiciansched6-2        reduced    lp not run      -> not run      mip not run            points  3 passed 31
+neos-957323              reduced    lp not run      -> not run      mip not run            points 18 passed 31
+proteindesign122trx11p8  reduced    lp not run      -> not run      mip not run            points  0 passed 21
+triptim1                 reduced    lp not run      -> not run      mip not run            points  2 passed 32
+ex9                      reduced    lp not run      -> not run      mip not run            points  1 passed 32
+irish-electricity        reduced    lp not run      -> not run      mip not run            points  5 passed 31
+neos-4532248-waihi       reduced    lp not run      -> not run      mip not run            points  0 passed 21
+map10                    reduced    lp not run      -> not run      mip not run            points 15 passed 31
+map16715-04              reduced    lp not run      -> not run      mip not run            points 10 passed 31
+supportcase10            reduced    lp not run      -> not run      mip not run            points 10 passed 31
+neos-2987310-joes        reduced    lp not run      -> not run      mip not run            points 34 passed 31
+supportcase6             reduced    lp not run      -> not run      mip not run            points  3 passed 32
+netdiversion             reduced    lp not run      -> not run      mip not run            points  0 passed 21
+nursesched-medium-hint03 reduced    lp not run      -> not run      mip not run            points  0 passed 21
+proteindesign121hz512p9  reduced    lp not run      -> not run      mip not run            points  0 passed 21
+nw04                     reduced    lp not run      -> not run      mip not run            points  3 passed 32
+rail02                   reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-4413714-turia       reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-5093327-huahum      reduced    lp not run      -> not run      mip not run            points  1 passed 31
+buildingenergy           reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-3555904-turama      reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-631710              unchanged  lp not run      -> not run      mip not run            points  0 passed 21
+var-smallemery-m6j6      reduced    lp not run      -> not run      mip not run            points 45 passed 31
+rd-rplusc-21             reduced    lp not run      -> not run      mip not run            points 35 passed 31
+roi2alpha3n4             reduced    lp not run      -> not run      mip not run            points  8 passed 31
+eilA101-2                unchanged  lp not run      -> not run      mip not run            points  0 passed 21
+physiciansched3-3        reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-848589              reduced    lp not run      -> not run      mip not run            points  1 passed 32
+ex10                     reduced    lp not run      -> not run      mip not run            points  1 passed 32
+gfd-schedulen180f7d50m30 reduced    lp not run      -> not run      mip not run            points  0 passed 21
+bab6                     reduced    lp not run      -> not run      mip not run            points  6 passed 32
+s250r10                  reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-5049753-cuanza      reduced    lp not run      -> not run      mip not run            points  0 passed 21
+highschool1-aigio        reduced    lp not run      -> not run      mip not run            points  0 passed 21
+k1mushroom               reduced    lp not run      -> not run      mip not run            points  0 passed 21
+splice1k1                reduced    lp not run      -> not run      mip not run            points  4 passed 32
+savsched1                reduced    lp not run      -> not run      mip not run            points  3 passed 31
+s100                     reduced    lp not run      -> not run      mip not run            points  0 passed 21
+ns1760995                reduced    lp not run      -> not run      mip not run            points  0 passed 21
+co-100                   reduced    lp not run      -> not run      mip not run            points  0 passed 21
+bab2                     reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-3402294-bobin       reduced    lp not run      -> not run      mip not run            points  8 passed 31
+neos-5104907-jarama      reduced    lp not run      -> not run      mip not run            points  0 passed 21
+ns1644855                reduced    lp not run      -> not run      mip not run            points  0 passed 21
+supportcase22            reduced    lp not run      -> not run      mip not run            points  0 passed 21
+supportcase12            reduced    lp not run      -> not run      mip not run            points  9 passed 31
+roi5alpha10n8            reduced    lp not run      -> not run      mip not run            points  5 passed 31
+supportcase7             reduced    lp not run      -> not run      mip not run            points  8 passed 31
+neos-4647030-tutaki      reduced    lp not run      -> not run      mip not run            points  9 passed 32
+neos-5114902-kasavu      reduced    lp not run      -> not run      mip not run            points  6 passed 32
+supportcase19            reduced    lp not run      -> not run      mip not run            points  1 passed 32
+neos-5052403-cygnet      reduced    lp not run      -> not run      mip not run            points  3 passed 31
+square41                 reduced    lp not run      -> not run      mip not run            points  0 passed 21
+square47                 reduced    lp not run      -> not run      mip not run            points  1 passed 32
+bnatt500                 reduced    lp not run      -> not run      mip not run            points  0 passed 21
+cryptanalysiskb128n5obj1 reduced    lp not run      -> not run      mip not run            points  0 passed 21
+fhnw-binpack4-4          reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-2075418-temuka      reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-3402454-bohle       reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos-3988577-wolgan      reduced    lp not run      -> not run      mip not run            points  0 passed 21
+neos859080               reduced    lp not run      -> not run      mip not run            points  0 passed 21
+240 instances, 184 with a usable point for the crush check, 0 with a failed check or without a result
