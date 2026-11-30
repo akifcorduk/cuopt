@@ -49,6 +49,8 @@ Files
                     forced_solver_dev = the solver checks at the two settings
   check_phase.txt   per check set: statuses, what the phase did, checks passed and failed
   entries.txt       the continuous bounds by column length: sizes and seconds
+  highs/*.csv       the summaries of the HiGHS reference runs on ipp2-0708 (nine: one pass;
+                    the 30 of the 240 from 1e6 nonzeros: three passes)
   build_m2_hy5.txt  the build report of the tools that ran (checksums, compile lines)
   node_runs_log.txt the log of the node runs
   node_runs.sh, make_tables.sh   what ran on the node, and how the tables are made
@@ -166,7 +168,21 @@ Files
      with both shares 0 (check_phase.txt).
    - Solver checks of the recipe on the 31 of the dev set (LP relaxations 120 s, MIP of the
      reduced model 300 s with four threads, postsolve of its solution into the original
-     model, optimum against the known one): @SOLVER@
+     model, optimum against the known one), twice:
+       default shares   31 instances, no failed check (1,170 checks passed, 53 skipped); the
+                        phase was kept in 21 of the 31 presolves. 12 of the 31 results are
+                        those that had ended on ipp2-0047 when its reservation ended, the
+                        other 19 ran on ipp2-0708 (the runner reuses a result only with the
+                        same binary, command and files).
+       both shares 0    31 instances, no failed check (1,168 passed, 55 skipped); the phase
+                        was kept in 28 of the 31 presolves; all on ipp2-0708.
+     In both: LP relaxations optimal on both models on 25 instances, one or both at the time
+     limit on 6 (triptim1, rd-rplusc-21, savsched1, neos-5114902-kasavu, supportcase19,
+     neos-5052403-cygnet). MIP of the reduced model: optimal on 6 (ns1208400, wachplan,
+     ns1830653, unitcal_7, piperout-d27, supportcase7), at the time limit on 22, and on 3
+     HiGHS ran far past its limit and was left behind, as the tool does (var-smallemery-m6j6,
+     neos-5116085-kenana, neos-5114902-kasavu). Every solution that the reduced MIP gave was
+     postsolved and tested in the original model.
    - Reduced sizes of e against the CPU tool with --start-filters (one run each; sizes.csv,
      sizes_forced.csv):
        default shares
@@ -186,25 +202,29 @@ Files
        More than 0.5% more nonzeros: blp-ar98 (182,142 against 179,704, +1.36%), blp-ic98
        (176,409 against 174,745, +0.95%), rocI-4-11 (+0.58%).
      Why, for the largest (variants of the phase on the instance, one run each):
-       blp-ar98  The engine strengthens 21,242 coefficients (row tightening) before it
-                 takes its 207 singleton columns. The first round of the phase has no bounds
-                 for the continuous columns when its row tightening runs (they are the last
-                 sub-step of a round), so that sub-step finds nothing; the singleton
-                 sub-step then takes 212 columns, and the tightening of the second round
-                 (22,182 edits) works on rows without their slack columns and leaves other
-                 coefficients: 2 of the 4 parallel rows are not found, 2 rows and 2,438
+       blp-ar98  The engine strengthens 21,242 coefficients (row tightening) in its cascade
+                 before it takes its 207 singleton columns. The row tightening of the phase
+                 finds nothing on that state, in its first round and also with continuous
+                 bounds from the phase (new sub-steps off: 82 bounds, 0 edits); the singleton
+                 sub-step then takes 212 columns, and the tightening that follows (22,182
+                 edits, on the device) works on rows without their slack columns and leaves
+                 other coefficients: 2 of the 4 parallel rows are not found, 2 rows and 2,438
                  nonzeros stay. Without row tightening (--off tightening) e has the sizes of
                  the CPU tool, and so has the phase without the new sub-steps and without
                  continuous bounds. With the new sub-steps off and continuous bounds for
                  every column the same model keeps 195,511 nonzeros (+8.8%, the loss that
-                 step 4 reported for that setting). At the default shares the first round
-                 stands for too little on this model, the phase is dropped and the sizes are
-                 equal. blp-ic98 is the same model family (90 columns by saved rows).
-       rocI-4-11 The loss of step 4, unchanged: with the bounds of continuous columns from
-                 the phase, row tightening edits 5,873 coefficients and sides (1,814 with
-                 integer bounds only) and the engine finds 648 parallel rows where the CPU
-                 tool finds 707: 20 rows and 60 nonzeros; the other 4 rows, 4 columns and
-                 8 nonzeros come with the first round of the phase in every variant.
+                 step 4 reported for that setting). Why the tightening of the phase finds
+                 nothing where the engine's finds 21,242 was not looked into: the engine has
+                 the bounds that rows imply for continuous columns at that point, the phase
+                 has explicit bounds only. At the default shares the first round stands for
+                 too little on this model, the phase is dropped and the sizes are equal.
+                 blp-ic98 is the same model family (90 columns by saved rows).
+       rocI-4-11 The loss of step 4, unchanged (11,726 nonzeros with and without the new
+                 sub-steps). With the new sub-steps off: with the continuous bounds of the
+                 phase its row tightening makes 5,873 edits against 1,814 with integer bounds
+                 only, the engine then has 648 parallel-row findings against 707, and 20 rows
+                 and 60 nonzeros more stay; the other 4 rows, 4 columns and 8 nonzeros come
+                 with the first round of the phase in every variant.
      Both are orders of reductions, not wrong reductions: the checks pass on these models.
    - Determinism: four runs of e with the hash per instance (three passes, node_runs.sh det,
      and the pass of the sizes), four instances side by side: status, sizes, hash, phase,
@@ -213,6 +233,11 @@ Files
      7 of the nine, 24 of the 35 and 149 of the 240; it wrote aliases on 2, 5 and 47
      instances and saved-row records on 2, 4 and 27 (with both shares 0, one run: kept on 9,
      32 and 202; aliases on 5, 12 and 75; saved-row records on 5, 11 and 60).
+   - The host rules call the shared functions now, and their results did not change: the CPU
+     tool with --start-filters of this build has the status, the sizes and the hash that step
+     4 stored for it on all 284 dumps (its sizes_f3 against sizes_f1 of this step).
+   - Device project with the build that ran: ctest -LE device_alone, 8 of 8 passed (250 s;
+     ipp2-0708).
    - Host, on the Mac: both builds (with and without assertions) and their unit tests, 868
      tests, 0 failed, 74 pending each (864 at the base; four are new, tests/
      test_device_rounds.cpp: the composition with an alias batch between two batches of
@@ -429,16 +454,16 @@ Files
    largest host rule left (1.58 s; hawaii 0.80, t11nonreg and usafa 0.28 each).
    Outside the nine the picture is flatter: on the 240 the phase is a third of e (2.83 of
    8.40 s), of which 0.61 s are calls that allocate and free device memory and 0.52 s the
-   small read-backs: a pool for the blocks of the phase and one read-back per round would
-   pay there, and the find kernels of the two new sub-steps (0.43 s over 240 instances)
+   rest (work arrays, copies of the bounds, read-backs of the counters): a pool for the
+   blocks of the phase and fewer read-backs would pay there, and the find kernels of the two new sub-steps (0.43 s over 240 instances)
    should be skipped on models without an equation of two entries or a column of one.
 
 8. Not done, not verified
    - Of the singleton family the phase has the free singleton column of an equation and the
      zero-cost singleton columns of a row. Not built: the free singleton column of an
      inequality (free_singleton_dual: the engine still finds 847 of them on dlr2 after the
-     phase, beside 2,876 free singleton columns of equations) and the forcing column (no instance of the nine has one). Parallel rows on the
-     device were not started.
+     phase, beside 2,876 free singleton columns of equations) and the forcing column (dlr2,
+     sesia and hawaii have none). Parallel rows on the device were not started.
    - The doubleton sub-step decides per equation (the forest of the engine decides per tree),
      takes a chain over several rounds and leaves cycles to the engine; the engine finds
      9,953 more substitutions on sesia after the phase and 3,467 on dlr2 (0.01 and 0.07 s).
@@ -450,10 +475,10 @@ Files
      handed to the engine: it starts at 0 on the model that the phase left, as a presolve of
      the reduced model would.
    - With both shares 0 two models lose reductions that the default shares do not lose
-     (blp-ar98 +1.36%, blp-ic98 +0.95%; section 3): the phase has explicit bounds only, so
-     its row tightening and its singleton sub-step see the continuous bounds in another
-     order than the engine. The clean form (bounds that a row implies kept apart from the
-     explicit ones, as the engine does before make_explicit) is not built.
+     (blp-ar98 +1.36%, blp-ic98 +0.95%; section 3): the singleton sub-step takes columns
+     before a row tightening that the engine makes first, and why the tightening of the
+     phase does not find those rows was not looked into. The form of the engine (bounds that
+     a row implies kept apart from the explicit ones until make_explicit) is not built.
    - No test of the phase kernels in the device test suite: the phase is checked by gprs_check
      on the 284 dumps (twice), by the solver checks on the 31, by the reduced sizes against
      the CPU tool and by the determinism passes. No random models (by the rules of the
@@ -463,8 +488,8 @@ Files
      entries, not the binary of step 4: its round has the continuous bounds last, goes on
      after a compaction that keeps fixed columns, and tightens rows up to 2^24 entries.
    - The thresholds leave work to the engine that the device could do: on hawaii the
-     singleton sub-step reads 78 thousand rows with a singleton column in every round and
-     applies nothing, because what it finds takes less than the share of the entries out;
+     singleton sub-step reads 78 thousand rows with a singleton column over its four rounds
+     and applies nothing, because what it finds takes less than the share of the entries out;
      the engine then takes 12,319 singleton columns there (0.13 s).
    - The settings were picked, not tuned: the shares of step 4, the threshold of the
      doubleton sub-step (the round share of the rows and columns) and of the singleton
@@ -472,7 +497,8 @@ Files
    - One thread per row reads a row with a singleton column (sesia has two of 3.7 million
      entries; their pivot is the first singleton column, and the other entries are saved by
      a walk). A model with many long rows whose singleton columns fail late would make that
-     kernel slow; the cap (three late failures above 100,000 entries) was not provoked.
+     kernel slow; whether a dump reaches the cap (three late failures above 100,000 entries)
+     was not measured.
    - The doubleton rewrite takes about 37 bytes per entry on the device beside the model
      (two key and two value buffers of the sort, the new column array, the live flags), the
      blocks of the input are held until the first round has decided, and none of it is in a
@@ -488,3 +514,8 @@ Repeat
    alone on the node node_runs.sh <tag> time highs9 highs30, then node_runs.sh <tag> solver
    solver_forced ctest, then make_tables.sh <tag>. The runs by column length:
    node_runs.sh <tag> entries_sizes entries.
+   What ran here: tag f1 with the build of 56791958; sizes, det, check, check_forced and the
+   pass of sizes_forced (by hand, the command of the step) on ipp2-0047 with node_runs.sh of
+   56791958; time, highs9, highs30, solver, solver_forced and ctest on ipp2-0708, the last
+   five with node_runs.sh of fff96f7c written beside the results (no new build); the tables
+   with make_tables.sh and the table tools of the same commit.
