@@ -7063,3 +7063,89 @@ and dlr2, which shrink before the host sees them once step 5 works.
 Project branch `10a797db8`; hybrid work on `hybrid/main` `46836d976` (fork). Running: the
 implementers of `hybrid/step5` and `hybrid/step6`. Nodes: slot a ipp2-0050, slot b
 ipp2-0047; the reservation ends about 05:09 CET and I renew it then.
+
+## Entry 103 — 2026-11-30 — Hybrid steps 5 and 6: doubleton equations and singleton columns on the device, host memory; the nine take 17.2 s on ipp2-0708 (5.3 times faster than the CPU default); both nodes changed
+
+Written at 07:31 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 99.
+
+### Nodes
+
+Both reservations ended at 05:06 CET. Reserved again (allowed when disconnected): slot b on
+ipp2-0708 at 05:11 (job 6581960; one H200, Xeon Silver 4314, 32 CPUs), slot a on
+2u2g-spr-0417 at 05:17 (job 6582127; one H200 NVL, Xeon Gold 6444Y, 32 CPUs; the first try
+found no free H200). The old nodes had 48 CPUs and no recorded CPU model. Seconds of
+different nodes do not compare: every table below names its node, and the figures of steps
+1 to 4 (ipp2-0047) stand apart.
+
+### What came back
+
+**`hybrid/step6`** (head `f0213e8a6`, tools from `ee9c43abe`; about 452,000 agent tokens;
+tables from 2u2g-spr-0417, base = tools of step 4, no hash, smallest of three passes):
+- Nine: CPU with huge pages 49.77 to 44.66 s, hybrid 36.22 to 31.37, hybrid with the device
+  phase 29.99 to 25.50 (1.18 times); the 30 of the 240 from 1e6 nonzeros 3.93 to 3.44; the
+  240: 6.82 to 6.05; the 35: 4.78 to 3.84. CPU default, one pass: nine 62.29 to 61.38.
+- Almost all of it is one process setting: with `glibc.malloc.hugetlb=1` the unchanged
+  tools of step 4 take 25.66 s on the nine. The tools now start themselves once more with
+  it when huge pages are on (`--no-malloc-huge-pages` leaves it out); a caller of the
+  library has to set it itself. The code changes (output filled by appending and in ranges,
+  no lists that are replaced at once, huge pages for the filter download and the
+  parallel-rows arrays) give 2.07 s without the setting and 0.18 s on top of it.
+- Built, measured, not the default: the input copies taken from the device download
+  (+0.17 s on the nine).
+- Results: status, sizes and hash equal to step 4 on all 284 dumps for the four sides
+  (1136 of 1136) and for six other paths (1704 of 1704). 864 unit tests on the Mac.
+
+**`hybrid/step5`** (head `a9aa7575a`, tools from `56791958d`; about 738,000 agent tokens;
+every second from ipp2-0708, all five sides run there, no hash, smallest of three passes):
+- The device phase has two more sub-steps, each with a switch: doubleton equations (the
+  engine's root choice and edge map; a column leaves by its smallest row, pointer jumping
+  picks the columns at an odd distance, so no leaving column is a target in the same
+  sub-step; one stable radix sort joins the entries) and singleton columns (free singleton
+  column of an equation, zero-cost columns of a row with two finite sides; col_from_rows
+  records with saved rows). Left to the engine: free_singleton_dual, forcing_column.
+  A round has the engine's order; continuous bounds come last and for every column (the
+  loss of step 4 on dlr2 is gone).
+- Seconds (a CPU default, b CPU with huge pages, c hybrid, d phase of step 4, e all):
+
+  | set | a | b | c | d | e | e vs a | e vs b | HiGHS reference, this node |
+  |---|---|---|---|---|---|---|---|---|
+  | nine (9) | 90.86 | 71.44 | 49.45 | 39.68 | 17.20 | 5.28 | 4.15 | 814.2 (47 times) |
+  | 35 all | 15.64 | 12.79 | 6.23 | 6.14 | 5.65 | 2.77 | 2.27 | |
+  | 240 all | 20.10 | 17.08 | 11.27 | 9.24 | 8.40 | 2.39 | 2.03 | |
+  | 240 from 1e6 nonzeros (30) | 13.81 | 11.70 | 7.48 | 5.20 | 4.45 | 3.10 | 2.63 | 162.9 (37 times) |
+
+  sesia 12.51 to 0.94 s (d to e), dlr2 12.19 to 3.22, hawaiiv10-130 6.65 to 4.66; the other
+  six within a few percent. On the 240, e is slower than d on 193 instances (0.57 s in sum)
+  and faster on 47 (1.41 s).
+- Correctness, device phase on: check tool without a solver on all 284 dumps at the default
+  shares and with both shares 0: no failure but the known hawaiiv10-130 point; solver checks
+  on the 31 dev instances at both settings: 0 failed checks; four runs with the hash equal
+  on all 284; 868 unit tests on the Mac (4 new). I counted the check files myself: same.
+- Reduced sizes against the CPU tool with `--start-filters`, default shares: nine 8 of 9
+  equal (dlr2 14,388 nonzeros fewer), 35 of 35, the 240: 235 equal, 2 fewer, 3 more (+253
+  nonzeros); above 0.5% only rocI-4-11 (+0.58%). With both shares 0: blp-ar98 +1.36%,
+  blp-ic98 +0.95% (the order of row tightening and singleton columns; not looked into
+  further).
+- Where e's 17.2 s go on the nine: moving arrays between host and device 5.79 s, output
+  3.74 s, host rules 3.40 s (parallel rows 1.58), phase kernels 0.75 s.
+
+### What I did
+
+- Merged step 6, then step 5 into `hybrid/main` (no conflicts); both host builds on the Mac:
+  868 tests, 0 failed, 74 pending; pushed (`936177348`).
+- HiGHS reference (the Stage 1 reference: HiGHS with the rule set of Stage 1, build diag2)
+  on the nine on 2u2g-spr-0417, one pass each: 522.2 s plain, 471.4 s with
+  `glibc.malloc.hugetlb=1`.
+- Started the combined run of the merged build on 2u2g-spr-0417
+  (`$DEPS/results/hybrid/combined`): results against step 5's stored ones on the 284 dumps,
+  three timed passes of the five sides, the HiGHS reference on the 30 with and without the
+  setting.
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `936177348` (fork). Running: the
+combined run on slot a. Nodes: slot a 2u2g-spr-0417, slot b ipp2-0708 (free).
