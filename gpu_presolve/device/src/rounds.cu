@@ -16,6 +16,7 @@
 #include "../../src/forcing.hpp"
 #include "../../src/implied.hpp"
 #include "../../src/integral.hpp"
+#include "../../src/parallel_tests.hpp"
 
 #include <gprs/assert.hpp>
 #include <gprs/device/rounds.hpp>
@@ -64,16 +65,19 @@ constexpr unsigned stop_unsure     = 4;
 // one address; the host adds the cells.
 constexpr int counter_cells = 1024;
 enum counter_t : int {
-  c_rows = 0,   // rows deleted
-  c_fixed,      // columns fixed
-  c_bounds,     // bounds changed
-  c_edits,      // sides and rows edited by row tightening, sides closed by the start step
-  c_dual,       // of c_fixed: by dual fixing
-  c_kept_rows,  // rows that cannot take the terms of their fixed columns
-  c_alias,      // columns substituted by a doubleton equation
-  c_from_rows,  // columns that left by a col_from_rows record
-  c_sgl_rows,   // rows with a singleton column that the singleton sub-step read
-  c_sgl_fixed,  // of them: left for a term of a fixed column
+  c_rows = 0,        // rows deleted
+  c_fixed,           // columns fixed
+  c_bounds,          // bounds changed
+  c_edits,           // sides and rows edited by row tightening, sides closed by the start step
+  c_dual,            // of c_fixed: by dual fixing
+  c_kept_rows,       // rows that cannot take the terms of their fixed columns
+  c_alias,           // columns substituted by a doubleton equation
+  c_from_rows,       // columns that left by a col_from_rows record
+  c_sgl_rows,        // rows with a singleton column that the singleton sub-step read
+  c_sgl_fixed,       // of them: left for a term of a fixed column
+  c_parallel,        // rows merged into a parallel row
+  c_par_candidates,  // rows with a row of the same key before them
+  c_par_unlike,      // of them: no multiple of the first row of their bucket
   c_count
 };
 
@@ -1754,6 +1758,176 @@ __global__ void gather_growth_kernel(int64_t ncols,
   if (j < ncols && keep[j]) { new_growth[col_new[j]] = growth[j]; }
 }
 
+// ---- Parallel rows ----
+
+// Per part of a row with two entries or more: the number of its entries in live columns and
+// their part of the hash of the row (parallel_key::core_hash, each coefficient divided by the
+// one of the first entry, which is that of the smallest column). A row whose entries are all
+// in live columns gets the hash that the engine gives a row without a singleton column; a row
+// with a singleton column has no row with the same columns, so it needs no test of its own.
+__global__ void par_hash_kernel(filter_view_t view,
+                                int64_t nnz,
+                                int32_t* key_length,
+                                unsigned long long* key_hash)
+{
+  GPRS_WALK_BEGIN(view.csr.start, view.nrows, nnz)
+  int64_t row_begin = view.csr.start[row];
+  if (view.row_alive[row] && view.csr.start[row + 1] - row_begin >= 2) {
+    parallel_key::core_scan_t scan = parallel_key::scan_core(view, row, e, part_end, false);
+    if (scan.length != 0) {
+      uint64_t hash = parallel_key::core_hash(view, e, part_end, false, view.csr.value[row_begin]);
+      atomicAdd(&key_length[row], scan.length);
+      atomicAdd(&key_hash[row], (unsigned long long)hash);
+    }
+  }
+  GPRS_WALK_END
+}
+
+// The key of a row for the sort: its hash and its length as one word, 0 for a row without a
+// key (dead, fewer than two entries, a term of a fixed column). `partner` comes in as the
+// number of the entries in live columns and leaves as "no partner".
+__global__ void par_keys_kernel(int64_t nrows,
+                                const int64_t* row_start,
+                                const uint8_t* row_alive,
+                                unsigned long long* key,
+                                uint32_t* order,
+                                int32_t* partner)
+{
+  int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (i >= nrows) { return; }
+  int64_t size         = row_start[i + 1] - row_start[i];
+  unsigned long long k = 0;
+  if (row_alive[i] && size >= 2 && partner[i] == size) {
+    k = key[i] + (unsigned long long)parallel_key::mix((uint64_t)size);
+    if (k == 0) { k = 1; }
+  }
+  key[i]     = k;
+  order[i]   = (uint32_t)i;
+  partner[i] = -1;
+}
+
+// A bucket is a run of equal keys, its rows in increasing index (the sort is stable). Its
+// first row names itself as the partner of every later row of the bucket.
+__global__ void par_groups_kernel(int64_t nrows,
+                                  const unsigned long long* key,
+                                  const uint32_t* order,
+                                  int32_t* partner,
+                                  uint8_t* unlike,
+                                  unsigned long long* counter)
+{
+  int64_t k = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (k >= nrows) { return; }
+  unsigned long long own = key[k];
+  if (own == 0 || (k > 0 && key[k - 1] == own)) { return; }
+  int32_t first              = (int32_t)order[k];
+  unsigned long long members = 0;
+  for (int64_t j = k + 1; j < nrows && key[j] == own; ++j) {
+    partner[order[j]] = first;
+    unlike[order[j]]  = 0;
+    ++members;
+  }
+  count(counter, c_par_candidates, members);
+}
+
+// A row with a partner is compared with it entry by entry, part by part: the same columns, and
+// every coefficient the partner's times the ratio of the two first coefficients, within the
+// tolerance as compare() of the engine tests it and exactly (parallel::exact_multiple). A part
+// that fails marks its row.
+__global__ void par_compare_kernel(int64_t nnz,
+                                   int nrows,
+                                   tolerances_t tol,
+                                   const int64_t* start,
+                                   const int32_t* col,
+                                   const double* value,
+                                   const int32_t* partner,
+                                   uint8_t* unlike)
+{
+  GPRS_WALK_BEGIN(start, nrows, nnz)
+  int32_t first = partner[row];
+  if (first >= 0) {
+    int64_t own_begin = start[row], first_begin = start[first];
+    bool like = start[row + 1] - own_begin == start[first + 1] - first_begin;
+    if (like) {
+      // The partner has the smaller index.
+      double af = value[first_begin], bf = value[own_begin];
+      double ratio           = parallel::pair_ratio(af, bf);
+      parallel::parts_t af_p = parallel::parts_of(af);
+      parallel::parts_t bf_p = parallel::parts_of(bf);
+      bool identical         = true;
+      like                   = parallel::ratio_usable(ratio);
+      for (int64_t k = e; k < part_end && like; ++k) {
+        int64_t f = first_begin + (k - own_begin);
+        double a = value[f], b = value[k];
+        double size;
+        like =
+          col[k] == col[f] && parallel::entry_parallel(tol, a, b, ratio, identical) &&
+          parallel::exact_multiple(parallel::parts_of(a), parallel::parts_of(b), af_p, bf_p, size);
+      }
+    }
+    if (!like) { unlike[row] = 1; }
+  }
+  GPRS_WALK_END
+}
+
+// One thread per bucket: the merges of its rows that are multiples of its first row
+// (parallel::merge_bucket: the pairs of the engine in index order). Without `apply` they are
+// counted; with it the removed rows are dead, the kept row has its sides and the records are
+// written by position (records.made was cleared before).
+__global__ void par_merge_kernel(int64_t nrows,
+                                 tolerances_t tol,
+                                 parallel::pair_limits_t limits,
+                                 bool apply,
+                                 const unsigned long long* key,
+                                 const uint32_t* order,
+                                 const uint8_t* unlike,
+                                 parallel::bucket_rows_t rows,
+                                 parallel::bucket_records_t records,
+                                 unsigned* status,
+                                 unsigned long long* counter)
+{
+  int64_t k = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (k >= nrows) { return; }
+  unsigned long long own = key[k];
+  if (own == 0 || (k > 0 && key[k - 1] == own)) { return; }
+  int64_t end                    = k + 1;
+  unsigned long long unlike_rows = 0;
+  while (end < nrows && key[end] == own) {
+    unlike_rows += unlike[order[end]];
+    ++end;
+  }
+  if (end == k + 1) { return; }
+  parallel::bucket_result_t result =
+    parallel::merge_bucket(tol, limits, order, unlike, k, end, apply, rows, records);
+  if (result.infeasible) {
+    atomicOr(status, stop_infeasible);
+    return;
+  }
+  if (!apply) {
+    count(counter, c_parallel, (unsigned long long)result.merged);
+    count(counter, c_par_unlike, unlike_rows);
+  }
+}
+
+// The records of the merges in the order of their positions, in the indices of the input.
+__global__ void par_records_kernel(int64_t nrows,
+                                   const uint8_t* made,
+                                   const int32_t* position,
+                                   const int32_t* removed,
+                                   const int32_t* kept,
+                                   const double* ratio,
+                                   const int32_t* row_origin,
+                                   int32_t* rec_removed,
+                                   int32_t* rec_kept,
+                                   double* rec_ratio)
+{
+  int64_t k = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (k >= nrows || !made[k]) { return; }
+  int32_t p      = position[k];
+  rec_removed[p] = row_origin != nullptr ? row_origin[removed[k]] : removed[k];
+  rec_kept[p]    = row_origin != nullptr ? row_origin[kept[k]] : kept[k];
+  rec_ratio[p]   = ratio[k];
+}
+
 // ---- The phase ----
 
 // Huge pages for the part of a host block that no page exists for yet: the arrays of the
@@ -1918,7 +2092,8 @@ class phase_t {
       if (!read_cells(rounds_step::start)) { return false; }
       bool fresh = false;
       // The order of a round of the engine: the cascade (row rules, bound propagation, row
-      // tightening, dual fixing), the doubleton equations, the singleton columns. The
+      // tightening, dual fixing), the parallel rows, the doubleton equations, the singleton
+      // columns. The
       // bounds of continuous columns come last: an explicit bound that another row gave a
       // column keeps the singleton sub-step from taking it.
       if (row_rules) {
@@ -1944,7 +2119,12 @@ class phase_t {
         if (!read_cells(rounds_step::dual_fixing, fresh)) { return false; }
       }
       // The sub-steps that rewrite the model read one without dead rows, and without fixed
-      // columns other than those that a row keeps.
+      // columns other than those that a row keeps; so do the parallel rows, which come
+      // where a round of the engine has them: after the cascade.
+      if (parallel_on) {
+        if (clean()) { fresh = false; }
+        if (!parallel_rows(share * (double)lines, fresh)) { return false; }
+      }
       if (doubleton_on) {
         if (clean()) { fresh = false; }
         if (!doubleton(share * (double)lines, fresh)) { return false; }
@@ -1993,6 +2173,7 @@ class phase_t {
     report.aliases           = alias_count;
     report.from_rows_cols    = (int64_t)held.record_cols.size();
     report.from_rows_records = (int64_t)held.from_rows.size();
+    report.parallel_rows     = parallel_count;
     report.rows              = cur.nrows;
     report.cols              = cur.ncols;
     report.nnz               = cur.nnz;
@@ -2040,6 +2221,11 @@ class phase_t {
       to_host(pre.alias_scale, rec_scale, (size_t)alias_count);
       to_host(pre.alias_offset, rec_offset, (size_t)alias_count);
       to_host(pre.alias_cost, rec_cost, (size_t)alias_count);
+    }
+    if (parallel_count > 0) {
+      to_host(pre.parallel_removed, par_removed, (size_t)parallel_count);
+      to_host(pre.parallel_kept, par_kept, (size_t)parallel_count);
+      to_host(pre.parallel_ratio, par_ratio, (size_t)parallel_count);
     }
     pre.batches             = batches;
     pre.from_rows           = std::move(held.from_rows);
@@ -2130,6 +2316,23 @@ class phase_t {
   uint8_t* col_gone = nullptr;
   pre_reduction_t held;
   int64_t from_round = 0;  // columns that left by a col_from_rows record in the round
+  // The parallel-rows sub-step. Per row of the model of the moment, in one block: the keys
+  // and the rows in their order (two buffers each, for the sort), the first row of the bucket
+  // of a row, and whether a row is no multiple of that one. The records of the phase so far,
+  // in the indices of the input.
+  bool parallel_on              = false;
+  unsigned long long* par_key_a = nullptr;
+  unsigned long long* par_key_b = nullptr;
+  uint32_t* par_order_a         = nullptr;
+  uint32_t* par_order_b         = nullptr;
+  int32_t* par_partner          = nullptr;
+  uint8_t* par_unlike           = nullptr;
+  void* par_sort_temp           = nullptr;
+  size_t par_sort_bytes         = 0;
+  int32_t* par_removed          = nullptr;
+  int32_t* par_kept             = nullptr;
+  double* par_ratio             = nullptr;
+  int64_t parallel_count        = 0;  // rows that left by a parallel_row record
 
   // Work arrays, sized for the input model.
   uint8_t* row_alive              = nullptr;
@@ -2372,6 +2575,17 @@ class phase_t {
       growth   = blocks.take<double>(cols);
       col_gone = blocks.take<uint8_t>(cols + 1);
       CUDA_CHECK(cudaMemsetAsync(growth, 0, cols * sizeof(double), stream));
+    }
+    parallel_on = options.device_parallel_rows && options.enabled[rule::parallel_rows];
+    if (parallel_on) {
+      // 8 + 8 + 4 + 4 + 4 + 1 bytes per row.
+      unsigned long long* block = blocks.take<unsigned long long>(4 * rows);
+      par_key_a                 = block;
+      par_key_b                 = block + rows;
+      par_order_a               = (uint32_t*)(block + 2 * rows);
+      par_order_b               = par_order_a + rows;
+      par_partner               = (int32_t*)(par_order_b + rows);
+      par_unlike                = (uint8_t*)(par_partner + rows);
     }
     CUDA_CHECK(cudaMemsetAsync(status_cell, 0, sizeof(unsigned), stream));
     CUDA_CHECK(cudaMemsetAsync(
@@ -2931,6 +3145,145 @@ class phase_t {
     compact(false, col_alias, entry_live);
     blocks.give(entry_live);
     report.seconds_compaction += seconds_since(rebuild);
+    return true;
+  }
+
+  // The sort of the keys of the parallel rows; its temporary block stays for the next call.
+  void par_sort(cub::DoubleBuffer<unsigned long long>& keys,
+                cub::DoubleBuffer<uint32_t>& order,
+                int64_t n)
+  {
+    size_t bytes = 0;
+    CUDA_CHECK(cub::DeviceRadixSort::SortPairs(nullptr, bytes, keys, order, n, 0, 64, stream));
+    if (bytes > par_sort_bytes) {
+      blocks.give(par_sort_temp);
+      par_sort_temp  = blocks.take<char>(bytes);
+      par_sort_bytes = bytes;
+    }
+    CUDA_CHECK(
+      cub::DeviceRadixSort::SortPairs(par_sort_temp, bytes, keys, order, n, 0, 64, stream));
+  }
+
+  // The parallel rows of a model without dead rows, when the rows that leave are at least
+  // `least`: every row whose entries are all in live columns gets the key of the engine (the
+  // hash of its coefficients over the first one, and its length), the rows are sorted by key,
+  // every row of a bucket is compared with the first row of the bucket entry by entry, and one
+  // thread per bucket merges the rows that are multiples of it, pair by pair in index order,
+  // with the decisions of the engine (src/parallel_tests.hpp). The removed rows are dead until
+  // the next compaction, the kept rows have their sides, and the records are those of the
+  // engine in the order of the buckets. False: the phase is dropped.
+  bool parallel_rows(double least, bool& fresh)
+  {
+    if (cur.nrows < 2 || cur.nnz == 0) { return true; }
+    clock_type::time_point begin = clock_type::now();
+    size_t rows                  = (size_t)cur.nrows;
+    CUDA_CHECK(cudaMemsetAsync(par_key_a, 0, rows * sizeof(unsigned long long), stream));
+    CUDA_CHECK(cudaMemsetAsync(par_partner, 0, rows * sizeof(int32_t), stream));
+    par_hash_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
+      view(), cur.nnz, par_partner, par_key_a);
+    par_keys_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(
+      cur.nrows, cur.row_start, row_alive, par_key_a, par_order_a, par_partner);
+    cub::DoubleBuffer<unsigned long long> keys(par_key_a, par_key_b);
+    cub::DoubleBuffer<uint32_t> order(par_order_a, par_order_b);
+    par_sort(keys, order, cur.nrows);
+    par_groups_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(
+      cur.nrows, keys.Current(), order.Current(), par_partner, par_unlike, counters);
+    wait();
+    int64_t candidates = take_counter(c_par_candidates);
+    report.parallel_candidates += candidates;
+    if (candidates == 0) {
+      report.step_seconds[rounds_step::parallel_rows] += seconds_since(begin);
+      return true;
+    }
+    par_compare_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
+      cur.nnz, cur.nrows, options.tol, cur.row_start, cur.col, cur.value, par_partner, par_unlike);
+    parallel::pair_limits_t limits;
+    limits.keep_larger      = options.parallel_keep_larger;
+    limits.unequal_sides    = options.parallel_unequal_sides;
+    limits.drift            = options.parallel_drift_share * options.tol.feasibility;
+    limits.skew             = options.parallel_skew_units * rounding_unit;
+    limits.carried.owed     = options.parallel_tolerance_share * options.tol.feasibility;
+    limits.carried.side_off = options.parallel_side_share * options.tol.feasibility;
+    parallel::bucket_rows_t model_rows;
+    model_rows.row_start = cur.row_start;
+    model_rows.value     = cur.value;
+    model_rows.row_lower = cur.row_lower;
+    model_rows.row_upper = cur.row_upper;
+    model_rows.row_alive = row_alive;
+    parallel::bucket_records_t records;
+    par_merge_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(cur.nrows,
+                                                                      options.tol,
+                                                                      limits,
+                                                                      false,
+                                                                      keys.Current(),
+                                                                      order.Current(),
+                                                                      par_unlike,
+                                                                      model_rows,
+                                                                      records,
+                                                                      status_cell,
+                                                                      counters);
+    wait();
+    int64_t found = take_counter(c_parallel);
+    report.parallel_unlike += take_counter(c_par_unlike);
+    if (!status_clear()) { return false; }
+    if (found == 0 || (double)found < least) {
+      report.step_seconds[rounds_step::parallel_rows] += seconds_since(begin);
+      return true;
+    }
+
+    // The merges are made: the records by position first, then in their order.
+    records.made    = blocks.take<uint8_t>(rows + 1);
+    records.removed = blocks.take<int32_t>(rows);
+    records.kept    = blocks.take<int32_t>(rows);
+    records.ratio   = blocks.take<double>(rows);
+    CUDA_CHECK(cudaMemsetAsync(records.made, 0, rows + 1, stream));
+    par_merge_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(cur.nrows,
+                                                                      options.tol,
+                                                                      limits,
+                                                                      true,
+                                                                      keys.Current(),
+                                                                      order.Current(),
+                                                                      par_unlike,
+                                                                      model_rows,
+                                                                      records,
+                                                                      status_cell,
+                                                                      counters);
+    int32_t* position = scan(records.made, rows + 1);
+    gprs_assert(last_of(position, rows + 1) == (int32_t)found);
+    // A row leaves once: the rows of this model bound the records of this call and of every
+    // later one.
+    if (par_removed == nullptr) {
+      par_removed = blocks.take<int32_t>(rows);
+      par_kept    = blocks.take<int32_t>(rows);
+      par_ratio   = blocks.take<double>(rows);
+    }
+    par_records_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(
+      cur.nrows,
+      records.made,
+      position,
+      records.removed,
+      records.kept,
+      records.ratio,
+      cur.row_origin,
+      par_removed + parallel_count,
+      par_kept + parallel_count,
+      par_ratio + parallel_count);
+    wait();
+    for (const void* block : {(const void*)records.made,
+                              (const void*)records.removed,
+                              (const void*)records.kept,
+                              (const void*)records.ratio,
+                              (const void*)position}) {
+      blocks.give(block);
+    }
+    batches.push_back(pre_batch_t{record_kind_t::parallel_row, found});
+    parallel_count += found;
+    findings += found;
+    rows_round += found;
+    pending_rows += found;
+    report.step_findings[rounds_step::parallel_rows] += found;
+    report.step_seconds[rounds_step::parallel_rows] += seconds_since(begin);
+    fresh = false;
     return true;
   }
 

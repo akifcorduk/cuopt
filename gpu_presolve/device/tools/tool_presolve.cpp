@@ -121,6 +121,8 @@ result_t tool_presolve(const model_t& model, const options_t& options)
   if (doubleton != nullptr) { o.device_doubleton = doubleton[0] == '1'; }
   const char* singleton_cols = std::getenv("GPRS_DEVICE_SINGLETON_COLS");
   if (singleton_cols != nullptr) { o.device_singleton_cols = singleton_cols[0] == '1'; }
+  const char* parallel_rows = std::getenv("GPRS_DEVICE_PARALLEL_ROWS");
+  if (parallel_rows != nullptr) { o.device_parallel_rows = parallel_rows[0] == '1'; }
   if (o.state.state_build == state_build_t::host) {
     return timed_call([&] { return presolve(model, o, nullptr); });
   }
