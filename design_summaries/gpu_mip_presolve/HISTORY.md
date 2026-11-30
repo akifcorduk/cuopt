@@ -7640,3 +7640,62 @@ the ratios against the reference are shown with it taken off.
 Project branch `10a797db8`; hybrid work on `hybrid/main` `c1b3c8044` (fork). Running: the
 implementer of `hybrid/step8` (Mac side; it looks for a node read-only and hands back
 without one). Nodes: none.
+
+## Entry 112 — 2026-11-30 — Hybrid step 8 (parallel rows on the device) handed back without a node: written, host-tested, never compiled for the GPU; its expected gain is in doubt
+
+Written at 17:32 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 111.
+
+### What came back
+
+**`hybrid/step8`** (head `d852e8561`, six commits on `c1b3c8044`; about 628,000 agent
+tokens; no node existed during the whole step, so nothing was built by nvcc or run on a
+device; README in `gpu_presolve/results/hybrid/step8/` says so at its top):
+- The sub-step (`device/src/rounds.cu`, kernels `par_*`; `src/parallel_tests.hpp`): after
+  the cascade of a round and its compaction, before the doubleton equations. Keys per row
+  (the engine's hash and the length, integer sums), one stable 64-bit radix sort of (key,
+  row), every row of a bucket compared with the bucket's first row entry by entry, one
+  thread per bucket folds its rows with the engine's pair decision, records gathered by a
+  prefix sum. Switch `--no-device-parallel-rows`, on by default with `--device-rounds`.
+- One source with the host rule: `rules_parallel_rows.cpp` calls the shared functions; the
+  CPU tool of the head equals the CPU tool of the base on the 17 dumps on the Mac in five
+  settings (85 of 85).
+- Its choices: the device merges only rows that are multiples of each other as stored and
+  only merges that use no tolerance; a later round calls the sub-step again only when
+  enough rows changed (a rule of thumb); a row is compared with its bucket's first row
+  only. On the host stay: pairs parallel only within the tolerance, rows with a term of a
+  fixed column, the subtraction of an equation, the re-keying of changed rows.
+- Tests on the Mac: 872 unit tests, 0 failed, 74 pending in both builds (4 new); a host
+  copy of the kernels' loops on the 17 local dumps merges what the engine merges on 15
+  (unitcal_7 2,182 of 2,849, wachplan 26 of 46), structure check passes on all 17; on
+  8,000 small generated models no status differs and 6,423 of 6,462 end with the engine's
+  model. The device test is written and has not run.
+- Its finding on the gain, from stored runs: the host's parallel rows in the full hybrid on
+  the nine (1.135 s, combined run) are hawaiiv10-130 0.618, t11nonreg 0.210, usafa 0.170,
+  dlr2 0.072, motru 0.050. By counters of an older CPU engine only usafa's time is merges
+  (1.16 million); hawaii has few merges (the time is reading and comparing rows) and
+  t11nonreg's are subtractions on long rows, which stay on the host. So about 0.17 s of the
+  1.135 s is plainly work that this sub-step takes over; a net loss on small instances is
+  possible.
+
+### What I did
+
+- Built the head on the Mac myself: both host builds, 872 tests, 0 failed, 74 pending.
+- Checked the per-instance seconds in `results/hybrid/combined/timing.csv`: as reported
+  (CPU default: 9.667 s in the rule on the nine; full hybrid 1.135 s). The kind of work per
+  instance is the implementer's reading of older counters; I did not check it.
+- Not merged: `hybrid/main` stays `c1b3c8044` until the step has run on a device.
+- My estimate to the owner ("about a second on the nine") was a guess from the rule's
+  total, not from what the sub-step takes over; the stored runs support about 0.2 s unless
+  the host also stops comparing what the device compared.
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `c1b3c8044` (fork); `hybrid/step8`
+`d852e8561` on the fork, untested on a device. Nothing is running. Nodes: none; the
+reservation request ends a second after it starts, the owner is asked to run it by hand.
+To resume: the steps are in the step 8 README (copy the node scripts, compile with the new
+device test first, then before / ctest / equal / check / time / tables, and solver).
