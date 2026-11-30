@@ -1060,7 +1060,8 @@ class phase_t {
       ++report.rounds;
       int64_t found = findings - before;
       bool enough   = (double)found >= share * (double)lines && found > 0;
-      if (round == 0 && !enough) {
+      if (round == 0 &&
+          (!enough || (double)found < options.device_keep_share * (double)input_nnz)) {
         report.dropped = rounds_dropped_t::below_share;
         return false;
       }

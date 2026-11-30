@@ -500,9 +500,14 @@ struct options_t {
   // The largest number of rounds of the phase.
   int32_t device_round_limit = 12;
   // A round that finds less than this share of the rows and columns of its model is the last
-  // one. When the first round finds less, the phase is dropped: nothing of it is kept and the
-  // call goes on as without it, on the arrays that are on the device already.
+  // one.
   double device_round_share = 0.002;
+  // The phase is kept only when its first round finds at least this share of the nonzeros of
+  // the model, and at least device_round_share of its rows and columns: what keeping it costs
+  // (the reduced model goes to the host, the state is built from it) grows with the nonzeros,
+  // what it saves with the findings. Otherwise the phase is dropped: nothing of it is kept and
+  // the call goes on as without it, on the arrays that are on the device already.
+  double device_keep_share = 0.003;
 };
 
 // The ranges that the contracts of forcing_rounding_units and side_guard_scale name.

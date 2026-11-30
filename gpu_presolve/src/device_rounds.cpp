@@ -71,13 +71,17 @@ void compose_result(const model_t& original, const pre_reduction_t& pre, result_
   const std::vector<int32_t>& cols = pre.col_origin;
   gprs_assert((int32_t)rows.size() == in.nrows && (int32_t)cols.size() == in.ncols);
 
-  out.order.insert(out.order.end(), in.order.begin(), in.order.end());
-  out.fixed_cols.reserve(out.fixed_cols.size() + in.fixed_cols.size());
-  for (fixed_col_record_t r : in.fixed_cols) {
+  // The two arrays that the step has records in: those of the engine are mapped where they are
+  // and take the records of the step in front (the engine fixes millions of columns on some
+  // models, and a second array of that size would be made of new pages).
+  in.order.insert(in.order.begin(), out.order.begin(), out.order.end());
+  out.order = std::move(in.order);
+  for (fixed_col_record_t& r : in.fixed_cols) {
     r.col = cols[r.col];
-    out.fixed_cols.push_back(r);
   }
-  out.aliases = std::move(in.aliases);
+  in.fixed_cols.insert(in.fixed_cols.begin(), out.fixed_cols.begin(), out.fixed_cols.end());
+  out.fixed_cols = std::move(in.fixed_cols);
+  out.aliases    = std::move(in.aliases);
   for (alias_record_t& r : out.aliases) {
     r.col = cols[r.col];
     r.rep = cols[r.rep];

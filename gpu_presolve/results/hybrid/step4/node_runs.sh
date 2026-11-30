@@ -60,25 +60,32 @@ step() {
 
 run() { python3 "$SRC/gpu_presolve/tools/hybrid_step4_run.py" "$@"; }
 
-# check <result directory> <runner arguments>...: the check tool with the device phase.
+# check <result directory> <runner arguments>...: the check tool with the device phase. The
+# lines of the runner (one per instance, then the counts) go to <result directory>.txt as well.
 check() {
   local out=$1
   shift
+  mkdir -p "$(dirname "$out")"
   (cd "$SRC" && GPRS_STATE_BUILD=device GPRS_START_FILTERS=1 GPRS_DEVICE_ROUNDS=1 \
     python3 gpu_presolve/check/run_check.py --tool "$B/device/gprs_check_device" \
-    "${STATS[@]}" "${SOLUTIONS[@]}" --skip-done --out "$out" "$@")
+    "${STATS[@]}" "${SOLUTIONS[@]}" --skip-done --out "$out" "$@") | tee "$out.txt"
 }
 
+# checks <prefix of the result directories>
 checks() {
-  local code=0
-  check "$R/check_$TAG/large" --dumps "$DEPS/csr_dumps" --set large "${NO_SOLVER[@]}" \
+  local code=0 at=${1:-}
+  check "$R/check_$TAG/${at}large" --dumps "$DEPS/csr_dumps" --set large "${NO_SOLVER[@]}" \
     --cost-variants 1 --push-points 1 --require-points --jobs 3 || code=1
-  check "$R/check_$TAG/dev" --dumps "$DEPS/csr_dumps_dev" --set dev "${NO_SOLVER[@]}" \
+  check "$R/check_$TAG/${at}dev" --dumps "$DEPS/csr_dumps_dev" --set dev "${NO_SOLVER[@]}" \
     --jobs 8 || code=1
-  check "$R/check_$TAG/all" --dumps "$DEPS/csr_dumps_bench" \
+  check "$R/check_$TAG/${at}all" --dumps "$DEPS/csr_dumps_bench" \
     --testbed gpu_presolve/testbed/benchmark240.json --set all "${NO_SOLVER[@]}" \
     --cost-variants 1 --push-points 4 --jobs 8 || code=1
   return $code
+}
+
+forced_checks() {
+  GPRS_DEVICE_ROUND_SHARE=0 GPRS_DEVICE_KEEP_SHARE=0 checks forced_
 }
 
 mkdir -p "$R"
@@ -95,6 +102,11 @@ for name in $STEPS; do
       ;;
     check)
       step check checks
+      ;;
+    check_forced)
+      # The same checks with both shares of the phase at 0: the phase is kept whenever its
+      # first round finds anything, and its rounds go on while one finds anything.
+      step check_forced forced_checks
       ;;
     time)
       # shellcheck disable=SC2086
