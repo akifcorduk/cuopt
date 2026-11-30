@@ -7590,3 +7590,53 @@ Written at 16:11 CET (clock).
 Project branch `10a797db8`; hybrid work on `hybrid/main` `c1b3c8044` (fork). Running: the
 implementer of `hybrid/step8` (Mac side only until a node exists). Nodes: both slots
 released; the login host closed the last reservation attempt.
+
+## Entry 111 — 2026-11-30 — The owner: reserve again (login works from the owner's terminal), and take the HiGHS reference's own overhead off on the slides; the reservation command still exits at once
+
+Written at 16:39 CET (clock).
+
+### The owner's messages (verbatim)
+
+> Yes, reserve a node
+
+> i can connect to remote login on my terminal. can you try it again with maybe a different terminal ?
+>
+> in the slides:
+> "It carries overhead HiGHS would not otherwise pay. An earlier audit put 16 to 29% of its time at costs of HiGHS's own: column hashes for a loop that is switched off, scaling, rebuilding its MIP data, the 64-bit index build. The notes say the ratios are "somewhat in the engine's favour"."
+>
+> can you mention that or estimate the impact of it and reduce the the time?
+
+### Nodes
+
+Two more tries of the reservation of slot a for an H200 (16:12, after the owner's "Yes,
+reserve a node", and 16:36 after the second message): the login works and the reservation
+request starts on the login host (its log reaches "Defaulting to 1 GPU"), and about a
+second later the session ends with exit code 255. No message says why (no free H200, a
+limit, or a dropped session). Running it in the owner's Terminal panel ("a different
+terminal") was refused by the app's permission system, so every try went through my own
+shell. No node; I stopped trying and asked the owner to run the command in their own
+terminal to see the full message.
+
+### Slides: the reference's own overhead
+
+Both readings of the request are on the deck (version 12): the overhead is mentioned, and
+the ratios against the reference are shown with it taken off.
+- Source of the share: the audit of Entry 17 (2026-11-27): of 614 s of the Stage 1
+  reference on the 40 test models, work outside Stage 1 (column hashes for a switched-off
+  loop about 81 s, scaling, the MIP data rebuild) left 435 to 515 s on equal footing, that
+  is 16 to 29% off. Applied to today's reference times as an estimate (not measured again,
+  and carried over from the 40 to the 240):
+  nine 522.2 s to 371 to 439 s, hybrid 7.83 s: 47 to 56 times (67 as measured);
+  the 240: 130.6 s to 93 to 110 s, hybrid 5.70 s: 16 to 19 times (22.9);
+  the 30 from 1e6 nonzeros: 100.2 s to 71 to 84 s, hybrid 2.71 s: 26 to 31 times (37.0);
+  1e5 to 1e6: 9 to 11 times (13.0); below 1e5: 1.8 to 2.1 times (2.5).
+- Headline slide: "47–56×" with "522 s measured (67×); 371 to 439 s without its own
+  overhead" and a note on the audit; the 240 slide has a column "adjusted" beside the
+  measured ratio (the column "CPU, huge pages" left for it); the summary uses the ranges.
+  Rendered locally: nothing overflows.
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `c1b3c8044` (fork). Running: the
+implementer of `hybrid/step8` (Mac side; it looks for a node read-only and hands back
+without one). Nodes: none.
