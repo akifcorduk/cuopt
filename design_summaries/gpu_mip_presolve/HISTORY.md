@@ -7199,3 +7199,80 @@ Project branch `10a797db8`; hybrid work on `hybrid/main` `0972af944` (fork): ste
 5, 6. Nothing is running; both nodes are idle (slot a 2u2g-spr-0417, slot b ipp2-0708).
 Agent tokens on the lean path: about 3.5 million (steps 1, filters, 3, 4a, 5, 6). The next
 step is the owner's call.
+
+## Entry 105 — 2026-11-30 — The owner on GPU start, the 240 and transfers: the 240 take 5.93 s against 119.4 s for the HiGHS reference; the transfers run at a fifth to a tenth of the link
+
+Written at 11:10 CET (clock).
+
+### The owner's messages (verbatim)
+
+> the gpu process start overhead could be overcome with lazy loading. Why don't we have data on all miplib instances, all 240?
+>
+> to minimize the transfer time, isn't it possible to do a pipelining of copy and compute? also think both x86 and grace-blackwell archs. grace-blackwell should give smaller copy overheads.
+
+### What I ran (2u2g-spr-0417, slot a; no agent, about ten minutes of the node)
+
+**The 240.** The hybrid and the CPU tool had run on all 240 (Entry 104); the HiGHS reference
+only on the 30 from 1e6 nonzeros. I had left the other 210 out; they take two minutes. Now
+run, one pass per variant (`transfers/highs240.sh`). Seconds (e = full hybrid):
+
+| nonzeros | n | CPU default | CPU huge | e | HiGHS reference (with the malloc setting / plain) | e vs CPU default | e vs CPU huge | HiGHS / e |
+|---|---|---|---|---|---|---|---|---|
+| below 1e5 | 114 | 0.366 | 0.306 | 0.773 | 1.918 / 2.106 | 0.47 | 0.40 | 2.5 |
+| 1e5 to 1e6 | 96 | 3.899 | 3.088 | 2.047 | 26.251 / 28.248 | 1.90 | 1.51 | 12.8 |
+| from 1e6 | 30 | 9.287 | 7.434 | 3.106 | 91.249 / 100.209 | 2.99 | 2.39 | 29.4 |
+| all 240 | 240 | 13.552 | 10.828 | 5.927 | 119.418 / 130.562 | 2.29 | 1.83 | 20.1 |
+
+- e is the faster one against the HiGHS reference on 193 of 240 (the other 47 lose 0.17 s
+  in sum, all but one below 12,000 nonzeros), against the CPU tool with huge pages on 113
+  (the other 127 lose 0.67 s in sum; above 1e6 nonzeros bab2 and bab6). The device is
+  forced on every instance.
+- Computed, not run: the CPU tool below 1e5 nonzeros and e from there gives 5.46 s.
+- Reduced sizes on the 240 (step 5's stored sizes; the merged build has the same results):
+  e removes 33.63% of the nonzeros, the HiGHS reference 31.76%; e keeps fewer nonzeros on
+  78 instances, the same number on 162, more on none.
+
+**GPU start.** The first CUDA call takes 0.24 to 0.25 s with `CUDA_MODULE_LOADING=EAGER` and
+with `LAZY` (three runs each, CUDA 12.9, where lazy is the default): module loading is not
+what it costs, creating the context is. What hides it: creating the context on a helper
+thread while the model is read, and creating it only for models that use the device. Not
+built.
+
+**Transfers** (`transfers/xfer.cu`, `touch.cu`, `bytes.py`):
+- e moves 31.0 GiB on the nine in 5.01 s: phase upload 10.22 GiB at 10.8 GiB/s, phase
+  download 5.32 at 4.9, state build download 15.11 at 5.2, filter download 0.35 at 4.6.
+- The node's link (PCIe generation 5, 16 lanes), one 4 GiB block: page-locked memory 53.3
+  GiB/s down and 51.9 up, 47.0 each with both directions at once. Pageable memory: up 10.9;
+  down 20.8 into touched memory, 5.5 into memory never touched (2 MiB pages; 2.4 with 4 KiB).
+- So the uploads run at the pageable rate and the downloads at the rate of pageable memory
+  never touched. At the rate of the link the 31.0 GiB are 0.6 s; 4.4 s are work of the host
+  on its own memory.
+- Making memory ready: first touch 8.7 GiB/s on one thread, 39.1 on eight (2 MiB pages);
+  `cudaHostRegister` of touched memory 74.4 GiB/s; `cudaHostAlloc` 4.1 GiB/s (why the page-
+  locked allocation did not pay before).
+
+### What I put to the owner (nothing built)
+
+- Step A, page-locked transfers on x86: register the input arrays in place; allocate the
+  download targets early, touch them on helper threads and register them while the device
+  works; all copies asynchronous. Expectation, not measured: transfers of the nine 5.0 s to
+  about 1 to 1.5 s, the nine 11.8 s to about 8 s. Estimate 0.4 to 0.6 million agent tokens.
+- Step B, overlap: each download starts when its array is final, on a second stream; the
+  host composes and builds its part meanwhile. Uploading in pieces so that kernels start
+  early gains at most the kernel time under the upload (about 0.2 s). Estimate 0.3 to 0.5
+  million; the nine to about 7 s.
+- Grace-Blackwell: the link is a smaller term there (shared or coherent memory), but 4.4 of
+  the 5.0 s are not link time, so step A is needed on both. What it adds: kernels can work
+  on host arrays in place, so that the upload and the first pass are one, and write the
+  output where the host reads it. A third mode of the transfer layer (staged, locked,
+  shared); the split between CPU and GPU as a setting per platform. Not measurable here: no
+  such machine in the project. Asked the owner whether one can be reserved.
+
+Results on `hybrid/main` `629613bdf` (fork): `gpu_presolve/results/hybrid/combined/`
+sections 5 and 6, `transfers/`, `highs/bench_small_*.csv`.
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `629613bdf` (fork). Nothing is
+running; both nodes are idle and reserved (slot a 2u2g-spr-0417, slot b ipp2-0708). The
+next step is the owner's call.
