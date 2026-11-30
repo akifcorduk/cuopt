@@ -7533,3 +7533,60 @@ Project branch `10a797db8`; hybrid work on `hybrid/main` `c1b3c8044` (fork): ste
 5, 6, 7. Nothing is running. Agent tokens on the lean path: about 4.6 million (steps 1 to 7
 and the deck). The next step (overlap, host first touches, parallel rows on the device) is
 the owner's call.
+
+## Entry 110 — 2026-11-30 — The owner: add the 240 kernel note to the slide, why is our CPU engine much faster than HiGHS, continue with parallel rows on the GPU; implementer started without a node (the login host closes reservations)
+
+Written at 16:11 CET (clock).
+
+### The owner's messages (verbatim)
+
+> you can put this into slide too:
+> "On the 240 models the kernel-only gain is much smaller: 4.8× for all rule kernels together, and the start step and singleton columns are slower on the GPU there. This is not on the slide."
+>
+> why is our CPU much faster than highs?
+> continue with parallel rows on GPU.
+
+### What I did
+
+- **Slide 10** (speedup per kernel): the sentence is in the note under the table and in the
+  speaker notes; the legend is back to two lines. Rendered locally with slides 8, 9 and 14:
+  nothing overflows. Published (version 11 of the deck).
+- **Why the CPU engine is faster than the HiGHS reference**, from stored data and the
+  notes, not a new measurement:
+  - The reference's stages on the nine (2u2g-spr-0417, plain run, 494.6 s core of 522.2 s):
+    parallel rows and columns 169.1 s (34%), initial scan 123.4 (25%), fast loop 105.5
+    (21%), setup of its data structures 65.6 (13%), shrink 15.4, final scaling 15.1. The
+    CPU engine's 60.6 s: state build 23.8, rules 30.7 (parallel rows 9.7), output and
+    storage 5.7.
+  - Recorded earlier (AS-201): the reference is HiGHS with rules switched off, not stock
+    HiGHS, and carries costs of HiGHS's own that the audit put at 16 to 29% of its time
+    (the 64-bit build, column hashes for a switched-off loop, scaling, the rebuild of the
+    MIP data); "the speed ratios are somewhat in the engine's favour". Stock HiGHS is
+    faster than the reference on sesia (48.4 s against 110.6 s on viking-cr-194).
+  - Recorded (AS-409 area, viking-cr-194): against stock HiGHS the CPU engine's largest
+    ratio of seconds on instances from 1e6 nonzeros was 0.15 on the 240 and 0.36 on sesia.
+  - The structural reason (my reading of the two codes, not measured as a split): HiGHS
+    keeps one dynamic matrix that every later rule can change entry by entry and updates
+    it reduction by reduction; the engine builds flat row and column arrays once,
+    recomputes activities in passes (the owner's decision) and covers the cheap rules only.
+- **Nodes:** slot a's job on ipp2-0050 ended at about 16:00 CET (launcher ssh closed, rc
+  255). The owner's go-ahead needs a node, so I tried the reservation of slot a once
+  (16:07): "trying H200 for 8 hours", then the login host closed the connection (rc 255).
+  Third connection failure this afternoon. No further attempt: the owner is asked to check
+  the connection.
+- **Parallel rows on the device** (`hybrid/step8` from `c1b3c8044`): one implementer
+  started (estimate 0.6 to 0.9 million agent tokens; brief in the session scratchpad,
+  brief_step8.md). It does the node-independent part first (reading, the shared decision
+  header with host unit tests on the Mac, kernels and integration, pushed), looks for the
+  node read-only, and hands back with a precise report if slot a has none; it never
+  reserves nodes. Checks asked for: gprs_check on the 284 dumps, solver checks on the 31,
+  results against the base (hash equal with `--no-device-parallel-rows`; otherwise equal /
+  fewer / more nonzeros with every difference above 0.5% explained), determinism, both
+  transfer modes; timing in the caller case on one node (a, base hybrid, new without and
+  with the sub-step).
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `c1b3c8044` (fork). Running: the
+implementer of `hybrid/step8` (Mac side only until a node exists). Nodes: both slots
+released; the login host closed the last reservation attempt.
