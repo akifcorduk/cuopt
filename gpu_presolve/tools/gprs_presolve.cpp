@@ -56,6 +56,7 @@
 // "kernels" by sub-step, "compaction", "download", "compose"), the findings by sub-step, what
 // it removed, the columns it fixed and the sizes of the model that the engine got ("model").
 // "seconds" is then the whole call and "engine_seconds" the engine on that model.
+// --dump-reduced <file.csr>: the reduced model as a GPRSCSR1 dump (after the timed part).
 // --no-hash: options_t::result_hash off: the hash of the reduced model is not computed
 // ("hash" is 0, and so are its seconds).
 // A tool with a device (GPRS_WITH_DEVICE) has the fast memory of the hybrid path as its
@@ -412,7 +413,7 @@ int usage()
 
 int main(int argc, char** argv)
 {
-  std::string path, json_path;
+  std::string path, json_path, dump_path;
   gprs::options_t options;
 #ifdef GPRS_WITH_DEVICE
   // The fast memory of the hybrid path.
@@ -455,6 +456,8 @@ int main(int argc, char** argv)
       options.state.huge_pages = false;
     } else if (arg == "--json" && i + 1 < argc) {
       json_path = argv[++i];
+    } else if (arg == "--dump-reduced" && i + 1 < argc) {
+      dump_path = argv[++i];
     } else if (arg == "--primal-only") {
       options.primal_only = true;
     } else if (arg == "--exact-parallel-rows") {
@@ -517,6 +520,13 @@ int main(int argc, char** argv)
 
   gprs::result_t result = gprs::presolve(model, options);
   gprs_tools::warn_state_fallback(result);
+  if (!dump_path.empty() &&
+      (result.status == gprs::status_t::reduced || result.status == gprs::status_t::unchanged ||
+       result.status == gprs::status_t::reduced_to_empty) &&
+      !gprs::write_csr_dump(dump_path, result.reduced, error)) {
+    std::fprintf(stderr, "%s\n", error.c_str());
+    return 1;
+  }
   gprs::result_t again;
   left = left &&
          (result.status == gprs::status_t::reduced || result.status == gprs::status_t::unchanged);
