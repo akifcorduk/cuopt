@@ -48,9 +48,12 @@ struct failure_t {
 constexpr int block_dim         = 256;
 constexpr int walk_chunk        = 32;
 constexpr int walk_linear_steps = 8;
+// A row above this many entries is one that a single thread should not read many times: the
+// singleton sub-step leaves it after three columns that failed late.
+constexpr int32_t long_row = 100000;
 // A row above this many entries whose integral factor needs its entries one by one is left to
 // the engine: one thread reads them.
-constexpr int32_t long_row = 100000;
+constexpr int32_t tighten_long_row = 1 << 24;
 
 // The bits of the status cell.
 constexpr unsigned stop_infeasible = 1;
@@ -607,7 +610,7 @@ __global__ void tightening_kernel(filter_view_t view,
     bool rounding   = false;
     bool has        = true;
     if (flags & entry_flag::not_plain) {
-      has = end - begin <= long_row &&
+      has = end - begin <= tighten_long_row &&
             tighten_parts::integral_factor(view, tol, i, scale, divisor, rounding);
     } else if (flags & entry_flag::factor_fails) {
       has = false;
