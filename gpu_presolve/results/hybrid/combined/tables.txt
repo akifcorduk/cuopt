@@ -1,0 +1,317 @@
+Seconds of the engine (result_t::seconds), every side run with --no-hash, the smallest of the passes per instance and side (passes: cpu 3, cpu_huge 3, hybrid 3, rounds4 3, rounds 3). a = CPU tool at its defaults, b = CPU tool with --huge-pages, c = hybrid of step 3 (device state build, device start filters), d = c with the device phase of step 4 (--device-rounds --no-device-doubleton --no-device-singleton-cols), e = c with the whole device phase (--device-rounds); the seconds of d and e are those of the phase plus those of the engine on the model it left.
+
+== top line (no side computes the hash)
+set                         a CPU  b CPU huge  c hybrid  d step 4   e all  e vs a  e vs b  e vs c  e vs d  HiGHS this node  HiGHS / e
+nine (9)                   60.721      44.487    31.403    25.689  11.788   5.15x   3.77x   2.66x   2.18x          471.439      40.0x
+dev (35)                   10.407       7.621     3.885     3.879   3.651   2.85x   2.09x   1.06x   1.06x                -          -
+dev from 1e+06 nnz (12)     9.791       7.136     3.545     3.479   3.234   3.03x   2.21x   1.10x   1.08x                -          -
+bench (240)                13.552      10.828     7.412     6.289   5.927   2.29x   1.83x   1.25x   1.06x                -          -
+bench from 1e+06 nnz (30)   9.287       7.434     4.904     3.535   3.106   2.99x   2.39x   1.58x   1.14x           91.249      29.4x
+HiGHS: the Stage 1 reference (build diag2, variant stage1c) on the node of the timed passes, presolve seconds, the smallest of the passes per instance (passes: bench 1, nine 1).
+
+== split, nine (9)
+item                             b CPU huge  c hybrid  d step 4   e all  share of e
+device phase                          0.000     0.000     2.994   3.358       28.5%
+  upload                              0.000     0.000     0.931   0.932        7.9%
+  kernels                             0.000     0.000     0.493   0.788        6.7%
+    start                             0.000     0.000     0.012   0.012        0.1%
+    free sizes, activities            0.000     0.000     0.185   0.172        1.5%
+    rows                              0.000     0.000     0.003   0.003        0.0%
+    forcing rows                      0.000     0.000     0.032   0.031        0.3%
+    propagation                       0.000     0.000     0.103   0.079        0.7%
+    tightening                        0.000     0.000     0.068   0.079        0.7%
+    dual fixing                       0.000     0.000     0.091   0.078        0.7%
+    doubleton equations               0.000     0.000     0.000   0.077        0.7%
+    singleton columns                 0.000     0.000     0.000   0.258        2.2%
+  compaction                          0.000     0.000     0.089   0.145        1.2%
+  download                            0.000     0.000     1.113   1.064        9.0%
+  composition                         0.000     0.000     0.334   0.322        2.7%
+  rest                                0.000     0.000     0.035   0.107        0.9%
+  (device memory calls, inside)       0.000     0.000     0.049   0.108        0.9%
+state build                          14.567     7.556     6.172   4.213       35.7%
+  kernels                             0.000     0.138     0.130   0.094        0.8%
+  transfers                           0.000     5.129     3.908   2.872       24.4%
+  device memory                       0.000     0.036     0.027   0.023        0.2%
+  host part                          14.567     2.252     2.107   1.224       10.4%
+filter kernels                        0.000     0.102     0.093   0.056        0.5%
+filter download                       0.000     0.196     0.191   0.074        0.6%
+applying the filters                  0.000     0.921     0.839   0.217        1.8%
+start step                            0.185     0.185     0.175   0.036        0.3%
+row_rules                             1.973     1.674     0.635   0.018        0.2%
+propagation                           5.855     3.812     2.316   0.545        4.6%
+tightening                            3.755     2.541     0.588   0.086        0.7%
+doubleton                             2.301     2.318     2.383   0.162        1.4%
+parallel_rows                         7.460     3.814     2.433   1.135        9.6%
+dual_fixing                           1.102     1.073     0.940   0.014        0.1%
+simple_probing                        0.134     0.106     0.079   0.018        0.2%
+singleton_cols                        3.058     3.020     2.915   0.254        2.2%
+dual_cols                             0.057     0.058     0.049   0.006        0.1%
+parallel_cols                         0.056     0.056     0.048   0.006        0.0%
+storage                               2.168     2.165     1.242   0.082        0.7%
+finish (output)                       1.605     1.602     1.590   1.502       12.7%
+other                                 0.207     0.205     0.007   0.004        0.0%
+total                                44.487    31.403    25.689  11.788      100.0%
+
+== split, dev (35)
+item                             b CPU huge  c hybrid  d step 4  e all  share of e
+device phase                          0.000     0.000     0.542  0.699       19.1%
+  upload                              0.000     0.000     0.162  0.163        4.5%
+  kernels                             0.000     0.000     0.222  0.292        8.0%
+    start                             0.000     0.000     0.019  0.019        0.5%
+    free sizes, activities            0.000     0.000     0.032  0.036        1.0%
+    rows                              0.000     0.000     0.002  0.002        0.1%
+    forcing rows                      0.000     0.000     0.019  0.019        0.5%
+    propagation                       0.000     0.000     0.041  0.042        1.1%
+    tightening                        0.000     0.000     0.097  0.098        2.7%
+    dual fixing                       0.000     0.000     0.013  0.013        0.4%
+    doubleton equations               0.000     0.000     0.000  0.020        0.6%
+    singleton columns                 0.000     0.000     0.000  0.043        1.2%
+  compaction                          0.000     0.000     0.031  0.063        1.7%
+  download                            0.000     0.000     0.064  0.102        2.8%
+  composition                         0.000     0.000     0.006  0.008        0.2%
+  rest                                0.000     0.000     0.057  0.071        1.9%
+  (device memory calls, inside)       0.000     0.000     0.049  0.093        2.5%
+state build                           2.220     1.528     1.315  1.315       36.0%
+  kernels                             0.000     0.034     0.033  0.033        0.9%
+  transfers                           0.000     1.033     0.846  0.848       23.2%
+  device memory                       0.000     0.042     0.027  0.027        0.7%
+  host part                           2.220     0.419     0.409  0.406       11.1%
+filter kernels                        0.000     0.090     0.090  0.089        2.4%
+filter download                       0.000     0.120     0.119  0.120        3.3%
+applying the filters                  0.000     0.277     0.268  0.268        7.3%
+start step                            0.039     0.039     0.037  0.037        1.0%
+row_rules                             0.341     0.118     0.030  0.008        0.2%
+propagation                           1.306     0.491     0.400  0.109        3.0%
+tightening                            1.060     0.129     0.069  0.043        1.2%
+doubleton                             0.304     0.259     0.256  0.245        6.7%
+parallel_rows                         1.625     0.186     0.151  0.145        4.0%
+dual_fixing                           0.016     0.008     0.003  0.003        0.1%
+simple_probing                        0.084     0.029     0.027  0.023        0.6%
+singleton_cols                        0.077     0.067     0.060  0.042        1.1%
+dual_cols                             0.004     0.003     0.003  0.002        0.1%
+parallel_cols                         0.003     0.003     0.003  0.002        0.1%
+storage                               0.086     0.084     0.048  0.043        1.2%
+finish (output)                       0.457     0.452     0.454  0.457       12.5%
+other                                 0.001     0.003     0.002  0.002        0.0%
+total                                 7.621     3.885     3.879  3.651      100.0%
+
+== split, dev from 1e+06 nnz (12)
+item                             b CPU huge  c hybrid  d step 4  e all  share of e
+device phase                          0.000     0.000     0.390  0.496       15.3%
+  upload                              0.000     0.000     0.152  0.152        4.7%
+  kernels                             0.000     0.000     0.139  0.175        5.4%
+    start                             0.000     0.000     0.007  0.007        0.2%
+    free sizes, activities            0.000     0.000     0.020  0.021        0.6%
+    rows                              0.000     0.000     0.001  0.001        0.0%
+    forcing rows                      0.000     0.000     0.017  0.017        0.5%
+    propagation                       0.000     0.000     0.022  0.024        0.7%
+    tightening                        0.000     0.000     0.064  0.064        2.0%
+    dual fixing                       0.000     0.000     0.008  0.008        0.3%
+    doubleton equations               0.000     0.000     0.000  0.010        0.3%
+    singleton columns                 0.000     0.000     0.000  0.024        0.7%
+  compaction                          0.000     0.000     0.014  0.035        1.1%
+  download                            0.000     0.000     0.053  0.090        2.8%
+  composition                         0.000     0.000     0.005  0.007        0.2%
+  rest                                0.000     0.000     0.027  0.036        1.1%
+  (device memory calls, inside)       0.000     0.000     0.028  0.057        1.8%
+state build                           2.086     1.425     1.230  1.232       38.1%
+  kernels                             0.000     0.030     0.030  0.030        0.9%
+  transfers                           0.000     0.976     0.799  0.803       24.8%
+  device memory                       0.000     0.024     0.016  0.016        0.5%
+  host part                           2.086     0.396     0.385  0.383       11.8%
+filter kernels                        0.000     0.076     0.077  0.076        2.4%
+filter download                       0.000     0.113     0.111  0.112        3.5%
+applying the filters                  0.000     0.262     0.254  0.254        7.9%
+start step                            0.036     0.036     0.035  0.035        1.1%
+row_rules                             0.319     0.103     0.023  0.002        0.1%
+propagation                           1.240     0.463     0.386  0.102        3.2%
+tightening                            1.001     0.104     0.063  0.040        1.2%
+doubleton                             0.277     0.235     0.233  0.233        7.2%
+parallel_rows                         1.526     0.147     0.125  0.122        3.8%
+dual_fixing                           0.012     0.004     0.002  0.002        0.1%
+simple_probing                        0.078     0.024     0.023  0.020        0.6%
+singleton_cols                        0.067     0.059     0.054  0.036        1.1%
+dual_cols                             0.003     0.003     0.003  0.002        0.0%
+parallel_cols                         0.003     0.003     0.002  0.002        0.0%
+storage                               0.056     0.054     0.032  0.032        1.0%
+finish (output)                       0.431     0.432     0.434  0.436       13.5%
+other                                 0.000     0.002     0.001  0.002        0.0%
+total                                 7.136     3.545     3.479  3.234      100.0%
+
+== split, bench (240)
+item                             b CPU huge  c hybrid  d step 4  e all  share of e
+device phase                          0.000     0.000     1.470  2.260       38.1%
+  upload                              0.000     0.000     0.213  0.214        3.6%
+  kernels                             0.000     0.000     0.670  1.143       19.3%
+    start                             0.000     0.000     0.123  0.124        2.1%
+    free sizes, activities            0.000     0.000     0.106  0.140        2.4%
+    rows                              0.000     0.000     0.009  0.011        0.2%
+    forcing rows                      0.000     0.000     0.027  0.028        0.5%
+    propagation                       0.000     0.000     0.139  0.177        3.0%
+    tightening                        0.000     0.000     0.229  0.249        4.2%
+    dual fixing                       0.000     0.000     0.037  0.047        0.8%
+    doubleton equations               0.000     0.000     0.000  0.106        1.8%
+    singleton columns                 0.000     0.000     0.000  0.262        4.4%
+  compaction                          0.000     0.000     0.116  0.252        4.3%
+  download                            0.000     0.000     0.182  0.261        4.4%
+  composition                         0.000     0.000     0.016  0.024        0.4%
+  rest                                0.000     0.000     0.272  0.367        6.2%
+  (device memory calls, inside)       0.000     0.000     0.193  0.404        6.8%
+state build                           3.415     1.962     1.406  1.373       23.2%
+  kernels                             0.000     0.052     0.046  0.045        0.8%
+  transfers                           0.000     1.240     0.828  0.809       13.7%
+  device memory                       0.000     0.181     0.107  0.102        1.7%
+  host part                           3.415     0.489     0.425  0.416        7.0%
+filter kernels                        0.000     0.246     0.232  0.230        3.9%
+filter download                       0.000     0.109     0.107  0.103        1.7%
+applying the filters                  0.000     0.246     0.215  0.203        3.4%
+start step                            0.043     0.043     0.035  0.033        0.6%
+row_rules                             0.637     0.535     0.106  0.058        1.0%
+propagation                           2.052     1.221     0.764  0.280        4.7%
+tightening                            1.133     0.549     0.200  0.130        2.2%
+doubleton                             0.393     0.363     0.355  0.138        2.3%
+parallel_rows                         1.499     0.598     0.387  0.279        4.7%
+dual_fixing                           0.077     0.057     0.028  0.024        0.4%
+simple_probing                        0.172     0.147     0.138  0.127        2.2%
+singleton_cols                        0.165     0.137     0.118  0.079        1.3%
+dual_cols                             0.009     0.008     0.006  0.005        0.1%
+parallel_cols                         0.009     0.008     0.006  0.005        0.1%
+storage                               0.726     0.722     0.249  0.130        2.2%
+finish (output)                       0.479     0.438     0.461  0.465        7.8%
+other                                 0.019     0.020     0.007  0.006        0.1%
+total                                10.828     7.412     6.289  5.927      100.0%
+
+== split, bench from 1e+06 nnz (30)
+item                             b CPU huge  c hybrid  d step 4  e all  share of e
+device phase                          0.000     0.000     0.615  0.835       26.9%
+  upload                              0.000     0.000     0.147  0.147        4.7%
+  kernels                             0.000     0.000     0.244  0.336       10.8%
+    start                             0.000     0.000     0.016  0.016        0.5%
+    free sizes, activities            0.000     0.000     0.031  0.039        1.3%
+    rows                              0.000     0.000     0.002  0.002        0.1%
+    forcing rows                      0.000     0.000     0.018  0.018        0.6%
+    propagation                       0.000     0.000     0.029  0.033        1.1%
+    tightening                        0.000     0.000     0.139  0.144        4.6%
+    dual fixing                       0.000     0.000     0.009  0.011        0.3%
+    doubleton equations               0.000     0.000     0.000  0.023        0.7%
+    singleton columns                 0.000     0.000     0.000  0.051        1.6%
+  compaction                          0.000     0.000     0.034  0.083        2.7%
+  download                            0.000     0.000     0.121  0.176        5.7%
+  composition                         0.000     0.000     0.009  0.014        0.4%
+  rest                                0.000     0.000     0.060  0.080        2.6%
+  (device memory calls, inside)       0.000     0.000     0.061  0.140        4.5%
+state build                           2.554     1.281     0.859  0.848       27.3%
+  kernels                             0.000     0.021     0.016  0.015        0.5%
+  transfers                           0.000     0.869     0.543  0.535       17.2%
+  device memory                       0.000     0.051     0.032  0.032        1.0%
+  host part                           2.554     0.341     0.269  0.265        8.5%
+filter kernels                        0.000     0.148     0.141  0.141        4.5%
+filter download                       0.000     0.057     0.056  0.054        1.8%
+applying the filters                  0.000     0.145     0.129  0.124        4.0%
+start step                            0.025     0.025     0.022  0.021        0.7%
+row_rules                             0.480     0.411     0.079  0.047        1.5%
+propagation                           1.388     0.862     0.497  0.132        4.2%
+tightening                            0.756     0.377     0.121  0.085        2.7%
+doubleton                             0.144     0.127     0.125  0.066        2.1%
+parallel_rows                         0.965     0.389     0.242  0.189        6.1%
+dual_fixing                           0.040     0.030     0.022  0.021        0.7%
+simple_probing                        0.130     0.113     0.108  0.102        3.3%
+singleton_cols                        0.078     0.065     0.055  0.033        1.1%
+dual_cols                             0.005     0.005     0.004  0.003        0.1%
+parallel_cols                         0.005     0.005     0.004  0.003        0.1%
+storage                               0.559     0.559     0.141  0.082        2.6%
+finish (output)                       0.295     0.291     0.313  0.321       10.3%
+other                                 0.012     0.012     0.002  0.002        0.1%
+total                                 7.434     4.904     3.535  3.106      100.0%
+
+== per instance, nine (9)
+instance                  nnz   a CPU  b CPU huge  c hybrid  d step 4  e all  e vs a  e vs d    HiGHS  HiGHS / e        phase  rounds
+neos-4535459-waipa  256963402  10.520       6.857     2.766     2.811  2.816   3.74x   1.00x   76.218        27x  below_share       1
+hawaiiv10-130       183263061  11.128       8.150     4.474     4.437  3.326   3.35x   1.33x  121.124        36x         kept       4
+dlr2                 78091589  12.463       8.882     8.150     7.713  2.122   5.87x   3.63x   56.273        27x         kept       5
+neos-4332810-sesia   47513027  14.396      10.842     9.997     7.902  0.667  21.58x  11.84x  101.495       152x         kept       4
+t11nonreg            46841437   4.924       4.012     3.030     1.106  1.126   4.37x   0.98x   43.595        39x         kept       2
+square47             27329856   1.529       1.302     0.883     0.155  0.155   9.85x   1.00x   15.631       101x         kept       2
+neos-3740487-motru   26433474   3.377       2.506     0.962     0.970  0.978   3.45x   0.99x   26.346        27x  below_share       1
+a2864-99blp          20078717   1.128       0.903     0.568     0.056  0.057  19.93x   0.98x   20.114       355x         kept       2
+usafa                16485102   1.256       1.031     0.572     0.538  0.541   2.32x   1.00x   10.642        20x         kept       2
+
+== per instance, nine (9): what the device phase of e removed (model = what the engine got)
+instance            rows removed  cols fixed  aliases  cols by saved rows  records of them  nnz removed  model rows  model cols  model nnz  reduced rows  reduced cols  reduced nnz
+neos-4535459-waipa             0           0        0                   0                0            0           0           0          0        163001        960402    256962403
+hawaiiv10-130             139625        6787        0                   0                0      2127202     1248427      678343  181135859       1234274        665838    180919548
+dlr2                     3638630    27618761   531446             7470346          1028750     66401527     3494296     3247554   11690062       3245851       3232458     10885155
+neos-4332810-sesia      19472495    13875284  6531927                   2                2     46409950      439616      275274    1103077        365798        236973       937449
+t11nonreg                   4437     1314476        0                   0                0     13536127       22938     3282429   33305310         22605       3269027     32435856
+square47                   59297       59297        0                   0                0     18858854        2294       35733    8471002          2294         35733      8471002
+neos-3740487-motru             0           0        0                   0                0            0           0           0          0       4936248       1689550     26433226
+a2864-99blp                 1224      186963        0                   0                0     18696317       20893       13824    1382400         20669         13824      1378816
+usafa                          1           3        0                   0                0            3     1377560      228645   16485099        216408        225572      3025062
+
+== per instance, nine (9): findings of the device phase of e by sub-step
+instance            start  refresh      rows  forcing  propagation  tightening  dual_fixing  doubleton  singletons
+neos-4535459-waipa      0        0         0        0            1           0            0          0           0
+hawaiiv10-130           0        0    142564     1242        93274         954         4610          0           0
+dlr2                    0        0   5776353    88383      2161470       33072     26008007     572045     8148142
+neos-4332810-sesia      0        0  12940566        0         3436    13001738     13875284    6531929           4
+t11nonreg            4548        0     12276  1306177         4218           0            0          0           0
+square47                0        0    177891        0           43           0            0          0           0
+neos-3740487-motru      0        0         0        0            0        5028            0          0           0
+a2864-99blp             0        0        67   188137            0           0            0          0           0
+usafa                   0        0         1        0            0      226919            3          0           0
+
+== per instance, nine (9): what side e spends (seconds)
+instance            phase  upload  kernels  compact  download  compose  state  filters  rules  storage  finish  total
+neos-4535459-waipa  0.305   0.262    0.040    0.000     0.000    0.000  1.810    0.027  0.045    0.000   0.626  2.816
+hawaiiv10-130       0.742   0.194    0.165    0.028     0.347    0.002  1.334    0.042  0.760    0.000   0.445  3.326
+dlr2                1.238   0.177    0.326    0.061     0.452    0.172  0.211    0.095  0.482    0.002   0.080  2.122
+neos-4332810-sesia  0.589   0.133    0.146    0.041     0.112    0.131  0.025    0.012  0.021    0.011   0.008  0.667
+t11nonreg           0.238   0.058    0.067    0.006     0.088    0.014  0.278    0.032  0.453    0.000   0.117  1.126
+square47            0.057   0.028    0.007    0.002     0.018    0.000  0.062    0.001  0.000    0.000   0.034  0.155
+neos-3740487-motru  0.062   0.040    0.017    0.000     0.000    0.000  0.327    0.099  0.305    0.000   0.175  0.978
+a2864-99blp         0.040   0.021    0.008    0.002     0.005    0.001  0.012    0.001  0.000    0.000   0.004  0.057
+usafa               0.087   0.020    0.013    0.005     0.042    0.003  0.154    0.037  0.178    0.068   0.014  0.541
+
+== per instance, nine (9): the largest items of e
+neos-4535459-waipa: state build 1.810, finish (output) 0.626, device phase 0.305, singleton_cols 0.028, filter kernels 0.016
+hawaiiv10-130: state build 1.334, device phase 0.742, parallel_rows 0.618, finish (output) 0.445, singleton_cols 0.091
+dlr2: device phase 1.238, propagation 0.262, state build 0.211, finish (output) 0.080, parallel_rows 0.072
+neos-4332810-sesia: device phase 0.589, state build 0.025, storage 0.011, doubleton 0.008, finish (output) 0.008
+t11nonreg: state build 0.278, device phase 0.238, parallel_rows 0.210, finish (output) 0.117, propagation 0.111
+square47: state build 0.062, device phase 0.057, finish (output) 0.034, filter kernels 0.001, simple_probing 0.000
+neos-3740487-motru: state build 0.327, finish (output) 0.175, propagation 0.138, doubleton 0.095, applying the filters 0.064
+a2864-99blp: device phase 0.040, state build 0.012, finish (output) 0.004, filter kernels 0.000, filter download 0.000
+usafa: parallel_rows 0.170, state build 0.154, device phase 0.087, storage 0.068, applying the filters 0.025
+
+== per instance, nine (9): the host rules of d and e (seconds)
+instance                         side  row_rules  propagation  tightening  doubleton  parallel_rows  dual_fixing  simple_probing  singleton_cols  dual_cols  parallel_cols
+neos-4535459-waipa  d phase of step 4      0.000        0.001       0.002      0.001          0.011        0.002           0.000           0.028      0.000          0.000
+neos-4535459-waipa              e all      0.000        0.001       0.002      0.001          0.011        0.002           0.000           0.028      0.000          0.000
+hawaiiv10-130       d phase of step 4      0.004        1.008       0.234      0.005          0.610        0.001           0.001           0.091      0.000          0.000
+hawaiiv10-130                   e all      0.000        0.033       0.011      0.005          0.618        0.001           0.001           0.091      0.000          0.000
+dlr2                d phase of step 4      0.089        0.877       0.051      0.214          0.678        0.401           0.027           2.377      0.021          0.021
+dlr2                            e all      0.012        0.262       0.011      0.048          0.072        0.004           0.016           0.052      0.002          0.002
+neos-4332810-sesia  d phase of step 4      0.542        0.178       0.240      2.063          0.703        0.531           0.050           0.336      0.024          0.024
+neos-4332810-sesia              e all      0.005        0.000       0.000      0.008          0.005        0.000           0.000           0.001      0.000          0.000
+t11nonreg           d phase of step 4      0.000        0.114       0.049      0.004          0.210        0.005           0.000           0.071      0.002          0.002
+t11nonreg                       e all      0.000        0.111       0.049      0.004          0.210        0.005           0.000           0.069      0.002          0.002
+square47            d phase of step 4      0.000        0.000       0.000      0.000          0.000        0.000           0.000           0.000      0.000          0.000
+square47                        e all      0.000        0.000       0.000      0.000          0.000        0.000           0.000           0.000      0.000          0.000
+neos-3740487-motru  d phase of step 4      0.000        0.138       0.012      0.094          0.051        0.000           0.000           0.007      0.001          0.001
+neos-3740487-motru              e all      0.000        0.138       0.012      0.095          0.050        0.000           0.000           0.007      0.001          0.001
+a2864-99blp         d phase of step 4      0.000        0.000       0.000      0.000          0.000        0.000           0.000           0.000      0.000          0.000
+a2864-99blp                     e all      0.000        0.000       0.000      0.000          0.000        0.000           0.000           0.000      0.000          0.000
+usafa               d phase of step 4      0.000        0.001       0.000      0.002          0.171        0.000           0.000           0.005      0.000          0.000
+usafa                           e all      0.000        0.001       0.000      0.002          0.170        0.000           0.000           0.005      0.000          0.000
+
+== the device phase by set
+nine (9): phase of e below_share 2, kept 7; columns fixed 43061571, by alias 7063373, by saved rows 7470348; e slower than d on 6 of 9 (in sum 0.036 s; the largest: t11nonreg +0.019 s (46841437 nnz); neos-3740487-motru +0.008 s (26433474 nnz); neos-4535459-waipa +0.005 s (256963402 nnz); usafa +0.002 s (16485102 nnz)); e slower than c on 2 (in sum 0.066 s; the largest: neos-4535459-waipa +0.050 s (256963402 nnz); neos-3740487-motru +0.016 s (26433474 nnz))
+dev (35): phase of e below_share 11, kept 24; columns fixed 673392, by alias 79302, by saved rows 93182; e slower than d on 30 of 35 (in sum 0.082 s; the largest: neos-3230511-yuna +0.022 s (58613680 nnz); unitcal_7 +0.008 s (127595 nnz); rd-rplusc-21 +0.006 s (852384 nnz); savsched1 +0.005 s (1770507 nnz)); e slower than c on 25 (in sum 0.237 s; the largest: neos-3230511-yuna +0.061 s (58613680 nnz); bab6 +0.051 s (1283181 nnz); neos-5052403-cygnet +0.018 s (4898304 nnz); var-smallemery-m6j6 +0.014 s (850621 nnz))
+dev from 1e+06 nnz (12): phase of e below_share 4, kept 8; columns fixed 636278, by alias 42034, by saved rows 92795; e slower than d on 9 of 12 (in sum 0.044 s; the largest: neos-3230511-yuna +0.022 s (58613680 nnz); savsched1 +0.005 s (1770507 nnz); supportcase7 +0.005 s (2845545 nnz); splice1k1 +0.003 s (1761016 nnz)); e slower than c on 5 (in sum 0.146 s; the largest: neos-3230511-yuna +0.061 s (58613680 nnz); bab6 +0.051 s (1283181 nnz); neos-5052403-cygnet +0.018 s (4898304 nnz); savsched1 +0.010 s (1770507 nnz))
+bench (240): phase of e below_share 91, kept 149; columns fixed 1842666, by alias 456807, by saved rows 99320; e slower than d on 207 of 240 (in sum 0.444 s; the largest: nw04 +0.020 s (636666 nnz); eilA101-2 +0.012 s (959373 nnz); tr12-30 +0.012 s (2508 nnz); b1c1s1 +0.011 s (11408 nnz)); e slower than c on 187 (in sum 0.931 s; the largest: bab2 +0.080 s (2027726 nnz); bab6 +0.050 s (1283181 nnz); nw04 +0.022 s (636666 nnz); neos-3656078-kumeu +0.020 s (59292 nnz))
+bench from 1e+06 nnz (30): phase of e below_share 8, kept 22; columns fixed 1035803, by alias 112457, by saved rows 92796; e slower than d on 21 of 30 (in sum 0.060 s; the largest: physiciansched3-3 +0.008 s (1062479 nnz); k1mushroom +0.008 s (1697946 nnz); supportcase7 +0.006 s (2845545 nnz); savsched1 +0.005 s (1770507 nnz)); e slower than c on 9 (in sum 0.184 s; the largest: bab2 +0.080 s (2027726 nnz); bab6 +0.050 s (1283181 nnz); neos-5052403-cygnet +0.015 s (4898304 nnz); savsched1 +0.009 s (1770507 nnz))
+
+== results of the timed passes
+nine (9): 9 dumps; sides d and e: runs without a result 0 []; instances whose passes differ in status or sizes 0 []; status of e other than the CPU tool's 0 []; states of e not built by the device 0 []
+dev (35): 35 dumps; sides d and e: runs without a result 0 []; instances whose passes differ in status or sizes 0 []; status of e other than the CPU tool's 1 ['neos-2075418-temuka (reduced, CPU unchanged)']; states of e not built by the device 0 []
+bench (240): 240 dumps; sides d and e: runs without a result 0 []; instances whose passes differ in status or sizes 0 []; status of e other than the CPU tool's 1 ['neos-2075418-temuka (reduced, CPU unchanged)']; states of e not built by the device 0 []

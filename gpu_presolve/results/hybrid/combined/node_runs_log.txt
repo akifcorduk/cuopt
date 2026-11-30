@@ -1,0 +1,28 @@
+2026-11-30T06:28:17Z waiting for the build m2_hy56
+2026-11-30T06:33:37Z build failed:
+2026-11-30T06:34:15Z waiting for the build m2_hy56
+2026-11-30T06:34:15Z build ended:   seconds configure 1 s, build 20 s, tests 16 s;  tests gprs_tests: 868 tests, 0 failed, 74 pending;  sha256 a289d56d0e6d98af0d02725a0ed8be524298c43536f851a3a75a377f9b508184 gprs_tests;  seconds configure 7 s, build 13 s, tests 339 s;  tests ctest : 100% tests passed out of 10; skipped: warm_up_test
+2026-11-30T06:34:15Z equal: start on efee7bb440ee, load 3.19 3.59 3.77, GPU 0 MiB, 0 %
+284 dumps, 1 passes, sides rounds
+pass 1 done in 54 s
+EQUAL 284 of 284 (status, reduced sizes, hash, exit code; merged build against step 5)
+2026-11-30T06:35:11Z equal: end, exit 0
+2026-11-30T06:35:11Z time: start on efee7bb440ee, load 5.19 4.10 3.94, GPU 0 MiB, 0 %
+284 dumps, 3 passes, sides cpu cpu_huge hybrid rounds4 rounds
+pass 1 done in 653 s
+pass 2 done in 655 s
+pass 3 done in 654 s
+2026-11-30T07:07:53Z time: end, exit 0
+2026-11-30T07:07:53Z highs30: start on efee7bb440ee, load 3.76 3.77 3.76, GPU 0 MiB, 0 %
+summary: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/combined/highs_spr0417/bench_large_plain/summary.csv
+summary: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/combined/highs_spr0417/bench_large_tunable/summary.csv
+2026-11-30T07:13:30Z highs30: end, exit 0
+2026-11-30T07:13:30Z tables: start on efee7bb440ee, load 4.62 4.37 4.02, GPU 0 MiB, 0 %
+2026-11-30T07:13:42Z tables: end, exit 0
+2026-11-30T07:13:42Z ALL_STEPS_ENDED
+2026-11-30 05:49:20 STARTED on efee7bb440ee load 3.54 3.46 3.72
+summary: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/combined/highs_spr0417/nine_plain/summary.csv
+2026-11-30 06:06:45 plain ended rc=0 load 4.55 4.55 4.32
+summary: /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/combined/highs_spr0417/nine_tunable/summary.csv
+2026-11-30 06:22:31 tunable ended rc=0 load 3.89 3.85 3.99
+ALL_ENDED
