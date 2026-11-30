@@ -6985,3 +6985,81 @@ and parallel rows on the device are the part after it (4b).
 Project branch `10a797db8`; hybrid work on `hybrid/main` `c8302db9d` (fork). Running: the
 implementer of `hybrid/step4` on slot b (ipp2-0047). Nodes: slot a ipp2-0050, slot b
 ipp2-0047; the reservation ends about 05:09 CET.
+
+## Entry 102 — 2026-11-30 — Hybrid step 4a: bulk reductions on the device before any host state; the nine take 38.2 s (2.4 times faster than the CPU default, 17.7 times faster than HiGHS); two implementers started
+
+Written at 03:51 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 99.
+
+### What came back
+
+**`hybrid/step4`** (head `46836d976`, tools built from `ff98f3383`; README and tables in
+`gpu_presolve/results/hybrid/step4/`; node ipp2-0047, one H200, smallest of three
+alternating passes; about 753,000 agent tokens):
+- With `--device-rounds` (off by default in the library) the device applies rounds of bulk
+  sub-steps before any host state exists: start step, empty / redundant / singleton rows,
+  forcing rows, bound propagation, row tightening, dual fixing; activities and locks are
+  recomputed between sub-steps; compaction on the device; state build and filters then run
+  on the reduced model without an upload; the unchanged engine runs on the reduced model.
+  `compose_result` (host library) puts the phase's `fixed_col` records first and maps the
+  engine's records back. The decisions are the engine's (`src/bulk_tests.hpp`, called by the
+  host rules too).
+- Three things the implementer added: a keep rule (the phase is dropped before compaction
+  when round 1 stands for less than 15% of the entries), continuous bounds only for columns
+  with at least 8 entries (with every column dlr2 keeps 28.9% more nonzeros: explicit bounds
+  before the singleton-column step cost reductions), and a round stop (share 0.002, cap 12).
+  Picked, not tuned.
+- Correctness, device phase on: `gprs_check` without solver (structure and crush, default
+  and primal-only mode) on all 284 dumps, at the default shares and with both shares 0: no
+  failure of this step (one known: hawaiiv10-130 has no usable solution point). Solver
+  checks on the 31 dev instances with both shares 0: 0 failed checks (not run with default
+  shares). Three timed passes give equal status, sizes and hash on all 284. Unit tests on
+  the Mac: 864, 0 failed, 74 pending (my own build of the merged branch gives the same).
+- Reduced sizes against the CPU tool with `--start-filters`: equal on 9 of 9 and 35 of 35;
+  on the 240, 236 equal, 2 fewer and 2 more nonzeros (sum +304); one instance above 0.5%
+  (rocI-4-11, +0.58%, +68 nonzeros). Hash equal on 274 of 284.
+- Seconds, with hash (a = CPU default, b = CPU with huge pages, c = hybrid of step 3,
+  d = c with the device phase):
+
+  | set | a | b | c | d | d vs a | d vs b | HiGHS / d |
+  |---|---|---|---|---|---|---|---|
+  | nine (9) | 90.15 | 65.46 | 47.15 | 38.15 | 2.36 | 1.72 | 17.7 |
+  | 35 all | 16.05 | 12.06 | 6.23 | 6.10 | 2.63 | 1.98 | |
+  | 240 all | 19.30 | 15.01 | 10.49 | 8.69 | 2.22 | 1.73 | |
+  | 240 from 1e6 nonzeros (30) | 13.23 | 10.17 | 6.88 | 5.00 | 2.64 | 2.03 | 26.1 |
+
+  Without the hash (computed): nine 85.79 / 61.10 / 42.79 / 33.79 (2.54 times against a,
+  HiGHS 19.9 times); the 30: 12.52 / 9.46 / 6.18 / 4.29 (2.92 times, HiGHS 30.4 times).
+- The nine per instance, c to d: a2864-99blp 0.73 to 0.07, square47 1.10 to 0.21,
+  t11nonreg 3.88 to 1.60, sesia 15.70 to 11.61, dlr2 11.69 to 10.90, hawaiiv10-130 6.60 to
+  6.33, usafa 0.75 to 0.67; waipa and motru unchanged (phase dropped).
+- Split of d on the nine: device phase 2.32 s (kernels 0.40, compaction 0.12, transfers
+  1.42, composition 0.32), state build 4.92, filters 1.94, host rules 19.68 (singleton
+  columns 4.97, doubleton 4.59, propagation 3.42, parallel rows 2.63, dual fixing 1.99,
+  row rules 1.10, tightening 0.78), storage 1.20, output 3.52, hash 4.36.
+- sesia is gated by doubleton equations: the phase tightens 13.0M rows and then finds
+  nothing to delete; the engine's 13.0M row findings and 13.9M dual fixings come after its
+  6.5M substitutions.
+
+### What I did
+
+Fast-forwarded `hybrid/main` to `46836d976`, built and tested it on the Mac, pushed it to
+the fork. Started two single implementers on separate nodes:
+- `hybrid/step5` (slot b, ipp2-0047; estimate about 1 million agent tokens): doubleton
+  equations, then singleton columns, as bulk sub-steps of the device phase with the
+  engine's alias and col_from_rows records; checks as in step 4a plus the solver checks at
+  default shares; timing with `--no-hash` on every side.
+- `hybrid/step6` (slot a, ipp2-0050; estimate 0.3 to 0.5 million): host memory and copies
+  that no rule needs (output path 3.5 s on the nine, the state build's second host copy
+  2.6 s, filter download, end-of-call destruction 0.74 s); results must stay equal.
+Parallel rows on the device are left out for now: 2.63 s on the nine, most of it in sesia
+and dlr2, which shrink before the host sees them once step 5 works.
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `46836d976` (fork). Running: the
+implementers of `hybrid/step5` and `hybrid/step6`. Nodes: slot a ipp2-0050, slot b
+ipp2-0047; the reservation ends about 05:09 CET and I renew it then.
