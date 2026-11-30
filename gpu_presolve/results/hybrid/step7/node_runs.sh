@@ -107,7 +107,12 @@ parts() {
     "nine=$DEPS/csr_dumps"
 }
 tables() {
-  python3 "$R/step7_table.py" "$R/time_$TAG" "$R/parts_$TAG" > "$R/tables_$TAG.txt"
+  # The HiGHS reference of step7_table.py was run on 2u2g-spr-0417.
+  local highs=""
+  case "$TAG" in spr0417*) highs=1 ;; esac
+  STEP7_HIGHS=$highs python3 "$R/step7_table.py" "$R/time_$TAG" "$R/parts_$TAG" \
+    > "$R/tables_$TAG.txt" || return 1
+  python3 "$R/step7_classes.py" "$R/time_$TAG" bench dev nine > "$R/classes_$TAG.txt"
 }
 
 mkdir -p "$R"
