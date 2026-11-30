@@ -6,6 +6,8 @@
 # build of steps 5 and 6 (m2_hy56), the new build is m2_hy7. Steps:
 #   ctest   the device CTest of the new build on this node (the build itself ran it on the
 #           node that built; the binaries on the scratch serve every node)
+#   rates   the three programs of transfers/ on this node: what its link and its host memory
+#           give (prep.cu, pages.cpp, lock.cu; outputs transfers/*_<node tag>.txt)
 #   equal   status, sizes and hash against the base on all 284 dumps: full hybrid and hybrid
 #           without the device phase, each staged and locked, and locked without huge pages
 #   time    three alternating passes, seven sides, no hash, one process at a time
@@ -47,6 +49,16 @@ device_ctest() {
   local code=$?
   grep -E "tests passed|tests failed|Skipped|Failed" "$R/ctest_$TAG.log" | tail -6
   return $code
+}
+rates() {
+  local t=$R/transfers
+  nvcc -O2 -std=c++17 -Wno-deprecated-gpu-targets -o "$t/prep" "$t/prep.cu" -lpthread || return 1
+  nvcc -O2 -std=c++17 -Wno-deprecated-gpu-targets -o "$t/lock" "$t/lock.cu" -lpthread || return 1
+  g++ -O2 -std=c++17 -o "$t/pages" "$t/pages.cpp" -lpthread || return 1
+  "$t/prep" 4 > "$t/prep_$TAG.txt" 2>&1 || return 1
+  "$t/pages" 4 > "$t/pages_$TAG.txt" 2>&1 || return 1
+  "$t/lock" 4 > "$t/lock_$TAG.txt" 2>&1 || return 1
+  rm -f "$t/prep" "$t/lock" "$t/pages"
 }
 equal() {
   # shellcheck disable=SC2086
@@ -103,6 +115,7 @@ say "node_runs: $STEPS; new build from $(git -C "$SRC" rev-parse HEAD); $(lscpu 
 for name in $STEPS; do
   case "$name" in
     ctest) step ctest device_ctest ;;
+    rates) step rates rates ;;
     equal) step equal equal ;;
     time) step time timed ;;
     parts) step parts parts ;;

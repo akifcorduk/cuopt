@@ -27,7 +27,7 @@ FAMILIES = [
     "dual_cols",
     "parallel_cols",
 ]
-# The HiGHS Stage 1 reference on this node without the malloc setting (stored run).
+# The HiGHS Stage 1 reference on 2u2g-spr-0417 without the malloc setting (stored run).
 HIGHS = {"nine": 522.242, "bench": 130.562, "bench from 1e6": 100.209}
 
 
@@ -239,10 +239,13 @@ def main():
                 for s in sides
             )
         )
-    print(
-        "\n== against the HiGHS Stage 1 reference of this node without the malloc setting"
-    )
-    for label, set_name, names in groups(best):
+    # The reference was run on 2u2g-spr-0417: STEP7_HIGHS=1 says that the passes are its.
+    with_highs = bool(os.environ.get("STEP7_HIGHS"))
+    if with_highs:
+        print(
+            "\n== against the HiGHS Stage 1 reference of 2u2g-spr-0417 without the malloc setting"
+        )
+    for label, set_name, names in groups(best) if with_highs else []:
         ref = HIGHS.get(label.split(" (")[0])
         e2 = total(best, set_name, names, "e2")
         if ref and e2:
