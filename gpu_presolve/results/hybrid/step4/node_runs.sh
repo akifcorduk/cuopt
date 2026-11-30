@@ -17,6 +17,12 @@
 #           device start filters), the hybrid with the device phase
 #   solver  the solver checks of the recipe on the 35 (LP 120 s, MIP 300 s, four threads)
 #   ctest   the tests of the device project without those that need the GPU alone
+#   check_forced   the checks without a solver once more, with both shares of the phase at 0
+#   entries, entries_sizes   the continuous bounds of the phase for columns of other lengths
+#           (--device-continuous-min-entries 1 and 3, --device-integer-bounds): seconds on
+#           the nine, reduced sizes on every set
+# The solver checks of this step ran with GPRS_DEVICE_ROUND_SHARE=0 GPRS_DEVICE_KEEP_SHARE=0
+# in the environment (the phase kept wherever it finds something).
 # The sets: nine = $DEPS/csr_dumps, dev = $DEPS/csr_dumps_dev (35), bench = $DEPS/csr_dumps_bench
 # (the 240). Usage: node_runs.sh <tag> [<step> ...]   (default: sizes check time)
 
@@ -119,6 +125,22 @@ for name in $STEPS; do
       ;;
     ctest)
       step ctest ctest --test-dir "$B/device" --output-on-failure -LE device_alone
+      ;;
+    entries)
+      # The continuous bounds of the phase for columns of other lengths: the nine, one pass,
+      # one process at a time (seconds); the default is 8 entries.
+      step entries run --out "$R/entries_$TAG" --passes 1 --jobs 1 --side "hybrid=$HYBRID" \
+        --side "rounds=$ROUNDS" --side "rounds_e1=$ROUNDS,--device-continuous-min-entries,1" \
+        --side "rounds_e3=$ROUNDS,--device-continuous-min-entries,3" \
+        --side "rounds_int=$ROUNDS,--device-integer-bounds" "nine=$DEPS/csr_dumps"
+      ;;
+    entries_sizes)
+      # ... and their reduced sizes on every set (results only, four side by side).
+      # shellcheck disable=SC2086
+      step entries_sizes run --out "$R/entries_sizes_$TAG" --passes 1 --jobs 4 \
+        --side "cpu_filters=$HOST,--start-filters" \
+        --side "rounds=$ROUNDS,--device-continuous-min-entries,3" \
+        --side "rounds_e1=$ROUNDS,--device-continuous-min-entries,1" $SETS
       ;;
     *) say "unknown step $name" ;;
   esac
