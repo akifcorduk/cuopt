@@ -7323,3 +7323,54 @@ result equality with hash on the 284 dumps in both modes; timing of the API-case
 Project branch `10a797db8`; hybrid work on `hybrid/main` `f92e668d9` (fork; section 7 of
 the combined README). Running: the implementer of `hybrid/step7` on slot a. Slot b
 (ipp2-0708) is idle and reserved.
+
+## Entry 107 — 2026-11-30 — Both node reservations ended and were taken again; the owner asks for a 15-minute presentation, a subagent builds it
+
+Written at 13:46 CET (clock).
+
+### The owner's messages (verbatim)
+
+> with a subagent, can you prepare a presentation of 15 minutes? explain how we approached the problem and what was the obstacles and how much speedup we have now. also show me each algorithm and if they are implemented on GPU. you can also give me speedup number for each kernel. also for 1-2 kernels, explain how the parallelization is done.
+
+### Nodes
+
+Both reservations hit their 8-hour limit: slot b (ipp2-0708) at 13:07 CET, slot a
+(2u2g-spr-0417) at 13:13 CET. Reserved again (allowed when disconnected): slot a on the same
+machine 2u2g-spr-0417 (job 6599998; H200 NVL, Xeon Gold 6444Y, 32 CPUs), slot b on
+viking-prod-258 (job 6599936; shared node, one GPU, 28 CPUs). Both end about 21:15 CET. A
+new watcher reports when a reservation ends.
+
+### Step A (`hybrid/step7`), state when the node dropped
+
+Read from the implementer's files on the scratch (`$DEPS/results/hybrid/step7`), not yet its
+report: the equality step ended with status, reduced sizes, hash and exit code equal to the
+base on 284 of 284 dumps for staged and locked (full and part, small pages, one thread;
+2272 runs); timing passes 1 and 2 of the seven sides were complete, pass 3 was killed inside
+the nine. I warned the implementer before the node ended and told it afterwards: same
+hardware, so rerun pass 3 completely in the new reservation and check that it fits passes 1
+and 2 (else rerun all three); name both job ids in the README. No timing table yet.
+
+### The presentation
+
+- Deck created from the Slides type (private): https://claude.ai/artifact/1u7CnUiuG42Bdax4UTvEwy
+- One subagent (a fork of this session) builds it; estimate 0.4 to 0.6 million tokens.
+- My decisions, the owner was not asked: audience = technical colleagues of the cuOpt team
+  and their manager; 13 to 15 slides with speaker notes; the organization's default design
+  system; no person's name, no money figures, no node or host names on slides.
+- Content: goal, approach (incl. the process change of 2026-11-29), architecture of the
+  call, every algorithm and where it runs, speedup as a library caller gets it (nine: 60.8 /
+  12.3 / 522 s), the 240 by size class (still with the process-wide setting on every side;
+  to be replaced by the caller-case figures of step A), the nine step by step, reductions
+  against the HiGHS reference, speedup per kernel, two kernels explained (doubleton
+  equations; one more), obstacles, split of the time and next steps.
+- Per-kernel speedup, two readings, both reported: kernel only (CPU rule family against the
+  device kernels) and with everything the hybrid still pays for that family. From stored
+  results of the combined run; node files are read through slot b only, nothing runs on
+  slot a.
+- I check every number of the deck against the result files before I hand it over.
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `f92e668d9` (fork). Running: the
+implementer of `hybrid/step7` (slot a), the presentation subagent. Nodes: slot a
+2u2g-spr-0417, slot b viking-prod-258 (idle).
