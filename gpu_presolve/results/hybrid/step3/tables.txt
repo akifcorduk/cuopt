@@ -1,0 +1,292 @@
+Seconds of the engine (result_t::seconds), the smallest of the passes per instance and side (passes: cpu 3, cpu_huge 3, hybrid 3). a = CPU tool at its defaults, b = CPU tool with --huge-pages, c = hybrid (device state build, device start filters, huge pages and untouched host arrays).
+
+== top line, with the hash of the reduced model
+set                         a CPU  b CPU huge  c hybrid  c vs a  c vs b  HiGHS this node  HiGHS viking215
+nine (9)                   90.181      65.181    47.106   1.91x   1.38x          673.820          578.710
+dev (35)                   15.901      12.008     6.254   2.54x   1.92x                -                -
+dev from 1e+06 nnz (12)    15.035      11.322     5.771   2.61x   1.96x                -                -
+bench (240)                19.245      14.954    10.479   1.84x   1.43x                -                -
+bench from 1e+06 nnz (30)  13.204      10.143     6.877   1.92x   1.47x          130.690          113.501
+
+== top line, without the hash (seconds less the hash seconds of the same run)
+set                         a CPU  b CPU huge  c hybrid  c vs a  c vs b  HiGHS this node  HiGHS viking215
+nine (9)                   85.817      60.817    42.740   2.01x   1.42x          673.820          578.710
+dev (35)                   14.854      10.960     5.206   2.85x   2.11x                -                -
+dev from 1e+06 nnz (12)    14.040      10.327     4.775   2.94x   2.16x                -                -
+bench (240)                18.188      13.897     9.423   1.93x   1.47x                -                -
+bench from 1e+06 nnz (30)  12.494       9.432     6.167   2.03x   1.53x          130.690          113.501
+
+== top line, run with --no-hash (measured)
+set        a CPU  b CPU huge  c hybrid  c vs a  c vs b  passes
+nine (9)  85.728      60.996    42.734   2.01x   1.43x       2
+
+== split, nine (9) (each side: its fastest pass per instance)
+item                   a CPU  b CPU huge  c hybrid  share of c
+state build           35.490      15.745     5.766       12.2%
+  kernels              0.000       0.000     0.128        0.3%
+  transfers            0.000       0.000     2.929        6.2%
+  device memory        0.000       0.000     0.083        0.2%
+  landing              0.000       0.000     0.000        0.0%
+  host part           35.490      15.745     2.627        5.6%
+filter kernels         0.000       0.000     0.113        0.2%
+filter download        0.000       0.000     0.539        1.1%
+filters on the host    0.000       0.000     0.000        0.0%
+applying the filters   0.000       0.000     1.453        3.1%
+start step             0.180       0.177     0.178        0.4%
+row_rules              2.988       3.359     3.006        6.4%
+propagation            8.810       8.656     5.698       12.1%
+tightening             5.471       5.208     3.530        7.5%
+doubleton              5.207       4.447     4.474        9.5%
+parallel_rows         12.264       9.373     4.238        9.0%
+dual_fixing            2.314       2.247     2.284        4.8%
+simple_probing         0.170       0.179     0.145        0.3%
+singleton_cols         5.459       5.388     5.227       11.1%
+dual_cols              0.049       0.048     0.048        0.1%
+parallel_cols          0.048       0.047     0.047        0.1%
+storage                3.634       2.244     2.259        4.8%
+finish (output)        3.523       3.500     3.495        7.4%
+hash                   4.364       4.364     4.366        9.3%
+other                  0.210       0.199     0.241        0.5%
+total                 90.181      65.181    47.106      100.0%
+
+== split, dev (35) (each side: its fastest pass per instance)
+item                   a CPU  b CPU huge  c hybrid  share of c
+state build            6.043       2.754     1.287       20.6%
+  kernels              0.000       0.000     0.031        0.5%
+  transfers            0.000       0.000     0.608        9.7%
+  device memory        0.000       0.000     0.082        1.3%
+  landing              0.000       0.000     0.000        0.0%
+  host part            6.043       2.754     0.566        9.1%
+filter kernels         0.000       0.000     0.089        1.4%
+filter download        0.000       0.000     0.321        5.1%
+filters on the host    0.000       0.000     0.000        0.0%
+applying the filters   0.000       0.000     0.578        9.2%
+start step             0.033       0.031     0.031        0.5%
+row_rules              0.478       0.452     0.167        2.7%
+propagation            2.097       2.090     0.782       12.5%
+tightening             1.526       1.527     0.164        2.6%
+doubleton              0.910       0.310     0.255        4.1%
+parallel_rows          2.429       2.470     0.282        4.5%
+dual_fixing            0.019       0.018     0.010        0.2%
+simple_probing         0.111       0.112     0.040        0.6%
+singleton_cols         0.168       0.167     0.153        2.5%
+dual_cols              0.003       0.003     0.003        0.1%
+parallel_cols          0.003       0.003     0.003        0.1%
+storage                0.114       0.103     0.101        1.6%
+finish (output)        0.919       0.917     0.918       14.7%
+hash                   1.047       1.048     1.049       16.8%
+other                  0.002       0.002     0.020        0.3%
+total                 15.901      12.008     6.254      100.0%
+
+== split, dev from 1e+06 nnz (12) (each side: its fastest pass per instance)
+item                   a CPU  b CPU huge  c hybrid  share of c
+state build            5.760       2.621     1.188       20.6%
+  kernels              0.000       0.000     0.027        0.5%
+  transfers            0.000       0.000     0.566        9.8%
+  device memory        0.000       0.000     0.049        0.8%
+  landing              0.000       0.000     0.000        0.0%
+  host part            5.760       2.621     0.546        9.5%
+filter kernels         0.000       0.000     0.075        1.3%
+filter download        0.000       0.000     0.310        5.4%
+filters on the host    0.000       0.000     0.000        0.0%
+applying the filters   0.000       0.000     0.554        9.6%
+start step             0.030       0.029     0.028        0.5%
+row_rules              0.446       0.422     0.145        2.5%
+propagation            1.990       1.985     0.737       12.8%
+tightening             1.447       1.450     0.134        2.3%
+doubleton              0.854       0.273     0.222        3.9%
+parallel_rows          2.291       2.332     0.232        4.0%
+dual_fixing            0.013       0.013     0.005        0.1%
+simple_probing         0.102       0.103     0.033        0.6%
+singleton_cols         0.152       0.151     0.140        2.4%
+dual_cols              0.003       0.003     0.003        0.0%
+parallel_cols          0.003       0.003     0.003        0.0%
+storage                0.074       0.070     0.068        1.2%
+finish (output)        0.876       0.873     0.879       15.2%
+hash                   0.994       0.995     0.996       17.3%
+other                  0.000       0.000     0.019        0.3%
+total                 15.035      11.322     5.771      100.0%
+
+== split, bench (240) (each side: its fastest pass per instance)
+item                   a CPU  b CPU huge  c hybrid  share of c
+state build            6.829       3.198     1.645       15.7%
+  kernels              0.000       0.000     0.051        0.5%
+  transfers            0.000       0.000     0.784        7.5%
+  device memory        0.000       0.000     0.338        3.2%
+  landing              0.000       0.000     0.000        0.0%
+  host part            6.829       3.198     0.472        4.5%
+filter kernels         0.000       0.000     0.246        2.3%
+filter download        0.000       0.000     0.195        1.9%
+filters on the host    0.000       0.000     0.000        0.0%
+applying the filters   0.000       0.000     0.424        4.0%
+start step             0.044       0.043     0.043        0.4%
+row_rules              0.954       0.892     0.750        7.2%
+propagation            3.228       3.183     1.887       18.0%
+tightening             1.513       1.490     0.687        6.6%
+doubleton              0.820       0.537     0.480        4.6%
+parallel_rows          2.143       2.099     0.753        7.2%
+dual_fixing            0.113       0.109     0.084        0.8%
+simple_probing         0.279       0.235     0.206        2.0%
+singleton_cols         0.282       0.282     0.234        2.2%
+dual_cols              0.008       0.008     0.008        0.1%
+parallel_cols          0.008       0.008     0.008        0.1%
+storage                1.044       0.880     0.878        8.4%
+finish (output)        0.903       0.914     0.873        8.3%
+hash                   1.057       1.057     1.055       10.1%
+other                  0.020       0.019     0.023        0.2%
+total                 19.245      14.954    10.479      100.0%
+
+== split, bench from 1e+06 nnz (30) (each side: its fastest pass per instance)
+item                   a CPU  b CPU huge  c hybrid  share of c
+state build            5.032       2.359     0.959       13.9%
+  kernels              0.000       0.000     0.019        0.3%
+  transfers            0.000       0.000     0.515        7.5%
+  device memory        0.000       0.000     0.101        1.5%
+  landing              0.000       0.000     0.000        0.0%
+  host part            5.032       2.359     0.324        4.7%
+filter kernels         0.000       0.000     0.144        2.1%
+filter download        0.000       0.000     0.122        1.8%
+filters on the host    0.000       0.000     0.000        0.0%
+applying the filters   0.000       0.000     0.254        3.7%
+start step             0.024       0.023     0.023        0.3%
+row_rules              0.696       0.658     0.563        8.2%
+propagation            2.178       2.164     1.346       19.6%
+tightening             1.010       0.999     0.475        6.9%
+doubleton              0.333       0.181     0.152        2.2%
+parallel_rows          1.392       1.364     0.493        7.2%
+dual_fixing            0.060       0.058     0.045        0.7%
+simple_probing         0.215       0.176     0.158        2.3%
+singleton_cols         0.138       0.137     0.119        1.7%
+dual_cols              0.005       0.005     0.005        0.1%
+parallel_cols          0.005       0.004     0.005        0.1%
+storage                0.803       0.693     0.693       10.1%
+finish (output)        0.592       0.601     0.598        8.7%
+hash                   0.710       0.711     0.710       10.3%
+other                  0.012       0.011     0.015        0.2%
+total                 13.204      10.143     6.877      100.0%
+
+== per instance, nine (9)
+instance                  nnz   a CPU  b CPU huge  c hybrid  c vs a  c vs b  c no hash  HiGHS this node
+neos-4535459-waipa  256963402  16.912      10.713     5.160   3.28x   2.08x      3.132          114.576
+hawaiiv10-130       183263061  17.368      12.172     6.629   2.62x   1.84x      5.186          167.855
+dlr2                 78091589  17.845      12.876    11.675   1.53x   1.10x     11.501           80.850
+neos-4332810-sesia   47513027  21.647      17.299    15.619   1.39x   1.11x     15.603          154.692
+t11nonreg            46841437   6.400       4.744     3.891   1.64x   1.22x      3.586           55.015
+square47             27329856   2.046       1.423     1.106   1.85x   1.29x      1.039           22.564
+neos-3740487-motru   26433474   4.593       3.423     1.544   2.97x   2.22x      1.251           32.656
+a2864-99blp          20078717   1.433       1.001     0.727   1.97x   1.38x      0.716           29.906
+usafa                16485102   1.936       1.531     0.754   2.57x   2.03x      0.725           15.707
+
+== per instance, nine (9): what the side hybrid spends (seconds)
+instance            state  f.kern  f.down  apply   rows  propag  tight  doubl  par.rows  dual fix  probing  singl  storage  finish   hash   total
+neos-4535459-waipa  1.534   0.022   0.004  0.012  0.000   0.002  0.003  0.004     0.015     0.002    0.000  0.047    0.000   1.485  2.028   5.160
+hawaiiv10-130       0.895   0.017   0.021  0.038  0.071   2.077  0.299  0.016     0.518     0.003    0.004  0.114    0.051   1.037  1.443   6.629
+dlr2                1.210   0.014   0.120  0.508  0.546   1.458  0.173  0.429     0.968     0.985    0.063  4.194    0.443   0.245  0.174  11.675
+neos-4332810-sesia  1.077   0.033   0.295  0.679  1.698   0.735  2.457  3.884     1.761     1.282    0.075  0.667    0.744   0.085  0.015  15.619
+t11nonreg           0.356   0.009   0.005  0.037  0.233   1.001  0.410  0.015     0.490     0.010    0.000  0.170    0.415   0.247  0.305   3.891
+square47            0.134   0.004   0.000  0.002  0.164   0.214  0.096  0.001     0.057     0.000    0.001  0.001    0.315   0.051  0.067   1.106
+neos-3740487-motru  0.297   0.009   0.073  0.130  0.000   0.167  0.023  0.122     0.083     0.000    0.000  0.024    0.000   0.309  0.293   1.544
+a2864-99blp         0.143   0.003   0.000  0.002  0.289   0.027  0.016  0.000     0.011     0.000    0.000  0.002    0.212   0.010  0.011   0.727
+usafa               0.121   0.003   0.020  0.044  0.006   0.017  0.054  0.003     0.334     0.001    0.003  0.009    0.079   0.026  0.030   0.754
+SUM                 5.766   0.113   0.539  1.453  3.006   5.698  3.530  4.474     4.238     2.284    0.145  5.227    2.259   3.495  4.366  47.106
+
+== per instance, nine (9): what the side cpu_huge spends (seconds)
+instance             state  f.kern  f.down  apply   rows  propag  tight  doubl  par.rows  dual fix  probing  singl  storage  finish   hash   total
+neos-4535459-waipa   5.033   0.000   0.000  0.000  0.002   0.033  0.254  0.004     1.807     0.005    0.001  0.052    0.000   1.492  2.028  10.713
+hawaiiv10-130        3.665   0.000   0.000  0.000  0.081   3.057  1.023  0.014     1.657     0.003    0.005  0.114    0.050   1.038  1.440  12.172
+dlr2                 2.018   0.000   0.000  0.000  0.590   1.536  0.249  0.434     1.719     0.961    0.074  4.300    0.440   0.246  0.175  12.876
+neos-4332810-sesia   1.770   0.000   0.000  0.000  1.922   1.578  2.727  3.823     2.498     1.257    0.081  0.698    0.736   0.085  0.015  17.299
+t11nonreg            1.066   0.000   0.000  0.000  0.228   1.120  0.438  0.017     0.527     0.015    0.000  0.181    0.412   0.246  0.305   4.744
+square47             0.460   0.000   0.000  0.000  0.164   0.214  0.095  0.001     0.059     0.000    0.001  0.001    0.313   0.049  0.067   1.423
+neos-3740487-motru   0.927   0.000   0.000  0.000  0.064   0.861  0.154  0.151     0.608     0.004    0.014  0.031    0.000   0.308  0.293   3.423
+a2864-99blp          0.425   0.000   0.000  0.000  0.285   0.027  0.016  0.001     0.012     0.000    0.000  0.002    0.212   0.010  0.011   1.001
+usafa                0.383   0.000   0.000  0.000  0.024   0.230  0.253  0.004     0.485     0.001    0.003  0.009    0.080   0.026  0.030   1.531
+SUM                 15.745   0.000   0.000  0.000  3.359   8.656  5.208  4.447     9.373     2.247    0.179  5.388    2.244   3.500  4.364  65.181
+
+== per instance, nine (9): the state build of the hybrid
+instance            state  kernels  transfers  dev mem  landing  host part
+neos-4535459-waipa  1.534    0.047      0.868    0.015    0.000      0.604
+hawaiiv10-130       0.895    0.024      0.630    0.015    0.000      0.227
+dlr2                1.210    0.018      0.462    0.013    0.000      0.717
+neos-4332810-sesia  1.077    0.019      0.413    0.012    0.000      0.633
+t11nonreg           0.356    0.006      0.177    0.006    0.000      0.167
+square47            0.134    0.003      0.095    0.004    0.000      0.031
+neos-3740487-motru  0.297    0.005      0.143    0.008    0.000      0.141
+a2864-99blp         0.143    0.003      0.070    0.004    0.000      0.066
+usafa               0.121    0.003      0.071    0.007    0.000      0.042
+
+== per instance, nine (9): the families of the hybrid from 0.05 s (listed at the start: rows, or columns for dual_fixing and singleton_cols, on the start list of the filter, of that many; work of the first call: its share of the work units of all calls of the family)
+instance                    family  seconds  b CPU huge  calls  findings  listed at the start        of  work of the first call
+hawaiiv10-130            row_rules    0.071       0.081      8    145573                21653   1388052                     72%
+hawaiiv10-130          propagation    2.077       3.057      8     88372                72309   1388052                     57%
+hawaiiv10-130           tightening    0.299       1.023      6       935                    0   1388052                      6%
+hawaiiv10-130        parallel_rows    0.518       1.657      4      4222                  169   1388052                     66%
+hawaiiv10-130       singleton_cols    0.114       0.114      4     12319                22273    685130                     95%
+dlr2                     row_rules    0.546       0.590     10   4544207              1918195   7132926                     50%
+dlr2                   propagation    1.458       1.536      9   2382701              2951378   7132926                     37%
+dlr2                    tightening    0.173       0.249      8     33069                    0   7132926                     48%
+dlr2                     doubleton    0.429       0.434      4    535396               471999   7132926                     96%
+dlr2                 parallel_rows    0.968       1.719      4    231922                79662   7132926                     31%
+dlr2                   dual_fixing    0.985       0.961      7  26009316               242512  38868107                      2%
+dlr2                simple_probing    0.063       0.074      4         0                    0   7132926                     42%
+dlr2                singleton_cols    4.194       4.300      3   7470906              8088706  38868107                     96%
+neos-4332810-sesia       row_rules    1.698       1.922      6  13012452                    0  19912111                     40%
+neos-4332810-sesia     propagation    0.735       1.578      7      2252                 6878  19912111                      0%
+neos-4332810-sesia      tightening    2.457       2.727      6  13001754             13001720  19912111                     81%
+neos-4332810-sesia       doubleton    3.884       3.823      3   6541880              6531937  19912111                    100%
+neos-4332810-sesia   parallel_rows    1.761       2.498      3      9951                19882  19912111                     99%
+neos-4332810-sesia     dual_fixing    1.282       1.257      5  13885660                 1600  20682487                     35%
+neos-4332810-sesia  simple_probing    0.075       0.081      3         0                    6  19912111                    100%
+neos-4332810-sesia  singleton_cols    0.667       0.698      3         2               933122  20682487                    100%
+t11nonreg                row_rules    0.233       0.228      4   1314365                 4434     27375                     99%
+t11nonreg              propagation    1.001       1.120      3        15                 8644     27375                     81%
+t11nonreg               tightening    0.410       0.438      3         0                    0     27375                     79%
+t11nonreg            parallel_rows    0.490       0.527      3        97                    0     27375                     75%
+t11nonreg           singleton_cols    0.170       0.181      2     13070                20649   4596905                     74%
+square47                 row_rules    0.164       0.164      2    118594                59297     61591                    100%
+square47               propagation    0.214       0.214      2        43                59340     61591                     68%
+square47                tightening    0.096       0.095      2         0                    0     61591                     53%
+square47             parallel_rows    0.057       0.059      1         0                    0     61591                    100%
+neos-3740487-motru     propagation    0.167       0.861      2         0                    0   4936372                      1%
+neos-3740487-motru       doubleton    0.122       0.151      2        62                    0   4936372                     81%
+neos-3740487-motru   parallel_rows    0.083       0.608      2        62                  124   4936372                      1%
+a2864-99blp              row_rules    0.289       0.285      1    188187                   17     22117                    100%
+usafa                   tightening    0.054       0.253      3    226919               152579   1377561                     99%
+usafa                parallel_rows    0.334       0.485      2   1158079              1349316   1377561                    100%
+
+== the one-off cost of a device process (in no figure above)
+nine (9): context median 0.417 s (0.408 to 0.430), warm-up median 0.012 s; once per instance: hybrid 50.964 s (1.77x vs a, 1.28x vs b); once for the set: hybrid 47.534 s (1.90x vs a, 1.37x vs b); wall clock of the tool beyond the engine seconds, median: a 0.682, b 0.538, c 1.130 s
+dev (35): context median 0.276 s (0.268 to 0.437), warm-up median 0.012 s; once per instance: hybrid 17.057 s (0.93x vs a, 0.70x vs b); once for the set: hybrid 6.543 s (2.43x vs a, 1.84x vs b); wall clock of the tool beyond the engine seconds, median: a 0.015, b 0.013, c 0.470 s
+dev from 1e+06 nnz (12): context median 0.282 s (0.268 to 0.437), warm-up median 0.012 s; once per instance: hybrid 9.939 s (1.51x vs a, 1.14x vs b); once for the set: hybrid 6.065 s (2.48x vs a, 1.87x vs b); wall clock of the tool beyond the engine seconds, median: a 0.064, b 0.048, c 0.510 s
+bench (240): context median 0.273 s (0.266 to 0.426), warm-up median 0.012 s; once per instance: hybrid 79.779 s (0.24x vs a, 0.19x vs b); once for the set: hybrid 10.764 s (1.79x vs a, 1.39x vs b); wall clock of the tool beyond the engine seconds, median: a 0.010, b 0.008, c 0.465 s
+bench from 1e+06 nnz (30): context median 0.273 s (0.269 to 0.426), warm-up median 0.012 s; once per instance: hybrid 16.010 s (0.82x vs a, 0.63x vs b); once for the set: hybrid 7.162 s (1.84x vs a, 1.42x vs b); wall clock of the tool beyond the engine seconds, median: a 0.044, b 0.034, c 0.494 s
+
+== where the hybrid loses
+nine (9): hybrid slower than a on 0 of 9 (the largest has 0 nonzeros), slower than b on 0 of 9 (the largest has 0 nonzeros); longest filter kernels: neos-4332810-sesia 0.033 s (47513027 nonzeros), neos-4535459-waipa 0.022 s (256963402 nonzeros), hawaiiv10-130 0.017 s (183263061 nonzeros)
+dev (35): hybrid slower than a on 1 of 35 (the largest has 2332 nonzeros), slower than b on 4 of 35 (the largest has 104420 nonzeros); longest filter kernels: bab6 0.041 s (1283181 nonzeros), neos-3230511-yuna 0.022 s (58613680 nonzeros), neos-5114902-kasavu 0.002 s (4240376 nonzeros)
+dev from 1e+06 nnz (12): hybrid slower than a on 0 of 12 (the largest has 0 nonzeros), slower than b on 0 of 12 (the largest has 0 nonzeros); longest filter kernels: bab6 0.041 s (1283181 nonzeros), neos-3230511-yuna 0.022 s (58613680 nonzeros), neos-5114902-kasavu 0.002 s (4240376 nonzeros)
+bench (240): hybrid slower than a on 51 of 240 (the largest has 44903 nonzeros), slower than b on 64 of 240 (the largest has 239608 nonzeros); longest filter kernels: bab2 0.065 s (2027726 nonzeros), bab6 0.040 s (1283181 nonzeros), square47 0.004 s (27329856 nonzeros)
+bench from 1e+06 nnz (30): hybrid slower than a on 0 of 30 (the largest has 0 nonzeros), slower than b on 0 of 30 (the largest has 0 nonzeros); longest filter kernels: bab2 0.065 s (2027726 nonzeros), bab6 0.040 s (1283181 nonzeros), square47 0.004 s (27329856 nonzeros)
+
+== results
+nine (9): 9 dumps
+  check pass (hybrid with --check-filters): 9 runs, 9 with the comparison of the masks and keys; masks or keys that differ from the host's: 0 []
+  hybrid against the CPU tool with --start-filters (status, rows, columns, nonzeros, hash): 36 comparisons (check pass and timed passes), 0 differ []
+  hybrid of the timed passes against the CPU tool at its defaults: 27 comparisons, instances that differ: 0 []
+  CPU tool with --huge-pages against the CPU tool at its defaults: 27 of 27 runs equal
+  runs whose state the device did not build or whose filters are not the device's: 0 []
+  runs without a result: 0 []
+dev (35): 35 dumps
+  check pass (hybrid with --check-filters): 35 runs, 35 with the comparison of the masks and keys; masks or keys that differ from the host's: 0 []
+  hybrid against the CPU tool with --start-filters (status, rows, columns, nonzeros, hash): 140 comparisons (check pass and timed passes), 0 differ []
+  hybrid of the timed passes against the CPU tool at its defaults: 105 comparisons, instances that differ: 1 ['neos-2075418-temuka']
+  CPU tool with --huge-pages against the CPU tool at its defaults: 105 of 105 runs equal
+  runs whose state the device did not build or whose filters are not the device's: 0 []
+  runs without a result: 0 []
+bench (240): 240 dumps
+  check pass (hybrid with --check-filters): 240 runs, 240 with the comparison of the masks and keys; masks or keys that differ from the host's: 0 []
+  hybrid against the CPU tool with --start-filters (status, rows, columns, nonzeros, hash): 960 comparisons (check pass and timed passes), 0 differ []
+  hybrid of the timed passes against the CPU tool at its defaults: 720 comparisons, instances that differ: 1 ['neos-2075418-temuka']
+  CPU tool with --huge-pages against the CPU tool at its defaults: 720 of 720 runs equal
+  runs whose state the device did not build or whose filters are not the device's: 0 []
+  runs without a result: 0 []

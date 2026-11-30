@@ -1,0 +1,48 @@
+ex10                   default      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+ex10                   fallback     built by host_after_device (byte_budget) filters host   masks and keys no check  result equal to the CPU tool: True
+ex10                   host-source  built by device            (none) filters host   masks and keys no check  result equal to the CPU tool: True
+ex10                   managed      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+ex10                   plain-memory built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+ex10                   exact        built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+ex10                   no-keys      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+ex10                   primal       built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+co-100                 default      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+co-100                 fallback     built by host_after_device (byte_budget) filters host   masks and keys no check  result equal to the CPU tool: True
+co-100                 host-source  built by device            (none) filters host   masks and keys no check  result equal to the CPU tool: True
+co-100                 managed      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+co-100                 plain-memory built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+co-100                 exact        built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+co-100                 no-keys      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+co-100                 primal       built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+bab2                   default      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+bab2                   fallback     built by host_after_device (byte_budget) filters host   masks and keys no check  result equal to the CPU tool: True
+bab2                   host-source  built by device            (none) filters host   masks and keys no check  result equal to the CPU tool: True
+bab2                   managed      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+bab2                   plain-memory built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+bab2                   exact        built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+bab2                   no-keys      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+bab2                   primal       built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+neos-2075418-temuka    default      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+neos-2075418-temuka    fallback     built by host_after_device (byte_budget) filters host   masks and keys no check  result equal to the CPU tool: True
+neos-2075418-temuka    host-source  built by device            (none) filters host   masks and keys no check  result equal to the CPU tool: True
+neos-2075418-temuka    managed      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+neos-2075418-temuka    plain-memory built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+neos-2075418-temuka    exact        built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+neos-2075418-temuka    no-keys      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+neos-2075418-temuka    primal       built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+square47               default      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+square47               fallback     built by host_after_device (byte_budget) filters host   masks and keys no check  result equal to the CPU tool: True
+square47               host-source  built by device            (none) filters host   masks and keys no check  result equal to the CPU tool: True
+square47               managed      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+square47               plain-memory built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+square47               exact        built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+square47               no-keys      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+square47               primal       built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+usafa                  default      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+usafa                  fallback     built by host_after_device (byte_budget) filters host   masks and keys no check  result equal to the CPU tool: True
+usafa                  host-source  built by device            (none) filters host   masks and keys no check  result equal to the CPU tool: True
+usafa                  managed      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+usafa                  plain-memory built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+usafa                  exact        built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+usafa                  no-keys      built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
+usafa                  primal       built by device            (none) filters device masks and keys equal     result equal to the CPU tool: True
