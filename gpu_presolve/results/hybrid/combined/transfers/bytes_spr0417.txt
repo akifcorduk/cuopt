@@ -1,0 +1,6 @@
+nine  all          n=  9 nnz=  703M | phase up   10.22 GiB  0.945 s  10.8 GiB/s | phase down    5.32 GiB  1.086 s   4.9 GiB/s | state   15.11 GiB  2.904 s   5.2 GiB/s | filters    0.35 GiB  0.075 s   4.6 GiB/s | context 2.17 s
+nine  from 1e6 nnz n=  9 nnz=  703M | phase up   10.22 GiB  0.945 s  10.8 GiB/s | phase down    5.32 GiB  1.086 s   4.9 GiB/s | state   15.11 GiB  2.904 s   5.2 GiB/s | filters    0.35 GiB  0.075 s   4.6 GiB/s | context 2.17 s
+bench all          n=240 nnz=  151M | phase up    2.28 GiB  0.216 s  10.6 GiB/s | phase down    1.12 GiB  0.266 s   4.2 GiB/s | state    4.00 GiB  0.817 s   4.9 GiB/s | filters    0.34 GiB  0.104 s   3.2 GiB/s | context 57.91 s
+bench from 1e6 nnz n= 30 nnz=  114M | phase up    1.61 GiB  0.149 s  10.8 GiB/s | phase down    0.80 GiB  0.178 s   4.5 GiB/s | state    2.74 GiB  0.541 s   5.1 GiB/s | filters    0.22 GiB  0.056 s   3.9 GiB/s | context 7.30 s
+dev   all          n= 35 nnz=  103M | phase up    1.78 GiB  0.165 s  10.8 GiB/s | phase down    0.46 GiB  0.104 s   4.4 GiB/s | state    4.40 GiB  0.851 s   5.2 GiB/s | filters    0.64 GiB  0.121 s   5.3 GiB/s | context 8.53 s
+dev   from 1e6 nnz n= 12 nnz=   97M | phase up    1.67 GiB  0.155 s  10.8 GiB/s | phase down    0.41 GiB  0.092 s   4.5 GiB/s | state    4.18 GiB  0.806 s   5.2 GiB/s | filters    0.61 GiB  0.113 s   5.4 GiB/s | context 2.94 s

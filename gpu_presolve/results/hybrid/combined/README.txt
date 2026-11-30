@@ -81,5 +81,56 @@ Files     tables.txt, timing.csv   tools/hybrid_step5_table.py on the timed pass
    - No correctness run of its own beyond section 1: the checks of step 5 (check tool on the
      284 dumps, solver checks on the 31 of the dev set) ran with step 5's build; the merged
      build has the same results by hash.
-   - HiGHS: one pass per variant; the 35 have no reference.
+   - HiGHS: one pass per variant; the 35 have no reference (the 240 have one, section 5).
    - One node only.
+
+5. All 240 with the HiGHS reference (added later on 2026-11-30)
+   The HiGHS reference on the other 210 instances of the 240 (below 1e6 nonzeros), same
+   node, one pass per variant, one process at a time (transfers/highs240.sh,
+   highs/bench_small_*.csv; no run reached the time limit). With the 30 of section 2
+   (transfers/all240.py, transfers/all240.txt; seconds):
+
+   nonzeros       n   a CPU  b CPU huge  c hybrid  d step 4   e all  HiGHS (with)  HiGHS plain  e vs a  e vs b  HiGHS (with) / e
+   below 1e5    114   0.366       0.306     0.302     0.553   0.773         1.918        2.106   0.47x   0.40x    2.5x
+   1e5 to 1e6    96   3.899       3.088     2.206     2.201   2.047        26.251       28.248   1.90x   1.51x   12.8x
+   from 1e6      30   9.287       7.434     4.904     3.535   3.106        91.249      100.209   2.99x   2.39x   29.4x
+   all 240      240  13.552      10.828     7.412     6.289   5.927       119.418      130.562   2.29x   1.83x   20.1x
+
+   Instances on which e is the faster one: against a 13 / 91 / 28 (132 of 240), against b
+   2 / 83 / 28 (113), against HiGHS (with) 68 / 95 / 30 (193).
+   - The device is forced on every instance. Below 1e5 nonzeros e is slower than the CPU
+     tool in sum (0.77 s against 0.31 s). e is slower than b on 127 instances (0.67 s in
+     sum); the two above 1e6 nonzeros are bab2 (0.257 against 0.167 s) and bab6 (0.164
+     against 0.106 s). e is slower than HiGHS (with) on 47 instances (0.17 s in sum), all
+     but one below 12,000 nonzeros (neos-1122047: 0.080 against 0.062 s).
+   - Computed from these runs, not run: the CPU tool with huge pages below 1e5 nonzeros and
+     e from there gives 5.46 s for the 240; the faster of the two on every instance 5.26 s.
+   - From 1e6 nonzeros, HiGHS (with) / e per instance: 4.9 (bab6) to 103 (square47), median
+     20.2.
+   - The CUDA context of the 240 one-process runs is 57.9 s (0.24 s each), outside the table.
+
+6. Transfers: what the link of this node gives and what e gets (transfers/)
+   Bytes and seconds of e's transfers in the stored runs (bytes.py, bytes_spr0417.txt), nine:
+     phase upload           10.22 GiB   0.945 s   10.8 GiB/s
+     phase download          5.32 GiB   1.086 s    4.9 GiB/s
+     state build download   15.11 GiB   2.904 s    5.2 GiB/s
+     filter download         0.35 GiB   0.075 s    4.6 GiB/s
+   31.0 GiB in 5.01 s. The 240: 7.74 GiB in 1.40 s at the same rates.
+   Rates of one 4 GiB block on this node (xfer.cu, touch.cu; PCIe generation 5, 16 lanes;
+   xfer_spr0417.txt, xfer_spr0417_2.txt, touch_spr0417.txt), GiB/s:
+     page-locked host memory           down 53.3   up 51.9   both at once 47.0 each
+                                       two uploads at once 25.9 each
+     pageable, touched before          down 20.8   up 10.9
+     pageable, never touched           down 2.4 (4 KiB pages)   5.5 (2 MiB pages)
+     first touch alone, 2 MiB pages    8.7 / 28.3 / 39.1 / 41.9 on 1 / 4 / 8 / 16 threads
+     first touch alone, 4 KiB pages    3.1 / 11.5 / 21.7 / 34.9
+     cudaHostRegister, touched memory  74.4 (2 MiB pages)   19.3 (4 KiB)
+     cudaHostRegister, never touched   10.0 (2 MiB pages)    5.3 (4 KiB)
+     cudaHostAlloc                     4.1 (0.97 s for 4 GiB); cudaFreeHost 13.9
+     host memcpy, one thread           14.1
+   e's uploads run at the rate of pageable memory and its downloads at the rate of pageable
+   memory that was never touched: a fifth and a tenth of what the link gives. At the rate of
+   the link the 31.0 GiB of the nine are 0.6 s; the other 4.4 s are work of the host on its
+   own memory (page faults of the target, the driver's copy through its buffer).
+   First CUDA call of a process: 0.24 to 0.25 s with CUDA_MODULE_LOADING=EAGER and with LAZY
+   (three runs each; CUDA 12.9): module loading is not what it costs.

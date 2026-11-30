@@ -1,0 +1,18 @@
+-- 2 MiB (madvise) pages
+first touch                                           1 thr    0.458 s      8.7 GiB/s
+first touch                                           4 thr    0.141 s     28.3 GiB/s
+first touch                                           8 thr    0.102 s     39.1 GiB/s
+  then cudaHostRegister                               1 thr    0.054 s     73.7 GiB/s
+  then device to host                                 1 thr    0.076 s     52.7 GiB/s
+first touch                                          16 thr    0.095 s     41.9 GiB/s
+cudaHostRegister of memory never touched              1 thr    0.402 s     10.0 GiB/s
+  then device to host                                 1 thr    0.075 s     53.3 GiB/s
+-- 4 KiB pages
+first touch                                           1 thr    1.270 s      3.1 GiB/s
+first touch                                           4 thr    0.346 s     11.5 GiB/s
+first touch                                           8 thr    0.184 s     21.7 GiB/s
+  then cudaHostRegister                               1 thr    0.201 s     19.9 GiB/s
+  then device to host                                 1 thr    0.075 s     53.3 GiB/s
+first touch                                          16 thr    0.114 s     34.9 GiB/s
+cudaHostRegister of memory never touched              1 thr    0.761 s      5.3 GiB/s
+  then device to host                                 1 thr    0.075 s     53.3 GiB/s

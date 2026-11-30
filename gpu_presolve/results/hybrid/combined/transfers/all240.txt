@@ -1,0 +1,39 @@
+instances 240 HiGHS missing []
+nonzeros       n |      cpu cpu_huge   hybrid    step4     full | HiGHS tun  HiGHS pl |  x cpu x huge x HiGHS | full faster than cpu / cpu_huge / HiGHS tun (count)
+below 1e5    114 |    0.366    0.306    0.302    0.553    0.773 |     1.918     2.106 |   0.47   0.40    2.5 | 13 / 2 / 68
+1e5 to 1e6    96 |    3.899    3.088    2.206    2.201    2.047 |    26.251    28.248 |   1.90   1.51   12.8 | 91 / 83 / 95
+from 1e6      30 |    9.287    7.434    4.904    3.535    3.106 |    91.249   100.209 |   2.99   2.39   29.4 | 28 / 28 / 30
+all 240      240 |   13.552   10.828    7.412    6.289    5.927 |   119.418   130.562 |   2.29   1.83   20.1 | 132 / 113 / 193
+
+geometric mean of the per-instance ratio (other / full hybrid):
+  below 1e5   cpu 0.27  cpu_huge 0.27  HiGHS tunable 1.29
+  1e5 to 1e6  cpu 1.81  cpu_huge 1.43  HiGHS tunable 10.74
+  from 1e6    cpu 2.77  cpu_huge 2.21  HiGHS tunable 21.61
+  all 240     cpu 0.77  cpu_huge 0.68  HiGHS tunable 4.28
+
+a size switch (computed from these runs, not run): CPU with huge pages below T nonzeros, full hybrid from T
+  T=       0: 5.927 s, device instances 240, their context 57.89 s
+  T=   20000: 5.649 s, device instances 177, their context 42.73 s
+  T=   50000: 5.507 s, device instances 147, their context 35.50 s
+  T=  100000: 5.459 s, device instances 126, their context 30.43 s
+  T=  200000: 5.491 s, device instances  97, their context 23.45 s
+  T=  500000: 5.970 s, device instances  54, their context 13.11 s
+  T= 1000000: 6.500 s, device instances  30, their context 7.29 s
+  per-instance best of the two: 5.258 s
+
+full hybrid slower than HiGHS tunable on 47 instances, sum of the excess 0.172 s; largest:
+  neos-1122047                 nnz   163640  full 0.0795  HiGHS 0.0620  cpu_huge 0.0701
+  tr12-30                      nnz     2508  full 0.0140  HiGHS 0.0019  cpu_huge 0.0005
+  binkar10_1                   nnz     4496  full 0.0130  HiGHS 0.0024  cpu_huge 0.0009
+  beasleyC3                    nnz     5000  full 0.0133  HiGHS 0.0027  cpu_huge 0.0012
+  b1c1s1                       nnz    11408  full 0.0148  HiGHS 0.0053  cpu_huge 0.0017
+  neos-2657525-crna            nnz     1690  full 0.0109  HiGHS 0.0016  cpu_huge 0.0004
+full hybrid slower than cpu_huge on 127 instances, sum of the excess 0.669 s; largest nnz among them 2027726; largest:
+  bab2                         nnz  2027726  full 0.2565  cpu_huge 0.1671
+  bab6                         nnz  1283181  full 0.1637  cpu_huge 0.1061
+  neos-3656078-kumeu           nnz    59292  full 0.0272  cpu_huge 0.0083
+  rocI-4-11                    nnz    27383  full 0.0219  cpu_huge 0.0046
+  piperout-27                  nnz    54662  full 0.0222  cpu_huge 0.0063
+  piperout-08                  nnz    44959  full 0.0210  cpu_huge 0.0051
+from 1e6: ratio HiGHS tunable / full, smallest 4.9 (bab6), median 20.2, largest 103.1 (square47)
+context seconds over the 240 processes: 57.89
