@@ -271,6 +271,11 @@ class image_memory_impl_t final : public image_memory_t {
       count(rounded(a.bytes));
       return true;
     }
+    // Where host and device share memory, kernels write the host array itself.
+    if (link_.same_memory()) {
+      a.device = a.host;
+      return true;
+    }
     block_t taken;
     if (!take_block(a.bytes, taken)) { return false; }
     held_.push_back(taken);
