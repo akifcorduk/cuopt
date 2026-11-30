@@ -7276,3 +7276,50 @@ sections 5 and 6, `transfers/`, `highs/bench_small_*.csv`.
 Project branch `10a797db8`; hybrid work on `hybrid/main` `629613bdf` (fork). Nothing is
 running; both nodes are idle and reserved (slot a 2u2g-spr-0417, slot b ipp2-0708). The
 next step is the owner's call.
+
+## Entry 106 — 2026-11-30 — The owner: the API case counts, time only the presolve call, build step A with a modular memory layer; step 7 started
+
+Written at 11:26 CET (clock).
+
+### The owner's messages (verbatim)
+
+> huge pages is not something we can set in the program, right? We are providing the program via API most of the time. exclude context creation time in all your measurements. time only the presolve call. build step A now. but keep a modular memory handling architecture. for grace-blackwell (i will find you a machine), you may do things differently for that.
+
+### What I read from it
+
+- The process-wide malloc setting (`glibc.malloc.hugetlb`, applied by the tools through a
+  restart) is not available to a library caller: the sides without it are the ones that
+  count from here on. What the library can do inside the call is ask for huge pages for
+  its own large arrays (madvise), which needs transparent huge pages `madvise` or `always`
+  in the system.
+- Every figure is the presolve call alone, on a first call of a process: context creation
+  and reading the model stay outside (as they were), nothing may be prepared before the
+  call. I stop listing the context as a caveat.
+- Step A is agreed, with one memory layer and three modes (staged, locked, shared); the
+  shared mode for Grace-Blackwell waits for the machine the owner will find.
+
+### What I ran
+
+The nine without the process setting, two passes, 2u2g-spr-0417 (`transfers/api_case.sh`):
+CPU tool at defaults 60.78 s; CPU tool with the library's own huge pages 47.37 s (44.49 s
+with the process setting); full hybrid 12.31 s (11.76 s with the process setting); full
+hybrid with no huge pages at all 21.18 s. The process setting is 0.55 s of the hybrid's
+time, the library's own requests 8.9 s. Against the API-case sides: 4.94 times faster than
+the CPU default, 42 times faster than the HiGHS reference's plain run (522.2 s).
+
+### What I started
+
+One implementer on `hybrid/step7` (from `hybrid/main` `629613bdf`; slot a, 2u2g-spr-0417;
+estimate 0.6 to 0.8 million agent tokens): the memory layer with the modes staged (today),
+locked (this step) and shared (enum, selection and a "not built" failure only); the phase,
+the state build and the filter download on it; downloads into targets that helper threads
+touch and that are registered while the device works; uploads either registered in place
+or through a ring of page-locked staging blocks filled by helper threads (measure both);
+the tools no longer restart with the malloc setting by default; a round-trip device test;
+result equality with hash on the 284 dumps in both modes; timing of the API-case sides.
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `f92e668d9` (fork; section 7 of
+the combined README). Running: the implementer of `hybrid/step7` on slot a. Slot b
+(ipp2-0708) is idle and reserved.
