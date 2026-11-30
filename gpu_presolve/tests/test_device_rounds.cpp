@@ -289,3 +289,109 @@ GPRS_TEST(device_rounds_shared_decisions)
   // Both coefficients become 1 and the side 4 - (3 - 1) - (2 - 1) = 1.
   GPRS_CHECK_EQ(side, 1.);
 }
+
+// A step with an alias between two fixed columns: the records keep their order, the offset
+// takes the cost of the aliased column times its offset and the cost that the fixed column
+// had when it was fixed, and a point of the model that the step left goes back to a feasible
+// point with the aliased column on its equation.
+//   r0: x0 <= 5 (x0 fixed at 2, r0 deleted)     r1: x1 - 2 x2 = 1 (x1 = 2 x2 + 1 leaves)
+//   r2: x1 + x2 + x3 <= 20 becomes 3 x2 + x3 <= 19, then x3 is fixed at 4: 3 x2 <= 15
+GPRS_TEST(device_rounds_compose_alias)
+{
+  model_t original =
+    make_model({{0., 4., false}, {1., 11., false}, {0., 5., false}, {0., 9., false}},
+               {{{{0, 1.}}, -inf, 5.},
+                {{{1, 1.}, {2, -2.}}, 1., 1.},
+                {{{1, 1.}, {2, 1.}, {3, 1.}}, -inf, 20.}});
+  original.cost             = {-3., 2., 1., -1.};
+  original.objective_offset = 0.25;
+  model_t reduced           = make_model({{0., 5., false}}, {{{{0, 3.}}, -inf, 15.}});
+  reduced.cost              = {5.};
+  GPRS_REQUIRE(well_formed(original) && well_formed(reduced));
+
+  pre_reduction_t pre;
+  pre.row_origin = {2};
+  pre.col_origin = {2};
+  pre.batches    = {
+    {record_kind_t::fixed_col, 1}, {record_kind_t::alias, 1}, {record_kind_t::fixed_col, 1}};
+  pre.fixed_col            = {0, 3};
+  pre.fixed_value          = {2., 4.};
+  pre.fixed_cost           = {-3., -1.};
+  pre.alias_col            = {1};
+  pre.alias_rep            = {2};
+  pre.alias_row            = {1};
+  pre.alias_scale          = {2.};
+  pre.alias_offset         = {1.};
+  pre.alias_cost           = {2.};
+  reduced.objective_offset = fixed_offset(original, pre);
+  // 0.25 - 3 * 2 + 2 * 1 - 1 * 4.
+  GPRS_CHECK_EQ(reduced.objective_offset, -7.75);
+
+  options_t options;
+  for (int32_t rule = 0; rule < rule::count; ++rule) {
+    options.enabled[rule] = false;
+  }
+  result_t result = presolve(reduced, options);
+  GPRS_REQUIRE(result.status == status_t::unchanged);
+  compose_result(original, pre, result);
+  GPRS_CHECK(result.status == status_t::reduced);
+  const postsolve_t& ps = result.postsolve;
+  GPRS_REQUIRE(ps.order.size() == 3 && ps.fixed_cols.size() == 2 && ps.aliases.size() == 1);
+  GPRS_CHECK(ps.order[0] == record_kind_t::fixed_col && ps.order[1] == record_kind_t::alias &&
+             ps.order[2] == record_kind_t::fixed_col);
+  GPRS_CHECK_EQ(ps.aliases[0].col, 1);
+  GPRS_CHECK_EQ(ps.aliases[0].rep, 2);
+  GPRS_CHECK_EQ(ps.aliases[0].row, 1);
+  GPRS_CHECK(ps.aliases[0].origin == alias_origin_t::doubleton);
+  GPRS_CHECK(ps.col_removed == std::vector<uint8_t>({1, 1, 0, 1}));
+  std::vector<double> z = {3.}, x;
+  ps.postsolve(z, x);
+  GPRS_REQUIRE(x.size() == 4);
+  GPRS_CHECK(x == std::vector<double>({2., 7., 3., 4.}));
+  point_check_t back = check_point(original, x);
+  GPRS_CHECK(point_feasible(back, options.tol));
+  GPRS_CHECK_EQ(back.objective, check_point(result.reduced, z).objective);
+}
+
+// The decisions of the doubleton equations that the alias forest and the device share.
+GPRS_TEST(device_rounds_doubleton_decisions)
+{
+  tolerances_t tol;
+  // 2 y - 4 x = 6 with y as the child: y = 2 x + 3; integers on both sides are admissible.
+  bulk::edge_map_t map = bulk::edge_map(tol, true, true, 2., -4., 6., 0., 10.);
+  GPRS_CHECK(map.admissible);
+  GPRS_CHECK_EQ(map.scale, 2.);
+  GPRS_CHECK_EQ(map.offset, 3.);
+  // The other direction, x = y / 2 - 1.5, is no integer map; an integer child of a
+  // continuous parent is none either, a continuous child always is one.
+  GPRS_CHECK(!bulk::edge_map(tol, true, true, -4., 2., 6., 0., 10.).admissible);
+  GPRS_CHECK(!bulk::edge_map(tol, true, false, 2., -4., 6., 0., 10.).admissible);
+  map = bulk::edge_map(tol, false, true, -4., 2., 6., 0., 10.);
+  GPRS_CHECK(map.admissible);
+  GPRS_CHECK_EQ(map.scale, 0.5);
+  GPRS_CHECK_EQ(map.offset, -1.5);
+  // The root: integer above continuous, then the score, the entries, the smaller index.
+  GPRS_CHECK(bulk::better_root(true, 0, 1, 9, false, 1, 5, 2));
+  GPRS_CHECK(bulk::better_root(false, 1, 1, 9, false, 0, 5, 2));
+  GPRS_CHECK(bulk::better_root(false, 1, 5, 9, false, 1, 4, 2));
+  GPRS_CHECK(bulk::better_root(false, 1, 5, 2, false, 1, 5, 9));
+  GPRS_CHECK(!bulk::better_root(false, 1, 5, 9, false, 1, 5, 2));
+  // The bounds [1, 11] of y = 2 x + 1 as bounds of x; with a negative scale they swap, and
+  // those of an integer root are rounded inward.
+  bulk::transferred_bounds_t b = bulk::transferred_bounds(1., 11., 2., 1., false, tol);
+  GPRS_CHECK_EQ(b.lower, 0.);
+  GPRS_CHECK_EQ(b.upper, 5.);
+  b = bulk::transferred_bounds(1., 11., -2., 1., false, tol);
+  GPRS_CHECK_EQ(b.lower, -5.);
+  GPRS_CHECK_EQ(b.upper, 0.);
+  b = bulk::transferred_bounds(0., 10., 4., 1., true, tol);
+  GPRS_CHECK_EQ(b.lower, 0.);
+  GPRS_CHECK_EQ(b.upper, 2.);
+  b = bulk::transferred_bounds(-inf, 10., 4., 1., true, tol);
+  GPRS_CHECK_EQ(b.lower, -inf);
+  // Two entries that cancel, and two that do not.
+  double sum = 0.;
+  GPRS_CHECK(!bulk::merged_entry(tol, 1., -1., sum));
+  GPRS_CHECK(bulk::merged_entry(tol, 1., 2., sum));
+  GPRS_CHECK_EQ(sum, 3.);
+}

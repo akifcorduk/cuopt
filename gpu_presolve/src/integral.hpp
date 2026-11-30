@@ -39,7 +39,7 @@ struct integral_form_t {
 };
 
 // One other free column of the row, an integer column with coefficient b and the given bounds.
-inline void integral_term(
+GPRS_HD inline void integral_term(
   const tolerances_t& tol, double a, double b, double lower, double upper, integral_form_t& f)
 {
   double ratio   = b / a;
@@ -53,7 +53,10 @@ inline void integral_term(
 }
 
 // The side of the row less the terms of its fixed columns.
-inline void integral_side(const tolerances_t& tol, double a, double side, integral_form_t& f)
+GPRS_HD inline void integral_side(const tolerances_t& tol,
+                                  double a,
+                                  double side,
+                                  integral_form_t& f)
 {
   double ratio   = side / a;
   double nearest = std::round(ratio);
@@ -78,7 +81,7 @@ enum class drift_units_t : uint8_t { row, column };
 // The rounded side moves the same row: with the integers that the form stands for the row is
 // off by up to side_error + |a| * drift, which must stay within tol.feasibility as well. Each
 // alone within its limit would let a row be off by 1 + share tolerances.
-inline bool drift_within(
+GPRS_HD inline bool drift_within(
   const tolerances_t& tol, double share, double a, const integral_form_t& f, drift_units_t units)
 {
   double size  = std::fabs(a);

@@ -14,6 +14,8 @@
 // rows are such equations, and by simple probing (rules.hpp (g)), whose rows give one such
 // equation per column other than the binary.
 
+#include "bulk_tests.hpp"
+
 #include <gprs/assert.hpp>
 #include <gprs/postsolve.hpp>
 #include <gprs/rules.hpp>
@@ -24,10 +26,6 @@
 #include <vector>
 
 namespace gprs {
-
-// A transferred bound is a difference divided by the scale, two rounded operations. Twice
-// their error is allowed for when the bound of an integer root is rounded.
-constexpr double transfer_error_units = 4.;
 
 // The batch of one call. The arrays by row live for the whole presolve.
 struct alias_batch_t {
@@ -87,18 +85,9 @@ inline rule_outcome_t transfer_bounds(state_t& st,
 {
   int32_t root = map.root;
   gprs_assert(st.col_status[root] != col_status_t::removed);
-  double lower = (st.col_lower[map.col] - map.offset) / map.scale;
-  double upper = (st.col_upper[map.col] - map.offset) / map.scale;
-  if (map.scale < 0) { std::swap(lower, upper); }
-  if (st.is_integer(root)) {
-    // An integer root is rounded here with the tolerance in the units of the column: a value of
-    // the root that the rounding of tighten_lower / tighten_upper would let through moves the
-    // column by |scale| times the distance to its bound.
-    double slack = tol.feasibility / std::fmax(1., std::fabs(map.scale));
-    double error = transfer_error_units * rounding_unit;
-    if (std::isfinite(lower)) { lower = std::ceil(lower - slack - error * std::fabs(lower)); }
-    if (std::isfinite(upper)) { upper = std::floor(upper + slack + error * std::fabs(upper)); }
-  }
+  bulk::transferred_bounds_t bounds = bulk::transferred_bounds(
+    st.col_lower[map.col], st.col_upper[map.col], map.scale, map.offset, st.is_integer(root), tol);
+  double lower = bounds.lower, upper = bounds.upper;
   if (lower > -inf) {
     if (st.is_live(root)) {
       if (tighten_lower(st, ps, root, lower).outcome != rule_outcome_t::ok) {
@@ -155,9 +144,8 @@ inline void substitute(state_t& st,
       root_slot[row] = slot;
       continue;
     }
-    double old = st.csr.value[at];
-    double sum = old + moved;
-    if (std::fabs(sum) <= tol.cancellation * (std::fabs(old) + std::fabs(moved))) {
+    double sum;
+    if (!bulk::merged_entry(tol, st.csr.value[at], moved, sum)) {
       st.delete_entry(at);
       root_slot[row] = -1;
     } else {
@@ -167,10 +155,8 @@ inline void substitute(state_t& st,
   }
   double cost = st.cost[col];
   if (cost != 0.) {
-    double moved = cost * map.scale;
-    double old   = st.cost[root];
-    double sum   = old + moved;
-    if (std::fabs(sum) <= tol.cancellation * (std::fabs(old) + std::fabs(moved))) { sum = 0.; }
+    double sum;
+    if (!bulk::merged_entry(tol, st.cost[root], cost * map.scale, sum)) { sum = 0.; }
     st.set_cost(root, sum);
     st.add_objective_offset(cost, map.offset);
     st.set_cost(col, 0.);

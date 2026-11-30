@@ -16,7 +16,11 @@
 // bulk_bounds is the one function here that no host rule calls: it merges the candidates that
 // one sub-step of the device phase collected for a column, as tighten_lower followed by
 // tighten_upper would apply the best of them.
+// The decisions of the doubleton equations are here as well (edge_map, better_root,
+// transferred_bounds, merged_entry), read by the alias forest and the alias batch of the host
+// (src/alias_forest.cpp, alias_apply.hpp) and by the doubleton sub-step of the device phase.
 
+#include "integral.hpp"
 #include "tightening_parts.hpp"
 
 #include <gprs/numerics.hpp>
@@ -287,6 +291,124 @@ GPRS_HD inline bulk_bounds_t bulk_bounds(double lower,
   b.lower = l;
   b.upper = u;
   return b;
+}
+
+// ---- Doubleton equations ----
+
+// A scale and an offset that an alias can carry.
+GPRS_HD inline bool map_usable(double scale, double offset)
+{
+  return std::isfinite(scale) && scale != 0. && std::isfinite(offset);
+}
+
+// The equation child_coef * x[child] + parent_coef * x[parent] = rhs read as
+// x[child] = scale * x[parent] + offset. Admissible: the child is continuous, or child and
+// parent are integer and scale and offset are integers within tol.zero, also in the units of
+// the row and over the bounds of the parent (alias_forest_t::freeze has the contract); scale
+// and offset are then rounded.
+struct edge_map_t {
+  bool admissible;
+  double scale;
+  double offset;
+};
+
+GPRS_HD inline edge_map_t edge_map(const tolerances_t& tol,
+                                   bool child_integer,
+                                   bool parent_integer,
+                                   double child_coef,
+                                   double parent_coef,
+                                   double rhs,
+                                   double parent_lower,
+                                   double parent_upper)
+{
+  edge_map_t map;
+  map.scale  = -parent_coef / child_coef;
+  map.offset = rhs / child_coef;
+  if (child_integer) {
+    double scale = std::round(map.scale), offset = std::round(map.offset);
+    // The rounded map leaves (child_coef * scale + parent_coef) * x[parent] =
+    // rhs - child_coef * offset of the row, which has to be 0 = 0 in the units of the row too: a
+    // large child_coef turns a deviation below tol.zero into a violated row, and so does a
+    // parent that reaches far (the drift). The child leaves the model, so the units of the row
+    // are enough.
+    integral_form_t form;
+    integral_term(tol, child_coef, parent_coef, parent_lower, parent_upper, form);
+    integral_side(tol, child_coef, rhs, form);
+    map.admissible =
+      parent_integer && map_usable(scale, offset) && form.integral &&
+      drift_within(tol, tol.integral_drift_share, child_coef, form, drift_units_t::row);
+    map.scale  = scale;
+    map.offset = offset;
+  } else {
+    map.admissible = map_usable(map.scale, map.offset);
+  }
+  return map;
+}
+
+// The order in which freeze() takes a column as the root of its tree: a column of the higher
+// type (integer above continuous), then the one that makes more edges of the tree admissible
+// (score), then the one with more live entries, then the smaller index. True when the column
+// comes before `best`.
+GPRS_HD inline bool better_root(bool integer,
+                                int32_t score,
+                                int32_t size,
+                                int32_t col,
+                                bool best_integer,
+                                int32_t best_score,
+                                int32_t best_size,
+                                int32_t best_col)
+{
+  if (integer != best_integer) { return integer; }
+  if (score != best_score) { return score > best_score; }
+  if (size != best_size) { return size > best_size; }
+  return col < best_col;
+}
+
+// A transferred bound is a difference divided by the scale, two rounded operations. Twice
+// their error is allowed for when the bound of an integer root is rounded.
+constexpr double transfer_error_units = 4.;
+
+// The bounds [lower, upper] of a column with x[col] = scale * x[root] + offset as bounds of
+// the root. Those of an integer root are rounded here with the tolerance in the units of the
+// column: a value of the root that the rounding of tighten_lower / tighten_upper would let
+// through moves the column by |scale| times the distance to its bound.
+struct transferred_bounds_t {
+  double lower;
+  double upper;
+};
+
+GPRS_HD inline transferred_bounds_t transferred_bounds(double lower,
+                                                       double upper,
+                                                       double scale,
+                                                       double offset,
+                                                       bool root_integer,
+                                                       const tolerances_t& tol)
+{
+  transferred_bounds_t b{(lower - offset) / scale, (upper - offset) / scale};
+  if (scale < 0) {
+    double swap = b.lower;
+    b.lower     = b.upper;
+    b.upper     = swap;
+  }
+  if (root_integer) {
+    double slack = tol.feasibility / std::fmax(1., std::fabs(scale));
+    double error = transfer_error_units * rounding_unit;
+    if (std::isfinite(b.lower)) {
+      b.lower = std::ceil(b.lower - slack - error * std::fabs(b.lower));
+    }
+    if (std::isfinite(b.upper)) {
+      b.upper = std::floor(b.upper + slack + error * std::fabs(b.upper));
+    }
+  }
+  return b;
+}
+
+// An entry (or a cost) `old` takes the moved one: false when the two cancel, and the entry
+// leaves its row (the cost is zero); else `sum` is the new value.
+GPRS_HD inline bool merged_entry(const tolerances_t& tol, double old, double moved, double& sum)
+{
+  sum = old + moved;
+  return !(std::fabs(sum) <= tol.cancellation * (std::fabs(old) + std::fabs(moved)));
 }
 
 }  // namespace bulk

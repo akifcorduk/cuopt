@@ -14,8 +14,15 @@ namespace gprs {
 
 const char* rounds_step_name(int32_t step)
 {
-  static const char* const names[rounds_step::count] = {
-    "start", "refresh", "rows", "forcing", "propagation", "tightening", "dual_fixing"};
+  static const char* const names[rounds_step::count] = {"start",
+                                                        "refresh",
+                                                        "rows",
+                                                        "forcing",
+                                                        "propagation",
+                                                        "tightening",
+                                                        "dual_fixing",
+                                                        "doubleton",
+                                                        "singletons"};
   gprs_assert(step >= 0 && step < rounds_step::count);
   return names[step];
 }
@@ -35,20 +42,55 @@ const char* rounds_dropped_name(rounds_dropped_t dropped)
   return "";
 }
 
+namespace {
+
+// The batches of the step; without any, one batch of its fixed columns.
+std::vector<pre_batch_t> batches_of(const pre_reduction_t& pre)
+{
+  if (!pre.batches.empty() || pre.fixed_col.empty()) { return pre.batches; }
+  return {pre_batch_t{record_kind_t::fixed_col, (int64_t)pre.fixed_col.size()}};
+}
+
+}  // namespace
+
 double fixed_offset(const model_t& original, pre_reduction_t& pre)
 {
   gprs_assert(pre.fixed_col.size() == pre.fixed_value.size());
+  gprs_assert(pre.fixed_cost.empty() || pre.fixed_cost.size() == pre.fixed_col.size());
   dd_t offset{original.objective_offset, 0.};
-  for (size_t k = 0; k < pre.fixed_col.size(); ++k) {
-    double cost = original.cost[pre.fixed_col[k]];
-    // As state_t::add_objective_offset: a column without a cost adds nothing.
-    if (cost != 0.) { dd_add_product(offset, cost, pre.fixed_value[k]); }
+  size_t fixed = 0, alias = 0, from_rows = 0;
+  for (const pre_batch_t& batch : batches_of(pre)) {
+    for (int64_t k = 0; k < batch.count; ++k) {
+      // As state_t::add_objective_offset: a column without a cost adds nothing.
+      if (batch.kind == record_kind_t::fixed_col) {
+        double cost =
+          pre.fixed_cost.empty() ? original.cost[pre.fixed_col[fixed]] : pre.fixed_cost[fixed];
+        if (cost != 0.) { dd_add_product(offset, cost, pre.fixed_value[fixed]); }
+        ++fixed;
+      } else if (batch.kind == record_kind_t::alias) {
+        double cost = pre.alias_cost[alias];
+        if (cost != 0.) { dd_add_product(offset, cost, pre.alias_offset[alias]); }
+        ++alias;
+      } else {
+        gprs_assert(batch.kind == record_kind_t::col_from_rows);
+        double factor = pre.from_rows_factor[from_rows];
+        if (factor != 0.) { dd_add_product(offset, factor, pre.from_rows_side[from_rows]); }
+        ++from_rows;
+      }
+    }
   }
+  gprs_assert(fixed == pre.fixed_col.size() && alias == pre.alias_col.size() &&
+              from_rows == pre.from_rows.size());
   pre.offset_low = dd_low(offset);
   return dd_value(offset);
 }
 
 void compose_result(const model_t& original, const pre_reduction_t& pre, result_t& inner)
+{
+  compose_result(original, pre_reduction_t(pre), inner);
+}
+
+void compose_result(const model_t& original, pre_reduction_t&& pre, result_t& inner)
 {
   postsolve_t& in = inner.postsolve;
   postsolve_t out;
@@ -56,9 +98,42 @@ void compose_result(const model_t& original, const pre_reduction_t& pre, result_
   out.interval_descending    = in.interval_descending;
   out.forcing_rounding_units = in.forcing_rounding_units;
   gprs_assert(pre.fixed_col.size() == pre.fixed_value.size());
-  for (size_t k = 0; k < pre.fixed_col.size(); ++k) {
-    out.push_fixed_col(pre.fixed_col[k], pre.fixed_value[k]);
+  // The records of the step in their order. The parts of its col_from_rows records are laid
+  // out as a stack holds them, so they are taken as they are.
+  {
+    size_t fixed = 0, alias = 0, from_rows = 0;
+    for (const pre_batch_t& batch : batches_of(pre)) {
+      for (int64_t k = 0; k < batch.count; ++k) {
+        if (batch.kind == record_kind_t::fixed_col) {
+          out.push_fixed_col(pre.fixed_col[fixed], pre.fixed_value[fixed]);
+          ++fixed;
+        } else if (batch.kind == record_kind_t::alias) {
+          out.push_alias(pre.alias_col[alias],
+                         pre.alias_rep[alias],
+                         pre.alias_row[alias],
+                         pre.alias_scale[alias],
+                         pre.alias_offset[alias],
+                         alias_origin_t::doubleton);
+          ++alias;
+        } else {
+          gprs_assert(batch.kind == record_kind_t::col_from_rows);
+          const col_from_rows_record_t& r = pre.from_rows[from_rows++];
+          for (int32_t c = r.cols_begin; c < r.cols_end; ++c) {
+            gprs_assert(!out.col_removed[pre.record_cols[c].col]);
+            out.col_removed[pre.record_cols[c].col] = 1;
+          }
+          out.order.push_back(record_kind_t::col_from_rows);
+        }
+      }
+    }
+    gprs_assert(fixed == pre.fixed_col.size() && alias == pre.alias_col.size() &&
+                from_rows == pre.from_rows.size());
   }
+  out.col_from_rows       = std::move(pre.from_rows);
+  out.record_cols         = std::move(pre.record_cols);
+  out.saved_rows          = std::move(pre.saved_rows);
+  out.record_coefficients = std::move(pre.record_coefficients);
+  out.saved_entries       = std::move(pre.saved_entries);
   inner.dual_findings += pre.dual_findings;
 
   bool has_model = inner.status == status_t::reduced || inner.status == status_t::unchanged ||
@@ -81,12 +156,13 @@ void compose_result(const model_t& original, const pre_reduction_t& pre, result_
   }
   in.fixed_cols.insert(in.fixed_cols.begin(), out.fixed_cols.begin(), out.fixed_cols.end());
   out.fixed_cols = std::move(in.fixed_cols);
-  out.aliases    = std::move(in.aliases);
-  for (alias_record_t& r : out.aliases) {
+  for (alias_record_t& r : in.aliases) {
     r.col = cols[r.col];
     r.rep = cols[r.rep];
     if (r.row >= 0) { r.row = rows[r.row]; }
   }
+  in.aliases.insert(in.aliases.begin(), out.aliases.begin(), out.aliases.end());
+  out.aliases       = std::move(in.aliases);
   out.parallel_rows = std::move(in.parallel_rows);
   for (parallel_row_record_t& r : out.parallel_rows) {
     r.removed_row = rows[r.removed_row];
@@ -97,22 +173,43 @@ void compose_result(const model_t& original, const pre_reduction_t& pre, result_
     r.row          = rows[r.row];
     r.equation_row = rows[r.equation_row];
   }
-  // The step pushed fixed_col records only, so the three arrays of the col_from_rows records
-  // and the pool of the saved entries start where those of `inner` do: its ranges stay.
-  out.col_from_rows = std::move(in.col_from_rows);
-  out.record_cols   = std::move(in.record_cols);
-  for (record_col_t& c : out.record_cols) {
+  // The col_from_rows records of `inner` follow those of the step: their ranges move behind
+  // the parts of the step.
+  int32_t cols_shift    = (int32_t)out.record_cols.size();
+  int32_t rows_shift    = (int32_t)out.saved_rows.size();
+  int64_t coef_shift    = (int64_t)out.record_coefficients.size();
+  int64_t entries_shift = (int64_t)out.saved_entries.col.size();
+  for (col_from_rows_record_t& r : in.col_from_rows) {
+    r.cols_begin += cols_shift;
+    r.cols_end += cols_shift;
+    r.rows_begin += rows_shift;
+    r.rows_end += rows_shift;
+    r.coefficients += coef_shift;
+  }
+  for (record_col_t& c : in.record_cols) {
     c.col = cols[c.col];
   }
-  out.saved_rows = std::move(in.saved_rows);
-  for (saved_row_t& r : out.saved_rows) {
+  for (saved_row_t& r : in.saved_rows) {
     r.row = rows[r.row];
+    r.begin += entries_shift;
+    r.end += entries_shift;
   }
-  out.record_coefficients = std::move(in.record_coefficients);
-  out.saved_entries       = std::move(in.saved_entries);
-  for (int32_t& col : out.saved_entries.col) {
+  for (int32_t& col : in.saved_entries.col) {
     col = cols[col];
   }
+  auto append = [](auto& to, auto& from) {
+    if (to.empty()) {
+      to = std::move(from);
+    } else {
+      to.insert(to.end(), from.begin(), from.end());
+    }
+  };
+  append(out.col_from_rows, in.col_from_rows);
+  append(out.record_cols, in.record_cols);
+  append(out.saved_rows, in.saved_rows);
+  append(out.record_coefficients, in.record_coefficients);
+  append(out.saved_entries.col, in.saved_entries.col);
+  append(out.saved_entries.value, in.saved_entries.value);
   for (int32_t j = 0; j < in.ncols; ++j) {
     if (in.col_removed[j]) { out.col_removed[cols[j]] = 1; }
   }

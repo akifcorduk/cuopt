@@ -166,6 +166,7 @@ void write_report(FILE* out,
                  "\"dropped\": \"%s\", \"rounds\": %d, \"round_limit\": %d, "
                  "\"round_share\": %.17g, \"keep_share\": %.17g, "
                  "\"continuous_bounds\": %s, \"continuous_min_entries\": %d, "
+                 "\"doubleton\": %s, \"singleton_cols\": %s, "
                  "\"seconds\": %.6f, "
                  "\"engine_seconds\": %.6f, "
                  "\"upload\": %.6f, \"alloc\": %.6f, \"compaction\": %.6f, "
@@ -181,6 +182,8 @@ void write_report(FILE* out,
                  options.device_keep_share,
                  options.device_continuous_bounds ? "true" : "false",
                  options.device_continuous_min_entries,
+                 options.device_doubleton ? "true" : "false",
+                 options.device_singleton_cols ? "true" : "false",
                  d.seconds,
                  result.seconds_engine,
                  d.seconds_upload,
@@ -206,12 +209,16 @@ void write_report(FILE* out,
     std::fprintf(out,
                  "}, \"removed\": {\"rows\": %lld, \"cols\": %lld, \"nnz\": %lld}, "
                  "\"fixed_cols\": %lld, \"bound_changes\": %lld, "
+                 "\"aliases\": %lld, \"from_rows_cols\": %lld, \"from_rows_records\": %lld, "
                  "\"model\": {\"rows\": %d, \"cols\": %d, \"nnz\": %lld}},\n",
                  (long long)d.rows_removed,
                  (long long)d.cols_removed,
                  (long long)d.nnz_removed,
                  (long long)d.fixed_cols,
                  (long long)d.bound_changes,
+                 (long long)d.aliases,
+                 (long long)d.from_rows_cols,
+                 (long long)d.from_rows_records,
                  d.rows,
                  d.cols,
                  (long long)d.nnz);
@@ -452,6 +459,10 @@ int main(int argc, char** argv)
       options.device_continuous_bounds = false;
     } else if (arg == "--device-continuous-min-entries" && i + 1 < argc) {
       options.device_continuous_min_entries = std::atoi(argv[++i]);
+    } else if (arg == "--no-device-doubleton") {
+      options.device_doubleton = false;
+    } else if (arg == "--no-device-singleton-cols") {
+      options.device_singleton_cols = false;
     } else if (arg == "--no-huge-pages") {
       options.state.huge_pages = false;
     } else if (arg == "--json" && i + 1 < argc) {

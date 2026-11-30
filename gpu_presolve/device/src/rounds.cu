@@ -19,6 +19,7 @@
 #include <gprs/device/rounds.hpp>
 #include <gprs/device_rounds.hpp>
 
+#include <cub/device/device_radix_sort.cuh>
 #include <cub/device/device_scan.cuh>
 
 #include <algorithm>
@@ -64,6 +65,7 @@ enum counter_t : int {
   c_edits,      // sides and rows edited by row tightening, sides closed by the start step
   c_dual,       // of c_fixed: by dual fixing
   c_kept_rows,  // rows that cannot take the terms of their fixed columns
+  c_alias,      // columns substituted by a doubleton equation
   c_count
 };
 
@@ -826,18 +828,24 @@ __global__ void row_keep_kernel(int64_t nrows, const uint8_t* row_alive, uint8_t
   keep[i] = i < nrows ? row_alive[i] : 0;
 }
 
+// absorb: a fixed column that no row keeps leaves the model with a record; else every fixed
+// column stays. gone: columns that leave without one (their records exist already).
 __global__ void col_keep_kernel(int64_t ncols,
+                                bool absorb,
                                 const col_status_t* col_status,
                                 const unsigned* col_mark,
+                                const uint8_t* gone,
                                 uint8_t* keep,
                                 uint8_t* leaves)
 {
   int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
   if (j > ncols) { return; }
-  bool live  = j < ncols && col_status[j] == col_status_t::live;
-  bool fixed = j < ncols && col_status[j] == col_status_t::fixed;
-  keep[j]    = live || (fixed && col_mark[j] != 0);
-  leaves[j]  = fixed && col_mark[j] == 0;
+  bool in    = j < ncols && (gone == nullptr || !gone[j]);
+  bool live  = in && col_status[j] == col_status_t::live;
+  bool fixed = in && col_status[j] == col_status_t::fixed;
+  bool stays = fixed && (!absorb || col_mark[j] != 0);
+  keep[j]    = live || stays;
+  leaves[j]  = fixed && !stays;
 }
 
 __global__ void entry_keep_kernel(int64_t nnz,
@@ -846,13 +854,14 @@ __global__ void entry_keep_kernel(int64_t nnz,
                                   const int32_t* col,
                                   const uint8_t* row_alive,
                                   const uint8_t* col_keep,
+                                  const uint8_t* entry_live,
                                   uint8_t* keep)
 {
   if (blockIdx.x == 0 && threadIdx.x == 0) { keep[nnz] = 0; }
   GPRS_WALK_BEGIN(start, nrows, nnz)
   bool alive = row_alive[row];
   for (int64_t k = e; k < part_end; ++k) {
-    keep[k] = alive && col_keep[col[k]];
+    keep[k] = alive && col_keep[col[k]] && (entry_live == nullptr || entry_live[k]);
   }
   GPRS_WALK_END
 }
@@ -917,7 +926,8 @@ __global__ void gather_cols_kernel(int64_t ncols,
                                    uint8_t* new_col_type,
                                    int32_t* new_col_origin,
                                    int32_t* fixed_col,
-                                   double* fixed_value)
+                                   double* fixed_value,
+                                   double* fixed_cost)
 {
   int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
   if (j >= ncols) { return; }
@@ -933,7 +943,348 @@ __global__ void gather_cols_kernel(int64_t ncols,
     int32_t p      = leave_new[j];
     fixed_col[p]   = origin;
     fixed_value[p] = col_lower[j];
+    fixed_cost[p]  = cost[j];
   }
+}
+
+// The work arrays of a model that a compaction left: every row alive, a column with equal
+// bounds fixed (one that a row kept, or one that a rebuild without the terms left in).
+__global__ void reset_cols_kernel(int64_t ncols,
+                                  const double* col_lower,
+                                  const double* col_upper,
+                                  col_status_t* col_status,
+                                  double* cand_lower,
+                                  double* cand_upper,
+                                  unsigned* col_mark)
+{
+  int64_t j = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (j >= ncols) { return; }
+  col_status[j] = col_lower[j] == col_upper[j] ? col_status_t::fixed : col_status_t::live;
+  cand_lower[j] = -inf;
+  cand_upper[j] = inf;
+  col_mark[j]   = 0;
+}
+
+__global__ void reset_rows_kernel(int64_t nrows,
+                                  const int64_t* row_start,
+                                  uint8_t* row_alive,
+                                  int32_t* row_size)
+{
+  int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (i >= nrows) { return; }
+  row_alive[i] = 1;
+  row_size[i]  = (int32_t)(row_start[i + 1] - row_start[i]);
+}
+
+// ---- Doubleton equations ----
+
+constexpr int32_t no_row = INT32_MAX;
+
+__global__ void fill_kernel(int64_t n, int32_t* block, int32_t value)
+{
+  int64_t k = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (k < n) { block[k] = value; }
+}
+
+// The substitution that a doubleton equation gives: x[child] = scale * x[parent] + offset.
+struct dbl_pick_t {
+  int32_t child;
+  int32_t parent;
+  double scale;
+  double offset;
+};
+
+// Row i of a model without dead rows and fixed columns as a doubleton equation: the column
+// that stays is the root that the alias forest of the engine takes for a tree of this one
+// edge (bulk::better_root, with the first column of the row as the first of the tree), and
+// the other one leaves when the edge is admissible in that direction. False: no substitution.
+__device__ __forceinline__ bool dbl_pick(const filter_view_t& view,
+                                         const int32_t* col_size,
+                                         int32_t i,
+                                         dbl_pick_t& pick)
+{
+  int64_t begin = view.csr.start[i];
+  if (view.csr.start[i + 1] - begin != 2) { return false; }
+  double rhs = view.row_upper[i];
+  if (view.row_lower[i] != rhs || !isfinite(rhs)) { return false; }
+  int32_t col_a = view.csr.index[begin], col_b = view.csr.index[begin + 1];
+  double a = view.csr.value[begin], b = view.csr.value[begin + 1];
+  bool int_a = view.is_integer(col_a), int_b = view.is_integer(col_b);
+  // The edge with a, and with b, as the child.
+  bulk::edge_map_t map_a =
+    bulk::edge_map(view.tol, int_a, int_b, a, b, rhs, view.col_lower[col_b], view.col_upper[col_b]);
+  bulk::edge_map_t map_b =
+    bulk::edge_map(view.tol, int_b, int_a, b, a, rhs, view.col_lower[col_a], view.col_upper[col_a]);
+  bool root_b                 = bulk::better_root(int_b,
+                                  map_a.admissible,
+                                  col_size[col_b],
+                                  col_b,
+                                  int_a,
+                                  map_b.admissible,
+                                  col_size[col_a],
+                                  col_a);
+  const bulk::edge_map_t& map = root_b ? map_a : map_b;
+  if (!map.admissible) { return false; }
+  pick.child  = root_b ? col_a : col_b;
+  pick.parent = root_b ? col_b : col_a;
+  pick.scale  = map.scale;
+  pick.offset = map.offset;
+  return true;
+}
+
+// Every column that an equation would take out names the smallest such row.
+__global__ void dbl_propose_kernel(filter_view_t view, const int32_t* col_size, int32_t* col_leave)
+{
+  int64_t at = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (at >= view.nrows) { return; }
+  dbl_pick_t pick;
+  if (!dbl_pick(view, col_size, (int32_t)at, pick)) { return; }
+  atomicMin(&col_leave[pick.child], (int32_t)at);
+}
+
+// The column that a leaving column would be replaced by; a column that stays points at itself.
+// parity is the number of steps to that column, modulo 2.
+__global__ void dbl_links_kernel(filter_view_t view,
+                                 const int32_t* col_size,
+                                 const int32_t* col_leave,
+                                 int32_t* col_parent,
+                                 int32_t* next,
+                                 uint8_t* parity)
+{
+  int64_t at = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (at >= view.ncols) { return; }
+  int32_t c      = (int32_t)at;
+  int32_t parent = c;
+  if (col_leave[c] != no_row) {
+    dbl_pick_t pick;
+    dbl_pick(view, col_size, col_leave[c], pick);
+    parent = pick.parent;
+  }
+  col_parent[c] = parent;
+  next[c]       = parent;
+  parity[c]     = parent != c;
+}
+
+// One step of pointer jumping: every column points at what its target pointed at, with the
+// parity of the steps that this covers.
+__global__ void dbl_jump_kernel(int64_t ncols,
+                                const int32_t* next_in,
+                                const uint8_t* parity_in,
+                                int32_t* next_out,
+                                uint8_t* parity_out,
+                                unsigned* changed)
+{
+  int64_t c = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (c >= ncols) { return; }
+  int32_t n     = next_in[c];
+  int32_t nn    = next_in[n];
+  next_out[c]   = nn;
+  parity_out[c] = parity_in[c] ^ parity_in[n];
+  if (nn != n) { *changed = 1; }
+}
+
+// The substitutions of the sub-step: a column leaves when it is an odd number of steps away
+// from a column that stays, so that no leaving column is the target of another one. Its
+// equation leaves, and its bounds go to its target as candidates.
+__global__ void dbl_select_kernel(filter_view_t view,
+                                  const int32_t* col_size,
+                                  const int32_t* col_leave,
+                                  const int32_t* root,
+                                  const uint8_t* parity,
+                                  uint8_t* col_alias,
+                                  double* alias_scale,
+                                  double* alias_offset,
+                                  uint8_t* row_alive,
+                                  double* cand_lower,
+                                  double* cand_upper,
+                                  unsigned* status,
+                                  unsigned long long* counter)
+{
+  int64_t at = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (at > view.ncols) { return; }
+  col_alias[at] = 0;
+  if (at == view.ncols) { return; }
+  int32_t c       = (int32_t)at;
+  alias_scale[c]  = 0.;
+  alias_offset[c] = 0.;
+  int32_t row     = col_leave[c];
+  // A target that leaves itself is no end of a chain: the columns form a cycle.
+  if (row == no_row || !parity[c] || col_leave[root[c]] != no_row) { return; }
+  dbl_pick_t pick;
+  dbl_pick(view, col_size, row, pick);
+  bulk::transferred_bounds_t bounds = bulk::transferred_bounds(view.col_lower[c],
+                                                               view.col_upper[c],
+                                                               pick.scale,
+                                                               pick.offset,
+                                                               view.is_integer(pick.parent),
+                                                               view.tol);
+  if (isnan(bounds.lower) || isnan(bounds.upper)) {
+    atomicOr(status, stop_unsure);
+    return;
+  }
+  col_alias[c]    = 1;
+  alias_scale[c]  = pick.scale;
+  alias_offset[c] = pick.offset;
+  row_alive[row]  = 0;
+  count(counter, c_alias, 1);
+  if (bounds.lower > -inf) { atomic_max(&cand_lower[pick.parent], bounds.lower); }
+  if (bounds.upper < inf) { atomic_min(&cand_upper[pick.parent], bounds.upper); }
+}
+
+// The substitutions in increasing index of the leaving column: the list for the costs, and
+// the alias records in the indices of the input model.
+__global__ void dbl_list_kernel(int64_t ncols,
+                                const uint8_t* col_alias,
+                                const int32_t* position,
+                                const int32_t* col_parent,
+                                const int32_t* col_leave,
+                                const double* alias_scale,
+                                const double* alias_offset,
+                                const double* cost,
+                                const int32_t* col_origin,
+                                const int32_t* row_origin,
+                                uint32_t* list_parent,
+                                int32_t* list_child,
+                                int32_t* rec_col,
+                                int32_t* rec_rep,
+                                int32_t* rec_row,
+                                double* rec_scale,
+                                double* rec_offset,
+                                double* rec_cost)
+{
+  int64_t at = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (at >= ncols || !col_alias[at]) { return; }
+  int32_t c      = (int32_t)at;
+  int32_t k      = position[c];
+  int32_t parent = col_parent[c];
+  int32_t row    = col_leave[c];
+  list_parent[k] = (uint32_t)parent;
+  list_child[k]  = c;
+  rec_col[k]     = col_origin != nullptr ? col_origin[c] : c;
+  rec_rep[k]     = col_origin != nullptr ? col_origin[parent] : parent;
+  rec_row[k]     = row_origin != nullptr ? row_origin[row] : row;
+  rec_scale[k]   = alias_scale[c];
+  rec_offset[k]  = alias_offset[c];
+  rec_cost[k]    = cost[c];
+}
+
+// The costs of the leaving columns of one target, in increasing index of the leaving column,
+// as substitute() of the engine adds them one after the other (src/alias_apply.hpp).
+__global__ void dbl_cost_kernel(int64_t n,
+                                tolerances_t tol,
+                                const uint32_t* list_parent,
+                                const int32_t* list_child,
+                                const double* alias_scale,
+                                double* cost,
+                                unsigned* status)
+{
+  int64_t k = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (k >= n || (k > 0 && list_parent[k - 1] == list_parent[k])) { return; }
+  uint32_t parent = list_parent[k];
+  double sum      = cost[parent];
+  bool changed    = false;
+  for (int64_t j = k; j < n && list_parent[j] == parent; ++j) {
+    int32_t c = list_child[j];
+    if (cost[c] == 0.) { continue; }
+    double merged;
+    if (!bulk::merged_entry(tol, sum, cost[c] * alias_scale[c], merged)) { merged = 0.; }
+    sum     = merged;
+    changed = true;
+  }
+  if (!changed) { return; }
+  if (!isfinite(sum)) {
+    atomicOr(status, stop_unsure);
+    return;
+  }
+  cost[parent] = sum;
+}
+
+// The sides of a row less the offsets of its leaving columns times their coefficients: one
+// compensated sum per row (the fold on the offsets).
+__global__ void dbl_sides_kernel(int64_t nrows,
+                                 const uint8_t* row_alive,
+                                 const double* shift_hi,
+                                 const double* shift_lo,
+                                 double* row_lower,
+                                 double* row_upper,
+                                 unsigned* status)
+{
+  int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (i >= nrows || !row_alive[i] || (shift_hi[i] == 0. && shift_lo[i] == 0.)) { return; }
+  dd_t shift{shift_hi[i], shift_lo[i]};
+  if (!isfinite(shift_hi[i]) || !isfinite(shift_lo[i])) {
+    atomicOr(status, stop_unsure);
+    return;
+  }
+  if (row_lower[i] > -inf) { row_lower[i] = dd_residual(row_lower[i], shift); }
+  if (row_upper[i] < inf) { row_upper[i] = dd_residual(row_upper[i], shift); }
+}
+
+// Every entry with its row and the column it has after the substitutions as one key, and its
+// coefficient there.
+__global__ void dbl_keys_kernel(int64_t nnz,
+                                int nrows,
+                                int col_bits,
+                                const int64_t* start,
+                                const int32_t* col,
+                                const double* value,
+                                const uint8_t* col_alias,
+                                const int32_t* col_parent,
+                                const double* alias_scale,
+                                unsigned long long* key,
+                                double* new_value)
+{
+  GPRS_WALK_BEGIN(start, nrows, nnz)
+  for (int64_t k = e; k < part_end; ++k) {
+    int32_t c = col[k];
+    double a  = value[k];
+    if (col_alias[c]) {
+      a = a * alias_scale[c];
+      c = col_parent[c];
+    }
+    key[k]       = ((unsigned long long)row << col_bits) | (unsigned long long)c;
+    new_value[k] = a;
+  }
+  GPRS_WALK_END
+}
+
+// The entries sorted by row and column, equal keys in the order they had in the row: the
+// entries of one column of a row become one, added one after the other as substitute() of the
+// engine does; two that cancel leave the row, and the next one starts anew.
+__global__ void dbl_merge_kernel(int64_t nnz,
+                                 tolerances_t tol,
+                                 int col_bits,
+                                 const unsigned long long* key,
+                                 double* value,
+                                 int32_t* col,
+                                 uint8_t* entry_live,
+                                 unsigned* status)
+{
+  int64_t k = (int64_t)blockIdx.x * block_dim + threadIdx.x;
+  if (k >= nnz) { return; }
+  unsigned long long own = key[k];
+  col[k]                 = (int32_t)(own & ((1ull << col_bits) - 1));
+  if (k > 0 && key[k - 1] == own) { return; }
+  double sum = value[k];
+  bool have  = true;
+  for (int64_t j = k + 1; j < nnz && key[j] == own; ++j) {
+    entry_live[j] = 0;
+    if (!have) {
+      sum  = value[j];
+      have = true;
+      continue;
+    }
+    double merged;
+    have = bulk::merged_entry(tol, sum, value[j], merged);
+    sum  = merged;
+  }
+  entry_live[k] = have;
+  if (!have) { return; }
+  if (!isfinite(sum)) {
+    atomicOr(status, stop_unsure);
+    return;
+  }
+  value[k] = sum;
 }
 
 // ---- The phase ----
@@ -1079,13 +1430,18 @@ class phase_t {
     for (int32_t round = 0; round < options.device_round_limit; ++round) {
       int64_t lines  = (int64_t)cur.nrows + cur.ncols;
       int64_t before = findings;
-      removed        = 0;
+      fixed_round    = 0;
       rows_round     = 0;
       bounds_round   = 0;
       edits_round    = 0;
+      alias_round    = 0;
       step(rounds_step::start, [&] { start(); });
       if (!read_cells(rounds_step::start)) { return false; }
       bool fresh = false;
+      // The sub-steps that rewrite the model read one without dead rows and fixed columns.
+      if (doubleton_on && !stuck && clean()) {
+        if (!doubleton(share * (double)lines)) { return false; }
+      }
       if (row_rules) {
         refresh(fresh);
         step(rounds_step::rows, [&] { rows(); });
@@ -1115,29 +1471,27 @@ class phase_t {
         // The entries that the findings of the first round take out of the model or make
         // the engine read again, with the mean length of a row and of a column: a deleted
         // row and an edited row its entries, a fixed column its entries, a changed bound the
-        // rows of its column.
+        // rows of its column, a substituted column its entries and its equation.
         double row_length = (double)input_nnz / (input_rows > 0 ? input_rows : 1);
         double col_length = (double)input_nnz / (input_cols > 0 ? input_cols : 1);
         double work       = (double)(rows_round + edits_round) * row_length +
                       (double)fixed_round * col_length +
-                      (double)bounds_round * col_length * row_length;
+                      (double)bounds_round * col_length * row_length +
+                      (double)alias_round * (col_length + row_length);
         if (!enough || work < options.device_keep_share * (double)input_nnz) {
           report.dropped = rounds_dropped_t::below_share;
           return false;
         }
+        release_input();
       }
-      bool kept_columns = false;
-      if (removed > 0) {
-        clock_type::time_point begin = clock_type::now();
-        kept_columns                 = compact();
-        report.seconds_compaction += seconds_since(begin);
-      }
-      if (!enough || kept_columns) { break; }
+      if (pending_rows + pending_fixed > 0) { timed_compact(); }
+      if (!enough || stuck) { break; }
     }
     report.rows_removed = input_rows - cur.nrows;
     report.cols_removed = input_cols - cur.ncols;
     report.nnz_removed  = input_nnz - cur.nnz;
     report.fixed_cols   = fixed_count;
+    report.aliases      = alias_count;
     report.rows         = cur.nrows;
     report.cols         = cur.ncols;
     report.nnz          = cur.nnz;
@@ -1177,6 +1531,16 @@ class phase_t {
     }
     to_host(pre.fixed_col, fixed_col, (size_t)fixed_count);
     to_host(pre.fixed_value, fixed_value, (size_t)fixed_count);
+    to_host(pre.fixed_cost, fixed_cost, (size_t)fixed_count);
+    if (alias_count > 0) {
+      to_host(pre.alias_col, alias_col, (size_t)alias_count);
+      to_host(pre.alias_rep, alias_rep, (size_t)alias_count);
+      to_host(pre.alias_row, alias_row, (size_t)alias_count);
+      to_host(pre.alias_scale, rec_scale, (size_t)alias_count);
+      to_host(pre.alias_offset, rec_offset, (size_t)alias_count);
+      to_host(pre.alias_cost, rec_cost, (size_t)alias_count);
+    }
+    pre.batches       = batches;
     pre.dual_findings = dual_count;
     report.seconds_download += seconds_since(begin);
   }
@@ -1238,6 +1602,12 @@ class phase_t {
   device_model_t input;  // as uploaded; valid while input_intact
   device_model_t cur;    // what the sub-steps read and write
   bool input_intact = false;
+  // Until the first round has decided that the phase is kept, the blocks of the input stay
+  // whatever a compaction does: a dropped phase hands them to the state build.
+  bool hold_input = true;
+  // A compaction left fixed columns in the model: the rounds end with this one.
+  bool stuck        = false;
+  bool doubleton_on = false;
 
   // Work arrays, sized for the input model.
   uint8_t* row_alive              = nullptr;
@@ -1260,15 +1630,38 @@ class phase_t {
   unsigned long long* counters = nullptr;
   int32_t* fixed_col           = nullptr;
   double* fixed_value          = nullptr;
+  double* fixed_cost           = nullptr;
+  // The doubleton sub-step: per column of the model of the moment, and the alias records.
+  int32_t* col_size    = nullptr;
+  int32_t* col_leave   = nullptr;
+  int32_t* col_parent  = nullptr;
+  int32_t* next_a      = nullptr;
+  int32_t* next_b      = nullptr;
+  uint8_t* parity_a    = nullptr;
+  uint8_t* parity_b    = nullptr;
+  uint8_t* col_alias   = nullptr;
+  double* alias_scale  = nullptr;
+  double* alias_offset = nullptr;
+  int32_t* alias_col   = nullptr;
+  int32_t* alias_rep   = nullptr;
+  int32_t* alias_row   = nullptr;
+  double* rec_scale    = nullptr;
+  double* rec_offset   = nullptr;
+  double* rec_cost     = nullptr;
+  // The records of the phase in application order.
+  std::vector<pre_batch_t> batches;
 
-  int64_t findings     = 0;  // of the phase so far
-  int64_t removed      = 0;  // rows deleted and columns fixed in the round
-  int64_t fixed_round  = 0;  // columns fixed in the round
-  int64_t rows_round   = 0;  // rows deleted in the round
-  int64_t bounds_round = 0;  // bounds changed in the round
-  int64_t edits_round  = 0;  // rows and sides edited in the round
-  int64_t fixed_count  = 0;  // columns that left the model, in fixed_col
-  int64_t dual_count   = 0;
+  int64_t findings      = 0;  // of the phase so far
+  int64_t pending_rows  = 0;  // rows deleted since the last compaction
+  int64_t pending_fixed = 0;  // columns fixed since the last compaction that took them out
+  int64_t fixed_round   = 0;  // columns fixed in the round
+  int64_t rows_round    = 0;  // rows deleted in the round
+  int64_t bounds_round  = 0;  // bounds changed in the round
+  int64_t edits_round   = 0;  // rows and sides edited in the round
+  int64_t alias_round   = 0;  // columns substituted in the round
+  int64_t fixed_count   = 0;  // columns that left the model, in fixed_col
+  int64_t alias_count   = 0;  // columns that left by an alias, in the alias records
+  int64_t dual_count    = 0;
 
   void wait()
   {
@@ -1368,10 +1761,30 @@ class phase_t {
     build_variants_t variants;
     fold_bytes   = fold_scratch_bytes(input.nrows, variants);
     fold_scratch = blocks.take<int64_t>((fold_bytes + 7) / 8);
-    status_cell  = blocks.take<unsigned>(1);
+    status_cell  = blocks.take<unsigned>(2);
     counters     = blocks.take<unsigned long long>((size_t)c_count * counter_cells);
     fixed_col    = blocks.take<int32_t>(cols);
     fixed_value  = blocks.take<double>(cols);
+    fixed_cost   = blocks.take<double>(cols);
+    doubleton_on = options.device_doubleton && options.enabled[rule::doubleton];
+    if (doubleton_on) {
+      col_size     = blocks.take<int32_t>(cols);
+      col_leave    = blocks.take<int32_t>(cols);
+      col_parent   = blocks.take<int32_t>(cols);
+      next_a       = blocks.take<int32_t>(cols);
+      next_b       = blocks.take<int32_t>(cols);
+      parity_a     = blocks.take<uint8_t>(cols);
+      parity_b     = blocks.take<uint8_t>(cols);
+      col_alias    = blocks.take<uint8_t>(cols + 1);
+      alias_scale  = blocks.take<double>(cols);
+      alias_offset = blocks.take<double>(cols);
+      alias_col    = blocks.take<int32_t>(cols);
+      alias_rep    = blocks.take<int32_t>(cols);
+      alias_row    = blocks.take<int32_t>(cols);
+      rec_scale    = blocks.take<double>(cols);
+      rec_offset   = blocks.take<double>(cols);
+      rec_cost     = blocks.take<double>(cols);
+    }
     CUDA_CHECK(cudaMemsetAsync(status_cell, 0, sizeof(unsigned), stream));
     CUDA_CHECK(cudaMemsetAsync(
       counters, 0, (size_t)c_count * counter_cells * sizeof(unsigned long long), stream));
@@ -1436,9 +1849,11 @@ class phase_t {
     if (any) {
       CUDA_CHECK(cudaMemsetAsync(counters, 0, cells.size() * sizeof(unsigned long long), stream));
     }
-    int64_t found = sum[c_rows] + sum[c_bounds] + sum[c_edits] + sum[c_fixed];
+    int64_t found = sum[c_rows] + sum[c_bounds] + sum[c_edits] + sum[c_fixed] + sum[c_alias];
     findings += found;
-    removed += sum[c_rows] + sum[c_fixed];
+    pending_rows += sum[c_rows];
+    pending_fixed += sum[c_fixed];
+    alias_round += sum[c_alias];
     fixed_round += sum[c_fixed];
     rows_round += sum[c_rows];
     bounds_round += sum[c_bounds];
@@ -1452,7 +1867,6 @@ class phase_t {
 
   void start()
   {
-    fixed_round = 0;
     if (cur.ncols > 0) {
       start_cols_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(cur.ncols,
                                                                          options.tol,
@@ -1646,9 +2060,293 @@ class phase_t {
     return value;
   }
 
+  // The blocks of the input stay while they are held.
+  bool is_input(const void* block) const
+  {
+    return block == input.row_start || block == input.col || block == input.value ||
+           block == input.row_lower || block == input.row_upper || block == input.col_lower ||
+           block == input.col_upper || block == input.cost || block == input.col_type;
+  }
+
+  bool cur_uses(const void* block) const
+  {
+    return block == cur.row_start || block == cur.col || block == cur.value ||
+           block == cur.row_lower || block == cur.row_upper || block == cur.col_lower ||
+           block == cur.col_upper || block == cur.cost || block == cur.col_type;
+  }
+
+  void drop(const void* block)
+  {
+    if (hold_input && input_intact && is_input(block)) { return; }
+    blocks.give(block);
+  }
+
+  // The phase is kept: the blocks of the input that the model of the moment does not use go
+  // back to the device.
+  void release_input()
+  {
+    hold_input = false;
+    if (!input_intact) { return; }
+    for (const void* block : {(const void*)input.row_start,
+                              (const void*)input.col,
+                              (const void*)input.value,
+                              (const void*)input.row_lower,
+                              (const void*)input.row_upper,
+                              (const void*)input.col_lower,
+                              (const void*)input.col_upper,
+                              (const void*)input.cost,
+                              (const void*)input.col_type}) {
+      if (!cur_uses(block)) { blocks.give(block); }
+    }
+    input_intact = false;
+  }
+
+  void timed_compact()
+  {
+    clock_type::time_point begin = clock_type::now();
+    if (compact(true, nullptr, nullptr)) { stuck = true; }
+    report.seconds_compaction += seconds_since(begin);
+  }
+
+  // True when the model has no dead row and no fixed column, after a compaction if needed.
+  bool clean()
+  {
+    if (pending_rows + pending_fixed > 0) { timed_compact(); }
+    return !stuck;
+  }
+
+  int64_t take_counter(int which)
+  {
+    unsigned long long cells[counter_cells];
+    unsigned long long* at = counters + (size_t)which * counter_cells;
+    CUDA_CHECK(cudaMemcpy(cells, at, sizeof(cells), cudaMemcpyDeviceToHost));
+    int64_t sum = 0;
+    for (unsigned long long cell : cells) {
+      sum += (int64_t)cell;
+    }
+    if (sum != 0) { CUDA_CHECK(cudaMemsetAsync(at, 0, sizeof(cells), stream)); }
+    return sum;
+  }
+
+  bool status_clear()
+  {
+    unsigned status = 0;
+    CUDA_CHECK(cudaMemcpy(&status, status_cell, sizeof(status), cudaMemcpyDeviceToHost));
+    if (status == 0) { return true; }
+    report.dropped = (status & stop_unsure)       ? rounds_dropped_t::unsure
+                     : (status & stop_infeasible) ? rounds_dropped_t::infeasible
+                                                  : rounds_dropped_t::unbounded;
+    return false;
+  }
+
+  void reset_work()
+  {
+    if (cur.ncols > 0) {
+      reset_cols_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
+        cur.ncols, cur.col_lower, cur.col_upper, col_status, cand_lower, cand_upper, col_mark);
+    }
+    if (cur.nrows > 0) {
+      reset_rows_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(
+        cur.nrows, cur.row_start, row_alive, row_size);
+    }
+  }
+
+  template <typename key_t, typename value_t>
+  void sort_pairs(cub::DoubleBuffer<key_t>& keys,
+                  cub::DoubleBuffer<value_t>& values,
+                  int64_t n,
+                  int bits)
+  {
+    size_t bytes = 0;
+    CUDA_CHECK(cub::DeviceRadixSort::SortPairs(nullptr, bytes, keys, values, n, 0, bits, stream));
+    void* temp = blocks.take<char>(bytes);
+    CUDA_CHECK(cub::DeviceRadixSort::SortPairs(temp, bytes, keys, values, n, 0, bits, stream));
+    wait();
+    blocks.give(temp);
+  }
+
+  static int bits_for(int64_t n)
+  {
+    int bits = 1;
+    while (((int64_t)1 << bits) < n) {
+      ++bits;
+    }
+    return bits;
+  }
+
+  // The doubleton equations of a model without dead rows and fixed columns, when they are at
+  // least `least`: the leaving columns are replaced in their rows, the costs, sides and bounds
+  // follow, the alias records are written, and the model is built again without the equations
+  // and the leaving columns. False: the phase is dropped.
+  bool doubleton(double least)
+  {
+    if (cur.nrows == 0 || cur.ncols == 0 || cur.nnz == 0) { return true; }
+    clock_type::time_point begin = clock_type::now();
+    size_t cols = (size_t)cur.ncols, entries = (size_t)cur.nnz;
+    filter_view_t v = view();
+    CUDA_CHECK(cudaMemsetAsync(col_size, 0, cols * sizeof(int32_t), stream));
+    col_entries_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
+      cur.nnz, cur.nrows, cur.row_start, cur.col, row_alive, col_size);
+    fill_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(cur.ncols, col_leave, no_row);
+    dbl_propose_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(v, col_size, col_leave);
+    dbl_links_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
+      v, col_size, col_leave, col_parent, next_a, parity_a);
+    int32_t* next   = next_a;
+    int32_t* next_o = next_b;
+    uint8_t* par    = parity_a;
+    uint8_t* par_o  = parity_b;
+    // A chain of n columns ends after log2(n) steps; the columns of a cycle never do, and
+    // the selection leaves them out.
+    for (int jump = 0; jump < 34; ++jump) {
+      unsigned changed = 0;
+      CUDA_CHECK(cudaMemsetAsync(status_cell + 1, 0, sizeof(unsigned), stream));
+      dbl_jump_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
+        cur.ncols, next, par, next_o, par_o, status_cell + 1);
+      CUDA_CHECK(cudaMemcpy(&changed, status_cell + 1, sizeof(changed), cudaMemcpyDeviceToHost));
+      std::swap(next, next_o);
+      std::swap(par, par_o);
+      if (!changed) { break; }
+    }
+    dbl_select_kernel<<<blocks_for(cur.ncols + 1), block_dim, 0, stream>>>(v,
+                                                                           col_size,
+                                                                           col_leave,
+                                                                           next,
+                                                                           par,
+                                                                           col_alias,
+                                                                           alias_scale,
+                                                                           alias_offset,
+                                                                           row_alive,
+                                                                           cand_lower,
+                                                                           cand_upper,
+                                                                           status_cell,
+                                                                           counters);
+    wait();
+    int64_t found = take_counter(c_alias);
+    if (!status_clear()) { return false; }
+    if (found == 0 || (double)found < least) {
+      // Nothing is applied: the rows are alive again and the candidates gone.
+      if (found > 0) { reset_work(); }
+      report.step_seconds[rounds_step::doubleton] += seconds_since(begin);
+      return true;
+    }
+
+    apply_bounds();
+    // The costs: the leaving columns by target, in increasing index within a target.
+    if (input_intact && cur.cost == input.cost) { cur.cost = copy_of(input.cost, cols); }
+    int32_t* position = scan(col_alias, cols + 1);
+    size_t n          = (size_t)found;
+    gprs_assert(last_of(position, cols + 1) == (int32_t)n);
+    uint32_t* parents   = blocks.take<uint32_t>(n);
+    uint32_t* parents_o = blocks.take<uint32_t>(n);
+    int32_t* children   = blocks.take<int32_t>(n);
+    int32_t* children_o = blocks.take<int32_t>(n);
+    dbl_list_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(cur.ncols,
+                                                                     col_alias,
+                                                                     position,
+                                                                     col_parent,
+                                                                     col_leave,
+                                                                     alias_scale,
+                                                                     alias_offset,
+                                                                     cur.cost,
+                                                                     cur.col_origin,
+                                                                     cur.row_origin,
+                                                                     parents,
+                                                                     children,
+                                                                     alias_col + alias_count,
+                                                                     alias_rep + alias_count,
+                                                                     alias_row + alias_count,
+                                                                     rec_scale + alias_count,
+                                                                     rec_offset + alias_count,
+                                                                     rec_cost + alias_count);
+    {
+      cub::DoubleBuffer<uint32_t> keys(parents, parents_o);
+      cub::DoubleBuffer<int32_t> values(children, children_o);
+      sort_pairs(keys, values, (int64_t)n, bits_for(cur.ncols));
+      dbl_cost_kernel<<<blocks_for((int64_t)n), block_dim, 0, stream>>>((int64_t)n,
+                                                                        options.tol,
+                                                                        keys.Current(),
+                                                                        values.Current(),
+                                                                        alias_scale,
+                                                                        cur.cost,
+                                                                        status_cell);
+    }
+    // The sides: the offsets of the leaving columns leave the rows that hold them.
+    fold(alias_offset, alias_offset);
+    dbl_sides_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(cur.nrows,
+                                                                      row_alive,
+                                                                      min_act.out.hi,
+                                                                      min_act.out.lo,
+                                                                      cur.row_lower,
+                                                                      cur.row_upper,
+                                                                      status_cell);
+    // The entries: every one under its row and the column it has now, sorted, and the entries
+    // that meet in one column of a row joined.
+    int col_bits               = bits_for(cur.ncols);
+    unsigned long long* keys_a = blocks.take<unsigned long long>(entries);
+    unsigned long long* keys_b = blocks.take<unsigned long long>(entries);
+    double* values_a           = blocks.take<double>(entries);
+    double* values_b           = blocks.take<double>(entries);
+    int32_t* new_col           = blocks.take<int32_t>(entries);
+    uint8_t* entry_live        = blocks.take<uint8_t>(entries);
+    dbl_keys_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(cur.nnz,
+                                                                        cur.nrows,
+                                                                        col_bits,
+                                                                        cur.row_start,
+                                                                        cur.col,
+                                                                        cur.value,
+                                                                        col_alias,
+                                                                        col_parent,
+                                                                        alias_scale,
+                                                                        keys_a,
+                                                                        values_a);
+    cub::DoubleBuffer<unsigned long long> keys(keys_a, keys_b);
+    cub::DoubleBuffer<double> values(values_a, values_b);
+    sort_pairs(keys, values, cur.nnz, col_bits + bits_for(cur.nrows));
+    dbl_merge_kernel<<<blocks_for(cur.nnz), block_dim, 0, stream>>>(cur.nnz,
+                                                                    options.tol,
+                                                                    col_bits,
+                                                                    keys.Current(),
+                                                                    values.Current(),
+                                                                    new_col,
+                                                                    entry_live,
+                                                                    status_cell);
+    wait();
+    drop(cur.col);
+    drop(cur.value);
+    cur.col   = new_col;
+    cur.value = values.Current();
+    for (const void* block : {(const void*)position,
+                              (const void*)parents,
+                              (const void*)parents_o,
+                              (const void*)children,
+                              (const void*)children_o,
+                              (const void*)keys_a,
+                              (const void*)keys_b,
+                              (const void*)values.Alternate()}) {
+      blocks.give(block);
+    }
+    report.step_seconds[rounds_step::doubleton] += seconds_since(begin);
+    bool fresh = false;
+    if (!read_cells(rounds_step::doubleton, fresh)) { return false; }
+    findings += found;
+    alias_round += found;
+    report.step_findings[rounds_step::doubleton] += found;
+    batches.push_back(pre_batch_t{record_kind_t::alias, found});
+    alias_count += found;
+    // The model without the equations and the leaving columns; a column that the bounds of a
+    // leaving one fixed stays until the next compaction.
+    clock_type::time_point rebuild = clock_type::now();
+    compact(false, col_alias, entry_live);
+    blocks.give(entry_live);
+    report.seconds_compaction += seconds_since(rebuild);
+    return true;
+  }
+
   // Rows that are deleted, fixed columns and their entries leave the arrays; the terms of the
   // fixed columns go into the sides. True when fixed columns stay in the model.
-  bool compact()
+  // Without `absorb` the fixed columns stay with their terms. gone: columns that leave without
+  // a record of this call; entry_live: the entries that exist, by slot.
+  bool compact(bool absorb, const uint8_t* gone, const uint8_t* entry_live)
   {
     size_t rows = (size_t)cur.nrows, cols = (size_t)cur.ncols, entries = (size_t)cur.nnz;
     double* values      = blocks.take<double>(cols);
@@ -1657,7 +2355,7 @@ class phase_t {
     uint8_t* leaves     = blocks.take<uint8_t>(cols + 1);
     uint8_t* entry_keep = blocks.take<uint8_t>(entries + 1);
     bool kept_columns   = false;
-    if (fixed_round > 0 && cur.nrows > 0) {
+    if (absorb && pending_fixed > 0 && cur.nrows > 0) {
       // col_mark is 0 everywhere: no column is kept yet.
       free_sizes();
       fixed_values_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
@@ -1675,17 +2373,7 @@ class phase_t {
                                                                           row_mark,
                                                                           counters);
       wait();
-      unsigned long long cells[counter_cells];
-      CUDA_CHECK(cudaMemcpy(cells,
-                            counters + (size_t)c_kept_rows * counter_cells,
-                            sizeof(cells),
-                            cudaMemcpyDeviceToHost));
-      CUDA_CHECK(cudaMemsetAsync(
-        counters, 0, (size_t)c_count * counter_cells * sizeof(unsigned long long), stream));
-      int64_t kept_rows = 0;
-      for (unsigned long long cell : cells) {
-        kept_rows += (int64_t)cell;
-      }
+      int64_t kept_rows = take_counter(c_kept_rows);
       if (kept_rows > 0) {
         kept_columns = true;
         if (cur.nnz > 0) {
@@ -1708,10 +2396,10 @@ class phase_t {
     row_keep_kernel<<<blocks_for(cur.nrows + 1), block_dim, 0, stream>>>(
       cur.nrows, row_alive, row_keep);
     col_keep_kernel<<<blocks_for(cur.ncols + 1), block_dim, 0, stream>>>(
-      cur.ncols, col_status, col_mark, col_keep, leaves);
+      cur.ncols, absorb, col_status, col_mark, gone, col_keep, leaves);
     if (cur.nnz > 0) {
       entry_keep_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
-        cur.nnz, cur.nrows, cur.row_start, cur.col, row_alive, col_keep, entry_keep);
+        cur.nnz, cur.nrows, cur.row_start, cur.col, row_alive, col_keep, entry_live, entry_keep);
     } else {
       CUDA_CHECK(cudaMemsetAsync(entry_keep, 0, 1, stream));
     }
@@ -1754,49 +2442,57 @@ class phase_t {
                                                                             next.row_upper,
                                                                             next.row_origin);
     if (cur.ncols > 0) {
-      gather_cols_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
-        cur.ncols,
-        col_keep,
-        leaves,
-        col_new,
-        leave_new,
-        cur.col_lower,
-        cur.col_upper,
-        cur.cost,
-        cur.col_type,
-        cur.col_origin,
-        next.col_lower,
-        next.col_upper,
-        next.cost,
-        next.col_type,
-        next.col_origin,
-        fixed_col + fixed_count,
-        fixed_value + fixed_count);
+      gather_cols_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(cur.ncols,
+                                                                          col_keep,
+                                                                          leaves,
+                                                                          col_new,
+                                                                          leave_new,
+                                                                          cur.col_lower,
+                                                                          cur.col_upper,
+                                                                          cur.cost,
+                                                                          cur.col_type,
+                                                                          cur.col_origin,
+                                                                          next.col_lower,
+                                                                          next.col_upper,
+                                                                          next.cost,
+                                                                          next.col_type,
+                                                                          next.col_origin,
+                                                                          fixed_col + fixed_count,
+                                                                          fixed_value + fixed_count,
+                                                                          fixed_cost + fixed_count);
     }
     wait();
+    if (left > 0) { batches.push_back(pre_batch_t{record_kind_t::fixed_col, left}); }
     fixed_count += left;
-    // The blocks of the model before: those of the input among them, once.
-    for (const void* block :
-         {(const void*)cur.row_start,  (const void*)cur.col,        (const void*)cur.value,
-          (const void*)cur.row_lower,  (const void*)cur.row_upper,  (const void*)cur.col_lower,
-          (const void*)cur.col_upper,  (const void*)cur.cost,       (const void*)cur.col_type,
-          (const void*)cur.row_origin, (const void*)cur.col_origin, (const void*)values,
-          (const void*)row_keep,       (const void*)col_keep,       (const void*)leaves,
-          (const void*)entry_keep,     (const void*)row_new,        (const void*)col_new,
-          (const void*)leave_new,      (const void*)position}) {
+    // The blocks of the model before; those of the input stay while they are held.
+    for (const void* block : {(const void*)cur.row_start,
+                              (const void*)cur.col,
+                              (const void*)cur.value,
+                              (const void*)cur.row_lower,
+                              (const void*)cur.row_upper,
+                              (const void*)cur.col_lower,
+                              (const void*)cur.col_upper,
+                              (const void*)cur.cost,
+                              (const void*)cur.col_type,
+                              (const void*)cur.row_origin,
+                              (const void*)cur.col_origin}) {
+      drop(block);
+    }
+    for (const void* block : {(const void*)values,
+                              (const void*)row_keep,
+                              (const void*)col_keep,
+                              (const void*)leaves,
+                              (const void*)entry_keep,
+                              (const void*)row_new,
+                              (const void*)col_new,
+                              (const void*)leave_new,
+                              (const void*)position}) {
       blocks.give(block);
     }
-    if (input_intact) {
-      for (const void* block : {(const void*)input.value,
-                                (const void*)input.row_lower,
-                                (const void*)input.row_upper,
-                                (const void*)input.col_lower,
-                                (const void*)input.col_upper}) {
-        blocks.give(block);
-      }
-      input_intact = false;
-    }
     cur = next;
+    reset_work();
+    pending_rows = 0;
+    if (absorb) { pending_fixed = 0; }
     return kept_columns;
   }
 };
@@ -1858,7 +2554,7 @@ result_t presolve_rounds(context_t& context,
   result_t result = presolve(reduced, options, &source);
   source.drop_preload();
   clock_type::time_point compose_begin = clock_type::now();
-  compose_result(model, pre, result);
+  compose_result(model, std::move(pre), result);
   report.seconds_compose = seconds_since(compose_begin);
   report.seconds += report.seconds_compose;
   result.seconds_engine = result.seconds;

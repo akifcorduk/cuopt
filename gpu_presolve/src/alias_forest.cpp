@@ -5,7 +5,7 @@
  */
 /* clang-format on */
 
-#include "integral.hpp"
+#include "bulk_tests.hpp"
 
 #include <gprs/assert.hpp>
 #include <gprs/postsolve.hpp>
@@ -26,17 +26,10 @@ int32_t find_root(std::vector<int32_t>& link, int32_t col)
   return col;
 }
 
-bool usable(double scale, double offset)
-{
-  return std::isfinite(scale) && scale != 0. && std::isfinite(offset);
-}
+bool usable(double scale, double offset) { return bulk::map_usable(scale, offset); }
 
 // x[child] = scale * x[parent] + offset.
-struct edge_map_t {
-  bool admissible;
-  double scale;
-  double offset;
-};
+using edge_map_t = bulk::edge_map_t;
 
 edge_map_t read_edge(const state_t& st, const alias_edge_t& edge, bool child_is_a)
 {
@@ -44,29 +37,14 @@ edge_map_t read_edge(const state_t& st, const alias_edge_t& edge, bool child_is_
   int32_t parent     = child_is_a ? edge.col_b : edge.col_a;
   double child_coef  = child_is_a ? edge.a : edge.b;
   double parent_coef = child_is_a ? edge.b : edge.a;
-  edge_map_t map;
-  map.scale  = -parent_coef / child_coef;
-  map.offset = edge.rhs / child_coef;
-  if (st.is_integer(child)) {
-    double scale = std::round(map.scale), offset = std::round(map.offset);
-    // The rounded map leaves (child_coef * scale + parent_coef) * x[parent] =
-    // rhs - child_coef * offset of the row, which has to be 0 = 0 in the units of the row too: a
-    // large child_coef turns a deviation below tol.zero into a violated row, and so does a
-    // parent that reaches far (the drift). The child leaves the model, so the units of the row
-    // are enough.
-    integral_form_t form;
-    integral_term(
-      st.tol, child_coef, parent_coef, st.col_lower[parent], st.col_upper[parent], form);
-    integral_side(st.tol, child_coef, edge.rhs, form);
-    map.admissible =
-      st.is_integer(parent) && usable(scale, offset) && form.integral &&
-      drift_within(st.tol, st.tol.integral_drift_share, child_coef, form, drift_units_t::row);
-    map.scale  = scale;
-    map.offset = offset;
-  } else {
-    map.admissible = usable(map.scale, map.offset);
-  }
-  return map;
+  return bulk::edge_map(st.tol,
+                        st.is_integer(child),
+                        st.is_integer(parent),
+                        child_coef,
+                        parent_coef,
+                        edge.rhs,
+                        st.col_lower[parent],
+                        st.col_upper[parent]);
 }
 
 }  // namespace
@@ -168,13 +146,14 @@ void alias_forest_t::freeze(const state_t& st, std::vector<alias_map_t>& maps)
     int32_t best = start;
     for (int32_t v : walk) {
       int32_t col = touched[v], best_col = touched[best];
-      if (st.is_integer(col) != st.is_integer(best_col)) {
-        if (st.is_integer(col)) { best = v; }
-      } else if (score[v] != score[best]) {
-        if (score[v] > score[best]) { best = v; }
-      } else if (st.csc.size[col] != st.csc.size[best_col]) {
-        if (st.csc.size[col] > st.csc.size[best_col]) { best = v; }
-      } else if (col < best_col) {
+      if (bulk::better_root(st.is_integer(col),
+                            score[v],
+                            st.csc.size[col],
+                            col,
+                            st.is_integer(best_col),
+                            score[best],
+                            st.csc.size[best_col],
+                            best_col)) {
         best = v;
       }
     }
