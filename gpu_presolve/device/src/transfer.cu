@@ -44,6 +44,9 @@ constexpr size_t chunk_bytes = 64 * mib;  // one unit of page creation and of lo
 // on go through it. Below, an upload is the driver's.
 constexpr size_t ring_from   = 32 * mib;
 constexpr size_t staged_from = 1 * mib;
+// A block that the host writes gets its pages from the helpers from this size on: below it
+// the threads cost more than the pages (the 240: a state block of 4 to 16 MiB lost 0.5 ms).
+constexpr size_t block_from = 16 * mib;
 
 // queued: a helper makes its pages; pages: they exist; locked; failed: the runtime refused
 // the lock, and the unit is pageable; done: unlocked, or left as it was at a release.
@@ -207,7 +210,7 @@ class link_t final : public transfer_t {
 
   void make_pages(void* host, size_t bytes) override
   {
-    if (!active_ || !(parts_ & transfer_part::block) || bytes < transfer_large_bytes) { return; }
+    if (!active_ || !(parts_ & transfer_part::block) || bytes < block_from) { return; }
     start_helpers();
     uintptr_t first = ((uintptr_t)host + page_bytes - 1) / page_bytes * page_bytes;
     uintptr_t last  = ((uintptr_t)host + bytes) / page_bytes * page_bytes;
