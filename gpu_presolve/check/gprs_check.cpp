@@ -927,6 +927,19 @@ int main(int argc, char** argv)
   std::fprintf(out, ",\n");
   std::fprintf(out, "  \"presolve_status\": \"%s\",\n", gprs::status_name(result.status));
   std::fprintf(out, "  \"presolve_seconds\": %.6f,\n", result.seconds);
+  // The device phase of the presolve that is solved (options_t::device_rounds; a tool with a
+  // device only).
+  std::fprintf(out,
+               "  \"device_rounds\": {\"ran\": %s, \"dropped\": \"%s\", \"rounds\": %d, "
+               "\"rows_removed\": %lld, \"cols_removed\": %lld, \"nnz_removed\": %lld, "
+               "\"fixed_cols\": %lld},\n",
+               result.device_rounds.ran ? "true" : "false",
+               gprs::rounds_dropped_name(result.device_rounds.dropped),
+               result.device_rounds.rounds,
+               (long long)result.device_rounds.rows_removed,
+               (long long)result.device_rounds.cols_removed,
+               (long long)result.device_rounds.nnz_removed,
+               (long long)result.device_rounds.fixed_cols);
   std::fprintf(out, "  \"hash\": \"%016llx\",\n", (unsigned long long)result.hash);
   std::fprintf(out,
                "  \"original\": {\"rows\": %d, \"cols\": %d, \"nnz\": %lld},\n",

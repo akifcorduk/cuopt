@@ -26,6 +26,10 @@
 #include <utility>
 #include <vector>
 
+#if defined(__linux__)
+#include <sys/mman.h>
+#endif
+
 namespace gprs {
 namespace device {
 
@@ -886,6 +890,20 @@ __global__ void gather_cols_kernel(int64_t ncols,
 
 // ---- The phase ----
 
+// Huge pages for the part of a host block that no page exists for yet: the arrays of the
+// reduced model are made once and filled by one copy, and a fault per 4 KiB is most of that.
+void ask_huge_pages(void* block, size_t bytes)
+{
+#if defined(__linux__) && defined(MADV_HUGEPAGE)
+  uintptr_t begin = ((uintptr_t)block + huge_page_bytes - 1) / huge_page_bytes * huge_page_bytes;
+  uintptr_t end   = ((uintptr_t)block + bytes) / huge_page_bytes * huge_page_bytes;
+  if (end > begin) { madvise((void*)begin, end - begin, MADV_HUGEPAGE); }
+#else
+  (void)block;
+  (void)bytes;
+#endif
+}
+
 // Device blocks of the phase (cudaMalloc), with the seconds of the runtime calls.
 struct blocks_t {
   std::vector<void*> owned;
@@ -982,7 +1000,11 @@ class phase_t {
           const model_t& model_,
           const options_t& options_,
           device_rounds_report_t& report_)
-    : stream((cudaStream_t)context.stream()), model(model_), options(options_), report(report_)
+    : stream((cudaStream_t)context.stream()),
+      model(model_),
+      options(options_),
+      report(report_),
+      huge_pages(options_.state.huge_pages)
   {
   }
 
@@ -1148,6 +1170,7 @@ class phase_t {
   const model_t& model;
   const options_t& options;
   device_rounds_report_t& report;
+  bool huge_pages;
   blocks_t blocks;
 
   device_model_t input;  // as uploaded; valid while input_intact
@@ -1223,6 +1246,8 @@ class phase_t {
   template <typename T>
   void to_host(std::vector<T>& host, const T* block, size_t n)
   {
+    host.reserve(n);
+    if (huge_pages) { ask_huge_pages(host.data(), n * sizeof(T)); }
     host.resize(n);
     if (n == 0) { return; }
     CUDA_CHECK(cudaMemcpy(host.data(), block, n * sizeof(T), cudaMemcpyDeviceToHost));
