@@ -1,0 +1,94 @@
+-- 2 MiB (madvise) pages
+create pages (MADV_POPULATE_WRITE)                          1 thr    0.350 s     11.4 GiB/s
+  cudaHostRegister by chunks of 64 MiB                      1 thr    0.057 s     70.2 GiB/s
+  one copy from the device over all chunks: invalid argument
+  one copy over the border of two chunks: invalid argument
+  a copy from the device per chunk, one stream              1 thr    0.075 s     53.2 GiB/s
+  memset of the locked block (a resize)                     1 thr    0.269 s     14.9 GiB/s
+  cudaHostUnregister by chunks                              1 thr    0.052 s     77.6 GiB/s
+  free                                                      1 thr    0.008 s    472.1 GiB/s
+create pages (MADV_POPULATE_WRITE)                          2 thr    0.191 s     20.9 GiB/s
+  cudaHostRegister by chunks of 64 MiB                      2 thr    0.056 s     71.7 GiB/s
+  cudaHostUnregister by chunks                              2 thr    0.051 s     78.4 GiB/s
+  free                                                      1 thr    0.008 s    473.4 GiB/s
+create pages (MADV_POPULATE_WRITE)                          4 thr    0.157 s     25.5 GiB/s
+  cudaHostRegister by chunks of 64 MiB                      4 thr    0.056 s     70.9 GiB/s
+  cudaHostUnregister by chunks                              4 thr    0.051 s     77.9 GiB/s
+  free                                                      1 thr    0.009 s    469.4 GiB/s
+create pages (MADV_POPULATE_WRITE)                          8 thr    0.160 s     25.0 GiB/s
+  cudaHostRegister by chunks of 64 MiB                      8 thr    0.057 s     70.0 GiB/s
+  cudaHostUnregister by chunks                              8 thr    0.051 s     78.1 GiB/s
+  free                                                      1 thr    0.010 s    416.1 GiB/s
+create pages (MADV_POPULATE_WRITE)                         16 thr    0.288 s     13.9 GiB/s
+  cudaHostRegister by chunks of 64 MiB                     16 thr    0.058 s     68.8 GiB/s
+  cudaHostUnregister by chunks                             16 thr    0.052 s     77.1 GiB/s
+  free                                                      1 thr    0.011 s    377.7 GiB/s
+download: pages, lock, copy, unlock per chunk               4 thr    0.207 s     19.4 GiB/s
+download: pages, lock, copy, unlock per chunk               8 thr    0.198 s     20.2 GiB/s
+download: pages, lock, copy, unlock per chunk              16 thr    0.242 s     16.5 GiB/s
+-- 4 KiB pages
+create pages (MADV_POPULATE_WRITE)                          1 thr    0.708 s      5.6 GiB/s
+  cudaHostRegister by chunks of 64 MiB                      1 thr    0.173 s     23.1 GiB/s
+  one copy from the device over all chunks: invalid argument
+  one copy over the border of two chunks: invalid argument
+  a copy from the device per chunk, one stream              1 thr    0.075 s     53.2 GiB/s
+  memset of the locked block (a resize)                     1 thr    0.271 s     14.8 GiB/s
+  cudaHostUnregister by chunks                              1 thr    0.068 s     58.6 GiB/s
+  free                                                      1 thr    0.190 s     21.1 GiB/s
+create pages (MADV_POPULATE_WRITE)                          2 thr    0.367 s     10.9 GiB/s
+  cudaHostRegister by chunks of 64 MiB                      2 thr    0.173 s     23.1 GiB/s
+  cudaHostUnregister by chunks                              2 thr    0.067 s     59.6 GiB/s
+  free                                                      1 thr    0.192 s     20.9 GiB/s
+create pages (MADV_POPULATE_WRITE)                          4 thr    0.193 s     20.7 GiB/s
+  cudaHostRegister by chunks of 64 MiB                      4 thr    0.172 s     23.3 GiB/s
+  cudaHostUnregister by chunks                              4 thr    0.066 s     60.3 GiB/s
+  free                                                      1 thr    0.190 s     21.1 GiB/s
+create pages (MADV_POPULATE_WRITE)                          8 thr    0.315 s     12.7 GiB/s
+  cudaHostRegister by chunks of 64 MiB                      8 thr    0.175 s     22.8 GiB/s
+  cudaHostUnregister by chunks                              8 thr    0.066 s     60.2 GiB/s
+  free                                                      1 thr    0.183 s     21.9 GiB/s
+create pages (MADV_POPULATE_WRITE)                         16 thr    0.547 s      7.3 GiB/s
+  cudaHostRegister by chunks of 64 MiB                     16 thr    0.176 s     22.8 GiB/s
+  cudaHostUnregister by chunks                             16 thr    0.067 s     59.6 GiB/s
+  free                                                      1 thr    0.195 s     20.5 GiB/s
+download: pages, lock, copy, unlock per chunk               4 thr    0.339 s     11.8 GiB/s
+download: pages, lock, copy, unlock per chunk               8 thr    0.342 s     11.7 GiB/s
+download: pages, lock, copy, unlock per chunk              16 thr    0.421 s      9.5 GiB/s
+one copy over pageable and locked memory: no error
+one copy inside a locked range: no error
+lock over a locked range: part or all of the requested memory range is already mapped
+lock inside a locked range: part or all of the requested memory range is already mapped
+lock of a range that is not aligned to pages: no error
+  copy into it: no error
+  copy into its first page from the page start: no error
+-- uploads from a block on 4 KiB pages that the caller wrote
+pageable, one call                                          1 thr    0.370 s     10.8 GiB/s
+  lock 0.179 copy 0.077 unlock 0.067
+in place: lock by chunks, copy, unlock                      1 thr    0.324 s     12.4 GiB/s
+in place: lock, copy, unlock per chunk and thread           1 thr    0.299 s     13.4 GiB/s
+  lock 0.181 copy 0.077 unlock 0.066
+in place: lock by chunks, copy, unlock                      2 thr    0.324 s     12.3 GiB/s
+in place: lock, copy, unlock per chunk and thread           2 thr    0.294 s     13.6 GiB/s
+  lock 0.180 copy 0.077 unlock 0.063
+in place: lock by chunks, copy, unlock                      4 thr    0.320 s     12.5 GiB/s
+in place: lock, copy, unlock per chunk and thread           4 thr    0.284 s     14.1 GiB/s
+  lock 0.182 copy 0.077 unlock 0.064
+in place: lock by chunks, copy, unlock                      8 thr    0.324 s     12.4 GiB/s
+in place: lock, copy, unlock per chunk and thread           8 thr    0.278 s     14.4 GiB/s
+staging ring, pieces of 4 MiB (make 0.002, free 0.000)      2 thr    0.176 s     22.7 GiB/s
+staging ring, pieces of 4 MiB (make 0.003, free 0.001)      4 thr    0.097 s     41.3 GiB/s
+staging ring, pieces of 4 MiB (make 0.006, free 0.001)      8 thr    0.096 s     41.7 GiB/s
+staging ring, pieces of 4 MiB (make 0.013, free 0.002)     16 thr    0.115 s     34.9 GiB/s
+staging ring, pieces of 16 MiB (make 0.006, free 0.001)     2 thr    0.221 s     18.1 GiB/s
+staging ring, pieces of 16 MiB (make 0.013, free 0.002)     4 thr    0.167 s     23.9 GiB/s
+staging ring, pieces of 16 MiB (make 0.025, free 0.004)     8 thr    0.164 s     24.4 GiB/s
+staging ring, pieces of 16 MiB (make 0.050, free 0.007)    16 thr    0.183 s     21.8 GiB/s
+staging ring, pieces of 64 MiB (make 0.025, free 0.004)     2 thr    0.205 s     19.5 GiB/s
+staging ring, pieces of 64 MiB (make 0.050, free 0.007)     4 thr    0.179 s     22.4 GiB/s
+staging ring, pieces of 64 MiB (make 0.101, free 0.014)     8 thr    0.225 s     17.8 GiB/s
+staging ring, pieces of 64 MiB (make 0.201, free 0.028)    16 thr    0.345 s     11.6 GiB/s
+-- kernel launches of the main thread while a helper page-locks
+launch and wait, alone                         5.4 us each
+launch and wait, helper locks and unlocks    832.1 us each (2 MiB pages)
+launch and wait, helper locks and unlocks   1666.0 us each (4 KiB pages)
+launch and wait, 8 helpers create pages        5.5 us each

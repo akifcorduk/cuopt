@@ -6,9 +6,11 @@ Usage: step7_table.py <time dir> [<parts dir>]
 
 Seconds of a run: result_t::seconds (the phase plus the engine where the
 phase ran). Per instance and side the fastest pass counts, and its split.
+STEP7_PASSES=pass1[,pass2] in the environment reads those passes only.
 """
 
 import json
+import os
 import pathlib
 import sys
 
@@ -118,7 +120,10 @@ def load(root):
     """Return {(set, name, side): (split of the fastest pass, nnz)} and the passes."""
     best = {}
     passes = set()
+    only = os.environ.get("STEP7_PASSES", "").split(",")
     for path in sorted(pathlib.Path(root).glob("pass*/*/*.json")):
+        if only != [""] and path.parent.parent.name not in only:
+            continue
         name, side = path.name[:-5].rsplit(".", 1)
         report = json.load(open(path))
         if "seconds" not in report:

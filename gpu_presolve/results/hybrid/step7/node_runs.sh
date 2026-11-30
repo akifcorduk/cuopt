@@ -4,12 +4,16 @@
 
 # Hybrid step 7 (the transfer layer) on one node, inside the dev container. The base is the
 # build of steps 5 and 6 (m2_hy56), the new build is m2_hy7. Steps:
+#   ctest   the device CTest of the new build on this node (the build itself ran it on the
+#           node that built; the binaries on the scratch serve every node)
 #   equal   status, sizes and hash against the base on all 284 dumps: full hybrid and hybrid
 #           without the device phase, each staged and locked, and locked without huge pages
 #   time    three alternating passes, seven sides, no hash, one process at a time
 #   parts   the nine: the parts of the locked mode one by one, and the helper threads
 #   tables  step7_table.py on the timed passes
-# Usage: node_runs.sh <node tag> [<step> ...]   (a step that ended is skipped at a restart)
+# Usage: node_runs.sh <node tag> [<step> ...]   (a step that ended is skipped at a restart;
+# the timed passes continue behind the runs that exist, so a node that went away in the middle
+# of a step is the same node tag again only when it is the same node)
 set -u -o pipefail
 TAG=${1:?usage: node_runs.sh <node tag> [<step> ...]}
 shift
@@ -37,6 +41,12 @@ step() {
   code=$?
   [ "$code" -eq 0 ] && touch "$R/$TAG.$name.done"
   say "$name: end, exit $code, load $(cut -d' ' -f1-3 /proc/loadavg)"
+}
+device_ctest() {
+  ctest --test-dir "$NEW/device" > "$R/ctest_$TAG.log" 2>&1
+  local code=$?
+  grep -E "tests passed|tests failed|Skipped|Failed" "$R/ctest_$TAG.log" | tail -6
+  return $code
 }
 equal() {
   # shellcheck disable=SC2086
@@ -89,9 +99,10 @@ tables() {
 }
 
 mkdir -p "$R"
-say "node_runs: $STEPS; base $(cat "$BASE/release/commit" 2>/dev/null), new $(git -C "$SRC" rev-parse HEAD)"
+say "node_runs: $STEPS; new build from $(git -C "$SRC" rev-parse HEAD); $(lscpu | grep "Model name" | sed "s/  */ /g"), $(nproc) CPUs, $(nvidia-smi --query-gpu=name --format=csv,noheader)"
 for name in $STEPS; do
   case "$name" in
+    ctest) step ctest device_ctest ;;
     equal) step equal equal ;;
     time) step time timed ;;
     parts) step parts parts ;;
