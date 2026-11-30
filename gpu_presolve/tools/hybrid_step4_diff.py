@@ -53,6 +53,9 @@ def main():
         if len(x) != len(y):
             print("%s: lengths %d against %d" % (name, len(x), len(y)))
             continue
+        if x.tobytes() == y.tobytes():
+            print("%s: equal (%d)" % (name, len(x)))
+            continue
         differ = [k for k in range(len(x)) if x[k] != y[k]]
         # A double that differs only in the sign of a zero, or two NaN.
         bits = 0
