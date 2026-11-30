@@ -7699,3 +7699,33 @@ Project branch `10a797db8`; hybrid work on `hybrid/main` `c1b3c8044` (fork); `hy
 reservation request ends a second after it starts, the owner is asked to run it by hand.
 To resume: the steps are in the step 8 README (copy the node scripts, compile with the new
 device test first, then before / ctest / equal / check / time / tables, and solver).
+
+## Entry 113 — 2026-11-30 — The owner: slot a should be up; step 8 implementer resumed on ipp2-0708
+
+Time: 18:48 CET.
+
+### Owner message (verbatim)
+
+> slot-a should be up
+
+### What I did
+
+- Read-only look: slot a = ipp2-0708, job 6613982, container cuopt-dev, PARALLEL_LEVEL 32.
+  Xeon Silver 4314 (32 CPUs), H200 on PCIe gen 4 x16, GPU idle. Load average 3.8 / 3.1 /
+  2.9 with nothing of ours running (to be stated with every timing table). Scratch 6.6 GB
+  free. Slot b has no job.
+- Resumed the step 8 implementer (same agent, its context kept) with the node's facts and
+  an order that gives the decision early: (1) build `hybrid/step8` into `m2_hy8` and run
+  the device tests; (2) the nine first: switch off equals the base `m2_hy7` with hash,
+  switch on: status / sizes / hash against the base, one quick alternating timing pass of
+  e2, p0, p with the split; (3) then all 284 (equality with the switch off, `gprs_check`
+  with the sub-step on, solver checks on the 31, determinism) and the timing of a, e2, p0,
+  p; (4) if the nine show a loss: correctness part still, timing shortened, no tuning or
+  redesign without reporting first. Budget about 0.3 million tokens.
+- This node is not 2u2g-spr-0417: no ratios against the HiGHS reference from these runs,
+  and no comparison with seconds of other nodes.
+
+### State
+
+`hybrid/main` `c1b3c8044` (fork); `hybrid/step8` `d852e8561` on the fork, device part
+running on ipp2-0708 (slot a). Not merged.
