@@ -1,0 +1,111 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The runs of hybrid step 6 on the node (inside the dev container); each step is skipped when
+# its marker exists.
+#   equal   one pass with the hash, four instances side by side (results only): the new build
+#           as CPU tool at its defaults, CPU tool with --huge-pages, hybrid, hybrid with the
+#           device phase, on the nine, the 35 and the 240; then status, sizes and hash against
+#           the three timed passes of step 4 (the base)
+#   time    three passes without the hash, one process at a time, the sides in turn per dump:
+#           base and new build of b (CPU tool --huge-pages), c (hybrid), d (hybrid with the
+#           device phase); the nine first, then the 35, then the 240
+#   cpu     one pass without the hash: the CPU tool at its defaults, base and new build
+#   parts   three passes without the hash on the nine and on the dumps of the 240 from 1e6
+#           nonzeros, sides b and d: the base, the base with glibc.malloc.hugetlb=1, the new
+#           build without that tunable, the new build with the copies of the input from the
+#           host (d only), the new build
+#   ctest   the tests of the device project without those that need the GPU alone
+# Usage: node_runs.sh <tag> <source tree with the scripts> [<step> ...]
+
+set -u -o pipefail
+
+TAG=${1:?usage: node_runs.sh <tag> <source tree> [<step> ...]}
+SRC=${2:?usage: node_runs.sh <tag> <source tree> [<step> ...]}
+shift 2
+STEPS=${*:-equal time cpu parts}
+DEPS=/home/scratch.acoerduek_sw/gpu_presolve_deps
+R=$DEPS/results/hybrid/step6
+REF=$DEPS/results/hybrid/step4/time_f3
+OLD=$DEPS/build/${BASE_BUILD:-m2_hy4}
+NEW=$DEPS/build/m2_hy6
+HYBRID=--state-build,device,--start-filters
+TUNABLE=env:GLIBC_TUNABLES=glibc.malloc.hugetlb=1
+NINE="nine=$DEPS/csr_dumps"
+DEV="dev=$DEPS/csr_dumps_dev"
+BENCH="bench=$DEPS/csr_dumps_bench"
+
+say() { echo "$(date -u +%FT%TZ) $*"; }
+
+step() {
+  local name=$1 code
+  shift
+  if [ -f "$R/$TAG.$name.done" ]; then
+    say "$name: done before"
+    return 0
+  fi
+  say "$name: start on $(hostname), load $(cut -d' ' -f1-3 /proc/loadavg), GPU $(nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader)"
+  "$@"
+  code=$?
+  [ "$code" -eq 0 ] && touch "$R/$TAG.$name.done"
+  say "$name: end, exit $code"
+}
+
+run() { python3 "$SRC/gpu_presolve/tools/hybrid_step6_run.py" "$@"; }
+table() { python3 "$SRC/gpu_presolve/tools/hybrid_step6_table.py" "$@"; }
+
+equal() {
+  run --out "$R/equal_$TAG" --passes 1 --jobs 4 --side "cpu=$NEW/release/gprs_presolve" \
+    --side "cpu_huge=$NEW/release/gprs_presolve,--huge-pages" \
+    --side "hybrid=$NEW/device/gprs_presolve_device,$HYBRID" \
+    --side "rounds=$NEW/device/gprs_presolve_device,$HYBRID,--device-rounds" \
+    "$NINE" "$DEV" "$BENCH" || return 1
+  table equal "$REF" "$R/equal_$TAG" cpu=cpu cpu_huge=cpu_huge hybrid=hybrid rounds=rounds |
+    tee "$R/equal_$TAG.txt"
+}
+
+timed() {
+  local set
+  for set in "$NINE" "$DEV" "$BENCH"; do
+    run --out "$R/time_$TAG" --passes 3 --jobs 1 \
+      --side "base_b=$OLD/release/gprs_presolve,--huge-pages,--no-hash" \
+      --side "new_b=$NEW/release/gprs_presolve,--huge-pages,--no-hash" \
+      --side "base_c=$OLD/device/gprs_presolve_device,$HYBRID,--no-hash" \
+      --side "new_c=$NEW/device/gprs_presolve_device,$HYBRID,--no-hash" \
+      --side "base_d=$OLD/device/gprs_presolve_device,$HYBRID,--device-rounds,--no-hash" \
+      --side "new_d=$NEW/device/gprs_presolve_device,$HYBRID,--device-rounds,--no-hash" \
+      "$set" || return 1
+  done
+}
+
+cpu() {
+  run --out "$R/cpu_$TAG" --passes 1 --jobs 1 \
+    --side "base_a=$OLD/release/gprs_presolve,--no-hash" \
+    --side "new_a=$NEW/release/gprs_presolve,--no-hash" "$NINE" "$DEV" "$BENCH"
+}
+
+parts() {
+  local d=device/gprs_presolve_device,$HYBRID,--device-rounds,--no-hash
+  local b=release/gprs_presolve,--huge-pages,--no-hash
+  run --out "$R/parts_$TAG" --passes 3 --jobs 1 --min-nnz 1000000 \
+    --side "d1_base=$OLD/$d" --side "d2_base_tunable=$OLD/$d,$TUNABLE" \
+    --side "d3_new_no_tunable=$NEW/$d,--no-malloc-huge-pages" \
+    --side "d4_new_host_copies=$NEW/$d,env:GPRS_HOST_PART=host" --side "d5_new=$NEW/$d" \
+    --side "b1_base=$OLD/$b" --side "b2_base_tunable=$OLD/$b,$TUNABLE" \
+    --side "b3_new_no_tunable=$NEW/$b,--no-malloc-huge-pages" --side "b5_new=$NEW/$b" \
+    "$NINE" "$BENCH"
+}
+
+mkdir -p "$R"
+for name in $STEPS; do
+  case "$name" in
+    equal) step equal equal ;;
+    time) step time timed ;;
+    cpu) step cpu cpu ;;
+    parts) step parts parts ;;
+    ctest) step ctest ctest --test-dir "$NEW/device" --output-on-failure -LE device_alone ;;
+    *) say "unknown step $name" ;;
+  esac
+done
+say "all steps ended"
