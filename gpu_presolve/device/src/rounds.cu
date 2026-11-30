@@ -2858,8 +2858,12 @@ class phase_t {
   {
     if (n == 0) { return; }
     size_t old = host.size();
-    host.reserve(old + n);
-    if (huge_pages) { ask_huge_pages(host.data() + old, n * sizeof(T)); }
+    // Room for twice the size, so that neither the next sub-step nor the records of the
+    // engine move the array.
+    if (host.capacity() < old + n) {
+      host.reserve(std::max(old + n + (old + n) / 8, 2 * old));
+      if (huge_pages) { ask_huge_pages(host.data() + old, (host.capacity() - old) * sizeof(T)); }
+    }
     host.resize(old + n);
     CUDA_CHECK(cudaMemcpy(host.data() + old, block, n * sizeof(T), cudaMemcpyDeviceToHost));
     report.bytes_downloaded += (int64_t)(n * sizeof(T));
