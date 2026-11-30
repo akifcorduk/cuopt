@@ -1,0 +1,132 @@
+totals (seconds, smallest of the passes per instance and side)
+set                    base_a   new_a
+nine (9)               86.848  87.587
+dev (35)               15.125  14.853
+dev from 1e+06 (12)    14.297  14.037
+bench (240)            18.245  18.247
+bench from 1e+06 (30)  12.522  12.554
+
+the split, nine (9)
+nine (9)                    base_a   new_a
+device phase                 0.000   0.000
+state build                 35.716  35.447
+  transfers                  0.000   0.000
+  host part                 35.716  35.447
+filter kernels               0.000   0.000
+filter download              0.000   0.000
+applying the filters         0.000   0.000
+rules                       43.498  43.495
+storage                      3.666   3.667
+finish (output)              3.556   4.567
+other                        0.211   0.211
+total                       86.848  87.587
+release (no part of total)   2.677   3.228
+
+the split, dev (35)
+dev (35)                    base_a   new_a
+device phase                 0.000   0.000
+state build                  6.132   5.757
+  transfers                  0.000   0.000
+  host part                  6.132   5.757
+filter kernels               0.000   0.000
+filter download              0.000   0.000
+applying the filters         0.000   0.000
+rules                        7.895   7.886
+storage                      0.114   0.115
+finish (output)              0.944   1.056
+other                        0.002   0.002
+total                       15.125  14.853
+release (no part of total)   0.512   0.681
+
+the split, dev from 1e+06 (12)
+dev from 1e+06 (12)         base_a   new_a
+device phase                 0.000   0.000
+state build                  5.844   5.485
+  transfers                  0.000   0.000
+  host part                  5.844   5.485
+filter kernels               0.000   0.000
+filter download              0.000   0.000
+applying the filters         0.000   0.000
+rules                        7.443   7.436
+storage                      0.074   0.075
+finish (output)              0.900   1.006
+other                        0.000   0.000
+total                       14.297  14.037
+release (no part of total)   0.487   0.651
+
+the split, bench (240)
+bench (240)                 base_a   new_a
+device phase                 0.000   0.000
+state build                  6.794   6.616
+  transfers                  0.000   0.000
+  host part                  6.794   6.616
+filter kernels               0.000   0.000
+filter download              0.000   0.000
+applying the filters         0.000   0.000
+rules                        9.446   9.466
+storage                      1.037   1.040
+finish (output)              0.899   1.056
+other                        0.020   0.020
+total                       18.245  18.247
+release (no part of total)   0.558   0.631
+
+the split, bench from 1e+06 (30)
+bench from 1e+06 (30)       base_a   new_a
+device phase                 0.000   0.000
+state build                  4.996   4.896
+  transfers                  0.000   0.000
+  host part                  4.996   4.896
+filter kernels               0.000   0.000
+filter download              0.000   0.000
+applying the filters         0.000   0.000
+rules                        6.100   6.115
+storage                      0.799   0.801
+finish (output)              0.589   0.703
+other                        0.012   0.012
+total                       12.522  12.554
+release (no part of total)   0.398   0.445
+
+the nine per instance (seconds)
+instance                  nnz  base_a   new_a
+neos-4535459-waipa  256963402  15.136  15.608
+hawaiiv10-130       183263061  15.986  16.409
+dlr2                 78091589  17.936  17.859
+neos-4332810-sesia   47513027  21.943  21.808
+t11nonreg            46841437   6.174   6.274
+square47             27329856   1.975   2.015
+neos-3740487-motru   26433474   4.348   4.313
+a2864-99blp          20078717   1.444   1.423
+usafa                16485102   1.906   1.879
+
+instance, finish    base_a  new_a
+neos-4535459-waipa   1.513  2.008
+hawaiiv10-130        1.047  1.414
+dlr2                 0.250  0.274
+neos-4332810-sesia   0.088  0.082
+t11nonreg            0.256  0.321
+square47             0.049  0.068
+neos-3740487-motru   0.316  0.358
+a2864-99blp          0.009  0.012
+usafa                0.027  0.032
+
+instance, host_part  base_a   new_a
+neos-4535459-waipa   11.378  11.350
+hawaiiv10-130         7.031   7.043
+dlr2                  5.695   5.644
+neos-4332810-sesia    4.856   4.735
+t11nonreg             2.236   2.260
+square47              1.051   1.068
+neos-3740487-motru    1.841   1.781
+a2864-99blp           0.843   0.826
+usafa                 0.784   0.740
+
+instance, release   base_a  new_a
+neos-4535459-waipa   0.714  0.716
+hawaiiv10-130        0.538  0.534
+dlr2                 0.443  0.632
+neos-4332810-sesia   0.483  0.789
+t11nonreg            0.169  0.178
+square47             0.079  0.082
+neos-3740487-motru   0.134  0.166
+a2864-99blp          0.056  0.060
+usafa                0.060  0.071

@@ -1,0 +1,98 @@
+totals (seconds, smallest of the passes per instance and side)
+set                    d1_base  d2_base_tunable  d3_new_no_tunable  d4_new  d5_new_device_copies
+nine (9)                30.044           25.658             27.977  25.475                25.646
+bench (240)              3.933            3.465              3.623   3.441                 3.474
+bench from 1e+06 (30)    3.933            3.465              3.623   3.441                 3.474
+
+the split, nine (9)
+nine (9)                    d1_base  d2_base_tunable  d3_new_no_tunable  d4_new  d5_new_device_copies
+device phase                  2.906            2.869              2.906   2.871                 2.871
+state build                   6.870            6.443              6.228   6.152                 6.338
+  transfers                   3.886            3.878              3.897   3.889                 5.709
+  host part                   2.828            2.409              2.174   2.107                 0.473
+filter kernels                0.093            0.093              0.093   0.093                 0.093
+filter download               0.369            0.190              0.194   0.190                 0.190
+applying the filters          1.002            0.789              0.934   0.832                 0.840
+rules                        14.336           12.190             14.589  12.332                12.295
+storage                       1.248            1.233              1.234   1.228                 1.233
+finish (output)               3.022            1.669              1.618   1.595                 1.605
+other                         0.023            0.007              0.007   0.007                 0.007
+total                        30.044           25.658             27.977  25.475                25.646
+release (no part of total)    0.150            0.099              0.305   0.125                 0.125
+
+the split, bench (240)
+bench (240)                 d1_base  d2_base_tunable  d3_new_no_tunable  d4_new  d5_new_device_copies
+device phase                  0.539            0.516              0.540   0.515                 0.518
+state build                   0.956            0.901              0.864   0.859                 0.884
+  transfers                   0.540            0.541              0.543   0.542                 0.773
+  host part                   0.368            0.312              0.273   0.269                 0.063
+filter kernels                0.142            0.141              0.143   0.142                 0.143
+filter download               0.090            0.055              0.065   0.055                 0.057
+applying the filters          0.176            0.124              0.145   0.128                 0.126
+rules                         1.336            1.260              1.345   1.267                 1.266
+storage                       0.143            0.139              0.142   0.139                 0.139
+finish (output)               0.526            0.305              0.354   0.313                 0.317
+other                         0.004            0.002              0.002   0.002                 0.002
+total                         3.933            3.465              3.623   3.441                 3.474
+release (no part of total)    0.013            0.011              0.018   0.016                 0.016
+
+the split, bench from 1e+06 (30)
+bench from 1e+06 (30)       d1_base  d2_base_tunable  d3_new_no_tunable  d4_new  d5_new_device_copies
+device phase                  0.539            0.516              0.540   0.515                 0.518
+state build                   0.956            0.901              0.864   0.859                 0.884
+  transfers                   0.540            0.541              0.543   0.542                 0.773
+  host part                   0.368            0.312              0.273   0.269                 0.063
+filter kernels                0.142            0.141              0.143   0.142                 0.143
+filter download               0.090            0.055              0.065   0.055                 0.057
+applying the filters          0.176            0.124              0.145   0.128                 0.126
+rules                         1.336            1.260              1.345   1.267                 1.266
+storage                       0.143            0.139              0.142   0.139                 0.139
+finish (output)               0.526            0.305              0.354   0.313                 0.317
+other                         0.004            0.002              0.002   0.002                 0.002
+total                         3.933            3.465              3.623   3.441                 3.474
+release (no part of total)    0.013            0.011              0.018   0.016                 0.016
+
+the nine per instance (seconds)
+instance                  nnz  d1_base  d2_base_tunable  d3_new_no_tunable  d4_new  d5_new_device_copies
+neos-4535459-waipa  256963402    3.518            2.887              2.851   2.817                 2.904
+hawaiiv10-130       183263061    4.944            4.487              4.452   4.434                 4.469
+dlr2                 78091589    8.986            7.704              8.876   7.688                 7.688
+neos-4332810-sesia   47513027    9.269            7.726              8.829   7.699                 7.731
+t11nonreg            46841437    1.298            1.116              1.183   1.109                 1.113
+square47             27329856    0.177            0.154              0.159   0.154                 0.157
+neos-3740487-motru   26433474    1.202            0.984              1.011   0.974                 0.987
+a2864-99blp          20078717    0.061            0.056              0.057   0.055                 0.056
+usafa                16485102    0.589            0.544              0.559   0.545                 0.542
+
+instance, finish    d1_base  d2_base_tunable  d3_new_no_tunable  d4_new  d5_new_device_copies
+neos-4535459-waipa    1.295            0.698              0.634   0.629                 0.634
+hawaiiv10-130         0.911            0.490              0.442   0.438                 0.437
+dlr2                  0.196            0.108              0.128   0.125                 0.126
+neos-4332810-sesia    0.064            0.045              0.060   0.059                 0.060
+t11nonreg             0.213            0.115              0.120   0.117                 0.117
+square47              0.056            0.036              0.036   0.035                 0.036
+neos-3740487-motru    0.258            0.160              0.177   0.175                 0.176
+a2864-99blp           0.007            0.004              0.004   0.004                 0.004
+usafa                 0.023            0.013              0.017   0.014                 0.014
+
+instance, host_part  d1_base  d2_base_tunable  d3_new_no_tunable  d4_new  d5_new_device_copies
+neos-4535459-waipa     0.525            0.504              0.515   0.503                 0.007
+hawaiiv10-130          0.375            0.370              0.362   0.362                 0.009
+dlr2                   0.806            0.647              0.557   0.530                 0.214
+neos-4332810-sesia     0.759            0.576              0.465   0.445                 0.189
+t11nonreg              0.120            0.106              0.099   0.096                 0.018
+square47               0.018            0.017              0.018   0.017                 0.001
+neos-3740487-motru     0.163            0.133              0.110   0.105                 0.029
+a2864-99blp            0.003            0.003              0.003   0.003                 0.000
+usafa                  0.058            0.053              0.045   0.046                 0.007
+
+instance, release   d1_base  d2_base_tunable  d3_new_no_tunable  d4_new  d5_new_device_copies
+neos-4535459-waipa    0.022            0.022              0.022   0.022                 0.022
+hawaiiv10-130         0.023            0.023              0.024   0.024                 0.024
+dlr2                  0.030            0.018              0.091   0.024                 0.024
+neos-4332810-sesia    0.057            0.022              0.148   0.040                 0.039
+t11nonreg             0.007            0.005              0.008   0.006                 0.006
+square47              0.001            0.001              0.001   0.001                 0.001
+neos-3740487-motru    0.008            0.006              0.009   0.007                 0.007
+a2864-99blp           0.000            0.000              0.000   0.000                 0.000
+usafa                 0.002            0.002              0.003   0.003                 0.003

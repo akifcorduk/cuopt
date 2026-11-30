@@ -1,0 +1,36 @@
+2026-11-30T04:34:20Z equal: start on efee7bb440ee, load 4.70 4.60 3.55, GPU 0 MiB, 0 %
+284 dumps, 1 passes, sides cpu cpu_huge hybrid rounds
+pass 1 done in 157 s
+2026-11-30T04:37:05Z equal: end, exit 0
+2026-11-30T04:37:05Z time: start on efee7bb440ee, load 7.05 5.84 4.21, GPU 0 MiB, 0 %
+9 dumps, 3 passes, sides base_b new_b base_c new_c base_d new_d
+pass 1 done in 272 s
+pass 2 done in 269 s
+pass 3 done in 271 s
+35 dumps, 3 passes, sides base_b new_b base_c new_c base_d new_d
+pass 1 done in 100 s
+pass 2 done in 100 s
+pass 3 done in 100 s
+240 dumps, 3 passes, sides base_b new_b base_c new_c base_d new_d
+pass 1 done in 468 s
+pass 2 done in 467 s
+pass 3 done in 468 s
+2026-11-30T05:19:01Z time: end, exit 0
+2026-11-30T05:19:01Z cpu: start on efee7bb440ee, load 3.73 3.78 3.88, GPU 0 MiB, 0 %
+284 dumps, 1 passes, sides base_a new_a
+pass 1 done in 203 s
+2026-11-30T05:22:24Z cpu: end, exit 0
+2026-11-30T05:22:24Z paths: start on efee7bb440ee, load 3.43 3.65 3.82, GPU 0 MiB, 0 %
+284 dumps, 1 passes, sides rounds_no_tunable rounds_device_copies rounds_device_part hybrid_plain cpu_huge_no_tunable cpu_filters
+pass 1 done in 275 s
+2026-11-30T05:27:08Z paths: end, exit 0
+2026-11-30T05:27:08Z ctest: start on efee7bb440ee, load 6.00 5.33 4.51, GPU 0 MiB, 0 %
+100% tests passed out of 8
+2026-11-30T05:30:46Z ctest: end, exit 0
+2026-11-30T05:30:55Z all steps ended
+2026-11-30T05:30:56Z parts: start on efee7bb440ee, load 3.63 4.36 4.29, GPU 0 MiB, 0 %
+39 dumps, 3 passes, sides d1_base d2_base_tunable d3_new_no_tunable d4_new d5_new_device_copies
+pass 1 done in 268 s
+pass 2 done in 268 s
+pass 3 done in 267 s
+2026-11-30T05:44:20Z parts: end, exit 0
