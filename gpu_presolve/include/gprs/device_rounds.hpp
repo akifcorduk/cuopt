@@ -28,7 +28,8 @@ struct pre_batch_t {
 // What a step that ran before the engine did to a model, beyond the model it left: where the
 // rows and columns of that model come from, and its records. Rows that it deleted (empty,
 // redundant, singleton, forcing) and bounds, sides and coefficients that it changed leave no
-// record, as in the engine. Every index is one of the model before the step.
+// record, as in the engine; a row that it merged into a parallel one leaves a parallel_row
+// record. Every index is one of the model before the step.
 struct pre_reduction_t {
   // Row and column of the model before the step, by row and column of the model it left;
   // increasing.
@@ -50,6 +51,11 @@ struct pre_reduction_t {
   std::vector<double> alias_scale;
   std::vector<double> alias_offset;
   std::vector<double> alias_cost;
+  // parallel_row records: removed = ratio * kept, entry by entry, and the kept row took the
+  // sides of the removed one. In the order of the merges.
+  std::vector<int32_t> parallel_removed;
+  std::vector<int32_t> parallel_kept;
+  std::vector<double> parallel_ratio;
   // col_from_rows records with their parts, laid out as in postsolve_t (ranges into these
   // arrays), and per record what it adds to the objective offset as a product of two factors
   // (the cost of a substituted column over its coefficient, and the side of its row).
@@ -71,7 +77,7 @@ struct pre_reduction_t {
 // `original`: the offset of `original` and what each record adds (the cost of a fixed column
 // times its value, the cost of an aliased column times its offset, the two factors of a
 // col_from_rows record), one compensated sum in the order of the records. Returns the nearest
-// double and sets pre.offset_low to what it leaves.
+// double and sets pre.offset_low to what it leaves. A parallel_row record adds nothing.
 double fixed_offset(const model_t& original, pre_reduction_t& pre);
 
 // `inner` is the result of presolve() on the model that the step `pre` left of `original`.

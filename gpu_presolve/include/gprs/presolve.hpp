@@ -562,6 +562,14 @@ struct options_t {
   // rows as the engine writes them. Read only with the options of the family at their
   // defaults.
   bool device_singleton_cols = true;
+  // The parallel rows as a sub-step of the phase, between the cascade and the doubleton
+  // equations (rules.hpp (e)): the rows without a singleton column and without a term of a
+  // fixed column whose coefficients are multiples of each other as they are stored are merged
+  // in bulk, with the decisions and the records of the engine. Left to the engine: two rows
+  // that are parallel within tol.zero and not exactly, a merge that takes from the tolerance
+  // (a crossing that is closed, a rounded image of a side), and the subtraction of an equation
+  // from a row that is parallel to it up to singleton columns.
+  bool device_parallel_rows = true;
 };
 
 // The ranges that the contracts of forcing_rounding_units and side_guard_scale name.
@@ -714,7 +722,10 @@ constexpr int32_t tightening  = 5;
 constexpr int32_t dual_fixing = 6;
 constexpr int32_t doubleton   = 7;  // doubleton equations: the substitutions and their rewrite
 constexpr int32_t singletons  = 8;  // singleton columns
-constexpr int32_t count       = 9;
+// Parallel rows: keys, sort, comparison and merges. Its place in a round is between dual
+// fixing and the doubleton equations.
+constexpr int32_t parallel_rows = 9;
+constexpr int32_t count         = 10;
 }  // namespace rounds_step
 
 const char* rounds_step_name(int32_t step);
@@ -743,6 +754,12 @@ struct device_rounds_report_t {
   // of them that it left because they hold a term of a fixed column.
   int64_t singleton_rows       = 0;
   int64_t singleton_rows_fixed = 0;
+  // Parallel rows: the rows that left by a parallel_row record; over the calls of the
+  // sub-step, the rows that had a row with the same key before them, and those of them whose
+  // coefficients are no multiples of that row's as they are stored.
+  int64_t parallel_rows       = 0;
+  int64_t parallel_candidates = 0;
+  int64_t parallel_unlike     = 0;
   // The model that the host engine got.
   int32_t rows = 0;
   int32_t cols = 0;
