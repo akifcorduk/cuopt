@@ -14,11 +14,13 @@
 //   locked  for a discrete GPU. Uploads: helper threads copy pieces of the caller's array into
 //           a small ring of page-locked blocks, and every filled block goes out at the rate
 //           of the link while the next one is filled. Downloads: the pages of the host array
-//           are created by helper threads and page-locked in place by one locking thread
-//           (expect), the copy runs at the rate of the link on a stream of its own (fetch),
-//           and the unlocking follows beside the host's work (release_locks). Arrays below a
-//           few MiB cross as in staged, and the threads and the ring exist only in a call
-//           that has a large array.
+//           are created by helper threads as early as the caller knows the array (expect);
+//           the calling thread page-locks the array in place, unit by unit, right before it
+//           issues the copy of each unit on a stream of its own (fetch), so that a lock
+//           overlaps the copy of the unit before it and holds up no kernel launch; a helper
+//           unlocks beside the host's work (release_locks). Arrays below a few MiB cross as
+//           in staged, and the threads and the ring exist only in a call that has a large
+//           array.
 //   shared  host and device read one memory (coherent memory over NVLink-C2C, one physical
 //           memory): the device view of a host array is the array, and a device result that
 //           was written through the view of a host array (image_memory_t::attach) is in place.
@@ -66,10 +68,10 @@ class transfer_t {
   virtual void wait_uploads() = 0;
 
   // ---- A device result as the host sees it ----
-  // The host array [host, host + bytes) will take a device result: its pages are made and
-  // locked beside the call, as early as the caller knows the array. `touched`: the pages
-  // exist. The array stays allocated until release_locks(true) or finish(). May be called
-  // by a helper (hand_over). Optional: fetch() works without it.
+  // The host array [host, host + bytes) will take a device result: its pages are made
+  // beside the call, as early as the caller knows the array, and fetch() locks it. `touched`:
+  // the pages exist. The array stays allocated until release_locks(true) or finish(). May be
+  // called by a helper (hand_over). Optional: fetch() works without it.
   virtual void expect(void* host, size_t bytes, bool touched = false) = 0;
   // The bytes of the device result [device, device + bytes) arrive in the host array; they
   // are there when wait_results() returns. Ordered behind everything that was launched on

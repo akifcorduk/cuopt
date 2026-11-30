@@ -7,11 +7,14 @@
 
 // The transfer layer (gprs/device/transfer.hpp): staged and locked.
 // What the locked mode rests on, measured on one node (results/hybrid/step7/transfers):
-// cudaHostRegister and cudaHostUnregister do not run side by side, and a kernel launch or a
-// copy of another thread waits for the one that is running, so one thread locks, in units of
-// 16 MiB, and it rests while uploads run; one copy must lie inside one locked range, so a
-// download is cut at the borders of the units; a write into a page that does not exist
-// creates it faster on several threads than MADV_POPULATE_WRITE does.
+// - cudaHostRegister and cudaHostUnregister do not run side by side, and a kernel launch or a
+//   copy of another thread waits for the one that is running. So the calling thread locks a
+//   unit of an array itself, right before it issues the copy of that unit, while the copy of
+//   the unit before is on its way; and the unlocking runs on a helper when the results have
+//   arrived and the caller is in host work.
+// - One copy must lie inside one locked range: a download is cut at the borders of the units.
+// - A write into a page that does not exist creates it faster on several threads than
+//   MADV_POPULATE_WRITE does.
 
 #include "runtime.hpp"
 
@@ -36,14 +39,14 @@ namespace {
 constexpr size_t mib         = (size_t)1 << 20;
 constexpr size_t page_bytes  = 4096;
 constexpr size_t piece_bytes = 4 * mib;   // one staging block, and one piece of an upload
-constexpr size_t chunk_bytes = 16 * mib;  // one unit of page creation and of locking
+constexpr size_t chunk_bytes = 64 * mib;  // one unit of page creation and of locking
 // The first array of this size makes the staging ring; with a ring, arrays from staged_from
 // on go through it. Below, an upload is the driver's.
 constexpr size_t ring_from   = 32 * mib;
 constexpr size_t staged_from = 1 * mib;
 
-// queued: its pages are being made; pages: it waits for the locking thread; locked; failed:
-// the runtime refused the lock, and the array is pageable; done: unlocked, or never locked.
+// queued: a helper makes its pages; pages: they exist; locked; failed: the runtime refused
+// the lock, and the unit is pageable; done: unlocked, or left as it was at a release.
 enum class chunk_state_t : uint8_t { queued, pages, locked, failed, done };
 
 struct chunk_t {
@@ -53,7 +56,7 @@ struct chunk_t {
 };
 
 // One write per page that changes no byte, so that the page exists afterwards: a compare and
-// swap of the byte with itself. Not a result: the array may be written by its owner meanwhile.
+// swap of the byte with itself. No result: the owner of the array may write it meanwhile.
 void create_pages_in_place(char* begin, size_t bytes)
 {
   for (char* p = begin; p < begin + bytes; p += page_bytes) {
@@ -101,19 +104,17 @@ class link_t final : public transfer_t {
       {
         std::unique_lock<std::mutex> lock(m_);
         releasing_ = true;
-        lock_cv_.notify_all();
+        queue_unlock();
         done_cv_.wait(lock, [&] {
-          return unsettled_ == 0 && uploads_pending_ == 0 && tickets_pending_ == 0 &&
-                 urgent_.empty() && later_.empty();
+          return making_ == 0 && locked_ == 0 && !unlocking_ && uploads_pending_ == 0 &&
+                 tickets_pending_ == 0 && urgent_.empty() && later_.empty();
         });
         stop_ = true;
         work_cv_.notify_all();
-        lock_cv_.notify_all();
       }
       for (std::thread& helper : helpers_) {
         helper.join();
       }
-      locker_.join();
       helpers_.clear();
       for (cudaStream_t stream : up_) {
         GPRS_CUDA_CHECK(cudaStreamSynchronize(stream));
@@ -148,9 +149,9 @@ class link_t final : public transfer_t {
     if (bytes == 0) { return; }
     clock_type::time_point begin = clock_type::now();
     report_.bytes_up += (int64_t)bytes;
-    bool locked = active_ && (parts_ & transfer_part::ring);
-    if (locked && ring_ == nullptr && !ring_failed_ && bytes >= ring_from) { make_ring(); }
-    if (locked && ring_ != nullptr && bytes >= staged_from) {
+    bool ring = active_ && (parts_ & transfer_part::ring);
+    if (ring && ring_ == nullptr && !ring_failed_ && bytes >= ring_from) { make_ring(); }
+    if (ring && ring_ != nullptr && bytes >= staged_from) {
       std::lock_guard<std::mutex> lock(m_);
       for (size_t at = 0; at < bytes; at += piece_bytes) {
         size_t n         = std::min(piece_bytes, bytes - at);
@@ -195,15 +196,12 @@ class link_t final : public transfer_t {
       gprs_assert(!overlaps(at, n));
       chunks_.push_back({(char*)at, n, touched ? chunk_state_t::pages : chunk_state_t::queued});
       by_begin_[at] = index;
-      ++unsettled_;
-      if (touched) {
-        lock_queue_.push_back(index);
-      } else {
+      if (!touched) {
+        ++making_;
         later_.push_back([this, index, at, n](int) { make_pages(index, (char*)at, n); });
       }
     }
     work_cv_.notify_all();
-    lock_cv_.notify_all();
   }
 
   void fetch(void* host, const void* device, size_t bytes) override
@@ -230,7 +228,7 @@ class link_t final : public transfer_t {
       GPRS_CUDA_CHECK(
         cudaMemcpyAsync(to, from + (to - (char*)host), n, cudaMemcpyDeviceToHost, stream));
     };
-    double waited = 0.;
+    double waited = 0., locking = 0.;
     std::unique_lock<std::mutex> lock(m_);
     auto next = by_begin_.upper_bound((uintptr_t)at);
     if (next != by_begin_.begin()) {
@@ -238,35 +236,46 @@ class link_t final : public transfer_t {
       const chunk_t& c = chunks_[before->second];
       if (c.begin + c.bytes > at) { next = before; }
     }
-    // One copy lies inside one locked range or outside all of them.
+    // One copy lies inside one locked range or outside all of them. A unit is locked here,
+    // while the copy of the unit before it is on its way.
     while (at < end && next != by_begin_.end() && (char*)next->first < end) {
-      int index         = next->second;
-      char* chunk_begin = chunks_[index].begin;
-      char* chunk_end   = chunk_begin + chunks_[index].bytes;
-      if (chunk_begin > at) {
+      int index     = next->second;
+      chunk_t chunk = chunks_[index];
+      if (chunk.begin > at) {
         lock.unlock();
-        copy(at, chunk_begin - at);
+        copy(at, chunk.begin - at);
         lock.lock();
-        at = chunk_begin;
+        at = chunk.begin;
       }
       clock_type::time_point wait_begin = clock_type::now();
-      done_cv_.wait(lock, [&] {
-        chunk_state_t state = chunks_[index].state;
-        return state != chunk_state_t::queued && state != chunk_state_t::pages;
-      });
+      done_cv_.wait(lock, [&] { return chunks_[index].state != chunk_state_t::queued; });
       waited += seconds_since(wait_begin);
-      bool locked = chunks_[index].state == chunk_state_t::locked;
-      char* to    = std::min(end, chunk_end);
+      bool locked  = chunks_[index].state == chunk_state_t::locked;
+      bool to_lock = chunks_[index].state == chunk_state_t::pages && !releasing_;
       lock.unlock();
+      if (to_lock) {
+        clock_type::time_point lock_begin = clock_type::now();
+        locked = cudaHostRegister(chunk.begin, chunk.bytes, cudaHostRegisterDefault) == cudaSuccess;
+        if (!locked) { cudaGetLastError(); }
+        locking += seconds_since(lock_begin);
+        std::lock_guard<std::mutex> state(m_);
+        chunks_[index].state = locked ? chunk_state_t::locked : chunk_state_t::failed;
+        if (locked) {
+          ++locked_;
+          report_.bytes_locked += (int64_t)chunk.bytes;
+        }
+      }
+      char* to = std::min(end, chunk.begin + chunk.bytes);
       copy(at, to - at);
-      lock.lock();
       if (locked) { report_.bytes_down_locked += (int64_t)(to - at); }
       at = to;
+      lock.lock();
       ++next;
     }
     lock.unlock();
     if (at < end) { copy(at, end - at); }
     report_.seconds_wait += waited;
+    report_.seconds_lock += locking;
     report_.seconds_down += seconds_since(begin);
   }
 
@@ -288,9 +297,9 @@ class link_t final : public transfer_t {
     if (!started_) { return; }
     std::unique_lock<std::mutex> lock(m_);
     releasing_ = true;
-    lock_cv_.notify_all();
+    queue_unlock();
     if (!wait) { return; }
-    done_cv_.wait(lock, [&] { return unsettled_ == 0; });
+    done_cv_.wait(lock, [&] { return making_ == 0 && locked_ == 0 && !unlocking_; });
     // The arrays may be freed now, and their addresses may come again.
     chunks_.clear();
     by_begin_.clear();
@@ -345,8 +354,7 @@ class link_t final : public transfer_t {
     return (uintptr_t)before.begin + before.bytes > at;
   }
 
-  // The helper threads, the locking thread and their streams: at the first large array of a
-  // call, on the calling thread or on a helper that runs handed-over work.
+  // The helper threads and the streams of the layer: at the first large array of a call.
   void start_helpers()
   {
     if (started_) { return; }
@@ -361,7 +369,6 @@ class link_t final : public transfer_t {
     for (int worker = 0; worker < threads_; ++worker) {
       helpers_.emplace_back([this, worker] { helper(worker); });
     }
-    locker_         = std::thread([this] { locker(); });
     started_        = true;
     report_.threads = threads_;
     report_.seconds_setup += seconds_since(begin);
@@ -395,10 +402,7 @@ class link_t final : public transfer_t {
       }
     }
     ring_failed_ = ring_ == nullptr;
-    if (ring_ != nullptr) {
-      std::lock_guard<std::mutex> lock(m_);
-      report_.bytes_locked += (int64_t)ring_bytes_;
-    }
+    if (ring_ != nullptr) { report_.bytes_locked += (int64_t)ring_bytes_; }
     report_.seconds_setup += seconds_since(begin);
   }
 
@@ -413,10 +417,7 @@ class link_t final : public transfer_t {
     turn_[worker] ^= 1;
     std::lock_guard<std::mutex> lock(m_);
     report_.seconds_stage += seconds_since(begin);
-    if (--uploads_pending_ == 0) {
-      done_cv_.notify_all();
-      lock_cv_.notify_all();
-    }
+    if (--uploads_pending_ == 0) { done_cv_.notify_all(); }
   }
 
   void make_pages(int index, char* begin, size_t bytes)
@@ -429,22 +430,40 @@ class link_t final : public transfer_t {
     }
     if (!skip) { create_pages_in_place(begin, bytes); }
     std::lock_guard<std::mutex> lock(m_);
-    if (skip) {
-      settle(index, chunk_state_t::done);
-      return;
+    if (!skip) {
+      report_.seconds_pages += seconds_since(start);
+      report_.bytes_prepared += (int64_t)bytes;
     }
-    report_.seconds_pages += seconds_since(start);
-    report_.bytes_prepared += (int64_t)bytes;
-    chunks_[index].state = chunk_state_t::pages;
-    lock_queue_.push_back(index);
-    lock_cv_.notify_all();
+    chunks_[index].state = skip ? chunk_state_t::done : chunk_state_t::pages;
+    --making_;
+    done_cv_.notify_all();
   }
 
-  // Under the mutex: the chunk needs nothing more.
-  void settle(int index, chunk_state_t state)
+  // Under the mutex: a helper unlocks what is locked, once.
+  void queue_unlock()
   {
-    chunks_[index].state = state;
-    --unsettled_;
+    if (unlocking_ || locked_ == 0) { return; }
+    unlocking_ = true;
+    later_.push_back([this](int) { unlock_all(); });
+    work_cv_.notify_one();
+  }
+
+  void unlock_all()
+  {
+    std::unique_lock<std::mutex> lock(m_);
+    for (size_t index = 0; index < chunks_.size(); ++index) {
+      if (chunks_[index].state != chunk_state_t::locked) { continue; }
+      char* begin = chunks_[index].begin;
+      lock.unlock();
+      clock_type::time_point start = clock_type::now();
+      GPRS_CUDA_CHECK(cudaHostUnregister(begin));
+      double seconds = seconds_since(start);
+      lock.lock();
+      report_.seconds_unlock += seconds;
+      chunks_[index].state = chunk_state_t::done;
+      --locked_;
+    }
+    unlocking_ = false;
     done_cv_.notify_all();
   }
 
@@ -461,65 +480,7 @@ class link_t final : public transfer_t {
       lock.unlock();
       task(worker);
       lock.lock();
-    }
-  }
-
-  // Locks the chunks whose pages exist, in the order they came, and unlocks them when the
-  // results have arrived. It rests while uploads run: their calls would wait for every lock.
-  void locker()
-  {
-    GPRS_CUDA_CHECK(cudaSetDevice(device_));
-    std::unique_lock<std::mutex> lock(m_);
-    size_t unlock_from = 0;
-    for (;;) {
-      lock_cv_.wait(lock, [&] {
-        return stop_ ||
-               (uploads_pending_ == 0 && (!lock_queue_.empty() || (releasing_ && locked_ > 0)));
-      });
-      if (uploads_pending_ == 0 && !lock_queue_.empty()) {
-        int index = lock_queue_.front();
-        lock_queue_.pop_front();
-        if (releasing_) {
-          settle(index, chunk_state_t::done);
-          continue;
-        }
-        chunk_t chunk = chunks_[index];
-        lock.unlock();
-        clock_type::time_point begin = clock_type::now();
-        bool locked =
-          cudaHostRegister(chunk.begin, chunk.bytes, cudaHostRegisterDefault) == cudaSuccess;
-        if (!locked) { cudaGetLastError(); }
-        double seconds = seconds_since(begin);
-        lock.lock();
-        report_.seconds_lock += seconds;
-        if (locked) {
-          chunks_[index].state = chunk_state_t::locked;
-          ++locked_;
-          report_.bytes_locked += (int64_t)chunk.bytes;
-          done_cv_.notify_all();
-        } else {
-          settle(index, chunk_state_t::failed);
-        }
-        continue;
-      }
-      if (uploads_pending_ == 0 && releasing_ && locked_ > 0) {
-        if (unlock_from >= chunks_.size()) { unlock_from = 0; }
-        while (chunks_[unlock_from].state != chunk_state_t::locked) {
-          unlock_from = unlock_from + 1 < chunks_.size() ? unlock_from + 1 : 0;
-        }
-        size_t index  = unlock_from;
-        chunk_t chunk = chunks_[index];
-        lock.unlock();
-        clock_type::time_point begin = clock_type::now();
-        GPRS_CUDA_CHECK(cudaHostUnregister(chunk.begin));
-        double seconds = seconds_since(begin);
-        lock.lock();
-        report_.seconds_unlock += seconds;
-        --locked_;
-        settle((int)index, chunk_state_t::done);
-        continue;
-      }
-      if (stop_) { break; }
+      done_cv_.notify_all();
     }
   }
 
@@ -535,7 +496,6 @@ class link_t final : public transfer_t {
   // The helpers of a call.
   bool started_ = false;
   std::vector<std::thread> helpers_;
-  std::thread locker_;
   std::vector<cudaStream_t> up_;  // one per helper, for its staged pieces
   cudaStream_t down_ = nullptr;
   cudaEvent_t final_ = nullptr;
@@ -546,18 +506,17 @@ class link_t final : public transfer_t {
 
   std::mutex m_;
   std::condition_variable work_cv_;              // the helpers: a task came
-  std::condition_variable lock_cv_;              // the locking thread
   std::condition_variable done_cv_;              // the calling thread: something ended
   std::deque<std::function<void(int)>> urgent_;  // pieces of uploads
-  std::deque<std::function<void(int)>> later_;   // pages, handed-over work
+  std::deque<std::function<void(int)>> later_;   // pages, handed-over work, the unlocking
   int64_t uploads_pending_ = 0;
   std::deque<chunk_t> chunks_;
   std::map<uintptr_t, int> by_begin_;
-  std::deque<int> lock_queue_;
-  int64_t unsettled_ = 0;  // chunks that are not failed or done
-  int64_t locked_    = 0;
-  bool releasing_    = false;
-  bool stop_         = false;
+  int64_t making_ = 0;  // chunks whose pages a helper still makes
+  int64_t locked_ = 0;
+  bool unlocking_ = false;
+  bool releasing_ = false;
+  bool stop_      = false;
   std::vector<char> tickets_;
   int64_t tickets_pending_ = 0;
 };

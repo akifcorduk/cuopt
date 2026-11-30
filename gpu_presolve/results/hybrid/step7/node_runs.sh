@@ -83,8 +83,7 @@ parts() {
     "nine=$DEPS/csr_dumps"
 }
 tables() {
-  python3 "$R/step7_table.py" "$SRC/gpu_presolve/tools" "$R/time_$TAG" "$R/parts_$TAG" \
-    > "$R/tables_$TAG.txt"
+  python3 "$R/step7_table.py" "$R/time_$TAG" "$R/parts_$TAG" > "$R/tables_$TAG.txt"
 }
 
 mkdir -p "$R"

@@ -2934,19 +2934,33 @@ class phase_t {
     return true;
   }
 
+  // n more elements at the end of a record array, which fetch_tail() writes. With helper
+  // threads the large arrays grow side by side; the ticket says when the array is ready.
   template <typename T>
-  void append_host(std::vector<T>& host, const T* block, size_t n)
+  int grow_host(std::vector<T>& host, size_t n)
+  {
+    if (n == 0) { return -1; }
+    auto grow = [this, &host, n] {
+      size_t old = host.size();
+      // Room for twice the size, so that neither the next sub-step nor the records of the
+      // engine move the array.
+      if (host.capacity() < old + n) {
+        host.reserve(std::max(old + n + (old + n) / 8, 2 * old));
+        if (huge_pages) { ask_huge_pages(host.data() + old, (host.capacity() - old) * sizeof(T)); }
+      }
+      host.resize(old + n);
+    };
+    if (link.helps() && n * sizeof(T) >= transfer_large_bytes) { return link.hand_over(grow); }
+    grow();
+    return -1;
+  }
+
+  template <typename T>
+  void fetch_tail(int ticket, std::vector<T>& host, const T* block, size_t n)
   {
     if (n == 0) { return; }
-    size_t old = host.size();
-    // Room for twice the size, so that neither the next sub-step nor the records of the
-    // engine move the array.
-    if (host.capacity() < old + n) {
-      host.reserve(std::max(old + n + (old + n) / 8, 2 * old));
-      if (huge_pages) { ask_huge_pages(host.data() + old, (host.capacity() - old) * sizeof(T)); }
-    }
-    host.resize(old + n);
-    link.fetch(host.data() + old, block, n * sizeof(T));
+    link.wait_for(ticket);
+    link.fetch(host.data() + (host.size() - n), block, n * sizeof(T));
     report.bytes_downloaded += (int64_t)(n * sizeof(T));
   }
 
@@ -3097,14 +3111,22 @@ class phase_t {
     int64_t base_coef               = (int64_t)held.record_coefficients.size();
     int64_t base_entries            = (int64_t)held.saved_entries.col.size();
     size_t first                    = held.from_rows.size();
-    append_host(held.from_rows, records, n_rec);
-    append_host(held.record_cols, rec_cols, n_col);
-    append_host(held.record_coefficients, rec_coef, n_col);
-    append_host(held.saved_rows, saved_rows, n_rec);
-    append_host(held.saved_entries.col, saved_col, n_entries);
-    append_host(held.saved_entries.value, saved_value, n_entries);
-    append_host(held.from_rows_factor, rec_factor, n_rec);
-    append_host(held.from_rows_side, rec_side, n_rec);
+    int grown[8]                    = {grow_host(held.from_rows, n_rec),
+                                       grow_host(held.record_cols, n_col),
+                                       grow_host(held.record_coefficients, n_col),
+                                       grow_host(held.saved_rows, n_rec),
+                                       grow_host(held.saved_entries.col, n_entries),
+                                       grow_host(held.saved_entries.value, n_entries),
+                                       grow_host(held.from_rows_factor, n_rec),
+                                       grow_host(held.from_rows_side, n_rec)};
+    fetch_tail(grown[0], held.from_rows, records, n_rec);
+    fetch_tail(grown[1], held.record_cols, rec_cols, n_col);
+    fetch_tail(grown[2], held.record_coefficients, rec_coef, n_col);
+    fetch_tail(grown[3], held.saved_rows, saved_rows, n_rec);
+    fetch_tail(grown[4], held.saved_entries.col, saved_col, n_entries);
+    fetch_tail(grown[5], held.saved_entries.value, saved_value, n_entries);
+    fetch_tail(grown[6], held.from_rows_factor, rec_factor, n_rec);
+    fetch_tail(grown[7], held.from_rows_side, rec_side, n_rec);
     link.wait_results();
     for (size_t k = first; k < held.from_rows.size(); ++k) {
       col_from_rows_record_t& r = held.from_rows[k];
