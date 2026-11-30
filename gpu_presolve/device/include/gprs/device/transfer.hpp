@@ -73,6 +73,10 @@ class transfer_t {
   // the pages exist. The array stays allocated until release_locks(true) or finish(). May be
   // called by a helper (hand_over). Optional: fetch() works without it.
   virtual void expect(void* host, size_t bytes, bool touched = false) = 0;
+  // A block of the library that the host is about to write (the block of the state): its
+  // pages are made beside the call, without a change of a byte, and nothing is locked. The
+  // block stays mapped until release_locks(true) or finish().
+  virtual void make_pages(void* host, size_t bytes) = 0;
   // The bytes of the device result [device, device + bytes) arrive in the host array; they
   // are there when wait_results() returns. Ordered behind everything that was launched on
   // the stream of the context before the call.

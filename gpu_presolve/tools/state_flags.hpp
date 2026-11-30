@@ -21,7 +21,7 @@
 //                                        and device memory (shared is not built)
 //   --transfer-threads <n>               helper threads of the transfer layer, at least 1
 //   --transfer-parts <bits>              the parts of the locked mode that are on (the bits of
-//                                        transfer_part in presolve.hpp; 15: all)
+//                                        transfer_part in presolve.hpp; 31: all)
 //   --phase-hashes                       options_t::phase_hashes on: the report gets
 //                                        "build_hash" and "phase_hashes"
 // Every one of them changes seconds only. A tool without a device takes them all and builds

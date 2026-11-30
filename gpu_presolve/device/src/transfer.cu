@@ -106,8 +106,9 @@ class link_t final : public transfer_t {
         releasing_ = true;
         queue_unlock();
         done_cv_.wait(lock, [&] {
-          return making_ == 0 && locked_ == 0 && !unlocking_ && uploads_pending_ == 0 &&
-                 tickets_pending_ == 0 && urgent_.empty() && later_.empty();
+          return making_ == 0 && touching_ == 0 && locked_ == 0 && !unlocking_ &&
+                 uploads_pending_ == 0 && tickets_pending_ == 0 && urgent_.empty() &&
+                 later_.empty();
         });
         stop_ = true;
         work_cv_.notify_all();
@@ -200,6 +201,37 @@ class link_t final : public transfer_t {
         ++making_;
         later_.push_back([this, index, at, n](int) { make_pages(index, (char*)at, n); });
       }
+    }
+    work_cv_.notify_all();
+  }
+
+  void make_pages(void* host, size_t bytes) override
+  {
+    if (!active_ || !(parts_ & transfer_part::block) || bytes < transfer_large_bytes) { return; }
+    start_helpers();
+    uintptr_t first = ((uintptr_t)host + page_bytes - 1) / page_bytes * page_bytes;
+    uintptr_t last  = ((uintptr_t)host + bytes) / page_bytes * page_bytes;
+    std::lock_guard<std::mutex> lock(m_);
+    for (uintptr_t at = first; at < last; at += chunk_bytes) {
+      char* begin = (char*)at;
+      size_t n    = std::min(chunk_bytes, (size_t)(last - at));
+      ++touching_;
+      later_.push_back([this, begin, n](int) {
+        clock_type::time_point start = clock_type::now();
+        bool skip;
+        {
+          std::lock_guard<std::mutex> state(m_);
+          skip = cancel_;
+        }
+        if (!skip) { create_pages_between(begin, n); }
+        std::lock_guard<std::mutex> state(m_);
+        if (!skip) {
+          report_.seconds_pages += seconds_since(start);
+          report_.bytes_prepared += (int64_t)n;
+        }
+        --touching_;
+        done_cv_.notify_all();
+      });
     }
     work_cv_.notify_all();
   }
@@ -299,11 +331,14 @@ class link_t final : public transfer_t {
     releasing_ = true;
     queue_unlock();
     if (!wait) { return; }
-    done_cv_.wait(lock, [&] { return making_ == 0 && locked_ == 0 && !unlocking_; });
+    cancel_ = true;
+    done_cv_.wait(lock,
+                  [&] { return making_ == 0 && touching_ == 0 && locked_ == 0 && !unlocking_; });
     // The arrays may be freed now, and their addresses may come again.
     chunks_.clear();
     by_begin_.clear();
     releasing_ = false;
+    cancel_    = false;
   }
 
   bool helps() const override { return active_ && (parts_ & transfer_part::early); }
@@ -343,6 +378,28 @@ class link_t final : public transfer_t {
 
  private:
   memory_resource_t& ring_memory() { return huge_ ? huge_page_host_memory() : plain_host_memory(); }
+
+  // The pages of [begin, begin + n), which starts on a page, outside the chunks: a chunk has
+  // its own task, and no helper writes into a chunk whose copy may be on its way.
+  void create_pages_between(char* begin, size_t n)
+  {
+    std::vector<std::pair<char*, char*>> taken;
+    {
+      std::lock_guard<std::mutex> lock(m_);
+      for (const chunk_t& c : chunks_) {
+        if (c.begin < begin + n && c.begin + c.bytes > begin) {
+          taken.push_back({c.begin, c.begin + c.bytes});
+        }
+      }
+    }
+    std::sort(taken.begin(), taken.end());
+    char* at = begin;
+    for (const std::pair<char*, char*>& chunk : taken) {
+      if (chunk.first > at) { create_pages_in_place(at, chunk.first - at); }
+      at = std::max(at, chunk.second);
+    }
+    if (at < begin + n) { create_pages_in_place(at, begin + n - at); }
+  }
 
   // Under the mutex: whether [at, at + n) meets a chunk.
   bool overlaps(uintptr_t at, size_t n) const
@@ -512,11 +569,13 @@ class link_t final : public transfer_t {
   int64_t uploads_pending_ = 0;
   std::deque<chunk_t> chunks_;
   std::map<uintptr_t, int> by_begin_;
-  int64_t making_ = 0;  // chunks whose pages a helper still makes
-  int64_t locked_ = 0;
-  bool unlocking_ = false;
-  bool releasing_ = false;
-  bool stop_      = false;
+  int64_t making_   = 0;  // chunks whose pages a helper still makes
+  int64_t touching_ = 0;  // units of make_pages() that a helper still has
+  bool cancel_      = false;
+  int64_t locked_   = 0;
+  bool unlocking_   = false;
+  bool releasing_   = false;
+  bool stop_        = false;
   std::vector<char> tickets_;
   int64_t tickets_pending_ = 0;
 };

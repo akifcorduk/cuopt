@@ -22,6 +22,8 @@ namespace gprs {
 
 bool memory_resource_t::reserve(size_t) { return true; }
 
+bool memory_resource_t::hint_block(void*&, size_t&) const { return false; }
+
 namespace {
 
 inline size_t round_up(size_t bytes, size_t unit) { return (bytes + unit - 1) / unit * unit; }
@@ -175,6 +177,14 @@ class huge_page_memory_t final : public memory_resource_t {
     counters_.allocations.fetch_add(1, std::memory_order_relaxed);
     blocks_.open(base, mapped);
     return true;
+  }
+
+  bool hint_block(void*& base, size_t& bytes) const override
+  {
+    reserved_blocks_t::block_t block = blocks_.open_block();
+    base                             = block.base;
+    bytes                            = block.bytes;
+    return block.base != nullptr;
   }
 
   memory_counters_t counters() const override { return counters_.read(); }
@@ -335,6 +345,16 @@ bool reserved_blocks_t::give_back(void* part, block_t& whole)
     return true;
   }
   return false;
+}
+
+reserved_blocks_t::block_t reserved_blocks_t::open_block() const
+{
+  std::lock_guard<std::mutex> lock(mutex);
+  std::thread::id self = std::this_thread::get_id();
+  for (const entry_t& e : entries) {
+    if (e.open && e.owner == self) { return {e.base, e.bytes}; }
+  }
+  return {};
 }
 
 size_t reserved_blocks_t::blocks() const

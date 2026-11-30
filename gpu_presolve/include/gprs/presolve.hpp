@@ -196,11 +196,12 @@ enum class transfer_mode_t : uint8_t { automatic = 0, staged = 1, locked = 2, sh
 // The parts of the locked mode, one bit each, so that each can be measured by itself; a part
 // that is off crosses as in staged.
 namespace transfer_part {
-constexpr uint32_t ring   = 1;  // uploads through the page-locked staging ring
-constexpr uint32_t expect = 2;  // the targets of downloads get their pages and are locked
-constexpr uint32_t early  = 4;  // large result arrays are sized by helper threads
-constexpr uint32_t stream = 8;  // downloads run on a stream of their own, beside later kernels
-constexpr uint32_t all    = 15;
+constexpr uint32_t ring   = 1;   // uploads through the page-locked staging ring
+constexpr uint32_t expect = 2;   // the targets of downloads get their pages and are locked
+constexpr uint32_t early  = 4;   // large result arrays are sized by helper threads
+constexpr uint32_t stream = 8;   // downloads run on a stream of their own, beside later kernels
+constexpr uint32_t block  = 16;  // the pages of the whole block of the state are made by helpers
+constexpr uint32_t all    = 31;
 }  // namespace transfer_part
 // What a call does when the state source cannot build the state: go on with a state built by
 // the host, or return status_t::failed.

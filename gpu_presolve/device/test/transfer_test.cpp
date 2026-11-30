@@ -9,8 +9,9 @@
 // back, gives the same bytes in every mode that is built, for arrays without a byte, of sizes
 // that are no multiple of a page, of a piece or of a locking unit, and for an array larger
 // than the staging ring; with and without the announcement of the target, with a target
-// whose pages exist, with a part of an announced target, on one and on several helper
-// threads, and in two calls after each other. Returns 0 when everything is equal, 3 otherwise.
+// whose pages exist, with a part of an announced target, with the pages of the block around
+// the target made by helpers, on one and on several helper threads, and in two calls after
+// each other. Returns 0 when everything is equal, 3 otherwise.
 
 #include <gprs/device/context.hpp>
 #include <gprs/device/transfer.hpp>
@@ -103,6 +104,8 @@ void round_trip(context_t& context,
   memset(host + bytes, 0x5a, border);
   if (target == target_t::touched) { memset(host, 0, bytes); }
   if (target == target_t::announced || target == target_t::part) { link.expect(host, bytes); }
+  // The pages of the whole block, borders included: no byte may change.
+  if (target == target_t::announced) { link.make_pages(back.get(), bytes + 2 * border); }
   if (target == target_t::touched) { link.expect(host, bytes, true); }
   // Handed-over work runs before its ticket is done.
   int marker = 0;

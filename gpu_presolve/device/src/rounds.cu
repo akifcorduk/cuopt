@@ -2945,8 +2945,12 @@ class phase_t {
       // Room for twice the size, so that neither the next sub-step nor the records of the
       // engine move the array.
       if (host.capacity() < old + n) {
-        host.reserve(std::max(old + n + (old + n) / 8, 2 * old));
-        if (huge_pages) { ask_huge_pages(host.data() + old, (host.capacity() - old) * sizeof(T)); }
+        // The larger array asks for huge pages before the elements move into it.
+        std::vector<T> grown;
+        grown.reserve(std::max(old + n + (old + n) / 8, 2 * old));
+        if (huge_pages) { ask_huge_pages(grown.data(), grown.capacity() * sizeof(T)); }
+        grown.insert(grown.end(), host.begin(), host.end());
+        host.swap(grown);
       }
       host.resize(old + n);
     };

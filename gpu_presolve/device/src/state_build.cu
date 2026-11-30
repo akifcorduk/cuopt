@@ -1239,6 +1239,12 @@ bool build_state(context_t& context,
       if (role != role_t::output && role != role_t::copy_target) { return; }
       link.expect(array.data(), array.size() * sizeof(array[0]), fill || prefault);
     });
+    // Behind them the rest of the block of the state, which the host writes after the build.
+    void* block        = nullptr;
+    size_t block_bytes = 0;
+    if (out.csr.start.memory().hint_block(block, block_bytes)) {
+      link.make_pages(block, block_bytes);
+    }
   }
   report.seconds_landing = seconds_since(landing_begin);
   report.host_bytes      = host_bytes;

@@ -71,10 +71,12 @@ parts() {
     --side "ring=$side,--transfer-parts,1" \
     --side "expect=$side,--transfer-parts,2" \
     --side "early=$side,--transfer-parts,4" \
+    --side "block=$side,--transfer-parts,16" \
     --side "expect_stream=$side,--transfer-parts,10" \
-    --side "no_ring=$side,--transfer-parts,14" \
-    --side "no_stream=$side,--transfer-parts,7" \
-    --side "no_early=$side,--transfer-parts,11" \
+    --side "no_ring=$side,--transfer-parts,30" \
+    --side "no_stream=$side,--transfer-parts,23" \
+    --side "no_early=$side,--transfer-parts,27" \
+    --side "no_block=$side,--transfer-parts,15" \
     --side "all=$side" \
     --side "all_4=$side,--transfer-threads,4" \
     --side "all_16=$side,--transfer-threads,16" \
