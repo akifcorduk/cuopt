@@ -50,10 +50,11 @@ inline parallel::pair_limits_t limits_of(const options_t& opt)
   return limits;
 }
 
-// The sub-step on a well-formed model in which no column is fixed: `reduced` gets the model
-// without the removed rows and with the sides of the kept ones, `pre` the maps and the records
-// (one batch of parallel_row records in the order of the merges). Nothing is written for an
-// infeasible pair.
+// The sub-step on a well-formed model in which no column is fixed and no row has sides that
+// cross (the state after the start step of the phase): `reduced` gets the model without the
+// removed rows and with the sides of the kept ones, `pre` the maps and the records (one batch
+// of parallel_row records in the order of the merges). Nothing is written for an infeasible
+// pair.
 inline counts_t run(const model_t& m, const options_t& opt, model_t& reduced, pre_reduction_t& pre)
 {
   counts_t counts;
