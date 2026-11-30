@@ -800,17 +800,20 @@ __global__ void keep_walk_kernel(int64_t nnz,
   GPRS_WALK_END
 }
 
+// As the engine reads a row with terms of fixed columns out of its state (reduced_model): its
+// finite sides less the sum, also when the sum is 0, which makes a side -0 a 0.
 __global__ void absorb_sides_kernel(int64_t nrows,
                                     const uint8_t* row_alive,
+                                    const int32_t* row_size,
+                                    const int32_t* row_free,
                                     const double* fixed_hi,
                                     const double* fixed_lo,
                                     double* row_lower,
                                     double* row_upper)
 {
   int64_t i = (int64_t)blockIdx.x * block_dim + threadIdx.x;
-  if (i >= nrows || !row_alive[i]) { return; }
+  if (i >= nrows || !row_alive[i] || row_size[i] == row_free[i]) { return; }
   dd_t fixed{fixed_hi[i], fixed_lo[i]};
-  if (fixed.hi == 0. && fixed.lo == 0.) { return; }
   if (row_lower[i] > -inf) { row_lower[i] = dd_residual(row_lower[i], fixed); }
   if (row_upper[i] < inf) { row_upper[i] = dd_residual(row_upper[i], fixed); }
 }
@@ -1693,8 +1696,14 @@ class phase_t {
           cur.ncols, cur.col_lower, col_status, col_mark, values);
         fold(values, values);
       }
-      absorb_sides_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(
-        cur.nrows, row_alive, min_act.out.hi, min_act.out.lo, cur.row_lower, cur.row_upper);
+      absorb_sides_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(cur.nrows,
+                                                                           row_alive,
+                                                                           row_size,
+                                                                           row_free,
+                                                                           min_act.out.hi,
+                                                                           min_act.out.lo,
+                                                                           cur.row_lower,
+                                                                           cur.row_upper);
     }
     row_keep_kernel<<<blocks_for(cur.nrows + 1), block_dim, 0, stream>>>(
       cur.nrows, row_alive, row_keep);
