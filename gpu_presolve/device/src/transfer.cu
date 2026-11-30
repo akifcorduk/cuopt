@@ -108,7 +108,7 @@ class link_t final : public transfer_t {
         done_cv_.wait(lock, [&] {
           return making_ == 0 && touching_ == 0 && locked_ == 0 && !unlocking_ &&
                  uploads_pending_ == 0 && tickets_pending_ == 0 && urgent_.empty() &&
-                 later_.empty();
+                 later_.empty() && idle_.empty();
         });
         stop_ = true;
         work_cv_.notify_all();
@@ -216,7 +216,7 @@ class link_t final : public transfer_t {
       char* begin = (char*)at;
       size_t n    = std::min(chunk_bytes, (size_t)(last - at));
       ++touching_;
-      later_.push_back([this, begin, n](int) {
+      idle_.push_back([this, begin, n](int) {
         clock_type::time_point start = clock_type::now();
         bool skip;
         {
@@ -529,8 +529,11 @@ class link_t final : public transfer_t {
     GPRS_CUDA_CHECK(cudaSetDevice(device_));
     std::unique_lock<std::mutex> lock(m_);
     for (;;) {
-      work_cv_.wait(lock, [&] { return stop_ || !urgent_.empty() || !later_.empty(); });
-      std::deque<std::function<void(int)>>& queue = !urgent_.empty() ? urgent_ : later_;
+      work_cv_.wait(lock,
+                    [&] { return stop_ || !urgent_.empty() || !later_.empty() || !idle_.empty(); });
+      std::deque<std::function<void(int)>>& queue = !urgent_.empty()  ? urgent_
+                                                    : !later_.empty() ? later_
+                                                                      : idle_;
       if (queue.empty()) { break; }
       std::function<void(int)> task = std::move(queue.front());
       queue.pop_front();
@@ -566,6 +569,7 @@ class link_t final : public transfer_t {
   std::condition_variable done_cv_;              // the calling thread: something ended
   std::deque<std::function<void(int)>> urgent_;  // pieces of uploads
   std::deque<std::function<void(int)>> later_;   // pages, handed-over work, the unlocking
+  std::deque<std::function<void(int)>> idle_;    // the pages of make_pages(): when nothing waits
   int64_t uploads_pending_ = 0;
   std::deque<chunk_t> chunks_;
   std::map<uintptr_t, int> by_begin_;
