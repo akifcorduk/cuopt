@@ -7438,3 +7438,98 @@ are slower on the device there); on the 30 from 1e6 nonzeros 10.4x.
 Project branch `10a797db8`; hybrid work on `hybrid/main` `c31ba5a0b` (fork). Running: the
 implementer of `hybrid/step7` (slot a). Nodes: slot a 2u2g-spr-0417, slot b viking-prod-258
 (idle; the deck's one-pass run left 27 small JSON files in `$DEPS/results/hybrid/deck_kernels`).
+
+## Entry 109 — 2026-11-30 — Hybrid step 7 (step A): page-locked transfers behind one memory layer; the nine take 7.8 s as a library caller gets them (7.7 times faster than the CPU default, 67 times faster than the HiGHS reference)
+
+Written at 15:47 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 107.
+
+### What came back
+
+**`hybrid/step7`** (head `8340b4db3`, tools built from `cd1e78647`; README and tables in
+`gpu_presolve/results/hybrid/step7/`; about 632,000 agent tokens; node 2u2g-spr-0417, second
+reservation, job 6599998: build, tests, equality, all three timed passes and the parts were
+run again there after the first reservation ended):
+- One layer (`device/include/gprs/device/transfer.hpp`, `device/src/transfer.cu`; mode per
+  call, `--transfer auto|staged|locked|shared`): the device phase, the state build and the
+  filter download ask it for the device view of a host array and for the host view of a
+  device result and copy nothing themselves. `staged` is the old path, `locked` the default
+  on a discrete GPU, `shared` (Grace-Blackwell) is selectable and refused (not built; it
+  plugs in with `same_memory()` true, where the device view of a host array is the array).
+- `locked`: uploads through a ring of two page-locked 4 MiB blocks per helper thread
+  (locking the caller's 4 KiB pages in place gave 12.4 GiB/s against 10.8 pageable and was
+  dropped; the ring gives 41.5); downloads in place into arrays whose pages helper threads
+  create early, locked by the calling thread in 64 MiB units right before each unit's copy
+  (a lock on a helper thread makes every kernel launch wait, 0.83 ms against 5 us), unlocked
+  by a helper beside the host's work. Helpers: `std::thread`, default 8, only in calls with
+  an array of 4 MiB or more; nothing exists before or after the call.
+- The tools no longer start themselves again with the malloc setting
+  (`--malloc-huge-pages` asks for it).
+- Seconds (2u2g-spr-0417, no hash, smallest of three alternating passes; a = CPU default,
+  a2 = CPU with the library's own huge pages, e0 = base hybrid without the malloc setting,
+  e0t = base with it, e1 = new staged, e2 = new locked, e3 = e2 without huge pages):
+
+  | set | a | a2 | e0 | e0t | e1 | e2 | e3 | e2 vs a | e2 vs e0 | HiGHS plain / e2 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | nine (9) | 60.570 | 47.078 | 12.263 | 11.714 | 12.099 | 7.828 | 14.440 | 7.74 | 1.57 | 66.7 |
+  | 35 all | 10.391 | 7.991 | 3.856 | 3.664 | 3.878 | 2.853 | 4.745 | 3.64 | 1.35 | |
+  | 240 all | 13.506 | 11.218 | 6.341 | 5.930 | 6.352 | 5.701 | 7.244 | 2.37 | 1.11 | 22.9 |
+  | 240 from 1e6 nonzeros (30) | 9.275 | 7.647 | 3.269 | 3.107 | 3.270 | 2.706 | 3.877 | 3.43 | 1.21 | 37.0 |
+
+  Wall clock around the library's call (with the release of the state), nine: e2 7.923,
+  e1 12.186, a 62.111.
+- The 240 by size, a / e2 / HiGHS plain: below 1e5 nonzeros (114) 0.358 / 0.829 / 2.106;
+  1e5 to 1e6 (96) 3.872 / 2.165 / 28.248; from 1e6 (30) 9.275 / 2.706 / 100.209.
+- Transfers of the nine, e0 to e2: 31.0 GiB in 5.099 s to 1.305 s (phase upload 0.931 to
+  0.272, phase download 1.228 to 0.511, state build download 2.860 to 0.483). Split of e2:
+  device phase 2.297, state build 1.170, host rules 2.371 (parallel rows 1.158), output
+  1.518; all kernels 0.944 s.
+- Each part alone on the nine (own run, staged 12.120): ring 11.466, target pages and locks
+  9.739, helper-sized arrays 11.570, state-block pages 9.330, all 7.859; helpers 4 / 8 / 16:
+  7.895 / 7.859 / 7.957.
+- Equality: status, sizes, hash and exit code against the base on all 284 dumps for six
+  sides (1704 of 1704). Node: 868 host tests; device CTest 10 passed and 1 skipped
+  (warm_up_test, skipped at the base too). Mac: 868 tests, 0 failed, 74 pending.
+- Not done or not verified by it: shared not built; one node; no system without huge pages
+  and none with a locked-memory limit; no assertion build of the device project; resident
+  memory not measured.
+
+### What I did
+
+- Merged `hybrid/step7` into `hybrid/main` (no conflicts), both host builds on the Mac: 868
+  tests, 0 failed, 74 pending; pushed (`49f4f61d5`).
+- Recount from the node's result files with my own script: all sums of the table above, the
+  size classes and the equality counts (284 of 284 on six sides, every run with a hash) are
+  the same as the implementer's. New from it: e2 is faster than the HiGHS reference (plain)
+  on 192 of 240, the other 48 lose 0.175 s in sum (largest 163,640 nonzeros); with a size
+  switch at 1e5 nonzeros the 240 take 5.230 s (computed); state build on the full model
+  (hybrid without the device phase), staged 7.656 s, locked 2.818 s.
+- Own rerun on a second node (slot a after the reconnect: ipp2-0050, EPYC 7413, 48 CPUs,
+  H200 on PCIe generation 4), the nine, smallest of two passes: CPU default 86.155 s, base
+  hybrid 11.260 s, locked 9.514 s. The gain of the step is 1.18 times there (1.57 on
+  2u2g-spr-0417): transfers 3.38 s to 2.17 s (the pageable upload was already at 18 GiB/s,
+  the state download reaches 13.7 GiB/s on the slower link). Hash, sizes and status equal on
+  9 of 9. Against the CPU default of that node the hybrid is 9.1 times faster.
+- Stored my scripts and outputs in `results/hybrid/step7/check/` (`c1b3c8044`, pushed).
+- Deck (https://claude.ai/artifact/1u7CnUiuG42Bdax4UTvEwy) updated to the caller case:
+  headline 7.8 s (7.7x, 67x, with the note that the hybrid uses up to 8 helper threads and
+  the others one), the 240 table without any process setting, a sixth bar in the step
+  chart, the split of 7.8 s, state build "with rest" 2.82 s (8.4x) and the whole phase
+  3.52 s (6.0x) in the per-kernel table, obstacles and summary.
+
+### Nodes
+
+Slot b (viking-prod-258) was revoked at 14:23 CET after an hour, idle; left released. Slot
+a's launcher lost the login host at about 15:15 CET ("No route to host"), which ended job
+6599998; reserved again at 15:35 on ipp2-0050 (job 6605135; EPYC 7413, 48 CPUs, H200, PCIe
+generation 4). Seconds of ipp2-0050 do not compare with 2u2g-spr-0417.
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `c1b3c8044` (fork): steps 1, 3, 4a,
+5, 6, 7. Nothing is running. Agent tokens on the lean path: about 4.6 million (steps 1 to 7
+and the deck). The next step (overlap, host first touches, parallel rows on the device) is
+the owner's call.
