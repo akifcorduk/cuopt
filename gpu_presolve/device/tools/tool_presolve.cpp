@@ -28,14 +28,39 @@ const char* tool_device_report();
 
 namespace {
 
+const char* const host_part_names[] = {"auto", "host", "device", "copies"};
+
+// The variants of the tool's state builds: the copies of the input come from the device, which
+// holds the input anyway (host_part_t::copies). GPRS_HOST_PART (host, device or copies)
+// replaces that.
+device::build_variants_t tool_variants()
+{
+  device::build_variants_t variants;
+  variants.host_part = device::host_part_t::copies;
+  const char* part   = std::getenv("GPRS_HOST_PART");
+  if (part != nullptr) {
+    int index = 1;
+    while (index < 4 && std::strcmp(part, host_part_names[index])) {
+      ++index;
+    }
+    if (index == 4) {
+      std::fprintf(stderr, "GPRS_HOST_PART=%s: host, device or copies\n", part);
+      std::exit(2);
+    }
+    variants.host_part = (device::host_part_t)index;
+  }
+  return variants;
+}
+
 // The device of the process: made at the first call, alive until the process ends.
 struct tool_device_t {
   device::context_t context;
+  device::build_variants_t variants;
   device::state_source_t source;
   double warm_up_seconds = 0.;
   long long calls = 0, device_builds = 0, fallbacks = 0;
 
-  tool_device_t() : source(context) {}
+  tool_device_t() : variants(tool_variants()), source(context, variants) {}
 };
 
 tool_device_t* tool_device = nullptr;
@@ -119,7 +144,8 @@ const char* tool_device_report()
                 sizeof(text),
                 ", \"device\": {\"context_seconds\": %.6f, \"warm_up_seconds\": %.6f, "
                 "\"gpu\": \"%s\", \"gpu_memory_bytes\": %zu, \"cuda_runtime\": %d, \"cub\": %d, "
-                "\"calls\": %lld, \"device_builds\": %lld, \"fallbacks\": %lld}",
+                "\"calls\": %lld, \"device_builds\": %lld, \"fallbacks\": %lld, "
+                "\"host_part\": \"%s\"}",
                 info.context_seconds,
                 tool_device->warm_up_seconds,
                 info.gpu_name.c_str(),
@@ -128,7 +154,8 @@ const char* tool_device_report()
                 info.cub_version,
                 tool_device->calls,
                 tool_device->device_builds,
-                tool_device->fallbacks);
+                tool_device->fallbacks,
+                host_part_names[(int)tool_device->variants.host_part]);
   report_text = text;
   return report_text.c_str();
 }

@@ -998,6 +998,8 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
       CUDA_CHECK(cudaMemcpyAsync(host, device_block, n, cudaMemcpyDeviceToHost, b.stream));
       f.bytes_downloaded += (int64_t)n;
     };
+    reserve_for_fill(f.row_lists, rows, job.huge_pages);
+    reserve_for_fill(f.col_lists, cols, job.huge_pages);
     f.row_lists.resize(rows);
     f.col_lists.resize(cols);
     to_host(a.row_lists, f.row_lists.data(), rows * sizeof(list_mask_t));
@@ -1005,6 +1007,9 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
     if (keys) {
       f.keys = true;
       f.near = job.near;
+      reserve_for_fill(f.key_hash, rows, job.huge_pages);
+      reserve_for_fill(f.key_length, rows, job.huge_pages);
+      reserve_for_fill(f.sorted_keys, rows - (size_t)first, job.huge_pages);
       f.key_hash.resize(rows);
       f.key_length.resize(rows);
       f.sorted_keys.resize(rows - (size_t)first);
@@ -1106,8 +1111,9 @@ uint32_t delivered_groups(memory_path_t path, const build_variants_t& variants)
   bool host_device =
     variants.host_part == host_part_t::device ||
     (variants.host_part == host_part_t::automatic && path == memory_path_t::managed);
+  bool copies = host_device || variants.host_part == host_part_t::copies;
   if (!host_device || !fills_kernel_built()) { groups &= ~(uint32_t)built_group::derived; }
-  if (!host_device) { groups &= ~(uint32_t)built_group::input_copies; }
+  if (!copies) { groups &= ~(uint32_t)built_group::input_copies; }
   if (!singletons_kernel_built()) { groups &= ~(uint32_t)built_group::singletons; }
   if (!fold_kernel_built()) { groups &= ~(uint32_t)built_group::activities; }
   return groups;

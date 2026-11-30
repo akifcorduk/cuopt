@@ -400,42 +400,90 @@ model_t extract_model(const state_t& st,
 
 // One pass over the rows of the state: a row is copied in storage order, which is increasing
 // column order unless move_entry changed it, and sorted only when it is not.
+// Every array of the model gets its capacity first and is then filled by appending, so that no
+// element is written twice. Rows that follow each other in the store and hold no tombstone and
+// no term of a fixed column go out as one range (the whole store when nothing was removed);
+// when no column left the model, their column indices go out in the same way.
 model_t reduced_model(const state_t& st,
                       std::vector<int32_t>& row_origin,
-                      std::vector<int32_t>& col_origin)
+                      std::vector<int32_t>& col_origin,
+                      bool huge_pages)
 {
   const line_store_t& csr = st.csr;
   int64_t nnz             = st.free_nnz();
   model_t model;
-  model.nrows = st.live_rows;
-  model.ncols = st.live_cols;
+  model.nrows  = st.live_rows;
+  model.ncols  = st.live_cols;
+  size_t nrows = model.nrows, ncols = model.ncols;
 
-  // Index in the model of a live column.
-  std::vector<int32_t> new_col(st.ncols);
-  col_origin.resize(model.ncols);
-  model.col_lower.resize(model.ncols);
-  model.col_upper.resize(model.ncols);
-  model.cost.resize(model.ncols);
-  model.col_type.resize(model.ncols);
-  int32_t cols = 0;
-  for (int32_t j = 0; j < st.ncols; ++j) {
-    if (!st.is_live(j)) { continue; }
-    new_col[j]            = cols;
-    col_origin[cols]      = j;
-    model.col_lower[cols] = st.col_lower[j];
-    model.col_upper[cols] = st.col_upper[j];
-    model.cost[cols]      = st.cost[j];
-    model.col_type[cols]  = (uint8_t)st.col_type[j];
-    ++cols;
+  // Index in the model of a live column; empty when every column is live.
+  bool same_cols = st.live_cols == st.ncols;
+  std::vector<int32_t> new_col;
+  col_origin.clear();
+  reserve_for_fill(col_origin, ncols, huge_pages);
+  reserve_for_fill(model.col_lower, ncols, huge_pages);
+  reserve_for_fill(model.col_upper, ncols, huge_pages);
+  reserve_for_fill(model.cost, ncols, huge_pages);
+  reserve_for_fill(model.col_type, ncols, huge_pages);
+  static_assert(sizeof(col_type_t) == sizeof(uint8_t), "col_type is copied as bytes");
+  if (same_cols) {
+    appender_t<int32_t> origins(col_origin);
+    for (int32_t j = 0; j < st.ncols; ++j) {
+      gprs_assert(st.is_live(j));
+      origins.push(j);
+    }
+    origins.flush();
+    model.col_lower.insert(model.col_lower.end(), st.col_lower.begin(), st.col_lower.end());
+    model.col_upper.insert(model.col_upper.end(), st.col_upper.begin(), st.col_upper.end());
+    model.cost.insert(model.cost.end(), st.cost.begin(), st.cost.end());
+    const uint8_t* types = (const uint8_t*)st.col_type.data();
+    model.col_type.insert(model.col_type.end(), types, types + ncols);
+  } else {
+    reserve_for_fill(new_col, (size_t)st.ncols, huge_pages);
+    new_col.resize(st.ncols);
+    appender_t<int32_t> origins(col_origin);
+    appender_t<double> lowers(model.col_lower), uppers(model.col_upper), costs(model.cost);
+    appender_t<uint8_t> types(model.col_type);
+    int32_t cols = 0;
+    for (int32_t j = 0; j < st.ncols; ++j) {
+      if (!st.is_live(j)) { continue; }
+      new_col[j] = cols++;
+      origins.push(j);
+      lowers.push(st.col_lower[j]);
+      uppers.push(st.col_upper[j]);
+      costs.push(st.cost[j]);
+      types.push((uint8_t)st.col_type[j]);
+    }
+    gprs_assert(cols == model.ncols);
+    origins.flush();
+    lowers.flush();
+    uppers.flush();
+    costs.flush();
+    types.flush();
   }
-  gprs_assert(cols == model.ncols);
 
-  row_origin.resize(model.nrows);
-  model.row_start.resize(model.nrows + 1);
-  model.row_lower.resize(model.nrows);
-  model.row_upper.resize(model.nrows);
-  model.col_index.resize(nnz);
-  model.value.resize(nnz);
+  row_origin.clear();
+  reserve_for_fill(row_origin, nrows, huge_pages);
+  reserve_for_fill(model.row_start, nrows + 1, huge_pages);
+  reserve_for_fill(model.row_lower, nrows, huge_pages);
+  reserve_for_fill(model.row_upper, nrows, huge_pages);
+  reserve_for_fill(model.col_index, (size_t)nnz, huge_pages);
+  reserve_for_fill(model.value, (size_t)nnz, huge_pages);
+  appender_t<int32_t> origins(row_origin);
+  appender_t<int64_t> starts(model.row_start);
+  appender_t<double> lowers(model.row_lower), uppers(model.row_upper);
+  appender_t<int32_t> indices(model.col_index);
+  appender_t<double> values(model.value);
+  const int32_t* index = csr.index.data();
+  const double* value  = csr.value.data();
+  // The slots of the rows that wait to go out as one range; none when the two are equal.
+  int64_t run_begin = 0, run_end = 0;
+  auto flush_run = [&]() {
+    if (run_end == run_begin) { return; }
+    values.range(value + run_begin, value + run_end);
+    if (same_cols) { indices.range(index + run_begin, index + run_end); }
+    run_begin = run_end = 0;
+  };
   std::vector<std::pair<int32_t, double>> unsorted;
   int64_t w    = 0;
   int32_t rows = 0;
@@ -448,33 +496,46 @@ model_t reduced_model(const state_t& st,
     bool sorted   = true;
     if (csr.used[i] == st.row_free_size[i]) {
       // Every used slot holds an entry of a live column.
-      for (int64_t e = csr.begin(i); e < csr.end(i); ++e, ++w) {
-        gprs_assert(st.is_live(csr.index[e]));
-        int32_t col        = new_col[csr.index[e]];
-        sorted             = sorted & (col > last);
-        last               = col;
-        model.col_index[w] = col;
-        model.value[w]     = csr.value[e];
+      int64_t begin = csr.begin(i), end = csr.end(i);
+      if (same_cols) {
+        for (int64_t e = begin; e < end; ++e) {
+          int32_t col = index[e];
+          sorted      = sorted & (col > last);
+          last        = col;
+        }
+      } else {
+        for (int64_t e = begin; e < end; ++e) {
+          gprs_assert(st.is_live(index[e]));
+          int32_t col = new_col[index[e]];
+          sorted      = sorted & (col > last);
+          last        = col;
+          indices.push(col);
+        }
       }
+      if (run_end != run_begin && begin != run_end) { flush_run(); }
+      if (run_end == run_begin) { run_begin = begin; }
+      run_end = end;
+      w += end - begin;
     } else {
       // As in rebuild(): the terms of the fixed columns, one compensated sum in storage order,
       // leave the finite sides.
+      flush_run();
       dd_t fixed_terms;
       bool has_fixed = false;
       for (int64_t e = csr.begin(i); e < csr.end(i); ++e) {
         if (!csr.live(e)) { continue; }
-        int32_t j = csr.index[e];
+        int32_t j = index[e];
         if (st.col_status[j] == col_status_t::fixed) {
-          dd_add_product(fixed_terms, csr.value[e], st.col_lower[j]);
+          dd_add_product(fixed_terms, value[e], st.col_lower[j]);
           has_fixed = true;
           continue;
         }
         gprs_assert(st.is_live(j));
-        int32_t col        = new_col[j];
-        sorted             = sorted & (col > last);
-        last               = col;
-        model.col_index[w] = col;
-        model.value[w]     = csr.value[e];
+        int32_t col = same_cols ? j : new_col[j];
+        sorted      = sorted & (col > last);
+        last        = col;
+        indices.push(col);
+        values.push(value[e]);
         ++w;
       }
       if (has_fixed) {
@@ -488,6 +549,10 @@ model_t reduced_model(const state_t& st,
     gprs_assert(w - start == st.row_free_size[i]);
     if (!sorted) {
       // A row holds a column at most once, so the order is unique.
+      flush_run();
+      indices.flush();
+      values.flush();
+      gprs_assert((int64_t)model.col_index.size() == w && (int64_t)model.value.size() == w);
       unsorted.clear();
       for (int64_t e = start; e < w; ++e) {
         unsorted.emplace_back(model.col_index[e], model.value[e]);
@@ -502,14 +567,23 @@ model_t reduced_model(const state_t& st,
         model.value[e]     = unsorted[e - start].second;
       }
     }
-    row_origin[rows]      = i;
-    model.row_start[rows] = start;
-    model.row_lower[rows] = lower;
-    model.row_upper[rows] = upper;
+    origins.push(i);
+    starts.push(start);
+    lowers.push(lower);
+    uppers.push(upper);
     ++rows;
   }
   gprs_assert(rows == model.nrows && w == nnz);
-  model.row_start[rows]  = w;
+  flush_run();
+  indices.flush();
+  values.flush();
+  origins.flush();
+  starts.push(w);
+  starts.flush();
+  lowers.flush();
+  uppers.flush();
+  gprs_assert((int64_t)model.col_index.size() == nnz && (int64_t)model.value.size() == nnz);
+  gprs_assert(row_origin.size() == nrows && model.row_start.size() == nrows + 1);
   model.objective_offset = dd_value(st.objective_offset);
   return model;
 }

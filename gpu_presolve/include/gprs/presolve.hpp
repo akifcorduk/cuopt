@@ -750,8 +750,9 @@ struct result_t {
   double seconds_hash    = 0.;
   // How the state was built; its seconds are parts of seconds_state.
   state_build_report_t state_build;
-  // Destroying the state, after `seconds` was read: no part of `seconds`, so that `seconds`
-  // compares with an engine that does not time it. 0 with status failed, which has no state.
+  // Destroying the work arrays of the families and the state, after `seconds` was read: no
+  // part of `seconds`, so that `seconds` compares with an engine that does not time it. 0 with
+  // status failed, which has no state.
   double seconds_release = 0.;
   // state_hash of the state right after it exists and before the start step, with
   // options_t::phase_hashes; 0 without. No element of phase_hash, and its seconds are in
@@ -927,9 +928,12 @@ result_t presolve(const model_t& model, const options_t& options, state_source_t
 // The terms of the fixed columns leave the finite sides of their rows as in rebuild(); the
 // entries of a row are in increasing column order. O(used slots of the live rows + rows +
 // columns), plus the sort of the rows that move_entry left out of order.
+// With `huge_pages` the arrays of the model and of the two maps ask for huge pages
+// (prefer_huge_pages); presolve() passes options_t::state.huge_pages.
 model_t reduced_model(const state_t& st,
                       std::vector<int32_t>& row_origin,
-                      std::vector<int32_t>& col_origin);
+                      std::vector<int32_t>& col_origin,
+                      bool huge_pages = false);
 
 // Hash over sizes and the bit patterns of every array of the model.
 // The three hashes chain 64-bit words (an integer as its value, a double as its bit pattern, an

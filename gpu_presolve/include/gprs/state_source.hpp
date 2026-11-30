@@ -56,11 +56,14 @@ class state_source_t {
 // `report` is set from scratch. Its counters of page faults and of bytes for which huge pages
 // were asked are differences of counters of the process: a call that runs beside it in another
 // thread shows in them.
+// With `lists_follow` the state has empty lists (built_arrays_t::lists_follow): presolve() says
+// so when the start filters replace them right away.
 bool build_call_state(const model_t& model,
                       const options_t& options,
                       state_source_t* source,
                       std::optional<state_t>& state,
-                      state_build_report_t& report);
+                      state_build_report_t& report,
+                      bool lists_follow = false);
 
 // presolve(model, options, source) is declared in presolve.hpp.
 

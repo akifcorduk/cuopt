@@ -522,8 +522,10 @@ state_t::state_t(const model_t& model,
     }
   }
 
-  row_frontier.init(row_list::count, nrows, row_event::construction);
-  col_frontier.init(col_list::count, ncols, col_event::locks);
+  // The lists are on huge pages when the arrays of the state are.
+  bool huge = &resource == &huge_page_host_memory();
+  row_frontier.init(row_list::count, nrows, built.lists_follow ? 0 : row_event::construction, huge);
+  col_frontier.init(col_list::count, ncols, built.lists_follow ? 0 : col_event::locks, huge);
 }
 
 // Through a copy and a move, so that the arrays end on the memory of `other` as in a copy.

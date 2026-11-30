@@ -68,6 +68,48 @@ memory_resource_t& huge_page_host_memory();
 // afterwards.
 void create_pages(void* block, size_t bytes);
 
+// Asks for huge pages for the whole huge pages inside [block, block + bytes): for a block that
+// did not come from huge_page_host_memory() (the storage of a std::vector) and is filled once.
+// A request as that of the resource; nothing where the system has no such call.
+void prefer_huge_pages(void* block, size_t bytes);
+
+// Capacity for n elements, with prefer_huge_pages() on it when `huge`: for a vector that is
+// made once and then filled by appending (insert at the end, push_back), which writes every
+// element once. resize() would write it twice.
+template <typename T>
+void reserve_for_fill(std::vector<T>& v, size_t n, bool huge)
+{
+  v.reserve(n);
+  if (huge) { prefer_huge_pages((void*)v.data(), v.capacity() * sizeof(T)); }
+}
+
+// Appends to a vector that has its capacity: single elements through a block that stays in the
+// cache, ranges as they are. The elements arrive in the order of the calls.
+template <typename T>
+struct appender_t {
+  static constexpr int32_t block = 1024;
+  std::vector<T>& out;
+  int32_t held = 0;
+  T buffer[block];
+
+  explicit appender_t(std::vector<T>& v) : out(v) {}
+  void push(T x)
+  {
+    buffer[held++] = x;
+    if (held == block) { flush(); }
+  }
+  void flush()
+  {
+    out.insert(out.end(), buffer, buffer + held);
+    held = 0;
+  }
+  void range(const T* first, const T* last)
+  {
+    flush();
+    out.insert(out.end(), first, last);
+  }
+};
+
 // Bytes of the arrays of a state right after its build, each array rounded up to
 // memory_alignment: what build_call_state() passes to reserve(). A function of the three sizes.
 size_t state_array_bytes(int32_t nrows, int32_t ncols, int64_t nnz);

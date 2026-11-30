@@ -57,8 +57,10 @@ enum class fold_counts_t : int { atomic_when_nonzero = 0, tree = 1 };
 enum class device_blocks_t : uint8_t { per_array = 0, one_block = 1 };
 
 // Who writes the constants, the derived sizes and the copies of the input in a device state
-// build. automatic: the device on the managed path, the host on the pinned path.
-enum class host_part_t : int { automatic = 0, host = 1, device = 2 };
+// build. automatic: the device on the managed path, the host on the pinned path. copies: the
+// device delivers the copies of the input (a download from the blocks it holds anyway), the
+// host writes the constants and the derived sizes.
+enum class host_part_t : int { automatic = 0, host = 1, device = 2, copies = 3 };
 
 // A wrong result on purpose, to see that a comparison with the host notices it, in the arrays
 // the fault touches and in no other.

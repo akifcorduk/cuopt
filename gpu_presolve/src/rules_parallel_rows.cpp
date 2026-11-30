@@ -698,6 +698,15 @@ struct parallel_rows_t::work_t {
 
   bool has_key(int32_t row) const { return record[row].length != 0; }
 
+  // Before the arrays by row are filled for the first time.
+  void reserve_rows(size_t n, bool huge)
+  {
+    reserve_for_fill(record, n, huge);
+    reserve_for_fill(above, n, huge);
+    reserve_for_fill(below, n, huge);
+    reserve_for_fill(carried, n, huge);
+  }
+
   bucket_key_t key(int32_t row) const
   {
     return bucket_key_t{record[row].hash, record[row].length, row};
@@ -867,6 +876,7 @@ void parallel_rows_t::seed(const state_t& st, const options_t& opt, start_filter
   work_t& w = *work;
   gprs_assert(filters.keys && filters.near == opt.near_parallel_rows);
   gprs_assert(filters.key_length.size() == (size_t)st.nrows);
+  w.reserve_rows(st.nrows, opt.state.huge_pages);
   w.record.assign(st.nrows, row_record_t());
   w.near = opt.near_parallel_rows;
   w.above.assign(st.nrows, no_row);
@@ -902,6 +912,7 @@ rule_result_t parallel_rows_t::run(state_t& st,
   work_t& w = *work;
   bool near = opt.near_parallel_rows;
   if (w.record.size() != (size_t)st.nrows) {
+    w.reserve_rows(st.nrows, opt.state.huge_pages);
     w.record.assign(st.nrows, row_record_t());
     w.near = near;
     w.above.assign(st.nrows, no_row);
@@ -914,7 +925,10 @@ rule_result_t parallel_rows_t::run(state_t& st,
   }
   // The keys of the earlier calls are keys of the same kind.
   gprs_assert(w.near == near);
-  if (w.coefficient.size() != (size_t)st.ncols) { w.coefficient.assign(st.ncols, 0.); }
+  if (w.coefficient.size() != (size_t)st.ncols) {
+    reserve_for_fill(w.coefficient, (size_t)st.ncols, opt.state.huge_pages);
+    w.coefficient.assign(st.ncols, 0.);
+  }
   const tolerances_t& tol = opt.tol;
   const carried_t limit{opt.parallel_tolerance_share * tol.feasibility,
                         opt.parallel_side_share * tol.feasibility};

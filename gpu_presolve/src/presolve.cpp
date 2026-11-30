@@ -571,7 +571,8 @@ struct engine_t {
     }
 
     engine_clock_t::time_point finish_begin = engine_clock_t::now();
-    result.reduced = reduced_model(st, result.postsolve.row_origin, result.postsolve.col_origin);
+    result.reduced                          = reduced_model(
+      st, result.postsolve.row_origin, result.postsolve.col_origin, opt.state.huge_pages);
     // reduced_model gives the offset as dd_value of the state's pair; this is the rest of it.
     result.objective_offset_low =
       opt.offset_low == offset_low_t::returned ? dd_low(st.objective_offset) : 0.;
@@ -636,7 +637,8 @@ bool build_call_state(const model_t& model,
                       const options_t& options,
                       state_source_t* source,
                       std::optional<state_t>& state,
-                      state_build_report_t& report)
+                      state_build_report_t& report,
+                      bool lists_follow)
 {
   gprs_assert(well_formed(model));
   gprs_assert(state_options_in_range(options.state));
@@ -656,6 +658,7 @@ bool build_call_state(const model_t& model,
     // The hint for the arrays of this state; it ends when the state exists or the build failed.
     if (memory.reserve(array_bytes)) {
       built_arrays_t built(memory);
+      built.lists_follow = lists_follow;
       if (source->build(model, options, built, report)) {
         gprs_assert(report.fallback == fallback_t::none);
         state.emplace(model, options.tol, memory, std::move(built));
@@ -690,7 +693,9 @@ bool build_call_state(const model_t& model,
     // A hint that the resource cannot serve is no failure here: the arrays are then blocks of
     // their own.
     memory.reserve(array_bytes);
-    state.emplace(model, options.tol, memory);
+    built_arrays_t none(memory);
+    none.lists_follow = lists_follow;
+    state.emplace(model, options.tol, memory, std::move(none));
     memory.reserve(0);
     report.huge_bytes_asked += memory.counters().huge_bytes_asked - asked;
   }
@@ -713,7 +718,10 @@ result_t presolve(const model_t& model, const options_t& options, state_source_t
   result.postsolve.forcing_rounding_units = options.forcing_rounding_units;
   // Held here and not as a local of its own, so that it is destroyed inside a timed interval.
   std::optional<state_t> state;
-  bool built           = build_call_state(model, options, source, state, result.state_build);
+  // The start filters replace the lists of the new state before anything reads them; the hash
+  // of the built state reads them.
+  bool lists_follow = options.start_filters && !options.phase_hashes;
+  bool built = build_call_state(model, options, source, state, result.state_build, lists_follow);
   result.seconds_state = seconds_since(start);
   if (!built) {
     result.status  = status_t::failed;
@@ -726,6 +734,7 @@ result_t presolve(const model_t& model, const options_t& options, state_source_t
     result.build_hash                     = state_hash(*state);
     result.seconds_storage += seconds_since(hash_begin);
   }
+  engine_clock_t::time_point release_begin;
   {
     engine_t engine(options, *state, result, start);
     if (options.start_filters) {
@@ -776,8 +785,8 @@ result_t presolve(const model_t& model, const options_t& options, state_source_t
       result.seconds_hash                   = seconds_since(hash_begin);
     }
     result.seconds = seconds_since(start);
+    release_begin  = engine_clock_t::now();
   }
-  engine_clock_t::time_point release_begin = engine_clock_t::now();
   state.reset();
   result.seconds_release = seconds_since(release_begin);
   return result;

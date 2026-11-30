@@ -136,16 +136,19 @@ struct frontier_set_t {
   std::vector<std::vector<int32_t>> list;
 
   // Every index, ascending, on the lists of the mask `lists`.
-  void init(int32_t n_lists, int32_t n_indices, list_mask_t lists)
+  // With `huge` the lists ask for huge pages (prefer_huge_pages).
+  void init(int32_t n_lists, int32_t n_indices, list_mask_t lists, bool huge = false)
   {
     pending.assign(n_indices, lists);
     list.assign(n_lists, std::vector<int32_t>());
     for (int32_t l = 0; l < n_lists; ++l) {
       if (!((lists >> l) & 1)) { continue; }
-      list[l].resize(n_indices);
+      reserve_for_fill(list[l], (size_t)n_indices, huge);
+      appender_t<int32_t> indices(list[l]);
       for (int32_t i = 0; i < n_indices; ++i) {
-        list[l][i] = i;
+        indices.push(i);
       }
+      indices.flush();
     }
   }
 
@@ -314,6 +317,9 @@ struct built_arrays_t {
   explicit built_arrays_t(memory_resource_t& memory);
 
   uint32_t groups = 0;
+  // The caller replaces the lists of the new state before anything reads them
+  // (apply_start_filters): the state is made with empty lists, no row or column pending.
+  bool lists_follow = false;
   line_store_t csr;
   line_store_t csc;
   array_t<double> row_lower, row_upper;

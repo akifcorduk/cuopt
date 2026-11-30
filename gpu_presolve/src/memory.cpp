@@ -237,6 +237,18 @@ void create_pages(void* block, size_t bytes)
   }
 }
 
+void prefer_huge_pages(void* block, size_t bytes)
+{
+#if defined(__linux__) && defined(MADV_HUGEPAGE)
+  uintptr_t begin = round_up((uintptr_t)block, huge_page_bytes);
+  uintptr_t end   = ((uintptr_t)block + bytes) / huge_page_bytes * huge_page_bytes;
+  if (end > begin) { madvise((void*)begin, end - begin, MADV_HUGEPAGE); }
+#else
+  (void)block;
+  (void)bytes;
+#endif
+}
+
 size_t state_array_bytes(int32_t nrows, int32_t ncols, int64_t nnz)
 {
   // Element bytes of the arrays of state_t (state.hpp), by their length.

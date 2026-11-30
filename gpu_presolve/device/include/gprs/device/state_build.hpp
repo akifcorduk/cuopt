@@ -76,6 +76,8 @@ struct filter_job_t {
   std::array<uint8_t, rule::count> families = {};
   start_filters_t filters;
   bool delivered = false;
+  // The masks and keys land on huge pages (options_t::state.huge_pages).
+  bool huge_pages = false;
 };
 
 // The nine input arrays of a model as device blocks that the caller holds (the device phase,

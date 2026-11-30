@@ -62,6 +62,12 @@
 // A tool with a device (GPRS_WITH_DEVICE) has the fast memory of the hybrid path as its
 // default: --huge-pages and --host-arrays untouched; --no-huge-pages and --host-arrays
 // zero_filled give the defaults of the host tool back.
+// With huge pages for the state (--huge-pages, or the default of a tool with a device), every
+// other block of the process asks for huge pages as well: the vectors of the families, of the
+// lists, of the records and of the result. On Linux with glibc that is the tunable
+// glibc.malloc.hugetlb=1, which is read when a process starts, so the tool starts itself once
+// more with it in GLIBC_TUNABLES; --no-malloc-huge-pages leaves it out. "malloc_huge_pages"
+// says whether the process has the tunable.
 // --left: what the singleton-column rules leave. The reduced model is presolved once more with
 // the same options and one round, in which the family is called once and serves every column:
 // "left" holds the counters of that call, so its refusals are the singleton columns of the
@@ -88,6 +94,10 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+
+#if defined(__linux__)
+#include <unistd.h>
+#endif
 
 namespace {
 
@@ -122,6 +132,30 @@ void write_counts(FILE* out, const gprs::column_stats_t& columns)
   std::fprintf(out, "}");
 }
 
+constexpr const char* malloc_tunable = "glibc.malloc.hugetlb";
+
+// The process has the tunable that makes malloc ask for huge pages.
+bool malloc_huge_pages()
+{
+  const char* tunables = std::getenv("GLIBC_TUNABLES");
+  return tunables != nullptr && std::strstr(tunables, malloc_tunable) != nullptr;
+}
+
+// Starts the tool once more with the tunable; returns when that cannot be done.
+void restart_with_malloc_huge_pages(char** argv)
+{
+#if defined(__linux__) && defined(__GLIBC__)
+  if (malloc_huge_pages()) { return; }
+  const char* tunables = std::getenv("GLIBC_TUNABLES");
+  std::string value    = tunables != nullptr && tunables[0] != 0 ? std::string(tunables) + ":" : "";
+  value += std::string(malloc_tunable) + "=1";
+  if (setenv("GLIBC_TUNABLES", value.c_str(), 1) != 0) { return; }
+  execv("/proc/self/exe", argv);
+#else
+  (void)argv;
+#endif
+}
+
 // `again` is the presolve of the reduced model of --left, or null.
 void write_report(FILE* out,
                   const std::string& path,
@@ -137,6 +171,7 @@ void write_report(FILE* out,
   }
   std::fprintf(out, "{\n  \"instance\": \"%s\",\n", escaped.c_str());
   std::fprintf(out, "  \"status\": \"%s\",\n", gprs::status_name(result.status));
+  std::fprintf(out, "  \"malloc_huge_pages\": %s,\n", malloc_huge_pages() ? "true" : "false");
   std::fprintf(out,
                "  \"original\": {\"rows\": %d, \"cols\": %d, \"nnz\": %lld},\n",
                model.nrows,
@@ -401,7 +436,8 @@ int usage()
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
                "[--integral-drift-share <x>] [--left] [--start-filters] "
                "[--filter-source <host|device>] [--check-filters] [--no-hash] "
-               "[--no-huge-pages] [--device-rounds] [--device-round-limit <n>] "
+               "[--no-huge-pages] [--no-malloc-huge-pages] [--device-rounds] "
+               "[--device-round-limit <n>] "
                "[--device-round-share <x>] [--device-keep-share <x>] "
                "[--device-integer-bounds] [--device-continuous-min-entries <n>] %s %s\n",
                gprs_tools::switch_usage,
@@ -420,7 +456,8 @@ int main(int argc, char** argv)
   options.state.huge_pages  = true;
   options.state.host_arrays = gprs::host_arrays_t::untouched;
 #endif
-  bool left = false;
+  bool left        = false;
+  bool malloc_huge = true;
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
     int taken       = gprs_tools::take_switch(argc, argv, i, options);
@@ -454,6 +491,8 @@ int main(int argc, char** argv)
       options.device_continuous_min_entries = std::atoi(argv[++i]);
     } else if (arg == "--no-huge-pages") {
       options.state.huge_pages = false;
+    } else if (arg == "--no-malloc-huge-pages") {
+      malloc_huge = false;
     } else if (arg == "--json" && i + 1 < argc) {
       json_path = argv[++i];
     } else if (arg == "--dump-reduced" && i + 1 < argc) {
@@ -510,6 +549,7 @@ int main(int argc, char** argv)
     std::fprintf(stderr, "%s\n", refused);
     return usage();
   }
+  if (options.state.huge_pages && malloc_huge) { restart_with_malloc_huge_pages(argv); }
 
   gprs::model_t model;
   std::string error;
