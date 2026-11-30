@@ -1,0 +1,51 @@
+sp98ar: ran
+sorrell3: ran
+supportcase6: ran
+uccase9: ran
+neos-4306827-ravan: ran
+supportcase42: ran
+var-smallemery-m6j6: ran
+triptim1: ran
+supportcase7: ran
+bab6: ran
+splice1k1: ran
+rd-rplusc-21: ran
+supportcase12: ran
+neos-4647030-tutaki: ran
+savsched1: ran
+neos-5116085-kenana: ran
+supportcase19: ran
+neos-5052403-cygnet: ran
+neos-5114902-kasavu: ran
+istanbul-no-cutoff       reduced    lp Optimal      -> Optimal      mip Time limit reached points 21 passed 38
+ns1208400                reduced    lp Optimal      -> Optimal      mip Optimal            points  2 passed 40
+wachplan                 reduced    lp Optimal      -> Optimal      mip Optimal            points 12 passed 39
+trento1                  reduced    lp Optimal      -> Optimal      mip Time limit reached points 21 passed 38
+radiationm18-12-05       reduced    lp Optimal      -> Optimal      mip Time limit reached points 10 passed 38
+ns1830653                reduced    lp Optimal      -> Optimal      mip Optimal            points 65 passed 39
+supportcase40            reduced    lp Optimal      -> Optimal      mip Time limit reached points 71 passed 38
+rmatr200-p5              unchanged  lp Optimal      -> Optimal      mip Time limit reached points 24 passed 39
+satellites2-60-fs        reduced    lp Optimal      -> Optimal      mip Time limit reached points 10 passed 38
+unitcal_7                reduced    lp Optimal      -> Optimal      mip Optimal            points 35 passed 39
+brazil3                  reduced    lp Optimal      -> Optimal      mip Time limit reached points  1 passed 38
+piperout-d27             reduced    lp Optimal      -> Optimal      mip Optimal            points  2 passed 40
+uccase9                  reduced    lp Optimal      -> Optimal      mip Time limit reached points 12 passed 38
+sorrell3                 unchanged  lp Optimal      -> Optimal      mip Time limit reached points 42 passed 39
+sp98ar                   reduced    lp Optimal      -> Optimal      mip Time limit reached points 48 passed 39
+supportcase42            unchanged  lp Optimal      -> Optimal      mip Time limit reached points 55 passed 39
+triptim1                 reduced    lp Optimal      -> Time limit r mip Time limit reached points  2 passed 35
+supportcase6             reduced    lp Optimal      -> Optimal      mip Time limit reached points  3 passed 39
+neos-4306827-ravan       reduced    lp Optimal      -> Optimal      mip Time limit reached points 21 passed 38
+var-smallemery-m6j6      reduced    lp Optimal      -> Optimal      mip Time limit ignored points 45 passed 35
+rd-rplusc-21             reduced    lp Time limit r -> Optimal      mip Time limit reached points 35 passed 37
+bab6                     reduced    lp Optimal      -> Optimal      mip Time limit reached points  6 passed 37
+splice1k1                reduced    lp Optimal      -> Optimal      mip Time limit reached points  4 passed 39
+savsched1                reduced    lp Time limit r -> Time limit r mip Time limit reached points  3 passed 36
+supportcase12            reduced    lp Optimal      -> Optimal      mip Time limit reached points  9 passed 38
+supportcase7             reduced    lp Optimal      -> Optimal      mip Optimal            points  8 passed 39
+neos-5116085-kenana      reduced    lp Optimal      -> Optimal      mip Time limit ignored points  6 passed 36
+neos-4647030-tutaki      reduced    lp Optimal      -> Optimal      mip Time limit reached points  9 passed 39
+neos-5114902-kasavu      reduced    lp Time limit r -> Time limit r mip Time limit ignored points  6 passed 34
+supportcase19            reduced    lp Time limit r -> Time limit r mip Time limit reached points  1 passed 35
+neos-5052403-cygnet      reduced    lp Time limit r -> Time limit r mip Time limit reached points  3 passed 34
+31 instances, 31 with a usable point for the crush check, 0 with a failed check or without a result
