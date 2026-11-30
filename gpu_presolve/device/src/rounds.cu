@@ -1487,6 +1487,7 @@ __global__ void sgl_find_kernel(filter_view_t view,
                                 int32_t* n_cols,
                                 int32_t* n_saved,
                                 int32_t* n_moves,
+                                int32_t* n_gone,
                                 unsigned long long* counter)
 {
   int64_t at = (int64_t)blockIdx.x * block_dim + threadIdx.x;
@@ -1495,6 +1496,7 @@ __global__ void sgl_find_kernel(filter_view_t view,
   n_cols[at]   = 0;
   n_saved[at]  = 0;
   n_moves[at]  = 0;
+  n_gone[at]   = 0;
   if (at == view.nrows) { return; }
   int32_t i  = (int32_t)at;
   row_dec[i] = sgl_none;
@@ -1516,6 +1518,7 @@ __global__ void sgl_find_kernel(filter_view_t view,
     double largest = 0., second = 0.;
     int64_t largest_slot = -1;
     int heavy            = 0;
+    bool scanned         = false;
     for (int64_t e = begin; e < end; ++e) {
       int32_t col = view.csr.index[e];
       if (col_size[col] != 1) { continue; }
@@ -1526,7 +1529,11 @@ __global__ void sgl_find_kernel(filter_view_t view,
       double q;
       if (!sgl_pivot_light(view, i, e, upper, q)) { continue; }
       if (heavy == 3 && size > long_row) { return; }
-      if (heavy == 0) {
+      // A column without a bound and without a factor from earlier substitutions passes the
+      // growth tests whatever the other coefficients are.
+      bool grows = view.col_lower[col] > -inf || view.col_upper[col] < inf || growth[col] > 0.;
+      if (grows && !scanned) {
+        scanned = true;
         for (int64_t k = begin; k < end; ++k) {
           double magnitude = fabs(view.csr.value[k]);
           if (magnitude > largest) {
@@ -1549,6 +1556,7 @@ __global__ void sgl_find_kernel(filter_view_t view,
       n_cols[i]    = 1;
       n_saved[i]   = size - 1;
       n_moves[i]   = q != 0. ? size - 1 : 0;
+      n_gone[i]    = size;
       return;
     }
   }
@@ -1559,6 +1567,7 @@ __global__ void sgl_find_kernel(filter_view_t view,
   row_flag[i] = 1;
   n_cols[i]   = z.taken;
   n_saved[i]  = size - z.taken;
+  n_gone[i]   = row_dec[i] == sgl_whole ? size : z.taken;
 }
 
 // The decisions applied, and their records in the layout of postsolve_t with ranges that
@@ -1568,13 +1577,11 @@ __global__ void sgl_find_kernel(filter_view_t view,
 // (column, amount) in the order of the rows, and the growth factors of its other columns rise.
 __global__ void sgl_write_kernel(filter_view_t view,
                                  const int32_t* col_size,
-                                 double* growth,
                                  const uint8_t* row_dec,
                                  const int32_t* row_pivot,
                                  const int32_t* rec_pos,
                                  const int32_t* cols_pos,
                                  const int32_t* saved_pos,
-                                 const int32_t* moves_pos,
                                  const int32_t* col_origin,
                                  const int32_t* row_origin,
                                  col_from_rows_record_t* records,
@@ -1585,8 +1592,6 @@ __global__ void sgl_write_kernel(filter_view_t view,
                                  double* saved_value,
                                  double* rec_factor,
                                  double* rec_side,
-                                 uint32_t* move_col,
-                                 double* move_value,
                                  uint8_t* col_gone,
                                  uint8_t* row_alive,
                                  double* row_lower,
@@ -1615,33 +1620,18 @@ __global__ void sgl_write_kernel(filter_view_t view,
   saved.lower = lower;
   saved.upper = upper;
   if (dec == sgl_pivot) {
+    // The other entries of the row are saved by sgl_pivot_entries_kernel.
     int64_t e   = begin + row_pivot[i];
     int32_t col = view.csr.index[e];
     double a    = view.csr.value[e];
-    double q    = view.cost[col] / a;
     double low = view.col_lower[col], high = view.col_upper[col];
-    double handed = fmax(growth[col], low > -inf || high < inf ? 1. : 0.);
-    rec_cols[c]   = record_col_t{
+    rec_cols[c] = record_col_t{
       col_origin != nullptr ? col_origin[col] : col, low, high, bulk::preferred_value(low, high)};
     rec_coef[c] = a;
     ++c;
+    s += end - begin - 1;
     col_gone[col] = 1;
-    int64_t m     = moves_pos[i];
-    for (int64_t k = begin; k < end; ++k) {
-      if (k == e) { continue; }
-      int32_t other  = view.csr.index[k];
-      double v       = view.csr.value[k];
-      saved_col[s]   = col_origin != nullptr ? col_origin[other] : other;
-      saved_value[s] = v;
-      ++s;
-      if (q != 0.) {
-        move_col[m]   = (uint32_t)other;
-        move_value[m] = -q * v;
-        ++m;
-      }
-      if (handed > 0.) { atomic_max(&growth[other], handed * (fabs(v) / fabs(a))); }
-    }
-    rec_factor[r] = q;
+    rec_factor[r] = view.cost[col] / a;
     rec_side[r]   = upper;
     row_alive[i]  = 0;
     count(counter, c_rows, 1);
@@ -1682,6 +1672,50 @@ __global__ void sgl_write_kernel(filter_view_t view,
   saved.end       = s;
   records[r]      = record;
   saved_rows[r]   = saved;
+}
+
+// The other entries of the pivot rows, by a walk: each one saved at its place in the saved
+// row, its cost move listed at the same place among the moves of the row, and the growth
+// factor of its column raised by what the pivot column hands on.
+__global__ void sgl_pivot_entries_kernel(filter_view_t view,
+                                         int64_t nnz,
+                                         double* growth,
+                                         const uint8_t* row_dec,
+                                         const int32_t* row_pivot,
+                                         const int32_t* saved_pos,
+                                         const int32_t* moves_pos,
+                                         const int32_t* col_origin,
+                                         int32_t* saved_col,
+                                         double* saved_value,
+                                         uint32_t* move_col,
+                                         double* move_value)
+{
+  const int64_t* start = view.csr.start;
+  GPRS_WALK_BEGIN(start, view.nrows, nnz)
+  if (row_dec[row] == sgl_pivot) {
+    int64_t begin = start[row];
+    int64_t pivot = begin + row_pivot[row];
+    int32_t col   = view.csr.index[pivot];
+    double a      = view.csr.value[pivot];
+    double q      = view.cost[col] / a;
+    double handed =
+      fmax(growth[col], view.col_lower[col] > -inf || view.col_upper[col] < inf ? 1. : 0.);
+    for (int64_t k = e; k < part_end; ++k) {
+      if (k == pivot) { continue; }
+      int64_t place   = k - begin - (k > pivot);
+      int32_t other   = view.csr.index[k];
+      double v        = view.csr.value[k];
+      int64_t to      = saved_pos[row] + place;
+      saved_col[to]   = col_origin != nullptr ? col_origin[other] : other;
+      saved_value[to] = v;
+      if (q != 0.) {
+        move_col[moves_pos[row] + place]   = (uint32_t)other;
+        move_value[moves_pos[row] + place] = -q * v;
+      }
+      if (handed > 0.) { atomic_max(&growth[other], handed * (fabs(v) / fabs(a))); }
+    }
+  }
+  GPRS_WALK_END
 }
 
 // The costs that the pivots move onto a column, in the order of their rows, added one after
@@ -1862,6 +1896,7 @@ class phase_t {
     for (int32_t round = 0; round < options.device_round_limit; ++round) {
       int64_t lines  = (int64_t)cur.nrows + cur.ncols;
       int64_t before = findings;
+      int64_t nnz_at = cur.nnz;
       fixed_round    = 0;
       rows_round     = 0;
       bounds_round   = 0;
@@ -1879,7 +1914,7 @@ class phase_t {
       }
       if (singletons_on) {
         clean();
-        if (!singletons(share * (double)lines, fresh)) { return false; }
+        if (!singletons(share * (double)cur.nnz, fresh)) { return false; }
       }
       if (row_rules) {
         refresh(fresh);
@@ -1924,7 +1959,11 @@ class phase_t {
         release_input();
       }
       if (pending_rows + pending_fixed > 0) { timed_compact(); }
-      if (!enough) { break; }
+      // A round goes on as well when few findings took many entries out (a free singleton
+      // column of a long row).
+      bool lighter =
+        found > 0 && (double)(nnz_at - cur.nnz) >= share * (double)nnz_at && cur.nnz < nnz_at;
+      if (!enough && !lighter) { break; }
     }
     report.rows_removed      = input_rows - cur.nrows;
     report.cols_removed      = input_cols - cur.ncols;
@@ -2819,14 +2858,16 @@ class phase_t {
   {
     if (n == 0) { return; }
     size_t old = host.size();
+    host.reserve(old + n);
+    if (huge_pages) { ask_huge_pages(host.data() + old, n * sizeof(T)); }
     host.resize(old + n);
     CUDA_CHECK(cudaMemcpy(host.data() + old, block, n * sizeof(T), cudaMemcpyDeviceToHost));
     report.bytes_downloaded += (int64_t)(n * sizeof(T));
   }
 
-  // The singleton columns of a model without dead rows, when the columns that leave are at
-  // least `least`: one decision per row (a free singleton column with its equation, or the
-  // zero-cost singleton columns of a row with two finite sides), the records with their saved
+  // The singleton columns of a model without dead rows, when the entries that leave with
+  // them are at least `least`: one decision per row (a free singleton column with its equation, or
+  // the zero-cost singleton columns of a row with two finite sides), the records with their saved
   // rows, the costs that the pivots move, and the model without those rows and columns.
   // False: the phase is dropped.
   bool singletons(double least, bool& fresh)
@@ -2849,6 +2890,7 @@ class phase_t {
     int32_t* n_cols    = blocks.take<int32_t>(rows + 1);
     int32_t* n_saved   = blocks.take<int32_t>(rows + 1);
     int32_t* n_moves   = blocks.take<int32_t>(rows + 1);
+    int32_t* n_gone    = blocks.take<int32_t>(rows + 1);
     sgl_find_kernel<<<blocks_for(cur.nrows + 1), block_dim, 0, stream>>>(
       v,
       col_size,
@@ -2864,8 +2906,10 @@ class phase_t {
       n_cols,
       n_saved,
       n_moves,
+      n_gone,
       counters);
-    int32_t* rec_pos = scan(row_flag, rows + 1);
+    int32_t* gone_pos = scan(n_gone, rows + 1);
+    int32_t* rec_pos  = scan(row_flag, rows + 1);
     report.singleton_rows += take_counter(c_sgl_rows);
     report.singleton_rows_fixed += take_counter(c_sgl_fixed);
     int32_t* cols_pos  = scan(n_cols, rows + 1);
@@ -2875,6 +2919,7 @@ class phase_t {
     size_t n_col       = (size_t)last_of(cols_pos, rows + 1);
     size_t n_entries   = (size_t)last_of(saved_pos, rows + 1);
     size_t n_move      = (size_t)last_of(moves_pos, rows + 1);
+    int64_t gone       = last_of(gone_pos, rows + 1);
     auto give_work     = [&] {
       for (const void* block : {(const void*)row_dec,
                                 (const void*)row_flag,
@@ -2882,6 +2927,8 @@ class phase_t {
                                 (const void*)n_cols,
                                 (const void*)n_saved,
                                 (const void*)n_moves,
+                                (const void*)n_gone,
+                                (const void*)gone_pos,
                                 (const void*)rec_pos,
                                 (const void*)cols_pos,
                                 (const void*)saved_pos,
@@ -2893,7 +2940,7 @@ class phase_t {
     // rows that stay (options_t::saved_row_factor).
     bool fits = (double)(held.saved_entries.col.size() + n_entries) <=
                 options.saved_row_factor * (double)model.nnz();
-    if (n_rec == 0 || (double)n_col < least || !fits) {
+    if (n_rec == 0 || (double)gone < least || !fits) {
       give_work();
       report.step_seconds[rounds_step::singletons] += seconds_since(begin);
       return true;
@@ -2913,15 +2960,25 @@ class phase_t {
     uint32_t* move_col_o            = blocks.take<uint32_t>(n_move);
     double* move_value              = blocks.take<double>(n_move);
     double* move_value_o            = blocks.take<double>(n_move);
+    sgl_pivot_entries_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(v,
+                                                                                 cur.nnz,
+                                                                                 growth,
+                                                                                 row_dec,
+                                                                                 row_pivot,
+                                                                                 saved_pos,
+                                                                                 moves_pos,
+                                                                                 cur.col_origin,
+                                                                                 saved_col,
+                                                                                 saved_value,
+                                                                                 move_col,
+                                                                                 move_value);
     sgl_write_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(v,
                                                                       col_size,
-                                                                      growth,
                                                                       row_dec,
                                                                       row_pivot,
                                                                       rec_pos,
                                                                       cols_pos,
                                                                       saved_pos,
-                                                                      moves_pos,
                                                                       cur.col_origin,
                                                                       cur.row_origin,
                                                                       records,
@@ -2932,8 +2989,6 @@ class phase_t {
                                                                       saved_value,
                                                                       rec_factor,
                                                                       rec_side,
-                                                                      move_col,
-                                                                      move_value,
                                                                       col_gone,
                                                                       row_alive,
                                                                       cur.row_lower,
