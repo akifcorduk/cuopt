@@ -452,10 +452,8 @@ __global__ void forcing_cols_kernel(int64_t ncols,
 
 // propagate_side of the engine (src/rules_propagation.cpp) over the entries of a part, for the
 // integer columns: the candidates that would change a bound go to the cells of their columns.
-__global__ void propagation_kernel(filter_view_t view,
-                                   int64_t nnz,
-                                   double* cand_lower,
-                                   double* cand_upper)
+__global__ void propagation_kernel(
+  filter_view_t view, int64_t nnz, bool continuous, double* cand_lower, double* cand_upper)
 {
   const tolerances_t& tol = view.tol;
   const int64_t* start    = view.csr.start;
@@ -477,11 +475,27 @@ __global__ void propagation_kernel(filter_view_t view,
       }
       for (int64_t k = from; k < to; ++k) {
         int32_t col = view.csr.index[k];
-        if (!view.is_live(col) || !view.is_integer(col)) { continue; }
+        if (!view.is_live(col)) { continue; }
+        bool integer = view.is_integer(col);
+        if (!integer && !continuous) { continue; }
         candidate_t c;
         bool guarded = false;
         if (!candidate_of_finite_rest(view, tol, row, k, upper_side, c, guarded)) { continue; }
-        bool is_upper   = (view.csr.value[k] > 0) == upper_side;
+        bool is_upper = (view.csr.value[k] > 0) == upper_side;
+        if (!integer) {
+          // As the engine once the bounds of continuous columns are explicit: the candidate
+          // moved outward by what the true quotient can lie beyond it, and taken when it
+          // improves the bound by more than the step.
+          double slack = candidate_slack(c);
+          double bound = is_upper ? c.bound + slack : c.bound - slack;
+          double step  = improvement_step(tol, bound);
+          if (is_upper) {
+            if (bound < view.col_upper[col] - step) { atomic_min(&cand_upper[col], bound); }
+          } else {
+            if (bound > view.col_lower[col] + step) { atomic_max(&cand_lower[col], bound); }
+          }
+          continue;
+        }
         double rounding = bound_rounding(c.bound);
         if (is_upper) {
           double bound = c.bound + rounding;
@@ -1032,6 +1046,9 @@ class phase_t {
       int64_t lines  = (int64_t)cur.nrows + cur.ncols;
       int64_t before = findings;
       removed        = 0;
+      rows_round     = 0;
+      bounds_round   = 0;
+      edits_round    = 0;
       step(rounds_step::start, [&] { start(); });
       if (!read_cells(rounds_step::start)) { return false; }
       bool fresh = false;
@@ -1060,10 +1077,20 @@ class phase_t {
       ++report.rounds;
       int64_t found = findings - before;
       bool enough   = (double)found >= share * (double)lines && found > 0;
-      if (round == 0 &&
-          (!enough || (double)found < options.device_keep_share * (double)input_nnz)) {
-        report.dropped = rounds_dropped_t::below_share;
-        return false;
+      if (round == 0) {
+        // The entries that the findings of the first round take out of the model or make
+        // the engine read again, with the mean length of a row and of a column: a deleted
+        // row and an edited row its entries, a fixed column its entries, a changed bound the
+        // rows of its column.
+        double row_length = (double)input_nnz / (input_rows > 0 ? input_rows : 1);
+        double col_length = (double)input_nnz / (input_cols > 0 ? input_cols : 1);
+        double work       = (double)(rows_round + edits_round) * row_length +
+                      (double)fixed_round * col_length +
+                      (double)bounds_round * col_length * row_length;
+        if (!enough || work < options.device_keep_share * (double)input_nnz) {
+          report.dropped = rounds_dropped_t::below_share;
+          return false;
+        }
       }
       bool kept_columns = false;
       if (removed > 0) {
@@ -1200,11 +1227,14 @@ class phase_t {
   int32_t* fixed_col           = nullptr;
   double* fixed_value          = nullptr;
 
-  int64_t findings    = 0;  // of the phase so far
-  int64_t removed     = 0;  // rows deleted and columns fixed in the round
-  int64_t fixed_round = 0;  // columns fixed in the round
-  int64_t fixed_count = 0;  // columns that left the model, in fixed_col
-  int64_t dual_count  = 0;
+  int64_t findings     = 0;  // of the phase so far
+  int64_t removed      = 0;  // rows deleted and columns fixed in the round
+  int64_t fixed_round  = 0;  // columns fixed in the round
+  int64_t rows_round   = 0;  // rows deleted in the round
+  int64_t bounds_round = 0;  // bounds changed in the round
+  int64_t edits_round  = 0;  // rows and sides edited in the round
+  int64_t fixed_count  = 0;  // columns that left the model, in fixed_col
+  int64_t dual_count   = 0;
 
   void wait()
   {
@@ -1376,6 +1406,9 @@ class phase_t {
     findings += found;
     removed += sum[c_rows] + sum[c_fixed];
     fixed_round += sum[c_fixed];
+    rows_round += sum[c_rows];
+    bounds_round += sum[c_bounds];
+    edits_round += sum[c_edits];
     dual_count += sum[c_dual];
     report.step_findings[which] += found;
     report.bound_changes += sum[c_bounds];
@@ -1492,7 +1525,7 @@ class phase_t {
   {
     if (cur.nnz == 0) { return; }
     propagation_kernel<<<walk_blocks_for(cur.nnz), block_dim, 0, stream>>>(
-      view(), cur.nnz, cand_lower, cand_upper);
+      view(), cur.nnz, options.device_continuous_bounds, cand_lower, cand_upper);
     apply_bounds();
   }
 

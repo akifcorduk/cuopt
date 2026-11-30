@@ -72,6 +72,8 @@ result_t tool_presolve(const model_t& model, const options_t& options)
   if (round_share != nullptr) { o.device_round_share = std::atof(round_share); }
   const char* keep_share = std::getenv("GPRS_DEVICE_KEEP_SHARE");
   if (keep_share != nullptr) { o.device_keep_share = std::atof(keep_share); }
+  const char* continuous = std::getenv("GPRS_DEVICE_CONTINUOUS_BOUNDS");
+  if (continuous != nullptr) { o.device_continuous_bounds = continuous[0] == '1'; }
   if (o.state.state_build == state_build_t::host) { return presolve(model, o, nullptr); }
   if (tool_device == nullptr) {
     tool_device                  = new tool_device_t;

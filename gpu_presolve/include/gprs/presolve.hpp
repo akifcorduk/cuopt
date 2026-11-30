@@ -502,12 +502,21 @@ struct options_t {
   // A round that finds less than this share of the rows and columns of its model is the last
   // one.
   double device_round_share = 0.002;
-  // The phase is kept only when its first round finds at least this share of the nonzeros of
-  // the model, and at least device_round_share of its rows and columns: what keeping it costs
-  // (the reduced model goes to the host, the state is built from it) grows with the nonzeros,
-  // what it saves with the findings. Otherwise the phase is dropped: nothing of it is kept and
-  // the call goes on as without it, on the arrays that are on the device already.
-  double device_keep_share = 0.003;
+  // The phase is kept only when the findings of its first round stand for at least this share
+  // of the nonzeros of the model (and are at least device_round_share of its rows and
+  // columns): the entries that they take out of the model or make the engine read again,
+  // counted with the mean length r of a row and c of a column as r per deleted or edited row,
+  // c per fixed column and c * r per changed bound. What keeping the phase costs grows with
+  // the nonzeros (the reduced model goes to the host), what it saves with those entries.
+  // Otherwise the phase is dropped: nothing of it is kept and the call goes on as without it,
+  // on the arrays that are on the device already.
+  double device_keep_share = 0.15;
+  // Bound propagation of the phase also tightens the bounds of continuous columns, as the
+  // engine does once it has made them explicit (the candidate moved outward by its slack, and
+  // taken when it improves the bound by more than improvement_step). Off: the phase tightens
+  // the bounds of integer columns only and leaves those of continuous columns to the engine,
+  // which records them first and makes them explicit after its first rounds.
+  bool device_continuous_bounds = true;
 };
 
 // The ranges that the contracts of forcing_rounding_units and side_guard_scale name.
