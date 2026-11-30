@@ -144,11 +144,7 @@ struct frontier_set_t {
     for (int32_t l = 0; l < n_lists; ++l) {
       if (!((lists >> l) & 1)) { continue; }
       reserve_for_fill(list[l], (size_t)n_indices, huge);
-      appender_t<int32_t> indices(list[l]);
-      for (int32_t i = 0; i < n_indices; ++i) {
-        indices.push(i);
-      }
-      indices.flush();
+      append_indices(list[l], 0, n_indices);
     }
   }
 

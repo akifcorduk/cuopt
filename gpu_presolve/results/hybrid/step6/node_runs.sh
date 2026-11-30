@@ -13,9 +13,10 @@
 #           device phase); the nine first, then the 35, then the 240
 #   cpu     one pass without the hash: the CPU tool at its defaults, base and new build
 #   parts   three passes without the hash on the nine and on the dumps of the 240 from 1e6
-#           nonzeros, sides b and d: the base, the base with glibc.malloc.hugetlb=1, the new
-#           build without that tunable, the new build with the copies of the input from the
-#           host (d only), the new build
+#           nonzeros, side d: the base, the base with glibc.malloc.hugetlb=1, the new build
+#           without that tunable, the new build with the copies of the input from the host,
+#           the new build
+#   parts_b the same for side b (without the copies, which it has not)
 #   ctest   the tests of the device project without those that need the GPU alone
 #   paths   one pass with the hash, four instances side by side (results only), the other
 #           paths of the new build against the base: the hybrid with the device phase without
@@ -94,11 +95,16 @@ cpu() {
 
 parts() {
   local d=device/gprs_presolve_device,$HYBRID,--device-rounds,--no-hash
-  local b=release/gprs_presolve,--huge-pages,--no-hash
   run --out "$R/parts_$TAG" --passes 3 --jobs 1 --min-nnz 1000000 \
     --side "d1_base=$OLD/$d" --side "d2_base_tunable=$OLD/$d,$TUNABLE" \
     --side "d3_new_no_tunable=$NEW/$d,--no-malloc-huge-pages" \
     --side "d4_new_host_copies=$NEW/$d,env:GPRS_HOST_PART=host" --side "d5_new=$NEW/$d" \
+    "$NINE" "$BENCH"
+}
+
+parts_b() {
+  local b=release/gprs_presolve,--huge-pages,--no-hash
+  run --out "$R/parts_b_$TAG" --passes 3 --jobs 1 --min-nnz 1000000 \
     --side "b1_base=$OLD/$b" --side "b2_base_tunable=$OLD/$b,$TUNABLE" \
     --side "b3_new_no_tunable=$NEW/$b,--no-malloc-huge-pages" --side "b5_new=$NEW/$b" \
     "$NINE" "$BENCH"
@@ -122,7 +128,7 @@ paths() {
 tables() {
   local out=$R/final_$TAG name
   mkdir -p "$out"
-  for name in time cpu parts; do
+  for name in time cpu parts parts_b; do
     [ -d "$R/${name}_$TAG" ] && table time "$R/${name}_$TAG" "$out/$name" > /dev/null
   done
   cp "$R"/equal_"$TAG".txt "$R"/paths_"$TAG".txt "$R"/m2_hy6.txt "$out"/ 2> /dev/null
@@ -138,6 +144,7 @@ for name in $STEPS; do
     time) step time timed ;;
     cpu) step cpu cpu ;;
     parts) step parts parts ;;
+    parts_b) step parts_b parts_b ;;
     ctest) step ctest ctest --test-dir "$NEW/device" --output-on-failure -LE device_alone ;;
     paths) step paths paths ;;
     tables) tables ;;

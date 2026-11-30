@@ -108,7 +108,32 @@ struct appender_t {
     flush();
     out.insert(out.end(), first, last);
   }
+  // Room for n <= block further elements, which the caller writes before the next call: a
+  // loop over them keeps its position in a register, which push() does not. unused(m) gives
+  // the last m of them back.
+  T* room(int32_t n)
+  {
+    if (held + n > block) { flush(); }
+    T* at = buffer + held;
+    held += n;
+    return at;
+  }
+  void unused(int32_t m) { held -= m; }
 };
+
+// Appends first, first + 1, ..., last - 1 to a vector that has its capacity.
+inline void append_indices(std::vector<int32_t>& out, int32_t first, int32_t last)
+{
+  int32_t block[1024];
+  while (first < last) {
+    int32_t n = last - first < 1024 ? last - first : 1024;
+    for (int32_t k = 0; k < n; ++k) {
+      block[k] = first + k;
+    }
+    out.insert(out.end(), block, block + n);
+    first += n;
+  }
+}
 
 // Bytes of the arrays of a state right after its build, each array rounded up to
 // memory_alignment: what build_call_state() passes to reserve(). A function of the three sizes.

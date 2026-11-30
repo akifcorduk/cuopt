@@ -427,12 +427,7 @@ model_t reduced_model(const state_t& st,
   reserve_for_fill(model.col_type, ncols, huge_pages);
   static_assert(sizeof(col_type_t) == sizeof(uint8_t), "col_type is copied as bytes");
   if (same_cols) {
-    appender_t<int32_t> origins(col_origin);
-    for (int32_t j = 0; j < st.ncols; ++j) {
-      gprs_assert(st.is_live(j));
-      origins.push(j);
-    }
-    origins.flush();
+    append_indices(col_origin, 0, st.ncols);
     model.col_lower.insert(model.col_lower.end(), st.col_lower.begin(), st.col_lower.end());
     model.col_upper.insert(model.col_upper.end(), st.col_upper.begin(), st.col_upper.end());
     model.cost.insert(model.cost.end(), st.cost.begin(), st.cost.end());
@@ -474,8 +469,9 @@ model_t reduced_model(const state_t& st,
   appender_t<double> lowers(model.row_lower), uppers(model.row_upper);
   appender_t<int32_t> indices(model.col_index);
   appender_t<double> values(model.value);
-  const int32_t* index = csr.index.data();
-  const double* value  = csr.value.data();
+  const int32_t* index    = csr.index.data();
+  const double* value     = csr.value.data();
+  constexpr int64_t block = appender_t<int32_t>::block;
   // The slots of the rows that wait to go out as one range; none when the two are equal.
   int64_t run_begin = 0, run_end = 0;
   auto flush_run = [&]() {
@@ -504,12 +500,17 @@ model_t reduced_model(const state_t& st,
           last        = col;
         }
       } else {
-        for (int64_t e = begin; e < end; ++e) {
-          gprs_assert(st.is_live(index[e]));
-          int32_t col = new_col[index[e]];
-          sorted      = sorted & (col > last);
-          last        = col;
-          indices.push(col);
+        for (int64_t e = begin; e < end;) {
+          int32_t n    = (int32_t)std::min<int64_t>(end - e, block);
+          int32_t* out = indices.room(n);
+          for (int32_t k = 0; k < n; ++k) {
+            gprs_assert(st.is_live(index[e + k]));
+            int32_t col = new_col[index[e + k]];
+            sorted      = sorted & (col > last);
+            last        = col;
+            out[k]      = col;
+          }
+          e += n;
         }
       }
       if (run_end != run_begin && begin != run_end) { flush_run(); }
@@ -522,21 +523,32 @@ model_t reduced_model(const state_t& st,
       flush_run();
       dd_t fixed_terms;
       bool has_fixed = false;
-      for (int64_t e = csr.begin(i); e < csr.end(i); ++e) {
-        if (!csr.live(e)) { continue; }
-        int32_t j = index[e];
-        if (st.col_status[j] == col_status_t::fixed) {
-          dd_add_product(fixed_terms, value[e], st.col_lower[j]);
-          has_fixed = true;
-          continue;
+      for (int64_t e = csr.begin(i), end = csr.end(i); e < end;) {
+        int32_t n          = (int32_t)std::min<int64_t>(end - e, block);
+        int32_t* out_index = indices.room(n);
+        double* out_value  = values.room(n);
+        int32_t kept       = 0;
+        for (int32_t k = 0; k < n; ++k) {
+          int64_t slot = e + k;
+          if (!csr.live(slot)) { continue; }
+          int32_t j = index[slot];
+          if (st.col_status[j] == col_status_t::fixed) {
+            dd_add_product(fixed_terms, value[slot], st.col_lower[j]);
+            has_fixed = true;
+            continue;
+          }
+          gprs_assert(st.is_live(j));
+          int32_t col     = same_cols ? j : new_col[j];
+          sorted          = sorted & (col > last);
+          last            = col;
+          out_index[kept] = col;
+          out_value[kept] = value[slot];
+          ++kept;
         }
-        gprs_assert(st.is_live(j));
-        int32_t col = same_cols ? j : new_col[j];
-        sorted      = sorted & (col > last);
-        last        = col;
-        indices.push(col);
-        values.push(value[e]);
-        ++w;
+        indices.unused(n - kept);
+        values.unused(n - kept);
+        w += kept;
+        e += n;
       }
       if (has_fixed) {
         if (lower > -inf) { lower = dd_residual(lower, fixed_terms); }
