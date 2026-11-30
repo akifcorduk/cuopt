@@ -17,6 +17,13 @@
 #           build without that tunable, the new build with the copies of the input from the
 #           host (d only), the new build
 #   ctest   the tests of the device project without those that need the GPU alone
+#   paths   one pass with the hash, four instances side by side (results only), the other
+#           paths of the new build against the base: the hybrid with the device phase without
+#           the malloc tunable, with the copies of the input from the host and with the whole
+#           host part from the device; the hybrid on plain memory; the CPU tool with
+#           --huge-pages without the tunable; the CPU tool with --start-filters (against the
+#           hybrid of the base, whose results it had in step 4)
+#   tables  the tables of the timed runs into $R/final_<tag>
 # Usage: node_runs.sh <tag> <source tree with the scripts> [<step> ...]
 
 set -u -o pipefail
@@ -97,6 +104,33 @@ parts() {
     "$NINE" "$BENCH"
 }
 
+paths() {
+  local d=$NEW/device/gprs_presolve_device,$HYBRID
+  run --out "$R/paths_$TAG" --passes 1 --jobs 4 \
+    --side "rounds_no_tunable=$d,--device-rounds,--no-malloc-huge-pages" \
+    --side "rounds_host_copies=$d,--device-rounds,env:GPRS_HOST_PART=host" \
+    --side "rounds_device_part=$d,--device-rounds,env:GPRS_HOST_PART=device" \
+    --side "hybrid_plain=$d,--no-huge-pages,--host-arrays,zero_filled" \
+    --side "cpu_huge_no_tunable=$NEW/release/gprs_presolve,--huge-pages,--no-malloc-huge-pages" \
+    --side "cpu_filters=$NEW/release/gprs_presolve,--start-filters" \
+    "$NINE" "$DEV" "$BENCH" || return 1
+  table equal "$REF" "$R/paths_$TAG" rounds=rounds_no_tunable rounds=rounds_host_copies \
+    rounds=rounds_device_part hybrid=hybrid_plain cpu_huge=cpu_huge_no_tunable \
+    hybrid=cpu_filters | tee "$R/paths_$TAG.txt"
+}
+
+tables() {
+  local out=$R/final_$TAG name
+  mkdir -p "$out"
+  for name in time cpu parts; do
+    [ -d "$R/${name}_$TAG" ] && table time "$R/${name}_$TAG" "$out/$name" > /dev/null
+  done
+  cp "$R"/equal_"$TAG".txt "$R"/paths_"$TAG".txt "$R"/m2_hy6.txt "$out"/ 2> /dev/null
+  grep -h ": end, exit\|: start\|pass [0-9] done\|dumps, \|all steps\|tests passed" \
+    "$R"/runs_"$TAG"*.log > "$out/node_runs_log.txt"
+  ls "$out"
+}
+
 mkdir -p "$R"
 for name in $STEPS; do
   case "$name" in
@@ -105,6 +139,8 @@ for name in $STEPS; do
     cpu) step cpu cpu ;;
     parts) step parts parts ;;
     ctest) step ctest ctest --test-dir "$NEW/device" --output-on-failure -LE device_alone ;;
+    paths) step paths paths ;;
+    tables) tables ;;
     *) say "unknown step $name" ;;
   esac
 done

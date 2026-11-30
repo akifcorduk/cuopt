@@ -53,6 +53,9 @@ def load(directory):
     """Return {(set, instance, side): [report, ...]} of a run directory."""
     runs = defaultdict(list)
     for path in sorted(Path(directory).glob("pass*/*/*.json")):
+        if path.name.endswith(".tool.json"):
+            # The report of a run that is going on.
+            continue
         name, side = path.name[: -len(".json")].rsplit(".", 1)
         with open(path) as f:
             runs[(path.parent.name, name, side)].append(json.load(f))
