@@ -108,6 +108,10 @@ Files     tables.txt, timing.csv   tools/hybrid_step5_table.py on the timed pass
    - From 1e6 nonzeros, HiGHS (with) / e per instance: 4.9 (bab6) to 103 (square47), median
      20.2.
    - The CUDA context of the 240 one-process runs is 57.9 s (0.24 s each), outside the table.
+   - Reduced sizes on the 240 (step5/sizes.csv; the merged build has the same results, section
+     1): e removes 33.63% of the nonzeros (151,266,949 to 100,393,694), the HiGHS reference
+     31.76% (to 103,230,060). e keeps fewer nonzeros than the reference on 78 instances, the
+     same number on 162, more on none.
 
 6. Transfers: what the link of this node gives and what e gets (transfers/)
    Bytes and seconds of e's transfers in the stored runs (bytes.py, bytes_spr0417.txt), nine:
