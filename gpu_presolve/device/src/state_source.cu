@@ -80,6 +80,9 @@ bool state_source_t::build(const model_t& model,
                            built_arrays_t& out,
                            state_build_report_t& report)
 {
+  // The first use of the device in a call without the device phase starts the layer.
+  transfer_t& link = context.transfer();
+  link.begin(options.state);
   job           = filter_job_t();
   bool computes = options.start_filters && options.filter_source == filter_source_t::device;
   if (computes) {
@@ -98,8 +101,17 @@ bool state_source_t::build(const model_t& model,
                            computes ? &job : nullptr,
                            has_preload ? &preloaded : nullptr);
   drop_preload();
+  // Nothing more crosses in this call: what was locked for its results is unlocked. Beside
+  // the host's work where the arrays of the state are parts of one block, which stays mapped
+  // until the state is destroyed; before the engine starts where every array is a block of
+  // its own, which the engine may free at any time.
+  void* block        = nullptr;
+  size_t block_bytes = 0;
+  link.release_locks(!host_arrays(options.state).hint_block(block, block_bytes));
   return built;
 }
+
+void state_source_t::settle(result_t& result) { context.transfer().finish(result.transfer); }
 
 state_source_t::~state_source_t() { drop_preload(); }
 
@@ -147,6 +159,9 @@ double warm_up(state_source_t& source, const state_options_t& options)
   start_filters_t filters;
   source.take_start_filters(filters);
   state.reset();
+  // Nothing of the layer stays for the first call.
+  result_t unused;
+  source.settle(unused);
   return seconds_since(begin);
 }
 

@@ -1,0 +1,30 @@
+== bench (240)
+nonzeros        n helpers        a       a2       e0      e0t       e1       e2       e3   e2 slower than e0 (n, seconds)   than e1
+below 1e5     114      0    0.358    0.320    0.814    0.775    0.815    0.829    0.779   113  0.015   110  0.014
+1e5 to 1e6     96     53    3.872    3.251    2.258    2.049    2.267    2.165    2.588    42  0.010    39  0.008
+1e6 to 1e7     28     28    6.991    5.710    3.027    2.869    3.028    2.556    3.581     0  0.000     0  0.000
+from 1e7        2      2    2.284    1.937    0.241    0.238    0.242    0.150    0.296     0  0.000     0  0.000
+  largest loss of e2 against e0: neos-1122047                 nnz    163640  e0 0.0824  e1 0.0829  e2 0.0832
+  largest loss of e2 against e0: academictimetablesmall       nnz    268350  e0 0.0200  e1 0.0203  e2 0.0206
+  largest loss of e2 against e0: b1c1s1                       nnz     11408  e0 0.0151  e1 0.0150  e2 0.0156
+  largest loss of e2 against e0: neos-3216931-puriri          nnz     91691  e0 0.0076  e1 0.0077  e2 0.0081
+  largest loss of e2 against e0: neos-827175                  nnz    110790  e0 0.0132  e1 0.0131  e2 0.0137
+== dev (35)
+nonzeros        n helpers        a       a2       e0      e0t       e1       e2       e3   e2 slower than e0 (n, seconds)   than e1
+below 1e5       7      0    0.057    0.049    0.061    0.057    0.061    0.063    0.059     7  0.001     7  0.001
+1e5 to 1e6     16      9    0.558    0.462    0.392    0.359    0.393    0.370    0.448     7  0.002     7  0.002
+1e6 to 1e7     11     11    3.239    2.657    1.350    1.291    1.353    1.111    1.597     0  0.000     0  0.000
+from 1e7        1      1    6.538    4.822    2.053    1.957    2.070    1.309    2.641     0  0.000     0  0.000
+  largest loss of e2 against e0: unitcal_7                    nnz    127595  e0 0.0322  e1 0.0321  e2 0.0327
+  largest loss of e2 against e0: istanbul-no-cutoff           nnz     71477  e0 0.0106  e1 0.0106  e2 0.0110
+  largest loss of e2 against e0: satellites2-60-fs            nnz    125048  e0 0.0126  e1 0.0128  e2 0.0130
+  largest loss of e2 against e0: radiationm18-12-05           nnz     96149  e0 0.0159  e1 0.0159  e2 0.0162
+  largest loss of e2 against e0: piperout-d27                 nnz    224457  e0 0.0221  e1 0.0221  e2 0.0223
+== nine (9)
+nonzeros        n helpers        a       a2       e0      e0t       e1       e2       e3   e2 slower than e0 (n, seconds)   than e1
+from 1e7        9      9   60.570   47.078   12.263   11.714   12.099    7.828   14.440     0  0.000     0  0.000
+  largest loss of e2 against e0: a2864-99blp                  nnz  20078717  e0 0.0592  e1 0.0594  e2 0.0414
+  largest loss of e2 against e0: square47                     nnz  27329856  e0 0.1576  e1 0.1573  e2 0.0954
+  largest loss of e2 against e0: neos-4332810-sesia           nnz  47513027  e0 0.7523  e1 0.7555  e2 0.6477
+  largest loss of e2 against e0: usafa                        nnz  16485102  e0 0.5620  e1 0.5637  e2 0.4196
+  largest loss of e2 against e0: neos-3740487-motru           nnz  26433474  e0 1.0226  e1 1.0147  e2 0.7563

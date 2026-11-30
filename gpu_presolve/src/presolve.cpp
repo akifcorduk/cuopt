@@ -633,6 +633,8 @@ int64_t minor_faults()
 
 bool state_source_t::take_start_filters(start_filters_t&) { return false; }
 
+void state_source_t::settle(result_t&) {}
+
 bool build_call_state(const model_t& model,
                       const options_t& options,
                       state_source_t* source,
@@ -724,8 +726,9 @@ result_t presolve(const model_t& model, const options_t& options, state_source_t
   bool built = build_call_state(model, options, source, state, result.state_build, lists_follow);
   result.seconds_state = seconds_since(start);
   if (!built) {
-    result.status  = status_t::failed;
-    result.hash    = model_hash(result.reduced);
+    result.status = status_t::failed;
+    result.hash   = model_hash(result.reduced);
+    if (source != nullptr) { source->settle(result); }
     result.seconds = seconds_since(start);
     return result;
   }
@@ -784,6 +787,7 @@ result_t presolve(const model_t& model, const options_t& options, state_source_t
       result.hash                           = model_hash(result.reduced);
       result.seconds_hash                   = seconds_since(hash_begin);
     }
+    if (source != nullptr) { source->settle(result); }
     result.seconds = seconds_since(start);
     release_begin  = engine_clock_t::now();
   }

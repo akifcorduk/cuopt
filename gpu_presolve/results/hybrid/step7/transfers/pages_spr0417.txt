@@ -1,0 +1,62 @@
+-- 2 MiB (madvise) pages
+MADV_POPULATE_WRITE, pieces of 16 MiB                       1 thr    0.349 s     11.5 GiB/s
+MADV_POPULATE_WRITE, pieces of 16 MiB                       4 thr    0.142 s     28.1 GiB/s
+MADV_POPULATE_WRITE, pieces of 16 MiB                       8 thr    0.129 s     31.1 GiB/s
+MADV_POPULATE_WRITE, pieces of 16 MiB                      12 thr    0.159 s     25.2 GiB/s
+MADV_POPULATE_WRITE, pieces of 16 MiB                      16 thr    0.194 s     20.6 GiB/s
+MADV_POPULATE_WRITE, one range per thread                   1 thr    0.346 s     11.5 GiB/s
+MADV_POPULATE_WRITE, one range per thread                   4 thr    0.120 s     33.4 GiB/s
+MADV_POPULATE_WRITE, one range per thread                   8 thr    0.194 s     20.6 GiB/s
+MADV_POPULATE_WRITE, one range per thread                  12 thr    0.245 s     16.3 GiB/s
+MADV_POPULATE_WRITE, one range per thread                  16 thr    0.292 s     13.7 GiB/s
+one byte written per 4 KiB, pieces of 16 MiB                1 thr    0.355 s     11.3 GiB/s
+one byte written per 4 KiB, pieces of 16 MiB                4 thr    0.121 s     33.1 GiB/s
+one byte written per 4 KiB, pieces of 16 MiB                8 thr    0.091 s     43.8 GiB/s
+one byte written per 4 KiB, pieces of 16 MiB               12 thr    0.082 s     48.7 GiB/s
+one byte written per 4 KiB, pieces of 16 MiB               16 thr    0.070 s     57.5 GiB/s
+one byte written per 4 KiB, one range per thread            1 thr    0.362 s     11.1 GiB/s
+one byte written per 4 KiB, one range per thread            4 thr    0.121 s     33.1 GiB/s
+one byte written per 4 KiB, one range per thread            8 thr    0.092 s     43.7 GiB/s
+one byte written per 4 KiB, one range per thread           12 thr    0.081 s     49.2 GiB/s
+one byte written per 4 KiB, one range per thread           16 thr    0.079 s     50.7 GiB/s
+compare and swap of one byte per 4 KiB, pieces of 16 MiB    1 thr    0.366 s     10.9 GiB/s
+compare and swap of one byte per 4 KiB, pieces of 16 MiB    4 thr    0.122 s     32.7 GiB/s
+compare and swap of one byte per 4 KiB, pieces of 16 MiB    8 thr    0.092 s     43.5 GiB/s
+compare and swap of one byte per 4 KiB, pieces of 16 MiB   12 thr    0.082 s     48.9 GiB/s
+compare and swap of one byte per 4 KiB, pieces of 16 MiB   16 thr    0.081 s     49.6 GiB/s
+memcpy from a block that exists, pieces of 4 MiB            1 thr    0.689 s      5.8 GiB/s
+memcpy from a block that exists, pieces of 4 MiB            4 thr    0.209 s     19.1 GiB/s
+memcpy from a block that exists, pieces of 4 MiB            8 thr    0.142 s     28.2 GiB/s
+memcpy from a block that exists, pieces of 4 MiB           12 thr    0.126 s     31.8 GiB/s
+memcpy from a block that exists, pieces of 4 MiB           16 thr    0.140 s     28.6 GiB/s
+-- 4 KiB pages
+MADV_POPULATE_WRITE, pieces of 16 MiB                       1 thr    0.711 s      5.6 GiB/s
+MADV_POPULATE_WRITE, pieces of 16 MiB                       4 thr    0.193 s     20.7 GiB/s
+MADV_POPULATE_WRITE, pieces of 16 MiB                       8 thr    0.194 s     20.6 GiB/s
+MADV_POPULATE_WRITE, pieces of 16 MiB                      12 thr    0.243 s     16.4 GiB/s
+MADV_POPULATE_WRITE, pieces of 16 MiB                      16 thr    0.275 s     14.6 GiB/s
+MADV_POPULATE_WRITE, one range per thread                   1 thr    0.706 s      5.7 GiB/s
+MADV_POPULATE_WRITE, one range per thread                   4 thr    0.197 s     20.3 GiB/s
+MADV_POPULATE_WRITE, one range per thread                   8 thr    0.445 s      9.0 GiB/s
+MADV_POPULATE_WRITE, one range per thread                  12 thr    0.476 s      8.4 GiB/s
+MADV_POPULATE_WRITE, one range per thread                  16 thr    0.492 s      8.1 GiB/s
+one byte written per 4 KiB, pieces of 16 MiB                1 thr    1.083 s      3.7 GiB/s
+one byte written per 4 KiB, pieces of 16 MiB                4 thr    0.299 s     13.4 GiB/s
+one byte written per 4 KiB, pieces of 16 MiB                8 thr    0.162 s     24.7 GiB/s
+one byte written per 4 KiB, pieces of 16 MiB               12 thr    0.127 s     31.6 GiB/s
+one byte written per 4 KiB, pieces of 16 MiB               16 thr    0.113 s     35.4 GiB/s
+one byte written per 4 KiB, one range per thread            1 thr    1.095 s      3.7 GiB/s
+one byte written per 4 KiB, one range per thread            4 thr    0.298 s     13.4 GiB/s
+one byte written per 4 KiB, one range per thread            8 thr    0.161 s     24.8 GiB/s
+one byte written per 4 KiB, one range per thread           12 thr    0.123 s     32.6 GiB/s
+one byte written per 4 KiB, one range per thread           16 thr    0.109 s     36.7 GiB/s
+compare and swap of one byte per 4 KiB, pieces of 16 MiB    1 thr    1.083 s      3.7 GiB/s
+compare and swap of one byte per 4 KiB, pieces of 16 MiB    4 thr    0.301 s     13.3 GiB/s
+compare and swap of one byte per 4 KiB, pieces of 16 MiB    8 thr    0.160 s     25.0 GiB/s
+compare and swap of one byte per 4 KiB, pieces of 16 MiB   12 thr    0.126 s     31.7 GiB/s
+compare and swap of one byte per 4 KiB, pieces of 16 MiB   16 thr    0.110 s     36.5 GiB/s
+memcpy from a block that exists, pieces of 4 MiB            1 thr    1.550 s      2.6 GiB/s
+memcpy from a block that exists, pieces of 4 MiB            4 thr    0.429 s      9.3 GiB/s
+memcpy from a block that exists, pieces of 4 MiB            8 thr    0.232 s     17.2 GiB/s
+memcpy from a block that exists, pieces of 4 MiB           12 thr    0.171 s     23.5 GiB/s
+memcpy from a block that exists, pieces of 4 MiB           16 thr    0.144 s     27.8 GiB/s

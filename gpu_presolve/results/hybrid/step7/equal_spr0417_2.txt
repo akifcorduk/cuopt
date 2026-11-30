@@ -1,0 +1,7 @@
+EQUAL locked_full              284 of 284 against base_full (status, reduced sizes, hash, exit code); transfer modes of the runs [('locked', 284)]
+EQUAL locked_full_1_thread     284 of 284 against base_full (status, reduced sizes, hash, exit code); transfer modes of the runs [('locked', 284)]
+EQUAL locked_full_small_pages  284 of 284 against base_full (status, reduced sizes, hash, exit code); transfer modes of the runs [('locked', 284)]
+EQUAL locked_part              284 of 284 against base_part (status, reduced sizes, hash, exit code); transfer modes of the runs [('locked', 284)]
+EQUAL staged_full              284 of 284 against base_full (status, reduced sizes, hash, exit code); transfer modes of the runs [('staged', 284)]
+EQUAL staged_part              284 of 284 against base_part (status, reduced sizes, hash, exit code); transfer modes of the runs [('staged', 284)]
+runs 2272, with a hash 2272

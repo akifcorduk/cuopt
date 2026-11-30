@@ -595,14 +595,21 @@ state_build_bytes_t bytes_of(const plan_t& p)
 struct build_t {
   context_t& context;
   image_memory_t& mem;
+  transfer_t& link;
   cudaStream_t stream;
   const plan_t& plan;
   void* device[image_arrays];           // the device pointer of every array kernels touch
   shared_array_t shared[image_arrays];  // the attached arrays
   size_t library_bytes = 0;
+  // Seconds of waiting for the results of the state to arrive, after their copies were issued.
+  double seconds_results = 0.;
 
   build_t(context_t& context_, image_memory_t& mem_, const plan_t& plan_)
-    : context(context_), mem(mem_), stream((cudaStream_t)context_.stream()), plan(plan_)
+    : context(context_),
+      mem(mem_),
+      link(context_.transfer()),
+      stream((cudaStream_t)context_.stream()),
+      plan(plan_)
   {
     for (void*& pointer : device) {
       pointer = nullptr;
@@ -647,6 +654,14 @@ struct build_t {
   {
     CUDA_CHECK(cudaStreamSynchronize(stream));
     CUDA_CHECK(cudaGetLastError());
+  }
+
+  // The copies of the state's results that were issued have arrived.
+  void wait_results()
+  {
+    clock_type::time_point begin = clock_type::now();
+    link.wait_results();
+    seconds_results += seconds_since(begin);
   }
 };
 
@@ -908,6 +923,19 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
   bool keys   = (settings.families >> rule::parallel_rows) & 1;
   size_t rows = (size_t)p.nrows;
   size_t cols = (size_t)p.ncols;
+  // With helper threads the large masks and keys are sized beside the kernels (a vector is
+  // filled with zeros when it is sized), the sorted keys for every row.
+  bool early     = b.link.helps();
+  int tickets[5] = {-1, -1, -1, -1, -1};
+  auto sized     = [&](auto& array, size_t n) {
+    reserve_for_fill(array, n, job.huge_pages);
+    array.resize(n);
+  };
+  auto size_early = [&](int& ticket, auto& array, size_t n) {
+    if (early && n * sizeof(array[0]) >= transfer_large_bytes) {
+      ticket = b.link.hand_over([&array, n, &sized] { sized(array, n); });
+    }
+  };
   try {
     size_t bytes[fb_count];
     void* block[fb_count];
@@ -951,6 +979,13 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
     uint64_t* sorted_hash  = (uint64_t*)block[fb_sorted_hash];
     start_key_t* sorted    = (start_key_t*)block[fb_sorted_keys];
     int64_t* first_key     = (int64_t*)block[fb_first_key];
+    size_early(tickets[0], f.row_lists, rows);
+    size_early(tickets[1], f.col_lists, cols);
+    if (keys) {
+      size_early(tickets[2], f.key_hash, rows);
+      size_early(tickets[3], f.key_length, rows);
+      size_early(tickets[4], f.sorted_keys, rows);
+    }
     launch_filter_tests(b.stream, p.nrows, p.ncols, p.nnz, settings, a);
     if (keys && p.nrows > 0) {
       launch_row_positions(b.stream, p.nrows, position);
@@ -987,37 +1022,40 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
     }
     b.wait();
     f.seconds_device = seconds_since(begin);
+    // The results of the state were on their way beside these kernels.
+    b.wait_results();
 
     clock_type::time_point download_begin = clock_type::now();
     int64_t first                         = p.nrows;
-    if (keys && p.nrows > 0) {
-      CUDA_CHECK(cudaMemcpy(&first, first_key, sizeof(first), cudaMemcpyDeviceToHost));
-    }
+    if (keys && p.nrows > 0) { b.link.read(&first, first_key, sizeof(first)); }
     auto to_host = [&](const void* device_block, void* host, size_t n) {
       if (n == 0) { return; }
-      CUDA_CHECK(cudaMemcpyAsync(host, device_block, n, cudaMemcpyDeviceToHost, b.stream));
+      b.link.fetch(host, device_block, n);
       f.bytes_downloaded += (int64_t)n;
     };
-    reserve_for_fill(f.row_lists, rows, job.huge_pages);
-    reserve_for_fill(f.col_lists, cols, job.huge_pages);
-    f.row_lists.resize(rows);
-    f.col_lists.resize(cols);
+    auto size_now = [&](int ticket, auto& array, size_t n) {
+      if (ticket >= 0) {
+        b.link.wait_for(ticket);
+        array.resize(n);
+      } else {
+        sized(array, n);
+      }
+    };
+    size_now(tickets[0], f.row_lists, rows);
+    size_now(tickets[1], f.col_lists, cols);
     to_host(a.row_lists, f.row_lists.data(), rows * sizeof(list_mask_t));
     to_host(a.col_lists, f.col_lists.data(), cols * sizeof(list_mask_t));
     if (keys) {
       f.keys = true;
       f.near = job.near;
-      reserve_for_fill(f.key_hash, rows, job.huge_pages);
-      reserve_for_fill(f.key_length, rows, job.huge_pages);
-      reserve_for_fill(f.sorted_keys, rows - (size_t)first, job.huge_pages);
-      f.key_hash.resize(rows);
-      f.key_length.resize(rows);
-      f.sorted_keys.resize(rows - (size_t)first);
+      size_now(tickets[2], f.key_hash, rows);
+      size_now(tickets[3], f.key_length, rows);
+      size_now(tickets[4], f.sorted_keys, rows - (size_t)first);
       to_host(a.key_hash, f.key_hash.data(), rows * sizeof(uint64_t));
       to_host(a.key_length, f.key_length.data(), rows * sizeof(int32_t));
       to_host(sorted + first, f.sorted_keys.data(), f.sorted_keys.size() * sizeof(start_key_t));
     }
-    b.wait();
+    b.link.wait_results();
     mem.release_to(temporaries);
     f.filtered         = job.families;
     f.from_device      = true;
@@ -1028,6 +1066,9 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
     CUDA_CHECK(cudaStreamSynchronize(b.stream));
     cudaGetLastError();
     mem.release_to(temporaries);
+    for (int ticket : tickets) {
+      b.link.wait_for(ticket);
+    }
     f = start_filters_t();
   }
 }
@@ -1189,6 +1230,22 @@ bool build_state(context_t& context,
     report.fallback = fallback_t::host_memory;
     return false;
   }
+  // The arrays that take the results of the device are known: the transfer layer makes their
+  // pages and locks them beside the upload and the kernels.
+  if (path == memory_path_t::pinned && options.host_arrays != host_arrays_t::locked) {
+    transfer_t& link = context.transfer();
+    for_each_built_array(out, [&](image_array_t id, auto& array) {
+      role_t role = plan.role_of(id);
+      if (role != role_t::output && role != role_t::copy_target) { return; }
+      link.expect(array.data(), array.size() * sizeof(array[0]), fill || prefault);
+    });
+    // Behind them the rest of the block of the state, which the host writes after the build.
+    void* block        = nullptr;
+    size_t block_bytes = 0;
+    if (out.csr.start.memory().hint_block(block, block_bytes)) {
+      link.make_pages(block, block_bytes);
+    }
+  }
   report.seconds_landing = seconds_since(landing_begin);
   report.host_bytes      = host_bytes;
 
@@ -1225,6 +1282,7 @@ bool build_state(context_t& context,
         b.device[(int)id] = (void*)view.device;
         uploaded += (int64_t)view.bytes;
       });
+      b.link.wait_uploads();
       b.wait();
       report.seconds_upload = interval.seconds();
       report.bytes_uploaded = uploaded;
@@ -1353,17 +1411,11 @@ bool build_state(context_t& context,
       report.seconds_device = interval.seconds();
     }
 
-    if (plan.run_filters) {
-      image_counters_t before = mem.counters();
-      run_filters(b, tol, *filters);
-      image_counters_t after = mem.counters();
-      filter_alloc           = after.seconds_alloc - before.seconds_alloc;
-      filter_free            = after.seconds_free - before.seconds_free;
-    }
-
     // Download. The arrays that no kernel writes are copied out of their blocks: the first
     // ncols elements of the two device-only blocks, and the copies of the input. Then every
     // output is brought to the host: a copy on the pinned path, the wait on the managed path.
+    // The copies are issued here, where every array of the state is final, and the kernels of
+    // the start filters run beside them where the transfer layer has a stream of its own.
     {
       interval_t interval(mem);
       int64_t downloaded = 0;
@@ -1384,16 +1436,28 @@ bool build_state(context_t& context,
           mem.prefetch_to_host(b.stream, shared);
         }
       }
-      b.wait();
       report.seconds_download = interval.seconds();
       report.bytes_downloaded = downloaded;
     }
+
+    if (plan.run_filters) {
+      image_counters_t before = mem.counters();
+      run_filters(b, tol, *filters);
+      image_counters_t after = mem.counters();
+      filter_alloc           = after.seconds_alloc - before.seconds_alloc;
+      filter_free            = after.seconds_free - before.seconds_free;
+    }
+    b.wait_results();
+    b.wait();
+    report.seconds_download += b.seconds_results;
   } catch (const build_failure_t& failure) {
     // The failed allocation stays the last error of the thread until it is read; what was
-    // launched has to end before its memory goes back.
+    // launched has to end before its memory goes back, and what was locked is unlocked.
     cudaGetLastError();
     CUDA_CHECK(cudaStreamSynchronize(b.stream));
     cudaGetLastError();
+    b.link.wait_results();
+    b.link.release_locks(true);
     for (shared_array_t& shared : b.shared) {
       mem.detach(shared);
     }

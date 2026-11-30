@@ -8,11 +8,11 @@
 // The memory of the device image of a state build, on the two memory paths:
 //   pinned   the outputs are device memory, and one copy from the device fills the host array;
 //   managed  the host arrays of the state are managed memory that the kernels write in place.
-// A third path (a machine where the device reads host memory) is one more implementation of
-// image_memory_t: a kernel takes pointers and lengths and never an owner of memory, every array
-// is asked from this interface as an input view, as a device-only block or as a shared array,
-// the host touches a shared array only between host_access() and release(), and hints,
-// alignment, prefetches and copies live behind this interface.
+// A kernel takes pointers and lengths and never an owner of memory, every array is asked from
+// this interface as an input view, as a device-only block or as a shared array, and the host
+// touches a shared array only between host_access() and release(). On the pinned path the
+// bytes cross through the transfer layer of the context (gprs/device/transfer.hpp): staged,
+// locked, or shared, where the view of an input is the host array itself.
 // Plain C++: a stream is a cudaStream_t passed as void*.
 
 #pragma once

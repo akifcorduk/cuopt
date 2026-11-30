@@ -65,12 +65,19 @@
 // A tool with a device (GPRS_WITH_DEVICE) has the fast memory of the hybrid path as its
 // default: --huge-pages and --host-arrays untouched; --no-huge-pages and --host-arrays
 // zero_filled give the defaults of the host tool back.
-// With huge pages for the state (--huge-pages, or the default of a tool with a device), every
-// other block of the process asks for huge pages as well: the vectors of the families, of the
-// lists, of the records and of the result. On Linux with glibc that is the tunable
-// glibc.malloc.hugetlb=1, which is read when a process starts, so the tool starts itself once
-// more with it in GLIBC_TUNABLES; --no-malloc-huge-pages leaves it out. "malloc_huge_pages"
-// says whether the process has the tunable.
+// --malloc-huge-pages: with huge pages for the state (--huge-pages, or the default of a tool
+// with a device), every other block of the process asks for huge pages as well: the vectors of
+// the families, of the lists, of the records and of the result. On Linux with glibc that is
+// the tunable glibc.malloc.hugetlb=1, which is read when a process starts, so the tool starts
+// itself once more with it in GLIBC_TUNABLES. It is a setting of the process, which a caller
+// of the library does not have: off unless asked (--no-malloc-huge-pages is accepted and
+// changes nothing). "malloc_huge_pages" says whether the process has the tunable.
+// "call_seconds" is the time from the entry of the library's presolve call to its return, the
+// release of the state and of the other memory of the call included; "seconds" is
+// result_t::seconds, which ends before that release ("state_release"). Reading the dump and,
+// in a tool with a device, the context and the warm-up of the first call are in neither.
+// "transfer" holds what the transfer layer of the device did in the call
+// (gprs/device/transfer.hpp) and the setting of the system for transparent huge pages.
 // --left: what the singleton-column rules leave. The reduced model is presolved once more with
 // the same options and one round, in which the family is called once and serves every column:
 // "left" holds the counters of that call, so its refusals are the singleton columns of the
@@ -93,6 +100,7 @@
 #include <gprs/io.hpp>
 #include <gprs/presolve.hpp>
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -165,7 +173,8 @@ void write_report(FILE* out,
                   const gprs::model_t& model,
                   const gprs::options_t& options,
                   const gprs::result_t& result,
-                  const gprs::result_t* again)
+                  const gprs::result_t* again,
+                  double call_seconds)
 {
   std::string escaped;
   for (char c : path) {
@@ -186,6 +195,8 @@ void write_report(FILE* out,
                result.reduced.ncols,
                (long long)result.reduced.nnz());
   std::fprintf(out, "  \"seconds\": %.6f,\n", result.seconds);
+  std::fprintf(out, "  \"call_seconds\": %.6f,\n", call_seconds);
+  gprs_tools::write_transfer(out, result);
   std::fprintf(out,
                "  \"seconds_outside_rules\": {\"state\": %.6f, \"start\": %.6f, "
                "\"storage\": %.6f, \"finish\": %.6f, \"hash\": %.6f",
@@ -449,7 +460,7 @@ int usage()
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
                "[--integral-drift-share <x>] [--left] [--start-filters] "
                "[--filter-source <host|device>] [--check-filters] [--no-hash] "
-               "[--no-huge-pages] [--no-malloc-huge-pages] [--device-rounds] "
+               "[--no-huge-pages] [--malloc-huge-pages] [--device-rounds] "
                "[--device-round-limit <n>] "
                "[--device-round-share <x>] [--device-keep-share <x>] "
                "[--device-integer-bounds] [--device-continuous-min-entries <n>] "
@@ -471,7 +482,7 @@ int main(int argc, char** argv)
   options.state.host_arrays = gprs::host_arrays_t::untouched;
 #endif
   bool left        = false;
-  bool malloc_huge = true;
+  bool malloc_huge = false;
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
     int taken       = gprs_tools::take_switch(argc, argv, i, options);
@@ -509,6 +520,8 @@ int main(int argc, char** argv)
       options.device_singleton_cols = false;
     } else if (arg == "--no-huge-pages") {
       options.state.huge_pages = false;
+    } else if (arg == "--malloc-huge-pages") {
+      malloc_huge = true;
     } else if (arg == "--no-malloc-huge-pages") {
       malloc_huge = false;
     } else if (arg == "--json" && i + 1 < argc) {
@@ -576,7 +589,14 @@ int main(int argc, char** argv)
     return 1;
   }
 
-  gprs::result_t result = gprs::presolve(model, options);
+  std::chrono::steady_clock::time_point call_begin = std::chrono::steady_clock::now();
+  gprs::result_t result                            = gprs::presolve(model, options);
+  double call_seconds =
+    std::chrono::duration<double>(std::chrono::steady_clock::now() - call_begin).count();
+#ifdef GPRS_WITH_DEVICE
+  // Without the context and the warm-up of the first call.
+  call_seconds = gprs::tool_call_seconds();
+#endif
   gprs_tools::warn_state_fallback(result);
   if (!dump_path.empty() &&
       (result.status == gprs::status_t::reduced || result.status == gprs::status_t::unchanged ||
@@ -593,7 +613,7 @@ int main(int argc, char** argv)
     one_round.max_rounds      = 1;
     again                     = gprs::presolve(result.reduced, one_round);
   }
-  write_report(stdout, path, model, options, result, left ? &again : nullptr);
+  write_report(stdout, path, model, options, result, left ? &again : nullptr, call_seconds);
   if (!json_path.empty()) {
     std::string tmp = json_path + ".tmp";
     FILE* out       = std::fopen(tmp.c_str(), "w");
@@ -601,7 +621,7 @@ int main(int argc, char** argv)
       std::fprintf(stderr, "cannot open %s\n", tmp.c_str());
       return 1;
     }
-    write_report(out, path, model, options, result, left ? &again : nullptr);
+    write_report(out, path, model, options, result, left ? &again : nullptr, call_seconds);
     if (std::fclose(out) != 0 || std::rename(tmp.c_str(), json_path.c_str()) != 0) {
       std::fprintf(stderr, "cannot write %s\n", json_path.c_str());
       return 1;

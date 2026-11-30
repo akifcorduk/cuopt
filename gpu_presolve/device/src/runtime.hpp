@@ -11,6 +11,7 @@
 #pragma once
 
 #include <gprs/device/memory.hpp>
+#include <gprs/device/transfer.hpp>
 
 #include <cuda_runtime.h>
 
@@ -51,9 +52,14 @@ inline size_t image_rounded(size_t bytes)
 }
 
 // The memory of the device image on one path (pinned or managed) for the CUDA device `device`,
-// with the page-locked or the managed resource of its host arrays. Defined in memory.cu; the
-// context owns it and deletes it.
-image_memory_t* new_image_memory(memory_path_t path, int device);
+// with the page-locked or the managed resource of its host arrays. On the pinned path every
+// array crosses between host and device through `link`. Defined in memory.cu; the context
+// owns it and deletes it.
+image_memory_t* new_image_memory(memory_path_t path, int device, transfer_t& link);
+
+// The transfer layer of a context: staged until a call begins it. `stream` is the stream of
+// the context (a cudaStream_t). Defined in transfer.cu; the context owns it and deletes it.
+transfer_t* new_transfer(void* stream, int device);
 
 // The call site of the arithmetic self-test at context creation (amendment AM-44 (d) of the
 // GPU plan). True when the test ran; it fails hard on a wrong result. Defined in self_test.cu.

@@ -1,0 +1,8 @@
+ranges of 64 MiB on borders of huge pages                      lock  0.057 s   70.5 GiB/s, all  0.057 s   70.5 GiB/s
+ranges of 64 MiB, 4 KiB behind a border                        lock  0.071 s   56.4 GiB/s, all  0.071 s   56.4 GiB/s
+ranges of 16 MiB on borders                                    lock  0.065 s   61.8 GiB/s, all  0.065 s   61.8 GiB/s
+ranges of 256 MiB on borders                                   lock  0.054 s   74.1 GiB/s, all  0.054 s   74.1 GiB/s
+ranges of 64 MiB on borders, each copied to at once            lock  0.073 s   54.5 GiB/s, all  0.083 s   48.0 GiB/s
+ranges of 64 MiB behind a border, each copied to at once       lock  0.076 s   52.4 GiB/s, all  0.084 s   47.9 GiB/s
+ranges of 256 MiB on borders, each copied to at once           lock  0.074 s   54.4 GiB/s, all  0.085 s   46.9 GiB/s
+ranges of 64 MiB on borders, 8 threads make pages meanwhile    lock  0.073 s   54.7 GiB/s, all  0.073 s   54.7 GiB/s

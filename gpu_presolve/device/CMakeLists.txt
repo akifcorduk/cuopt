@@ -53,6 +53,7 @@ set(GPRS_DEVICE_SOURCES
     src/state_build.cu
     src/context.cu
     src/memory.cu
+    src/transfer.cu
     src/self_test.cu
     src/state_source.cu
     src/singletons.cu
@@ -68,7 +69,8 @@ set(GPRS_DEVICE_TESTS
     device_arrays_test
     singletons_test
     fold_test
-    fills_test)
+    fills_test
+    transfer_test)
 
 get_filename_component(GPRS_HOST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 set(GPRS_HOST_INCLUDE_DIR "${GPRS_HOST_DIR}/include" CACHE PATH "Headers of the host engine")

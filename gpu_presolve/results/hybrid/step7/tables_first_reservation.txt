@@ -1,0 +1,252 @@
+passes: pass1, pass2; runs 1988
+
+== totals (seconds; result_t::seconds, the smallest of the passes per instance)
+set                           a       a2       e0      e0t       e1       e2       e3   e2 vs a  vs a2  vs e0  vs e1
+nine (9)                 61.019   47.357   12.343   11.870   12.240    7.889   14.178     7.73x  6.00x  1.56x  1.55x
+dev (35)                 10.388    8.009    3.865    3.639    3.840    2.860    4.650     3.63x  2.80x  1.35x  1.34x
+dev from 1e6 (12)         9.773    7.498    3.411    3.222    3.383    2.426    4.142     4.03x  3.09x  1.41x  1.39x
+bench (240)              13.535   11.232    6.359    5.947    6.380    5.709    7.198     2.37x  1.97x  1.11x  1.12x
+bench from 1e6 (30)       9.282    7.650    3.275    3.115    3.285    2.721    3.824     3.41x  2.81x  1.20x  1.21x
+
+== the call from entry to return (call_seconds; the new build's sides)
+set                           a       a2       e0      e0t       e1       e2       e3
+nine (9)                 62.553   47.691        -        -   12.328    7.985   15.319
+dev (35)                 10.770    8.076        -        -    3.891    2.914    4.978
+dev from 1e6 (12)        10.140    7.561        -        -    3.433    2.478    4.466
+bench (240)              13.866   11.289        -        -    6.414    5.750    7.402
+bench from 1e6 (30)       9.518    7.683        -        -    3.309    2.750    4.008
+
+== release after the timed part (state_release)
+nine (9)                  1.534    0.334    0.074    0.070    0.074    0.074    0.858
+dev (35)                  0.382    0.067    0.048    0.025    0.048    0.050    0.309
+dev from 1e6 (12)         0.367    0.063    0.047    0.024    0.046    0.048    0.306
+bench (240)               0.330    0.056    0.025    0.023    0.025    0.030    0.172
+bench from 1e6 (30)       0.236    0.032    0.017    0.015    0.017    0.020    0.153
+
+== against the HiGHS Stage 1 reference of 2u2g-spr-0417 without the malloc setting
+nine (9)               HiGHS  522.242  e2    7.889   66.2x   e0  42.3x
+bench (240)            HiGHS  130.562  e2    5.709   22.9x   e0  20.5x
+bench from 1e6 (30)    HiGHS  100.209  e2    2.721   36.8x   e0  30.6x
+
+== transfers, nine (9)
+phase upload          e0  10.22 GiB   0.941 s   10.9 GiB/s | e0t  10.22 GiB   0.937 s   10.9 GiB/s | e1  10.22 GiB   0.945 s   10.8 GiB/s | e2  10.22 GiB   0.273 s   37.5 GiB/s | e3  10.22 GiB   0.313 s   32.7 GiB/s
+phase download        e0   5.32 GiB   1.237 s    4.3 GiB/s | e0t   5.32 GiB   1.073 s    5.0 GiB/s | e1   5.32 GiB   1.073 s    5.0 GiB/s | e2   5.32 GiB   0.524 s   10.1 GiB/s | e3   5.32 GiB   1.352 s    3.9 GiB/s
+state build upload    e0   0.00 GiB   0.000 s    0.0 GiB/s | e0t   0.00 GiB   0.000 s    0.0 GiB/s | e1   0.00 GiB   0.000 s    0.0 GiB/s | e2   0.00 GiB   0.000 s    0.0 GiB/s | e3   0.00 GiB   0.000 s    0.0 GiB/s
+state build download  e0  15.11 GiB   2.868 s    5.3 GiB/s | e0t  15.11 GiB   2.892 s    5.2 GiB/s | e1  15.11 GiB   2.879 s    5.2 GiB/s | e2  15.11 GiB   0.487 s   31.0 GiB/s | e3  15.11 GiB   0.858 s   17.6 GiB/s
+filter download       e0   0.35 GiB   0.080 s    4.4 GiB/s | e0t   0.35 GiB   0.074 s    4.7 GiB/s | e1   0.35 GiB   0.078 s    4.4 GiB/s | e2   0.35 GiB   0.039 s    9.0 GiB/s | e3   0.35 GiB   0.056 s    6.2 GiB/s
+all                   e0  31.00 GiB   5.126 s    6.0 GiB/s | e0t  31.00 GiB   4.976 s    6.2 GiB/s | e1  31.00 GiB   4.974 s    6.2 GiB/s | e2  31.00 GiB   1.323 s   23.4 GiB/s | e3  31.00 GiB   2.579 s   12.0 GiB/s
+the layer (new build):
+  setup                 e1   0.000  e2   0.022  e3   0.056
+  up                    e1   0.944  e2   0.273  e3   0.313
+  down                  e1   3.213  e2   0.757  e3   1.198
+  wait                  e1   0.000  e2   0.151  e3   0.765
+  finish                e1   0.000  e2   0.011  e3   0.029
+  helper_pages          e1   0.000  e2   5.093  e3   5.255
+  helper_stage          e1   0.000  e2   1.934  e3   1.993
+  helper_work           e1   0.000  e2   1.131  e3   2.526
+  lock                  e1   0.000  e2   0.486  e3   0.889
+  unlock                e1   0.000  e2   0.259  e3   0.308
+  bytes_up_staged       e1    0.00 GiB  e2   10.19 GiB  e3   10.19 GiB
+  bytes_down_locked     e1    0.00 GiB  e2   18.23 GiB  e3   18.23 GiB
+  bytes_prepared        e1    0.00 GiB  e2   37.29 GiB  e3   15.03 GiB
+  bytes_locked          e1    0.00 GiB  e2   19.67 GiB  e3   19.67 GiB
+
+== split, nine (9)
+                                 e0      e0t       e1       e2       e3
+total                        12.343   11.870   12.240    7.889   14.178
+device phase                  3.686    3.373    3.532    2.315    3.159
+  upload                      0.941    0.937    0.945    0.273    0.313
+  kernels                     0.789    0.789    0.793    0.792    0.790
+  compaction                  0.145    0.145    0.146    0.150    0.146
+  download                    1.237    1.073    1.073    0.524    1.352
+  composition                 0.463    0.321    0.468    0.467    0.450
+state build                   4.242    4.245    4.260    1.186    3.870
+  transfers                   2.868    2.892    2.879    0.487    0.858
+  kernels                     0.094    0.094    0.094    0.094    0.094
+  landing                     0.000    0.000    0.000    0.000    0.001
+  host part                   1.257    1.236    1.265    0.578    2.893
+filter kernels                0.056    0.056    0.059    0.057    0.057
+filter download               0.080    0.074    0.078    0.039    0.056
+applying the filters          0.238    0.219    0.239    0.237    0.313
+start step                    0.036    0.036    0.036    0.037    0.037
+host rules                    2.383    2.264    2.407    2.386    3.715
+  parallel rows               1.161    1.149    1.176    1.162    2.250
+  propagation                 0.552    0.548    0.560    0.557    0.592
+  singleton columns           0.324    0.254    0.323    0.321    0.326
+  doubleton                   0.196    0.164    0.200    0.198    0.397
+storage                       0.085    0.084    0.083    0.085    0.090
+finish (output)               1.533    1.515    1.540    1.533    2.846
+release (after)               0.074    0.070    0.074    0.074    0.858
+
+== transfers, dev from 1e6 (12)
+phase upload          e0   1.67 GiB   0.154 s   10.9 GiB/s | e0t   1.67 GiB   0.152 s   11.0 GiB/s | e1   1.67 GiB   0.152 s   11.0 GiB/s | e2   1.67 GiB   0.084 s   19.8 GiB/s | e3   1.67 GiB   0.105 s   15.9 GiB/s
+phase download        e0   0.41 GiB   0.103 s    4.0 GiB/s | e0t   0.41 GiB   0.090 s    4.6 GiB/s | e1   0.41 GiB   0.101 s    4.1 GiB/s | e2   0.41 GiB   0.052 s    7.8 GiB/s | e3   0.41 GiB   0.087 s    4.7 GiB/s
+state build upload    e0   0.00 GiB   0.000 s    0.0 GiB/s | e0t   0.00 GiB   0.000 s    0.0 GiB/s | e1   0.00 GiB   0.000 s    0.0 GiB/s | e2   0.00 GiB   0.000 s    0.0 GiB/s | e3   0.00 GiB   0.000 s    0.0 GiB/s
+state build download  e0   4.18 GiB   0.805 s    5.2 GiB/s | e0t   4.18 GiB   0.800 s    5.2 GiB/s | e1   4.18 GiB   0.789 s    5.3 GiB/s | e2   4.18 GiB   0.170 s   24.6 GiB/s | e3   4.18 GiB   0.359 s   11.7 GiB/s
+filter download       e0   0.61 GiB   0.118 s    5.2 GiB/s | e0t   0.61 GiB   0.111 s    5.5 GiB/s | e1   0.61 GiB   0.117 s    5.2 GiB/s | e2   0.61 GiB   0.070 s    8.8 GiB/s | e3   0.61 GiB   0.106 s    5.8 GiB/s
+all                   e0   6.88 GiB   1.180 s    5.8 GiB/s | e0t   6.88 GiB   1.152 s    6.0 GiB/s | e1   6.88 GiB   1.159 s    5.9 GiB/s | e2   6.88 GiB   0.376 s   18.3 GiB/s | e3   6.88 GiB   0.656 s   10.5 GiB/s
+the layer (new build):
+  setup                 e1   0.000  e2   0.014  e3   0.036
+  up                    e1   0.152  e2   0.084  e3   0.105
+  down                  e1   0.858  e2   0.233  e3   0.428
+  wait                  e1   0.000  e2   0.048  e3   0.154
+  finish                e1   0.000  e2   0.008  e3   0.018
+  helper_pages          e1   0.000  e2   1.318  e3   1.344
+  helper_stage          e1   0.000  e2   0.268  e3   0.280
+  helper_work           e1   0.000  e2   0.158  e3   0.312
+  lock                  e1   0.000  e2   0.113  e3   0.227
+  unlock                e1   0.000  e2   0.062  e3   0.077
+  bytes_up_staged       e1    0.00 GiB  e2    1.31 GiB  e3    1.31 GiB
+  bytes_down_locked     e1    0.00 GiB  e2    4.39 GiB  e3    4.39 GiB
+  bytes_prepared        e1    0.00 GiB  e2   10.40 GiB  e3    4.04 GiB
+  bytes_locked          e1    0.00 GiB  e2    4.74 GiB  e3    4.74 GiB
+
+== split, dev from 1e6 (12)
+                                 e0      e0t       e1       e2       e3
+total                         3.411    3.222    3.383    2.426    4.142
+device phase                  0.515    0.495    0.510    0.397    0.449
+  upload                      0.154    0.152    0.152    0.084    0.105
+  kernels                     0.176    0.175    0.175    0.176    0.176
+  compaction                  0.036    0.035    0.035    0.036    0.036
+  download                    0.103    0.090    0.101    0.052    0.087
+  composition                 0.009    0.008    0.009    0.009    0.007
+state build                   1.252    1.228    1.232    0.422    1.295
+  transfers                   0.805    0.800    0.789    0.170    0.359
+  kernels                     0.030    0.030    0.030    0.030    0.030
+  landing                     0.000    0.000    0.000    0.001    0.001
+  host part                   0.401    0.383    0.397    0.205    0.889
+filter kernels                0.076    0.076    0.076    0.079    0.078
+filter download               0.118    0.111    0.117    0.070    0.106
+applying the filters          0.261    0.254    0.263    0.264    0.405
+start step                    0.035    0.035    0.035    0.035    0.036
+host rules                    0.671    0.559    0.669    0.667    0.968
+  parallel rows               0.157    0.123    0.158    0.157    0.160
+  propagation                 0.104    0.102    0.103    0.104    0.103
+  singleton columns           0.070    0.036    0.069    0.070    0.069
+  doubleton                   0.274    0.232    0.272    0.270    0.569
+storage                       0.032    0.031    0.032    0.032    0.032
+finish (output)               0.449    0.430    0.447    0.452    0.744
+release (after)               0.047    0.024    0.046    0.048    0.306
+
+== transfers, bench (240)
+phase upload          e0   2.28 GiB   0.212 s   10.8 GiB/s | e0t   2.28 GiB   0.215 s   10.6 GiB/s | e1   2.28 GiB   0.212 s   10.7 GiB/s | e2   2.28 GiB   0.186 s   12.3 GiB/s | e3   2.28 GiB   0.215 s   10.6 GiB/s
+phase download        e0   1.12 GiB   0.351 s    3.2 GiB/s | e0t   1.12 GiB   0.267 s    4.2 GiB/s | e1   1.12 GiB   0.352 s    3.2 GiB/s | e2   1.12 GiB   0.254 s    4.4 GiB/s | e3   1.12 GiB   0.271 s    4.1 GiB/s
+state build upload    e0   0.00 GiB   0.000 s    0.0 GiB/s | e0t   0.00 GiB   0.000 s    0.0 GiB/s | e1   0.00 GiB   0.000 s    0.0 GiB/s | e2   0.00 GiB   0.001 s    0.0 GiB/s | e3   0.00 GiB   0.000 s    0.0 GiB/s
+state build download  e0   4.00 GiB   0.802 s    5.0 GiB/s | e0t   4.00 GiB   0.812 s    4.9 GiB/s | e1   4.00 GiB   0.802 s    5.0 GiB/s | e2   4.00 GiB   0.326 s   12.3 GiB/s | e3   4.00 GiB   0.838 s    4.8 GiB/s
+filter download       e0   0.34 GiB   0.137 s    2.5 GiB/s | e0t   0.34 GiB   0.104 s    3.2 GiB/s | e1   0.34 GiB   0.138 s    2.4 GiB/s | e2   0.34 GiB   0.122 s    2.8 GiB/s | e3   0.34 GiB   0.129 s    2.6 GiB/s
+all                   e0   7.75 GiB   1.502 s    5.2 GiB/s | e0t   7.75 GiB   1.398 s    5.5 GiB/s | e1   7.75 GiB   1.505 s    5.1 GiB/s | e2   7.75 GiB   0.890 s    8.7 GiB/s | e3   7.75 GiB   1.453 s    5.3 GiB/s
+the layer (new build):
+  setup                 e1   0.000  e2   0.044  e3   0.060
+  up                    e1   0.210  e2   0.185  e3   0.213
+  down                  e1   0.973  e2   0.489  e3   1.015
+  wait                  e1   0.000  e2   0.058  e3   0.231
+  finish                e1   0.000  e2   0.028  e3   0.034
+  helper_pages          e1   0.000  e2   0.823  e3   0.825
+  helper_stage          e1   0.000  e2   0.202  e3   0.210
+  helper_work           e1   0.000  e2   0.155  e3   0.306
+  lock                  e1   0.000  e2   0.079  e3   0.180
+  unlock                e1   0.000  e2   0.053  e3   0.064
+  bytes_up_staged       e1    0.00 GiB  e2    0.83 GiB  e3    0.83 GiB
+  bytes_down_locked     e1    0.00 GiB  e2    3.37 GiB  e3    3.37 GiB
+  bytes_prepared        e1    0.00 GiB  e2    9.12 GiB  e3    2.68 GiB
+  bytes_locked          e1    0.00 GiB  e2    3.85 GiB  e3    3.85 GiB
+
+== split, bench (240)
+                                 e0      e0t       e1       e2       e3
+total                         6.359    5.947    6.380    5.709    7.198
+device phase                  2.382    2.269    2.388    2.279    2.299
+  upload                      0.212    0.215    0.212    0.186    0.215
+  kernels                     1.144    1.142    1.145    1.148    1.146
+  compaction                  0.256    0.253    0.257    0.259    0.258
+  download                    0.351    0.267    0.352    0.254    0.271
+  composition                 0.028    0.024    0.028    0.029    0.023
+state build                   1.378    1.378    1.377    0.779    1.921
+  transfers                   0.802    0.812    0.802    0.327    0.839
+  kernels                     0.045    0.045    0.045    0.046    0.046
+  landing                     0.000    0.000    0.001    0.024    0.011
+  host part                   0.426    0.418    0.427    0.276    0.924
+filter kernels                0.231    0.233    0.235    0.236    0.236
+filter download               0.137    0.104    0.138    0.122    0.129
+applying the filters          0.247    0.203    0.250    0.251    0.290
+start step                    0.033    0.033    0.033    0.035    0.035
+host rules                    1.220    1.124    1.222    1.224    1.332
+  parallel rows               0.301    0.279    0.301    0.301    0.316
+  propagation                 0.284    0.280    0.286    0.286    0.297
+  singleton columns           0.104    0.079    0.104    0.105    0.096
+  doubleton                   0.162    0.138    0.163    0.163    0.238
+storage                       0.135    0.130    0.135    0.135    0.142
+finish (output)               0.591    0.466    0.597    0.613    0.772
+release (after)               0.025    0.023    0.025    0.030    0.172
+
+== transfers, bench from 1e6 (30)
+phase upload          e0   1.61 GiB   0.147 s   10.9 GiB/s | e0t   1.61 GiB   0.148 s   10.9 GiB/s | e1   1.61 GiB   0.148 s   10.9 GiB/s | e2   1.61 GiB   0.121 s   13.3 GiB/s | e3   1.61 GiB   0.151 s   10.7 GiB/s
+phase download        e0   0.80 GiB   0.209 s    3.8 GiB/s | e0t   0.80 GiB   0.179 s    4.5 GiB/s | e1   0.80 GiB   0.209 s    3.8 GiB/s | e2   0.80 GiB   0.118 s    6.8 GiB/s | e3   0.80 GiB   0.178 s    4.5 GiB/s
+state build upload    e0   0.00 GiB   0.000 s    0.0 GiB/s | e0t   0.00 GiB   0.000 s    0.0 GiB/s | e1   0.00 GiB   0.000 s    0.0 GiB/s | e2   0.00 GiB   0.000 s    0.0 GiB/s | e3   0.00 GiB   0.000 s    0.0 GiB/s
+state build download  e0   2.74 GiB   0.536 s    5.1 GiB/s | e0t   2.74 GiB   0.537 s    5.1 GiB/s | e1   2.74 GiB   0.535 s    5.1 GiB/s | e2   2.74 GiB   0.179 s   15.3 GiB/s | e3   2.74 GiB   0.444 s    6.2 GiB/s
+filter download       e0   0.22 GiB   0.066 s    3.3 GiB/s | e0t   0.22 GiB   0.056 s    3.9 GiB/s | e1   0.22 GiB   0.067 s    3.2 GiB/s | e2   0.22 GiB   0.049 s    4.4 GiB/s | e3   0.22 GiB   0.058 s    3.7 GiB/s
+all                   e0   5.37 GiB   0.958 s    5.6 GiB/s | e0t   5.37 GiB   0.920 s    5.8 GiB/s | e1   5.37 GiB   0.959 s    5.6 GiB/s | e2   5.37 GiB   0.469 s   11.4 GiB/s | e3   5.37 GiB   0.830 s    6.5 GiB/s
+the layer (new build):
+  setup                 e1   0.000  e2   0.022  e3   0.054
+  up                    e1   0.148  e2   0.121  e3   0.151
+  down                  e1   0.625  e2   0.263  e3   0.540
+  wait                  e1   0.000  e2   0.058  e3   0.218
+  finish                e1   0.000  e2   0.013  e3   0.030
+  helper_pages          e1   0.000  e2   0.612  e3   0.746
+  helper_stage          e1   0.000  e2   0.202  e3   0.210
+  helper_work           e1   0.000  e2   0.146  e3   0.293
+  lock                  e1   0.000  e2   0.071  e3   0.162
+  unlock                e1   0.000  e2   0.047  e3   0.057
+  bytes_up_staged       e1    0.00 GiB  e2    0.83 GiB  e3    0.83 GiB
+  bytes_down_locked     e1    0.00 GiB  e2    3.08 GiB  e3    3.08 GiB
+  bytes_prepared        e1    0.00 GiB  e2    6.71 GiB  e3    2.42 GiB
+  bytes_locked          e1    0.00 GiB  e2    3.56 GiB  e3    3.56 GiB
+
+== split, bench from 1e6 (30)
+                                 e0      e0t       e1       e2       e3
+total                         3.275    3.115    3.285    2.721    3.824
+device phase                  0.873    0.837    0.876    0.766    0.848
+  upload                      0.147    0.148    0.148    0.121    0.151
+  kernels                     0.334    0.334    0.335    0.337    0.334
+  compaction                  0.083    0.082    0.084    0.085    0.084
+  download                    0.209    0.179    0.209    0.118    0.178
+  composition                 0.016    0.014    0.016    0.018    0.013
+state build                   0.856    0.851    0.855    0.395    1.103
+  transfers                   0.536    0.537    0.535    0.180    0.444
+  kernels                     0.016    0.015    0.015    0.016    0.016
+  landing                     0.000    0.000    0.000    0.002    0.004
+  host part                   0.272    0.266    0.273    0.165    0.607
+filter kernels                0.141    0.144    0.142    0.144    0.144
+filter download               0.066    0.056    0.067    0.049    0.058
+applying the filters          0.139    0.124    0.140    0.141    0.179
+start step                    0.021    0.021    0.021    0.021    0.021
+host rules                    0.736    0.678    0.737    0.734    0.811
+  parallel rows               0.201    0.189    0.200    0.201    0.213
+  propagation                 0.133    0.132    0.134    0.132    0.133
+  singleton columns           0.048    0.033    0.048    0.047    0.046
+  doubleton                   0.079    0.066    0.079    0.079    0.126
+storage                       0.082    0.081    0.082    0.083    0.089
+finish (output)               0.359    0.322    0.362    0.370    0.538
+release (after)               0.017    0.015    0.017    0.020    0.153
+
+== the nine per instance
+instance                    nnz        a       a2       e0      e0t       e1       e2       e3  e2 vs a  e2 vs e0
+neos-4535459-waipa    256963402   10.521    6.884    2.890    2.827    2.877    1.319    3.024    7.98x    2.19x
+hawaiiv10-130         183263061   11.169    8.276    3.280    3.365    3.348    1.883    4.324    5.93x    1.74x
+dlr2                   78091589   12.509   10.027    2.400    2.125    2.228    1.825    2.450    6.85x    1.32x
+neos-4332810-sesia     47513027   14.448   12.288    0.762    0.670    0.764    0.653    0.793   22.13x    1.17x
+t11nonreg              46841437    5.011    4.063    1.199    1.135    1.192    0.883    1.450    5.67x    1.36x
+square47               27329856    1.507    1.292    0.158    0.158    0.157    0.097    0.190   15.52x    1.62x
+neos-3740487-motru     26433474    3.444    2.557    1.024    0.985    1.049    0.760    1.294    4.53x    1.35x
+a2864-99blp            20078717    1.146    0.918    0.059    0.058    0.060    0.042    0.060   27.40x    1.42x
+usafa                  16485102    1.263    1.051    0.571    0.547    0.564    0.427    0.593    2.96x    1.34x
+
+== the nine per instance: transfers in seconds (e0 | e1 | e2 | e3) and bytes of e2
+neos-4535459-waipa    1.544 |   1.537 |   0.264 |   0.406     9.64 GiB
+hawaiiv10-130         1.452 |   1.483 |   0.253 |   0.650     9.04 GiB
+dlr2                  0.942 |   0.768 |   0.386 |   0.718     4.50 GiB
+neos-4332810-sesia    0.270 |   0.270 |   0.161 |   0.292     2.13 GiB
+t11nonreg             0.331 |   0.330 |   0.082 |   0.178     2.06 GiB
+square47              0.089 |   0.090 |   0.036 |   0.072     0.63 GiB
+neos-3740487-motru    0.282 |   0.286 |   0.068 |   0.124     1.69 GiB
+a2864-99blp           0.035 |   0.036 |   0.017 |   0.025     0.29 GiB
+usafa                 0.182 |   0.176 |   0.055 |   0.115     1.03 GiB

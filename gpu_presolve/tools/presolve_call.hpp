@@ -31,6 +31,11 @@ namespace gprs {
 // and compared array by array (compare_states), with the result on the error output.
 result_t tool_presolve(const model_t& model, const options_t& options);
 
+// The seconds of the first presolve call of this process behind tool_presolve(), from the
+// entry of the library's call to its return: without the context and the warm-up, with the
+// release of the memory of the call.
+double tool_call_seconds();
+
 // Further content of the object "state_build" of a report, with a comma in front: the seconds
 // of the context and of the warm-up, the GPU and the library versions, and the calls of this
 // process by who built the state. Valid until the next call.

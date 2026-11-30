@@ -17,6 +17,11 @@
 //   --huge-pages                         huge_pages on
 //   --on-device-failure <host|error>     device_failure_t
 //   --byte-budget <bytes>                device bytes a state build may take; 0: no budget
+//   --transfer <auto|staged|locked|shared>   transfer_mode_t: how arrays cross between host
+//                                        and device memory (shared is not built)
+//   --transfer-threads <n>               helper threads of the transfer layer, at least 1
+//   --transfer-parts <bits>              the parts of the locked mode that are on (the bits of
+//                                        transfer_part in presolve.hpp; 31: all)
 //   --phase-hashes                       options_t::phase_hashes on: the report gets
 //                                        "build_hash" and "phase_hashes"
 // Every one of them changes seconds only. A tool without a device takes them all and builds
@@ -36,13 +41,16 @@ constexpr const char* state_usage =
   "[--state-build <auto|host|device>] [--state-build-min-nnz <n>] "
   "[--memory-path <auto|pinned|managed>] "
   "[--host-arrays <zero_filled|prefault|untouched|locked>] [--huge-pages] "
-  "[--on-device-failure <host|error>] [--byte-budget <bytes>] [--phase-hashes]";
+  "[--on-device-failure <host|error>] [--byte-budget <bytes>] "
+  "[--transfer <auto|staged|locked|shared>] [--transfer-threads <n>] "
+  "[--transfer-parts <bits>] [--phase-hashes]";
 
 // By the values of the enumerations of presolve.hpp.
 constexpr const char* state_build_names[]    = {"auto", "host", "device"};
 constexpr const char* memory_path_names[]    = {"auto", "pinned", "managed"};
 constexpr const char* host_arrays_names[]    = {"zero_filled", "prefault", "untouched", "locked"};
 constexpr const char* device_failure_names[] = {"host", "error"};
+constexpr const char* transfer_names[]       = {"auto", "staged", "locked", "shared"};
 constexpr const char* built_by_names[]       = {"host", "device", "host_after_device"};
 constexpr const char* fallback_names[]       = {
   "none", "byte_budget", "device_memory", "host_memory", "size_plan"};
@@ -86,13 +94,26 @@ inline int take_state_flag(int argc, char** argv, int& i, gprs::options_t& o)
     return 1;
   }
   bool named = flag("--state-build") || flag("--memory-path") || flag("--host-arrays") ||
-               flag("--on-device-failure");
-  bool count = flag("--state-build-min-nnz") || flag("--byte-budget");
+               flag("--on-device-failure") || flag("--transfer");
+  bool count = flag("--state-build-min-nnz") || flag("--byte-budget") ||
+               flag("--transfer-threads") || flag("--transfer-parts");
   if (!named && !count) { return 0; }
   if (i + 1 >= argc) { return -1; }
   const char* text = argv[++i];
   if (flag("--state-build-min-nnz")) { return state_count(text, s.state_build_min_nnz) ? 1 : -1; }
   if (flag("--byte-budget")) { return state_count(text, s.byte_budget) ? 1 : -1; }
+  if (flag("--transfer-threads")) {
+    int64_t threads = 0;
+    if (!state_count(text, threads) || threads < 1 || threads > 1024) { return -1; }
+    s.transfer_threads = (int32_t)threads;
+    return 1;
+  }
+  if (flag("--transfer-parts")) {
+    int64_t parts = 0;
+    if (!state_count(text, parts) || parts > gprs::transfer_part::all) { return -1; }
+    s.transfer_parts = (uint32_t)parts;
+    return 1;
+  }
   int index = -1;
   if (flag("--state-build")) {
     index = state_name_index(state_build_names, 3, text);
@@ -103,6 +124,9 @@ inline int take_state_flag(int argc, char** argv, int& i, gprs::options_t& o)
   } else if (flag("--host-arrays")) {
     index = state_name_index(host_arrays_names, 4, text);
     if (index >= 0) { s.host_arrays = (gprs::host_arrays_t)index; }
+  } else if (flag("--transfer")) {
+    index = state_name_index(transfer_names, 4, text);
+    if (index >= 0) { s.transfer = (gprs::transfer_mode_t)index; }
   } else {
     index = state_name_index(device_failure_names, 2, text);
     if (index >= 0) { s.on_device_failure = (gprs::device_failure_t)index; }
@@ -122,7 +146,66 @@ inline const char* state_flags_error(const gprs::options_t& o, bool have_device)
   if (s.huge_pages && s.host_arrays == gprs::host_arrays_t::locked) {
     return "--huge-pages has no effect with --host-arrays locked";
   }
+  if (s.transfer == gprs::transfer_mode_t::shared) {
+    return "--transfer shared: not built (host and device have two memories here)";
+  }
   return nullptr;
+}
+
+// The setting of the system for transparent huge pages ("always", "madvise", "never"), or
+// "unknown": what a request of the library for huge pages can get.
+inline const char* system_huge_pages()
+{
+  static char setting[16] = "unknown";
+  FILE* in                = std::fopen("/sys/kernel/mm/transparent_hugepage/enabled", "r");
+  if (in == nullptr) { return setting; }
+  char text[128] = "";
+  if (std::fgets(text, sizeof(text), in) != nullptr) {
+    const char* open  = std::strchr(text, '[');
+    const char* close = open != nullptr ? std::strchr(open, ']') : nullptr;
+    if (close != nullptr && close - open - 1 < (long)sizeof(setting)) {
+      std::memcpy(setting, open + 1, close - open - 1);
+      setting[close - open - 1] = 0;
+    }
+  }
+  std::fclose(in);
+  return setting;
+}
+
+// The line "transfer" of a report: what the transfer layer of a device did in the call.
+inline void write_transfer(FILE* out, const gprs::result_t& result)
+{
+  const gprs::transfer_report_t& t = result.transfer;
+  bool ran                         = t.threads > 0 || t.bytes_up + t.bytes_down > 0;
+  std::fprintf(out,
+               "  \"transfer\": {\"mode\": \"%s\", \"threads\": %d, "
+               "\"system_huge_pages\": \"%s\", "
+               "\"bytes_up\": %lld, \"bytes_down\": %lld, \"bytes_up_staged\": %lld, "
+               "\"bytes_down_locked\": %lld, \"bytes_prepared\": %lld, "
+               "\"bytes_locked\": %lld, "
+               "\"setup\": %.6f, \"up\": %.6f, \"down\": %.6f, \"wait\": %.6f, "
+               "\"finish\": %.6f, "
+               "\"helper_pages\": %.6f, \"helper_stage\": %.6f, \"helper_work\": %.6f, "
+               "\"lock\": %.6f, \"unlock\": %.6f},\n",
+               ran ? transfer_names[(int)t.mode] : "none",
+               t.threads,
+               system_huge_pages(),
+               (long long)t.bytes_up,
+               (long long)t.bytes_down,
+               (long long)t.bytes_up_staged,
+               (long long)t.bytes_down_locked,
+               (long long)t.bytes_prepared,
+               (long long)t.bytes_locked,
+               t.seconds_setup,
+               t.seconds_up,
+               t.seconds_down,
+               t.seconds_wait,
+               t.seconds_finish,
+               t.seconds_pages,
+               t.seconds_stage,
+               t.seconds_work,
+               t.seconds_lock,
+               t.seconds_unlock);
 }
 
 // The one line that a tool prints to the error output when the device could not build the
@@ -186,7 +269,9 @@ inline void write_state_build(FILE* out,
   std::fprintf(out,
                "\"state_build\": \"%s\", \"state_build_min_nnz\": %lld, "
                "\"memory_path_option\": \"%s\", \"host_arrays\": \"%s\", \"huge_pages\": %s, "
-               "\"on_device_failure\": \"%s\", \"byte_budget\": %lld%s},\n",
+               "\"on_device_failure\": \"%s\", \"byte_budget\": %lld, "
+               "\"transfer\": \"%s\", \"transfer_threads\": %d, "
+               "\"transfer_parts\": %u%s},\n",
                state_build_names[(int)s.state_build],
                (long long)s.state_build_min_nnz,
                memory_path_names[(int)s.memory_path],
@@ -194,6 +279,9 @@ inline void write_state_build(FILE* out,
                s.huge_pages ? "true" : "false",
                device_failure_names[(int)s.on_device_failure],
                (long long)s.byte_budget,
+               transfer_names[(int)s.transfer],
+               s.transfer_threads,
+               s.transfer_parts,
                more);
   if (!options.phase_hashes) { return; }
   std::fprintf(out, "  \"build_hash\": \"%016llx\",\n", (unsigned long long)result.build_hash);

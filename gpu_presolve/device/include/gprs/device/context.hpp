@@ -11,6 +11,7 @@
 #pragma once
 
 #include <gprs/device/memory.hpp>
+#include <gprs/device/transfer.hpp>
 #include <gprs/presolve.hpp>
 
 #include <cstddef>
@@ -56,6 +57,8 @@ class context_t {
   image_memory_t& memory(memory_path_t path);
   // The stream of the context, a cudaStream_t.
   void* stream() const;
+  // The transfer layer: how arrays cross between host and device memory in a call.
+  transfer_t& transfer();
   // The cuSPARSE handle on that stream, a cusparseHandle_t; made at its first use.
   void* cusparse_handle();
   // Device memory in use on the GPU, by every process. Callable from another thread.

@@ -45,6 +45,9 @@ class memory_resource_t {
   // way. A resource may ignore the hint. False only when the resource asked for the block and
   // the memory cannot be had.
   virtual bool reserve(size_t bytes);
+  // The block of the open hint of the calling thread, for a caller that creates its pages on
+  // other threads before the arrays are written. False: the resource has no such block.
+  virtual bool hint_block(void*& base, size_t& bytes) const;
   virtual memory_counters_t counters() const = 0;
   virtual const char* name() const           = 0;  // "plain", "huge", "locked", "managed"
 };
@@ -166,6 +169,8 @@ class reserved_blocks_t {
   bool give_back(void* part, block_t& whole);
   // Blocks that are open or have a part out.
   size_t blocks() const;
+  // The open block of the calling thread, or a null base.
+  block_t open_block() const;
 
  private:
   struct entry_t {
