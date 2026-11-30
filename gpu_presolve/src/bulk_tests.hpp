@@ -241,6 +241,9 @@ GPRS_HD inline dual_fix_t dual_fix(
 // leave (src/rules_bounds.cpp). The candidates of an integer column are rounded as there.
 // infeasible: the bounds would cross by more than the feasibility tolerance, or a candidate is
 // the infinity of the wrong sign. fixed: the bounds meet, and the column takes `value`.
+// One case is stricter than the two calls: a lower candidate that fixes the column at its
+// upper bound leaves tighten_upper without a call, while here an upper candidate below that
+// value by more than the tolerance is infeasible, since both candidates hold for every point.
 struct bulk_bounds_t {
   double lower;
   double upper;

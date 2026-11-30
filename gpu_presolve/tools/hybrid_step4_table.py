@@ -21,7 +21,11 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Beside hybrid_step3_table.py, or in the working directory when it is read from a pipe.
+HERE = (
+    Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
+)
+sys.path.insert(0, str(HERE))
 
 import hybrid_step3_table as s3  # noqa: E402
 
@@ -55,9 +59,10 @@ def split(report):
     items["phase_compaction"] = d.get("compaction", 0.0)
     items["phase_download"] = d.get("download", 0.0)
     items["phase_compose"] = d.get("compose", 0.0)
+    # The calls that allocate and free device memory are inside the compaction, the kernels
+    # and the rest (the work arrays), so their line is no item of the sum.
     items["phase_other"] = items["phase"] - (
         items["phase_upload"]
-        + items["phase_alloc"]
         + items["phase_kernels"]
         + items["phase_compaction"]
         + items["phase_download"]
@@ -70,7 +75,6 @@ def split(report):
 SPLIT_ROWS = [
     ("device phase", "phase"),
     ("  upload", "phase_upload"),
-    ("  device memory", "phase_alloc"),
     ("  kernels", "phase_kernels"),
     ("    start", "phase_start"),
     ("    free sizes, activities", "phase_refresh"),
@@ -83,6 +87,7 @@ SPLIT_ROWS = [
     ("  download", "phase_download"),
     ("  composition", "phase_compose"),
     ("  rest", "phase_other"),
+    ("  (device memory calls, inside)", "phase_alloc"),
     ("state build", "state"),
     ("  kernels", "kernels"),
     ("  transfers", "transfers"),
