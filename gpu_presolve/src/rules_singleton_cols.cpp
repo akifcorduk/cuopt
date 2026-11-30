@@ -5,6 +5,7 @@
  */
 /* clang-format on */
 
+#include "bulk_tests.hpp"
 #include "implied.hpp"
 #include "integral.hpp"
 #include "saved_row.hpp"
@@ -155,7 +156,7 @@ row_scan_t scan(context_t& c, int32_t row)
 // below the tolerance, as side_readable asks of the stored side.
 bool free_side_readable(const tolerances_t& tol, double side)
 {
-  return std::fabs(side) * tol.side_error <= tol.feasibility;
+  return bulk::free_side_readable(tol, side);
 }
 
 // One end of the range of (side - rest) / a over the explicit bounds of the other columns of
@@ -174,7 +175,7 @@ bool range_end(context_t& c, int32_t row, int64_t e, double side, bool minimum, 
     k.rest  = rest.sum;
     k.error = rest.error;
     c.cause = column_count::refused_bound;
-    if (!(k.error > c.tol.activity_error_share * c.tol.feasibility * std::fabs(k.a))) {
+    if (!rest_guarded(c.tol, k.error, k.a)) {
       k.bound = dd_residual(side, k.rest) / k.a;
       return std::isfinite(k.bound);
     }
@@ -217,16 +218,12 @@ bool implied_free(context_t& c, int32_t row, const single_t& s, double side)
   c.upper_end = true;
   if (upper < inf) {
     if (!range_end(c, row, s.slot, side, s.a > 0, k)) { return false; }
-    if (!(k.bound + candidate_slack(k) <= upper + implied_tolerance(c.tol, upper))) {
-      return false;
-    }
+    if (!implied_upper_end(c.tol, k, upper)) { return false; }
   }
   c.upper_end = false;
   if (lower > -inf) {
     if (!range_end(c, row, s.slot, side, s.a < 0, k)) { return false; }
-    if (!(k.bound - candidate_slack(k) >= lower - implied_tolerance(c.tol, lower))) {
-      return false;
-    }
+    if (!implied_lower_end(c.tol, k, lower)) { return false; }
   }
   return true;
 }
@@ -338,12 +335,10 @@ bool pivot(context_t& c, int32_t row, const row_scan_t& scanned, const single_t&
   double free_side = dd_residual(side, scanned.fixed_terms);
   c.cause          = column_count::refused_free_side;
   if (!free_side_readable(c.tol, free_side)) { return false; }
-  double q = cost / s.a;
-  c.cause  = column_count::refused_cost;
+  double q;
+  c.cause = column_count::refused_cost;
   // A quotient that underflows to zero would leave the cost where it is.
-  if (!std::isfinite(q) || (q == 0.) != (cost == 0.) || !std::isfinite(q * free_side)) {
-    return false;
-  }
+  if (!bulk::pivot_cost(cost, s.a, free_side, q)) { return false; }
   if (!implied_free(c, row, s, side)) {
     c.result.columns.free_singleton_rejected_explicit += c.w.explicit_bounds;
     if (!equation) {
@@ -369,17 +364,18 @@ bool pivot(context_t& c, int32_t row, const row_scan_t& scanned, const single_t&
   } else if (c.opt.growth_ratio == growth_ratio_t::integer_pivot_exempt && st.is_integer(s.col)) {
     largest_other = 0.;
   }
-  double ratio = largest_other / std::fabs(s.a);
-  bool bounded = st.col_lower[s.col] > -inf || st.col_upper[s.col] < inf;
-  c.cause      = column_count::refused_growth_row;
-  if (bounded && ratio > c.opt.pivot_growth_limit) {
+  bool bounded  = st.col_lower[s.col] > -inf || st.col_upper[s.col] < inf;
+  double growth = 0.;
+  int refused   = bulk::pivot_growth(
+    largest_other, s.a, bounded, c.w.growth[s.col], c.opt.pivot_growth_limit, growth);
+  c.cause = column_count::refused_growth_row;
+  if (refused == 1) {
     c.result.columns.growth_refused_row += !(c.w.counted[s.col] & 1);
     c.w.counted[s.col] |= 1;
     return false;
   }
-  double growth = std::fmax(c.w.growth[s.col], bounded ? 1. : 0.);
-  c.cause       = column_count::refused_growth_history;
-  if (growth * ratio > c.opt.pivot_growth_limit) {
+  c.cause = column_count::refused_growth_history;
+  if (refused == 2) {
     c.result.columns.growth_refused += !(c.w.counted[s.col] & 2);
     c.w.counted[s.col] |= 2;
     c.w.refused.push_back(s.col);
@@ -457,8 +453,7 @@ bool zero_cost(context_t& c, int32_t row, const row_scan_t& scanned)
     double low = st.col_lower[s.col], high = st.col_upper[s.col];
     // A bound whose term is beyond the size that a side holds within the tolerance would put
     // that term into a new side.
-    if ((low > -inf && !free_side_readable(c.tol, s.a * low)) ||
-        (high < inf && !free_side_readable(c.tol, s.a * high))) {
+    if (!bulk::interval_term_readable(c.tol, s.a, low, high)) {
       c.count(column_count::zero_cost_term);
       continue;
     }

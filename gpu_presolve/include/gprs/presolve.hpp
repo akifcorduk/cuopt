@@ -513,16 +513,29 @@ struct options_t {
   double device_keep_share = 0.15;
   // Bound propagation of the phase also tightens the bounds of continuous columns, as the
   // engine does once it has made them explicit (the candidate moved outward by its slack, and
-  // taken when it improves the bound by more than improvement_step). Off: the phase tightens
-  // the bounds of integer columns only and leaves those of continuous columns to the engine,
-  // which records them first and makes them explicit after its first rounds.
+  // taken when it improves the bound by more than improvement_step), as the last sub-step of a
+  // round, after the singleton columns. Off: the phase tightens the bounds of integer columns
+  // only and leaves those of continuous columns to the engine, which records them first and
+  // makes them explicit after its first rounds.
   bool device_continuous_bounds = true;
-  // ... of the continuous columns with at least this many entries in live rows. An explicit
-  // bound that another row gave a column keeps the column rules from taking the column later,
-  // when it has become a singleton column whose own row does not imply that bound (dlr2 keeps
-  // 29% more nonzeros with every continuous column tightened), and short columns are the
-  // ones that become singleton columns. 0 or 1: every continuous column.
-  int32_t device_continuous_min_entries = 8;
+  // ... of the continuous columns with at least this many entries in live rows; 0 or 1: every
+  // continuous column. An explicit bound that another row gave a column keeps the column
+  // rules from taking the column later, when it has become a singleton column whose own row
+  // does not imply that bound. Since the singleton columns are a sub-step of the phase that
+  // runs before these bounds, every column can be tightened (hybrid step 5: the reduced
+  // sizes are the same with 8, 3 and 1 on the 284 dumps); without that sub-step (hybrid step
+  // 4, where the value was 8) dlr2 keeps 29% more nonzeros with every column tightened.
+  int32_t device_continuous_min_entries = 1;
+  // The doubleton equations as a sub-step of the phase: per sub-step every column takes part
+  // in substitutions as the column that leaves or as the one that stays, never both, so that
+  // chains are taken over several rounds; the entries of a leaving column become entries of
+  // the kept one, the equation leaves, and the alias records are those of the engine.
+  bool device_doubleton = true;
+  // The singleton columns as a sub-step of the phase (free singleton columns and the zero-cost
+  // singleton columns of a row, one decision per row), with col_from_rows records and saved
+  // rows as the engine writes them. Read only with the options of the family at their
+  // defaults.
+  bool device_singleton_cols = true;
 };
 
 // The ranges that the contracts of forcing_rounding_units and side_guard_scale name.
@@ -648,7 +661,9 @@ constexpr int32_t forcing     = 3;  // forcing rows
 constexpr int32_t propagation = 4;
 constexpr int32_t tightening  = 5;
 constexpr int32_t dual_fixing = 6;
-constexpr int32_t count       = 7;
+constexpr int32_t doubleton   = 7;  // doubleton equations: the substitutions and their rewrite
+constexpr int32_t singletons  = 8;  // singleton columns
+constexpr int32_t count       = 9;
 }  // namespace rounds_step
 
 const char* rounds_step_name(int32_t step);
@@ -668,6 +683,15 @@ struct device_rounds_report_t {
   int64_t nnz_removed   = 0;
   int64_t fixed_cols    = 0;
   int64_t bound_changes = 0;
+  // Columns that left by an alias record (doubleton equations) and by a col_from_rows record
+  // (singleton columns), and those records.
+  int64_t aliases           = 0;
+  int64_t from_rows_cols    = 0;
+  int64_t from_rows_records = 0;
+  // Rows with a singleton column that the singleton sub-step read, over its calls, and those
+  // of them that it left because they hold a term of a fixed column.
+  int64_t singleton_rows       = 0;
+  int64_t singleton_rows_fixed = 0;
   // The model that the host engine got.
   int32_t rows = 0;
   int32_t cols = 0;

@@ -1,0 +1,63 @@
+wachplan: ran
+ns1208400: ran
+ns1830653: ran
+trento1: ran
+supportcase40: ran
+istanbul-no-cutoff: ran
+radiationm18-12-05: ran
+rmatr200-p5: ran
+satellites2-60-fs: ran
+brazil3: ran
+unitcal_7: ran
+piperout-d27: ran
+sp98ar: ran
+supportcase42: ran
+uccase9: ran
+sorrell3: ran
+supportcase6: ran
+triptim1: ran
+splice1k1: ran
+var-smallemery-m6j6: ran
+bab6: ran
+supportcase7: ran
+neos-4306827-ravan: ran
+rd-rplusc-21: ran
+neos-4647030-tutaki: ran
+savsched1: ran
+neos-5116085-kenana: ran
+neos-5052403-cygnet: ran
+supportcase19: ran
+neos-5114902-kasavu: ran
+supportcase12: ran
+istanbul-no-cutoff       reduced    lp not run      -> not run      mip not run            points 21 passed 31
+ns1208400                reduced    lp not run      -> not run      mip not run            points  2 passed 32
+wachplan                 reduced    lp not run      -> not run      mip not run            points 12 passed 31
+trento1                  reduced    lp not run      -> not run      mip not run            points 21 passed 31
+radiationm18-12-05       reduced    lp not run      -> not run      mip not run            points 10 passed 31
+ns1830653                reduced    lp not run      -> not run      mip not run            points 65 passed 31
+supportcase40            reduced    lp not run      -> not run      mip not run            points 71 passed 31
+rmatr200-p5              unchanged  lp not run      -> not run      mip not run            points 24 passed 32
+satellites2-60-fs        reduced    lp not run      -> not run      mip not run            points 10 passed 31
+unitcal_7                reduced    lp not run      -> not run      mip not run            points 35 passed 31
+brazil3                  reduced    lp not run      -> not run      mip not run            points  1 passed 31
+piperout-d27             reduced    lp not run      -> not run      mip not run            points  2 passed 32
+uccase9                  reduced    lp not run      -> not run      mip not run            points 12 passed 31
+sorrell3                 unchanged  lp not run      -> not run      mip not run            points 42 passed 32
+sp98ar                   reduced    lp not run      -> not run      mip not run            points 48 passed 32
+supportcase42            unchanged  lp not run      -> not run      mip not run            points 55 passed 32
+triptim1                 reduced    lp not run      -> not run      mip not run            points  2 passed 32
+supportcase6             reduced    lp not run      -> not run      mip not run            points  3 passed 32
+neos-4306827-ravan       reduced    lp not run      -> not run      mip not run            points 21 passed 31
+var-smallemery-m6j6      reduced    lp not run      -> not run      mip not run            points 45 passed 31
+rd-rplusc-21             reduced    lp not run      -> not run      mip not run            points 35 passed 31
+bab6                     reduced    lp not run      -> not run      mip not run            points  6 passed 32
+splice1k1                reduced    lp not run      -> not run      mip not run            points  4 passed 32
+savsched1                reduced    lp not run      -> not run      mip not run            points  3 passed 31
+supportcase12            reduced    lp not run      -> not run      mip not run            points  9 passed 31
+supportcase7             reduced    lp not run      -> not run      mip not run            points  8 passed 31
+neos-5116085-kenana      reduced    lp not run      -> not run      mip not run            points  6 passed 32
+neos-4647030-tutaki      reduced    lp not run      -> not run      mip not run            points  9 passed 32
+neos-5114902-kasavu      reduced    lp not run      -> not run      mip not run            points  6 passed 32
+supportcase19            reduced    lp not run      -> not run      mip not run            points  1 passed 32
+neos-5052403-cygnet      reduced    lp not run      -> not run      mip not run            points  3 passed 31
+31 instances, 31 with a usable point for the crush check, 0 with a failed check or without a result

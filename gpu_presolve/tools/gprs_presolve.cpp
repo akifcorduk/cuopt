@@ -12,6 +12,7 @@
 //               [--no-hash] [--no-huge-pages] [--device-rounds] [--device-round-limit <n>]
 //               [--device-round-share <x>] [--device-keep-share <x>]
 //               [--device-integer-bounds] [--device-continuous-min-entries <n>]
+//               [--no-device-doubleton] [--no-device-singleton-cols]
 //               [the flags of option_flags.hpp]
 // Reads a GPRSCSR1 dump, runs the presolve, prints sizes before and after, seconds and the
 // determinism hash of the reduced model, and writes the same as JSON.
@@ -49,8 +50,10 @@
 // reductions in bulk before the host state exists (gprs/device/rounds.hpp);
 // --device-round-limit, --device-round-share and --device-keep-share are its settings
 // (options_t), --device-integer-bounds switches options_t::device_continuous_bounds off and
-// --device-continuous-min-entries sets options_t::device_continuous_min_entries. The report
-// holds
+// --device-continuous-min-entries sets options_t::device_continuous_min_entries;
+// --no-device-doubleton and --no-device-singleton-cols switch off the two sub-steps of the
+// phase that rewrite the model (options_t::device_doubleton, device_singleton_cols). The
+// report holds
 // "device_rounds": whether the phase ran and is in the result ("kept", and "dropped" with the
 // reason when it is not), its rounds, its seconds with their parts ("upload", "alloc",
 // "kernels" by sub-step, "compaction", "download", "compose"), the findings by sub-step, what
@@ -201,6 +204,7 @@ void write_report(FILE* out,
                  "\"dropped\": \"%s\", \"rounds\": %d, \"round_limit\": %d, "
                  "\"round_share\": %.17g, \"keep_share\": %.17g, "
                  "\"continuous_bounds\": %s, \"continuous_min_entries\": %d, "
+                 "\"doubleton\": %s, \"singleton_cols\": %s, "
                  "\"seconds\": %.6f, "
                  "\"engine_seconds\": %.6f, "
                  "\"upload\": %.6f, \"alloc\": %.6f, \"compaction\": %.6f, "
@@ -216,6 +220,8 @@ void write_report(FILE* out,
                  options.device_keep_share,
                  options.device_continuous_bounds ? "true" : "false",
                  options.device_continuous_min_entries,
+                 options.device_doubleton ? "true" : "false",
+                 options.device_singleton_cols ? "true" : "false",
                  d.seconds,
                  result.seconds_engine,
                  d.seconds_upload,
@@ -241,12 +247,19 @@ void write_report(FILE* out,
     std::fprintf(out,
                  "}, \"removed\": {\"rows\": %lld, \"cols\": %lld, \"nnz\": %lld}, "
                  "\"fixed_cols\": %lld, \"bound_changes\": %lld, "
+                 "\"aliases\": %lld, \"from_rows_cols\": %lld, \"from_rows_records\": %lld, "
+                 "\"singleton_rows\": %lld, \"singleton_rows_fixed\": %lld, "
                  "\"model\": {\"rows\": %d, \"cols\": %d, \"nnz\": %lld}},\n",
                  (long long)d.rows_removed,
                  (long long)d.cols_removed,
                  (long long)d.nnz_removed,
                  (long long)d.fixed_cols,
                  (long long)d.bound_changes,
+                 (long long)d.aliases,
+                 (long long)d.from_rows_cols,
+                 (long long)d.from_rows_records,
+                 (long long)d.singleton_rows,
+                 (long long)d.singleton_rows_fixed,
                  d.rows,
                  d.cols,
                  (long long)d.nnz);
@@ -439,7 +452,8 @@ int usage()
                "[--no-huge-pages] [--no-malloc-huge-pages] [--device-rounds] "
                "[--device-round-limit <n>] "
                "[--device-round-share <x>] [--device-keep-share <x>] "
-               "[--device-integer-bounds] [--device-continuous-min-entries <n>] %s %s\n",
+               "[--device-integer-bounds] [--device-continuous-min-entries <n>] "
+               "[--no-device-doubleton] [--no-device-singleton-cols] %s %s\n",
                gprs_tools::switch_usage,
                gprs_tools::state_usage);
   return 2;
@@ -489,6 +503,10 @@ int main(int argc, char** argv)
       options.device_continuous_bounds = false;
     } else if (arg == "--device-continuous-min-entries" && i + 1 < argc) {
       options.device_continuous_min_entries = std::atoi(argv[++i]);
+    } else if (arg == "--no-device-doubleton") {
+      options.device_doubleton = false;
+    } else if (arg == "--no-device-singleton-cols") {
+      options.device_singleton_cols = false;
     } else if (arg == "--no-huge-pages") {
       options.state.huge_pages = false;
     } else if (arg == "--no-malloc-huge-pages") {

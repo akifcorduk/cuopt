@@ -101,6 +101,10 @@ result_t tool_presolve(const model_t& model, const options_t& options)
   if (continuous != nullptr) { o.device_continuous_bounds = continuous[0] == '1'; }
   const char* min_entries = std::getenv("GPRS_DEVICE_CONTINUOUS_MIN_ENTRIES");
   if (min_entries != nullptr) { o.device_continuous_min_entries = std::atoi(min_entries); }
+  const char* doubleton = std::getenv("GPRS_DEVICE_DOUBLETON");
+  if (doubleton != nullptr) { o.device_doubleton = doubleton[0] == '1'; }
+  const char* singleton_cols = std::getenv("GPRS_DEVICE_SINGLETON_COLS");
+  if (singleton_cols != nullptr) { o.device_singleton_cols = singleton_cols[0] == '1'; }
   if (o.state.state_build == state_build_t::host) { return presolve(model, o, nullptr); }
   if (tool_device == nullptr) {
     tool_device                  = new tool_device_t;

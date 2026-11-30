@@ -1,0 +1,56 @@
+The continuous bounds of the phase by column length (options_t::device_continuous_min_entries)
+with the singleton columns as a sub-step before them. Node ipp2-0047, tools of commit
+ba265d38f5f800ceef2f4fcec59c58f636079e99 (the round in the order of the engine; the default
+was 8 there, and is 1 from 56791958 on: the kernels are the same). node_runs.sh k2
+entries_sizes entries, as the script was at that commit: the sides were rounds = the default
+(8), rounds_e3, rounds_e1, and in entries_sizes rounds = 3.
+
+Reduced sizes against the CPU tool with --start-filters, default shares, one run each, four
+instances side by side (rows, columns, nonzeros)
+
+  from 8 entries (sizes_k2)
+    nine   CPU 10210028 10332257 521462905   e 10207148 10329377 521448517   -0.003%
+           8 equal, 1 with fewer nonzeros (dlr2), 0 with more; phase kept 7, below_share 2
+    dev    CPU 22356270 3976951 92389835     e the same                      35 equal
+           phase kept 21, below_share 14
+    240    CPU 10430429 9389683 100393441    e 10430400 9389690 100393712    +0.000% (+271)
+           236 equal, 2 fewer, 2 more; phase kept 124, below_share 116
+           above 0.5%: rocI-4-11 +68 (+0.58%): 4291 2358 11726 against 4267 2354 11658
+  from 3 entries (entries_sizes_k2, side rounds)
+    nine   as from 8 entries
+    dev    35 equal; phase kept 23, below_share 12
+    240    e 10430391 9389690 100393694   +0.000% (+253); 235 equal, 2 fewer, 3 more;
+           phase kept 144, below_share 96; above 0.5%: rocI-4-11 +68 (+0.58%)
+  every column (entries_sizes_k2, side rounds_e1)
+    nine   as from 8 entries
+    dev    35 equal; phase kept 24, below_share 11
+    240    e 10430391 9389690 100393694   +0.000% (+253); 235 equal, 2 fewer, 3 more;
+           phase kept 149, below_share 91; above 0.5%: rocI-4-11 +68 (+0.58%)
+
+Seconds on the nine, one pass, one process at a time, GPU idle, --no-hash (entries_k2; the
+phase plus the engine; in brackets the phase: kept or dropped, rounds, seconds of the phase)
+
+  instance             from 8 entries          from 3 entries          every column
+  a2864-99blp          0.056 (kept 2, 0.037)   0.056 (kept 2, 0.037)   0.057 (kept 2, 0.038)
+  dlr2                 3.691 (kept 5, 1.511)   3.224 (kept 5, 1.520)   2.851 (kept 5, 1.540)
+  hawaiiv10-130        5.009 (kept 4, 0.618)   3.752 (kept 4, 0.597)   3.447 (kept 4, 0.604)
+  neos-3740487-motru   1.294 (dropped, 0.051)  1.299 (dropped, 0.051)  1.289 (dropped, 0.051)
+  neos-4332810-sesia   0.822 (kept 4, 0.719)   0.824 (kept 4, 0.721)   0.820 (kept 4, 0.718)
+  neos-4535459-waipa   3.204 (dropped, 0.206)  3.214 (dropped, 0.204)  3.211 (dropped, 0.200)
+  square47             0.142 (kept 2, 0.047)   0.143 (kept 2, 0.047)   0.143 (kept 2, 0.046)
+  t11nonreg            1.311 (kept 2, 0.201)   1.312 (kept 2, 0.204)   1.298 (kept 2, 0.197)
+  usafa                0.669 (kept 2, 0.084)   0.660 (kept 2, 0.082)   0.660 (kept 2, 0.082)
+  total                16.199                  14.485                  13.775
+
+The other order of the sub-steps (doubleton equations and singleton columns before the
+cascade of a round; commit a8fa75f6d960902003e30b471f7ae3e98a079c6b, node_runs.sh k1 sizes
+entries_sizes), reduced sizes at the default shares:
+  from 8 entries   nine as above; dev 35 equal; 240: e 10430403 9389691 100397847, +0.004%
+                   (+4406); 234 equal, 2 fewer, 4 more; phase kept 126, below_share 114;
+                   above 0.5%: blp-ar98 +2438 (+1.36%), blp-ic98 +1664 (+0.95%), rocI-4-11
+                   +68 (+0.58%)
+  from 3 entries and every column: 240: e 10430394 9389691 100397829, +0.004% (+4388); 233
+                   equal, 2 fewer, 5 more; the same three above 0.5%
+That order keeps the phase on blp-ar98 and blp-ic98 at the default shares; the order of the
+engine drops it there, and loses the same nonzeros on them when both shares are 0 (README,
+section 3).

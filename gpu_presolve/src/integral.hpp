@@ -39,7 +39,7 @@ struct integral_form_t {
 };
 
 // One other free column of the row, an integer column with coefficient b and the given bounds.
-inline void integral_term(
+GPRS_HD inline void integral_term(
   const tolerances_t& tol, double a, double b, double lower, double upper, integral_form_t& f)
 {
   double ratio   = b / a;
@@ -53,7 +53,10 @@ inline void integral_term(
 }
 
 // The side of the row less the terms of its fixed columns.
-inline void integral_side(const tolerances_t& tol, double a, double side, integral_form_t& f)
+GPRS_HD inline void integral_side(const tolerances_t& tol,
+                                  double a,
+                                  double side,
+                                  integral_form_t& f)
 {
   double ratio   = side / a;
   double nearest = std::round(ratio);
@@ -78,7 +81,7 @@ enum class drift_units_t : uint8_t { row, column };
 // The rounded side moves the same row: with the integers that the form stands for the row is
 // off by up to side_error + |a| * drift, which must stay within tol.feasibility as well. Each
 // alone within its limit would let a row be off by 1 + share tolerances.
-inline bool drift_within(
+GPRS_HD inline bool drift_within(
   const tolerances_t& tol, double share, double a, const integral_form_t& f, drift_units_t units)
 {
   double size  = std::fabs(a);
@@ -89,11 +92,13 @@ inline bool drift_within(
 
 // The form of the live row for the column of its live entry e, with `side` as the side of the
 // free part: one scan of the row. O(csr.used[row]).
-inline integral_form_t integral_for(
-  const state_t& st, const tolerances_t& tol, int32_t row, int64_t e, double side)
+// `st` is a state_t or a view of its arrays with the same names (filter_view_t).
+template <typename state_like_t>
+GPRS_HD inline integral_form_t integral_for(
+  const state_like_t& st, const tolerances_t& tol, int32_t row, int64_t e, double side)
 {
-  const line_store_t& csr = st.csr;
-  double a                = csr.value[e];
+  const auto& csr = st.csr;
+  double a        = csr.value[e];
   integral_form_t f;
   integral_side(tol, a, side, f);
   for (int64_t s = csr.begin(row); s < csr.end(row) && f.integral; ++s) {
