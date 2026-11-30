@@ -14,13 +14,13 @@
 #   cpu     one pass without the hash: the CPU tool at its defaults, base and new build
 #   parts   three passes without the hash on the nine and on the dumps of the 240 from 1e6
 #           nonzeros, side d: the base, the base with glibc.malloc.hugetlb=1, the new build
-#           without that tunable, the new build with the copies of the input from the host,
-#           the new build
+#           without that tunable, the new build, the new build with the copies of the input
+#           from the device (GPRS_HOST_PART=copies)
 #   parts_b the same for side b (without the copies, which it has not)
 #   ctest   the tests of the device project without those that need the GPU alone
 #   paths   one pass with the hash, four instances side by side (results only), the other
 #           paths of the new build against the base: the hybrid with the device phase without
-#           the malloc tunable, with the copies of the input from the host and with the whole
+#           the malloc tunable, with the copies of the input from the device and with the whole
 #           host part from the device; the hybrid on plain memory; the CPU tool with
 #           --huge-pages without the tunable; the CPU tool with --start-filters (against the
 #           hybrid of the base, whose results it had in step 4)
@@ -98,7 +98,8 @@ parts() {
   run --out "$R/parts_$TAG" --passes 3 --jobs 1 --min-nnz 1000000 \
     --side "d1_base=$OLD/$d" --side "d2_base_tunable=$OLD/$d,$TUNABLE" \
     --side "d3_new_no_tunable=$NEW/$d,--no-malloc-huge-pages" \
-    --side "d4_new_host_copies=$NEW/$d,env:GPRS_HOST_PART=host" --side "d5_new=$NEW/$d" \
+    --side "d4_new=$NEW/$d,env:GPRS_HOST_PART=host" \
+    --side "d5_new_device_copies=$NEW/$d,env:GPRS_HOST_PART=copies" \
     "$NINE" "$BENCH"
 }
 
@@ -114,13 +115,13 @@ paths() {
   local d=$NEW/device/gprs_presolve_device,$HYBRID
   run --out "$R/paths_$TAG" --passes 1 --jobs 4 \
     --side "rounds_no_tunable=$d,--device-rounds,--no-malloc-huge-pages" \
-    --side "rounds_host_copies=$d,--device-rounds,env:GPRS_HOST_PART=host" \
+    --side "rounds_device_copies=$d,--device-rounds,env:GPRS_HOST_PART=copies" \
     --side "rounds_device_part=$d,--device-rounds,env:GPRS_HOST_PART=device" \
     --side "hybrid_plain=$d,--no-huge-pages,--host-arrays,zero_filled" \
     --side "cpu_huge_no_tunable=$NEW/release/gprs_presolve,--huge-pages,--no-malloc-huge-pages" \
     --side "cpu_filters=$NEW/release/gprs_presolve,--start-filters" \
     "$NINE" "$DEV" "$BENCH" || return 1
-  table equal "$REF" "$R/paths_$TAG" rounds=rounds_no_tunable rounds=rounds_host_copies \
+  table equal "$REF" "$R/paths_$TAG" rounds=rounds_no_tunable rounds=rounds_device_copies \
     rounds=rounds_device_part hybrid=hybrid_plain cpu_huge=cpu_huge_no_tunable \
     hybrid=cpu_filters | tee "$R/paths_$TAG.txt"
 }

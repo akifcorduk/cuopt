@@ -30,14 +30,14 @@ namespace {
 
 const char* const host_part_names[] = {"auto", "host", "device", "copies"};
 
-// The variants of the tool's state builds: the copies of the input come from the device, which
-// holds the input anyway (host_part_t::copies). GPRS_HOST_PART (host, device or copies)
-// replaces that.
+// The variants of the tool's state builds. GPRS_HOST_PART (host, device or copies) says who
+// writes the host part; without it the host does (host_part_t::automatic on the pinned path).
+// The copies of the input from the device (copies) were no gain where they were measured
+// (results/hybrid/step6).
 device::build_variants_t tool_variants()
 {
   device::build_variants_t variants;
-  variants.host_part = device::host_part_t::copies;
-  const char* part   = std::getenv("GPRS_HOST_PART");
+  const char* part = std::getenv("GPRS_HOST_PART");
   if (part != nullptr) {
     int index = 1;
     while (index < 4 && std::strcmp(part, host_part_names[index])) {
