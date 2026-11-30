@@ -1,0 +1,35 @@
+2026-11-30T01:23:45Z sizes: start, load 5.41 5.13 5.03, GPU 0 MiB, 0 %
+284 dumps, 1 passes, sides cpu_filters rounds
+pass 1 done in 104 s
+2026-11-30T01:25:28Z sizes: end, exit 0
+2026-11-30T01:25:28Z all steps ended
+2026-11-30T01:23:45Z check_forced: start, load 5.41 5.13 5.03, GPU 0 MiB, 0 %
+2026-11-30T01:29:23Z check_forced: end, exit 1
+2026-11-30T01:29:23Z all steps ended
+2026-11-30T01:29:24Z time: start, load 7.34 5.96 5.44, GPU 0 MiB, 0 %
+284 dumps, 3 passes, sides cpu cpu_huge hybrid rounds
+pass 1 done in 665 s
+pass 2 done in 666 s
+pass 3 done in 668 s
+2026-11-30T02:02:42Z time: end, exit 0
+2026-11-30T02:02:42Z all steps ended
+2026-11-30T02:03:09Z entries: start, load 2.76 2.85 3.04, GPU 0 MiB, 0 %
+9 dumps, 1 passes, sides hybrid rounds rounds_e1 rounds_e3 rounds_int
+pass 1 done in 263 s
+2026-11-30T02:07:33Z entries: end, exit 0
+2026-11-30T02:07:33Z all steps ended
+2026-11-30T02:07:54Z check: start, load 2.68 2.82 2.98, GPU 0 MiB, 0 %
+2026-11-30T02:14:31Z check: end, exit 1
+2026-11-30T02:14:31Z all steps ended
+2026-11-30T02:07:54Z solver: start, load 2.68 2.82 2.98, GPU 0 MiB, 0 %
+2026-11-30T02:36:24Z solver: end, exit 0
+2026-11-30T02:36:24Z all steps ended
+2026-11-30T02:07:54Z ctest: start, load 2.68 2.82 2.98, GPU 0 MiB, 0 %
+100% tests passed out of 8
+2026-11-30T02:14:35Z ctest: end, exit 0
+2026-11-30T02:14:35Z all steps ended
+2026-11-30T02:07:54Z entries_sizes: start, load 2.68 2.82 2.98, GPU 0 MiB, 0 %
+284 dumps, 1 passes, sides cpu_filters rounds rounds_e1
+pass 1 done in 226 s
+2026-11-30T02:11:40Z entries_sizes: end, exit 0
+2026-11-30T02:11:40Z all steps ended
