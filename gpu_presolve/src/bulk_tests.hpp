@@ -411,5 +411,54 @@ GPRS_HD inline bool merged_entry(const tolerances_t& tol, double old, double mov
   return !(std::fabs(sum) <= tol.cancellation * (std::fabs(old) + std::fabs(moved)));
 }
 
+// ---- Singleton columns ----
+
+// A side of the free part of a row that a reduction may read: of a size whose rounding stays
+// below the tolerance, as side_readable asks of the stored side.
+GPRS_HD inline bool free_side_readable(const tolerances_t& tol, double side)
+{
+  return std::fabs(side) * tol.side_error <= tol.feasibility;
+}
+
+// The cost of a free singleton column over its coefficient, which moves onto the other columns
+// of its row. False when it is not finite, underflows to zero (the cost would stay where it
+// is) or gives no finite offset.
+GPRS_HD inline bool pivot_cost(double cost, double a, double free_side, double& q)
+{
+  q = cost / a;
+  return std::isfinite(q) && (q == 0.) == (cost == 0.) && std::isfinite(q * free_side);
+}
+
+// The growth tests of a free singleton column: largest_other is the largest coefficient of the
+// other entries of its row, history what earlier substitutions gave the column, limit
+// options_t::pivot_growth_limit. 0: it passes, and `growth` is the factor it hands on; 1: the
+// row alone refuses a column with a bound; 2: the history refuses.
+GPRS_HD inline int pivot_growth(
+  double largest_other, double a, bool bounded, double history, double limit, double& growth)
+{
+  double ratio = largest_other / std::fabs(a);
+  if (bounded && ratio > limit) { return 1; }
+  growth = std::fmax(history, bounded ? 1. : 0.);
+  return growth * ratio > limit ? 2 : 0;
+}
+
+// A zero-cost singleton column with coefficient a can leave its row: no bound whose term is
+// beyond the size that a side holds within the tolerance.
+GPRS_HD inline bool interval_term_readable(const tolerances_t& tol,
+                                           double a,
+                                           double lower,
+                                           double upper)
+{
+  return !((lower > -inf && !free_side_readable(tol, a * lower)) ||
+           (upper < inf && !free_side_readable(tol, a * upper)));
+}
+
+// The value at which the undo of an interval record starts a column with these bounds
+// (interval_start_t::lower), and what a defined or forcing record names as prefer.
+GPRS_HD inline double preferred_value(double lower, double upper)
+{
+  return lower > -inf ? lower : upper < inf ? upper : 0.;
+}
+
 }  // namespace bulk
 }  // namespace gprs

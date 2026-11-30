@@ -102,6 +102,10 @@ void compose_result(const model_t& original, pre_reduction_t&& pre, result_t& in
   // out as a stack holds them, so they are taken as they are.
   {
     size_t fixed = 0, alias = 0, from_rows = 0;
+    out.order.reserve(pre.fixed_col.size() + pre.alias_col.size() + pre.from_rows.size() +
+                      in.order.size());
+    out.fixed_cols.reserve(pre.fixed_col.size() + in.fixed_cols.size());
+    out.aliases.reserve(pre.alias_col.size() + in.aliases.size());
     for (const pre_batch_t& batch : batches_of(pre)) {
       for (int64_t k = 0; k < batch.count; ++k) {
         if (batch.kind == record_kind_t::fixed_col) {
@@ -146,23 +150,16 @@ void compose_result(const model_t& original, pre_reduction_t&& pre, result_t& in
   const std::vector<int32_t>& cols = pre.col_origin;
   gprs_assert((int32_t)rows.size() == in.nrows && (int32_t)cols.size() == in.ncols);
 
-  // The two arrays that the step has records in: those of the engine are mapped where they are
-  // and take the records of the step in front (the engine fixes millions of columns on some
-  // models, and a second array of that size would be made of new pages).
-  in.order.insert(in.order.begin(), out.order.begin(), out.order.end());
-  out.order = std::move(in.order);
-  for (fixed_col_record_t& r : in.fixed_cols) {
-    r.col = cols[r.col];
+  // The arrays that the step has records in were reserved for both parts: the records of the
+  // engine follow, mapped.
+  out.order.insert(out.order.end(), in.order.begin(), in.order.end());
+  for (const fixed_col_record_t& r : in.fixed_cols) {
+    out.fixed_cols.push_back(fixed_col_record_t{cols[r.col], r.value});
   }
-  in.fixed_cols.insert(in.fixed_cols.begin(), out.fixed_cols.begin(), out.fixed_cols.end());
-  out.fixed_cols = std::move(in.fixed_cols);
-  for (alias_record_t& r : in.aliases) {
-    r.col = cols[r.col];
-    r.rep = cols[r.rep];
-    if (r.row >= 0) { r.row = rows[r.row]; }
+  for (const alias_record_t& r : in.aliases) {
+    out.aliases.push_back(alias_record_t{
+      cols[r.col], cols[r.rep], r.row >= 0 ? rows[r.row] : r.row, r.scale, r.offset, r.origin});
   }
-  in.aliases.insert(in.aliases.begin(), out.aliases.begin(), out.aliases.end());
-  out.aliases       = std::move(in.aliases);
   out.parallel_rows = std::move(in.parallel_rows);
   for (parallel_row_record_t& r : out.parallel_rows) {
     r.removed_row = rows[r.removed_row];

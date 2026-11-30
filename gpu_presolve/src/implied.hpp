@@ -51,7 +51,8 @@ GPRS_HD inline double improvement_step(const tolerances_t& tol, double bound)
 
 // The activity of the row has no infinite term outside entry e: its rest, the activity without
 // the term of the column of e, is finite.
-inline bool rest_finite(const activity_t& act, int32_t row, int64_t e)
+template <typename activity_like_t>
+GPRS_HD inline bool rest_finite(const activity_like_t& act, int32_t row, int64_t e)
 {
   int32_t infinite = act.inf_count[row];
   return infinite == 0 || (infinite == 1 && act.inf_slot[row] == e);
@@ -162,9 +163,12 @@ struct row_rest_t {
 // The minimum activity of the row (minimum) or its maximum activity, over the explicit bounds
 // and with the terms of the fixed columns, less the term of the column of entry e. False when
 // that rest holds an infinite term (rest_finite). O(1).
-inline bool row_rest(const state_t& st, int32_t row, int64_t e, bool minimum, row_rest_t& rest)
+// `st` as for candidate_of_finite_rest.
+template <typename state_like_t>
+GPRS_HD inline bool row_rest(
+  const state_like_t& st, int32_t row, int64_t e, bool minimum, row_rest_t& rest)
 {
-  const activity_t& act = minimum ? st.min_act : st.max_act;
+  const auto& act = minimum ? st.min_act : st.max_act;
   if (!rest_finite(act, row, e)) { return false; }
   rest.sum         = dd_t{act.hi[row], act.lo[row]};
   uint32_t updates = act.updates[row];
@@ -173,12 +177,18 @@ inline bool row_rest(const state_t& st, int32_t row, int64_t e, bool minimum, ro
     double a    = st.csr.value[e];
     double own  = minimum ? min_activity_bound(a, st.col_lower[col], st.col_upper[col])
                           : max_activity_bound(a, st.col_lower[col], st.col_upper[col]);
-    gprs_assert(!is_infinite_term(a, own, st.tol));
+    gprs_hd_assert(!is_infinite_term(a, own, st.tol));
     dd_sub_product(rest.sum, a, own);
     ++updates;
   }
   rest.error = activity_error(updates, act.max_term[row]);
   return true;
+}
+
+// The error bound of a rest is too large for a bound of the column with coefficient a.
+GPRS_HD inline bool rest_guarded(const tolerances_t& tol, double error, double a)
+{
+  return error > tol.activity_error_share * tol.feasibility * std::fabs(a);
 }
 
 // What the true quotient can lie beyond the candidate by: nothing when the residual and the
@@ -199,6 +209,18 @@ GPRS_HD inline double candidate_slack(const candidate_t& k)
   }
   return bound_rounding(k.bound) +
          (k.error + std::fabs(tail_rounding) + std::fabs(residual_rounding)) / std::fabs(k.a);
+}
+
+// An end of the range of a column over its row, moved outward by its rounding, is within
+// implied_tolerance of the bound that it must not pass (the singleton-column rules).
+GPRS_HD inline bool implied_upper_end(const tolerances_t& tol, const candidate_t& k, double upper)
+{
+  return k.bound + candidate_slack(k) <= upper + implied_tolerance(tol, upper);
+}
+
+GPRS_HD inline bool implied_lower_end(const tolerances_t& tol, const candidate_t& k, double lower)
+{
+  return k.bound - candidate_slack(k) >= lower - implied_tolerance(tol, lower);
 }
 
 }  // namespace gprs

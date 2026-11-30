@@ -92,11 +92,13 @@ GPRS_HD inline bool drift_within(
 
 // The form of the live row for the column of its live entry e, with `side` as the side of the
 // free part: one scan of the row. O(csr.used[row]).
-inline integral_form_t integral_for(
-  const state_t& st, const tolerances_t& tol, int32_t row, int64_t e, double side)
+// `st` is a state_t or a view of its arrays with the same names (filter_view_t).
+template <typename state_like_t>
+GPRS_HD inline integral_form_t integral_for(
+  const state_like_t& st, const tolerances_t& tol, int32_t row, int64_t e, double side)
 {
-  const line_store_t& csr = st.csr;
-  double a                = csr.value[e];
+  const auto& csr = st.csr;
+  double a        = csr.value[e];
   integral_form_t f;
   integral_side(tol, a, side, f);
   for (int64_t s = csr.begin(row); s < csr.end(row) && f.integral; ++s) {
