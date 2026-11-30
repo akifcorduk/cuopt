@@ -1,0 +1,101 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Hybrid step 7 (the transfer layer) on one node, inside the dev container. The base is the
+# build of steps 5 and 6 (m2_hy56), the new build is m2_hy7. Steps:
+#   equal   status, sizes and hash against the base on all 284 dumps: full hybrid and hybrid
+#           without the device phase, each staged and locked, and locked without huge pages
+#   time    three alternating passes, seven sides, no hash, one process at a time
+#   parts   the nine: the parts of the locked mode one by one, and the helper threads
+#   tables  step7_table.py on the timed passes
+# Usage: node_runs.sh <node tag> [<step> ...]   (a step that ended is skipped at a restart)
+set -u -o pipefail
+TAG=${1:?usage: node_runs.sh <node tag> [<step> ...]}
+shift
+STEPS=${*:-equal time parts tables}
+DEPS=/home/scratch.acoerduek_sw/gpu_presolve_deps
+R=$DEPS/results/hybrid/step7
+BASE=$DEPS/build/m2_hy56
+NEW=$DEPS/build/m2_hy7
+SRC=$DEPS/src/m2_hy7
+FULL=--state-build,device,--start-filters,--device-rounds
+PART=--state-build,device,--start-filters
+OLD=$BASE/device/gprs_presolve_device
+DEV=$NEW/device/gprs_presolve_device
+CPU=$NEW/release/gprs_presolve
+SETS="nine=$DEPS/csr_dumps dev=$DEPS/csr_dumps_dev bench=$DEPS/csr_dumps_bench"
+
+say() { echo "$(date -u +%FT%TZ) $*"; }
+run() { python3 "$SRC/gpu_presolve/tools/hybrid_step4_run.py" "$@"; }
+step() {
+  local name=$1 code
+  shift
+  if [ -f "$R/$TAG.$name.done" ]; then say "$name: done before"; return 0; fi
+  say "$name: start on $(hostname), load $(cut -d' ' -f1-3 /proc/loadavg), GPU $(nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader)"
+  "$@"
+  code=$?
+  [ "$code" -eq 0 ] && touch "$R/$TAG.$name.done"
+  say "$name: end, exit $code, load $(cut -d' ' -f1-3 /proc/loadavg)"
+}
+equal() {
+  # shellcheck disable=SC2086
+  run --out "$R/equal_$TAG" --passes 1 --jobs 4 \
+    --side "base_full=$OLD,$FULL,--no-malloc-huge-pages" \
+    --side "base_part=$OLD,$PART,--no-malloc-huge-pages" \
+    --side "staged_full=$DEV,$FULL,--transfer,staged" \
+    --side "locked_full=$DEV,$FULL,--transfer,locked" \
+    --side "staged_part=$DEV,$PART,--transfer,staged" \
+    --side "locked_part=$DEV,$PART,--transfer,locked" \
+    --side "locked_full_small_pages=$DEV,$FULL,--transfer,locked,--no-huge-pages" \
+    --side "locked_full_1_thread=$DEV,$FULL,--transfer,locked,--transfer-threads,1" \
+    $SETS || return 1
+  python3 "$R/step7_equal.py" "$R/equal_$TAG" | tee "$R/equal_$TAG.txt"
+}
+timed() {
+  # shellcheck disable=SC2086
+  run --out "$R/time_$TAG" --passes 3 --jobs 1 \
+    --side "a=$CPU,--no-hash" \
+    --side "a2=$CPU,--huge-pages,--no-hash" \
+    --side "e0=$OLD,$FULL,--no-malloc-huge-pages,--no-hash" \
+    --side "e0t=$OLD,$FULL,--no-hash" \
+    --side "e1=$DEV,$FULL,--transfer,staged,--no-hash" \
+    --side "e2=$DEV,$FULL,--transfer,locked,--no-hash" \
+    --side "e3=$DEV,$FULL,--transfer,locked,--no-huge-pages,--no-hash" \
+    $SETS
+}
+parts() {
+  local side="$DEV,$FULL,--no-hash,--transfer,locked"
+  run --out "$R/parts_$TAG" --passes 3 --jobs 1 \
+    --side "staged=$DEV,$FULL,--no-hash,--transfer,staged" \
+    --side "ring=$side,--transfer-parts,1" \
+    --side "expect=$side,--transfer-parts,2" \
+    --side "early=$side,--transfer-parts,4" \
+    --side "expect_stream=$side,--transfer-parts,10" \
+    --side "no_ring=$side,--transfer-parts,14" \
+    --side "no_stream=$side,--transfer-parts,7" \
+    --side "no_early=$side,--transfer-parts,11" \
+    --side "all=$side" \
+    --side "all_4=$side,--transfer-threads,4" \
+    --side "all_16=$side,--transfer-threads,16" \
+    --side "c_staged=$DEV,$PART,--no-hash,--transfer,staged" \
+    --side "c_locked=$DEV,$PART,--no-hash,--transfer,locked" \
+    "nine=$DEPS/csr_dumps"
+}
+tables() {
+  python3 "$R/step7_table.py" "$SRC/gpu_presolve/tools" "$R/time_$TAG" "$R/parts_$TAG" \
+    > "$R/tables_$TAG.txt"
+}
+
+mkdir -p "$R"
+say "node_runs: $STEPS; base $(cat "$BASE/release/commit" 2>/dev/null), new $(git -C "$SRC" rev-parse HEAD)"
+for name in $STEPS; do
+  case "$name" in
+    equal) step equal equal ;;
+    time) step time timed ;;
+    parts) step parts parts ;;
+    tables) step tables tables ;;
+    *) say "unknown step $name" ;;
+  esac
+done
+say "ALL_STEPS_ENDED"

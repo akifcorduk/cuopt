@@ -40,6 +40,11 @@ class state_source_t {
   // into `filters` (from_device set, `filtered` set, `listed` not), once. False: the source has
   // none, and the caller computes them.
   virtual bool take_start_filters(start_filters_t& filters);
+  // The end of the timed part of a call: whatever the source still does beside the call for
+  // the state of the last build() (threads, page-locked memory) has ended when this returns,
+  // and `result` has what the source reports of the call. presolve() calls it before it reads
+  // the clock for result_t::seconds and before the state is destroyed.
+  virtual void settle(result_t& result);
 };
 
 // The state of a call, built as presolve() builds it: by `source` when it is not null and

@@ -162,7 +162,8 @@ class managed_host_memory_t final : public runtime_host_memory_t {
 
 class image_memory_impl_t final : public image_memory_t {
  public:
-  image_memory_impl_t(memory_path_t path, int device) : path_(path), managed_(device)
+  image_memory_impl_t(memory_path_t path, int device, transfer_t& link)
+    : path_(path), link_(link), managed_(device)
   {
     gprs_assert(path == memory_path_t::pinned || path == memory_path_t::managed);
   }
@@ -240,6 +241,17 @@ class image_memory_impl_t final : public image_memory_t {
   {
     view.device = nullptr;
     if (view.bytes == 0) { return true; }
+    if (path_ == memory_path_t::pinned) {
+      // The view is the array itself where the device reads host memory, a block that the
+      // transfer layer fills otherwise.
+      view.device = device_view(link_, view.host, view.bytes, [&](size_t bytes) {
+        block_t taken;
+        if (!take_block(bytes, taken)) { return (void*)nullptr; }
+        held_.push_back(taken);
+        return taken.base;
+      });
+      return view.device != nullptr;
+    }
     block_t taken;
     if (!take_block(view.bytes, taken)) { return false; }
     held_.push_back(taken);
@@ -269,27 +281,24 @@ class image_memory_impl_t final : public image_memory_t {
   void copy_out(void* stream, const void* device_block, void* host_array, size_t bytes) override
   {
     if (bytes == 0) { return; }
-    cudaMemcpyKind kind =
-      path_ == memory_path_t::managed ? cudaMemcpyDeviceToDevice : cudaMemcpyDeviceToHost;
-    GPRS_CUDA_CHECK(cudaMemcpyAsync(host_array, device_block, bytes, kind, (cudaStream_t)stream));
+    if (path_ == memory_path_t::pinned) {
+      link_.fetch(host_array, device_block, bytes);
+      return;
+    }
+    GPRS_CUDA_CHECK(cudaMemcpyAsync(
+      host_array, device_block, bytes, cudaMemcpyDeviceToDevice, (cudaStream_t)stream));
   }
 
-  void host_access(void* stream, const shared_array_t& a, access_t mode) override
+  void host_access(void*, const shared_array_t& a, access_t mode) override
   {
-    if (path_ == memory_path_t::managed || a.bytes == 0) { return; }
-    if ((uint8_t)mode & (uint8_t)access_t::read) {
-      GPRS_CUDA_CHECK(
-        cudaMemcpyAsync(a.host, a.device, a.bytes, cudaMemcpyDeviceToHost, (cudaStream_t)stream));
-    }
+    if (path_ == memory_path_t::managed || a.bytes == 0 || a.device == a.host) { return; }
+    if ((uint8_t)mode & (uint8_t)access_t::read) { link_.fetch(a.host, a.device, a.bytes); }
   }
 
-  void release(void* stream, const shared_array_t& a, access_t mode) override
+  void release(void*, const shared_array_t& a, access_t mode) override
   {
-    if (path_ == memory_path_t::managed || a.bytes == 0) { return; }
-    if ((uint8_t)mode & (uint8_t)access_t::write) {
-      GPRS_CUDA_CHECK(
-        cudaMemcpyAsync(a.device, a.host, a.bytes, cudaMemcpyHostToDevice, (cudaStream_t)stream));
-    }
+    if (path_ == memory_path_t::managed || a.bytes == 0 || a.device == a.host) { return; }
+    if ((uint8_t)mode & (uint8_t)access_t::write) { link_.upload(a.device, a.host, a.bytes); }
   }
 
   void prefetch_to_host(void* stream, const shared_array_t& a) override
@@ -397,7 +406,7 @@ class image_memory_impl_t final : public image_memory_t {
     size_t whole = block.bytes + (guards_ ? guard_bytes : 0);
     if (guards_) {
       unsigned char guard[guard_bytes];
-      GPRS_CUDA_CHECK(cudaMemcpy(guard, base + block.bytes, guard_bytes, cudaMemcpyDeviceToHost));
+      link_.read(guard, base + block.bytes, guard_bytes);
       bool intact = true;
       for (size_t k = 0; k < guard_bytes; ++k) {
         intact = intact && guard[k] == guard_byte;
@@ -414,6 +423,7 @@ class image_memory_impl_t final : public image_memory_t {
   }
 
   memory_path_t path_;
+  transfer_t& link_;
   locked_host_memory_t locked_;
   managed_host_memory_t managed_;
 
@@ -432,9 +442,9 @@ class image_memory_impl_t final : public image_memory_t {
 
 }  // namespace
 
-image_memory_t* new_image_memory(memory_path_t path, int device)
+image_memory_t* new_image_memory(memory_path_t path, int device, transfer_t& link)
 {
-  return new image_memory_impl_t(path, device);
+  return new image_memory_impl_t(path, device, link);
 }
 
 }  // namespace device

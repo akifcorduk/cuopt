@@ -15,6 +15,7 @@
 #include <gprs/state_compare.hpp>
 #include <gprs/state_source.hpp>
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -24,6 +25,7 @@
 namespace gprs {
 
 result_t tool_presolve(const model_t& model, const options_t& options);
+double tool_call_seconds();
 const char* tool_device_report();
 
 namespace {
@@ -65,8 +67,22 @@ struct tool_device_t {
 
 tool_device_t* tool_device = nullptr;
 std::string report_text;
+double call_seconds = -1.;
+
+// The library's call with its seconds from entry to return, for the first call of the process.
+template <typename call_t>
+result_t timed_call(call_t&& call)
+{
+  std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
+  result_t result                             = call();
+  double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count();
+  if (call_seconds < 0.) { call_seconds = seconds; }
+  return result;
+}
 
 }  // namespace
+
+double tool_call_seconds() { return call_seconds < 0. ? 0. : call_seconds; }
 
 result_t tool_presolve(const model_t& model, const options_t& options)
 {
@@ -105,7 +121,9 @@ result_t tool_presolve(const model_t& model, const options_t& options)
   if (doubleton != nullptr) { o.device_doubleton = doubleton[0] == '1'; }
   const char* singleton_cols = std::getenv("GPRS_DEVICE_SINGLETON_COLS");
   if (singleton_cols != nullptr) { o.device_singleton_cols = singleton_cols[0] == '1'; }
-  if (o.state.state_build == state_build_t::host) { return presolve(model, o, nullptr); }
+  if (o.state.state_build == state_build_t::host) {
+    return timed_call([&] { return presolve(model, o, nullptr); });
+  }
   if (tool_device == nullptr) {
     tool_device                  = new tool_device_t;
     tool_device->warm_up_seconds = device::warm_up(tool_device->source, o.state);
@@ -127,9 +145,11 @@ result_t tool_presolve(const model_t& model, const options_t& options)
                  device_report.built_by == built_by_t::device ? "device" : "host",
                  differences.c_str());
   }
-  result_t result = o.device_rounds
-                      ? device::presolve_rounds(tool_device->context, tool_device->source, model, o)
-                      : presolve(model, o, &tool_device->source);
+  result_t result = timed_call([&] {
+    return o.device_rounds
+             ? device::presolve_rounds(tool_device->context, tool_device->source, model, o)
+             : presolve(model, o, &tool_device->source);
+  });
   ++tool_device->calls;
   tool_device->device_builds += result.state_build.built_by == built_by_t::device;
   tool_device->fallbacks += result.state_build.built_by == built_by_t::host_after_device;

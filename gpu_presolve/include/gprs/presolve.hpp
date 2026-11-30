@@ -183,6 +183,25 @@ enum class memory_path_t : uint8_t { automatic = 0, pinned = 1, managed = 2 };
 //   untouched:   sized without a fill; the copy from the device creates the pages;
 //   locked:      page-locked memory (cudaHostAlloc), sized without a fill.
 enum class host_arrays_t : uint8_t { zero_filled = 0, prefault = 1, untouched = 2, locked = 3 };
+// How arrays cross between host and device memory (the transfer layer of the device library,
+// gprs/device/transfer.hpp).
+//   automatic: shared where it is built and the device shares the memory of the host,
+//              locked otherwise;
+//   staged:    pageable host arrays, and the driver copies through its own buffer;
+//   locked:    uploads through page-locked staging blocks that helper threads fill, downloads
+//              into host arrays whose pages helper threads created and that are page-locked
+//              while they are filled;
+//   shared:    host and device read the same memory and nothing is copied. Not built.
+enum class transfer_mode_t : uint8_t { automatic = 0, staged = 1, locked = 2, shared = 3 };
+// The parts of the locked mode, one bit each, so that each can be measured by itself; a part
+// that is off crosses as in staged.
+namespace transfer_part {
+constexpr uint32_t ring   = 1;  // uploads through the page-locked staging ring
+constexpr uint32_t expect = 2;  // the targets of downloads get their pages and are locked
+constexpr uint32_t early  = 4;  // large result arrays are sized by helper threads
+constexpr uint32_t stream = 8;  // downloads run on a stream of their own, beside later kernels
+constexpr uint32_t all    = 15;
+}  // namespace transfer_part
 // What a call does when the state source cannot build the state: go on with a state built by
 // the host, or return status_t::failed.
 enum class device_failure_t : uint8_t { host = 0, error = 1 };
@@ -208,6 +227,11 @@ struct state_options_t {
   bool huge_pages                    = false;
   device_failure_t on_device_failure = device_failure_t::host;
   int64_t byte_budget                = 0;  // device bytes a state build may take; 0: no budget
+  transfer_mode_t transfer           = transfer_mode_t::automatic;
+  // Helper threads of the transfer layer (locked): they create pages and copy into staging
+  // blocks, and no result depends on them. Never more than the machine reports.
+  int32_t transfer_threads = 8;
+  uint32_t transfer_parts  = transfer_part::all;
 };
 
 // Every enumeration of the state options holds one of its values, and no number is negative.
@@ -215,7 +239,8 @@ inline bool state_options_in_range(const state_options_t& o)
 {
   return (uint8_t)o.state_build <= 2 && (uint8_t)o.memory_path <= 2 &&
          (uint8_t)o.host_arrays <= 3 && (uint8_t)o.on_device_failure <= 1 &&
-         o.state_build_min_nnz >= 0 && o.byte_budget >= 0;
+         o.state_build_min_nnz >= 0 && o.byte_budget >= 0 && (uint8_t)o.transfer <= 3 &&
+         o.transfer_threads >= 1 && o.transfer_parts <= transfer_part::all;
 }
 
 // Every threshold and budget of the engine. The defaults are the same on every machine; nothing
@@ -618,6 +643,31 @@ struct state_build_report_t {
   memory_path_t memory_path = memory_path_t::automatic;
 };
 
+// What the transfer layer of a state source did in one call (gprs/device/transfer.hpp); all
+// zero without a device. The seconds of the helper threads are sums over the threads and run
+// beside the call; the others are seconds of the calling thread and parts of result_t::seconds.
+struct transfer_report_t {
+  transfer_mode_t mode = transfer_mode_t::automatic;  // staged or locked when the layer ran
+  int32_t threads      = 0;                           // helper threads that were started
+  int64_t bytes_up     = 0;                           // host to device, all of them
+  int64_t bytes_down   = 0;                           // device to host
+  // Of those: through the staging blocks, and into page-locked host arrays.
+  int64_t bytes_up_staged   = 0;
+  int64_t bytes_down_locked = 0;
+  int64_t bytes_prepared    = 0;   // host bytes whose pages the helpers created
+  int64_t bytes_locked      = 0;   // host bytes that were page-locked, the staging blocks included
+  double seconds_setup      = 0.;  // calling thread: threads and staging blocks
+  double seconds_up         = 0.;  // calling thread: issuing uploads and waiting for them
+  double seconds_down       = 0.;  // calling thread: issuing downloads and waiting for them
+  double seconds_wait       = 0.;  // of seconds_down: waiting for pages and locks
+  double seconds_finish     = 0.;  // calling thread: the end of the layer in the call
+  double seconds_pages      = 0.;  // helpers: creating pages
+  double seconds_stage      = 0.;  // helpers: copying into staging blocks and sending them
+  double seconds_work       = 0.;  // helpers: work that the caller handed over (array fills)
+  double seconds_lock       = 0.;  // the locking thread: cudaHostRegister
+  double seconds_unlock     = 0.;  // the locking thread: cudaHostUnregister
+};
+
 // What is left of result_t::seconds_state after the seven parts of the report: the record
 // stack, and whatever of the state the host writes. All of it when the host built the state.
 inline double state_host_seconds(double seconds_state, const state_build_report_t& r)
@@ -774,6 +824,8 @@ struct result_t {
   double seconds_hash    = 0.;
   // How the state was built; its seconds are parts of seconds_state.
   state_build_report_t state_build;
+  // What the transfer layer of the state source did in the call.
+  transfer_report_t transfer;
   // Destroying the work arrays of the families and the state, after `seconds` was read: no
   // part of `seconds`, so that `seconds` compares with an engine that does not time it. 0 with
   // status failed, which has no state.

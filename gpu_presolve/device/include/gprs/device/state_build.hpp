@@ -149,6 +149,8 @@ class state_source_t final : public gprs::state_source_t {
              built_arrays_t& out,
              state_build_report_t& report) override;
   bool take_start_filters(start_filters_t& filters) override;
+  // Ends the transfer layer of the context for the call and reports what it did.
+  void settle(result_t& result) override;
   ~state_source_t() override;
 
   // The inputs of the next build() are on the device already (device_inputs_t), in `blocks`

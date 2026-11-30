@@ -1862,22 +1862,32 @@ struct activity_blocks_t {
 
 class phase_t {
  public:
+  // `reduced_` and `pre_` take the model that the phase leaves and its records (download);
+  // they outlive the phase.
   phase_t(context_t& context,
           const model_t& model_,
           const options_t& options_,
-          device_rounds_report_t& report_)
+          device_rounds_report_t& report_,
+          model_t& reduced_,
+          pre_reduction_t& pre_)
     : stream((cudaStream_t)context.stream()),
+      link(context.transfer()),
       model(model_),
       options(options_),
       report(report_),
+      reduced(reduced_),
+      pre(pre_),
       huge_pages(options_.state.huge_pages)
   {
   }
 
   ~phase_t()
   {
+    // Nothing is on its way into a block or out of one when the blocks go back.
+    link.wait_uploads();
     cudaStreamSynchronize(stream);
     cudaGetLastError();
+    link.wait_results();
   }
 
   // True: the reductions of the phase stand, and `cur` is the model they left. False: the
@@ -1969,6 +1979,7 @@ class phase_t {
         release_input();
       }
       if (pending_rows + pending_fixed > 0) { timed_compact(); }
+      if (round == 0) { size_results(); }
       // A round goes on as well when few findings took many entries out (a free singleton
       // column of a long row).
       bool lighter =
@@ -1990,7 +2001,7 @@ class phase_t {
   }
 
   // The model that the phase left, the maps and the fixed columns, on the host.
-  void download(model_t& reduced, pre_reduction_t& pre)
+  void download()
   {
     clock_type::time_point begin = clock_type::now();
     wait();
@@ -2010,8 +2021,8 @@ class phase_t {
       to_host(pre.row_origin, cur.row_origin, rows);
       to_host(pre.col_origin, cur.col_origin, cols);
     } else {
-      pre.row_origin.resize(rows);
-      pre.col_origin.resize(cols);
+      size_host(pre.row_origin, rows);
+      size_host(pre.col_origin, cols);
       for (size_t i = 0; i < rows; ++i) {
         pre.row_origin[i] = (int32_t)i;
       }
@@ -2039,6 +2050,7 @@ class phase_t {
     pre.from_rows_factor    = std::move(held.from_rows_factor);
     pre.from_rows_side      = std::move(held.from_rows_side);
     pre.dual_findings       = dual_count;
+    link.wait_results();
     report.seconds_download += seconds_since(begin);
   }
 
@@ -2090,11 +2102,16 @@ class phase_t {
 
  private:
   cudaStream_t stream;
+  transfer_t& link;
   const model_t& model;
   const options_t& options;
   device_rounds_report_t& report;
+  model_t& reduced;
+  pre_reduction_t& pre;
   bool huge_pages;
   blocks_t blocks;
+  // The arrays of `reduced` and `pre` that a helper thread sizes, with its ticket.
+  std::vector<std::pair<const void*, int>> sized_early;
 
   device_model_t input;  // as uploaded; valid while input_intact
   device_model_t cur;    // what the sub-steps read and write
@@ -2184,16 +2201,17 @@ class phase_t {
     report.step_seconds[which] += seconds_since(begin);
   }
 
+  // The device view of an array of the input: a block that the transfer layer fills, or the
+  // array itself where host and device share memory (no sub-step writes a block of the input,
+  // and the phase gives back only blocks that it took).
   template <typename T>
   T* to_device(const std::vector<T>& host)
   {
-    T* block = blocks.take<T>(host.size());
-    if (!host.empty()) {
-      CUDA_CHECK(cudaMemcpyAsync(
-        block, host.data(), host.size() * sizeof(T), cudaMemcpyHostToDevice, stream));
-      report.bytes_uploaded += (int64_t)(host.size() * sizeof(T));
-    }
-    return block;
+    if (host.empty()) { return blocks.take<T>(0); }
+    report.bytes_uploaded += (int64_t)(host.size() * sizeof(T));
+    return (T*)device_view(link, host.data(), host.size() * sizeof(T), [&](size_t) {
+      return (void*)blocks.take<T>(host.size());
+    });
   }
 
   template <typename T>
@@ -2206,15 +2224,64 @@ class phase_t {
     return copy;
   }
 
+  // The array with n elements: sized here, or by the helper thread that had it (for at least
+  // n elements: a round makes no model larger).
   template <typename T>
-  void to_host(std::vector<T>& host, const T* block, size_t n)
+  void size_host(std::vector<T>& host, size_t n)
   {
+    for (const std::pair<const void*, int>& early : sized_early) {
+      if (early.first != (const void*)&host) { continue; }
+      link.wait_for(early.second);
+      gprs_assert(n <= host.size());
+      host.resize(n);
+      return;
+    }
     host.reserve(n);
     if (huge_pages) { ask_huge_pages(host.data(), n * sizeof(T)); }
     host.resize(n);
+  }
+
+  template <typename T>
+  void to_host(std::vector<T>& host, const T* block, size_t n)
+  {
+    size_host(host, n);
     if (n == 0) { return; }
-    CUDA_CHECK(cudaMemcpy(host.data(), block, n * sizeof(T), cudaMemcpyDeviceToHost));
+    link.fetch(host.data(), block, n * sizeof(T));
     report.bytes_downloaded += (int64_t)(n * sizeof(T));
+  }
+
+  // A large array of the model that the phase leaves is sized by a helper thread (a vector is
+  // filled with zeros when it is sized, which is the first touch of its pages) and told to
+  // the transfer layer, which locks it beside the kernels.
+  template <typename T>
+  void size_early(std::vector<T>& host, size_t n)
+  {
+    if (n * sizeof(T) < transfer_large_bytes) { return; }
+    int ticket = link.hand_over([this, &host, n] {
+      host.reserve(n);
+      if (huge_pages) { ask_huge_pages(host.data(), n * sizeof(T)); }
+      host.resize(n);
+      link.expect(host.data(), n * sizeof(T), true);
+    });
+    sized_early.push_back({(const void*)&host, ticket});
+  }
+
+  // The phase is kept: the arrays of its result are sized for the model of the moment.
+  void size_results()
+  {
+    if (!link.helps()) { return; }
+    size_t rows = (size_t)cur.nrows, cols = (size_t)cur.ncols, entries = (size_t)cur.nnz;
+    size_early(reduced.row_start, rows + 1);
+    size_early(reduced.col_index, entries);
+    size_early(reduced.value, entries);
+    size_early(reduced.row_lower, rows);
+    size_early(reduced.row_upper, rows);
+    size_early(reduced.col_lower, cols);
+    size_early(reduced.col_upper, cols);
+    size_early(reduced.cost, cols);
+    size_early(reduced.col_type, cols);
+    size_early(pre.row_origin, rows);
+    size_early(pre.col_origin, cols);
   }
 
   void upload()
@@ -2233,6 +2300,7 @@ class phase_t {
     input.col_upper              = to_device(model.col_upper);
     input.cost                   = to_device(model.cost);
     input.col_type               = to_device(model.col_type);
+    link.wait_uploads();
     wait();
     report.seconds_upload = seconds_since(begin) - (blocks.seconds - alloc);
     input_intact          = true;
@@ -2349,9 +2417,8 @@ class phase_t {
   {
     unsigned status = 0;
     std::vector<unsigned long long> cells((size_t)c_count * counter_cells);
-    CUDA_CHECK(cudaMemcpy(&status, status_cell, sizeof(status), cudaMemcpyDeviceToHost));
-    CUDA_CHECK(cudaMemcpy(
-      cells.data(), counters, cells.size() * sizeof(unsigned long long), cudaMemcpyDeviceToHost));
+    link.read(&status, status_cell, sizeof(status));
+    link.read(cells.data(), counters, cells.size() * sizeof(unsigned long long));
     if (status != 0) {
       report.dropped = (status & stop_unsure)       ? rounds_dropped_t::unsure
                        : (status & stop_infeasible) ? rounds_dropped_t::infeasible
@@ -2579,7 +2646,7 @@ class phase_t {
   int32_t last_of(const int32_t* block, size_t n)
   {
     int32_t value = 0;
-    CUDA_CHECK(cudaMemcpy(&value, block + n - 1, sizeof(value), cudaMemcpyDeviceToHost));
+    link.read(&value, block + n - 1, sizeof(value));
     return value;
   }
 
@@ -2644,7 +2711,7 @@ class phase_t {
   {
     unsigned long long cells[counter_cells];
     unsigned long long* at = counters + (size_t)which * counter_cells;
-    CUDA_CHECK(cudaMemcpy(cells, at, sizeof(cells), cudaMemcpyDeviceToHost));
+    link.read(cells, at, sizeof(cells));
     int64_t sum = 0;
     for (unsigned long long cell : cells) {
       sum += (int64_t)cell;
@@ -2656,7 +2723,7 @@ class phase_t {
   bool status_clear()
   {
     unsigned status = 0;
-    CUDA_CHECK(cudaMemcpy(&status, status_cell, sizeof(status), cudaMemcpyDeviceToHost));
+    link.read(&status, status_cell, sizeof(status));
     if (status == 0) { return true; }
     report.dropped = (status & stop_unsure)       ? rounds_dropped_t::unsure
                      : (status & stop_infeasible) ? rounds_dropped_t::infeasible
@@ -2727,7 +2794,7 @@ class phase_t {
       CUDA_CHECK(cudaMemsetAsync(status_cell + 1, 0, sizeof(unsigned), stream));
       dbl_jump_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
         cur.ncols, next, par, next_o, par_o, status_cell + 1);
-      CUDA_CHECK(cudaMemcpy(&changed, status_cell + 1, sizeof(changed), cudaMemcpyDeviceToHost));
+      link.read(&changed, status_cell + 1, sizeof(changed));
       std::swap(next, next_o);
       std::swap(par, par_o);
       if (!changed) { break; }
@@ -2879,7 +2946,7 @@ class phase_t {
       if (huge_pages) { ask_huge_pages(host.data() + old, (host.capacity() - old) * sizeof(T)); }
     }
     host.resize(old + n);
-    CUDA_CHECK(cudaMemcpy(host.data() + old, block, n * sizeof(T), cudaMemcpyDeviceToHost));
+    link.fetch(host.data() + old, block, n * sizeof(T));
     report.bytes_downloaded += (int64_t)(n * sizeof(T));
   }
 
@@ -3038,6 +3105,7 @@ class phase_t {
     append_host(held.saved_entries.value, saved_value, n_entries);
     append_host(held.from_rows_factor, rec_factor, n_rec);
     append_host(held.from_rows_side, rec_side, n_rec);
+    link.wait_results();
     for (size_t k = first; k < held.from_rows.size(); ++k) {
       col_from_rows_record_t& r = held.from_rows[k];
       r.cols_begin += base_cols;
@@ -3261,16 +3329,19 @@ result_t presolve_rounds(context_t& context,
     return result;
   }
   gprs_assert(well_formed(model));
+  // The call starts here: the transfer layer of the context serves the phase and the state
+  // build, and the engine ends it (state_source_t::settle).
+  context.transfer().begin(options.state);
   device_rounds_report_t report;
   report.ran = true;
   model_t reduced;
   pre_reduction_t pre;
   bool kept = false;
   {
-    phase_t phase(context, model, options, report);
+    phase_t phase(context, model, options, report, reduced, pre);
     try {
       kept = phase.run();
-      if (kept) { phase.download(reduced, pre); }
+      if (kept) { phase.download(); }
       device_inputs_t inputs;
       std::vector<void*> blocks;
       if (phase.hand_over(kept, inputs, blocks)) { source.preload(inputs, std::move(blocks)); }

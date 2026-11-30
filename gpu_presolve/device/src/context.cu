@@ -45,6 +45,7 @@ struct context_t::impl_t {
   cudaStream_t stream       = nullptr;
   cusparseHandle_t cusparse = nullptr;
   context_info_t info;
+  std::unique_ptr<transfer_t> link;
   std::unique_ptr<image_memory_t> pinned;
   std::unique_ptr<image_memory_t> managed;
 };
@@ -71,14 +72,16 @@ context_t::context_t(const context_options_t& options) : impl(new impl_t)
 
   impl->info.self_test_ran = arithmetic_self_test();
 
-  impl->pinned.reset(new_image_memory(memory_path_t::pinned, impl->device));
-  impl->managed.reset(new_image_memory(memory_path_t::managed, impl->device));
+  impl->link.reset(new_transfer(impl->stream, impl->device));
+  impl->pinned.reset(new_image_memory(memory_path_t::pinned, impl->device, *impl->link));
+  impl->managed.reset(new_image_memory(memory_path_t::managed, impl->device, *impl->link));
 }
 
 context_t::~context_t()
 {
   impl->pinned.reset();
   impl->managed.reset();
+  impl->link.reset();
   if (impl->cusparse != nullptr) { GPRS_CUSPARSE_CHECK(cusparseDestroy(impl->cusparse)); }
   GPRS_CUDA_CHECK(cudaStreamDestroy(impl->stream));
   delete impl;
@@ -98,6 +101,8 @@ image_memory_t& context_t::memory(memory_path_t path)
 }
 
 void* context_t::stream() const { return impl->stream; }
+
+transfer_t& context_t::transfer() { return *impl->link; }
 
 void* context_t::cusparse_handle()
 {
