@@ -6912,3 +6912,76 @@ only. That is the step after this one.
 Project branch `10a797db8`; hybrid work on `hybrid/main` `bfa6706d1` (fork). Running: the
 implementer of `hybrid/step3`; the implementer of step 1 finishes its HiGHS pass and
 report. Nodes: slot a ipp2-0050, slot b ipp2-0047.
+
+## Entry 101 — 2026-11-30 — Hybrid step 3: with the filters on the device the hybrid is 1.9 times faster than the CPU engine on the nine and on the 240; bulk reductions on the device started
+
+Written at 01:13 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 99.
+
+### What came back
+
+**Step 1, final report** (after Entry 100): HiGHS on the nine on node ipp2-0047, one pass:
+673.8 s (step 1's own report said 673.5 s; step 3 summed 673.820 s from the run directory),
+against 93.2 s for the CPU engine and 81.8 s for the hybrid of step 1. About 450,000 agent
+tokens.
+
+**`hybrid/step3`** (head `c8302db9d`, tools built from `2bab62871`; README and tables in
+`gpu_presolve/results/hybrid/step3/`; node ipp2-0047, one H200, smallest of three
+alternating passes; about 615,000 agent tokens):
+- The device computes the start filters of all eight families and the parallel-row keys
+  inside its state build; only masks and keys are downloaded. Host loops and kernels call
+  the same test functions (`src/filter_tests.hpp`).
+- Correctness on 284 dumps (nine, 35, 240): device masks and keys equal the host's in all
+  284 check runs; status, sizes and hash equal the CPU tool with `--start-filters` in 1136
+  of 1136 comparisons; against the CPU tool at its defaults one instance differs
+  (neos-2075418-temuka, the known work-budget effect). No fallback. Unit tests on the Mac:
+  859, 0 failed, 74 pending (my own build of the merged branch gives the same).
+- Seconds, with the hash of the reduced model (a = CPU default, b = CPU with huge pages,
+  c = hybrid with device state build, device filters, fast memory):
+
+  | set | a | b | c | c vs a | c vs b | HiGHS |
+  |---|---|---|---|---|---|---|
+  | nine (9) | 90.18 | 65.18 | 47.11 | 1.91 | 1.38 | 673.8 (1 pass) |
+  | 240 from 1e6 nonzeros (30) | 13.20 | 10.14 | 6.88 | 1.92 | 1.47 | 130.7 (3 passes) |
+  | 240 all | 19.25 | 14.95 | 10.48 | 1.84 | 1.43 | |
+  | 35 from 1e6 nonzeros (12) | 15.04 | 11.32 | 5.77 | 2.61 | 1.96 | |
+  | 35 all | 15.90 | 12.01 | 6.25 | 2.54 | 1.92 | |
+
+  Without the hash: nine 85.82 / 60.82 / 42.74 (2.01 and 1.42 times); the 30: 12.49 / 9.43 /
+  6.17 (2.03 and 1.53). Against HiGHS the hybrid is 14.3 times faster on the nine and 19.0
+  times on the 30. The CUDA context (0.27 to 0.42 s, once per process) is in no figure.
+- Where the hybrid's 47.1 s go on the nine: host rules 28.5 s (propagation 5.7, singleton
+  columns 5.2, doubleton 4.5, parallel rows 4.2, tightening 3.5, row rules 3.0, dual fixing
+  2.3), state build 5.8 s (kernels 0.13), filters 2.1 s (kernels 0.11), storage 2.3,
+  output 3.5, hash 4.4. Per instance: sesia 15.6 s and dlr2 11.7 s are 58% of the total and
+  gain least (1.11 and 1.10 times against b); waipa 5.2 s is 98% outside the rules.
+- On the 240 the hybrid is slower than the CPU tool only below 45,000 nonzeros (51
+  instances) with the device forced everywhere.
+
+**Which families remove the nonzeros on the nine** (stored CPU runs s1c_s0): square47 and
+a2864-99blp row rules 100%; t11nonreg 94% and hawaiiv10-130 91% row rules; sesia row rules
+13.07M, doubleton 13.08M, dual fixing 12.94M, singleton columns 7.46M; dlr2 singleton
+columns 61.7M (92%); usafa parallel rows 13.45M; waipa and motru nothing.
+
+### What I did
+
+Fast-forwarded `hybrid/main` to `c8302db9d` and pushed it to the fork. Started one
+implementer on `hybrid/step4` (step 4a, estimate 0.8 to 1.2 million agent tokens): a device
+phase that applies reductions in bulk before any host state exists (bound propagation, row
+tightening, row rules, dual fixing, removal of fixed columns), in rounds of sub-steps with
+the engine's own test functions, then a compaction on the device; the host engine runs on
+the compacted model as on a fresh input and a host function composes result and postsolve
+records in the original index space, so that `gprs_check` works on the new path. Checks on
+MIPLIB only: structure and crush check on the 284 dumps, solver checks on the 35, reduced
+sizes against the CPU tool (equal hashes are no longer required), determinism. Timing as
+in step 3 with the device phase as a fourth side. Singleton columns, doubleton equations
+and parallel rows on the device are the part after it (4b).
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `c8302db9d` (fork). Running: the
+implementer of `hybrid/step4` on slot b (ipp2-0047). Nodes: slot a ipp2-0050, slot b
+ipp2-0047; the reservation ends about 05:09 CET.
