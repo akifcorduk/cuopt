@@ -7374,3 +7374,67 @@ and 2 (else rerun all three); name both job ids in the README. No timing table y
 Project branch `10a797db8`; hybrid work on `hybrid/main` `f92e668d9` (fork). Running: the
 implementer of `hybrid/step7` (slot a), the presentation subagent. Nodes: slot a
 2u2g-spr-0417, slot b viking-prod-258 (idle).
+
+## Entry 108 — 2026-11-30 — The presentation is built and checked: 15 slides, per-kernel speedups from the stored runs
+
+Written at 14:12 CET (clock).
+
+### The owner's messages (verbatim)
+
+None since Entry 107.
+
+### What came back
+
+The subagent's deck (about 427,000 tokens): 15 slides with speaker notes at
+https://claude.ai/artifact/1u7CnUiuG42Bdax4UTvEwy (private). Order: cover, what was asked,
+approach, one presolve call, algorithms on the GPU, algorithms on the CPU and not built,
+headline (nine: 12.3 s, 4.9x, 42x), all 240 by size class, the nine step by step, speedup
+per kernel, doubleton equations, bound propagation, obstacles, time split and next steps,
+summary. The design system (Kaizen UI Foundations) could not be installed (it serves no
+tokens.json and its fonts are remote); its dark palette and green are used as plain values
+with Inter.
+
+Per-kernel table (nine, 2u2g-spr-0417, CPU engine at defaults against the full hybrid;
+A = CPU seconds of the family / device kernels of the family; B = the same against kernels
+plus what the hybrid still pays for the family):
+
+| kernel | CPU s | device kernel s | A | with rest s | B |
+|---|---|---|---|---|---|
+| state build (side c, same model) | 23.80 | 0.138 | 172x | 7.56 | 3.1x |
+| start filters (viking-prod-258, one pass) | 12.39 | 0.114 | 108x | 0.372 | 33x |
+| row rules with forcing rows | 2.09 | 0.034 | 61x | 0.052 | 40x |
+| bound propagation | 5.98 | 0.079 | 76x | 0.62 | 9.6x |
+| row tightening | 3.93 | 0.079 | 50x | 0.165 | 24x |
+| dual fixing | 1.49 | 0.078 | 19x | 0.092 | 16x |
+| doubleton equations | 3.51 | 0.077 | 46x | 0.239 | 15x |
+| singleton columns | 3.91 | 0.258 | 15x | 0.512 | 7.6x |
+| the seven rule families with the start step | 21.08 | 0.617 | 34x | 1.73 | 12x |
+| the same with the whole device phase | 21.08 | | | 4.47 | 4.7x |
+
+Only state build and start filters compute the same output on both sides; the rule rows
+compare time per family (the device works in bulk rounds, the host engine finishes). On the
+240 the kernel-only ratio of the seven families is 4.8x (start step and singleton columns
+are slower on the device there); on the 30 from 1e6 nonzeros 10.4x.
+
+### What I did
+
+- Checked the deck against the result files: headline, the 240 table, the bars, the split,
+  the transfer figures, the sizes, sesia and dlr2 figures, and the per-kernel table (the
+  script reruns to the same output); spot-checked the code claims (atomic minimum for the
+  leaving column, pointer jumping with parity, lanes of the activity sums, integer atomics
+  for locks, no threads in the host engine). All hold.
+- Three wording fixes published: "284 model files of the three test sets" instead of "284
+  models"; solver checks ran on 31 of the 35 development models; the summary says that the
+  figures of the 30 from 1e6 nonzeros still carry the process-wide setting.
+- Stored the per-kernel script, its output and the files of the slot b run in
+  `gpu_presolve/results/hybrid/combined/kernels/` on `hybrid/main`
+  (`c31ba5a0b26c6c52b32aa14155d71df2b23c6566`, pushed).
+- Not checked: the deck in the Slides page itself (only a local browser render of the
+  subagent); connectors on slides 4 and 11 may look different there.
+- Open: slide 8 (the 240) is to be replaced by the caller-case figures when step A returns.
+
+### State
+
+Project branch `10a797db8`; hybrid work on `hybrid/main` `c31ba5a0b` (fork). Running: the
+implementer of `hybrid/step7` (slot a). Nodes: slot a 2u2g-spr-0417, slot b viking-prod-258
+(idle; the deck's one-pass run left 27 small JSON files in `$DEPS/results/hybrid/deck_kernels`).
