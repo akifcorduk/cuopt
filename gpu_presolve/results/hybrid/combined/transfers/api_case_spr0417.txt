@@ -1,0 +1,16 @@
+2026-11-30T10:17:27Z API_CASE_START load 3.77 3.70 3.47
+9 dumps, 2 passes, sides cpu cpu_lib_huge full full_lib_huge full_no_huge
+pass 1 done in 202 s
+pass 2 done in 201 s
+2026-11-30T10:24:09Z run exit 0
+cpu            n=9 sum 60.775 s malloc_huge ['False'] nnz 521462905
+   a2864-99blp 1.126  dlr2 12.504  hawaiiv10-130 11.073  neos-3740487-m 3.393  neos-4332810-s 14.419  neos-4535459-w 10.547  square47 1.519  t11nonreg 4.932  usafa 1.261
+cpu_lib_huge   n=9 sum 47.371 s malloc_huge ['False'] nnz 521462905
+   a2864-99blp 0.908  dlr2 10.001  hawaiiv10-130 8.205  neos-3740487-m 2.580  neos-4332810-s 12.296  neos-4535459-w 6.901  square47 1.304  t11nonreg 4.120  usafa 1.056
+full           n=9 sum 11.757 s malloc_huge ['True'] nnz 521448517
+   a2864-99blp 0.057  dlr2 2.121  hawaiiv10-130 3.260  neos-3740487-m 0.990  neos-4332810-s 0.669  neos-4535459-w 2.832  square47 0.157  t11nonreg 1.126  usafa 0.545
+full_lib_huge  n=9 sum 12.310 s malloc_huge ['False'] nnz 521448517
+   a2864-99blp 0.059  dlr2 2.397  hawaiiv10-130 3.293  neos-3740487-m 1.027  neos-4332810-s 0.761  neos-4535459-w 2.873  square47 0.159  t11nonreg 1.176  usafa 0.564
+full_no_huge   n=9 sum 21.184 s malloc_huge ['False'] nnz 521448517
+   a2864-99blp 0.075  dlr2 3.163  hawaiiv10-130 6.670  neos-3740487-m 1.735  neos-4332810-s 0.891  neos-4535459-w 5.680  square47 0.272  t11nonreg 1.883  usafa 0.815
+2026-11-30T10:24:10Z API_CASE_ENDED

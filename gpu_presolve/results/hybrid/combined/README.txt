@@ -138,3 +138,18 @@ Files     tables.txt, timing.csv   tools/hybrid_step5_table.py on the timed pass
    own memory (page faults of the target, the driver's copy through its buffer).
    First CUDA call of a process: 0.24 to 0.25 s with CUDA_MODULE_LOADING=EAGER and with LAZY
    (three runs each; CUDA 12.9): module loading is not what it costs.
+
+7. The nine as a library caller gets them: no process-wide malloc setting (added 2026-11-30)
+   The owner: the program is provided through an API most of the time, so a setting of the
+   process (glibc.malloc.hugetlb, which the tools apply by starting themselves once more)
+   is not ours to set. What the library can do inside the call is ask for huge pages for
+   its own large arrays (madvise; needs transparent huge pages `madvise` or `always` in the
+   system, `madvise` on this node). Two passes, smallest per instance, no hash
+   (transfers/api_case.sh, transfers/api_case_spr0417.txt); seconds on the nine:
+     CPU tool at defaults                                        60.775
+     CPU tool, the library's own huge pages                      47.371   (with the process setting 44.487)
+     full hybrid, the library's own huge pages                   12.310   (with the process setting 11.757)
+     full hybrid, no huge pages at all (--no-huge-pages)         21.184
+   The process setting is 0.55 s of the hybrid's time; the library's own requests are 8.9 s.
+   From here on the sides without the process setting are the ones that count; the HiGHS
+   reference to compare with is its plain run (nine 522.242 s, the 240 130.562 s).
