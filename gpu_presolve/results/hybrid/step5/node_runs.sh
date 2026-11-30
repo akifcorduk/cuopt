@@ -20,9 +20,11 @@
 #           --no-hash: a the CPU tool at its defaults, b the CPU tool with --huge-pages, c the
 #           hybrid of step 3 (device state build, device start filters), d the hybrid with the
 #           device phase of step 4 (the two new sub-steps off), e the hybrid with everything
-#   entries_sizes   the continuous bounds of the phase for columns from 3 and from 1 entries:
-#           reduced sizes on every set
+#   entries_sizes   the continuous bounds of the phase for columns from 8 and from 3 entries
+#           (the default is every column): reduced sizes on every set
 #   entries the same two and the default on the nine, one process at a time (seconds)
+#           (the runs of tag k2 are those of commit ba265d38, where the default was 8: their
+#           sides are rounds = 8, rounds_e3 = 3, rounds_e1 = 1, and in entries_sizes rounds = 3)
 #   ctest   the tests of the device project without those that need the GPU alone
 # The sets: nine = $DEPS/csr_dumps, dev = $DEPS/csr_dumps_dev (35), bench = $DEPS/csr_dumps_bench
 # (the 240). Usage: node_runs.sh <tag> [<step> ...]   (default: sizes det check check_forced)
@@ -40,7 +42,8 @@ HOST=$B/release/gprs_presolve
 DEVICE=$B/device/gprs_presolve_device
 HYBRID=$DEVICE,--state-build,device,--start-filters
 ROUNDS=$HYBRID,--device-rounds
-ROUNDS4=$ROUNDS,--no-device-doubleton,--no-device-singleton-cols
+# The phase of step 4: without the two new sub-steps, continuous bounds from 8 entries.
+ROUNDS4=$ROUNDS,--no-device-doubleton,--no-device-singleton-cols,--device-continuous-min-entries,8
 SETS="nine=$DEPS/csr_dumps dev=$DEPS/csr_dumps_dev bench=$DEPS/csr_dumps_bench"
 STATS=(--stats-dir "$DEPS/results/stage1/dumps_dev_stats"
   --stats-dir gpu_presolve/results/stage1/refs/stage1c
@@ -139,14 +142,14 @@ for name in $STEPS; do
       # shellcheck disable=SC2086
       step entries_sizes run --out "$R/entries_sizes_$TAG" --passes 1 --jobs 4 \
         --side "cpu_filters=$HOST,--start-filters" \
-        --side "rounds=$ROUNDS,--device-continuous-min-entries,3" \
-        --side "rounds_e1=$ROUNDS,--device-continuous-min-entries,1" $SETS
+        --side "rounds_e8=$ROUNDS,--device-continuous-min-entries,8" \
+        --side "rounds_e3=$ROUNDS,--device-continuous-min-entries,3" $SETS
       ;;
     entries)
       step entries run --out "$R/entries_$TAG" --passes 1 --jobs 1 \
         --side "rounds=$ROUNDS,--no-hash" \
         --side "rounds_e3=$ROUNDS,--device-continuous-min-entries,3,--no-hash" \
-        --side "rounds_e1=$ROUNDS,--device-continuous-min-entries,1,--no-hash" \
+        --side "rounds_e8=$ROUNDS,--device-continuous-min-entries,8,--no-hash" \
         "nine=$DEPS/csr_dumps"
       ;;
     ctest)

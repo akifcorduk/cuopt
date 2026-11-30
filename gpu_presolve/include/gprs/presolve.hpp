@@ -513,16 +513,19 @@ struct options_t {
   double device_keep_share = 0.15;
   // Bound propagation of the phase also tightens the bounds of continuous columns, as the
   // engine does once it has made them explicit (the candidate moved outward by its slack, and
-  // taken when it improves the bound by more than improvement_step). Off: the phase tightens
-  // the bounds of integer columns only and leaves those of continuous columns to the engine,
-  // which records them first and makes them explicit after its first rounds.
+  // taken when it improves the bound by more than improvement_step), as the last sub-step of a
+  // round, after the singleton columns. Off: the phase tightens the bounds of integer columns
+  // only and leaves those of continuous columns to the engine, which records them first and
+  // makes them explicit after its first rounds.
   bool device_continuous_bounds = true;
-  // ... of the continuous columns with at least this many entries in live rows. An explicit
-  // bound that another row gave a column keeps the column rules from taking the column later,
-  // when it has become a singleton column whose own row does not imply that bound (dlr2 keeps
-  // 29% more nonzeros with every continuous column tightened), and short columns are the
-  // ones that become singleton columns. 0 or 1: every continuous column.
-  int32_t device_continuous_min_entries = 8;
+  // ... of the continuous columns with at least this many entries in live rows; 0 or 1: every
+  // continuous column. An explicit bound that another row gave a column keeps the column
+  // rules from taking the column later, when it has become a singleton column whose own row
+  // does not imply that bound. Since the singleton columns are a sub-step of the phase that
+  // runs before these bounds, every column can be tightened (hybrid step 5: the reduced
+  // sizes are the same with 8, 3 and 1 on the 284 dumps); without that sub-step (hybrid step
+  // 4, where the value was 8) dlr2 keeps 29% more nonzeros with every column tightened.
+  int32_t device_continuous_min_entries = 1;
   // The doubleton equations as a sub-step of the phase: per sub-step every column takes part
   // in substitutions as the column that leaves or as the one that stays, never both, so that
   // chains are taken over several rounds; the entries of a leaving column become entries of
