@@ -685,6 +685,10 @@ struct device_rounds_report_t {
   int64_t aliases           = 0;
   int64_t from_rows_cols    = 0;
   int64_t from_rows_records = 0;
+  // Rows with a singleton column that the singleton sub-step read, over its calls, and those
+  // of them that it left because they hold a term of a fixed column.
+  int64_t singleton_rows       = 0;
+  int64_t singleton_rows_fixed = 0;
   // The model that the host engine got.
   int32_t rows = 0;
   int32_t cols = 0;

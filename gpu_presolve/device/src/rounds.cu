@@ -69,6 +69,8 @@ enum counter_t : int {
   c_kept_rows,  // rows that cannot take the terms of their fixed columns
   c_alias,      // columns substituted by a doubleton equation
   c_from_rows,  // columns that left by a col_from_rows record
+  c_sgl_rows,   // rows with a singleton column that the singleton sub-step read
+  c_sgl_fixed,  // of them: left for a term of a fixed column
   c_count
 };
 
@@ -1400,18 +1402,10 @@ __device__ __forceinline__ bool sgl_range_end(
 }
 
 // pivot() of the engine for the singleton column at slot e of the equation `row` with the
-// readable side `side`: the cost quotient, implied_free, the integral form of an integer
-// column, the growth tests, and finite new costs. q is the cost over the coefficient.
-__device__ __forceinline__ bool sgl_pivot_test(const filter_view_t& view,
-                                               const double* growth,
-                                               double growth_limit,
-                                               int32_t row,
-                                               int64_t e,
-                                               double side,
-                                               double largest,
-                                               double second,
-                                               int64_t largest_slot,
-                                               double& q)
+// readable side `side`, in two parts. The first reads no other entry of the row: the cost
+// quotient q (the cost over the coefficient) and implied_free.
+__device__ __forceinline__ bool sgl_pivot_light(
+  const filter_view_t& view, int32_t row, int64_t e, double side, double& q)
 {
   const tolerances_t& tol = view.tol;
   int32_t col             = view.csr.index[e];
@@ -1427,18 +1421,38 @@ __device__ __forceinline__ bool sgl_pivot_test(const filter_view_t& view,
     if (!sgl_range_end(view, row, e, side, a < 0, k)) { return false; }
     if (!implied_lower_end(tol, k, lower)) { return false; }
   }
+  return true;
+}
+
+// The second part: the growth tests, the integral form of an integer column, and finite new
+// costs; the last two read the row.
+__device__ __forceinline__ bool sgl_pivot_heavy(const filter_view_t& view,
+                                                const double* growth,
+                                                double growth_limit,
+                                                int32_t row,
+                                                int64_t e,
+                                                double side,
+                                                double largest,
+                                                double second,
+                                                int64_t largest_slot,
+                                                double q)
+{
+  const tolerances_t& tol = view.tol;
+  int32_t col             = view.csr.index[e];
+  double a                = view.csr.value[e];
+  double lower = view.col_lower[col], upper = view.col_upper[col];
+  double largest_other = e == largest_slot ? second : largest;
+  bool bounded         = lower > -inf || upper < inf;
+  double handed        = 0.;
+  if (bulk::pivot_growth(largest_other, a, bounded, growth[col], growth_limit, handed) != 0) {
+    return false;
+  }
   if (view.is_integer(col)) {
     integral_form_t form = integral_for(view, tol, row, e, side);
     if (!form.integral ||
         !drift_within(tol, tol.integral_drift_share, a, form, drift_units_t::row)) {
       return false;
     }
-  }
-  double largest_other = e == largest_slot ? second : largest;
-  bool bounded         = lower > -inf || upper < inf;
-  double handed        = 0.;
-  if (bulk::pivot_growth(largest_other, a, bounded, growth[col], growth_limit, handed) != 0) {
-    return false;
   }
   if (q != 0.) {
     for (int64_t s = view.csr.start[row]; s < view.csr.start[row + 1]; ++s) {
@@ -1453,8 +1467,9 @@ __device__ __forceinline__ bool sgl_pivot_test(const filter_view_t& view,
 // visit() of the engine with its default order, one decision per row: the free singleton
 // column with the smallest index that passes, else the zero-cost singleton columns together.
 // An inequality with a singleton column that has a cost is left to the engine (its dual
-// pivot), and so is a row with a term of a fixed column. Per row the parts of its record: the
-// columns, the saved entries, the costs that move.
+// pivot), and so is a row with a term of a fixed column, and a row of more than long_row
+// entries after three columns that failed in the second part of their test. Per row the parts
+// of its record: the columns, the saved entries, the costs that move.
 __global__ void sgl_find_kernel(filter_view_t view,
                                 const int32_t* col_size,
                                 const uint8_t* row_has,
@@ -1468,7 +1483,8 @@ __global__ void sgl_find_kernel(filter_view_t view,
                                 int32_t* row_pivot,
                                 int32_t* n_cols,
                                 int32_t* n_saved,
-                                int32_t* n_moves)
+                                int32_t* n_moves,
+                                unsigned long long* counter)
 {
   int64_t at = (int64_t)blockIdx.x * block_dim + threadIdx.x;
   if (at > view.nrows) { return; }
@@ -1480,35 +1496,47 @@ __global__ void sgl_find_kernel(filter_view_t view,
   int32_t i  = (int32_t)at;
   row_dec[i] = sgl_none;
   if (!row_has[i]) { return; }
+  count(counter, c_sgl_rows, 1);
   const tolerances_t& tol = view.tol;
   int64_t begin = view.csr.start[i], end = view.csr.start[i + 1];
   int32_t size = (int32_t)(end - begin);
-  if (view.row_free_size[i] != size) { return; }
-  double lower = view.row_lower[i], upper = view.row_upper[i];
-  bool equation = lower == upper;
-  if (size >= 2 && !equation && dual_pivots) {
-    for (int64_t e = begin; e < end; ++e) {
-      if (col_size[view.csr.index[e]] == 1 && view.cost[view.csr.index[e]] != 0.) { return; }
-    }
+  if (view.row_free_size[i] != size) {
+    count(counter, c_sgl_fixed, 1);
+    return;
   }
-  if (size >= 2 && equation && pivots && side_readable(tol, upper) &&
-      bulk::free_side_readable(tol, upper)) {
+  double lower = view.row_lower[i], upper = view.row_upper[i];
+  bool equation  = lower == upper;
+  bool dual_row  = size >= 2 && !equation && dual_pivots;
+  bool try_pivot = size >= 2 && equation && pivots && side_readable(tol, upper) &&
+                   bulk::free_side_readable(tol, upper);
+  if (dual_row || try_pivot) {
     double largest = 0., second = 0.;
     int64_t largest_slot = -1;
+    int heavy            = 0;
     for (int64_t e = begin; e < end; ++e) {
-      double magnitude = fabs(view.csr.value[e]);
-      if (magnitude > largest) {
-        second       = largest;
-        largest      = magnitude;
-        largest_slot = e;
-      } else if (magnitude > second) {
-        second = magnitude;
+      int32_t col = view.csr.index[e];
+      if (col_size[col] != 1) { continue; }
+      if (dual_row) {
+        if (view.cost[col] != 0.) { return; }
+        continue;
       }
-    }
-    for (int64_t e = begin; e < end; ++e) {
-      if (col_size[view.csr.index[e]] != 1) { continue; }
       double q;
-      if (!sgl_pivot_test(
+      if (!sgl_pivot_light(view, i, e, upper, q)) { continue; }
+      if (heavy == 3 && size > long_row) { return; }
+      if (heavy == 0) {
+        for (int64_t k = begin; k < end; ++k) {
+          double magnitude = fabs(view.csr.value[k]);
+          if (magnitude > largest) {
+            second       = largest;
+            largest      = magnitude;
+            largest_slot = k;
+          } else if (magnitude > second) {
+            second = magnitude;
+          }
+        }
+      }
+      ++heavy;
+      if (!sgl_pivot_heavy(
             view, growth, growth_limit, i, e, upper, largest, second, largest_slot, q)) {
         continue;
       }
@@ -2832,8 +2860,11 @@ class phase_t {
       row_pivot,
       n_cols,
       n_saved,
-      n_moves);
-    int32_t* rec_pos   = scan(row_flag, rows + 1);
+      n_moves,
+      counters);
+    int32_t* rec_pos = scan(row_flag, rows + 1);
+    report.singleton_rows += take_counter(c_sgl_rows);
+    report.singleton_rows_fixed += take_counter(c_sgl_fixed);
     int32_t* cols_pos  = scan(n_cols, rows + 1);
     int32_t* saved_pos = scan(n_saved, rows + 1);
     int32_t* moves_pos = scan(n_moves, rows + 1);

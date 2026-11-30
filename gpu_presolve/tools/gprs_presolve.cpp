@@ -210,6 +210,7 @@ void write_report(FILE* out,
                  "}, \"removed\": {\"rows\": %lld, \"cols\": %lld, \"nnz\": %lld}, "
                  "\"fixed_cols\": %lld, \"bound_changes\": %lld, "
                  "\"aliases\": %lld, \"from_rows_cols\": %lld, \"from_rows_records\": %lld, "
+                 "\"singleton_rows\": %lld, \"singleton_rows_fixed\": %lld, "
                  "\"model\": {\"rows\": %d, \"cols\": %d, \"nnz\": %lld}},\n",
                  (long long)d.rows_removed,
                  (long long)d.cols_removed,
@@ -219,6 +220,8 @@ void write_report(FILE* out,
                  (long long)d.aliases,
                  (long long)d.from_rows_cols,
                  (long long)d.from_rows_records,
+                 (long long)d.singleton_rows,
+                 (long long)d.singleton_rows_fixed,
                  d.rows,
                  d.cols,
                  (long long)d.nnz);
