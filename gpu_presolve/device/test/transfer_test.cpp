@@ -12,9 +12,11 @@
 // whose pages exist, with a part of an announced target, with the pages of the block around
 // the target made by helpers, on one and on several helper threads, and in two calls after
 // each other. A block that goes back to the system while the helpers make its pages ends
-// their work on it first. Returns 0 when everything is equal, 3 otherwise.
+// their work on it first, and the warm-up of a state source returns no block under them.
+// Returns 0 when everything is equal, 3 otherwise.
 
 #include <gprs/device/context.hpp>
+#include <gprs/device/state_build.hpp>
 #include <gprs/device/transfer.hpp>
 #include <gprs/memory.hpp>
 
@@ -190,6 +192,28 @@ void unmap_under_helpers(context_t& context, int threads)
   fflush(stdout);
 }
 
+// The warm-up keeps the rule of make_pages(): the layer ends before the state goes. With slow
+// helpers the pages of the block of its state are still in work when the build has ended, and
+// a state that went first would be met by them (units_cut).
+void warm_up_keeps_its_block(context_t& context)
+{
+  build_variants_t variants;
+  gprs::device::state_source_t source(context, variants);
+  state_options_t options;
+  options.huge_pages          = true;
+  options.host_arrays         = host_arrays_t::untouched;
+  options.transfer_page_delay = 200000;
+  transfer_report_t report;
+  gprs::device::warm_up(source, options, &report);
+  expect_true(report.bytes_prepared > 0, "pages of the warm-up's block by helpers", 0, "locked", 8);
+  expect_true(report.units_cut == 0, "no unit of the warm-up ended by an unmap", 0, "locked", 8);
+  printf(
+    "warm-up with slow helpers: %lld bytes of pages by helpers, %lld units ended by an unmap\n",
+    (long long)report.bytes_prepared,
+    (long long)report.units_cut);
+  fflush(stdout);
+}
+
 }  // namespace
 
 int main()
@@ -232,6 +256,7 @@ int main()
   for (int threads : {1, 8}) {
     unmap_under_helpers(context, threads);
   }
+  warm_up_keeps_its_block(context);
   printf("transfer_test: %d checks, %d failures\n", checks, failures);
   return failures == 0 ? 0 : 3;
 }

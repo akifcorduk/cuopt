@@ -141,7 +141,7 @@ bool state_source_t::take_start_filters(start_filters_t& filters)
   return true;
 }
 
-double warm_up(state_source_t& source, const state_options_t& options)
+double warm_up(state_source_t& source, const state_options_t& options, transfer_report_t* transfer)
 {
   clock_type::time_point begin = clock_type::now();
   model_t model                = warm_up_model();
@@ -163,6 +163,7 @@ double warm_up(state_source_t& source, const state_options_t& options)
   result_t unused;
   source.settle(unused);
   state.reset();
+  if (transfer != nullptr) { *transfer = unused.transfer; }
   return seconds_since(begin);
 }
 
