@@ -7729,3 +7729,107 @@ Time: 18:48 CET.
 
 `hybrid/main` `c1b3c8044` (fork); `hybrid/step8` `d852e8561` on the fork, device part
 running on ipp2-0708 (slot a). Not merged.
+
+## Entry 114 — 2026-12-01 — The owner: try again; step 8 ran on a device (gain about half a second on the nine), not merged: a rare SIGSEGV in the page-making helper of step 7's transfer layer
+
+Time: 01:30 CET (work from 2026-11-30 22:51 CET).
+
+### Owner message (verbatim)
+
+> Try again
+
+(Before it, two automatic notices: the watcher of the build ended with a connection error
+at 18:57 CET, and the step 8 implementer ended at 20:53 CET on "Can't reach the API server".)
+
+### What had happened
+
+- The Mac lost its network at 18:57 CET, nine minutes after the implementer was resumed. The
+  launcher of slot a lost the cluster's login host, the reservation of ipp2-0708 ended, the
+  implementer died later on the API error. Before the drop it had copied the node scripts
+  and started the build chain; the build of `d852e8561` as `m2_hy8` had ended at 18:52 CET:
+  nvcc compiled `rounds.cu` at the first try, 872 host tests (0 failed, 74 pending), and
+  the new device test passed.
+- 22:52 CET: slot a without a job and the node unreachable, the jump host fine. Reserved
+  again once with the normal command (the owner's standing permission for a disconnected
+  slot): slot a = viking-prod-648, job 6626479, a shared machine (Xeon Platinum 8480C, 28
+  CPUs for the job, one H200 on PCIe gen 5 x16).
+
+### What I did (myself, without the implementer: the scripts were restartable)
+
+- A driver on the node (`drive_vp648.sh`): device CTest, one quick pass on the nine, then
+  the steps of `node_runs.sh` (equal, check, time, tables, solver). One watcher per
+  milestone.
+- Device CTest: 12 tests, 11 passed, warm_up_test skipped.
+- Results, one pass with the hash on all 284: switch off equal to the base on 283 of 284
+  (usafa's run ended with SIGSEGV, its repeat is equal); switch on: nine 8 of 9 the same
+  hash (square47 SIGSEGV, repeat equal), dev 28 the same hash / 33 the same sizes / 1 fewer
+  / 1 more, bench 213 / 233 / 6 fewer / 1 more (rd-rplusc-21 +10 nonzeros); the 240 in sum
+  -26,200 nonzeros (-0.026%); lectsched-5-obj 46,173 against 71,848 (-35.7%, not looked
+  into). Second run, staged and one helper thread: equal on all runs that ended. Rows
+  merged on the device: nine 1,400,173, dev 116,951, bench 425,637.
+- Checks with the sub-step on: nine 8 of 9 with a usable point (hawaiiv10-130 the known
+  exception), dev 31 instances 0 failed, bench 240 instances 0 failed; solver checks on the
+  31: 0 failed. neos-3230511-yuna is in no check list.
+- Seconds on viking-prod-648 (caller case, no hash, smallest of three passes; load 2 to 23
+  from other jobs and our own steps): nine a 76.693, e2 9.707, p0 9.877, p 9.176 (1.058x
+  against e2); dev 13.277 / 3.481 / 3.495 / 3.272; bench 16.288 / 6.876 / 6.952 / 6.683
+  (1.029x); bench from 1e6 11.576 / 3.241 / 3.260 / 2.969 (1.091x); bench below 1e5: p0
+  0.985, p 1.063. A second measurement (the passes of `parts_vp648`): nine e2 9.425, p
+  8.942; bench 6.862, 6.640. The gain on the nine is usafa (0.552 to 0.122) and dlr2 (2.159
+  to 2.047); the kernels of the sub-step take 0.048 s. Host rule on the nine 1.603 to
+  1.314 s: hawaiiv10-130 0.913 and t11nonreg 0.282 stay. p0 is 0.076 s slower than e2 on
+  the 240 (198 instances): not looked into.
+- These seconds do not compare with spr-0417 (7.83 s there) and give no ratio against the
+  HiGHS reference.
+
+### The SIGSEGV
+
+- 5 runs of the new build ended with signal 11 and no report, all by the runner with four
+  instances side by side on the nine (usafa off; square47 on, off, on, off): 5 of 513 such
+  runs of the new build, 0 of 243 of the base. No crash in about 5,200 other runs of the
+  new build and 2,600 of the base (timed runs, the small instances alone, ten side by side,
+  one CPU, beside loops of the largest, under gdb).
+- One backtrace, by a preloaded handler (`segv_bt.c`; the container has no core dumps and
+  no libSegFault): a helper thread inside the work that `link_t::make_pages(void*, size_t)`
+  queues (transfer.cu, step 7: the pages of the whole block of the state, part "block"), at
+  a write to a page-aligned address. Step 8 changes neither transfer.cu nor state_build.cu,
+  state_source.cu or memory.cpp.
+- Not found: what unmaps the block before `settle()`. My first reading (the engine's
+  rebuild frees it) was wrong: the rebuild works in place; I told the owner so. Not shown:
+  that the base is free of it.
+- The part has a switch (`--transfer-parts 15`). Timed on all 284, three passes: base nine
+  9.425 with the part, 10.469 without; dev 3.463 / 3.826; bench 6.862 / 7.192. So the part
+  is worth about a second on the nine; turning it off is no answer.
+
+### Other findings
+
+- The first quick pass on the nine was no measurement: on waipa and hawaiiv10-130 the
+  device sides took 10 to 123 s in the output and the host rule (the phases that write
+  large fresh arrays with huge pages), the CPU tool (no huge pages) was not slower. Ten
+  minutes later the same run took 4.0 s, 6.9 s with `--no-huge-pages`, and the kernel's
+  compaction counters did not move. The node gives huge pages on request only (enabled and
+  defrag: madvise). Reading, not shown: the request stalled while free memory was
+  fragmented. A machine of this kind was never measured before.
+- A slip: a `find /` inside `cuopt exec` crawled the scratch and ran into the tool's time
+  limit; stopped. Search fixed places only.
+
+### Decisions
+
+- Step 8 is not merged. `hybrid/main` stays `c1b3c8044`. `hybrid/step8` =
+  `8f2e6fd153e9dc87ff1fb34e72032b96b7670daa` on the fork, with the tables, checks, scripts,
+  logs and the crash runs (`results/hybrid/step8/vp648`, `crash`), README sections 7 and 8.
+- The crash is an unknown-cause fix: plan first, no edit before the owner agrees. Plan put
+  to the owner: a hook in the unmap path of the state's memory resource that makes the
+  transfer layer cancel and wait for page-making on that block (which is the fix whoever
+  unmaps), an assert-build variant of the hook that names the unmapping call, a device test
+  that unmaps right after `make_pages`, then the runner stress on both builds and the merge
+  of step 8. Estimate 0.2 to 0.3 million tokens.
+
+### State
+
+Project branch `10a797db8`; `hybrid/main` `c1b3c8044`; `hybrid/step8` `8f2e6fd15` (not
+merged). Slot a: viking-prod-648, job 6626479, reserved 22:52 CET, nothing running. Slot b:
+no job. Node files: `$DEPS/results/hybrid/step8/` (time_vp648, equal_vp648, check_vp648,
+parts_vp648, stress*, starve, crash_test), build `$DEPS/build/m2_hy8`.
+Tokens: the device part was run by me in this session; the implementer used about 0.63
+million before.
