@@ -7732,7 +7732,7 @@ running on ipp2-0708 (slot a). Not merged.
 
 ## Entry 114 — 2026-12-01 — The owner: try again; step 8 ran on a device (gain about half a second on the nine), not merged: a rare SIGSEGV in the page-making helper of step 7's transfer layer
 
-Time: 01:30 CET (work from 2026-11-30 22:51 CET).
+Time: 01:21 CET (work from 2026-11-30 22:51 CET).
 
 ### Owner message (verbatim)
 
