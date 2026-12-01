@@ -7833,3 +7833,109 @@ no job. Node files: `$DEPS/results/hybrid/step8/` (time_vp648, equal_vp648, chec
 parts_vp648, stress*, starve, crash_test), build `$DEPS/build/m2_hy8`.
 Tokens: the device part was run by me in this session; the implementer used about 0.63
 million before.
+
+## Entry 115 — 2026-12-02 — The owner: yes, fix it; the SIGSEGV was the warm-up of the tool (found with slow helpers), fixed and guarded; step 8 merged into hybrid/main
+
+Time: 00:38 CET (work from 2026-12-01 22:48 CET).
+
+### Owner message (verbatim)
+
+> Yes, fix it
+
+(The answer to the question of Entry 114: fix the crash of the transfer layer before the
+merge of parallel rows.)
+
+### What I did
+
+- The reservation of slot a had ended. Reserved slot a again (standing permission):
+  2u2g-spr-0420, job 6713996, 23:02 CET, 32 CPUs, Xeon Gold 6444Y, H200 NVL on PCIe gen 5:
+  the kind of machine of step 7's figures. Huge pages: madvise, as on viking-prod-648.
+- Read the transfer layer, the huge-page resource, the state build, the state source, the
+  engine's storage and the tool for a call that returns the block of the state early.
+  Found none. (I had seen that the warm-up destroys its state before it ends the layer and
+  dismissed it: I took the block of its state for smaller than 16 MiB. It is 18 MiB.)
+- Built the plan of Entry 114 (branch `hybrid/step8`, commits `be8bee9aa` to `b29ffdb3a`):
+  - `unmap_watcher_t` (gprs/memory.hpp): the huge-page resource tells its watchers before a
+    mapping goes back to the system. The transfer layer drops the units of `make_pages()`
+    in that mapping that wait and waits for the running ones, which now end at their next
+    huge page (the units are data, no closures). `transfer_report_t::units_cut`.
+  - `GPRS_CRASH_REPORT=<prefix>` and gprs/trace.hpp: a fatal signal writes signal, code,
+    address, backtrace, the events of the resource and of the layer, and the mappings.
+  - `--transfer-page-delay <microseconds>`: a helper waits before every huge page.
+  - Tests: host `memory_unmap_watcher_is_told_first`; `transfer_test`: a 1 GiB block
+    unmapped under the helpers (40 times, 1 and 8 threads), and the warm-up with a delay.
+- Node runs (`$DEPS/results/hybrid/fix/`, copies in `results/hybrid/step8/fix/`):
+  1. Stress of Entry 114 (nine, four at a time), 60 rounds: 540 runs of m2_hy8 and 540 of
+     the build with the hook: no crash, the hook met nothing. The crash does not show here.
+  2. Slow helpers (20 ms per huge page) on the nine: the hook met a unit in 9 of 9 runs and
+     printed the unmapping call: `huge_page_memory_t::deallocate <- warm_up <-
+     tool_presolve <- main`.
+  3. On purpose: the hook switched off by a patch, slow helpers: SIGSEGV in 3 of 3 runs
+     (square47, usafa, a2864-99blp), exit 0 in 3 of 3 without the delay. The crash report
+     shows the block of 18 MiB mapped, its pages asked, the unit begun by a helper, the
+     block unmapped by the main thread 7 ms later, the fault at an address that is not
+     mapped. The thread is pid + 4, as in the backtrace of viking-prod-648.
+  4. Fix: `warm_up()` ends the layer, then the state goes (`77e1f9282`); the comparison
+     path of the tool ends the layer too. Test of the order; proof of the test: with the
+     old order put back by a patch `transfer_test` fails (1 unit ended by an unmap).
+  5. Fixed build (m2_hy11): host tests 873 / 0 failed, device CTest 12 of 12 (warm-up test
+     skipped as before); slow helpers on the nine one at a time and on nine + 35 + 240
+     four at a time: 0 units cut, hashes equal with and without the delay and equal to
+     m2_hy8 on all 284; stress 40 rounds (360 runs): no run without a report.
+  6. Seconds, 3 passes, one process at a time, `--no-hash` (a CPU tool, e2 base, p0 switch
+     off, p fixed build, q step 8 before the fix):
+     nine 61.327 / 7.813 / 7.809 / 7.426 / 7.422; dev 35 10.423 / 2.866 / 2.860 / 2.683 /
+     2.673; bench 240 13.637 / 5.700 / 5.765 / 5.565 / 5.567; bench from 1e6 (30) 9.327 /
+     2.703 / 2.718 / 2.477 / 2.478.
+- Removed today's four intermediate builds from the scratch (m2_hy9, m2_hy10, m2_hy10x,
+  m2_hy12x; source trees and build directories). Kept m2_hy11 and m2_hy12.
+- README of step 8: state paragraph, files, section 9 (cause, how it was found, the fix,
+  its checks, what is not shown) and section 10 (seconds on 2u2g-spr-0420).
+- Merged `hybrid/step8` into `hybrid/main` (merge commit), built and tested the merged
+  tree on the Mac (873 tests, 0 failed, both builds), pushed.
+
+### Findings
+
+- Cause of the SIGSEGV: `warm_up()` of step 7 destroyed its state before it ended the
+  transfer layer. The block of that state (18 MiB, one unit of page-making) went back to
+  the system while a helper could still be in it. Rare because the unit takes a few
+  milliseconds and the rest of the warm-up far longer; a helper that stalls or gets no CPU
+  is late. No presolve call was hit: `presolve()` has the right order, the crash was
+  before the call. The base has the bug too; its 0 of 243 runs were chance (0.09).
+- Not explained: why all five crashes were runs of square47 and usafa (the warm-up is the
+  same in every run).
+- Not shown: the crash without the delay on this node, and so the fixed build under the
+  conditions of viking-prod-648. Shown: the mechanism on purpose, the order by a test that
+  fails on the old order, and that nothing else returns a block under slow helpers on the
+  284 files.
+- The fix costs nothing measurable (q against p within 0.4%).
+- Step 8 on the machine kind of step 7: nine 7.813 -> 7.426 s (1.052x, 8.26x against the
+  CPU tool), the 240 5.700 -> 5.565 (1.024x, 2.45x), the 30 from 1e6 2.703 -> 2.477
+  (1.091x, 3.77x). Against the HiGHS Stage 1 reference of 2u2g-spr-0417 (another node of
+  the kind): nine 70.3x measured, 50 to 59x adjusted; the 240 23.5x, 16.7 to 19.7x; the 30
+  40.5x, 28.7 to 34.0x.
+- Still open, not looked into: the new build with the switch off is 0.065 s slower than
+  the base on the 240; lectsched-5-obj ends with 36% fewer nonzeros with the sub-step.
+
+### Lessons
+
+- A rare crash that needs a late thread: slow that thread down on purpose instead of
+  repeating runs. One run with the page delay named the caller; 1,080 stress runs did not.
+- Do not rule a path out by a size I did not compute.
+- The Linux-only part of a new source file is not compiled on the Mac: compile it once
+  with the guard forced before pushing (the first node build failed on a missing include).
+
+### Decisions
+
+- Step 8 is merged. The deck is not updated: its figures are step 7's on 2u2g-spr-0417;
+  the step 8 figures above are from 2u2g-spr-0420, the same kind of machine, and can go in
+  when the owner wants.
+
+### State
+
+Project branch `10a797db8`; `hybrid/main` `c5e93e8649d1de5b15319330149572e0181ba1f8` (steps
+1, 3, 4a, 5, 6, 7, 8 and the fix); `hybrid/step8` `e037bc12e888f7b78a4a8cee5b94dbc478c24726`.
+Slot a: 2u2g-spr-0420, job 6713996, reserved 23:02 CET (8 h limit), nothing running. Slot
+b: no job. Node files: `$DEPS/results/hybrid/fix/`, builds `$DEPS/build/m2_hy11` (timed)
+and `m2_hy12` (the last code commit). Scratch 3.9 GB free before the cleanup.
+Tokens: this session, by me, no subagent.
