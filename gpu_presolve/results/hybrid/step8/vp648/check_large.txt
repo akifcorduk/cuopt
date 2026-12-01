@@ -1,0 +1,19 @@
+a2864-99blp: ran
+usafa: ran
+square47: ran
+neos-3740487-motru: ran
+t11nonreg: ran
+neos-4332810-sesia: ran
+dlr2: ran
+hawaiiv10-130: ran
+neos-4535459-waipa: ran
+usafa                    reduced    lp not run      -> not run      mip not run            points  6 passed 31
+a2864-99blp              reduced    lp not run      -> not run      mip not run            points  5 passed 32
+neos-3740487-motru       reduced    lp not run      -> not run      mip not run            points  1 passed 32
+square47                 reduced    lp not run      -> not run      mip not run            points  1 passed 32
+t11nonreg                reduced    lp not run      -> not run      mip not run            points  1 passed 32
+neos-4332810-sesia       reduced    lp not run      -> not run      mip not run            points  5 passed 31
+dlr2                     reduced    lp not run      -> not run      mip not run            points  2 passed 31
+hawaiiv10-130            reduced    lp not run      -> not run      mip not run            points  0 passed 21  FAILED: solution_points, no usable point
+neos-4535459-waipa       reduced    lp not run      -> not run      mip not run            points  2 passed 32
+9 instances, 8 with a usable point for the crush check, 1 with a failed check or without a result

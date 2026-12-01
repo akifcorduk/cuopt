@@ -1,0 +1,12 @@
+2026-11-30T23:28:12Z STRESS3_START n=8 load 12.16 18.78 17.41
+ROUND r1 runs 27 without a report 0
+BAD square47.off.json exit -11
+ROUND r2 runs 27 without a report 1
+ROUND r3 runs 27 without a report 0
+ROUND r4 runs 27 without a report 0
+ROUND r5 runs 27 without a report 0
+ROUND r6 runs 27 without a report 0
+ROUND r7 runs 27 without a report 0
+ROUND r8 runs 27 without a report 0
+GPU memory, largest sample (MiB): 28419
+2026-11-30T23:31:48Z STRESS3_ENDED

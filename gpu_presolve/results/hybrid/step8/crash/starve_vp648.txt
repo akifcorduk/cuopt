@@ -1,0 +1,8 @@
+2026-11-30T23:32:17Z STARVE_START n=15 cpu 56 load 8.81 14.47 16.06
+     15 RUN base square47 0
+     15 RUN base usafa 0
+     15 RUN off square47 0
+     15 RUN off usafa 0
+     15 RUN on square47 0
+     15 RUN on usafa 0
+2026-11-30T23:33:40Z STARVE_ENDED

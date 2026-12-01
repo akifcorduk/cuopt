@@ -1,0 +1,70 @@
+passes: pass1; runs 36
+
+== totals (seconds; result_t::seconds, the smallest of the passes per instance)
+set                           a       e2       p0        p    p vs a  p vs e2  p vs p0  p0 vs e2
+nine (9)                 76.526  158.524   84.612   65.079     1.18x   2.436x   1.300x    1.874x
+
+== the call from entry to return (call_seconds)
+set                           a       e2       p0        p
+nine (9)                 77.660  158.768   84.736   65.174
+
+== instances that get slower and faster (seconds in sum)
+nine (9)               p  against p0: slower   2 (+0.002 s), faster   7 (-19.534 s)
+nine (9)               p  against e2: slower   1 (+0.001 s), faster   8 (-93.445 s)
+nine (9)               p0 against e2: slower   5 (+0.146 s), faster   4 (-74.058 s)
+
+== split, nine (9)
+                                 e2       p0        p
+total                       158.524   84.612   65.079
+device phase                  2.588    2.637    2.767
+  upload                      0.235    0.234    0.242
+  kernels                     0.767    0.767    0.804
+    of them parallel rows     0.000    0.000    0.049
+  compaction                  0.191    0.191    0.223
+  download                    0.669    0.673    0.659
+  composition                 0.569    0.585    0.563
+  rest                        0.156    0.187    0.277
+  (allocation calls)          0.222    0.252    0.376
+state build                   3.985    1.490    1.226
+  transfers                   0.575    0.396    0.376
+  kernels                     0.087    0.087    0.085
+  host part                   3.276    0.960    0.722
+filter kernels                0.056    0.066    0.055
+filter download               1.208    0.113    0.048
+applying the filters          1.213    0.399    0.255
+start step                    0.039    0.039    0.037
+host rules                   74.623   17.897    4.592
+  parallel rows              73.152   16.392    3.226
+  propagation                 0.630    0.701    0.609
+  singleton columns           0.396    0.362    0.352
+  doubleton                   0.283    0.282    0.264
+  row rules                   0.023    0.026    0.015
+  tightening                  0.087    0.088    0.082
+storage                       0.145    0.145    0.003
+finish (output)              74.645   61.803   56.075
+rows merged on the device         0        0  1400173
+phase kept (instances)            7        7        7
+
+== the nine per instance
+instance                    nnz        a       e2       p0        p   p vs a  p vs e2
+neos-4535459-waipa    256963402   13.104   29.978   18.769   10.236    1.28x   2.929x
+hawaiiv10-130         183263061   14.358  122.999   60.164   49.791    0.29x   2.470x
+dlr2                   78091589   15.195    2.059    2.141    2.028    7.49x   1.015x
+neos-4332810-sesia     47513027   17.339    0.738    0.775    0.735   23.59x   1.004x
+t11nonreg              46841437    6.442    1.040    1.029    1.030    6.26x   1.010x
+square47               27329856    2.177    0.111    0.111    0.112   19.38x   0.991x
+neos-3740487-motru     26433474    4.753    0.988    1.008    0.973    4.88x   1.015x
+a2864-99blp            20078717    1.605    0.060    0.057    0.052   31.14x   1.167x
+usafa                  16485102    1.552    0.549    0.556    0.122   12.74x   4.506x
+
+== the nine per instance: without (p0) and with (p) the sub-step: host parallel rows, the sub-step, the phase, the state build, the rounds, the rows merged on the device and the nonzeros of the model that the engine got
+instance              host rule p0 | p  sub-step calls      phase p0 | p      state p0 | p    rounds  dev rows       engine nnz p0 | p
+neos-4535459-waipa     0.012 |   0.013     0.005     1   0.106 |   0.112   0.478 |   0.489    1 |  1         0          0 |          0
+hawaiiv10-130         15.707 |   2.831     0.010     3   0.342 |   0.401   0.573 |   0.348    4 |  4         0  181135859 |  181135859
+dlr2                   0.099 |   0.037     0.013     5   1.194 |   1.254   0.103 |   0.098    5 |  5    231921   11690062 |   10965574
+neos-4332810-sesia     0.006 |   0.002     0.013     6   0.670 |   0.679   0.018 |   0.015    4 |  8      9949    1103077 |     937465
+t11nonreg              0.276 |   0.278     0.001     1   0.150 |   0.147   0.100 |   0.100    2 |  2         0   33305310 |   33305310
+square47               0.000 |   0.000     0.000     1   0.035 |   0.036   0.028 |   0.028    2 |  2         0    8471002 |    8471002
+neos-3740487-motru     0.066 |   0.065     0.002     1   0.039 |   0.042   0.124 |   0.123    1 |  1         0          0 |          0
+a2864-99blp            0.000 |   0.000     0.001     3   0.041 |   0.033   0.007 |   0.007    2 |  3       224    1382400 |    1378816
+usafa                  0.226 |   0.001     0.003     2   0.061 |   0.063   0.058 |   0.018    2 |  2   1158079   16485099 |    3031208

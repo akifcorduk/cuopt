@@ -1,0 +1,8 @@
+2026-11-30T23:17:53Z STRESS2_START workers 10 loops 25 load 16.09 18.47 14.28
+    250 RUN base square47 0
+    250 RUN base usafa 0
+    250 RUN off square47 0
+    250 RUN off usafa 0
+    250 RUN on square47 0
+    250 RUN on usafa 0
+2026-11-30T23:26:49Z STRESS2_ENDED load 20.12 21.68 18.12

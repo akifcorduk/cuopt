@@ -1,0 +1,31 @@
+2026-11-30T22:04:07Z DRIVE_START on a7f1f49c7c0f, 28 CPUs, load 1.93 1.33 2.91, scratch  6.2G
+2026-11-30T22:04:07Z node_runs: ctest; new build from d852e8561b186b31bb9aee966eaa660e5a2a8ad1; Model name: Intel(R) Xeon(R) Platinum 8480C, 28 CPUs, NVIDIA H200, 5, 16
+2026-11-30T22:04:07Z ctest: start on a7f1f49c7c0f, load 1.93 1.33 2.91, GPU 0 MiB, 0 %, scratch  6.2G
+12/12 Test #12: warm_up_test .....................***Skipped   0.02 sec
+100% tests passed out of 12
+2026-11-30T22:09:39Z ctest: end, exit 0, load 3.75 2.75 3.07
+2026-11-30T22:09:39Z ALL_STEPS_ENDED
+2026-11-30T22:09:39Z quick: start, load 3.75 2.75 3.07
+9 dumps, 1 passes, sides a e2 p0 p
+pass 1 done in 497 s
+2026-11-30T22:17:56Z quick: end, exit 0, load 4.16 4.00 3.59
+2026-11-30T22:17:56Z QUICK_ENDED
+2026-11-30T22:17:57Z node_runs: equal check time tables solver; new build from d852e8561b186b31bb9aee966eaa660e5a2a8ad1; Model name: Intel(R) Xeon(R) Platinum 8480C, 28 CPUs, NVIDIA H200, 5, 16
+2026-11-30T22:17:57Z equal: start on a7f1f49c7c0f, load 4.16 4.00 3.59, GPU 0 MiB, 0 %, scratch  6.2G
+284 dumps, 1 passes, sides base off on on_again on_staged on_1_thread
+pass 1 done in 457 s
+2026-11-30T22:25:39Z equal: end, exit 0, load 7.87 7.12 5.43
+2026-11-30T22:25:39Z check: start on a7f1f49c7c0f, load 7.87 7.12 5.43, GPU 0 MiB, 0 %, scratch  6.2G
+2026-11-30T22:30:05Z check: end, exit 1, load 23.49 15.36 9.15
+2026-11-30T22:30:05Z time: start on a7f1f49c7c0f, load 23.49 15.36 9.15, GPU 0 MiB, 0 %, scratch  6.2G
+284 dumps, 3 passes, sides a e2 p0 p
+pass 1 done in 773 s
+pass 2 done in 772 s
+pass 3 done in 606 s
+2026-11-30T23:05:56Z time: end, exit 0, load 5.40 5.90 6.46
+2026-11-30T23:05:56Z tables: start on a7f1f49c7c0f, load 5.40 5.90 6.46, GPU 0 MiB, 1 %, scratch  6.2G
+2026-11-30T23:06:13Z tables: end, exit 0, load 5.29 5.84 6.43
+2026-11-30T23:06:14Z solver: start on a7f1f49c7c0f, load 5.29 5.84 6.43, GPU 0 MiB, 0 %, scratch  6.2G
+2026-11-30T23:34:56Z solver: end, exit 0, load 6.11 10.87 14.43
+2026-11-30T23:34:56Z ALL_STEPS_ENDED
+2026-11-30T23:34:56Z DRIVE_ENDED

@@ -1,18 +1,24 @@
 Hybrid step 8: parallel rows as a bulk sub-step of the device phase
 ===================================================================
 
-State     NOT RUN ON A DEVICE. Branch hybrid/step8 of the fork (base c1b3c8044, hybrid/main).
-          No node was reserved while this was written (2026-11-30, 15:15 to 16:30 UTC: slot a
-          and slot b without a job). What exists is the code, the host tests on the Mac, a
-          device test that has not run, and the run scripts. No second, no result comparison
-          and no check on the 284 dumps below is from this step: section 4 is what the stored
-          runs of earlier steps say, sections 5 and 6 are what has to run.
+State     RUN ON A DEVICE on 2026-11-30 (sections 7 and 8; sections 1 to 6 are the notes
+          written before, without a device). Branch hybrid/step8 of the fork (base c1b3c8044,
+          hybrid/main), tools built from d852e8561. The sub-step compiles, its device test
+          passes, the checks pass, the results equal the base with the switch off, and it
+          gains about half a second on the nine largest instances (5%).
+          NOT MERGED into hybrid/main: in the runs of this step a rare SIGSEGV showed, in the
+          helper of the transfer layer of step 7 that makes the pages of the block of the
+          state (section 8). The code of that helper is not changed by this step, but all
+          five crashes were runs of the new build.
 
 Files     node_chain.sh, node_runs.sh   the build on the node and the steps (restartable)
           step8_before.py   what the parallel rows of the host did, per instance, from the
                             reports of a side (rule seconds, calls, work, merges, subtractions)
           step8_equal.py    results against the base, determinism, transfer modes
           step8_table.py    the tables of the timed passes (sides a, e2, p0, p)
+          vp648/            the run on viking-prod-648: tables, result comparison, checks,
+                            the driver and its log, the part "block" on and off
+          crash/            the runs after the SIGSEGV: scripts, logs, the handler, a backtrace
 
 1. What the sub-step does (device/src/rounds.cu, kernels par_*; options_t::device_parallel_rows,
    --no-device-parallel-rows, GPRS_DEVICE_PARALLEL_ROWS in the environment of the check tool)
@@ -160,3 +166,82 @@ Repeat
    On the node (inside the dev container), with the scripts of this directory copied to
    $DEPS/results/hybrid/step8: node_chain.sh <node tag> <commit> before ctest equal check
    time tables, then node_runs.sh <node tag> solver.
+
+7. The run on a device (viking-prod-648, 2026-11-30 22:04 to 2026-12-01 00:19 UTC)
+   Node: a shared machine, Xeon Platinum 8480C, 28 CPUs of it for the job, one H200 on PCIe
+   gen 5 x16; load average 2 to 23 with the runs of this step (other jobs run on the
+   machine). The build ran before on ipp2-0708 (Xeon Silver 4314), where the reservation
+   ended nine minutes later: nvcc compiled rounds.cu at the first try, the host tests gave 872
+   tests, 0 failed, 74 pending, and the new device test passed. No second of this section
+   compares with a second of another node, and no ratio against the HiGHS reference is given.
+   - Device CTest (vp648/ctest_vp648.txt): 12 tests, 11 passed, warm_up_test skipped (as at
+     the base, where it is the eleventh).
+   - Results (vp648/equal_vp648.txt; one pass with the hash, four instances side by side):
+     switch off against the base: equal (status, sizes, hash) on 283 of 284; the one left is
+     usafa, whose run ended with SIGSEGV (section 8) and whose repeat is equal.
+     Switch on against the base: nine 8 of 9 the same hash (the ninth is square47: SIGSEGV,
+     its repeat is equal); dev 35: 28 the same hash, 33 the same sizes, fewer nonzeros 1,
+     more 1; bench 240: 213 the same hash, 233 the same sizes, fewer nonzeros 6, more 1
+     (rd-rplusc-21, +10 of 352,274); nonzeros of the 240 in sum -26,200 (-0.026%). Above
+     0.5%: lectsched-5-obj 46,173 against 71,848 (-35.7%; not looked into), rocI-4-11
+     -0.9%. Rows merged by the sub-step: nine 1,400,173 on 4 instances, dev 116,951 on 17,
+     bench 425,637 on 69; no row with the key of another row failed the comparison.
+     A second run, --transfer staged and --transfer-threads 1: equal to the first on all
+     instances that ended (283 of 284 each; square47 is the run above).
+   - Checks without a solver, the sub-step on (vp648/check_*.txt): nine 9 instances, 8 with
+     a usable point, hawaiiv10-130 without one (the known exception); dev 31 instances, 0
+     failed; bench 240 instances, 0 failed (184 with a usable point). The dev list of the
+     check has 31 of the 35 dumps; of the other four, three are in the 240 and
+     neos-3230511-yuna is in no list. Solver checks on the 31 (vp648/check_solver_dev.txt):
+     31 with a usable point, 0 failed.
+   - Seconds (vp648/tables_vp648.txt; result_t::seconds, no hash, one process at a time,
+     the smallest of three alternating passes; a = CPU tool of the new build, e2 = base,
+     p0 = new build with --no-device-parallel-rows, p = new build):
+       set                    a       e2       p0        p   p vs e2
+       nine (9)          76.693    9.707    9.877    9.176   1.058x
+       dev (35)          13.277    3.481    3.495    3.272   1.064x
+       bench (240)       16.288    6.876    6.952    6.683   1.029x
+       bench from 1e6    11.576    3.241    3.260    2.969   1.091x
+     A second measurement of e2 and p in the passes of vp648/parts_vp648.txt: nine 9.425
+     and 8.942, dev 3.463 and 3.248, bench 6.862 and 6.640.
+     On the nine the gain is usafa (0.552 to 0.122: the engine gets 3.0 instead of 16.5
+     million nonzeros) and dlr2 (2.159 to 2.047); the kernels of the sub-step take 0.048 s.
+     The host rule goes from 1.603 to 1.314 s there: hawaiiv10-130 0.913 (3,667 merges and
+     555 subtractions that the sub-step does not make) and t11nonreg 0.282 (subtractions)
+     stay. On the 240, p against p0: 202 instances slower (+0.197 s in sum), 38 faster
+     (-0.466 s); below 1e5 nonzeros (114) 0.985 to 1.063 s, from 1e5 to 1e6 (96) 2.706 to
+     2.651, from 1e6 (30) 3.260 to 2.969.
+     p0 against e2: 198 of the 240 slower, +0.076 s in sum (nine +0.17 s). Not looked into.
+   - A first single pass on the nine (vp648/quick_vp648.txt) is no measurement: on waipa
+     and hawaiiv10-130 the device sides took 10 to 123 s, in the output and in the host
+     rule (the phases that write large fresh arrays with huge pages); the CPU tool, which
+     asks for none, was not slower. Ten minutes later the same run took 4.0 s (6.9 s with
+     --no-huge-pages) and the compaction counters of the kernel did not move. The node
+     gives huge pages on request only (enabled and defrag: madvise). Reading, not shown:
+     the request stalled while the free memory of the node was fragmented.
+
+8. A SIGSEGV in the transfer layer (crash/)
+   - Seen: 5 runs ended with signal 11 and no report: in the equality pass usafa (switch
+     off) and square47 (switch on), in crash/stress_vp648 square47 (off and on, one after
+     the other), in crash/stress3_vp648 square47 (off). All five are runs of the new build
+     with the hash, by the runner with four instances side by side on the nine: 5 of 513
+     such runs of the new build, 0 of 243 of the base. No crash in any other run: the
+     other two sets of the equality pass (1,375 runs of the new build, 275 of the base),
+     the timed runs with the part on (2,556 of the new build, 1,704 of the base, one
+     process at a time), the two small instances alone (48 and 24), with ten processes
+     side by side (1,000 and 500, stress2), with all threads on one CPU (60 and 30,
+     starve), beside loops of the three largest instances (160 and 80, stress4), and 108
+     runs of the new build under gdb.
+   - The one backtrace (crash/backtrace_stress3.txt, by the preloaded handler segv_bt.c):
+     a helper thread, in the work that link_t::make_pages(void*, size_t) hands to the
+     helpers (device/src/transfer.cu: the pages of the whole block of the state, the part
+     "block" of the locked mode), at a write to a page-aligned address. So a page of the
+     block was not writable or not mapped any more when the helper reached it.
+   - Not found: what unmaps the block before state_source_t::settle (the engine's rebuild
+     works in place; src/memory.cpp unmaps a block when its last array is given back, or at
+     a new reserve when no array was taken). Not shown: that the base is free of it (its
+     code there is the same; 0 of 243 against 5 of 513 is no proof).
+   - The part has a switch, --transfer-parts 15. Without it (vp648/parts_vp648.txt, three
+     passes): base nine 9.425 to 10.469 s, dev 3.463 to 3.826, bench 6.862 to 7.192; new
+     build nine 8.942 to 9.914. So the part is worth about a second on the nine and is no
+     default to turn off.
