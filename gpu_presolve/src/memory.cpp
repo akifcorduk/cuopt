@@ -7,7 +7,9 @@
 
 #include <gprs/assert.hpp>
 #include <gprs/memory.hpp>
+#include <gprs/trace.hpp>
 
+#include <algorithm>
 #include <atomic>
 #include <new>
 
@@ -110,7 +112,7 @@ void* map_block(size_t bytes, size_t& asked)
   return (void*)base;
 }
 
-void unmap_block(void* base, size_t bytes) noexcept
+void system_unmap(void* base, size_t bytes) noexcept
 {
   int result = munmap(base, bytes);
   gprs_assert(result == 0);
@@ -125,9 +127,38 @@ void* map_block(size_t bytes, size_t& asked)
   return plain_host_memory().allocate(bytes);
 }
 
-void unmap_block(void* base, size_t bytes) noexcept { plain_host_memory().deallocate(base, bytes); }
+void system_unmap(void* base, size_t bytes) noexcept
+{
+  plain_host_memory().deallocate(base, bytes);
+}
 
 #endif
+
+// Who is told before a mapping goes back. `count` spares the lock where nobody watches.
+struct watchers_t {
+  std::mutex mutex;
+  std::vector<unmap_watcher_t*> list;
+  std::atomic<int> count{0};
+};
+
+watchers_t& watchers()
+{
+  static watchers_t* w = new watchers_t;
+  return *w;
+}
+
+void unmap_block(void* base, size_t bytes) noexcept
+{
+  watchers_t& w = watchers();
+  if (w.count.load(std::memory_order_acquire) > 0) {
+    std::lock_guard<std::mutex> lock(w.mutex);
+    for (unmap_watcher_t* watcher : w.list) {
+      watcher->before_unmap(base, bytes);
+    }
+  }
+  trace::event(trace::block_unmapped, base, bytes);
+  system_unmap(base, bytes);
+}
 
 class huge_page_memory_t final : public memory_resource_t {
  public:
@@ -197,6 +228,7 @@ class huge_page_memory_t final : public memory_resource_t {
     void* block  = map_block(bytes, asked);
     if (block != nullptr) {
       counters_.huge_bytes_asked.fetch_add(asked, std::memory_order_relaxed);
+      trace::event(trace::block_mapped, block, bytes);
     }
     return block;
   }
@@ -228,6 +260,22 @@ memory_resource_t& huge_page_host_memory()
 {
   static huge_page_memory_t* memory = new huge_page_memory_t;
   return *memory;
+}
+
+void add_unmap_watcher(unmap_watcher_t& watcher)
+{
+  watchers_t& w = watchers();
+  std::lock_guard<std::mutex> lock(w.mutex);
+  w.list.push_back(&watcher);
+  w.count.store((int)w.list.size(), std::memory_order_release);
+}
+
+void remove_unmap_watcher(unmap_watcher_t& watcher)
+{
+  watchers_t& w = watchers();
+  std::lock_guard<std::mutex> lock(w.mutex);
+  w.list.erase(std::remove(w.list.begin(), w.list.end(), &watcher), w.list.end());
+  w.count.store((int)w.list.size(), std::memory_order_release);
 }
 
 void create_pages(void* block, size_t bytes)

@@ -267,6 +267,59 @@ GPRS_TEST(memory_reserve_ends_and_fails)
   GPRS_CHECK_EQ(plain.counters().bytes_now, plain_before);
 }
 
+namespace {
+
+struct seen_unmaps_t final : unmap_watcher_t {
+  std::vector<std::pair<char*, size_t>> seen;
+  // Whether the mapping can still be written when the watcher is told.
+  bool writable = true;
+  void before_unmap(void* base, size_t bytes) noexcept override
+  {
+    seen.push_back({(char*)base, bytes});
+    writable = writable && usable((char*)base, bytes, 3);
+  }
+};
+
+}  // namespace
+
+GPRS_TEST(memory_unmap_watcher_is_told_first)
+{
+  memory_resource_t& memory = huge_page_host_memory();
+  seen_unmaps_t watcher;
+  add_unmap_watcher(watcher);
+  // The block of a hint goes back with its last part, a large array of its own at once, and
+  // a small array is no mapping.
+  GPRS_REQUIRE(memory.reserve(5 * mib));
+  char* a = (char*)memory.allocate(mib);
+  char* b = (char*)memory.allocate(mib);
+  GPRS_REQUIRE(a != nullptr && b != nullptr);
+  GPRS_CHECK(memory.reserve(0));
+  memory.deallocate(a, mib);
+  GPRS_CHECK_EQ(watcher.seen.size(), (size_t)0);
+  memory.deallocate(b, mib);
+  GPRS_REQUIRE(watcher.seen.size() == 1);
+  GPRS_CHECK(watcher.seen[0].first == a);
+  GPRS_CHECK_EQ(watcher.seen[0].second, 6 * mib);
+  char* large = (char*)memory.allocate(3 * mib);
+  char* small = (char*)memory.allocate(1000);
+  GPRS_REQUIRE(large != nullptr && small != nullptr);
+  memory.deallocate(small, 1000);
+  memory.deallocate(large, 3 * mib);
+  GPRS_REQUIRE(watcher.seen.size() == 2);
+  GPRS_CHECK(watcher.seen[1].first == large);
+  GPRS_CHECK_EQ(watcher.seen[1].second, 4 * mib);
+  // A hint that ends without a part.
+  GPRS_REQUIRE(memory.reserve(2 * mib));
+  GPRS_CHECK(memory.reserve(0));
+  GPRS_CHECK_EQ(watcher.seen.size(), (size_t)3);
+  GPRS_CHECK(watcher.writable);
+  remove_unmap_watcher(watcher);
+  large = (char*)memory.allocate(3 * mib);
+  GPRS_REQUIRE(large != nullptr);
+  memory.deallocate(large, 3 * mib);
+  GPRS_CHECK_EQ(watcher.seen.size(), (size_t)3);
+}
+
 GPRS_TEST(memory_reserve_is_per_thread)
 {
   memory_resource_t& memory = huge_page_host_memory();

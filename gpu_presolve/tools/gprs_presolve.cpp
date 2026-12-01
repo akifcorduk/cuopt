@@ -100,6 +100,7 @@
 
 #include <gprs/io.hpp>
 #include <gprs/presolve.hpp>
+#include <gprs/trace.hpp>
 
 #include <chrono>
 #include <cstdio>
@@ -492,6 +493,11 @@ int main(int argc, char** argv)
 #endif
   bool left        = false;
   bool malloc_huge = false;
+  // GPRS_CRASH_REPORT=<prefix>: a fatal signal writes its backtrace, the events of the memory
+  // resources and of the transfer layer, and the mappings of the process to the error output
+  // and to <prefix>.<pid> (gprs/trace.hpp).
+  const char* crash_report = std::getenv("GPRS_CRASH_REPORT");
+  if (crash_report != nullptr) { gprs::trace::report_crashes(crash_report); }
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
     int taken       = gprs_tools::take_switch(argc, argv, i, options);

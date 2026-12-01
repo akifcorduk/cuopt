@@ -182,7 +182,7 @@ inline void write_transfer(FILE* out, const gprs::result_t& result)
                "\"system_huge_pages\": \"%s\", "
                "\"bytes_up\": %lld, \"bytes_down\": %lld, \"bytes_up_staged\": %lld, "
                "\"bytes_down_locked\": %lld, \"bytes_prepared\": %lld, "
-               "\"bytes_locked\": %lld, "
+               "\"bytes_locked\": %lld, \"units_cut\": %lld, "
                "\"setup\": %.6f, \"up\": %.6f, \"down\": %.6f, \"wait\": %.6f, "
                "\"finish\": %.6f, "
                "\"helper_pages\": %.6f, \"helper_stage\": %.6f, \"helper_work\": %.6f, "
@@ -196,6 +196,7 @@ inline void write_transfer(FILE* out, const gprs::result_t& result)
                (long long)t.bytes_down_locked,
                (long long)t.bytes_prepared,
                (long long)t.bytes_locked,
+               (long long)t.units_cut,
                t.seconds_setup,
                t.seconds_up,
                t.seconds_down,

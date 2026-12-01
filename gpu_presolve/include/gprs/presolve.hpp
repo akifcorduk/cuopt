@@ -663,18 +663,21 @@ struct transfer_report_t {
   // Of those: through the staging blocks, and into page-locked host arrays.
   int64_t bytes_up_staged   = 0;
   int64_t bytes_down_locked = 0;
-  int64_t bytes_prepared    = 0;   // host bytes whose pages the helpers created
-  int64_t bytes_locked      = 0;   // host bytes that were page-locked, the staging blocks included
-  double seconds_setup      = 0.;  // calling thread: threads and staging blocks
-  double seconds_up         = 0.;  // calling thread: issuing uploads and waiting for them
-  double seconds_down       = 0.;  // calling thread: issuing downloads and waiting for them
-  double seconds_wait       = 0.;  // of seconds_down: waiting for pages and locks
-  double seconds_finish     = 0.;  // calling thread: the end of the layer in the call
-  double seconds_pages      = 0.;  // helpers: creating pages
-  double seconds_stage      = 0.;  // helpers: copying into staging blocks and sending them
-  double seconds_work       = 0.;  // helpers: work that the caller handed over (array fills)
-  double seconds_lock       = 0.;  // the locking thread: cudaHostRegister
-  double seconds_unlock     = 0.;  // the locking thread: cudaHostUnregister
+  int64_t bytes_prepared    = 0;  // host bytes whose pages the helpers created
+  int64_t bytes_locked      = 0;  // host bytes that were page-locked, the staging blocks included
+  // Units of make_pages() that the unmapping of their block ended. 0 in a call that keeps the
+  // block of its state until the layer has finished; anything else names a caller that did not.
+  int64_t units_cut     = 0;
+  double seconds_setup  = 0.;  // calling thread: threads and staging blocks
+  double seconds_up     = 0.;  // calling thread: issuing uploads and waiting for them
+  double seconds_down   = 0.;  // calling thread: issuing downloads and waiting for them
+  double seconds_wait   = 0.;  // of seconds_down: waiting for pages and locks
+  double seconds_finish = 0.;  // calling thread: the end of the layer in the call
+  double seconds_pages  = 0.;  // helpers: creating pages
+  double seconds_stage  = 0.;  // helpers: copying into staging blocks and sending them
+  double seconds_work   = 0.;  // helpers: work that the caller handed over (array fills)
+  double seconds_lock   = 0.;  // the locking thread: cudaHostRegister
+  double seconds_unlock = 0.;  // the locking thread: cudaHostUnregister
 };
 
 // What is left of result_t::seconds_state after the seven parts of the report: the record

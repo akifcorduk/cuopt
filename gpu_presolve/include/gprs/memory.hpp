@@ -66,6 +66,22 @@ constexpr size_t huge_page_bytes = (size_t)2 << 20;
 // a time.
 memory_resource_t& huge_page_host_memory();
 
+// Told before huge_page_host_memory() returns a mapping to the system: for a user whose other
+// threads still write into mappings of the resource (the helper threads of the transfer layer
+// of a device, which create the pages of the block of a state). before_unmap() may wait for
+// those threads; the resource holds none of its locks during the call, and the mapping is
+// returned when the call has ended. The watchers are called one at a time.
+class unmap_watcher_t {
+ public:
+  virtual void before_unmap(void* base, size_t bytes) noexcept = 0;
+
+ protected:
+  ~unmap_watcher_t() = default;
+};
+void add_unmap_watcher(unmap_watcher_t& watcher);
+// Returns when no call of the watcher runs and none will start.
+void remove_unmap_watcher(unmap_watcher_t& watcher);
+
 // Writes one byte in every page of the block, so that the system creates the pages now. On
 // Linux it uses madvise(MADV_POPULATE_WRITE) where the kernel has it. The content is undefined
 // afterwards.
