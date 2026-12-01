@@ -11,12 +11,17 @@
 // than the staging ring; with and without the announcement of the target, with a target
 // whose pages exist, with a part of an announced target, with the pages of the block around
 // the target made by helpers, on one and on several helper threads, and in two calls after
-// each other. Returns 0 when everything is equal, 3 otherwise.
+// each other. A block that goes back to the system while the helpers make its pages ends
+// their work on it first, and the warm-up of a state source returns no block under them.
+// Returns 0 when everything is equal, 3 otherwise.
 
 #include <gprs/device/context.hpp>
+#include <gprs/device/state_build.hpp>
 #include <gprs/device/transfer.hpp>
+#include <gprs/memory.hpp>
 
 #include <cuda_runtime.h>
+#include <unistd.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -147,6 +152,68 @@ void round_trip(context_t& context,
   if (block != nullptr) { CUDA_OK(cudaFree(block)); }
 }
 
+// The block of a hint whose pages the helpers make is given back at once, against the rule of
+// make_pages(): the resource tells the layer, which ends the work on the block before the
+// mapping goes. Without that a helper writes into memory that is gone.
+void unmap_under_helpers(context_t& context, int threads)
+{
+  const size_t block_bytes  = (size_t)1 << 30;
+  transfer_t& link          = context.transfer();
+  memory_resource_t& memory = huge_page_host_memory();
+  state_options_t options;
+  options.transfer         = transfer_mode_t::locked;
+  options.transfer_threads = threads;
+  options.huge_pages       = true;
+  int64_t cut = 0, asked = 0;
+  for (int round = 0; round < 40; ++round) {
+    link.begin(options);
+    bool reserved = memory.reserve(block_bytes);
+    void* part    = reserved ? memory.allocate(4096) : nullptr;
+    void* base    = nullptr;
+    size_t bytes  = 0;
+    if (part != nullptr && memory.hint_block(base, bytes)) {
+      link.make_pages(base, bytes);
+      ++asked;
+    }
+    memory.reserve(0);
+    // Every third round the helpers get a moment, so that the unmap meets units in work.
+    if (round % 3 == 1) { usleep(200); }
+    if (part != nullptr) { memory.deallocate(part, 4096); }
+    transfer_report_t report;
+    link.finish(report);
+    cut += report.units_cut;
+  }
+  expect_true(asked == 40, "blocks whose pages were asked", block_bytes, "locked", threads);
+  expect_true(cut > 0, "units ended by the unmap", block_bytes, "locked", threads);
+  printf("locked, %d helper threads: %lld blocks unmapped under the helpers, %lld units ended\n",
+         threads,
+         (long long)asked,
+         (long long)cut);
+  fflush(stdout);
+}
+
+// The warm-up keeps the rule of make_pages(): the layer ends before the state goes. With slow
+// helpers the pages of the block of its state are still in work when the build has ended, and
+// a state that went first would be met by them (units_cut).
+void warm_up_keeps_its_block(context_t& context)
+{
+  build_variants_t variants;
+  gprs::device::state_source_t source(context, variants);
+  state_options_t options;
+  options.huge_pages          = true;
+  options.host_arrays         = host_arrays_t::untouched;
+  options.transfer_page_delay = 200000;
+  transfer_report_t report;
+  gprs::device::warm_up(source, options, &report);
+  expect_true(report.bytes_prepared > 0, "pages of the warm-up's block by helpers", 0, "locked", 8);
+  expect_true(report.units_cut == 0, "no unit of the warm-up ended by an unmap", 0, "locked", 8);
+  printf(
+    "warm-up with slow helpers: %lld bytes of pages by helpers, %lld units ended by an unmap\n",
+    (long long)report.bytes_prepared,
+    (long long)report.units_cut);
+  fflush(stdout);
+}
+
 }  // namespace
 
 int main()
@@ -186,6 +253,10 @@ int main()
       fflush(stdout);
     }
   }
+  for (int threads : {1, 8}) {
+    unmap_under_helpers(context, threads);
+  }
+  warm_up_keeps_its_block(context);
   printf("transfer_test: %d checks, %d failures\n", checks, failures);
   return failures == 0 ? 0 : 3;
 }

@@ -1,0 +1,8 @@
+SEGV_BT signal 11 addr 0x7b10c37dc000 tid 112659 thread gprs_presolve_d pid 112655
+/home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/step8/stress3_vp648/segv_bt.so(+0x1271)[0x7b131443d271]
+/lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7b12f697d330]
+/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_hy8/device/gprs_presolve_device(+0x19c82)[0x589a67bf6c82]
+/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_hy8/device/gprs_presolve_device(+0x1ab92)[0x589a67bf7b92]
+/opt/conda/envs/cuopt_dev/lib/libstdc++.so.6(+0xf5b86)[0x7b12f6c40b86]
+/lib/x86_64-linux-gnu/libc.so.6(+0x9cb84)[0x7b12f69d4b84]
+/lib/x86_64-linux-gnu/libc.so.6(+0x129ecc)[0x7b12f6a61ecc]

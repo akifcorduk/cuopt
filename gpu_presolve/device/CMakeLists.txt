@@ -70,7 +70,8 @@ set(GPRS_DEVICE_TESTS
     singletons_test
     fold_test
     fills_test
-    transfer_test)
+    transfer_test
+    rounds_parallel_test)
 
 get_filename_component(GPRS_HOST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 set(GPRS_HOST_INCLUDE_DIR "${GPRS_HOST_DIR}/include" CACHE PATH "Headers of the host engine")

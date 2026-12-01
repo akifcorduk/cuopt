@@ -7,15 +7,20 @@
 
 // The host side of the device phase: the composition of a result with the step that ran before
 // the engine (gprs/device_rounds.hpp), and the decisions that the host rules share with the
-// device (src/bulk_tests.hpp).
+// device (src/bulk_tests.hpp, src/parallel_tests.hpp).
 
+#include "../check/structure_check.hpp"
 #include "../src/bulk_tests.hpp"
+#include "../src/parallel_tests.hpp"
 #include "harness.hpp"
+#include "test_parallel_bulk_support.hpp"
 #include "test_rows_support.hpp"
 
 #include <gprs/device_rounds.hpp>
 #include <gprs/presolve.hpp>
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <vector>
 
@@ -496,4 +501,331 @@ GPRS_TEST(device_rounds_singleton_decisions)
   GPRS_CHECK_EQ(bulk::preferred_value(-inf, 7.), 7.);
   GPRS_CHECK_EQ(bulk::preferred_value(2., 7.), 2.);
   GPRS_CHECK_EQ(bulk::preferred_value(-inf, inf), 0.);
+}
+
+// ---- Parallel rows: the decisions that the host rule and the device share ----
+
+namespace {
+
+parallel::pair_row_t side_row(int32_t row, double first, double lower, double upper)
+{
+  parallel::pair_row_t r;
+  r.row   = row;
+  r.first = first;
+  r.lower = lower;
+  r.upper = upper;
+  return r;
+}
+
+bool took_nothing(const parallel::merged_t& m)
+{
+  return m.after.owed == 0. && m.after.side_off == 0.;
+}
+
+// Ten rows over five columns in [0, 10]. Rows 0, 2, 3 and 4 say 2 <= 2 x0 + 4 x1 + 2 x2 <= 16
+// in four ways (half the size, the row itself, its negative, a weaker multiple), rows 5 and 6
+// are one equation, rows 7 and 8 differ in their side only; rows 1 and 9 have no partner.
+model_t parallel_groups()
+{
+  std::vector<col_t> cols(5, col_t{0., 10., false});
+  return make_model(cols,
+                    {{{{0, 1.}, {1, 2.}, {2, 1.}}, -inf, 8.},
+                     {{{1, 1.}, {3, 1.}}, 1., inf},
+                     {{{0, 2.}, {1, 4.}, {2, 2.}}, -inf, 16.},
+                     {{{0, -2.}, {1, -4.}, {2, -2.}}, -inf, -2.},
+                     {{{0, 1.}, {1, 2.}, {2, 1.}}, 0.5, inf},
+                     {{{2, 1.}, {4, 1.}}, 3., 3.},
+                     {{{2, 1.}, {4, 1.}}, 3., 3.},
+                     {{{3, 3.}, {4, 1.}}, -inf, 9.},
+                     {{{3, 3.}, {4, 1.}}, -inf, 7.},
+                     {{{3, 0.5}, {4, 1.}}, -inf, 6.}});
+}
+
+options_t only_parallel_rows()
+{
+  options_t options;
+  for (int32_t r = 0; r < rule::count; ++r) {
+    options.enabled[r] = r == rule::parallel_rows;
+  }
+  return options;
+}
+
+using record_t = std::array<double, 3>;
+
+std::vector<record_t> sorted_records(const std::vector<int32_t>& removed,
+                                     const std::vector<int32_t>& kept,
+                                     const std::vector<double>& ratio)
+{
+  std::vector<record_t> records;
+  for (size_t k = 0; k < removed.size(); ++k) {
+    records.push_back(record_t{(double)removed[k], (double)kept[k], ratio[k]});
+  }
+  std::sort(records.begin(), records.end());
+  return records;
+}
+
+std::vector<record_t> sorted_records(const postsolve_t& ps)
+{
+  std::vector<int32_t> removed, kept;
+  std::vector<double> ratio;
+  for (const parallel_row_record_t& r : ps.parallel_rows) {
+    removed.push_back(r.removed_row);
+    kept.push_back(r.kept_row);
+    ratio.push_back(r.ratio);
+  }
+  return sorted_records(removed, kept, ratio);
+}
+
+}  // namespace
+
+// merge_pair on two rows with identical or exactly proportional cores: which row stays, the
+// sides it has afterwards, and what the merge takes from the tolerance.
+GPRS_TEST(device_rounds_parallel_pair)
+{
+  options_t options;
+  const tolerances_t& tol        = options.tol;
+  parallel::pair_limits_t limits = bulk_parallel::limits_of(options);
+  parallel::exact_cores_t exact;
+  using parallel::merge_t;
+  // Equal rows: the one with the smaller index stays, with both sides.
+  {
+    parallel::pair_step_t s = parallel::merge_pair(
+      tol, limits, side_row(0, 1., -inf, 10.), side_row(3, 1., 2., inf), true, exact);
+    GPRS_REQUIRE(s.step == merge_t::made);
+    GPRS_CHECK(s.first_kept);
+    GPRS_CHECK_EQ(s.merged.ratio, 1.);
+    GPRS_CHECK_EQ(s.merged.lower, 2.);
+    GPRS_CHECK_EQ(s.merged.upper, 10.);
+    GPRS_CHECK(took_nothing(s.merged));
+  }
+  // A row and its negative: the sides of the removed row change places.
+  {
+    parallel::pair_step_t s = parallel::merge_pair(
+      tol, limits, side_row(0, 1., -inf, 10.), side_row(1, -1., -inf, -3.), true, exact);
+    GPRS_REQUIRE(s.step == merge_t::made);
+    GPRS_CHECK(s.first_kept);
+    GPRS_CHECK_EQ(s.merged.ratio, -1.);
+    GPRS_CHECK_EQ(s.merged.lower, 3.);
+    GPRS_CHECK_EQ(s.merged.upper, 10.);
+    GPRS_CHECK(took_nothing(s.merged));
+  }
+  // The row with the larger coefficients stays whatever its index; a removed row that says
+  // the same leaves it as it is.
+  {
+    parallel::pair_step_t s = parallel::merge_pair(
+      tol, limits, side_row(0, 1., -inf, 5.), side_row(1, 2., -inf, 10.), false, exact);
+    GPRS_REQUIRE(s.step == merge_t::made);
+    GPRS_CHECK(!s.first_kept);
+    GPRS_CHECK_EQ(s.merged.ratio, 0.5);
+    GPRS_CHECK_EQ(s.merged.lower, -inf);
+    GPRS_CHECK_EQ(s.merged.upper, 10.);
+    GPRS_CHECK(took_nothing(s.merged));
+    // With keep_larger off the smaller index stays, and takes the side as its own.
+    parallel::pair_limits_t smaller = limits;
+    smaller.keep_larger             = false;
+    s                               = parallel::merge_pair(
+      tol, smaller, side_row(0, 1., -inf, 5.), side_row(1, 2., -inf, 10.), false, exact);
+    GPRS_REQUIRE(s.step == merge_t::made);
+    GPRS_CHECK(s.first_kept);
+    GPRS_CHECK_EQ(s.merged.ratio, 2.);
+    GPRS_CHECK_EQ(s.merged.upper, 5.);
+  }
+  // Rows of unequal size are merged only where the kept row stays as it is.
+  {
+    parallel::pair_row_t a = side_row(0, 1., -inf, 4.), b = side_row(1, 2., -inf, 10.);
+    GPRS_CHECK(parallel::merge_pair(tol, limits, a, b, false, exact).step == merge_t::left);
+    parallel::pair_limits_t unequal = limits;
+    unequal.unequal_sides           = true;
+    parallel::pair_step_t s         = parallel::merge_pair(tol, unequal, a, b, false, exact);
+    GPRS_REQUIRE(s.step == merge_t::made);
+    GPRS_CHECK(!s.first_kept);
+    GPRS_CHECK_EQ(s.merged.upper, 8.);
+  }
+  // Sides that cross beyond the tolerance.
+  GPRS_CHECK(parallel::merge_pair(
+               tol, limits, side_row(0, 1., 5., inf), side_row(1, 1., -inf, 4.), true, exact)
+               .step == merge_t::infeasible);
+  // A crossing within the tolerance is closed, and what it takes is on the account of the
+  // kept row.
+  {
+    parallel::pair_step_t s = parallel::merge_pair(
+      tol, limits, side_row(0, 1., -inf, 4.), side_row(1, 1., 4. + 5e-7, inf), true, exact);
+    GPRS_REQUIRE(s.step == merge_t::made);
+    GPRS_CHECK_EQ(s.merged.lower, 4.);
+    GPRS_CHECK_EQ(s.merged.upper, 4.);
+    GPRS_CHECK(s.merged.after.owed > 4.9e-7 && s.merged.after.owed <= tol.feasibility);
+  }
+  // A side whose image is rounded (3 / 0.3 is no double): the merge is made and takes the
+  // rounding from the tolerance.
+  {
+    parallel::pair_step_t s = parallel::merge_pair(
+      tol, limits, side_row(0, 1., -inf, 10.), side_row(1, 0.3, -inf, 3.), false, exact);
+    GPRS_REQUIRE(s.step == merge_t::made);
+    GPRS_CHECK(s.first_kept);
+    GPRS_CHECK_EQ(s.merged.upper, 10.);
+    GPRS_CHECK(s.merged.after.owed > 0. && s.merged.after.owed < 1e-12);
+  }
+  // The -0 of a side that no merge changes stays a -0.
+  {
+    parallel::pair_step_t s = parallel::merge_pair(
+      tol, limits, side_row(0, 1., -0., -0.), side_row(1, 1., 0., 0.), true, exact);
+    GPRS_REQUIRE(s.step == merge_t::made);
+    GPRS_CHECK(std::signbit(s.merged.lower) && std::signbit(s.merged.upper));
+  }
+  // exact_multiple: 0.6 is 2 * 0.3 as stored, 0.9 is not 3 * 0.3.
+  double size = -1.;
+  GPRS_CHECK(parallel::exact_multiple(parallel::parts_of(0.3),
+                                      parallel::parts_of(0.6),
+                                      parallel::parts_of(1.),
+                                      parallel::parts_of(2.),
+                                      size));
+  GPRS_CHECK_EQ(size, 0.);
+  GPRS_CHECK(!parallel::exact_multiple(parallel::parts_of(0.3),
+                                       parallel::parts_of(0.9),
+                                       parallel::parts_of(1.),
+                                       parallel::parts_of(3.),
+                                       size));
+  GPRS_CHECK(size != 0. && std::fabs(size) < 1e-15);
+}
+
+// The merges of the sub-step on a model whose parallel rows are multiples of each other as
+// stored are those of the engine's rule: the same rows stay, with the same sides, and the
+// same records.
+GPRS_TEST(device_rounds_parallel_bulk_as_engine)
+{
+  model_t m = parallel_groups();
+  GPRS_REQUIRE(well_formed(m));
+  options_t options = only_parallel_rows();
+  result_t engine   = presolve(m, options);
+  GPRS_REQUIRE(engine.status == status_t::reduced);
+  GPRS_CHECK_EQ(engine.reduced.nrows, 5);
+
+  model_t reduced;
+  pre_reduction_t pre;
+  bulk_parallel::counts_t counts = bulk_parallel::run(m, options, reduced, pre);
+  GPRS_CHECK(!counts.infeasible);
+  GPRS_CHECK_EQ(counts.candidates, 5);
+  GPRS_CHECK_EQ(counts.unlike, 0);
+  GPRS_CHECK_EQ(counts.merged, 5);
+  GPRS_REQUIRE(well_formed(reduced));
+  GPRS_CHECK(pre.row_origin == std::vector<int32_t>({1, 2, 5, 7, 9}));
+  GPRS_CHECK(pre.row_origin == engine.postsolve.row_origin);
+  GPRS_CHECK(reduced.row_start == engine.reduced.row_start);
+  GPRS_CHECK(reduced.col_index == engine.reduced.col_index);
+  GPRS_CHECK(reduced.value == engine.reduced.value);
+  GPRS_CHECK(reduced.row_lower == engine.reduced.row_lower);
+  GPRS_CHECK(reduced.row_upper == engine.reduced.row_upper);
+  // Row 2 took the lower side of its negative; the weaker multiples changed nothing.
+  GPRS_CHECK_EQ(reduced.row_lower[1], 2.);
+  GPRS_CHECK_EQ(reduced.row_upper[1], 16.);
+  GPRS_CHECK_EQ(reduced.row_upper[3], 7.);
+  GPRS_CHECK(sorted_records(pre.parallel_removed, pre.parallel_kept, pre.parallel_ratio) ==
+             sorted_records(engine.postsolve));
+  // The chain of the first bucket is in the order of its merges: row 0 into row 2, then the
+  // rows after it.
+  std::vector<int32_t> into_two;
+  for (size_t k = 0; k < pre.parallel_removed.size(); ++k) {
+    if (pre.parallel_kept[k] == 2) { into_two.push_back(pre.parallel_removed[k]); }
+  }
+  GPRS_CHECK(into_two == std::vector<int32_t>({0, 3, 4}));
+
+  // The engine finds nothing more on what the sub-step left.
+  result_t again = presolve(reduced, options);
+  GPRS_CHECK(again.status == status_t::unchanged);
+}
+
+// What the sub-step leaves to the engine: a pair whose merge takes from the tolerance, a pair
+// that is parallel within the tolerance and not as stored, and a row with a singleton column.
+GPRS_TEST(device_rounds_parallel_bulk_leaves)
+{
+  std::vector<col_t> cols(3, col_t{0., 10., false});
+  options_t options = only_parallel_rows();
+  // 3 / 0.3 is rounded: the engine merges, the sub-step does not.
+  {
+    model_t m =
+      make_model(cols, {{{{0, 1.}, {1, 1.}}, -inf, 10.}, {{{0, 0.3}, {1, 0.3}}, -inf, 3.}});
+    model_t reduced;
+    pre_reduction_t pre;
+    bulk_parallel::counts_t counts = bulk_parallel::run(m, options, reduced, pre);
+    GPRS_CHECK_EQ(counts.candidates, 1);
+    GPRS_CHECK_EQ(counts.unlike, 0);
+    GPRS_CHECK_EQ(counts.merged, 0);
+    GPRS_CHECK_EQ(reduced.nrows, 2);
+    GPRS_CHECK(pre.batches.empty());
+    GPRS_CHECK_EQ(presolve(m, options).reduced.nrows, 1);
+  }
+  // 0.9 is not 3 * 0.3 as stored.
+  {
+    model_t m =
+      make_model(cols, {{{{0, 0.3}, {1, 0.1}}, -inf, 1.}, {{{0, 0.9}, {1, 0.3}}, -inf, 3.}});
+    model_t reduced;
+    pre_reduction_t pre;
+    bulk_parallel::counts_t counts = bulk_parallel::run(m, options, reduced, pre);
+    GPRS_CHECK_EQ(counts.candidates + counts.merged, counts.unlike);
+    GPRS_CHECK_EQ(counts.merged, 0);
+    GPRS_CHECK_EQ(reduced.nrows, 2);
+  }
+  // Two rows that are equal up to a singleton column of one of them have no common key.
+  {
+    model_t m =
+      make_model(cols, {{{{0, 1.}, {1, 1.}}, -inf, 4.}, {{{0, 1.}, {1, 1.}, {2, 1.}}, 4., 4.}});
+    model_t reduced;
+    pre_reduction_t pre;
+    bulk_parallel::counts_t counts = bulk_parallel::run(m, options, reduced, pre);
+    GPRS_CHECK_EQ(counts.candidates, 0);
+    GPRS_CHECK_EQ(reduced.nrows, 2);
+  }
+  // Sides that cross beyond the tolerance.
+  {
+    model_t m = make_model(cols, {{{{0, 1.}, {1, 1.}}, 5., inf}, {{{0, 1.}, {1, 1.}}, -inf, 4.}});
+    model_t reduced;
+    pre_reduction_t pre;
+    GPRS_CHECK(bulk_parallel::run(m, options, reduced, pre).infeasible);
+    GPRS_CHECK(presolve(m, options).status == status_t::infeasible);
+  }
+}
+
+// The records of the sub-step in front of those of the engine: the stack keeps its contract,
+// the structure check passes, and points go both ways.
+GPRS_TEST(device_rounds_compose_parallel)
+{
+  model_t m = parallel_groups();
+  m.cost    = {1., -1., 2., 0.5, -3.};
+  options_t options;
+  model_t reduced;
+  pre_reduction_t pre;
+  bulk_parallel::counts_t counts = bulk_parallel::run(m, options, reduced, pre);
+  GPRS_REQUIRE(counts.merged == 5 && well_formed(reduced));
+  GPRS_CHECK_EQ(reduced.objective_offset, 0.);
+  result_t result = presolve(reduced, options);
+  GPRS_REQUIRE(result.status == status_t::reduced || result.status == status_t::unchanged ||
+               result.status == status_t::reduced_to_empty);
+  size_t engine_records  = result.postsolve.order.size();
+  size_t engine_parallel = result.postsolve.parallel_rows.size();
+  compose_result(m, pre, result);
+  const postsolve_t& ps = result.postsolve;
+  GPRS_REQUIRE(ps.order.size() == engine_records + 5);
+  GPRS_REQUIRE(ps.parallel_rows.size() == engine_parallel + 5);
+  for (size_t k = 0; k < 5; ++k) {
+    GPRS_CHECK(ps.order[k] == record_kind_t::parallel_row);
+    GPRS_CHECK_EQ(ps.parallel_rows[k].removed_row, pre.parallel_removed[k]);
+    GPRS_CHECK_EQ(ps.parallel_rows[k].kept_row, pre.parallel_kept[k]);
+    GPRS_CHECK_EQ(ps.parallel_rows[k].ratio, pre.parallel_ratio[k]);
+  }
+  gprs_check::structure_report_t report = gprs_check::structure_check(m, result, options);
+  GPRS_CHECK(report.composed && report.stack_error.empty());
+  GPRS_CHECK_EQ(report.lost_integers, 0);
+  GPRS_CHECK_EQ(report.bound_failures, 0);
+  GPRS_CHECK_EQ(report.row_failures, 0);
+  GPRS_CHECK_EQ(report.kept_failures, 0);
+  GPRS_CHECK_EQ(report.added_failures, 0);
+  // A feasible point of the model: x = (1, 1, 1, 1, 2).
+  std::vector<double> point = {1., 1., 1., 1., 2.};
+  GPRS_REQUIRE(point_feasible(check_point(m, point), options.tol));
+  std::vector<double> crushed, back;
+  ps.crush(point, crushed);
+  GPRS_REQUIRE((int32_t)crushed.size() == result.reduced.ncols);
+  GPRS_CHECK(point_feasible(check_point(result.reduced, crushed), options.tol));
+  ps.postsolve(crushed, back);
+  GPRS_CHECK(point_feasible(check_point(m, back), options.tol));
 }

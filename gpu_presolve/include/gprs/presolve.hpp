@@ -233,6 +233,10 @@ struct state_options_t {
   // blocks, and no result depends on them. Never more than the machine reports.
   int32_t transfer_threads = 8;
   uint32_t transfer_parts  = transfer_part::all;
+  // A test aid: a helper waits this many microseconds before every huge page of a block whose
+  // pages it makes (transfer_part::block), so that this work lasts for the whole call. With
+  // it a test sees whether anything returns the block of the state while helpers are in it.
+  int32_t transfer_page_delay = 0;
 };
 
 // Every enumeration of the state options holds one of its values, and no number is negative.
@@ -241,7 +245,8 @@ inline bool state_options_in_range(const state_options_t& o)
   return (uint8_t)o.state_build <= 2 && (uint8_t)o.memory_path <= 2 &&
          (uint8_t)o.host_arrays <= 3 && (uint8_t)o.on_device_failure <= 1 &&
          o.state_build_min_nnz >= 0 && o.byte_budget >= 0 && (uint8_t)o.transfer <= 3 &&
-         o.transfer_threads >= 1 && o.transfer_parts <= transfer_part::all;
+         o.transfer_threads >= 1 && o.transfer_parts <= transfer_part::all &&
+         o.transfer_page_delay >= 0;
 }
 
 // Every threshold and budget of the engine. The defaults are the same on every machine; nothing
@@ -562,6 +567,14 @@ struct options_t {
   // rows as the engine writes them. Read only with the options of the family at their
   // defaults.
   bool device_singleton_cols = true;
+  // The parallel rows as a sub-step of the phase, between the cascade and the doubleton
+  // equations (rules.hpp (e)): the rows without a singleton column and without a term of a
+  // fixed column whose coefficients are multiples of each other as they are stored are merged
+  // in bulk, with the decisions and the records of the engine. Left to the engine: two rows
+  // that are parallel within tol.zero and not exactly, a merge that takes from the tolerance
+  // (a crossing that is closed, a rounded image of a side), and the subtraction of an equation
+  // from a row that is parallel to it up to singleton columns.
+  bool device_parallel_rows = true;
 };
 
 // The ranges that the contracts of forcing_rounding_units and side_guard_scale name.
@@ -655,18 +668,21 @@ struct transfer_report_t {
   // Of those: through the staging blocks, and into page-locked host arrays.
   int64_t bytes_up_staged   = 0;
   int64_t bytes_down_locked = 0;
-  int64_t bytes_prepared    = 0;   // host bytes whose pages the helpers created
-  int64_t bytes_locked      = 0;   // host bytes that were page-locked, the staging blocks included
-  double seconds_setup      = 0.;  // calling thread: threads and staging blocks
-  double seconds_up         = 0.;  // calling thread: issuing uploads and waiting for them
-  double seconds_down       = 0.;  // calling thread: issuing downloads and waiting for them
-  double seconds_wait       = 0.;  // of seconds_down: waiting for pages and locks
-  double seconds_finish     = 0.;  // calling thread: the end of the layer in the call
-  double seconds_pages      = 0.;  // helpers: creating pages
-  double seconds_stage      = 0.;  // helpers: copying into staging blocks and sending them
-  double seconds_work       = 0.;  // helpers: work that the caller handed over (array fills)
-  double seconds_lock       = 0.;  // the locking thread: cudaHostRegister
-  double seconds_unlock     = 0.;  // the locking thread: cudaHostUnregister
+  int64_t bytes_prepared    = 0;  // host bytes whose pages the helpers created
+  int64_t bytes_locked      = 0;  // host bytes that were page-locked, the staging blocks included
+  // Units of make_pages() that the unmapping of their block ended. 0 in a call that keeps the
+  // block of its state until the layer has finished; anything else names a caller that did not.
+  int64_t units_cut     = 0;
+  double seconds_setup  = 0.;  // calling thread: threads and staging blocks
+  double seconds_up     = 0.;  // calling thread: issuing uploads and waiting for them
+  double seconds_down   = 0.;  // calling thread: issuing downloads and waiting for them
+  double seconds_wait   = 0.;  // of seconds_down: waiting for pages and locks
+  double seconds_finish = 0.;  // calling thread: the end of the layer in the call
+  double seconds_pages  = 0.;  // helpers: creating pages
+  double seconds_stage  = 0.;  // helpers: copying into staging blocks and sending them
+  double seconds_work   = 0.;  // helpers: work that the caller handed over (array fills)
+  double seconds_lock   = 0.;  // the locking thread: cudaHostRegister
+  double seconds_unlock = 0.;  // the locking thread: cudaHostUnregister
 };
 
 // What is left of result_t::seconds_state after the seven parts of the report: the record
@@ -714,7 +730,10 @@ constexpr int32_t tightening  = 5;
 constexpr int32_t dual_fixing = 6;
 constexpr int32_t doubleton   = 7;  // doubleton equations: the substitutions and their rewrite
 constexpr int32_t singletons  = 8;  // singleton columns
-constexpr int32_t count       = 9;
+// Parallel rows: keys, sort, comparison and merges. Its place in a round is between dual
+// fixing and the doubleton equations.
+constexpr int32_t parallel_rows = 9;
+constexpr int32_t count         = 10;
 }  // namespace rounds_step
 
 const char* rounds_step_name(int32_t step);
@@ -743,6 +762,15 @@ struct device_rounds_report_t {
   // of them that it left because they hold a term of a fixed column.
   int64_t singleton_rows       = 0;
   int64_t singleton_rows_fixed = 0;
+  // Parallel rows: the rows that left by a parallel_row record; over the calls of the
+  // sub-step, the rows that had a row with the same key before them, and those of them whose
+  // coefficients are no multiples of that row's as they are stored.
+  int64_t parallel_rows       = 0;
+  int64_t parallel_candidates = 0;
+  int64_t parallel_unlike     = 0;
+  // The calls of the sub-step: the first round, and the later rounds in which enough rows
+  // had changed since its last call.
+  int32_t parallel_calls = 0;
   // The model that the host engine got.
   int32_t rows = 0;
   int32_t cols = 0;

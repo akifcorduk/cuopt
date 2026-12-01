@@ -1,0 +1,15 @@
+runs without a report: 0
+seconds (result_t::seconds, the smallest of three passes per instance); e2b and pb: --transfer-parts 15 (without the part block)
+set          n        e2       e2b         p        pb
+nine         9     9.425    10.469     8.942     9.914
+dev         35     3.463     3.826     3.248     3.587
+bench      240     6.862     7.192     6.640     6.977
+  a2864-99blp                0.047     0.049     0.051     0.053
+  dlr2                       2.061     2.100     1.990     2.011
+  hawaiiv10-130              2.389     2.709     2.392     2.708
+  neos-3740487-motru         0.980     1.067     0.980     1.057
+  neos-4332810-sesia         0.738     0.752     0.742     0.744
+  neos-4535459-waipa         1.515     1.975     1.518     1.983
+  square47                   0.112     0.124     0.113     0.124
+  t11nonreg                  1.030     1.106     1.040     1.106
+  usafa                      0.552     0.586     0.116     0.128

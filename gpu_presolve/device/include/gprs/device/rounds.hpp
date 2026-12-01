@@ -31,6 +31,22 @@ namespace device {
 //   row tightening: an integer row scaled to integers with its sides rounded, or the
 //     coefficients of a row with one finite side strengthened; each row is edited alone;
 //   dual fixing on the locks of that state;
+//   parallel rows (options.device_parallel_rows): every row whose entries are all in live
+//     columns gets the key of the engine (the hash of its coefficients over the first one, and
+//     its length); one stable sort puts the rows of a bucket next to each other in index
+//     order; every row of a bucket is compared entry by entry with the first row of the
+//     bucket (the tolerance test of the engine, and b * af = a * bf without rounding); one
+//     thread per bucket then merges the rows that are multiples of that row as stored, pair by
+//     pair in index order with the decisions of the engine (src/parallel_tests.hpp: which row
+//     stays, the images of the sides, the limits, infeasible), and writes the parallel_row
+//     records in that order. Applied when the rows that leave reach the share of a round;
+//     called in the first round, and in a later one when the findings since its last call
+//     that change rows (edits, fixed columns, substitutions), with the merges it left then,
+//     reach that share.
+//     Left to the engine: rows that are parallel within tol.zero and not as stored, a merge
+//     that takes from the tolerance (a crossing that is closed, a rounded image), a row with
+//     a term of a fixed column, and the subtraction of an equation from a row that is
+//     parallel to it up to singleton columns;
 //   doubleton equations (options.device_doubleton): every equation with two entries names the
 //     column that leaves (the root choice and the map of the alias forest for a tree of one
 //     edge), a column leaves by the smallest row that names it, and of the chains that this

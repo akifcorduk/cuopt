@@ -22,7 +22,8 @@ const char* rounds_step_name(int32_t step)
                                                         "tightening",
                                                         "dual_fixing",
                                                         "doubleton",
-                                                        "singletons"};
+                                                        "singletons",
+                                                        "parallel_rows"};
   gprs_assert(step >= 0 && step < rounds_step::count);
   return names[step];
 }
@@ -60,6 +61,8 @@ double fixed_offset(const model_t& original, pre_reduction_t& pre)
   dd_t offset{original.objective_offset, 0.};
   size_t fixed = 0, alias = 0, from_rows = 0;
   for (const pre_batch_t& batch : batches_of(pre)) {
+    // A merge of two parallel rows moves no cost.
+    if (batch.kind == record_kind_t::parallel_row) { continue; }
     for (int64_t k = 0; k < batch.count; ++k) {
       // As state_t::add_objective_offset: a column without a cost adds nothing.
       if (batch.kind == record_kind_t::fixed_col) {
@@ -98,19 +101,27 @@ void compose_result(const model_t& original, pre_reduction_t&& pre, result_t& in
   out.interval_descending    = in.interval_descending;
   out.forcing_rounding_units = in.forcing_rounding_units;
   gprs_assert(pre.fixed_col.size() == pre.fixed_value.size());
+  gprs_assert(pre.parallel_removed.size() == pre.parallel_kept.size() &&
+              pre.parallel_removed.size() == pre.parallel_ratio.size());
   // The records of the step in their order. The parts of its col_from_rows records are laid
   // out as a stack holds them, so they are taken as they are.
   {
-    size_t fixed = 0, alias = 0, from_rows = 0;
-    out.order.reserve(pre.fixed_col.size() + pre.alias_col.size() + pre.from_rows.size() +
-                      in.order.size());
+    size_t fixed = 0, alias = 0, parallel = 0, from_rows = 0;
+    out.order.reserve(pre.fixed_col.size() + pre.alias_col.size() + pre.parallel_removed.size() +
+                      pre.from_rows.size() + in.order.size());
     out.fixed_cols.reserve(pre.fixed_col.size() + in.fixed_cols.size());
     out.aliases.reserve(pre.alias_col.size() + in.aliases.size());
+    out.parallel_rows.reserve(pre.parallel_removed.size() + in.parallel_rows.size());
     for (const pre_batch_t& batch : batches_of(pre)) {
       for (int64_t k = 0; k < batch.count; ++k) {
         if (batch.kind == record_kind_t::fixed_col) {
           out.push_fixed_col(pre.fixed_col[fixed], pre.fixed_value[fixed]);
           ++fixed;
+        } else if (batch.kind == record_kind_t::parallel_row) {
+          out.push_parallel_row(pre.parallel_removed[parallel],
+                                pre.parallel_kept[parallel],
+                                pre.parallel_ratio[parallel]);
+          ++parallel;
         } else if (batch.kind == record_kind_t::alias) {
           out.push_alias(pre.alias_col[alias],
                          pre.alias_rep[alias],
@@ -131,7 +142,7 @@ void compose_result(const model_t& original, pre_reduction_t&& pre, result_t& in
       }
     }
     gprs_assert(fixed == pre.fixed_col.size() && alias == pre.alias_col.size() &&
-                from_rows == pre.from_rows.size());
+                parallel == pre.parallel_removed.size() && from_rows == pre.from_rows.size());
   }
   out.col_from_rows       = std::move(pre.from_rows);
   out.record_cols         = std::move(pre.record_cols);
@@ -160,10 +171,9 @@ void compose_result(const model_t& original, pre_reduction_t&& pre, result_t& in
     out.aliases.push_back(alias_record_t{
       cols[r.col], cols[r.rep], r.row >= 0 ? rows[r.row] : r.row, r.scale, r.offset, r.origin});
   }
-  out.parallel_rows = std::move(in.parallel_rows);
-  for (parallel_row_record_t& r : out.parallel_rows) {
-    r.removed_row = rows[r.removed_row];
-    r.kept_row    = rows[r.kept_row];
+  for (const parallel_row_record_t& r : in.parallel_rows) {
+    out.parallel_rows.push_back(
+      parallel_row_record_t{rows[r.removed_row], rows[r.kept_row], r.ratio});
   }
   out.row_additions = std::move(in.row_additions);
   for (row_addition_record_t& r : out.row_additions) {

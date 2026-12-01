@@ -1,0 +1,35 @@
+Test project /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_hy8/device
+      Start  1: flags_check_self_test
+ 1/12 Test  #1: flags_check_self_test ............   Passed    0.07 sec
+      Start  2: flags_check
+ 2/12 Test  #2: flags_check ......................   Passed    0.09 sec
+      Start  3: state_build_test
+ 3/12 Test  #3: state_build_test .................   Passed  193.18 sec
+      Start  4: context_test
+ 4/12 Test  #4: context_test .....................   Passed    0.46 sec
+      Start  5: device_arrays_test
+ 5/12 Test  #5: device_arrays_test ...............   Passed    0.37 sec
+      Start  6: singletons_test
+ 6/12 Test  #6: singletons_test ..................   Passed    0.73 sec
+      Start  7: fold_test
+ 7/12 Test  #7: fold_test ........................   Passed    8.56 sec
+      Start  8: fills_test
+ 8/12 Test  #8: fills_test .......................   Passed    1.60 sec
+      Start  9: transfer_test
+ 9/12 Test  #9: transfer_test ....................   Passed    9.00 sec
+      Start 10: rounds_parallel_test
+10/12 Test #10: rounds_parallel_test .............   Passed    1.26 sec
+      Start 11: state_build_test_memory
+11/12 Test #11: state_build_test_memory ..........   Passed  115.87 sec
+      Start 12: warm_up_test
+12/12 Test #12: warm_up_test .....................***Skipped   0.02 sec
+
+100% tests passed out of 12
+
+Label Time Summary:
+device_alone    = 115.88 sec*proc (2 tests)
+
+Total Test time (real) = 331.28 sec
+
+The following tests did not run:
+	 12 - warm_up_test (Skipped)

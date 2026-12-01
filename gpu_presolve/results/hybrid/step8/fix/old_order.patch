@@ -1,0 +1,15 @@
+diff --git a/gpu_presolve/device/src/state_source.cu b/gpu_presolve/device/src/state_source.cu
+index 6de95cd18..9e15cef4d 100644
+--- a/gpu_presolve/device/src/state_source.cu
++++ b/gpu_presolve/device/src/state_source.cu
+@@ -160,9 +160,9 @@ double warm_up(state_source_t& source, const state_options_t& options, transfer_
+   source.take_start_filters(filters);
+   // Nothing of the layer stays for the first call. It ends before the state goes, as in
+   // presolve(): a helper may still be making the pages of the block of the state.
++  state.reset();
+   result_t unused;
+   source.settle(unused);
+-  state.reset();
+   if (transfer != nullptr) { *transfer = unused.transfer; }
+   return seconds_since(begin);
+ }

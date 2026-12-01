@@ -1,0 +1,6 @@
+2026-11-30T17:50:14Z start: m2_hy8 at d852e8561b186b31bb9aee966eaa660e5a2a8ad1, parts release device, 12 jobs, on d7d9652291f1 (32 CPUs, load 4.13 3.43 3.05)
+2026-11-30T17:50:15Z tools: Cuda compilation tools, release 12.9, V12.9.86, cmake version 4.4.4, g++ (conda-forge gcc 14.4.0-7) 14.4.0, ninja 1.13.2
+2026-11-30T17:50:51Z source: /home/scratch.acoerduek_sw/gpu_presolve_deps/src/m2_hy8, d852e856 gprs hybrid step 8: the notes of the state without a device run
+2026-11-30T17:51:49Z m2_hy8 release: configure 2 s, build 31 s, tests 25 s; gprs_tests: 872 tests, 0 failed, 74 pending
+2026-11-30T17:52:23Z m2_hy8 device: configure 10 s, build 22 s, tests 2 s; ctest -R rounds_parallel|flags_check: 100% tests passed out of 3
+2026-11-30T17:52:23Z end: failed parts: none; report /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/step8/m2_hy8.txt

@@ -171,7 +171,10 @@ class state_source_t final : public gprs::state_source_t {
 // One state build of a fixed generated model (about 4e5 nonzeros, rows of every length class
 // of the fold) through `source`, thrown away, so that the kernels and library calls of a build
 // are loaded before the first timed one. Returns its seconds, the making of the model included.
-double warm_up(state_source_t& source, const state_options_t& options);
+// `transfer`, when given, gets the report of the transfer layer for that build.
+double warm_up(state_source_t& source,
+               const state_options_t& options,
+               transfer_report_t* transfer = nullptr);
 
 }  // namespace device
 }  // namespace gprs

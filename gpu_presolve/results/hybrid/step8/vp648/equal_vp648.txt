@@ -1,0 +1,35 @@
+sides: base, off, on, on_1_thread, on_again, on_staged; runs 1704
+runs with a hash 1702
+DIFF off nine usafa (None, 'null', None, -11) ('reduced', '{"cols": 225572, "nnz": 3025062, "rows": 216408}', '112261c76fca0908', 0)
+EQUAL off          nine    8 of   9 against base (status, reduced sizes, hash, exit code)
+EQUAL off          dev    35 of  35 against base (status, reduced sizes, hash, exit code)
+EQUAL off          bench 240 of 240 against base (status, reduced sizes, hash, exit code)
+DIFF on_again nine square47 ('reduced', '{"cols": 35733, "nnz": 8471002, "rows": 2294}', '7f2b983568e5a145', 0) (None, 'null', None, -11)
+EQUAL on_again     nine    8 of   9 against on (status, reduced sizes, hash, exit code)
+EQUAL on_again     dev    35 of  35 against on (status, reduced sizes, hash, exit code)
+EQUAL on_again     bench 240 of 240 against on (status, reduced sizes, hash, exit code)
+DIFF on_staged nine square47 ('reduced', '{"cols": 35733, "nnz": 8471002, "rows": 2294}', '7f2b983568e5a145', 0) (None, 'null', None, -11)
+EQUAL on_staged    nine    8 of   9 against on (status, reduced sizes, hash, exit code)
+EQUAL on_staged    dev    35 of  35 against on (status, reduced sizes, hash, exit code)
+EQUAL on_staged    bench 240 of 240 against on (status, reduced sizes, hash, exit code)
+DIFF on_1_thread nine square47 ('reduced', '{"cols": 35733, "nnz": 8471002, "rows": 2294}', '7f2b983568e5a145', 0) (None, 'null', None, -11)
+EQUAL on_1_thread  nine    8 of   9 against on (status, reduced sizes, hash, exit code)
+EQUAL on_1_thread  dev    35 of  35 against on (status, reduced sizes, hash, exit code)
+EQUAL on_1_thread  bench 240 of 240 against on (status, reduced sizes, hash, exit code)
+
+== the sub-step on against the base
+STATUS nine square47 None reduced
+nine    9 instances: same hash 8, same sizes 8, fewer nonzeros 0, more nonzeros 0, other status 1
+      base rows 10204854 cols 10293644 nnz 512977515 | on rows 10204854 cols 10293644 nnz 512977515 (nnz +0, +0.0000%)
+      phase kept 6; rows merged by the sub-step 1400173 on 4 instances; rows with the key of a row before them 1502449 (over the calls), of them no multiples 0
+      host rule: merges base 1403902, on 1403902; subtractions base 652, on 652
+dev    35 instances: same hash 28, same sizes 33, fewer nonzeros 1, more nonzeros 1, other status 0
+      base rows 22356270 cols 3976951 nnz 92389835 | on rows 22356130 cols 3976952 nnz 92389555 (nnz -280, -0.0003%)
+      phase kept 25; rows merged by the sub-step 116951 on 17 instances; rows with the key of a row before them 120571 (over the calls), of them no multiples 0
+      host rule: merges base 116510, on 117936; subtractions base 852, on 852
+bench 240 instances: same hash 213, same sizes 233, fewer nonzeros 6, more nonzeros 1, other status 0
+      base rows 10430391 cols 9389690 nnz 100393694 | on rows 10424316 cols 9389715 nnz 100367494 (nnz -26200, -0.0261%)
+      phase kept 157; rows merged by the sub-step 425637 on 69 instances; rows with the key of a row before them 463618 (over the calls), of them no multiples 0
+      host rule: merges base 335378, on 465505; subtractions base 15678, on 16094
+      ABOVE 0.5%: lectsched-5-obj on (9705, 8901, 46173) base (15585, 8874, 71848) (nnz -35.74%), sub-step rows 14956
+      ABOVE 0.5%: rocI-4-11 on (4253, 2358, 11620) base (4291, 2358, 11726) (nnz -0.90%), sub-step rows 1142

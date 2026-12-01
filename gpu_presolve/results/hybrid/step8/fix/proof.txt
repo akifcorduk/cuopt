@@ -1,0 +1,15 @@
+2026-12-01T22:50:57Z m2_hy12 device: configure 8 s, build 14 s, tests 13 s; ctest -R transfer_test|flags_check: 100% tests passed out of 3
+2026-12-01T22:50:57Z end: failed parts: none; report /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/fix/m2_hy12.txt
+locked, 1 helper threads: 40 blocks unmapped under the helpers, 640 units ended
+locked, 8 helper threads: 40 blocks unmapped under the helpers, 640 units ended
+warm-up with slow helpers: 18874368 bytes of pages by helpers, 0 units ended by an unmap
+transfer_test: 1383 checks, 0 failures
+transfer_test of m2_hy12: exit 0
+2026-12-01T22:52:57Z m2_hy12x device: configure 7 s, build 15 s, tests 0 s; ctest -R flags_check: 100% tests passed out of 2
+2026-12-01T22:52:57Z end: failed parts: none; report /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/fix/m2_hy12x.txt
+transfer_test of m2_hy12x (old order): exit 3
+FAIL pages of the warm-up's block by helpers: 0 bytes, locked, 8 threads
+FAIL no unit of the warm-up ended by an unmap: 0 bytes, locked, 8 threads
+warm-up with slow helpers: 0 bytes of pages by helpers, 1 units ended by an unmap
+transfer_test: 1383 checks, 2 failures
+PROOF_ENDED 2026-12-01T22:53:06Z

@@ -1,0 +1,15 @@
+2026-11-30T23:39:19Z STRESS5_START n=12 load 5.44 8.66 12.69
+ROUND r1 runs 27 without a report 0
+ROUND r2 runs 27 without a report 0
+ROUND r3 runs 27 without a report 0
+ROUND r4 runs 27 without a report 0
+ROUND r5 runs 27 without a report 0
+ROUND r6 runs 27 without a report 0
+ROUND r7 runs 27 without a report 0
+ROUND r8 runs 27 without a report 0
+ROUND r9 runs 27 without a report 0
+ROUND r10 runs 27 without a report 0
+ROUND r11 runs 27 without a report 0
+ROUND r12 runs 27 without a report 0
+GPU memory, largest sample (MiB): 30512
+2026-11-30T23:44:32Z STRESS5_ENDED

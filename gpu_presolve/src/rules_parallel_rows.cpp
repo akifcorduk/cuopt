@@ -10,6 +10,7 @@
 #include <gprs/rules.hpp>
 
 #include "parallel_key.hpp"
+#include "parallel_tests.hpp"
 
 #include <algorithm>
 #include <array>
@@ -24,6 +25,7 @@
 namespace gprs {
 
 using namespace parallel_key;
+using namespace parallel;
 
 namespace {
 
@@ -138,62 +140,19 @@ comparison_t compare(const state_t& st,
   // Every core column of `other` is one of the scattered row, so equal lengths are equal sets.
   if (length != s.length) { return result; }
   bool scattered_is_smaller = s.self.row < other;
-  result.ratio =
-    scattered_is_smaller ? result.other.first / s.self.first : s.self.first / result.other.first;
-  if (!std::isfinite(result.ratio) || result.ratio == 0.) { return result; }
+  result.ratio              = scattered_is_smaller ? pair_ratio(s.self.first, result.other.first)
+                                                   : pair_ratio(result.other.first, s.self.first);
+  if (!ratio_usable(result.ratio)) { return result; }
   bool identical = std::fabs(result.ratio) == 1.;
   for (int64_t e = csr.begin(other); e < csr.end(other); ++e) {
     if (!csr.live(e) || coefficient[csr.index[e]] == 0.) { continue; }
     double a = coefficient[csr.index[e]], b = csr.value[e];
     if (!scattered_is_smaller) { std::swap(a, b); }
-    double off = std::fabs(b - result.ratio * a);
-    if (!(off <= tol.zero * std::fabs(b))) { return result; }
-    identical = identical && off == 0.;
+    if (!entry_parallel(tol, a, b, result.ratio, identical)) { return result; }
   }
   result.parallel  = true;
   result.identical = identical;
   return result;
-}
-
-// A side or a fixed term of this size is stored, as one double, with an error far below the
-// feasibility tolerance; a larger one takes more than the tolerance from a value next to it
-// (as holds_tolerance in the row tightening).
-inline bool holds_tolerance(double size, const tolerances_t& tol)
-{
-  return size * tol.side_error <= tol.feasibility;
-}
-
-// A side of the kept row is stored as one double with the fixed terms of that row in it, and
-// the sides of the two rows are compared in that form.
-inline bool keeps_sides(dd_t fixed_terms, const tolerances_t& tol)
-{
-  return holds_tolerance(std::fabs(dd_value(fixed_terms)), tol);
-}
-
-// Of two parallel rows without singleton columns the one with the larger coefficients is kept,
-// read from the smallest core column, and the one with the smaller index when the two are equal
-// in size: the other row is then the kept one times a ratio of at most 1 in size, and what a
-// later rule or the postsolve rounds in the kept row reaches it no larger. With keep_larger off
-// the row with the smaller index is kept whatever the sizes.
-inline bool first_is_kept(const near_row_t& a, const near_row_t& b, bool keep_larger)
-{
-  double size_a = std::fabs(a.first), size_b = std::fabs(b.first);
-  if (keep_larger && size_a != size_b) { return size_a > size_b; }
-  return a.row < b.row;
-}
-
-// value = mantissa * 2^exponent with 1/2 <= |mantissa| < 1: a product of two mantissas neither
-// overflows nor underflows, whatever the sizes of the values are.
-struct parts_t {
-  double mantissa;
-  int exponent;
-};
-
-inline parts_t parts_of(double value)
-{
-  parts_t parts;
-  parts.mantissa = std::frexp(value, &parts.exponent);
-  return parts;
 }
 
 // What the removed row can differ by from its multiple of the kept row, in its own units, over
@@ -223,249 +182,13 @@ double core_drift(const state_t& st,
     if (!csr.live(e) || scattered[col] == 0.) { continue; }
     parts_t a = parts_of(scattered[col]), b = parts_of(csr.value[e]);
     if (!scattered_is_kept) { std::swap(a, b); }
-    // b * af - a * bf = (of_removed * 2^shift - of_kept) * 2^(a.exponent + bf.exponent), with
-    // the errors of the two products: 0 exactly when the two are equal.
-    double removed_error, kept_error;
-    double of_removed = two_prod(b.mantissa, af.mantissa, removed_error);
-    double of_kept    = two_prod(a.mantissa, bf.mantissa, kept_error);
-    int shift         = b.exponent + af.exponent - a.exponent - bf.exponent;
-    double difference =
-      (std::ldexp(of_removed, shift) - of_kept) + (std::ldexp(removed_error, shift) - kept_error);
-    if (difference == 0.) { continue; }
-    double size = std::ldexp(difference / af.mantissa, a.exponent + bf.exponent - af.exponent);
+    double size;
+    if (exact_multiple(a, b, af, bf, size)) { continue; }
     drift +=
       std::fabs(size) * std::fmax(std::fabs(st.col_lower[col]), std::fabs(st.col_upper[col]));
     skew = std::fmax(skew, std::fabs(size / std::ldexp(b.mantissa, b.exponent)));
   }
   return drift;
-}
-
-// A side of the removed row as a side of the kept row.
-struct image_t {
-  double value = 0.;
-  // What the value can be off by, in the units of the kept row; 0 for a value without rounding.
-  double error = 0.;
-  // False for a value that is not finite, and for one that is rounded at a size at which a
-  // double does not hold the tolerance of the removed row.
-  bool usable = true;
-  // The only rounding is that of the fixed terms of the kept row, which can leave that row
-  // without an event (state_t::absorb_fixed_terms).
-  bool rounded_by_fixed_terms = false;
-};
-
-// Rounding units of its size that a rounded image can be off by: the side less the fixed
-// terms, the product, the quotient with its correction, the fixed terms of the kept row as one
-// double, and the sum.
-constexpr double image_error_units = 8.;
-
-// A side below this, other than zero, has a product with a mantissa whose error is no double.
-constexpr double min_scaled_side = 0x1p-960;
-
-// The side less removed_fixed, times kept_first / removed_first, plus kept_fixed. The quotient
-// takes the error of the product, so that the image is exact wherever it is a double (a side
-// times 3, a side of a row that is 7 / 3 of the other) and is the side itself for two rows
-// with equal coefficients: a quotient by the rounded ratio of the two rows would be off the
-// integer by a rounding unit there, and that reads as a crossing of two sides that meet.
-image_t image_of(double side,
-                 dd_t removed_fixed,
-                 dd_t kept_fixed,
-                 double kept_first,
-                 double removed_first,
-                 const tolerances_t& tol)
-{
-  image_t image;
-  if (!std::isfinite(side)) {
-    image.value = (kept_first < 0) == (removed_first < 0) ? side : -side;
-    return image;
-  }
-  double residual_error;
-  double difference = two_sum(side, -removed_fixed.hi, residual_error);
-  double rest       = residual_error - removed_fixed.lo;
-  double free_side  = difference + rest;
-  double scaled     = kept_first == removed_first ? free_side : -free_side;
-  bool exact        = rest == 0.;
-  if (std::fabs(kept_first) != std::fabs(removed_first)) {
-    if (free_side != 0. && std::fabs(free_side) < min_scaled_side) {
-      image.usable = false;
-      return image;
-    }
-    parts_t numerator = parts_of(kept_first), denominator = parts_of(removed_first);
-    double product_error, back_error;
-    double product   = two_prod(free_side, numerator.mantissa, product_error);
-    double quotient  = product / denominator.mantissa;
-    double remainder = std::fma(-quotient, denominator.mantissa, product) + product_error;
-    double mantissa  = quotient + remainder / denominator.mantissa;
-    int exponent     = numerator.exponent - denominator.exponent;
-    scaled           = std::ldexp(mantissa, exponent);
-    double back      = two_prod(mantissa, denominator.mantissa, back_error);
-    exact            = exact && back == product && back_error == product_error &&
-            std::ldexp(scaled, -exponent) == mantissa;
-  }
-  double fixed = dd_value(kept_fixed);
-  double sum_error;
-  image.value = two_sum(scaled, fixed, sum_error);
-  if (!std::isfinite(image.value)) {
-    image.usable = false;
-    return image;
-  }
-  bool exact_sum = sum_error == 0. && kept_fixed.lo == 0.;
-  if (exact && exact_sum) { return image; }
-  image.error  = image_error_units * rounding_unit * std::fmax(std::fabs(scaled), std::fabs(fixed));
-  image.usable = holds_tolerance(std::fabs(free_side), tol);
-  image.rounded_by_fixed_terms = exact;
-  return image;
-}
-
-// What became of two parallel rows without singleton columns.
-enum class merge_t : uint8_t {
-  made,
-  infeasible,
-  // Nothing changed, and nothing would with the same rows in another presolve.
-  left,
-  // Nothing changed, by a test that can pass later without an event of the two rows: a bound
-  // of a core column that moves, a fixed term that leaves the kept row.
-  left_for_now
-};
-
-// What a row carries for the rows of the model that it stands for: those that merges removed
-// into it, and the row itself as it was before subtractions (work_t::carried).
-struct carried_t {
-  // What those rows can be off by, in their own units, when the row holds as it is now: the
-  // crossings that were closed for them, the rounding of the images and the drifts on their
-  // way. A removed row is no larger than the row it went into (opt.parallel_keep_larger), so
-  // what a later step leaves the row off by reaches them no larger, on top.
-  double owed = 0.;
-  // What a side of the row can be off the side of such a row that it stands for, either way
-  // and in the units of the row: the rounding of the images and the drifts, each divided by
-  // the ratios of the merges that followed. A closed crossing is not in it: it moves a side
-  // one way, towards a model with more points.
-  double side_off = 0.;
-};
-
-// A crossing is computed from two sides and a ratio with three roundings.
-constexpr double crossing_error_units = 4.;
-
-inline bool is_zero(dd_t value) { return value.hi == 0. && value.lo == 0.; }
-
-// removed = ratio * kept on the free entries, up to `drift` (core_drift): the sides of
-// `removed` become sides of `kept`. The caller has tested keeps_sides(kept.fixed_terms).
-// `behind` is what the removed row carries and `ahead` what the kept row carries.
-// Where two sides cross, the removed row is off by the crossing times |ratio|, in its own
-// units, when the kept row holds at its side, and by the drift on top. With the rounding of
-// the image added, the removed row and the rows behind it are off by that much plus
-// behind.owed: within limit.owed, a share of the tolerance, the new side is the opposite side
-// of the kept row. The rest of the tolerance is left to the rounding that the sides of the two
-// rows hold from before (a fixed term that left a row) or get later. The rows are infeasible
-// when the crossing is beyond the tolerance and that rest whatever the rounding of the image,
-// the drift and what the two sides are off the sides they stand for do. Between the two
-// there is no merge.
-// The sides that the kept row takes are off the sides they stand for, in the units of the kept
-// row, by behind.side_off, the rounding of the images and the drift, the first and the last
-// divided by |ratio|: beyond limit.side_off there is no merge, since the rules that read the
-// sides of the kept row take them as they are. `after` gets the two for the kept row.
-// Without `unequal_sides`, two rows of unequal size are merged only where the kept row stays
-// as it is: a side that it took from the removed row, or its own side onto which it was closed
-// for that row, would be held to the tolerance of the kept row from then on, which is the
-// tolerance of the removed row times |ratio|. Sizes that agree within tol.zero, as the entries
-// of two parallel rows do, are of one size.
-// Two rows that are `skewed`, no multiples of each other beyond rounding, are merged only where
-// the kept row stays as it is as well. Together they describe a wedge and not a line: where an
-// image crosses a side of the kept row by less than the drift, the rows meet in a set with
-// points, and the kept row closed onto its side, or with the image as its side, loses those up
-// to the drift off it. That is within every share of the tolerance, and it is a restriction all
-// the same: a rule that reads the kept row as it is carries it on. As an equation the row gives
-// an alias whose scale is off by the skew, the substitution leaves the difference as a
-// coefficient where the true one cancels, and a forcing row that holds this coefficient fixes
-// its column at a bound (campaign seed 1000213883241: an optimum of -10 became -8). With the
-// kept row as it is, the removed row leaves a model with every point it had.
-merge_t merge(state_t& st,
-              postsolve_t& ps,
-              const tolerances_t& tol,
-              const near_row_t& kept,
-              const near_row_t& removed,
-              double drift,
-              bool skewed,
-              carried_t behind,
-              carried_t ahead,
-              const carried_t& limit,
-              bool unequal_sides,
-              carried_t& after)
-{
-  gprs_assert(keeps_sides(kept.fixed_terms, tol));
-  double ratio = removed.first / kept.first;
-  if (!std::isfinite(ratio) || ratio == 0.) { return merge_t::left; }
-  double scale = std::fabs(ratio);
-  auto image   = [&](double side) {
-    return image_of(side, removed.fixed_terms, kept.fixed_terms, kept.first, removed.first, tol);
-  };
-  image_t lower = image(st.row_lower[removed.row]), upper = image(st.row_upper[removed.row]);
-  if (ratio < 0) { std::swap(lower, upper); }
-  if (!lower.usable || !upper.usable) {
-    bool for_now = (!lower.usable && lower.rounded_by_fixed_terms) ||
-                   (!upper.usable && upper.rounded_by_fixed_terms);
-    return for_now ? merge_t::left_for_now : merge_t::left;
-  }
-  gprs_assert(lower.value <= upper.value);
-  double kept_lower = st.row_lower[kept.row], kept_upper = st.row_upper[kept.row];
-  // Without a crossing the removed row is off by the rounding of its images and the drift.
-  double used   = scale * std::fmax(lower.error, upper.error) + drift;
-  double beyond = tol.feasibility + std::fmax(0., tol.feasibility - limit.owed);
-  // What is done with two sides that cross by `crossing`, in the units of the kept row.
-  auto closes = [&](double crossing, double error) {
-    double least = scale * (crossing - error - ahead.side_off) - behind.side_off - drift;
-    if (least > beyond) { return merge_t::infeasible; }
-    double off = (scale * (crossing + error) + drift) * (1. + crossing_error_units * rounding_unit);
-    if (!(off <= tol.feasibility)) { return merge_t::left_for_now; }
-    used = std::fmax(used, off);
-    return merge_t::made;
-  };
-  double new_lower = kept_lower, new_upper = kept_upper;
-  if (lower.value > kept_lower) {
-    new_lower = lower.value;
-    if (lower.value > kept_upper) {
-      merge_t step = closes(lower.value - kept_upper, lower.error);
-      if (step != merge_t::made) { return step; }
-      new_lower = kept_upper;
-    }
-  }
-  if (upper.value < kept_upper) {
-    new_upper = upper.value;
-    if (upper.value < new_lower) {
-      merge_t step = closes(new_lower - upper.value, upper.error);
-      if (step != merge_t::made) { return step; }
-      new_upper = new_lower;
-    }
-  }
-  bool changes = new_lower != kept_lower || new_upper != kept_upper;
-  if (changes && (skewed || (!unequal_sides && std::fabs(scale - 1.) > tol.zero))) {
-    // A side that the kept row lacks is taken whatever the values are. Any other comparison of
-    // an image with a side reads the fixed terms of the two rows, which can leave a row
-    // without an event of the pair.
-    bool lacks = (new_lower != kept_lower && kept_lower == -inf) ||
-                 (new_upper != kept_upper && kept_upper == inf);
-    bool for_now = !lacks && (!is_zero(kept.fixed_terms) || !is_zero(removed.fixed_terms));
-    return for_now ? merge_t::left_for_now : merge_t::left;
-  }
-  if (!(behind.owed + used <= limit.owed)) { return merge_t::left_for_now; }
-  after.owed = behind.owed + used;
-  // The images that the kept row takes as its sides; a closed crossing leaves it its own.
-  bool takes_lower = new_lower != kept_lower && new_lower == lower.value;
-  bool takes_upper = new_upper != kept_upper && new_upper == upper.value;
-  if (takes_lower || takes_upper) {
-    double rounding = std::fmax(takes_lower ? lower.error : 0., takes_upper ? upper.error : 0.);
-    after.side_off  = (behind.side_off + drift) / scale + rounding;
-    if (!(after.side_off <= limit.side_off)) {
-      bool for_now = behind.side_off > 0. || drift > 0. ||
-                     (takes_lower && lower.rounded_by_fixed_terms) ||
-                     (takes_upper && upper.rounded_by_fixed_terms);
-      return for_now ? merge_t::left_for_now : merge_t::left;
-    }
-  }
-  if (new_lower != kept_lower) { st.set_row_lower(kept.row, new_lower); }
-  if (new_upper != kept_upper) { st.set_row_upper(kept.row, new_upper); }
-  st.delete_row(removed.row);
-  ps.push_parallel_row(removed.row, kept.row, ratio);
-  return merge_t::made;
 }
 
 inline bool is_equation(const state_t& st, int32_t row)
@@ -932,6 +655,12 @@ rule_result_t parallel_rows_t::run(state_t& st,
   const tolerances_t& tol = opt.tol;
   const carried_t limit{opt.parallel_tolerance_share * tol.feasibility,
                         opt.parallel_side_share * tol.feasibility};
+  pair_limits_t limits;
+  limits.keep_larger               = opt.parallel_keep_larger;
+  limits.unequal_sides             = opt.parallel_unequal_sides;
+  limits.drift                     = opt.parallel_drift_share * tol.feasibility;
+  limits.skew                      = opt.parallel_skew_units * rounding_unit;
+  limits.carried                   = limit;
   const list_mask_t own_list       = list_bit(row_list::parallel_rows);
   const list_mask_t singleton_list = list_bit(row_list::singletons);
   rule_result_t result;
@@ -998,44 +727,44 @@ rule_result_t parallel_rows_t::run(state_t& st,
     auto reduce = [&](const comparison_t& c) {
       const near_row_t& other = c.other;
       if (s.self.singles == 0 && other.singles == 0) {
-        bool keep_listed          = first_is_kept(s.self, other, opt.parallel_keep_larger);
-        const near_row_t& kept    = keep_listed ? s.self : other;
-        const near_row_t& removed = keep_listed ? other : s.self;
-        if (!keeps_sides(kept.fixed_terms, tol)) { return false; }
-        double drift = 0., skew = 0.;
-        if (!c.identical) {
-          budget.spend(st.csr.used[other.row]);
-          drift =
-            core_drift(st, w.coefficient, other.row, keep_listed, kept.first, removed.first, skew);
-          if (!(drift <= opt.parallel_drift_share * tol.feasibility)) {
-            result.limited = true;
-            return false;
-          }
-        }
-        carried_t after;
-        merge_t step = merge(st,
-                             ps,
-                             tol,
-                             kept,
-                             removed,
-                             drift,
-                             skew > opt.parallel_skew_units * rounding_unit,
-                             w.carried[removed.row],
-                             w.carried[kept.row],
-                             limit,
-                             opt.parallel_unequal_sides,
-                             after);
-        if (step == merge_t::infeasible) {
+        // The pair as the shared decision reads it (parallel_tests.hpp): the listed row first.
+        auto read = [&](const near_row_t& of) {
+          pair_row_t r;
+          r.row         = of.row;
+          r.first       = of.first;
+          r.fixed_terms = of.fixed_terms;
+          r.lower       = st.row_lower[of.row];
+          r.upper       = st.row_upper[of.row];
+          r.carried     = w.carried[of.row];
+          return r;
+        };
+        pair_row_t mine = read(s.self), theirs = read(other);
+        pair_step_t step = merge_pair(
+          tol,
+          limits,
+          mine,
+          theirs,
+          c.identical,
+          [&](bool keep_listed, double kept_first, double removed_first, double& skew) {
+            budget.spend(st.csr.used[other.row]);
+            return core_drift(
+              st, w.coefficient, other.row, keep_listed, kept_first, removed_first, skew);
+          });
+        if (step.step == merge_t::infeasible) {
           result.outcome = infeasible;
           return true;
         }
-        if (step != merge_t::made) {
-          result.limited = result.limited || step == merge_t::left_for_now;
+        if (step.step != merge_t::made) {
+          result.limited = result.limited || step.step == merge_t::left_for_now;
           return false;
         }
-        carried_t& stays = w.carried[kept.row];
-        stays.owed       = std::fmax(stays.owed, after.owed);
-        stays.side_off   = std::fmax(stays.side_off, after.side_off);
+        const pair_row_t& kept    = step.first_kept ? mine : theirs;
+        const pair_row_t& removed = step.first_kept ? theirs : mine;
+        if (step.merged.lower != kept.lower) { st.set_row_lower(kept.row, step.merged.lower); }
+        if (step.merged.upper != kept.upper) { st.set_row_upper(kept.row, step.merged.upper); }
+        st.delete_row(removed.row);
+        ps.push_parallel_row(removed.row, kept.row, step.merged.ratio);
+        w.carried[kept.row] = carried_after(w.carried[kept.row], step.merged.after);
         w.drop(removed.row);
         // A column that only the two rows held is a singleton column of the kept row now.
         if (core_changed(kept.row)) { w.drop(kept.row); }

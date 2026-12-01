@@ -1,0 +1,14 @@
+The parallel rows of the host engine, side e2 of /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/step8/quick_vp648 (the fastest pass per instance). engine nnz: the nonzeros of the model that the engine got; work / nnz: the entries that the rule read per nonzero of that model; dev rows, dev sec: the rows that the device phase merged and the seconds of its sub-step.
+
+== nine (9): rule seconds 73.152, merges 1403902, subtractions 652, rows removed 1403902, nonzeros removed 15216503, work 124158653; device sub-step: rows 0, seconds 0.000
+instance                            nnz engine nnz  seconds calls         work   /nnz    merges  subtract  rows out    nnz out  dev rows  dev sec
+hawaiiv10-130                 183263061  181135859   72.473     3      8321977   0.05      3667       555      3667     158801         0    0.000
+t11nonreg                      46841437   33305310    0.279     2     31979208   0.96         0        97         0     855717         0    0.000
+usafa                          16485102   16485099    0.219     2     40176699   2.44   1158079         0   1158079   13453891         0    0.000
+dlr2                           78091589   11690062    0.097     3     17729557   1.52    231921         0    231921     724488         0    0.000
+neos-3740487-motru             26433474   26433474    0.066     2     20837982   0.79        62         0        62        124         0    0.000
+neos-4535459-waipa            256963402  256963402    0.012     1      4816535   0.02         0         0         0          0         0    0.000
+neos-4332810-sesia             47513027    1103077    0.006     2       285047   0.26      9949         0      9949      19898         0    0.000
+a2864-99blp                    20078717    1382400    0.000     1        11648   0.01       224         0       224       3584         0    0.000
+square47                       27329856    8471002    0.000     0            0   0.00         0         0         0          0         0    0.000
+instances with a merge of the host rule 6, with a subtraction 2

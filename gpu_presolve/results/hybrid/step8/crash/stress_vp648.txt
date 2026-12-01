@@ -1,0 +1,10 @@
+2026-11-30T23:07:14Z STRESS_START n=6 load 14.29 8.23 7.21
+BAD square47.off.json exit -11 stderr:
+BAD square47.on.json exit -11 stderr:
+ROUND r1 runs 45 without a report 2
+ROUND r2 runs 45 without a report 0
+ROUND r3 runs 45 without a report 0
+ROUND r4 runs 45 without a report 0
+ROUND r5 runs 45 without a report 0
+ROUND r6 runs 45 without a report 0
+2026-11-30T23:13:15Z STRESS_ENDED

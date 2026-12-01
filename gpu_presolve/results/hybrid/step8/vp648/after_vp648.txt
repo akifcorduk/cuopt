@@ -1,0 +1,52 @@
+The parallel rows of the host engine, side p of /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/step8/time_vp648 (the fastest pass per instance). engine nnz: the nonzeros of the model that the engine got; work / nnz: the entries that the rule read per nonzero of that model; dev rows, dev sec: the rows that the device phase merged and the seconds of its sub-step.
+
+== nine (9): rule seconds 1.314, merges 1403902, subtractions 652, rows removed 3729, nonzeros removed 1014642, work 76586254; device sub-step: rows 1400173, seconds 0.048
+instance                            nnz engine nnz  seconds calls         work   /nnz    merges  subtract  rows out    nnz out  dev rows  dev sec
+hawaiiv10-130                 183263061  181135859    0.913     3      8321977   0.05      3667       555      3667     158801         0    0.010
+t11nonreg                      46841437   33305310    0.282     2     31979208   0.96         0        97         0     855717         0    0.001
+neos-3740487-motru             26433474   26433474    0.065     2     20837982   0.79        62         0        62        124         0    0.002
+dlr2                           78091589   10965574    0.039     3     10421833   0.95    231921         0         0          0    231921    0.013
+neos-4535459-waipa            256963402  256963402    0.012     1      4816535   0.02         0         0         0          0         0    0.005
+neos-4332810-sesia             47513027     937465    0.002     1          552   0.00      9949         0         0          0      9949    0.013
+usafa                          16485102    3031208    0.001     1       208167   0.07   1158079         0         0          0   1158079    0.003
+a2864-99blp                    20078717    1378816    0.000     0            0   0.00       224         0         0          0       224    0.001
+square47                       27329856    8471002    0.000     0            0   0.00         0         0         0          0         0    0.000
+instances with a merge of the host rule 6, with a subtraction 2
+
+== dev (35): rule seconds 0.113, merges 117936, subtractions 852, rows removed 985, nonzeros removed 188692, work 10299584; device sub-step: rows 116951, seconds 0.031
+instance                            nnz engine nnz  seconds calls         work   /nnz    merges  subtract  rows out    nnz out  dev rows  dev sec
+neos-3230511-yuna              58613680   58613680    0.078     2       109440   0.00        16         0        16         32         0    0.007
+bab6                            1283181    1283181    0.011     2      3775698   2.94       122         0       122     125032         0    0.000
+savsched1                       1770507    1770507    0.009     2      4122453   2.33         0         0         0          0         0    0.000
+neos-4306827-ravan               639474     594304    0.003     2        81829   0.14     10272         0       188        556     10084    0.001
+supportcase7                    2845545     749618    0.003     2      1161359   1.55        50         0        50      27189         0    0.001
+supportcase19                   4287094    4287094    0.003     1           86   0.00         0         0         0          0         0    0.000
+brazil3                          133184      85482    0.002     4       207182   2.42       808       838       520      28155       288    0.001
+triptim1                         515436     497985    0.001     1       489646   0.98         0         0         0          0         0    0.000
+unitcal_7                        127595     109104    0.001     2        67266   0.62      2858         0        19         38      2839    0.002
+satellites2-60-fs                125048     125048    0.001     3       113262   0.91        29         0        29        600         0    0.000
+sp98ar                           426148     426148    0.000     2       118691   0.28        28         0        28       6947         0    0.000
+rd-rplusc-21                     852384     352426    0.000     4        20190   0.06     71305         0         1          3     71304    0.001
+supportcase12                   2334437     339251    0.000     1            0   0.00      1328         0         0          0      1328    0.003
+piperout-d27                     224457     189702    0.000     2          635   0.00       750        14         0        116       750    0.002
+trento1                           93571      93405    0.000     2        30763   0.33         0         0         0          0         0    0.000
+instances with a merge of the host rule 23, with a subtraction 2
+
+== bench (240): rule seconds 0.193, merges 465505, subtractions 16094, rows removed 39868, nonzeros removed 1518316, work 32109704; device sub-step: rows 425637, seconds 0.132
+instance                            nnz engine nnz  seconds calls         work   /nnz    merges  subtract  rows out    nnz out  dev rows  dev sec
+highschool1-aigio               1562168    1408691    0.041     7      4729085   3.36     10142     14688      8498     735447      1644    0.001
+neos-3402294-bobin              2034888    2034888    0.021     2       321072   0.16     13776         0     13776      31080         0    0.002
+bab2                            2027726    2027726    0.019     2      6161520   3.04       156         0       156     203312         0    0.000
+neos-3402454-bohle              8953800    8953800    0.012     2       321072   0.04     13776         0     13776      31080         0    0.002
+bab6                            1283181    1283181    0.011     2      3775698   2.94       122         0       122     125032         0    0.000
+savsched1                       1770507    1770507    0.009     2      4122453   2.33         0         0         0          0         0    0.000
+cryptanalysiskb128n5obj16        292875     216984    0.004     2       292236   1.35      7324       204       272        900      7052    0.002
+cryptanalysiskb128n5obj14        292875     216984    0.004     2       292236   1.35      7324       204       272        900      7052    0.002
+neos-3555904-turama              793605     416708    0.004    12       832814   2.00     51533         0        61      12584     51472    0.001
+neos-4722843-widden              311529     311529    0.003     3       212659   0.68       229         0       229        458         0    0.000
+neos-1122047                     163640     163154    0.003     2       562255   3.45         0         0         0          0         0    0.001
+supportcase7                    2845545     749618    0.003     2      1161359   1.55        50         0        50      27189         0    0.001
+nw04                             636666     636666    0.003     2         4225   0.01         0         1         0        597         0    0.000
+s250r10                         1318607    1209819    0.003     2       383137   0.32         1         0         1       1666         0    0.001
+neos-5104907-jarama             2053548    1348952    0.003     1        58146   0.04      4218         0       552       1656      3666    0.004
+instances with a merge of the host rule 104, with a subtraction 16

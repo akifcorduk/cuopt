@@ -21,8 +21,10 @@
 #include <gprs/assert.hpp>
 #include <gprs/device/transfer.hpp>
 #include <gprs/memory.hpp>
+#include <gprs/trace.hpp>
 
 #include <algorithm>
+#include <atomic>
 #include <condition_variable>
 #include <cstring>
 #include <deque>
@@ -30,6 +32,8 @@
 #include <mutex>
 #include <thread>
 #include <vector>
+
+#include <unistd.h>
 
 namespace gprs {
 namespace device {
@@ -59,23 +63,46 @@ struct chunk_t {
 };
 
 // One write per page that changes no byte, so that the page exists afterwards: a compare and
-// swap of the byte with itself. No result: the owner of the array may write it meanwhile.
-void create_pages_in_place(char* begin, size_t bytes)
+// swap of the byte with itself. The owner of the array may write it meanwhile. With `stop`
+// the loop looks at it once per huge page and ends early when it is set; `delay` is
+// state_options_t::transfer_page_delay. Returns the bytes whose pages it made.
+size_t create_pages_in_place(char* begin,
+                             size_t bytes,
+                             const std::atomic<bool>* stop = nullptr,
+                             int32_t delay                 = 0)
 {
-  for (char* p = begin; p < begin + bytes; p += page_bytes) {
-    char seen = 0;
-    __atomic_compare_exchange_n(p, &seen, seen, false, __ATOMIC_RELAXED, __ATOMIC_RELAXED);
+  size_t done = 0;
+  while (done < bytes) {
+    if (delay > 0) { usleep(delay); }
+    if (stop != nullptr && stop->load(std::memory_order_relaxed)) { break; }
+    size_t step = std::min(bytes - done, huge_page_bytes);
+    for (char* p = begin + done; p < begin + done + step; p += page_bytes) {
+      char seen = 0;
+      __atomic_compare_exchange_n(p, &seen, seen, false, __ATOMIC_RELAXED, __ATOMIC_RELAXED);
+    }
+    done += step;
   }
+  return done;
 }
 
-class link_t final : public transfer_t {
+// A unit of make_pages(): [begin, begin + n) of a block of the library. No unit: begin null.
+struct unit_t {
+  char* begin = nullptr;
+  size_t n    = 0;
+};
+
+class link_t final : public transfer_t, public unmap_watcher_t {
  public:
-  link_t(void* stream, int device) : main_((cudaStream_t)stream), device_(device) {}
+  link_t(void* stream, int device) : main_((cudaStream_t)stream), device_(device)
+  {
+    add_unmap_watcher(*this);
+  }
 
   ~link_t() override
   {
     transfer_report_t unused;
     finish(unused);
+    remove_unmap_watcher(*this);
   }
 
   void begin(const state_options_t& options) override
@@ -91,10 +118,12 @@ class link_t final : public transfer_t {
     unsigned machine = std::thread::hardware_concurrency();
     threads_     = std::max(1, std::min(options.transfer_threads, (int32_t)std::max(1u, machine)));
     huge_        = options.huge_pages;
+    page_delay_  = options.transfer_page_delay;
     parts_       = mode_ == transfer_mode_t::locked ? options.transfer_parts : 0;
     report_      = transfer_report_t();
     report_.mode = mode_;
     active_      = true;
+    trace::event(trace::call_begun, (void*)(uintptr_t)mode_, (size_t)threads_);
   }
 
   transfer_mode_t mode() const override { return active_ ? mode_ : transfer_mode_t::staged; }
@@ -103,6 +132,7 @@ class link_t final : public transfer_t {
   {
     if (!active_) { return; }
     clock_type::time_point begin = clock_type::now();
+    trace::event(trace::call_ending, nullptr, (size_t)started_);
     if (started_) {
       {
         std::unique_lock<std::mutex> lock(m_);
@@ -111,7 +141,7 @@ class link_t final : public transfer_t {
         done_cv_.wait(lock, [&] {
           return making_ == 0 && touching_ == 0 && locked_ == 0 && !unlocking_ &&
                  uploads_pending_ == 0 && tickets_pending_ == 0 && urgent_.empty() &&
-                 later_.empty() && idle_.empty();
+                 later_.empty() && units_.empty();
         });
         stop_ = true;
         work_cv_.notify_all();
@@ -130,6 +160,7 @@ class link_t final : public transfer_t {
       GPRS_CUDA_CHECK(cudaEventDestroy(final_));
       if (ring_ != nullptr) {
         GPRS_CUDA_CHECK(cudaHostUnregister(ring_));
+        trace::event(trace::ring_freed, ring_, ring_bytes_);
         ring_memory().deallocate(ring_, ring_bytes_);
         ring_ = nullptr;
       }
@@ -144,6 +175,7 @@ class link_t final : public transfer_t {
     report_.seconds_finish = seconds_since(begin);
     report                 = report_;
     active_                = false;
+    trace::event(trace::call_ended, nullptr, 0);
   }
 
   bool same_memory() const override { return false; }
@@ -189,6 +221,7 @@ class link_t final : public transfer_t {
   void expect(void* host, size_t bytes, bool touched) override
   {
     if (!active_ || !(parts_ & transfer_part::expect) || bytes < transfer_large_bytes) { return; }
+    trace::event(trace::array_expected, host, bytes);
     start_helpers();
     uintptr_t first = ((uintptr_t)host + page_bytes - 1) / page_bytes * page_bytes;
     uintptr_t last  = ((uintptr_t)host + bytes) / page_bytes * page_bytes;
@@ -211,32 +244,58 @@ class link_t final : public transfer_t {
   void make_pages(void* host, size_t bytes) override
   {
     if (!active_ || !(parts_ & transfer_part::block) || bytes < block_from) { return; }
+    trace::event(trace::pages_asked, host, bytes);
     start_helpers();
     uintptr_t first = ((uintptr_t)host + page_bytes - 1) / page_bytes * page_bytes;
     uintptr_t last  = ((uintptr_t)host + bytes) / page_bytes * page_bytes;
     std::lock_guard<std::mutex> lock(m_);
     for (uintptr_t at = first; at < last; at += chunk_bytes) {
-      char* begin = (char*)at;
-      size_t n    = std::min(chunk_bytes, (size_t)(last - at));
       ++touching_;
-      idle_.push_back([this, begin, n](int) {
-        clock_type::time_point start = clock_type::now();
-        bool skip;
-        {
-          std::lock_guard<std::mutex> state(m_);
-          skip = cancel_;
-        }
-        if (!skip) { create_pages_between(begin, n); }
-        std::lock_guard<std::mutex> state(m_);
-        if (!skip) {
-          report_.seconds_pages += seconds_since(start);
-          report_.bytes_prepared += (int64_t)n;
-        }
-        --touching_;
-        done_cv_.notify_all();
-      });
+      units_.push_back({(char*)at, std::min(chunk_bytes, (size_t)(last - at))});
     }
     work_cv_.notify_all();
+  }
+
+  // The resource is about to return [base, base + bytes) to the system: the units of
+  // make_pages() in it that wait are dropped, and those that a helper has end at their next
+  // huge page. The caller of make_pages() promised that the block stays; this holds the
+  // promise for it, and reports who broke it.
+  void before_unmap(void* base, size_t bytes) noexcept override
+  {
+    std::unique_lock<std::mutex> lock(m_);
+    if (touching_ == 0) { return; }
+    char* low  = (char*)base;
+    char* high = low + bytes;
+    auto meets = [&](const unit_t& u) {
+      return u.begin != nullptr && u.begin < high && u.begin + u.n > low;
+    };
+    int64_t cut = 0;
+    for (auto unit = units_.begin(); unit != units_.end();) {
+      if (meets(*unit)) {
+        unit = units_.erase(unit);
+        ++cut;
+      } else {
+        ++unit;
+      }
+    }
+    touching_ -= cut;
+    cut += std::count_if(running_.begin(), running_.end(), meets);
+    if (cut == 0) { return; }
+    report_.units_cut += cut;
+    ++stoppers_;
+    stop_units_.store(true);
+    done_cv_.wait(lock, [&] { return std::none_of(running_.begin(), running_.end(), meets); });
+    if (--stoppers_ == 0) { stop_units_.store(false); }
+    done_cv_.notify_all();
+    lock.unlock();
+    trace::event(trace::units_cut, base, (size_t)cut);
+#if defined(GPRS_ASSERT) && GPRS_ASSERT
+    bool always = true;
+#else
+    bool always = false;
+#endif
+    trace::write_backtrace(
+      "gprs device: a block was unmapped while helpers made its pages; the unmapping call", always);
   }
 
   void fetch(void* host, const void* device, size_t bytes) override
@@ -292,6 +351,7 @@ class link_t final : public transfer_t {
         clock_type::time_point lock_begin = clock_type::now();
         locked = cudaHostRegister(chunk.begin, chunk.bytes, cudaHostRegisterDefault) == cudaSuccess;
         if (!locked) { cudaGetLastError(); }
+        trace::event(trace::unit_locked, chunk.begin, locked ? chunk.bytes : 0);
         locking += seconds_since(lock_begin);
         std::lock_guard<std::mutex> state(m_);
         chunks_[index].state = locked ? chunk_state_t::locked : chunk_state_t::failed;
@@ -330,18 +390,23 @@ class link_t final : public transfer_t {
   void release_locks(bool wait) override
   {
     if (!started_) { return; }
+    trace::event(trace::locks_released, nullptr, (size_t)wait);
     std::unique_lock<std::mutex> lock(m_);
     releasing_ = true;
     queue_unlock();
     if (!wait) { return; }
-    cancel_ = true;
+    // No unit of make_pages() goes on: those that wait are dropped, the others end early.
+    touching_ -= (int64_t)units_.size();
+    units_.clear();
+    ++stoppers_;
+    stop_units_.store(true);
     done_cv_.wait(lock,
                   [&] { return making_ == 0 && touching_ == 0 && locked_ == 0 && !unlocking_; });
+    if (--stoppers_ == 0) { stop_units_.store(false); }
     // The arrays may be freed now, and their addresses may come again.
     chunks_.clear();
     by_begin_.clear();
     releasing_ = false;
-    cancel_    = false;
   }
 
   bool helps() const override { return active_ && (parts_ & transfer_part::early); }
@@ -383,8 +448,9 @@ class link_t final : public transfer_t {
   memory_resource_t& ring_memory() { return huge_ ? huge_page_host_memory() : plain_host_memory(); }
 
   // The pages of [begin, begin + n), which starts on a page, outside the chunks: a chunk has
-  // its own task, and no helper writes into a chunk whose copy may be on its way.
-  void create_pages_between(char* begin, size_t n)
+  // its own task, and no helper writes into a chunk whose copy may be on its way. Ends early
+  // when the units are stopped. Returns the bytes whose pages it made.
+  size_t create_pages_between(char* begin, size_t n)
   {
     std::vector<std::pair<char*, char*>> taken;
     {
@@ -396,12 +462,18 @@ class link_t final : public transfer_t {
       }
     }
     std::sort(taken.begin(), taken.end());
-    char* at = begin;
+    char* at    = begin;
+    size_t made = 0;
     for (const std::pair<char*, char*>& chunk : taken) {
-      if (chunk.first > at) { create_pages_in_place(at, chunk.first - at); }
+      if (chunk.first > at) {
+        made += create_pages_in_place(at, chunk.first - at, &stop_units_, page_delay_);
+      }
       at = std::max(at, chunk.second);
     }
-    if (at < begin + n) { create_pages_in_place(at, begin + n - at); }
+    if (at < begin + n) {
+      made += create_pages_in_place(at, begin + n - at, &stop_units_, page_delay_);
+    }
+    return made;
   }
 
   // Under the mutex: whether [at, at + n) meets a chunk.
@@ -426,6 +498,7 @@ class link_t final : public transfer_t {
     GPRS_CUDA_CHECK(cudaStreamCreate(&down_));
     GPRS_CUDA_CHECK(cudaEventCreateWithFlags(&final_, cudaEventDisableTiming));
     turn_.assign(threads_, 0);
+    running_.assign(threads_, unit_t());
     for (int worker = 0; worker < threads_; ++worker) {
       helpers_.emplace_back([this, worker] { helper(worker); });
     }
@@ -462,6 +535,7 @@ class link_t final : public transfer_t {
       }
     }
     ring_failed_ = ring_ == nullptr;
+    trace::event(trace::ring_made, ring_, ring_bytes_);
     if (ring_ != nullptr) { report_.bytes_locked += (int64_t)ring_bytes_; }
     report_.seconds_setup += seconds_since(begin);
   }
@@ -517,6 +591,7 @@ class link_t final : public transfer_t {
       lock.unlock();
       clock_type::time_point start = clock_type::now();
       GPRS_CUDA_CHECK(cudaHostUnregister(begin));
+      trace::event(trace::unit_unlocked, begin, 0);
       double seconds = seconds_since(start);
       lock.lock();
       report_.seconds_unlock += seconds;
@@ -532,17 +607,34 @@ class link_t final : public transfer_t {
     GPRS_CUDA_CHECK(cudaSetDevice(device_));
     std::unique_lock<std::mutex> lock(m_);
     for (;;) {
-      work_cv_.wait(lock,
-                    [&] { return stop_ || !urgent_.empty() || !later_.empty() || !idle_.empty(); });
-      std::deque<std::function<void(int)>>& queue = !urgent_.empty()  ? urgent_
-                                                    : !later_.empty() ? later_
-                                                                      : idle_;
-      if (queue.empty()) { break; }
-      std::function<void(int)> task = std::move(queue.front());
-      queue.pop_front();
-      lock.unlock();
-      task(worker);
-      lock.lock();
+      work_cv_.wait(
+        lock, [&] { return stop_ || !urgent_.empty() || !later_.empty() || !units_.empty(); });
+      if (!urgent_.empty() || !later_.empty()) {
+        std::deque<std::function<void(int)>>& queue = !urgent_.empty() ? urgent_ : later_;
+        std::function<void(int)> task               = std::move(queue.front());
+        queue.pop_front();
+        lock.unlock();
+        task(worker);
+        lock.lock();
+      } else if (!units_.empty()) {
+        // The pages of make_pages(): when nothing else waits.
+        unit_t unit = units_.front();
+        units_.pop_front();
+        running_[worker] = unit;
+        lock.unlock();
+        clock_type::time_point start = clock_type::now();
+        trace::event(trace::unit_begun, unit.begin, unit.n);
+        size_t made = create_pages_between(unit.begin, unit.n);
+        trace::event(trace::unit_ended, unit.begin, made);
+        double seconds = seconds_since(start);
+        lock.lock();
+        report_.seconds_pages += seconds;
+        report_.bytes_prepared += (int64_t)made;
+        running_[worker] = unit_t();
+        --touching_;
+      } else {
+        break;
+      }
       done_cv_.notify_all();
     }
   }
@@ -553,6 +645,7 @@ class link_t final : public transfer_t {
   transfer_mode_t mode_ = transfer_mode_t::staged;
   int threads_          = 1;
   bool huge_            = false;
+  int32_t page_delay_   = 0;
   uint32_t parts_       = 0;
   transfer_report_t report_;
 
@@ -572,17 +665,20 @@ class link_t final : public transfer_t {
   std::condition_variable done_cv_;              // the calling thread: something ended
   std::deque<std::function<void(int)>> urgent_;  // pieces of uploads
   std::deque<std::function<void(int)>> later_;   // pages, handed-over work, the unlocking
-  std::deque<std::function<void(int)>> idle_;    // the pages of make_pages(): when nothing waits
+  std::deque<unit_t> units_;     // the pages of make_pages(): when nothing else waits
+  std::vector<unit_t> running_;  // per helper: the unit it has
   int64_t uploads_pending_ = 0;
   std::deque<chunk_t> chunks_;
   std::map<uintptr_t, int> by_begin_;
   int64_t making_   = 0;  // chunks whose pages a helper still makes
-  int64_t touching_ = 0;  // units of make_pages() that a helper still has
-  bool cancel_      = false;
-  int64_t locked_   = 0;
-  bool unlocking_   = false;
-  bool releasing_   = false;
-  bool stop_        = false;
+  int64_t touching_ = 0;  // units of make_pages() that wait or that a helper has
+  // Set while a release or an unmap waits for the units: a helper ends its unit early.
+  std::atomic<bool> stop_units_{false};
+  int stoppers_   = 0;
+  int64_t locked_ = 0;
+  bool unlocking_ = false;
+  bool releasing_ = false;
+  bool stop_      = false;
   std::vector<char> tickets_;
   int64_t tickets_pending_ = 0;
 };

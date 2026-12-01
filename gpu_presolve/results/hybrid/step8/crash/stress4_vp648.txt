@@ -1,0 +1,14 @@
+2026-11-30T23:34:45Z STRESS4_START n=40 load 5.48 11.01 14.53
+     40 RUN base square47 0
+     40 RUN base usafa 0
+     40 RUN off square47 0
+     40 RUN off usafa 0
+     40 RUN on square47 0
+     40 RUN on usafa 0
+     24 BIG dlr2 0 0
+     23 BIG dlr2 1 0
+     18 BIG hawaiiv10-130 0 0
+     18 BIG hawaiiv10-130 1 0
+     18 BIG neos-4535459-waipa 0 0
+     17 BIG neos-4535459-waipa 1 0
+2026-11-30T23:38:33Z STRESS4_ENDED load 7.93 9.54 13.16
