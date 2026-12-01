@@ -20,6 +20,8 @@
 //   --transfer <auto|staged|locked|shared>   transfer_mode_t: how arrays cross between host
 //                                        and device memory (shared is not built)
 //   --transfer-threads <n>               helper threads of the transfer layer, at least 1
+//   --transfer-page-delay <microseconds> a test aid: the helpers wait before every huge page
+//                                        of the block of the state (state_options_t)
 //   --transfer-parts <bits>              the parts of the locked mode that are on (the bits of
 //                                        transfer_part in presolve.hpp; 31: all)
 //   --phase-hashes                       options_t::phase_hashes on: the report gets
@@ -43,7 +45,7 @@ constexpr const char* state_usage =
   "[--host-arrays <zero_filled|prefault|untouched|locked>] [--huge-pages] "
   "[--on-device-failure <host|error>] [--byte-budget <bytes>] "
   "[--transfer <auto|staged|locked|shared>] [--transfer-threads <n>] "
-  "[--transfer-parts <bits>] [--phase-hashes]";
+  "[--transfer-parts <bits>] [--transfer-page-delay <microseconds>] [--phase-hashes]";
 
 // By the values of the enumerations of presolve.hpp.
 constexpr const char* state_build_names[]    = {"auto", "host", "device"};
@@ -96,7 +98,8 @@ inline int take_state_flag(int argc, char** argv, int& i, gprs::options_t& o)
   bool named = flag("--state-build") || flag("--memory-path") || flag("--host-arrays") ||
                flag("--on-device-failure") || flag("--transfer");
   bool count = flag("--state-build-min-nnz") || flag("--byte-budget") ||
-               flag("--transfer-threads") || flag("--transfer-parts");
+               flag("--transfer-threads") || flag("--transfer-parts") ||
+               flag("--transfer-page-delay");
   if (!named && !count) { return 0; }
   if (i + 1 >= argc) { return -1; }
   const char* text = argv[++i];
@@ -106,6 +109,12 @@ inline int take_state_flag(int argc, char** argv, int& i, gprs::options_t& o)
     int64_t threads = 0;
     if (!state_count(text, threads) || threads < 1 || threads > 1024) { return -1; }
     s.transfer_threads = (int32_t)threads;
+    return 1;
+  }
+  if (flag("--transfer-page-delay")) {
+    int64_t delay = 0;
+    if (!state_count(text, delay) || delay > 1000000) { return -1; }
+    s.transfer_page_delay = (int32_t)delay;
     return 1;
   }
   if (flag("--transfer-parts")) {

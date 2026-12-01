@@ -33,6 +33,8 @@
 #include <thread>
 #include <vector>
 
+#include <unistd.h>
+
 namespace gprs {
 namespace device {
 
@@ -62,12 +64,16 @@ struct chunk_t {
 
 // One write per page that changes no byte, so that the page exists afterwards: a compare and
 // swap of the byte with itself. The owner of the array may write it meanwhile. With `stop`
-// the loop looks at it once per huge page and ends early when it is set. Returns the bytes
-// whose pages it made.
-size_t create_pages_in_place(char* begin, size_t bytes, const std::atomic<bool>* stop = nullptr)
+// the loop looks at it once per huge page and ends early when it is set; `delay` is
+// state_options_t::transfer_page_delay. Returns the bytes whose pages it made.
+size_t create_pages_in_place(char* begin,
+                             size_t bytes,
+                             const std::atomic<bool>* stop = nullptr,
+                             int32_t delay                 = 0)
 {
   size_t done = 0;
   while (done < bytes) {
+    if (delay > 0) { usleep(delay); }
     if (stop != nullptr && stop->load(std::memory_order_relaxed)) { break; }
     size_t step = std::min(bytes - done, huge_page_bytes);
     for (char* p = begin + done; p < begin + done + step; p += page_bytes) {
@@ -112,6 +118,7 @@ class link_t final : public transfer_t, public unmap_watcher_t {
     unsigned machine = std::thread::hardware_concurrency();
     threads_     = std::max(1, std::min(options.transfer_threads, (int32_t)std::max(1u, machine)));
     huge_        = options.huge_pages;
+    page_delay_  = options.transfer_page_delay;
     parts_       = mode_ == transfer_mode_t::locked ? options.transfer_parts : 0;
     report_      = transfer_report_t();
     report_.mode = mode_;
@@ -458,10 +465,14 @@ class link_t final : public transfer_t, public unmap_watcher_t {
     char* at    = begin;
     size_t made = 0;
     for (const std::pair<char*, char*>& chunk : taken) {
-      if (chunk.first > at) { made += create_pages_in_place(at, chunk.first - at, &stop_units_); }
+      if (chunk.first > at) {
+        made += create_pages_in_place(at, chunk.first - at, &stop_units_, page_delay_);
+      }
       at = std::max(at, chunk.second);
     }
-    if (at < begin + n) { made += create_pages_in_place(at, begin + n - at, &stop_units_); }
+    if (at < begin + n) {
+      made += create_pages_in_place(at, begin + n - at, &stop_units_, page_delay_);
+    }
     return made;
   }
 
@@ -634,6 +645,7 @@ class link_t final : public transfer_t, public unmap_watcher_t {
   transfer_mode_t mode_ = transfer_mode_t::staged;
   int threads_          = 1;
   bool huge_            = false;
+  int32_t page_delay_   = 0;
   uint32_t parts_       = 0;
   transfer_report_t report_;
 

@@ -233,6 +233,10 @@ struct state_options_t {
   // blocks, and no result depends on them. Never more than the machine reports.
   int32_t transfer_threads = 8;
   uint32_t transfer_parts  = transfer_part::all;
+  // A test aid: a helper waits this many microseconds before every huge page of a block whose
+  // pages it makes (transfer_part::block), so that this work lasts for the whole call. With
+  // it a test sees whether anything returns the block of the state while helpers are in it.
+  int32_t transfer_page_delay = 0;
 };
 
 // Every enumeration of the state options holds one of its values, and no number is negative.
@@ -241,7 +245,8 @@ inline bool state_options_in_range(const state_options_t& o)
   return (uint8_t)o.state_build <= 2 && (uint8_t)o.memory_path <= 2 &&
          (uint8_t)o.host_arrays <= 3 && (uint8_t)o.on_device_failure <= 1 &&
          o.state_build_min_nnz >= 0 && o.byte_budget >= 0 && (uint8_t)o.transfer <= 3 &&
-         o.transfer_threads >= 1 && o.transfer_parts <= transfer_part::all;
+         o.transfer_threads >= 1 && o.transfer_parts <= transfer_part::all &&
+         o.transfer_page_delay >= 0;
 }
 
 // Every threshold and budget of the engine. The defaults are the same on every machine; nothing
