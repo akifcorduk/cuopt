@@ -158,10 +158,11 @@ double warm_up(state_source_t& source, const state_options_t& options)
   build_call_state(model, o, &source, state, report);
   start_filters_t filters;
   source.take_start_filters(filters);
-  state.reset();
-  // Nothing of the layer stays for the first call.
+  // Nothing of the layer stays for the first call. It ends before the state goes, as in
+  // presolve(): a helper may still be making the pages of the block of the state.
   result_t unused;
   source.settle(unused);
+  state.reset();
   return seconds_since(begin);
 }
 

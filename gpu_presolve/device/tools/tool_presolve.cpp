@@ -146,6 +146,9 @@ result_t tool_presolve(const model_t& model, const options_t& options)
                  equal ? "equal" : "DIFFERENT",
                  device_report.built_by == built_by_t::device ? "device" : "host",
                  differences.c_str());
+    // The layer ends before the states go, as in presolve().
+    result_t unused;
+    tool_device->source.settle(unused);
   }
   result_t result = timed_call([&] {
     return o.device_rounds
