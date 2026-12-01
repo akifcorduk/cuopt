@@ -1,0 +1,7 @@
+the build of step 8 before the fix (q, m2_hy8) against the fixed build (p, m2_hy11); seconds as in the totals of tables_spr0420.txt
+set                            q         p    q vs p
+nine (9)                   7.422     7.426    0.999x
+dev (35)                   2.673     2.683    0.996x
+dev from 1e6 (12)          2.229     2.239    0.996x
+bench (240)                5.567     5.565    1.000x
+bench from 1e6 (30)        2.478     2.477    1.000x

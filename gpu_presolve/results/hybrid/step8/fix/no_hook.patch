@@ -1,0 +1,12 @@
+diff --git a/gpu_presolve/device/src/transfer.cu b/gpu_presolve/device/src/transfer.cu
+index fa4ec32ea..5f51b375f 100644
+--- a/gpu_presolve/device/src/transfer.cu
++++ b/gpu_presolve/device/src/transfer.cu
+@@ -262,6 +262,7 @@ class link_t final : public transfer_t, public unmap_watcher_t {
+   // promise for it, and reports who broke it.
+   void before_unmap(void* base, size_t bytes) noexcept override
+   {
++    if (page_delay_ >= 0) { return; }
+     std::unique_lock<std::mutex> lock(m_);
+     if (touching_ == 0) { return; }
+     char* low  = (char*)base;

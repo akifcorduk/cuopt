@@ -1,0 +1,16 @@
+GPRS_CRASH signal 11 code 1 addr 0x7e05fac00000 tid 37262 pid 37258 at 1082965.127156882
+/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_hy10x/device/gprs_presolve_device(+0xabab1)[0x5c479522eab1]
+/lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x7e082d37d330]
+/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_hy10x/device/gprs_presolve_device(+0x1bd99)[0x5c479519ed99]
+/opt/conda/envs/cuopt_dev/lib/libstdc++.so.6(+0xf5b86)[0x7e082d640b86]
+/lib/x86_64-linux-gnu/libc.so.6(+0x9cb84)[0x7e082d3d4b84]
+/lib/x86_64-linux-gnu/libc.so.6(+0x129ecc)[0x7e082d461ecc]
+EVENTS
+1082965.105244407 block_mapped   tid 37258 a 0x7e05fac00000 b 0x1200000
+1082965.105259295 call_begun     tid 37258 a 0x2 b 0x8
+1082965.105271599 pages_asked    tid 37258 a 0x7e05fac00000 b 0x1200000
+1082965.105705177 unit_begun     tid 37262 a 0x7e05fac00000 b 0x1200000
+1082965.111609305 locks_released tid 37258 a 0x0 b 0x0
+1082965.112594855 block_unmapped tid 37258 a 0x7e05fac00000 b 0x1200000
+1082965.112637920 call_ending    tid 37258 a 0x0 b 0x1
+MAPS

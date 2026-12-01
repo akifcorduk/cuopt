@@ -1,0 +1,24 @@
+2026-12-01T22:40:45Z CHAIN_START on 04ad84485f95, Model name: Intel(R) Xeon(R) Gold 6444Y, 32 CPUs, NVIDIA H200 NVL, 5, 16, load 4.47 5.63 5.53
+2026-12-01T22:42:34Z m2_hy11 release: configure 2 s, build 14 s, tests 17 s; gprs_tests: 873 tests, 0 failed, 74 pending
+2026-12-01T22:48:44Z m2_hy11 device: configure 7 s, build 15 s, tests 348 s; ctest : 100% tests passed out of 12; skipped: warm_up_test
+2026-12-01T22:48:44Z end: failed parts: none; report /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/fix/m2_hy11.txt
+2026-12-01T22:48:44Z MILESTONE build
+2026-12-01T22:48:44Z SLOW_START nine_hy11 build m2_hy11 delay 20000 jobs 1 sets nine load 4.46 4.99 5.32
+SET nine: runs 9, without a report 0, with cut units 0 (0 units), same hash as without the delay 9, the build without the delay has the hash of the build before the fix (m2_hy8) 9
+kept error outputs: 0
+336K
+2026-12-01T22:49:57Z SLOW_ENDED nine_hy11 load 7.18 5.54 5.47
+2026-12-01T22:49:57Z MILESTONE slow_nine
+2026-12-01T22:49:57Z SLOW_START all_hy11 build m2_hy11 delay 20000 jobs 4 sets nine dev bench load 7.18 5.54 5.47
+SET bench: runs 240, without a report 0, with cut units 0 (0 units), same hash as without the delay 240, the build without the delay has the hash of the build before the fix (m2_hy8) 240
+SET dev: runs 35, without a report 0, with cut units 0 (0 units), same hash as without the delay 35, the build without the delay has the hash of the build before the fix (m2_hy8) 35
+SET nine: runs 9, without a report 0, with cut units 0 (0 units), same hash as without the delay 9, the build without the delay has the hash of the build before the fix (m2_hy8) 9
+kept error outputs: 0
+11M
+2026-12-01T22:52:51Z SLOW_ENDED all_hy11 load 10.40 7.73 6.33
+2026-12-01T22:52:51Z MILESTONE slow_all
+2026-12-01T22:52:51Z STRESS_START b fixed build m2_hy11 rounds 40 sides fix load 10.40 7.73 6.33
+2026-12-01T22:57:59Z STRESS_ENDED b load 7.02 7.56 6.69
+2026-12-01T22:57:59Z MILESTONE stress
+2026-12-01T23:32:26Z MILESTONE time, exit 0
+2026-12-01T23:32:42Z CHAIN_ENDED tables exit 0, scratch  3.9G

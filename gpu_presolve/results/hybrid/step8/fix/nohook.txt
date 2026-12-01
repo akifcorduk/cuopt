@@ -1,0 +1,44 @@
+2026-12-01T22:38:51Z m2_hy10x release: configure 1 s, build 15 s, tests 17 s; gprs_tests: 873 tests, 0 failed, 74 pending
+2026-12-01T22:39:13Z m2_hy10x device: configure 7 s, build 14 s, tests 0 s; ctest -R flags_check: 100% tests passed out of 2
+2026-12-01T22:39:13Z end: failed parts: none; report /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/fix/m2_hy10x.txt
+fix_nohook.sh: line 18: 37258 Segmentation fault      (core dumped) GPRS_CRASH_REPORT=$F/nohook/crash.$inst.$delay "$T" "$DEPS/csr_dumps/$inst.csr" --json "$F/nohook/$inst.$delay.json" --state-build device --start-filters --device-rounds --transfer-page-delay $delay > /dev/null 2> "$F/nohook/$inst.$delay.err"
+RUN square47 delay 20000 exit 139
+RUN square47 delay 0 exit 0
+fix_nohook.sh: line 18: 37307 Segmentation fault      (core dumped) GPRS_CRASH_REPORT=$F/nohook/crash.$inst.$delay "$T" "$DEPS/csr_dumps/$inst.csr" --json "$F/nohook/$inst.$delay.json" --state-build device --start-filters --device-rounds --transfer-page-delay $delay > /dev/null 2> "$F/nohook/$inst.$delay.err"
+RUN usafa delay 20000 exit 139
+RUN usafa delay 0 exit 0
+fix_nohook.sh: line 18: 37339 Segmentation fault      (core dumped) GPRS_CRASH_REPORT=$F/nohook/crash.$inst.$delay "$T" "$DEPS/csr_dumps/$inst.csr" --json "$F/nohook/$inst.$delay.json" --state-build device --start-filters --device-rounds --transfer-page-delay $delay > /dev/null 2> "$F/nohook/$inst.$delay.err"
+RUN a2864-99blp delay 20000 exit 139
+RUN a2864-99blp delay 0 exit 0
+a2864-99blp.0.err
+a2864-99blp.0.json
+a2864-99blp.20000.err
+crash.a2864-99blp.20000.37339
+crash.square47.20000.37258
+crash.usafa.20000.37307
+square47.0.err
+square47.0.json
+square47.20000.err
+usafa.0.err
+usafa.0.json
+usafa.20000.err
+GPRS_CRASH signal 11 code 1 addr 0x74c8dac00000 tid 37343 pid 37339 at 1082968.977083953
+/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_hy10x/device/gprs_presolve_device(+0xabab1)[0x5c40ca698ab1]
+/lib/x86_64-linux-gnu/libc.so.6(+0x45330)[0x74cb0857d330]
+/home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_hy10x/device/gprs_presolve_device(+0x1bd99)[0x5c40ca608d99]
+/opt/conda/envs/cuopt_dev/lib/libstdc++.so.6(+0xf5b86)[0x74cb08840b86]
+/lib/x86_64-linux-gnu/libc.so.6(+0x9cb84)[0x74cb085d4b84]
+/lib/x86_64-linux-gnu/libc.so.6(+0x129ecc)[0x74cb08661ecc]
+EVENTS
+EVENTS
+1082968.955386533 block_mapped   tid 37339 a 0x74c8dac00000 b 0x1200000
+1082968.955402764 call_begun     tid 37339 a 0x2 b 0x8
+1082968.955412432 pages_asked    tid 37339 a 0x74c8dac00000 b 0x1200000
+1082968.955807181 unit_begun     tid 37343 a 0x74c8dac00000 b 0x1200000
+1082968.961679520 locks_released tid 37339 a 0x0 b 0x0
+1082968.962664494 block_unmapped tid 37339 a 0x74c8dac00000 b 0x1200000
+1082968.962705740 call_ending    tid 37339 a 0x0 b 0x1
+MAPS
+fault address 74c8dac00000; the mapping that holds it, if any:
+   none: the address is not mapped
+NOHOOK_ENDED

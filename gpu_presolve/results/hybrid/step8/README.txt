@@ -1,15 +1,15 @@
 Hybrid step 8: parallel rows as a bulk sub-step of the device phase
 ===================================================================
 
-State     RUN ON A DEVICE on 2026-11-30 (sections 7 and 8; sections 1 to 6 are the notes
-          written before, without a device). Branch hybrid/step8 of the fork (base c1b3c8044,
-          hybrid/main), tools built from d852e8561. The sub-step compiles, its device test
-          passes, the checks pass, the results equal the base with the switch off, and it
-          gains about half a second on the nine largest instances (5%).
-          NOT MERGED into hybrid/main: in the runs of this step a rare SIGSEGV showed, in the
-          helper of the transfer layer of step 7 that makes the pages of the block of the
-          state (section 8). The code of that helper is not changed by this step, but all
-          five crashes were runs of the new build.
+State     MERGED into hybrid/main on 2026-12-02 (sections 9 and 10). Sections 1 to 6 are the
+          notes written before a device run, 7 and 8 the run on viking-prod-648 of
+          2026-11-30, which showed a rare SIGSEGV and held the merge back.
+          The sub-step compiles, its device test passes, the checks pass, the results equal
+          the base with the switch off. It gains 0.39 s of 7.81 s on the nine largest
+          instances on 2u2g-spr-0420 (5%) and 0.53 s of 9.71 s on viking-prod-648.
+          The SIGSEGV was the warm-up of the tool, not this step: it returned the block of
+          its state while a helper of the transfer layer of step 7 could still be making its
+          pages. Fixed, with a guard in the memory resource and a test (section 9).
 
 Files     node_chain.sh, node_runs.sh   the build on the node and the steps (restartable)
           step8_before.py   what the parallel rows of the host did, per instance, from the
@@ -19,6 +19,8 @@ Files     node_chain.sh, node_runs.sh   the build on the node and the steps (res
           vp648/            the run on viking-prod-648: tables, result comparison, checks,
                             the driver and its log, the part "block" on and off
           crash/            the runs after the SIGSEGV: scripts, logs, the handler, a backtrace
+          fix/              the cause and the fix: scripts, patches of the two test builds, logs,
+                            the crash made on purpose, the tables of 2u2g-spr-0420
 
 1. What the sub-step does (device/src/rounds.cu, kernels par_*; options_t::device_parallel_rows,
    --no-device-parallel-rows, GPRS_DEVICE_PARALLEL_ROWS in the environment of the check tool)
@@ -245,3 +247,110 @@ Repeat
      passes): base nine 9.425 to 10.469 s, dev 3.463 to 3.826, bench 6.862 to 7.192; new
      build nine 8.942 to 9.914. So the part is worth about a second on the nine and is no
      default to turn off.
+
+9. The cause of the SIGSEGV, and the fix (fix/; 2u2g-spr-0420, 2026-12-01 22:06 to 23:33 UTC)
+   Cause. warm_up() (device/src/state_source.cu), which the tool runs once before the call
+   that is timed, builds the state of a generated model (412,240 nonzeros), throws it away and
+   ends the transfer layer. It did the last two in the wrong order: the state went first.
+   The block of that state is 18 MiB, above the 16 MiB from which the helpers make the pages
+   of a block (step 7, part "block"), so one unit of page-making is handed to a helper.
+   make_pages() asks that the block stays mapped until the layer has ended. A helper that had
+   not ended its unit when the state went wrote into memory that was no longer mapped.
+   presolve() has the right order (settle, then the state goes): no presolve call was hit, the
+   crash was always before the call. The warm-up is step 7's, so the base has the bug as well:
+   the 0 of 243 base runs of section 8 were chance (at a rate of 5 in 513 the chance of no
+   crash in 243 runs is 0.09).
+   Why rare. The unit takes a few milliseconds and the rest of the warm-up's build far longer,
+   so the helper is normally done. It is late when its page faults stall or it gets no CPU,
+   which is what viking-prod-648 showed that night (the quick pass of section 7).
+   Not explained: why all five crashes were runs of square47 and usafa. The warm-up is the
+   same in every run. A guess, not looked into: in the runner they are the short runs, whose
+   processes start while the large neighbours are in their heavy phases.
+
+   How it was found
+   - Reading did not find it. I had ruled the warm-up out wrongly: I took the block of its
+     state for smaller than 16 MiB.
+   - The stress of section 8 on this node (the nine, four at a time, 60 rounds): 540 runs of
+     m2_hy8 with the preloaded handler and 540 of the build with the hook below (m2_hy9): no
+     crash, and the hook met no unit. At 5 in 513 the chance of no crash in 540 runs is 0.5%:
+     the crash needs more than four runs at a time. This node is not shared.
+   - Slow helpers: --transfer-page-delay 20000 (a helper waits 20 ms before every huge page),
+     the nine one at a time, on the commit with the hook and before the fix (m2_hy10): the
+     hook met a unit in 9 of 9 runs and printed the unmapping call,
+     huge_page_memory_t::deallocate <- warm_up <- tool_presolve <- main
+     (fix/unmapping_call_hy10.txt).
+   - On purpose: the same commit with the hook switched off (fix/no_hook.patch, m2_hy10x), on
+     square47, usafa and a2864-99blp: with the delay SIGSEGV in 3 of 3 runs, without it exit 0
+     in 3 of 3. The crash report (fix/crash_square47_nohook.txt): a helper thread, an address
+     that is not mapped (code 1) at the base of the block; the events: the block of 18 MiB is
+     mapped, its pages are asked, the helper starts the unit, the main thread unmaps the block
+     7 ms later, the fault. That is the backtrace of section 8: a helper in the unit of
+     make_pages(), a page-aligned address, and the thread is pid + 4 in both.
+
+   The fix (commits be8bee9aa to b29ffdb3a of hybrid/step8)
+   (1) warm_up() ends the layer, then the state goes (77e1f9282). The comparison of the tool
+       (GPRS_STATE_COMPARE), which did not end the layer at all, ends it too.
+   (2) A guard for the rule of make_pages(): huge_page_host_memory() tells its watchers before
+       it returns a mapping to the system (unmap_watcher_t, gprs/memory.hpp). The transfer
+       layer drops the units of make_pages() in that mapping that wait, and waits for those
+       that a helper has, which end at their next huge page. transfer_report_t::units_cut
+       counts them ("units_cut" in the report of the tool): 0 in a call that keeps the rule. A
+       build with assertions prints the unmapping call, a release build when the events are on.
+   (3) GPRS_CRASH_REPORT=<prefix> for the tools: a fatal signal writes the signal with code
+       and address, a backtrace, the events of the memory resource and of the transfer layer
+       (gprs/trace.hpp) and the mappings of the process to the error output and to
+       <prefix>.<pid>.
+   (4) --transfer-page-delay <microseconds> (state_options_t::transfer_page_delay): the test
+       aid above.
+   (5) Tests. Host: memory_unmap_watcher_is_told_first. transfer_test: a block of 1 GiB that
+       is unmapped under the helpers, 40 times with 1 and with 8 helper threads (640 units
+       ended each); the warm-up with a delay of 200 ms per huge page (18,874,368 bytes of
+       pages by helpers, 0 units ended by an unmap). Proof of that test: with the old order
+       put back (fix/old_order.patch, m2_hy12x) transfer_test fails, 1 unit ended by an unmap
+       (fix/proof.log).
+
+   Checks of the fixed build (m2_hy11 from 77e1f9282; fix/chain.log)
+   - Host tests: 873, 0 failed, 74 pending, on the node and in both builds on the Mac.
+   - Device CTest: 12 of 12, warm_up_test skipped as before.
+   - Slow helpers (20 ms), the nine one at a time: 9 runs, 0 units cut; the hash of the run
+     with the delay is that of the run without it in 9, and that of m2_hy8 in 9.
+   - Slow helpers, all three sets four at a time: bench 240, dev 35, nine 9: no run without a
+     report, 0 units cut, and on all 284 the hash with the delay, without it and of m2_hy8
+     are the same.
+   - The stress of section 8 (the nine, four at a time), 40 rounds = 360 runs of the fixed
+     build: no run without a report, 0 units cut. The lines of the rounds were filtered out
+     of the log; that every round had its 9 runs is read from its seconds (7.7 s a round,
+     as the 9 runs of a side in the 60 rounds before).
+   Not shown: the crash without the delay on this node (it did not occur here in 540 runs of
+   the unfixed build), so the fixed build was not run under the conditions of
+   viking-prod-648. Shown: the mechanism, on purpose, in 3 of 3 runs; the order of the fixed
+   warm-up, by a test that fails on the old order; and that nothing else returns a block
+   under slow helpers on the 284 files.
+
+10. Seconds on 2u2g-spr-0420 (fix/tables_spr0420.txt, fix/q_vs_p_spr0420.txt)
+   Xeon Gold 6444Y, 32 CPUs, one H200 NVL on PCIe gen 5 x16: the kind of machine of step 7's
+   figures (2u2g-spr-0417). The caller's case as in section 7: the presolve call alone,
+   --no-hash, no process-wide setting, one process at a time, the smallest of three passes.
+   a = CPU tool, e2 = base (m2_hy7), p0 = fixed build with the sub-step off, p = fixed build
+   (m2_hy11), q = the build of step 8 before the fix (m2_hy8).
+                          a       e2       p0        p        q    p vs a  p vs e2
+   nine (9)          61.327    7.813    7.809    7.426    7.422     8.26x   1.052x
+   dev (35)          10.423    2.866    2.860    2.683    2.673     3.89x   1.068x
+   dev from 1e6 (12)  9.798    2.428    2.418    2.239    2.229     4.38x   1.085x
+   bench (240)       13.637    5.700    5.765    5.565    5.567     2.45x   1.024x
+   bench from 1e6 (30) 9.327   2.703    2.718    2.477    2.478     3.77x   1.091x
+   - The fix costs nothing that these passes can see: q against p differs by 0.4% at most.
+   - The base and the CPU tool repeat step 7's seconds on 2u2g-spr-0417 (nine 7.828 and
+     60.570 there, the 240 5.701 and 13.506), so the two nodes compare.
+   - The nine per instance, e2 -> p: usafa 0.420 -> 0.095, dlr2 1.795 -> 1.748, the other
+     seven within 0.01 s. Host parallel rows on the nine 1.148 -> 0.911 s.
+   - The 240 by size, p0 | p: below 1e5 (114) 0.856 | 0.927; 1e5 to 1e6 (96) 2.191 | 2.160;
+     1e6 to 1e7 (28) 2.567 | 2.326; from 1e7 (2) 0.151 | 0.151. The size switch at 1e5 of the
+     product (not built) would leave the small ones on the CPU.
+   - Still open: the new build with the switch off is 0.065 s slower than the base on the 240
+     (p0 5.765 against e2 5.700; 216 of 240 slower), as on viking-prod-648. Not looked into.
+   - Against the HiGHS Stage 1 reference, whose seconds are from 2u2g-spr-0417 (nine 522.242,
+     the 240 130.562, the 30 from 1e6 100.209), so these ratios cross two nodes of one kind:
+     nine 70.3x as measured, 50 to 59x with the audited 16 to 29% off the reference; the 240
+     23.5x and 16.7 to 19.7x; the 30 from 1e6 40.5x and 28.7 to 34.0x. The hybrid uses up to
+     8 helper threads, the CPU tool and the reference one thread.

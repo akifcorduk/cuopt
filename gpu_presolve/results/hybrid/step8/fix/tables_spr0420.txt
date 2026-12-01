@@ -1,0 +1,230 @@
+passes: pass1, pass2, pass3; runs 1420
+
+== totals (seconds; result_t::seconds, the smallest of the passes per instance)
+set                           a       e2       p0        p    p vs a  p vs e2  p vs p0  p0 vs e2
+nine (9)                 61.327    7.813    7.809    7.426     8.26x   1.052x   1.052x    1.001x
+dev (35)                 10.423    2.866    2.860    2.683     3.89x   1.068x   1.066x    1.002x
+dev from 1e6 (12)         9.798    2.428    2.418    2.239     4.38x   1.085x   1.080x    1.004x
+bench (240)              13.637    5.700    5.765    5.565     2.45x   1.024x   1.036x    0.989x
+bench from 1e6 (30)       9.327    2.703    2.718    2.477     3.77x   1.091x   1.097x    0.995x
+
+== the call from entry to return (call_seconds)
+set                           a       e2       p0        p
+nine (9)                 63.272    7.909    7.903    7.514
+dev (35)                 10.837    2.922    2.913    2.737
+dev from 1e6 (12)        10.196    2.482    2.469    2.291
+bench (240)              13.985    5.740    5.808    5.605
+bench from 1e6 (30)       9.577    2.733    2.749    2.507
+
+== instances that get slower and faster (seconds in sum)
+nine (9)               p  against p0: slower   5 (+0.021 s), faster   4 (-0.404 s)
+nine (9)               p  against e2: slower   4 (+0.008 s), faster   5 (-0.395 s)
+nine (9)               p0 against e2: slower   5 (+0.036 s), faster   4 (-0.041 s)
+dev (35)               p  against p0: slower  31 (+0.055 s), faster   4 (-0.232 s)
+dev (35)               p  against e2: slower  30 (+0.048 s), faster   5 (-0.232 s)
+dev (35)               p0 against e2: slower  25 (+0.008 s), faster  10 (-0.014 s)
+dev from 1e6 (12)      p  against p0: slower   9 (+0.033 s), faster   3 (-0.213 s)
+dev from 1e6 (12)      p  against e2: slower   9 (+0.023 s), faster   3 (-0.212 s)
+dev from 1e6 (12)      p0 against e2: slower   5 (+0.002 s), faster   7 (-0.013 s)
+bench (240)            p  against p0: slower 204 (+0.172 s), faster  36 (-0.373 s)
+bench (240)            p  against e2: slower 213 (+0.221 s), faster  27 (-0.356 s)
+bench (240)            p0 against e2: slower 216 (+0.074 s), faster  23 (-0.008 s)
+bench from 1e6 (30)    p  against p0: slower  20 (+0.036 s), faster  10 (-0.277 s)
+bench from 1e6 (30)    p  against e2: slower  20 (+0.042 s), faster  10 (-0.268 s)
+bench from 1e6 (30)    p0 against e2: slower  21 (+0.019 s), faster   9 (-0.005 s)
+
+== split, nine (9)
+                                 e2       p0        p
+total                         7.813    7.809    7.426
+device phase                  2.284    2.298    2.357
+  upload                      0.274    0.271    0.275
+  kernels                     0.791    0.791    0.841
+    of them parallel rows     0.000    0.000    0.050
+  compaction                  0.147    0.147    0.159
+  download                    0.503    0.508    0.497
+  composition                 0.463    0.474    0.472
+  rest                        0.106    0.107    0.113
+  (allocation calls)          0.110    0.111    0.126
+state build                   1.185    1.173    1.128
+  transfers                   0.490    0.484    0.460
+  kernels                     0.094    0.094    0.092
+  host part                   0.576    0.571    0.552
+filter kernels                0.057    0.057    0.056
+filter download               0.041    0.039    0.036
+applying the filters          0.240    0.236    0.205
+start step                    0.036    0.036    0.034
+host rules                    2.372    2.375    2.100
+  parallel rows               1.148    1.155    0.911
+  propagation                 0.554    0.552    0.553
+  singleton columns           0.324    0.326    0.317
+  doubleton                   0.199    0.195    0.185
+  row rules                   0.018    0.018    0.013
+  tightening                  0.085    0.086    0.082
+storage                       0.083    0.083    0.003
+finish (output)               1.499    1.495    1.493
+rows merged on the device         0        0  1400173
+phase kept (instances)            7        7        7
+
+== split, dev (35)
+                                 e2       p0        p
+total                         2.866    2.860    2.683
+device phase                  0.609    0.615    0.671
+  upload                      0.094    0.093    0.093
+  kernels                     0.295    0.298    0.332
+    of them parallel rows     0.000    0.000    0.030
+  compaction                  0.065    0.065    0.078
+  download                    0.069    0.068    0.072
+  composition                 0.010    0.010    0.011
+  rest                        0.077    0.081    0.086
+  (allocation calls)          0.096    0.096    0.110
+state build                   0.493    0.487    0.465
+  transfers                   0.202    0.200    0.185
+  kernels                     0.033    0.034    0.033
+  host part                   0.228    0.225    0.220
+filter kernels                0.090    0.090    0.091
+filter download               0.080    0.079    0.081
+applying the filters          0.279    0.276    0.274
+start step                    0.037    0.036    0.036
+host rules                    0.745    0.741    0.525
+  parallel rows               0.184    0.185    0.091
+  propagation                 0.110    0.110    0.022
+  singleton columns           0.079    0.078    0.070
+  doubleton                   0.288    0.285    0.279
+  row rules                   0.009    0.009    0.008
+  tightening                  0.044    0.043    0.026
+storage                       0.045    0.045    0.018
+finish (output)               0.477    0.477    0.510
+rows merged on the device         0        0   116951
+phase kept (instances)           24       24       25
+
+== split, dev from 1e6 (12)
+                                 e2       p0        p
+total                         2.428    2.418    2.239
+device phase                  0.397    0.397    0.414
+  upload                      0.084    0.084    0.084
+  kernels                     0.177    0.178    0.192
+    of them parallel rows     0.000    0.000    0.016
+  compaction                  0.036    0.036    0.040
+  download                    0.052    0.051    0.048
+  composition                 0.009    0.009    0.009
+  rest                        0.039    0.040    0.041
+  (allocation calls)          0.058    0.058    0.064
+state build                   0.432    0.429    0.410
+  transfers                   0.175    0.175    0.161
+  kernels                     0.030    0.030    0.029
+  host part                   0.209    0.207    0.203
+filter kernels                0.077    0.077    0.078
+filter download               0.067    0.067    0.069
+applying the filters          0.261    0.258    0.259
+start step                    0.035    0.035    0.035
+host rules                    0.675    0.670    0.481
+  parallel rows               0.158    0.159    0.082
+  propagation                 0.104    0.104    0.017
+  singleton columns           0.071    0.070    0.063
+  doubleton                   0.273    0.270    0.269
+  row rules                   0.002    0.002    0.002
+  tightening                  0.040    0.039    0.024
+storage                       0.032    0.032    0.009
+finish (output)               0.442    0.442    0.474
+rows merged on the device         0        0    28235
+phase kept (instances)            8        8        8
+
+== split, bench (240)
+                                 e2       p0        p
+total                         5.700    5.765    5.565
+device phase                  2.273    2.327    2.558
+  upload                      0.184    0.184    0.185
+  kernels                     1.152    1.173    1.326
+    of them parallel rows     0.000    0.000    0.127
+  compaction                  0.258    0.258    0.310
+  download                    0.255    0.253    0.261
+  composition                 0.028    0.028    0.030
+  rest                        0.396    0.431    0.446
+  (allocation calls)          0.416    0.417    0.470
+state build                   0.798    0.800    0.772
+  transfers                   0.356    0.357    0.342
+  kernels                     0.046    0.046    0.045
+  host part                   0.281    0.283    0.274
+filter kernels                0.236    0.236    0.234
+filter download               0.123    0.121    0.116
+applying the filters          0.252    0.249    0.237
+start step                    0.034    0.034    0.033
+host rules                    1.223    1.232    0.892
+  parallel rows               0.300    0.306    0.166
+  propagation                 0.286    0.287    0.191
+  singleton columns           0.106    0.107    0.096
+  doubleton                   0.161    0.162    0.102
+  row rules                   0.058    0.058    0.054
+  tightening                  0.130    0.129    0.105
+storage                       0.135    0.135    0.069
+finish (output)               0.600    0.605    0.627
+rows merged on the device         0        0   425637
+phase kept (instances)          149      149      157
+
+== split, bench from 1e6 (30)
+                                 e2       p0        p
+total                         2.703    2.718    2.477
+device phase                  0.762    0.769    0.803
+  upload                      0.120    0.120    0.121
+  kernels                     0.337    0.341    0.362
+    of them parallel rows     0.000    0.000    0.024
+  compaction                  0.084    0.084    0.096
+  download                    0.119    0.117    0.114
+  composition                 0.016    0.017    0.016
+  rest                        0.086    0.091    0.093
+  (allocation calls)          0.143    0.144    0.159
+state build                   0.392    0.392    0.375
+  transfers                   0.179    0.178    0.169
+  kernels                     0.016    0.016    0.015
+  host part                   0.163    0.164    0.157
+filter kernels                0.143    0.143    0.143
+filter download               0.050    0.049    0.047
+applying the filters          0.140    0.140    0.137
+start step                    0.021    0.021    0.021
+host rules                    0.735    0.742    0.508
+  parallel rows               0.199    0.203    0.110
+  propagation                 0.133    0.134    0.045
+  singleton columns           0.049    0.049    0.042
+  doubleton                   0.078    0.078    0.057
+  row rules                   0.047    0.047    0.045
+  tightening                  0.085    0.084    0.066
+storage                       0.082    0.082    0.046
+finish (output)               0.362    0.364    0.383
+rows merged on the device         0        0   106185
+phase kept (instances)           22       22       22
+
+== the nine per instance
+instance                    nnz        a       e2       p0        p   p vs a  p vs e2
+neos-4535459-waipa    256963402   10.628    1.295    1.286    1.288    8.25x   1.006x
+hawaiiv10-130         183263061   11.234    1.869    1.851    1.864    6.02x   1.002x
+dlr2                   78091589   12.620    1.795    1.804    1.748    7.22x   1.027x
+neos-4332810-sesia     47513027   14.514    0.644    0.650    0.645   22.51x   0.999x
+t11nonreg              46841437    4.979    0.886    0.897    0.889    5.60x   0.996x
+square47               27329856    1.536    0.095    0.096    0.097   15.84x   0.983x
+neos-3740487-motru     26433474    3.419    0.766    0.754    0.755    4.53x   1.016x
+a2864-99blp            20078717    1.124    0.043    0.042    0.046   24.69x   0.948x
+usafa                  16485102    1.273    0.420    0.429    0.095   13.35x   4.407x
+
+== the nine per instance: without (p0) and with (p) the sub-step: host parallel rows, the sub-step, the phase, the state build, the rounds, the rows merged on the device and the nonzeros of the model that the engine got
+instance              host rule p0 | p  sub-step calls      phase p0 | p      state p0 | p    rounds  dev rows       engine nnz p0 | p
+neos-4535459-waipa     0.011 |   0.011     0.006     1   0.112 |   0.118   0.465 |   0.465    1 |  1         0          0 |          0
+hawaiiv10-130          0.592 |   0.595     0.011     3   0.307 |   0.312   0.331 |   0.332    4 |  4         0  181135859 |  181135859
+dlr2                   0.084 |   0.032     0.012     5   1.014 |   1.032   0.082 |   0.078    5 |  5    231921   11690062 |   10965574
+neos-4332810-sesia     0.005 |   0.002     0.013     6   0.574 |   0.601   0.013 |   0.011    4 |  8      9949    1103077 |     937465
+t11nonreg              0.214 |   0.211     0.001     1   0.139 |   0.140   0.093 |   0.089    2 |  2         0   33305310 |   33305310
+square47               0.000 |   0.000     0.000     1   0.034 |   0.035   0.024 |   0.024    2 |  2         0    8471002 |    8471002
+neos-3740487-motru     0.060 |   0.059     0.002     1   0.037 |   0.040   0.107 |   0.107    1 |  1         0          0 |          0
+a2864-99blp            0.000 |   0.000     0.001     3   0.030 |   0.031   0.005 |   0.005    2 |  3       224    1382400 |    1378816
+usafa                  0.188 |   0.001     0.003     2   0.052 |   0.048   0.052 |   0.015    2 |  2   1158079   16485099 |    3031208
+
+== bench by nonzeros: p0 | p, the sub-step, the host rule p0 | p
+   0e+00 to    1e+05 (114):    0.856 |    0.927   sub-step   0.045   host rule   0.007 |   0.003   merged rows 14890 on 28 instances
+   1e+05 to    1e+06 ( 96):    2.191 |    2.160   sub-step   0.058   host rule   0.096 |   0.053   merged rows 304562 on 30 instances
+   1e+06 to    1e+07 ( 28):    2.567 |    2.326   sub-step   0.024   host rule   0.203 |   0.110   merged rows 106185 on 11 instances
+   1e+07 to    1e+12 (  2):    0.151 |    0.151   sub-step   0.000   host rule   0.000 |   0.000   merged rows 0 on 0 instances
+
+== dev by nonzeros: p0 | p, the sub-step, the host rule p0 | p
+   0e+00 to    1e+05 (  7):    0.064 |    0.068   sub-step   0.003   host rule   0.001 |   0.000   merged rows 641 on 3 instances
+   1e+05 to    1e+06 ( 16):    0.378 |    0.376   sub-step   0.011   host rule   0.025 |   0.009   merged rows 88075 on 9 instances
+   1e+06 to    1e+07 ( 11):    1.114 |    0.923   sub-step   0.009   host rule   0.098 |   0.021   merged rows 28235 on 5 instances
+   1e+07 to    1e+12 (  1):    1.304 |    1.315   sub-step   0.007   host rule   0.061 |   0.061   merged rows 0 on 0 instances
