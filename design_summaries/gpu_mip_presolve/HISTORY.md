@@ -7939,3 +7939,95 @@ Slot a: 2u2g-spr-0420, job 6713996, reserved 23:02 CET (8 h limit), nothing runn
 b: no job. Node files: `$DEPS/results/hybrid/fix/`, builds `$DEPS/build/m2_hy11` (timed)
 and `m2_hy12` (the last code commit). Scratch 3.9 GB free before the cleanup.
 Tokens: this session, by me, no subagent.
+
+## Entry 116 — 2026-12-02 — The owner: yes update, remove the kernel implementation slides too; deck republished with the step 8 figures, 13 slides; rd-rplusc-21 now keeps 7 nonzeros more than the reference
+
+Time: 11:10 CET (work from 10:45 CET).
+
+### Owner message (verbatim)
+
+> yes update, remove the kernel implementation slides too.
+
+(The answer to the question at the end of Entry 115's turn: update the deck with the step 8
+figures. The owner had the slide "Speedup per kernel" open in the deck.)
+
+### What I did
+
+- Read the deck as published: its 15 slide files, the index and the stylesheet equal my
+  local copies by hash, so nobody had edited it since version 12 of my files.
+- Took "the kernel implementation slides" as the two slides of the section "How two kernels
+  are parallelised": "Parallelisation 1: doubleton equations" and "Parallelisation 2: bound
+  propagation". Removed both and their section from the index. Kept "Speedup per kernel".
+  The deck has 13 slides. Local copies of the two: scratchpad `deck/removed/`.
+- Put the step 8 figures of 2u2g-spr-0420 on the slides (sources: results/hybrid/step8,
+  README sections 7 and 10, fix/tables_spr0420.txt):
+  - Headline: 7.4 s; 8.3x against the CPU engine (61.3 s); 50 to 59x against the reference
+    (70x measured); the note says the reference was timed on a second node of the kind.
+  - All 240: hybrid 0.93 / 2.16 / 2.48 / 5.57 s per class; CPU 9.33 and 13.64 on this node,
+    the two small classes 0.36 and 3.87 from 2u2g-spr-0417 and marked; ratios 0.39x, 1.79x,
+    3.77x, 2.45x against the CPU engine; 2.3x, 13.1x, 40.5x, 23.5x against the reference;
+    adjusted 1.6-1.9x, 9-11x, 29-34x, 17-20x. Cards: 5.70 -> 5.57 s with the sub-step
+    (425,637 rows merged on 69 models; from 1e6 2.70 -> 2.48 s; the 114 small ones +0.07 s);
+    size switch about 5.0 s (computed); 33.6% / 31.8% with the new finding below.
+  - Bar chart: a seventh bar, 7.4 s, "plus parallel rows on the GPU".
+  - Speedup per kernel: a row for parallel rows after the sums (CPU 9.67 s from the run of
+    30 Nov, kernel 0.05 s and what the host rule still spends, 0.91 s, from 2 Dec: 193x
+    kernel only, 10x with rest), labelled "exact multiples only". The owner's sentence on
+    the 240 stays as it was.
+  - Algorithm tables: parallel rows that are exact multiples "GPU first"; what stays on the
+    CPU (within tolerance, subtractions) 0.91 s; output 1.49 s.
+  - One presolve call: parallel rows in the list of a round. Approach: a seventh step.
+  - Obstacles: a row for the rare crash (5 of 513 runs; a warm-up freed memory under a
+    helper thread; found by slowing the helpers).
+  - Time split: GPU phase 2.4, state build 1.1, CPU rules 2.1, output 1.5, rest 0.35 s;
+    kernels 0.99 s, transfers 1.3 s. Cards: parallel rows done; next the two
+    singleton-column rules that are still on the CPU.
+  - Summary: 8.3x and 50-59x; 3.8x and 29-34x; 33.6% removed with the one model.
+  - Status date 2 Dec 2026 on the cover and in every footer; speaker notes rewritten where
+    they said "today".
+- Checked the fit of every slide with a local render (headless Chrome; lowest element at
+  most 908 px of the 920 allowed) and looked at eight slides as images.
+- Republished to the same address: 13 slides.
+- The reservation of slot a had ended at its limit (no job on either slot). I did not
+  reserve a node: three figures of the 240 slide need the raw runs on the scratch, and a
+  reservation for them is the owner's call (asked).
+
+### Findings
+
+- rd-rplusc-21: the HiGHS reference keeps 352,277 nonzeros, the hybrid before step 8 kept
+  352,274, with the sub-step it keeps 352,284 (the "+10" of README section 7). So since
+  step 8 the hybrid keeps 7 nonzeros more than the reference on one of the 240. "More on no
+  model" no longer holds. Not looked into. (step8/vp648/equal_vp648.txt, step5/sizes.csv,
+  combined/highs/bench_small_plain.csv.)
+- The share removed on the 240 goes from 33.63% to 33.65% (100,393,694 to 100,367,494 of
+  151,266,949).
+- The nine, fixed build, from the split: kernels 0.989 s (phase 0.841 with parallel rows
+  0.050, state build 0.092, filters 0.056); transfers 1.268 s (upload 0.275, download
+  0.497, state build 0.460, filters 0.036).
+
+### Not recomputed (the raw runs are on the scratch; needs a node)
+
+- The CPU seconds of the two classes below 1e6 nonzeros on 2u2g-spr-0420. Their sum is
+  4.310 s there (4.230 on 2u2g-spr-0417); the slide shows 0.36 and 3.87 of 0417, marked.
+- "192 of 240 faster than the measured reference": taken off the slide, kept in the notes
+  as the count before step 8.
+- Fewer / same / more nonzeros than the reference (78 / 162 / 0 before): more is now 1;
+  fewer is between 77 and 81, since four of the six models that got smaller are not named
+  in the stored comparison.
+- The size switch: about 5.0 s, computed with the CPU seconds of the small class of 0417
+  (0.358 + 2.160 + 2.477).
+
+### Lessons
+
+- A result comparison against the base is not a comparison against the reference: the
+  "+10 nonzeros" of rd-rplusc-21 was in the notes since the device run, and only the
+  slide's claim "more on none" made me check it against the reference's number.
+- Keep the per-instance table of a timed pass next to its totals (a CSV in the results
+  folder): the per-class and per-instance figures of a slide should not need a node.
+
+### State
+
+Project branch `10a797db8`; `hybrid/main` `c5e93e8649d1de5b15319330149572e0181ba1f8`;
+`hybrid/step8` `e037bc12e888f7b78a4a8cee5b94dbc478c24726`. No code changed. Deck: same
+private address, 13 slides. Slots a and b: no job. Next step: the owner's call.
+Tokens: this session, by me, no subagent.
