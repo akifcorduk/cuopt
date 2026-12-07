@@ -363,6 +363,21 @@ GPRS_TEST(start_filters_of_the_state_source_are_used_and_checked)
   GPRS_CHECK_EQ(asked_host.hash, by_host.hash);
 }
 
+// A row with two finite sides one of which the bounds imply is listed for the row rules, which
+// drop that side (options_t::implied_sides): -10 <= x - y <= 5 over x, y in [0, 10].
+GPRS_TEST(start_filters_list_a_row_with_an_implied_side)
+{
+  model_t model = make_model({{1., -1.}}, {-10.}, {5.}, {0., 0.}, {10., 10.}, {0., 0.}, {0, 0});
+  for (bool on : {true, false}) {
+    options_t options;
+    options.implied_sides = on;
+    state_t st(model, options.tol);
+    start_filters_t f = start_filters(st, options);
+    GPRS_CHECK_EQ(listed(f.row_lists, 0, row_list::row_rules), on);
+    GPRS_CHECK_EQ(f.listed[rule::row_rules], (int64_t)on);
+  }
+}
+
 GPRS_TEST(result_hash_can_be_switched_off)
 {
   model_t model = small_model();

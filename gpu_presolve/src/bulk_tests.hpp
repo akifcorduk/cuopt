@@ -61,7 +61,10 @@ GPRS_HD inline start_bounds_t start_bounds(double lower,
 
 // What the row rules read of a row with a free entry before they read an entry: the two gaps
 // (upper side - minimum activity, lower side - maximum activity; infinite where the side or
-// the activity is), the error bounds of the two activities, and the two tests on them.
+// the activity is), the error bounds of the two activities, and the tests on them.
+// upper_implied / lower_implied: the row has two finite sides that are not equal, and the
+// redundancy test holds for this side and not for the other one. (Of an equation such a side
+// is the forcing test's, which keeps the equation where it declines.)
 struct row_gaps_t {
   double upper_gap;
   double lower_gap;
@@ -69,6 +72,8 @@ struct row_gaps_t {
   double max_error;
   bool infeasible;
   bool redundant;
+  bool upper_implied;
+  bool lower_implied;
 };
 
 template <typename state_like_t>
@@ -91,7 +96,10 @@ GPRS_HD inline row_gaps_t row_gaps(const state_like_t& st, const tolerances_t& t
     upper == inf || (max_finite && dd_residual(upper, max_sum) >= g.max_error - feas);
   bool lower_redundant =
     lower == -inf || (min_finite && dd_residual(lower, min_sum) <= feas - g.min_error);
-  g.redundant = upper_redundant && lower_redundant;
+  g.redundant     = upper_redundant && lower_redundant;
+  bool ranged     = lower > -inf && upper < inf && lower < upper;
+  g.upper_implied = ranged && upper_redundant && !lower_redundant;
+  g.lower_implied = ranged && lower_redundant && !upper_redundant;
   return g;
 }
 

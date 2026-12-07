@@ -68,7 +68,8 @@ enum counter_t : int {
   c_rows = 0,        // rows deleted
   c_fixed,           // columns fixed
   c_bounds,          // bounds changed
-  c_edits,           // sides and rows edited by row tightening, sides closed by the start step
+  c_edits,           // sides and rows edited by row tightening, sides closed by the start step,
+                     // implied sides dropped by the row rules
   c_dual,            // of c_fixed: by dual fixing
   c_kept_rows,       // rows that cannot take the terms of their fixed columns
   c_alias,           // columns substituted by a doubleton equation
@@ -395,8 +396,12 @@ __global__ void bounds_kernel(int64_t ncols,
 
 // ---- Forcing rows ----
 
+// The same kernel drops the implied side of a ranged row that is not forcing (rules.hpp (a)):
+// a thread writes the sides of its own row only, and dual fixing counts its locks after it.
 __global__ void forcing_kernel(filter_view_t view,
                                uint8_t* row_alive,
+                               double* row_lower,
+                               double* row_upper,
                                unsigned* col_mark,
                                unsigned long long* counter)
 {
@@ -433,6 +438,14 @@ __global__ void forcing_kernel(filter_view_t view,
     row_alive[i] = 0;
     count(counter, c_rows, 1);
     return;
+  }
+  if (view.implied_sides && (gaps.lower_implied || gaps.upper_implied)) {
+    if (gaps.lower_implied) {
+      row_lower[i] = -inf;
+    } else {
+      row_upper[i] = inf;
+    }
+    count(counter, c_edits, 1);
   }
 }
 
@@ -2335,8 +2348,8 @@ class phase_t {
   int64_t parallel_count        = 0;  // rows that left by a parallel_row record
   // After its first call the sub-step is called again only when it can reach the share of a
   // round: with the findings since its last call that change entries or sides of rows
-  // (row_changes: the edits of row tightening and of the start step, fixed columns,
-  // substitutions, columns that left by saved rows) and the merges that it found then and
+  // (row_changes: the edits of row tightening, of the start step and of the row rules, fixed
+  // columns, substitutions, columns that left by saved rows) and the merges that it found then and
   // did not make (par_left). A finding can change many rows, so this is no bound: what the
   // sub-step misses by it is left to the engine.
   int64_t row_changes    = 0;
@@ -2608,6 +2621,7 @@ class phase_t {
     v.nrows         = cur.nrows;
     v.ncols         = cur.ncols;
     v.tol           = options.tol;
+    v.implied_sides = options.implied_sides;
     v.csr.start     = cur.row_start;
     v.csr.used      = row_size;
     v.csr.size      = row_size;
@@ -2778,7 +2792,7 @@ class phase_t {
   {
     if (cur.nrows == 0 || cur.ncols == 0) { return; }
     forcing_kernel<<<blocks_for(cur.nrows), block_dim, 0, stream>>>(
-      view(), row_alive, col_mark, counters);
+      view(), row_alive, cur.row_lower, cur.row_upper, col_mark, counters);
     forcing_cols_kernel<<<blocks_for(cur.ncols), block_dim, 0, stream>>>(
       cur.ncols, cur.col_lower, cur.col_upper, col_status, col_mark, status_cell, counters);
   }

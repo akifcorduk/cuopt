@@ -310,6 +310,12 @@ struct options_t {
   // puts it on. 0 allows the rounding of the term alone; inf is no test.
   double probing_slack = 1.;
 
+  // The row rules drop the side of a row with two finite sides that the bounds of its columns
+  // imply while the other side is not implied (rules.hpp (a)): the side says nothing, and its
+  // locks keep dual fixing and the dual column rules off the columns of the row. Such rows
+  // come from merges of parallel rows. Off: the side stays.
+  bool implied_sides = true;
+
   // Rounds of cascade, parallel rows, doubleton equations and column rules, counted over the
   // whole presolve.
   int32_t max_rounds = 20;
@@ -960,7 +966,8 @@ struct result_t {
 // Fixed point: with result_t::fixed_point set, presolve(result.reduced, options) returns
 // unchanged, and the reduced model has, for the families that are switched on, no empty row,
 // no singleton row, no row that is redundant or forcing on its own bounds (forcing as in
-// rules.hpp, (a), which leaves a row with a continuous column off its bound), no coefficient that
+// rules.hpp, (a), which leaves a row with a continuous column off its bound), no row with two
+// different finite sides one of which its own bounds imply, no coefficient that
 // row tightening would change, no bound that propagation would tighten, and no two rows that
 // the parallel rows would merge or subtract among those they compared after the last change of
 // either. What it rests on: every row was visited by every family after its last change, a

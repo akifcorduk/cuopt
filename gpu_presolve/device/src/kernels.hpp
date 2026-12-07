@@ -123,12 +123,13 @@ void launch_fills(void* stream,
                   const derived_out_t& out);
 
 // The start filters (gprs/filters.hpp) of a state right after its build.
-// What the tests read of the options of a call: the tolerances, options_t::probing_balance and
-// near_parallel_rows, and the families that have a filter (bit r: rule r).
+// What the tests read of the options of a call: the tolerances, options_t::probing_balance,
+// near_parallel_rows and implied_sides, and the families that have a filter (bit r: rule r).
 struct filter_settings_t {
   tolerances_t tol;
   double probing_balance = 1.;
   bool near              = true;
+  bool implied_sides     = true;
   uint32_t families      = 0;
 };
 

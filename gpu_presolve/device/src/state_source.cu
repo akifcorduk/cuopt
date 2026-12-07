@@ -88,6 +88,7 @@ bool state_source_t::build(const model_t& model,
   if (computes) {
     job.probing_balance = options.probing_balance;
     job.near            = options.near_parallel_rows;
+    job.implied_sides   = options.implied_sides;
     job.families        = filtered_families(options);
     job.huge_pages      = options.state.huge_pages;
   }

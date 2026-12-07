@@ -26,6 +26,8 @@ namespace device {
 //   empty, redundant and singleton rows: rows deleted, the bounds from the singleton rows as
 //     the largest lower and the smallest upper candidate per column;
 //   forcing rows: the row deleted, its free columns fixed at the bounds that give the activity;
+//     in the same pass the side of a ranged row that the bounds imply becomes infinite
+//     (options.implied_sides);
 //   bound propagation of the integer columns: the candidates of every entry, per column the
 //     best of them;
 //   row tightening: an integer row scaled to integers with its sides rounded, or the

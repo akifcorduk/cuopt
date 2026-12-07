@@ -37,7 +37,9 @@ namespace start_filter {
 
 // (a) row_list::row_rules. O(1): the row has at most one free entry, or its activities make it
 // infeasible or redundant, or one of them meets its side within the feasibility tolerance (the
-// part of the forcing test that needs no entry, forcing_possible).
+// part of the forcing test that needs no entry, forcing_possible), or the row has two finite
+// sides that are not equal, one of which its activities make redundant (options_t::
+// implied_sides).
 // Reads: row_alive, row_free_size, row_lower, row_upper, both activities (hi, lo, inf_count,
 // max_term, updates), csr.size.
 bool row_rules(const state_t& st, int32_t row);

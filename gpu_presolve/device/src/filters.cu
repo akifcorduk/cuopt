@@ -298,6 +298,7 @@ void launch_filter_tests(void* stream_handle,
   view.tol             = settings.tol;
   view.probing_balance = settings.probing_balance;
   view.near            = settings.near;
+  view.implied_sides   = settings.implied_sides;
   view.csr.start       = a.row_start;
   view.csr.used        = a.row_size;
   view.csr.size        = a.row_size;

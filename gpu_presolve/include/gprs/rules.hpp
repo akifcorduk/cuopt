@@ -298,6 +298,14 @@ struct rule_result_t {
 // such a column, fixing it moves them onto the bound, and another row that holds the column
 // with a larger coefficient would be violated by more. An activity beyond the side, within
 // the tolerance, has no such point and is forcing as before.
+// Implied side (opt.implied_sides): a row with two finite sides that are not equal and that is
+// not forcing, for which the redundancy test holds on one side and not on the other; that side
+// becomes infinite (set_row_lower / set_row_upper) and the row stays. The side cuts no point
+// off that the bounds leave, gives bound propagation nothing, and stays implied while bounds
+// only tighten; without it the row puts no lock of that direction on its columns, so that dual
+// fixing and the dual column rules reach them, and row tightening may strengthen the row. An
+// equation is left as it is: with an implied side it is forcing, or within the tolerance where
+// the forcing test declines.
 // Every test reads the activities over the explicit bounds. A recorded implied bound enters no
 // test: it becomes an explicit bound first (bound_propagation_t::make_explicit).
 struct row_rules_t {

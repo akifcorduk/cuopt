@@ -917,6 +917,7 @@ void run_filters(build_t& b, const tolerances_t& tol, filter_job_t& job)
   settings.tol             = tol;
   settings.probing_balance = job.probing_balance;
   settings.near            = job.near;
+  settings.implied_sides   = job.implied_sides;
   for (int32_t r = 0; r < rule::count; ++r) {
     if (job.families[r]) { settings.families |= 1u << r; }
   }
