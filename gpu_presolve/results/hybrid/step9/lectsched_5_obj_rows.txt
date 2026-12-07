@@ -1,0 +1,143 @@
+lectsched-5-obj, full hybrid of m2_hy13 on smc-522ga-0025: the rows of the reduced model that differ
+between --no-implied-sides (off) and the default (on). Columns, bounds, costs and types are equal.
+sizes off: rows 9705 cols 8901 nnz 46173; on: rows 9707 cols 8901 nnz 46178
+rows only in on: 48, only in off: 46
+-- columns x0[8,14] x1[0,4] (side dropped, coefficients strengthened)
+   off: 10 <= +1 x0 +24 x1 <= 126
+   on : 10 <= +1 x0 +2 x1 <= inf
+-- columns x0[8,14] x1[0,4] x2[8,10] (side dropped, coefficients strengthened)
+   off: 961 <= +1 x0 +24 x1 +120 x2 <= 1308
+   on : -inf <= +1 x0 +2 x1 +2 x2 <= 40
+-- columns x6[10,14] x7[0,4] x8[2,7] (side dropped, coefficients strengthened)
+   off: 160 <= +1 x6 +24 x7 +120 x8 <= 943
+   on : -inf <= +1 x6 +7 x7 +7 x8 <= 84
+-- columns x10[1,2] x12[2,3] (side dropped, coefficients as before)
+   off: -4 <= +1 x10 -1 x12 <= -1
+   on : -inf <= +1 x10 -1 x12 <= -1
+-- columns x13[13,15] x14[0,3] (side dropped, coefficients strengthened)
+   off: -128 <= -1 x13 -24 x14 <= -15
+   on : -inf <= -1 x13 -2 x14 <= -15
+-- columns x19[8,14] x20[1,2] x26[0,1] (side dropped, coefficients strengthened)
+   off: 10 <= +1 x19 +24 x20 -24 x26 <= 127
+   on : 10 <= +1 x19 +2 x20 -2 x26 <= inf
+-- columns x20[1,2] x22[2,3] (side dropped, coefficients as before)
+   off: -4 <= +1 x20 -1 x22 <= -1
+   on : -inf <= +1 x20 -1 x22 <= -1
+-- columns x26[0,1] x28[1,2] (side dropped, coefficients as before)
+   off: -4 <= +1 x26 -1 x28 <= -1
+   on : -inf <= +1 x26 -1 x28 <= -1
+-- columns x26[0,1] x72[9,16] x73[1,3] (side dropped, coefficients strengthened)
+   off: 10 <= -24 x26 +1 x72 +24 x73 <= 128
+   on : 10 <= -1 x26 +1 x72 +1 x73 <= inf
+-- columns x26[0,1] x120[8,14] x123[1,4] (side dropped, coefficients strengthened)
+   off: 10 <= -24 x26 +1 x120 +24 x123 <= 127
+   on : 10 <= -2 x26 +1 x120 +2 x123 <= inf
+-- columns x27[2,7] x30[3,4] (side dropped, coefficients strengthened)
+   off: 7 <= +5 x27 +1 x30 <= 38
+   on : -inf <= +1 x27 +1 x30 <= 10
+-- columns x28[1,2] x29[2,3] (side dropped, coefficients as before)
+   off: -4 <= +1 x28 -1 x29 <= -1
+   on : -inf <= +1 x28 -1 x29 <= -1
+-- columns x29[2,3] x30[3,4] (side dropped, coefficients as before)
+   off: -4 <= +1 x29 -1 x30 <= -1
+   on : -inf <= +1 x29 -1 x30 <= -1
+-- columns x31[10,16] x32[0,4] (side dropped, coefficients strengthened)
+   off: -110 <= -1 x31 -24 x32 <= 6
+   on : -22 <= -1 x31 -2 x32 <= inf
+-- columns x31[10,16] x32[0,4] x33[0,7] (side dropped, coefficients strengthened)
+   off: 0 <= +1 x31 +24 x32 +120 x33 <= 943
+   on : -inf <= +1 x31 +9 x32 +9 x33 <= 106
+-- columns x37[10,11] x46[10,15] x47[1,3] (side dropped, coefficients strengthened)
+   off: 26 <= -1 x37 +1 x46 +24 x47 <= 142
+   on : 5 <= -1 x37 +1 x46 +3 x47 <= inf
+-- columns x37[10,11] x77[10,14] x78[1,3] (side dropped, coefficients strengthened)
+   off: -142 <= +1 x37 -1 x77 -24 x78 <= -26
+   on : -inf <= +1 x37 -1 x77 -3 x78 <= -5
+-- columns x40[9,16] x41[0,4] x42[0,7] (side dropped, coefficients strengthened)
+   off: 0 <= +1 x40 +24 x41 +120 x42 <= 943
+   on : -inf <= +1 x40 +9 x41 +9 x42 <= 106
+-- columns x52[9,12] x53[2,4] x54[1,7] (side dropped, coefficients strengthened)
+   off: 37 <= +1 x52 +24 x53 +120 x54 <= 944
+   on : -inf <= +1 x52 +4 x53 +4 x54 <= 52
+-- columns x55[10,13] x87[13,15] (side dropped, coefficients as before)
+   off: -118 <= +1 x55 -1 x87 <= -2
+   on : -inf <= +1 x55 -1 x87 <= -2
+-- columns x64[10,14] x65[1,3] (side dropped, coefficients strengthened)
+   off: 0 <= +1 x64 +24 x65 <= 82
+   on : -inf <= +1 x64 +4 x65 <= 22
+-- columns x69[8,14] x70[0,1] (other)
+   off: -35 <= -1 x69 -24 x70 <= -10
+   on : 10 <= +1 x69 +2 x70 <= inf
+   on : -inf <= +1 x69 +3 x70 <= 14
+-- columns x69[8,14] x70[0,1] x71[8,10] (other)
+   off: -79 <= +1 x69 +24 x70 +120 x71 <= 1237
+   off: -81 <= +1 x69 +24 x70 +120 x71 <= 1235
+   on : -inf <= +1 x69 +1 x70 +1 x71 <= 24
+   on : -inf <= +1 x69 +3 x70 +3 x71 <= 44
+-- columns x80[10,16] x81[0,4] x82[0,7] (side dropped, coefficients strengthened)
+   off: 0 <= +1 x80 +24 x81 +120 x82 <= 943
+   on : -inf <= +1 x80 +9 x81 +9 x82 <= 106
+-- columns x84[10,16] x85[0,4] x86[2,7] (side dropped, coefficients strengthened)
+   off: 160 <= +1 x84 +24 x85 +120 x86 <= 943
+   on : -inf <= +1 x84 +9 x85 +9 x86 <= 106
+-- columns x87[13,15] x110[15,16] x111[1,4] (side dropped, coefficients strengthened)
+   off: -142 <= +1 x87 -1 x110 -24 x111 <= -26
+   on : -inf <= +1 x87 -1 x110 -2 x111 <= -4
+-- columns x95[10,15] x97[0,7] x100[3,4] (side dropped, coefficients strengthened)
+   off: 37 <= +1 x95 +120 x97 +24 x100 <= 944
+   on : -inf <= +1 x95 +7 x97 +7 x100 <= 85
+-- columns x95[10,15] x100[3,4] (other)
+   off: -109 <= -1 x95 -24 x100 <= -83
+   on : -inf <= -1 x95 -1 x100 <= -14
+   on : -21 <= -1 x95 -2 x100 <= inf
+-- columns x96[0,1] x98[1,2] (side dropped, coefficients as before)
+   off: -4 <= +1 x96 -1 x98 <= -1
+   on : -inf <= +1 x96 -1 x98 <= -1
+-- columns x98[1,2] x99[2,3] (side dropped, coefficients as before)
+   off: -4 <= +1 x98 -1 x99 <= -1
+   on : -inf <= +1 x98 -1 x99 <= -1
+-- columns x99[2,3] x100[3,4] (side dropped, coefficients as before)
+   off: -4 <= +1 x99 -1 x100 <= -1
+   on : -inf <= +1 x99 -1 x100 <= -1
+-- columns x103[8,14] x104[0,3] (side dropped, coefficients strengthened)
+   off: -83 <= -1 x103 -24 x104 <= 33
+   on : -20 <= -1 x103 -3 x104 <= inf
+-- columns x107[10,16] x108[0,3] (side dropped, coefficients strengthened)
+   off: -129 <= -1 x107 -24 x108 <= -11
+   on : -inf <= -1 x107 -1 x108 <= -11
+-- columns x110[15,16] x111[1,4] (side dropped, coefficients strengthened)
+   off: -135 <= -1 x110 -24 x111 <= -40
+   on : -inf <= -1 x110 -1 x111 <= -17
+-- columns x110[15,16] x111[1,4] x112[3,7] (other)
+   off: 401 <= +1 x110 +24 x111 +120 x112 <= 943
+   on : -inf <= +1 x110 +9 x111 +9 x112 <= 106
+   on : -inf <= -1 x110 -2 x111 -2 x112 <= -25
+-- columns x113[8,14] x114[0,4] x115[5,7] (side dropped, coefficients strengthened)
+   off: 589 <= +1 x113 +24 x114 +120 x115 <= 943
+   on : -inf <= +1 x113 +7 x114 +7 x115 <= 84
+-- columns x120[8,14] x122[0,7] x123[1,4] (side dropped, coefficients strengthened)
+   off: 0 <= +1 x120 +120 x122 +24 x123 <= 943
+   on : -inf <= +1 x120 +7 x122 +7 x123 <= 84
+-- columns x129[10,14] x130[0,4] x131[0,7] (side dropped, coefficients strengthened)
+   off: 0 <= +1 x129 +24 x130 +120 x131 <= 943
+   on : -inf <= +1 x129 +7 x130 +7 x131 <= 84
+-- columns x133[10,14] x134[2,4] x135[2,7] (side dropped, coefficients strengthened)
+   off: 160 <= +1 x133 +24 x134 +120 x135 <= 943
+   on : -inf <= +1 x133 +7 x134 +7 x135 <= 84
+-- columns x142[9,12] x143[0,4] x144[4,7] (side dropped, coefficients strengthened)
+   off: 427 <= +1 x142 +24 x143 +120 x144 <= 944
+   on : -inf <= +1 x142 +4 x143 +4 x144 <= 52
+-- columns x146[8,14] x147[0,4] x148[5,7] (side dropped, coefficients strengthened)
+   off: 589 <= +1 x146 +24 x147 +120 x148 <= 943
+   on : -inf <= +1 x146 +7 x147 +7 x148 <= 84
+-- columns x149[10,11] x150[3,7] (other)
+   off: 355 <= +1 x149 +120 x150 <= 850
+   off: -850 <= -1 x149 -120 x150 <= 468
+   on : -inf <= +1 x149 +1 x150 <= 17
+-- columns x159[9,14] x160[0,3] (side dropped, coefficients strengthened)
+   off: -127 <= -1 x159 -24 x160 <= -10
+   on : -inf <= -1 x159 -1 x160 <= -10
+-- columns x174[0,2] x176[2,4] (side dropped, coefficients as before)
+   off: -4 <= +1 x174 -1 x176 <= -1
+   on : -inf <= +1 x174 -1 x176 <= -1
+groups by kind: {'side dropped, coefficients strengthened': 29, 'side dropped, coefficients as before': 10, 'other': 5}

@@ -13,6 +13,8 @@
 #   check   gprs_check_device without a solver on the 284 dumps, the rule on (its default)
 #   time    three alternating passes, five sides, no hash, one process at a time
 #   tables  step9_table.py on the timed passes
+#   solver  (not in the default steps) the solver checks on the instances whose result the
+#           rule changes: SOLVER_DEV of the dev set, SOLVER_BENCH of the 240
 # Usage: node_runs.sh <node tag> [<step> ...]   (a step that ended is skipped at a restart;
 # the passes continue behind the runs that exist)
 set -u -o pipefail
@@ -35,6 +37,8 @@ SOLUTIONS=(--solutions-dir "$DEPS/solutions" --solutions-dir "$DEPS/solutions_ex
   --solutions-dir "$DEPS/solutions_bench")
 NO_SOLVER=(--lp-time-limit 0 --mip-time-limit 0)
 CHECK_JOBS=${CHECK_JOBS:-6}
+SOLVER_DEV=${SOLVER_DEV:-supportcase12,rd-rplusc-21,istanbul-no-cutoff,ns1830653,unitcal_7,wachplan}
+SOLVER_BENCH=${SOLVER_BENCH:-icir97_tension,lectsched-5-obj,csched007,csched008,dws008-01,roll3000,neos-4387871-tavua,rocI-4-11,rocII-5-11,traininstance6,physiciansched3-3,irish-electricity,cryptanalysiskb128n5obj14,cryptanalysiskb128n5obj16}
 
 say() { echo "$(date -u +%FT%TZ) $*"; }
 run() { python3 "$SRC/gpu_presolve/tools/hybrid_step4_run.py" "$@"; }
@@ -91,6 +95,15 @@ checks() {
     --cost-variants 1 --push-points 4 --jobs "$CHECK_JOBS" || code=1
   return $code
 }
+solver() {
+  local code=0
+  check "$R/check_$TAG/solver_dev" --dumps "$DEPS/csr_dumps_dev" --set dev \
+    --only "$SOLVER_DEV" --lp-time-limit 120 --mip-time-limit 300 --jobs 3 --threads 4 || code=1
+  check "$R/check_$TAG/solver_bench" --dumps "$DEPS/csr_dumps_bench" \
+    --testbed gpu_presolve/testbed/benchmark240.json --set all --only "$SOLVER_BENCH" \
+    --lp-time-limit 120 --mip-time-limit 120 --jobs 4 --threads 4 || code=1
+  return $code
+}
 timed() {
   # shellcheck disable=SC2086
   run --out "$R/time_$TAG" --passes 3 --jobs 1 \
@@ -114,6 +127,7 @@ for name in $STEPS; do
     check) step check checks ;;
     time) step time timed ;;
     tables) step tables tables ;;
+    solver) step solver solver ;;
     *) say "unknown step $name" ;;
   esac
 done

@@ -1,0 +1,123 @@
+sides: base, cpu_base, cpu_off, cpu_on, cpu_on_filters, off, on, on_again; runs 2272
+runs with a hash 2272, with an exit code other than 0: 0
+EQUAL cpu_off        nine    9 of   9 against cpu_base (status, reduced sizes, hash, exit code)
+EQUAL cpu_off        dev    35 of  35 against cpu_base (status, reduced sizes, hash, exit code)
+EQUAL cpu_off        bench 240 of 240 against cpu_base (status, reduced sizes, hash, exit code)
+EQUAL off            nine    9 of   9 against base (status, reduced sizes, hash, exit code)
+EQUAL off            dev    35 of  35 against base (status, reduced sizes, hash, exit code)
+EQUAL off            bench 240 of 240 against base (status, reduced sizes, hash, exit code)
+EQUAL cpu_on_filters nine    9 of   9 against cpu_on (status, reduced sizes, hash, exit code)
+DIFF cpu_on_filters dev neos-2075418-temuka ('reduced', '{"cols": 122304, "nnz": 7610261, "rows": 349602}', '3cb85d6b000f04e0', 0) ('unchanged', '{"cols": 122304, "nnz": 7610261, "rows": 349602}', '421e059886e9bc16', 0)
+EQUAL cpu_on_filters dev    34 of  35 against cpu_on (status, reduced sizes, hash, exit code)
+DIFF cpu_on_filters bench neos-2075418-temuka ('reduced', '{"cols": 122304, "nnz": 7610261, "rows": 349602}', '3cb85d6b000f04e0', 0) ('unchanged', '{"cols": 122304, "nnz": 7610261, "rows": 349602}', '421e059886e9bc16', 0)
+EQUAL cpu_on_filters bench 239 of 240 against cpu_on (status, reduced sizes, hash, exit code)
+EQUAL on_again       nine    9 of   9 against on (status, reduced sizes, hash, exit code)
+EQUAL on_again       dev    35 of  35 against on (status, reduced sizes, hash, exit code)
+EQUAL on_again       bench 240 of 240 against on (status, reduced sizes, hash, exit code)
+
+== cpu_on against cpu_off
+nine    9 instances: same hash 7, same sizes 7, fewer nonzeros 2, more nonzeros 0, other status 0
+      cpu_off rows 10210028 cols 10332257 nnz 521462905 | cpu_on rows 10208597 cols 10330800 nnz 521460017 (nnz -2888)
+      hawaiiv10-130                cpu_off (1234274, 665838, 180919548) -> cpu_on (1234274, 665813, 180919523); row findings 145573 -> 145598, dual fixing 4610 -> 4635
+      t11nonreg                    cpu_off (22605, 3269027, 32435856) -> cpu_on (21174, 3267595, 32432993); row findings 1314365 -> 1320113, dual fixing 0 -> 1432
+dev    35 instances: same hash 33, same sizes 34, fewer nonzeros 1, more nonzeros 0, other status 0
+      cpu_off rows 22356270 cols 3976951 nnz 92389835 | cpu_on rows 22343254 cols 3919302 nnz 92261521 (nnz -128314)
+      supportcase12                cpu_off (27466, 138632, 338051) -> cpu_on (14450, 80983, 209737); row findings 752522 -> 780809, dual fixing 12499 -> 70148
+      unitcal_7                    cpu_off (39533, 23585, 99230) -> cpu_on (39533, 23585, 99230); row findings 9433 -> 9435, dual fixing 354 -> 354
+bench 240 instances: same hash 233, same sizes 238, fewer nonzeros 2, more nonzeros 0, other status 0
+      cpu_off rows 10430429 cols 9389683 nnz 100393441 | cpu_on rows 10417411 cols 9332032 nnz 100265115 (nnz -128326)
+      csched007                    cpu_off (297, 1703, 6270) -> cpu_on (297, 1703, 6270); row findings 6 -> 7, dual fixing 0 -> 0
+      csched008                    cpu_off (297, 1481, 5536) -> cpu_on (297, 1481, 5536); row findings 44 -> 45, dual fixing 0 -> 0
+      dws008-01                    cpu_off (5430, 10771, 54808) -> cpu_on (5430, 10771, 54808); row findings 446 -> 453, dual fixing 0 -> 0
+      icir97_tension               cpu_off (884, 1131, 15336) -> cpu_on (882, 1129, 15324); row findings 24 -> 47, dual fixing 33 -> 35
+      roll3000                     cpu_off (1556, 876, 24929) -> cpu_on (1556, 876, 24929); row findings 826 -> 878, dual fixing 5 -> 5
+      supportcase12                cpu_off (27466, 138632, 338051) -> cpu_on (14450, 80983, 209737); row findings 752522 -> 780809, dual fixing 12499 -> 70148
+      unitcal_7                    cpu_off (39533, 23585, 99230) -> cpu_on (39533, 23585, 99230); row findings 9433 -> 9435, dual fixing 354 -> 354
+
+== on against off
+nine    9 instances: same hash 7, same sizes 7, fewer nonzeros 2, more nonzeros 0, other status 0
+      off rows 10207148 cols 10329377 nnz 521448517 | on rows 10205717 cols 10327920 nnz 521445629 (nnz -2888)
+      hawaiiv10-130                off (1234274, 665838, 180919548) -> on (1234274, 665813, 180919523); row findings 542 -> 568, dual fixing 0 -> 25
+      t11nonreg                    off (22605, 3269027, 32435856) -> on (21174, 3267595, 32432993); row findings 0 -> 5748, dual fixing 0 -> 1432
+dev    35 instances: same hash 29, same sizes 33, fewer nonzeros 2, more nonzeros 0, other status 0
+      off rows 22356130 cols 3976952 nnz 92389555 | on rows 22343109 cols 3919302 nnz 92261231 (nnz -128324)
+      istanbul-no-cutoff           off (19158, 5012, 64513) -> on (19158, 5012, 64513); row findings 0 -> 0, dual fixing 0 -> 0
+      ns1830653                    off (1570, 702, 34215) -> on (1570, 702, 34215); row findings 0 -> 0, dual fixing 0 -> 0
+      rd-rplusc-21                 off (54174, 539, 352284) -> on (54169, 538, 352274); row findings 0 -> 0, dual fixing 0 -> 0
+      supportcase12                off (27466, 138632, 338051) -> on (14450, 80983, 209737); row findings 403 -> 0, dual fixing 200 -> 0
+      unitcal_7                    off (39533, 23585, 99230) -> on (39533, 23585, 99230); row findings 5407 -> 5407, dual fixing 316 -> 316
+      wachplan                     off (696, 2302, 12698) -> on (696, 2302, 12698); row findings 0 -> 0, dual fixing 0 -> 0
+bench 240 instances: same hash 220, same sizes 236, fewer nonzeros 3, more nonzeros 1, other status 0
+      off rows 10424316 cols 9389715 nnz 100367494 | on rows 10411295 cols 9332063 nnz 100239163 (nnz -128331)
+      cryptanalysiskb128n5obj14    off (63816, 30397, 214148) -> on (63816, 30397, 214148); row findings 104 -> 104, dual fixing 0 -> 0
+      cryptanalysiskb128n5obj16    off (63816, 30397, 214148) -> on (63816, 30397, 214148); row findings 104 -> 104, dual fixing 0 -> 0
+      csched007                    off (297, 1703, 6270) -> on (297, 1703, 6270); row findings 6 -> 7, dual fixing 0 -> 0
+      csched008                    off (297, 1481, 5536) -> on (297, 1481, 5536); row findings 44 -> 45, dual fixing 0 -> 0
+      dws008-01                    off (5430, 10771, 54808) -> on (5430, 10771, 54808); row findings 0 -> 7, dual fixing 0 -> 0
+      icir97_tension               off (884, 1131, 15336) -> on (882, 1129, 15324); row findings 0 -> 0, dual fixing 0 -> 0
+      irish-electricity            off (76716, 48253, 432990) -> on (76716, 48253, 432990); row findings 5004 -> 5006, dual fixing 167 -> 167
+      istanbul-no-cutoff           off (19158, 5012, 64513) -> on (19158, 5012, 64513); row findings 0 -> 0, dual fixing 0 -> 0
+      lectsched-5-obj              off (9705, 8901, 46173) -> on (9707, 8901, 46178); row findings 32 -> 32, dual fixing 0 -> 0
+      neos-4387871-tavua           off (4279, 4000, 19512) -> on (4279, 4000, 19512); row findings 0 -> 4, dual fixing 0 -> 0
+      ns1830653                    off (1570, 702, 34215) -> on (1570, 702, 34215); row findings 0 -> 0, dual fixing 0 -> 0
+      physiciansched3-3            off (69756, 17867, 377750) -> on (69756, 17867, 377750); row findings 371 -> 371, dual fixing 829 -> 829
+      rd-rplusc-21                 off (54174, 539, 352284) -> on (54169, 538, 352274); row findings 0 -> 0, dual fixing 0 -> 0
+      rocI-4-11                    off (4253, 2358, 11620) -> on (4253, 2358, 11620); row findings 0 -> 0, dual fixing 0 -> 0
+      rocII-5-11                   off (12867, 5285, 134612) -> on (12867, 5285, 134612); row findings 59 -> 59, dual fixing 0 -> 0
+      roll3000                     off (1556, 876, 24929) -> on (1556, 876, 24929); row findings 0 -> 0, dual fixing 0 -> 0
+      supportcase12                off (27466, 138632, 338051) -> on (14450, 80983, 209737); row findings 403 -> 0, dual fixing 200 -> 0
+      traininstance6               off (4159, 2091, 16326) -> on (4159, 2091, 16326); row findings 0 -> 0, dual fixing 0 -> 0
+      unitcal_7                    off (39533, 23585, 99230) -> on (39533, 23585, 99230); row findings 5407 -> 5407, dual fixing 316 -> 316
+      wachplan                     off (696, 2302, 12698) -> on (696, 2302, 12698); row findings 0 -> 0, dual fixing 0 -> 0
+
+== on against cpu_on
+nine    9 instances: same hash 7, same sizes 8, fewer nonzeros 1, more nonzeros 0, other status 0
+      cpu_on rows 10208597 cols 10330800 nnz 521460017 | on rows 10205717 cols 10327920 nnz 521445629 (nnz -14388)
+      dlr2                         cpu_on (3248731, 3235338, 10899543) -> on (3245851, 3232458, 10885155); row findings 4544207 -> 9334, dual fixing 26009316 -> 2154
+      neos-4332810-sesia           cpu_on (365798, 236973, 937449) -> on (365798, 236973, 937449); row findings 13012452 -> 0, dual fixing 13885660 -> 0
+STATUS dev neos-2075418-temuka reduced unchanged
+dev    35 instances: same hash 29, same sizes 34, fewer nonzeros 1, more nonzeros 0, other status 1
+      cpu_on rows 22343254 cols 3919302 nnz 92261521 | on rows 22343109 cols 3919302 nnz 92261231 (nnz -290)
+      istanbul-no-cutoff           cpu_on (19303, 5012, 64803) -> on (19158, 5012, 64513); row findings 1002 -> 0, dual fixing 5 -> 0
+      neos-2075418-temuka          cpu_on (349602, 122304, 7610261) -> on (349602, 122304, 7610261); row findings 0 -> 0, dual fixing 0 -> 0
+      ns1830653                    cpu_on (1570, 702, 34215) -> on (1570, 702, 34215); row findings 2085 -> 0, dual fixing 32 -> 0
+      rd-rplusc-21                 cpu_on (54169, 538, 352274) -> on (54169, 538, 352274); row findings 367 -> 0, dual fixing 7 -> 0
+      supportcase12                cpu_on (14450, 80983, 209737) -> on (14450, 80983, 209737); row findings 780809 -> 0, dual fixing 70148 -> 0
+      supportcase7                 cpu_on (4942, 21676, 454699) -> on (4942, 21676, 454699); row findings 118569 -> 5, dual fixing 116 -> 1
+STATUS bench neos-2075418-temuka reduced unchanged
+bench 240 instances: same hash 206, same sizes 232, fewer nonzeros 7, more nonzeros 1, other status 1
+      cpu_on rows 10417411 cols 9332032 nnz 100265115 | on rows 10411295 cols 9332063 nnz 100239163 (nnz -25952)
+      CMS750_4                     cpu_on (13384, 10198, 38910) -> on (13384, 10198, 38910); row findings 3 -> 0, dual fixing 0 -> 0
+      atlanta-ip                   cpu_on (19694, 17440, 181543) -> on (19694, 17440, 181543); row findings 2055 -> 2, dual fixing 29589 -> 0
+      cbs-cta                      cpu_on (9974, 8224, 31112) -> on (9974, 8224, 31112); row findings 0 -> 0, dual fixing 0 -> 0
+      cryptanalysiskb128n5obj14    cpu_on (63816, 30397, 214148) -> on (63816, 30397, 214148); row findings 14292 -> 104, dual fixing 0 -> 0
+      cryptanalysiskb128n5obj16    cpu_on (63816, 30397, 214148) -> on (63816, 30397, 214148); row findings 14292 -> 104, dual fixing 0 -> 0
+      gfd-schedulen180f7d50m30k18  cpu_on (249400, 121431, 720670) -> on (249400, 121431, 720670); row findings 193986 -> 8, dual fixing 1 -> 0
+      irish-electricity            cpu_on (76716, 48253, 432990) -> on (76716, 48253, 432990); row findings 40148 -> 5006, dual fixing 5758 -> 167
+      istanbul-no-cutoff           cpu_on (19303, 5012, 64803) -> on (19158, 5012, 64513); row findings 1002 -> 0, dual fixing 5 -> 0
+      lectsched-5-obj              cpu_on (15585, 8874, 71848) -> on (9707, 8901, 46178); row findings 27912 -> 32, dual fixing 1869 -> 0
+      milo-v12-6-r2-40-1           cpu_on (4990, 2470, 13744) -> on (4990, 2470, 13744); row findings 840 -> 0, dual fixing 0 -> 0
+      momentum1                    cpu_on (24254, 3597, 62041) -> on (24189, 3597, 61911); row findings 17477 -> 7, dual fixing 0 -> 0
+      neos-1122047                 cpu_on (57609, 5082, 163116) -> on (57607, 5082, 163112); row findings 218 -> 21, dual fixing 18 -> 0
+      neos-2075418-temuka          cpu_on (349602, 122304, 7610261) -> on (349602, 122304, 7610261); row findings 0 -> 0, dual fixing 0 -> 0
+      neos-2657525-crna            cpu_on (256, 436, 1474) -> on (256, 436, 1474); row findings 0 -> 0, dual fixing 4 -> 0
+      ns1830653                    cpu_on (1570, 702, 34215) -> on (1570, 702, 34215); row findings 2085 -> 0, dual fixing 32 -> 0
+      physiciansched3-3            cpu_on (69768, 17870, 377879) -> on (69756, 17867, 377750); row findings 209263 -> 371, dual fixing 1887 -> 829
+      physiciansched6-2            cpu_on (12106, 6170, 44800) -> on (12106, 6170, 44800); row findings 218426 -> 8, dual fixing 754 -> 9
+      piperout-08                  cpu_on (8024, 7367, 27749) -> on (8020, 7367, 27741); row findings 6366 -> 0, dual fixing 0 -> 0
+      piperout-27                  cpu_on (11007, 8547, 35696) -> on (11007, 8547, 35696); row findings 5890 -> 0, dual fixing 0 -> 0
+      radiationm40-10-02           cpu_on (29742, 28122, 84946) -> on (29742, 28122, 84946); row findings 45627 -> 0, dual fixing 15538 -> 0
+      rail01                       cpu_on (25946, 96734, 336670) -> on (25946, 96734, 336670); row findings 4 -> 0, dual fixing 0 -> 0
+      rail02                       cpu_on (56554, 231779, 668641) -> on (56554, 231779, 668641); row findings 7 -> 0, dual fixing 0 -> 0
+      rd-rplusc-21                 cpu_on (54169, 538, 352274) -> on (54169, 538, 352274); row findings 367 -> 0, dual fixing 7 -> 0
+      rocI-4-11                    cpu_on (4267, 2354, 11658) -> on (4253, 2358, 11620); row findings 5821 -> 0, dual fixing 0 -> 0
+      rocII-5-11                   cpu_on (12863, 5282, 134295) -> on (12867, 5285, 134612); row findings 14180 -> 59, dual fixing 34 -> 0
+      roll3000                     cpu_on (1556, 876, 24929) -> on (1556, 876, 24929); row findings 878 -> 0, dual fixing 5 -> 0
+      sct2                         cpu_on (1603, 3606, 18826) -> on (1603, 3606, 18826); row findings 1027 -> 0, dual fixing 63 -> 0
+      sing326                      cpu_on (48880, 53255, 264321) -> on (48880, 53255, 264321); row findings 0 -> 0, dual fixing 0 -> 0
+      sing44                       cpu_on (52485, 57448, 276740) -> on (52485, 57448, 276740); row findings 0 -> 0, dual fixing 0 -> 0
+      snp-02-004-104               cpu_on (77337, 174980, 354940) -> on (77337, 174980, 354940); row findings 57362 -> 0, dual fixing 80 -> 0
+      supportcase10                cpu_on (105209, 8955, 361283) -> on (105209, 8955, 361283); row findings 31805 -> 0, dual fixing 935 -> 0
+      supportcase12                cpu_on (14450, 80983, 209737) -> on (14450, 80983, 209737); row findings 780809 -> 0, dual fixing 70148 -> 0
+      supportcase33                cpu_on (3599, 7380, 59851) -> on (3599, 7380, 59851); row findings 23387 -> 0, dual fixing 1 -> 0
+      supportcase7                 cpu_on (4942, 21676, 454699) -> on (4942, 21676, 454699); row findings 118569 -> 5, dual fixing 116 -> 1

@@ -1,0 +1,37 @@
+== m2_hy13 release, 2026-12-07T17:51:37Z
+  commit d417682f84ef3e7031c35b167be47ea038bfcd87, targets
+  host 693a08b427f8, GPU NVIDIA H200 NVL, GPU-f39557eb-7507-8c56-1af8-de07889597f7
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 2 s, build 25 s, tests 17 s
+  tests gprs_tests: 876 tests, 0 failed, 74 pending
+  size 28M
+  sha256 b335dab4206b7cce3fa526f71efb7e6667835a9aca76b6ea73b9d6d8e7b42da4 gprs_fuzz
+  sha256 3dd784c81313e8a5b5e02ce7edec117a9a510fba5441ef0771e82bf613ce7c78 gprs_ident
+  sha256 40de9039c23f9405719f88249cca44f80ed6ecc9bd448c182f4c6ffb45d21bc8 gprs_numeric
+  sha256 142077b9eaaf88319204526487e85166d9f722d192d549c9005d39a8c140155c gprs_presolve
+  sha256 2146ed06c43ea863a4332d6827eb200c3bf1f27301e1b239ff61e3bcf1bc8321 gprs_quality
+  sha256 475689267ae6d409436fbe885320cfe043bb59ff34707627d4bcad94ee76264c gprs_tests
+  sha256 aea278cec1920be5957f215983b69dd108cabd378b7b0afbc90705064eb17b2c libgprs_host.a
+== m2_hy13 device, 2026-12-07T18:02:46Z
+  commit d417682f84ef3e7031c35b167be47ea038bfcd87, ctest
+  host 693a08b427f8, GPU NVIDIA H200 NVL, GPU-f39557eb-7507-8c56-1af8-de07889597f7
+  tools Cuda compilation tools, release 12.9, V12.9.86; cmake version 4.4.4; g++ (conda-forge gcc 14.4.0-7) 14.4.0
+  seconds configure 14 s, build 27 s, tests 628 s
+  tests ctest : 100% tests passed out of 12; skipped: warm_up_test
+  gprs_device: CUDA toolkit 12.9.86, CCCL 2.8.2.0 in /opt/conda/envs/cuopt_dev/targets/x86_64-linux/lib/cmake/cccl, host library /home/scratch.acoerduek_sw/gpu_presolve_deps/build/m2_hy13/release/libgprs_host.a
+  size 36M
+  sha256 9d9aab86961164d6f5c8a3251dff8c260dfc6ac2a2a89ff441d429b08c48ae25 context_test
+  sha256 7bee59ce979894a29bc6f5e52eb456abbdd62c0b2dc2b26ddf640d9fc947cc3f device_arrays_test
+  sha256 50c099c593534fe8ae78700f4bcb21c9a6442512a8144eddb0a0315d84906b6b fills_test
+  sha256 a1400d9687f8d331a9cac66b24fac884a3eb68878ee78906da37e61a5e62e733 fold_test
+  sha256 ed830ab8b2c5222bebf7464c99b659d58db8027c4783578ababb2c67d363d7cd gprs_check_device
+  sha256 d5463b151fd9054d3bf489bacf4ffd5b98c13ea07518642e333023d91d66213b gprs_ident_device
+  sha256 0407f826f64bd29eadbafa62eb104a3e2fe902fdf9dff614e15da4702445c451 gprs_presolve_device
+  sha256 1b369b4b86fcdc5b8c24bd67badd38b54825eda833e2d5870b219a127afdfedb gprs_state_compare
+  sha256 310dab8a1fd6a66e7336fe0a47c777b22f37f615d6122b27f5f5ccb909741ceb kernels_attack
+  sha256 df923509368437fc4494b3d1772770528639cd03e830f5ac3d9282dd5403d6a1 libgprs_device.a
+  sha256 13dac60c0d67979eab775003ac8725078438423e6a831617e4e5b8453096bb2d rounds_parallel_test
+  sha256 ba92ec7951f0a99dd11d0b3a0e797aeb77d8977639fdda626902da153d9ee7fa singletons_test
+  sha256 7b925d221290b6b8476b36d86d0e34c6df7c7945181fd1f4b48222dd1a35b431 state_build_bench
+  sha256 79644c9e5d3274adf1e67a77a64f9d56f883a3be2c68f524be01664d8a00023f state_build_test
+  sha256 44e97f66d99f23ce3ee3128ce1781785052890b0f81767e1840cd53ca030f35c transfer_test

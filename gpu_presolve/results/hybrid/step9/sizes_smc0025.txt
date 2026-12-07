@@ -1,0 +1,29 @@
+284 instances, /home/scratch.acoerduek_sw/gpu_presolve_deps/results/hybrid/step9/sizes_smc0025.csv
+
+== nine: 9 instances, 702999665 nonzeros; reference on 9 of them: 616627388 of 702999665 left (12.29% removed)
+cpu_base  521462905 left (25.82% removed); against the reference: fewer on 6, the same on 3, more on 0
+cpu_off   521462905 left (25.82% removed); against the reference: fewer on 6, the same on 3, more on 0
+cpu_on    521460017 left (25.82% removed); against the reference: fewer on 6, the same on 3, more on 0
+base      521448517 left (25.83% removed); against the reference: fewer on 6, the same on 3, more on 0
+off       521448517 left (25.83% removed); against the reference: fewer on 6, the same on 3, more on 0
+on        521445629 left (25.83% removed); against the reference: fewer on 6, the same on 3, more on 0
+
+== dev: 35 instances, 102996437 nonzeros; reference on 31 of them: 30293163 of 40486034 left (25.18% removed)
+cpu_base  92389835 left (10.30% removed); against the reference: fewer on 14, the same on 17, more on 0
+cpu_off   92389835 left (10.30% removed); against the reference: fewer on 14, the same on 17, more on 0
+cpu_on    92261521 left (10.42% removed); against the reference: fewer on 14, the same on 17, more on 0
+base      92389555 left (10.30% removed); against the reference: fewer on 14, the same on 16, more on 1
+          more: rd-rplusc-21                 352284 against 352277 (+7)
+off       92389555 left (10.30% removed); against the reference: fewer on 14, the same on 16, more on 1
+          more: rd-rplusc-21                 352284 against 352277 (+7)
+on        92261231 left (10.42% removed); against the reference: fewer on 15, the same on 16, more on 0
+
+== bench: 240 instances, 151266949 nonzeros; reference on 240 of them: 103230060 of 151266949 left (31.76% removed)
+cpu_base  100393441 left (33.63% removed); against the reference: fewer on 78, the same on 162, more on 0
+cpu_off   100393441 left (33.63% removed); against the reference: fewer on 78, the same on 162, more on 0
+cpu_on    100265115 left (33.72% removed); against the reference: fewer on 78, the same on 162, more on 0
+base      100367494 left (33.65% removed); against the reference: fewer on 78, the same on 161, more on 1
+          more: rd-rplusc-21                 352284 against 352277 (+7)
+off       100367494 left (33.65% removed); against the reference: fewer on 78, the same on 161, more on 1
+          more: rd-rplusc-21                 352284 against 352277 (+7)
+on        100239163 left (33.73% removed); against the reference: fewer on 79, the same on 161, more on 0
