@@ -9,7 +9,7 @@
 #           the CPU tool with --start-filters (must equal the CPU tool without) and the hybrid
 #           a second time (determinism)
 #   sizes   step9_sizes.py: per instance the reduced sizes of every side next to the HiGHS
-#           Stage 1 reference
+#           Stage 1 reference (results/hybrid/combined/highs; the 35 of dev have none)
 #   check   gprs_check_device without a solver on the 284 dumps, the rule on (its default)
 #   time    three alternating passes, five sides, no hash, one process at a time
 #   tables  step9_table.py on the timed passes
@@ -66,10 +66,9 @@ equal() {
   python3 "$R/step9_equal.py" "$R/equal_$TAG" | tee "$R/equal_$TAG.txt"
 }
 sizes() {
-  python3 "$R/step9_sizes.py" "$R/equal_$TAG" "$R/sizes_$TAG.csv" \
-    "$DEPS/results/stage1/dumps_dev_stats" "$SRC/gpu_presolve/results/stage1/refs/stage1c" \
-    "$SRC/gpu_presolve/results/stage1/refs/stage1c_large" "$DEPS/results/bench240/stats" |
-    tee "$R/sizes_$TAG.txt"
+  local highs=$SRC/gpu_presolve/results/hybrid/combined/highs
+  python3 "$R/step9_sizes.py" "$R/equal_$TAG" "$R/sizes_$TAG.csv" "$highs/nine_plain.csv" \
+    "$highs/bench_large_plain.csv" "$highs/bench_small_plain.csv" | tee "$R/sizes_$TAG.txt"
 }
 # check <result directory> <runner arguments>...: the check tool with the device phase. The
 # lines of the runner go to <result directory>.txt as well.

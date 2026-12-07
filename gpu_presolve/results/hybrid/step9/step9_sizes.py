@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Reduced sizes per instance of the equality pass of hybrid step 9, next to the reference.
 
-Usage: step9_sizes.py <out dir of hybrid_step4_run.py> <csv> <stats dir> ...
+Usage: step9_sizes.py <out dir of hybrid_step4_run.py> <csv> <reference csv> ...
 
-The reference is the HiGHS Stage 1 run of an instance: <stats dir>/<instance>.json with
-"presolved" (rows, cols, nnz). Writes one line per instance and side to the csv and prints,
-per set and side, the sums and how many instances keep fewer, as many and more nonzeros than
-the reference, with every instance that keeps more.
+The reference is the HiGHS Stage 1 run of an instance: a line of a reference csv with "name"
+and "nnz_after" (results/hybrid/combined/highs/*_plain.csv; some have "rows_after",
+"cols_after" and "status" as well). Writes one line per instance to the csv and prints, per
+set and side, the sums and how many instances keep fewer, as many and more nonzeros than the
+reference, with every instance that keeps more.
 """
 
 import csv
@@ -26,23 +27,26 @@ def triple(sizes):
     return [sizes.get(k) or 0 for k in KEYS]
 
 
-def reference(name, stats_dirs):
-    """Return status and reduced sizes of the reference run of an instance, or None."""
-    for d in stats_dirs:
-        path = pathlib.Path(d) / (name + ".json")
-        if path.is_file():
-            stats = json.load(open(path))
-            if "presolved" not in stats:
-                return None
-            return (stats.get("presolve") or {}).get("status", ""), triple(
-                stats["presolved"]
-            )
-    return None
+def references(paths):
+    """Return per instance the status and the reduced sizes of its reference run."""
+    out = {}
+    for path in paths:
+        with open(path, newline="") as f:
+            for row in csv.DictReader(f):
+                rows = row.get("rows_after", "")
+                cols = row.get("cols_after", "")
+                out[row["name"]] = [
+                    row.get("status", ""),
+                    int(rows) if rows else "",
+                    int(cols) if cols else "",
+                    int(row["nnz_after"]),
+                ]
+    return out
 
 
 def main():
     root = pathlib.Path(sys.argv[1])
-    stats_dirs = sys.argv[3:]
+    refs = references(sys.argv[3:])
     runs = {}
     for path in sorted(root.glob("pass1/*/*.json")):
         name, side = path.name[:-5].rsplit(".", 1)
@@ -74,9 +78,8 @@ def main():
             for sd in SIDES
             if (set_name, name, sd) in runs
         )
-        ref = reference(name, stats_dirs)
         line = [set_name, name] + triple(first.get("original"))
-        line += [ref[0]] + ref[1] if ref else ["", "", "", ""]
+        line += refs.get(name, ["", "", "", ""])
         for side in SIDES:
             report = runs.get((set_name, name, side))
             if report is None:
