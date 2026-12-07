@@ -104,11 +104,35 @@ Files     node_chain.sh, node_runs.sh   the build on the node and the steps (res
    smaller the known points pass after the crush with the default options (reduced point
    feasible, postsolved point feasible, objective not worse): t11nonreg 1 point with 1,432
    dual findings, supportcase12 9 points, icir97_tension 21, rd-rplusc-21 35.
-SOLVER_PLACEHOLDER
+   Solver checks on the instances whose result the rule changes (solver_*_smc0025.txt; LP
+   120 s; MIP 300 s on the dev set, 120 s on the others; 4 threads):
+   - dev, 6 instances: no failed check. LP optimal on the input and on the reduced model
+     for all six; the MIP of the reduced model is solved on istanbul-no-cutoff, wachplan,
+     ns1830653, unitcal_7 and rd-rplusc-21 and meets its limit on supportcase12 (as in the
+     solver check of step 8).
+   - of the 240, the 14 others: no failed check. LP optimal on both for 13 (physiciansched3-3
+     meets the LP limit); MIP solved on roll3000, limit on the others. lectsched-5-obj and
+     the two cryptanalysis instances have no known point: for them the checks are the LP
+     and the structure ones.
+   Not checked with a solver: t11nonreg and hawaiiv10-130 (too large; t11nonreg has the known
+   point above, hawaiiv10-130 has none).
 
 5. Seconds (three passes, one process at a time, --no-hash, the fastest pass per instance;
    tables_smc0025.txt)
-TIMING_PLACEHOLDER
+   a0 / a: the CPU tool without and with the rule; p: the full hybrid of the base (m2_hy11);
+   r0 / r: the full hybrid of the new build without and with the rule. The node was shared
+   (load 20 to 31 on 36 CPUs), so the seconds are not those of the product: on 2u2g-spr-0420
+   the nine take 7.4 s with p and 61.3 s with the CPU tool. Only the ratios count here.
+     set                 n     a0       a        p        r0       r       r/r0    r0/p    a/a0
+     nine                9     90.020   89.514   13.301   12.844   12.797  0.996   0.966   0.994
+     dev                 35    15.046   14.768    4.842    4.839    4.825  0.997   0.999   0.982
+     bench               240   18.681   17.347   11.963   12.063   12.050  0.999   1.008   0.929
+     bench below 1e5     114    0.440    0.410    2.347    2.350    2.348  0.999   1.001   0.933
+     bench 1e5 to 1e6    96     5.168    4.678    4.588    4.620    4.639  1.004   1.007   0.905
+     bench from 1e6      30    13.073   12.259    5.028    5.093    5.063  0.994   1.013   0.938
+   The rule costs nothing that this run can show: r against r0 is within 0.6% on every set
+   and class, which is inside the spread of the node (r0 against p, the same code path, is
+   between -3.4% and +1.4%). The CPU tool is 7% faster on the 240 with the rule.
 
 6. What I said before the run and what the run shows
    - "The pattern is rare" (two rows of unitcal_7 on the 17 dumps of the Mac): wrong as a
