@@ -8031,3 +8031,81 @@ Project branch `10a797db8`; `hybrid/main` `c5e93e8649d1de5b15319330149572e0181ba
 `hybrid/step8` `e037bc12e888f7b78a4a8cee5b94dbc478c24726`. No code changed. Deck: same
 private address, 13 slides. Slots a and b: no job. Next step: the owner's call.
 Tokens: this session, by me, no subagent.
+
+## Entry 117 — 2026-12-07 — The owner: yes, look into it; rd-rplusc-21's 10 extra nonzeros are a merge that carries a side the bounds imply, which no rule drops; a rule for it is proposed, not built
+
+Time: 16:30 CET (work from 16:15 CET).
+
+### Owner message (verbatim)
+
+> Yes, look into it
+
+(The answer to the question of Entry 116's turn: look into why rd-rplusc-21 now keeps more
+nonzeros than the reference.)
+
+### What I did
+
+- Both slots were up on smc-522ga-0025 (H200 NVL), with another session's solver runs in
+  slot a's container. I read the stored reports of the timed pass of 2 December and ran the
+  tool twice on rd-rplusc-21 (sub-step on and off, with `--dump-reduced`; well under a second
+  of GPU each). Everything else ran on the Mac.
+- Compared the counters of the two reports, aligned the two reduced models, found the rows
+  in the input, and read the round loop of the device phase and the shared row test.
+- Built the CPU tool of `hybrid/step8` on the Mac (clang directly; there is no cmake) and
+  ran it on the input, on both reduced models, and on the reduced model of the sub-step with
+  the four implied sides set to -infinity by hand.
+- Counted the pattern on the 17 dumps of the Mac with the CPU engine.
+- Notes with the scripts and the reports: `hybrid_notes/rd_rplusc_21/` in this folder. The
+  two reduced dumps are on the node: `$DEPS/results/hybrid/rd21/`.
+
+### Findings
+
+- The two reduced models differ by one continuous column y (original column 314, cost 0)
+  and five two-entry rows: -5 <= -0.2x + y <= 25, -10 <= -0.4x + y <= 25, -15 <= -0.6x + y
+  <= 25, -20 <= -0.8x + y <= 25, -x + y <= 25. The lower side of each of the four ranged
+  rows equals the minimum activity of the row: the bounds imply it. They are the only ranged
+  rows of the model.
+- Counters of the device phase, sub-step off against on: dual fixing 7 against 6, row
+  findings 367 against 358 (9 = 4 + 5). The engine after the phase finds the same in both.
+- Mechanism. The input has ten rows with five binaries (a piecewise-linear part). Row
+  tightening strengthens the coefficients of the binaries and dual fixing fixes them at 0;
+  the rows are then pairs with equal entries, one ">= -5k" and one "<= 25". Without the
+  sub-step the row rule of the next round deletes the four ">=" rows (implied), y has rows
+  of one direction only, dual fixing fixes it, the five "<=" rows become singleton rows and
+  go. With the sub-step the pairs are merged at the end of the same round, before the row
+  rule sees them again. The row rule deletes a row only when both sides are implied
+  (`bulk::row_gaps` computes the two tests and uses their conjunction), so the implied lower
+  side stays, y keeps both locks, and neither the device nor the engine can fix it.
+- Check: the CPU engine leaves the hybrid's reduced model unchanged (54174 / 539 / 352284);
+  with the four lower sides set to -infinity it makes 1 dual fixing and 5 row findings and
+  ends at 54169 / 538 / 352274, the result without the sub-step.
+- How common: on the 17 local dumps with the CPU engine, ranged rows exist in four reduced
+  models (ravan 180, uccase9 402, unitcal_7 2165, wachplan 26); exactly one implied side on
+  2 rows, both in unitcal_7, and relaxing them changes nothing. No input has a ranged row.
+  The pattern comes from merges and is rare.
+
+### Proposal (not built)
+
+- A row rule in the shared test for both engines: of two finite sides of a row, the one that
+  the bounds imply is set to infinity. No extra pass (the test is computed already), and it
+  cannot lose a reduction (an implied side gives propagation nothing and stays implied).
+- Not chosen: the row rule once more before the sub-step in every round (a walk over the
+  entries per round on every model, and it covers this order only).
+- With it: host tests for the rule, the result comparison and the checks on the 284 files,
+  and this time the per-instance sizes against the reference kept as a CSV.
+
+### Lessons
+
+- An order effect of a bulk sub-step shows in the counters of the other sub-steps: the
+  comparison of the two reports (dual fixing 7 against 6, row findings 367 against 358) named
+  the place before any model was read. Compare the counters first.
+- The Mac has no cmake: the host library builds with clang directly (25 sources, about a
+  minute).
+
+### State
+
+No code changed. `hybrid/main` `c5e93e8649d1de5b15319330149572e0181ba1f8`. Slots a and b:
+smc-522ga-0025 (jobs 7059452 and 7059465), in use by another session; I left nothing
+running. The deck's notes still say the cause is not looked into. Next: the owner's call on
+the rule.
+Tokens: this session, by me, no subagent.
