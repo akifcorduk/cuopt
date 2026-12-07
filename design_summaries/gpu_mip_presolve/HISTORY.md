@@ -8109,3 +8109,108 @@ smc-522ga-0025 (jobs 7059452 and 7059465), in use by another session; I left not
 running. The deck's notes still say the cause is not looked into. Next: the owner's call on
 the rule.
 Tokens: this session, by me, no subagent.
+
+## Entry 118 — 2026-12-07 — The owner: yes, build it; the implied-side rule is built (hybrid step 9): rd-rplusc-21 is back at 352,274 and no model of the 240 is above the reference; the rule reaches much further than I said (20 of the 240, supportcase12 -38%)
+
+Time: 20:36 CET (work from 18:34 CET).
+
+### Owner message (verbatim)
+
+> Yes, build it
+
+(The answer to the question of Entry 117: build the rule that drops a row side the bounds
+already imply.)
+
+### What I did
+
+- Branch `hybrid/step9` from `hybrid/main` (`c5e93e864`), in the worktree of step 8.
+- The rule (options_t::implied_sides, on by default; `--no-implied-sides`): a row with two
+  finite sides that are not equal, and that is not forcing, loses the side for which the
+  redundancy test holds while it does not hold for the other. The decision is in
+  `bulk::row_gaps` (two new flags). The engine's row rule applies it after the forcing test
+  (`set_row_lower` / `set_row_upper`), the device phase in its forcing kernel (an edit; dual
+  fixing counts the locks after it), and the start filter of the row rules lists such rows
+  on the host and on the device. An equation is left alone. No postsolve record.
+- Tests: `rows_implied_side` (both sides, the tolerance, the switch, an open column, an
+  equation, a forcing row), `engine_implied_side_releases_a_column` (the piece of
+  rd-rplusc-21 through presolve(), with and without the start filters),
+  `start_filters_list_a_row_with_an_implied_side`. One old test changed:
+  `engine_fixed_terms_stay_in_a_row_that_cannot_take_them` runs with the switch off, because
+  with the rule its model is solved outright (I checked the point (-2^60, -1, -0.875)
+  against the model in exact arithmetic: feasible, offset 4.625).
+- Mac: both host builds, 876 tests, 0 failed. The new CPU tool on the hybrid's leftover model
+  of rd-rplusc-21: 54169 / 538 / 352274, the hash of the run without the device merge.
+- Node (slot a, smc-522ga-0025, Xeon 6960P, 36 CPUs, H200 NVL; another session's solver jobs
+  kept the load at 20 to 34): build m2_hy13 from `d417682f8` (host tests 876 / 0 failed,
+  device CTest 12 of 12, warm-up test skipped as before), then the chain of
+  results/hybrid/step9: equality pass (8 sides, 284 dumps, with the hash), sizes against the
+  reference, checks without a solver, three timed passes (5 sides), and solver checks on the
+  20 instances whose result changes (6 of the dev set, 14 of the 240).
+- Looked into the one instance that ends larger (lectsched-5-obj): copied both reduced models
+  to the Mac and compared the rows.
+- Records: results/hybrid/step9/README.txt and the tables, pushed with the branch
+  (`3efdcc64b573c26c3390db1e6b3b97c3b347d4ee`); AS-605 in the register.
+
+### Findings
+
+- Switch off: the new build equals the base (m2_hy11) on all 284 dumps, CPU tool and full
+  hybrid (status, sizes, hash, exit code). The hybrid is the same on a second run.
+- rd-rplusc-21: 54174 / 539 / 352284 -> 54169 / 538 / 352274. Against the HiGHS Stage 1
+  reference on the 240 the hybrid now keeps fewer nonzeros on 79, the same on 161, more on
+  none (before: 78 / 161 / 1). Left: 100,239,163 of 151,266,949 (33.73% removed; before
+  100,367,494, 33.65%; reference 103,230,060, 31.76%).
+- The rule does much more than the case it was built for. Full hybrid, on against off: the
+  hash differs on 2 of the nine, 6 of the 35, 20 of the 240.
+  - supportcase12: 27466 / 138632 / 338051 -> 14450 / 80983 / 209737 (-38% nonzeros); in the
+    CPU engine dual fixing takes 70,148 columns instead of 12,499.
+  - t11nonreg: 1,432 dual fixings where there were none, 2,863 nonzeros fewer.
+    hawaiiv10-130: 25 columns fewer. icir97_tension: 12 nonzeros fewer.
+  - lectsched-5-obj: +2 rows, +5 nonzeros. 44 groups of rows differ: in 29 a side is dropped
+    and the coefficients are strengthened (10 <= x0 + 24 x1 <= 126 becomes 10 <= x0 + 2 x1),
+    in 10 a side is dropped, in 5 a ranged row is replaced by one or two one-sided rows.
+    Strengthened rows are no multiples of their partners any more: 7 merges fewer.
+  - 15 more of the 240: the same sizes, other sides or coefficients.
+- No input of the changed instances has a ranged row; t11nonreg and icir97_tension have
+  equations only. The rows become ranged in the presolve: merged parallel rows, and
+  equations whose singleton column was folded into the sides.
+- Checks without a solver: as in step 8 (nine 8 of 9 with a usable point, dev 31 of 31, the
+  240: 184 with a point, no failed check). The known points pass after the crush on the
+  instances that got smaller (t11nonreg 1 point with 1,432 dual findings, supportcase12 9,
+  icir97_tension 21, rd-rplusc-21 35).
+- Solver checks on the 20 changed instances: no failed check. Dev: LP optimal on both
+  models for all six, the reduced MIP solved on five, limit on supportcase12. Of the 14
+  others: LP optimal on both for 13, MIP solved on roll3000.
+- Seconds (loaded node, so ratios only): full hybrid with the rule against without 0.996 on
+  the nine, 0.997 on the 35, 0.999 on the 240; the new build with the switch off against
+  the base 0.966 / 0.999 / 1.008 (the spread of the node). The CPU tool is 7% faster on the
+  240 with the rule.
+- Not from this step: neos-2075418-temuka gives "reduced" (119,658 tightening findings,
+  sizes unchanged) with `--start-filters` and "unchanged" without, in the base as well.
+
+### Lessons
+
+- I sized the rule on inputs and on final reduced models (Entry 117: two rows on the 17
+  local dumps, "rare"). A rule that fires in the middle of a presolve has to be sized by
+  running it. The estimate was wrong by a wide margin, and I had passed it to the owner.
+- "Cannot lose a reduction" was true of the rule and not of what follows it: a row with one
+  side is strengthened, and strengthening can end a merge. Say "for the rule itself" when
+  that is all that is shown.
+- The sizes script looked for the reference in the wrong place on its first run and
+  reported "reference on 1 of 240": read the count before the table.
+
+### Decisions
+
+- Not merged into `hybrid/main`. The owner agreed to a repair of one model; the rule changes
+  the formulation of 20 of the 240, and whether the solver gains from them is a question for
+  the cluster benchmark. My recommendation is to merge (smaller in sum, checks pass, a
+  switch), and I put the merge to the owner.
+- The deck is not changed: it shows the state of step 8.
+
+### State
+
+Project branch `10a797db8`; `hybrid/main` `c5e93e8649d1de5b15319330149572e0181ba1f8`;
+`hybrid/step9` `3efdcc64b573c26c3390db1e6b3b97c3b347d4ee` on the fork (code commit
+`d417682f84ef3e7031c35b167be47ea038bfcd87`). Slots a and b: smc-522ga-0025 (jobs 7059452 and
+7059465), nothing of mine running. Node files: `$DEPS/results/hybrid/step9/` (equal_smc0025,
+sizes, check_smc0025, time_smc0025, lect), build `$DEPS/build/m2_hy13`. Scratch 4.3 GB free.
+Tokens: this session, by me, no subagent.
