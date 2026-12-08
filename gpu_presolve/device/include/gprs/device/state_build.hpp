@@ -72,6 +72,7 @@ state_build_bytes_t state_build_bytes(int32_t nrows,
 struct filter_job_t {
   double probing_balance = 1.;
   bool near              = true;
+  bool implied_sides     = true;
   // start_filters_t::filtered of the call (filtered_families).
   std::array<uint8_t, rule::count> families = {};
   start_filters_t filters;

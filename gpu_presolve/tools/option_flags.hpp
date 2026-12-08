@@ -194,6 +194,7 @@ inline void write_options(FILE* out, const gprs::options_t& o)
   };
   std::fprintf(out, "]");
   flag("near_parallel_rows", o.near_parallel_rows);
+  flag("implied_sides", o.implied_sides);
   number("pivot_growth_limit", o.pivot_growth_limit);
   number("saved_row_factor", o.saved_row_factor);
   number("integral_drift_share", o.tol.integral_drift_share);

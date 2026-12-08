@@ -1,0 +1,29 @@
+csched007: ran
+csched008: ran
+neos-4387871-tavua: ran
+icir97_tension: ran
+roll3000: ran
+dws008-01: ran
+traininstance6: ran
+rocI-4-11: ran
+lectsched-5-obj: ran
+rocII-5-11: ran
+cryptanalysiskb128n5obj16: ran
+cryptanalysiskb128n5obj14: ran
+irish-electricity: ran
+physiciansched3-3: ran
+csched008                reduced    lp Optimal      -> Optimal      mip Time limit reached points  7 passed 39
+csched007                reduced    lp Optimal      -> Optimal      mip Time limit reached points  9 passed 38
+icir97_tension           reduced    lp Optimal      -> Optimal      mip Time limit reached points 21 passed 38
+neos-4387871-tavua       reduced    lp Optimal      -> Optimal      mip Time limit reached points  8 passed 39
+rocI-4-11                reduced    lp Optimal      -> Optimal      mip Time limit reached points  4 passed 39
+roll3000                 reduced    lp Optimal      -> Optimal      mip Optimal            points 15 passed 39
+traininstance6           reduced    lp Optimal      -> Optimal      mip Time limit reached points 20 passed 38
+dws008-01                reduced    lp Optimal      -> Optimal      mip Time limit reached points  3 passed 39
+lectsched-5-obj          reduced    lp Optimal      -> Optimal      mip Time limit reached points  0 passed 26
+cryptanalysiskb128n5obj1 reduced    lp Optimal      -> Optimal      mip Time limit reached points  0 passed 26
+rocII-5-11               reduced    lp Optimal      -> Optimal      mip Time limit reached points 38 passed 38
+irish-electricity        reduced    lp Optimal      -> Optimal      mip Time limit reached points  5 passed 36
+physiciansched3-3        reduced    lp Time limit r -> Time limit r mip Time limit reached points  0 passed 24
+cryptanalysiskb128n5obj1 reduced    lp Optimal      -> Optimal      mip Time limit reached points  0 passed 23
+14 instances, 10 with a usable point for the crush check, 0 with a failed check or without a result

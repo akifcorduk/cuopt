@@ -441,7 +441,11 @@ GPRS_TEST(engine_fixed_terms_stay_in_a_row_that_cannot_take_them)
   for (bool primal_only : {false, true}) {
     options_t options;
     options.primal_only = primal_only;
-    result_t result     = presolve(m, options);
+    // The bounds imply the upper side of the first row. Without that side dual fixing takes x0
+    // and the model is solved (to the point above with x2 = -0.875); the rows of this test
+    // are reached with the side kept.
+    options.implied_sides = false;
+    result_t result       = presolve(m, options);
     GPRS_CHECK(result.status == status_t::reduced || result.status == status_t::reduced_to_empty);
     GPRS_CHECK(!result.fixed_point);
   }
@@ -757,5 +761,37 @@ GPRS_TEST(engine_fixed_point_with_probing_rows_that_are_left_or_wait)
     GPRS_CHECK_EQ(result.reduced.nrows, 2);
     check_fixed_point(result, options);
     check_fixed_point(presolve(m, options_t()), options_t());
+  }
+}
+
+// A side that the bounds imply holds a column that dual fixing would take. x in [1, 25] with
+// cost 1, y in [0, 30] with cost 0, and the rows -5 k <= -0.2 k x + y <= 25 for k = 1..4 and
+// -x + y <= 25: a piece of rd-rplusc-21 after its binaries are fixed and its parallel rows
+// merged. Each lower side is the minimum activity of its row. Without them nothing locks y
+// down: it goes to 0, the rows are redundant, and x follows its cost.
+GPRS_TEST(engine_implied_side_releases_a_column)
+{
+  std::vector<row_t> rows;
+  for (int32_t k = 1; k <= 4; ++k) {
+    rows.push_back({{{0, -0.2 * k}, {1, 1.}}, -5. * k, 25.});
+  }
+  rows.push_back({{{0, -1.}, {1, 1.}}, -inf, 25.});
+  model_t m = make_model({{1., 25., false}, {0., 30., false}}, rows);
+  m.cost[0] = 1.;
+
+  for (bool filters : {false, true}) {
+    options_t options;
+    options.start_filters = filters;
+    result_t result       = presolve(m, options);
+    GPRS_CHECK_EQ(result.status, status_t::reduced_to_empty);
+    GPRS_CHECK_EQ(result.reduced.objective_offset, 1.);
+    std::vector<double> x;
+    result.postsolve.postsolve({}, x);
+    GPRS_CHECK(x == (std::vector<double>{1., 0.}));
+
+    options.implied_sides = false;
+    result                = presolve(m, options);
+    GPRS_CHECK_EQ(result.reduced.nrows, 5);
+    GPRS_CHECK_EQ(result.reduced.ncols, 2);
   }
 }

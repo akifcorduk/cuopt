@@ -6,7 +6,8 @@
 /* clang-format on */
 
 // gprs_presolve <model.csr> [--json <file>] [--primal-only] [--time-limit <seconds>]
-//               [--off <rule>]... [--exact-parallel-rows] [--pivot-growth-limit <x>]
+//               [--off <rule>]... [--exact-parallel-rows] [--no-implied-sides]
+//               [--pivot-growth-limit <x>]
 //               [--saved-row-factor <x>] [--integral-drift-share <x>] [--left]
 //               [--start-filters] [--filter-source <host|device>] [--check-filters]
 //               [--no-hash] [--no-huge-pages] [--device-rounds] [--device-round-limit <n>]
@@ -20,6 +21,8 @@
 // (sub_rule_name).
 // --exact-parallel-rows: only rows whose free entries are proportional are merged
 // (options_t::near_parallel_rows off).
+// --no-implied-sides: a side of a ranged row that the bounds imply stays
+// (options_t::implied_sides off).
 // --pivot-growth-limit, --saved-row-factor: the two limits of the singleton-column rules
 // (options_t). --integral-drift-share: tolerances_t::integral_drift_share.
 // The choices of the singleton-column rules, the three settings of simple probing
@@ -466,6 +469,7 @@ int usage()
   std::fprintf(stderr,
                "usage: gprs_presolve <model.csr> [--json <file>] [--primal-only] "
                "[--time-limit <seconds>] [--off <rule>]... [--exact-parallel-rows] "
+               "[--no-implied-sides] "
                "[--pivot-growth-limit <x>] [--saved-row-factor <x>] "
                "[--integral-drift-share <x>] [--left] [--start-filters] "
                "[--filter-source <host|device>] [--check-filters] [--no-hash] "
@@ -549,6 +553,8 @@ int main(int argc, char** argv)
       options.primal_only = true;
     } else if (arg == "--exact-parallel-rows") {
       options.near_parallel_rows = false;
+    } else if (arg == "--no-implied-sides") {
+      options.implied_sides = false;
     } else if (arg == "--time-limit" && i + 1 < argc) {
       options.time_limit = std::atof(argv[++i]);
     } else if (arg == "--pivot-growth-limit" && i + 1 < argc) {

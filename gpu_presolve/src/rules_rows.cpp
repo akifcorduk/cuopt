@@ -35,6 +35,7 @@ struct context_t {
   work_budget_t& budget;
   postsolve_t& ps;
   const tolerances_t& tol;
+  bool implied_sides;
   row_rules_t::work_t& work;
   rule_result_t& result;
 
@@ -173,7 +174,20 @@ rule_outcome_t visit_row(context_t& c, int32_t row)
   if (gaps.upper_gap < inf && forcing_row(c, row, gaps.upper_gap, gaps.min_error, true)) {
     return rule_outcome_t::ok;
   }
-  if (gaps.lower_gap > -inf) { forcing_row(c, row, gaps.lower_gap, gaps.max_error, false); }
+  if (gaps.lower_gap > -inf && forcing_row(c, row, gaps.lower_gap, gaps.max_error, false)) {
+    return rule_outcome_t::ok;
+  }
+
+  // The side of a ranged row that the bounds imply goes, and with it its locks.
+  if (c.implied_sides && (gaps.lower_implied || gaps.upper_implied)) {
+    c.budget.spend(st.csr.used[row]);
+    if (gaps.lower_implied) {
+      st.set_row_lower(row, -inf);
+    } else {
+      st.set_row_upper(row, inf);
+    }
+    c.finding();
+  }
   return rule_outcome_t::ok;
 }
 
@@ -185,7 +199,7 @@ rule_result_t row_rules_t::run(state_t& st,
                                const options_t& opt)
 {
   rule_result_t result;
-  context_t c{st, budget, ps, opt.tol, *work, result};
+  context_t c{st, budget, ps, opt.tol, opt.implied_sides, *work, result};
   std::vector<int32_t>& rows = work->rows;
   // A reduction puts the rows it changes on the list again: the call runs until the list stays
   // empty or the budget stops it.
@@ -213,7 +227,7 @@ rule_result_t row_rules_t::remove_empty_rows(state_t& st, postsolve_t& ps, const
 {
   rule_result_t result;
   work_budget_t budget;
-  context_t c{st, budget, ps, opt.tol, *work, result};
+  context_t c{st, budget, ps, opt.tol, opt.implied_sides, *work, result};
   for (int32_t row = 0; row < st.nrows; ++row) {
     if (!st.row_alive[row] || st.row_free_size[row] != 0) { continue; }
     result.outcome = empty_row(c, row);

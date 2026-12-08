@@ -53,9 +53,10 @@ struct filter_view_t {
   int32_t nrows = 0;
   int32_t ncols = 0;
   tolerances_t tol;
-  // options_t::probing_balance and near_parallel_rows.
+  // options_t::probing_balance, near_parallel_rows and implied_sides.
   double probing_balance = 1.;
   bool near              = true;
+  bool implied_sides     = true;
 
   lines_t csr;  // start, used, size, index, value
   lines_t csc;  // size
@@ -106,6 +107,7 @@ inline filter_view_t filter_view(const state_t& st, const options_t& opt)
   v.tol             = st.tol;
   v.probing_balance = opt.probing_balance;
   v.near            = opt.near_parallel_rows;
+  v.implied_sides   = opt.implied_sides;
   v.csr.start       = st.csr.start.data();
   v.csr.used        = st.csr.used.data();
   v.csr.size        = st.csr.size.data();
@@ -378,6 +380,11 @@ GPRS_HD inline bool row_rules(const filter_view_t& st, int32_t row)
   bool lower_redundant =
     lower == -inf || (min_finite && dd_residual(lower, min_sum) <= feas - min_error);
   if (upper_redundant && lower_redundant) { return true; }
+  // A side of a ranged row that the bounds imply (bulk::row_gaps).
+  if (st.implied_sides && lower > -inf && upper < inf && lower < upper &&
+      (upper_redundant || lower_redundant)) {
+    return true;
+  }
   // Forcing: what the test asks of the gap before it reads an entry.
   return (upper_gap < inf && forcing_possible(tol, upper_gap, min_error)) ||
          (lower_gap > -inf && forcing_possible(tol, lower_gap, max_error));

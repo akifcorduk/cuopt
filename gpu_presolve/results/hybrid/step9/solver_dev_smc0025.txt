@@ -1,0 +1,13 @@
+wachplan: ran
+ns1830653: ran
+istanbul-no-cutoff: ran
+unitcal_7: ran
+rd-rplusc-21: ran
+supportcase12: ran
+istanbul-no-cutoff       reduced    lp Optimal      -> Optimal      mip Optimal            points 21 passed 39
+wachplan                 reduced    lp Optimal      -> Optimal      mip Optimal            points 12 passed 39
+ns1830653                reduced    lp Optimal      -> Optimal      mip Optimal            points 65 passed 39
+unitcal_7                reduced    lp Optimal      -> Optimal      mip Optimal            points 35 passed 39
+rd-rplusc-21             reduced    lp Optimal      -> Optimal      mip Optimal            points 35 passed 39
+supportcase12            reduced    lp Optimal      -> Optimal      mip Time limit reached points  9 passed 38
+6 instances, 6 with a usable point for the crush check, 0 with a failed check or without a result

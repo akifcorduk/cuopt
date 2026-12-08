@@ -200,6 +200,7 @@ std::string options_code(const options_t& options)
       "  options.parallel_bucket_limit = " + std::to_string(options.parallel_bucket_limit) + ";\n";
   }
   if (!options.near_parallel_rows) { out += "  options.near_parallel_rows = false;\n"; }
+  if (!options.implied_sides) { out += "  options.implied_sides = false;\n"; }
   for (int32_t s = 0; s < sub_rule::count; ++s) {
     if (options.sub_enabled[s]) { continue; }
     out += "  options.sub_enabled[" + std::to_string(s) + "] = false;\n";

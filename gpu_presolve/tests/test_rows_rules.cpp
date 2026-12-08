@@ -102,9 +102,7 @@ GPRS_TEST(rows_redundant_row)
   GPRS_CHECK_EQ(one_row(two_int, {{{0, 1.}, {1, -1.}}, -2., inf}).findings, 1);
   GPRS_CHECK_EQ(one_row(two_int, {{{0, 1.}, {1, -1.}}, -2., 2.}).findings, 1);
   GPRS_CHECK_EQ(one_row(two_int, {{{0, 1.}, {1, 1.}}, -inf, inf}).findings, 1);
-  // One side redundant, the other not.
-  GPRS_CHECK_EQ(one_row(two_int, {{{0, 1.}, {1, -1.}}, -2., 1.}).findings, 0);
-  GPRS_CHECK_EQ(one_row(two_int, {{{0, 1.}, {1, -1.}}, -1., 2.}).findings, 0);
+  // The one finite side is not redundant (a row with two finite sides: rows_implied_side).
   GPRS_CHECK_EQ(one_row(two_int, {{{0, 1.}, {1, 1.}}, -inf, 3.5}).findings, 0);
   // The maximum activity has an infinite term.
   std::vector<col_t> open_above = {{0., inf, true}, {0., 2., true}};
@@ -121,6 +119,70 @@ GPRS_TEST(rows_redundant_row)
   GPRS_CHECK_EQ(f.st.live_rows, 0);
   GPRS_CHECK_EQ(f.st.bound_changes, 0);
   GPRS_CHECK_EQ(f.st.col_upper[0], 2.);
+}
+
+// A row with two finite sides one of which the bounds imply: that side becomes infinite, its
+// locks go, and the row stays.
+GPRS_TEST(rows_implied_side)
+{
+  // x - y lies in [-2, 2] over x, y in [0, 2].
+  struct case_t {
+    double lower;
+    double upper;
+    double new_lower;
+    double new_upper;
+  };
+  for (const case_t& k : {case_t{-2., 1., -inf, 1.},
+                          case_t{-1., 2., -1., inf},
+                          // Implied within the tolerance, and not.
+                          case_t{-2. + 5e-7, 1., -inf, 1.},
+                          case_t{-1., 2. - 5e-7, -1., inf},
+                          case_t{-2. + 2e-6, 1., -2. + 2e-6, 1.},
+                          case_t{-1., 2. - 2e-6, -1., 2. - 2e-6}}) {
+    for (bool on : {true, false}) {
+      fixture_t f(two_int, {{{{0, 1.}, {1, -1.}}, k.lower, k.upper}});
+      f.opt.implied_sides  = on;
+      rule_result_t result = run_rows(f);
+      bool changes         = on && (k.new_lower != k.lower || k.new_upper != k.upper);
+      GPRS_CHECK_EQ(result.outcome, ok);
+      GPRS_CHECK_EQ(result.findings, changes ? 1 : 0);
+      GPRS_CHECK_EQ(f.st.row_alive[0], 1);
+      GPRS_CHECK_EQ(f.st.row_lower[0], changes ? k.new_lower : k.lower);
+      GPRS_CHECK_EQ(f.st.row_upper[0], changes ? k.new_upper : k.upper);
+      // The lower side locks x down and y up, the upper side x up and y down.
+      bool has_lower = f.st.row_lower[0] > -inf, has_upper = f.st.row_upper[0] < inf;
+      GPRS_CHECK_EQ(f.st.down_locks[0], (int32_t)has_lower);
+      GPRS_CHECK_EQ(f.st.up_locks[0], (int32_t)has_upper);
+      GPRS_CHECK_EQ(f.st.down_locks[1], (int32_t)has_upper);
+      GPRS_CHECK_EQ(f.st.up_locks[1], (int32_t)has_lower);
+      f.check_consistent();
+      // The row with one side is no finding of a second call.
+      GPRS_CHECK_EQ(run_rows(f).findings, 0);
+    }
+  }
+
+  // The side needs its own activity only: x open above leaves the minimum activity -2.
+  std::vector<col_t> open_above = {{0., inf, true}, {0., 2., true}};
+  fixture_t open(open_above, {{{{0, 1.}, {1, -1.}}, -2., 1.}});
+  GPRS_CHECK_EQ(run_rows(open).findings, 1);
+  GPRS_CHECK_EQ(open.st.row_lower[0], -inf);
+  GPRS_CHECK_EQ(open.st.row_upper[0], 1.);
+
+  // An equation is left to the forcing test. x + y = 4 - 5e-7 over continuous x, y in [0, 2]:
+  // the upper side is implied within the tolerance, and the row is not forcing because the
+  // columns can sit off their bounds by more than rounding.
+  std::vector<col_t> two_real = {{0., 2., false}, {0., 2., false}};
+  fixture_t equation(two_real, {{{{0, 1.}, {1, 1.}}, 4. - 5e-7, 4. - 5e-7}});
+  GPRS_CHECK_EQ(run_rows(equation).findings, 0);
+  GPRS_CHECK_EQ(equation.st.row_lower[0], 4. - 5e-7);
+  GPRS_CHECK_EQ(equation.st.row_upper[0], 4. - 5e-7);
+
+  // A row that is forcing at one side while the bounds imply the other is a forcing row:
+  // 4 <= x + y <= 5 over integers in [0, 2] is deleted and fixes both columns at 2.
+  fixture_t forcing(two_int, {{{{0, 1.}, {1, 1.}}, 4., 5.}});
+  rule_result_t result = run_rows(forcing);
+  GPRS_CHECK_EQ(forcing.st.row_alive[0], 0);
+  GPRS_CHECK_EQ(result.findings, 3);
 }
 
 GPRS_TEST(rows_singleton_row)

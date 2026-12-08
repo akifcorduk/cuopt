@@ -250,6 +250,7 @@ std::string options_code(const options_t& o)
   real("rebuild_fixed_fraction", o.rebuild_fixed_fraction, d.rebuild_fixed_fraction);
   whole("parallel_bucket_limit", o.parallel_bucket_limit, d.parallel_bucket_limit);
   flag("near_parallel_rows", o.near_parallel_rows, d.near_parallel_rows);
+  flag("implied_sides", o.implied_sides, d.implied_sides);
   flag("parallel_keep_larger", o.parallel_keep_larger, d.parallel_keep_larger);
   real("parallel_drift_share", o.parallel_drift_share, d.parallel_drift_share);
   real("parallel_tolerance_share", o.parallel_tolerance_share, d.parallel_tolerance_share);
