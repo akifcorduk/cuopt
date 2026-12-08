@@ -2,8 +2,9 @@ Hybrid step 9: the row rules drop the side of a ranged row that the bounds imply
 ==============================================================================
 
 State     Built and run on smc-522ga-0025 on 2026-12-07 (branch hybrid/step9, code commit
-          d417682f84ef3e7031c35b167be47ea038bfcd87, build m2_hy13). Not merged into
-          hybrid/main: the owner decides (section 7).
+          d417682f84ef3e7031c35b167be47ea038bfcd87, build m2_hy13). Merged into
+          hybrid/main on 2026-12-08 on the owner's word; the rule is on by default there
+          (section 7).
           With the switch off the new build gives the results of the base on all 284 dumps,
           CPU tool and full hybrid. With the rule rd-rplusc-21 is back at 352,274 nonzeros,
           and the hybrid keeps more nonzeros than the HiGHS Stage 1 reference on none of the
@@ -144,9 +145,10 @@ Files     node_chain.sh, node_runs.sh   the build on the node and the steps (res
      its partner (lectsched-5-obj: 5 nonzeros more).
 
 7. Open
-   - Merge into hybrid/main: the owner's call. The rule changes formulations (dropped
-     sides, strengthened coefficients) on 20 of the 240; nonzeros say nothing about whether
-     the solver likes them. That is a question for the cluster benchmark.
+   - Merged into hybrid/main on 2026-12-08 (the owner's decision). Still open with it:
+     the rule changes formulations (dropped sides, strengthened coefficients) on 20 of the
+     240; nonzeros say nothing about whether the solver likes them. That is a question for
+     the cluster benchmark (register entry AS-605; the switch is --no-implied-sides).
    - neos-2075418-temuka: the result with --start-filters differs from the one without, in
      the base as well.
    - The deck still shows the state of step 8 (rd-rplusc-21 7 nonzeros above the reference).
