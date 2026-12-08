@@ -8214,3 +8214,61 @@ Project branch `10a797db8`; `hybrid/main` `c5e93e8649d1de5b15319330149572e0181ba
 7059465), nothing of mine running. Node files: `$DEPS/results/hybrid/step9/` (equal_smc0025,
 sizes, check_smc0025, time_smc0025, lect), build `$DEPS/build/m2_hy13`. Scratch 4.3 GB free.
 Tokens: this session, by me, no subagent.
+
+## Entry 119 — 2026-12-08 — The owner: yes, merge; hybrid step 9 (the implied-side rule) is merged into hybrid/main
+
+Time: 12:14 CET (work from 12:08 CET).
+
+### Owner message (verbatim)
+
+> Yes, merge
+
+(The answer to the question of Entry 118: merge the rule into `hybrid/main`. With it came a
+notice of the app, not of the owner: the watch on the deck artifact ended because its
+connection was lost.)
+
+### What I did
+
+- The notes of the step say that it is merged (README.txt, state and section 7; commit
+  `84e896a8d` on `hybrid/step9`).
+- The merge commit `0ec83e611ad23f6a5754937e8a0590cde79eace2` with the two parents
+  `hybrid/main` (`c5e93e864`) and `hybrid/step9` (`84e896a8d`). `hybrid/main` was an ancestor
+  of the step branch, so the merged tree is the tree of the step. Made with
+  `git commit-tree` and `git update-ref` (with the old value as a guard), because the
+  worktree that had `hybrid/main` checked out was in the scratchpad and is gone.
+- Mac: both host builds of the merged tree, 876 tests, 0 failed (74 pending, the tests of
+  later milestones, as before).
+- Pushed `hybrid/main` and `hybrid/step9` to the fork.
+- AS-605 in the register: on `hybrid/main`, on by default; the cluster test is not run.
+
+### Findings
+
+- Nothing new on the rule. Between the code commit that the node built and ran
+  (`d417682f8`) and the merge commit only files under results/hybrid/step9 differ (15
+  files, no source), so no node run was needed for the merge.
+- Both node reservations ended on 2026-12-07 at their time limit. No node is reserved. I
+  did not reserve one again: nothing of the merge needs a node.
+
+### Decisions
+
+- The deck is not changed. It still says that rd-rplusc-21 keeps 7 nonzeros more than the
+  reference and that the cause is not looked into, and it has the counts 78 / 162 / 0 and
+  33.6%. With the merge that is the state before `hybrid/main`. I put the update to the
+  owner (the all-240 slide and the summary slide: 79 / 161 / 0, 33.7%, the cause and the
+  rule; no seconds change).
+
+### Open
+
+- Whether the solver gains from the changed formulations of the 20 instances (AS-605, the
+  cluster benchmark at the end).
+- neos-2075418-temuka: another result with the start filters than without, in the base as
+  well. Not looked into.
+- hawaiiv10-130: its 25 extra fixings have no known point and no solver check behind them.
+
+### State
+
+Project branch `10a797db8`; `hybrid/main` `0ec83e611ad23f6a5754937e8a0590cde79eace2` (steps
+1, 3, 4a, 5, 6, 7, 8 with the crash fix, and 9); `hybrid/step9`
+`84e896a8db648a5588c79950bec3618a556a1e6f`; both on the fork. Slots a and b: no job. Node
+files as in Entry 118 (`$DEPS/results/hybrid/step9/`, build `$DEPS/build/m2_hy13`).
+Tokens: this session, by me, no subagent.
