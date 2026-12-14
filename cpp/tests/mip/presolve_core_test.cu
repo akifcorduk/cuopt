@@ -813,9 +813,11 @@ TEST(presolve_core, model_sweep)
   if (threshold_env != nullptr) { base_options.rebuild_threshold = std::atof(threshold_env); }
   // PRESOLVE_CORE_CHECK_DUAL=1, with the LP check: the row duals and reduced costs of the
   // reduced LP are restored and measured against the optimality conditions of the original.
-  const char* dual_env        = std::getenv("PRESOLVE_CORE_CHECK_DUAL");
-  const bool check_dual       = lp_limit > 0 && dual_env != nullptr && std::string(dual_env) == "1";
-  base_options.dual_postsolve = check_dual;
+  const char* dual_env  = std::getenv("PRESOLVE_CORE_CHECK_DUAL");
+  const bool check_dual = lp_limit > 0 && dual_env != nullptr && std::string(dual_env) == "1";
+  // PRESOLVE_CORE_DUAL=1 keeps the dual information without running the check, to time it.
+  const char* keep_env        = std::getenv("PRESOLVE_CORE_DUAL");
+  base_options.dual_postsolve = check_dual || (keep_env != nullptr && std::string(keep_env) == "1");
 
   std::ifstream list(list_path);
   ASSERT_TRUE(list.good()) << list_path;
@@ -1020,7 +1022,7 @@ TEST(presolve_core, model_sweep)
         "lp_orig=%.9g lp_reduced=%.9g lp_equal=%s viol_orig=%.3g viol_reduced=%.3g "
         "postsolve_ok=%s lp_status=%d/%d viol_ref=%.3g known=%s known_points=%d known_fit=%d "
         "known_kept=%d known_viol=%.3g known_viol_reduced=%.3g dual_ok=%s dual_sign=%.0f "
-        "dual_identity=%.3g/%.3g dual_gap=%.3g/%.3g\n",
+        "dual_identity=%.3g/%.3g dual_gap=%.3g/%.3g arena=%zu\n",
         name.c_str(),
         (int)device.status,
         rows,
@@ -1072,7 +1074,8 @@ TEST(presolve_core, model_sweep)
         dual_orig.identity,
         dual_reduced.identity,
         dual_orig.gap,
-        dual_reduced.gap);
+        dual_reduced.gap,
+        device.postsolve.arena_row.size());
       fflush(stdout);
     } catch (const std::exception& e) {
       ADD_FAILURE() << path << ": " << e.what();
