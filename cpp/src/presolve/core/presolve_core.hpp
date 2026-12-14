@@ -307,6 +307,8 @@ struct postsolve_t {
   // link multiplies the dual by a ratio of two matrix entries: without the limit a chain of a
   // few links turns the rounding of a first-order solution into numbers that cancel no more.
   // A row past the limit keeps a zero dual and its columns keep the reduced cost they have.
+  // The LP path then undoes the solution again without any forcing dual: a chain that has
+  // passed the limit once has already put large numbers into the rows before it.
   f_t forcing_dual_limit{(f_t)1e6};
 
   // Restores the primal solution, the row duals y and the reduced costs d of the original
@@ -330,6 +332,16 @@ struct postsolve_t {
                      const std::vector<f_t>& reduced_y,
                      const std::vector<f_t>& reduced_d) const
   {
+    return restore(reduced_x, reduced_y, reduced_d, forcing_dual_limit);
+  }
+
+  // The same with the limit on a forcing row's dual given by the caller; 0 leaves every
+  // forcing row without a dual.
+  restored_t restore(const std::vector<f_t>& reduced_x,
+                     const std::vector<f_t>& reduced_y,
+                     const std::vector<f_t>& reduced_d,
+                     f_t forcing_limit_factor) const
+  {
     restored_t out;
     std::vector<f_t>& x = out.x;
     std::vector<f_t>& y = out.y;
@@ -351,7 +363,7 @@ struct postsolve_t {
     for (const f_t value : reduced_d) {
       dual_scale = std::max(dual_scale, std::abs(value));
     }
-    const f_t forcing_limit = forcing_dual_limit * dual_scale;
+    const f_t forcing_limit = forcing_limit_factor * dual_scale;
     for (auto layer = layers.rbegin(); layer != layers.rend(); ++layer) {
       // A slack column: its value from its row, its cost back onto the row's dual, and the
       // reduced cost that the row's dual leaves it.

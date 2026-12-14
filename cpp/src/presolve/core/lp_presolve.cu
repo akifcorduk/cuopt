@@ -154,13 +154,21 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
       ub[j]        = bounds[j].y;
       user_cost[j] = sign * c[j];
     });
-  reduced.set_csr_constraint_matrix(
-    problem.coefficients.data(), nnz, problem.variables.data(), nnz, problem.offsets.data(), m + 1);
-  reduced.set_constraint_lower_bounds(problem.constraint_lower_bounds.data(), m);
-  reduced.set_constraint_upper_bounds(problem.constraint_upper_bounds.data(), m);
-  reduced.set_variable_lower_bounds(lower.data(), n);
-  reduced.set_variable_upper_bounds(upper.data(), n);
-  reduced.set_objective_coefficients(cost.data(), n);
+  // A problem that the presolve has solved completely stays empty: the setters take no empty
+  // arrays, and the solve path asks for zero rows and zero columns.
+  if (n > 0 && m > 0 && nnz > 0) {
+    reduced.set_csr_constraint_matrix(problem.coefficients.data(),
+                                      nnz,
+                                      problem.variables.data(),
+                                      nnz,
+                                      problem.offsets.data(),
+                                      m + 1);
+    reduced.set_constraint_lower_bounds(problem.constraint_lower_bounds.data(), m);
+    reduced.set_constraint_upper_bounds(problem.constraint_upper_bounds.data(), m);
+    reduced.set_variable_lower_bounds(lower.data(), n);
+    reduced.set_variable_upper_bounds(upper.data(), n);
+    reduced.set_objective_coefficients(cost.data(), n);
+  }
   out.reduced.emplace(std::move(reduced));
   out.seconds_output = since(output);
   out.seconds        = since(start);
@@ -201,6 +209,12 @@ i_t undo_lp(const lp_presolve_t<i_t, f_t>& presolve,
   // The second merge came after the rules, so it is undone before them.
   if (presolve.rows_after.applied) { y = undo_rows(presolve.rows_after, y); }
   auto full = post.restore(x, y, d);
+  // A forcing row past the limit means a chain of forcing rows has grown the duals; the rows
+  // undone before it already carry that growth. The duals are then restored without any
+  // forcing dual: bounded, and with a reduced cost that can point away from the bound on the
+  // columns those rows fixed.
+  const i_t forcing_left = full.forcing_rows_left;
+  if (forcing_left > 0) { full = post.restore(x, y, d, (f_t)0); }
   // The first merge of parallel rows came before the rules, so it is undone after them.
   if (presolve.rows.applied) { full.y = undo_rows(presolve.rows, full.y); }
   for (auto& value : full.y) {
@@ -239,7 +253,7 @@ i_t undo_lp(const lp_presolve_t<i_t, f_t>& presolve,
   raft::copy(dual.data(), full.y.data(), full.y.size(), stream);
   raft::copy(reduced_cost.data(), full.d.data(), full.d.size(), stream);
   stream.sync();
-  return full.forcing_rows_left;
+  return forcing_left > 0 ? full.forcing_rows_left : 0;
 }
 
 #if MIP_INSTANTIATE_FLOAT

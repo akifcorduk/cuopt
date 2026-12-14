@@ -1267,7 +1267,10 @@ TEST(presolve_core, model_sweep)
             }
             const auto as_is   = dual_miss(reduced_lp, x_red, y_red, d_red);
             const auto negated = dual_miss(reduced_lp, x_red, flipped, d_red);
-            if (negated.identity < as_is.identity) {
+            // The other sign is taken only when it is clearly the better one: with duals
+            // near zero both signs fit, and the undone duals are not near zero.
+            const bool other_sign = negated.identity < 0.5 * as_is.identity;
+            if (other_sign) {
               y_red = flipped;
               for (auto& value : y_full) {
                 value = -value;
@@ -1287,15 +1290,17 @@ TEST(presolve_core, model_sweep)
                    d_max,
                    (long)pre.stats.rows_forcing,
                    left);
-            path_dual_red      = negated.identity < as_is.identity ? negated : as_is;
+            path_dual_red      = other_sign ? negated : as_is;
             path_dual_orig     = dual_miss(original, x_full, y_full, d_full);
             miss_red           = abs_violation(reduced_lp, x_red);
             miss_orig          = abs_violation(original, x_full);
             obj_full           = objective_of(original, x_full);
             obj_red            = objective_of(reduced_lp, x_red);
             const double scale = std::max(1.0, std::abs(obj_full));
-            const bool fine    = miss_orig.row <= 10 * miss_red.row + 1e-6 &&
-                              miss_orig.bound <= 10 * miss_red.bound + 1e-6 &&
+            // A column that the postsolve computes from its row takes the row's miss as a
+            // miss of its bound.
+            const bool fine = miss_orig.row <= 10 * miss_red.row + 1e-6 &&
+                              miss_orig.bound <= 10 * (miss_red.bound + miss_red.row) + 1e-6 &&
                               std::abs(obj_full - obj_red) <= 1e-6 * scale &&
                               path_dual_orig.identity <= 10 * path_dual_red.identity + 1e-6 &&
                               path_dual_orig.gap <= 10 * path_dual_red.gap + 1e-6 * scale;
