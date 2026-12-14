@@ -8853,3 +8853,81 @@ Time: 17:18 CET (work from 16:44 CET). No owner message; this continues Entry 12
 done. Build trees `/tmp/gpc/build` (assert) and `/tmp/gpc/build_rel` (release) on the node's
 local disk. Nothing of mine runs. Next: step 5 (long rows and columns, the cost of bit-equal
 results, the report). Tokens: this session, by me, no subagent.
+
+## Entry 128 — 2026-12-14 — Step 5 of the presolve core: the cost of bit-equal results, rows and columns in blocks (3.66 s to 1.07 s on the 240), the nine largest models, the report of the proof of concept
+
+Time: 18:40 CET (work from 17:18 CET). No owner message; this continues Entry 127.
+
+### What I did
+
+- Measured fused multiply-add: `cmake -DCUOPT_PRESOLVE_CORE_BIT_EQUAL=OFF .` in the release
+  tree, two sweeps, then back to ON and two sweeps.
+- Tried blocks on the row detection alone (block sizes 0, 16, 64, 256), then built them in:
+  `row_part_t`, `build_row_blocks`, `block_end` in state.cuh; detection, output step and
+  rebuild with one thread per block; a row adds its block sums in order; the place of every
+  written entry from a scan over the blocks; `transpose` takes the row of every entry.
+- Built the same for columns: `build_col_blocks`, `mark_rows_of_columns`; the bounds from
+  singleton rows, the minima of doubleton priorities, bounds and cost onto substitution
+  targets, the saved entries for the duals and the keys of duplicate columns per block. The
+  key of a duplicate column is now a sum of one hash per live entry.
+- Validated both commits: unit tests, MIP sweep with the known points, LP sweep with the
+  primal and dual checks (assert build), and timed them (release build), on 6u1g-0013.
+- Ran the nine largest MIPLIB models (`gpu_presolve_deps/miplib_extra/*.mps.gz`) with cuOpt's
+  parallel reader.
+- Wrote simple_arch/REPORT.md (the summary of the proof of concept) and
+  simple_arch/results/step5/README.md; PLAN.md marks step 5 as done.
+- Commits on `gpu-presolve-core`, pushed: `c8f6c3e00044279b7b5d46fa8609f7dea56ea13b` (rows in
+  blocks), `3863f8e09eac34d7c9398444e3dc803f4ae796de` (columns in blocks),
+  `f2cf8be8e378589aa52f95d7ad401f13b92491d2` (test switches). 4,146 lines over upstream main.
+
+### Findings (node 6u1g-0013, B200; release build, pooled memory, the 240 as MIP)
+
+- Fused multiply-add: device 3.635 and 3.623 s with it, 3.669 and 3.662 s without: about
+  1%. Host and device agree in both builds; the two builds differ on 2 of 240 models.
+- One thread per row was the cost of ordered sums. Every entry costs a chain of memory
+  reads of about 100 ns, so a kernel took (longest row) times (latency): 46 ms per detection
+  pass on square47.
+- Blocks of 64 entries: row detection 0.699 s to 0.068 s over the 240, square47 90 ms to
+  1.9 ms, with all 240 reduced models unchanged. Rows in blocks everywhere: device 3.66 s to
+  1.49 s. Rows and columns: 1.07 s (rebuilds 0.51, output step 0.24, acceptance 0.12,
+  commits 0.10, detection 0.07, load 0.03); host 20.8 s.
+- By size, host / device: below 1e4 nonzeros 0.53; 1e4 to 1e5 1.8; 1e5 to 1e6 12.3; 1e6 to
+  1e7 59.5; above 1e7 82. No model with 1e5 nonzeros or more is slower on the device.
+  rd-rplusc-21 219 ms to 8.8 ms; square47 171 to 9.3; s100 361 to 13; nw04 197 to 10. The
+  slowest is rail02 with 57 ms, 47 of them in 15 rebuilds.
+- The reductions are unchanged (nonzeros, merges, substitutions, rebuilds, rounds); 236 of
+  the 240 reduced models are bit-equal to step 4, 4 differ in the last bits of a side or cost.
+- Checks at the final commit: 16 unit tests; host = device on 240 as MIP and as LP; 749 of
+  749 known points; LP objective equal on 234, different on 0 (175 with both solver points
+  feasible within 1e-3); restored primal and dual solutions pass on 239 each.
+- The nine largest models (734 million nonzeros): device 3.29 s, host 831 s, equal on all
+  nine; 10.6% of the nonzeros removed, most of it on dlr2 (32.3 million merges, 38.9 to 4.3
+  million columns, 1.59 s, of which 0.79 s is the move of the log to the host).
+  neos-4535459-waipa (257 million nonzeros): 0.109 s. Reading the nine files takes 101 s.
+
+### Decisions (mine)
+
+- `row_block` is 64 by default; 0 keeps one block per row.
+- The key of duplicate columns is a sum of entry hashes, so that it does not depend on how a
+  column is cut into blocks (dead entries move the cuts).
+- The comparison of two duplicate columns stays one walk per pair.
+- Stop here and report: the five steps of the plan are done. What comes next (rules,
+  integration, other problem classes) is the owner's call.
+
+### Lessons
+
+- On the GPU the cost of a per-row loop is the chain of dependent memory reads of one
+  thread, not the number of entries. Ask of every kernel how long its longest sequential
+  walk is.
+- An ordered sum does not need one thread: block sums added in block order are as
+  reproducible, and the host can follow the same blocks.
+- Time nothing on the GPU while another job of mine uses it (the LP validation ran PDLP on
+  the same GPU and made a 9 ms call look like 58 ms).
+
+### State
+
+`gpu-presolve-core` = `f2cf8be8e378589aa52f95d7ad401f13b92491d2` on the fork. The five steps
+of the plan are done; the report is simple_arch/REPORT.md. Build trees `/tmp/gpc/build`
+(assert) and `/tmp/gpc/build_rel` (release) on the local disk of 6u1g-0013; the reservation
+of slot a was asked for 8 hours at 14:20 CET. Nothing of mine runs. `hybrid/main`
+`0ec83e611`, paused. Tokens: this session, by me, no subagent.

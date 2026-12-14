@@ -399,7 +399,9 @@ State of the steps: step 1 is done (2026-12-14, commits `d5f787f7a`, `cb0f3d244`
 on `gpu-presolve-core`; results in results/step1/README.md). Step 2 is done (2026-12-14,
 commits `fd119791c`, `89c11e862`; results in results/step2/README.md). Step 3 is done (2026-12-14,
 commit `1733b99b1`; results in results/step3/README.md). Step 4 is done (2026-12-14, commits
-`7f007ee6c`, `38a13bd13`; results in results/step4/README.md).
+`7f007ee6c`, `38a13bd13`; results in results/step4/README.md). Step 5 is done (2026-12-14,
+commits `c8f6c3e00`, `3863f8e09`, `f2cf8be8e`; results in results/step5/README.md). The summary
+of the proof of concept is REPORT.md.
 
 What the first two steps add to the plan:
 
@@ -427,6 +429,10 @@ What the first two steps add to the plan:
   many saved entries as the removed columns had.
 - Two substitutions into one target are not independent for the duals, so a layer is not
   fully parallel in the dual postsolve: the records of one target have to be grouped.
+- No loop may run one thread per row or per column: its time is the time of the longest
+  one. Rows and columns are cut into blocks of 64 entries, one thread per block; a row adds
+  its block sums in order, on both executors. This took the device run on the 240 models
+  from 3.66 s to 1.07 s with bit-equal results. Forbidding fused multiply-add costs 1%.
 
 In sum 2.6 to 4 million tokens. The basis is the prototype's lean path: its hybrid steps cost
 0.45 to 0.75 million each and 4.6 million for steps 1 to 7. Every step needs a GPU node; none
