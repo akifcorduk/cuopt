@@ -1,6 +1,9 @@
-# A simple GPU presolve architecture for LP, MIP, QP, MIQP and SOCP: plan, version 1
+# A simple GPU presolve architecture for LP, MIP, QP, MIQP and SOCP: plan, version 2
 
-Date: 2026-12-14. State: a plan for discussion. Nothing is built. The development of the
+Date: 2026-12-14. State: version 2 holds the owner's decisions of 2026-12-14 (section 9) and
+what they change (sections 2.1, 4, 6, 7, 8). Nothing is built. The branch for the new core
+exists: `gpu-presolve-core`, from upstream main `4ad8fb442`, local, with no commit of its
+own. One choice is open (the rule that stands for "adds", section 9). The development of the
 full presolve is paused at `hybrid/main` `0ec83e611` (hybrid steps 1 to 9).
 
 The owner's request: a simple, maintainable, extendible GPU presolve architecture for MIP,
@@ -44,7 +47,7 @@ Figures are from the stored runs; each names its set and machine.
    device. There is no second, sequential engine.
 
 ```
-adapter in ──> problem: A (rows and columns), bounds, sides, cost, types | Q | cones ──> adapter out
+problem_t in ─> problem: A (rows and columns), bounds, sides, cost, types | Q | cones ─> problem_t out
                  │                                              ▲
                  ▼                                              │
         auxiliary data (sizes, activities, locks, keys)         │
@@ -63,6 +66,53 @@ What this buys:
   edited.
 - The host run is the reference for the device run by construction, and the path for small
   models and for sub-problems.
+
+### 2.1 Where the core lives (decided 2026-12-14)
+
+The owner's decisions: the problem is cuOpt's `problem_t`, which is on the GPU; the core is
+written on cuOpt's device containers behind a thin executor interface; it is a fresh small
+core on a branch of its own.
+
+What `problem_t` is (`cpp/src/mip_heuristics/problem/problem.cuh`, read at upstream main
+`4ee067ae7`; the one later commit `4ad8fb442` does not touch it):
+
+- It holds on the device what this plan calls the problem: the rows (`offsets`, `variables`,
+  `coefficients`), the columns (`reverse_offsets`, `reverse_constraints`,
+  `reverse_coefficients`), `variable_bounds` as pairs, `constraint_lower_bounds` and
+  `constraint_upper_bounds`, `objective_coefficients`, `objective_offset`, `variable_types`
+  and `var_flags` (implied integer).
+- Both solve paths build one. LP (`cpp/src/pdlp/solve.cu`): PaPILO or PSLP reduce the user's
+  problem through host data, then `problem_t` is built from the reduced problem. MIP
+  (`cpp/src/mip_heuristics/solve.cu`): the same order for the reduced problem.
+- It has change operations of its own: `insert_variables`, `insert_constraints`,
+  `substitute_variables`, `update_variable_bounds`, `remove_given_variables`. They take host
+  vectors and rebuild the derived data per call. Its `presolve_data_t` records substitutions
+  and fixed variables for a primal postsolve.
+- Gaps for later classes: the quadratic objective is three host vectors in it (`Q_offsets`,
+  `Q_indices`, `Q_values`), and it has no cone fields. Quadratic and cone problems go through
+  `solve_qcqp` from the user's problem. `problem_t` has to grow device fields for both before
+  the core can serve those classes. Not needed for the POC.
+
+What follows for the core:
+
+- The call takes a `problem_t` and leaves a reduced `problem_t` plus the postsolve log. No
+  host model is built on the way in or out.
+- The core works on the arrays through a view. It does not call the host-vector change
+  operations per reduction. On exit it leaves the object consistent (sizes, the derived
+  tables of the MIP workspace).
+- The core is part of libcuopt, in a directory of its own under `cpp/src/presolve/`, since
+  `problem_t` is internal. It builds on the node only; the Mac build of the prototype's host
+  engine has no counterpart.
+- The executor interface is a short list of operations (loop over an index range, transform,
+  scan, stable sort by key, compaction, gather and scatter, minimum and maximum reductions).
+  The device side is cuOpt's stack (rmm vectors, the handle's stream and thrust policy). The
+  host side runs the same functors as loops over host vectors. Floating-point sums are loops
+  inside a functor with a fixed order, not library reductions.
+- For a small model the host run means copying the arrays of a small `problem_t` to the host
+  and back. Whether that or a device run is the default below a size is set by measurement.
+- cuOpt's own reductions that change `problem_t` today (BHW, block elimination, indicator
+  strengthening, single-lock aggregation, semi-continuous) can move onto the core's
+  primitives later. Not in the POC.
 
 ## 3. The primitives
 
@@ -96,17 +146,44 @@ Each primitive carries, in one place:
 | Cost of a structural change | proportional to the change | a rebuild proportional to the model, whatever the number of changes |
 | Postsolve log | one sequence | layers; the records of one layer are independent, so a layer can be undone in parallel |
 
-My recommendation is the batch as the only definition, with three rates of change:
+**What a layer is.** A layer is the group of postsolve records written by one commit. The
+log is the sequence of layers; a layer is stored as one offset into the record array.
+Postsolve undoes the layers in reverse order, the last one first. Between layers the order
+matters: a column substituted out as x = (b − a·y) / c needs the value of y, so if y was fixed
+by a later commit, y must be restored first. Inside a layer no record needs the result of
+another, because all were found on the same frozen problem and the commit dropped every
+finding that touches a row or column another one writes. The records of one layer can
+therefore be undone at the same time on the GPU. A sequential presolve keeps one stack that
+is undone record by record; the layer is the batch form of that stack.
+
+The batch is the only definition, with three rates of change:
 
 - **Values**: committed after every rule group. Bound changes of one group merge without a
   conflict (the largest lower and the smallest upper bound win), because every feasibility
   argument made on the same state stays true together.
 - **Removals**: an alive flag per row and column, committed with the values. The storage is
-  compacted later.
-- **Rewrites and additions**: collected and applied at a rebuild, which filters dead entries,
-  appends the new ones, sorts and merges duplicates within a row, and builds the column view
-  again. Whether the rebuild runs in every round that has such changes or only when enough
-  have collected is a policy to set from the POC's measurements.
+  compacted at the next rebuild.
+- **Rewrites and additions**: applied at a rebuild, which filters dead entries, appends the
+  new ones, sorts and merges duplicates within a row, and builds the column view again.
+
+**The rebuild runs only past a threshold (the owner's decision of 2026-12-14).** What that
+needs:
+
+- An accepted rewrite or addition waits in a pending list. Until the rebuild the model that
+  rules see is the old one, which is still a valid model: nothing of the change is applied
+  early, neither the matrix part nor the bounds and cost that move with it.
+- A pending change keeps its footprint claimed. A later finding that needs a claimed row or
+  column is dropped and found again after the rebuild. Bounds can still tighten on claimed
+  columns, and rows that a pending change would only rewrite can still be removed.
+- The rebuild applies all pending changes at once and writes their postsolve records as one
+  layer. Commits of values and removals in between write their own layers.
+- The rebuild is triggered when the nonzeros claimed by pending changes plus the dead
+  nonzeros pass a share of the live matrix, when a round commits nothing while changes are
+  pending, and at the end of the call. The share is a parameter; its first value comes from
+  the POC's measurements.
+- A chain of substitutions still needs one rebuild per halving, since the columns of a
+  pending substitution are claimed. On a model where substitutions are all that is left, the
+  second trigger makes that a rebuild per round.
 
 The dynamic mode is then not a second engine. It is the same round on the host, restricted to
 the rows and columns marked as changed. When the changed set is small a round costs
@@ -133,7 +210,9 @@ Implications that need a rule in the design:
 
 ## 5. Data
 
-The problem as rules see it (the only source of truth):
+The problem as rules see it (the only source of truth). For LP and MIP these are the arrays
+of cuOpt's `problem_t` (section 2.1); alive flags, feature flags and identifiers are the
+core's own:
 
 - the matrix as compressed rows and compressed columns, with a pattern that does not change
   between rebuilds;
@@ -191,6 +270,16 @@ the build, transfers, rebuilds, refreshes and output.
   today.
 - cuOpt keeps cone members as contiguous trailing columns, so the output step must keep that
   order.
+- **The basis.** Presolve itself needs no basis. The entry in the table is about what
+  postsolve hands back for an LP. A simplex method or a crossover returns a basis (which
+  columns and rows are basic) next to the primal and dual solution. It is a basis of the
+  reduced LP. A caller who wants one for the original LP (a vertex solution, a warm start)
+  needs postsolve to give every removed row and column a basic or nonbasic status, which is
+  one more function in every postsolve record. PDLP and barrier without crossover have no
+  basis, and branch and bound works on the reduced model, so neither needs it. The POC and
+  version 1 restore the primal and dual solution and no basis. If a vertex of the original
+  LP is wanted, crossover can run after postsolve on the original problem from the restored
+  point; a basis function per record can be added later without changing the design.
 
 ## 7. The first proof of concept (LP and MIP)
 
@@ -214,28 +303,54 @@ What the POC has to show:
 - measured per phase, timing only the presolve call: build, detection, commits, refreshes,
   rebuilds, output, postsolve; the number of rounds; the share of findings dropped by
   conflicts; the model size at which the device run overtakes the host run;
-- the three questions the measurements must answer: is a rebuild per round affordable or do
-  rows need spare room; do hashed priorities resolve chains in few rounds; does a call that
-  receives the problem on the device and returns it there avoid the host memory work.
+- the four questions the measurements must answer: what a rebuild costs and where its
+  threshold should sit; do hashed priorities resolve chains in few rounds; does a call that
+  receives the problem on the device and returns it there avoid the host memory work; what
+  bit-equal results cost the device run.
 
-What it reuses from the prototype: the transfer and memory layer, the build kernels
-(transpose by radix sort), the parallel-row keys and comparison, the compensated sums, the
-check tools, the stored models and the HiGHS reference tables. The prototype stays as it is,
-as the reference for reductions and timing.
+What it takes from the prototype: the methods, not the files, since the core is written on
+cuOpt's containers. The transpose by radix sort, the parallel-row keys and comparison and the
+compensated sums are written again on the executor interface. The same models, the HiGHS
+reference tables and the prototype's results stay the reference for reductions and timing.
 
-Size: a guess of 4,000 to 6,000 lines with tests. A token estimate follows when the scope is
-agreed.
+Steps, each a commit pushed to the fork:
+
+| Step | Content | Estimate (million tokens) |
+|---|---|---|
+| 1 | The core on `problem_t` with both executors: view, derived data, transactions, commit of values and removals, postsolve log. Rules: singleton rows and redundant rows. Primal postsolve. A driver that reads the models through cuOpt. | 0.6 to 0.9 |
+| 2 | Substitution: doubleton equations, the pending list, claims, hashed priorities, the rebuild past the threshold. | 0.6 to 0.9 |
+| 3 | Additions: the rule chosen for "adds" (section 9), growth of the arrays, the postsolve of an added row. | 0.4 to 0.6 |
+| 4 | LP: the dual postsolve of the three rules, checked by solving relaxations with and without the presolve. | 0.5 to 0.8 |
+| 5 | Measurements and report: host against device, the cost of bit-equal results, the time per phase, rounds, dropped findings, the size at which the device overtakes the host. | 0.4 to 0.7 |
+
+In sum 2.5 to 4 million tokens. The basis is the prototype's lean path: its hybrid steps cost
+0.45 to 0.75 million each and 4.6 million for steps 1 to 7. Every step needs a GPU node; none
+is reserved at the time of writing.
+
+Size: a guess of 4,000 to 6,000 lines with tests.
 
 ## 8. Other things to consider
 
-- **Where the problem lives.** cuOpt holds the problem on the device for PDLP and the
-  heuristics and copies it to the host for PaPILO or PSLP and back. A presolve that takes and
-  returns device arrays removes both copies. For LP this may be the largest gain.
-- **Small models and sub-problems.** Below about 1e5 nonzeros the host run must be the
-  default. Sub-MIPs call a presolve many times on small models.
-- **Equal results on host and device.** It needs a fixed order for every floating-point sum
-  (one thread per row, entries in order), no fused multiply-add, and no atomics on
-  floating-point values. Integer minimum and maximum atomics are safe.
+- **Where the problem lives.** Decided: on the device, in cuOpt's `problem_t` (section 2.1).
+  cuOpt copies the problem to the host for PaPILO or PSLP and back today; the core removes
+  both copies. For LP this may be the largest gain.
+- **Small models and sub-problems.** Below about 1e5 nonzeros the prototype's device run
+  lost to its host engine. Sub-MIPs call a presolve many times on small models. With the
+  problem on the device a host run costs two small copies; the default below a size is set
+  by measurement (step 5).
+- **Equal results on host and device.** The owner's condition of 2026-12-14: bit-equal if it
+  is not too expensive; it must not cost the GPU much performance. It needs a fixed order
+  for every floating-point sum (one thread per row, entries in order), no fused
+  multiply-add, and no atomics on floating-point values. Integer minimum and maximum atomics
+  are safe. The prototype was built this way on both sides (`--fmad=false`,
+  `-ffp-contract=off`, compensated sums in a fixed order) and passed its equality runs; what
+  that cost the GPU was never measured on its own. Where a cost can come from: a product and
+  a sum that are not fused, and very long rows, where one thread per row is slower than a
+  split sum. A long row can keep equal results with a fixed block scheme that both sides
+  follow. The requirement is a switch. Step 5 measures the device time with it on and off on
+  the nine largest models and the 240. My proposal for the rule: it stays if it costs less
+  than about 5% of the device time on the large models; above that the kernel that causes it
+  is freed and the comparison there becomes "same reductions, values within a tolerance".
 - **Tolerances are not transitive.** Row a can be parallel to b and b to c within a tolerance
   while a is not parallel to c. Step 8 solved it by comparing every row of a bucket with the
   bucket's first row; the new design keeps that.
@@ -253,15 +368,33 @@ agreed.
 - **Tests.** Properties per primitive (apply then undo restores the solution), equality of
   host and device, and the MIPLIB checks. No fuzz campaigns, as agreed.
 
-## 9. Decisions for the owner
+## 9. Decisions
 
-1. A fresh small core next to the prototype (my recommendation), or a refactor of the
-   prototype.
-2. The rule that represents "adds": parallel rows (recommended, the kernels exist), parallel
-   columns, or both.
-3. Bit-equal results on host and device as a requirement (recommended).
-4. Standalone as now, or written on cuOpt's own device containers and algorithms so that it
-   builds inside cuOpt without an adapter. I recommend a thin executor interface with cuOpt's
-   stack behind the device side.
-5. The first policy for rebuilds: every round that has rewrites or additions (recommended for
-   the POC, then measure), or collected until a threshold.
+The owner's answers of 2026-12-14 (verbatim in HISTORY Entry 121):
+
+| # | Choice | Decision |
+|---|---|---|
+| 1 | A fresh small core next to the prototype, or a refactor | A fresh small core on a separate branch (`gpu-presolve-core`). |
+| 2 | The rule that stands for "adds" in the POC | Open. The owner did not understand the question as put; it is put again below. |
+| 3 | Bit-equal results on host and device | Yes if it is not too expensive; the GPU must not lose much performance for it (section 8). |
+| 4 | Standalone, or on cuOpt's device containers | On cuOpt's device containers behind a thin executor interface. |
+| 5 | Rebuild every round, or past a threshold | Only past the threshold (section 4). |
+| | Where the problem lives | cuOpt's `problem_t`, on the GPU (section 2.1). |
+
+Choice 2 again. The owner asked for one method that adds a variable or a constraint. The
+prototype never adds anything, so the POC needs one rule that does. Which rule plays that
+part:
+
+- **Duplicate rows (adds a constraint).** Two rows that are multiples of each other, such as
+  x + y ≤ 4 and 2x + 2y ≥ 2. The rule adds one new row 1 ≤ x + y ≤ 4 and removes the two.
+  The same for LP and MIP; the detection exists in the prototype. A production presolve
+  would keep one of the two rows and change its sides; the POC adds a new row on purpose, so
+  that the path is the one rules that must add will use (clique merging, cuOpt's indicator
+  strengthening, the semi-continuous reformulation).
+- **Duplicate columns (adds a variable).** Two variables whose columns are multiples of each
+  other, such as x and y that appear everywhere as x + 2y. The rule adds one new variable
+  z = x + 2y and removes x and y; postsolve splits z again. Integer variables need extra
+  conditions.
+- **Both.**
+
+My recommendation is duplicate rows.

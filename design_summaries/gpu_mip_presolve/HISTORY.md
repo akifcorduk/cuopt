@@ -8339,3 +8339,83 @@ again.)
 Project branch `10a797db8`; `hybrid/main` `0ec83e611ad23f6a5754937e8a0590cde79eace2`, paused.
 The plan is version 1 in simple_arch/PLAN.md, not agreed. Slots a and b: not checked today;
 nothing of mine runs. Tokens: this session, by me, no subagent.
+
+## Entry 121 — 2026-12-14 — The owner answers the plan's choices: fresh core on a separate branch, on cuOpt's problem_t and device containers, rebuild past a threshold, bit-equal if cheap; plan version 2, branch created, nothing built
+
+Time: 14:07 CET (work from 13:35 CET).
+
+### Owner message (verbatim)
+
+> What do you mean by "layer" in terms of presolve? Why do you need a basis for the presolve on LP?  Yes, we should use problem_t which is on GPU.  Yes, start a separate branch with a fresh small core. I don't understand the second question. If it is not too expensive, it can be bit equal between host and GPU. We need to make sure we are not giving too much performance on the GPU for that. Yes, behind cuOpt's on-device containers, the thin executor interface rebuilt only past the threshold.
+
+### What I did
+
+- Read cuOpt's `problem_t` (`cpp/src/mip_heuristics/problem/problem.cuh`), its
+  `presolve_data_t`, and where the LP path (`cpp/src/pdlp/solve.cu`) and the MIP path
+  (`cpp/src/mip_heuristics/solve.cu`) build it, at upstream main `4ee067ae7`. Nothing built
+  or run.
+- Checked the prototype's build flags (`gpu_presolve/CMakeLists.txt`,
+  `gpu_presolve/device/CMakeLists.txt` on `hybrid/step9`) and the token records of the lean
+  path in this file.
+- Fetched upstream main (now `4ad8fb442633252ffa996e88cf7b8181b18db109`, one commit later,
+  no change under `cpp/src/mip_heuristics/problem/` or `cpp/src/presolve/`) and created the
+  branch `gpu-presolve-core` at it. Local only, no commit of its own, not checked out
+  anywhere.
+- Wrote version 2 of simple_arch/PLAN.md: the decisions (section 9), where the core lives
+  (new section 2.1), what a layer is and the rebuild past a threshold (section 4), the basis
+  (section 6), steps with a token estimate (section 7), the condition on bit-equal results
+  (section 8).
+
+### Findings
+
+- `problem_t` holds on the device what the plan calls the problem: rows (`offsets`,
+  `variables`, `coefficients`), columns (`reverse_offsets`, `reverse_constraints`,
+  `reverse_coefficients`), `variable_bounds` as pairs, the two constraint bound arrays, the
+  cost with its offset, `variable_types`, `var_flags`.
+- Both solve paths build a `problem_t` from the reduced problem after PaPILO or PSLP ran
+  through host data (LP: `problem.emplace(result->reduced_problem, ...)`; MIP:
+  `problem = problem_t(presolve_result_opt->reduced_problem)`).
+- `problem_t` has change operations of its own (`insert_variables`, `insert_constraints`,
+  `substitute_variables`, `update_variable_bounds`, `remove_given_variables`) that take host
+  vectors, and a `presolve_data_t` with substitution records for a primal postsolve.
+- Gaps for the later classes: the quadratic objective is three host vectors in `problem_t`,
+  and it has no cone fields; quadratic and cone problems go through `solve_qcqp` from the
+  user's problem.
+- The prototype was built without fused multiply-add on both sides (`--fmad=false`,
+  `-ffp-contract=off`). What that cost the GPU was never measured on its own.
+- Token basis: the hybrid steps cost 0.45 to 0.75 million each, 4.6 million for steps 1 to 7.
+
+### Decisions
+
+- The owner: the problem is cuOpt's `problem_t` on the GPU.
+- The owner: a fresh small core on a separate branch (choice 1).
+- The owner: bit-equal results on host and GPU if it is not too expensive; the GPU must not
+  lose much performance for it (choice 3). Mine, as a proposal: a switch, measured in the
+  POC; it stays if it costs less than about 5% of the device time on the large models.
+- The owner: on cuOpt's device containers behind a thin executor interface (choice 4).
+- The owner: the rebuild runs only past the threshold (choice 5). Mine, what that needs: a
+  pending list whose changes keep their rows and columns claimed until the rebuild; the
+  model that rules see stays the old valid one until then.
+- Open: choice 2, the rule that stands for "adds". The owner did not understand the
+  question; it is put again with examples (duplicate rows, duplicate columns, both; my
+  recommendation is duplicate rows).
+- Mine: the core is part of libcuopt under `cpp/src/presolve/`, since `problem_t` is
+  internal; it builds on the node only.
+- Mine: no basis in the POC and in version 1 (primal and dual postsolve only).
+- Mine: no building before the owner has seen the estimate (2.5 to 4 million tokens in five
+  steps) and answered choice 2.
+
+### Lessons
+
+- A term of mine ("layer") and a table entry ("a basis only if a simplex or crossover
+  follows") were not clear without their definition. A plan for the owner defines each term
+  where it is first used.
+- A choice put as a list of rule names was not understood. A choice needs its purpose and an
+  example for each option.
+
+### State
+
+Project branch `10a797db8`; `hybrid/main` `0ec83e611ad23f6a5754937e8a0590cde79eace2`, paused.
+New branch `gpu-presolve-core` at `4ad8fb442633252ffa996e88cf7b8181b18db109` (upstream main),
+local. The plan is version 2 in simple_arch/PLAN.md; choice 2 open. Slots a and b: not
+checked today; nothing of mine runs. Tokens: this session, by me, no subagent.
