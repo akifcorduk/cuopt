@@ -31,7 +31,15 @@ enum col_tag_t : uint8_t {
 };
 // A pending substitution claims its columns until the rebuild: the column that leaves, and the
 // column it is written in. A column can be the target of several substitutions.
-enum col_claim_t : uint8_t { CLAIM_NONE = 0, CLAIM_LEAVES = 1, CLAIM_TARGET = 2 };
+// A pending merge claims its two columns: the entries of the first move to the new column, the
+// entries of the second are dropped.
+enum col_claim_t : uint8_t {
+  CLAIM_NONE       = 0,
+  CLAIM_LEAVES     = 1,
+  CLAIM_TARGET     = 2,
+  CLAIM_MERGE_KEEP = 3,
+  CLAIM_MERGE_DROP = 4
+};
 
 // What a functor sees. Rows and columns keep their index for the whole call; a removed one stays
 // in the arrays with its alive flag off.
@@ -147,7 +155,17 @@ struct state_t {
       rec_sub_y(x.template make<i_t>(0)),
       rec_sub_c(x.template make<f_t>(0)),
       rec_sub_a(x.template make<f_t>(0)),
-      rec_sub_b(x.template make<f_t>(0))
+      rec_sub_b(x.template make<f_t>(0)),
+      merge_partner(x.template make<i_t>(0)),
+      merge_lambda(x.template make<f_t>(0)),
+      rec_mrg_j(x.template make<i_t>(0)),
+      rec_mrg_k(x.template make<i_t>(0)),
+      rec_mrg_z(x.template make<i_t>(0)),
+      rec_mrg_lambda(x.template make<f_t>(0)),
+      rec_mrg_lj(x.template make<f_t>(0)),
+      rec_mrg_uj(x.template make<f_t>(0)),
+      rec_mrg_lk(x.template make<f_t>(0)),
+      rec_mrg_uk(x.template make<f_t>(0))
   {
   }
 
@@ -277,6 +295,23 @@ struct state_t {
   vec<f_t> rec_sub_a;
   vec<f_t> rec_sub_b;
   i_t n_sub_rec{0};
+
+  // Pending merges of duplicate columns, stored with the column that keeps its entries, and
+  // their records. A merged column can merge again, so these records grow at a rebuild.
+  vec<i_t> merge_partner;
+  vec<f_t> merge_lambda;
+  i_t n_merge_pending{0};
+  vec<i_t> rec_mrg_j;
+  vec<i_t> rec_mrg_k;
+  vec<i_t> rec_mrg_z;
+  vec<f_t> rec_mrg_lambda;
+  vec<f_t> rec_mrg_lj;
+  vec<f_t> rec_mrg_uj;
+  vec<f_t> rec_mrg_lk;
+  vec<f_t> rec_mrg_uk;
+  i_t n_mrg_rec{0};
+  // The number of columns of the problem as it came in. Columns added later follow them.
+  i_t n_cols_orig{0};
 };
 
 template <typename X, typename i_t, typename f_t>
@@ -333,6 +368,9 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   x.resize(s.rec_sub_c, n_cols);
   x.resize(s.rec_sub_a, n_cols);
   x.resize(s.rec_sub_b, n_cols);
+  x.resize(s.merge_partner, n_cols);
+  x.resize(s.merge_lambda, n_cols);
+  s.n_cols_orig = n_cols;
 
   x.resize(s.row_alive, n_rows);
   x.resize(s.row_fixed, n_rows);
@@ -383,6 +421,39 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
     v.row_tag[r]     = ROW_NONE;
     row_claim[r]     = 0;
   });
+}
+
+// Makes room for columns added at the end. The new slots are filled by the caller.
+template <typename X, typename i_t, typename f_t>
+void grow_columns(state_t<X, i_t, f_t>& s, i_t n_cols)
+{
+  const X& x = s.exec;
+  x.resize(s.lb, n_cols);
+  x.resize(s.ub, n_cols);
+  x.resize(s.cost, n_cols);
+  if (s.has_types) { x.resize(s.types, n_cols); }
+  x.resize(s.is_int, n_cols);
+  x.resize(s.col_alive, n_cols);
+  x.resize(s.col_value, n_cols);
+  x.resize(s.col_changed, n_cols);
+  x.resize(s.col_tag, n_cols);
+  x.resize(s.rec_col, n_cols);
+  x.resize(s.rec_col_value, n_cols);
+  x.resize(s.col_claim, n_cols);
+  x.resize(s.minp_any, n_cols);
+  x.resize(s.minp_leaves, n_cols);
+  x.resize(s.sub_y, n_cols);
+  x.resize(s.sub_mul, n_cols);
+  x.resize(s.sub_const, n_cols);
+  x.resize(s.rec_sub_row, n_cols);
+  x.resize(s.rec_sub_x, n_cols);
+  x.resize(s.rec_sub_y, n_cols);
+  x.resize(s.rec_sub_c, n_cols);
+  x.resize(s.rec_sub_a, n_cols);
+  x.resize(s.rec_sub_b, n_cols);
+  x.resize(s.merge_partner, n_cols);
+  x.resize(s.merge_lambda, n_cols);
+  s.n_cols = n_cols;
 }
 
 }  // namespace cuopt::mathematical_optimization::presolve_core

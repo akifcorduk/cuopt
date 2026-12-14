@@ -198,6 +198,13 @@ i_t lengths_to_starts(const X& x, typename X::template vec<i_t>& v)
   return x.at(v, v.size() - 1);
 }
 
+// v[i] becomes the largest of v[0..i].
+template <typename X, typename i_t>
+void max_scan(const X& x, i_t* v, size_t n)
+{
+  thrust::inclusive_scan(x.policy(), v, v + n, v, thrust::maximum<i_t>());
+}
+
 template <typename X, typename K, typename V>
 void stable_sort_by_key(const X& x, K* keys, size_t n, V* values)
 {

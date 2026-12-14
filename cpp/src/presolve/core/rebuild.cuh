@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <presolve/core/doubleton.cuh>
+#include <presolve/core/duplicate.cuh>
 #include <presolve/core/store.cuh>
 
 namespace cuopt::mathematical_optimization::presolve_core {
@@ -111,6 +111,65 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     return v.col_alive[j] ? (f_t)0 : cost[j] * v.col_value[j];
   });
 
+  // Every pending merge gets a new column at the end. Its bounds are the sum of the two
+  // ranges and its cost the cost of the column whose entries it takes.
+  const i_t n_merge  = s.n_merge_pending;
+  auto merge_rank    = x.template make<i_t>((size_t)n_cols + 1);
+  auto merged_lb     = x.template make<f_t>(n_merge);
+  auto merged_ub     = x.template make<f_t>(n_merge);
+  auto merged_cost   = x.template make<f_t>(n_merge);
+  auto merged_int    = x.template make<uint8_t>(n_merge);
+  const i_t mrg_base = s.n_mrg_rec;
+  if (n_merge > 0) {
+    x.resize(s.rec_mrg_j, (size_t)mrg_base + n_merge);
+    x.resize(s.rec_mrg_k, (size_t)mrg_base + n_merge);
+    x.resize(s.rec_mrg_z, (size_t)mrg_base + n_merge);
+    x.resize(s.rec_mrg_lambda, (size_t)mrg_base + n_merge);
+    x.resize(s.rec_mrg_lj, (size_t)mrg_base + n_merge);
+    x.resize(s.rec_mrg_uj, (size_t)mrg_base + n_merge);
+    x.resize(s.rec_mrg_lk, (size_t)mrg_base + n_merge);
+    x.resize(s.rec_mrg_uk, (size_t)mrg_base + n_merge);
+    i_t* rank                = merge_rank.data();
+    i_t* target_of           = s.sub_y.data();
+    const i_t* merge_partner = s.merge_partner.data();
+    const f_t* merge_lambda  = s.merge_lambda.data();
+    f_t* mlb                 = merged_lb.data();
+    f_t* mub                 = merged_ub.data();
+    f_t* mcost               = merged_cost.data();
+    uint8_t* mint            = merged_int.data();
+    i_t* rj                  = s.rec_mrg_j.data();
+    i_t* rk                  = s.rec_mrg_k.data();
+    i_t* rz                  = s.rec_mrg_z.data();
+    f_t* rlambda             = s.rec_mrg_lambda.data();
+    f_t* rlj                 = s.rec_mrg_lj.data();
+    f_t* ruj                 = s.rec_mrg_uj.data();
+    f_t* rlk                 = s.rec_mrg_lk.data();
+    f_t* ruk                 = s.rec_mrg_uk.data();
+    for_each_index(x, n_cols + 1, [=] PSC_HD(i_t j) {
+      rank[j] = j < n_cols && col_claim[j] == CLAIM_MERGE_KEEP;
+    });
+    lengths_to_starts<X, i_t>(x, merge_rank);
+    for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+      if (col_claim[j] != CLAIM_MERGE_KEEP) { return; }
+      const i_t i           = rank[j];
+      const i_t k           = merge_partner[j];
+      const f_t lambda      = merge_lambda[j];
+      target_of[j]          = n_cols + i;
+      mlb[i]                = v.lb[j] + lambda * (lambda > 0 ? v.lb[k] : v.ub[k]);
+      mub[i]                = v.ub[j] + lambda * (lambda > 0 ? v.ub[k] : v.lb[k]);
+      mcost[i]              = cost[j];
+      mint[i]               = v.is_int[j];
+      rj[mrg_base + i]      = j;
+      rk[mrg_base + i]      = k;
+      rz[mrg_base + i]      = n_cols + i;
+      rlambda[mrg_base + i] = lambda;
+      rlj[mrg_base + i]     = v.lb[j];
+      ruj[mrg_base + i]     = v.ub[j];
+      rlk[mrg_base + i]     = v.lb[k];
+      ruk[mrg_base + i]     = v.ub[k];
+    });
+  }
+
   // 2. The rows are written again.
   auto start = x.template make<i_t>((size_t)n_rows + 1);
   i_t* st    = start.data();
@@ -118,7 +177,8 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     i_t live = 0;
     if (r < n_rows && v.row_alive[r] && !row_claim[r]) {
       for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
-        live += v.col_alive[v.col_idx[k]];
+        const i_t j = v.col_idx[k];
+        live += v.col_alive[j] && col_claim[j] != CLAIM_MERGE_DROP;
       }
     }
     st[r] = live;
@@ -141,12 +201,19 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
         shift += a * v.col_value[j];
         continue;
       }
+      if (col_claim[j] == CLAIM_MERGE_DROP) {
+        touched = true;
+        continue;
+      }
       i_t target = j;
       f_t value  = a;
       if (col_claim[j] == CLAIM_LEAVES) {
         target = sub_y[j];
         value  = a * sub_mul[j];
         shift += a * sub_const[j];
+        touched = true;
+      } else if (col_claim[j] == CLAIM_MERGE_KEEP) {
+        target  = sub_y[j];
         touched = true;
       }
       ky[pos] = ((uint64_t)(uint32_t)r << 32) | (uint32_t)target;
@@ -234,7 +301,8 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     row_claim[r]    = 0;
   });
   for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
-    if (col_claim[j] == CLAIM_LEAVES) {
+    if (col_claim[j] == CLAIM_LEAVES || col_claim[j] == CLAIM_MERGE_KEEP ||
+        col_claim[j] == CLAIM_MERGE_DROP) {
       v.col_alive[j] = 0;
       v.col_value[j] = 0;
     }
@@ -242,8 +310,46 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     col_claim[j] = CLAIM_NONE;
   });
   s.n_sub_rec += count;
-  s.layers.push_back({s.n_row_rec, s.n_row_rec, s.n_col_rec, s.n_col_rec, base, base + count});
-  s.n_pending = 0;
+  s.layers.push_back({s.n_row_rec,
+                      s.n_row_rec,
+                      s.n_col_rec,
+                      s.n_col_rec,
+                      base,
+                      base + count,
+                      mrg_base,
+                      mrg_base + n_merge});
+  s.n_pending       = 0;
+  s.n_merge_pending = 0;
+  s.n_mrg_rec += n_merge;
+
+  // The added columns take their place after the existing ones.
+  const i_t n_cols_new = n_cols + n_merge;
+  if (n_merge > 0) {
+    grow_columns(s, n_cols_new);
+    auto w               = s.view();
+    f_t* new_cost        = s.cost.data();
+    uint8_t* new_is_int  = s.is_int.data();
+    uint8_t* new_claim   = s.col_claim.data();
+    var_t* new_types     = s.types.data();
+    const bool has_types = s.has_types;
+    const f_t* mlb       = merged_lb.data();
+    const f_t* mub       = merged_ub.data();
+    const f_t* mcost     = merged_cost.data();
+    const uint8_t* mint  = merged_int.data();
+    for_each_index(x, n_merge, [=] PSC_HD(i_t i) {
+      const i_t z      = n_cols + i;
+      w.lb[z]          = mlb[i];
+      w.ub[z]          = mub[i];
+      new_cost[z]      = mcost[i];
+      new_is_int[z]    = mint[i];
+      w.col_alive[z]   = 1;
+      w.col_value[z]   = 0;
+      w.col_changed[z] = 1;
+      w.col_tag[z]     = COL_NONE;
+      new_claim[z]     = CLAIM_NONE;
+      if (has_types) { new_types[z] = mint[i] ? var_t::INTEGER : var_t::CONTINUOUS; }
+    });
+  }
 
   // 4. The new rows replace the old ones and the column view follows.
   s.row_start = std::move(new_start);
@@ -252,7 +358,7 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   s.nnz       = new_nnz;
   transpose<X, i_t, f_t>(x,
                          n_rows,
-                         n_cols,
+                         n_cols_new,
                          new_nnz,
                          s.row_start.data(),
                          s.col_idx.data(),
@@ -273,7 +379,8 @@ int64_t rebuild_load(state_t<X, i_t, f_t>& s)
   auto v                   = s.view();
   const uint8_t* col_claim = s.col_claim.data();
   const int64_t leaving    = sum_index(s.exec, s.n_cols, [=] PSC_HD(i_t j) -> i_t {
-    return col_claim[j] == CLAIM_LEAVES ? v.col_start[j + 1] - v.col_start[j] : 0;
+    const bool leaves = col_claim[j] != CLAIM_NONE && col_claim[j] != CLAIM_TARGET;
+    return leaves ? v.col_start[j + 1] - v.col_start[j] : 0;
   });
   const int64_t dead       = sum_index(s.exec, s.n_rows, [=] PSC_HD(i_t r) -> i_t {
     return v.row_alive[r] ? 0 : v.row_start[r + 1] - v.row_start[r];

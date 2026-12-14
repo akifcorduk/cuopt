@@ -98,7 +98,10 @@ int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
       const f_t c     = coef[ix];
       const f_t a     = coef[1 - ix];
       const f_t ratio = a / c;
-      if (col_claim[cx] != CLAIM_NONE || col_claim[cy] == CLAIM_LEAVES) { continue; }
+      if (col_claim[cx] != CLAIM_NONE ||
+          (col_claim[cy] != CLAIM_NONE && col_claim[cy] != CLAIM_TARGET)) {
+        continue;
+      }
       if ((ratio < 0 ? -ratio : ratio) > max_factor) { continue; }
       // An integer column leaves only when the equation keeps it integer for every integer y.
       if (v.is_int[cx] && !(v.is_int[cy] && is_integral(ratio) && is_integral(b / c))) { continue; }

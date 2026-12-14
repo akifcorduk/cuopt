@@ -153,6 +153,10 @@ static void expect_same_log(const psc::postsolve_t<int, double>& a,
   EXPECT_TRUE(same_bytes(a.sub_x, b.sub_x));
   EXPECT_TRUE(same_bytes(a.sub_y, b.sub_y));
   EXPECT_TRUE(same_bytes(a.sub_b, b.sub_b));
+  EXPECT_TRUE(same_bytes(a.mrg_j, b.mrg_j));
+  EXPECT_TRUE(same_bytes(a.mrg_k, b.mrg_k));
+  EXPECT_TRUE(same_bytes(a.mrg_z, b.mrg_z));
+  EXPECT_TRUE(same_bytes(a.mrg_lambda, b.mrg_lambda));
   EXPECT_EQ(a.layers.size(), b.layers.size());
 }
 
@@ -180,6 +184,15 @@ static both_t run_both(const optimization_problem_t<int, double>& op, psc::optio
   return out;
 }
 
+// The tests of the other rules run without the merge of duplicate columns, which would also
+// act on some of their small models.
+static psc::options_t without_merges()
+{
+  psc::options_t options;
+  options.duplicate_columns = false;
+  return options;
+}
+
 TEST(presolve_core, singleton_row_becomes_a_bound)
 {
   const raft::handle_t handle{};
@@ -193,7 +206,7 @@ TEST(presolve_core, singleton_row_becomes_a_bound)
   m.lb      = {0, 0, 0};
   m.ub      = {10, 10, 10};
   m.cost    = {1, 1, 1};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), without_merges());
 
   EXPECT_EQ((int)out.device.status, (int)psc::status_t::OK);
   EXPECT_EQ(out.device.stats.rows_singleton, 1);
@@ -219,7 +232,7 @@ TEST(presolve_core, redundant_row_is_removed)
   m.lb      = {0, 0};
   m.ub      = {10, 10};
   m.cost    = {1, 1};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), without_merges());
 
   EXPECT_EQ(out.device.stats.rows_redundant, 1);
   EXPECT_EQ(out.reduced.n_rows, 1);
@@ -241,7 +254,7 @@ TEST(presolve_core, fixed_column_moves_into_the_sides)
   m.lb      = {0, 0, 0};
   m.ub      = {10, 10, 10};
   m.cost    = {3, 1, 1};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), without_merges());
 
   EXPECT_EQ(out.device.stats.rows_singleton, 1);
   EXPECT_EQ(out.device.stats.cols_fixed, 1);
@@ -269,7 +282,7 @@ TEST(presolve_core, chain_resolves_over_rounds)
   m.lb      = {0, 0, 0, 0};
   m.ub      = {10, 10, 10, 10};
   m.cost    = {1, 1, 1, 1};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), without_merges());
 
   EXPECT_EQ(out.device.stats.rounds, 3);
   EXPECT_EQ(out.device.stats.cols_fixed, 2);
@@ -295,7 +308,7 @@ TEST(presolve_core, infeasible_row_is_reported)
   m.lb      = {0, 0};
   m.ub      = {3, 3};
   m.cost    = {1, 1};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), without_merges());
 
   EXPECT_EQ((int)out.device.status, (int)psc::status_t::INFEASIBLE);
   EXPECT_EQ(out.device.stats.infeasible_row, 0);
@@ -315,7 +328,7 @@ TEST(presolve_core, integer_bound_is_rounded)
   m.ub      = {10, 1};
   m.cost    = {1, 1};
   m.types   = {var_t::INTEGER, var_t::CONTINUOUS};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), without_merges());
 
   EXPECT_EQ(out.device.stats.rows_singleton, 1);
   EXPECT_EQ(out.reduced.n_rows, 1);
@@ -335,7 +348,7 @@ TEST(presolve_core, free_column_is_not_fixed)
   m.lb      = {-inf, 0, -inf};
   m.ub      = {5, inf, inf};
   m.cost    = {1, 1, 1};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), without_merges());
 
   EXPECT_EQ(out.device.stats.cols_fixed, 0);
   EXPECT_EQ(out.reduced.n_rows, 1);
@@ -355,7 +368,7 @@ TEST(presolve_core, doubleton_equation_substitutes_a_column)
   m.lb      = {0, 0, 0};
   m.ub      = {10, 10, 10};
   m.cost    = {1, 2, 3};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), without_merges());
 
   // x0 = 4 - 2 x1 leaves: x1 in [0, 2], cost of x1 becomes 0, the offset 4,
   // the second row -x1 + x2 <= 4.
@@ -387,7 +400,7 @@ TEST(presolve_core, doubleton_chain_ends_in_one_column)
   m.lb      = {0, 0, 0, 0};
   m.ub      = {10, 10, 10, 7};
   m.cost    = {1, 1, 1, 1};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), without_merges());
 
   // One column is left, the last row is 4 z <= 20 and becomes its bound.
   EXPECT_EQ(out.device.stats.substitutions, 3);
@@ -413,7 +426,7 @@ TEST(presolve_core, integer_column_leaves_only_with_an_integer_ratio)
   m.ub      = {10, 10, 10};
   m.cost    = {1, 1, 1};
   m.types   = {var_t::INTEGER, var_t::INTEGER, var_t::INTEGER};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), without_merges());
 
   // Only x1 = 5 - 2 x0 keeps the column that leaves integer.
   EXPECT_EQ(out.device.stats.substitutions, 1);
@@ -425,8 +438,73 @@ TEST(presolve_core, integer_column_leaves_only_with_an_integer_ratio)
   m.values[1] = 3;
   m.row_lo[0] = 7;
   m.row_hi[0] = 7;
-  auto none   = run_both(make_problem(&handle, m));
+  auto none   = run_both(make_problem(&handle, m), without_merges());
   EXPECT_EQ(none.device.stats.substitutions, 0);
+  EXPECT_EQ(none.reduced.n_cols, 3);
+}
+
+TEST(presolve_core, duplicate_columns_become_one_new_column)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0 + 2 x1 + x2 <= 10;  3 x0 + 6 x1 - x2 >= -5: the column of x1 is twice the column of x0
+  m.offsets = {0, 3, 6};
+  m.indices = {0, 1, 2, 0, 1, 2};
+  m.values  = {1, 2, 1, 3, 6, -1};
+  m.row_lo  = {-inf, -5};
+  m.row_hi  = {10, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {4, 3, 10};
+  m.cost    = {1, 2, 1};
+  auto out  = run_both(make_problem(&handle, m));
+
+  // z = x0 + 2 x1 in [0, 10] is added as column 3 and takes the entries and the cost of x0.
+  EXPECT_EQ(out.device.stats.merges, 1);
+  EXPECT_EQ(out.reduced.n_rows, 2);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.nnz, 4);
+  EXPECT_EQ(out.device.postsolve.col_new_to_old, (std::vector<int>{2, 3}));
+  EXPECT_EQ(out.reduced.coefficients, (std::vector<double>{1.0, 1.0, -1.0, 3.0}));
+  EXPECT_EQ(out.reduced.bounds[1].x, 0.0);
+  EXPECT_EQ(out.reduced.bounds[1].y, 10.0);
+  EXPECT_EQ(out.reduced.cost, (std::vector<double>{1.0, 1.0}));
+  EXPECT_EQ(out.device.postsolve.restore_primal({1.0, 7.0}), (std::vector<double>{4.0, 1.5, 1.0}));
+  EXPECT_EQ(out.device.postsolve.crush_primal({4.0, 1.5, 1.0}), (std::vector<double>{1.0, 7.0}));
+
+  // With another cost the columns are not duplicates.
+  m.cost    = {1, 3, 1};
+  auto none = run_both(make_problem(&handle, m));
+  EXPECT_EQ(none.device.stats.merges, 0);
+  EXPECT_EQ(none.reduced.n_cols, 3);
+}
+
+TEST(presolve_core, integer_duplicates_merge_only_with_factor_one)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0 + x1 + x2 <= 4;  x0 + x1 - x2 >= -3, x0 and x1 binary, x2 integer
+  m.offsets = {0, 3, 6};
+  m.indices = {0, 1, 2, 0, 1, 2};
+  m.values  = {1, 1, 1, 1, 1, -1};
+  m.row_lo  = {-inf, -3};
+  m.row_hi  = {4, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {1, 1, 5};
+  m.cost    = {2, 2, 1};
+  m.types   = {var_t::INTEGER, var_t::INTEGER, var_t::INTEGER};
+  auto out  = run_both(make_problem(&handle, m));
+
+  EXPECT_EQ(out.device.stats.merges, 1);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.bounds[1].x, 0.0);
+  EXPECT_EQ(out.reduced.bounds[1].y, 2.0);
+  EXPECT_EQ(out.device.postsolve.restore_primal({1.0, 2.0}), (std::vector<double>{1.0, 1.0, 1.0}));
+
+  // x1 with twice the entries and the cost: the merged column would have holes.
+  m.values  = {1, 2, 1, 1, 2, -1};
+  m.cost    = {2, 4, 1};
+  auto none = run_both(make_problem(&handle, m));
+  EXPECT_EQ(none.device.stats.merges, 0);
   EXPECT_EQ(none.reduced.n_cols, 3);
 }
 
@@ -554,7 +632,7 @@ TEST(presolve_core, model_sweep)
   const double lp_limit = relax && lp_env != nullptr ? std::atof(lp_env) : 0.0;
   const char* point_dir = relax ? nullptr : std::getenv("PRESOLVE_CORE_SOLUTION_DIR");
   // PRESOLVE_CORE_RULES=<letters> keeps only the named rules: s singleton rows, r redundant
-  // rows, f fixed columns, d doubleton equations.
+  // rows, f fixed columns, d doubleton equations, m merged duplicate columns.
   const char* rules_env = std::getenv("PRESOLVE_CORE_RULES");
   psc::options_t base_options;
   if (rules_env != nullptr) {
@@ -563,6 +641,7 @@ TEST(presolve_core, model_sweep)
     base_options.redundant_rows      = rules.find('r') != std::string::npos;
     base_options.fixed_columns       = rules.find('f') != std::string::npos;
     base_options.doubleton_equations = rules.find('d') != std::string::npos;
+    base_options.duplicate_columns   = rules.find('m') != std::string::npos;
   }
   // PRESOLVE_CORE_REBUILD_THRESHOLD=<share> sets the share of the matrix at which pending
   // changes are applied: 0 rebuilds in every round that has some, a large value only when a
@@ -678,6 +757,15 @@ TEST(presolve_core, model_sweep)
           // The comparison is in absolute amounts: a substitution moves a constant into the
           // sides of its rows, so the same miss is a different share of the side before and
           // after. A miss of a bound of the target grows by the factor of the substitution.
+          // Crushing the restored point gives the reduced point back, up to the rounding of
+          // a merged column that is added again.
+          const auto again    = device.postsolve.crush_primal(x_full);
+          double crushed_back = 0;
+          for (size_t i = 0; i < again.size(); ++i) {
+            crushed_back =
+              std::max(crushed_back,
+                       std::abs(again[i] - x_reduced[i]) / std::max(1.0, std::abs(x_reduced[i])));
+          }
           const auto miss_red  = abs_violation(reduced, x_reduced);
           const auto miss_orig = abs_violation(original, x_full);
           const double limit =
@@ -685,7 +773,7 @@ TEST(presolve_core, model_sweep)
           const bool restored =
             miss_orig.row <= limit && miss_orig.bound <= limit &&
             std::abs(obj_full - obj_red) <= 1e-7 * std::max(1.0, std::abs(obj_full)) &&
-            device.postsolve.crush_primal(x_full) == x_reduced;
+            crushed_back <= 1e-9;
           EXPECT_TRUE(restored) << path << " " << miss_orig.row << " " << miss_orig.bound << " "
                                 << miss_red.row << " " << miss_red.bound << " " << obj_full << " "
                                 << obj_red;
@@ -729,7 +817,7 @@ TEST(presolve_core, model_sweep)
       printf(
         "PSC_SWEEP model=%s status=%d rows=%d cols=%d nnz=%d red_rows=%d red_cols=%d red_nnz=%d "
         "rounds=%d singleton=%ld redundant=%ld fixed=%ld bounds=%ld subst=%ld subst_found=%ld "
-        "rebuilds=%d "
+        "merges=%ld rebuilds=%d "
         "t_device=%.6f t_accept=%.6f t_rebuild=%.6f t_load=%.6f "
         "t_detect=%.6f t_commit=%.6f t_store=%.6f t_store_compact=%.6f t_store_transpose=%.6f "
         "t_store_log=%.6f t_store_refresh=%.6f t_host=%.6f host_equal=%s hash=%016lx "
@@ -751,6 +839,7 @@ TEST(presolve_core, model_sweep)
         (long)st.bound_changes,
         (long)st.substitutions,
         (long)st.substitution_findings,
+        (long)st.merges,
         st.rebuilds,
         t_device,
         st.t_accept,

@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -31,6 +32,7 @@ struct options_t {
   bool redundant_rows      = true;
   bool fixed_columns       = true;
   bool doubleton_equations = true;
+  bool duplicate_columns   = true;
 
   // A row is infeasible when an activity bound misses a side by more than this (relative).
   double feasibility_tolerance = 1e-6;
@@ -46,6 +48,8 @@ struct options_t {
   // Two entries that meet in one position are dropped when their sum is below this, relative
   // to the larger of them.
   double cancel_tolerance = 1e-10;
+  // Two columns are duplicates when every pair of entries, and the cost, agree to this.
+  double duplicate_tolerance = 1e-9;
   // Substitutions wait for a rebuild. It runs when the nonzeros they claim plus the nonzeros
   // of removed rows reach this share of the matrix, when a round changes nothing else, and at
   // the end.
@@ -63,6 +67,7 @@ struct stats_t {
   // a claim is found again later, so this counts it once per round.
   int64_t substitution_findings = 0;
   int rebuilds                  = 0;
+  int64_t merges                = 0;
   int infeasible_row            = -1;
   int infeasible_col            = -1;
 
@@ -96,10 +101,14 @@ struct postsolve_t {
     i_t col_end;
     i_t sub_begin;
     i_t sub_end;
+    i_t mrg_begin;
+    i_t mrg_end;
   };
 
   i_t n_rows_orig{0};
   i_t n_cols_orig{0};
+  // The original columns and the columns added during the presolve.
+  i_t n_cols_total{0};
   std::vector<i_t> row_new_to_old;
   std::vector<i_t> col_new_to_old;
 
@@ -124,6 +133,16 @@ struct postsolve_t {
   std::vector<f_t> sub_a;
   std::vector<f_t> sub_b;
 
+  // Merged duplicate columns: z = x_j + lambda x_k, with the bounds x_j and x_k had.
+  std::vector<i_t> mrg_j;
+  std::vector<i_t> mrg_k;
+  std::vector<i_t> mrg_z;
+  std::vector<f_t> mrg_lambda;
+  std::vector<f_t> mrg_lj;
+  std::vector<f_t> mrg_uj;
+  std::vector<f_t> mrg_lk;
+  std::vector<f_t> mrg_uk;
+
   std::vector<layer_t> layers;
 
   // The names of the original problem. The reduced problem has none.
@@ -132,7 +151,7 @@ struct postsolve_t {
 
   std::vector<f_t> restore_primal(const std::vector<f_t>& reduced) const
   {
-    std::vector<f_t> full(n_cols_orig, 0);
+    std::vector<f_t> full(n_cols_total, 0);
     for (size_t i = 0; i < col_new_to_old.size(); ++i) {
       full[col_new_to_old[i]] = reduced[i];
     }
@@ -143,16 +162,38 @@ struct postsolve_t {
       for (i_t i = layer->sub_begin; i < layer->sub_end; ++i) {
         full[sub_x[i]] = (sub_b[i] - sub_a[i] * full[sub_y[i]]) / sub_c[i];
       }
+      // A merged column is split again. x_k starts at the bound that leaves x_j the most
+      // room, x_j is cut to its bounds, and x_k takes the rest.
+      for (i_t i = layer->mrg_begin; i < layer->mrg_end; ++i) {
+        const f_t lambda = mrg_lambda[i];
+        const f_t z      = full[mrg_z[i]];
+        f_t start        = lambda > 0 ? mrg_lk[i] : mrg_uk[i];
+        if (!std::isfinite(start)) { start = lambda > 0 ? mrg_uk[i] : mrg_lk[i]; }
+        if (!std::isfinite(start)) { start = 0; }
+        f_t x_j = z - lambda * start;
+        if (x_j < mrg_lj[i]) { x_j = mrg_lj[i]; }
+        if (x_j > mrg_uj[i]) { x_j = mrg_uj[i]; }
+        full[mrg_j[i]] = x_j;
+        full[mrg_k[i]] = (z - x_j) / lambda;
+      }
     }
+    full.resize(n_cols_orig);
     return full;
   }
 
   // Maps a point of the original problem into the reduced one.
   std::vector<f_t> crush_primal(const std::vector<f_t>& full) const
   {
+    std::vector<f_t> extended(full);
+    extended.resize(n_cols_total, 0);
+    for (const auto& layer : layers) {
+      for (i_t i = layer.mrg_begin; i < layer.mrg_end; ++i) {
+        extended[mrg_z[i]] = extended[mrg_j[i]] + mrg_lambda[i] * extended[mrg_k[i]];
+      }
+    }
     std::vector<f_t> reduced(col_new_to_old.size());
     for (size_t i = 0; i < col_new_to_old.size(); ++i) {
-      reduced[i] = full[col_new_to_old[i]];
+      reduced[i] = extended[col_new_to_old[i]];
     }
     return reduced;
   }

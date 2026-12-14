@@ -36,6 +36,7 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
                                         }) == 0;
   const int max_rounds  = can_reduce ? options.max_rounds : 0;
 
+  bool duplicates_checked = false;
   for (int round = 0; round < max_rounds; ++round) {
     auto v = s.view();
     detect_rows(s, options);
@@ -65,16 +66,29 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
     // Pending substitutions wait until they and the removed rows are a large enough share of
     // the matrix, or until nothing else moves.
     const int64_t changes = row_changes + col_changes + accepted;
+    const bool pending    = s.n_pending > 0 || s.n_merge_pending > 0;
     bool rebuilt          = false;
-    if (s.n_pending > 0 &&
+    if (pending &&
         (changes == 0 || (double)rebuild_load(s) >= options.rebuild_threshold * (double)s.nnz)) {
       rebuilt = true;
       if (!rebuild(s, options, stats)) { result.status = status_t::INFEASIBLE; }
     }
     stats.t_rebuild += phase.lap(x);
-    if (result.status != status_t::OK || (changes == 0 && !rebuilt)) { break; }
+    if (result.status != status_t::OK) { break; }
+
+    // Duplicate columns need a pass over all columns, so they are looked for only when the
+    // other rules have come to rest, and again after something has changed since.
+    if (changes == 0 && !rebuilt) {
+      if (!options.duplicate_columns || duplicates_checked) { break; }
+      const int64_t merged = accept_duplicate_columns(s, options, stats);
+      stats.t_accept += phase.lap(x);
+      duplicates_checked = true;
+      if (merged == 0) { break; }
+    } else {
+      duplicates_checked = false;
+    }
   }
-  if (result.status == status_t::OK && s.n_pending > 0) {
+  if (result.status == status_t::OK && (s.n_pending > 0 || s.n_merge_pending > 0)) {
     if (!rebuild(s, options, stats)) { result.status = status_t::INFEASIBLE; }
     stats.t_rebuild += phase.lap(x);
   }

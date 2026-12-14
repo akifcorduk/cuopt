@@ -167,13 +167,14 @@ void store(state_t<X, i_t, f_t>& s,
   stats.t_store_transpose = timer.lap(x);
 
   // The implied-integer flags of the problem follow their columns.
-  auto old_flags = x.take(pb.presolve_data.var_flags);
-  if (old_flags.size() == (size_t)n_cols) {
+  auto old_flags      = x.take(pb.presolve_data.var_flags);
+  const i_t n_flagged = (i_t)old_flags.size();
+  if (n_flagged == s.n_cols_orig && n_flagged > 0) {
     auto new_flags = x.template make<i_t>(n);
     i_t* nf        = new_flags.data();
     const i_t* of  = old_flags.data();
     for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
-      if (v.col_alive[j]) { nf[cn[j]] = of[j]; }
+      if (v.col_alive[j]) { nf[cn[j]] = j < n_flagged ? of[j] : 0; }
     });
     x.give(new_flags, pb.presolve_data.var_flags);
   } else {
@@ -186,7 +187,8 @@ void store(state_t<X, i_t, f_t>& s,
   copy_index_if(x, n_rows, alive_rows.data(), [=] PSC_HD(i_t r) { return v.row_alive[r] != 0; });
   copy_index_if(x, n_cols, alive_cols.data(), [=] PSC_HD(i_t j) { return v.col_alive[j] != 0; });
   post.n_rows_orig    = n_rows;
-  post.n_cols_orig    = n_cols;
+  post.n_cols_orig    = s.n_cols_orig;
+  post.n_cols_total   = n_cols;
   post.row_new_to_old = x.to_host(alive_rows);
   post.col_new_to_old = x.to_host(alive_cols);
   x.resize(s.rec_row, s.n_row_rec);
@@ -211,13 +213,21 @@ void store(state_t<X, i_t, f_t>& s,
   x.resize(s.rec_sub_c, s.n_sub_rec);
   x.resize(s.rec_sub_a, s.n_sub_rec);
   x.resize(s.rec_sub_b, s.n_sub_rec);
-  post.sub_row = x.to_host(s.rec_sub_row);
-  post.sub_x   = x.to_host(s.rec_sub_x);
-  post.sub_y   = x.to_host(s.rec_sub_y);
-  post.sub_c   = x.to_host(s.rec_sub_c);
-  post.sub_a   = x.to_host(s.rec_sub_a);
-  post.sub_b   = x.to_host(s.rec_sub_b);
-  post.layers  = s.layers;
+  post.sub_row    = x.to_host(s.rec_sub_row);
+  post.sub_x      = x.to_host(s.rec_sub_x);
+  post.sub_y      = x.to_host(s.rec_sub_y);
+  post.sub_c      = x.to_host(s.rec_sub_c);
+  post.sub_a      = x.to_host(s.rec_sub_a);
+  post.sub_b      = x.to_host(s.rec_sub_b);
+  post.mrg_j      = x.to_host(s.rec_mrg_j);
+  post.mrg_k      = x.to_host(s.rec_mrg_k);
+  post.mrg_z      = x.to_host(s.rec_mrg_z);
+  post.mrg_lambda = x.to_host(s.rec_mrg_lambda);
+  post.mrg_lj     = x.to_host(s.rec_mrg_lj);
+  post.mrg_uj     = x.to_host(s.rec_mrg_uj);
+  post.mrg_lk     = x.to_host(s.rec_mrg_lk);
+  post.mrg_uk     = x.to_host(s.rec_mrg_uk);
+  post.layers     = s.layers;
   // The names stay with the original problem: they move into the log and are not renumbered.
   post.var_names = std::move(pb.var_names);
   post.row_names = std::move(pb.row_names);
