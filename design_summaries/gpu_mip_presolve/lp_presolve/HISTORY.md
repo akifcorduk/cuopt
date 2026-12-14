@@ -105,6 +105,9 @@ Solve time in seconds, default method, two runs (r7 / r9):
 - The GPU presolve is faster on 13 models, within 5% on 2 (nug08-3rd, physiciansched3-3) and
   slower on 4 (irish-electricity, rail02, s250r10, s100). Geometric mean 1.36x and 1.39x
   faster; the sum is 3% lower.
+- A third run with the last commit `be7324741` (r10): geometric mean 0.650 s against 0.489 s
+  (1.33x), sum 19.94 s against 19.36 s, faster on 13 of 19. physiciansched3-3 took 1.327 s
+  in this run (1.04 s and 1.05 s in the other two; PSLP 1.07 s): the PDLP run on it varies.
 - PDLP alone (one run, r8): faster on 14 of 19, geometric mean 0.635 s against 0.515 s
   (1.23x). On irish-electricity PDLP does not converge on the GPU presolve's problem within
   60 s (PSLP's problem: 2.03 s), so the sum is 24.99 s against 79.30 s.
