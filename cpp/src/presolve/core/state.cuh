@@ -19,7 +19,8 @@ enum row_tag_t : uint8_t {
   ROW_NONE       = 0,
   ROW_REDUNDANT  = REC_ROW_REDUNDANT,
   ROW_SINGLETON  = REC_ROW_SINGLETON,
-  ROW_INFEASIBLE = 3
+  ROW_INFEASIBLE = 3,
+  ROW_DOUBLETON  = 4
 };
 enum col_tag_t : uint8_t {
   COL_NONE       = 0,
@@ -28,6 +29,9 @@ enum col_tag_t : uint8_t {
   COL_INFEASIBLE = 3,
   COL_MOVED      = 4
 };
+// A pending substitution claims its columns until the rebuild: the column that leaves, and the
+// column it is written in. A column can be the target of several substitutions.
+enum col_claim_t : uint8_t { CLAIM_NONE = 0, CLAIM_LEAVES = 1, CLAIM_TARGET = 2 };
 
 // What a functor sees. Rows and columns keep their index for the whole call; a removed one stays
 // in the arrays with its alive flag off.
@@ -124,7 +128,26 @@ struct state_t {
       rec_row_lo(x.template make<f_t>(0)),
       rec_row_hi(x.template make<f_t>(0)),
       rec_col(x.template make<i_t>(0)),
-      rec_col_value(x.template make<f_t>(0))
+      rec_col_value(x.template make<f_t>(0)),
+      row_claim(x.template make<uint8_t>(0)),
+      row_prio(x.template make<uint64_t>(0)),
+      cand_x(x.template make<i_t>(0)),
+      cand_y(x.template make<i_t>(0)),
+      cand_c(x.template make<f_t>(0)),
+      cand_a(x.template make<f_t>(0)),
+      cand_b(x.template make<f_t>(0)),
+      col_claim(x.template make<uint8_t>(0)),
+      minp_any(x.template make<uint64_t>(0)),
+      minp_leaves(x.template make<uint64_t>(0)),
+      sub_y(x.template make<i_t>(0)),
+      sub_mul(x.template make<f_t>(0)),
+      sub_const(x.template make<f_t>(0)),
+      rec_sub_row(x.template make<i_t>(0)),
+      rec_sub_x(x.template make<i_t>(0)),
+      rec_sub_y(x.template make<i_t>(0)),
+      rec_sub_c(x.template make<f_t>(0)),
+      rec_sub_a(x.template make<f_t>(0)),
+      rec_sub_b(x.template make<f_t>(0))
   {
   }
 
@@ -176,6 +199,8 @@ struct state_t {
   i_t n_cols{0};
   i_t nnz{0};
   bool has_types{false};
+  // What rebuilds have moved from the columns into the objective offset.
+  f_t obj_offset{0};
 
   // The problem: rows, columns, bounds, sides, cost, types.
   vec<i_t> row_start;
@@ -225,6 +250,33 @@ struct state_t {
   i_t n_row_rec{0};
   i_t n_col_rec{0};
   std::vector<typename postsolve_t<i_t, f_t>::layer_t> layers;
+
+  // Pending substitutions. A row that defines one is claimed, with the column that leaves (x),
+  // the column it is written in (y) and the equation c x + a y = b.
+  vec<uint8_t> row_claim;
+  vec<uint64_t> row_prio;
+  vec<i_t> cand_x;
+  vec<i_t> cand_y;
+  vec<f_t> cand_c;
+  vec<f_t> cand_a;
+  vec<f_t> cand_b;
+  vec<uint8_t> col_claim;
+  vec<uint64_t> minp_any;
+  vec<uint64_t> minp_leaves;
+  // For a column that leaves: x = sub_const + sub_mul * y.
+  vec<i_t> sub_y;
+  vec<f_t> sub_mul;
+  vec<f_t> sub_const;
+  i_t n_pending{0};
+
+  // Substitution records. A column leaves at most once.
+  vec<i_t> rec_sub_row;
+  vec<i_t> rec_sub_x;
+  vec<i_t> rec_sub_y;
+  vec<f_t> rec_sub_c;
+  vec<f_t> rec_sub_a;
+  vec<f_t> rec_sub_b;
+  i_t n_sub_rec{0};
 };
 
 template <typename X, typename i_t, typename f_t>
@@ -269,6 +321,18 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   x.resize(s.col_tag, n_cols);
   x.resize(s.rec_col, n_cols);
   x.resize(s.rec_col_value, n_cols);
+  x.resize(s.col_claim, n_cols);
+  x.resize(s.minp_any, n_cols);
+  x.resize(s.minp_leaves, n_cols);
+  x.resize(s.sub_y, n_cols);
+  x.resize(s.sub_mul, n_cols);
+  x.resize(s.sub_const, n_cols);
+  x.resize(s.rec_sub_row, n_cols);
+  x.resize(s.rec_sub_x, n_cols);
+  x.resize(s.rec_sub_y, n_cols);
+  x.resize(s.rec_sub_c, n_cols);
+  x.resize(s.rec_sub_a, n_cols);
+  x.resize(s.rec_sub_b, n_cols);
 
   x.resize(s.row_alive, n_rows);
   x.resize(s.row_fixed, n_rows);
@@ -287,11 +351,20 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   x.resize(s.rec_row_coef, n_rows);
   x.resize(s.rec_row_lo, n_rows);
   x.resize(s.rec_row_hi, n_rows);
+  x.resize(s.row_claim, n_rows);
+  x.resize(s.row_prio, n_rows);
+  x.resize(s.cand_x, n_rows);
+  x.resize(s.cand_y, n_rows);
+  x.resize(s.cand_c, n_rows);
+  x.resize(s.cand_a, n_rows);
+  x.resize(s.cand_b, n_rows);
 
   auto v               = s.view();
   const f_t2* b        = bounds.data();
   const var_t* types   = s.types.data();
   uint8_t* is_int      = s.is_int.data();
+  uint8_t* row_claim   = s.row_claim.data();
+  uint8_t* col_claim   = s.col_claim.data();
   const bool has_types = s.has_types;
   for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
     v.lb[j]          = b[j].x;
@@ -301,12 +374,14 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
     v.col_value[j]   = 0;
     v.col_changed[j] = 1;
     v.col_tag[j]     = COL_NONE;
+    col_claim[j]     = CLAIM_NONE;
   });
   for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
     v.row_alive[r]   = 1;
     v.row_fixed[r]   = 0;
     v.row_changed[r] = 1;
     v.row_tag[r]     = ROW_NONE;
+    row_claim[r]     = 0;
   });
 }
 

@@ -154,6 +154,19 @@ i_t count_index_if(const X& x, i_t n, P pred)
     x.policy(), thrust::counting_iterator<i_t>(0), thrust::counting_iterator<i_t>(n), pred);
 }
 
+// An integer sum over an index range. Integers add to the same value in any order.
+template <typename X, typename i_t, typename F>
+int64_t sum_index(const X& x, i_t n, F term)
+{
+  return thrust::transform_reduce(
+    x.policy(),
+    thrust::counting_iterator<i_t>(0),
+    thrust::counting_iterator<i_t>(n),
+    [term] PSC_HD(i_t i) -> int64_t { return (int64_t)term(i); },
+    (int64_t)0,
+    thrust::plus<int64_t>());
+}
+
 // The smallest index the predicate holds for, n if there is none.
 template <typename X, typename i_t, typename P>
 i_t first_index_if(const X& x, i_t n, P pred)

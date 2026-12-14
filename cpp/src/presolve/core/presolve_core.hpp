@@ -27,9 +27,10 @@ struct options_t {
   executor_t executor = executor_t::DEVICE;
   int max_rounds      = 100;
 
-  bool singleton_rows = true;
-  bool redundant_rows = true;
-  bool fixed_columns  = true;
+  bool singleton_rows      = true;
+  bool redundant_rows      = true;
+  bool fixed_columns       = true;
+  bool doubleton_equations = true;
 
   // A row is infeasible when an activity bound misses a side by more than this (relative).
   double feasibility_tolerance = 1e-6;
@@ -39,6 +40,16 @@ struct options_t {
   double fix_tolerance             = 1e-9;
   double integrality_tolerance     = 1e-5;
   double min_singleton_coefficient = 1e-7;
+
+  // A substitution x = (b - a y) / c is taken only when |a / c| is at most this.
+  double max_substitution_factor = 1e3;
+  // Two entries that meet in one position are dropped when their sum is below this, relative
+  // to the larger of them.
+  double cancel_tolerance = 1e-10;
+  // Substitutions wait for a rebuild. It runs when the nonzeros they claim plus the nonzeros
+  // of removed rows reach this share of the matrix, when a round changes nothing else, and at
+  // the end.
+  double rebuild_threshold = 0.05;
 };
 
 struct stats_t {
@@ -47,15 +58,19 @@ struct stats_t {
   int64_t rows_singleton = 0;
   int64_t cols_fixed     = 0;
   int64_t bound_changes  = 0;
+  int64_t substitutions  = 0;
+  int rebuilds           = 0;
   int infeasible_row     = -1;
   int infeasible_col     = -1;
 
   // Seconds, with the stream synchronised at the end of each phase.
-  double t_load   = 0;
-  double t_detect = 0;
-  double t_commit = 0;
-  double t_store  = 0;
-  double t_total  = 0;
+  double t_load    = 0;
+  double t_detect  = 0;
+  double t_commit  = 0;
+  double t_store   = 0;
+  double t_total   = 0;
+  double t_accept  = 0;
+  double t_rebuild = 0;
 
   // The parts of t_store: renumbering and dropping dead entries, the column view, the log's
   // move to the host, and the problem's own refresh of its derived tables.
@@ -76,6 +91,8 @@ struct postsolve_t {
     i_t row_end;
     i_t col_begin;
     i_t col_end;
+    i_t sub_begin;
+    i_t sub_end;
   };
 
   i_t n_rows_orig{0};
@@ -96,6 +113,14 @@ struct postsolve_t {
   std::vector<i_t> col;
   std::vector<f_t> col_value;
 
+  // Substituted columns: c x + a y = b gives x from y.
+  std::vector<i_t> sub_row;
+  std::vector<i_t> sub_x;
+  std::vector<i_t> sub_y;
+  std::vector<f_t> sub_c;
+  std::vector<f_t> sub_a;
+  std::vector<f_t> sub_b;
+
   std::vector<layer_t> layers;
 
   // The names of the original problem. The reduced problem has none.
@@ -111,6 +136,9 @@ struct postsolve_t {
     for (auto layer = layers.rbegin(); layer != layers.rend(); ++layer) {
       for (i_t i = layer->col_begin; i < layer->col_end; ++i) {
         full[col[i]] = col_value[i];
+      }
+      for (i_t i = layer->sub_begin; i < layer->sub_end; ++i) {
+        full[sub_x[i]] = (sub_b[i] - sub_a[i] * full[sub_y[i]]) / sub_c[i];
       }
     }
     return full;

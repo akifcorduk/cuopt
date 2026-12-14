@@ -154,10 +154,10 @@ void store(state_t<X, i_t, f_t>& s,
     if (has_types) { nt[cn[j]] = old_types[j]; }
   });
 
-  const f_t offset_delta = blocked_sum<X, i_t, f_t>(x, n_cols, [=] PSC_HD(i_t j) -> f_t {
-    return v.col_alive[j] ? (f_t)0 : v.cost[j] * v.col_value[j];
-  });
-
+  const f_t offset_delta =
+    s.obj_offset + blocked_sum<X, i_t, f_t>(x, n_cols, [=] PSC_HD(i_t j) -> f_t {
+      return v.col_alive[j] ? (f_t)0 : v.cost[j] * v.col_value[j];
+    });
   stats.t_store_compact = timer.lap(x);
 
   auto new_col_start = x.template make<i_t>(0);
@@ -205,7 +205,19 @@ void store(state_t<X, i_t, f_t>& s,
   post.row_hi    = x.to_host(s.rec_row_hi);
   post.col       = x.to_host(s.rec_col);
   post.col_value = x.to_host(s.rec_col_value);
-  post.layers    = s.layers;
+  x.resize(s.rec_sub_row, s.n_sub_rec);
+  x.resize(s.rec_sub_x, s.n_sub_rec);
+  x.resize(s.rec_sub_y, s.n_sub_rec);
+  x.resize(s.rec_sub_c, s.n_sub_rec);
+  x.resize(s.rec_sub_a, s.n_sub_rec);
+  x.resize(s.rec_sub_b, s.n_sub_rec);
+  post.sub_row = x.to_host(s.rec_sub_row);
+  post.sub_x   = x.to_host(s.rec_sub_x);
+  post.sub_y   = x.to_host(s.rec_sub_y);
+  post.sub_c   = x.to_host(s.rec_sub_c);
+  post.sub_a   = x.to_host(s.rec_sub_a);
+  post.sub_b   = x.to_host(s.rec_sub_b);
+  post.layers  = s.layers;
   // The names stay with the original problem: they move into the log and are not renumbered.
   post.var_names = std::move(pb.var_names);
   post.row_names = std::move(pb.row_names);

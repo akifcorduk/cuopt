@@ -149,6 +149,10 @@ static void expect_same_log(const psc::postsolve_t<int, double>& a,
   EXPECT_TRUE(same_bytes(a.row_hi, b.row_hi));
   EXPECT_TRUE(same_bytes(a.col, b.col));
   EXPECT_TRUE(same_bytes(a.col_value, b.col_value));
+  EXPECT_TRUE(same_bytes(a.sub_row, b.sub_row));
+  EXPECT_TRUE(same_bytes(a.sub_x, b.sub_x));
+  EXPECT_TRUE(same_bytes(a.sub_y, b.sub_y));
+  EXPECT_TRUE(same_bytes(a.sub_b, b.sub_b));
   EXPECT_EQ(a.layers.size(), b.layers.size());
 }
 
@@ -338,6 +342,94 @@ TEST(presolve_core, free_column_is_not_fixed)
   EXPECT_EQ(out.reduced.n_cols, 3);
 }
 
+TEST(presolve_core, doubleton_equation_substitutes_a_column)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0 + 2 x1 = 4;  x0 + x1 + x2 <= 8;  x1 - x2 >= -3
+  m.offsets = {0, 2, 5, 7};
+  m.indices = {0, 1, 0, 1, 2, 1, 2};
+  m.values  = {1, 2, 1, 1, 1, 1, -1};
+  m.row_lo  = {4, -inf, -3};
+  m.row_hi  = {4, 8, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {10, 10, 10};
+  m.cost    = {1, 2, 3};
+  auto out  = run_both(make_problem(&handle, m));
+
+  // x0 = 4 - 2 x1 leaves: x1 in [0, 2], cost of x1 becomes 0, the offset 4,
+  // the second row -x1 + x2 <= 4.
+  EXPECT_EQ(out.device.stats.substitutions, 1);
+  EXPECT_EQ(out.device.stats.rebuilds, 1);
+  EXPECT_EQ(out.reduced.n_rows, 2);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.nnz, 4);
+  EXPECT_EQ(out.reduced.bounds[0].x, 0.0);
+  EXPECT_EQ(out.reduced.bounds[0].y, 2.0);
+  EXPECT_EQ(out.reduced.cost, (std::vector<double>{0.0, 3.0}));
+  EXPECT_EQ(out.reduced.offset, 4.0);
+  EXPECT_EQ(out.reduced.coefficients, (std::vector<double>{-1.0, 1.0, 1.0, -1.0}));
+  EXPECT_EQ(out.reduced.row_hi[0], 4.0);
+  EXPECT_EQ(out.reduced.row_lo[1], -3.0);
+  EXPECT_EQ(out.device.postsolve.restore_primal({1.5, 2.0}), (std::vector<double>{1.0, 1.5, 2.0}));
+}
+
+TEST(presolve_core, doubleton_chain_ends_in_one_column)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0 = x1;  x1 = x2;  x2 = x3;  x0 + x1 + x2 + x3 <= 20
+  m.offsets = {0, 2, 4, 6, 10};
+  m.indices = {0, 1, 1, 2, 2, 3, 0, 1, 2, 3};
+  m.values  = {1, -1, 1, -1, 1, -1, 1, 1, 1, 1};
+  m.row_lo  = {0, 0, 0, -inf};
+  m.row_hi  = {0, 0, 0, 20};
+  m.lb      = {0, 0, 0, 0};
+  m.ub      = {10, 10, 10, 7};
+  m.cost    = {1, 1, 1, 1};
+  auto out  = run_both(make_problem(&handle, m));
+
+  // One column is left, the last row is 4 z <= 20 and becomes its bound.
+  EXPECT_EQ(out.device.stats.substitutions, 3);
+  EXPECT_EQ(out.reduced.n_rows, 0);
+  EXPECT_EQ(out.reduced.n_cols, 1);
+  EXPECT_EQ(out.reduced.bounds[0].x, 0.0);
+  EXPECT_EQ(out.reduced.bounds[0].y, 5.0);
+  EXPECT_EQ(out.reduced.cost, (std::vector<double>{4.0}));
+  EXPECT_EQ(out.device.postsolve.restore_primal({5.0}), (std::vector<double>{5.0, 5.0, 5.0, 5.0}));
+}
+
+TEST(presolve_core, integer_column_leaves_only_with_an_integer_ratio)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // 2 x0 + x1 = 5;  x0 + x1 + x2 <= 9;  x0 - x2 >= -4, all integer
+  m.offsets = {0, 2, 5, 7};
+  m.indices = {0, 1, 0, 1, 2, 0, 2};
+  m.values  = {2, 1, 1, 1, 1, 1, -1};
+  m.row_lo  = {5, -inf, -4};
+  m.row_hi  = {5, 9, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {10, 10, 10};
+  m.cost    = {1, 1, 1};
+  m.types   = {var_t::INTEGER, var_t::INTEGER, var_t::INTEGER};
+  auto out  = run_both(make_problem(&handle, m));
+
+  // Only x1 = 5 - 2 x0 keeps the column that leaves integer.
+  EXPECT_EQ(out.device.stats.substitutions, 1);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.device.postsolve.col_new_to_old, (std::vector<int>{0, 2}));
+  EXPECT_EQ(out.device.postsolve.restore_primal({2.0, 0.0}), (std::vector<double>{2.0, 1.0, 0.0}));
+
+  // 2 x0 + 3 x1 = 7 has no such column.
+  m.values[1] = 3;
+  m.row_lo[0] = 7;
+  m.row_hi[0] = 7;
+  auto none   = run_both(make_problem(&handle, m));
+  EXPECT_EQ(none.device.stats.substitutions, 0);
+  EXPECT_EQ(none.reduced.n_cols, 3);
+}
+
 static double seconds_since(std::chrono::steady_clock::time_point start)
 {
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
@@ -440,14 +532,15 @@ TEST(presolve_core, model_sweep)
   const double lp_limit = relax && lp_env != nullptr ? std::atof(lp_env) : 0.0;
   const char* point_dir = relax ? nullptr : std::getenv("PRESOLVE_CORE_SOLUTION_DIR");
   // PRESOLVE_CORE_RULES=<letters> keeps only the named rules: s singleton rows, r redundant
-  // rows, f fixed columns.
+  // rows, f fixed columns, d doubleton equations.
   const char* rules_env = std::getenv("PRESOLVE_CORE_RULES");
   psc::options_t base_options;
   if (rules_env != nullptr) {
     const std::string rules(rules_env);
-    base_options.singleton_rows = rules.find('s') != std::string::npos;
-    base_options.redundant_rows = rules.find('r') != std::string::npos;
-    base_options.fixed_columns  = rules.find('f') != std::string::npos;
+    base_options.singleton_rows      = rules.find('s') != std::string::npos;
+    base_options.redundant_rows      = rules.find('r') != std::string::npos;
+    base_options.fixed_columns       = rules.find('f') != std::string::npos;
+    base_options.doubleton_equations = rules.find('d') != std::string::npos;
   }
 
   std::ifstream list(list_path);
@@ -575,18 +668,16 @@ TEST(presolve_core, model_sweep)
           const auto crushed        = device.postsolve.crush_primal(point);
           const auto back           = device.postsolve.restore_primal(crushed);
           const double viol_reduced = max_violation(reduced, crushed);
-          double moved              = 0;
-          for (int j = 0; j < cols; ++j) {
-            moved =
-              std::max(moved, std::abs(back[j] - point[j]) / std::max(1.0, std::abs(point[j])));
-          }
-          const double obj_full = objective_of(original, point);
-          const double obj_red  = objective_of(reduced, crushed);
+          // A substituted column comes back from its equation, so the restored point can
+          // differ from the stored one by the point's own error in that equation.
+          const double viol_back = max_violation(original, back);
+          const double obj_full  = objective_of(original, point);
+          const double obj_red   = objective_of(reduced, crushed);
           const bool kept =
-            viol_reduced <= viol + 1e-6 && moved <= 1e-6 &&
+            viol_reduced <= viol + 1e-6 && viol_back <= viol + 1e-5 &&
             std::abs(obj_full - obj_red) <= 1e-6 * std::max(1.0, std::abs(obj_full));
-          EXPECT_TRUE(kept) << path << " " << viol_reduced << " " << moved << " " << obj_full << " "
-                            << obj_red;
+          EXPECT_TRUE(kept) << path << " " << viol_reduced << " " << viol_back << " " << obj_full
+                            << " " << obj_red;
           known_kept += kept;
           known_viol         = std::max(known_viol, viol);
           known_viol_reduced = std::max(known_viol_reduced, viol_reduced);
@@ -599,7 +690,8 @@ TEST(presolve_core, model_sweep)
       const auto& st = device.stats;
       printf(
         "PSC_SWEEP model=%s status=%d rows=%d cols=%d nnz=%d red_rows=%d red_cols=%d red_nnz=%d "
-        "rounds=%d singleton=%ld redundant=%ld fixed=%ld bounds=%ld t_device=%.6f t_load=%.6f "
+        "rounds=%d singleton=%ld redundant=%ld fixed=%ld bounds=%ld subst=%ld rebuilds=%d "
+        "t_device=%.6f t_accept=%.6f t_rebuild=%.6f t_load=%.6f "
         "t_detect=%.6f t_commit=%.6f t_store=%.6f t_store_compact=%.6f t_store_transpose=%.6f "
         "t_store_log=%.6f t_store_refresh=%.6f t_host=%.6f host_equal=%s hash=%016lx "
         "lp_orig=%.9g lp_reduced=%.9g lp_equal=%s viol_orig=%.3g viol_reduced=%.3g "
@@ -618,7 +710,11 @@ TEST(presolve_core, model_sweep)
         (long)st.rows_redundant,
         (long)st.cols_fixed,
         (long)st.bound_changes,
+        (long)st.substitutions,
+        st.rebuilds,
         t_device,
+        st.t_accept,
+        st.t_rebuild,
         st.t_load,
         st.t_detect,
         st.t_commit,

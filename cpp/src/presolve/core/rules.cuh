@@ -34,8 +34,9 @@ void detect_rows(state_t<X, i_t, f_t>& s, const options_t& options)
   const bool do_redundant = options.redundant_rows;
   const bool do_singleton = options.singleton_rows;
 
+  const uint8_t* row_claim = s.row_claim.data();
   for_each_index(s.exec, s.n_rows, [=] PSC_HD(i_t r) {
-    if (!v.row_alive[r] || !v.row_changed[r]) { return; }
+    if (!v.row_alive[r] || !v.row_changed[r] || row_claim[r]) { return; }
     v.row_changed[r] = 0;
 
     f_t act_min = 0;
@@ -214,8 +215,9 @@ int64_t commit_fixed_columns(state_t<X, i_t, f_t>& s, const options_t& options, 
   const f_t fix_tol  = (f_t)options.fix_tolerance;
   const bool enabled = options.fixed_columns;
 
+  const uint8_t* col_claim = s.col_claim.data();
   for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
-    if (!v.col_alive[j] || !v.col_changed[j]) { return; }
+    if (!v.col_alive[j] || !v.col_changed[j] || col_claim[j]) { return; }
     v.col_changed[j]  = 0;
     const bool finite = v.lb[j] > -inf && v.ub[j] < inf;
     if (enabled && finite && v.ub[j] - v.lb[j] <= fix_tol * scale_of(v.lb[j])) {

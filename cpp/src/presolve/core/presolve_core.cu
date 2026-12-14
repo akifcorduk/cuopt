@@ -6,8 +6,7 @@
 /* clang-format on */
 
 #include <presolve/core/presolve_core.hpp>
-#include <presolve/core/rules.cuh>
-#include <presolve/core/store.cuh>
+#include <presolve/core/rebuild.cuh>
 
 #include <mip_heuristics/mip_constants.hpp>
 
@@ -37,8 +36,8 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
                                         }) == 0;
   const int max_rounds  = can_reduce ? options.max_rounds : 0;
 
-  auto v = s.view();
   for (int round = 0; round < max_rounds; ++round) {
+    auto v = s.view();
     detect_rows(s, options);
     const i_t bad_row =
       first_index_if(x, s.n_rows, [=] PSC_HD(i_t r) { return v.row_tag[r] == ROW_INFEASIBLE; });
@@ -58,8 +57,25 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
     const int64_t col_changes = commit_fixed_columns(s, options, stats);
     stats.t_commit += phase.lap(x);
 
+    const int64_t accepted = options.doubleton_equations ? accept_doubletons(s, options, round) : 0;
+    stats.t_accept += phase.lap(x);
     ++stats.rounds;
-    if (row_changes + col_changes == 0) { break; }
+
+    // Pending substitutions wait until they and the removed rows are a large enough share of
+    // the matrix, or until nothing else moves.
+    const int64_t changes = row_changes + col_changes + accepted;
+    bool rebuilt          = false;
+    if (s.n_pending > 0 &&
+        (changes == 0 || (double)rebuild_load(s) >= options.rebuild_threshold * (double)s.nnz)) {
+      rebuilt = true;
+      if (!rebuild(s, options, stats)) { result.status = status_t::INFEASIBLE; }
+    }
+    stats.t_rebuild += phase.lap(x);
+    if (result.status != status_t::OK || (changes == 0 && !rebuilt)) { break; }
+  }
+  if (result.status == status_t::OK && s.n_pending > 0) {
+    if (!rebuild(s, options, stats)) { result.status = status_t::INFEASIBLE; }
+    stats.t_rebuild += phase.lap(x);
   }
 
   store(s, pb, result.postsolve, stats);

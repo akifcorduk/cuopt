@@ -1,0 +1,284 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+#pragma once
+
+#include <presolve/core/doubleton.cuh>
+#include <presolve/core/store.cuh>
+
+namespace cuopt::mathematical_optimization::presolve_core {
+
+// The rebuild applies every pending substitution at once and drops the entries of removed rows
+// and columns. Rows and columns keep their index; a removed one is left empty.
+//
+//   1. The bounds and the cost of a column that leaves move onto its target.
+//   2. Every live row is written again: an entry on a column that leaves becomes an entry on its
+//      target, and the constant part comes off the row's sides, as does the part of removed
+//      columns.
+//   3. The entries are sorted by row and column; entries that meet in one position are added in
+//      that order and dropped when they cancel.
+//   4. The column view is built from the rows.
+//   5. The substitutions are written to the log as one layer and the claims are cleared.
+//
+// Returns false when the bounds of a target column cross.
+template <typename X, typename i_t, typename f_t>
+bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
+{
+  const X& x           = s.exec;
+  auto v               = s.view();
+  const i_t n_rows     = s.n_rows;
+  const i_t n_cols     = s.n_cols;
+  const f_t feas_tol   = (f_t)options.feasibility_tolerance;
+  const f_t int_tol    = (f_t)options.integrality_tolerance;
+  const f_t cancel_tol = (f_t)options.cancel_tolerance;
+  uint8_t* row_claim   = s.row_claim.data();
+  uint8_t* col_claim   = s.col_claim.data();
+  const i_t* cand_x    = s.cand_x.data();
+  const i_t* cand_y    = s.cand_y.data();
+  const f_t* cand_c    = s.cand_c.data();
+  const f_t* cand_a    = s.cand_a.data();
+  const f_t* cand_b    = s.cand_b.data();
+  const i_t* sub_y     = s.sub_y.data();
+  const f_t* sub_mul   = s.sub_mul.data();
+  const f_t* sub_const = s.sub_const.data();
+  f_t* cost            = s.cost.data();
+  f_t* row_lo          = s.row_lo.data();
+  f_t* row_hi          = s.row_hi.data();
+
+  // 1. Bounds and cost onto the targets. One thread per target walks its rows in order.
+  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+    if (col_claim[j] != CLAIM_TARGET) { return; }
+    f_t new_lb   = v.lb[j];
+    f_t new_ub   = v.ub[j];
+    f_t new_cost = cost[j];
+    for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+      const i_t r = v.row_idx[k];
+      if (!v.row_alive[r] || !row_claim[r] || cand_y[r] != j) { continue; }
+      const i_t cx = cand_x[r];
+      const f_t e0 = (cand_b[r] - cand_c[r] * v.lb[cx]) / cand_a[r];
+      const f_t e1 = (cand_b[r] - cand_c[r] * v.ub[cx]) / cand_a[r];
+      const f_t pl = e0 < e1 ? e0 : e1;
+      const f_t pu = e0 < e1 ? e1 : e0;
+      if (pl > new_lb) { new_lb = pl; }
+      if (pu < new_ub) { new_ub = pu; }
+      new_cost += cost[cx] * sub_mul[cx];
+    }
+    if (v.is_int[j]) {
+      new_lb = ceil(new_lb - int_tol);
+      new_ub = floor(new_ub + int_tol);
+    }
+    uint8_t tag = COL_NONE;
+    if (new_lb > new_ub) {
+      const f_t scale = scale_of(new_lb) > scale_of(new_ub) ? scale_of(new_lb) : scale_of(new_ub);
+      if (new_lb - new_ub > feas_tol * scale) {
+        tag = COL_INFEASIBLE;
+      } else {
+        new_ub = new_lb;
+      }
+    }
+    if (tag == COL_NONE && (new_lb != v.lb[j] || new_ub != v.ub[j])) {
+      v.lb[j] = new_lb;
+      v.ub[j] = new_ub;
+      tag     = COL_MOVED;
+    }
+    cost[j]      = new_cost;
+    v.col_tag[j] = tag;
+  });
+  const i_t bad =
+    first_index_if(x, n_cols, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_INFEASIBLE; });
+  if (bad < n_cols) {
+    stats.infeasible_col = bad;
+    return false;
+  }
+  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+    if (v.col_tag[j] != COL_MOVED) { return; }
+    v.col_tag[j]     = COL_NONE;
+    v.col_changed[j] = 1;
+    for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+      const i_t r = v.row_idx[k];
+      if (v.row_alive[r]) { v.row_changed[r] = 1; }
+    }
+  });
+
+  // The objective offset takes the constant part of the columns that leave and the value of
+  // the removed columns. After that these columns carry no cost.
+  s.obj_offset += blocked_sum<X, i_t, f_t>(x, n_cols, [=] PSC_HD(i_t j) -> f_t {
+    if (col_claim[j] == CLAIM_LEAVES) { return cost[j] * sub_const[j]; }
+    return v.col_alive[j] ? (f_t)0 : cost[j] * v.col_value[j];
+  });
+
+  // 2. The rows are written again.
+  auto start = x.template make<i_t>((size_t)n_rows + 1);
+  i_t* st    = start.data();
+  for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) {
+    i_t live = 0;
+    if (r < n_rows && v.row_alive[r] && !row_claim[r]) {
+      for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+        live += v.col_alive[v.col_idx[k]];
+      }
+    }
+    st[r] = live;
+  });
+  const i_t n_written = lengths_to_starts<X, i_t>(x, start);
+
+  auto keys    = x.template make<uint64_t>(n_written);
+  auto values  = x.template make<f_t>(n_written);
+  uint64_t* ky = keys.data();
+  f_t* vl      = values.data();
+  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
+    if (!v.row_alive[r] || row_claim[r]) { return; }
+    i_t pos      = st[r];
+    f_t shift    = 0;
+    bool touched = false;
+    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+      const i_t j = v.col_idx[k];
+      const f_t a = v.val[k];
+      if (!v.col_alive[j]) {
+        shift += a * v.col_value[j];
+        continue;
+      }
+      i_t target = j;
+      f_t value  = a;
+      if (col_claim[j] == CLAIM_LEAVES) {
+        target = sub_y[j];
+        value  = a * sub_mul[j];
+        shift += a * sub_const[j];
+        touched = true;
+      }
+      ky[pos] = ((uint64_t)(uint32_t)r << 32) | (uint32_t)target;
+      vl[pos] = value;
+      ++pos;
+    }
+    row_lo[r] -= shift;
+    row_hi[r] -= shift;
+    v.row_fixed[r] = 0;
+    if (touched) { v.row_changed[r] = 1; }
+  });
+
+  // 3. Sort by row and column; add what meets in one position.
+  stable_sort_by_key(x, ky, (size_t)n_written, vl);
+  auto keep = x.template make<i_t>((size_t)n_written + 1);
+  i_t* kp   = keep.data();
+  for_each_index(x, n_written + 1, [=] PSC_HD(i_t p) {
+    if (p == n_written || (p > 0 && ky[p] == ky[p - 1])) {
+      kp[p] = 0;
+      return;
+    }
+    f_t sum     = vl[p];
+    f_t largest = sum < 0 ? -sum : sum;
+    i_t q       = p + 1;
+    while (q < n_written && ky[q] == ky[p]) {
+      const f_t term = vl[q];
+      const f_t mag  = term < 0 ? -term : term;
+      sum += term;
+      if (mag > largest) { largest = mag; }
+      ++q;
+    }
+    const f_t mag = sum < 0 ? -sum : sum;
+    vl[p]         = sum;
+    kp[p]         = q == p + 1 || mag > cancel_tol * largest;
+  });
+  const i_t new_nnz = lengths_to_starts<X, i_t>(x, keep);
+
+  auto new_start   = x.template make<i_t>((size_t)n_rows + 1);
+  auto new_col_idx = x.template make<i_t>(new_nnz);
+  auto new_val     = x.template make<f_t>(new_nnz);
+  auto new_keys    = x.template make<uint64_t>(new_nnz);
+  i_t* ns          = new_start.data();
+  i_t* nci         = new_col_idx.data();
+  f_t* nv          = new_val.data();
+  uint64_t* nk     = new_keys.data();
+  for_each_index(x, n_written, [=] PSC_HD(i_t p) {
+    if (kp[p + 1] == kp[p]) { return; }
+    nk[kp[p]]  = ky[p];
+    nci[kp[p]] = (i_t)(uint32_t)ky[p];
+    nv[kp[p]]  = vl[p];
+  });
+  for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) {
+    const uint64_t first = (uint64_t)(uint32_t)r << 32;
+    i_t lo               = 0;
+    i_t hi               = new_nnz;
+    while (lo < hi) {
+      const i_t mid = lo + (hi - lo) / 2;
+      if (nk[mid] < first) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    ns[r] = lo;
+  });
+
+  // 5. The log, then the claims go.
+  const i_t base  = s.n_sub_rec;
+  i_t* rec_row    = s.rec_sub_row.data();
+  i_t* rec_x      = s.rec_sub_x.data();
+  i_t* rec_y      = s.rec_sub_y.data();
+  f_t* rec_c      = s.rec_sub_c.data();
+  f_t* rec_a      = s.rec_sub_a.data();
+  f_t* rec_b      = s.rec_sub_b.data();
+  const i_t count = copy_index_if(
+    x, n_rows, rec_row + base, [=] PSC_HD(i_t r) { return v.row_alive[r] && row_claim[r]; });
+  for_each_index(x, count, [=] PSC_HD(i_t i) {
+    const i_t r     = rec_row[base + i];
+    rec_x[base + i] = cand_x[r];
+    rec_y[base + i] = cand_y[r];
+    rec_c[base + i] = cand_c[r];
+    rec_a[base + i] = cand_a[r];
+    rec_b[base + i] = cand_b[r];
+    v.row_alive[r]  = 0;
+    row_claim[r]    = 0;
+  });
+  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+    if (col_claim[j] == CLAIM_LEAVES) {
+      v.col_alive[j] = 0;
+      v.col_value[j] = 0;
+    }
+    if (!v.col_alive[j]) { cost[j] = 0; }
+    col_claim[j] = CLAIM_NONE;
+  });
+  s.n_sub_rec += count;
+  s.layers.push_back({s.n_row_rec, s.n_row_rec, s.n_col_rec, s.n_col_rec, base, base + count});
+  s.n_pending = 0;
+
+  // 4. The new rows replace the old ones and the column view follows.
+  s.row_start = std::move(new_start);
+  s.col_idx   = std::move(new_col_idx);
+  s.val       = std::move(new_val);
+  s.nnz       = new_nnz;
+  transpose<X, i_t, f_t>(x,
+                         n_rows,
+                         n_cols,
+                         new_nnz,
+                         s.row_start.data(),
+                         s.col_idx.data(),
+                         s.val.data(),
+                         s.col_start,
+                         s.row_idx,
+                         s.cval);
+
+  stats.substitutions += count;
+  ++stats.rebuilds;
+  return true;
+}
+
+// The nonzeros a rebuild would rewrite or drop: the columns that leave and the removed rows.
+template <typename X, typename i_t, typename f_t>
+int64_t rebuild_load(state_t<X, i_t, f_t>& s)
+{
+  auto v                   = s.view();
+  const uint8_t* col_claim = s.col_claim.data();
+  const int64_t leaving    = sum_index(s.exec, s.n_cols, [=] PSC_HD(i_t j) -> i_t {
+    return col_claim[j] == CLAIM_LEAVES ? v.col_start[j + 1] - v.col_start[j] : 0;
+  });
+  const int64_t dead       = sum_index(s.exec, s.n_rows, [=] PSC_HD(i_t r) -> i_t {
+    return v.row_alive[r] ? 0 : v.row_start[r + 1] - v.row_start[r];
+  });
+  return leaving + dead;
+}
+
+}  // namespace cuopt::mathematical_optimization::presolve_core
