@@ -57,7 +57,8 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
     const int64_t col_changes = commit_fixed_columns(s, options, stats);
     stats.t_commit += phase.lap(x);
 
-    const int64_t accepted = options.doubleton_equations ? accept_doubletons(s, options, round) : 0;
+    const int64_t accepted =
+      options.doubleton_equations ? accept_doubletons(s, options, round, stats) : 0;
     stats.t_accept += phase.lap(x);
     ++stats.rounds;
 

@@ -59,9 +59,12 @@ struct stats_t {
   int64_t cols_fixed     = 0;
   int64_t bound_changes  = 0;
   int64_t substitutions  = 0;
-  int rebuilds           = 0;
-  int infeasible_row     = -1;
-  int infeasible_col     = -1;
+  // Doubleton findings summed over the rounds. A finding that loses a conflict or waits behind
+  // a claim is found again later, so this counts it once per round.
+  int64_t substitution_findings = 0;
+  int rebuilds                  = 0;
+  int infeasible_row            = -1;
+  int infeasible_col            = -1;
 
   // Seconds, with the stream synchronised at the end of each phase.
   double t_load    = 0;

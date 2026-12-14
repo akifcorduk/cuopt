@@ -36,7 +36,10 @@ PSC_HD inline bool is_integral(f_t v)
 // An accepted finding only claims its row and its two columns. The matrix changes at the rebuild.
 // Returns the number of findings accepted in this call.
 template <typename X, typename i_t, typename f_t>
-int64_t accept_doubletons(state_t<X, i_t, f_t>& s, const options_t& options, int round)
+int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
+                          const options_t& options,
+                          int round,
+                          stats_t& stats)
 {
   const X& x            = s.exec;
   auto v                = s.view();
@@ -113,6 +116,7 @@ int64_t accept_doubletons(state_t<X, i_t, f_t>& s, const options_t& options, int
   const i_t n_found =
     count_index_if(x, s.n_rows, [=] PSC_HD(i_t r) { return v.row_tag[r] == ROW_DOUBLETON; });
   if (n_found == 0) { return 0; }
+  stats.substitution_findings += n_found;
 
   // Per column the best priority among all findings on it, and among those that want it to
   // leave. One thread per column walks its rows, so the minima need no atomics.

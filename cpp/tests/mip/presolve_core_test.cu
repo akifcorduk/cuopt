@@ -480,6 +480,28 @@ static double max_violation(const snapshot_t& s, const std::vector<double>& x)
   return worst;
 }
 
+// The largest absolute amounts by which x misses a row side and a bound.
+struct abs_violation_t {
+  double row   = 0;
+  double bound = 0;
+};
+
+static abs_violation_t abs_violation(const snapshot_t& s, const std::vector<double>& x)
+{
+  abs_violation_t worst;
+  for (int r = 0; r < s.n_rows; ++r) {
+    double activity = 0;
+    for (int k = s.offsets[r]; k < s.offsets[r + 1]; ++k) {
+      activity += s.coefficients[k] * x[s.variables[k]];
+    }
+    worst.row = std::max(worst.row, std::max(s.row_lo[r] - activity, activity - s.row_hi[r]));
+  }
+  for (int j = 0; j < s.n_cols; ++j) {
+    worst.bound = std::max(worst.bound, std::max(s.bounds[j].x - x[j], x[j] - s.bounds[j].y));
+  }
+  return worst;
+}
+
 static double objective_of(const snapshot_t& s, const std::vector<double>& x)
 {
   double value = s.offset;
@@ -542,6 +564,11 @@ TEST(presolve_core, model_sweep)
     base_options.fixed_columns       = rules.find('f') != std::string::npos;
     base_options.doubleton_equations = rules.find('d') != std::string::npos;
   }
+  // PRESOLVE_CORE_REBUILD_THRESHOLD=<share> sets the share of the matrix at which pending
+  // changes are applied: 0 rebuilds in every round that has some, a large value only when a
+  // round changes nothing else.
+  const char* threshold_env = std::getenv("PRESOLVE_CORE_REBUILD_THRESHOLD");
+  if (threshold_env != nullptr) { base_options.rebuild_threshold = std::atof(threshold_env); }
 
   std::ifstream list(list_path);
   ASSERT_TRUE(list.good()) << list_path;
@@ -611,12 +638,15 @@ TEST(presolve_core, model_sweep)
         settings.presolver      = presolver_t::None;
         settings.time_limit     = lp_limit;
         settings.log_to_console = false;
-        auto reduced_op         = to_lp(&handle, reduced);
-        auto sol_orig           = solve_lp(op, settings);
-        auto sol_reduced        = solve_lp(reduced_op, settings);
-        lp_orig                 = sol_orig.get_objective_value();
-        status_orig             = (int)sol_orig.get_termination_status();
-        status_reduced          = (int)sol_reduced.get_termination_status();
+        // PRESOLVE_CORE_LP_TOLERANCE=<t> tightens the solver's optimality tolerance.
+        const char* tol_env = std::getenv("PRESOLVE_CORE_LP_TOLERANCE");
+        if (tol_env != nullptr) { settings.set_optimality_tolerance(std::atof(tol_env)); }
+        auto reduced_op  = to_lp(&handle, reduced);
+        auto sol_orig    = solve_lp(op, settings);
+        auto sol_reduced = solve_lp(reduced_op, settings);
+        lp_orig          = sol_orig.get_objective_value();
+        status_orig      = (int)sol_orig.get_termination_status();
+        status_reduced   = (int)sol_reduced.get_termination_status();
         lp_reduced = on_device.get_user_obj_from_solver_obj(sol_reduced.get_objective_value());
         const bool solved_orig =
           sol_orig.get_termination_status() == pdlp_termination_status_t::Optimal;
@@ -645,12 +675,20 @@ TEST(presolve_core, model_sweep)
           viol_orig             = max_violation(original, x_full);
           const double obj_full = objective_of(original, x_full);
           const double obj_red  = objective_of(reduced, x_reduced);
+          // The comparison is in absolute amounts: a substitution moves a constant into the
+          // sides of its rows, so the same miss is a different share of the side before and
+          // after. A miss of a bound of the target grows by the factor of the substitution.
+          const auto miss_red  = abs_violation(reduced, x_reduced);
+          const auto miss_orig = abs_violation(original, x_full);
+          const double limit =
+            1.001 * miss_red.row + base_options.max_substitution_factor * miss_red.bound + 1e-6;
           const bool restored =
-            viol_orig <= 10 * viol_reduced + 1e-9 &&
+            miss_orig.row <= limit && miss_orig.bound <= limit &&
             std::abs(obj_full - obj_red) <= 1e-7 * std::max(1.0, std::abs(obj_full)) &&
             device.postsolve.crush_primal(x_full) == x_reduced;
-          EXPECT_TRUE(restored) << path << " " << viol_orig << " " << viol_reduced << " "
-                                << obj_full << " " << obj_red;
+          EXPECT_TRUE(restored) << path << " " << miss_orig.row << " " << miss_orig.bound << " "
+                                << miss_red.row << " " << miss_red.bound << " " << obj_full << " "
+                                << obj_red;
           post_ok = restored ? "yes" : "NO";
         }
       }
@@ -690,7 +728,8 @@ TEST(presolve_core, model_sweep)
       const auto& st = device.stats;
       printf(
         "PSC_SWEEP model=%s status=%d rows=%d cols=%d nnz=%d red_rows=%d red_cols=%d red_nnz=%d "
-        "rounds=%d singleton=%ld redundant=%ld fixed=%ld bounds=%ld subst=%ld rebuilds=%d "
+        "rounds=%d singleton=%ld redundant=%ld fixed=%ld bounds=%ld subst=%ld subst_found=%ld "
+        "rebuilds=%d "
         "t_device=%.6f t_accept=%.6f t_rebuild=%.6f t_load=%.6f "
         "t_detect=%.6f t_commit=%.6f t_store=%.6f t_store_compact=%.6f t_store_transpose=%.6f "
         "t_store_log=%.6f t_store_refresh=%.6f t_host=%.6f host_equal=%s hash=%016lx "
@@ -711,6 +750,7 @@ TEST(presolve_core, model_sweep)
         (long)st.cols_fixed,
         (long)st.bound_changes,
         (long)st.substitutions,
+        (long)st.substitution_findings,
         st.rebuilds,
         t_device,
         st.t_accept,
