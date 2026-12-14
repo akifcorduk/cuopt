@@ -8652,3 +8652,79 @@ Build trees on the node's local disk: `/tmp/gpc/build` (assert), `/tmp/gpc/build
 (release); both are lost when the reservation of slot a ends (asked for 8 hours at 14:20
 CET). Nothing of mine runs. Next: step 2 (doubleton equations, the pending list, claims,
 the rebuild past the threshold). Tokens: this session, by me, no subagent.
+
+## Entry 125 — 2026-12-14 — Step 2 of the presolve core: doubleton equations with hashed priorities, pending substitutions and a rebuild; checked on the 240 models and timed; long rows and columns are what costs time
+
+Time: 16:20 CET (work from 15:42 CET). No owner message; this continues Entry 124.
+
+### What I did
+
+- Wrote step 2 in `cpp/src/presolve/core/`: `doubleton.cuh` (detection per row, conflict
+  resolution with a hashed priority per row and round, claims), `rebuild.cuh` (bounds and
+  cost onto the targets, rows written again with 64-bit keys, stable sort, merge of equal
+  positions, column view, substitution records as one layer, `rebuild_load`), the round loop
+  in `presolve_core.cu` (rows, fixed columns, doubletons, then a rebuild when changes are
+  pending and nothing else moved or the load reached the threshold; a final rebuild before
+  the output step), claims in the state, substitution records and `restore_primal` in the
+  log, options `doubleton_equations`, `max_substitution_factor` (1e3), `cancel_tolerance`
+  (1e-10), `rebuild_threshold` (0.05). The core is 1,861 lines.
+- Three unit tests with exact expected bounds, cost, offset and coefficients: one
+  substitution, a chain of three, integer conditions. It compiled and passed at the first
+  build.
+- Sweeps on the 240 benchmark models (6u1g-0013): MIP with the known points and LP with the
+  solve check in the assert build; MIP in the release build at thresholds 0.05 (twice), 0
+  and 1e9.
+- Test changes: a findings counter, the threshold and the solver tolerance from the
+  environment, the restored-solution check in absolute amounts.
+- Commits on `gpu-presolve-core`, pushed: `fd119791cb23ea871b088805887cf2558ee38e99` (step 2),
+  `89c11e8624b29baa1c398ca3ee304704488c941a` (tests).
+- Notes: simple_arch/results/step2/README.md; PLAN.md, section 7, has the state of the
+  steps and what the first two add.
+
+### Findings (the 240 MIPLIB benchmark models, node 6u1g-0013, B200)
+
+- Host and device equal on 240 as MIP and as LP. 447,880 substitutions on 75 models (MIP);
+  nonzeros removed 21.4% (step 1: 20.4%); 152 rebuilds, at most 8 for one model; at most 17
+  rounds; 75% of the findings counted per round are accepted.
+- 749 of 749 known MIP points kept and restored (190 on the 47 models with substitutions).
+  LP objective equal on 233 (71 with substitutions; 173 with both solver points feasible
+  within 1e-3), different on 0; 5 unsolved, 2 solver effects (brazil3, satellites2-40: at a
+  solver tolerance of 1e-8 both solves give -30.0000). Restored LP solutions pass on 239.
+- Release build: device 2.31 s (step 1: 1.48 s), host 10.9 s (6.62 s). Device parts:
+  detection 0.603, commits 0.089, doubleton acceptance 0.110, rebuilds 0.622, output step
+  0.875. A rebuild takes 4.1 ms on average.
+- Threshold: 0 gives 2.40 s and 171 rebuilds, 0.05 gives 2.31 s and 152, 1e9 gives 2.30 s
+  and 145; the same number of nonzeros per model in all three; the reduced model differs on
+  8 and 6 models from the default.
+- Long rows and columns: s100 (14,733 rows, 364,417 columns) takes 58 ms per rebuild and
+  230 ms in all (host 251 ms); rd-rplusc-21 (125,899 rows, 622 columns) takes 80 ms in the
+  acceptance step and 21 ms per rebuild, 168 ms in all against 1.2 ms in step 1. rail02
+  (short rows and columns): 39,088 substitutions in 6 rebuilds of 4.3 ms.
+- gfd-schedulen180f7d50m30k18 as LP: the solver's point misses a row of the reduced problem
+  by 0.0023 relative; restored, the same absolute miss is 0.40 relative on the original
+  row, because the substitution moved a constant into the side.
+
+### Decisions (mine)
+
+- The conflict rule: a column leaves at most once in a batch and is never both leaving and
+  a target; several columns may be written in the same target.
+- The slices of leaving columns for the dual postsolve are left to step 4.
+- No tuning of long rows and columns now; it is the main item of step 5 (minima and counts
+  per entry, ordered sums with a block scheme).
+- The rebuild threshold stays at 0.05; the data does not separate the three policies.
+
+### Lessons
+
+- A relative violation is not invariant under a substitution. Compare absolute amounts
+  when a check crosses a reduction that moves constants into sides.
+- Second time today: `pkill -f` in a `cuopt exec` command line that also names the binary
+  kills the exec's own shell. A kill goes into a command of its own.
+- An "equal objective" from a solver at 1e-4 can differ by 0.2% (satellites2-40); a
+  mismatch needs a rerun at a tight tolerance before it is read as a presolve effect.
+
+### State
+
+`gpu-presolve-core` = `89c11e8624b29baa1c398ca3ee304704488c941a` on the fork. Steps 1 and 2
+done. Build trees `/tmp/gpc/build` (assert) and `/tmp/gpc/build_rel` (release) on the node's
+local disk. Nothing of mine runs. Next: step 3 (duplicate columns as "add the merged column,
+remove both"). Tokens: this session, by me, no subagent.
