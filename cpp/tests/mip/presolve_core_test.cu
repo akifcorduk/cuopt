@@ -17,7 +17,9 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -361,10 +363,71 @@ static optimization_problem_t<int, double> to_lp(const raft::handle_t* handle, c
   return op;
 }
 
+// The largest amount by which x misses a row side or a bound, relative to max(1, |side|).
+static double max_violation(const snapshot_t& s, const std::vector<double>& x)
+{
+  double worst = 0;
+  for (int r = 0; r < s.n_rows; ++r) {
+    double activity = 0;
+    for (int k = s.offsets[r]; k < s.offsets[r + 1]; ++k) {
+      activity += s.coefficients[k] * x[s.variables[k]];
+    }
+    if (activity < s.row_lo[r]) {
+      worst = std::max(worst, (s.row_lo[r] - activity) / std::max(1.0, std::abs(s.row_lo[r])));
+    }
+    if (activity > s.row_hi[r]) {
+      worst = std::max(worst, (activity - s.row_hi[r]) / std::max(1.0, std::abs(s.row_hi[r])));
+    }
+  }
+  for (int j = 0; j < s.n_cols; ++j) {
+    const double lb = s.bounds[j].x;
+    const double ub = s.bounds[j].y;
+    if (x[j] < lb) { worst = std::max(worst, (lb - x[j]) / std::max(1.0, std::abs(lb))); }
+    if (x[j] > ub) { worst = std::max(worst, (x[j] - ub) / std::max(1.0, std::abs(ub))); }
+  }
+  return worst;
+}
+
+static double objective_of(const snapshot_t& s, const std::vector<double>& x)
+{
+  double value = s.offset;
+  for (int j = 0; j < s.n_cols; ++j) {
+    value += s.cost[j] * x[j];
+  }
+  return value;
+}
+
+// Stored points of the original problem: a header of 16 bytes, then per point 8 bytes and one
+// double per column.
+static std::vector<std::vector<double>> read_points(const std::string& file, int n_cols)
+{
+  std::vector<std::vector<double>> points;
+  std::ifstream in(file, std::ios::binary | std::ios::ate);
+  if (!in.good()) { return points; }
+  const std::streamoff size   = in.tellg();
+  const std::streamoff record = 8 + (std::streamoff)n_cols * (std::streamoff)sizeof(double);
+  if (size < 16 || (size - 16) % record != 0) { return points; }
+  for (std::streamoff i = 0; i < (size - 16) / record; ++i) {
+    std::vector<double> x(n_cols);
+    in.seekg(16 + i * record + 8);
+    in.read((char*)x.data(), (std::streamsize)n_cols * (std::streamsize)sizeof(double));
+    if (in.good()) { points.push_back(std::move(x)); }
+  }
+  return points;
+}
+
 // Model sweep, off unless PRESOLVE_CORE_MODEL_LIST names a file with one MPS path per line.
 // PRESOLVE_CORE_RELAX=1 runs the models as LPs. PRESOLVE_CORE_HOST=0 skips the host executor.
+// PRESOLVE_CORE_SOLUTION_DIR=<dir> looks for <dir>/<model>.gprssol, known points of the model:
+// each must stay feasible in the reduced problem and come back unchanged from the postsolve.
 // PRESOLVE_CORE_CHECK_LP=<seconds>, with the models as LPs, solves each LP with and without the
-// presolve under that time limit and expects the same objective.
+// presolve under that time limit and expects the same objective. The solution of the reduced LP
+// is restored to the original problem, where it must have the same objective and must not miss
+// a row side or a bound by more than it does in the reduced problem. Two different objectives
+// count against the presolve only when both points miss no side or bound of their own problem
+// by more than 1e-3; otherwise the line says lp_equal=solver. The solver's stopping rule is
+// relative to the norm of all sides, so it can report an optimum for a point that is far from
+// feasible (brazil3 without any reduction).
 TEST(presolve_core, model_sweep)
 {
   const char* list_path = std::getenv("PRESOLVE_CORE_MODEL_LIST");
@@ -375,6 +438,17 @@ TEST(presolve_core, model_sweep)
   const bool relax      = relax_env != nullptr && std::string(relax_env) == "1";
   const bool with_host  = host_env == nullptr || std::string(host_env) != "0";
   const double lp_limit = relax && lp_env != nullptr ? std::atof(lp_env) : 0.0;
+  const char* point_dir = relax ? nullptr : std::getenv("PRESOLVE_CORE_SOLUTION_DIR");
+  // PRESOLVE_CORE_RULES=<letters> keeps only the named rules: s singleton rows, r redundant
+  // rows, f fixed columns.
+  const char* rules_env = std::getenv("PRESOLVE_CORE_RULES");
+  psc::options_t base_options;
+  if (rules_env != nullptr) {
+    const std::string rules(rules_env);
+    base_options.singleton_rows = rules.find('s') != std::string::npos;
+    base_options.redundant_rows = rules.find('r') != std::string::npos;
+    base_options.fixed_columns  = rules.find('f') != std::string::npos;
+  }
 
   std::ifstream list(list_path);
   ASSERT_TRUE(list.good()) << list_path;
@@ -395,11 +469,20 @@ TEST(presolve_core, model_sweep)
       }
 
       mip::problem_t<int, double> on_device(op);
-      const int rows = on_device.n_constraints;
-      const int cols = on_device.n_variables;
-      const int nnz  = on_device.nnz;
-      auto start     = std::chrono::steady_clock::now();
-      auto device    = psc::run(on_device);
+      const int rows   = on_device.n_constraints;
+      const int cols   = on_device.n_variables;
+      const int nnz    = on_device.nnz;
+      const auto slash = path.find_last_of('/');
+      const auto name  = path.substr(slash == std::string::npos ? 0 : slash + 1);
+      std::vector<std::vector<double>> known;
+      if (point_dir != nullptr) {
+        known = read_points(
+          std::string(point_dir) + "/" + name.substr(0, name.find_last_of('.')) + ".gprssol", cols);
+      }
+      snapshot_t original;
+      if (lp_limit > 0 || !known.empty()) { original = take_snapshot(on_device); }
+      auto start  = std::chrono::steady_clock::now();
+      auto device = psc::run(on_device, base_options);
       handle.sync_stream();
       const double t_device = seconds_since(start);
       const auto reduced    = take_snapshot(on_device);
@@ -409,10 +492,10 @@ TEST(presolve_core, model_sweep)
       const char* same = "skipped";
       if (with_host) {
         mip::problem_t<int, double> on_host(op);
-        psc::options_t options;
-        options.executor = psc::executor_t::HOST;
-        start            = std::chrono::steady_clock::now();
-        auto host        = psc::run(on_host, options);
+        psc::options_t options = base_options;
+        options.executor       = psc::executor_t::HOST;
+        start                  = std::chrono::steady_clock::now();
+        auto host              = psc::run(on_host, options);
         handle.sync_stream();
         t_host           = seconds_since(start);
         const bool equal = hash_of(take_snapshot(on_host)) == h_dev &&
@@ -421,9 +504,15 @@ TEST(presolve_core, model_sweep)
         same = equal ? "yes" : "NO";
       }
 
-      double lp_orig    = 0;
-      double lp_reduced = 0;
-      const char* lp_ok = "skipped";
+      double lp_orig      = 0;
+      double lp_reduced   = 0;
+      double viol_orig    = 0;
+      double viol_reduced = 0;
+      double viol_ref     = 0;
+      int status_orig     = -1;
+      int status_reduced  = -1;
+      const char* lp_ok   = "skipped";
+      const char* post_ok = "skipped";
       if (lp_limit > 0 && device.status == psc::status_t::OK && reduced.nnz > 0) {
         pdlp_solver_settings_t<int, double> settings;
         settings.presolver      = presolver_t::None;
@@ -433,26 +522,89 @@ TEST(presolve_core, model_sweep)
         auto sol_orig           = solve_lp(op, settings);
         auto sol_reduced        = solve_lp(reduced_op, settings);
         lp_orig                 = sol_orig.get_objective_value();
+        status_orig             = (int)sol_orig.get_termination_status();
+        status_reduced          = (int)sol_reduced.get_termination_status();
         lp_reduced = on_device.get_user_obj_from_solver_obj(sol_reduced.get_objective_value());
-        if (sol_orig.get_termination_status() == pdlp_termination_status_t::Optimal &&
-            sol_reduced.get_termination_status() == pdlp_termination_status_t::Optimal) {
+        const bool solved_orig =
+          sol_orig.get_termination_status() == pdlp_termination_status_t::Optimal;
+        const bool solved_reduced =
+          sol_reduced.get_termination_status() == pdlp_termination_status_t::Optimal;
+        std::vector<double> x_reduced;
+        if (solved_orig) {
+          viol_ref = max_violation(
+            original, cuopt::host_copy(sol_orig.get_primal_solution(), handle.get_stream()));
+        }
+        if (solved_reduced) {
+          x_reduced    = cuopt::host_copy(sol_reduced.get_primal_solution(), handle.get_stream());
+          viol_reduced = max_violation(reduced, x_reduced);
+        }
+        if (solved_orig && solved_reduced) {
           const double scale = std::max(1.0, std::max(std::abs(lp_orig), std::abs(lp_reduced)));
           const bool close   = std::abs(lp_orig - lp_reduced) <= 1e-3 * scale;
-          EXPECT_TRUE(close) << path << " " << lp_orig << " " << lp_reduced;
-          lp_ok = close ? "yes" : "NO";
+          const bool points  = viol_ref <= 1e-3 && viol_reduced <= 1e-3;
+          EXPECT_TRUE(close || !points) << path << " " << lp_orig << " " << lp_reduced;
+          lp_ok = close ? "yes" : (points ? "NO" : "solver");
         } else {
           lp_ok = "unsolved";
         }
+        if (solved_reduced) {
+          const auto x_full     = device.postsolve.restore_primal(x_reduced);
+          viol_orig             = max_violation(original, x_full);
+          const double obj_full = objective_of(original, x_full);
+          const double obj_red  = objective_of(reduced, x_reduced);
+          const bool restored =
+            viol_orig <= 10 * viol_reduced + 1e-9 &&
+            std::abs(obj_full - obj_red) <= 1e-7 * std::max(1.0, std::abs(obj_full)) &&
+            device.postsolve.crush_primal(x_full) == x_reduced;
+          EXPECT_TRUE(restored) << path << " " << viol_orig << " " << viol_reduced << " "
+                                << obj_full << " " << obj_red;
+          post_ok = restored ? "yes" : "NO";
+        }
       }
 
+      // The known points of the original problem, pushed through the reduction and back.
+      double known_viol         = 0;
+      double known_viol_reduced = 0;
+      int known_fit             = 0;
+      int known_kept            = 0;
+      if (device.status == psc::status_t::OK) {
+        for (const auto& point : known) {
+          const double viol = max_violation(original, point);
+          if (viol > 1e-6) { continue; }
+          ++known_fit;
+          const auto crushed        = device.postsolve.crush_primal(point);
+          const auto back           = device.postsolve.restore_primal(crushed);
+          const double viol_reduced = max_violation(reduced, crushed);
+          double moved              = 0;
+          for (int j = 0; j < cols; ++j) {
+            moved =
+              std::max(moved, std::abs(back[j] - point[j]) / std::max(1.0, std::abs(point[j])));
+          }
+          const double obj_full = objective_of(original, point);
+          const double obj_red  = objective_of(reduced, crushed);
+          const bool kept =
+            viol_reduced <= viol + 1e-6 && moved <= 1e-6 &&
+            std::abs(obj_full - obj_red) <= 1e-6 * std::max(1.0, std::abs(obj_full));
+          EXPECT_TRUE(kept) << path << " " << viol_reduced << " " << moved << " " << obj_full << " "
+                            << obj_red;
+          known_kept += kept;
+          known_viol         = std::max(known_viol, viol);
+          known_viol_reduced = std::max(known_viol_reduced, viol_reduced);
+        }
+      }
+      const char* known_ok =
+        known.empty() ? "none"
+                      : (known_fit == 0 ? "unfit" : (known_kept == known_fit ? "yes" : "NO"));
+
       const auto& st = device.stats;
-      const auto pos = path.find_last_of('/');
       printf(
         "PSC_SWEEP model=%s status=%d rows=%d cols=%d nnz=%d red_rows=%d red_cols=%d red_nnz=%d "
         "rounds=%d singleton=%ld redundant=%ld fixed=%ld bounds=%ld t_device=%.6f t_load=%.6f "
         "t_detect=%.6f t_commit=%.6f t_store=%.6f t_host=%.6f host_equal=%s hash=%016lx "
-        "lp_orig=%.9g lp_reduced=%.9g lp_equal=%s\n",
-        path.substr(pos == std::string::npos ? 0 : pos + 1).c_str(),
+        "lp_orig=%.9g lp_reduced=%.9g lp_equal=%s viol_orig=%.3g viol_reduced=%.3g "
+        "postsolve_ok=%s lp_status=%d/%d viol_ref=%.3g known=%s known_points=%d known_fit=%d "
+        "known_kept=%d known_viol=%.3g known_viol_reduced=%.3g\n",
+        name.c_str(),
         (int)device.status,
         rows,
         cols,
@@ -475,7 +627,19 @@ TEST(presolve_core, model_sweep)
         (unsigned long)h_dev,
         lp_orig,
         lp_reduced,
-        lp_ok);
+        lp_ok,
+        viol_orig,
+        viol_reduced,
+        post_ok,
+        status_orig,
+        status_reduced,
+        viol_ref,
+        known_ok,
+        (int)known.size(),
+        known_fit,
+        known_kept,
+        known_viol,
+        known_viol_reduced);
       fflush(stdout);
     } catch (const std::exception& e) {
       ADD_FAILURE() << path << ": " << e.what();
