@@ -8579,3 +8579,76 @@ switches, the LP check with its postsolve check, the known-point check). Running
 111 equal, 1 solver, 1 unsolved, no failure). Not done: the known-point check on the MIP
 sweep, a release build for timing. `hybrid/main` `0ec83e611`, paused. Tokens: this session,
 by me, no subagent.
+
+## Entry 124 — 2026-12-14 — Step 1 is checked and timed: no LP objective differs with and without the presolve, all 749 known MIP points survive, the device run takes 1.48 s for the 240 models against 6.6 s for the one-thread host run
+
+Time: 15:42 CET (work from 15:10 CET). No owner message; this continues Entry 123.
+
+### What I did
+
+- LP sweep with the solve check on the 240 benchmark models (6u1g-0013, assert build, 20 s
+  per solve, cuOpt's `solve_lp` with its presolver set to none): 504 s.
+- Added to the sweep and ran: rule switches (`PRESOLVE_CORE_RULES`), a check of the restored
+  LP solution on the original problem, a check that stored points of the original problem
+  stay feasible in the reduced problem and come back unchanged (`PRESOLVE_CORE_SOLUTION_DIR`,
+  the prototype's `solutions_bench/*.gprssol`: a 16-byte header, then per point 8 bytes and
+  one double per column).
+- Release build in `/tmp/gpc/build_rel` (8 min) and four timed runs of the MIP sweep with
+  `--rmm_mode=pool`.
+- Moved the names out of the output step: they go into the postsolve log by a move and the
+  reduced problem has none (cuOpt's own presolve wrapper also clears the row names).
+  Split the output step's time into four parts in the statistics.
+- Commits on `gpu-presolve-core`, pushed: `cb0f3d24434af236709a44587cb038f92b74f86b` (test
+  checks), `9456baafbabf9f19c0d3424a98b1ca3a62f1b8e1` (names, timing parts).
+- Notes: simple_arch/results/step1/README.md with the setup, the tables and the result
+  lines; PLAN.md marks step 1 as done.
+
+### Findings (the 240 MIPLIB benchmark models, node 6u1g-0013, B200)
+
+- As LP: host and device equal on 240; 20.4% of the nonzeros removed; 7 models differ from
+  the MIP run. The LP objective with and without the presolve is equal on 234, different on
+  none; 5 are not solved in 20 s (for irish-electricity, physiciansched3-3, square41 and
+  square47 the original hits the limit and the reduced LP is solved; ns1760995 hits it in
+  both); brazil3 is the solver effect of Entry 123. On 174 of the 234 both solver points are
+  feasible within 1e-3 per row (69 of them changed by the presolve); on 60 a solver point
+  misses a row of its own problem by more (supportcase33: 11.6 relative).
+- The restored LP solution passes on 239 (same objective, no larger violation on the
+  original problem, crush gives the reduced point back); 1 skipped.
+- Known MIP points: 749 points on 173 models, all feasible on the original, all kept in the
+  reduced problem and restored (300 points on the 74 models the presolve changed). 67 models
+  have no stored point.
+- Release build, pooled memory, clock around the call: device 1.48 s, host (one thread, with
+  its copies from and to the device) 6.62 s, in sum over the 240; two runs within 2%. Device
+  parts: load 0.007, detection 0.556, commits 0.067, output step 0.850 (renumbering 0.571,
+  column view 0.173, log to host 0.038, `problem_t`'s refresh 0.067).
+- By size: below 1e4 nonzeros the host is faster (0.69); 1e4 to 1e5: 1.17; 1e5 to 1e6: 2.63;
+  1e6 to 1e7: 7.34; the two models above 1e7 (square41, square47): 4.29. The device is
+  faster on 166 of 240. A device call costs at least 0.54 ms, a host call 0.36 ms.
+- square47 (27.3 million nonzeros, about 450 per row): 169 ms, of which 92 ms in two
+  detection passes and 64 ms in the renumbering. Both are loops with one thread per row, at
+  about 1.7 ns per entry; the column view takes 8 ms.
+- The names cost 58 ms on neos-3402454-bohle (2.9 million rows, no reduction) before the
+  change, 3.7 ms after; the sum over the 240 went from 1.66 s to 1.48 s.
+- The reduced models are bit-equal between the assert and the release build and between
+  runs (hash on 240).
+
+### Decisions (mine)
+
+- The names of the original problem live in the postsolve log; the reduced problem has none.
+- No tuning of the row loops now. The one-thread-per-row form is the question of step 5
+  (what bit-equal results cost, and which parts can run per entry without changing a result).
+
+### Lessons
+
+- A count by `grep status=1` also counted `lp_status=1/1`: anchor a field with its leading
+  space or the line start.
+- Host-side work that is linear in rows or columns (strings) shows up as soon as the kernels
+  are fast; keep it out of the call.
+
+### State
+
+`gpu-presolve-core` = `9456baafbabf9f19c0d3424a98b1ca3a62f1b8e1` on the fork. Step 1 done.
+Build trees on the node's local disk: `/tmp/gpc/build` (assert), `/tmp/gpc/build_rel`
+(release); both are lost when the reservation of slot a ends (asked for 8 hours at 14:20
+CET). Nothing of mine runs. Next: step 2 (doubleton equations, the pending list, claims,
+the rebuild past the threshold). Tokens: this session, by me, no subagent.

@@ -395,6 +395,9 @@ Steps, each a commit pushed to the fork:
 | 4 | LP: the dual postsolve of the three rules, checked by solving relaxations with and without the presolve. | 0.5 to 0.8 |
 | 5 | Measurements and report: host against device, the cost of bit-equal results, the time per phase, rounds, dropped findings, the size at which the device overtakes the host. | 0.4 to 0.7 |
 
+State of the steps: step 1 is done (2026-12-14, commits `d5f787f7a`, `cb0f3d244`, `9456baafb`
+on `gpu-presolve-core`; results in results/step1/README.md).
+
 In sum 2.6 to 4 million tokens. The basis is the prototype's lean path: its hybrid steps cost
 0.45 to 0.75 million each and 4.6 million for steps 1 to 7. Every step needs a GPU node; none
 is reserved at the time of writing.
