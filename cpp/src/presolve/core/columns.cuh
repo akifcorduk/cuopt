@@ -1,0 +1,260 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+#pragma once
+
+#include <presolve/core/rules.cuh>
+
+namespace cuopt::mathematical_optimization::presolve_core {
+
+// The column rules of the LP presolve. One pass over the columns whose rows or cost changed
+// counts, per column, the live entries and the locks: a row side that stops the column from
+// going up or from going down.
+//
+//  - Dual fixing. A column with cost >= 0 that no row stops from going down sits at its lower
+//    bound in some optimal solution; with cost <= 0 and nothing that stops it from going up, at
+//    its upper bound. A column without entries is the simplest case. The column leaves like a
+//    fixed column. When the bound it wants is infinite and the cost is not zero, the problem is
+//    unbounded or infeasible.
+//  - Slack columns. A column with one entry, a x_j in row r, is removed when r is an equation or
+//    the cost of x_j is zero: the row keeps what the other columns must satisfy,
+//    lo - max(a x_j) <= R <= hi - min(a x_j). In an equation x_j = (b - R) / a, so its cost moves
+//    onto the other columns of the row and into the objective offset.
+//
+// Returns false when a column shows that the problem is unbounded or infeasible.
+template <typename X, typename i_t, typename f_t>
+bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
+{
+  const X& x               = s.exec;
+  auto v                   = s.view();
+  const f_t inf            = std::numeric_limits<f_t>::infinity();
+  const f_t min_coef       = (f_t)options.min_singleton_coefficient;
+  const bool do_dual_fix   = options.dual_fixing;
+  const bool do_slack      = options.slack_columns;
+  const uint8_t* row_claim = s.row_claim.data();
+  const uint8_t* col_claim = s.col_claim.data();
+  uint8_t* col_dirty       = s.col_dirty.data();
+  i_t* col_row             = s.col_row.data();
+  f_t* col_coef            = s.col_coef.data();
+
+  for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
+    if (!v.col_alive[j] || col_claim[j] || !col_dirty[j] || v.col_tag[j] == COL_FIXED) { return; }
+    col_dirty[j] = 0;
+    i_t live     = 0;
+    i_t up       = 0;
+    i_t down     = 0;
+    i_t row      = -1;
+    f_t coef     = 0;
+    for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+      const i_t r = v.row_idx[k];
+      if (!v.row_alive[r]) { continue; }
+      const f_t a      = v.cval[k];
+      const bool lower = v.row_lo[r] > -inf;
+      const bool upper = v.row_hi[r] < inf;
+      ++live;
+      row  = r;
+      coef = a;
+      if (a > 0) {
+        up += upper;
+        down += lower;
+      } else if (a < 0) {
+        up += lower;
+        down += upper;
+      }
+    }
+    const f_t c  = v.cost[j];
+    const f_t lb = v.lb[j];
+    const f_t ub = v.ub[j];
+    if (do_dual_fix && down == 0 && c >= 0 && lb > -inf) {
+      v.col_value[j] = lb;
+      v.col_tag[j]   = COL_FIXED;
+    } else if (do_dual_fix && up == 0 && c <= 0 && ub < inf) {
+      v.col_value[j] = ub;
+      v.col_tag[j]   = COL_FIXED;
+    } else if (do_dual_fix && live == 0 && c == 0) {
+      v.col_value[j] = 0;
+      v.col_tag[j]   = COL_FIXED;
+    } else if (do_dual_fix && ((down == 0 && c > 0) || (up == 0 && c < 0))) {
+      v.col_tag[j] = COL_INFEASIBLE;
+    } else if (do_slack && live == 1 && !v.is_int[j] && !row_claim[row] &&
+               (coef < 0 ? -coef : coef) >= min_coef &&
+               (c == 0 || v.row_lo[row] == v.row_hi[row])) {
+      col_row[j]     = row;
+      col_coef[j]    = coef;
+      v.col_tag[j]   = COL_SLACK;
+      v.row_tag[row] = ROW_SLACK;
+    }
+  });
+
+  const i_t unbounded =
+    first_index_if(x, s.n_cols, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_INFEASIBLE; });
+  if (unbounded < s.n_cols) {
+    stats.unbounded_col = unbounded;
+    return false;
+  }
+  return true;
+}
+
+// Removes one slack column per tagged row. Rows are independent: each writes its own sides. A
+// column that is in several tagged rows collects the cost that moves onto it in the order of
+// its rows. Returns the number of columns removed.
+template <typename X, typename i_t, typename f_t>
+int64_t commit_slack_columns(state_t<X, i_t, f_t>& s, stats_t& stats)
+{
+  const X& x               = s.exec;
+  auto v                   = s.view();
+  const i_t n_rows         = s.n_rows;
+  const uint8_t* col_claim = s.col_claim.data();
+  uint8_t* col_dirty       = s.col_dirty.data();
+  const i_t* col_row       = s.col_row.data();
+  i_t* slack_col           = s.slack_col.data();
+  f_t* slack_a             = s.slack_a.data();
+  f_t* slack_ratio         = s.slack_ratio.data();
+  f_t* slack_lo            = s.slack_lo.data();
+  f_t* slack_hi            = s.slack_hi.data();
+  f_t* slack_offset        = s.slack_offset.data();
+  f_t* row_lo              = s.row_lo.data();
+  f_t* row_hi              = s.row_hi.data();
+  f_t* cost                = s.cost.data();
+
+  const i_t count =
+    count_index_if(x, n_rows, [=] PSC_HD(i_t r) { return v.row_tag[r] == ROW_SLACK; });
+  if (count == 0) { return 0; }
+
+  // Each row takes its first slack column, moves the column's range into its sides and marks
+  // the columns whose cost or locks change.
+  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
+    if (v.row_tag[r] != ROW_SLACK) { return; }
+    f_t fixed = 0;
+    i_t j     = -1;
+    f_t a     = 0;
+    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+      const i_t q = v.col_idx[k];
+      if (!v.col_alive[q]) {
+        fixed += v.val[k] * v.col_value[q];
+      } else if (j < 0 && v.col_tag[q] == COL_SLACK && col_row[q] == r && !col_claim[q]) {
+        j = q;
+        a = v.val[k];
+      }
+    }
+    const f_t lo    = row_lo[r] - fixed;
+    const f_t hi    = row_hi[r] - fixed;
+    const f_t c     = cost[j];
+    const f_t ratio = c / a;
+    slack_col[r]    = j;
+    slack_a[r]      = a;
+    slack_ratio[r]  = ratio;
+    slack_lo[r]     = lo;
+    slack_hi[r]     = hi;
+    slack_offset[r] = c != 0 ? ratio * lo : (f_t)0;
+    row_lo[r] -= a * (a > 0 ? v.ub[j] : v.lb[j]);
+    row_hi[r] -= a * (a > 0 ? v.lb[j] : v.ub[j]);
+    v.row_changed[r] = 1;
+    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+      const i_t q = v.col_idx[k];
+      if (!v.col_alive[q] || q == j) { continue; }
+      col_dirty[q] = 1;
+      if (c != 0) { v.col_tag[q] = COL_TOUCHED; }
+    }
+  });
+
+  // The cost of a slack in an equation moves onto the other columns of its row.
+  for_each_index(x, s.n_cols, [=] PSC_HD(i_t q) {
+    if (v.col_tag[q] != COL_TOUCHED) { return; }
+    v.col_tag[q] = COL_NONE;
+    f_t c        = cost[q];
+    for (i_t k = v.col_start[q]; k < v.col_start[q + 1]; ++k) {
+      const i_t r = v.row_idx[k];
+      if (!v.row_alive[r] || v.row_tag[r] != ROW_SLACK || slack_col[r] == q) { continue; }
+      c -= slack_ratio[r] * v.cval[k];
+    }
+    cost[q] = c;
+  });
+  s.obj_offset += blocked_sum<X, i_t, f_t>(x, n_rows, [=] PSC_HD(i_t r) -> f_t {
+    return v.row_tag[r] == ROW_SLACK ? slack_offset[r] : (f_t)0;
+  });
+
+  // The records: the row, the column, the entry, the cost, the sides and bounds as they were,
+  // and the other entries of the row, from which the postsolve gets the value of the column.
+  const i_t base = s.n_slk_rec;
+  i_t* rec_row   = s.rec_slk_row.data();
+  copy_index_if(x, n_rows, rec_row + base, [=] PSC_HD(i_t r) { return v.row_tag[r] == ROW_SLACK; });
+  auto lengths = x.template make<i_t>((size_t)count + 1);
+  i_t* ln      = lengths.data();
+  for_each_index(x, count + 1, [=] PSC_HD(i_t i) {
+    i_t n = 0;
+    if (i < count) {
+      const i_t r = rec_row[base + i];
+      for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+        const i_t q = v.col_idx[k];
+        n += v.col_alive[q] && q != slack_col[r];
+      }
+    }
+    ln[i] = n;
+  });
+  const i_t total = lengths_to_starts<X, i_t>(x, lengths);
+  reserve_arena(s, total);
+  const i_t at   = s.arena_size;
+  i_t* arena_idx = s.arena_row.data();
+  f_t* arena_val = s.arena_val.data();
+  i_t* rec_col   = s.rec_slk_col.data();
+  f_t* rec_a     = s.rec_slk_a.data();
+  f_t* rec_cost  = s.rec_slk_cost.data();
+  f_t* rec_lo    = s.rec_slk_lo.data();
+  f_t* rec_hi    = s.rec_slk_hi.data();
+  f_t* rec_lb    = s.rec_slk_lb.data();
+  f_t* rec_ub    = s.rec_slk_ub.data();
+  i_t* rec_begin = s.rec_slk_begin.data();
+  i_t* rec_end   = s.rec_slk_end.data();
+  for_each_index(x, count, [=] PSC_HD(i_t i) {
+    const i_t r         = rec_row[base + i];
+    const i_t j         = slack_col[r];
+    rec_col[base + i]   = j;
+    rec_a[base + i]     = slack_a[r];
+    rec_cost[base + i]  = cost[j];
+    rec_lo[base + i]    = slack_lo[r];
+    rec_hi[base + i]    = slack_hi[r];
+    rec_lb[base + i]    = v.lb[j];
+    rec_ub[base + i]    = v.ub[j];
+    i_t pos             = at + ln[i];
+    rec_begin[base + i] = pos;
+    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+      const i_t q = v.col_idx[k];
+      if (!v.col_alive[q] || q == j) { continue; }
+      arena_idx[pos] = q;
+      arena_val[pos] = v.val[k];
+      ++pos;
+    }
+    rec_end[base + i] = pos;
+  });
+  s.arena_size += total;
+
+  // The columns leave. A slack column that was not taken by its row stays for a later round.
+  for_each_index(x, count, [=] PSC_HD(i_t i) {
+    const i_t r    = rec_row[base + i];
+    const i_t j    = slack_col[r];
+    v.col_alive[j] = 0;
+    v.col_value[j] = 0;
+    cost[j]        = 0;
+    v.row_tag[r]   = ROW_NONE;
+  });
+  for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
+    if (v.col_tag[j] != COL_SLACK) { return; }
+    v.col_tag[j] = COL_NONE;
+    if (v.col_alive[j]) { col_dirty[j] = 1; }
+  });
+  s.n_slk_rec += count;
+  typename postsolve_t<i_t, f_t>::layer_t layer{};
+  layer.slk_begin = base;
+  layer.slk_end   = base + count;
+  s.layers.push_back(layer);
+
+  stats.slack_columns += count;
+  return count;
+}
+
+}  // namespace cuopt::mathematical_optimization::presolve_core

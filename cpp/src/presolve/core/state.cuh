@@ -20,14 +20,16 @@ enum row_tag_t : uint8_t {
   ROW_REDUNDANT  = REC_ROW_REDUNDANT,
   ROW_SINGLETON  = REC_ROW_SINGLETON,
   ROW_INFEASIBLE = 3,
-  ROW_DOUBLETON  = 4
+  ROW_DOUBLETON  = 4,
+  ROW_SLACK      = 5
 };
 enum col_tag_t : uint8_t {
   COL_NONE       = 0,
   COL_TOUCHED    = 1,
   COL_FIXED      = 2,
   COL_INFEASIBLE = 3,
-  COL_MOVED      = 4
+  COL_MOVED      = 4,
+  COL_SLACK      = 5
 };
 // A pending substitution claims its columns until the rebuild: the column that leaves, and the
 // column it is written in. A column can be the target of several substitutions.
@@ -181,7 +183,26 @@ struct state_t {
       rec_row_from_l(x.template make<f_t>(0)),
       rec_row_from_u(x.template make<f_t>(0)),
       rec_row_bound_l(x.template make<f_t>(0)),
-      rec_row_bound_u(x.template make<f_t>(0))
+      rec_row_bound_u(x.template make<f_t>(0)),
+      col_dirty(x.template make<uint8_t>(0)),
+      col_row(x.template make<i_t>(0)),
+      col_coef(x.template make<f_t>(0)),
+      slack_col(x.template make<i_t>(0)),
+      slack_a(x.template make<f_t>(0)),
+      slack_ratio(x.template make<f_t>(0)),
+      slack_lo(x.template make<f_t>(0)),
+      slack_hi(x.template make<f_t>(0)),
+      slack_offset(x.template make<f_t>(0)),
+      rec_slk_row(x.template make<i_t>(0)),
+      rec_slk_col(x.template make<i_t>(0)),
+      rec_slk_a(x.template make<f_t>(0)),
+      rec_slk_cost(x.template make<f_t>(0)),
+      rec_slk_lo(x.template make<f_t>(0)),
+      rec_slk_hi(x.template make<f_t>(0)),
+      rec_slk_lb(x.template make<f_t>(0)),
+      rec_slk_ub(x.template make<f_t>(0)),
+      rec_slk_begin(x.template make<i_t>(0)),
+      rec_slk_end(x.template make<i_t>(0))
   {
   }
 
@@ -333,6 +354,10 @@ struct state_t {
   // its entries in the rows alive at that moment saved in the arena, with its cost. A
   // substitution also keeps the bounds of its two columns before the rebuild moved them.
   bool dual{false};
+  // Off when the caller takes only the reduced rows, bounds and cost out of the problem and
+  // builds its own problem from them: the output step then skips the column view and the
+  // problem's refresh.
+  bool finish{true};
   vec<i_t> arena_row;
   vec<f_t> arena_val;
   i_t arena_size{0};
@@ -352,6 +377,32 @@ struct state_t {
   vec<f_t> rec_row_from_u;
   vec<f_t> rec_row_bound_l;
   vec<f_t> rec_row_bound_u;
+
+  // The column rules. A column is looked at again when one of its rows left or changed its
+  // sides, or when its cost changed. For a column with one live entry: its row and the entry.
+  vec<uint8_t> col_dirty;
+  vec<i_t> col_row;
+  vec<f_t> col_coef;
+  // Per row, for the commit of a slack column: the column, its entry, cost / entry, the sides
+  // before, and the part of the objective offset.
+  vec<i_t> slack_col;
+  vec<f_t> slack_a;
+  vec<f_t> slack_ratio;
+  vec<f_t> slack_lo;
+  vec<f_t> slack_hi;
+  vec<f_t> slack_offset;
+  // Slack column records. The other entries of the row are in the arena.
+  vec<i_t> rec_slk_row;
+  vec<i_t> rec_slk_col;
+  vec<f_t> rec_slk_a;
+  vec<f_t> rec_slk_cost;
+  vec<f_t> rec_slk_lo;
+  vec<f_t> rec_slk_hi;
+  vec<f_t> rec_slk_lb;
+  vec<f_t> rec_slk_ub;
+  vec<i_t> rec_slk_begin;
+  vec<i_t> rec_slk_end;
+  i_t n_slk_rec{0};
 };
 
 template <typename X, typename i_t, typename f_t>
@@ -411,6 +462,25 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   x.resize(s.merge_partner, n_cols);
   x.resize(s.merge_lambda, n_cols);
   s.n_cols_orig = n_cols;
+  x.resize(s.col_dirty, n_cols);
+  x.resize(s.col_row, n_cols);
+  x.resize(s.col_coef, n_cols);
+  x.resize(s.rec_slk_row, n_cols);
+  x.resize(s.rec_slk_col, n_cols);
+  x.resize(s.rec_slk_a, n_cols);
+  x.resize(s.rec_slk_cost, n_cols);
+  x.resize(s.rec_slk_lo, n_cols);
+  x.resize(s.rec_slk_hi, n_cols);
+  x.resize(s.rec_slk_lb, n_cols);
+  x.resize(s.rec_slk_ub, n_cols);
+  x.resize(s.rec_slk_begin, n_cols);
+  x.resize(s.rec_slk_end, n_cols);
+  x.resize(s.slack_col, n_rows);
+  x.resize(s.slack_a, n_rows);
+  x.resize(s.slack_ratio, n_rows);
+  x.resize(s.slack_lo, n_rows);
+  x.resize(s.slack_hi, n_rows);
+  x.resize(s.slack_offset, n_rows);
   if (s.dual) {
     x.resize(s.rec_row_from_l, n_rows);
     x.resize(s.rec_row_from_u, n_rows);
@@ -459,6 +529,7 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   uint8_t* is_int      = s.is_int.data();
   uint8_t* row_claim   = s.row_claim.data();
   uint8_t* col_claim   = s.col_claim.data();
+  uint8_t* col_dirty   = s.col_dirty.data();
   const bool has_types = s.has_types;
   for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
     v.lb[j]          = b[j].x;
@@ -469,6 +540,7 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
     v.col_changed[j] = 1;
     v.col_tag[j]     = COL_NONE;
     col_claim[j]     = CLAIM_NONE;
+    col_dirty[j]     = 1;
   });
   for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
     v.row_alive[r]   = 1;
@@ -509,6 +581,19 @@ void grow_columns(state_t<X, i_t, f_t>& s, i_t n_cols)
   x.resize(s.rec_sub_b, n_cols);
   x.resize(s.merge_partner, n_cols);
   x.resize(s.merge_lambda, n_cols);
+  x.resize(s.col_dirty, n_cols);
+  x.resize(s.col_row, n_cols);
+  x.resize(s.col_coef, n_cols);
+  x.resize(s.rec_slk_row, n_cols);
+  x.resize(s.rec_slk_col, n_cols);
+  x.resize(s.rec_slk_a, n_cols);
+  x.resize(s.rec_slk_cost, n_cols);
+  x.resize(s.rec_slk_lo, n_cols);
+  x.resize(s.rec_slk_hi, n_cols);
+  x.resize(s.rec_slk_lb, n_cols);
+  x.resize(s.rec_slk_ub, n_cols);
+  x.resize(s.rec_slk_begin, n_cols);
+  x.resize(s.rec_slk_end, n_cols);
   if (s.dual) {
     x.resize(s.rec_col_cost, n_cols);
     x.resize(s.rec_col_begin, n_cols);

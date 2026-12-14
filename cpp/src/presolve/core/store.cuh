@@ -163,7 +163,9 @@ void store(state_t<X, i_t, f_t>& s,
   auto new_col_start = x.template make<i_t>(0);
   auto new_row_idx   = x.template make<i_t>(0);
   auto new_cval      = x.template make<f_t>(0);
-  transpose<X, i_t, f_t>(x, m, n, new_nnz, ns, nci, nv, new_col_start, new_row_idx, new_cval);
+  if (s.finish) {
+    transpose<X, i_t, f_t>(x, m, n, new_nnz, ns, nci, nv, new_col_start, new_row_idx, new_cval);
+  }
   stats.t_store_transpose = timer.lap(x);
 
   // The implied-integer flags of the problem follow their columns.
@@ -227,7 +229,31 @@ void store(state_t<X, i_t, f_t>& s,
   post.mrg_uj     = x.to_host(s.rec_mrg_uj);
   post.mrg_lk     = x.to_host(s.rec_mrg_lk);
   post.mrg_uk     = x.to_host(s.rec_mrg_uk);
-  post.has_dual   = s.dual;
+  x.resize(s.rec_slk_row, s.n_slk_rec);
+  x.resize(s.rec_slk_col, s.n_slk_rec);
+  x.resize(s.rec_slk_a, s.n_slk_rec);
+  x.resize(s.rec_slk_cost, s.n_slk_rec);
+  x.resize(s.rec_slk_lo, s.n_slk_rec);
+  x.resize(s.rec_slk_hi, s.n_slk_rec);
+  x.resize(s.rec_slk_lb, s.n_slk_rec);
+  x.resize(s.rec_slk_ub, s.n_slk_rec);
+  x.resize(s.rec_slk_begin, s.n_slk_rec);
+  x.resize(s.rec_slk_end, s.n_slk_rec);
+  post.slk_row   = x.to_host(s.rec_slk_row);
+  post.slk_col   = x.to_host(s.rec_slk_col);
+  post.slk_a     = x.to_host(s.rec_slk_a);
+  post.slk_cost  = x.to_host(s.rec_slk_cost);
+  post.slk_lo    = x.to_host(s.rec_slk_lo);
+  post.slk_hi    = x.to_host(s.rec_slk_hi);
+  post.slk_lb    = x.to_host(s.rec_slk_lb);
+  post.slk_ub    = x.to_host(s.rec_slk_ub);
+  post.slk_begin = x.to_host(s.rec_slk_begin);
+  post.slk_end   = x.to_host(s.rec_slk_end);
+  x.resize(s.arena_row, s.arena_size);
+  x.resize(s.arena_val, s.arena_size);
+  post.arena_row = x.to_host(s.arena_row);
+  post.arena_val = x.to_host(s.arena_val);
+  post.has_dual  = s.dual;
   if (s.dual) {
     x.resize(s.rec_col_cost, s.n_col_rec);
     x.resize(s.rec_col_begin, s.n_col_rec);
@@ -243,12 +269,10 @@ void store(state_t<X, i_t, f_t>& s,
     x.resize(s.rec_row_from_u, s.n_row_rec);
     x.resize(s.rec_row_bound_l, s.n_row_rec);
     x.resize(s.rec_row_bound_u, s.n_row_rec);
-    post.row_from_l  = x.to_host(s.rec_row_from_l);
-    post.row_from_u  = x.to_host(s.rec_row_from_u);
-    post.row_bound_l = x.to_host(s.rec_row_bound_l);
-    post.row_bound_u = x.to_host(s.rec_row_bound_u);
-    x.resize(s.arena_row, s.arena_size);
-    x.resize(s.arena_val, s.arena_size);
+    post.row_from_l   = x.to_host(s.rec_row_from_l);
+    post.row_from_u   = x.to_host(s.rec_row_from_u);
+    post.row_bound_l  = x.to_host(s.rec_row_bound_l);
+    post.row_bound_u  = x.to_host(s.rec_row_bound_u);
     post.col_cost     = x.to_host(s.rec_col_cost);
     post.col_begin    = x.to_host(s.rec_col_begin);
     post.col_end      = x.to_host(s.rec_col_end);
@@ -259,8 +283,6 @@ void store(state_t<X, i_t, f_t>& s,
     post.sub_target_u = x.to_host(s.rec_sub_target_u);
     post.sub_begin    = x.to_host(s.rec_sub_begin);
     post.sub_end      = x.to_host(s.rec_sub_end);
-    post.arena_row    = x.to_host(s.arena_row);
-    post.arena_val    = x.to_host(s.arena_val);
   }
   post.layers = s.layers;
   // The names stay with the original problem: they move into the log and are not renumbered.
@@ -289,6 +311,10 @@ void store(state_t<X, i_t, f_t>& s,
   pb.objective_offset += offset_delta;
   pb.empty = new_nnz == 0;
 
+  if (!s.finish) {
+    stats.t_store_refresh = timer.lap(x);
+    return;
+  }
   // The same refresh the problem's constructor runs for these sizes.
   auto stream       = pb.handle_ptr->get_stream();
   const bool is_mip = pb.original_problem_ptr->get_problem_category() != problem_category_t::LP;

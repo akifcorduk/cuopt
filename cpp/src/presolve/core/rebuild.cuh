@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <presolve/core/columns.cuh>
 #include <presolve/core/duplicate.cuh>
 #include <presolve/core/store.cuh>
 
@@ -37,6 +38,7 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   const f_t cancel_tol = (f_t)options.cancel_tolerance;
   uint8_t* row_claim   = s.row_claim.data();
   uint8_t* col_claim   = s.col_claim.data();
+  uint8_t* col_dirty   = s.col_dirty.data();
   const i_t* cand_x    = s.cand_x.data();
   const i_t* cand_y    = s.cand_y.data();
   const f_t* cand_c    = s.cand_c.data();
@@ -373,16 +375,15 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     }
     if (!v.col_alive[j]) { cost[j] = 0; }
     col_claim[j] = CLAIM_NONE;
+    col_dirty[j] = 1;
   });
   s.n_sub_rec += count;
-  s.layers.push_back({s.n_row_rec,
-                      s.n_row_rec,
-                      s.n_col_rec,
-                      s.n_col_rec,
-                      base,
-                      base + count,
-                      mrg_base,
-                      mrg_base + n_merge});
+  typename postsolve_t<i_t, f_t>::layer_t layer{};
+  layer.sub_begin = base;
+  layer.sub_end   = base + count;
+  layer.mrg_begin = mrg_base;
+  layer.mrg_end   = mrg_base + n_merge;
+  s.layers.push_back(layer);
   s.n_pending       = 0;
   s.n_merge_pending = 0;
   s.n_mrg_rec += n_merge;
@@ -395,6 +396,7 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     f_t* new_cost        = s.cost.data();
     uint8_t* new_is_int  = s.is_int.data();
     uint8_t* new_claim   = s.col_claim.data();
+    uint8_t* new_dirty   = s.col_dirty.data();
     var_t* new_types     = s.types.data();
     const bool has_types = s.has_types;
     const f_t* mlb       = merged_lb.data();
@@ -412,6 +414,7 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
       w.col_changed[z] = 1;
       w.col_tag[z]     = COL_NONE;
       new_claim[z]     = CLAIM_NONE;
+      new_dirty[z]     = 1;
       if (has_types) { new_types[z] = mint[i] ? var_t::INTEGER : var_t::CONTINUOUS; }
     });
   }

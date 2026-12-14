@@ -12,6 +12,7 @@ set(PRESOLVE_LP_NECESSARY_FILES
   ${CMAKE_CURRENT_SOURCE_DIR}/indicator_strengthening.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/conflict_graph/clique_table.cu
   ${CMAKE_CURRENT_SOURCE_DIR}/core/presolve_core.cu
+  ${CMAKE_CURRENT_SOURCE_DIR}/core/lp_presolve.cu
 )
 
 # Files that are MIP-specific and not needed for pure LP

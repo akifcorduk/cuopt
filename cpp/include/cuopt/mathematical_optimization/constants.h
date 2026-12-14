@@ -289,6 +289,7 @@
 #define CUOPT_PRESOLVE_OFF     0
 #define CUOPT_PRESOLVE_PAPILO  1
 #define CUOPT_PRESOLVE_PSLP    2
+#define CUOPT_PRESOLVE_GPU     3
 
 /* @brief multigpu_pdlp_partitioner values.
  * Auto: pick automatically (RoundRobin on 1 GPU, KaMinPar otherwise).

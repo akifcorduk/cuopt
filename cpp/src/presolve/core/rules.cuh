@@ -185,11 +185,12 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
     return v.row_tag[r] == ROW_SINGLETON || v.row_tag[r] == ROW_REDUNDANT;
   });
   cuopt_assert(count == n_singleton + n_redundant, "every tagged row gets one record");
-  const bool dual = s.dual;
-  f_t* from_l     = s.rec_row_from_l.data();
-  f_t* from_u     = s.rec_row_from_u.data();
-  f_t* bound_l    = s.rec_row_bound_l.data();
-  f_t* bound_u    = s.rec_row_bound_u.data();
+  const bool dual    = s.dual;
+  uint8_t* col_dirty = s.col_dirty.data();
+  f_t* from_l        = s.rec_row_from_l.data();
+  f_t* from_u        = s.rec_row_from_u.data();
+  f_t* bound_l       = s.rec_row_bound_l.data();
+  f_t* bound_u       = s.rec_row_bound_u.data();
   for_each_index(x, count, [=] PSC_HD(i_t i) {
     const i_t r              = v.rec_row[base + i];
     v.rec_row_kind[base + i] = v.row_tag[r];
@@ -209,6 +210,9 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
     }
     v.row_alive[r] = 0;
     v.row_tag[r]   = ROW_NONE;
+    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+      col_dirty[v.col_idx[k]] = 1;
+    }
   });
   s.n_row_rec += count;
   s.layers.push_back({base, base + count, s.n_col_rec, s.n_col_rec});
@@ -219,26 +223,35 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
   return (int64_t)count + n_bound_changes;
 }
 
-// Columns whose bounds meet leave with their value. Their part of each row is taken off the
-// sides when the row is looked at again, in the row's own order.
+// Columns whose bounds meet are tagged with their value.
 template <typename X, typename i_t, typename f_t>
-int64_t commit_fixed_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
+void tag_fixed_columns(state_t<X, i_t, f_t>& s, const options_t& options)
 {
-  const X& x         = s.exec;
   auto v             = s.view();
   const f_t inf      = std::numeric_limits<f_t>::infinity();
   const f_t fix_tol  = (f_t)options.fix_tolerance;
   const bool enabled = options.fixed_columns;
 
   const uint8_t* col_claim = s.col_claim.data();
-  for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
+  for_each_index(s.exec, s.n_cols, [=] PSC_HD(i_t j) {
     if (!v.col_alive[j] || !v.col_changed[j] || col_claim[j]) { return; }
     v.col_changed[j]  = 0;
     const bool finite = v.lb[j] > -inf && v.ub[j] < inf;
     if (enabled && finite && v.ub[j] - v.lb[j] <= fix_tol * scale_of(v.lb[j])) {
-      v.col_tag[j] = COL_FIXED;
+      v.col_value[j] = v.is_int[j] ? round(v.lb[j]) : v.lb[j];
+      v.col_tag[j]   = COL_FIXED;
     }
   });
+}
+
+// The tagged columns leave with their value: those whose bounds met and those the dual
+// argument fixed. Their part of each row is taken off the sides when the row is looked at
+// again, in the row's own order.
+template <typename X, typename i_t, typename f_t>
+int64_t commit_fixed_columns(state_t<X, i_t, f_t>& s, stats_t& stats)
+{
+  const X& x = s.exec;
+  auto v     = s.view();
 
   const i_t base  = s.n_col_rec;
   const i_t count = copy_index_if(
@@ -284,7 +297,7 @@ int64_t commit_fixed_columns(state_t<X, i_t, f_t>& s, const options_t& options, 
   }
   for_each_index(x, count, [=] PSC_HD(i_t i) {
     const i_t j               = v.rec_col[base + i];
-    const f_t value           = v.is_int[j] ? round(v.lb[j]) : v.lb[j];
+    const f_t value           = v.col_value[j];
     v.rec_col_value[base + i] = value;
     v.col_value[j]            = value;
     v.col_alive[j]            = 0;

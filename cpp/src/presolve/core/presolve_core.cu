@@ -25,7 +25,8 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   phase_timer_t phase;
 
   state_t<X, i_t, f_t> s(x);
-  s.dual = options.dual_postsolve;
+  s.dual   = options.dual_postsolve;
+  s.finish = options.finish_problem;
   load(s, pb);
   stats.t_load = phase.lap(x);
 
@@ -56,7 +57,22 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
       stats.t_commit += phase.lap(x);
       break;
     }
-    const int64_t col_changes = commit_fixed_columns(s, options, stats);
+    // The columns: those whose bounds met, those the objective fixes, then the slacks.
+    tag_fixed_columns(s, options);
+    const i_t by_bounds =
+      count_index_if(x, s.n_cols, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_FIXED; });
+    const bool bounded = detect_columns(s, options, stats);
+    stats.cols_dual_fixed +=
+      count_index_if(x, s.n_cols, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_FIXED; }) -
+      by_bounds;
+    if (!bounded) {
+      result.status = status_t::UNBOUNDED_OR_INFEASIBLE;
+      stats.t_commit += phase.lap(x);
+      break;
+    }
+    const int64_t fixed_changes = commit_fixed_columns(s, stats);
+    const int64_t slack_changes = commit_slack_columns(s, stats);
+    const int64_t col_changes   = fixed_changes + slack_changes;
     stats.t_commit += phase.lap(x);
 
     const int64_t accepted =

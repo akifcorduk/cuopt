@@ -26,6 +26,7 @@
 #include <linear_algebra/sort_csr.cuh>
 #include <mip_heuristics/mip_constants.hpp>
 #include <mip_heuristics/solver.cuh>
+#include <presolve/core/lp_presolve.hpp>
 #include <presolve/third_party_presolve.hpp>
 #include <presolve/trivial_presolve.cuh>
 
@@ -2372,8 +2373,61 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
     // Declare result at outer scope so that result.reduced_problem (which may be
     // referenced by problem.original_problem_ptr) remains alive through the solve.
     std::optional<mip::third_party_presolve_device_result_t<i_t, f_t>> result;
+    // The GPU presolve keeps its postsolve log here.
+    std::optional<presolve_core::lp_presolve_t<i_t, f_t>> core_presolve;
+    const bool use_core_presolve = run_presolve && settings.presolver == presolver_t::GPU;
+    const char* presolver_name   = settings.presolver == presolver_t::GPU
+                                     ? "GPU"
+                                     : (settings.presolver == presolver_t::PSLP ? "PSLP" : "Papilo");
 
-    if (run_presolve) {
+    if (use_core_presolve) {
+      // The problem stays on the device: reduced there, handed on there.
+      core_presolve.emplace(presolve_core::presolve_lp(op_problem));
+      auto status = mip::third_party_presolve_status_t::REDUCED;
+      if (core_presolve->status == presolve_core::status_t::INFEASIBLE) {
+        status = mip::third_party_presolve_status_t::INFEASIBLE;
+      } else if (core_presolve->status == presolve_core::status_t::UNBOUNDED_OR_INFEASIBLE) {
+        status = mip::third_party_presolve_status_t::UNBNDORINFEAS;
+      }
+      const auto& stats = core_presolve->stats;
+      if (core_presolve->reduced.has_value()) {
+        CUOPT_LOG_INFO("GPU Presolved problem: %d constraints, %d variables, %d non-zeros",
+                       core_presolve->reduced->get_n_constraints(),
+                       core_presolve->reduced->get_n_variables(),
+                       core_presolve->reduced->get_nnz());
+      }
+      CUOPT_LOG_INFO(
+        "GPU presolve: %d rounds, %d rebuilds, %.3fs (load %.3f, detect %.3f, commit %.3f, "
+        "accept %.3f, rebuild %.3f, output %.3f)",
+        stats.rounds,
+        stats.rebuilds,
+        stats.t_total,
+        stats.t_load,
+        stats.t_detect,
+        stats.t_commit,
+        stats.t_accept,
+        stats.t_rebuild,
+        stats.t_store);
+      CUOPT_LOG_INFO(
+        "GPU presolve removed: %lld singleton rows, %lld redundant rows, %lld fixed columns "
+        "(%lld by the objective), %lld slack columns, %lld substitutions, %lld merged columns",
+        (long long)stats.rows_singleton,
+        (long long)stats.rows_redundant,
+        (long long)stats.cols_fixed,
+        (long long)stats.cols_dual_fixed,
+        (long long)stats.slack_columns,
+        (long long)stats.substitutions,
+        (long long)stats.merges);
+      result.emplace(mip::third_party_presolve_device_result_t<i_t, f_t>{
+        status,
+        core_presolve->reduced.has_value()
+          ? std::move(*core_presolve->reduced)
+          : optimization_problem_t<i_t, f_t>(op_problem.get_handle_ptr()),
+        {},
+        {},
+        {}});
+      core_presolve->reduced.reset();
+    } else if (run_presolve) {
       sort_csr(op_problem);
       // allocate no more than 10% of the time limit to presolve.
       // Note that this is not the presolve time, but the time limit for presolve.
@@ -2389,6 +2443,9 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
         settings.tolerances.absolute_primal_tolerance,
         settings.tolerances.relative_primal_tolerance,
         presolve_time_limit);
+    }
+
+    if (run_presolve) {
       if (auto terminal = terminal_solution_from_presolve_status<i_t, f_t>(
             result->status, op_problem.get_handle_ptr()->get_stream())) {
         return std::move(*terminal);
@@ -2400,21 +2457,27 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
           result->reduced_problem.get_n_constraints() == 0) {
         CUOPT_LOG_INFO("Presolve completely solved the problem");
         presolve_time = lp_timer.elapsed_time();
-        CUOPT_LOG_INFO("%s presolve time: %.2fs",
-                       settings.presolver == presolver_t::PSLP ? "PSLP" : "Papilo",
-                       presolve_time);
+        CUOPT_LOG_INFO("%s presolve time: %.2fs", presolver_name, presolve_time);
 
         // Postsolve stays fully on device on the single-GPU path.
         rmm::device_uvector<f_t> empty_primal(0, op_problem.get_handle_ptr()->get_stream());
         rmm::device_uvector<f_t> empty_dual(0, op_problem.get_handle_ptr()->get_stream());
         rmm::device_uvector<f_t> empty_reduced_costs(0, op_problem.get_handle_ptr()->get_stream());
-        presolver->undo_from_device(empty_primal,
-                                    empty_dual,
-                                    empty_reduced_costs,
-                                    cuopt::mathematical_optimization::problem_category_t::LP,
-                                    false,  // status_to_skip
-                                    settings.dual_postsolve,
-                                    op_problem.get_handle_ptr()->get_stream());
+        if (use_core_presolve) {
+          presolve_core::undo_lp(*core_presolve,
+                                 empty_primal,
+                                 empty_dual,
+                                 empty_reduced_costs,
+                                 op_problem.get_handle_ptr()->get_stream());
+        } else {
+          presolver->undo_from_device(empty_primal,
+                                      empty_dual,
+                                      empty_reduced_costs,
+                                      cuopt::mathematical_optimization::problem_category_t::LP,
+                                      false,  // status_to_skip
+                                      settings.dual_postsolve,
+                                      op_problem.get_handle_ptr()->get_stream());
+        }
 
         return build_presolve_optimal_solution<i_t, f_t>(
           empty_primal,
@@ -2452,9 +2515,7 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
                       false,
                       settings.inside_mip);
       presolve_time = lp_timer.elapsed_time();
-      CUOPT_LOG_INFO("%s presolve time: %.2fs",
-                     settings.presolver == presolver_t::PSLP ? "PSLP" : "Papilo",
-                     presolve_time);
+      CUOPT_LOG_INFO("%s presolve time: %.2fs", presolver_name, presolve_time);
     } else {
       // Explicit LP relaxations can retain integer metadata when presolve is disabled.
       problem.emplace(op_problem,
@@ -2501,13 +2562,21 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
         cuopt::device_copy(solution.get_reduced_cost(), op_problem.get_handle_ptr()->get_stream());
       bool status_to_skip = false;
 
-      presolver->undo_from_device(primal_solution,
-                                  dual_solution,
-                                  reduced_costs,
-                                  cuopt::mathematical_optimization::problem_category_t::LP,
-                                  status_to_skip,
-                                  settings.dual_postsolve,
-                                  op_problem.get_handle_ptr()->get_stream());
+      if (use_core_presolve) {
+        presolve_core::undo_lp(*core_presolve,
+                               primal_solution,
+                               dual_solution,
+                               reduced_costs,
+                               op_problem.get_handle_ptr()->get_stream());
+      } else {
+        presolver->undo_from_device(primal_solution,
+                                    dual_solution,
+                                    reduced_costs,
+                                    cuopt::mathematical_optimization::problem_category_t::LP,
+                                    status_to_skip,
+                                    settings.dual_postsolve,
+                                    op_problem.get_handle_ptr()->get_stream());
+      }
 
       std::vector<
         typename optimization_problem_solution_t<i_t, f_t>::additional_termination_information_t>

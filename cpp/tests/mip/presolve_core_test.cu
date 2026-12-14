@@ -165,6 +165,9 @@ static void expect_same_log(const psc::postsolve_t<int, double>& a,
   EXPECT_TRUE(same_bytes(a.sub_from_u, b.sub_from_u));
   EXPECT_TRUE(same_bytes(a.row_from_l, b.row_from_l));
   EXPECT_TRUE(same_bytes(a.row_bound_u, b.row_bound_u));
+  EXPECT_TRUE(same_bytes(a.slk_row, b.slk_row));
+  EXPECT_TRUE(same_bytes(a.slk_col, b.slk_col));
+  EXPECT_TRUE(same_bytes(a.slk_lo, b.slk_lo));
   EXPECT_TRUE(same_bytes(a.arena_row, b.arena_row));
   EXPECT_TRUE(same_bytes(a.arena_val, b.arena_val));
   EXPECT_EQ(a.layers.size(), b.layers.size());
@@ -200,6 +203,8 @@ static psc::options_t without_merges()
 {
   psc::options_t options;
   options.duplicate_columns = false;
+  options.dual_fixing       = false;
+  options.slack_columns     = false;
   return options;
 }
 
@@ -453,6 +458,15 @@ TEST(presolve_core, integer_column_leaves_only_with_an_integer_ratio)
   EXPECT_EQ(none.reduced.n_cols, 3);
 }
 
+// The merge of duplicate columns without the rules that rest on the objective.
+static psc::options_t merges_only()
+{
+  psc::options_t options;
+  options.dual_fixing   = false;
+  options.slack_columns = false;
+  return options;
+}
+
 TEST(presolve_core, duplicate_columns_become_one_new_column)
 {
   const raft::handle_t handle{};
@@ -466,7 +480,7 @@ TEST(presolve_core, duplicate_columns_become_one_new_column)
   m.lb      = {0, 0, 0};
   m.ub      = {4, 3, 10};
   m.cost    = {1, 2, 1};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), merges_only());
 
   // z = x0 + 2 x1 in [0, 10] is added as column 3 and takes the entries and the cost of x0.
   EXPECT_EQ(out.device.stats.merges, 1);
@@ -483,7 +497,7 @@ TEST(presolve_core, duplicate_columns_become_one_new_column)
 
   // With another cost the columns are not duplicates.
   m.cost    = {1, 3, 1};
-  auto none = run_both(make_problem(&handle, m));
+  auto none = run_both(make_problem(&handle, m), merges_only());
   EXPECT_EQ(none.device.stats.merges, 0);
   EXPECT_EQ(none.reduced.n_cols, 3);
 }
@@ -502,7 +516,7 @@ TEST(presolve_core, integer_duplicates_merge_only_with_factor_one)
   m.ub      = {1, 1, 5};
   m.cost    = {2, 2, 1};
   m.types   = {var_t::INTEGER, var_t::INTEGER, var_t::INTEGER};
-  auto out  = run_both(make_problem(&handle, m));
+  auto out  = run_both(make_problem(&handle, m), merges_only());
 
   EXPECT_EQ(out.device.stats.merges, 1);
   EXPECT_EQ(out.reduced.n_cols, 2);
@@ -513,7 +527,7 @@ TEST(presolve_core, integer_duplicates_merge_only_with_factor_one)
   // x1 with twice the entries and the cost: the merged column would have holes.
   m.values  = {1, 2, 1, 1, 2, -1};
   m.cost    = {2, 4, 1};
-  auto none = run_both(make_problem(&handle, m));
+  auto none = run_both(make_problem(&handle, m), merges_only());
   EXPECT_EQ(none.device.stats.merges, 0);
   EXPECT_EQ(none.reduced.n_cols, 3);
 }
@@ -524,7 +538,109 @@ static psc::options_t with_duals(bool merges)
   psc::options_t options;
   options.dual_postsolve    = true;
   options.duplicate_columns = merges;
+  options.dual_fixing       = false;
+  options.slack_columns     = false;
   return options;
+}
+
+// The LP rules that rest on the objective, with the dual postsolve.
+static psc::options_t lp_rules()
+{
+  psc::options_t options;
+  options.dual_postsolve    = true;
+  options.duplicate_columns = false;
+  return options;
+}
+
+TEST(presolve_core, column_without_a_lock_is_fixed_by_the_objective)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min 2 x0 - x1 + 3 x2 + x3;  x0 + x1 + x2 <= 10;  x0 + x1 >= 2;  x3 has no entry
+  m.offsets = {0, 3, 5};
+  m.indices = {0, 1, 2, 0, 1};
+  m.values  = {1, 1, 1, 1, 1};
+  m.row_lo  = {-inf, 2};
+  m.row_hi  = {10, inf};
+  m.lb      = {1, 0, 0, 2};
+  m.ub      = {8, 6, 5, 9};
+  m.cost    = {2, -1, 3, 1};
+  auto out  = run_both(make_problem(&handle, m), lp_rules());
+
+  // x2 can only be stopped from going up and costs, x3 is in no row: both go to their lower
+  // bound. x0 and x1 are held from both sides.
+  EXPECT_EQ(out.device.stats.cols_dual_fixed, 2);
+  EXPECT_EQ(out.reduced.n_rows, 2);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.offset, 2.0);
+  // Reduced: x0 = 1 and x1 = 6 at their bounds, no row active.
+  const auto r = out.device.postsolve.restore({1.0, 6.0}, {0.0, 0.0}, {2.0, -1.0});
+  EXPECT_EQ(r.x, (std::vector<double>{1.0, 6.0, 0.0, 2.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{0.0, 0.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{2.0, -1.0, 3.0, 1.0}));
+
+  // A column that costs, is free below and that nothing stops from going down.
+  m.lb[2]        = -inf;
+  auto unbounded = run_both(make_problem(&handle, m), lp_rules());
+  EXPECT_EQ((int)unbounded.device.status, (int)psc::status_t::UNBOUNDED_OR_INFEASIBLE);
+}
+
+TEST(presolve_core, slack_column_leaves_an_equation)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min x0 + 2 x1 + 0.5 s;  x0 + x1 + s = 6;  x0 - x1 >= -2;  s in [0, 4]
+  m.offsets = {0, 3, 5};
+  m.indices = {0, 1, 2, 0, 1};
+  m.values  = {1, 1, 1, 1, -1};
+  m.row_lo  = {6, -2};
+  m.row_hi  = {6, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {10, 10, 4};
+  m.cost    = {1, 2, 0.5};
+  auto out  = run_both(make_problem(&handle, m), lp_rules());
+
+  // s = 6 - x0 - x1 leaves: the row becomes 2 <= x0 + x1 <= 6, the cost 0.5 x0 + 1.5 x1 + 3.
+  EXPECT_EQ(out.device.stats.slack_columns, 1);
+  EXPECT_EQ(out.reduced.n_rows, 2);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.row_lo[0], 2.0);
+  EXPECT_EQ(out.reduced.row_hi[0], 6.0);
+  EXPECT_EQ(out.reduced.cost, (std::vector<double>{0.5, 1.5}));
+  EXPECT_EQ(out.reduced.offset, 3.0);
+  // Reduced: x0 = 2, x1 = 0 at its bound with reduced cost 1, the first row at its lower side
+  // with dual 0.5.
+  const auto r = out.device.postsolve.restore({2.0, 0.0}, {0.5, 0.0}, {0.0, 1.0});
+  EXPECT_EQ(r.x, (std::vector<double>{2.0, 0.0, 4.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{1.0, 0.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{0.0, 1.0, -0.5}));
+  EXPECT_EQ(out.device.postsolve.restore_primal({2.0, 0.0}), (std::vector<double>{2.0, 0.0, 4.0}));
+}
+
+TEST(presolve_core, free_slack_leaves_a_ranged_row)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min x0 + 2 x1;  3 <= x0 + x1 + s <= 5;  x0 - x1 >= -2;  s in [0, 2] without cost
+  m.offsets = {0, 3, 5};
+  m.indices = {0, 1, 2, 0, 1};
+  m.values  = {1, 1, 1, 1, -1};
+  m.row_lo  = {3, -2};
+  m.row_hi  = {5, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {10, 10, 2};
+  m.cost    = {1, 2, 0};
+  auto out  = run_both(make_problem(&handle, m), lp_rules());
+
+  EXPECT_EQ(out.device.stats.slack_columns, 1);
+  EXPECT_EQ(out.reduced.row_lo[0], 1.0);
+  EXPECT_EQ(out.reduced.row_hi[0], 5.0);
+  // Reduced: x0 = 1, x1 = 0, the first row at its lower side with dual 1. The slack then sits
+  // at its upper bound.
+  const auto r = out.device.postsolve.restore({1.0, 0.0}, {1.0, 0.0}, {0.0, 1.0});
+  EXPECT_EQ(r.x, (std::vector<double>{1.0, 0.0, 2.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{1.0, 0.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{0.0, 1.0, -1.0}));
 }
 
 TEST(presolve_core, dual_of_a_singleton_row)
@@ -795,7 +911,8 @@ TEST(presolve_core, model_sweep)
   const double lp_limit = relax && lp_env != nullptr ? std::atof(lp_env) : 0.0;
   const char* point_dir = relax ? nullptr : std::getenv("PRESOLVE_CORE_SOLUTION_DIR");
   // PRESOLVE_CORE_RULES=<letters> keeps only the named rules: s singleton rows, r redundant
-  // rows, f fixed columns, d doubleton equations, m merged duplicate columns.
+  // rows, f fixed columns, d doubleton equations, m merged duplicate columns, x columns
+  // fixed by the objective, k slack columns.
   const char* rules_env = std::getenv("PRESOLVE_CORE_RULES");
   psc::options_t base_options;
   if (rules_env != nullptr) {
@@ -805,6 +922,8 @@ TEST(presolve_core, model_sweep)
     base_options.fixed_columns       = rules.find('f') != std::string::npos;
     base_options.doubleton_equations = rules.find('d') != std::string::npos;
     base_options.duplicate_columns   = rules.find('m') != std::string::npos;
+    base_options.dual_fixing         = rules.find('x') != std::string::npos;
+    base_options.slack_columns       = rules.find('k') != std::string::npos;
   }
   // PRESOLVE_CORE_REBUILD_THRESHOLD=<share> sets the share of the matrix at which pending
   // changes are applied: 0 rebuilds in every round that has some, a large value only when a
@@ -1015,7 +1134,7 @@ TEST(presolve_core, model_sweep)
       printf(
         "PSC_SWEEP model=%s status=%d rows=%d cols=%d nnz=%d red_rows=%d red_cols=%d red_nnz=%d "
         "rounds=%d singleton=%ld redundant=%ld fixed=%ld bounds=%ld subst=%ld subst_found=%ld "
-        "merges=%ld rebuilds=%d "
+        "merges=%ld dualfix=%ld slack=%ld rebuilds=%d "
         "t_device=%.6f t_accept=%.6f t_rebuild=%.6f t_load=%.6f "
         "t_detect=%.6f t_commit=%.6f t_store=%.6f t_store_compact=%.6f t_store_transpose=%.6f "
         "t_store_log=%.6f t_store_refresh=%.6f t_host=%.6f host_equal=%s hash=%016lx "
@@ -1039,6 +1158,8 @@ TEST(presolve_core, model_sweep)
         (long)st.substitutions,
         (long)st.substitution_findings,
         (long)st.merges,
+        (long)st.cols_dual_fixed,
+        (long)st.slack_columns,
         st.rebuilds,
         t_device,
         st.t_accept,

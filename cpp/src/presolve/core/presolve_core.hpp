@@ -22,7 +22,7 @@ class problem_t;
 
 namespace presolve_core {
 
-enum class status_t { OK, INFEASIBLE };
+enum class status_t { OK, INFEASIBLE, UNBOUNDED_OR_INFEASIBLE };
 enum class executor_t { DEVICE, HOST };
 
 struct options_t {
@@ -34,9 +34,17 @@ struct options_t {
   bool fixed_columns       = true;
   bool doubleton_equations = true;
   bool duplicate_columns   = true;
+  // The column rules of the LP presolve. Both rest on the objective, so they are off for a
+  // caller that must keep every feasible point.
+  bool dual_fixing   = true;
+  bool slack_columns = true;
 
   // Keeps what the postsolve needs to restore row duals and reduced costs. Off for MIP.
   bool dual_postsolve = false;
+
+  // Off: the problem is left with its reduced rows, bounds and cost only, without the column
+  // view and its derived tables. For a caller that builds another problem from them.
+  bool finish_problem = true;
 
   // A row is infeasible when an activity bound misses a side by more than this (relative).
   double feasibility_tolerance = 1e-6;
@@ -72,6 +80,9 @@ struct stats_t {
   int64_t substitution_findings = 0;
   int rebuilds                  = 0;
   int64_t merges                = 0;
+  int64_t cols_dual_fixed       = 0;
+  int64_t slack_columns         = 0;
+  int unbounded_col             = -1;
   int infeasible_row            = -1;
   int infeasible_col            = -1;
 
@@ -107,6 +118,8 @@ struct postsolve_t {
     i_t sub_end;
     i_t mrg_begin;
     i_t mrg_end;
+    i_t slk_begin;
+    i_t slk_end;
   };
 
   i_t n_rows_orig{0};
@@ -147,6 +160,41 @@ struct postsolve_t {
   std::vector<f_t> mrg_lk;
   std::vector<f_t> mrg_uk;
 
+  // Removed slack columns: a x_j in row r, the cost of x_j, the sides the row had (after the
+  // removed columns were taken off) and the bounds of x_j. The other entries of the row are a
+  // range of the arena, as column indices.
+  std::vector<i_t> slk_row;
+  std::vector<i_t> slk_col;
+  std::vector<f_t> slk_a;
+  std::vector<f_t> slk_cost;
+  std::vector<f_t> slk_lo;
+  std::vector<f_t> slk_hi;
+  std::vector<f_t> slk_lb;
+  std::vector<f_t> slk_ub;
+  std::vector<i_t> slk_begin;
+  std::vector<i_t> slk_end;
+
+  // The value of a removed slack column from the other columns of its row. In an equation it
+  // is what the equation leaves. Otherwise it is the point of its bounds and of what the row
+  // allows that is nearest to the bound the row's dual points at.
+  f_t slack_value(i_t i, const std::vector<f_t>& x, f_t row_dual) const
+  {
+    f_t rest = 0;
+    for (i_t p = slk_begin[i]; p < slk_end[i]; ++p) {
+      rest += arena_val[p] * x[arena_row[p]];
+    }
+    const f_t a = slk_a[i];
+    if (slk_lo[i] == slk_hi[i]) { return (slk_lo[i] - rest) / a; }
+    const f_t e0   = (slk_lo[i] - rest) / a;
+    const f_t e1   = (slk_hi[i] - rest) / a;
+    const f_t low  = std::max(std::min(e0, e1), slk_lb[i]);
+    const f_t high = std::min(std::max(e0, e1), slk_ub[i]);
+    f_t value = std::isfinite(slk_lb[i]) ? slk_lb[i] : (std::isfinite(slk_ub[i]) ? slk_ub[i] : 0);
+    if (row_dual > 0) { value = a > 0 ? slk_ub[i] : slk_lb[i]; }
+    if (row_dual < 0) { value = a > 0 ? slk_lb[i] : slk_ub[i]; }
+    return std::min(std::max(value, low), high);
+  }
+
   std::vector<layer_t> layers;
 
   // For the dual postsolve, when it was asked for: the cost of each removed or substituted
@@ -186,6 +234,9 @@ struct postsolve_t {
     for (auto layer = layers.rbegin(); layer != layers.rend(); ++layer) {
       for (i_t i = layer->col_begin; i < layer->col_end; ++i) {
         full[col[i]] = col_value[i];
+      }
+      for (i_t i = layer->slk_begin; i < layer->slk_end; ++i) {
+        full[slk_col[i]] = slack_value(i, full, 0);
       }
       for (i_t i = layer->sub_begin; i < layer->sub_end; ++i) {
         full[sub_x[i]] = (sub_b[i] - sub_a[i] * full[sub_y[i]]) / sub_c[i];
@@ -249,6 +300,14 @@ struct postsolve_t {
       y[row_new_to_old[i]] = reduced_y[i];
     }
     for (auto layer = layers.rbegin(); layer != layers.rend(); ++layer) {
+      // A slack column: its value from its row, its cost back onto the row's dual, and the
+      // reduced cost that the row's dual leaves it.
+      for (i_t i = layer->slk_begin; i < layer->slk_end; ++i) {
+        const i_t r   = slk_row[i];
+        x[slk_col[i]] = slack_value(i, x, y[r]);
+        y[r] += slk_cost[i] / slk_a[i];
+        d[slk_col[i]] = slk_cost[i] - slk_a[i] * y[r];
+      }
       for (i_t i = layer->mrg_begin; i < layer->mrg_end; ++i) {
         const f_t lambda = mrg_lambda[i];
         const f_t z      = x[mrg_z[i]];
