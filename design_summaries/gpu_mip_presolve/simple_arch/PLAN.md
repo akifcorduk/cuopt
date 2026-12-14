@@ -3,7 +3,9 @@
 Date: 2026-12-14. State: version 2 holds the owner's decisions of 2026-12-14 (section 9) and
 what they change (sections 2.1, 4, 6, 7, 8). Nothing is built. The branch for the new core
 exists: `gpu-presolve-core`, from upstream main `4ad8fb442`, local, with no commit of its
-own. One choice is open (the rule that stands for "adds", section 9). The development of the
+own. All five choices are decided (section 9; the rule that stands for "adds" is duplicate
+columns). Added the same day on the owner's questions: how the rebuild works and what
+changes between rebuilds (section 4), one-sided or two-sided rows (section 4.1). The development of the
 full presolve is paused at `hybrid/main` `0ec83e611` (hybrid steps 1 to 9).
 
 The owner's request: a simple, maintainable, extendible GPU presolve architecture for MIP,
@@ -185,6 +187,58 @@ needs:
   pending substitution are claimed. On a model where substitutions are all that is left, the
   second trigger makes that a rebuild per round.
 
+What changes between two rebuilds, and what does not:
+
+- In place, at every commit: column bounds, row sides (a fixed column's part moves into the
+  sides of its rows), the alive flags of rows and columns, and the derived data of what
+  changed. A removed row or column stays in the arrays and is skipped.
+- Never between rebuilds: where the nonzeros are. No entry is inserted, moved or deleted,
+  so the row starts, the column indices and the column view stay as they are. Coefficient
+  values could be edited in place by a later rule; no POC rule does.
+- Waiting for the rebuild: everything that inserts or rewrites nonzeros, which is every
+  substitution and every addition, together with the bounds and cost that move with it.
+
+The rebuild itself, in order:
+
+1. Drop the entries of dead rows and dead columns.
+2. Apply the pending substitutions. For x = (b − a·y) / c an entry a_i on x becomes the
+   entry −a_i·a/c on y, and a_i·b/c is taken off both sides of row i. The bounds of x move
+   onto y through the equation, the cost of x onto y and the objective offset. The equation
+   row and x are marked dead.
+3. Append the entries of added rows and added columns. New rows and columns get identifiers
+   at the end.
+4. Per row, sort the entries by column and merge two entries on the same column (their sum;
+   dropped if it is zero). Row starts come from a prefix sum over the new row lengths.
+5. Build the column view from the rows.
+6. Compute the derived data again for all live rows and columns, clear the pending list and
+   the claims, and write the postsolve records of the applied changes as one layer.
+
+Its cost is a few passes over the nonzeros and a sort, the same work as building the two
+views at the start, whether one change is pending or a million. Rows and columns keep their
+identifiers; renumbering happens once, at output.
+
+### 4.1 One-sided or two-sided rows
+
+Two-sided rows are the better storage, one-sided reasoning is the better logic. The core
+keeps both sides per row, as `problem_t` does (an infinite value for a missing side, equal
+values for an equation), and every rule treats each side on its own.
+
+- Storage: a two-sided row is one row where two one-sided rows would be a pair of duplicate
+  rows with the nonzeros twice. One activity computation serves both sides. The solvers
+  after the presolve take a two-sided row as one row.
+- Logic: redundancy is tested per side. Each finite side locks each of its columns in one
+  direction, and a column locked in one direction only can be fixed at a bound. A side that
+  the bounds imply is a lock that holds nothing back.
+- The prototype's lesson (hybrid step 9): a two-sided row carried a side the bounds implied,
+  no rule dropped it, and dual fixing lost columns. With the rule that sets an implied side
+  to infinity supportcase12 lost 38% of its nonzeros, and 20 of the 240 models changed. The
+  rows where it mattered were made two-sided by the presolve itself (merged duplicate rows,
+  a singleton column folded into the sides).
+- So a presolve should never split a two-sided row, and should drop a side the bounds imply.
+  In the POC the redundant-row rule tests each side and removes a row when both are implied.
+  Dropping one implied side is a value edit ("set a row side") and is left out of the POC:
+  it changes formulations, and its solver test from step 9 is still open (AS-605).
+
 The dynamic mode is then not a second engine. It is the same round on the host, restricted to
 the rows and columns marked as changed. When the changed set is small a round costs
 microseconds, so the long tail of small rounds runs on the host and the hybrid follows from
@@ -289,10 +343,28 @@ One rule per kind of change, each valid for LP and MIP:
 |---|---|---|
 | Removes | singleton row (the row becomes a bound; a column whose bounds meet is fixed and removed), and redundant row | merging bound changes, removal flags, the first use of activities, a dual postsolve that needs a justification (LP), rounding (MIP) |
 | Replaces a variable | doubleton equation: x = (b − a·y) / c | exclusive transactions, hashed priorities on chains, the rebuild, moving bounds and cost to the other column, integrality conditions (MIP), dual postsolve (LP) |
-| Adds | parallel rows merged through "add the merged row, remove both" | appending a row with a new identifier, growth, a postsolve that drops an added row; the detection kernels exist from step 8 |
+| Adds | duplicate columns merged through "add the merged column, remove both" (the owner's choice of 2026-12-14) | appending a column with a new identifier, growth, new entries in existing rows (so it waits for a rebuild), a postsolve that splits the added column again |
 
-Parallel columns give the mirror image (adds a variable) from the same detection on the
-column view, if we want both kinds of addition in the POC.
+The duplicate-column rule in the POC:
+
+- Two columns j and k are duplicates when they have entries in the same rows and
+  a_k = λ·a_j for one factor λ. The rule adds z = x_j + λ·x_k with the entries of column j
+  and removes both. Bounds of z: the sum of the two ranges (swapped for λ < 0).
+- LP and continuous columns: merged when the costs have the same factor (c_k = λ·c_j). With
+  other costs one column dominates the other, which is a dual argument and not in the POC.
+- Integer columns: merged only when z has no holes (λ or 1/λ integer and the range of the
+  other column wide enough). Other pairs are left alone.
+- Postsolve: x_k takes a value at a bound, x_j the rest, the excess moves back to x_k; in
+  the fixed order of the record so that the result is deterministic. Duals: the reduced
+  costs are d_j = d_z and d_k = λ·d_z; row duals are unchanged.
+- A production presolve would keep column j and widen its bounds (a value edit and one
+  removal). The POC adds a new column on purpose, so that the path is the one rules that
+  must add a variable will use (the semi-continuous reformulation).
+- Detection is the mirror of the prototype's parallel rows on the column view: a key from
+  the row pattern and the scaled coefficients, a stable sort, each column compared with the
+  first of its bucket.
+
+Duplicate rows (adds a constraint) are not in the POC.
 
 What the POC has to show:
 
@@ -319,11 +391,11 @@ Steps, each a commit pushed to the fork:
 |---|---|---|
 | 1 | The core on `problem_t` with both executors: view, derived data, transactions, commit of values and removals, postsolve log. Rules: singleton rows and redundant rows. Primal postsolve. A driver that reads the models through cuOpt. | 0.6 to 0.9 |
 | 2 | Substitution: doubleton equations, the pending list, claims, hashed priorities, the rebuild past the threshold. | 0.6 to 0.9 |
-| 3 | Additions: the rule chosen for "adds" (section 9), growth of the arrays, the postsolve of an added row. | 0.4 to 0.6 |
+| 3 | Additions: duplicate columns, growth of the arrays, the postsolve that splits an added column, the conditions for integer columns. | 0.5 to 0.7 |
 | 4 | LP: the dual postsolve of the three rules, checked by solving relaxations with and without the presolve. | 0.5 to 0.8 |
 | 5 | Measurements and report: host against device, the cost of bit-equal results, the time per phase, rounds, dropped findings, the size at which the device overtakes the host. | 0.4 to 0.7 |
 
-In sum 2.5 to 4 million tokens. The basis is the prototype's lean path: its hybrid steps cost
+In sum 2.6 to 4 million tokens. The basis is the prototype's lean path: its hybrid steps cost
 0.45 to 0.75 million each and 4.6 million for steps 1 to 7. Every step needs a GPU node; none
 is reserved at the time of writing.
 
@@ -375,7 +447,7 @@ The owner's answers of 2026-12-14 (verbatim in HISTORY Entry 121):
 | # | Choice | Decision |
 |---|---|---|
 | 1 | A fresh small core next to the prototype, or a refactor | A fresh small core on a separate branch (`gpu-presolve-core`). |
-| 2 | The rule that stands for "adds" in the POC | Open. The owner did not understand the question as put; it is put again below. |
+| 2 | The rule that stands for "adds" in the POC | Duplicate columns, not duplicate rows (the owner, 2026-12-14, HISTORY Entry 122, after the question was put again as below). |
 | 3 | Bit-equal results on host and device | Yes if it is not too expensive; the GPU must not lose much performance for it (section 8). |
 | 4 | Standalone, or on cuOpt's device containers | On cuOpt's device containers behind a thin executor interface. |
 | 5 | Rebuild every round, or past a threshold | Only past the threshold (section 4). |
@@ -397,4 +469,4 @@ part:
   conditions.
 - **Both.**
 
-My recommendation is duplicate rows.
+My recommendation was duplicate rows. The owner chose duplicate columns (section 7).

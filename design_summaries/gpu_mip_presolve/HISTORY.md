@@ -8419,3 +8419,58 @@ Project branch `10a797db8`; `hybrid/main` `0ec83e611ad23f6a5754937e8a0590cde79ea
 New branch `gpu-presolve-core` at `4ad8fb442633252ffa996e88cf7b8181b18db109` (upstream main),
 local. The plan is version 2 in simple_arch/PLAN.md; choice 2 open. Slots a and b: not
 checked today; nothing of mine runs. Tokens: this session, by me, no subagent.
+
+## Entry 122 — 2026-12-14 — The owner chooses duplicate columns for "adds" and asks how the rebuild works and whether one-sided or two-sided rows are better; the scope of the POC is complete, the set-up of step 1 starts
+
+Time: 14:22 CET (work from 14:12 CET).
+
+### Owner message (verbatim)
+
+> Do duplicate column instead of duplicate row. How does rebuild past the threshold work? Is the only thing that changes bounds? Which is better for pre-solve: one-sided rows or two-sided rows?
+
+### What I did
+
+- Plan (simple_arch/PLAN.md, still version 2): the rule for "adds" is duplicate columns
+  (sections 7 and 9, with its conditions for LP and for integer columns and its postsolve);
+  what changes between two rebuilds and the rebuild in six steps (section 4); one-sided or
+  two-sided rows (new section 4.1); step 3 is now 0.5 to 0.7 million tokens, the sum 2.6 to
+  4 million.
+- Looked at the nodes: slots a and b have no job (a ended 2026-12-10 at its time limit, b on
+  2026-12-07). The project worktree is on slot a. Started the reservation of slot a at
+  14:21 CET (allowed by the owner for a disconnected slot); its result is in the next entry.
+- Looked at the project worktree without changing it: it is on `feat/gpu-presolve` with
+  uncommitted changes to tracked files (the dev-only cuDSS patch in two files,
+  `cpp/src/mip_heuristics/solve.cu`, `gpu_presolve/results/stage1/overheads.csv`).
+
+### Answers given to the owner
+
+- Between rebuilds bounds are not the only thing that changes: row sides, the alive flags of
+  rows and columns and the derived data change in place too. What never changes between
+  rebuilds is where the nonzeros are. Substitutions and additions wait.
+- The rebuild: drop dead entries, apply the pending substitutions, append added rows and
+  columns, sort and merge within rows, build the column view, compute the derived data
+  again and write one postsolve layer. Three triggers: the share of pending and dead
+  nonzeros, a round that commits nothing while changes are pending, the end of the call.
+- Rows: two-sided storage (as `problem_t` has it), each side treated on its own by every
+  rule; a presolve should not split a two-sided row and should drop a side the bounds imply
+  (the lesson of hybrid step 9).
+
+### Decisions
+
+- The owner: duplicate columns stand for "adds" in the POC, not duplicate rows. With this
+  all five choices of the plan are decided.
+- Mine: the rule merges continuous columns only when the costs have the same factor, and
+  integer columns only when the merged column has no holes; other pairs are left alone.
+- Mine: dropping one implied side of a row is left out of the POC (it changes formulations;
+  AS-605 is open).
+- Mine: step 1 starts. The owner saw the estimate in the last answer and answered the open
+  choice; the last answer said that step 1 starts with that pick.
+- Mine: the core gets a worktree of its own for the branch `gpu-presolve-core`; the project
+  worktree is left as it is because of its uncommitted changes.
+
+### State
+
+Project branch `10a797db8`; `hybrid/main` `0ec83e611ad23f6a5754937e8a0590cde79eace2`, paused.
+Branch `gpu-presolve-core` at `4ad8fb442633252ffa996e88cf7b8181b18db109`, local, no commit of
+its own, not checked out. Plan version 2 with all choices decided. Slot a: reservation
+running; slot b: no job. Nothing built. Tokens: this session, by me, no subagent.
