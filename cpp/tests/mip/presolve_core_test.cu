@@ -830,8 +830,14 @@ TEST(presolve_core, model_sweep)
     if (path.empty()) { continue; }
     try {
       const raft::handle_t handle{};
-      auto model = io::read_mps<int, double>(path, false);
-      auto op    = mps_data_model_to_optimization_problem(&handle, model);
+      // PRESOLVE_CORE_FAST_READER=1 reads with the parallel reader, for the largest files.
+      const char* reader_env = std::getenv("PRESOLVE_CORE_FAST_READER");
+      const bool fast_reader = reader_env != nullptr && std::string(reader_env) == "1";
+      auto read_start        = std::chrono::steady_clock::now();
+      auto model             = fast_reader ? io::read_mps_parallel<int, double>(path)
+                                           : io::read_mps<int, double>(path, false);
+      const double t_read    = seconds_since(read_start);
+      auto op                = mps_data_model_to_optimization_problem(&handle, model);
       if (relax) { op.set_problem_category(problem_category_t::LP); }
 
       if (!warm) {
@@ -1025,7 +1031,7 @@ TEST(presolve_core, model_sweep)
         "lp_orig=%.9g lp_reduced=%.9g lp_equal=%s viol_orig=%.3g viol_reduced=%.3g "
         "postsolve_ok=%s lp_status=%d/%d viol_ref=%.3g known=%s known_points=%d known_fit=%d "
         "known_kept=%d known_viol=%.3g known_viol_reduced=%.3g dual_ok=%s dual_sign=%.0f "
-        "dual_identity=%.3g/%.3g dual_gap=%.3g/%.3g arena=%zu\n",
+        "dual_identity=%.3g/%.3g dual_gap=%.3g/%.3g arena=%zu t_read=%.1f\n",
         name.c_str(),
         (int)device.status,
         rows,
@@ -1078,7 +1084,8 @@ TEST(presolve_core, model_sweep)
         dual_reduced.identity,
         dual_orig.gap,
         dual_reduced.gap,
-        device.postsolve.arena_row.size());
+        device.postsolve.arena_row.size(),
+        t_read);
       fflush(stdout);
     } catch (const std::exception& e) {
       ADD_FAILURE() << path << ": " << e.what();
