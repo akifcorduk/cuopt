@@ -8474,3 +8474,108 @@ Project branch `10a797db8`; `hybrid/main` `0ec83e611ad23f6a5754937e8a0590cde79ea
 Branch `gpu-presolve-core` at `4ad8fb442633252ffa996e88cf7b8181b18db109`, local, no commit of
 its own, not checked out. Plan version 2 with all choices decided. Slot a: reservation
 running; slot b: no job. Nothing built. Tokens: this session, by me, no subagent.
+
+## Entry 123 — 2026-12-14 — Step 1 of the presolve core is built: detect and commit rounds on problem_t with a device and a host executor; the 240 benchmark models give the same result on both; the LP check is running
+
+Time: 15:10 CET (work from 14:22 CET). No owner message; this continues Entry 122 (the owner
+chose the last open rule, and the answer before said that step 1 starts with that choice).
+
+### What I did
+
+- Node: `cuopt nodes up a --gpu h200 --timeout 1800` found no free H200 node. The same
+  command without `--gpu` gave slot a the node 6u1g-0013 (NVIDIA B200, 183 GB, 32 CPUs, job
+  7507602, 14:20 CET). `--timeout` is the wait in seconds; the job itself is asked for 8 hours.
+- Worktree: `cuopt wt new gpu-presolve-core gpu-presolve-core --slot a` (the project worktree
+  has uncommitted changes and stays as it is). Local path cuopt-wt/gpu-presolve-core, remote
+  `.wt/gpu-presolve-core`.
+- Build place: the normal scratch has 3.0 GB free of 200 GB and a cuOpt build tree is 3.1 GB;
+  the large scratch is not mounted in the container. I built on the container's local disk:
+  `LIBCUOPT_BUILD_DIR=/tmp/gpc/build ./compile.sh -a` inside `cuopt exec`, detached. Upstream
+  main `4ad8fb442` with the dev-only cuDSS patch (uncommitted): 550 steps, 8.5 min, exit 0.
+- Read in cuOpt, at the branch's base: `problem_t`'s constructor, `compute_transpose_of_problem`
+  (cuSPARSE sort and transpose), `check_problem_representation`, `recompute_auxilliary_data`,
+  `preprocess_problem`, `presolve_data_t`, and `cpp/src/presolve/trivial_presolve.cuh`, which
+  already shrinks a `problem_t` in place on the device (fixed and unused columns, empty rows).
+- Wrote the core, `cpp/src/presolve/core/` (1,256 lines) and its test (488 lines at the
+  first commit):
+  - `executor.cuh`: `device_exec_t` and `host_exec_t` (thrust with the handle's policy or
+    `thrust::seq`), `for_each_index`, `count_index_if`, `first_index_if`, `copy_index_if`,
+    `lengths_to_starts`, `stable_sort_by_key`, `blocked_sum` (a floating-point sum in blocks
+    of 4096 with the block sums added on the host, the same order on both executors).
+  - `state.cuh`: the state (the problem's arrays, alive flags, derived row data, change flags,
+    tags, postsolve records sized once), the view for functors, `load` (the device executor
+    takes `problem_t`'s device vectors by move, the host executor copies them).
+  - `rules.cuh`: `detect_rows` (one thread per changed row: the part of removed columns,
+    activity bounds as finite sums plus counts of infinite terms, then one tag: infeasible,
+    redundant, singleton), `commit_rows` (bounds of singleton rows merged per column by one
+    thread per column, tagged rows removed, records written as one layer),
+    `commit_fixed_columns` (columns whose bounds meet leave with their value).
+  - `store.cuh`: the output step (renumber once, drop dead entries, take the removed columns'
+    part off the sides and into the objective offset, column view by a stable sort, arrays
+    back into `problem_t`, the constructor's refresh calls).
+  - `presolve_core.hpp`, `presolve_core.cu`: options, statistics, the postsolve log with
+    layers and `restore_primal` / `crush_primal`, `presolve_core::run(problem_t&, options)`.
+  - CMake: the source in `PRESOLVE_LP_NECESSARY_FILES`; option
+    `CUOPT_PRESOLVE_CORE_BIT_EQUAL` (on) adds `--fmad=false -Xcompiler=-ffp-contract=off` to
+    that one source; test target `PRESOLVE_CORE_TEST` in `cpp/tests/internal/CMakeLists.txt`.
+- Tests on the node (assert build): 7 unit tests, each running both executors and comparing
+  the reduced problem and the log byte for byte; a sweep over a list of MPS files.
+- Commit `d5f787f7a676e4b427bfdfc050f3e29e9bcddb15` on `gpu-presolve-core`, pushed to the fork
+  (the formatter hook changed files on the first try; the second commit passed).
+
+### Findings
+
+- The 240 MIPLIB benchmark models as MIP (6u1g-0013, assert build): the host and the device
+  executor give the same hash on all 240; no model is reported infeasible; 151,286,812
+  nonzeros become 120,416,665 (20.4% removed) with three rules; 107 models change; at most
+  17 rounds; singleton rows 494,367, redundant rows 607,335, fixed columns 530,247, bound
+  changes 492,525. Sum of the call times: device 2.80 s, host 8.00 s; of the device time
+  2.18 s is the output step, which in this build runs cuOpt's representation checks.
+  Lines: simple_arch/results/step1/sweep_mip_240_assert_build.txt.
+- The first sweep stopped at mcsched with "Constraints bounds are invalid": a column with
+  lower bound minus infinity passed the fixed-column test (infinity <= tolerance times
+  infinity) and left with the value minus infinity. Fixed with an explicit finite test and a
+  unit test. The 83 models before it had run with the error in place; all were run again.
+- cuOpt's LP solve without a presolve (`cuopt_cli --relaxation --presolve 0`, upstream main)
+  returns "Optimal" with objective 0 for brazil3 at a point whose absolute primal
+  infeasibility is 0.82 (relative 9.9e-5: the norm of the right-hand sides is about 8,300).
+  With cuOpt's default presolve the objective is 2.00004. With only the core's redundant-row
+  rule (584 rows) the same solver also gives 2.0001. A tolerance effect of PDLP's stopping
+  rule, not a presolve error.
+- cuOpt builds host code with `-march=x86-64-v3`, which allows fused multiply-add, and nvcc
+  fuses by default: without the two flags the host and device kernels could differ.
+- A first reconfigure after adding a source rebuilt 285 steps; later builds 5 steps.
+
+### Decisions (mine)
+
+- Build tree on the container's local disk, since the scratch is full. It is lost when the
+  reservation ends (8.5 min to build again). Freeing scratch space is the owner's call.
+- The core works on `problem_t`'s arrays by move and gives them back; it does not call
+  `problem_t`'s host-vector change operations.
+- A problem with a semi-continuous column is left unreduced in step 1.
+- Redundancy is tested with a tolerance of 1e-9 relative, infeasibility with 1e-6; a column
+  is fixed when its finite bounds are closer than 1e-9 relative.
+- The test target is a binary of its own while the core is a proof of concept.
+- The LP check counts two different objectives against the presolve only when both solver
+  points are feasible within 1e-3 per row; otherwise the line says `lp_equal=solver`.
+- The brazil3 finding is not handed to a separate session: it is a tolerance matter, not a
+  defect with a fix.
+
+### Lessons
+
+- Every comparison that can see an infinite bound needs an explicit finite test; "inf <=
+  tol * inf" is true.
+- A reference solve needs its own feasibility check before it is used as the truth.
+- `pkill -f` inside `cuopt exec` also matches the exec's own shell when the command line
+  holds the pattern as plain text anywhere. Start long jobs from a script file and match the
+  script's name with a bracket pattern.
+
+### State
+
+`gpu-presolve-core` = `d5f787f7a676e4b427bfdfc050f3e29e9bcddb15` on the fork; uncommitted in
+the worktree: the dev cuDSS patch (two files, stays out of commits) and test changes (rule
+switches, the LP check with its postsolve check, the known-point check). Running on
+6u1g-0013: the LP sweep with a 20 s limit per solve (`/tmp/gpc/sweep_lp2.log`; at 113 of 240:
+111 equal, 1 solver, 1 unsolved, no failure). Not done: the known-point check on the MIP
+sweep, a release build for timing. `hybrid/main` `0ec83e611`, paused. Tokens: this session,
+by me, no subagent.
