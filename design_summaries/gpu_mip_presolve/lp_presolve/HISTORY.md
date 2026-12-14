@@ -157,7 +157,13 @@ with implied free penalty columns and the second pass on 13 (1.36x to 1.39x).
   toss when the reduced duals are near zero. With the sign taken only when it clearly fits
   better CMS750_4 passes. The fold applied on 119 of the 232 models, parallel rows on 44;
   53.2% of the nonzeros removed; `presolve_lp` took 6.1 s for the 232 models (set-up 1.75,
-  fold 1.27, parallel rows 0.09, rules 2.90). Not rerun as a whole after the fixes.
+  fold 1.27, parallel rows 0.09, rules 2.90).
+- The same two end-to-end checks again with the last commit `be7324741`: on the 240 MIPLIB
+  relaxations 228 pass, 4 are not solved in 3 s, 8 are solved completely by the presolve
+  (nothing left to solve and undo; the objectives are PSLP's, see above), none fails and none
+  throws; 53.4% of the nonzeros removed, `presolve_lp` 6.38 s for the 240 models. On the 19
+  LPfeas models 18 pass; irish-electricity fails on the duals only (gap 4.6e11 against 422,
+  identity miss 3.1e-6 against 2.2e-6, 203 forcing rows without a dual).
 
 ### Findings
 
