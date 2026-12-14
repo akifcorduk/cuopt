@@ -1,0 +1,313 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+#pragma once
+
+#include <presolve/core/executor.cuh>
+#include <presolve/core/presolve_core.hpp>
+
+#include <mip_heuristics/problem/problem.cuh>
+#include <utilities/macros.cuh>
+
+namespace cuopt::mathematical_optimization::presolve_core {
+
+enum row_tag_t : uint8_t {
+  ROW_NONE       = 0,
+  ROW_REDUNDANT  = REC_ROW_REDUNDANT,
+  ROW_SINGLETON  = REC_ROW_SINGLETON,
+  ROW_INFEASIBLE = 3
+};
+enum col_tag_t : uint8_t {
+  COL_NONE       = 0,
+  COL_TOUCHED    = 1,
+  COL_FIXED      = 2,
+  COL_INFEASIBLE = 3,
+  COL_MOVED      = 4
+};
+
+// What a functor sees. Rows and columns keep their index for the whole call; a removed one stays
+// in the arrays with its alive flag off.
+template <typename i_t, typename f_t>
+struct view_t {
+  i_t n_rows;
+  i_t n_cols;
+
+  const i_t* row_start;
+  const i_t* col_idx;
+  const f_t* val;
+  const i_t* col_start;
+  const i_t* row_idx;
+  const f_t* cval;
+
+  f_t* lb;
+  f_t* ub;
+  const f_t* row_lo;
+  const f_t* row_hi;
+  const f_t* cost;
+  const uint8_t* is_int;
+
+  uint8_t* row_alive;
+  uint8_t* col_alive;
+  f_t* col_value;
+
+  // Derived per row: the part of removed columns, and the activity bounds over the live ones as
+  // a finite sum plus the number of infinite terms.
+  f_t* row_fixed;
+  f_t* act_min;
+  f_t* act_max;
+  i_t* min_inf;
+  i_t* max_inf;
+  i_t* row_live;
+
+  i_t* sing_col;
+  f_t* sing_coef;
+
+  uint8_t* row_changed;
+  uint8_t* col_changed;
+  uint8_t* row_tag;
+  uint8_t* col_tag;
+
+  i_t* rec_row;
+  uint8_t* rec_row_kind;
+  i_t* rec_row_col;
+  f_t* rec_row_coef;
+  f_t* rec_row_lo;
+  f_t* rec_row_hi;
+  i_t* rec_col;
+  f_t* rec_col_value;
+};
+
+template <typename X, typename i_t, typename f_t>
+struct state_t {
+  template <typename T>
+  using vec  = typename X::template vec<T>;
+  using f_t2 = typename type_2<f_t>::type;
+
+  explicit state_t(const X& x)
+    : exec(x),
+      row_start(x.template make<i_t>(0)),
+      col_idx(x.template make<i_t>(0)),
+      val(x.template make<f_t>(0)),
+      col_start(x.template make<i_t>(0)),
+      row_idx(x.template make<i_t>(0)),
+      cval(x.template make<f_t>(0)),
+      lb(x.template make<f_t>(0)),
+      ub(x.template make<f_t>(0)),
+      row_lo(x.template make<f_t>(0)),
+      row_hi(x.template make<f_t>(0)),
+      cost(x.template make<f_t>(0)),
+      types(x.template make<var_t>(0)),
+      is_int(x.template make<uint8_t>(0)),
+      row_alive(x.template make<uint8_t>(0)),
+      col_alive(x.template make<uint8_t>(0)),
+      col_value(x.template make<f_t>(0)),
+      row_fixed(x.template make<f_t>(0)),
+      act_min(x.template make<f_t>(0)),
+      act_max(x.template make<f_t>(0)),
+      min_inf(x.template make<i_t>(0)),
+      max_inf(x.template make<i_t>(0)),
+      row_live(x.template make<i_t>(0)),
+      sing_col(x.template make<i_t>(0)),
+      sing_coef(x.template make<f_t>(0)),
+      row_changed(x.template make<uint8_t>(0)),
+      col_changed(x.template make<uint8_t>(0)),
+      row_tag(x.template make<uint8_t>(0)),
+      col_tag(x.template make<uint8_t>(0)),
+      rec_row(x.template make<i_t>(0)),
+      rec_row_kind(x.template make<uint8_t>(0)),
+      rec_row_col(x.template make<i_t>(0)),
+      rec_row_coef(x.template make<f_t>(0)),
+      rec_row_lo(x.template make<f_t>(0)),
+      rec_row_hi(x.template make<f_t>(0)),
+      rec_col(x.template make<i_t>(0)),
+      rec_col_value(x.template make<f_t>(0))
+  {
+  }
+
+  view_t<i_t, f_t> view()
+  {
+    view_t<i_t, f_t> v;
+    v.n_rows        = n_rows;
+    v.n_cols        = n_cols;
+    v.row_start     = row_start.data();
+    v.col_idx       = col_idx.data();
+    v.val           = val.data();
+    v.col_start     = col_start.data();
+    v.row_idx       = row_idx.data();
+    v.cval          = cval.data();
+    v.lb            = lb.data();
+    v.ub            = ub.data();
+    v.row_lo        = row_lo.data();
+    v.row_hi        = row_hi.data();
+    v.cost          = cost.data();
+    v.is_int        = is_int.data();
+    v.row_alive     = row_alive.data();
+    v.col_alive     = col_alive.data();
+    v.col_value     = col_value.data();
+    v.row_fixed     = row_fixed.data();
+    v.act_min       = act_min.data();
+    v.act_max       = act_max.data();
+    v.min_inf       = min_inf.data();
+    v.max_inf       = max_inf.data();
+    v.row_live      = row_live.data();
+    v.sing_col      = sing_col.data();
+    v.sing_coef     = sing_coef.data();
+    v.row_changed   = row_changed.data();
+    v.col_changed   = col_changed.data();
+    v.row_tag       = row_tag.data();
+    v.col_tag       = col_tag.data();
+    v.rec_row       = rec_row.data();
+    v.rec_row_kind  = rec_row_kind.data();
+    v.rec_row_col   = rec_row_col.data();
+    v.rec_row_coef  = rec_row_coef.data();
+    v.rec_row_lo    = rec_row_lo.data();
+    v.rec_row_hi    = rec_row_hi.data();
+    v.rec_col       = rec_col.data();
+    v.rec_col_value = rec_col_value.data();
+    return v;
+  }
+
+  X exec;
+  i_t n_rows{0};
+  i_t n_cols{0};
+  i_t nnz{0};
+  bool has_types{false};
+
+  // The problem: rows, columns, bounds, sides, cost, types.
+  vec<i_t> row_start;
+  vec<i_t> col_idx;
+  vec<f_t> val;
+  vec<i_t> col_start;
+  vec<i_t> row_idx;
+  vec<f_t> cval;
+  vec<f_t> lb;
+  vec<f_t> ub;
+  vec<f_t> row_lo;
+  vec<f_t> row_hi;
+  vec<f_t> cost;
+  vec<var_t> types;
+  vec<uint8_t> is_int;
+
+  vec<uint8_t> row_alive;
+  vec<uint8_t> col_alive;
+  vec<f_t> col_value;
+
+  // Derived data, computed again for the rows marked as changed.
+  vec<f_t> row_fixed;
+  vec<f_t> act_min;
+  vec<f_t> act_max;
+  vec<i_t> min_inf;
+  vec<i_t> max_inf;
+  vec<i_t> row_live;
+
+  // Findings of the current round.
+  vec<i_t> sing_col;
+  vec<f_t> sing_coef;
+  vec<uint8_t> row_changed;
+  vec<uint8_t> col_changed;
+  vec<uint8_t> row_tag;
+  vec<uint8_t> col_tag;
+
+  // Postsolve records. A row and a column leave at most once, so the sizes are known at the
+  // start and nothing is allocated in a round.
+  vec<i_t> rec_row;
+  vec<uint8_t> rec_row_kind;
+  vec<i_t> rec_row_col;
+  vec<f_t> rec_row_coef;
+  vec<f_t> rec_row_lo;
+  vec<f_t> rec_row_hi;
+  vec<i_t> rec_col;
+  vec<f_t> rec_col_value;
+  i_t n_row_rec{0};
+  i_t n_col_rec{0};
+  std::vector<typename postsolve_t<i_t, f_t>::layer_t> layers;
+};
+
+template <typename X, typename i_t, typename f_t>
+void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
+{
+  using f_t2 = typename type_2<f_t>::type;
+  const X& x = s.exec;
+
+  cuopt_assert(pb.objective_coefficients.size() == (size_t)pb.n_variables,
+               "the presolve core takes one problem, not a batch");
+  cuopt_assert(pb.constraint_lower_bounds.size() == (size_t)pb.n_constraints,
+               "the presolve core takes one problem, not a batch");
+  cuopt_assert(pb.reverse_offsets.size() == (size_t)pb.n_variables + 1,
+               "the column view of the problem must be built");
+
+  s.n_rows = pb.n_constraints;
+  s.n_cols = pb.n_variables;
+  s.nnz    = pb.nnz;
+
+  s.row_start = x.take(pb.offsets);
+  s.col_idx   = x.take(pb.variables);
+  s.val       = x.take(pb.coefficients);
+  s.col_start = x.take(pb.reverse_offsets);
+  s.row_idx   = x.take(pb.reverse_constraints);
+  s.cval      = x.take(pb.reverse_coefficients);
+  s.row_lo    = x.take(pb.constraint_lower_bounds);
+  s.row_hi    = x.take(pb.constraint_upper_bounds);
+  s.cost      = x.take(pb.objective_coefficients);
+  s.types     = x.take(pb.variable_types);
+  s.has_types = s.types.size() == (size_t)s.n_cols;
+  auto bounds = x.take(pb.variable_bounds);
+
+  const i_t n_rows = s.n_rows;
+  const i_t n_cols = s.n_cols;
+
+  x.resize(s.lb, n_cols);
+  x.resize(s.ub, n_cols);
+  x.resize(s.is_int, n_cols);
+  x.resize(s.col_alive, n_cols);
+  x.resize(s.col_value, n_cols);
+  x.resize(s.col_changed, n_cols);
+  x.resize(s.col_tag, n_cols);
+  x.resize(s.rec_col, n_cols);
+  x.resize(s.rec_col_value, n_cols);
+
+  x.resize(s.row_alive, n_rows);
+  x.resize(s.row_fixed, n_rows);
+  x.resize(s.act_min, n_rows);
+  x.resize(s.act_max, n_rows);
+  x.resize(s.min_inf, n_rows);
+  x.resize(s.max_inf, n_rows);
+  x.resize(s.row_live, n_rows);
+  x.resize(s.sing_col, n_rows);
+  x.resize(s.sing_coef, n_rows);
+  x.resize(s.row_changed, n_rows);
+  x.resize(s.row_tag, n_rows);
+  x.resize(s.rec_row, n_rows);
+  x.resize(s.rec_row_kind, n_rows);
+  x.resize(s.rec_row_col, n_rows);
+  x.resize(s.rec_row_coef, n_rows);
+  x.resize(s.rec_row_lo, n_rows);
+  x.resize(s.rec_row_hi, n_rows);
+
+  auto v               = s.view();
+  const f_t2* b        = bounds.data();
+  const var_t* types   = s.types.data();
+  uint8_t* is_int      = s.is_int.data();
+  const bool has_types = s.has_types;
+  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+    v.lb[j]          = b[j].x;
+    v.ub[j]          = b[j].y;
+    is_int[j]        = has_types && types[j] == var_t::INTEGER;
+    v.col_alive[j]   = 1;
+    v.col_value[j]   = 0;
+    v.col_changed[j] = 1;
+    v.col_tag[j]     = COL_NONE;
+  });
+  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
+    v.row_alive[r]   = 1;
+    v.row_fixed[r]   = 0;
+    v.row_changed[r] = 1;
+    v.row_tag[r]     = ROW_NONE;
+  });
+}
+
+}  // namespace cuopt::mathematical_optimization::presolve_core

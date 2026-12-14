@@ -1,0 +1,488 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+#include <cuopt/mathematical_optimization/io/mps_data_model.hpp>
+#include <cuopt/mathematical_optimization/io/parser.hpp>
+#include <cuopt/mathematical_optimization/solve.hpp>
+#include <mip_heuristics/problem/problem.cuh>
+#include <presolve/core/presolve_core.hpp>
+#include <utilities/common_utils.hpp>
+#include <utilities/copy_helpers.hpp>
+
+#include <raft/core/handle.hpp>
+
+#include <gtest/gtest.h>
+
+#include <chrono>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <limits>
+#include <string>
+#include <vector>
+
+namespace cuopt::mathematical_optimization::test {
+
+namespace psc = cuopt::mathematical_optimization::presolve_core;
+
+static const double inf = std::numeric_limits<double>::infinity();
+
+struct small_model_t {
+  std::vector<int> offsets;
+  std::vector<int> indices;
+  std::vector<double> values;
+  std::vector<double> row_lo;
+  std::vector<double> row_hi;
+  std::vector<double> lb;
+  std::vector<double> ub;
+  std::vector<double> cost;
+  std::vector<var_t> types;
+};
+
+static optimization_problem_t<int, double> make_problem(const raft::handle_t* handle,
+                                                        const small_model_t& m)
+{
+  optimization_problem_t<int, double> op(handle);
+  const int n_rows = (int)m.row_lo.size();
+  const int n_cols = (int)m.lb.size();
+  const int nnz    = (int)m.values.size();
+  op.set_csr_constraint_matrix(
+    m.values.data(), nnz, m.indices.data(), nnz, m.offsets.data(), n_rows + 1);
+  op.set_constraint_lower_bounds(m.row_lo.data(), n_rows);
+  op.set_constraint_upper_bounds(m.row_hi.data(), n_rows);
+  op.set_variable_lower_bounds(m.lb.data(), n_cols);
+  op.set_variable_upper_bounds(m.ub.data(), n_cols);
+  op.set_objective_coefficients(m.cost.data(), n_cols);
+  if (!m.types.empty()) { op.set_variable_types(m.types.data(), n_cols); }
+  return op;
+}
+
+// Host copy of everything the presolve writes into a problem.
+struct snapshot_t {
+  int n_rows;
+  int n_cols;
+  int nnz;
+  double offset;
+  std::vector<int> offsets;
+  std::vector<int> variables;
+  std::vector<double> coefficients;
+  std::vector<int> reverse_offsets;
+  std::vector<int> reverse_constraints;
+  std::vector<double> reverse_coefficients;
+  std::vector<double2> bounds;
+  std::vector<double> row_lo;
+  std::vector<double> row_hi;
+  std::vector<double> cost;
+};
+
+static snapshot_t take_snapshot(const mip::problem_t<int, double>& pb)
+{
+  auto stream = pb.handle_ptr->get_stream();
+  snapshot_t s;
+  s.n_rows               = pb.n_constraints;
+  s.n_cols               = pb.n_variables;
+  s.nnz                  = pb.nnz;
+  s.offset               = pb.presolve_data.objective_offset;
+  s.offsets              = cuopt::host_copy(pb.offsets, stream);
+  s.variables            = cuopt::host_copy(pb.variables, stream);
+  s.coefficients         = cuopt::host_copy(pb.coefficients, stream);
+  s.reverse_offsets      = cuopt::host_copy(pb.reverse_offsets, stream);
+  s.reverse_constraints  = cuopt::host_copy(pb.reverse_constraints, stream);
+  s.reverse_coefficients = cuopt::host_copy(pb.reverse_coefficients, stream);
+  s.bounds               = cuopt::host_copy(pb.variable_bounds, stream);
+  s.row_lo               = cuopt::host_copy(pb.constraint_lower_bounds, stream);
+  s.row_hi               = cuopt::host_copy(pb.constraint_upper_bounds, stream);
+  s.cost                 = cuopt::host_copy(pb.objective_coefficients, stream);
+  return s;
+}
+
+template <typename T>
+static uint64_t hash_bytes(uint64_t h, const std::vector<T>& v)
+{
+  const unsigned char* p = (const unsigned char*)v.data();
+  for (size_t i = 0; i < v.size() * sizeof(T); ++i) {
+    h = (h ^ p[i]) * 1099511628211ull;
+  }
+  return h;
+}
+
+static uint64_t hash_of(const snapshot_t& s)
+{
+  uint64_t h = 1469598103934665603ull;
+  h          = hash_bytes(h, std::vector<int>{s.n_rows, s.n_cols, s.nnz});
+  h          = hash_bytes(h, std::vector<double>{s.offset});
+  h          = hash_bytes(h, s.offsets);
+  h          = hash_bytes(h, s.variables);
+  h          = hash_bytes(h, s.coefficients);
+  h          = hash_bytes(h, s.reverse_offsets);
+  h          = hash_bytes(h, s.reverse_constraints);
+  h          = hash_bytes(h, s.reverse_coefficients);
+  h          = hash_bytes(h, s.bounds);
+  h          = hash_bytes(h, s.row_lo);
+  h          = hash_bytes(h, s.row_hi);
+  h          = hash_bytes(h, s.cost);
+  return h;
+}
+
+template <typename T>
+static bool same_bytes(const std::vector<T>& a, const std::vector<T>& b)
+{
+  return a.size() == b.size() &&
+         (a.empty() || std::memcmp(a.data(), b.data(), a.size() * sizeof(T)) == 0);
+}
+
+static void expect_same_log(const psc::postsolve_t<int, double>& a,
+                            const psc::postsolve_t<int, double>& b)
+{
+  EXPECT_TRUE(same_bytes(a.row_new_to_old, b.row_new_to_old));
+  EXPECT_TRUE(same_bytes(a.col_new_to_old, b.col_new_to_old));
+  EXPECT_TRUE(same_bytes(a.row, b.row));
+  EXPECT_TRUE(same_bytes(a.row_kind, b.row_kind));
+  EXPECT_TRUE(same_bytes(a.row_lo, b.row_lo));
+  EXPECT_TRUE(same_bytes(a.row_hi, b.row_hi));
+  EXPECT_TRUE(same_bytes(a.col, b.col));
+  EXPECT_TRUE(same_bytes(a.col_value, b.col_value));
+  EXPECT_EQ(a.layers.size(), b.layers.size());
+}
+
+struct both_t {
+  psc::result_t<int, double> device;
+  psc::result_t<int, double> host;
+  snapshot_t reduced;
+};
+
+// Runs the device and the host executor on two copies of the problem and expects the same bits.
+static both_t run_both(const optimization_problem_t<int, double>& op, psc::options_t options = {})
+{
+  mip::problem_t<int, double> on_device(op);
+  mip::problem_t<int, double> on_host(op);
+  both_t out;
+  options.executor = psc::executor_t::DEVICE;
+  out.device       = psc::run(on_device, options);
+  options.executor = psc::executor_t::HOST;
+  out.host         = psc::run(on_host, options);
+  out.reduced      = take_snapshot(on_device);
+  EXPECT_EQ(hash_of(out.reduced), hash_of(take_snapshot(on_host)));
+  EXPECT_EQ((int)out.device.status, (int)out.host.status);
+  EXPECT_EQ(out.device.stats.rounds, out.host.stats.rounds);
+  expect_same_log(out.device.postsolve, out.host.postsolve);
+  return out;
+}
+
+TEST(presolve_core, singleton_row_becomes_a_bound)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // 2 x0 <= 6;  x0 + x1 <= 10;  x1 + x2 >= 1
+  m.offsets = {0, 1, 3, 5};
+  m.indices = {0, 0, 1, 1, 2};
+  m.values  = {2, 1, 1, 1, 1};
+  m.row_lo  = {-inf, -inf, 1};
+  m.row_hi  = {6, 10, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {10, 10, 10};
+  m.cost    = {1, 1, 1};
+  auto out  = run_both(make_problem(&handle, m));
+
+  EXPECT_EQ((int)out.device.status, (int)psc::status_t::OK);
+  EXPECT_EQ(out.device.stats.rows_singleton, 1);
+  EXPECT_EQ(out.device.stats.rows_redundant, 0);
+  EXPECT_EQ(out.reduced.n_rows, 2);
+  EXPECT_EQ(out.reduced.n_cols, 3);
+  EXPECT_EQ(out.reduced.nnz, 4);
+  EXPECT_EQ(out.reduced.bounds[0].x, 0.0);
+  EXPECT_EQ(out.reduced.bounds[0].y, 3.0);
+  EXPECT_EQ(out.device.postsolve.row_new_to_old, (std::vector<int>{1, 2}));
+}
+
+TEST(presolve_core, redundant_row_is_removed)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0 + x1 <= 30;  x0 - x1 >= -5
+  m.offsets = {0, 2, 4};
+  m.indices = {0, 1, 0, 1};
+  m.values  = {1, 1, 1, -1};
+  m.row_lo  = {-inf, -5};
+  m.row_hi  = {30, inf};
+  m.lb      = {0, 0};
+  m.ub      = {10, 10};
+  m.cost    = {1, 1};
+  auto out  = run_both(make_problem(&handle, m));
+
+  EXPECT_EQ(out.device.stats.rows_redundant, 1);
+  EXPECT_EQ(out.reduced.n_rows, 1);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.nnz, 2);
+  EXPECT_EQ(out.reduced.row_lo[0], -5.0);
+}
+
+TEST(presolve_core, fixed_column_moves_into_the_sides)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0 = 2;  x0 + x1 + x2 <= 5
+  m.offsets = {0, 1, 4};
+  m.indices = {0, 0, 1, 2};
+  m.values  = {1, 1, 1, 1};
+  m.row_lo  = {2, -inf};
+  m.row_hi  = {2, 5};
+  m.lb      = {0, 0, 0};
+  m.ub      = {10, 10, 10};
+  m.cost    = {3, 1, 1};
+  auto out  = run_both(make_problem(&handle, m));
+
+  EXPECT_EQ(out.device.stats.rows_singleton, 1);
+  EXPECT_EQ(out.device.stats.cols_fixed, 1);
+  EXPECT_EQ(out.reduced.n_rows, 1);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.nnz, 2);
+  EXPECT_EQ(out.reduced.row_hi[0], 3.0);
+  EXPECT_EQ(out.reduced.offset, 6.0);
+
+  const auto full = out.device.postsolve.restore_primal({1.5, 0.5});
+  EXPECT_EQ(full, (std::vector<double>{2.0, 1.5, 0.5}));
+  EXPECT_EQ(out.device.postsolve.crush_primal(full), (std::vector<double>{1.5, 0.5}));
+}
+
+TEST(presolve_core, chain_resolves_over_rounds)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0 = 1;  x0 + x1 = 3;  x1 + x2 + x3 <= 10
+  m.offsets = {0, 1, 3, 6};
+  m.indices = {0, 0, 1, 1, 2, 3};
+  m.values  = {1, 1, 1, 1, 1, 1};
+  m.row_lo  = {1, 3, -inf};
+  m.row_hi  = {1, 3, 10};
+  m.lb      = {0, 0, 0, 0};
+  m.ub      = {10, 10, 10, 10};
+  m.cost    = {1, 1, 1, 1};
+  auto out  = run_both(make_problem(&handle, m));
+
+  EXPECT_EQ(out.device.stats.rounds, 3);
+  EXPECT_EQ(out.device.stats.cols_fixed, 2);
+  EXPECT_EQ(out.device.postsolve.layers.size(), (size_t)4);
+  EXPECT_EQ(out.reduced.n_rows, 1);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.row_hi[0], 8.0);
+  EXPECT_EQ(out.reduced.offset, 3.0);
+  EXPECT_EQ(out.device.postsolve.restore_primal({4.0, 0.0}),
+            (std::vector<double>{1.0, 2.0, 4.0, 0.0}));
+}
+
+TEST(presolve_core, infeasible_row_is_reported)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0 >= 5 with x0 in [0, 3];  x0 + x1 <= 4
+  m.offsets = {0, 1, 3};
+  m.indices = {0, 0, 1};
+  m.values  = {1, 1, 1};
+  m.row_lo  = {5, -inf};
+  m.row_hi  = {inf, 4};
+  m.lb      = {0, 0};
+  m.ub      = {3, 3};
+  m.cost    = {1, 1};
+  auto out  = run_both(make_problem(&handle, m));
+
+  EXPECT_EQ((int)out.device.status, (int)psc::status_t::INFEASIBLE);
+  EXPECT_EQ(out.device.stats.infeasible_row, 0);
+}
+
+TEST(presolve_core, integer_bound_is_rounded)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // 2 x0 <= 5 with x0 integer;  x0 + x1 >= 1
+  m.offsets = {0, 1, 3};
+  m.indices = {0, 0, 1};
+  m.values  = {2, 1, 1};
+  m.row_lo  = {-inf, 1};
+  m.row_hi  = {5, inf};
+  m.lb      = {0, 0};
+  m.ub      = {10, 1};
+  m.cost    = {1, 1};
+  m.types   = {var_t::INTEGER, var_t::CONTINUOUS};
+  auto out  = run_both(make_problem(&handle, m));
+
+  EXPECT_EQ(out.device.stats.rows_singleton, 1);
+  EXPECT_EQ(out.reduced.n_rows, 1);
+  EXPECT_EQ(out.reduced.bounds[0].y, 2.0);
+}
+
+TEST(presolve_core, free_column_is_not_fixed)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0 free below, x1 free above, x2 free;  x0 + x1 + x2 = 1
+  m.offsets = {0, 3};
+  m.indices = {0, 1, 2};
+  m.values  = {1, 1, 1};
+  m.row_lo  = {1};
+  m.row_hi  = {1};
+  m.lb      = {-inf, 0, -inf};
+  m.ub      = {5, inf, inf};
+  m.cost    = {1, 1, 1};
+  auto out  = run_both(make_problem(&handle, m));
+
+  EXPECT_EQ(out.device.stats.cols_fixed, 0);
+  EXPECT_EQ(out.reduced.n_rows, 1);
+  EXPECT_EQ(out.reduced.n_cols, 3);
+}
+
+static double seconds_since(std::chrono::steady_clock::time_point start)
+{
+  return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+}
+
+// The reduced problem as a minimisation problem of its own, without the objective offset.
+static optimization_problem_t<int, double> to_lp(const raft::handle_t* handle, const snapshot_t& s)
+{
+  std::vector<double> lb(s.n_cols);
+  std::vector<double> ub(s.n_cols);
+  for (int j = 0; j < s.n_cols; ++j) {
+    lb[j] = s.bounds[j].x;
+    ub[j] = s.bounds[j].y;
+  }
+  optimization_problem_t<int, double> op(handle);
+  op.set_csr_constraint_matrix(
+    s.coefficients.data(), s.nnz, s.variables.data(), s.nnz, s.offsets.data(), s.n_rows + 1);
+  op.set_constraint_lower_bounds(s.row_lo.data(), s.n_rows);
+  op.set_constraint_upper_bounds(s.row_hi.data(), s.n_rows);
+  op.set_variable_lower_bounds(lb.data(), s.n_cols);
+  op.set_variable_upper_bounds(ub.data(), s.n_cols);
+  op.set_objective_coefficients(s.cost.data(), s.n_cols);
+  return op;
+}
+
+// Model sweep, off unless PRESOLVE_CORE_MODEL_LIST names a file with one MPS path per line.
+// PRESOLVE_CORE_RELAX=1 runs the models as LPs. PRESOLVE_CORE_HOST=0 skips the host executor.
+// PRESOLVE_CORE_CHECK_LP=<seconds>, with the models as LPs, solves each LP with and without the
+// presolve under that time limit and expects the same objective.
+TEST(presolve_core, model_sweep)
+{
+  const char* list_path = std::getenv("PRESOLVE_CORE_MODEL_LIST");
+  if (list_path == nullptr) { GTEST_SKIP() << "PRESOLVE_CORE_MODEL_LIST is not set"; }
+  const char* relax_env = std::getenv("PRESOLVE_CORE_RELAX");
+  const char* host_env  = std::getenv("PRESOLVE_CORE_HOST");
+  const char* lp_env    = std::getenv("PRESOLVE_CORE_CHECK_LP");
+  const bool relax      = relax_env != nullptr && std::string(relax_env) == "1";
+  const bool with_host  = host_env == nullptr || std::string(host_env) != "0";
+  const double lp_limit = relax && lp_env != nullptr ? std::atof(lp_env) : 0.0;
+
+  std::ifstream list(list_path);
+  ASSERT_TRUE(list.good()) << list_path;
+  std::string path;
+  bool warm = false;
+  while (std::getline(list, path)) {
+    if (path.empty()) { continue; }
+    try {
+      const raft::handle_t handle{};
+      auto model = io::read_mps<int, double>(path, false);
+      auto op    = mps_data_model_to_optimization_problem(&handle, model);
+      if (relax) { op.set_problem_category(problem_category_t::LP); }
+
+      if (!warm) {
+        mip::problem_t<int, double> first(op);
+        psc::run(first);
+        warm = true;
+      }
+
+      mip::problem_t<int, double> on_device(op);
+      const int rows = on_device.n_constraints;
+      const int cols = on_device.n_variables;
+      const int nnz  = on_device.nnz;
+      auto start     = std::chrono::steady_clock::now();
+      auto device    = psc::run(on_device);
+      handle.sync_stream();
+      const double t_device = seconds_since(start);
+      const auto reduced    = take_snapshot(on_device);
+      const uint64_t h_dev  = hash_of(reduced);
+
+      double t_host    = -1;
+      const char* same = "skipped";
+      if (with_host) {
+        mip::problem_t<int, double> on_host(op);
+        psc::options_t options;
+        options.executor = psc::executor_t::HOST;
+        start            = std::chrono::steady_clock::now();
+        auto host        = psc::run(on_host, options);
+        handle.sync_stream();
+        t_host           = seconds_since(start);
+        const bool equal = hash_of(take_snapshot(on_host)) == h_dev &&
+                           host.status == device.status && host.stats.rounds == device.stats.rounds;
+        EXPECT_TRUE(equal) << path;
+        same = equal ? "yes" : "NO";
+      }
+
+      double lp_orig    = 0;
+      double lp_reduced = 0;
+      const char* lp_ok = "skipped";
+      if (lp_limit > 0 && device.status == psc::status_t::OK && reduced.nnz > 0) {
+        pdlp_solver_settings_t<int, double> settings;
+        settings.presolver      = presolver_t::None;
+        settings.time_limit     = lp_limit;
+        settings.log_to_console = false;
+        auto reduced_op         = to_lp(&handle, reduced);
+        auto sol_orig           = solve_lp(op, settings);
+        auto sol_reduced        = solve_lp(reduced_op, settings);
+        lp_orig                 = sol_orig.get_objective_value();
+        lp_reduced = on_device.get_user_obj_from_solver_obj(sol_reduced.get_objective_value());
+        if (sol_orig.get_termination_status() == pdlp_termination_status_t::Optimal &&
+            sol_reduced.get_termination_status() == pdlp_termination_status_t::Optimal) {
+          const double scale = std::max(1.0, std::max(std::abs(lp_orig), std::abs(lp_reduced)));
+          const bool close   = std::abs(lp_orig - lp_reduced) <= 1e-3 * scale;
+          EXPECT_TRUE(close) << path << " " << lp_orig << " " << lp_reduced;
+          lp_ok = close ? "yes" : "NO";
+        } else {
+          lp_ok = "unsolved";
+        }
+      }
+
+      const auto& st = device.stats;
+      const auto pos = path.find_last_of('/');
+      printf(
+        "PSC_SWEEP model=%s status=%d rows=%d cols=%d nnz=%d red_rows=%d red_cols=%d red_nnz=%d "
+        "rounds=%d singleton=%ld redundant=%ld fixed=%ld bounds=%ld t_device=%.6f t_load=%.6f "
+        "t_detect=%.6f t_commit=%.6f t_store=%.6f t_host=%.6f host_equal=%s hash=%016lx "
+        "lp_orig=%.9g lp_reduced=%.9g lp_equal=%s\n",
+        path.substr(pos == std::string::npos ? 0 : pos + 1).c_str(),
+        (int)device.status,
+        rows,
+        cols,
+        nnz,
+        reduced.n_rows,
+        reduced.n_cols,
+        reduced.nnz,
+        st.rounds,
+        (long)st.rows_singleton,
+        (long)st.rows_redundant,
+        (long)st.cols_fixed,
+        (long)st.bound_changes,
+        t_device,
+        st.t_load,
+        st.t_detect,
+        st.t_commit,
+        st.t_store,
+        t_host,
+        same,
+        (unsigned long)h_dev,
+        lp_orig,
+        lp_reduced,
+        lp_ok);
+      fflush(stdout);
+    } catch (const std::exception& e) {
+      ADD_FAILURE() << path << ": " << e.what();
+      printf("PSC_SWEEP_ERROR model=%s what=%s\n", path.c_str(), e.what());
+      fflush(stdout);
+    }
+  }
+}
+
+}  // namespace cuopt::mathematical_optimization::test

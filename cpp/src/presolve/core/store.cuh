@@ -1,0 +1,253 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+#pragma once
+
+#include <presolve/core/state.cuh>
+
+#include <pdlp/utils.cuh>
+
+namespace cuopt::mathematical_optimization::presolve_core {
+
+// Builds the column view of a row view. The sort is stable, so the rows of a column come out in
+// increasing order on both executors.
+template <typename X, typename i_t, typename f_t>
+void transpose(const X& x,
+               i_t n_rows,
+               i_t n_cols,
+               i_t nnz,
+               const i_t* row_start,
+               const i_t* col_idx,
+               const f_t* val,
+               typename X::template vec<i_t>& col_start,
+               typename X::template vec<i_t>& row_idx,
+               typename X::template vec<f_t>& cval)
+{
+  x.resize(col_start, (size_t)n_cols + 1);
+  x.resize(row_idx, nnz);
+  x.resize(cval, nnz);
+  auto keys      = x.template make<i_t>(nnz);
+  auto perm      = x.template make<i_t>(nnz);
+  auto entry_row = x.template make<i_t>(nnz);
+  i_t* ky        = keys.data();
+  i_t* pm        = perm.data();
+  i_t* er        = entry_row.data();
+  i_t* cs        = col_start.data();
+  i_t* ri        = row_idx.data();
+  f_t* cv        = cval.data();
+
+  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
+    for (i_t k = row_start[r]; k < row_start[r + 1]; ++k) {
+      er[k] = r;
+      ky[k] = col_idx[k];
+      pm[k] = k;
+    }
+  });
+  stable_sort_by_key(x, ky, (size_t)nnz, pm);
+  for_each_index(x, nnz, [=] PSC_HD(i_t p) {
+    ri[p] = er[pm[p]];
+    cv[p] = val[pm[p]];
+  });
+  for_each_index(x, n_cols + 1, [=] PSC_HD(i_t j) {
+    i_t lo = 0;
+    i_t hi = nnz;
+    while (lo < hi) {
+      const i_t mid = lo + (hi - lo) / 2;
+      if (ky[mid] < j) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    cs[j] = lo;
+  });
+}
+
+// Output: dead rows, columns and entries are dropped, the part of removed columns is taken off
+// the row sides and added to the objective offset, rows and columns are renumbered once, and
+// the arrays go back into the problem.
+template <typename X, typename i_t, typename f_t>
+void store(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb, postsolve_t<i_t, f_t>& post)
+{
+  using f_t2       = typename type_2<f_t>::type;
+  const X& x       = s.exec;
+  auto v           = s.view();
+  const i_t n_rows = s.n_rows;
+  const i_t n_cols = s.n_cols;
+
+  auto row_new = x.template make<i_t>((size_t)n_rows + 1);
+  auto col_new = x.template make<i_t>((size_t)n_cols + 1);
+  i_t* rn      = row_new.data();
+  i_t* cn      = col_new.data();
+  for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) { rn[r] = r < n_rows && v.row_alive[r]; });
+  for_each_index(x, n_cols + 1, [=] PSC_HD(i_t j) { cn[j] = j < n_cols && v.col_alive[j]; });
+  const i_t m = lengths_to_starts<X, i_t>(x, row_new);
+  const i_t n = lengths_to_starts<X, i_t>(x, col_new);
+
+  auto new_start = x.template make<i_t>((size_t)m + 1);
+  auto new_lo    = x.template make<f_t>(m);
+  auto new_hi    = x.template make<f_t>(m);
+  i_t* ns        = new_start.data();
+  f_t* nlo       = new_lo.data();
+  f_t* nhi       = new_hi.data();
+  for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) {
+    if (r == n_rows) {
+      ns[m] = 0;
+      return;
+    }
+    if (!v.row_alive[r]) { return; }
+    i_t live  = 0;
+    f_t fixed = 0;
+    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+      const i_t j = v.col_idx[k];
+      if (v.col_alive[j]) {
+        ++live;
+      } else {
+        fixed += v.val[k] * v.col_value[j];
+      }
+    }
+    ns[rn[r]]  = live;
+    nlo[rn[r]] = v.row_lo[r] - fixed;
+    nhi[rn[r]] = v.row_hi[r] - fixed;
+  });
+  const i_t new_nnz = lengths_to_starts<X, i_t>(x, new_start);
+
+  auto new_col_idx = x.template make<i_t>(new_nnz);
+  auto new_val     = x.template make<f_t>(new_nnz);
+  i_t* nci         = new_col_idx.data();
+  f_t* nv          = new_val.data();
+  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
+    if (!v.row_alive[r]) { return; }
+    i_t pos = ns[rn[r]];
+    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+      const i_t j = v.col_idx[k];
+      if (!v.col_alive[j]) { continue; }
+      nci[pos] = cn[j];
+      nv[pos]  = v.val[k];
+      ++pos;
+    }
+  });
+
+  auto new_bounds        = x.template make<f_t2>(n);
+  auto new_cost          = x.template make<f_t>(n);
+  auto new_types         = x.template make<var_t>(s.has_types ? n : 0);
+  f_t2* nb               = new_bounds.data();
+  f_t* nc                = new_cost.data();
+  var_t* nt              = new_types.data();
+  const var_t* old_types = s.types.data();
+  const bool has_types   = s.has_types;
+  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+    if (!v.col_alive[j]) { return; }
+    f_t2 b;
+    b.x       = v.lb[j];
+    b.y       = v.ub[j];
+    nb[cn[j]] = b;
+    nc[cn[j]] = v.cost[j];
+    if (has_types) { nt[cn[j]] = old_types[j]; }
+  });
+
+  const f_t offset_delta = blocked_sum<X, i_t, f_t>(x, n_cols, [=] PSC_HD(i_t j) -> f_t {
+    return v.col_alive[j] ? (f_t)0 : v.cost[j] * v.col_value[j];
+  });
+
+  auto new_col_start = x.template make<i_t>(0);
+  auto new_row_idx   = x.template make<i_t>(0);
+  auto new_cval      = x.template make<f_t>(0);
+  transpose<X, i_t, f_t>(x, m, n, new_nnz, ns, nci, nv, new_col_start, new_row_idx, new_cval);
+
+  // The implied-integer flags of the problem follow their columns.
+  auto old_flags = x.take(pb.presolve_data.var_flags);
+  if (old_flags.size() == (size_t)n_cols) {
+    auto new_flags = x.template make<i_t>(n);
+    i_t* nf        = new_flags.data();
+    const i_t* of  = old_flags.data();
+    for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+      if (v.col_alive[j]) { nf[cn[j]] = of[j]; }
+    });
+    x.give(new_flags, pb.presolve_data.var_flags);
+  } else {
+    x.give(old_flags, pb.presolve_data.var_flags);
+  }
+
+  // The log and the maps move to the host once, here.
+  auto alive_rows = x.template make<i_t>(m);
+  auto alive_cols = x.template make<i_t>(n);
+  copy_index_if(x, n_rows, alive_rows.data(), [=] PSC_HD(i_t r) { return v.row_alive[r] != 0; });
+  copy_index_if(x, n_cols, alive_cols.data(), [=] PSC_HD(i_t j) { return v.col_alive[j] != 0; });
+  post.n_rows_orig    = n_rows;
+  post.n_cols_orig    = n_cols;
+  post.row_new_to_old = x.to_host(alive_rows);
+  post.col_new_to_old = x.to_host(alive_cols);
+  x.resize(s.rec_row, s.n_row_rec);
+  x.resize(s.rec_row_kind, s.n_row_rec);
+  x.resize(s.rec_row_col, s.n_row_rec);
+  x.resize(s.rec_row_coef, s.n_row_rec);
+  x.resize(s.rec_row_lo, s.n_row_rec);
+  x.resize(s.rec_row_hi, s.n_row_rec);
+  x.resize(s.rec_col, s.n_col_rec);
+  x.resize(s.rec_col_value, s.n_col_rec);
+  post.row       = x.to_host(s.rec_row);
+  post.row_kind  = x.to_host(s.rec_row_kind);
+  post.row_col   = x.to_host(s.rec_row_col);
+  post.row_coef  = x.to_host(s.rec_row_coef);
+  post.row_lo    = x.to_host(s.rec_row_lo);
+  post.row_hi    = x.to_host(s.rec_row_hi);
+  post.col       = x.to_host(s.rec_col);
+  post.col_value = x.to_host(s.rec_col_value);
+  post.layers    = s.layers;
+
+  x.give(new_start, pb.offsets);
+  x.give(new_col_idx, pb.variables);
+  x.give(new_val, pb.coefficients);
+  x.give(new_col_start, pb.reverse_offsets);
+  x.give(new_row_idx, pb.reverse_constraints);
+  x.give(new_cval, pb.reverse_coefficients);
+  x.give(new_lo, pb.constraint_lower_bounds);
+  x.give(new_hi, pb.constraint_upper_bounds);
+  x.give(new_cost, pb.objective_coefficients);
+  x.give(new_bounds, pb.variable_bounds);
+  x.give(new_types, pb.variable_types);
+
+  pb.n_constraints = m;
+  pb.n_variables   = n;
+  pb.nnz           = new_nnz;
+  pb.presolve_data.objective_offset += offset_delta;
+  pb.objective_offset += offset_delta;
+  pb.empty = new_nnz == 0;
+
+  if (pb.var_names.size() == (size_t)n_cols) {
+    std::vector<std::string> names(n);
+    for (i_t i = 0; i < n; ++i) {
+      names[i] = std::move(pb.var_names[post.col_new_to_old[i]]);
+    }
+    pb.var_names = std::move(names);
+  }
+  if (pb.row_names.size() == (size_t)n_rows) {
+    std::vector<std::string> names(m);
+    for (i_t i = 0; i < m; ++i) {
+      names[i] = std::move(pb.row_names[post.row_new_to_old[i]]);
+    }
+    pb.row_names = std::move(names);
+  }
+
+  // The same refresh the problem's constructor runs for these sizes.
+  auto stream       = pb.handle_ptr->get_stream();
+  const bool is_mip = pb.original_problem_ptr->get_problem_category() != problem_category_t::LP;
+  if (is_mip) {
+    pb.integer_indices.resize(n, stream);
+    pb.is_binary_variable.resize(n, stream);
+    pb.compute_n_integer_vars();
+    pb.compute_binary_var_table();
+    pb.compute_vars_with_objective_coeffs();
+  }
+  pb.compute_auxiliary_data();
+  pb.combined_bounds.resize(m, stream);
+  pdlp::combine_constraint_bounds<i_t, f_t>(pb, pb.combined_bounds);
+  cuopt_func_call(pb.check_problem_representation(true, is_mip));
+}
+
+}  // namespace cuopt::mathematical_optimization::presolve_core

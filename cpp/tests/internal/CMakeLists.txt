@@ -3,6 +3,14 @@
 # SPDX-License-Identifier: Apache-2.0
 # cmake-format: on
 
+# The presolve core's tests are a binary of their own while the core is a proof of concept, so
+# that they build and run without the other internal tests.
+ConfigureTest(PRESOLVE_CORE_TEST
+    ${CUOPT_TEST_DIR}/internal/main.cu
+    ${CUOPT_TEST_DIR}/mip/presolve_core_test.cu
+    LABELS numopt
+    STATIC_LIB)
+
 # Single binary for all numopt tests that require internal symbols (cuopt_static).
 # Add new internal numopt tests here instead of creating separate STATIC_LIB targets.
 ConfigureTest(NUMOPT_INTERNAL_TEST

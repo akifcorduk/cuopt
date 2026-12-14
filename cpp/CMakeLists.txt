@@ -612,6 +612,17 @@ if (HOST_LINEINFO)
             DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTIES COMPILE_OPTIONS "-g1")
 endif ()
 
+# The presolve core gives the same bits on the host and on the device. A fused multiply-add
+# rounds once where a product and a sum round twice, so its kernels and its host loops are
+# built without it. Switch this off to measure what that costs.
+option(CUOPT_PRESOLVE_CORE_BIT_EQUAL "Build the presolve core without fused multiply-add" ON)
+if (CUOPT_PRESOLVE_CORE_BIT_EQUAL)
+    set_property(
+            SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/presolve/core/presolve_core.cu
+            DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+            APPEND PROPERTY COMPILE_OPTIONS "--fmad=false" "-Xcompiler=-ffp-contract=off")
+endif ()
+
 # Needed for the fast MPS parser, available on all x86-64-v3 compliant x86 CPUs (essentially since Haswell ~2013)
 # x86-64-v3 also implies hardware FMA support
 if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND

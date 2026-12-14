@@ -1,0 +1,132 @@
+/* clang-format off */
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* clang-format on */
+
+#pragma once
+
+#include <cstdint>
+#include <vector>
+
+namespace cuopt::mathematical_optimization {
+
+namespace mip {
+template <typename i_t, typename f_t>
+class problem_t;
+}
+
+namespace presolve_core {
+
+enum class status_t { OK, INFEASIBLE };
+enum class executor_t { DEVICE, HOST };
+
+struct options_t {
+  executor_t executor = executor_t::DEVICE;
+  int max_rounds      = 100;
+
+  bool singleton_rows = true;
+  bool redundant_rows = true;
+  bool fixed_columns  = true;
+
+  // A row is infeasible when an activity bound misses a side by more than this (relative).
+  double feasibility_tolerance = 1e-6;
+  // A side counts as implied by the bounds when the activity bound reaches it within this.
+  double implied_tolerance = 1e-9;
+  // A column is fixed when its bounds are closer than this (relative to the lower bound).
+  double fix_tolerance             = 1e-9;
+  double integrality_tolerance     = 1e-5;
+  double min_singleton_coefficient = 1e-7;
+};
+
+struct stats_t {
+  int rounds             = 0;
+  int64_t rows_redundant = 0;
+  int64_t rows_singleton = 0;
+  int64_t cols_fixed     = 0;
+  int64_t bound_changes  = 0;
+  int infeasible_row     = -1;
+  int infeasible_col     = -1;
+
+  // Seconds, with the stream synchronised at the end of each phase.
+  double t_load   = 0;
+  double t_detect = 0;
+  double t_commit = 0;
+  double t_store  = 0;
+  double t_total  = 0;
+};
+
+enum row_record_kind_t : uint8_t { REC_ROW_REDUNDANT = 1, REC_ROW_SINGLETON = 2 };
+
+// The postsolve log. A layer is the group of records written by one commit. Layers are undone
+// in reverse order; inside a layer no record needs the result of another.
+template <typename i_t, typename f_t>
+struct postsolve_t {
+  struct layer_t {
+    i_t row_begin;
+    i_t row_end;
+    i_t col_begin;
+    i_t col_end;
+  };
+
+  i_t n_rows_orig{0};
+  i_t n_cols_orig{0};
+  std::vector<i_t> row_new_to_old;
+  std::vector<i_t> col_new_to_old;
+
+  // Removed rows. For a singleton row: its column, coefficient and the sides it had after the
+  // removed columns were taken off.
+  std::vector<i_t> row;
+  std::vector<uint8_t> row_kind;
+  std::vector<i_t> row_col;
+  std::vector<f_t> row_coef;
+  std::vector<f_t> row_lo;
+  std::vector<f_t> row_hi;
+
+  // Removed columns with the value they take.
+  std::vector<i_t> col;
+  std::vector<f_t> col_value;
+
+  std::vector<layer_t> layers;
+
+  std::vector<f_t> restore_primal(const std::vector<f_t>& reduced) const
+  {
+    std::vector<f_t> full(n_cols_orig, 0);
+    for (size_t i = 0; i < col_new_to_old.size(); ++i) {
+      full[col_new_to_old[i]] = reduced[i];
+    }
+    for (auto layer = layers.rbegin(); layer != layers.rend(); ++layer) {
+      for (i_t i = layer->col_begin; i < layer->col_end; ++i) {
+        full[col[i]] = col_value[i];
+      }
+    }
+    return full;
+  }
+
+  // Maps a point of the original problem into the reduced one.
+  std::vector<f_t> crush_primal(const std::vector<f_t>& full) const
+  {
+    std::vector<f_t> reduced(col_new_to_old.size());
+    for (size_t i = 0; i < col_new_to_old.size(); ++i) {
+      reduced[i] = full[col_new_to_old[i]];
+    }
+    return reduced;
+  }
+};
+
+template <typename i_t, typename f_t>
+struct result_t {
+  status_t status{status_t::OK};
+  stats_t stats;
+  postsolve_t<i_t, f_t> postsolve;
+};
+
+// Reduces the problem in place. The problem stays on the device with the device executor; the
+// host executor copies its arrays to the host, runs the same rounds there and copies the result
+// back.
+template <typename i_t, typename f_t>
+result_t<i_t, f_t> run(mip::problem_t<i_t, f_t>& problem, const options_t& options = {});
+
+}  // namespace presolve_core
+}  // namespace cuopt::mathematical_optimization
