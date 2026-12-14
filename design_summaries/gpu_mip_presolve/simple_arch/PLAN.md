@@ -398,7 +398,8 @@ Steps, each a commit pushed to the fork:
 State of the steps: step 1 is done (2026-12-14, commits `d5f787f7a`, `cb0f3d244`, `9456baafb`
 on `gpu-presolve-core`; results in results/step1/README.md). Step 2 is done (2026-12-14,
 commits `fd119791c`, `89c11e862`; results in results/step2/README.md). Step 3 is done (2026-12-14,
-commit `1733b99b1`; results in results/step3/README.md).
+commit `1733b99b1`; results in results/step3/README.md). Step 4 is done (2026-12-14, commits
+`7f007ee6c`, `38a13bd13`; results in results/step4/README.md).
 
 What the first two steps add to the plan:
 
@@ -419,6 +420,13 @@ What the first two steps add to the plan:
   A record that merges a whole run would need one rebuild.
 - Adding a column needed stable indices, growth of the per-column arrays at the rebuild and
   a crush that computes the added columns in order. The rounds did not change.
+- The dual postsolve needs the cost and the entries of every column that leaves, and for
+  every bound a record sets the number it set. Which record a reduced cost belongs to is an
+  exact comparison of those numbers; a test of where the solution sits is wrong for a
+  solver's point (bab2). Keeping the dual information costs 2.3% of the device time and as
+  many saved entries as the removed columns had.
+- Two substitutions into one target are not independent for the duals, so a layer is not
+  fully parallel in the dual postsolve: the records of one target have to be grouped.
 
 In sum 2.6 to 4 million tokens. The basis is the prototype's lean path: its hybrid steps cost
 0.45 to 0.75 million each and 4.6 million for steps 1 to 7. Every step needs a GPU node; none
