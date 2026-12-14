@@ -712,6 +712,42 @@ TEST(presolve_core, free_column_with_a_cost_makes_its_row_an_equation)
   EXPECT_EQ(r.d, (std::vector<double>{2.0, 3.0, 0.0}));
 }
 
+TEST(presolve_core, penalty_column_whose_bound_the_row_implies)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min 2 x0 + 3 x1 + 4 s;  x0 + x1 + s >= 12;  -2 <= x0 - x1 <= 2;  x0, x1 in [0, 5], s >= 0
+  m.offsets = {0, 3, 5};
+  m.indices = {0, 1, 2, 0, 1};
+  m.values  = {1, 1, 1, 1, -1};
+  m.row_lo  = {12, -2};
+  m.row_hi  = {inf, 2};
+  m.lb      = {0, 0, 0};
+  m.ub      = {5, 5, inf};
+  m.cost    = {2, 3, 4};
+  auto out  = run_both(make_problem(&handle, m), lp_rules());
+
+  // x0 + x1 <= 10, so s >= 2 whatever the others do: its bound s >= 0 never holds, and with
+  // its cost s = 12 - x0 - x1. The row leaves, the cost becomes -2 x0 - x1 + 48.
+  EXPECT_EQ(out.device.stats.slack_columns, 1);
+  EXPECT_EQ(out.reduced.n_rows, 1);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.cost, (std::vector<double>{-2.0, -1.0}));
+  EXPECT_EQ(out.reduced.offset, 48.0);
+  // Reduced: x0 = x1 = 5 at their upper bounds, the row not active.
+  const auto r = out.device.postsolve.restore({5.0, 5.0}, {0.0}, {-2.0, -1.0});
+  EXPECT_EQ(r.x, (std::vector<double>{5.0, 5.0, 2.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{4.0, 0.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{-2.0, -1.0, 0.0}));
+
+  // With x0, x1 in [0, 7] the others can reach 14 > 12: the bound s >= 0 can hold, and the
+  // column stays.
+  m.ub      = {7, 7, inf};
+  auto kept = run_both(make_problem(&handle, m), lp_rules());
+  EXPECT_EQ(kept.device.stats.slack_columns, 0);
+  EXPECT_EQ(kept.reduced.n_cols, 3);
+}
+
 TEST(presolve_core, dual_of_a_singleton_row)
 {
   const raft::handle_t handle{};
@@ -994,6 +1030,12 @@ TEST(presolve_core, model_sweep)
     base_options.dual_fixing         = rules.find('x') != std::string::npos;
     base_options.slack_columns       = rules.find('k') != std::string::npos;
     base_options.forcing_rows        = rules.find('g') != std::string::npos;
+    // For the LP path: F fold, P parallel rows, c slack columns with a cost in an equation,
+    // i columns whose bound the row implies.
+    base_options.lp_fold              = rules.find('F') != std::string::npos;
+    base_options.parallel_rows        = rules.find('P') != std::string::npos;
+    base_options.costed_slack_columns = rules.find('c') != std::string::npos;
+    base_options.implied_free_columns = rules.find('i') != std::string::npos;
   }
   // PRESOLVE_CORE_REBUILD_THRESHOLD=<share> sets the share of the matrix at which pending
   // changes are applied: 0 rebuilds in every round that has some, a large value only when a
@@ -1181,7 +1223,7 @@ TEST(presolve_core, model_sweep)
         settings.log_to_console = false;
         const char* tol_env     = std::getenv("PRESOLVE_CORE_LP_TOLERANCE");
         if (tol_env != nullptr) { settings.set_optimality_tolerance(std::atof(tol_env)); }
-        auto pre            = psc::presolve_lp(op);
+        auto pre            = psc::presolve_lp(op, base_options);
         const char* path_ok = "skipped";
         int red_rows        = 0;
         int red_cols        = 0;
@@ -1204,13 +1246,13 @@ TEST(presolve_core, model_sweep)
             rmm::device_uvector<double> px(sol.get_primal_solution(), stream);
             rmm::device_uvector<double> py(sol.get_dual_solution(), stream);
             rmm::device_uvector<double> pd(sol.get_reduced_cost(), stream);
-            auto x_red = cuopt::host_copy(px, stream);
-            auto y_red = cuopt::host_copy(py, stream);
-            auto d_red = cuopt::host_copy(pd, stream);
-            psc::undo_lp(pre, px, py, pd, stream);
-            auto x_full = cuopt::host_copy(px, stream);
-            auto y_full = cuopt::host_copy(py, stream);
-            auto d_full = cuopt::host_copy(pd, stream);
+            auto x_red     = cuopt::host_copy(px, stream);
+            auto y_red     = cuopt::host_copy(py, stream);
+            auto d_red     = cuopt::host_copy(pd, stream);
+            const int left = psc::undo_lp(pre, px, py, pd, stream);
+            auto x_full    = cuopt::host_copy(px, stream);
+            auto y_full    = cuopt::host_copy(py, stream);
+            auto d_full    = cuopt::host_copy(pd, stream);
             // The snapshots are minimisations; the solver's duals are those of the user's
             // sense. The solver's sign for row duals is read off its own point.
             const double sense = op.get_sense() ? -1.0 : 1.0;
@@ -1231,6 +1273,20 @@ TEST(presolve_core, model_sweep)
                 value = -value;
               }
             }
+            double y_max = 0;
+            double d_max = 0;
+            for (const auto value : y_full) {
+              y_max = std::max(y_max, std::abs(value));
+            }
+            for (const auto value : d_full) {
+              d_max = std::max(d_max, std::abs(value));
+            }
+            printf("PSC_LPPATH_DUALS model=%s y_max=%.3g d_max=%.3g forcing=%ld forcing_left=%d\n",
+                   name.c_str(),
+                   y_max,
+                   d_max,
+                   (long)pre.stats.rows_forcing,
+                   left);
             path_dual_red      = negated.identity < as_is.identity ? negated : as_is;
             path_dual_orig     = dual_miss(original, x_full, y_full, d_full);
             miss_red           = abs_violation(reduced_lp, x_red);

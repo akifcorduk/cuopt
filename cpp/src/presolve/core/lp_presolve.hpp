@@ -85,11 +85,13 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& prob
 
 // Takes the primal solution, the row duals and the reduced costs of the reduced problem and
 // leaves those of the user's problem in the same vectors.
+// Returns the number of forcing rows whose dual was left at zero (see
+// postsolve_t::forcing_dual_limit).
 template <typename i_t, typename f_t>
-void undo_lp(const lp_presolve_t<i_t, f_t>& presolve,
-             rmm::device_uvector<f_t>& primal,
-             rmm::device_uvector<f_t>& dual,
-             rmm::device_uvector<f_t>& reduced_cost,
-             cuda::stream_ref stream);
+i_t undo_lp(const lp_presolve_t<i_t, f_t>& presolve,
+            rmm::device_uvector<f_t>& primal,
+            rmm::device_uvector<f_t>& dual,
+            rmm::device_uvector<f_t>& reduced_cost,
+            cuda::stream_ref stream);
 
 }  // namespace cuopt::mathematical_optimization::presolve_core

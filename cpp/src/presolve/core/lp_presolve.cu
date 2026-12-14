@@ -168,11 +168,11 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
 }
 
 template <typename i_t, typename f_t>
-void undo_lp(const lp_presolve_t<i_t, f_t>& presolve,
-             rmm::device_uvector<f_t>& primal,
-             rmm::device_uvector<f_t>& dual,
-             rmm::device_uvector<f_t>& reduced_cost,
-             cuda::stream_ref stream)
+i_t undo_lp(const lp_presolve_t<i_t, f_t>& presolve,
+            rmm::device_uvector<f_t>& primal,
+            rmm::device_uvector<f_t>& dual,
+            rmm::device_uvector<f_t>& reduced_cost,
+            cuda::stream_ref stream)
 {
   const auto& post = presolve.postsolve;
   const size_t n   = (size_t)presolve.n_cols_reduced;
@@ -239,26 +239,27 @@ void undo_lp(const lp_presolve_t<i_t, f_t>& presolve,
   raft::copy(dual.data(), full.y.data(), full.y.size(), stream);
   raft::copy(reduced_cost.data(), full.d.data(), full.d.size(), stream);
   stream.sync();
+  return full.forcing_rows_left;
 }
 
 #if MIP_INSTANTIATE_FLOAT
 template lp_presolve_t<int, float> presolve_lp(const optimization_problem_t<int, float>& problem,
                                                const options_t& options);
-template void undo_lp(const lp_presolve_t<int, float>& presolve,
-                      rmm::device_uvector<float>& primal,
-                      rmm::device_uvector<float>& dual,
-                      rmm::device_uvector<float>& reduced_cost,
-                      cuda::stream_ref stream);
+template int undo_lp(const lp_presolve_t<int, float>& presolve,
+                     rmm::device_uvector<float>& primal,
+                     rmm::device_uvector<float>& dual,
+                     rmm::device_uvector<float>& reduced_cost,
+                     cuda::stream_ref stream);
 #endif
 
 #if MIP_INSTANTIATE_DOUBLE
 template lp_presolve_t<int, double> presolve_lp(const optimization_problem_t<int, double>& problem,
                                                 const options_t& options);
-template void undo_lp(const lp_presolve_t<int, double>& presolve,
-                      rmm::device_uvector<double>& primal,
-                      rmm::device_uvector<double>& dual,
-                      rmm::device_uvector<double>& reduced_cost,
-                      cuda::stream_ref stream);
+template int undo_lp(const lp_presolve_t<int, double>& presolve,
+                     rmm::device_uvector<double>& primal,
+                     rmm::device_uvector<double>& dual,
+                     rmm::device_uvector<double>& reduced_cost,
+                     cuda::stream_ref stream);
 #endif
 
 }  // namespace cuopt::mathematical_optimization::presolve_core

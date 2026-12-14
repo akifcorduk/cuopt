@@ -45,6 +45,10 @@ struct options_t {
   // every other column of the row. Off: only slack columns without a cost and free columns
   // leave.
   bool costed_slack_columns = true;
+  // A column with a cost and one entry, in an inequality: taken as a slack of the equation at
+  // the side it is pushed against also when the bound in its way is finite but implied by
+  // the row and the bounds of the row's other columns.
+  bool implied_free_columns = true;
 
   // LP only, before the other rules: rows and columns that colour refinement cannot tell
   // apart are folded into one row and one column per class. Taken when rows plus columns
@@ -293,7 +297,17 @@ struct postsolve_t {
     std::vector<f_t> x;
     std::vector<f_t> y;
     std::vector<f_t> d;
+    // Forcing rows whose dual would have left the scale of the reduced solution's duals and
+    // was left at zero.
+    i_t forcing_rows_left{0};
   };
+
+  // A forcing row's dual is taken only up to this many times the largest dual or reduced cost
+  // of the reduced solution. Forcing rows that fix each other's columns form chains, and each
+  // link multiplies the dual by a ratio of two matrix entries: without the limit a chain of a
+  // few links turns the rounding of a first-order solution into numbers that cancel no more.
+  // A row past the limit keeps a zero dual and its columns keep the reduced cost they have.
+  f_t forcing_dual_limit{(f_t)1e6};
 
   // Restores the primal solution, the row duals y and the reduced costs d of the original
   // problem from those of the reduced one. The problem is a minimisation and d = c - A^T y: a
@@ -330,6 +344,14 @@ struct postsolve_t {
     for (size_t i = 0; i < row_new_to_old.size(); ++i) {
       y[row_new_to_old[i]] = reduced_y[i];
     }
+    f_t dual_scale = 1;
+    for (const f_t value : reduced_y) {
+      dual_scale = std::max(dual_scale, std::abs(value));
+    }
+    for (const f_t value : reduced_d) {
+      dual_scale = std::max(dual_scale, std::abs(value));
+    }
+    const f_t forcing_limit = forcing_dual_limit * dual_scale;
     for (auto layer = layers.rbegin(); layer != layers.rend(); ++layer) {
       // A slack column: its value from its row, its cost back onto the row's dual, and the
       // reduced cost that the row's dual leaves it.
@@ -394,7 +416,9 @@ struct postsolve_t {
             const f_t need  = at_min ? -ratio : ratio;
             if (need > step) { step = need; }
           }
-          if (step > 0) {
+          if (step > forcing_limit) {
+            ++out.forcing_rows_left;
+          } else if (step > 0) {
             const f_t dual = at_min ? -step : step;
             y[row[i]]      = dual;
             for (i_t p = row_arena_begin[i]; p < row_arena_end[i]; ++p) {

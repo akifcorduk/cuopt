@@ -23,8 +23,9 @@ namespace cuopt::mathematical_optimization::presolve_core {
 //  - Slack columns. A column with one entry, a x_j in row r, is removed when r is an equation or
 //    the cost of x_j is zero: the row keeps what the other columns must satisfy,
 //    lo - max(a x_j) <= R <= hi - min(a x_j). In an equation x_j = (b - R) / a, so its cost moves
-//    onto the other columns of the row and into the objective offset. A free x_j with a cost in
-//    an inequality is the same case: the row holds at the side its dual c / a points at.
+//    onto the other columns of the row and into the objective offset. An x_j with a cost in an
+//    inequality is the same case when the bound it moves towards is infinite or implied by
+//    the row: the row holds at the side its dual c / a points at.
 //
 // Returns false when a column shows that the problem is unbounded or infeasible.
 template <typename X, typename i_t, typename f_t>
@@ -37,6 +38,8 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
   const bool do_dual_fix   = options.dual_fixing;
   const bool do_slack      = options.slack_columns;
   const bool do_costed     = options.costed_slack_columns;
+  const bool do_implied    = options.implied_free_columns;
+  const f_t implied_tol    = (f_t)options.implied_tolerance;
   const uint8_t* row_claim = s.row_claim.data();
   const uint8_t* col_claim = s.col_claim.data();
   uint8_t* col_dirty       = s.col_dirty.data();
@@ -83,15 +86,47 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
     } else if (do_dual_fix && ((down == 0 && c > 0) || (up == 0 && c < 0))) {
       v.col_tag[j] = COL_INFEASIBLE;
     } else if (do_slack && live == 1 && !v.is_int[j] && !row_claim[row] &&
-               (coef < 0 ? -coef : coef) >= min_coef &&
-               (c == 0 ||
-                (v.row_lo[row] == v.row_hi[row] && (do_costed || (lb == -inf && ub == inf))) ||
-                (lb == -inf && ub == inf &&
-                 ((c > 0) == (coef > 0) ? v.row_lo[row] > -inf : v.row_hi[row] < inf)))) {
-      col_row[j]     = row;
-      col_coef[j]    = coef;
-      v.col_tag[j]   = COL_SLACK;
-      v.row_tag[row] = ROW_SLACK;
+               (coef < 0 ? -coef : coef) >= min_coef) {
+      const bool equation = v.row_lo[row] == v.row_hi[row];
+      bool take           = c == 0 || (equation && (do_costed || (lb == -inf && ub == inf)));
+      if (!take && !equation) {
+        // The column pays to move away from one side of the row, so that side holds unless
+        // a bound of the column stops it first. It cannot when that bound is infinite or
+        // the row already implies it: lower <= (side - rest) / a for every value of the rest.
+        const bool lower_side = (c > 0) == (coef > 0);
+        const f_t side        = lower_side ? v.row_lo[row] : v.row_hi[row];
+        const f_t bound       = c > 0 ? lb : ub;
+        if (side > -inf && side < inf) {
+          if (bound == -inf || bound == inf) {
+            take = true;
+          } else if (do_implied) {
+            // The rest of the row at the activity that asks the most of the column. The
+            // activity is the one the row rule left; bounds have only tightened since.
+            f_t rest         = 0;
+            bool rest_finite = false;
+            if (lower_side) {
+              const bool own_inf = coef > 0 ? ub == inf : lb == -inf;
+              rest_finite        = v.max_inf[row] == (own_inf ? 1 : 0);
+              rest = v.act_max[row] - (own_inf ? (f_t)0 : coef * (coef > 0 ? ub : lb));
+            } else {
+              const bool own_inf = coef > 0 ? lb == -inf : ub == inf;
+              rest_finite        = v.min_inf[row] == (own_inf ? 1 : 0);
+              rest = v.act_min[row] - (own_inf ? (f_t)0 : coef * (coef > 0 ? lb : ub));
+            }
+            if (rest_finite) {
+              const f_t limit = (side - v.row_fixed[row] - rest) / coef;
+              take            = c > 0 ? lb <= limit + implied_tol * scale_of(limit)
+                                      : ub >= limit - implied_tol * scale_of(limit);
+            }
+          }
+        }
+      }
+      if (take) {
+        col_row[j]     = row;
+        col_coef[j]    = coef;
+        v.col_tag[j]   = COL_SLACK;
+        v.row_tag[row] = ROW_SLACK;
+      }
     }
   });
 
@@ -150,11 +185,20 @@ int64_t commit_slack_columns(state_t<X, i_t, f_t>& s, stats_t& stats)
     const f_t ratio = c / a;
     // A free column with a cost in an inequality: its reduced cost is zero, so the row's dual
     // is c / a and the row holds at the side that dual points at. The row is that equation.
+    // The bound the column moves away from is infinite or implied by the row, so it is not
+    // part of what the row keeps.
+    f_t lb_j = v.lb[j];
+    f_t ub_j = v.ub[j];
     if (c != 0 && row_lo[r] != row_hi[r]) {
       if (ratio > 0) {
         row_hi[r] = row_lo[r];
       } else {
         row_lo[r] = row_hi[r];
+      }
+      if (c > 0) {
+        lb_j = -std::numeric_limits<f_t>::infinity();
+      } else {
+        ub_j = std::numeric_limits<f_t>::infinity();
       }
     }
     const f_t lo    = row_lo[r] - fixed;
@@ -165,8 +209,8 @@ int64_t commit_slack_columns(state_t<X, i_t, f_t>& s, stats_t& stats)
     slack_lo[r]     = lo;
     slack_hi[r]     = hi;
     slack_offset[r] = c != 0 ? ratio * lo : (f_t)0;
-    row_lo[r] -= a * (a > 0 ? v.ub[j] : v.lb[j]);
-    row_hi[r] -= a * (a > 0 ? v.lb[j] : v.ub[j]);
+    row_lo[r] -= a * (a > 0 ? ub_j : lb_j);
+    row_hi[r] -= a * (a > 0 ? lb_j : ub_j);
     v.row_changed[r] = 1;
     for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
       const i_t q = v.col_idx[k];

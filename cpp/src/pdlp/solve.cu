@@ -2592,11 +2592,17 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
       bool status_to_skip = false;
 
       if (use_core_presolve) {
-        presolve_core::undo_lp(*core_presolve,
-                               primal_solution,
-                               dual_solution,
-                               reduced_costs,
-                               op_problem.get_handle_ptr()->get_stream());
+        const i_t left = presolve_core::undo_lp(*core_presolve,
+                                                primal_solution,
+                                                dual_solution,
+                                                reduced_costs,
+                                                op_problem.get_handle_ptr()->get_stream());
+        if (left > 0) {
+          CUOPT_LOG_INFO(
+            "GPU postsolve: %d forcing rows keep a zero dual; reduced costs of "
+            "their columns can point away from the bound",
+            left);
+        }
       } else {
         presolver->undo_from_device(primal_solution,
                                     dual_solution,
