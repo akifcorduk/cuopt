@@ -397,7 +397,8 @@ Steps, each a commit pushed to the fork:
 
 State of the steps: step 1 is done (2026-12-14, commits `d5f787f7a`, `cb0f3d244`, `9456baafb`
 on `gpu-presolve-core`; results in results/step1/README.md). Step 2 is done (2026-12-14,
-commits `fd119791c`, `89c11e862`; results in results/step2/README.md).
+commits `fd119791c`, `89c11e862`; results in results/step2/README.md). Step 3 is done (2026-12-14,
+commit `1733b99b1`; results in results/step3/README.md).
 
 What the first two steps add to the plan:
 
@@ -413,6 +414,11 @@ What the first two steps add to the plan:
   faster.
 - A substitution moves a constant into the sides of its rows, so relative violations are
   not comparable before and after. Checks compare absolute amounts.
+- Merging duplicate columns two at a time needs about log2(m) rebuilds for a run of m
+  duplicates: step 3 has 332 rebuilds against 152 in step 2 and takes 3.66 s against 2.31 s.
+  A record that merges a whole run would need one rebuild.
+- Adding a column needed stable indices, growth of the per-column arrays at the rebuild and
+  a crush that computes the added columns in order. The rounds did not change.
 
 In sum 2.6 to 4 million tokens. The basis is the prototype's lean path: its hybrid steps cost
 0.45 to 0.75 million each and 4.6 million for steps 1 to 7. Every step needs a GPU node; none

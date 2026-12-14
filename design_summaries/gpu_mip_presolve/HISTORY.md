@@ -8728,3 +8728,66 @@ Time: 16:20 CET (work from 15:42 CET). No owner message; this continues Entry 12
 done. Build trees `/tmp/gpc/build` (assert) and `/tmp/gpc/build_rel` (release) on the node's
 local disk. Nothing of mine runs. Next: step 3 (duplicate columns as "add the merged column,
 remove both"). Tokens: this session, by me, no subagent.
+
+## Entry 126 — 2026-12-14 — Step 3 of the presolve core: duplicate columns become one added column; checked on the 240 models and timed; pairing costs rebuilds
+
+Time: 17:05 CET (work from 16:20 CET). No owner message; this continues Entry 125.
+
+### What I did
+
+- Wrote step 3 in `cpp/src/presolve/core/`: `duplicate.cuh` (key per column from row
+  pattern, relative coefficients and relative cost; stable sort; neighbours paired inside a
+  run of equal keys; each pair compared entry by entry; claims `CLAIM_MERGE_KEEP` and
+  `CLAIM_MERGE_DROP`), the rebuild's part for additions (new index, bounds and cost of the
+  new column, the entries of j renamed and those of k dropped, growth of every per-column
+  array through `grow_columns`, merge records in the layer), `n_cols_total`, the split of a
+  merged column in `restore_primal`, the computation of added columns in `crush_primal`, the
+  round loop (duplicates are looked for when the other rules are at rest and again after
+  something changed). The core is 2,284 lines.
+- Two unit tests with exact expectations (a continuous pair with factor 2 and a pair that
+  differs in cost; a binary pair with factor 1 and an integer pair with factor 2). The older
+  tests run without the merge.
+- Sweeps on the 240 benchmark models (6u1g-0013): MIP with the known points and LP with the
+  solve check in the assert build; MIP twice in the release build.
+- Commit `1733b99b1d254195586c85e9c7d8634dd75849f4` on `gpu-presolve-core`, pushed.
+- Notes: simple_arch/results/step3/README.md; PLAN.md, section 7.
+
+### Findings (the 240 MIPLIB benchmark models, node 6u1g-0013, B200)
+
+- Host and device equal on 240 as MIP and as LP. 331,243 merges on 52 models (neos-787933:
+  170,904); nonzeros removed 21.9% (step 2: 21.4%); columns 10,972,346 (step 2: 11,309,042).
+- 749 of 749 known MIP points kept and restored (174 on the 39 models with merges). LP
+  objective equal on 234 (53 with merges; 175 with both solver points feasible within 1e-3),
+  different on 0; 5 unsolved, brazil3 the solver effect. Restored LP solutions pass on 239.
+- Release build: device 3.66 s (step 2: 2.31 s), host 19.4 s. Device parts: detection 0.787,
+  commits 0.114, acceptance 0.458, rebuilds 1.392, output step 0.891. Rebuilds 332 (152),
+  at most 15 for one model; rounds at most 36, 1,083 in sum (706).
+- By size: below 1e4 nonzeros the host is twice as fast (0.50); 1e4 to 1e5: 0.98; 1e5 to
+  1e6: 3.65; 1e6 to 1e7: 9.31; above 1e7: 4.62. The device is faster on 160 of 240.
+- Pairing: a run of m duplicates needs about log2(m) rebuilds, each a sort of the matrix.
+- nw04 (36 rows, 87,482 columns): 30 ms per rebuild, device 196 ms against host 114 ms.
+- On the small models of the older unit tests a fixed column or a substitution leaves two
+  duplicate columns: the new rule changed their results until it was switched off there.
+
+### Decisions (mine)
+
+- Integer columns merge only with factor 1 or -1; mixed pairs and pairs with another cost
+  ratio are left alone.
+- Pairs, not whole runs, in the POC: a merge record has a fixed size. The cost in rebuilds
+  is recorded as a finding.
+- Duplicate detection only when the other rules are at rest, since it needs a pass over all
+  columns.
+
+### Lessons
+
+- A unit test of one rule should switch the other rules off or use a model no other rule
+  can act on; otherwise a later rule changes its result.
+- An edit script that matches text exactly breaks on the formatter's line breaks: match
+  with a pattern, or read the lines first.
+
+### State
+
+`gpu-presolve-core` = `1733b99b1d254195586c85e9c7d8634dd75849f4` on the fork. Steps 1 to 3
+done. Build trees `/tmp/gpc/build` (assert) and `/tmp/gpc/build_rel` (release) on the node's
+local disk. Nothing of mine runs. Next: step 4 (the dual postsolve for LP). Tokens: this
+session, by me, no subagent.
