@@ -71,8 +71,12 @@ void transpose(const X& x,
 // the row sides and added to the objective offset, rows and columns are renumbered once, and
 // the arrays go back into the problem.
 template <typename X, typename i_t, typename f_t>
-void store(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb, postsolve_t<i_t, f_t>& post)
+void store(state_t<X, i_t, f_t>& s,
+           mip::problem_t<i_t, f_t>& pb,
+           postsolve_t<i_t, f_t>& post,
+           stats_t& stats)
 {
+  phase_timer_t timer;
   using f_t2       = typename type_2<f_t>::type;
   const X& x       = s.exec;
   auto v           = s.view();
@@ -154,10 +158,13 @@ void store(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb, postsolve_t<i_
     return v.col_alive[j] ? (f_t)0 : v.cost[j] * v.col_value[j];
   });
 
+  stats.t_store_compact = timer.lap(x);
+
   auto new_col_start = x.template make<i_t>(0);
   auto new_row_idx   = x.template make<i_t>(0);
   auto new_cval      = x.template make<f_t>(0);
   transpose<X, i_t, f_t>(x, m, n, new_nnz, ns, nci, nv, new_col_start, new_row_idx, new_cval);
+  stats.t_store_transpose = timer.lap(x);
 
   // The implied-integer flags of the problem follow their columns.
   auto old_flags = x.take(pb.presolve_data.var_flags);
@@ -199,6 +206,12 @@ void store(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb, postsolve_t<i_
   post.col       = x.to_host(s.rec_col);
   post.col_value = x.to_host(s.rec_col_value);
   post.layers    = s.layers;
+  // The names stay with the original problem: they move into the log and are not renumbered.
+  post.var_names = std::move(pb.var_names);
+  post.row_names = std::move(pb.row_names);
+  pb.var_names.clear();
+  pb.row_names.clear();
+  stats.t_store_log = timer.lap(x);
 
   x.give(new_start, pb.offsets);
   x.give(new_col_idx, pb.variables);
@@ -219,21 +232,6 @@ void store(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb, postsolve_t<i_
   pb.objective_offset += offset_delta;
   pb.empty = new_nnz == 0;
 
-  if (pb.var_names.size() == (size_t)n_cols) {
-    std::vector<std::string> names(n);
-    for (i_t i = 0; i < n; ++i) {
-      names[i] = std::move(pb.var_names[post.col_new_to_old[i]]);
-    }
-    pb.var_names = std::move(names);
-  }
-  if (pb.row_names.size() == (size_t)n_rows) {
-    std::vector<std::string> names(m);
-    for (i_t i = 0; i < m; ++i) {
-      names[i] = std::move(pb.row_names[post.row_new_to_old[i]]);
-    }
-    pb.row_names = std::move(names);
-  }
-
   // The same refresh the problem's constructor runs for these sizes.
   auto stream       = pb.handle_ptr->get_stream();
   const bool is_mip = pb.original_problem_ptr->get_problem_category() != problem_category_t::LP;
@@ -248,6 +246,7 @@ void store(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb, postsolve_t<i_
   pb.combined_bounds.resize(m, stream);
   pdlp::combine_constraint_bounds<i_t, f_t>(pb, pb.combined_bounds);
   cuopt_func_call(pb.check_problem_representation(true, is_mip));
+  stats.t_store_refresh = timer.lap(x);
 }
 
 }  // namespace cuopt::mathematical_optimization::presolve_core

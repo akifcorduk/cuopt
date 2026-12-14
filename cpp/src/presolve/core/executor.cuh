@@ -21,6 +21,7 @@
 #include <thrust/sort.h>
 #include <thrust/transform_reduce.h>
 
+#include <chrono>
 #include <utility>
 #include <vector>
 
@@ -122,6 +123,21 @@ struct host_exec_t {
     dst.resize(v.size(), handle->get_stream());
     raft::copy(dst.data(), v.data(), v.size(), handle->get_stream());
     handle->sync_stream();
+  }
+};
+
+// Seconds since the last lap, with the executor's work finished.
+struct phase_timer_t {
+  std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+
+  template <typename X>
+  double lap(const X& x)
+  {
+    x.sync();
+    const auto now       = std::chrono::steady_clock::now();
+    const double seconds = std::chrono::duration<double>(now - start).count();
+    start                = now;
+    return seconds;
   }
 };
 

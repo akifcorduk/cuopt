@@ -8,6 +8,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace cuopt::mathematical_optimization {
@@ -55,6 +56,13 @@ struct stats_t {
   double t_commit = 0;
   double t_store  = 0;
   double t_total  = 0;
+
+  // The parts of t_store: renumbering and dropping dead entries, the column view, the log's
+  // move to the host, and the problem's own refresh of its derived tables.
+  double t_store_compact   = 0;
+  double t_store_transpose = 0;
+  double t_store_log       = 0;
+  double t_store_refresh   = 0;
 };
 
 enum row_record_kind_t : uint8_t { REC_ROW_REDUNDANT = 1, REC_ROW_SINGLETON = 2 };
@@ -89,6 +97,10 @@ struct postsolve_t {
   std::vector<f_t> col_value;
 
   std::vector<layer_t> layers;
+
+  // The names of the original problem. The reduced problem has none.
+  std::vector<std::string> var_names;
+  std::vector<std::string> row_names;
 
   std::vector<f_t> restore_primal(const std::vector<f_t>& reduced) const
   {

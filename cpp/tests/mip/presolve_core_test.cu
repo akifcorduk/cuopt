@@ -600,7 +600,8 @@ TEST(presolve_core, model_sweep)
       printf(
         "PSC_SWEEP model=%s status=%d rows=%d cols=%d nnz=%d red_rows=%d red_cols=%d red_nnz=%d "
         "rounds=%d singleton=%ld redundant=%ld fixed=%ld bounds=%ld t_device=%.6f t_load=%.6f "
-        "t_detect=%.6f t_commit=%.6f t_store=%.6f t_host=%.6f host_equal=%s hash=%016lx "
+        "t_detect=%.6f t_commit=%.6f t_store=%.6f t_store_compact=%.6f t_store_transpose=%.6f "
+        "t_store_log=%.6f t_store_refresh=%.6f t_host=%.6f host_equal=%s hash=%016lx "
         "lp_orig=%.9g lp_reduced=%.9g lp_equal=%s viol_orig=%.3g viol_reduced=%.3g "
         "postsolve_ok=%s lp_status=%d/%d viol_ref=%.3g known=%s known_points=%d known_fit=%d "
         "known_kept=%d known_viol=%.3g known_viol_reduced=%.3g\n",
@@ -622,6 +623,10 @@ TEST(presolve_core, model_sweep)
         st.t_detect,
         st.t_commit,
         st.t_store,
+        st.t_store_compact,
+        st.t_store_transpose,
+        st.t_store_log,
+        st.t_store_refresh,
         t_host,
         same,
         (unsigned long)h_dev,

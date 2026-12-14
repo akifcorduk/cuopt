@@ -11,25 +11,9 @@
 
 #include <mip_heuristics/mip_constants.hpp>
 
-#include <chrono>
-
 namespace cuopt::mathematical_optimization::presolve_core {
 
 namespace {
-
-struct phase_timer_t {
-  std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
-
-  template <typename X>
-  double lap(const X& x)
-  {
-    x.sync();
-    const auto now       = std::chrono::steady_clock::now();
-    const double seconds = std::chrono::duration<double>(now - start).count();
-    start                = now;
-    return seconds;
-  }
-};
 
 // A round: detect on the state as it is, then commit; first the row rules, then the columns
 // whose bounds met. A change is seen by the other rows one round later.
@@ -78,7 +62,7 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
     if (row_changes + col_changes == 0) { break; }
   }
 
-  store(s, pb, result.postsolve);
+  store(s, pb, result.postsolve, stats);
   stats.t_store = phase.lap(x);
   stats.t_total = total.lap(x);
   return result;
