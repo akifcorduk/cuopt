@@ -49,6 +49,74 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   f_t* row_lo          = s.row_lo.data();
   f_t* row_hi          = s.row_hi.data();
 
+  // The records of the substitutions are written first: they keep what the columns are before
+  // the rebuild changes them.
+  const i_t base  = s.n_sub_rec;
+  i_t* rec_row    = s.rec_sub_row.data();
+  i_t* rec_x      = s.rec_sub_x.data();
+  i_t* rec_y      = s.rec_sub_y.data();
+  f_t* rec_c      = s.rec_sub_c.data();
+  f_t* rec_a      = s.rec_sub_a.data();
+  f_t* rec_b      = s.rec_sub_b.data();
+  const i_t count = copy_index_if(
+    x, n_rows, rec_row + base, [=] PSC_HD(i_t r) { return v.row_alive[r] && row_claim[r]; });
+  for_each_index(x, count, [=] PSC_HD(i_t i) {
+    const i_t r     = rec_row[base + i];
+    rec_x[base + i] = cand_x[r];
+    rec_y[base + i] = cand_y[r];
+    rec_c[base + i] = cand_c[r];
+    rec_a[base + i] = cand_a[r];
+    rec_b[base + i] = cand_b[r];
+  });
+  if (s.dual && count > 0) {
+    // For the dual postsolve: the leaving column's entries outside its equation, its cost,
+    // and the bounds of both columns as they are now.
+    auto lengths = x.template make<i_t>((size_t)count + 1);
+    i_t* ln      = lengths.data();
+    for_each_index(x, count + 1, [=] PSC_HD(i_t i) {
+      i_t n = 0;
+      if (i < count) {
+        const i_t r = rec_row[base + i];
+        const i_t j = cand_x[r];
+        for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+          const i_t q = v.row_idx[k];
+          n += v.row_alive[q] && q != r;
+        }
+      }
+      ln[i] = n;
+    });
+    const i_t total = lengths_to_starts<X, i_t>(x, lengths);
+    reserve_arena(s, total);
+    const i_t at   = s.arena_size;
+    i_t* arena_row = s.arena_row.data();
+    f_t* arena_val = s.arena_val.data();
+    i_t* begin     = s.rec_sub_begin.data();
+    i_t* end       = s.rec_sub_end.data();
+    f_t* saved     = s.rec_sub_cost.data();
+    f_t* from_l    = s.rec_sub_from_l.data();
+    f_t* from_u    = s.rec_sub_from_u.data();
+    for_each_index(x, count, [=] PSC_HD(i_t i) {
+      const i_t r     = rec_row[base + i];
+      const i_t j     = cand_x[r];
+      i_t pos         = at + ln[i];
+      begin[base + i] = pos;
+      for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+        const i_t q = v.row_idx[k];
+        if (!v.row_alive[q] || q == r) { continue; }
+        arena_row[pos] = q;
+        arena_val[pos] = v.cval[k];
+        ++pos;
+      }
+      end[base + i]    = pos;
+      saved[base + i]  = cost[j];
+      const f_t e0     = (cand_b[r] - cand_c[r] * v.lb[j]) / cand_a[r];
+      const f_t e1     = (cand_b[r] - cand_c[r] * v.ub[j]) / cand_a[r];
+      from_l[base + i] = e0 < e1 ? e0 : e1;
+      from_u[base + i] = e0 < e1 ? e1 : e0;
+    });
+    s.arena_size += total;
+  }
+
   // 1. Bounds and cost onto the targets. One thread per target walks its rows in order.
   for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
     if (col_claim[j] != CLAIM_TARGET) { return; }
@@ -103,6 +171,17 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
       if (v.row_alive[r]) { v.row_changed[r] = 1; }
     }
   });
+
+  if (s.dual && count > 0) {
+    // The bounds of each target after the move, for the dual postsolve.
+    f_t* target_l = s.rec_sub_target_l.data();
+    f_t* target_u = s.rec_sub_target_u.data();
+    for_each_index(x, count, [=] PSC_HD(i_t i) {
+      const i_t t        = cand_y[rec_row[base + i]];
+      target_l[base + i] = v.lb[t];
+      target_u[base + i] = v.ub[t];
+    });
+  }
 
   // The objective offset takes the constant part of the columns that leave and the value of
   // the removed columns. After that these columns carry no cost.
@@ -280,25 +359,11 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     ns[r] = lo;
   });
 
-  // 5. The log, then the claims go.
-  const i_t base  = s.n_sub_rec;
-  i_t* rec_row    = s.rec_sub_row.data();
-  i_t* rec_x      = s.rec_sub_x.data();
-  i_t* rec_y      = s.rec_sub_y.data();
-  f_t* rec_c      = s.rec_sub_c.data();
-  f_t* rec_a      = s.rec_sub_a.data();
-  f_t* rec_b      = s.rec_sub_b.data();
-  const i_t count = copy_index_if(
-    x, n_rows, rec_row + base, [=] PSC_HD(i_t r) { return v.row_alive[r] && row_claim[r]; });
+  // 5. The rows of the substitutions go, then the claims.
   for_each_index(x, count, [=] PSC_HD(i_t i) {
-    const i_t r     = rec_row[base + i];
-    rec_x[base + i] = cand_x[r];
-    rec_y[base + i] = cand_y[r];
-    rec_c[base + i] = cand_c[r];
-    rec_a[base + i] = cand_a[r];
-    rec_b[base + i] = cand_b[r];
-    v.row_alive[r]  = 0;
-    row_claim[r]    = 0;
+    const i_t r    = rec_row[base + i];
+    v.row_alive[r] = 0;
+    row_claim[r]   = 0;
   });
   for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
     if (col_claim[j] == CLAIM_LEAVES || col_claim[j] == CLAIM_MERGE_KEEP ||

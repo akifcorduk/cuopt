@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <string>
@@ -33,6 +34,9 @@ struct options_t {
   bool fixed_columns       = true;
   bool doubleton_equations = true;
   bool duplicate_columns   = true;
+
+  // Keeps what the postsolve needs to restore row duals and reduced costs. Off for MIP.
+  bool dual_postsolve = false;
 
   // A row is infeasible when an activity bound misses a side by more than this (relative).
   double feasibility_tolerance = 1e-6;
@@ -145,6 +149,30 @@ struct postsolve_t {
 
   std::vector<layer_t> layers;
 
+  // For the dual postsolve, when it was asked for: the cost of each removed or substituted
+  // column at that moment and its entries (a range of the arena), and for a substitution the
+  // bounds of x and of y before the rebuild moved the bounds of x onto y.
+  bool has_dual{false};
+  std::vector<f_t> col_cost;
+  std::vector<i_t> col_begin;
+  std::vector<i_t> col_end;
+  std::vector<f_t> sub_cost;
+  std::vector<f_t> sub_from_l;
+  std::vector<f_t> sub_from_u;
+  std::vector<f_t> sub_target_l;
+  std::vector<f_t> sub_target_u;
+  std::vector<i_t> sub_begin;
+  std::vector<i_t> sub_end;
+  // For a singleton row: the bounds it gave to its column and the column's bounds after the
+  // commit. sub_from_l/u: the bounds a substituted x gave to y; sub_target_l/u: the bounds of
+  // y after the rebuild.
+  std::vector<f_t> row_from_l;
+  std::vector<f_t> row_from_u;
+  std::vector<f_t> row_bound_l;
+  std::vector<f_t> row_bound_u;
+  std::vector<i_t> arena_row;
+  std::vector<f_t> arena_val;
+
   // The names of the original problem. The reduced problem has none.
   std::vector<std::string> var_names;
   std::vector<std::string> row_names;
@@ -179,6 +207,105 @@ struct postsolve_t {
     }
     full.resize(n_cols_orig);
     return full;
+  }
+
+  struct restored_t {
+    std::vector<f_t> x;
+    std::vector<f_t> y;
+    std::vector<f_t> d;
+  };
+
+  // Restores the primal solution, the row duals y and the reduced costs d of the original
+  // problem from those of the reduced one. The problem is a minimisation and d = c - A^T y: a
+  // row dual is positive when the lower side of its row holds, negative when the upper side
+  // does; a reduced cost is positive at a lower bound and negative at an upper bound.
+  // Each record is undone in the problem as it was when the record was written:
+  //  - a removed column gets d from its cost and its saved entries;
+  //  - a singleton row takes the reduced cost of its column when the bound that the reduced
+  //    cost points at is the bound this row set in its commit: that bound is the row;
+  //  - a substituted column x gets d = 0 and its equation the dual that makes it so, unless
+  //    the reduced cost of its target y points at a bound that x gave to y: then the
+  //    equation's dual clears d of y and x keeps a reduced cost;
+  //  - the two columns of a merge share the reduced cost of the merged column.
+  // "The bound this record set" is an exact comparison of stored numbers, not a test of
+  // where the solution sits: a solver's point that is not exactly at a bound keeps the same
+  // complementarity miss before and after.
+  restored_t restore(const std::vector<f_t>& reduced_x,
+                     const std::vector<f_t>& reduced_y,
+                     const std::vector<f_t>& reduced_d) const
+  {
+    restored_t out;
+    std::vector<f_t>& x = out.x;
+    std::vector<f_t>& y = out.y;
+    std::vector<f_t>& d = out.d;
+    x.assign(n_cols_total, 0);
+    d.assign(n_cols_total, 0);
+    y.assign(n_rows_orig, 0);
+    for (size_t i = 0; i < col_new_to_old.size(); ++i) {
+      x[col_new_to_old[i]] = reduced_x[i];
+      d[col_new_to_old[i]] = reduced_d[i];
+    }
+    for (size_t i = 0; i < row_new_to_old.size(); ++i) {
+      y[row_new_to_old[i]] = reduced_y[i];
+    }
+    for (auto layer = layers.rbegin(); layer != layers.rend(); ++layer) {
+      for (i_t i = layer->mrg_begin; i < layer->mrg_end; ++i) {
+        const f_t lambda = mrg_lambda[i];
+        const f_t z      = x[mrg_z[i]];
+        f_t start        = lambda > 0 ? mrg_lk[i] : mrg_uk[i];
+        if (!std::isfinite(start)) { start = lambda > 0 ? mrg_uk[i] : mrg_lk[i]; }
+        if (!std::isfinite(start)) { start = 0; }
+        f_t x_j = z - lambda * start;
+        if (x_j < mrg_lj[i]) { x_j = mrg_lj[i]; }
+        if (x_j > mrg_uj[i]) { x_j = mrg_uj[i]; }
+        x[mrg_j[i]] = x_j;
+        x[mrg_k[i]] = (z - x_j) / lambda;
+        d[mrg_j[i]] = d[mrg_z[i]];
+        d[mrg_k[i]] = lambda * d[mrg_z[i]];
+      }
+      for (i_t i = layer->sub_begin; i < layer->sub_end; ++i) {
+        const i_t cx = sub_x[i];
+        const i_t cy = sub_y[i];
+        const f_t c  = sub_c[i];
+        const f_t a  = sub_a[i];
+        const f_t b  = sub_b[i];
+        x[cx]        = (b - a * x[cy]) / c;
+        // The reduced cost x would have with a zero dual on its equation.
+        f_t d_x = sub_cost[i];
+        for (i_t p = sub_begin[i]; p < sub_end[i]; ++p) {
+          d_x -= arena_val[p] * y[arena_row[p]];
+        }
+        const f_t d_y_after  = d[cy];
+        const f_t d_y_before = d_y_after + (a / c) * d_x;
+        const bool on_x      = (d_y_after > 0 && sub_from_l[i] == sub_target_l[i]) ||
+                          (d_y_after < 0 && sub_from_u[i] == sub_target_u[i]);
+        const f_t dual = on_x ? d_y_before / a : d_x / c;
+        y[sub_row[i]]  = dual;
+        d[cx]          = d_x - c * dual;
+        d[cy]          = d_y_before - a * dual;
+      }
+      for (i_t i = layer->col_begin; i < layer->col_end; ++i) {
+        f_t d_j = col_cost[i];
+        for (i_t p = col_begin[i]; p < col_end[i]; ++p) {
+          d_j -= arena_val[p] * y[arena_row[p]];
+        }
+        x[col[i]] = col_value[i];
+        d[col[i]] = d_j;
+      }
+      for (i_t i = layer->row_begin; i < layer->row_end; ++i) {
+        if (row_kind[i] != REC_ROW_SINGLETON) { continue; }
+        const i_t j = row_col[i];
+        const f_t a = row_coef[i];
+        if ((d[j] > 0 && row_from_l[i] == row_bound_l[i]) ||
+            (d[j] < 0 && row_from_u[i] == row_bound_u[i])) {
+          y[row[i]] = d[j] / a;
+          d[j]      = 0;
+        }
+      }
+    }
+    x.resize(n_cols_orig);
+    d.resize(n_cols_orig);
+    return out;
   }
 
   // Maps a point of the original problem into the reduced one.

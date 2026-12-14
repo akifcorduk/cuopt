@@ -185,6 +185,11 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
     return v.row_tag[r] == ROW_SINGLETON || v.row_tag[r] == ROW_REDUNDANT;
   });
   cuopt_assert(count == n_singleton + n_redundant, "every tagged row gets one record");
+  const bool dual = s.dual;
+  f_t* from_l     = s.rec_row_from_l.data();
+  f_t* from_u     = s.rec_row_from_u.data();
+  f_t* bound_l    = s.rec_row_bound_l.data();
+  f_t* bound_u    = s.rec_row_bound_u.data();
   for_each_index(x, count, [=] PSC_HD(i_t i) {
     const i_t r              = v.rec_row[base + i];
     v.rec_row_kind[base + i] = v.row_tag[r];
@@ -192,8 +197,18 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
     v.rec_row_coef[base + i] = v.sing_coef[r];
     v.rec_row_lo[base + i]   = v.row_lo[r] - v.row_fixed[r];
     v.rec_row_hi[base + i]   = v.row_hi[r] - v.row_fixed[r];
-    v.row_alive[r]           = 0;
-    v.row_tag[r]             = ROW_NONE;
+    if (dual) {
+      const f_t a          = v.sing_coef[r];
+      const f_t lo         = v.row_lo[r] - v.row_fixed[r];
+      const f_t hi         = v.row_hi[r] - v.row_fixed[r];
+      const bool singleton = v.row_tag[r] == ROW_SINGLETON;
+      from_l[base + i]     = singleton ? (a > 0 ? lo / a : hi / a) : 0;
+      from_u[base + i]     = singleton ? (a > 0 ? hi / a : lo / a) : 0;
+      bound_l[base + i]    = singleton ? v.lb[v.sing_col[r]] : 0;
+      bound_u[base + i]    = singleton ? v.ub[v.sing_col[r]] : 0;
+    }
+    v.row_alive[r] = 0;
+    v.row_tag[r]   = ROW_NONE;
   });
   s.n_row_rec += count;
   s.layers.push_back({base, base + count, s.n_col_rec, s.n_col_rec});
@@ -229,6 +244,44 @@ int64_t commit_fixed_columns(state_t<X, i_t, f_t>& s, const options_t& options, 
   const i_t count = copy_index_if(
     x, s.n_cols, s.rec_col.data() + base, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_FIXED; });
   if (count == 0) { return 0; }
+  if (s.dual) {
+    // The entries of each column in the rows alive now, and its cost, for the dual postsolve.
+    auto lengths = x.template make<i_t>((size_t)count + 1);
+    i_t* ln      = lengths.data();
+    for_each_index(x, count + 1, [=] PSC_HD(i_t i) {
+      i_t n = 0;
+      if (i < count) {
+        const i_t j = v.rec_col[base + i];
+        for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+          n += v.row_alive[v.row_idx[k]];
+        }
+      }
+      ln[i] = n;
+    });
+    const i_t total = lengths_to_starts<X, i_t>(x, lengths);
+    reserve_arena(s, total);
+    const i_t at   = s.arena_size;
+    i_t* arena_row = s.arena_row.data();
+    f_t* arena_val = s.arena_val.data();
+    i_t* begin     = s.rec_col_begin.data();
+    i_t* end       = s.rec_col_end.data();
+    f_t* saved     = s.rec_col_cost.data();
+    for_each_index(x, count, [=] PSC_HD(i_t i) {
+      const i_t j     = v.rec_col[base + i];
+      i_t pos         = at + ln[i];
+      begin[base + i] = pos;
+      for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+        const i_t r = v.row_idx[k];
+        if (!v.row_alive[r]) { continue; }
+        arena_row[pos] = r;
+        arena_val[pos] = v.cval[k];
+        ++pos;
+      }
+      end[base + i]   = pos;
+      saved[base + i] = v.cost[j];
+    });
+    s.arena_size += total;
+  }
   for_each_index(x, count, [=] PSC_HD(i_t i) {
     const i_t j               = v.rec_col[base + i];
     const f_t value           = v.is_int[j] ? round(v.lb[j]) : v.lb[j];

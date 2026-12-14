@@ -165,7 +165,23 @@ struct state_t {
       rec_mrg_lj(x.template make<f_t>(0)),
       rec_mrg_uj(x.template make<f_t>(0)),
       rec_mrg_lk(x.template make<f_t>(0)),
-      rec_mrg_uk(x.template make<f_t>(0))
+      rec_mrg_uk(x.template make<f_t>(0)),
+      arena_row(x.template make<i_t>(0)),
+      arena_val(x.template make<f_t>(0)),
+      rec_col_cost(x.template make<f_t>(0)),
+      rec_col_begin(x.template make<i_t>(0)),
+      rec_col_end(x.template make<i_t>(0)),
+      rec_sub_cost(x.template make<f_t>(0)),
+      rec_sub_from_l(x.template make<f_t>(0)),
+      rec_sub_from_u(x.template make<f_t>(0)),
+      rec_sub_target_l(x.template make<f_t>(0)),
+      rec_sub_target_u(x.template make<f_t>(0)),
+      rec_sub_begin(x.template make<i_t>(0)),
+      rec_sub_end(x.template make<i_t>(0)),
+      rec_row_from_l(x.template make<f_t>(0)),
+      rec_row_from_u(x.template make<f_t>(0)),
+      rec_row_bound_l(x.template make<f_t>(0)),
+      rec_row_bound_u(x.template make<f_t>(0))
   {
   }
 
@@ -312,6 +328,30 @@ struct state_t {
   i_t n_mrg_rec{0};
   // The number of columns of the problem as it came in. Columns added later follow them.
   i_t n_cols_orig{0};
+
+  // What the dual postsolve needs, kept only when it is asked for. A column that leaves has
+  // its entries in the rows alive at that moment saved in the arena, with its cost. A
+  // substitution also keeps the bounds of its two columns before the rebuild moved them.
+  bool dual{false};
+  vec<i_t> arena_row;
+  vec<f_t> arena_val;
+  i_t arena_size{0};
+  vec<f_t> rec_col_cost;
+  vec<i_t> rec_col_begin;
+  vec<i_t> rec_col_end;
+  vec<f_t> rec_sub_cost;
+  vec<f_t> rec_sub_from_l;
+  vec<f_t> rec_sub_from_u;
+  vec<f_t> rec_sub_target_l;
+  vec<f_t> rec_sub_target_u;
+  vec<i_t> rec_sub_begin;
+  vec<i_t> rec_sub_end;
+  // For a singleton row: the bounds it gave to its column, and the column's bounds after the
+  // commit that removed the row.
+  vec<f_t> rec_row_from_l;
+  vec<f_t> rec_row_from_u;
+  vec<f_t> rec_row_bound_l;
+  vec<f_t> rec_row_bound_u;
 };
 
 template <typename X, typename i_t, typename f_t>
@@ -371,6 +411,22 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   x.resize(s.merge_partner, n_cols);
   x.resize(s.merge_lambda, n_cols);
   s.n_cols_orig = n_cols;
+  if (s.dual) {
+    x.resize(s.rec_row_from_l, n_rows);
+    x.resize(s.rec_row_from_u, n_rows);
+    x.resize(s.rec_row_bound_l, n_rows);
+    x.resize(s.rec_row_bound_u, n_rows);
+    x.resize(s.rec_col_cost, n_cols);
+    x.resize(s.rec_col_begin, n_cols);
+    x.resize(s.rec_col_end, n_cols);
+    x.resize(s.rec_sub_cost, n_cols);
+    x.resize(s.rec_sub_from_l, n_cols);
+    x.resize(s.rec_sub_from_u, n_cols);
+    x.resize(s.rec_sub_target_l, n_cols);
+    x.resize(s.rec_sub_target_u, n_cols);
+    x.resize(s.rec_sub_begin, n_cols);
+    x.resize(s.rec_sub_end, n_cols);
+  }
 
   x.resize(s.row_alive, n_rows);
   x.resize(s.row_fixed, n_rows);
@@ -453,7 +509,30 @@ void grow_columns(state_t<X, i_t, f_t>& s, i_t n_cols)
   x.resize(s.rec_sub_b, n_cols);
   x.resize(s.merge_partner, n_cols);
   x.resize(s.merge_lambda, n_cols);
+  if (s.dual) {
+    x.resize(s.rec_col_cost, n_cols);
+    x.resize(s.rec_col_begin, n_cols);
+    x.resize(s.rec_col_end, n_cols);
+    x.resize(s.rec_sub_cost, n_cols);
+    x.resize(s.rec_sub_from_l, n_cols);
+    x.resize(s.rec_sub_from_u, n_cols);
+    x.resize(s.rec_sub_target_l, n_cols);
+    x.resize(s.rec_sub_target_u, n_cols);
+    x.resize(s.rec_sub_begin, n_cols);
+    x.resize(s.rec_sub_end, n_cols);
+  }
   s.n_cols = n_cols;
+}
+
+// Makes room for more saved entries. The arena doubles when it is full.
+template <typename X, typename i_t, typename f_t>
+void reserve_arena(state_t<X, i_t, f_t>& s, i_t extra)
+{
+  const size_t needed = (size_t)s.arena_size + (size_t)extra;
+  if (needed <= s.arena_row.size()) { return; }
+  const size_t capacity = needed > 2 * s.arena_row.size() ? needed : 2 * s.arena_row.size();
+  s.exec.resize(s.arena_row, capacity);
+  s.exec.resize(s.arena_val, capacity);
 }
 
 }  // namespace cuopt::mathematical_optimization::presolve_core

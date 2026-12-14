@@ -25,6 +25,7 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   phase_timer_t phase;
 
   state_t<X, i_t, f_t> s(x);
+  s.dual = options.dual_postsolve;
   load(s, pb);
   stats.t_load = phase.lap(x);
 

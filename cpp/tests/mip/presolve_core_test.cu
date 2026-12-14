@@ -157,6 +157,16 @@ static void expect_same_log(const psc::postsolve_t<int, double>& a,
   EXPECT_TRUE(same_bytes(a.mrg_k, b.mrg_k));
   EXPECT_TRUE(same_bytes(a.mrg_z, b.mrg_z));
   EXPECT_TRUE(same_bytes(a.mrg_lambda, b.mrg_lambda));
+  EXPECT_TRUE(same_bytes(a.col_cost, b.col_cost));
+  EXPECT_TRUE(same_bytes(a.col_begin, b.col_begin));
+  EXPECT_TRUE(same_bytes(a.sub_cost, b.sub_cost));
+  EXPECT_TRUE(same_bytes(a.sub_begin, b.sub_begin));
+  EXPECT_TRUE(same_bytes(a.sub_target_l, b.sub_target_l));
+  EXPECT_TRUE(same_bytes(a.sub_from_u, b.sub_from_u));
+  EXPECT_TRUE(same_bytes(a.row_from_l, b.row_from_l));
+  EXPECT_TRUE(same_bytes(a.row_bound_u, b.row_bound_u));
+  EXPECT_TRUE(same_bytes(a.arena_row, b.arena_row));
+  EXPECT_TRUE(same_bytes(a.arena_val, b.arena_val));
   EXPECT_EQ(a.layers.size(), b.layers.size());
 }
 
@@ -508,6 +518,159 @@ TEST(presolve_core, integer_duplicates_merge_only_with_factor_one)
   EXPECT_EQ(none.reduced.n_cols, 3);
 }
 
+// The dual postsolve on small LPs whose reduced solutions are known by hand.
+static psc::options_t with_duals(bool merges)
+{
+  psc::options_t options;
+  options.dual_postsolve    = true;
+  options.duplicate_columns = merges;
+  return options;
+}
+
+TEST(presolve_core, dual_of_a_singleton_row)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min 2 x0 + x1;  x0 >= 2;  x0 + x1 >= 5
+  m.offsets = {0, 1, 3};
+  m.indices = {0, 0, 1};
+  m.values  = {1, 1, 1};
+  m.row_lo  = {2, 5};
+  m.row_hi  = {inf, inf};
+  m.lb      = {0, 0};
+  m.ub      = {10, 10};
+  m.cost    = {2, 1};
+  auto out  = run_both(make_problem(&handle, m), with_duals(false));
+  ASSERT_EQ(out.reduced.n_rows, 1);
+  ASSERT_EQ(out.reduced.n_cols, 2);
+
+  // Reduced: x0 = 2 at its new lower bound with reduced cost 1, x1 = 3, row dual 1.
+  // The bound is the removed row, so the row takes the reduced cost.
+  const auto r = out.device.postsolve.restore({2.0, 3.0}, {1.0}, {1.0, 0.0});
+  EXPECT_EQ(r.x, (std::vector<double>{2.0, 3.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{1.0, 1.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{0.0, 0.0}));
+}
+
+TEST(presolve_core, dual_of_a_fixed_column)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min 3 x0 + x1 + 2 x2;  x0 = 2;  x0 + x1 + x2 >= 6
+  m.offsets = {0, 1, 4};
+  m.indices = {0, 0, 1, 2};
+  m.values  = {1, 1, 1, 1};
+  m.row_lo  = {2, 6};
+  m.row_hi  = {2, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {10, 10, 10};
+  m.cost    = {3, 1, 2};
+  auto out  = run_both(make_problem(&handle, m), with_duals(false));
+  ASSERT_EQ(out.reduced.n_rows, 1);
+  ASSERT_EQ(out.reduced.n_cols, 2);
+
+  // Reduced: x1 = 4, x2 = 0 with reduced cost 1, row dual 1. The fixed column comes back
+  // with reduced cost 3 - 1 = 2, which its equation then takes.
+  const auto r = out.device.postsolve.restore({4.0, 0.0}, {1.0}, {0.0, 1.0});
+  EXPECT_EQ(r.x, (std::vector<double>{2.0, 4.0, 0.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{2.0, 1.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{0.0, 0.0, 1.0}));
+}
+
+TEST(presolve_core, dual_of_a_substitution)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min x0 + 2 x1 + 3 x2;  x0 + 2 x1 = 4;  x0 + x1 + x2 <= 8;  x1 - x2 >= -3
+  m.offsets = {0, 2, 5, 7};
+  m.indices = {0, 1, 0, 1, 2, 1, 2};
+  m.values  = {1, 2, 1, 1, 1, 1, -1};
+  m.row_lo  = {4, -inf, -3};
+  m.row_hi  = {4, 8, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {10, 10, 10};
+  m.cost    = {1, 2, 3};
+  auto out  = run_both(make_problem(&handle, m), with_duals(false));
+  ASSERT_EQ(out.device.stats.substitutions, 1);
+  ASSERT_EQ(out.reduced.n_cols, 2);
+
+  // Reduced: min 3 x2 with x1 = 1 inside its bounds, x2 = 0, no row active.
+  // x0 gets reduced cost 0 and the equation the dual 1.
+  const auto r = out.device.postsolve.restore({1.0, 0.0}, {0.0, 0.0}, {0.0, 3.0});
+  EXPECT_EQ(r.x, (std::vector<double>{2.0, 1.0, 0.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{1.0, 0.0, 0.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{0.0, 0.0, 3.0}));
+
+  // With cost 0.5 on x1 the reduced cost of x1 is -1.5 and x1 sits at 2, the bound that
+  // x0 >= 0 gave it. The reduced cost belongs to x0, which is at its own bound.
+  m.cost       = {1, 0.5, 3};
+  auto at_b    = run_both(make_problem(&handle, m), with_duals(false));
+  const auto q = at_b.device.postsolve.restore({2.0, 0.0}, {0.0, 0.0}, {-1.5, 3.0});
+  EXPECT_EQ(q.x, (std::vector<double>{0.0, 2.0, 0.0}));
+  EXPECT_EQ(q.y, (std::vector<double>{0.25, 0.0, 0.0}));
+  EXPECT_EQ(q.d, (std::vector<double>{0.75, 0.0, 3.0}));
+}
+
+TEST(presolve_core, dual_of_a_merged_column)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min x0 + 2 x1 + x2;  x0 + 2 x1 + x2 <= 10;  3 x0 + 6 x1 - x2 >= -5
+  m.offsets = {0, 3, 6};
+  m.indices = {0, 1, 2, 0, 1, 2};
+  m.values  = {1, 2, 1, 3, 6, -1};
+  m.row_lo  = {-inf, -5};
+  m.row_hi  = {10, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {4, 3, 10};
+  m.cost    = {1, 2, 1};
+  auto out  = run_both(make_problem(&handle, m), with_duals(true));
+  ASSERT_EQ(out.device.stats.merges, 1);
+
+  // Reduced: x2 = 0 and z = 0, both at their lower bound with reduced cost 1, no row active.
+  const auto r = out.device.postsolve.restore({0.0, 0.0}, {0.0, 0.0}, {1.0, 1.0});
+  EXPECT_EQ(r.x, (std::vector<double>{0.0, 0.0, 0.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{0.0, 0.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{1.0, 2.0, 1.0}));
+}
+
+// How far a primal and dual point is from the optimality conditions of a minimisation
+// problem with d = c - A^T y: the largest miss of that identity, and the complementarity gap,
+// which is the sum over rows and columns of dual value times distance from the side or bound
+// the sign of the dual points at. A dual that points at an infinite side counts in full.
+struct dual_miss_t {
+  double identity = 0;
+  double gap      = 0;
+};
+
+static dual_miss_t dual_miss(const snapshot_t& s,
+                             const std::vector<double>& x,
+                             const std::vector<double>& y,
+                             const std::vector<double>& d)
+{
+  dual_miss_t miss;
+  std::vector<double> aty(s.n_cols, 0.0);
+  for (int r = 0; r < s.n_rows; ++r) {
+    double activity = 0;
+    for (int k = s.offsets[r]; k < s.offsets[r + 1]; ++k) {
+      activity += s.coefficients[k] * x[s.variables[k]];
+      aty[s.variables[k]] += s.coefficients[k] * y[r];
+    }
+    const double side = y[r] > 0 ? s.row_lo[r] : s.row_hi[r];
+    if (y[r] != 0) {
+      miss.gap += std::isfinite(side) ? std::abs(y[r] * (activity - side)) : std::abs(y[r]);
+    }
+  }
+  for (int j = 0; j < s.n_cols; ++j) {
+    miss.identity      = std::max(miss.identity, std::abs(s.cost[j] - aty[j] - d[j]));
+    const double bound = d[j] > 0 ? s.bounds[j].x : s.bounds[j].y;
+    if (d[j] != 0) {
+      miss.gap += std::isfinite(bound) ? std::abs(d[j] * (x[j] - bound)) : std::abs(d[j]);
+    }
+  }
+  return miss;
+}
+
 static double seconds_since(std::chrono::steady_clock::time_point start)
 {
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
@@ -648,6 +811,11 @@ TEST(presolve_core, model_sweep)
   // round changes nothing else.
   const char* threshold_env = std::getenv("PRESOLVE_CORE_REBUILD_THRESHOLD");
   if (threshold_env != nullptr) { base_options.rebuild_threshold = std::atof(threshold_env); }
+  // PRESOLVE_CORE_CHECK_DUAL=1, with the LP check: the row duals and reduced costs of the
+  // reduced LP are restored and measured against the optimality conditions of the original.
+  const char* dual_env        = std::getenv("PRESOLVE_CORE_CHECK_DUAL");
+  const bool check_dual       = lp_limit > 0 && dual_env != nullptr && std::string(dual_env) == "1";
+  base_options.dual_postsolve = check_dual;
 
   std::ifstream list(list_path);
   ASSERT_TRUE(list.good()) << list_path;
@@ -711,6 +879,10 @@ TEST(presolve_core, model_sweep)
       int status_orig     = -1;
       int status_reduced  = -1;
       const char* lp_ok   = "skipped";
+      const char* dual_ok = "skipped";
+      dual_miss_t dual_orig;
+      dual_miss_t dual_reduced;
+      double dual_sign    = 0;
       const char* post_ok = "skipped";
       if (lp_limit > 0 && device.status == psc::status_t::OK && reduced.nnz > 0) {
         pdlp_solver_settings_t<int, double> settings;
@@ -778,6 +950,30 @@ TEST(presolve_core, model_sweep)
                                 << miss_red.row << " " << miss_red.bound << " " << obj_full << " "
                                 << obj_red;
           post_ok = restored ? "yes" : "NO";
+          if (check_dual) {
+            auto y_reduced = cuopt::host_copy(sol_reduced.get_dual_solution(), handle.get_stream());
+            const auto d_reduced =
+              cuopt::host_copy(sol_reduced.get_reduced_cost(), handle.get_stream());
+            // The solver's sign for row duals is read off its own point: the sign under
+            // which d = c - A^T y holds on the reduced problem.
+            auto flipped = y_reduced;
+            for (auto& value : flipped) {
+              value = -value;
+            }
+            const auto as_is   = dual_miss(reduced, x_reduced, y_reduced, d_reduced);
+            const auto negated = dual_miss(reduced, x_reduced, flipped, d_reduced);
+            dual_sign          = as_is.identity <= negated.identity ? 1 : -1;
+            if (dual_sign < 0) { y_reduced = flipped; }
+            dual_reduced       = dual_sign > 0 ? as_is : negated;
+            const auto full    = device.postsolve.restore(x_reduced, y_reduced, d_reduced);
+            dual_orig          = dual_miss(original, full.x, full.y, full.d);
+            const double scale = std::max(1.0, std::abs(obj_full));
+            const bool fine    = dual_orig.identity <= 10 * dual_reduced.identity + 1e-6 &&
+                              dual_orig.gap <= 10 * dual_reduced.gap + 1e-6 * scale;
+            EXPECT_TRUE(fine) << path << " " << dual_orig.identity << " " << dual_reduced.identity
+                              << " " << dual_orig.gap << " " << dual_reduced.gap;
+            dual_ok = fine ? "yes" : "NO";
+          }
         }
       }
 
@@ -823,7 +1019,8 @@ TEST(presolve_core, model_sweep)
         "t_store_log=%.6f t_store_refresh=%.6f t_host=%.6f host_equal=%s hash=%016lx "
         "lp_orig=%.9g lp_reduced=%.9g lp_equal=%s viol_orig=%.3g viol_reduced=%.3g "
         "postsolve_ok=%s lp_status=%d/%d viol_ref=%.3g known=%s known_points=%d known_fit=%d "
-        "known_kept=%d known_viol=%.3g known_viol_reduced=%.3g\n",
+        "known_kept=%d known_viol=%.3g known_viol_reduced=%.3g dual_ok=%s dual_sign=%.0f "
+        "dual_identity=%.3g/%.3g dual_gap=%.3g/%.3g\n",
         name.c_str(),
         (int)device.status,
         rows,
@@ -869,7 +1066,13 @@ TEST(presolve_core, model_sweep)
         known_fit,
         known_kept,
         known_viol,
-        known_viol_reduced);
+        known_viol_reduced,
+        dual_ok,
+        dual_sign,
+        dual_orig.identity,
+        dual_reduced.identity,
+        dual_orig.gap,
+        dual_reduced.gap);
       fflush(stdout);
     } catch (const std::exception& e) {
       ADD_FAILURE() << path << ": " << e.what();
