@@ -57,6 +57,7 @@ int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
   f_t* cand_a           = s.cand_a.data();
   f_t* cand_b           = s.cand_b.data();
   i_t* sub_y            = s.sub_y.data();
+  i_t* sub_row          = s.sub_row.data();
   f_t* sub_mul          = s.sub_mul.data();
   f_t* sub_const        = s.sub_const.data();
 
@@ -122,23 +123,46 @@ int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
   stats.substitution_findings += n_found;
 
   // Per column the best priority among all findings on it, and among those that want it to
-  // leave. One thread per column walks its rows, so the minima need no atomics.
+  // leave. One thread per block of a column finds the minima of its part and the column takes
+  // the smallest; a minimum does not depend on the order.
   for_each_index(x, s.n_rows, [=] PSC_HD(i_t r) {
     if (v.row_tag[r] != ROW_DOUBLETON) { return; }
     v.col_tag[cand_x[r]] = COL_TOUCHED;
     v.col_tag[cand_y[r]] = COL_TOUCHED;
+  });
+  const i_t block         = s.block_size();
+  const i_t n_cblocks     = (i_t)s.cblock_col.size();
+  const i_t* cfirst       = s.col_block_start.data();
+  const i_t* cblock_col   = s.cblock_col.data();
+  const i_t* cblock_begin = s.cblock_begin.data();
+  auto part_any           = x.template make<uint64_t>(n_cblocks);
+  auto part_leaves        = x.template make<uint64_t>(n_cblocks);
+  uint64_t* pany          = part_any.data();
+  uint64_t* pleaves       = part_leaves.data();
+  for_each_index(x, n_cblocks, [=] PSC_HD(i_t b) {
+    const i_t j = cblock_col[b];
+    if (v.col_tag[j] != COL_TOUCHED) { return; }
+    uint64_t any    = ~(uint64_t)0;
+    uint64_t leaves = ~(uint64_t)0;
+    const i_t end   = block_end(cblock_begin[b], v.col_start[j + 1], block);
+    for (i_t k = cblock_begin[b]; k < end; ++k) {
+      const i_t r = v.row_idx[k];
+      if (!v.row_alive[r] || v.row_tag[r] != ROW_DOUBLETON) { continue; }
+      const uint64_t p = row_prio[r];
+      if (p < any) { any = p; }
+      if (cand_x[r] == j && p < leaves) { leaves = p; }
+    }
+    pany[b]    = any;
+    pleaves[b] = leaves;
   });
   for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
     if (v.col_tag[j] != COL_TOUCHED) { return; }
     v.col_tag[j]    = COL_NONE;
     uint64_t any    = ~(uint64_t)0;
     uint64_t leaves = ~(uint64_t)0;
-    for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
-      const i_t r = v.row_idx[k];
-      if (!v.row_alive[r] || v.row_tag[r] != ROW_DOUBLETON) { continue; }
-      const uint64_t p = row_prio[r];
-      if (p < any) { any = p; }
-      if (cand_x[r] == j && p < leaves) { leaves = p; }
+    for (i_t b = cfirst[j]; b < cfirst[j + 1]; ++b) {
+      if (pany[b] < any) { any = pany[b]; }
+      if (pleaves[b] < leaves) { leaves = pleaves[b]; }
     }
     minp_any[j]    = any;
     minp_leaves[j] = leaves;
@@ -157,6 +181,7 @@ int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
     col_claim[cx] = CLAIM_LEAVES;
     col_claim[cy] = CLAIM_TARGET;
     sub_y[cx]     = cy;
+    sub_row[cx]   = r;
     sub_mul[cx]   = -cand_a[r] / cand_c[r];
     sub_const[cx] = cand_b[r] / cand_c[r];
   });

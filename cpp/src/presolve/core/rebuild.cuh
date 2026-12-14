@@ -68,24 +68,33 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     rec_a[base + i] = cand_a[r];
     rec_b[base + i] = cand_b[r];
   });
+  const f_t inf           = std::numeric_limits<f_t>::infinity();
+  const i_t cblock        = s.block_size();
+  const i_t n_cblocks     = (i_t)s.cblock_col.size();
+  const i_t* cfirst       = s.col_block_start.data();
+  const i_t* cblock_col   = s.cblock_col.data();
+  const i_t* cblock_begin = s.cblock_begin.data();
+  const i_t* sub_row      = s.sub_row.data();
   if (s.dual && count > 0) {
     // For the dual postsolve: the leaving column's entries outside its equation, its cost,
-    // and the bounds of both columns as they are now.
-    auto lengths = x.template make<i_t>((size_t)count + 1);
-    i_t* ln      = lengths.data();
-    for_each_index(x, count + 1, [=] PSC_HD(i_t i) {
+    // and the bounds it gives to its target. The entries are counted per block of a column,
+    // placed by a scan over the blocks and written per block.
+    auto counts = x.template make<i_t>((size_t)n_cblocks + 1);
+    i_t* cnt    = counts.data();
+    for_each_index(x, n_cblocks + 1, [=] PSC_HD(i_t b) {
       i_t n = 0;
-      if (i < count) {
-        const i_t r = rec_row[base + i];
-        const i_t j = cand_x[r];
-        for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+      if (b < n_cblocks && col_claim[cblock_col[b]] == CLAIM_LEAVES) {
+        const i_t j   = cblock_col[b];
+        const i_t r   = sub_row[j];
+        const i_t end = block_end(cblock_begin[b], v.col_start[j + 1], cblock);
+        for (i_t k = cblock_begin[b]; k < end; ++k) {
           const i_t q = v.row_idx[k];
           n += v.row_alive[q] && q != r;
         }
       }
-      ln[i] = n;
+      cnt[b] = n;
     });
-    const i_t total = lengths_to_starts<X, i_t>(x, lengths);
+    const i_t total = lengths_to_starts<X, i_t>(x, counts);
     reserve_arena(s, total);
     const i_t at   = s.arena_size;
     i_t* arena_row = s.arena_row.data();
@@ -95,19 +104,25 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     f_t* saved     = s.rec_sub_cost.data();
     f_t* from_l    = s.rec_sub_from_l.data();
     f_t* from_u    = s.rec_sub_from_u.data();
-    for_each_index(x, count, [=] PSC_HD(i_t i) {
-      const i_t r     = rec_row[base + i];
-      const i_t j     = cand_x[r];
-      i_t pos         = at + ln[i];
-      begin[base + i] = pos;
-      for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+    for_each_index(x, n_cblocks, [=] PSC_HD(i_t b) {
+      const i_t j = cblock_col[b];
+      if (col_claim[j] != CLAIM_LEAVES) { return; }
+      const i_t r    = sub_row[j];
+      i_t pos        = at + cnt[b];
+      const i_t stop = block_end(cblock_begin[b], v.col_start[j + 1], cblock);
+      for (i_t k = cblock_begin[b]; k < stop; ++k) {
         const i_t q = v.row_idx[k];
         if (!v.row_alive[q] || q == r) { continue; }
         arena_row[pos] = q;
         arena_val[pos] = v.cval[k];
         ++pos;
       }
-      end[base + i]    = pos;
+    });
+    for_each_index(x, count, [=] PSC_HD(i_t i) {
+      const i_t r      = rec_row[base + i];
+      const i_t j      = cand_x[r];
+      begin[base + i]  = at + cnt[cfirst[j]];
+      end[base + i]    = at + cnt[cfirst[j + 1]];
       saved[base + i]  = cost[j];
       const f_t e0     = (cand_b[r] - cand_c[r] * v.lb[j]) / cand_a[r];
       const f_t e1     = (cand_b[r] - cand_c[r] * v.ub[j]) / cand_a[r];
@@ -117,13 +132,23 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     s.arena_size += total;
   }
 
-  // 1. Bounds and cost onto the targets. One thread per target walks its rows in order.
-  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+  // 1. Bounds and cost onto the targets. One thread per block of a target column finds the
+  // tightest bounds of its part and adds up its part of the cost; the column takes the
+  // tightest of its blocks and adds their cost sums in order.
+  auto part_lb   = x.template make<f_t>(n_cblocks);
+  auto part_ub   = x.template make<f_t>(n_cblocks);
+  auto part_cost = x.template make<f_t>(n_cblocks);
+  f_t* plb       = part_lb.data();
+  f_t* pub       = part_ub.data();
+  f_t* pcost     = part_cost.data();
+  for_each_index(x, n_cblocks, [=] PSC_HD(i_t b) {
+    const i_t j = cblock_col[b];
     if (col_claim[j] != CLAIM_TARGET) { return; }
-    f_t new_lb   = v.lb[j];
-    f_t new_ub   = v.ub[j];
-    f_t new_cost = cost[j];
-    for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+    f_t best_lb   = -inf;
+    f_t best_ub   = inf;
+    f_t sum       = 0;
+    const i_t end = block_end(cblock_begin[b], v.col_start[j + 1], cblock);
+    for (i_t k = cblock_begin[b]; k < end; ++k) {
       const i_t r = v.row_idx[k];
       if (!v.row_alive[r] || !row_claim[r] || cand_y[r] != j) { continue; }
       const i_t cx = cand_x[r];
@@ -131,9 +156,23 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
       const f_t e1 = (cand_b[r] - cand_c[r] * v.ub[cx]) / cand_a[r];
       const f_t pl = e0 < e1 ? e0 : e1;
       const f_t pu = e0 < e1 ? e1 : e0;
-      if (pl > new_lb) { new_lb = pl; }
-      if (pu < new_ub) { new_ub = pu; }
-      new_cost += cost[cx] * sub_mul[cx];
+      if (pl > best_lb) { best_lb = pl; }
+      if (pu < best_ub) { best_ub = pu; }
+      sum += cost[cx] * sub_mul[cx];
+    }
+    plb[b]   = best_lb;
+    pub[b]   = best_ub;
+    pcost[b] = sum;
+  });
+  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+    if (col_claim[j] != CLAIM_TARGET) { return; }
+    f_t new_lb   = v.lb[j];
+    f_t new_ub   = v.ub[j];
+    f_t new_cost = cost[j];
+    for (i_t b = cfirst[j]; b < cfirst[j + 1]; ++b) {
+      if (plb[b] > new_lb) { new_lb = plb[b]; }
+      if (pub[b] < new_ub) { new_ub = pub[b]; }
+      new_cost += pcost[b];
     }
     if (v.is_int[j]) {
       new_lb = ceil(new_lb - int_tol);
@@ -162,14 +201,11 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     stats.infeasible_col = bad;
     return false;
   }
+  mark_rows_of_columns(s, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_MOVED; });
   for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
     if (v.col_tag[j] != COL_MOVED) { return; }
     v.col_tag[j]     = COL_NONE;
     v.col_changed[j] = 1;
-    for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
-      const i_t r = v.row_idx[k];
-      if (v.row_alive[r]) { v.row_changed[r] = 1; }
-    }
   });
 
   if (s.dual && count > 0) {
@@ -455,6 +491,9 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   s.nnz       = new_nnz;
   transpose<X, i_t, f_t>(
     x, n_cols_new, new_nnz, nro, s.col_idx.data(), s.val.data(), s.col_start, s.row_idx, s.cval);
+
+  build_row_blocks(s);
+  build_col_blocks(s);
 
   stats.substitutions += count;
   ++stats.rebuilds;

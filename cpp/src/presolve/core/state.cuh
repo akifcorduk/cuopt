@@ -202,7 +202,11 @@ struct state_t {
       row_block_start(x.template make<i_t>(0)),
       block_row(x.template make<i_t>(0)),
       block_begin(x.template make<i_t>(0)),
-      block_part(x.template make<row_part_t<i_t, f_t>>(0))
+      block_part(x.template make<row_part_t<i_t, f_t>>(0)),
+      col_block_start(x.template make<i_t>(0)),
+      cblock_col(x.template make<i_t>(0)),
+      cblock_begin(x.template make<i_t>(0)),
+      sub_row(x.template make<i_t>(0))
   {
   }
 
@@ -386,6 +390,13 @@ struct state_t {
   vec<i_t> block_row;
   vec<i_t> block_begin;
   vec<row_part_t<i_t, f_t>> block_part;
+  // The same for the columns: the blocks of column j are
+  // col_block_start[j] .. col_block_start[j + 1].
+  vec<i_t> col_block_start;
+  vec<i_t> cblock_col;
+  vec<i_t> cblock_begin;
+  // For a column that leaves by a substitution: the row of its equation.
+  vec<i_t> sub_row;
 };
 
 template <typename X, typename i_t, typename f_t>
@@ -442,6 +453,7 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   x.resize(s.rec_sub_c, n_cols);
   x.resize(s.rec_sub_a, n_cols);
   x.resize(s.rec_sub_b, n_cols);
+  x.resize(s.sub_row, n_cols);
   x.resize(s.merge_partner, n_cols);
   x.resize(s.merge_lambda, n_cols);
   s.n_cols_orig = n_cols;
@@ -554,6 +566,57 @@ void build_row_blocks(state_t<X, i_t, f_t>& s)
   });
 }
 
+// Cuts the columns into blocks, as the rows. Called whenever the column view has been built.
+template <typename X, typename i_t, typename f_t>
+void build_col_blocks(state_t<X, i_t, f_t>& s)
+{
+  const X& x       = s.exec;
+  auto v           = s.view();
+  const i_t n_cols = s.n_cols;
+  const i_t block  = s.block_size();
+  x.resize(s.col_block_start, (size_t)n_cols + 1);
+  i_t* first = s.col_block_start.data();
+  for_each_index(x, n_cols + 1, [=] PSC_HD(i_t j) {
+    if (j == n_cols) {
+      first[j] = 0;
+      return;
+    }
+    const i_t length = v.col_start[j + 1] - v.col_start[j];
+    first[j]         = length <= block ? 1 : (length - 1) / block + 1;
+  });
+  const i_t n_blocks = lengths_to_starts<X, i_t>(x, s.col_block_start);
+  x.resize(s.cblock_col, n_blocks);
+  x.resize(s.cblock_begin, n_blocks);
+  i_t* cblock_col   = s.cblock_col.data();
+  i_t* cblock_begin = s.cblock_begin.data();
+  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+    for (i_t b = first[j]; b < first[j + 1]; ++b) {
+      cblock_col[b]   = j;
+      cblock_begin[b] = v.col_start[j] + (b - first[j]) * block;
+    }
+  });
+}
+
+// The alive rows of every column the predicate holds for are looked at again. One thread per
+// block of a column.
+template <typename X, typename i_t, typename f_t, typename P>
+void mark_rows_of_columns(state_t<X, i_t, f_t>& s, P pred)
+{
+  auto v                  = s.view();
+  const i_t block         = s.block_size();
+  const i_t* cblock_col   = s.cblock_col.data();
+  const i_t* cblock_begin = s.cblock_begin.data();
+  for_each_index(s.exec, (i_t)s.cblock_col.size(), [=] PSC_HD(i_t b) {
+    const i_t j = cblock_col[b];
+    if (!pred(j)) { return; }
+    const i_t end = block_end(cblock_begin[b], v.col_start[j + 1], block);
+    for (i_t k = cblock_begin[b]; k < end; ++k) {
+      const i_t r = v.row_idx[k];
+      if (v.row_alive[r]) { v.row_changed[r] = 1; }
+    }
+  });
+}
+
 // Makes room for columns added at the end. The new slots are filled by the caller.
 template <typename X, typename i_t, typename f_t>
 void grow_columns(state_t<X, i_t, f_t>& s, i_t n_cols)
@@ -582,6 +645,7 @@ void grow_columns(state_t<X, i_t, f_t>& s, i_t n_cols)
   x.resize(s.rec_sub_c, n_cols);
   x.resize(s.rec_sub_a, n_cols);
   x.resize(s.rec_sub_b, n_cols);
+  x.resize(s.sub_row, n_cols);
   x.resize(s.merge_partner, n_cols);
   x.resize(s.merge_lambda, n_cols);
   if (s.dual) {

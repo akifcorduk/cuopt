@@ -69,25 +69,76 @@ int64_t accept_duplicate_columns(state_t<X, i_t, f_t>& s, const options_t& optio
   i_t* id      = ids.data();
   i_t* st      = start.data();
 
-  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
-    id[j]      = j;
-    ky[j]      = top | (uint64_t)(uint32_t)j;
-    f_t first  = 0;
-    i_t length = 0;
-    uint64_t h = 0x9e3779b97f4a7c15ULL;
-    if (!v.col_alive[j] || col_claim[j] != CLAIM_NONE) { return; }
-    for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
-      const i_t r = v.row_idx[k];
-      if (!v.row_alive[r]) { continue; }
-      const f_t a = v.cval[k];
-      if (length == 0) { first = a; }
-      ++length;
-      h = mix64(h ^ (uint64_t)(uint32_t)r);
-      h = mix64(h ^ coarse_bits(a / first));
+  // The key of a column: the sum of a hash per live entry (its row, and its coefficient
+  // relative to the first live one), then the relative cost, the type and the length. A sum
+  // of integers does not depend on the order or on how the column is cut into blocks, so the
+  // blocks of a column can be hashed by different threads.
+  const i_t block         = s.block_size();
+  const i_t n_cblocks     = (i_t)s.cblock_col.size();
+  const i_t* cfirst       = s.col_block_start.data();
+  const i_t* cblock_col   = s.cblock_col.data();
+  const i_t* cblock_begin = s.cblock_begin.data();
+  auto part_first         = x.template make<f_t>(n_cblocks);
+  auto part_live          = x.template make<i_t>(n_cblocks);
+  auto part_hash          = x.template make<uint64_t>(n_cblocks);
+  auto col_first          = x.template make<f_t>(n_cols);
+  f_t* pfirst             = part_first.data();
+  i_t* plive              = part_live.data();
+  uint64_t* phash         = part_hash.data();
+  f_t* cf                 = col_first.data();
+  for_each_index(x, n_cblocks, [=] PSC_HD(i_t b) {
+    const i_t j = cblock_col[b];
+    f_t first   = 0;
+    i_t live    = 0;
+    if (v.col_alive[j] && col_claim[j] == CLAIM_NONE) {
+      const i_t end = block_end(cblock_begin[b], v.col_start[j + 1], block);
+      for (i_t k = cblock_begin[b]; k < end; ++k) {
+        if (!v.row_alive[v.row_idx[k]]) { continue; }
+        if (live == 0) { first = v.cval[k]; }
+        ++live;
+      }
     }
-    if (length == 0 || first == 0) { return; }
+    pfirst[b] = first;
+    plive[b]  = live;
+  });
+  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+    f_t first = 0;
+    i_t live  = 0;
+    for (i_t b = cfirst[j]; b < cfirst[j + 1]; ++b) {
+      if (live == 0 && plive[b] > 0) { first = pfirst[b]; }
+      live += plive[b];
+    }
+    cf[j] = first;
+  });
+  for_each_index(x, n_cblocks, [=] PSC_HD(i_t b) {
+    const i_t j     = cblock_col[b];
+    const f_t first = cf[j];
+    uint64_t sum    = 0;
+    if (first != 0) {
+      const i_t end = block_end(cblock_begin[b], v.col_start[j + 1], block);
+      for (i_t k = cblock_begin[b]; k < end; ++k) {
+        const i_t r = v.row_idx[k];
+        if (!v.row_alive[r]) { continue; }
+        sum += mix64(mix64((uint64_t)(uint32_t)r + 0x9e3779b97f4a7c15ULL) ^
+                     coarse_bits(v.cval[k] / first));
+      }
+    }
+    phash[b] = sum;
+  });
+  for_each_index(x, n_cols, [=] PSC_HD(i_t j) {
+    id[j]           = j;
+    ky[j]           = top | (uint64_t)(uint32_t)j;
+    const f_t first = cf[j];
+    if (first == 0) { return; }
+    uint64_t h = 0;
+    i_t live   = 0;
+    for (i_t b = cfirst[j]; b < cfirst[j + 1]; ++b) {
+      h += phash[b];
+      live += plive[b];
+    }
     h     = mix64(h ^ coarse_bits(v.cost[j] / first));
     h     = mix64(h ^ (uint64_t)v.is_int[j]);
+    h     = mix64(h ^ (uint64_t)(uint32_t)live);
     ky[j] = h & ~top;
   });
 

@@ -164,12 +164,26 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
     for_each_index(x, s.n_rows, [=] PSC_HD(i_t r) {
       if (v.row_tag[r] == ROW_SINGLETON) { v.col_tag[v.sing_col[r]] = COL_TOUCHED; }
     });
-    // One thread per column walks its rows in order, so the merge needs no atomics.
-    for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
+    // The bounds the singleton rows give to a column: one thread per block of the column
+    // finds the tightest of its part, then the column takes the tightest of its blocks. A
+    // minimum or maximum does not depend on the order.
+    const f_t inf           = std::numeric_limits<f_t>::infinity();
+    const i_t block         = s.block_size();
+    const i_t n_cblocks     = (i_t)s.cblock_col.size();
+    const i_t* cfirst       = s.col_block_start.data();
+    const i_t* cblock_col   = s.cblock_col.data();
+    const i_t* cblock_begin = s.cblock_begin.data();
+    auto part_lb            = x.template make<f_t>(n_cblocks);
+    auto part_ub            = x.template make<f_t>(n_cblocks);
+    f_t* plb                = part_lb.data();
+    f_t* pub                = part_ub.data();
+    for_each_index(x, n_cblocks, [=] PSC_HD(i_t b) {
+      const i_t j = cblock_col[b];
       if (v.col_tag[j] != COL_TOUCHED) { return; }
-      f_t new_lb = v.lb[j];
-      f_t new_ub = v.ub[j];
-      for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+      f_t best_lb   = -inf;
+      f_t best_ub   = inf;
+      const i_t end = block_end(cblock_begin[b], v.col_start[j + 1], block);
+      for (i_t k = cblock_begin[b]; k < end; ++k) {
         const i_t r = v.row_idx[k];
         if (!v.row_alive[r] || v.row_tag[r] != ROW_SINGLETON) { continue; }
         const f_t a  = v.cval[k];
@@ -177,8 +191,19 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
         const f_t hi = v.row_hi[r] - v.row_fixed[r];
         const f_t pl = a > 0 ? lo / a : hi / a;
         const f_t pu = a > 0 ? hi / a : lo / a;
-        if (pl > new_lb) { new_lb = pl; }
-        if (pu < new_ub) { new_ub = pu; }
+        if (pl > best_lb) { best_lb = pl; }
+        if (pu < best_ub) { best_ub = pu; }
+      }
+      plb[b] = best_lb;
+      pub[b] = best_ub;
+    });
+    for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
+      if (v.col_tag[j] != COL_TOUCHED) { return; }
+      f_t new_lb = v.lb[j];
+      f_t new_ub = v.ub[j];
+      for (i_t b = cfirst[j]; b < cfirst[j + 1]; ++b) {
+        if (plb[b] > new_lb) { new_lb = plb[b]; }
+        if (pub[b] < new_ub) { new_ub = pub[b]; }
       }
       if (v.is_int[j]) {
         new_lb = ceil(new_lb - int_tol);
@@ -209,14 +234,11 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
     n_bound_changes =
       count_index_if(x, s.n_cols, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_MOVED; });
     // The rows of a column whose bounds moved are looked at again.
+    mark_rows_of_columns(s, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_MOVED; });
     for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
       if (v.col_tag[j] != COL_MOVED) { return; }
       v.col_tag[j]     = COL_NONE;
       v.col_changed[j] = 1;
-      for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
-        const i_t r = v.row_idx[k];
-        if (v.row_alive[r]) { v.row_changed[r] = 1; }
-      }
     });
   }
 
@@ -285,20 +307,27 @@ int64_t commit_fixed_columns(state_t<X, i_t, f_t>& s, const options_t& options, 
     x, s.n_cols, s.rec_col.data() + base, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_FIXED; });
   if (count == 0) { return 0; }
   if (s.dual) {
-    // The entries of each column in the rows alive now, and its cost, for the dual postsolve.
-    auto lengths = x.template make<i_t>((size_t)count + 1);
-    i_t* ln      = lengths.data();
-    for_each_index(x, count + 1, [=] PSC_HD(i_t i) {
+    // The entries of each column in the rows alive now, and its cost, for the dual postsolve:
+    // counted per block of a column, placed by a scan over the blocks, written per block.
+    const i_t block         = s.block_size();
+    const i_t n_cblocks     = (i_t)s.cblock_col.size();
+    const i_t* cfirst       = s.col_block_start.data();
+    const i_t* cblock_col   = s.cblock_col.data();
+    const i_t* cblock_begin = s.cblock_begin.data();
+    auto counts             = x.template make<i_t>((size_t)n_cblocks + 1);
+    i_t* cnt                = counts.data();
+    for_each_index(x, n_cblocks + 1, [=] PSC_HD(i_t b) {
       i_t n = 0;
-      if (i < count) {
-        const i_t j = v.rec_col[base + i];
-        for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+      if (b < n_cblocks && v.col_tag[cblock_col[b]] == COL_FIXED) {
+        const i_t j   = cblock_col[b];
+        const i_t end = block_end(cblock_begin[b], v.col_start[j + 1], block);
+        for (i_t k = cblock_begin[b]; k < end; ++k) {
           n += v.row_alive[v.row_idx[k]];
         }
       }
-      ln[i] = n;
+      cnt[b] = n;
     });
-    const i_t total = lengths_to_starts<X, i_t>(x, lengths);
+    const i_t total = lengths_to_starts<X, i_t>(x, counts);
     reserve_arena(s, total);
     const i_t at   = s.arena_size;
     i_t* arena_row = s.arena_row.data();
@@ -306,22 +335,28 @@ int64_t commit_fixed_columns(state_t<X, i_t, f_t>& s, const options_t& options, 
     i_t* begin     = s.rec_col_begin.data();
     i_t* end       = s.rec_col_end.data();
     f_t* saved     = s.rec_col_cost.data();
-    for_each_index(x, count, [=] PSC_HD(i_t i) {
-      const i_t j     = v.rec_col[base + i];
-      i_t pos         = at + ln[i];
-      begin[base + i] = pos;
-      for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+    for_each_index(x, n_cblocks, [=] PSC_HD(i_t b) {
+      const i_t j = cblock_col[b];
+      if (v.col_tag[j] != COL_FIXED) { return; }
+      i_t pos        = at + cnt[b];
+      const i_t stop = block_end(cblock_begin[b], v.col_start[j + 1], block);
+      for (i_t k = cblock_begin[b]; k < stop; ++k) {
         const i_t r = v.row_idx[k];
         if (!v.row_alive[r]) { continue; }
         arena_row[pos] = r;
         arena_val[pos] = v.cval[k];
         ++pos;
       }
-      end[base + i]   = pos;
+    });
+    for_each_index(x, count, [=] PSC_HD(i_t i) {
+      const i_t j     = v.rec_col[base + i];
+      begin[base + i] = at + cnt[cfirst[j]];
+      end[base + i]   = at + cnt[cfirst[j + 1]];
       saved[base + i] = v.cost[j];
     });
     s.arena_size += total;
   }
+  mark_rows_of_columns(s, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_FIXED; });
   for_each_index(x, count, [=] PSC_HD(i_t i) {
     const i_t j               = v.rec_col[base + i];
     const f_t value           = v.is_int[j] ? round(v.lb[j]) : v.lb[j];
@@ -329,10 +364,6 @@ int64_t commit_fixed_columns(state_t<X, i_t, f_t>& s, const options_t& options, 
     v.col_value[j]            = value;
     v.col_alive[j]            = 0;
     v.col_tag[j]              = COL_NONE;
-    for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
-      const i_t r = v.row_idx[k];
-      if (v.row_alive[r]) { v.row_changed[r] = 1; }
-    }
   });
   s.n_col_rec += count;
   s.layers.push_back({s.n_row_rec, s.n_row_rec, base, base + count});
