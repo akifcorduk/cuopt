@@ -269,20 +269,24 @@ void store(state_t<X, i_t, f_t>& s,
     x.resize(s.rec_row_from_u, s.n_row_rec);
     x.resize(s.rec_row_bound_l, s.n_row_rec);
     x.resize(s.rec_row_bound_u, s.n_row_rec);
-    post.row_from_l   = x.to_host(s.rec_row_from_l);
-    post.row_from_u   = x.to_host(s.rec_row_from_u);
-    post.row_bound_l  = x.to_host(s.rec_row_bound_l);
-    post.row_bound_u  = x.to_host(s.rec_row_bound_u);
-    post.col_cost     = x.to_host(s.rec_col_cost);
-    post.col_begin    = x.to_host(s.rec_col_begin);
-    post.col_end      = x.to_host(s.rec_col_end);
-    post.sub_cost     = x.to_host(s.rec_sub_cost);
-    post.sub_from_l   = x.to_host(s.rec_sub_from_l);
-    post.sub_from_u   = x.to_host(s.rec_sub_from_u);
-    post.sub_target_l = x.to_host(s.rec_sub_target_l);
-    post.sub_target_u = x.to_host(s.rec_sub_target_u);
-    post.sub_begin    = x.to_host(s.rec_sub_begin);
-    post.sub_end      = x.to_host(s.rec_sub_end);
+    x.resize(s.rec_row_begin, s.n_row_rec);
+    x.resize(s.rec_row_end, s.n_row_rec);
+    post.row_from_l      = x.to_host(s.rec_row_from_l);
+    post.row_from_u      = x.to_host(s.rec_row_from_u);
+    post.row_bound_l     = x.to_host(s.rec_row_bound_l);
+    post.row_bound_u     = x.to_host(s.rec_row_bound_u);
+    post.row_arena_begin = x.to_host(s.rec_row_begin);
+    post.row_arena_end   = x.to_host(s.rec_row_end);
+    post.col_cost        = x.to_host(s.rec_col_cost);
+    post.col_begin       = x.to_host(s.rec_col_begin);
+    post.col_end         = x.to_host(s.rec_col_end);
+    post.sub_cost        = x.to_host(s.rec_sub_cost);
+    post.sub_from_l      = x.to_host(s.rec_sub_from_l);
+    post.sub_from_u      = x.to_host(s.rec_sub_from_u);
+    post.sub_target_l    = x.to_host(s.rec_sub_target_l);
+    post.sub_target_u    = x.to_host(s.rec_sub_target_u);
+    post.sub_begin       = x.to_host(s.rec_sub_begin);
+    post.sub_end         = x.to_host(s.rec_sub_end);
   }
   post.layers = s.layers;
   // The names stay with the original problem: they move into the log and are not renumbered.

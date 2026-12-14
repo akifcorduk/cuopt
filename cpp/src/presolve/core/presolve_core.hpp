@@ -34,10 +34,29 @@ struct options_t {
   bool fixed_columns       = true;
   bool doubleton_equations = true;
   bool duplicate_columns   = true;
+  // A row whose smallest activity is its upper side (or whose largest is its lower side) holds
+  // only with every column at the bound that gives that activity: the columns are fixed there.
+  bool forcing_rows = true;
   // The column rules of the LP presolve. Both rest on the objective, so they are off for a
   // caller that must keep every feasible point.
   bool dual_fixing   = true;
   bool slack_columns = true;
+  // A slack column with bounds and a cost in an equation: removing it moves its cost onto
+  // every other column of the row. Off: only slack columns without a cost and free columns
+  // leave.
+  bool costed_slack_columns = true;
+
+  // LP only, before the other rules: rows and columns that colour refinement cannot tell
+  // apart are folded into one row and one column per class. Taken when rows plus columns
+  // shrink by at least the given share.
+  bool lp_fold              = true;
+  double fold_min_reduction = 0.01;
+  int fold_max_rounds       = 1000;
+  // LP only, after the fold: a row that is a multiple of another leaves, and the other row
+  // keeps the tightest sides. Taken when at least the given share of the rows leaves.
+  bool parallel_rows            = true;
+  double parallel_tolerance     = 1e-9;
+  double parallel_min_reduction = 0.01;
 
   // Keeps what the postsolve needs to restore row duals and reduced costs. Off for MIP.
   bool dual_postsolve = false;
@@ -82,6 +101,7 @@ struct stats_t {
   int64_t merges                = 0;
   int64_t cols_dual_fixed       = 0;
   int64_t slack_columns         = 0;
+  int64_t rows_forcing          = 0;
   int unbounded_col             = -1;
   int infeasible_row            = -1;
   int infeasible_col            = -1;
@@ -103,7 +123,12 @@ struct stats_t {
   double t_store_refresh   = 0;
 };
 
-enum row_record_kind_t : uint8_t { REC_ROW_REDUNDANT = 1, REC_ROW_SINGLETON = 2 };
+enum row_record_kind_t : uint8_t {
+  REC_ROW_REDUNDANT   = 1,
+  REC_ROW_SINGLETON   = 2,
+  REC_ROW_FORCING_MIN = 6,
+  REC_ROW_FORCING_MAX = 7
+};
 
 // The postsolve log. A layer is the group of records written by one commit. Layers are undone
 // in reverse order; inside a layer no record needs the result of another.
@@ -218,6 +243,10 @@ struct postsolve_t {
   std::vector<f_t> row_from_u;
   std::vector<f_t> row_bound_l;
   std::vector<f_t> row_bound_u;
+  // For a forcing row: its entries in the columns alive then, a range of the arena (column
+  // indices).
+  std::vector<i_t> row_arena_begin;
+  std::vector<i_t> row_arena_end;
   std::vector<i_t> arena_row;
   std::vector<f_t> arena_val;
 
@@ -277,7 +306,9 @@ struct postsolve_t {
   //  - a substituted column x gets d = 0 and its equation the dual that makes it so, unless
   //    the reduced cost of its target y points at a bound that x gave to y: then the
   //    equation's dual clears d of y and x keeps a reduced cost;
-  //  - the two columns of a merge share the reduced cost of the merged column.
+  //  - the two columns of a merge share the reduced cost of the merged column;
+  //  - a forcing row takes the smallest dual of the sign of its active side that leaves no
+  //    column of the row with a reduced cost pointing away from the bound the row put it at.
   // "The bound this record set" is an exact comparison of stored numbers, not a test of
   // where the solution sits: a solver's point that is not exactly at a bound keeps the same
   // complementarity miss before and after.
@@ -352,6 +383,26 @@ struct postsolve_t {
         d[col[i]] = d_j;
       }
       for (i_t i = layer->row_begin; i < layer->row_end; ++i) {
+        if (row_kind[i] == REC_ROW_FORCING_MIN || row_kind[i] == REC_ROW_FORCING_MAX) {
+          // At the smallest activity the upper side holds and the dual is negative: a column
+          // with a positive entry sits at its lower bound and needs d >= 0, one with a negative
+          // entry sits at its upper bound and needs d <= 0. The largest activity mirrors it.
+          const bool at_min = row_kind[i] == REC_ROW_FORCING_MIN;
+          f_t step          = 0;
+          for (i_t p = row_arena_begin[i]; p < row_arena_end[i]; ++p) {
+            const f_t ratio = d[arena_row[p]] / arena_val[p];
+            const f_t need  = at_min ? -ratio : ratio;
+            if (need > step) { step = need; }
+          }
+          if (step > 0) {
+            const f_t dual = at_min ? -step : step;
+            y[row[i]]      = dual;
+            for (i_t p = row_arena_begin[i]; p < row_arena_end[i]; ++p) {
+              d[arena_row[p]] -= arena_val[p] * dual;
+            }
+          }
+          continue;
+        }
         if (row_kind[i] != REC_ROW_SINGLETON) { continue; }
         const i_t j = row_col[i];
         const f_t a = row_coef[i];

@@ -15,8 +15,46 @@
 #include <rmm/device_uvector.hpp>
 
 #include <optional>
+#include <vector>
 
 namespace cuopt::mathematical_optimization::presolve_core {
+
+// What the fold of an LP leaves for the postsolve: the class of every row and column of the
+// user's problem, and the class sizes.
+template <typename i_t>
+struct lp_fold_t {
+  bool applied{false};
+  bool check_failed{false};
+  int rounds{0};
+  double seconds{0};
+  i_t n_rows{0};
+  i_t n_cols{0};
+  i_t n_rows_folded{0};
+  i_t n_cols_folded{0};
+  i_t nnz_folded{0};
+  i_t row_classes_seen{0};
+  i_t col_classes_seen{0};
+  std::vector<i_t> row_class;
+  std::vector<i_t> col_class;
+  std::vector<i_t> row_class_size;
+  std::vector<i_t> col_class_size;
+};
+
+// What the merge of parallel rows leaves for the postsolve: the rows that stayed, and per row
+// of the problem before the merge the rows its two sides came from and its ratio to the row
+// it was merged into.
+template <typename i_t, typename f_t>
+struct lp_rows_t {
+  bool applied{false};
+  double seconds{0};
+  i_t n_rows{0};
+  i_t n_rows_kept{0};
+  i_t found{0};
+  std::vector<i_t> kept;
+  std::vector<i_t> lo_src;
+  std::vector<i_t> hi_src;
+  std::vector<f_t> ratio;
+};
 
 // The LP presolve as the LP solve path uses it: the user's problem in, on the device; the
 // reduced problem out, on the device; no host copy of the model on the way.
@@ -28,6 +66,14 @@ struct lp_presolve_t {
   // offset of the user's problem, so its objective values are the user's.
   std::optional<optimization_problem_t<i_t, f_t>> reduced;
   postsolve_t<i_t, f_t> postsolve;
+  lp_fold_t<i_t> fold;
+  // The merge of parallel rows runs twice: before the rules, and on what the rules leave.
+  lp_rows_t<i_t, f_t> rows;
+  lp_rows_t<i_t, f_t> rows_after;
+  // Seconds of the whole call, and of the two problem set-ups inside it.
+  double seconds{0};
+  double seconds_setup{0};
+  double seconds_output{0};
   bool maximize{false};
   i_t n_rows_reduced{0};
   i_t n_cols_reduced{0};

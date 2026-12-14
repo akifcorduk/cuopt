@@ -33,6 +33,7 @@ void detect_rows(state_t<X, i_t, f_t>& s, const options_t& options)
   const f_t min_coef      = (f_t)options.min_singleton_coefficient;
   const bool do_redundant = options.redundant_rows;
   const bool do_singleton = options.singleton_rows;
+  const bool do_forcing   = options.forcing_rows;
 
   const uint8_t* row_claim = s.row_claim.data();
   for_each_index(s.exec, s.n_rows, [=] PSC_HD(i_t r) {
@@ -97,6 +98,12 @@ void detect_rows(state_t<X, i_t, f_t>& s, const options_t& options)
       tag = ROW_REDUNDANT;
     } else if (do_singleton && live == 1 && abs_a >= min_coef) {
       tag = ROW_SINGLETON;
+    } else if (do_forcing && live > 0 && hi < inf && min_inf == 0 &&
+               act_min >= hi - implied_tol * scale_of(hi)) {
+      tag = ROW_FORCING_MIN;
+    } else if (do_forcing && live > 0 && lo > -inf && max_inf == 0 &&
+               act_max <= lo + implied_tol * scale_of(lo)) {
+      tag = ROW_FORCING_MAX;
     }
     v.row_tag[r] = tag;
   });
@@ -117,12 +124,20 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
     count_index_if(x, s.n_rows, [=] PSC_HD(i_t r) { return v.row_tag[r] == ROW_SINGLETON; });
   const i_t n_redundant =
     count_index_if(x, s.n_rows, [=] PSC_HD(i_t r) { return v.row_tag[r] == ROW_REDUNDANT; });
-  if (n_singleton + n_redundant == 0) { return 0; }
+  const i_t n_forcing = count_index_if(x, s.n_rows, [=] PSC_HD(i_t r) {
+    return v.row_tag[r] == ROW_FORCING_MIN || v.row_tag[r] == ROW_FORCING_MAX;
+  });
+  if (n_singleton + n_redundant + n_forcing == 0) { return 0; }
 
   i_t n_bound_changes = 0;
-  if (n_singleton > 0) {
+  if (n_singleton + n_forcing > 0) {
     for_each_index(x, s.n_rows, [=] PSC_HD(i_t r) {
       if (v.row_tag[r] == ROW_SINGLETON) { v.col_tag[v.sing_col[r]] = COL_TOUCHED; }
+      if (v.row_tag[r] == ROW_FORCING_MIN || v.row_tag[r] == ROW_FORCING_MAX) {
+        for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+          if (v.col_alive[v.col_idx[k]]) { v.col_tag[v.col_idx[k]] = COL_TOUCHED; }
+        }
+      }
     });
     // One thread per column walks its rows in order, so the merge needs no atomics.
     for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
@@ -131,8 +146,19 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
       f_t new_ub = v.ub[j];
       for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
         const i_t r = v.row_idx[k];
-        if (!v.row_alive[r] || v.row_tag[r] != ROW_SINGLETON) { continue; }
-        const f_t a  = v.cval[k];
+        if (!v.row_alive[r]) { continue; }
+        const f_t a = v.cval[k];
+        if (v.row_tag[r] == ROW_FORCING_MIN || v.row_tag[r] == ROW_FORCING_MAX) {
+          // The column goes to the bound that gives the row its forced activity.
+          const bool to_lower = (v.row_tag[r] == ROW_FORCING_MIN) == (a > 0);
+          if (to_lower) {
+            if (v.lb[j] < new_ub) { new_ub = v.lb[j]; }
+          } else {
+            if (v.ub[j] > new_lb) { new_lb = v.ub[j]; }
+          }
+          continue;
+        }
+        if (v.row_tag[r] != ROW_SINGLETON) { continue; }
         const f_t lo = v.row_lo[r] - v.row_fixed[r];
         const f_t hi = v.row_hi[r] - v.row_fixed[r];
         const f_t pl = a > 0 ? lo / a : hi / a;
@@ -182,9 +208,10 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
 
   const i_t base  = s.n_row_rec;
   const i_t count = copy_index_if(x, s.n_rows, s.rec_row.data() + base, [=] PSC_HD(i_t r) {
-    return v.row_tag[r] == ROW_SINGLETON || v.row_tag[r] == ROW_REDUNDANT;
+    return v.row_tag[r] == ROW_SINGLETON || v.row_tag[r] == ROW_REDUNDANT ||
+           v.row_tag[r] == ROW_FORCING_MIN || v.row_tag[r] == ROW_FORCING_MAX;
   });
-  cuopt_assert(count == n_singleton + n_redundant, "every tagged row gets one record");
+  cuopt_assert(count == n_singleton + n_redundant + n_forcing, "every tagged row gets one record");
   const bool dual    = s.dual;
   uint8_t* col_dirty = s.col_dirty.data();
   f_t* from_l        = s.rec_row_from_l.data();
@@ -214,9 +241,59 @@ int64_t commit_rows(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
       col_dirty[v.col_idx[k]] = 1;
     }
   });
+  if (dual && n_forcing > 0) {
+    // The entries of each forcing row in the columns alive now, for the dual postsolve.
+    auto lengths    = x.template make<i_t>((size_t)count + 1);
+    i_t* ln         = lengths.data();
+    const auto kept = [=] PSC_HD(i_t i) {
+      return v.rec_row_kind[base + i] == REC_ROW_FORCING_MIN ||
+             v.rec_row_kind[base + i] == REC_ROW_FORCING_MAX;
+    };
+    for_each_index(x, count + 1, [=] PSC_HD(i_t i) {
+      i_t n = 0;
+      if (i < count && kept(i)) {
+        const i_t r = v.rec_row[base + i];
+        for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+          n += v.col_alive[v.col_idx[k]];
+        }
+      }
+      ln[i] = n;
+    });
+    const i_t total = lengths_to_starts<X, i_t>(x, lengths);
+    reserve_arena(s, total);
+    const i_t at   = s.arena_size;
+    i_t* arena_idx = s.arena_row.data();
+    f_t* arena_val = s.arena_val.data();
+    i_t* rec_begin = s.rec_row_begin.data();
+    i_t* rec_end   = s.rec_row_end.data();
+    for_each_index(x, count, [=] PSC_HD(i_t i) {
+      i_t pos             = at + ln[i];
+      rec_begin[base + i] = pos;
+      if (kept(i)) {
+        const i_t r = v.rec_row[base + i];
+        for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+          const i_t q = v.col_idx[k];
+          if (!v.col_alive[q]) { continue; }
+          arena_idx[pos] = q;
+          arena_val[pos] = v.val[k];
+          ++pos;
+        }
+      }
+      rec_end[base + i] = pos;
+    });
+    s.arena_size += total;
+  } else if (dual) {
+    i_t* rec_begin = s.rec_row_begin.data();
+    i_t* rec_end   = s.rec_row_end.data();
+    for_each_index(x, count, [=] PSC_HD(i_t i) {
+      rec_begin[base + i] = 0;
+      rec_end[base + i]   = 0;
+    });
+  }
   s.n_row_rec += count;
   s.layers.push_back({base, base + count, s.n_col_rec, s.n_col_rec});
 
+  stats.rows_forcing += n_forcing;
   stats.rows_singleton += n_singleton;
   stats.rows_redundant += n_redundant;
   stats.bound_changes += n_bound_changes;

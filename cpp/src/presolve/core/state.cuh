@@ -16,12 +16,14 @@
 namespace cuopt::mathematical_optimization::presolve_core {
 
 enum row_tag_t : uint8_t {
-  ROW_NONE       = 0,
-  ROW_REDUNDANT  = REC_ROW_REDUNDANT,
-  ROW_SINGLETON  = REC_ROW_SINGLETON,
-  ROW_INFEASIBLE = 3,
-  ROW_DOUBLETON  = 4,
-  ROW_SLACK      = 5
+  ROW_NONE        = 0,
+  ROW_REDUNDANT   = REC_ROW_REDUNDANT,
+  ROW_SINGLETON   = REC_ROW_SINGLETON,
+  ROW_INFEASIBLE  = 3,
+  ROW_DOUBLETON   = 4,
+  ROW_SLACK       = 5,
+  ROW_FORCING_MIN = REC_ROW_FORCING_MIN,
+  ROW_FORCING_MAX = REC_ROW_FORCING_MAX
 };
 enum col_tag_t : uint8_t {
   COL_NONE       = 0,
@@ -184,6 +186,8 @@ struct state_t {
       rec_row_from_u(x.template make<f_t>(0)),
       rec_row_bound_l(x.template make<f_t>(0)),
       rec_row_bound_u(x.template make<f_t>(0)),
+      rec_row_begin(x.template make<i_t>(0)),
+      rec_row_end(x.template make<i_t>(0)),
       col_dirty(x.template make<uint8_t>(0)),
       col_row(x.template make<i_t>(0)),
       col_coef(x.template make<f_t>(0)),
@@ -377,6 +381,8 @@ struct state_t {
   vec<f_t> rec_row_from_u;
   vec<f_t> rec_row_bound_l;
   vec<f_t> rec_row_bound_u;
+  vec<i_t> rec_row_begin;
+  vec<i_t> rec_row_end;
 
   // The column rules. A column is looked at again when one of its rows left or changed its
   // sides, or when its cost changed. For a column with one live entry: its row and the entry.
@@ -486,6 +492,8 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
     x.resize(s.rec_row_from_u, n_rows);
     x.resize(s.rec_row_bound_l, n_rows);
     x.resize(s.rec_row_bound_u, n_rows);
+    x.resize(s.rec_row_begin, n_rows);
+    x.resize(s.rec_row_end, n_rows);
     x.resize(s.rec_col_cost, n_cols);
     x.resize(s.rec_col_begin, n_cols);
     x.resize(s.rec_col_end, n_cols);

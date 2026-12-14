@@ -2390,6 +2390,33 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
         status = mip::third_party_presolve_status_t::UNBNDORINFEAS;
       }
       const auto& stats = core_presolve->stats;
+      const auto& fold  = core_presolve->fold;
+      CUOPT_LOG_INFO("GPU fold: %s, %d rounds, %.3fs, rows %d -> %d, columns %d -> %d%s",
+                     fold.applied ? "applied" : "not applied",
+                     fold.rounds,
+                     fold.seconds,
+                     fold.n_rows,
+                     fold.applied ? fold.n_rows_folded : fold.row_classes_seen,
+                     fold.n_cols,
+                     fold.applied ? fold.n_cols_folded : fold.col_classes_seen,
+                     fold.check_failed ? " (check failed)" : "");
+      CUOPT_LOG_INFO(
+        "GPU parallel rows: %s, %d of %d rows leave; after the rules: %s, %d of %d rows leave",
+        core_presolve->rows.applied ? "applied" : "not applied",
+        core_presolve->rows.found,
+        core_presolve->rows.n_rows,
+        core_presolve->rows_after.applied ? "applied" : "not applied",
+        core_presolve->rows_after.found,
+        core_presolve->rows_after.n_rows);
+      CUOPT_LOG_INFO(
+        "GPU presolve call: %.3fs (problem set-up %.3f, fold %.3f, parallel rows "
+        "%.3f, rules %.3f, output %.3f)",
+        core_presolve->seconds,
+        core_presolve->seconds_setup,
+        fold.seconds,
+        core_presolve->rows.seconds + core_presolve->rows_after.seconds,
+        stats.t_total,
+        core_presolve->seconds_output);
       if (core_presolve->reduced.has_value()) {
         CUOPT_LOG_INFO("GPU Presolved problem: %d constraints, %d variables, %d non-zeros",
                        core_presolve->reduced->get_n_constraints(),
@@ -2409,10 +2436,12 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
         stats.t_rebuild,
         stats.t_store);
       CUOPT_LOG_INFO(
-        "GPU presolve removed: %lld singleton rows, %lld redundant rows, %lld fixed columns "
-        "(%lld by the objective), %lld slack columns, %lld substitutions, %lld merged columns",
+        "GPU presolve removed: %lld singleton rows, %lld redundant rows, %lld forcing rows, "
+        "%lld fixed columns (%lld by the objective), %lld slack columns, %lld substitutions, "
+        "%lld merged columns",
         (long long)stats.rows_singleton,
         (long long)stats.rows_redundant,
+        (long long)stats.rows_forcing,
         (long long)stats.cols_fixed,
         (long long)stats.cols_dual_fixed,
         (long long)stats.slack_columns,

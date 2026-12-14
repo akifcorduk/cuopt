@@ -23,7 +23,8 @@ namespace cuopt::mathematical_optimization::presolve_core {
 //  - Slack columns. A column with one entry, a x_j in row r, is removed when r is an equation or
 //    the cost of x_j is zero: the row keeps what the other columns must satisfy,
 //    lo - max(a x_j) <= R <= hi - min(a x_j). In an equation x_j = (b - R) / a, so its cost moves
-//    onto the other columns of the row and into the objective offset.
+//    onto the other columns of the row and into the objective offset. A free x_j with a cost in
+//    an inequality is the same case: the row holds at the side its dual c / a points at.
 //
 // Returns false when a column shows that the problem is unbounded or infeasible.
 template <typename X, typename i_t, typename f_t>
@@ -35,6 +36,7 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
   const f_t min_coef       = (f_t)options.min_singleton_coefficient;
   const bool do_dual_fix   = options.dual_fixing;
   const bool do_slack      = options.slack_columns;
+  const bool do_costed     = options.costed_slack_columns;
   const uint8_t* row_claim = s.row_claim.data();
   const uint8_t* col_claim = s.col_claim.data();
   uint8_t* col_dirty       = s.col_dirty.data();
@@ -82,7 +84,10 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
       v.col_tag[j] = COL_INFEASIBLE;
     } else if (do_slack && live == 1 && !v.is_int[j] && !row_claim[row] &&
                (coef < 0 ? -coef : coef) >= min_coef &&
-               (c == 0 || v.row_lo[row] == v.row_hi[row])) {
+               (c == 0 ||
+                (v.row_lo[row] == v.row_hi[row] && (do_costed || (lb == -inf && ub == inf))) ||
+                (lb == -inf && ub == inf &&
+                 ((c > 0) == (coef > 0) ? v.row_lo[row] > -inf : v.row_hi[row] < inf)))) {
       col_row[j]     = row;
       col_coef[j]    = coef;
       v.col_tag[j]   = COL_SLACK;
@@ -141,10 +146,19 @@ int64_t commit_slack_columns(state_t<X, i_t, f_t>& s, stats_t& stats)
         a = v.val[k];
       }
     }
-    const f_t lo    = row_lo[r] - fixed;
-    const f_t hi    = row_hi[r] - fixed;
     const f_t c     = cost[j];
     const f_t ratio = c / a;
+    // A free column with a cost in an inequality: its reduced cost is zero, so the row's dual
+    // is c / a and the row holds at the side that dual points at. The row is that equation.
+    if (c != 0 && row_lo[r] != row_hi[r]) {
+      if (ratio > 0) {
+        row_hi[r] = row_lo[r];
+      } else {
+        row_lo[r] = row_hi[r];
+      }
+    }
+    const f_t lo    = row_lo[r] - fixed;
+    const f_t hi    = row_hi[r] - fixed;
     slack_col[r]    = j;
     slack_a[r]      = a;
     slack_ratio[r]  = ratio;

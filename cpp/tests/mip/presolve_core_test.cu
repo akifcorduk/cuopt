@@ -9,6 +9,7 @@
 #include <cuopt/mathematical_optimization/io/parser.hpp>
 #include <cuopt/mathematical_optimization/solve.hpp>
 #include <mip_heuristics/problem/problem.cuh>
+#include <presolve/core/lp_presolve.hpp>
 #include <presolve/core/presolve_core.hpp>
 #include <utilities/common_utils.hpp>
 #include <utilities/copy_helpers.hpp>
@@ -165,6 +166,8 @@ static void expect_same_log(const psc::postsolve_t<int, double>& a,
   EXPECT_TRUE(same_bytes(a.sub_from_u, b.sub_from_u));
   EXPECT_TRUE(same_bytes(a.row_from_l, b.row_from_l));
   EXPECT_TRUE(same_bytes(a.row_bound_u, b.row_bound_u));
+  EXPECT_TRUE(same_bytes(a.row_arena_begin, b.row_arena_begin));
+  EXPECT_TRUE(same_bytes(a.row_arena_end, b.row_arena_end));
   EXPECT_TRUE(same_bytes(a.slk_row, b.slk_row));
   EXPECT_TRUE(same_bytes(a.slk_col, b.slk_col));
   EXPECT_TRUE(same_bytes(a.slk_lo, b.slk_lo));
@@ -205,6 +208,7 @@ static psc::options_t without_merges()
   options.duplicate_columns = false;
   options.dual_fixing       = false;
   options.slack_columns     = false;
+  options.forcing_rows      = false;
   return options;
 }
 
@@ -464,6 +468,7 @@ static psc::options_t merges_only()
   psc::options_t options;
   options.dual_fixing   = false;
   options.slack_columns = false;
+  options.forcing_rows  = false;
   return options;
 }
 
@@ -540,6 +545,7 @@ static psc::options_t with_duals(bool merges)
   options.duplicate_columns = merges;
   options.dual_fixing       = false;
   options.slack_columns     = false;
+  options.forcing_rows      = false;
   return options;
 }
 
@@ -547,9 +553,43 @@ static psc::options_t with_duals(bool merges)
 static psc::options_t lp_rules()
 {
   psc::options_t options;
-  options.dual_postsolve    = true;
-  options.duplicate_columns = false;
+  options.dual_postsolve       = true;
+  options.duplicate_columns    = false;
+  options.forcing_rows         = false;
+  options.costed_slack_columns = true;
   return options;
+}
+
+TEST(presolve_core, forcing_row_fixes_its_columns)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min -x0 + 2 x1 + x2 + x3 + 1.5 x4;  x0 + x1 <= 0;  x0 + x2 >= 1;  x3 + x4 >= 2
+  m.offsets            = {0, 2, 4, 6};
+  m.indices            = {0, 1, 0, 2, 3, 4};
+  m.values             = {1, 1, 1, 1, 1, 1};
+  m.row_lo             = {-inf, 1, 2};
+  m.row_hi             = {0, inf, inf};
+  m.lb                 = {0, 0, 0, 0, 0};
+  m.ub                 = {5, 5, 10, 10, 10};
+  m.cost               = {-1, 2, 1, 1, 1.5};
+  auto options         = lp_rules();
+  options.forcing_rows = true;
+  auto out             = run_both(make_problem(&handle, m), options);
+
+  // The first row holds only with x0 = x1 = 0. Then the second row is x2 >= 1, and x2 goes to
+  // that bound. The third row stays.
+  EXPECT_EQ(out.device.stats.rows_forcing, 1);
+  EXPECT_EQ(out.reduced.n_rows, 1);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.offset, 1.0);
+  // Reduced: x3 = 2, x4 = 0, the row at its lower side with dual 1. In the original, x2 = 1 is
+  // inside its bounds, so the second row has dual 1; x0 at its lower bound then needs the
+  // first row's dual to be -2 at least.
+  const auto r = out.device.postsolve.restore({2.0, 0.0}, {1.0}, {0.0, 0.5});
+  EXPECT_EQ(r.x, (std::vector<double>{0.0, 0.0, 1.0, 2.0, 0.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{-2.0, 1.0, 1.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{0.0, 4.0, 0.0, 0.0, 0.5}));
 }
 
 TEST(presolve_core, column_without_a_lock_is_fixed_by_the_objective)
@@ -641,6 +681,35 @@ TEST(presolve_core, free_slack_leaves_a_ranged_row)
   EXPECT_EQ(r.x, (std::vector<double>{1.0, 0.0, 2.0}));
   EXPECT_EQ(r.y, (std::vector<double>{1.0, 0.0}));
   EXPECT_EQ(r.d, (std::vector<double>{0.0, 1.0, -1.0}));
+}
+
+TEST(presolve_core, free_column_with_a_cost_makes_its_row_an_equation)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min 5 x0 + 6 x1 + 3 t;  x0 + x1 + t >= 4;  -2 <= x0 - x1 <= 2;  t free
+  m.offsets = {0, 3, 5};
+  m.indices = {0, 1, 2, 0, 1};
+  m.values  = {1, 1, 1, 1, -1};
+  m.row_lo  = {4, -2};
+  m.row_hi  = {inf, 2};
+  m.lb      = {0, 0, -inf};
+  m.ub      = {10, 10, inf};
+  m.cost    = {5, 6, 3};
+  auto out  = run_both(make_problem(&handle, m), lp_rules());
+
+  // t costs and only the first row holds it up, so t = 4 - x0 - x1 and the row leaves: the
+  // cost becomes 2 x0 + 3 x1 + 12.
+  EXPECT_EQ(out.device.stats.slack_columns, 1);
+  EXPECT_EQ(out.reduced.n_rows, 1);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.cost, (std::vector<double>{2.0, 3.0}));
+  EXPECT_EQ(out.reduced.offset, 12.0);
+  // Reduced: x0 = x1 = 0 at their lower bounds, the row not active.
+  const auto r = out.device.postsolve.restore({0.0, 0.0}, {0.0}, {2.0, 3.0});
+  EXPECT_EQ(r.x, (std::vector<double>{0.0, 0.0, 4.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{3.0, 0.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{2.0, 3.0, 0.0}));
 }
 
 TEST(presolve_core, dual_of_a_singleton_row)
@@ -924,6 +993,7 @@ TEST(presolve_core, model_sweep)
     base_options.duplicate_columns   = rules.find('m') != std::string::npos;
     base_options.dual_fixing         = rules.find('x') != std::string::npos;
     base_options.slack_columns       = rules.find('k') != std::string::npos;
+    base_options.forcing_rows        = rules.find('g') != std::string::npos;
   }
   // PRESOLVE_CORE_REBUILD_THRESHOLD=<share> sets the share of the matrix at which pending
   // changes are applied: 0 rebuilds in every round that has some, a large value only when a
@@ -937,6 +1007,12 @@ TEST(presolve_core, model_sweep)
   // PRESOLVE_CORE_DUAL=1 keeps the dual information without running the check, to time it.
   const char* keep_env        = std::getenv("PRESOLVE_CORE_DUAL");
   base_options.dual_postsolve = check_dual || (keep_env != nullptr && std::string(keep_env) == "1");
+
+  // PRESOLVE_CORE_LP_PATH=1, with the LP check: the LP presolve as the solve path calls it
+  // (fold, parallel rows, rules) runs on the model, the reduced LP is solved, the solution is
+  // undone and measured on the original problem.
+  const char* path_env = std::getenv("PRESOLVE_CORE_LP_PATH");
+  const bool lp_path   = lp_limit > 0 && path_env != nullptr && std::string(path_env) == "1";
 
   std::ifstream list(list_path);
   ASSERT_TRUE(list.good()) << list_path;
@@ -1098,6 +1174,118 @@ TEST(presolve_core, model_sweep)
         }
       }
 
+      if (lp_path) {
+        pdlp_solver_settings_t<int, double> settings;
+        settings.presolver      = presolver_t::None;
+        settings.time_limit     = lp_limit;
+        settings.log_to_console = false;
+        const char* tol_env     = std::getenv("PRESOLVE_CORE_LP_TOLERANCE");
+        if (tol_env != nullptr) { settings.set_optimality_tolerance(std::atof(tol_env)); }
+        auto pre            = psc::presolve_lp(op);
+        const char* path_ok = "skipped";
+        int red_rows        = 0;
+        int red_cols        = 0;
+        int red_nnz         = 0;
+        double obj_full     = 0;
+        double obj_red      = 0;
+        abs_violation_t miss_red;
+        abs_violation_t miss_orig;
+        dual_miss_t path_dual_red;
+        dual_miss_t path_dual_orig;
+        if (pre.status == psc::status_t::OK && pre.reduced->get_nnz() > 0) {
+          red_rows = pre.reduced->get_n_constraints();
+          red_cols = pre.reduced->get_n_variables();
+          red_nnz  = pre.reduced->get_nnz();
+          mip::problem_t<int, double> reduced_problem(*pre.reduced);
+          const auto reduced_lp = take_snapshot(reduced_problem);
+          auto sol              = solve_lp(*pre.reduced, settings);
+          if (sol.get_termination_status() == pdlp_termination_status_t::Optimal) {
+            auto stream = handle.get_stream();
+            rmm::device_uvector<double> px(sol.get_primal_solution(), stream);
+            rmm::device_uvector<double> py(sol.get_dual_solution(), stream);
+            rmm::device_uvector<double> pd(sol.get_reduced_cost(), stream);
+            auto x_red = cuopt::host_copy(px, stream);
+            auto y_red = cuopt::host_copy(py, stream);
+            auto d_red = cuopt::host_copy(pd, stream);
+            psc::undo_lp(pre, px, py, pd, stream);
+            auto x_full = cuopt::host_copy(px, stream);
+            auto y_full = cuopt::host_copy(py, stream);
+            auto d_full = cuopt::host_copy(pd, stream);
+            // The snapshots are minimisations; the solver's duals are those of the user's
+            // sense. The solver's sign for row duals is read off its own point.
+            const double sense = op.get_sense() ? -1.0 : 1.0;
+            for (auto* v : {&y_red, &d_red, &y_full, &d_full}) {
+              for (auto& value : *v) {
+                value *= sense;
+              }
+            }
+            auto flipped = y_red;
+            for (auto& value : flipped) {
+              value = -value;
+            }
+            const auto as_is   = dual_miss(reduced_lp, x_red, y_red, d_red);
+            const auto negated = dual_miss(reduced_lp, x_red, flipped, d_red);
+            if (negated.identity < as_is.identity) {
+              y_red = flipped;
+              for (auto& value : y_full) {
+                value = -value;
+              }
+            }
+            path_dual_red      = negated.identity < as_is.identity ? negated : as_is;
+            path_dual_orig     = dual_miss(original, x_full, y_full, d_full);
+            miss_red           = abs_violation(reduced_lp, x_red);
+            miss_orig          = abs_violation(original, x_full);
+            obj_full           = objective_of(original, x_full);
+            obj_red            = objective_of(reduced_lp, x_red);
+            const double scale = std::max(1.0, std::abs(obj_full));
+            const bool fine    = miss_orig.row <= 10 * miss_red.row + 1e-6 &&
+                              miss_orig.bound <= 10 * miss_red.bound + 1e-6 &&
+                              std::abs(obj_full - obj_red) <= 1e-6 * scale &&
+                              path_dual_orig.identity <= 10 * path_dual_red.identity + 1e-6 &&
+                              path_dual_orig.gap <= 10 * path_dual_red.gap + 1e-6 * scale;
+            EXPECT_TRUE(fine) << path << " lp path";
+            path_ok = fine ? "yes" : "NO";
+          } else {
+            path_ok = "unsolved";
+          }
+        }
+        printf(
+          "PSC_LPPATH model=%s status=%d fold=%d fold_rounds=%d fold_rows=%d fold_cols=%d "
+          "parallel=%d parallel_found=%d red_rows=%d red_cols=%d red_nnz=%d t_call=%.6f "
+          "t_setup=%.6f t_fold=%.6f t_parallel=%.6f t_rules=%.6f t_output=%.6f obj=%.9g "
+          "obj_reduced=%.9g row_miss=%.3g/%.3g bound_miss=%.3g/%.3g dual_identity=%.3g/%.3g "
+          "dual_gap=%.3g/%.3g path_ok=%s\n",
+          name.c_str(),
+          (int)pre.status,
+          (int)pre.fold.applied,
+          pre.fold.rounds,
+          pre.fold.applied ? pre.fold.n_rows_folded : rows,
+          pre.fold.applied ? pre.fold.n_cols_folded : cols,
+          (int)pre.rows.applied,
+          pre.rows.found,
+          red_rows,
+          red_cols,
+          red_nnz,
+          pre.seconds,
+          pre.seconds_setup,
+          pre.fold.seconds,
+          pre.rows.seconds,
+          pre.stats.t_total,
+          pre.seconds_output,
+          obj_full,
+          obj_red,
+          miss_orig.row,
+          miss_red.row,
+          miss_orig.bound,
+          miss_red.bound,
+          path_dual_orig.identity,
+          path_dual_red.identity,
+          path_dual_orig.gap,
+          path_dual_red.gap,
+          path_ok);
+        fflush(stdout);
+      }
+
       // The known points of the original problem, pushed through the reduction and back.
       double known_viol         = 0;
       double known_viol_reduced = 0;
@@ -1134,7 +1322,7 @@ TEST(presolve_core, model_sweep)
       printf(
         "PSC_SWEEP model=%s status=%d rows=%d cols=%d nnz=%d red_rows=%d red_cols=%d red_nnz=%d "
         "rounds=%d singleton=%ld redundant=%ld fixed=%ld bounds=%ld subst=%ld subst_found=%ld "
-        "merges=%ld dualfix=%ld slack=%ld rebuilds=%d "
+        "merges=%ld dualfix=%ld slack=%ld forcing=%ld rebuilds=%d "
         "t_device=%.6f t_accept=%.6f t_rebuild=%.6f t_load=%.6f "
         "t_detect=%.6f t_commit=%.6f t_store=%.6f t_store_compact=%.6f t_store_transpose=%.6f "
         "t_store_log=%.6f t_store_refresh=%.6f t_host=%.6f host_equal=%s hash=%016lx "
@@ -1160,6 +1348,7 @@ TEST(presolve_core, model_sweep)
         (long)st.merges,
         (long)st.cols_dual_fixed,
         (long)st.slack_columns,
+        (long)st.rows_forcing,
         st.rebuilds,
         t_device,
         st.t_accept,

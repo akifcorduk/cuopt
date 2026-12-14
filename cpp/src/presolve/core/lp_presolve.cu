@@ -5,7 +5,9 @@
  */
 /* clang-format on */
 
+#include <presolve/core/lp_fold.cuh>
 #include <presolve/core/lp_presolve.hpp>
+#include <presolve/core/lp_rows.cuh>
 
 #include <mip_heuristics/mip_constants.hpp>
 #include <mip_heuristics/problem/problem.cuh>
@@ -15,7 +17,31 @@
 #include <thrust/for_each.h>
 #include <thrust/iterator/counting_iterator.h>
 
+#include <chrono>
+
 namespace cuopt::mathematical_optimization::presolve_core {
+
+// Undoes a merge of parallel rows on the row duals: a row that left gets no dual, except
+// that the dual of a row that took a side from another row belongs to that row, divided by
+// its ratio. The duals are those of a minimisation.
+template <typename i_t, typename f_t>
+static std::vector<f_t> undo_rows(const lp_rows_t<i_t, f_t>& rows, const std::vector<f_t>& y)
+{
+  std::vector<f_t> before((size_t)rows.n_rows, 0);
+  for (size_t i = 0; i < rows.kept.size(); ++i) {
+    before[rows.kept[i]] = y[i];
+  }
+  for (size_t i = 0; i < rows.kept.size(); ++i) {
+    const i_t k    = rows.kept[i];
+    const f_t dual = before[k];
+    const i_t src  = dual > 0 ? rows.lo_src[k] : (dual < 0 ? rows.hi_src[k] : k);
+    if (src != k) {
+      before[src] = dual / rows.ratio[src];
+      before[k]   = 0;
+    }
+  }
+  return before;
+}
 
 template <typename i_t, typename f_t>
 lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
@@ -29,8 +55,47 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
 
   // problem_t brings the user's problem into one form: sorted rows, a column view, both row
   // sides, default bounds and a minimisation.
-  mip::problem_t<i_t, f_t> problem(
-    op, typename mip_solver_settings_t<i_t, f_t>::tolerances_t{}, false, false);
+  const auto start = std::chrono::steady_clock::now();
+  const auto since = [&](std::chrono::steady_clock::time_point from) {
+    handle->sync_stream();
+    return std::chrono::duration<double>(std::chrono::steady_clock::now() - from).count();
+  };
+  const typename mip_solver_settings_t<i_t, f_t>::tolerances_t tolerances{};
+  std::optional<mip::problem_t<i_t, f_t>> first;
+  first.emplace(op, tolerances, false, false);
+  out.seconds_setup = since(start);
+
+  std::optional<optimization_problem_t<i_t, f_t>> folded_op;
+  std::optional<mip::problem_t<i_t, f_t>> folded;
+  if (options.lp_fold) {
+    folded_op = fold_lp(op, *first, options, out.fold);
+    if (folded_op.has_value()) {
+      const auto again = std::chrono::steady_clock::now();
+      first.reset();
+      folded.emplace(*folded_op, tolerances, false, false);
+      out.seconds_setup += since(again);
+    }
+  }
+  mip::problem_t<i_t, f_t>* current = folded.has_value() ? &*folded : &*first;
+
+  std::optional<optimization_problem_t<i_t, f_t>> merged_op;
+  std::optional<mip::problem_t<i_t, f_t>> merged;
+  if (options.parallel_rows) {
+    bool infeasible = false;
+    merged_op       = merge_parallel_rows(op, *current, options, out.rows, infeasible);
+    if (infeasible) {
+      out.status  = status_t::INFEASIBLE;
+      out.seconds = since(start);
+      return out;
+    }
+    if (merged_op.has_value()) {
+      const auto again = std::chrono::steady_clock::now();
+      merged.emplace(*merged_op, tolerances, false, false);
+      out.seconds_setup += since(again);
+      current = &*merged;
+    }
+  }
+  mip::problem_t<i_t, f_t>& problem = *current;
 
   options_t core_options      = options;
   core_options.dual_postsolve = true;
@@ -39,13 +104,33 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
   out.status                  = result.status;
   out.stats                   = result.stats;
   out.postsolve               = std::move(result.postsolve);
+  out.seconds                 = since(start);
   if (out.status != status_t::OK) { return out; }
 
+  const auto output  = std::chrono::steady_clock::now();
   const i_t n        = problem.n_variables;
   const i_t m        = problem.n_constraints;
   const i_t nnz      = problem.nnz;
   out.n_rows_reduced = m;
   out.n_cols_reduced = n;
+
+  // The rules leave rows that have become multiples of each other.
+  if (options.parallel_rows) {
+    bool infeasible = false;
+    auto final_op   = merge_parallel_rows(op, problem, options, out.rows_after, infeasible);
+    if (infeasible) {
+      out.status  = status_t::INFEASIBLE;
+      out.seconds = since(start);
+      return out;
+    }
+    if (final_op.has_value()) {
+      out.n_rows_reduced = out.rows_after.n_rows_kept;
+      out.reduced.emplace(std::move(*final_op));
+      out.seconds_output = since(output);
+      out.seconds        = since(start);
+      return out;
+    }
+  }
 
   optimization_problem_t<i_t, f_t> reduced(handle);
   reduced.set_maximize(out.maximize);
@@ -76,8 +161,9 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
   reduced.set_variable_lower_bounds(lower.data(), n);
   reduced.set_variable_upper_bounds(upper.data(), n);
   reduced.set_objective_coefficients(cost.data(), n);
-  handle->sync_stream();
   out.reduced.emplace(std::move(reduced));
+  out.seconds_output = since(output);
+  out.seconds        = since(start);
   return out;
 }
 
@@ -112,12 +198,38 @@ void undo_lp(const lp_presolve_t<i_t, f_t>& presolve,
       value = -value;
     }
   }
+  // The second merge came after the rules, so it is undone before them.
+  if (presolve.rows_after.applied) { y = undo_rows(presolve.rows_after, y); }
   auto full = post.restore(x, y, d);
+  // The first merge of parallel rows came before the rules, so it is undone after them.
+  if (presolve.rows.applied) { full.y = undo_rows(presolve.rows, full.y); }
   for (auto& value : full.y) {
     value *= sign;
   }
   for (auto& value : full.d) {
     value *= sign;
+  }
+
+  // The fold was the first step of the presolve, so it is undone last: a column takes the
+  // value of its class; the dual of a class row and the reduced cost of a class column are
+  // shared evenly by the members.
+  const auto& fold = presolve.fold;
+  if (fold.applied) {
+    std::vector<f_t> x_user((size_t)fold.n_cols);
+    std::vector<f_t> d_user((size_t)fold.n_cols);
+    std::vector<f_t> y_user((size_t)fold.n_rows);
+    for (size_t j = 0; j < x_user.size(); ++j) {
+      const i_t u = fold.col_class[j];
+      x_user[j]   = full.x[u];
+      d_user[j]   = full.d[u] / (f_t)fold.col_class_size[u];
+    }
+    for (size_t i = 0; i < y_user.size(); ++i) {
+      const i_t t = fold.row_class[i];
+      y_user[i]   = full.y[t] / (f_t)fold.row_class_size[t];
+    }
+    full.x = std::move(x_user);
+    full.y = std::move(y_user);
+    full.d = std::move(d_user);
   }
 
   primal.resize(full.x.size(), stream);
