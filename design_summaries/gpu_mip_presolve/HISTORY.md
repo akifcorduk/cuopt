@@ -8272,3 +8272,70 @@ Project branch `10a797db8`; `hybrid/main` `0ec83e611ad23f6a5754937e8a0590cde79ea
 `84e896a8db648a5588c79950bec3618a556a1e6f`; both on the fork. Slots a and b: no job. Node
 files as in Entry 118 (`$DEPS/results/hybrid/step9/`, build `$DEPS/build/m2_hy13`).
 Tokens: this session, by me, no subagent.
+
+## Entry 120 — 2026-12-14 — The owner pauses the full presolve development and asks for a plan: a simple, maintainable, extendible GPU presolve architecture for MIP, LP, QP, SOCP and MIQP; plan version 1 written, nothing built
+
+Time: 12:48 CET (work from 12:25 CET).
+
+### Owner message (verbatim)
+
+> i want to make a change to the plan (a pause to our full presolve development). from your learnings and research. i want you to create a plan for a simple, maintainable, extendible GPU presolve architecture that can handle MIP, LP, QP, SOCP, MIQP problems. In the first POC (include both LP and MIP), i want you to represent use cases in the most reduced way. for example, using one presolve method that adds a variable or a constraints, using one presolve that removes those, using one that replaces a variable with another. i want you to think about the implications of doing the problem changes dynamically or as a batch at intervals. also think about the auxillary data we want to keep for reductions and intermediate problem data. if you see any other quirks or things to consider, let me know. write me the plan, don't implement anything yet.
+
+(The question of Entry 119, whether to update the deck, was not answered. I do not ask it
+again.)
+
+### What I did
+
+- Read, without building or running anything: how cuOpt stores the quadratic objective
+  (compressed rows) and the cones (blocks of trailing columns, `cone_var_start` and
+  `second_order_cone_dims`; quadratic constraints are expanded into cones by appending rows
+  and columns), the interface of its presolve wrapper (PaPILO and PSLP: apply, undo, crush,
+  a dual-postsolve flag, a switch for dual reductions, a call for sub-problems), and the
+  header comments of its own special reductions (BHW coefficient reduction, block
+  elimination of binaries, indicator strengthening, single-lock dual aggregation, the
+  semi-continuous reformulation).
+- Counted the prototype: 24,933 lines of engine and device code, 43,972 lines of tests.
+- Wrote the plan: design_summaries/gpu_mip_presolve/simple_arch/PLAN.md (version 1), and
+  gave it to the owner in the chat.
+
+### Findings
+
+- cuOpt's presolve wrapper refuses a quadratic objective and quadratic constraints
+  ("Neither PSLP nor Papilo handle quadratic objective / constraints"): QP, MIQP and SOCP
+  get no presolve today.
+- cuOpt's own reductions need every kind of change: value edits (BHW), a substitution
+  (single-lock dual aggregation, x = y), added rows (indicator strengthening, the no-goods of
+  the block elimination), an added column with two rows (semi-continuous).
+
+### The plan in short (the file has the whole)
+
+- Three decisions: rules only detect and emit transactions; every change is one of a small
+  closed set of primitives (value edit, removal, substitution, addition) owned by one commit
+  engine; one algorithm with two executors (host loops, device kernels), no second engine.
+- Batch as the only definition, with three rates: values after every rule group, removals as
+  flags with the values, rewrites and additions at a rebuild. The dynamic mode is the same
+  round on the host, restricted to the changed rows and columns.
+- Conflicts by footprints (rows and columns written, and needed unchanged) with hashed
+  priorities; dual arguments against additions.
+- Data: the problem (matrix by rows and columns, bounds, sides, cost, types, optional Q and
+  cones, feature flags, stable identifiers), derived data computed again in bulk, change
+  flags, working buffers sized once, a postsolve log in layers, a fact store, statistics.
+- Classes: a table of what each primitive may touch, enforced centrally from feature flags;
+  in version 1 the quadratic and cone parts protect their columns.
+- POC for LP and MIP: singleton and redundant rows (removes), doubleton equations (replaces
+  a variable), parallel rows merged through "add the merged row, remove both" (adds).
+- Five decisions put to the owner: fresh core or refactor; the rule for "adds"; bit-equal
+  results on host and device; standalone or on cuOpt's stack; the first rebuild policy.
+
+### Decisions
+
+- The development of the full presolve is paused (the owner). `hybrid/main` stays at
+  `0ec83e611`.
+- Nothing is implemented until the owner agrees to a plan (the owner; also the standing
+  rule for a new framework).
+
+### State
+
+Project branch `10a797db8`; `hybrid/main` `0ec83e611ad23f6a5754937e8a0590cde79eace2`, paused.
+The plan is version 1 in simple_arch/PLAN.md, not agreed. Slots a and b: not checked today;
+nothing of mine runs. Tokens: this session, by me, no subagent.
