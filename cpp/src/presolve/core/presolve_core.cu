@@ -25,8 +25,10 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   phase_timer_t phase;
 
   state_t<X, i_t, f_t> s(x);
-  s.dual = options.dual_postsolve;
+  s.dual      = options.dual_postsolve;
+  s.row_block = options.row_block;
   load(s, pb);
+  build_row_blocks(s);
   stats.t_load = phase.lap(x);
 
   // Semi-continuous columns need rules of their own: a problem that has one is left as it is.
@@ -73,6 +75,7 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
         (changes == 0 || (double)rebuild_load(s) >= options.rebuild_threshold * (double)s.nnz)) {
       rebuilt = true;
       if (!rebuild(s, options, stats)) { result.status = status_t::INFEASIBLE; }
+      build_row_blocks(s);
     }
     stats.t_rebuild += phase.lap(x);
     if (result.status != status_t::OK) { break; }
@@ -91,6 +94,7 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   }
   if (result.status == status_t::OK && (s.n_pending > 0 || s.n_merge_pending > 0)) {
     if (!rebuild(s, options, stats)) { result.status = status_t::INFEASIBLE; }
+    build_row_blocks(s);
     stats.t_rebuild += phase.lap(x);
   }
 

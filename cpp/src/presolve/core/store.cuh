@@ -13,14 +13,13 @@
 
 namespace cuopt::mathematical_optimization::presolve_core {
 
-// Builds the column view of a row view. The sort is stable, so the rows of a column come out in
-// increasing order on both executors.
+// Builds the column view of a row view, given the row of every entry. The sort is stable, so
+// the rows of a column come out in increasing order on both executors.
 template <typename X, typename i_t, typename f_t>
 void transpose(const X& x,
-               i_t n_rows,
                i_t n_cols,
                i_t nnz,
-               const i_t* row_start,
+               const i_t* row_of_entry,
                const i_t* col_idx,
                const f_t* val,
                typename X::template vec<i_t>& col_start,
@@ -30,26 +29,21 @@ void transpose(const X& x,
   x.resize(col_start, (size_t)n_cols + 1);
   x.resize(row_idx, nnz);
   x.resize(cval, nnz);
-  auto keys      = x.template make<i_t>(nnz);
-  auto perm      = x.template make<i_t>(nnz);
-  auto entry_row = x.template make<i_t>(nnz);
-  i_t* ky        = keys.data();
-  i_t* pm        = perm.data();
-  i_t* er        = entry_row.data();
-  i_t* cs        = col_start.data();
-  i_t* ri        = row_idx.data();
-  f_t* cv        = cval.data();
+  auto keys = x.template make<i_t>(nnz);
+  auto perm = x.template make<i_t>(nnz);
+  i_t* ky   = keys.data();
+  i_t* pm   = perm.data();
+  i_t* cs   = col_start.data();
+  i_t* ri   = row_idx.data();
+  f_t* cv   = cval.data();
 
-  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
-    for (i_t k = row_start[r]; k < row_start[r + 1]; ++k) {
-      er[k] = r;
-      ky[k] = col_idx[k];
-      pm[k] = k;
-    }
+  for_each_index(x, nnz, [=] PSC_HD(i_t k) {
+    ky[k] = col_idx[k];
+    pm[k] = k;
   });
   stable_sort_by_key(x, ky, (size_t)nnz, pm);
   for_each_index(x, nnz, [=] PSC_HD(i_t p) {
-    ri[p] = er[pm[p]];
+    ri[p] = row_of_entry[pm[p]];
     cv[p] = val[pm[p]];
   });
   for_each_index(x, n_cols + 1, [=] PSC_HD(i_t j) {
@@ -92,6 +86,41 @@ void store(state_t<X, i_t, f_t>& s,
   const i_t m = lengths_to_starts<X, i_t>(x, row_new);
   const i_t n = lengths_to_starts<X, i_t>(x, col_new);
 
+  // Per block: its live entries and its part of the removed columns. A scan over the blocks
+  // gives every block the place of its first entry in the output.
+  const i_t block        = s.block_size();
+  const i_t n_blocks     = (i_t)s.block_row.size();
+  const i_t* first       = s.row_block_start.data();
+  const i_t* block_row   = s.block_row.data();
+  const i_t* block_begin = s.block_begin.data();
+  auto block_live        = x.template make<i_t>((size_t)n_blocks + 1);
+  auto block_fixed       = x.template make<f_t>(n_blocks);
+  i_t* bl                = block_live.data();
+  f_t* bf                = block_fixed.data();
+  for_each_index(x, n_blocks + 1, [=] PSC_HD(i_t b) {
+    if (b == n_blocks) {
+      bl[b] = 0;
+      return;
+    }
+    const i_t r = block_row[b];
+    i_t live    = 0;
+    f_t fixed   = 0;
+    if (v.row_alive[r]) {
+      const i_t end = block_end(block_begin[b], v.row_start[r + 1], block);
+      for (i_t k = block_begin[b]; k < end; ++k) {
+        const i_t j = v.col_idx[k];
+        if (v.col_alive[j]) {
+          ++live;
+        } else {
+          fixed += v.val[k] * v.col_value[j];
+        }
+      }
+    }
+    bl[b] = live;
+    bf[b] = fixed;
+  });
+  const i_t new_nnz = lengths_to_starts<X, i_t>(x, block_live);
+
   auto new_start = x.template make<i_t>((size_t)m + 1);
   auto new_lo    = x.template make<f_t>(m);
   auto new_hi    = x.template make<f_t>(m);
@@ -100,38 +129,36 @@ void store(state_t<X, i_t, f_t>& s,
   f_t* nhi       = new_hi.data();
   for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) {
     if (r == n_rows) {
-      ns[m] = 0;
+      ns[m] = new_nnz;
       return;
     }
     if (!v.row_alive[r]) { return; }
-    i_t live  = 0;
-    f_t fixed = 0;
-    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
-      const i_t j = v.col_idx[k];
-      if (v.col_alive[j]) {
-        ++live;
-      } else {
-        fixed += v.val[k] * v.col_value[j];
-      }
+    f_t fixed = bf[first[r]];
+    for (i_t b = first[r] + 1; b < first[r + 1]; ++b) {
+      fixed += bf[b];
     }
-    ns[rn[r]]  = live;
+    ns[rn[r]]  = bl[first[r]];
     nlo[rn[r]] = v.row_lo[r] - fixed;
     nhi[rn[r]] = v.row_hi[r] - fixed;
   });
-  const i_t new_nnz = lengths_to_starts<X, i_t>(x, new_start);
 
   auto new_col_idx = x.template make<i_t>(new_nnz);
   auto new_val     = x.template make<f_t>(new_nnz);
+  auto new_row_of  = x.template make<i_t>(new_nnz);
   i_t* nci         = new_col_idx.data();
   f_t* nv          = new_val.data();
-  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
+  i_t* nro         = new_row_of.data();
+  for_each_index(x, n_blocks, [=] PSC_HD(i_t b) {
+    const i_t r = block_row[b];
     if (!v.row_alive[r]) { return; }
-    i_t pos = ns[rn[r]];
-    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+    i_t pos       = bl[b];
+    const i_t end = block_end(block_begin[b], v.row_start[r + 1], block);
+    for (i_t k = block_begin[b]; k < end; ++k) {
       const i_t j = v.col_idx[k];
       if (!v.col_alive[j]) { continue; }
       nci[pos] = cn[j];
       nv[pos]  = v.val[k];
+      nro[pos] = rn[r];
       ++pos;
     }
   });
@@ -163,7 +190,7 @@ void store(state_t<X, i_t, f_t>& s,
   auto new_col_start = x.template make<i_t>(0);
   auto new_row_idx   = x.template make<i_t>(0);
   auto new_cval      = x.template make<f_t>(0);
-  transpose<X, i_t, f_t>(x, m, n, new_nnz, ns, nci, nv, new_col_start, new_row_idx, new_cval);
+  transpose<X, i_t, f_t>(x, n, new_nnz, nro, nci, nv, new_col_start, new_row_idx, new_cval);
   stats.t_store_transpose = timer.lap(x);
 
   // The implied-integer flags of the problem follow their columns.

@@ -21,84 +21,124 @@ PSC_HD inline f_t scale_of(f_t v)
   return a > 1 ? a : 1;
 }
 
+// One stretch of a row, entries in order.
+template <typename i_t, typename f_t>
+PSC_HD inline row_part_t<i_t, f_t> scan_row_part(const view_t<i_t, f_t>& v, i_t begin, i_t end)
+{
+  const f_t inf = std::numeric_limits<f_t>::infinity();
+  row_part_t<i_t, f_t> part{0, 0, 0, 0, 0, 0, -1, 0};
+  for (i_t k = begin; k < end; ++k) {
+    const i_t j = v.col_idx[k];
+    const f_t a = v.val[k];
+    if (!v.col_alive[j]) {
+      part.fixed += a * v.col_value[j];
+      continue;
+    }
+    ++part.live;
+    part.last        = j;
+    part.last_a      = a;
+    const f_t at_min = a > 0 ? v.lb[j] : v.ub[j];
+    const f_t at_max = a > 0 ? v.ub[j] : v.lb[j];
+    if (at_min > -inf && at_min < inf) {
+      part.act_min += a * at_min;
+    } else {
+      ++part.min_inf;
+    }
+    if (at_max > -inf && at_max < inf) {
+      part.act_max += a * at_max;
+    } else {
+      ++part.max_inf;
+    }
+  }
+  return part;
+}
+
+// Stores the derived data of a row and tags it.
+template <typename i_t, typename f_t>
+PSC_HD inline void finish_row(const view_t<i_t, f_t>& v,
+                              i_t r,
+                              const row_part_t<i_t, f_t>& row,
+                              f_t feas_tol,
+                              f_t implied_tol,
+                              f_t min_coef,
+                              bool do_redundant,
+                              bool do_singleton)
+{
+  const f_t inf  = std::numeric_limits<f_t>::infinity();
+  v.row_fixed[r] = row.fixed;
+  v.act_min[r]   = row.act_min;
+  v.act_max[r]   = row.act_max;
+  v.min_inf[r]   = row.min_inf;
+  v.max_inf[r]   = row.max_inf;
+  v.row_live[r]  = row.live;
+  v.sing_col[r]  = row.last;
+  v.sing_coef[r] = row.last_a;
+
+  const f_t lo = v.row_lo[r] - row.fixed;
+  const f_t hi = v.row_hi[r] - row.fixed;
+
+  const bool below = row.max_inf == 0 && row.act_max < lo - feas_tol * scale_of(lo);
+  const bool above = row.min_inf == 0 && row.act_min > hi + feas_tol * scale_of(hi);
+  const bool lo_implied =
+    lo == -inf || (row.min_inf == 0 && row.act_min >= lo - implied_tol * scale_of(lo));
+  const bool hi_implied =
+    hi == inf || (row.max_inf == 0 && row.act_max <= hi + implied_tol * scale_of(hi));
+  const f_t abs_a = row.last_a < 0 ? -row.last_a : row.last_a;
+
+  uint8_t tag = ROW_NONE;
+  if (below || above) {
+    tag = ROW_INFEASIBLE;
+  } else if (do_redundant && lo_implied && hi_implied) {
+    tag = ROW_REDUNDANT;
+  } else if (do_singleton && row.live == 1 && abs_a >= min_coef) {
+    tag = ROW_SINGLETON;
+  }
+  v.row_tag[r] = tag;
+}
+
 // Detection only: reads the frozen state and writes one tag per changed row.
 // Removed columns count with their value, live ones with their bounds, entries in row order.
+// With blocks, every block of a changed row is added up by its own thread and the row adds its
+// block sums in order.
 template <typename X, typename i_t, typename f_t>
 void detect_rows(state_t<X, i_t, f_t>& s, const options_t& options)
 {
-  auto v                  = s.view();
-  const f_t inf           = std::numeric_limits<f_t>::infinity();
-  const f_t feas_tol      = (f_t)options.feasibility_tolerance;
-  const f_t implied_tol   = (f_t)options.implied_tolerance;
-  const f_t min_coef      = (f_t)options.min_singleton_coefficient;
-  const bool do_redundant = options.redundant_rows;
-  const bool do_singleton = options.singleton_rows;
-
+  auto v                   = s.view();
+  const f_t feas_tol       = (f_t)options.feasibility_tolerance;
+  const f_t implied_tol    = (f_t)options.implied_tolerance;
+  const f_t min_coef       = (f_t)options.min_singleton_coefficient;
+  const bool do_redundant  = options.redundant_rows;
+  const bool do_singleton  = options.singleton_rows;
   const uint8_t* row_claim = s.row_claim.data();
+
+  const i_t block             = s.block_size();
+  const i_t* first            = s.row_block_start.data();
+  const i_t* block_row        = s.block_row.data();
+  const i_t* block_begin      = s.block_begin.data();
+  row_part_t<i_t, f_t>* parts = s.block_part.data();
+  for_each_index(s.exec, (i_t)s.block_row.size(), [=] PSC_HD(i_t b) {
+    const i_t r = block_row[b];
+    if (!v.row_alive[r] || !v.row_changed[r] || row_claim[r]) { return; }
+    const i_t begin = block_begin[b];
+    parts[b]        = scan_row_part(v, begin, block_end(begin, v.row_start[r + 1], block));
+  });
   for_each_index(s.exec, s.n_rows, [=] PSC_HD(i_t r) {
     if (!v.row_alive[r] || !v.row_changed[r] || row_claim[r]) { return; }
-    v.row_changed[r] = 0;
-
-    f_t act_min = 0;
-    f_t act_max = 0;
-    f_t fixed   = 0;
-    i_t min_inf = 0;
-    i_t max_inf = 0;
-    i_t live    = 0;
-    i_t last    = -1;
-    f_t last_a  = 0;
-    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
-      const i_t j = v.col_idx[k];
-      const f_t a = v.val[k];
-      if (!v.col_alive[j]) {
-        fixed += a * v.col_value[j];
-        continue;
-      }
-      ++live;
-      last             = j;
-      last_a           = a;
-      const f_t at_min = a > 0 ? v.lb[j] : v.ub[j];
-      const f_t at_max = a > 0 ? v.ub[j] : v.lb[j];
-      if (at_min > -inf && at_min < inf) {
-        act_min += a * at_min;
-      } else {
-        ++min_inf;
-      }
-      if (at_max > -inf && at_max < inf) {
-        act_max += a * at_max;
-      } else {
-        ++max_inf;
+    v.row_changed[r]         = 0;
+    row_part_t<i_t, f_t> row = parts[first[r]];
+    for (i_t b = first[r] + 1; b < first[r + 1]; ++b) {
+      row.fixed += parts[b].fixed;
+      row.act_min += parts[b].act_min;
+      row.act_max += parts[b].act_max;
+      row.min_inf += parts[b].min_inf;
+      row.max_inf += parts[b].max_inf;
+      row.live += parts[b].live;
+      if (parts[b].live > 0) {
+        row.last   = parts[b].last;
+        row.last_a = parts[b].last_a;
       }
     }
-    v.row_fixed[r] = fixed;
-    v.act_min[r]   = act_min;
-    v.act_max[r]   = act_max;
-    v.min_inf[r]   = min_inf;
-    v.max_inf[r]   = max_inf;
-    v.row_live[r]  = live;
-    v.sing_col[r]  = last;
-    v.sing_coef[r] = last_a;
-
-    const f_t lo = v.row_lo[r] - fixed;
-    const f_t hi = v.row_hi[r] - fixed;
-
-    const bool below = max_inf == 0 && act_max < lo - feas_tol * scale_of(lo);
-    const bool above = min_inf == 0 && act_min > hi + feas_tol * scale_of(hi);
-    const bool lo_implied =
-      lo == -inf || (min_inf == 0 && act_min >= lo - implied_tol * scale_of(lo));
-    const bool hi_implied =
-      hi == inf || (max_inf == 0 && act_max <= hi + implied_tol * scale_of(hi));
-    const f_t abs_a = last_a < 0 ? -last_a : last_a;
-
-    uint8_t tag = ROW_NONE;
-    if (below || above) {
-      tag = ROW_INFEASIBLE;
-    } else if (do_redundant && lo_implied && hi_implied) {
-      tag = ROW_REDUNDANT;
-    } else if (do_singleton && live == 1 && abs_a >= min_coef) {
-      tag = ROW_SINGLETON;
-    }
-    v.row_tag[r] = tag;
+    finish_row(v, r, row, feas_tol, implied_tol, min_coef, do_redundant, do_singleton);
   });
 }
 

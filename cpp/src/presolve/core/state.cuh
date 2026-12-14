@@ -13,6 +13,8 @@
 #include <mip_heuristics/problem/problem.cuh>
 #include <utilities/macros.cuh>
 
+#include <limits>
+
 namespace cuopt::mathematical_optimization::presolve_core {
 
 enum row_tag_t : uint8_t {
@@ -39,6 +41,21 @@ enum col_claim_t : uint8_t {
   CLAIM_TARGET     = 2,
   CLAIM_MERGE_KEEP = 3,
   CLAIM_MERGE_DROP = 4
+};
+
+// What the row detection adds up over a stretch of a row: the part of removed columns, the
+// activity bounds over the live ones as finite sums plus counts of infinite terms, the number
+// of live entries and the last of them.
+template <typename i_t, typename f_t>
+struct row_part_t {
+  f_t fixed;
+  f_t act_min;
+  f_t act_max;
+  i_t min_inf;
+  i_t max_inf;
+  i_t live;
+  i_t last;
+  f_t last_a;
 };
 
 // What a functor sees. Rows and columns keep their index for the whole call; a removed one stays
@@ -181,7 +198,11 @@ struct state_t {
       rec_row_from_l(x.template make<f_t>(0)),
       rec_row_from_u(x.template make<f_t>(0)),
       rec_row_bound_l(x.template make<f_t>(0)),
-      rec_row_bound_u(x.template make<f_t>(0))
+      rec_row_bound_u(x.template make<f_t>(0)),
+      row_block_start(x.template make<i_t>(0)),
+      block_row(x.template make<i_t>(0)),
+      block_begin(x.template make<i_t>(0)),
+      block_part(x.template make<row_part_t<i_t, f_t>>(0))
   {
   }
 
@@ -352,6 +373,19 @@ struct state_t {
   vec<f_t> rec_row_from_u;
   vec<f_t> rec_row_bound_l;
   vec<f_t> rec_row_bound_u;
+
+  // Rows cut into blocks of row_block entries: the blocks of row r are
+  // row_block_start[r] .. row_block_start[r + 1], each with its row and first entry.
+  int row_block{0};
+  // With row_block 0 every row is one block.
+  i_t block_size() const
+  {
+    return row_block > 0 ? (i_t)row_block : std::numeric_limits<i_t>::max();
+  }
+  vec<i_t> row_block_start;
+  vec<i_t> block_row;
+  vec<i_t> block_begin;
+  vec<row_part_t<i_t, f_t>> block_part;
 };
 
 template <typename X, typename i_t, typename f_t>
@@ -476,6 +510,47 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
     v.row_changed[r] = 1;
     v.row_tag[r]     = ROW_NONE;
     row_claim[r]     = 0;
+  });
+}
+
+// The end of the block that starts at begin, in a row that ends at row_end.
+template <typename i_t>
+PSC_HD inline i_t block_end(i_t begin, i_t row_end, i_t block)
+{
+  return row_end - begin > block ? begin + block : row_end;
+}
+
+// Cuts the rows into blocks. A loop over the entries of a row runs one thread per block, so
+// its time does not grow with the longest row; what a row adds up, it adds up block by block
+// in order, on both executors. Called whenever the rows have been written.
+template <typename X, typename i_t, typename f_t>
+void build_row_blocks(state_t<X, i_t, f_t>& s)
+{
+  const X& x       = s.exec;
+  auto v           = s.view();
+  const i_t n_rows = s.n_rows;
+  const i_t block  = s.block_size();
+  x.resize(s.row_block_start, (size_t)n_rows + 1);
+  i_t* first = s.row_block_start.data();
+  for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) {
+    if (r == n_rows) {
+      first[r] = 0;
+      return;
+    }
+    const i_t length = v.row_start[r + 1] - v.row_start[r];
+    first[r]         = length <= block ? 1 : (length - 1) / block + 1;
+  });
+  const i_t n_blocks = lengths_to_starts<X, i_t>(x, s.row_block_start);
+  x.resize(s.block_row, n_blocks);
+  x.resize(s.block_begin, n_blocks);
+  x.resize(s.block_part, n_blocks);
+  i_t* block_row   = s.block_row.data();
+  i_t* block_begin = s.block_begin.data();
+  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
+    for (i_t b = first[r]; b < first[r + 1]; ++b) {
+      block_row[b]   = r;
+      block_begin[b] = v.row_start[r] + (b - first[r]) * block;
+    }
   });
 }
 

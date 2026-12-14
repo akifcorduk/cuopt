@@ -249,55 +249,84 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     });
   }
 
-  // 2. The rows are written again.
-  auto start = x.template make<i_t>((size_t)n_rows + 1);
-  i_t* st    = start.data();
-  for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) {
+  // 2. The rows are written again, one thread per block of a row. A scan over the blocks
+  // gives every block the place of its first entry.
+  const i_t block        = s.block_size();
+  const i_t n_blocks     = (i_t)s.block_row.size();
+  const i_t* first       = s.row_block_start.data();
+  const i_t* block_row   = s.block_row.data();
+  const i_t* block_begin = s.block_begin.data();
+  auto block_count       = x.template make<i_t>((size_t)n_blocks + 1);
+  auto block_shift       = x.template make<f_t>(n_blocks);
+  auto block_touched     = x.template make<uint8_t>(n_blocks);
+  i_t* bc                = block_count.data();
+  f_t* bs                = block_shift.data();
+  uint8_t* bt            = block_touched.data();
+  for_each_index(x, n_blocks + 1, [=] PSC_HD(i_t b) {
     i_t live = 0;
-    if (r < n_rows && v.row_alive[r] && !row_claim[r]) {
-      for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
-        const i_t j = v.col_idx[k];
-        live += v.col_alive[j] && col_claim[j] != CLAIM_MERGE_DROP;
+    if (b < n_blocks) {
+      const i_t r = block_row[b];
+      if (v.row_alive[r] && !row_claim[r]) {
+        const i_t end = block_end(block_begin[b], v.row_start[r + 1], block);
+        for (i_t k = block_begin[b]; k < end; ++k) {
+          const i_t j = v.col_idx[k];
+          live += v.col_alive[j] && col_claim[j] != CLAIM_MERGE_DROP;
+        }
       }
     }
-    st[r] = live;
+    bc[b] = live;
   });
-  const i_t n_written = lengths_to_starts<X, i_t>(x, start);
+  const i_t n_written = lengths_to_starts<X, i_t>(x, block_count);
 
   auto keys    = x.template make<uint64_t>(n_written);
   auto values  = x.template make<f_t>(n_written);
   uint64_t* ky = keys.data();
   f_t* vl      = values.data();
-  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
-    if (!v.row_alive[r] || row_claim[r]) { return; }
-    i_t pos      = st[r];
+  for_each_index(x, n_blocks, [=] PSC_HD(i_t b) {
+    const i_t r  = block_row[b];
     f_t shift    = 0;
     bool touched = false;
-    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
-      const i_t j = v.col_idx[k];
-      const f_t a = v.val[k];
-      if (!v.col_alive[j]) {
-        shift += a * v.col_value[j];
-        continue;
+    if (v.row_alive[r] && !row_claim[r]) {
+      i_t pos       = bc[b];
+      const i_t end = block_end(block_begin[b], v.row_start[r + 1], block);
+      for (i_t k = block_begin[b]; k < end; ++k) {
+        const i_t j = v.col_idx[k];
+        const f_t a = v.val[k];
+        if (!v.col_alive[j]) {
+          shift += a * v.col_value[j];
+          continue;
+        }
+        if (col_claim[j] == CLAIM_MERGE_DROP) {
+          touched = true;
+          continue;
+        }
+        i_t target = j;
+        f_t value  = a;
+        if (col_claim[j] == CLAIM_LEAVES) {
+          target = sub_y[j];
+          value  = a * sub_mul[j];
+          shift += a * sub_const[j];
+          touched = true;
+        } else if (col_claim[j] == CLAIM_MERGE_KEEP) {
+          target  = sub_y[j];
+          touched = true;
+        }
+        ky[pos] = ((uint64_t)(uint32_t)r << 32) | (uint32_t)target;
+        vl[pos] = value;
+        ++pos;
       }
-      if (col_claim[j] == CLAIM_MERGE_DROP) {
-        touched = true;
-        continue;
-      }
-      i_t target = j;
-      f_t value  = a;
-      if (col_claim[j] == CLAIM_LEAVES) {
-        target = sub_y[j];
-        value  = a * sub_mul[j];
-        shift += a * sub_const[j];
-        touched = true;
-      } else if (col_claim[j] == CLAIM_MERGE_KEEP) {
-        target  = sub_y[j];
-        touched = true;
-      }
-      ky[pos] = ((uint64_t)(uint32_t)r << 32) | (uint32_t)target;
-      vl[pos] = value;
-      ++pos;
+    }
+    bs[b] = shift;
+    bt[b] = touched;
+  });
+  // What moved into the sides of a row is the sum over its blocks, in order.
+  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
+    if (!v.row_alive[r] || row_claim[r]) { return; }
+    f_t shift    = bs[first[r]];
+    bool touched = bt[first[r]];
+    for (i_t b = first[r] + 1; b < first[r + 1]; ++b) {
+      shift += bs[b];
+      touched = touched || bt[b];
     }
     row_lo[r] -= shift;
     row_hi[r] -= shift;
@@ -334,15 +363,18 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   auto new_col_idx = x.template make<i_t>(new_nnz);
   auto new_val     = x.template make<f_t>(new_nnz);
   auto new_keys    = x.template make<uint64_t>(new_nnz);
+  auto new_row_of  = x.template make<i_t>(new_nnz);
   i_t* ns          = new_start.data();
   i_t* nci         = new_col_idx.data();
   f_t* nv          = new_val.data();
   uint64_t* nk     = new_keys.data();
+  i_t* nro         = new_row_of.data();
   for_each_index(x, n_written, [=] PSC_HD(i_t p) {
     if (kp[p + 1] == kp[p]) { return; }
     nk[kp[p]]  = ky[p];
     nci[kp[p]] = (i_t)(uint32_t)ky[p];
     nv[kp[p]]  = vl[p];
+    nro[kp[p]] = (i_t)(ky[p] >> 32);
   });
   for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) {
     const uint64_t first = (uint64_t)(uint32_t)r << 32;
@@ -421,16 +453,8 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   s.col_idx   = std::move(new_col_idx);
   s.val       = std::move(new_val);
   s.nnz       = new_nnz;
-  transpose<X, i_t, f_t>(x,
-                         n_rows,
-                         n_cols_new,
-                         new_nnz,
-                         s.row_start.data(),
-                         s.col_idx.data(),
-                         s.val.data(),
-                         s.col_start,
-                         s.row_idx,
-                         s.cval);
+  transpose<X, i_t, f_t>(
+    x, n_cols_new, new_nnz, nro, s.col_idx.data(), s.val.data(), s.col_start, s.row_idx, s.cval);
 
   stats.substitutions += count;
   ++stats.rebuilds;

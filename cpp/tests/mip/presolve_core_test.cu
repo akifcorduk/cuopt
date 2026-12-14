@@ -815,6 +815,9 @@ TEST(presolve_core, model_sweep)
   // reduced LP are restored and measured against the optimality conditions of the original.
   const char* dual_env  = std::getenv("PRESOLVE_CORE_CHECK_DUAL");
   const bool check_dual = lp_limit > 0 && dual_env != nullptr && std::string(dual_env) == "1";
+  // PRESOLVE_CORE_ROW_BLOCK=<entries> adds up long rows in blocks of that size.
+  const char* block_env = std::getenv("PRESOLVE_CORE_ROW_BLOCK");
+  if (block_env != nullptr) { base_options.row_block = std::atoi(block_env); }
   // PRESOLVE_CORE_DUAL=1 keeps the dual information without running the check, to time it.
   const char* keep_env        = std::getenv("PRESOLVE_CORE_DUAL");
   base_options.dual_postsolve = check_dual || (keep_env != nullptr && std::string(keep_env) == "1");

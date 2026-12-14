@@ -35,6 +35,11 @@ struct options_t {
   bool doubleton_equations = true;
   bool duplicate_columns   = true;
 
+  // Rows longer than this many entries are added up in blocks of this size, one thread per
+  // block, and the block sums are added in order. 0 adds every row with one thread. The
+  // host run follows the same blocks, so both executors still give the same bits.
+  int row_block = 64;
+
   // Keeps what the postsolve needs to restore row duals and reduced costs. Off for MIP.
   bool dual_postsolve = false;
 
