@@ -174,6 +174,13 @@ static void expect_same_log(const psc::postsolve_t<int, double>& a,
   EXPECT_TRUE(same_bytes(a.slk_lo, b.slk_lo));
   EXPECT_TRUE(same_bytes(a.arena_row, b.arena_row));
   EXPECT_TRUE(same_bytes(a.arena_val, b.arena_val));
+  EXPECT_TRUE(same_bytes(a.bnd_col, b.bnd_col));
+  EXPECT_TRUE(same_bytes(a.bnd_src, b.bnd_src));
+  EXPECT_TRUE(same_bytes(a.bnd_coef, b.bnd_coef));
+  EXPECT_TRUE(same_bytes(a.bnd_upper, b.bnd_upper));
+  EXPECT_TRUE(same_bytes(a.src_row, b.src_row));
+  EXPECT_TRUE(same_bytes(a.src_begin, b.src_begin));
+  EXPECT_TRUE(same_bytes(a.src_end, b.src_end));
   EXPECT_EQ(a.layers.size(), b.layers.size());
 }
 
@@ -776,6 +783,55 @@ TEST(presolve_core, free_column_without_a_cost_takes_its_rows_along)
   EXPECT_EQ(out.device.postsolve.restore_primal({4.0, 0.0}), (std::vector<double>{4.0, 0.0, 4.0}));
 }
 
+TEST(presolve_core, row_gives_its_columns_a_bound)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min -x0 - 2 x1;  x0 + x1 <= 4;  x0 + 3 x1 <= 20;  x0, x1 >= 0
+  m.offsets                 = {0, 2, 4};
+  m.indices                 = {0, 1, 0, 1};
+  m.values                  = {1, 1, 1, 3};
+  m.row_lo                  = {-inf, -inf};
+  m.row_hi                  = {4, 20};
+  m.lb                      = {0, 0};
+  m.ub                      = {inf, inf};
+  m.cost                    = {-1, -2};
+  auto options              = with_duals(false);
+  options.bound_propagation = true;
+  auto out                  = run_both(make_problem(&handle, m), options);
+
+  // The first row stops both columns at 4. With these bounds the second row reaches 16 at
+  // most and leaves.
+  EXPECT_EQ(out.device.stats.bounds_tightened, 2);
+  EXPECT_EQ(out.device.stats.propagation_sweeps, 1);
+  EXPECT_EQ(out.device.stats.rows_redundant, 1);
+  ASSERT_EQ(out.reduced.n_rows, 1);
+  ASSERT_EQ(out.reduced.n_cols, 2);
+  EXPECT_EQ(out.reduced.bounds[0].x, 0.0);
+  EXPECT_EQ(out.reduced.bounds[1].x, 0.0);
+  EXPECT_NEAR(out.reduced.bounds[0].y, 4.0, 1e-12);
+  EXPECT_NEAR(out.reduced.bounds[1].y, 4.0, 1e-12);
+  EXPECT_GE(out.reduced.bounds[0].y, 4.0);
+  EXPECT_GE(out.reduced.bounds[1].y, 4.0);
+  // Reduced: x1 = 4 at its new upper bound with reduced cost -1, x0 = 0, row dual -1. The
+  // bound is the first row, so the row takes the reduced cost and x0, which the row counted
+  // at its lower bound, gets a reduced cost that points there.
+  const auto r = out.device.postsolve.restore({0.0, 4.0}, {-1.0}, {0.0, -1.0});
+  EXPECT_EQ(r.x, (std::vector<double>{0.0, 4.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{-2.0, 0.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{1.0, 0.0}));
+  // A reduced cost that points at the other bound stays with the column.
+  const auto q = out.device.postsolve.restore({0.0, 4.0}, {-2.0}, {1.0, 0.0});
+  EXPECT_EQ(q.y, (std::vector<double>{-2.0, 0.0}));
+  EXPECT_EQ(q.d, (std::vector<double>{1.0, 0.0}));
+
+  // Without the rule nothing changes.
+  options.bound_propagation = false;
+  auto none                 = run_both(make_problem(&handle, m), options);
+  EXPECT_EQ(none.device.stats.bounds_tightened, 0);
+  EXPECT_EQ(none.reduced.n_rows, 2);
+}
+
 TEST(presolve_core, dual_of_a_singleton_row)
 {
   const raft::handle_t handle{};
@@ -1070,6 +1126,12 @@ TEST(presolve_core, model_sweep)
   // round changes nothing else.
   const char* threshold_env = std::getenv("PRESOLVE_CORE_REBUILD_THRESHOLD");
   if (threshold_env != nullptr) { base_options.rebuild_threshold = std::atof(threshold_env); }
+  // PRESOLVE_CORE_SWEEPS=<n> turns on the rule that takes bounds from the rows, with n sweeps.
+  const char* sweeps_env = std::getenv("PRESOLVE_CORE_SWEEPS");
+  if (sweeps_env != nullptr) {
+    base_options.propagation_sweeps = std::atoi(sweeps_env);
+    base_options.bound_propagation  = base_options.propagation_sweeps > 0;
+  }
   // PRESOLVE_CORE_CHECK_DUAL=1, with the LP check: the row duals and reduced costs of the
   // reduced LP are restored and measured against the optimality conditions of the original.
   const char* dual_env  = std::getenv("PRESOLVE_CORE_CHECK_DUAL");
@@ -1083,6 +1145,10 @@ TEST(presolve_core, model_sweep)
   // undone and measured on the original problem.
   const char* path_env = std::getenv("PRESOLVE_CORE_LP_PATH");
   const bool lp_path   = lp_limit > 0 && path_env != nullptr && std::string(path_env) == "1";
+  // PRESOLVE_CORE_PATH_ONLY=1, with the LP path: the two solves of the core's own check are
+  // left out, so a large model is solved once.
+  const char* only_env = std::getenv("PRESOLVE_CORE_PATH_ONLY");
+  const bool path_only = lp_path && only_env != nullptr && std::string(only_env) == "1";
 
   std::ifstream list(list_path);
   ASSERT_TRUE(list.good()) << list_path;
@@ -1116,15 +1182,20 @@ TEST(presolve_core, model_sweep)
       }
       snapshot_t original;
       if (lp_limit > 0 || !known.empty()) { original = take_snapshot(*device_problem); }
-      // Forcing rows that set off a cascade without end are given up, as in the LP path: the
-      // rules run again on the problem as it was.
-      psc::options_t without_forcing = base_options;
-      without_forcing.forcing_rows   = false;
-      auto start                     = std::chrono::steady_clock::now();
-      auto device                    = psc::run(*device_problem, base_options);
-      if (device.status == psc::status_t::OK && device.stats.forcing_cascade) {
+      // Forcing rows and bounds from rows that set off a cascade without end are given up, as
+      // in the LP path: the rules run again on the problem as it was.
+      psc::options_t device_options = base_options;
+      auto start                    = std::chrono::steady_clock::now();
+      auto device                   = psc::run(*device_problem, device_options);
+      while (device.status == psc::status_t::OK &&
+             (device.stats.forcing_cascade || device.stats.propagation_cascade)) {
+        if (device.stats.propagation_cascade) {
+          device_options.bound_propagation = false;
+        } else {
+          device_options.forcing_rows = false;
+        }
         device_problem.emplace(op);
-        device = psc::run(*device_problem, without_forcing);
+        device = psc::run(*device_problem, device_options);
       }
       mip::problem_t<int, double>& on_device = *device_problem;
       handle.sync_stream();
@@ -1141,10 +1212,15 @@ TEST(presolve_core, model_sweep)
         options.executor       = psc::executor_t::HOST;
         start                  = std::chrono::steady_clock::now();
         auto host              = psc::run(*host_problem, options);
-        if (host.status == psc::status_t::OK && host.stats.forcing_cascade) {
+        while (host.status == psc::status_t::OK &&
+               (host.stats.forcing_cascade || host.stats.propagation_cascade)) {
+          if (host.stats.propagation_cascade) {
+            options.bound_propagation = false;
+          } else {
+            options.forcing_rows = false;
+          }
           host_problem.emplace(op);
-          options.forcing_rows = false;
-          host                 = psc::run(*host_problem, options);
+          host = psc::run(*host_problem, options);
         }
         mip::problem_t<int, double>& on_host = *host_problem;
         handle.sync_stream();
@@ -1168,7 +1244,11 @@ TEST(presolve_core, model_sweep)
       dual_miss_t dual_reduced;
       double dual_sign    = 0;
       const char* post_ok = "skipped";
-      if (lp_limit > 0 && device.status == psc::status_t::OK && reduced.nnz > 0) {
+      // The objective of the solver's point for the original problem, in the form of the
+      // snapshots, for the LP path to compare with.
+      bool have_reference = false;
+      double reference    = 0;
+      if (lp_limit > 0 && !path_only && device.status == psc::status_t::OK && reduced.nnz > 0) {
         pdlp_solver_settings_t<int, double> settings;
         settings.presolver      = presolver_t::None;
         settings.time_limit     = lp_limit;
@@ -1189,8 +1269,10 @@ TEST(presolve_core, model_sweep)
           sol_reduced.get_termination_status() == pdlp_termination_status_t::Optimal;
         std::vector<double> x_reduced;
         if (solved_orig) {
-          viol_ref = max_violation(
-            original, cuopt::host_copy(sol_orig.get_primal_solution(), handle.get_stream()));
+          const auto x_orig = cuopt::host_copy(sol_orig.get_primal_solution(), handle.get_stream());
+          viol_ref          = max_violation(original, x_orig);
+          reference         = objective_of(original, x_orig);
+          have_reference    = true;
         }
         if (solved_reduced) {
           x_reduced    = cuopt::host_copy(sol_reduced.get_primal_solution(), handle.get_stream());
@@ -1294,6 +1376,10 @@ TEST(presolve_core, model_sweep)
         int red_nnz         = 0;
         double obj_full     = 0;
         double obj_red      = 0;
+        // How far the path's objective is from the one found without any presolve, relative;
+        // -1 when one of the two solves gave no point. Reported, not judged: the solver's
+        // default accuracy leaves some pairs apart.
+        double obj_apart = -1;
         abs_violation_t miss_red;
         abs_violation_t miss_orig;
         dual_miss_t path_dual_red;
@@ -1361,6 +1447,9 @@ TEST(presolve_core, model_sweep)
             obj_full           = objective_of(original, x_full);
             obj_red            = objective_of(reduced_lp, x_red);
             const double scale = std::max(1.0, std::abs(obj_full));
+            if (have_reference) {
+              obj_apart = std::abs(obj_full - reference) / std::max(1.0, std::abs(reference));
+            }
             // A column that the postsolve computes from its row takes the row's miss as a
             // miss of its bound.
             const bool fine = miss_orig.row <= 10 * miss_red.row + 1e-6 &&
@@ -1379,7 +1468,8 @@ TEST(presolve_core, model_sweep)
           "parallel=%d parallel_found=%d red_rows=%d red_cols=%d red_nnz=%d t_call=%.6f "
           "t_setup=%.6f t_fold=%.6f t_parallel=%.6f t_rules=%.6f t_output=%.6f obj=%.9g "
           "obj_reduced=%.9g row_miss=%.3g/%.3g bound_miss=%.3g/%.3g dual_identity=%.3g/%.3g "
-          "dual_gap=%.3g/%.3g path_ok=%s\n",
+          "dual_gap=%.3g/%.3g tightened=%lld sweeps=%d rounds=%d after_sweep=%d obj_apart=%.3g "
+          "path_ok=%s\n",
           name.c_str(),
           (int)pre.status,
           (int)pre.fold.applied,
@@ -1407,6 +1497,11 @@ TEST(presolve_core, model_sweep)
           path_dual_red.identity,
           path_dual_orig.gap,
           path_dual_red.gap,
+          (long long)pre.stats.bounds_tightened,
+          pre.stats.propagation_sweeps,
+          pre.stats.rounds,
+          pre.stats.rounds_after_sweep,
+          obj_apart,
           path_ok);
         fflush(stdout);
       }

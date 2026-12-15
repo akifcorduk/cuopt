@@ -5,6 +5,7 @@
  */
 /* clang-format on */
 
+#include <presolve/core/bounds.cuh>
 #include <presolve/core/presolve_core.hpp>
 #include <presolve/core/rebuild.cuh>
 
@@ -25,8 +26,9 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   phase_timer_t phase;
 
   state_t<X, i_t, f_t> s(x);
-  s.dual   = options.dual_postsolve;
-  s.finish = options.finish_problem;
+  s.dual      = options.dual_postsolve;
+  s.finish    = options.finish_problem;
+  s.propagate = options.bound_propagation && options.propagation_sweeps > 0;
   load(s, pb);
   stats.t_load = phase.lap(x);
 
@@ -41,6 +43,9 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   bool duplicates_checked = false;
   bool substitute         = options.doubleton_equations;
   bool merge_duplicates   = options.duplicate_columns;
+  int sweeps_left         = s.propagate ? options.propagation_sweeps : 0;
+  // Rounds since the last sweep that moved a bound; before the first, since the start.
+  int since_sweep = 0;
   for (int round = 0; round < max_rounds; ++round) {
     auto v = s.view();
     detect_rows(s, options);
@@ -81,6 +86,7 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
     const int64_t accepted = substitute ? accept_doubletons(s, options, round, stats) : 0;
     stats.t_accept += phase.lap(x);
     ++stats.rounds;
+    ++since_sweep;
 
     // Pending substitutions wait until they and the removed rows are a large enough share of
     // the matrix, or until nothing else moves.
@@ -101,14 +107,41 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
     }
     stats.t_rebuild += phase.lap(x);
     if (result.status != status_t::OK) { break; }
-    if (stats.rows_forcing > 0 && changes > 0 && stats.rounds >= options.forcing_cascade_rounds) {
+    const bool swept = stats.propagation_sweeps > 0;
+    if (swept && changes > 0 && since_sweep > stats.rounds_after_sweep) {
+      stats.rounds_after_sweep = since_sweep;
+    }
+    if (swept && changes > 0 && since_sweep >= options.propagation_cascade_rounds) {
+      stats.propagation_cascade = true;
+      break;
+    }
+    if (!swept && stats.rows_forcing > 0 && changes > 0 &&
+        since_sweep >= options.forcing_cascade_rounds) {
       stats.forcing_cascade = true;
       break;
     }
 
-    // Duplicate columns need a pass over all columns, so they are looked for only when the
-    // other rules have come to rest, and again after something has changed since.
+    // Bounds from the rows and duplicate columns need a pass over all columns, so they are
+    // looked for only when the other rules have come to rest; duplicates again after something
+    // has changed since. At rest every row's activity is current and nothing waits for a
+    // rebuild.
     if (changes == 0 && !rebuilt) {
+      if (sweeps_left > 0) {
+        --sweeps_left;
+        detect_bounds(s, options);
+        stats.t_detect += phase.lap(x);
+        const int64_t tightened = commit_bounds(s, options, stats);
+        stats.t_commit += phase.lap(x);
+        if (tightened < 0) {
+          result.status = status_t::INFEASIBLE;
+          break;
+        }
+        if (tightened > 0) {
+          duplicates_checked = false;
+          since_sweep        = 0;
+          continue;
+        }
+      }
       if (!merge_duplicates || duplicates_checked) { break; }
       const int64_t merged = accept_duplicate_columns(s, options, stats);
       stats.t_accept += phase.lap(x);

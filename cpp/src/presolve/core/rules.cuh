@@ -36,6 +36,9 @@ void detect_rows(state_t<X, i_t, f_t>& s, const options_t& options)
   const bool do_forcing   = options.forcing_rows;
 
   const uint8_t* row_claim = s.row_claim.data();
+  const bool keep_scale    = s.propagate;
+  f_t* row_amax            = s.row_amax.data();
+  f_t* row_mag             = s.row_mag.data();
   for_each_index(s.exec, s.n_rows, [=] PSC_HD(i_t r) {
     if (!v.row_alive[r] || !v.row_changed[r] || row_claim[r]) { return; }
     v.row_changed[r] = 0;
@@ -48,6 +51,8 @@ void detect_rows(state_t<X, i_t, f_t>& s, const options_t& options)
     i_t live    = 0;
     i_t last    = -1;
     f_t last_a  = 0;
+    f_t amax    = 0;
+    f_t mag     = 0;
     for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
       const i_t j = v.col_idx[k];
       const f_t a = v.val[k];
@@ -56,20 +61,35 @@ void detect_rows(state_t<X, i_t, f_t>& s, const options_t& options)
         continue;
       }
       ++live;
-      last             = j;
-      last_a           = a;
-      const f_t at_min = a > 0 ? v.lb[j] : v.ub[j];
-      const f_t at_max = a > 0 ? v.ub[j] : v.lb[j];
-      if (at_min > -inf && at_min < inf) {
+      last                  = j;
+      last_a                = a;
+      const f_t at_min      = a > 0 ? v.lb[j] : v.ub[j];
+      const f_t at_max      = a > 0 ? v.ub[j] : v.lb[j];
+      const bool min_finite = at_min > -inf && at_min < inf;
+      const bool max_finite = at_max > -inf && at_max < inf;
+      if (min_finite) {
         act_min += a * at_min;
       } else {
         ++min_inf;
       }
-      if (at_max > -inf && at_max < inf) {
+      if (max_finite) {
         act_max += a * at_max;
       } else {
         ++max_inf;
       }
+      if (keep_scale) {
+        const f_t low    = min_finite ? a * at_min : (f_t)0;
+        const f_t high   = max_finite ? a * at_max : (f_t)0;
+        const f_t m_low  = low < 0 ? -low : low;
+        const f_t m_high = high < 0 ? -high : high;
+        const f_t m_a    = a < 0 ? -a : a;
+        mag += m_low > m_high ? m_low : m_high;
+        if (m_a > amax) { amax = m_a; }
+      }
+    }
+    if (keep_scale) {
+      row_amax[r] = amax;
+      row_mag[r]  = mag;
     }
     v.row_fixed[r] = fixed;
     v.act_min[r]   = act_min;

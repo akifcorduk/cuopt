@@ -2448,6 +2448,11 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
         (long long)stats.slack_columns,
         (long long)stats.substitutions,
         (long long)stats.merges);
+      if (stats.bounds_tightened > 0) {
+        CUOPT_LOG_INFO("GPU presolve tightened %lld bounds from rows in %d sweeps",
+                       (long long)stats.bounds_tightened,
+                       stats.propagation_sweeps);
+      }
       result.emplace(mip::third_party_presolve_device_result_t<i_t, f_t>{
         status,
         core_presolve->reduced.has_value()

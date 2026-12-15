@@ -71,6 +71,27 @@ struct options_t {
   double parallel_tolerance     = 1e-9;
   double parallel_min_reduction = 0.01;
 
+  // A row with a finite side stops each of its columns where the other columns, at the bounds
+  // that leave it the most room, use that side up. Such a bound replaces a looser or missing
+  // bound of the column. Looked for when the other rules have come to rest, at most
+  // propagation_sweeps times: every sweep can build on the bounds of the sweep before, and the
+  // dual postsolve passes a reduced cost back along that chain, one row per link.
+  // Off: on the 49 public LPfeas models the bounds make the solve no faster on average, and a
+  // valid bound of a second sweep kept both PDLP and barrier from converging on one of them.
+  bool bound_propagation = false;
+  int propagation_sweeps = 1;
+  // A finite bound moves only by more than this, absolute and relative to the bound.
+  double propagation_min_step = 1e-2;
+  // A bound larger than this is not taken.
+  double propagation_max_bound = 1e7;
+  // The entry of the column must be at least this share of the largest entry of the row: the
+  // dual postsolve divides by it.
+  double propagation_min_pivot = 1e-3;
+  // The bounds are given up when the rounds a sweep sets off have not come to rest after this
+  // many rounds: the caller runs the rules again without the sweeps. Such a cascade is a
+  // chain like that of forcing rows, and the restored duals grow along it in the same way.
+  int propagation_cascade_rounds = 30;
+
   // Keeps what the postsolve needs to restore row duals and reduced costs. Off for MIP.
   bool dual_postsolve = false;
 
@@ -126,11 +147,17 @@ struct stats_t {
   int64_t slack_columns         = 0;
   int64_t rows_forcing          = 0;
   int64_t rows_ray              = 0;
+  int64_t bounds_tightened      = 0;
+  int propagation_sweeps        = 0;
   // The rounds were stopped because forcing rows set off a cascade that did not end.
   bool forcing_cascade = false;
-  int unbounded_col    = -1;
-  int infeasible_row   = -1;
-  int infeasible_col   = -1;
+  // The same for the bounds taken from rows.
+  bool propagation_cascade = false;
+  // The most rounds the rules needed to come to rest after a sweep.
+  int rounds_after_sweep = 0;
+  int unbounded_col      = -1;
+  int infeasible_row     = -1;
+  int infeasible_col     = -1;
 
   // Seconds, with the stream synchronised at the end of each phase.
   double t_load    = 0;
@@ -173,6 +200,8 @@ struct postsolve_t {
     i_t mrg_end;
     i_t slk_begin;
     i_t slk_end;
+    i_t bnd_begin;
+    i_t bnd_end;
   };
 
   i_t n_rows_orig{0};
@@ -278,6 +307,17 @@ struct postsolve_t {
   std::vector<i_t> arena_row;
   std::vector<f_t> arena_val;
 
+  // Bounds that a row gave to a column: the column, its entry in the row, whether the bound
+  // is an upper one, and the row as an index into the source rows. A source row is kept once
+  // per commit with its entries in the columns alive then, a range of the arena.
+  std::vector<i_t> bnd_col;
+  std::vector<i_t> bnd_src;
+  std::vector<f_t> bnd_coef;
+  std::vector<uint8_t> bnd_upper;
+  std::vector<i_t> src_row;
+  std::vector<i_t> src_begin;
+  std::vector<i_t> src_end;
+
   // The names of the original problem. The reduced problem has none.
   std::vector<std::string> var_names;
   std::vector<std::string> row_names;
@@ -371,7 +411,10 @@ struct postsolve_t {
   //  - the two columns of a merge share the reduced cost of the merged column;
   //  - a forcing row takes the smallest dual of the sign of its active side that leaves no
   //    column of the row with a reduced cost pointing away from the bound the row put it at;
-  //  - a row that left because of a ray column keeps a zero dual and moves that column.
+  //  - a row that left because of a ray column keeps a zero dual and moves that column;
+  //  - a bound that a row gave to a column is that row: a reduced cost that points at the
+  //    bound moves onto the row's dual, and the other columns of the row take their part of
+  //    it, each towards the bound that the row counted it at.
   // "The bound this record set" is an exact comparison of stored numbers, not a test of
   // where the solution sits: a solver's point that is not exactly at a bound keeps the same
   // complementarity miss before and after.
@@ -412,6 +455,19 @@ struct postsolve_t {
     }
     const f_t forcing_limit = forcing_limit_factor * dual_scale;
     for (auto layer = layers.rbegin(); layer != layers.rend(); ++layer) {
+      for (i_t i = layer->bnd_end; i > layer->bnd_begin; --i) {
+        const i_t q   = i - 1;
+        const i_t j   = bnd_col[q];
+        const f_t d_j = d[j];
+        if (bnd_upper[q] ? d_j >= 0 : d_j <= 0) { continue; }
+        const i_t src  = bnd_src[q];
+        const f_t step = d_j / bnd_coef[q];
+        y[src_row[src]] += step;
+        for (i_t p = src_begin[src]; p < src_end[src]; ++p) {
+          d[arena_row[p]] -= arena_val[p] * step;
+        }
+        d[j] = 0;
+      }
       // A slack column: its value from its row, its cost back onto the row's dual, and the
       // reduced cost that the row's dual leaves it.
       for (i_t i = layer->slk_begin; i < layer->slk_end; ++i) {

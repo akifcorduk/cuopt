@@ -287,6 +287,20 @@ void store(state_t<X, i_t, f_t>& s,
     post.sub_target_u    = x.to_host(s.rec_sub_target_u);
     post.sub_begin       = x.to_host(s.rec_sub_begin);
     post.sub_end         = x.to_host(s.rec_sub_end);
+    x.resize(s.rec_bnd_col, s.n_bnd_rec);
+    x.resize(s.rec_bnd_src, s.n_bnd_rec);
+    x.resize(s.rec_bnd_coef, s.n_bnd_rec);
+    x.resize(s.rec_bnd_upper, s.n_bnd_rec);
+    x.resize(s.rec_src_row, s.n_src_rec);
+    x.resize(s.rec_src_begin, s.n_src_rec);
+    x.resize(s.rec_src_end, s.n_src_rec);
+    post.bnd_col   = x.to_host(s.rec_bnd_col);
+    post.bnd_src   = x.to_host(s.rec_bnd_src);
+    post.bnd_coef  = x.to_host(s.rec_bnd_coef);
+    post.bnd_upper = x.to_host(s.rec_bnd_upper);
+    post.src_row   = x.to_host(s.rec_src_row);
+    post.src_begin = x.to_host(s.rec_src_begin);
+    post.src_end   = x.to_host(s.rec_src_end);
   }
   post.layers = s.layers;
   // The names stay with the original problem: they move into the log and are not renumbered.
