@@ -6,6 +6,7 @@
 /* clang-format on */
 
 #include <presolve/core/bounds.cuh>
+#include <presolve/core/pairs.cuh>
 #include <presolve/core/presolve_core.hpp>
 #include <presolve/core/rebuild.cuh>
 
@@ -44,6 +45,8 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   bool substitute         = options.doubleton_equations;
   bool merge_duplicates   = options.duplicate_columns;
   int sweeps_left         = s.propagate ? options.propagation_sweeps : 0;
+  bool domination_left    = options.dominated_columns && options.dual_fixing;
+  bool pairs_left         = options.pair_merges && options.dual_fixing;
   // Rounds since the last sweep that moved a bound; before the first, since the start.
   int since_sweep = 0;
   for (int round = 0; round < max_rounds; ++round) {
@@ -141,6 +144,25 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
           since_sweep        = 0;
           continue;
         }
+      }
+      if (domination_left) {
+        domination_left         = false;
+        const int64_t dominated = detect_dominated_columns(s, options, stats);
+        stats.t_detect += phase.lap(x);
+        if (dominated > 0) {
+          duplicates_checked = false;
+          continue;
+        }
+      }
+      if (pairs_left && substitute) {
+        const int64_t pairs = accept_pair_merges(s, options, round, stats);
+        stats.t_accept += phase.lap(x);
+        if (pairs > 0) {
+          duplicates_checked = false;
+          continue;
+        }
+        // A model without such pairs is not asked again.
+        pairs_left = stats.pair_merges > 0;
       }
       if (!merge_duplicates || duplicates_checked) { break; }
       const int64_t merged = accept_duplicate_columns(s, options, stats);

@@ -50,6 +50,14 @@ struct options_t {
   // satisfies every row it is in by moving far enough: the rows leave. Needs the dual
   // postsolve's records, so it runs only with dual_postsolve.
   bool ray_columns = true;
+  // Two pairs of columns that each stand for one difference (p - q, both paid for) and that an
+  // equation sets equal become one pair.
+  bool pair_merges = true;
+  // A column that costs more than its rows can pay stays at its lower bound; what a row can
+  // pay is set by its cheapest covering column. Looked for when the other rules have come to
+  // rest. The cost must exceed the payment by this margin, relative to their sizes.
+  bool dominated_columns   = true;
+  double domination_margin = 1e-9;
   // A slack column with bounds and a cost in an equation: removing it moves its cost onto
   // every other column of the row. Off: only slack columns without a cost and free columns
   // leave.
@@ -65,6 +73,9 @@ struct options_t {
   bool lp_fold              = true;
   double fold_min_reduction = 0.01;
   int fold_max_rounds       = 1000;
+  // Two numbers of the model count as equal for the fold within this: absolute for numbers
+  // below one, relative above. 0 compares exactly.
+  double fold_tolerance = 1e-8;
   // LP only, after the fold: a row that is a multiple of another leaves, and the other row
   // keeps the tightest sides. Taken when at least the given share of the rows leaves.
   bool parallel_rows            = true;
@@ -91,6 +102,14 @@ struct options_t {
   // many rounds: the caller runs the rules again without the sweeps. Such a cascade is a
   // chain like that of forcing rows, and the restored duals grow along it in the same way.
   int propagation_cascade_rounds = 30;
+
+  // LP only, last: a column with a finite lower bound other than zero is moved so that the
+  // bound is zero, x = x' + l. The right-hand sides and the objective offset take the part
+  // of the lower bounds. A first-order solver then starts from a model whose constant part is
+  // out of the way (L1_sixm250obs: 4,900 PDLP iterations instead of 11,600). Bounds larger
+  // than shift_max_bound stay.
+  bool shift_lower_bounds = true;
+  double shift_max_bound  = 1e6;
 
   // Keeps what the postsolve needs to restore row duals and reduced costs. Off for MIP.
   bool dual_postsolve = false;
@@ -143,7 +162,9 @@ struct stats_t {
   int64_t substitution_findings = 0;
   int rebuilds                  = 0;
   int64_t merges                = 0;
+  int64_t pair_merges           = 0;
   int64_t cols_dual_fixed       = 0;
+  int64_t cols_dominated        = 0;
   int64_t slack_columns         = 0;
   int64_t rows_forcing          = 0;
   int64_t rows_ray              = 0;
@@ -231,6 +252,11 @@ struct postsolve_t {
   std::vector<f_t> sub_c;
   std::vector<f_t> sub_a;
   std::vector<f_t> sub_b;
+  // For an equation that set two pairs of columns equal: the second column that left, the
+  // column it equals and its cost; -1 for a doubleton equation.
+  std::vector<i_t> sub_x2;
+  std::vector<i_t> sub_y2;
+  std::vector<f_t> sub_cost2;
 
   // Merged duplicate columns: z = x_j + lambda x_k, with the bounds x_j and x_k had.
   std::vector<i_t> mrg_j;
@@ -342,6 +368,7 @@ struct postsolve_t {
       }
       for (i_t i = layer->sub_begin; i < layer->sub_end; ++i) {
         full[sub_x[i]] = (sub_b[i] - sub_a[i] * full[sub_y[i]]) / sub_c[i];
+        if (sub_x2[i] >= 0) { full[sub_x2[i]] = full[sub_y2[i]]; }
       }
       // A merged column is split again. x_k starts at the bound that leaves x_j the most
       // room, x_j is cut to its bounds, and x_k takes the rest.
@@ -405,6 +432,8 @@ struct postsolve_t {
   //  - a removed column gets d from its cost and its saved entries;
   //  - a singleton row takes the reduced cost of its column when the bound that the reduced
   //    cost points at is the bound this row set in its commit: that bound is the row;
+  //  - two pairs of columns that an equation set equal share the reduced costs of the merged
+  //    pair, and the equation gets the dual that fits;
   //  - a substituted column x gets d = 0 and its equation the dual that makes it so, unless
   //    the reduced cost of its target y points at a bound that x gave to y: then the
   //    equation's dual clears d of y and x keeps a reduced cost;
@@ -501,6 +530,25 @@ struct postsolve_t {
         f_t d_x = sub_cost[i];
         for (i_t p = sub_begin[i]; p < sub_end[i]; ++p) {
           d_x -= arena_val[p] * y[arena_row[p]];
+        }
+        if (sub_x2[i] >= 0) {
+          // Two pairs set equal. The reduced cost of each merged column is the sum of those
+          // of the two columns it stands for, and the two columns of the pair that left have
+          // reduced costs that add up to their costs, whatever the equation's dual is. The
+          // pair takes as much of the first merged column's reduced cost as it can hold.
+          const i_t x2   = sub_x2[i];
+          const i_t y2   = sub_y2[i];
+          const f_t both = sub_cost[i] + sub_cost2[i];
+          f_t first      = d[cy] > 0 ? d[cy] : 0;
+          if (first > both) { first = both; }
+          const f_t second = both - first;
+          x[x2]            = x[y2];
+          y[sub_row[i]]    = (d_x - first) / c;
+          d[cx]            = first;
+          d[x2]            = second;
+          d[cy] -= first;
+          d[y2] -= second;
+          continue;
         }
         const f_t d_y_after  = d[cy];
         const f_t d_y_before = d_y_after + (a / c) * d_x;

@@ -155,6 +155,9 @@ static void expect_same_log(const psc::postsolve_t<int, double>& a,
   EXPECT_TRUE(same_bytes(a.sub_x, b.sub_x));
   EXPECT_TRUE(same_bytes(a.sub_y, b.sub_y));
   EXPECT_TRUE(same_bytes(a.sub_b, b.sub_b));
+  EXPECT_TRUE(same_bytes(a.sub_x2, b.sub_x2));
+  EXPECT_TRUE(same_bytes(a.sub_y2, b.sub_y2));
+  EXPECT_TRUE(same_bytes(a.sub_cost2, b.sub_cost2));
   EXPECT_TRUE(same_bytes(a.mrg_j, b.mrg_j));
   EXPECT_TRUE(same_bytes(a.mrg_k, b.mrg_k));
   EXPECT_TRUE(same_bytes(a.mrg_z, b.mrg_z));
@@ -217,6 +220,7 @@ static psc::options_t without_merges()
   options.dual_fixing       = false;
   options.slack_columns     = false;
   options.forcing_rows      = false;
+  options.dominated_columns = false;
   return options;
 }
 
@@ -554,6 +558,7 @@ static psc::options_t with_duals(bool merges)
   options.dual_fixing       = false;
   options.slack_columns     = false;
   options.forcing_rows      = false;
+  options.dominated_columns = false;
   return options;
 }
 
@@ -565,6 +570,8 @@ static psc::options_t lp_rules()
   options.duplicate_columns    = false;
   options.forcing_rows         = false;
   options.costed_slack_columns = true;
+  options.dominated_columns    = false;
+  options.pair_merges          = false;
   return options;
 }
 
@@ -781,6 +788,74 @@ TEST(presolve_core, free_column_without_a_cost_takes_its_rows_along)
   EXPECT_EQ(r.y, (std::vector<double>{1.0, 0.0, 0.0}));
   EXPECT_EQ(r.d, (std::vector<double>{0.0, 1.0, 0.0}));
   EXPECT_EQ(out.device.postsolve.restore_primal({4.0, 0.0}), (std::vector<double>{4.0, 0.0, 4.0}));
+}
+
+TEST(presolve_core, column_that_costs_more_than_its_rows_pay)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min x0 + x1 + 3 x2;  x0 + x2 >= 1;  x1 + x2 >= 1;  x >= 0
+  m.offsets                 = {0, 2, 4};
+  m.indices                 = {0, 2, 1, 2};
+  m.values                  = {1, 1, 1, 1};
+  m.row_lo                  = {1, 1};
+  m.row_hi                  = {inf, inf};
+  m.lb                      = {0, 0, 0};
+  m.ub                      = {inf, inf, inf};
+  m.cost                    = {1, 1, 3};
+  auto options              = lp_rules();
+  options.dominated_columns = true;
+  auto out                  = run_both(make_problem(&handle, m), options);
+
+  // Each row can be covered for 1, by x0 or by x1, so x2 would have to cost less than 2 to
+  // be worth anything: it stays at 0. The rows are then bounds, and the rest follows.
+  EXPECT_EQ(out.device.stats.cols_dominated, 1);
+  EXPECT_EQ(out.reduced.n_cols, 0);
+  const auto r = out.device.postsolve.restore({}, {}, {});
+  EXPECT_EQ(r.x, (std::vector<double>{1.0, 1.0, 0.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{1.0, 1.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{0.0, 0.0, 1.0}));
+
+  // At a cost of 1.5 it can pay for itself and stays.
+  m.cost    = {1, 1, 1.5};
+  auto kept = run_both(make_problem(&handle, m), options);
+  EXPECT_EQ(kept.device.stats.cols_dominated, 0);
+  EXPECT_EQ(kept.reduced.n_cols, 3);
+}
+
+TEST(presolve_core, equation_sets_two_pairs_of_columns_equal)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // Columns p1 q1 p2 q2 x. min p1 + q1 + 2 p2 + 2 q2 + x;
+  // (p1 - q1) - (p2 - q2) = 0;  (p1 - q1) + x = 3;  (p2 - q2) - x >= -10;  x in [0, 1]
+  m.offsets                 = {0, 4, 7, 10};
+  m.indices                 = {0, 1, 2, 3, 0, 1, 4, 2, 3, 4};
+  m.values                  = {1, -1, -1, 1, 1, -1, 1, 1, -1, -1};
+  m.row_lo                  = {0, 3, -10};
+  m.row_hi                  = {0, 3, inf};
+  m.lb                      = {0, 0, 0, 0, 0};
+  m.ub                      = {inf, inf, inf, inf, 1};
+  m.cost                    = {1, 1, 2, 2, 1};
+  auto options              = with_duals(false);
+  options.pair_merges       = true;
+  options.dual_fixing       = true;
+  options.dominated_columns = false;
+  auto out                  = run_both(make_problem(&handle, m), options);
+
+  // Both pairs stand for the same difference, so p2 = p1 and q2 = q1: the second pair and
+  // the first row leave, and the first pair costs 3 each.
+  EXPECT_EQ(out.device.stats.pair_merges, 1);
+  ASSERT_EQ(out.reduced.n_rows, 2);
+  ASSERT_EQ(out.reduced.n_cols, 3);
+  EXPECT_EQ(out.reduced.cost, (std::vector<double>{3.0, 3.0, 1.0}));
+  // Reduced: p1 = 2, q1 = 0, x = 1 at its upper bound; the equation has dual 3.
+  const auto r = out.device.postsolve.restore({2.0, 0.0, 1.0}, {3.0, 0.0}, {0.0, 6.0, -2.0});
+  EXPECT_EQ(r.x, (std::vector<double>{2.0, 0.0, 2.0, 0.0, 1.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{-2.0, 3.0, 0.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{0.0, 2.0, 0.0, 4.0, -2.0}));
+  EXPECT_EQ(out.device.postsolve.restore_primal({2.0, 0.0, 1.0}),
+            (std::vector<double>{2.0, 0.0, 2.0, 0.0, 1.0}));
 }
 
 TEST(presolve_core, row_gives_its_columns_a_bound)

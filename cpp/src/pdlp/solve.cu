@@ -2437,16 +2437,18 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
         stats.t_store);
       CUOPT_LOG_INFO(
         "GPU presolve removed: %lld singleton rows, %lld redundant rows, %lld forcing rows, "
-        "%lld rows of free columns, %lld fixed columns (%lld by the objective), %lld slack "
-        "columns, %lld substitutions, %lld merged columns",
+        "%lld rows of free columns, %lld fixed columns (%lld by the objective, %lld dominated), "
+        "%lld slack columns, %lld substitutions (%lld of column pairs), %lld merged columns",
         (long long)stats.rows_singleton,
         (long long)stats.rows_redundant,
         (long long)stats.rows_forcing,
         (long long)stats.rows_ray,
         (long long)stats.cols_fixed,
         (long long)stats.cols_dual_fixed,
+        (long long)stats.cols_dominated,
         (long long)stats.slack_columns,
         (long long)stats.substitutions,
+        (long long)stats.pair_merges,
         (long long)stats.merges);
       if (stats.bounds_tightened > 0) {
         CUOPT_LOG_INFO("GPU presolve tightened %lld bounds from rows in %d sweeps",

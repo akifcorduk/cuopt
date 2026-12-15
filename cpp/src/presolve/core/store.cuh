@@ -215,6 +215,12 @@ void store(state_t<X, i_t, f_t>& s,
   x.resize(s.rec_sub_c, s.n_sub_rec);
   x.resize(s.rec_sub_a, s.n_sub_rec);
   x.resize(s.rec_sub_b, s.n_sub_rec);
+  x.resize(s.rec_sub_x2, s.n_sub_rec);
+  x.resize(s.rec_sub_y2, s.n_sub_rec);
+  x.resize(s.rec_sub_cost2, s.n_sub_rec);
+  post.sub_x2     = x.to_host(s.rec_sub_x2);
+  post.sub_y2     = x.to_host(s.rec_sub_y2);
+  post.sub_cost2  = x.to_host(s.rec_sub_cost2);
   post.sub_row    = x.to_host(s.rec_sub_row);
   post.sub_x      = x.to_host(s.rec_sub_x);
   post.sub_y      = x.to_host(s.rec_sub_y);

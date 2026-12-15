@@ -135,6 +135,55 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
   out.n_rows_reduced = m;
   out.n_cols_reduced = n;
 
+  // Lower bounds to zero. The sum for the offset is taken on the host, in column order.
+  if (options.shift_lower_bounds && n > 0 && m > 0 && nnz > 0) {
+    rmm::device_uvector<f_t> shift(n, stream);
+    f_t2* b         = problem.variable_bounds.data();
+    f_t* sh         = shift.data();
+    const f_t limit = (f_t)options.shift_max_bound;
+    thrust::for_each_n(
+      handle->get_thrust_policy(), thrust::counting_iterator<i_t>(0), n, [=] __device__(i_t j) {
+        const f_t l     = b[j].x;
+        const f_t mag   = l < 0 ? -l : l;
+        const bool take = l != 0 && mag <= limit;
+        sh[j]           = take ? l : (f_t)0;
+        if (take) {
+          b[j].x = 0;
+          b[j].y -= l;
+        }
+      });
+    std::vector<f_t> host_shift(n);
+    raft::copy(host_shift.data(), shift.data(), n, stream);
+    std::vector<f_t> host_cost(n);
+    raft::copy(host_cost.data(), problem.objective_coefficients.data(), n, stream);
+    handle->sync_stream();
+    f_t moved = 0;
+    bool any  = false;
+    for (i_t j = 0; j < n; ++j) {
+      moved += host_cost[j] * host_shift[j];
+      any = any || host_shift[j] != 0;
+    }
+    if (any) {
+      const i_t* off = problem.offsets.data();
+      const i_t* var = problem.variables.data();
+      const f_t* val = problem.coefficients.data();
+      f_t* row_lo    = problem.constraint_lower_bounds.data();
+      f_t* row_hi    = problem.constraint_upper_bounds.data();
+      thrust::for_each_n(
+        handle->get_thrust_policy(), thrust::counting_iterator<i_t>(0), m, [=] __device__(i_t r) {
+          f_t part = 0;
+          for (i_t k = off[r]; k < off[r + 1]; ++k) {
+            part += val[k] * sh[var[k]];
+          }
+          row_lo[r] -= part;
+          row_hi[r] -= part;
+        });
+      problem.presolve_data.objective_offset += moved;
+      problem.objective_offset += moved;
+      out.shift = std::move(host_shift);
+    }
+  }
+
   // The rules leave rows that have become multiples of each other.
   if (options.parallel_rows) {
     bool infeasible = false;
@@ -215,6 +264,10 @@ i_t undo_lp(const lp_presolve_t<i_t, f_t>& presolve,
   if (dual.size() == m) { raft::copy(y.data(), dual.data(), m, stream); }
   if (reduced_cost.size() == n) { raft::copy(d.data(), reduced_cost.data(), n, stream); }
   stream.sync();
+  // The columns come back from a lower bound of zero to their own.
+  for (size_t j = 0; j < presolve.shift.size() && j < n; ++j) {
+    x[j] += presolve.shift[j];
+  }
 
   // The log is in the minimisation form problem_t works in. The duals of max c'x are the
   // negated duals of min -c'x.

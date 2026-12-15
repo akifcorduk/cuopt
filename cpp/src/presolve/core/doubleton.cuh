@@ -59,6 +59,8 @@ int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
   i_t* sub_y            = s.sub_y.data();
   f_t* sub_mul          = s.sub_mul.data();
   f_t* sub_const        = s.sub_const.data();
+  i_t* cand_x2          = s.cand_x2.data();
+  i_t* cand_y2          = s.cand_y2.data();
 
   // Detection. Only rows whose derived data is current: a row changed in this round waits for
   // the next one.
@@ -110,6 +112,8 @@ int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
       cand_c[r]    = c;
       cand_a[r]    = a;
       cand_b[r]    = b;
+      cand_x2[r]   = -1;
+      cand_y2[r]   = -1;
       row_prio[r]  = ((uint64_t)mix32((uint32_t)r * 0x9e3779b9U + salt) << 32) | (uint32_t)r;
       v.row_tag[r] = ROW_DOUBLETON;
       return;

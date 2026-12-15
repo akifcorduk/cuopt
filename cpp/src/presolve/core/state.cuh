@@ -153,6 +153,8 @@ struct state_t {
       cand_c(x.template make<f_t>(0)),
       cand_a(x.template make<f_t>(0)),
       cand_b(x.template make<f_t>(0)),
+      cand_x2(x.template make<i_t>(0)),
+      cand_y2(x.template make<i_t>(0)),
       col_claim(x.template make<uint8_t>(0)),
       minp_any(x.template make<uint64_t>(0)),
       minp_leaves(x.template make<uint64_t>(0)),
@@ -165,6 +167,9 @@ struct state_t {
       rec_sub_c(x.template make<f_t>(0)),
       rec_sub_a(x.template make<f_t>(0)),
       rec_sub_b(x.template make<f_t>(0)),
+      rec_sub_x2(x.template make<i_t>(0)),
+      rec_sub_y2(x.template make<i_t>(0)),
+      rec_sub_cost2(x.template make<f_t>(0)),
       merge_partner(x.template make<i_t>(0)),
       merge_lambda(x.template make<f_t>(0)),
       rec_mrg_j(x.template make<i_t>(0)),
@@ -340,6 +345,10 @@ struct state_t {
   vec<f_t> cand_c;
   vec<f_t> cand_a;
   vec<f_t> cand_b;
+  // A row that ties two pairs of columns together gives up two columns: the second one that
+  // leaves and its target, -1 for a doubleton equation.
+  vec<i_t> cand_x2;
+  vec<i_t> cand_y2;
   vec<uint8_t> col_claim;
   vec<uint64_t> minp_any;
   vec<uint64_t> minp_leaves;
@@ -356,6 +365,9 @@ struct state_t {
   vec<f_t> rec_sub_c;
   vec<f_t> rec_sub_a;
   vec<f_t> rec_sub_b;
+  vec<i_t> rec_sub_x2;
+  vec<i_t> rec_sub_y2;
+  vec<f_t> rec_sub_cost2;
   i_t n_sub_rec{0};
 
   // Pending merges of duplicate columns, stored with the column that keeps its entries, and
@@ -511,6 +523,9 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   x.resize(s.rec_sub_c, n_cols);
   x.resize(s.rec_sub_a, n_cols);
   x.resize(s.rec_sub_b, n_cols);
+  x.resize(s.rec_sub_x2, n_cols);
+  x.resize(s.rec_sub_y2, n_cols);
+  x.resize(s.rec_sub_cost2, n_cols);
   x.resize(s.merge_partner, n_cols);
   x.resize(s.merge_lambda, n_cols);
   s.n_cols_orig = n_cols;
@@ -587,6 +602,8 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   x.resize(s.cand_c, n_rows);
   x.resize(s.cand_a, n_rows);
   x.resize(s.cand_b, n_rows);
+  x.resize(s.cand_x2, n_rows);
+  x.resize(s.cand_y2, n_rows);
 
   auto v               = s.view();
   const f_t2* b        = bounds.data();
@@ -644,6 +661,9 @@ void grow_columns(state_t<X, i_t, f_t>& s, i_t n_cols)
   x.resize(s.rec_sub_c, n_cols);
   x.resize(s.rec_sub_a, n_cols);
   x.resize(s.rec_sub_b, n_cols);
+  x.resize(s.rec_sub_x2, n_cols);
+  x.resize(s.rec_sub_y2, n_cols);
+  x.resize(s.rec_sub_cost2, n_cols);
   x.resize(s.merge_partner, n_cols);
   x.resize(s.merge_lambda, n_cols);
   x.resize(s.col_dirty, n_cols);

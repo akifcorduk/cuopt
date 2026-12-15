@@ -41,6 +41,8 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   uint8_t* col_dirty   = s.col_dirty.data();
   const i_t* cand_x    = s.cand_x.data();
   const i_t* cand_y    = s.cand_y.data();
+  const i_t* cand_x2   = s.cand_x2.data();
+  const i_t* cand_y2   = s.cand_y2.data();
   const f_t* cand_c    = s.cand_c.data();
   const f_t* cand_a    = s.cand_a.data();
   const f_t* cand_b    = s.cand_b.data();
@@ -60,15 +62,21 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   f_t* rec_c      = s.rec_sub_c.data();
   f_t* rec_a      = s.rec_sub_a.data();
   f_t* rec_b      = s.rec_sub_b.data();
+  i_t* rec_x2     = s.rec_sub_x2.data();
+  i_t* rec_y2     = s.rec_sub_y2.data();
+  f_t* rec_cost2  = s.rec_sub_cost2.data();
   const i_t count = copy_index_if(
     x, n_rows, rec_row + base, [=] PSC_HD(i_t r) { return v.row_alive[r] && row_claim[r]; });
   for_each_index(x, count, [=] PSC_HD(i_t i) {
-    const i_t r     = rec_row[base + i];
-    rec_x[base + i] = cand_x[r];
-    rec_y[base + i] = cand_y[r];
-    rec_c[base + i] = cand_c[r];
-    rec_a[base + i] = cand_a[r];
-    rec_b[base + i] = cand_b[r];
+    const i_t r         = rec_row[base + i];
+    rec_x[base + i]     = cand_x[r];
+    rec_y[base + i]     = cand_y[r];
+    rec_c[base + i]     = cand_c[r];
+    rec_a[base + i]     = cand_a[r];
+    rec_b[base + i]     = cand_b[r];
+    rec_x2[base + i]    = cand_x2[r];
+    rec_y2[base + i]    = cand_y2[r];
+    rec_cost2[base + i] = cand_x2[r] >= 0 ? cost[cand_x2[r]] : (f_t)0;
   });
   if (s.dual && count > 0) {
     // For the dual postsolve: the leaving column's entries outside its equation, its cost,
@@ -127,15 +135,23 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     f_t new_cost = cost[j];
     for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
       const i_t r = v.row_idx[k];
-      if (!v.row_alive[r] || !row_claim[r] || cand_y[r] != j) { continue; }
-      const i_t cx = cand_x[r];
-      const f_t e0 = (cand_b[r] - cand_c[r] * v.lb[cx]) / cand_a[r];
-      const f_t e1 = (cand_b[r] - cand_c[r] * v.ub[cx]) / cand_a[r];
-      const f_t pl = e0 < e1 ? e0 : e1;
-      const f_t pu = e0 < e1 ? e1 : e0;
-      if (pl > new_lb) { new_lb = pl; }
-      if (pu < new_ub) { new_ub = pu; }
-      new_cost += cost[cx] * sub_mul[cx];
+      if (!v.row_alive[r] || !row_claim[r]) { continue; }
+      if (cand_y[r] == j) {
+        const i_t cx = cand_x[r];
+        const f_t e0 = (cand_b[r] - cand_c[r] * v.lb[cx]) / cand_a[r];
+        const f_t e1 = (cand_b[r] - cand_c[r] * v.ub[cx]) / cand_a[r];
+        const f_t pl = e0 < e1 ? e0 : e1;
+        const f_t pu = e0 < e1 ? e1 : e0;
+        if (pl > new_lb) { new_lb = pl; }
+        if (pu < new_ub) { new_ub = pu; }
+        new_cost += cost[cx] * sub_mul[cx];
+      } else if (cand_y2[r] == j) {
+        // The second column of a pair that leaves is set equal to this one.
+        const i_t cx = cand_x2[r];
+        if (v.lb[cx] > new_lb) { new_lb = v.lb[cx]; }
+        if (v.ub[cx] < new_ub) { new_ub = v.ub[cx]; }
+        new_cost += cost[cx];
+      }
     }
     if (v.is_int[j]) {
       new_lb = ceil(new_lb - int_tol);

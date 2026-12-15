@@ -290,6 +290,145 @@ int64_t commit_ray_columns(state_t<X, i_t, f_t>& s, stats_t& stats)
   return count;
 }
 
+// Dominated columns, by the price of the rows.
+//
+// A covering column is one that every one of its rows only asks to be large (no row stops it
+// from going up) and that has no upper bound a row could ask it to exceed. At an optimum its
+// reduced cost is not negative, and the duals of its rows all pull in the same direction, so
+// each of them alone is bounded: |y_i| <= c_k / |a_ik|. The smallest such bound over the
+// covering columns of row i is the price of the row: what one unit of the row can be bought
+// for.
+//
+// A column whose cost is more than its rows can pay, c_j > sum of |a_ij| * price_i over the rows
+// that want it large, has a positive reduced cost at every optimum and stays at its lower
+// bound. A column is not judged by its own price: where it is the cheapest of a row, the
+// second cheapest counts. With that, the cheapest column of a row is never removed, so all
+// findings of one pass hold together. Set covering is the classic case (Beasley's column
+// domination); nothing here needs unit entries.
+//
+// The dominated columns are tagged as fixed at their lower bound; the next round removes them
+// like any fixed column. Returns their number.
+template <typename X, typename i_t, typename f_t>
+int64_t detect_dominated_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
+{
+  const X& x               = s.exec;
+  auto v                   = s.view();
+  const f_t inf            = std::numeric_limits<f_t>::infinity();
+  const f_t margin         = (f_t)options.domination_margin;
+  const uint8_t* row_claim = s.row_claim.data();
+  const uint8_t* col_claim = s.col_claim.data();
+  const f_t* cost          = s.cost.data();
+  auto covering            = x.template make<uint8_t>(s.n_cols);
+  auto price               = x.template make<f_t>(s.n_rows);
+  auto second              = x.template make<f_t>(s.n_rows);
+  auto cheapest            = x.template make<i_t>(s.n_rows);
+  uint8_t* cov             = covering.data();
+  f_t* p1                  = price.data();
+  f_t* p2                  = second.data();
+  i_t* who                 = cheapest.data();
+
+  // The covering columns.
+  for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
+    cov[j] = 0;
+    if (!v.col_alive[j] || col_claim[j] || v.is_int[j] || v.col_tag[j] != COL_NONE ||
+        !(cost[j] >= 0)) {
+      return;
+    }
+    i_t live = 0;
+    f_t need = -inf;
+    for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+      const i_t r = v.row_idx[k];
+      if (!v.row_alive[r]) { continue; }
+      const f_t a      = v.cval[k];
+      const bool lower = v.row_lo[r] > -inf;
+      const bool upper = v.row_hi[r] < inf;
+      // The row must only push the column up, and its data must be current.
+      if (row_claim[r] || v.row_changed[r] || a == 0 ||
+          (a > 0 ? upper || !lower : lower || !upper)) {
+        return;
+      }
+      ++live;
+      // What the row can ask of the column at most: its side minus the least the others
+      // give. The column gives the row the least at its lower bound, whatever the sign.
+      const f_t side       = (a > 0 ? v.row_lo[r] : v.row_hi[r]) - v.row_fixed[r];
+      const f_t own        = v.lb[j];
+      const bool finite    = own > -inf;
+      const i_t others_inf = (a > 0 ? v.min_inf[r] : v.max_inf[r]) - (finite ? 0 : 1);
+      const f_t others     = (a > 0 ? v.act_min[r] : v.act_max[r]) - (finite ? a * own : (f_t)0);
+      const f_t asked      = others_inf == 0 ? (side - others) / a : inf;
+      if (asked > need) { need = asked; }
+    }
+    if (live > 0 && (v.ub[j] == inf || v.ub[j] >= need)) { cov[j] = 1; }
+  });
+
+  // The price of each row: the two smallest c / |a| over its covering columns.
+  for_each_index(x, s.n_rows, [=] PSC_HD(i_t r) {
+    f_t best   = inf;
+    f_t next   = inf;
+    i_t column = -1;
+    if (v.row_alive[r]) {
+      for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+        const i_t j = v.col_idx[k];
+        if (!v.col_alive[j] || !cov[j]) { continue; }
+        const f_t a     = v.val[k];
+        const f_t ratio = cost[j] / (a < 0 ? -a : a);
+        if (ratio < best) {
+          next   = best;
+          best   = ratio;
+          column = j;
+        } else if (ratio < next) {
+          next = ratio;
+        }
+      }
+    }
+    p1[r]  = best;
+    p2[r]  = next;
+    who[r] = column;
+  });
+
+  for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
+    if (!v.col_alive[j] || col_claim[j] || v.is_int[j] || v.col_tag[j] != COL_NONE ||
+        !(v.lb[j] > -inf)) {
+      return;
+    }
+    // The least the reduced cost can be: the cost minus the most the rows can pay.
+    f_t least  = cost[j];
+    f_t scale  = cost[j] < 0 ? -cost[j] : cost[j];
+    bool known = true;
+    for (i_t k = v.col_start[j]; k < v.col_start[j + 1] && known; ++k) {
+      const i_t r = v.row_idx[k];
+      if (!v.row_alive[r]) { continue; }
+      const f_t a      = v.cval[k];
+      const bool lower = v.row_lo[r] > -inf;
+      const bool upper = v.row_hi[r] < inf;
+      if (row_claim[r] || v.row_changed[r] || (lower && upper)) {
+        known = false;
+        break;
+      }
+      // A row with a lower side has a dual >= 0 and pays for a positive entry; a row with an
+      // upper side has a dual <= 0 and pays for a negative one.
+      const bool pays = lower ? a > 0 : (upper ? a < 0 : false);
+      if (!pays) { continue; }
+      const f_t unit = who[r] == j ? p2[r] : p1[r];
+      if (!(unit < inf)) {
+        known = false;
+        break;
+      }
+      const f_t part = (a < 0 ? -a : a) * unit;
+      least -= part;
+      scale += part;
+    }
+    if (known && least > margin * (scale > 1 ? scale : (f_t)1)) {
+      v.col_value[j] = v.lb[j];
+      v.col_tag[j]   = COL_FIXED;
+    }
+  });
+  const i_t found =
+    count_index_if(x, s.n_cols, [=] PSC_HD(i_t j) { return v.col_tag[j] == COL_FIXED; });
+  stats.cols_dominated += found;
+  return found;
+}
+
 // Removes one slack column per tagged row. Rows are independent: each writes its own sides. A
 // column that is in several tagged rows collects the cost that moves onto it in the order of
 // its rows. Returns the number of columns removed.

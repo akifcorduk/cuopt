@@ -77,6 +77,9 @@ struct lp_presolve_t {
   bool maximize{false};
   i_t n_rows_reduced{0};
   i_t n_cols_reduced{0};
+  // What was taken off each column of the reduced problem so that its lower bound is zero;
+  // empty when no column was moved.
+  std::vector<f_t> shift;
 };
 
 template <typename i_t, typename f_t>
