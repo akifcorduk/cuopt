@@ -1059,3 +1059,34 @@ Checks at the time of writing: 25 unit tests pass with 1 and 2; the 49-model che
 - Build and check 3; the change of variables for t >= |f| (ns1687037, Linf_520c); row
   sparsification; the Poisson rule; the set-up time on large models.
 - Then all 49 on one node for the three presolvers, and the addendum again.
+
+### Entry 5, continued — the pair rule and the shift work; checks so far
+
+- Check `e49` (fold tolerance and dominated columns, 150 s per solve, ipp2-0039): path_ok 49
+  of 49, dual_ok 49, postsolve_ok 49, lp_equal 40 yes and 7 "solver"; objective against the
+  solve without presolve within 1e-3 on 42, apart on the four "solver" models of Entry 4 and
+  on ns1688926 (1.22: barrier won that race and returned its wrong objective). Reduced
+  nonzeros 273.2 M (279.2 M before), `presolve_lp` 11.47 s for the 49 (11.05 s before).
+- Pair merges, built: 26 unit tests pass. L1_sixm250obs: 54 rounds, 20 rebuilds, 145,241
+  pair merges, reduced 33,921 x 19,892 x 262,860 — GPU-Preprocessor's size exactly;
+  presolve call 0.24 s. L1_sixm1000obs: 230,349 x 129,925 x 1,858,196, also its size;
+  presolve call 0.54 s (GPU-Preprocessor 0.14 s). Both pass the end-to-end check with duals
+  (identity 1e-9, objective within 1e-9 of the solve without presolve).
+- With the same reduced size PDLP still needed 11,600 iterations on mine against 5,900 on
+  GPU-Preprocessor's (L1_sixm250obs; 44,800 against 9,400 on 1000obs). Written both to MPS
+  (`--presolve-file`, `red2mps`) and compared: same costs, mine with 159 nonzero lower
+  bounds and no right-hand side, theirs with 463 and 14,651 right-hand sides and an
+  objective constant of 3,791 of 4,629: it has moved variables. Variants of my file
+  (`bench/mps_variant.py`): dropping all upper bounds changes nothing (11,600); moving
+  every column to a lower bound of zero gives 4,900 iterations. Dropping the upper bounds of
+  theirs changes nothing either (5,900).
+- So a fourth change: **lower bounds to zero** as the last step of `presolve_lp` (options
+  `shift_lower_bounds`, `shift_max_bound` 1e6): x = x' + l, right-hand sides and objective
+  offset take the constant part, `undo_lp` adds l back; duals are untouched. With it:
+  L1_sixm250obs 0.46 s (4,900 iterations; 1.69 s at `b285974ff`, GPU-Preprocessor's arm
+  0.44 s on another node), L1_sixm1000obs 1.42 s (9,300 iterations; 14.65 s before; 1.10 s).
+  Both pass the check with duals again.
+- Running when written: check `f49` (all four changes) and then run `j49`, the three
+  presolvers on the 49 models on this node.
+- Lesson: when two presolvers reach the same size and one solves faster, write both reduced
+  problems to files and compare them; the answer here was not in the reductions at all.
