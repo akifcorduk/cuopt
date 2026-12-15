@@ -35,22 +35,23 @@ namespace cuopt::mathematical_optimization::presolve_core {
 template <typename X, typename i_t, typename f_t>
 bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
 {
-  const X& x               = s.exec;
-  auto v                   = s.view();
-  const f_t inf            = std::numeric_limits<f_t>::infinity();
-  const f_t min_coef       = (f_t)options.min_singleton_coefficient;
-  const bool do_dual_fix   = options.dual_fixing;
-  const bool do_slack      = options.slack_columns;
-  const bool do_costed     = options.costed_slack_columns;
-  const bool do_implied    = options.implied_free_columns;
-  const bool do_ray        = options.ray_columns && s.dual;
-  const f_t implied_tol    = (f_t)options.implied_tolerance;
-  const f_t side_limit     = (f_t)options.slack_side_limit;
-  const uint8_t* row_claim = s.row_claim.data();
-  const uint8_t* col_claim = s.col_claim.data();
-  uint8_t* col_dirty       = s.col_dirty.data();
-  i_t* col_row             = s.col_row.data();
-  f_t* col_coef            = s.col_coef.data();
+  const X& x                = s.exec;
+  auto v                    = s.view();
+  const f_t inf             = std::numeric_limits<f_t>::infinity();
+  const f_t min_coef        = (f_t)options.min_singleton_coefficient;
+  const bool do_dual_fix    = options.dual_fixing;
+  const bool do_slack       = options.slack_columns;
+  const bool do_costed      = options.costed_slack_columns;
+  const bool do_implied     = options.implied_free_columns;
+  const bool do_ray         = options.ray_columns && s.dual;
+  const f_t implied_tol     = (f_t)options.implied_tolerance;
+  const f_t side_limit      = (f_t)options.slack_side_limit;
+  const f_t cost_side_limit = (f_t)options.slack_cost_side_limit;
+  const uint8_t* row_claim  = s.row_claim.data();
+  const uint8_t* col_claim  = s.col_claim.data();
+  uint8_t* col_dirty        = s.col_dirty.data();
+  i_t* col_row              = s.col_row.data();
+  f_t* col_coef             = s.col_coef.data();
 
   for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
     if (!v.col_alive[j] || col_claim[j] || !col_dirty[j] || v.col_tag[j] == COL_FIXED) { return; }
@@ -155,6 +156,14 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
           }
         }
         const f_t mag_coef = coef < 0 ? -coef : coef;
+        if (c != 0) {
+          // With a cost the row is an equation at one side by now. The column's value is of
+          // the size of that side over its entry, and its cost times that goes into the
+          // objective as a constant that the other columns' new costs have to cancel.
+          const f_t side = lo > -inf && lo < inf ? lo : hi;
+          const f_t part = side - v.row_fixed[row];
+          take           = take && (part < 0 ? -part : part) <= cost_side_limit * mag_coef;
+        }
         if (lo > -inf && lo < inf && into_lo > -inf && into_lo < inf) {
           const f_t part = mag_coef * (into_lo < 0 ? -into_lo : into_lo);
           take           = take && part <= side_limit * scale_of(lo);

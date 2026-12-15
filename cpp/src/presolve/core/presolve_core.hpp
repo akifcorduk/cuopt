@@ -53,6 +53,16 @@ struct options_t {
   // Two pairs of columns that each stand for one difference (p - q, both paid for) and that an
   // equation sets equal become one pair.
   bool pair_merges = true;
+  // An inequality row with two entries, c x + a y in [lo, hi], whose column x needs no bounds
+  // of its own (it is free, or the row and the bounds of y imply its bounds): the row's value
+  // s = c x + a y takes the place of x as a column with the bounds [lo, hi], and the row
+  // leaves. Each entry of x in another row becomes an entry on s and one on y. Two such steps
+  // turn t >= |f| into two columns that are not below zero. Runs with doubleton_equations.
+  bool row_slack_substitution = true;
+  // Such a step is taken when it adds at most this many nonzeros, net of the two that leave
+  // with the row, and only for a column x with at most row_slack_max_column entries.
+  int row_slack_fill       = 1;
+  int row_slack_max_column = 8;
   // A column that costs more than its rows can pay stays at its lower bound; what a row can
   // pay is set by its cheapest covering column. Looked for when the other rules have come to
   // rest. The cost must exceed the payment by this margin, relative to their sizes.
@@ -148,6 +158,11 @@ struct options_t {
   // its row and that bound, times the entry, is more than this many times the side (the side
   // counted as at least 1). Such a side would take over the scale of the right-hand sides.
   double slack_side_limit = 1e4;
+  // A slack column with a cost stays when the side of its row, over its entry, is more than
+  // this. Its value is of that size, and its removal puts its cost times that into the
+  // objective as a constant, with costs on the other columns of the row that cancel it: the
+  // objective becomes a small difference of large numbers and the solvers lose it.
+  double slack_cost_side_limit = 1e4;
 };
 
 struct stats_t {
@@ -163,6 +178,7 @@ struct stats_t {
   int rebuilds                  = 0;
   int64_t merges                = 0;
   int64_t pair_merges           = 0;
+  int64_t row_slacks            = 0;
   int64_t cols_dual_fixed       = 0;
   int64_t cols_dominated        = 0;
   int64_t slack_columns         = 0;
@@ -196,6 +212,9 @@ struct stats_t {
   double t_store_log       = 0;
   double t_store_refresh   = 0;
 };
+
+// What the second leaving column of a substitution record says when there is none.
+enum sub_record_kind_t : int { SUB_EQUATION = -1, SUB_ROW_SLACK = -2 };
 
 enum row_record_kind_t : uint8_t {
   REC_ROW_REDUNDANT   = 1,
@@ -253,7 +272,9 @@ struct postsolve_t {
   std::vector<f_t> sub_a;
   std::vector<f_t> sub_b;
   // For an equation that set two pairs of columns equal: the second column that left, the
-  // column it equals and its cost; -1 for a doubleton equation.
+  // column it equals and its cost; SUB_EQUATION for a doubleton equation. SUB_ROW_SLACK marks
+  // an inequality row c x + a y whose value took the place of x: the column at sub_x holds
+  // that value in the reduced problem, and x = (value - a y) / c.
   std::vector<i_t> sub_x2;
   std::vector<i_t> sub_y2;
   std::vector<f_t> sub_cost2;
@@ -367,6 +388,10 @@ struct postsolve_t {
         full[slk_col[i]] = slack_value(i, full, 0);
       }
       for (i_t i = layer->sub_begin; i < layer->sub_end; ++i) {
+        if (sub_x2[i] == SUB_ROW_SLACK) {
+          full[sub_x[i]] = (full[sub_x[i]] - sub_a[i] * full[sub_y[i]]) / sub_c[i];
+          continue;
+        }
         full[sub_x[i]] = (sub_b[i] - sub_a[i] * full[sub_y[i]]) / sub_c[i];
         if (sub_x2[i] >= 0) { full[sub_x2[i]] = full[sub_y2[i]]; }
       }
@@ -525,7 +550,16 @@ struct postsolve_t {
         const f_t c  = sub_c[i];
         const f_t a  = sub_a[i];
         const f_t b  = sub_b[i];
-        x[cx]        = (b - a * x[cy]) / c;
+        if (sub_x2[i] == SUB_ROW_SLACK) {
+          // The column held the row's value: its reduced cost is the row's dual, and x itself
+          // is held by the row alone, so its reduced cost is zero. The other column keeps its
+          // reduced cost.
+          x[cx]         = (x[cx] - a * x[cy]) / c;
+          y[sub_row[i]] = d[cx];
+          d[cx]         = 0;
+          continue;
+        }
+        x[cx] = (b - a * x[cy]) / c;
         // The reduced cost x would have with a zero dual on its equation.
         f_t d_x = sub_cost[i];
         for (i_t p = sub_begin[i]; p < sub_end[i]; ++p) {
@@ -618,6 +652,11 @@ struct postsolve_t {
     for (const auto& layer : layers) {
       for (i_t i = layer.mrg_begin; i < layer.mrg_end; ++i) {
         extended[mrg_z[i]] = extended[mrg_j[i]] + mrg_lambda[i] * extended[mrg_k[i]];
+      }
+      // A column that took the place of an inequality row holds the row's value.
+      for (i_t i = layer.sub_begin; i < layer.sub_end; ++i) {
+        if (sub_x2[i] != SUB_ROW_SLACK) { continue; }
+        extended[sub_x[i]] = sub_c[i] * extended[sub_x[i]] + sub_a[i] * extended[sub_y[i]];
       }
     }
     std::vector<f_t> reduced(col_new_to_old.size());

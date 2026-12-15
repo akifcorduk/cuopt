@@ -236,4 +236,179 @@ f_t blocked_sum(const X& x, i_t n, F term)
   return total;
 }
 
+// The ranges of a compressed matrix (rows, or columns) cut into pieces. A thread that walks one
+// range entry by entry is fast for a short range and far too slow for one of a million entries,
+// so a range of more than `limit` entries is walked as pieces of `limit` entries, one thread
+// each. Short ranges, nearly all of them, are not listed here: they are walked whole.
+template <typename X, typename i_t>
+struct pieces_t {
+  explicit pieces_t(const X& x)
+    : long_range(x.template make<i_t>(0)), first(x.template make<i_t>(0))
+  {
+  }
+  // The long ranges in increasing order, and the first piece of each (one more at the end).
+  typename X::template vec<i_t> long_range;
+  typename X::template vec<i_t> first;
+  i_t n_long{0};
+  i_t n_pieces{0};
+  i_t limit{2048};
+};
+
+template <typename X, typename i_t>
+pieces_t<X, i_t> cut_ranges(const X& x, i_t n, const i_t* start, i_t limit = 2048)
+{
+  pieces_t<X, i_t> p(x);
+  p.limit  = limit;
+  p.n_long = count_index_if(x, n, [=] PSC_HD(i_t r) { return start[r + 1] - start[r] > limit; });
+  if (p.n_long == 0) { return p; }
+  x.resize(p.long_range, p.n_long);
+  x.resize(p.first, (size_t)p.n_long + 1);
+  i_t* lr = p.long_range.data();
+  i_t* fp = p.first.data();
+  copy_index_if(x, n, lr, [=] PSC_HD(i_t r) { return start[r + 1] - start[r] > limit; });
+  const i_t n_long = p.n_long;
+  for_each_index(x, n_long + 1, [=] PSC_HD(i_t i) {
+    fp[i] = i < n_long ? (start[lr[i] + 1] - start[lr[i]] + limit - 1) / limit : 0;
+  });
+  p.n_pieces = lengths_to_starts<X, i_t>(x, p.first);
+  return p;
+}
+
+// The long range (its position in the list) that holds piece c.
+template <typename i_t>
+PSC_HD inline i_t range_of_piece(const i_t* first, i_t n_long, i_t c)
+{
+  i_t lo = 0;
+  i_t hi = n_long;
+  while (hi - lo > 1) {
+    const i_t mid = lo + (hi - lo) / 2;
+    if (first[mid] <= c) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
+}
+
+// f(r, begin, end, piece) for every range: once with the whole range and piece = -1 when it is
+// short, once per piece when it is long. Calls for one range may run at the same time.
+template <typename X, typename i_t, typename F>
+void for_each_piece(const X& x, const pieces_t<X, i_t>& p, i_t n, const i_t* start, F f)
+{
+  const i_t limit = p.limit;
+  for_each_index(x, n, [=] PSC_HD(i_t r) {
+    if (start[r + 1] - start[r] > limit) { return; }
+    f(r, start[r], start[r + 1], (i_t)-1);
+  });
+  if (p.n_pieces == 0) { return; }
+  const i_t* lr    = p.long_range.data();
+  const i_t* fp    = p.first.data();
+  const i_t n_long = p.n_long;
+  for_each_index(x, p.n_pieces, [=] PSC_HD(i_t c) {
+    const i_t i     = range_of_piece(fp, n_long, c);
+    const i_t r     = lr[i];
+    const i_t begin = start[r] + (c - fp[i]) * limit;
+    const i_t end   = begin + limit < start[r + 1] ? begin + limit : start[r + 1];
+    f(r, begin, end, c);
+  });
+}
+
+// One result per range from its entries: step(acc, k) takes entry k in, join(acc, later) takes
+// the result of a later piece in, done(r, acc) gets the result of the whole range. A short
+// range is one walk in entry order, as a plain loop would do it; a long one is walked piece by
+// piece and the pieces are joined in order, on both executors alike. skip(r) leaves a range
+// out; it must not depend on anything done(r, ...) writes for another range.
+template <typename X,
+          typename i_t,
+          typename Acc,
+          typename Skip,
+          typename Step,
+          typename Join,
+          typename Done>
+void reduce_ranges(const X& x,
+                   const pieces_t<X, i_t>& p,
+                   i_t n,
+                   const i_t* start,
+                   Acc zero,
+                   Skip skip,
+                   Step step,
+                   Join join,
+                   Done done)
+{
+  const i_t limit = p.limit;
+  for_each_index(x, n, [=] PSC_HD(i_t r) {
+    if (start[r + 1] - start[r] > limit || skip(r)) { return; }
+    Acc acc = zero;
+    for (i_t k = start[r]; k < start[r + 1]; ++k) {
+      step(acc, k);
+    }
+    done(r, acc);
+  });
+  if (p.n_pieces == 0) { return; }
+  auto partial     = x.template make<Acc>(p.n_pieces);
+  Acc* part        = partial.data();
+  const i_t* lr    = p.long_range.data();
+  const i_t* fp    = p.first.data();
+  const i_t n_long = p.n_long;
+  for_each_index(x, p.n_pieces, [=] PSC_HD(i_t c) {
+    const i_t i = range_of_piece(fp, n_long, c);
+    const i_t r = lr[i];
+    if (skip(r)) { return; }
+    const i_t begin = start[r] + (c - fp[i]) * limit;
+    const i_t end   = begin + limit < start[r + 1] ? begin + limit : start[r + 1];
+    Acc acc         = zero;
+    for (i_t k = begin; k < end; ++k) {
+      step(acc, k);
+    }
+    part[c] = acc;
+  });
+  for_each_index(x, n_long, [=] PSC_HD(i_t i) {
+    const i_t r = lr[i];
+    if (skip(r)) { return; }
+    Acc acc = part[fp[i]];
+    for (i_t c = fp[i] + 1; c < fp[i + 1]; ++c) {
+      join(acc, part[c]);
+    }
+    done(r, acc);
+  });
+}
+
+// For the pieces of the long ranges: how many entries that count(k) holds for lie in the
+// earlier pieces of the same range. With it a piece knows where its output starts.
+template <typename X, typename i_t, typename C>
+typename X::template vec<i_t> piece_offsets(const X& x,
+                                            const pieces_t<X, i_t>& p,
+                                            const i_t* start,
+                                            C count)
+{
+  auto offsets = x.template make<i_t>(p.n_pieces);
+  if (p.n_pieces == 0) { return offsets; }
+  i_t* off         = offsets.data();
+  const i_t limit  = p.limit;
+  const i_t* lr    = p.long_range.data();
+  const i_t* fp    = p.first.data();
+  const i_t n_long = p.n_long;
+  for_each_index(x, p.n_pieces, [=] PSC_HD(i_t c) {
+    const i_t i     = range_of_piece(fp, n_long, c);
+    const i_t r     = lr[i];
+    const i_t begin = start[r] + (c - fp[i]) * limit;
+    const i_t end   = begin + limit < start[r + 1] ? begin + limit : start[r + 1];
+    i_t found       = 0;
+    for (i_t k = begin; k < end; ++k) {
+      found += count(k);
+    }
+    off[c] = found;
+  });
+  for_each_index(x, n_long, [=] PSC_HD(i_t i) {
+    i_t before = 0;
+    for (i_t c = fp[i]; c < fp[i + 1]; ++c) {
+      const i_t own = off[c];
+      off[c]        = before;
+      before += own;
+    }
+  });
+  return offsets;
+}
+
 }  // namespace cuopt::mathematical_optimization::presolve_core

@@ -5,6 +5,7 @@
  */
 /* clang-format on */
 
+#include <presolve/core/executor.cuh>
 #include <presolve/core/lp_fold.cuh>
 #include <presolve/core/lp_presolve.hpp>
 #include <presolve/core/lp_rows.cuh>
@@ -43,15 +44,56 @@ static std::vector<f_t> undo_rows(const lp_rows_t<i_t, f_t>& rows, const std::ve
   return before;
 }
 
+// The user's problem without the names of its variables and rows. problem_t copies every name,
+// strings on the host, and the presolve reads none of them: with tens of millions of columns
+// that copy alone takes longer than the whole presolve. The arrays are copied on the device.
 template <typename i_t, typename f_t>
-lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
+optimization_problem_t<i_t, f_t> without_names(const optimization_problem_t<i_t, f_t>& op)
+{
+  optimization_problem_t<i_t, f_t> bare(op.get_handle_ptr());
+  bare.set_maximize(op.get_sense());
+  bare.set_objective_scaling_factor(op.get_objective_scaling_factor());
+  bare.set_objective_offset(op.get_objective_offset());
+  const auto& values  = op.get_constraint_matrix_values();
+  const auto& indices = op.get_constraint_matrix_indices();
+  const auto& offsets = op.get_constraint_matrix_offsets();
+  if (!values.is_empty()) {
+    bare.set_csr_constraint_matrix(values.data(),
+                                   (i_t)values.size(),
+                                   indices.data(),
+                                   (i_t)indices.size(),
+                                   offsets.data(),
+                                   (i_t)offsets.size());
+  }
+  const auto& row_lo = op.get_constraint_lower_bounds();
+  const auto& row_hi = op.get_constraint_upper_bounds();
+  const auto& sides  = op.get_constraint_bounds();
+  const auto& kinds  = op.get_row_types();
+  if (!row_lo.is_empty()) { bare.set_constraint_lower_bounds(row_lo.data(), (i_t)row_lo.size()); }
+  if (!row_hi.is_empty()) { bare.set_constraint_upper_bounds(row_hi.data(), (i_t)row_hi.size()); }
+  if (!sides.is_empty()) { bare.set_constraint_bounds(sides.data(), (i_t)sides.size()); }
+  if (!kinds.is_empty()) { bare.set_row_types(kinds.data(), (i_t)kinds.size()); }
+  const auto& lower = op.get_variable_lower_bounds();
+  const auto& upper = op.get_variable_upper_bounds();
+  const auto& cost  = op.get_objective_coefficients();
+  const auto& types = op.get_variable_types();
+  if (!lower.is_empty()) { bare.set_variable_lower_bounds(lower.data(), (i_t)lower.size()); }
+  if (!upper.is_empty()) { bare.set_variable_upper_bounds(upper.data(), (i_t)upper.size()); }
+  if (!cost.is_empty()) { bare.set_objective_coefficients(cost.data(), (i_t)cost.size()); }
+  if (!types.is_empty()) { bare.set_variable_types(types.data(), (i_t)types.size()); }
+  bare.set_problem_category(op.get_problem_category());
+  return bare;
+}
+
+template <typename i_t, typename f_t>
+lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& user_op,
                                     const options_t& options)
 {
   using f_t2   = typename type_2<f_t>::type;
-  auto* handle = op.get_handle_ptr();
+  auto* handle = user_op.get_handle_ptr();
   auto stream  = handle->get_stream();
   lp_presolve_t<i_t, f_t> out;
-  out.maximize = op.get_sense();
+  out.maximize = user_op.get_sense();
 
   // problem_t brings the user's problem into one form: sorted rows, a column view, both row
   // sides, default bounds and a minimisation.
@@ -61,6 +103,13 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
     return std::chrono::duration<double>(std::chrono::steady_clock::now() - from).count();
   };
   const typename mip_solver_settings_t<i_t, f_t>::tolerances_t tolerances{};
+  std::optional<optimization_problem_t<i_t, f_t>> bare;
+  const size_t n_names = user_op.get_variable_names().size() + user_op.get_row_names().size();
+  if (n_names >= 100000 && !user_op.has_quadratic_objective() &&
+      !user_op.has_quadratic_constraints()) {
+    bare.emplace(without_names(user_op));
+  }
+  const optimization_problem_t<i_t, f_t>& op = bare.has_value() ? *bare : user_op;
   std::optional<mip::problem_t<i_t, f_t>> first;
   first.emplace(op, tolerances, false, false);
   out.seconds_setup = since(start);
@@ -135,7 +184,7 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
   out.n_rows_reduced = m;
   out.n_cols_reduced = n;
 
-  // Lower bounds to zero. The sum for the offset is taken on the host, in column order.
+  // Lower bounds to zero. The sum for the offset is taken in blocks, in column order.
   if (options.shift_lower_bounds && n > 0 && m > 0 && nnz > 0) {
     rmm::device_uvector<f_t> shift(n, stream);
     f_t2* b         = problem.variable_bounds.data();
@@ -152,18 +201,15 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
           b[j].y -= l;
         }
       });
-    std::vector<f_t> host_shift(n);
-    raft::copy(host_shift.data(), shift.data(), n, stream);
-    std::vector<f_t> host_cost(n);
-    raft::copy(host_cost.data(), problem.objective_coefficients.data(), n, stream);
-    handle->sync_stream();
-    f_t moved = 0;
-    bool any  = false;
-    for (i_t j = 0; j < n; ++j) {
-      moved += host_cost[j] * host_shift[j];
-      any = any || host_shift[j] != 0;
-    }
+    const device_exec_t x{handle};
+    const f_t* cost_now = problem.objective_coefficients.data();
+    const bool any      = count_index_if(x, n, [=] PSC_HD(i_t j) { return sh[j] != 0; }) > 0;
     if (any) {
+      const f_t moved = blocked_sum<device_exec_t, i_t, f_t>(
+        x, n, [=] PSC_HD(i_t j) -> f_t { return cost_now[j] * sh[j]; });
+      std::vector<f_t> host_shift(n);
+      raft::copy(host_shift.data(), shift.data(), n, stream);
+      handle->sync_stream();
       const i_t* off = problem.offsets.data();
       const i_t* var = problem.variables.data();
       const f_t* val = problem.coefficients.data();

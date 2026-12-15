@@ -34,6 +34,11 @@ PSC_HD inline bool is_integral(f_t v)
 // priority; a finding is accepted when no finding of higher priority conflicts with it, so a
 // chain of equations gives up a share of its links in every round instead of one link.
 // An accepted finding only claims its row and its two columns. The matrix changes at the rebuild.
+//
+// An inequality row with two entries, c x + a y in [lo, hi], is a finding of the same kind when
+// x needs no bounds of its own: the row's value takes the place of x as a column (see
+// row_slack_substitution). The column x is then not removed but written again, which for the
+// conflicts is the same as leaving.
 // Returns the number of findings accepted in this call.
 template <typename X, typename i_t, typename f_t>
 int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
@@ -61,13 +66,21 @@ int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
   f_t* sub_const        = s.sub_const.data();
   i_t* cand_x2          = s.cand_x2.data();
   i_t* cand_y2          = s.cand_y2.data();
+  f_t* cand_hi          = s.cand_hi.data();
+  const bool slacks     = options.row_slack_substitution;
+  const i_t slack_fill  = (i_t)options.row_slack_fill + 2;
+  const i_t slack_len   = (i_t)options.row_slack_max_column;
+  // A row longer than this is not searched for the other column: its entry counts as new.
+  const i_t scan_limit = 4096;
 
   // Detection. Only rows whose derived data is current: a row changed in this round waits for
   // the next one.
   for_each_index(x, s.n_rows, [=] PSC_HD(i_t r) {
     if (!v.row_alive[r] || v.row_changed[r] || row_claim[r] || v.row_live[r] != 2) { return; }
-    const f_t b = v.row_lo[r] - v.row_fixed[r];
-    if (b != v.row_hi[r] - v.row_fixed[r] || !(b > -inf && b < inf)) { return; }
+    const f_t b         = v.row_lo[r] - v.row_fixed[r];
+    const f_t hi        = v.row_hi[r] - v.row_fixed[r];
+    const bool equation = b == hi && b > -inf && b < inf;
+    if (!equation && !(slacks && b < hi && (b > -inf || hi < inf))) { return; }
 
     i_t col[2]  = {-1, -1};
     f_t coef[2] = {0, 0};
@@ -105,14 +118,45 @@ int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
         continue;
       }
       if ((ratio < 0 ? -ratio : ratio) > max_factor) { continue; }
-      // An integer column leaves only when the equation keeps it integer for every integer y.
-      if (v.is_int[cx] && !(v.is_int[cy] && is_integral(ratio) && is_integral(b / c))) { continue; }
+      if (equation) {
+        // An integer column leaves only when the equation keeps it integer for every integer y.
+        if (v.is_int[cx] && !(v.is_int[cy] && is_integral(ratio) && is_integral(b / c))) {
+          continue;
+        }
+      } else {
+        if (v.is_int[cx] || (c < 0 ? -c : c) * max_factor < 1) { continue; }
+        // The bounds the row and the bounds of y give x; its own must not be tighter.
+        const f_t ay_min = a > 0 ? a * v.lb[cy] : a * v.ub[cy];
+        const f_t ay_max = a > 0 ? a * v.ub[cy] : a * v.lb[cy];
+        const f_t cx_lo  = b - ay_max;
+        const f_t cx_hi  = hi - ay_min;
+        const f_t imp_lo = c > 0 ? cx_lo / c : cx_hi / c;
+        const f_t imp_hi = c > 0 ? cx_hi / c : cx_lo / c;
+        if (!(v.lb[cx] == -inf || v.lb[cx] <= imp_lo)) { continue; }
+        if (!(v.ub[cx] == inf || v.ub[cx] >= imp_hi)) { continue; }
+        // The entries the step adds: one on y in every other row of x that has none.
+        if (v.col_start[cx + 1] - v.col_start[cx] > slack_len) { continue; }
+        i_t fill = 0;
+        for (i_t k = v.col_start[cx]; k < v.col_start[cx + 1]; ++k) {
+          const i_t q = v.row_idx[k];
+          if (!v.row_alive[q] || q == r || row_claim[q]) { continue; }
+          bool has = false;
+          if (v.row_start[q + 1] - v.row_start[q] <= scan_limit) {
+            for (i_t p = v.row_start[q]; p < v.row_start[q + 1] && !has; ++p) {
+              has = v.col_idx[p] == cy;
+            }
+          }
+          fill += !has;
+        }
+        if (fill > slack_fill) { continue; }
+      }
       cand_x[r]    = cx;
       cand_y[r]    = cy;
       cand_c[r]    = c;
       cand_a[r]    = a;
       cand_b[r]    = b;
-      cand_x2[r]   = -1;
+      cand_hi[r]   = hi;
+      cand_x2[r]   = equation ? (i_t)SUB_EQUATION : (i_t)SUB_ROW_SLACK;
       cand_y2[r]   = -1;
       row_prio[r]  = ((uint64_t)mix32((uint32_t)r * 0x9e3779b9U + salt) << 32) | (uint32_t)r;
       v.row_tag[r] = ROW_DOUBLETON;
@@ -157,12 +201,14 @@ int64_t accept_doubletons(state_t<X, i_t, f_t>& s,
     const i_t cy     = cand_y[r];
     const uint64_t p = row_prio[r];
     if (p != minp_any[cx] || p > minp_leaves[cy]) { return; }
-    row_claim[r]  = 1;
-    col_claim[cx] = CLAIM_LEAVES;
-    col_claim[cy] = CLAIM_TARGET;
-    sub_y[cx]     = cy;
-    sub_mul[cx]   = -cand_a[r] / cand_c[r];
-    sub_const[cx] = cand_b[r] / cand_c[r];
+    // For a row that becomes a column, sub_const holds the factor of the column's own entries.
+    const bool slack = cand_x2[r] == SUB_ROW_SLACK;
+    row_claim[r]     = 1;
+    col_claim[cx]    = slack ? CLAIM_SLACK : CLAIM_LEAVES;
+    col_claim[cy]    = CLAIM_TARGET;
+    sub_y[cx]        = cy;
+    sub_mul[cx]      = -cand_a[r] / cand_c[r];
+    sub_const[cx]    = slack ? 1 / cand_c[r] : cand_b[r] / cand_c[r];
   });
 
   const i_t n_pending =
