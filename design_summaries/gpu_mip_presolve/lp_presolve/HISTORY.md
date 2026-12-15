@@ -482,3 +482,107 @@ its 23 unit tests pass. The worktree has an uncommitted, temporary print of the 
 problem's magnitudes in `cpp/src/pdlp/solve.cu` (not built into any measured binary). The
 30 downloaded models and the build tree are on the node's local disk. Tokens: this session,
 by me; two page reads by a subagent.
+
+## Entry 3 — 2026-12-15 — Bounds from rows (propagation) with a dual postsolve; the dataset folder; slot b lost twice
+
+### User messages (verbatim)
+
+- Answer to the question "Add bound tightening by propagation next, for the models that are
+  still slower?": "yes add it. but make sure postsolves(including dual postsolve) works file
+  overall. you can find addendum problems and other LPFeas problems here:
+  /home/cuOptProject/datasets."
+
+### What happened to the node
+
+- Slot b's reservation (viking-prod-217) had ended at its time limit on 2026-12-14 21:40.
+  Reserved again under the user's standing permission: job 7570194, viking-prod-214, one
+  H200, 28 CPU threads. Everything on the old node's local disk is gone: the build tree and
+  the 30 downloaded LPfeas models. Build tree made again (`/tmp/lpp/build`, 9 minutes).
+- `/home/cuOptProject/datasets` does not exist inside the dev container on that node (the
+  container mounts only the normal scratch). I cannot reach the node outside the container.
+  Open question to the user.
+- Around 10:40 CET the node stopped answering (`cuopt exec`: "unable to flush session";
+  `cuopt doctor`: "gpu node FAIL"), while the reservation is still listed. Nothing changed
+  on my side; I do not touch the connection set-up.
+
+### What PSLP does (read from its source on GitHub, branch main, by a subagent)
+
+- `propagate_primal` in `src/explorers/Primal_propagation.c`: a row is used when it has at
+  most one infinite term on the side used; an infinite bound is always replaced; a finite
+  bound only when it moves by more than 1e-2 (FEAS_TOL * 1e4) and by more than 1% of its
+  size; a huge bound is not taken; each bound is loosened by the row's rounding error,
+  (len + 6) * eps * (|side| + sum).
+- The tightened bounds are written into the bounds of the reduced problem (`relax_bounds` is
+  off by default), so the solver sees them.
+- Dual postsolve (`retrieve_bound_change` in `src/core/Postsolver.c`): when the reduced cost
+  z_j has the sign of the tightened bound, y_i += z_j / a_ij for the row i that gave the
+  bound, z_k -= (a_ik / a_ij) z_j for the row's other columns, z_j = 0.
+
+### The rule as built (uncommitted at the time of writing)
+
+- New file `cpp/src/presolve/core/bounds.cuh`: `detect_bounds` and `commit_bounds`.
+  Detection is one pass over the columns on the frozen state: each column walks its rows,
+  reads the activities the row rule left, keeps the tightest lower and upper bound and the
+  row each comes from. Same thresholds as PSLP (`propagation_min_step` 1e-2 absolute and
+  relative, `propagation_max_bound` 1e7, rounding error of the row added), plus
+  `propagation_min_pivot` 1e-3: the column's entry must be at least that share of the
+  row's largest entry, because the dual postsolve divides by it. A column with one entry is
+  skipped (the slack rule reads its bounds), as is a row that waits for a rebuild.
+- The sweep runs only when the other rules have come to rest, at most
+  `propagation_sweeps` (3) times, so each sweep is at most one more link in a chain of
+  bounds that rest on bounds.
+- Records: per sweep one layer; per bound the column, the side, the entry and the row; per
+  row that gave a bound, once, its entries in the columns alive then. `restore` undoes a
+  layer's bounds first: if the reduced cost points at the tightened bound, it moves onto
+  the row's dual and the row's other columns take their part.
+- Cascade rule: when the rules have not come to rest `propagation_cascade_rounds` (30)
+  rounds after a sweep, the core stops with `stats.propagation_cascade`; `presolve_lp` runs
+  the rules again without the sweeps (the same way it already does for forcing rows).
+- `detect_rows` now also keeps, per row, the largest entry and the size of the activity's
+  terms (for the pivot test and the rounding error).
+- New unit test `row_gives_its_columns_a_bound`; 24 unit tests pass, device = host bytes.
+
+### First results (19 LPfeas models on the scratch, before the cascade rule)
+
+- End-to-end check with duals (100 s per solve): 18 of 19 pass. Bounds taken: a2864 24,
+  ex10 3977, graph40-40 39, neos3 454, nug08-3rd 5096, qap15 5970, square41 5593,
+  woodlands09 67155, irish-electricity 8254, cygnet 7, physiciansched3-3 580, rail02 909,
+  s100 25976, s250r10 1732; none on datt256_lp, ns1687037, savsched1, scpm1,
+  supportcase10.
+- irish-electricity fails: one sweep (8254 bounds) sets off 94 further rounds of fixed
+  columns (1273 against 216, 286 by the objective against 74), singleton and redundant
+  rows, cut by the 100-round cap; restored duals miss the identity c - A'y - d by 1e3. The
+  same chain structure that broke forcing rows. This is what the cascade rule is for; its
+  check run was in progress when the node stopped answering.
+
+### Decisions (mine)
+
+- The sweep runs at rest, not in every round: the other rules then see the tightened bounds
+  only a few times, the activities are all current, and nothing waits for a rebuild.
+- A cascade after a sweep is answered by a second run without the sweeps, not by a cap on
+  the rounds: a cap would leave a half-walked chain, which is what failed on
+  irish-electricity.
+- No commit yet: 24 unit tests and 18 of 19 end-to-end checks are not the bar the user set
+  ("make sure postsolves (including dual postsolve) work overall"). The bar is the 49 public
+  LPfeas models and the 240 MIPLIB relaxations, as for the commit before.
+
+### Open
+
+- The check of the cascade rule on the 19 models (run `c19q`) and everything after it: the
+  240 relaxations, the 30 other public models, timing against PSLP, the number of sweeps.
+- Access to `/home/cuOptProject/datasets` from the dev container, or another way to the 16
+  undisclosed and the 20 addendum problems. The 30 public models that were downloaded on
+  2026-12-14 are gone with the old node.
+- The connection to slot b's node.
+- A temporary block in `cpp/src/pdlp/solve.cu` reads `CUOPT_GPU_PRESOLVE_SWEEPS`,
+  `CUOPT_GPU_PRESOLVE_MAX_BOUND` and `CUOPT_GPU_PRESOLVE_MIN_STEP` for experiments; it must
+  come out before a commit.
+
+### State
+
+`gpu-lp-presolve` is still `2447f1f6efb21d14f7628f07cb604e5324cd4e90` on the fork. The rule
+is in the worktree `cuopt-wt/lp-presolve`, uncommitted: new `bounds.cuh`; changes in
+`presolve_core.hpp`, `presolve_core.cu`, `state.cuh`, `store.cuh`, `rules.cuh`,
+`lp_presolve.cu`, `solve.cu`, `presolve_core_test.cu`. New in `bench/`: `check.sh` prints
+the verdict columns by name; `models240.txt` and `lpfeas19_paths.txt` (path lists). Tokens:
+this session, by me; one page-reading subagent (PSLP source).
