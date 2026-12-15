@@ -11,9 +11,6 @@
 
 #include <mip_heuristics/mip_constants.hpp>
 
-#include <cstdio>
-#include <cstdlib>
-
 namespace cuopt::mathematical_optimization::presolve_core {
 
 namespace {
@@ -133,77 +130,6 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
         --sweeps_left;
         detect_bounds(s, options);
         stats.t_detect += phase.lap(x);
-        // TEMP-EXPERIMENT (not for a commit): print a small sweep.
-        if (std::getenv("CUOPT_PSC_DEBUG_BOUNDS") != nullptr) {
-          const auto h_lb_row = x.to_host(s.prop_lb_row);
-          const auto h_ub_row = x.to_host(s.prop_ub_row);
-          size_t found        = 0;
-          for (size_t j = 0; j < h_lb_row.size(); ++j) {
-            found += (h_lb_row[j] >= 0) + (h_ub_row[j] >= 0);
-          }
-          printf("PSC_DEBUG sweep at round %d: %zu bounds\n", stats.rounds, found);
-          if (found <= 40) {
-            const auto h_plb   = x.to_host(s.prop_lb);
-            const auto h_pub   = x.to_host(s.prop_ub);
-            const auto h_lbc   = x.to_host(s.prop_lb_coef);
-            const auto h_ubc   = x.to_host(s.prop_ub_coef);
-            const auto h_lb    = x.to_host(s.lb);
-            const auto h_ub    = x.to_host(s.ub);
-            const auto h_amin  = x.to_host(s.act_min);
-            const auto h_amax  = x.to_host(s.act_max);
-            const auto h_imin  = x.to_host(s.min_inf);
-            const auto h_imax  = x.to_host(s.max_inf);
-            const auto h_lo    = x.to_host(s.row_lo);
-            const auto h_hi    = x.to_host(s.row_hi);
-            const auto h_fix   = x.to_host(s.row_fixed);
-            const auto h_live  = x.to_host(s.row_live);
-            const auto h_rs    = x.to_host(s.row_start);
-            const auto h_ci    = x.to_host(s.col_idx);
-            const auto h_val   = x.to_host(s.val);
-            const auto h_alive = x.to_host(s.col_alive);
-            const auto h_chg   = x.to_host(s.row_changed);
-            const auto h_cost  = x.to_host(s.cost);
-            for (size_t j = 0; j < h_lb_row.size(); ++j) {
-              for (int side = 0; side < 2; ++side) {
-                const i_t r = side == 0 ? h_lb_row[j] : h_ub_row[j];
-                if (r < 0) { continue; }
-                printf(
-                  "PSC_DEBUG col %zu %s: [%.17g, %.17g] -> %.17g coef %.17g cost %g | row %d live "
-                  "%d "
-                  "changed %d lo %.17g hi %.17g fixed %.17g act_min %.17g (%d inf) act_max %.17g "
-                  "(%d inf)\n",
-                  j,
-                  side == 0 ? "lb" : "ub",
-                  h_lb[j],
-                  h_ub[j],
-                  side == 0 ? h_plb[j] : h_pub[j],
-                  side == 0 ? h_lbc[j] : h_ubc[j],
-                  h_cost[j],
-                  (int)r,
-                  (int)h_live[r],
-                  (int)h_chg[r],
-                  h_lo[r],
-                  h_hi[r],
-                  h_fix[r],
-                  h_amin[r],
-                  (int)h_imin[r],
-                  h_amax[r],
-                  (int)h_imax[r]);
-                if (h_live[r] <= 12) {
-                  for (i_t k = h_rs[r]; k < h_rs[r + 1]; ++k) {
-                    const i_t q = h_ci[k];
-                    printf("PSC_DEBUG    entry col %d a %.17g alive %d [%.17g, %.17g]\n",
-                           (int)q,
-                           h_val[k],
-                           (int)h_alive[q],
-                           h_lb[q],
-                           h_ub[q]);
-                  }
-                }
-              }
-            }
-          }
-        }
         const int64_t tightened = commit_bounds(s, options, stats);
         stats.t_commit += phase.lap(x);
         if (tightened < 0) {

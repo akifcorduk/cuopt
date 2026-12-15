@@ -76,8 +76,10 @@ struct options_t {
   // bound of the column. Looked for when the other rules have come to rest, at most
   // propagation_sweeps times: every sweep can build on the bounds of the sweep before, and the
   // dual postsolve passes a reduced cost back along that chain, one row per link.
-  bool bound_propagation = true;
-  int propagation_sweeps = 3;
+  // Off: on the 49 public LPfeas models the bounds make the solve no faster on average, and a
+  // valid bound of a second sweep kept both PDLP and barrier from converging on one of them.
+  bool bound_propagation = false;
+  int propagation_sweeps = 1;
   // A finite bound moves only by more than this, absolute and relative to the bound.
   double propagation_min_step = 1e-2;
   // A bound larger than this is not taken.

@@ -217,7 +217,6 @@ static psc::options_t without_merges()
   options.dual_fixing       = false;
   options.slack_columns     = false;
   options.forcing_rows      = false;
-  options.bound_propagation = false;
   return options;
 }
 
@@ -475,10 +474,9 @@ TEST(presolve_core, integer_column_leaves_only_with_an_integer_ratio)
 static psc::options_t merges_only()
 {
   psc::options_t options;
-  options.dual_fixing       = false;
-  options.slack_columns     = false;
-  options.forcing_rows      = false;
-  options.bound_propagation = false;
+  options.dual_fixing   = false;
+  options.slack_columns = false;
+  options.forcing_rows  = false;
   return options;
 }
 
@@ -556,7 +554,6 @@ static psc::options_t with_duals(bool merges)
   options.dual_fixing       = false;
   options.slack_columns     = false;
   options.forcing_rows      = false;
-  options.bound_propagation = false;
   return options;
 }
 
@@ -568,7 +565,6 @@ static psc::options_t lp_rules()
   options.duplicate_columns    = false;
   options.forcing_rows         = false;
   options.costed_slack_columns = true;
-  options.bound_propagation    = false;
   return options;
 }
 
@@ -1130,10 +1126,12 @@ TEST(presolve_core, model_sweep)
   // round changes nothing else.
   const char* threshold_env = std::getenv("PRESOLVE_CORE_REBUILD_THRESHOLD");
   if (threshold_env != nullptr) { base_options.rebuild_threshold = std::atof(threshold_env); }
-  // PRESOLVE_CORE_SWEEPS=<n> sets the number of sweeps that take bounds from the rows; 0
-  // turns the rule off.
+  // PRESOLVE_CORE_SWEEPS=<n> turns on the rule that takes bounds from the rows, with n sweeps.
   const char* sweeps_env = std::getenv("PRESOLVE_CORE_SWEEPS");
-  if (sweeps_env != nullptr) { base_options.propagation_sweeps = std::atoi(sweeps_env); }
+  if (sweeps_env != nullptr) {
+    base_options.propagation_sweeps = std::atoi(sweeps_env);
+    base_options.bound_propagation  = base_options.propagation_sweeps > 0;
+  }
   // PRESOLVE_CORE_CHECK_DUAL=1, with the LP check: the row duals and reduced costs of the
   // reduced LP are restored and measured against the optimality conditions of the original.
   const char* dual_env  = std::getenv("PRESOLVE_CORE_CHECK_DUAL");
