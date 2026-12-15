@@ -233,3 +233,250 @@ with implied free penalty columns and the second pass on 13 (1.36x to 1.39x).
 `gpu-lp-presolve` = `be7324741697ee5b473b71613c08957dbbb27ac8` on the fork; it builds and
 its 22 unit tests pass. Nothing of mine runs on slot b after the last timing run. Tokens:
 this session, by me, no subagent.
+
+## Entry 2 — 2026-12-14 to 2026-12-15 — All 49 public LPfeas models: five rule changes, speedup in presolve and total time, checks
+
+### User messages (verbatim)
+
+> Yes, download
+
+(The answer to my question "Download the other 30 LPfeas models to the node's local disk?".)
+
+> lpfeas has 65 problems and 20 addendum problems. are you testing on all ?
+
+> i am going afk. keep working on all until we have a geomean speedup compared to pslp(in
+> both presolve and total run time) and all checks are okay (dual postsolve and other
+> postsolve checks).
+
+### What the benchmark is and what was tested
+
+Mittelmann's LPfeas page (plato.asu.edu/ftp/lpfeas.html, dated 18 Nov 2026) has 65 problems
+in its main table and 20 in an addendum.
+
+- 49 of the 65 are public. They are the 49 names of `LPFeasibleMittelmannSet` in
+  `benchmarks/linear_programming/utils/get_datasets.py`. **All 49 are tested here.**
+- 16 of the 65 are undisclosed (the page: "Last 16 instances are undisclosed"): energy1,
+  gamora, groot, heimdall, hulk, loki, mars, nebula, test03, test13, test43, test53, test63,
+  test83, test93, thor. The repo's script lists them with an empty URL. Not tested.
+- The 20 addendum problems come from Oliver Hinder's page (67 million to 6.7 billion
+  nonzeros; cuOpt is run there on 1 to 8 B200 GPUs). The files are in a SharePoint folder
+  that refused an automated read (HTTP 403); the generator repository
+  (github.com/ohinder/large-scale-LP-test-problems) asks for a machine with 512 GB of RAM
+  and covers four of the 20 names. Not tested.
+
+### What happened, in order
+
+1. Slot b's reservation had ended (launcher: "No route to host" to the cluster's head node,
+   job gone in two polls). I reserved slot b again as allowed (`cuopt nodes up b --gpu h200`):
+   job 7534403, the same machine viking-prod-217, another of its GPUs (H200), 28 CPUs. The
+   build tree and the scripts in `/tmp/lpp` were lost; the build took 8 minutes. The
+   scripts are now in the worktree (`scratch_bench/`, synced to the Mac), and each run's
+   short logs go to `scratch_bench/results/<tag>/`.
+2. Download of the 30 missing models: 1.28 GB packed, 26 GB as MPS, in `/tmp/lpp/data` on
+   the node's local disk (lost with the reservation). Sources: plato.asu.edu (26 files),
+   old.sztaki.hu (2), miplib2010.zib.de (1), miplib.zib.de (1). 14 of them are in netlib's
+   packed format; the repo's script fetches `emps.c` from old.sztaki.hu and compiles it for
+   each file. I read that file first (693 lines, David Gay's expander, reads its input and
+   writes to standard output, no other calls), fixed its checksum
+   (`b6cc6cd3f461f0f95073fbe7a31ac37dd11ec5e0d78690e8fb8409f5b0e0b475`) and compiled it once
+   (`scratch_bench/get_lpfeas.sh`).
+3. Baseline of commit `be7324741` on all 49 (run `f49a`): faster than PSLP by more than 5%
+   on 31, slower on 13, within 5% on 5; geometric mean 1.893 s -> 1.662 s (1.14x); but
+   Dual2_5000 hit the 1000 s limit with the GPU presolve (PSLP: 32.7 s), so the sum was
+   251 s against 1201 s and the shifted geometric mean (10 s) 0.86x.
+4. Five changes (commit `2447f1f6efb21d14f7628f07cb604e5324cd4e90`), each from one model:
+   see "Findings".
+5. Final run of that commit on all 49 (run `g49a`), the checks, and a second timing run.
+
+### Results (commit `2447f1f6e`, run `g49a`)
+
+Mode of `benchmark_lp_mittelmann.sh`: default (concurrent) method, eager CUDA module loading,
+tolerance 1e-4, time limit 1000 s (the script's is 3600 s; no run came near either). One
+NVIDIA H200 of a shared machine (load average 8 to 12 from other users), 28 CPU threads.
+Per model one PSLP run (`--presolve 2`), then one GPU presolve run (`--presolve 3`).
+"Solve" is the solver's own "Time", with presolve and postsolve; "presolve" is PSLP's
+"PSLP presolve time" and the GPU presolve's call time.
+
+| Set: the 49 public LPfeas models | PSLP | GPU presolve | Ratio |
+|---|---|---|---|
+| Solve time, geometric mean | 1.909 s | 1.463 s | 1.30x |
+| Solve time, shifted geometric mean (10 s, Mittelmann's) | 3.872 s | 3.356 s | 1.15x |
+| Solve time, shifted geometric mean (1 s) | 2.596 s | 2.201 s | 1.18x |
+| Solve time, sum | 251.94 s | 213.31 s | 1.18x |
+| Presolve time, geometric mean | 0.377 s | 0.088 s | 4.30x |
+| Presolve time, sum | 73.10 s | 11.49 s | 6.4x |
+
+GPU presolve faster by more than 5% on 35 models, slower by more than 5% on 8, within 5% on
+6. Presolve time lower on 47 of 49 (not on s250r10: 0.19 s -> 0.23 s, and s82: 1.06 s ->
+1.08 s).
+
+A second run of the same commit (`g49b`, with the machine's load average at 30 to 40 from
+other users): solve time geometric mean 2.054 s -> 1.486 s (1.38x), shifted (10 s) 4.093 ->
+3.408 (1.20x), sum 265.57 s -> 216.68 s; faster by more than 5% on 37, slower on 9, within
+5% on 3; presolve time geometric mean 0.386 s -> 0.089 s (4.32x), lower on 48 of 49. The
+tables of both runs and of the baseline are in `bench/results/`, the scripts in `bench/`.
+
+The two arms' objectives agree to 1e-3 (relative) on 46 of the 49 models in both runs. The
+three others: irish-electricity (2.54630e+06 by barrier in the PSLP arm, 2.45367e+06 by
+PDLP in the GPU arm; the optimum is 2.54625e+06, and PDLP gives 2.4544e+06 without any
+presolve too), ns1688926 (barrier, wrong in both arms, see Findings) and shs1023
+(12124.16 against 12110.69, PDLP in both arms, 1.1e-3 apart).
+
+Per model, solve time in seconds (PSLP -> GPU presolve), in the order of the run:
+
+a2864 1.063 -> 0.062; datt256_lp 0.314 -> 0.258; ex10 0.262 -> 0.207; graph40-40 0.118 ->
+0.082; neos3 0.329 -> 0.231; ns1687037 2.344 -> 1.755; nug08-3rd 0.067 -> 0.076; qap15
+0.138 -> 0.116; savsched1 0.353 -> 0.182; scpm1 1.735 -> 1.254; square41 2.345 -> 1.665;
+woodlands09 0.356 -> 0.142; irish-electricity 1.670 -> 0.489; neos-5052403-cygnet 0.823 ->
+0.544; physiciansched3-3 1.032 -> 1.049; rail02 2.612 -> 3.378; s100 2.195 -> 2.292;
+s250r10 1.055 -> 1.353; supportcase10 0.862 -> 0.651; fome13 0.361 -> 0.257; cont1 1.709 ->
+2.044; cont11 1.124 -> 1.031; ns1688926 1.276 -> 6.723; Linf_520c 1.194 -> 1.650; bdry2
+12.921 -> 11.131; rmine15 1.110 -> 1.064; stp3d 0.748 -> 0.554; neos 4.103 -> 5.081;
+pds-100 0.921 -> 0.751; neos-5251015 0.444 -> 0.287; shs1023 11.850 -> 6.979; stat96v2
+2.555 -> 2.562; rail4284 5.723 -> 4.971; stormG2_1000 1.773 -> 0.953; neos-3025225 2.731 ->
+2.201; L1_sixm250obs 2.039 -> 1.685; Primal2_1000 1.768 -> 0.937; degme 3.366 -> 3.080; s82
+17.741 -> 25.749; tpl-tub-ws1617 1.859 -> 1.159; fhnw-binschedule1 23.716 -> 24.624;
+L1_sixm1000obs 14.570 -> 14.678; dlr1 5.447 -> 3.382; set-cover-model 11.917 -> 9.687;
+thk_63 11.274 -> 9.316; thk_48 20.908 -> 14.937; L2CTA3D 6.749 -> 1.783; dlr2 26.825 ->
+21.278; Dual2_5000 33.545 -> 16.985.
+
+The eight slower ones: nug08-3rd (9 ms on a 70 ms solve), rail02, s250r10, cont1,
+ns1688926, Linf_520c, neos, s82. On rail02, Linf_520c, neos and s82 PDLP needs 24% to 45%
+more iterations on the GPU presolve's problem, at the same size as PSLP's (Linf_520c: the
+very same dimensions). Not understood. ns1688926 is a solver matter, see below.
+
+### Checks (commit `2447f1f6e`)
+
+- Unit tests: 23 pass (one new: the free column that takes its rows along), device and host
+  giving the same bytes.
+- End-to-end check of the LP path (`presolve_lp`, solve of the reduced LP, `undo_lp`;
+  primal rows and bounds, objective, dual identity and dual gap measured on the original
+  problem against the reduced solution's own misses), sweep test with
+  `PRESOLVE_CORE_LP_PATH=1`:
+  - the 49 LPfeas models (150 s per solve): **49 pass**, the test passes. Nonzeros
+    442.5 million -> 279.2 million (36.9% removed); `presolve_lp` 11.2 s in total.
+  - the 240 MIPLIB relaxations (3 s per solve): 229 pass, 3 are not solved in 3 s
+    (neos-2075418-temuka, ns1760995, rail02), 8 are solved completely by the presolve; no
+    failure. Nonzeros 151.3 million -> 70.7 million (53.3% removed); `presolve_lp` 6.04 s.
+- The core alone, same runs: primal postsolve 49 of 49 and 233 of 240 (7 skipped), duals 49
+  of 49 and 233 of 240 (7 skipped).
+- Objective with and without the core, by the cuOpt LP solver: equal on 40 of the 49 and on
+  222 of the 240. Not settled on 9 of the 49: 7 where the solver's points miss rows by more
+  than 1e-3 or dual simplex did not finish both solves in 150 s (savsched1, square41,
+  fome13, neos-5251015, stat96v2, stormG2_1000, tpl-tub-ws1617) and 2 not solved in 150 s
+  (dlr1, dlr2). square41 is equal in a separate run at tolerance 1e-7 (8.83961 against
+  8.83963). For the other eight the evidence is the timing run: the two presolvers'
+  objectives agree to 1e-3 or better on each.
+- Dual simplex references: ns1688926 262.135832 without presolve, 262.135831 with the GPU
+  presolve; irish-electricity 2.54625456e+06 with the GPU presolve (at the state with the
+  full forcing cascade), the value PSLP's run gives.
+
+### Findings
+
+- **A slack's bound must not become a row side when it is large.** Dual2_5000 has 30
+  million zero-cost singleton columns with bounds [0, 1e11] in equations. The slack rule
+  turned each into a ranged row b - 1e11 <= ... <= b. PDLP measures its residuals against
+  the norm of the sides, so the primal test became empty and the step balance wrong: 704,800
+  iterations without convergence against 5,400. PSLP leaves such a column alone (it removes
+  a singleton column only when a bound is infinite or implied). Now a slack stays when its
+  bound times its entry is more than 1e4 times the side it would enter
+  (`slack_side_limit`). Result: the same reduced problem as PSLP, 17.0 s against 33.5 s,
+  because the presolve takes 1.5 s instead of 18.3 s.
+- **Nearly fixed columns.** Primal2_1000 has 619,380 slacks with bounds [0, 1e-8]. PSLP
+  fixes a column whose bounds are within 1e-6; then the rows are doubleton equations and
+  619,380 more columns leave. The core fixed only at 1e-9 relative. Now also at 1e-6
+  absolute for continuous columns (`near_fix_tolerance`): 2.99 s -> 0.94 s (PSLP 1.77 s).
+- **A cut cascade is worse than none and worse than a complete one.** On irish-electricity
+  forcing rows set off a cascade of 236 rounds; the core stopped at its 100-round cap.
+  PDLP did not converge on the half-reduced problem, converged in 0.66 s on the completely
+  reduced one (with an objective within 2e-4 of the optimum) and in 0.49 s without forcing
+  rows.
+- **The duals of that cascade cannot be restored.** A trace of the dual postsolve shows the
+  reduced costs of the fixed columns growing by a constant factor of 11.09 per link (every
+  7 to 8 rounds), to 1e28 and more. It is not a defect of one rule: it stays with forcing
+  rows that have only unit entries, with forcing rows of the first round only, and with the
+  cut that forbids a forcing row on a column an earlier one fixed (tried, removed). Each
+  link's dual is forced by the one before. Decision: forcing rows are given up when the
+  rounds they set off are still running after 30 rounds (`forcing_cascade_rounds`); the
+  LP path builds the stage's problem again and runs the rules without them. Costs one
+  problem set-up on such a model. On the 49 models this happens on irish-electricity and
+  shs1023.
+- **Forcing rows, measured by switching them off** on the 15 models where they fire (one run
+  each): better with them on physiciansched3-3 (1.30 s against 2.01 s), a2864, datt256_lp,
+  pds-100, thk_48 and thk_63 (4% each); better without on irish-electricity, stp3d,
+  tpl-tub-ws1617 and, in that run, shs1023 (6.9 s against 12.4 s; PDLP's iteration count
+  moves by a factor of two between near-identical problems there).
+- **Rebuilds must pay.** s82: ten rebuilds for 1007 substitutions, 0.2 s each because the
+  rebuild walks each row with one thread and s82 has very long rows; 2.7 s of presolve.
+  Now the substitutions and merges stop after a rebuild that took less than 0.1% of the
+  nonzeros out (`min_rebuild_gain`): 1.08 s. The long rows themselves are the presolve-core
+  session's open step.
+- **A free column without a cost takes its rows along** (new rule, `ray_columns`).
+  ns1688926 has a zero-cost column that every one of 8192 rows bounds from one side only;
+  the rows are redundant. PSLP has this in its dual fixing. With it and with all duplicate
+  columns merged the reduced problem has PSLP's size exactly (24576 x 16489 x 901120).
+- **The solver's stopping test is relative to the reduced problem.** A stronger reduction
+  can remove the large part of the right-hand sides, and then the same tolerance asks for
+  more. irish-electricity: without forcing rows PDLP stops after 14,200 iterations at an
+  objective 3.6% below the optimum and reports "Optimal"; PSLP's run ends with barrier at
+  the right value. Both count as solved. Measuring the test against the original problem's
+  norms would make it independent of the presolve; that is a change to the solve path for
+  both presolvers and was not made.
+- **Barrier returns a wrong objective on ns1688926 with either presolve.** Dual simplex:
+  262.135832 without presolve and 262.135831 with the GPU presolve. Barrier in the
+  concurrent runs: 119.99, 127.34 and -57.78 with PSLP, -57.90 with the GPU presolve, each
+  reported "Optimal" with residuals near 1e-7. In run `g49a` dual simplex won the race in
+  the GPU arm (6.7 s, right value) and barrier in the PSLP arm (1.3 s, wrong value), so
+  that row of the table compares a wrong answer with a right one. The dev container runs
+  barrier on cuDSS 0.7.1 through the dev-only patch, so this needs a run on a production
+  build before it is called an upstream defect.
+- **PDLP's 1e-4 objective is not a reference** (again): square41 8.8503 without presolve
+  against 8.8396 with (dual simplex: 8.83961 both); stat96v2 3.761 against 3.778.
+
+### Decisions (mine)
+
+- "All" in the user's third message is taken as the 49 public models, with the 240 MIPLIB
+  relaxations as a second set for the checks. The 16 undisclosed and the 20 addendum
+  problems are named as not tested.
+- Forcing rows stay on, with the cascade rule, rather than off: they are worth 35% on
+  physiciansched3-3 and the checks pass with the rule.
+- The check's own comparison of the two objectives (with and without the core) is settled
+  with dual simplex when the solver's default accuracy leaves them apart; a pair dual
+  simplex does not solve in the time limit is reported as "solver", not as passed.
+- A sweep that calls the core alone runs it again without forcing rows after a cascade, as
+  the LP path does.
+- Not started: bound tightening by propagation. It is the rule PSLP has and this presolve
+  lacks, and the likely reason for the extra PDLP iterations on four models; its dual
+  postsolve has the hazard seen on irish-electricity.
+
+### Lessons
+
+- Test on every model of the set before claiming anything about the set. The 19 models on
+  disk showed none of: the 1e11 slack bounds, the nearly fixed slacks, the free column,
+  the rebuild cost on long rows.
+- A number that moves from a column bound into a row side changes what a first-order
+  solver measures. Look at the magnitudes a rule moves, not only at the counts it removes.
+- A round cap must not cut a cascade silently: either let it finish or do not start it.
+- When a dual blows up, trace the restore before changing rules. Three rule changes were
+  tried and removed before the trace showed a constant factor per link.
+- Keep scripts and short logs in the synced worktree, not on the node's local disk.
+- An objective that differs between two presolvers is first a question to dual simplex.
+
+### Open
+
+- Four models with more PDLP iterations at equal size (rail02, Linf_520c, neos, s82); cont1
+  with more barrier iterations; s250r10 with a slower presolve (long rows) and slower
+  iterations.
+- Bound tightening by propagation.
+- The 16 undisclosed and the 20 addendum problems.
+- The second LP path in `solve.cu` is not wired; the default presolver is still PSLP; the
+  postsolve runs on the host.
+- Barrier on ns1688926 (see Findings): to be checked on a production build.
+
+### State
+
+`gpu-lp-presolve` = `2447f1f6efb21d14f7628f07cb604e5324cd4e90` on the fork; it builds and
+its 23 unit tests pass. The worktree has an uncommitted, temporary print of the reduced
+problem's magnitudes in `cpp/src/pdlp/solve.cu` (not built into any measured binary). The
+30 downloaded models and the build tree are on the node's local disk. Tokens: this session,
+by me; two page reads by a subagent.
