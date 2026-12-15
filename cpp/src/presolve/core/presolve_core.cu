@@ -5,10 +5,14 @@
  */
 /* clang-format on */
 
+#include <presolve/core/bounds.cuh>
 #include <presolve/core/presolve_core.hpp>
 #include <presolve/core/rebuild.cuh>
 
 #include <mip_heuristics/mip_constants.hpp>
+
+#include <cstdio>
+#include <cstdlib>
 
 namespace cuopt::mathematical_optimization::presolve_core {
 
@@ -25,8 +29,9 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   phase_timer_t phase;
 
   state_t<X, i_t, f_t> s(x);
-  s.dual   = options.dual_postsolve;
-  s.finish = options.finish_problem;
+  s.dual      = options.dual_postsolve;
+  s.finish    = options.finish_problem;
+  s.propagate = options.bound_propagation && options.propagation_sweeps > 0;
   load(s, pb);
   stats.t_load = phase.lap(x);
 
@@ -41,6 +46,9 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   bool duplicates_checked = false;
   bool substitute         = options.doubleton_equations;
   bool merge_duplicates   = options.duplicate_columns;
+  int sweeps_left         = s.propagate ? options.propagation_sweeps : 0;
+  // Rounds since the last sweep that moved a bound; before the first, since the start.
+  int since_sweep = 0;
   for (int round = 0; round < max_rounds; ++round) {
     auto v = s.view();
     detect_rows(s, options);
@@ -81,6 +89,7 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
     const int64_t accepted = substitute ? accept_doubletons(s, options, round, stats) : 0;
     stats.t_accept += phase.lap(x);
     ++stats.rounds;
+    ++since_sweep;
 
     // Pending substitutions wait until they and the removed rows are a large enough share of
     // the matrix, or until nothing else moves.
@@ -101,14 +110,112 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
     }
     stats.t_rebuild += phase.lap(x);
     if (result.status != status_t::OK) { break; }
-    if (stats.rows_forcing > 0 && changes > 0 && stats.rounds >= options.forcing_cascade_rounds) {
+    const bool swept = stats.propagation_sweeps > 0;
+    if (swept && changes > 0 && since_sweep > stats.rounds_after_sweep) {
+      stats.rounds_after_sweep = since_sweep;
+    }
+    if (swept && changes > 0 && since_sweep >= options.propagation_cascade_rounds) {
+      stats.propagation_cascade = true;
+      break;
+    }
+    if (!swept && stats.rows_forcing > 0 && changes > 0 &&
+        since_sweep >= options.forcing_cascade_rounds) {
       stats.forcing_cascade = true;
       break;
     }
 
-    // Duplicate columns need a pass over all columns, so they are looked for only when the
-    // other rules have come to rest, and again after something has changed since.
+    // Bounds from the rows and duplicate columns need a pass over all columns, so they are
+    // looked for only when the other rules have come to rest; duplicates again after something
+    // has changed since. At rest every row's activity is current and nothing waits for a
+    // rebuild.
     if (changes == 0 && !rebuilt) {
+      if (sweeps_left > 0) {
+        --sweeps_left;
+        detect_bounds(s, options);
+        stats.t_detect += phase.lap(x);
+        // TEMP-EXPERIMENT (not for a commit): print a small sweep.
+        if (std::getenv("CUOPT_PSC_DEBUG_BOUNDS") != nullptr) {
+          const auto h_lb_row = x.to_host(s.prop_lb_row);
+          const auto h_ub_row = x.to_host(s.prop_ub_row);
+          size_t found        = 0;
+          for (size_t j = 0; j < h_lb_row.size(); ++j) {
+            found += (h_lb_row[j] >= 0) + (h_ub_row[j] >= 0);
+          }
+          printf("PSC_DEBUG sweep at round %d: %zu bounds\n", stats.rounds, found);
+          if (found <= 40) {
+            const auto h_plb   = x.to_host(s.prop_lb);
+            const auto h_pub   = x.to_host(s.prop_ub);
+            const auto h_lbc   = x.to_host(s.prop_lb_coef);
+            const auto h_ubc   = x.to_host(s.prop_ub_coef);
+            const auto h_lb    = x.to_host(s.lb);
+            const auto h_ub    = x.to_host(s.ub);
+            const auto h_amin  = x.to_host(s.act_min);
+            const auto h_amax  = x.to_host(s.act_max);
+            const auto h_imin  = x.to_host(s.min_inf);
+            const auto h_imax  = x.to_host(s.max_inf);
+            const auto h_lo    = x.to_host(s.row_lo);
+            const auto h_hi    = x.to_host(s.row_hi);
+            const auto h_fix   = x.to_host(s.row_fixed);
+            const auto h_live  = x.to_host(s.row_live);
+            const auto h_rs    = x.to_host(s.row_start);
+            const auto h_ci    = x.to_host(s.col_idx);
+            const auto h_val   = x.to_host(s.val);
+            const auto h_alive = x.to_host(s.col_alive);
+            const auto h_chg   = x.to_host(s.row_changed);
+            const auto h_cost  = x.to_host(s.cost);
+            for (size_t j = 0; j < h_lb_row.size(); ++j) {
+              for (int side = 0; side < 2; ++side) {
+                const i_t r = side == 0 ? h_lb_row[j] : h_ub_row[j];
+                if (r < 0) { continue; }
+                printf(
+                  "PSC_DEBUG col %zu %s: [%.17g, %.17g] -> %.17g coef %.17g cost %g | row %d live "
+                  "%d "
+                  "changed %d lo %.17g hi %.17g fixed %.17g act_min %.17g (%d inf) act_max %.17g "
+                  "(%d inf)\n",
+                  j,
+                  side == 0 ? "lb" : "ub",
+                  h_lb[j],
+                  h_ub[j],
+                  side == 0 ? h_plb[j] : h_pub[j],
+                  side == 0 ? h_lbc[j] : h_ubc[j],
+                  h_cost[j],
+                  (int)r,
+                  (int)h_live[r],
+                  (int)h_chg[r],
+                  h_lo[r],
+                  h_hi[r],
+                  h_fix[r],
+                  h_amin[r],
+                  (int)h_imin[r],
+                  h_amax[r],
+                  (int)h_imax[r]);
+                if (h_live[r] <= 12) {
+                  for (i_t k = h_rs[r]; k < h_rs[r + 1]; ++k) {
+                    const i_t q = h_ci[k];
+                    printf("PSC_DEBUG    entry col %d a %.17g alive %d [%.17g, %.17g]\n",
+                           (int)q,
+                           h_val[k],
+                           (int)h_alive[q],
+                           h_lb[q],
+                           h_ub[q]);
+                  }
+                }
+              }
+            }
+          }
+        }
+        const int64_t tightened = commit_bounds(s, options, stats);
+        stats.t_commit += phase.lap(x);
+        if (tightened < 0) {
+          result.status = status_t::INFEASIBLE;
+          break;
+        }
+        if (tightened > 0) {
+          duplicates_checked = false;
+          since_sweep        = 0;
+          continue;
+        }
+      }
       if (!merge_duplicates || duplicates_checked) { break; }
       const int64_t merged = accept_duplicate_columns(s, options, stats);
       stats.t_accept += phase.lap(x);

@@ -25,7 +25,8 @@ enum row_tag_t : uint8_t {
   ROW_FORCING_MIN = REC_ROW_FORCING_MIN,
   ROW_FORCING_MAX = REC_ROW_FORCING_MAX,
   ROW_RAY_UP      = REC_ROW_RAY_UP,
-  ROW_RAY_DOWN    = REC_ROW_RAY_DOWN
+  ROW_RAY_DOWN    = REC_ROW_RAY_DOWN,
+  ROW_SOURCE      = 10
 };
 enum col_tag_t : uint8_t {
   COL_NONE       = 0,
@@ -210,7 +211,23 @@ struct state_t {
       rec_slk_lb(x.template make<f_t>(0)),
       rec_slk_ub(x.template make<f_t>(0)),
       rec_slk_begin(x.template make<i_t>(0)),
-      rec_slk_end(x.template make<i_t>(0))
+      rec_slk_end(x.template make<i_t>(0)),
+      row_amax(x.template make<f_t>(0)),
+      row_mag(x.template make<f_t>(0)),
+      row_src(x.template make<i_t>(0)),
+      prop_lb(x.template make<f_t>(0)),
+      prop_ub(x.template make<f_t>(0)),
+      prop_lb_coef(x.template make<f_t>(0)),
+      prop_ub_coef(x.template make<f_t>(0)),
+      prop_lb_row(x.template make<i_t>(0)),
+      prop_ub_row(x.template make<i_t>(0)),
+      rec_bnd_col(x.template make<i_t>(0)),
+      rec_bnd_src(x.template make<i_t>(0)),
+      rec_bnd_coef(x.template make<f_t>(0)),
+      rec_bnd_upper(x.template make<uint8_t>(0)),
+      rec_src_row(x.template make<i_t>(0)),
+      rec_src_begin(x.template make<i_t>(0)),
+      rec_src_end(x.template make<i_t>(0))
   {
   }
 
@@ -413,6 +430,31 @@ struct state_t {
   vec<i_t> rec_slk_begin;
   vec<i_t> rec_slk_end;
   i_t n_slk_rec{0};
+
+  // Bound propagation, when it is on. Per row, from the row rule: the largest entry and the
+  // size of the terms of the activity, for the rounding of a bound. Per column: the bounds a
+  // sweep found, with the row and the entry they come from; a row index of -1 is no finding.
+  bool propagate{false};
+  vec<f_t> row_amax;
+  vec<f_t> row_mag;
+  vec<i_t> row_src;
+  vec<f_t> prop_lb;
+  vec<f_t> prop_ub;
+  vec<f_t> prop_lb_coef;
+  vec<f_t> prop_ub_coef;
+  vec<i_t> prop_lb_row;
+  vec<i_t> prop_ub_row;
+  // The records: a bound can move in every sweep, so they grow. The rows that gave bounds in
+  // one sweep are kept once each, with their entries in the arena.
+  vec<i_t> rec_bnd_col;
+  vec<i_t> rec_bnd_src;
+  vec<f_t> rec_bnd_coef;
+  vec<uint8_t> rec_bnd_upper;
+  vec<i_t> rec_src_row;
+  vec<i_t> rec_src_begin;
+  vec<i_t> rec_src_end;
+  i_t n_bnd_rec{0};
+  i_t n_src_rec{0};
 };
 
 template <typename X, typename i_t, typename f_t>
@@ -491,6 +533,17 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   x.resize(s.slack_lo, n_rows);
   x.resize(s.slack_hi, n_rows);
   x.resize(s.slack_offset, n_rows);
+  if (s.propagate) {
+    x.resize(s.row_amax, n_rows);
+    x.resize(s.row_mag, n_rows);
+    x.resize(s.row_src, n_rows);
+    x.resize(s.prop_lb, n_cols);
+    x.resize(s.prop_ub, n_cols);
+    x.resize(s.prop_lb_coef, n_cols);
+    x.resize(s.prop_ub_coef, n_cols);
+    x.resize(s.prop_lb_row, n_cols);
+    x.resize(s.prop_ub_row, n_cols);
+  }
   if (s.dual) {
     x.resize(s.rec_row_from_l, n_rows);
     x.resize(s.rec_row_from_u, n_rows);
@@ -606,6 +659,14 @@ void grow_columns(state_t<X, i_t, f_t>& s, i_t n_cols)
   x.resize(s.rec_slk_ub, n_cols);
   x.resize(s.rec_slk_begin, n_cols);
   x.resize(s.rec_slk_end, n_cols);
+  if (s.propagate) {
+    x.resize(s.prop_lb, n_cols);
+    x.resize(s.prop_ub, n_cols);
+    x.resize(s.prop_lb_coef, n_cols);
+    x.resize(s.prop_ub_coef, n_cols);
+    x.resize(s.prop_lb_row, n_cols);
+    x.resize(s.prop_ub_row, n_cols);
+  }
   if (s.dual) {
     x.resize(s.rec_col_cost, n_cols);
     x.resize(s.rec_col_begin, n_cols);
@@ -619,6 +680,27 @@ void grow_columns(state_t<X, i_t, f_t>& s, i_t n_cols)
     x.resize(s.rec_sub_end, n_cols);
   }
   s.n_cols = n_cols;
+}
+
+// Makes room for more records of bounds and of the rows they come from.
+template <typename X, typename i_t, typename f_t>
+void reserve_bound_records(state_t<X, i_t, f_t>& s, i_t extra)
+{
+  const size_t bounds = (size_t)s.n_bnd_rec + (size_t)extra;
+  if (bounds > s.rec_bnd_col.size()) {
+    const size_t capacity = bounds > 2 * s.rec_bnd_col.size() ? bounds : 2 * s.rec_bnd_col.size();
+    s.exec.resize(s.rec_bnd_col, capacity);
+    s.exec.resize(s.rec_bnd_src, capacity);
+    s.exec.resize(s.rec_bnd_coef, capacity);
+    s.exec.resize(s.rec_bnd_upper, capacity);
+  }
+  const size_t rows = (size_t)s.n_src_rec + (size_t)extra;
+  if (rows > s.rec_src_row.size()) {
+    const size_t capacity = rows > 2 * s.rec_src_row.size() ? rows : 2 * s.rec_src_row.size();
+    s.exec.resize(s.rec_src_row, capacity);
+    s.exec.resize(s.rec_src_begin, capacity);
+    s.exec.resize(s.rec_src_end, capacity);
+  }
 }
 
 // Makes room for more saved entries. The arena doubles when it is full.

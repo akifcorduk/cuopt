@@ -36,6 +36,9 @@ void detect_rows(state_t<X, i_t, f_t>& s, const options_t& options)
   const bool do_forcing   = options.forcing_rows;
 
   const uint8_t* row_claim = s.row_claim.data();
+  const bool keep_scale    = s.propagate;
+  f_t* row_amax            = s.row_amax.data();
+  f_t* row_mag             = s.row_mag.data();
   for_each_index(s.exec, s.n_rows, [=] PSC_HD(i_t r) {
     if (!v.row_alive[r] || !v.row_changed[r] || row_claim[r]) { return; }
     v.row_changed[r] = 0;
@@ -48,6 +51,8 @@ void detect_rows(state_t<X, i_t, f_t>& s, const options_t& options)
     i_t live    = 0;
     i_t last    = -1;
     f_t last_a  = 0;
+    f_t amax    = 0;
+    f_t mag     = 0;
     for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
       const i_t j = v.col_idx[k];
       const f_t a = v.val[k];
@@ -60,16 +65,26 @@ void detect_rows(state_t<X, i_t, f_t>& s, const options_t& options)
       last_a           = a;
       const f_t at_min = a > 0 ? v.lb[j] : v.ub[j];
       const f_t at_max = a > 0 ? v.ub[j] : v.lb[j];
+      f_t term         = 0;
       if (at_min > -inf && at_min < inf) {
         act_min += a * at_min;
+        term = a * at_min;
       } else {
         ++min_inf;
       }
       if (at_max > -inf && at_max < inf) {
         act_max += a * at_max;
+        const f_t other = a * at_max;
+        if ((other < 0 ? -other : other) > (term < 0 ? -term : term)) { term = other; }
       } else {
         ++max_inf;
       }
+      mag += term < 0 ? -term : term;
+      if ((a < 0 ? -a : a) > amax) { amax = a < 0 ? -a : a; }
+    }
+    if (keep_scale) {
+      row_amax[r] = amax;
+      row_mag[r]  = mag;
     }
     v.row_fixed[r] = fixed;
     v.act_min[r]   = act_min;

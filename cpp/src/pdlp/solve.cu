@@ -2382,7 +2382,18 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
 
     if (use_core_presolve) {
       // The problem stays on the device: reduced there, handed on there.
-      core_presolve.emplace(presolve_core::presolve_lp(op_problem));
+      presolve_core::options_t core_options;
+      // TEMP-EXPERIMENT (not for a commit): the bound sweeps from the environment.
+      if (const char* e = std::getenv("CUOPT_GPU_PRESOLVE_SWEEPS")) {
+        core_options.propagation_sweeps = std::atoi(e);
+      }
+      if (const char* e = std::getenv("CUOPT_GPU_PRESOLVE_MAX_BOUND")) {
+        core_options.propagation_max_bound = std::atof(e);
+      }
+      if (const char* e = std::getenv("CUOPT_GPU_PRESOLVE_MIN_STEP")) {
+        core_options.propagation_min_step = std::atof(e);
+      }
+      core_presolve.emplace(presolve_core::presolve_lp(op_problem, core_options));
       auto status = mip::third_party_presolve_status_t::REDUCED;
       if (core_presolve->status == presolve_core::status_t::INFEASIBLE) {
         status = mip::third_party_presolve_status_t::INFEASIBLE;
@@ -2448,6 +2459,9 @@ optimization_problem_solution_t<i_t, f_t> solve_lp(
         (long long)stats.slack_columns,
         (long long)stats.substitutions,
         (long long)stats.merges);
+      CUOPT_LOG_INFO("GPU presolve tightened %lld bounds from rows in %d sweeps",
+                     (long long)stats.bounds_tightened,
+                     stats.propagation_sweeps);
       result.emplace(mip::third_party_presolve_device_result_t<i_t, f_t>{
         status,
         core_presolve->reduced.has_value()
