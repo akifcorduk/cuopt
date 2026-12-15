@@ -808,3 +808,60 @@ its own (`gpp_time.sh`) was queued and may be lost with the node.
   `check.sh`), `bench/results/h49a/cmp_*.md`, `bench/results/t19[abc].txt`.
 - Tokens: this session, by me; two page-reading subagents (PSLP source; HPR-LP paper and
   repositories) and two web searches.
+
+## Entry 3, after the wrap-up — 2026-12-15 — "Yes, off by default"; node lost; the complete GPU-Preprocessor table
+
+### User message (verbatim)
+
+- Answer to "Keep the bound-tightening rule in the code but off by default?": "Yes, off by
+  default"
+
+### What happened
+
+- The node went with the user's connection (launcher: "No route to host"). A new
+  reservation (`cuopt nodes up b --gpu h200`) found no free H200 in its first try; a second
+  try was running when this was written.
+- Before the node went, the synced short logs had become complete for the GPU-Preprocessor
+  arm (49 of 49) and its run on its own settings had reached 44 of 49 (missing: thk_63,
+  thk_48, L2CTA3D, dlr2, Dual2_5000).
+- The default change was made without a build: `bound_propagation = false`,
+  `propagation_sweeps = 1`; the row rule computes its two extra numbers only when sweeps are
+  on; the two experiment blocks are gone; the log line appears only when bounds were taken;
+  `PRESOLVE_CORE_SWEEPS=<n>` in the sweep test turns the rule on. Pushed as
+  `gpu-lp-presolve-bounds-wip` `08f4863a65c7db2a61e291e78d76f04c3734c9c2`, marked NOT
+  BUILT. A blanket text replacement of mine first removed two lines it should not have
+  (one inside the unit test, one inside the sweep test's rerun loop); seen in the diff,
+  file restored from the commit, edits redone with their context.
+
+### The three presolvers on all 49 public LPfeas models (table per model: `GPP_COMPARISON.md` next to this file)
+
+| Presolve | Solve geomean | Shifted geomean (10 s) | Sum | Presolve geomean | Presolve sum | Nonzeros left (mean share) | In total |
+|---|---|---|---|---|---|---|---|
+| PSLP | 1.908 s | 3.856 s | 250.3 s | 0.370 s | 70.9 s | 0.632 | 270.5 M |
+| This presolve (`2447f1f6e`) | 1.474 s | 3.389 s | 215.5 s | 0.087 s | 11.5 s | 0.644 | 279.2 M |
+| GPU-Preprocessor + cuOpt | 1.228 s | 2.950 s | 192.4 s | 0.095 s | 6.8 s | 0.564 | 263.3 M |
+
+- Same run, machine and mode as the table above. GPU-Preprocessor's presolve time is its own
+  timer from the run with its own settings for 44 models, and the timer of the combined run
+  (with library start-up under eager loading) for the five largest. Its solve time has no
+  postsolve and its reduced LP reaches cuOpt through an MPS file.
+- Against this presolve it is faster by more than 5% on 24 models and slower on 20; its
+  presolve call is the quicker one on 20 of 49, and its presolve time in sum is lower
+  (6.8 s against 11.5 s: it is quicker on the large models).
+- irish-electricity: it reports the model as reduced to nothing (4 rows, 0 columns) in
+  0.2 s. Its restored solution was not produced or checked here, so that row is unverified.
+  Without it (48 models): geomean 1.275 s against 1.508 s, sum 192.2 s against 215.0 s.
+- Objectives of the three arms agree to 1e-3 on 44 of 49. The others: irish-electricity
+  (see above; PSLP/barrier 2,546,301 against this presolve/PDLP 2,453,666, as in Entry 2),
+  ns1688926 (barrier's wrong objectives again: 127.4 with PSLP, 299.0 with
+  GPU-Preprocessor; dual simplex with this presolve 262.136), fome13, neos and shs1023
+  (1.1e-3 to 1.6e-3, PDLP's accuracy).
+
+### State
+
+- `gpu-lp-presolve`: `2447f1f6efb21d14f7628f07cb604e5324cd4e90`, unchanged.
+- `gpu-lp-presolve-bounds-wip`: `08f4863a65c7db2a61e291e78d76f04c3734c9c2` (rule off by
+  default; not built) on top of `454d2bf07` (built and checked with 3 sweeps on).
+- To merge: build, 24 unit tests, the 49-model check for the default and with
+  `PRESOLVE_CORE_SWEEPS=1`. The 30 models and GPU-Preprocessor have to be fetched again on a
+  new node (ask first).
