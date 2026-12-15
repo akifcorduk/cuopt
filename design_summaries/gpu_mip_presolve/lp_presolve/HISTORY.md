@@ -586,3 +586,225 @@ is in the worktree `cuopt-wt/lp-presolve`, uncommitted: new `bounds.cuh`; change
 `lp_presolve.cu`, `solve.cu`, `presolve_core_test.cu`. New in `bench/`: `check.sh` prints
 the verdict columns by name; `models240.txt` and `lpfeas19_paths.txt` (path lists). Tokens:
 this session, by me; one page-reading subagent (PSLP source).
+
+## Entry 3, continued — 2026-12-15 — New node, cascade rule checked, sweeps timed, GPU-Preprocessor (HPR-LP's GPU presolve) built
+
+### User messages (verbatim)
+
+- Answer to "Reserve a new node for slot b, dropping job 7570194 on viking-prod-214?":
+  "Yes, reserve"
+- "don't do miplib relaxations. can you also compare it against HPR-LPs GPU presolve?"
+- Answer to "May I clone https://github.com/PolyU-IOR/GPU-Preprocessor ... to the node's
+  local disk /tmp/lpp/hpr and build it there, to run it on the same models?": "Yes, fetch and
+  build (Recommended)"
+- Answer to "May I download them [the 30 public LPfeas models] again to /tmp/lpp/data on the
+  node (30 files, 1.28 GB packed, 26 GB as MPS, ...)?": "Yes, download (Recommended)"
+
+### Node and data
+
+- `cuopt nodes down b -y`, then `cuopt nodes up b --gpu h200`: job 7573151, viking-prod-297,
+  one H200 (143 GB), 28 CPU threads, shared machine (load average 10 to 27 during the runs).
+- The first two builds failed in configure: GitHub refused anonymous git requests from the
+  node ("could not read Username"), also for `git ls-remote` of a public repository. The
+  dependency sources (simde v0.8.2, PaPILO 815a2cc7, PSLP v0.3.1, highway 1.4.0, dejavu
+  v2.1, KaMinPar v3.7.3, kassert 988b7d5, gtest) were copied from an existing build tree on
+  the scratch (`.wt/presolve-tl-fix/cpp/build_rel/_deps`, same versions) to `/tmp/lpp/deps`
+  and given to CMake with `CPM_<name>_SOURCE` / `FETCHCONTENT_SOURCE_DIR_<NAME>`. An hour
+  later GitHub answered again.
+- `/home/cuOptProject/datasets` is mounted in the container on this node. Of its folders I
+  opened two, the ones the user named: `lpfeas` (empty) and `lpfeas-addendum` (14 problems as
+  `.mps.gz`, `.mps.bz2` and a `.toml` each, 260 GB): production-inventory (66.8 M
+  nonzeros), heat-source-easy and heat-source-hard (125 M), qap-wil-100 (198 M),
+  supply-chain (403 M), mcf_5000_100_400 (408 M), tsp-gaia-10m (476 M),
+  mediterranean-shipping (629 M), world-shipping (689 M), synthetic-design-match (690 M),
+  qap-tho-150 (1.006 B), mcf_5000_100_1000 (1.008 B), design-match (2.76 B), tsp-gaia-100m
+  (6.34 B). The last two do not fit 32-bit nonzero counts. The 16 undisclosed LPfeas models
+  are not in the folder. The folder's README states an access rule for confidential
+  customer data; I did not open any other folder.
+- The 30 public LPfeas models were downloaded again with `bench/get_lpfeas.sh` (30 of 30, 26
+  GB, `/tmp/lpp/data`, node-local).
+
+### Checks of the rule (commit pending)
+
+- 24 unit tests pass (device = host bytes).
+- 19 LPfeas models on the scratch, end to end with duals, 100 s per solve (`c19q`): path_ok
+  19 of 19, dual_ok 19, postsolve_ok 19, lp_equal 17 yes and 2 "solver" (savsched1,
+  square41, as before). irish-electricity: the cascade rule fires and the run without
+  sweeps is used (0 bounds, 6 rounds). Most rounds after a sweep: ex10 7, physiciansched3-3
+  2, the others 0 or 1.
+- 240 MIPLIB relaxations, 3 s per solve (`c240p`), run before the user said not to use them:
+  path_ok 228 yes, 0 no, 4 unsolved, 8 solved by the presolve; dual_ok 232, postsolve_ok
+  232, no failure; 1.87 M bounds on 130 models; reduced nonzeros 70.55 M (70.7 M without the
+  rule); most rounds after a sweep 14 (n5-3).
+- 30 other LPfeas models (`c30p`, 150 s per solve): running at the time of writing.
+
+### Timing of the sweeps (19 LPfeas models on the scratch, default method, one run per arm and tag)
+
+| Run | PSLP | 0 sweeps | 1 sweep | 3 sweeps |
+|---|---|---|---|---|
+| t19a geomean | 0.659 s | 0.423 s | 0.436 s | 0.455 s |
+| t19b geomean | | 0.445 s | | 0.486 s |
+| t19c geomean | | 0.432 s | | 0.448 s |
+
+- Three sweeps are 4 to 8% slower than none on this set. Same in all three runs:
+  physiciansched3-3 1.06 -> 1.27 s (PDLP 32,800 -> 40,000 iterations), nug08-3rd 0.077 ->
+  0.064 s (840 -> 610 iterations, PSLP's count), s100 +0.08 s and s250r10 +0.05 s of
+  presolve time, ns1687037 1.75 -> 2.0 s.
+- ns1687037 is not a presolve effect: no bound is taken, the reduced problem is the same,
+  PDLP alone (45,200 iterations, 2.11 s) and barrier alone (53 iterations, 1.75 s) are the
+  same in both arms. Only the concurrent race differs (52 iterations and 1.75 s against 51
+  and 2.0 s, four of four runs each). Not explained.
+- rail02: 75,400 PDLP iterations with 0, 1 and 3 sweeps (PSLP 61,200). The bounds are not
+  the reason for PSLP's lower count there; the guess in Entry 2 is wrong for this model.
+
+### GPU-Preprocessor (what "HPR-LP's GPU presolve" is)
+
+- Paper: Chen, Lu, Sun, Yuan, Zhang, Zhang, Zhao, "GPU-Accelerated Preprocessing for
+  Large-Scale Linear Programming", arXiv 2610.19840 (14 Oct 2026). Code:
+  github.com/PolyU-IOR/GPU-Preprocessor (MIT, C++/CUDA), also inside HPR-LP-C as its default
+  presolver. Rules by its Table 1: column domination, zero-cost product variables,
+  piecewise-linear reformulation, fixed and empty rows and columns, singleton rows and
+  columns, bound strengthening, redundant rows, dual fixing, doubleton equations, parallel
+  rows and columns; folding first. README: postsolve restores x, row duals and reduced
+  costs.
+- Its own numbers (49 Mittelmann models, one H100, HPR-LP-C at 1e-6, shifted geomean 10 s):
+  preprocessing 0.184 s against PSLP 1.112 s; nonzeros left on average 0.572 against PSLP
+  0.798; total 5.80 s against 9.08 s with PSLP.
+- Built on the node from commit `664d35619e2fb84c3896aaa72a6b43353fb89fd3` (2026-11-29),
+  3.8 MB, no binaries, no downloads in its build files. Its one special rule for 3-D
+  Poisson models needs `cufft.h`, which the dev environment lacks (it has the runtime
+  library only): built with a hand-written header declaring the seven cuFFT calls it uses
+  (`bench/hpr_shim/cufft.h`) and `-DCUDA_cufft_LIBRARY` pointing at the runtime library.
+  Nothing was installed into the dev environment.
+- How it is compared (`bench/hpr.sh`): its tool `gpu_preprocessor_mps` gives the reduced size
+  and its own timer `preprocessing_seconds` (without reading the file);
+  `gpu_preprocessor_export_reduced` writes the reduced LP; `bench/red2mps.cpp` turns that
+  into an MPS file; `cuopt_cli --presolve 0` solves it in the same mode as the other arms.
+  Solve time of that arm = preprocessing_seconds + cuOpt's time on the reduced LP, without a
+  postsolve. First tries (GPU shared with a check run, so no timing): a2864 121 x 27 x 804
+  (the same as this presolve), objective -282.960474; nug08-3rd 4938 x 5112 x 34752,
+  objective 214.0005; rail02 56116 x 194210 x 602152, objective -206.649.
+
+## Entry 3, end of session — 2026-12-15 — The rule does not pay; GPU-Preprocessor reduces more; state at the user's disconnect
+
+### User message (verbatim)
+
+- "i am about to disconnect, so the node might be lost. we can continue in few hours. try to
+  wrap up this session, report the current state and when i am back we can continue."
+
+### Checks with the rule on (3 sweeps), final
+
+- 30 other LPfeas models (`c30p`, 150 s per solve): dual_ok 30 of 30, postsolve_ok 30 of 30,
+  path_ok 29 yes and 1 unsolved (Linf_520c), no failure. With the 19 before: dual and
+  primal postsolve 49 of 49; path 48 pass, 1 not solved in the check's limit.
+- Linf_520c, the unsolved one: with two sweeps (572 bounds) PDLP does not converge (300 s
+  limit; 1.66 s with no sweep, 1.54 s with one sweep and 567 bounds) and barrier does not
+  reach its tolerance in 150 s (18.9 s with no sweep). The five bounds of the second sweep
+  were printed with their rows and checked by hand: all valid (e.g. column 15086 in the
+  equation row 12628: its lower bound 62 -> 69 is the sum of the other columns' bounds).
+  Barrier's iterates go to the same optimum, 0.19887. So it is not a wrong reduction; valid
+  implied bounds can make both solvers much slower.
+- Gap in the check found on the way: path_ok compares the restored point with the reduced
+  one, not with the original problem's optimum, and an unsolved model gives no verdict. The
+  sweep test now also prints `obj_apart`, the path's objective against the solve without
+  presolve (edit not built yet).
+
+### Timing, all 49 public LPfeas models (run `h49a`, viking-prod-297, one H200, load about 10, default method, eager module loading, limit 300 s, one run per arm; solve time is cuOpt's "Time" with presolve and postsolve)
+
+| Arm | Solved | Geomean | Shifted geomean (10 s) | Sum | Presolve geomean | Presolve sum | Nonzeros left (mean share) |
+|---|---|---|---|---|---|---|---|
+| PSLP | 49 | 1.908 s | 3.856 s | 250.3 s | 0.370 s | 70.9 s | 0.632 |
+| GPU presolve, no sweep (= `2447f1f6e`) | 49 | 1.474 s | 3.389 s | 215.5 s | 0.087 s | 11.5 s | 0.644 |
+| GPU presolve, 1 sweep | 49 | 1.523 s | 3.379 s | 213.2 s | 0.100 s | 12.7 s | 0.643 |
+| GPU presolve, 3 sweeps | 48 | 1.679 s | 4.266 s | 510.4 s | 0.107 s | 13.4 s | 0.643 |
+
+- No sweep against PSLP: 1.29x geomean, 1.14x shifted, faster by more than 5% on 36,
+  slower on 8 (third run of this comparison; the two of Entry 2 gave 1.30x and 1.38x).
+- One sweep moves single models both ways: better shs1023 (7.0 -> 5.3 s, barrier wins),
+  L1_sixm1000obs (14.7 -> 13.2), Primal2_1000 (-8%); worse fome13 (0.25 -> 0.42, PDLP 4,700
+  -> 9,500 iterations), neos (5.1 -> 6.6), physiciansched3-3 (+17%), cont1 (+14%), degme
+  (+11%, presolve time). Three sweeps add dlr1 (3.2 -> 2.7) and lose Linf_520c entirely.
+- The nonzeros barely move (279.2 M -> 279.1 M): the tightened bounds trigger almost no
+  further reductions on this set.
+
+### GPU-Preprocessor against this presolve (same run, 43 of the 49 models done when written; the six largest were still running)
+
+Arm "GPU-Preprocessor": its tool reduces the model, cuOpt solves the exported reduced LP
+without presolve; its solve time = its `preprocessing_seconds` + cuOpt's time on the reduced
+LP, no postsolve. Its presolve timer in this run includes library start-up under the
+benchmark's eager module loading (rail02: 0.39 s here, 0.09 s when run on its own); a run on
+its own (`gpp_time.sh`) was queued and may be lost with the node.
+
+| 43 models | Geomean | Shifted geomean (10 s) | Sum | Presolve geomean | Nonzeros left (mean share) | Nonzeros left in total |
+|---|---|---|---|---|---|---|
+| PSLP | 1.488 s | 2.827 s | 151.2 s | 0.266 s | 0.630 | 109.4 M |
+| GPU presolve, no sweep | 1.214 s | 2.735 s | 150.9 s | 0.068 s | 0.635 | 109.8 M |
+| GPU-Preprocessor + cuOpt | 1.347 s | 2.415 s | 131.6 s | 0.276 s (see above) | 0.557 | 92.3 M |
+
+- GPU-Preprocessor removes clearly more on seven models, and cuOpt is then much faster:
+  L1_sixm1000obs 10.6 M -> 1.86 M nonzeros, 14.7 s -> 1.2 s; L1_sixm250obs 3.17 M -> 0.26 M,
+  1.7 -> 0.55 s; scpm1 6.25 M -> 0.84 M, 2.0 -> 0.36 s; cont1 and cont11 360 K -> 45 K,
+  1.6 -> 0.6 s and 1.0 -> 0.9 s; square41 1.73 M -> 0.55 M (1.68 -> 1.60 s); Linf_520c
+  438 K -> 386 K (2.4 -> 1.9 s). These match its rules that this presolve does not have:
+  column domination (set covering), the piecewise-linear reformulation (the L1 models),
+  zero-cost product variables.
+- With the same reduced size it is also faster on fhnw-binschedule1 (25.6 -> 15.8 s),
+  ns1687037 (1.7 -> 0.7 s), neos (5.1 -> 3.3 s), s100 (2.4 -> 1.5 s): not understood; the
+  reduced LP comes in through an MPS file there, so order and the lack of a postsolve differ.
+- It is slower on the small models (its presolve call is 0.2 to 0.3 s in this run), on
+  physiciansched3-3 (580 K nonzeros left against 465 K, 1.85 against 1.05 s), shs1023 (12.9
+  against 7.0 s), stormG2_1000, pds-100.
+- Objectives agree with the other arms on the three models looked at by hand (a2864,
+  nug08-3rd, rail02); the others were not compared yet.
+
+### Decisions (mine)
+
+- The rule stays in the code but should be off by default, with one sweep when switched on:
+  it is correct (postsolve checks pass), it does not make the 49 models faster, and with two
+  sweeps it loses one model. Not yet applied: the pushed WIP commit still has 3 sweeps on.
+- The WIP state went to its own branch, not onto `gpu-lp-presolve`, because it holds two
+  experiment blocks and an untested last edit.
+- No MIPLIB relaxations any more (user). The run `c240p` above was made before that.
+
+### Lessons
+
+- A valid implied bound is not free for a first-order or an interior-point solver. Test a
+  rule that adds redundant information on solve time before trusting the reduction count.
+- A check that gives "unsolved" has not passed. The path check needs the original
+  optimum, not only the reduced problem's point.
+- Measure another tool with its own settings: the benchmark's eager module loading sits
+  inside GPU-Preprocessor's timer and not inside cuOpt's.
+- The guess of Entry 2 (PSLP's lower PDLP iteration counts come from its bound tightening)
+  was wrong on rail02 and not confirmed anywhere except nug08-3rd.
+
+### Open, in the order I would take it
+
+1. Finish the GPU-Preprocessor comparison: the six largest models, its timer on its own
+   run, objective comparison on all 49, the table with every model.
+2. Make the rule's default off and one sweep, remove the two experiment blocks, build, run
+   the 49-model check (with `obj_apart`) for the default and with the rule on, then put it
+   onto `gpu-lp-presolve`.
+3. The addendum problems (`bench/addendum12.txt`; seven were unpacked to `/tmp/lpp/addendum`
+   on the node): PSLP, this presolve and GPU-Preprocessor, smallest first. Not started.
+4. The rules that GPU-Preprocessor has and this presolve lacks, by what they bought above:
+   the piecewise-linear reformulation (L1 models), column domination (set covering), the
+   cont1 / cont11 case.
+5. The 16 undisclosed LPfeas models are not in `/home/cuOptProject/datasets/lpfeas` (empty).
+
+### State
+
+- `gpu-lp-presolve` on the fork: `2447f1f6efb21d14f7628f07cb604e5324cd4e90` (unchanged,
+  the measured state without the new rule).
+- `gpu-lp-presolve-bounds-wip` on the fork: `454d2bf07410d872f1eb2b3aeb512a9b68da6726`, the
+  rule with 3 sweeps on, the cascade rule, the unit test, the test's path-only mode and
+  objective comparison, plus two blocks marked TEMP-EXPERIMENT. The worktree
+  `cuopt-wt/lp-presolve` is on this branch.
+- Node (lost when the user's connection goes): build tree `/tmp/lpp/build`, dependency
+  sources `/tmp/lpp/deps`, the 30 models `/tmp/lpp/data`, GPU-Preprocessor
+  `/tmp/lpp/hpr/GPU-Preprocessor` (commit `664d3561`), unpacked addendum problems
+  `/tmp/lpp/addendum`. A new node needs: the download of the 30 models again (ask), the
+  clone and build of GPU-Preprocessor with `bench/hpr_shim/cufft.h` (ask), the build.
+- Scripts and tables: `bench/` (`arms.sh`, `hpr.sh`, `gpp_time.sh`, `cmp.py`, `red2mps.cpp`,
+  `check.sh`), `bench/results/h49a/cmp_*.md`, `bench/results/t19[abc].txt`.
+- Tokens: this session, by me; two page-reading subagents (PSLP source; HPR-LP paper and
+  repositories) and two web searches.

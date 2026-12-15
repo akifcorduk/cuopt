@@ -1,0 +1,12 @@
+production-inventory /home/cuOptProject/datasets/lpfeas-addendum/production-inventory.mps.gz
+heat-source-easy /home/cuOptProject/datasets/lpfeas-addendum/heat-source-easy.mps.gz
+heat-source-hard /home/cuOptProject/datasets/lpfeas-addendum/heat-source-hard.mps.gz
+qap-wil-100 /home/cuOptProject/datasets/lpfeas-addendum/qap-wil-100.mps.gz
+supply-chain /home/cuOptProject/datasets/lpfeas-addendum/supply-chain.mps.gz
+mcf_5000_100_400 /home/cuOptProject/datasets/lpfeas-addendum/mcf_5000_100_400.mps.gz
+tsp-gaia-10m /home/cuOptProject/datasets/lpfeas-addendum/tsp-gaia-10m.mps.gz
+mediterranean-shipping /home/cuOptProject/datasets/lpfeas-addendum/mediterranean-shipping.mps.gz
+world-shipping /home/cuOptProject/datasets/lpfeas-addendum/world-shipping.mps.gz
+synthetic-design-match /home/cuOptProject/datasets/lpfeas-addendum/synthetic-design-match.mps.gz
+qap-tho-150 /home/cuOptProject/datasets/lpfeas-addendum/qap-tho-150.mps.gz
+mcf_5000_100_1000 /home/cuOptProject/datasets/lpfeas-addendum/mcf_5000_100_1000.mps.gz

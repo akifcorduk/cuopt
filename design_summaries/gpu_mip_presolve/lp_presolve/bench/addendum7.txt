@@ -1,0 +1,7 @@
+production-inventory /tmp/lpp/addendum/production-inventory.mps
+heat-source-easy /tmp/lpp/addendum/heat-source-easy.mps
+heat-source-hard /tmp/lpp/addendum/heat-source-hard.mps
+qap-wil-100 /tmp/lpp/addendum/qap-wil-100.mps
+supply-chain /tmp/lpp/addendum/supply-chain.mps
+mcf_5000_100_400 /tmp/lpp/addendum/mcf_5000_100_400.mps
+tsp-gaia-10m /tmp/lpp/addendum/tsp-gaia-10m.mps

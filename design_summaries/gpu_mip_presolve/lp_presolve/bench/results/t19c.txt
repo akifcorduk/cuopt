@@ -1,0 +1,22 @@
+model                  |     s0_s    iters by      |     s3_s    iters by     
+a2864                  |    0.063       59 simplex |    0.064       60 simplex
+datt256_lp             |    0.262      280 PDLP    |    0.253      280 PDLP   
+ex10                   |    0.214      540 PDLP    |    0.396      540 PDLP   
+graph40-40             |    0.048       46 simplex |    0.047       47 simplex
+neos3                  |    0.257       17 barrier |    0.236      640 PDLP   
+ns1687037              |    1.772       52 barrier |    1.998       51 barrier
+nug08-3rd              |    0.075      840 PDLP    |    0.067      610 PDLP   
+qap15                  |    0.139     2100 PDLP    |    0.137     2100 PDLP   
+savsched1              |    0.192      610 PDLP    |    0.186      610 PDLP   
+scpm1                  |    1.326     8000 PDLP    |    1.308     8000 PDLP   
+square41               |    1.691       34 barrier |    1.745       34 barrier
+woodlands09            |    0.144      700 PDLP    |    0.150      700 PDLP   
+irish-electricity      |    0.505    14200 PDLP    |    0.513    14200 PDLP   
+neos-5052403-cygnet    |    0.544     7500 PDLP    |    0.551     7500 PDLP   
+physiciansched3-3      |    1.075    32800 PDLP    |    1.271    40000 PDLP   
+rail02                 |    3.486    75400 PDLP    |    3.401    75400 PDLP   
+s100                   |    2.324    34200 PDLP    |    2.429    34200 PDLP   
+s250r10                |    1.431    14200 PDLP    |    1.411    14200 PDLP   
+supportcase10          |    0.685    12400 PDLP    |    0.686    12400 PDLP   
+s0     19 models | sum 16.23 s | geomean 0.432 s | shifted geomean (10 s) 0.818 s
+s3     19 models | sum 16.85 s | geomean 0.448 s | shifted geomean (10 s) 0.850 s | vs s0: 0.96x geomean, 0.96x shifted, faster >5% on 2, slower on 3
