@@ -307,6 +307,7 @@ void tag_fixed_columns(state_t<X, i_t, f_t>& s, const options_t& options)
   auto v             = s.view();
   const f_t inf      = std::numeric_limits<f_t>::infinity();
   const f_t fix_tol  = (f_t)options.fix_tolerance;
+  const f_t near_tol = (f_t)options.near_fix_tolerance;
   const bool enabled = options.fixed_columns;
 
   const uint8_t* col_claim = s.col_claim.data();
@@ -314,7 +315,9 @@ void tag_fixed_columns(state_t<X, i_t, f_t>& s, const options_t& options)
     if (!v.col_alive[j] || !v.col_changed[j] || col_claim[j]) { return; }
     v.col_changed[j]  = 0;
     const bool finite = v.lb[j] > -inf && v.ub[j] < inf;
-    if (enabled && finite && v.ub[j] - v.lb[j] <= fix_tol * scale_of(v.lb[j])) {
+    const f_t width   = v.ub[j] - v.lb[j];
+    if (enabled && finite &&
+        (width <= fix_tol * scale_of(v.lb[j]) || (!v.is_int[j] && width <= near_tol))) {
       v.col_value[j] = v.is_int[j] ? round(v.lb[j]) : v.lb[j];
       v.col_tag[j]   = COL_FIXED;
     }

@@ -37,10 +37,19 @@ struct options_t {
   // A row whose smallest activity is its upper side (or whose largest is its lower side) holds
   // only with every column at the bound that gives that activity: the columns are fixed there.
   bool forcing_rows = true;
+  // Forcing rows are given up when the rounds they set off have not come to rest after this
+  // many rounds: the caller runs the rules again without them. Such a cascade is a chain, one
+  // link per few rounds, and the dual of each link is the dual of the one before times a
+  // ratio of entries: after some tens of links the restored duals mean nothing.
+  int forcing_cascade_rounds = 30;
   // The column rules of the LP presolve. Both rest on the objective, so they are off for a
   // caller that must keep every feasible point.
   bool dual_fixing   = true;
   bool slack_columns = true;
+  // A column without a cost that neither a row nor a bound stops from moving in one direction
+  // satisfies every row it is in by moving far enough: the rows leave. Needs the dual
+  // postsolve's records, so it runs only with dual_postsolve.
+  bool ray_columns = true;
   // A slack column with bounds and a cost in an equation: removing it moves its cost onto
   // every other column of the row. Off: only slack columns without a cost and free columns
   // leave.
@@ -74,7 +83,10 @@ struct options_t {
   // A side counts as implied by the bounds when the activity bound reaches it within this.
   double implied_tolerance = 1e-9;
   // A column is fixed when its bounds are closer than this (relative to the lower bound).
-  double fix_tolerance             = 1e-9;
+  double fix_tolerance = 1e-9;
+  // A continuous column whose bounds are closer than this (absolute) is fixed as well, at its
+  // lower bound.
+  double near_fix_tolerance        = 1e-6;
   double integrality_tolerance     = 1e-5;
   double min_singleton_coefficient = 1e-7;
 
@@ -89,6 +101,13 @@ struct options_t {
   // of removed rows reach this share of the matrix, when a round changes nothing else, and at
   // the end.
   double rebuild_threshold = 0.05;
+  // A rebuild that took less than this share of the nonzeros out of the matrix was the last
+  // one: no further substitutions or merges are looked for.
+  double min_rebuild_gain = 1e-3;
+  // A slack column stays when its removal would put one of its bounds into a finite side of
+  // its row and that bound, times the entry, is more than this many times the side (the side
+  // counted as at least 1). Such a side would take over the scale of the right-hand sides.
+  double slack_side_limit = 1e4;
 };
 
 struct stats_t {
@@ -106,9 +125,12 @@ struct stats_t {
   int64_t cols_dual_fixed       = 0;
   int64_t slack_columns         = 0;
   int64_t rows_forcing          = 0;
-  int unbounded_col             = -1;
-  int infeasible_row            = -1;
-  int infeasible_col            = -1;
+  int64_t rows_ray              = 0;
+  // The rounds were stopped because forcing rows set off a cascade that did not end.
+  bool forcing_cascade = false;
+  int unbounded_col    = -1;
+  int infeasible_row   = -1;
+  int infeasible_col   = -1;
 
   // Seconds, with the stream synchronised at the end of each phase.
   double t_load    = 0;
@@ -131,7 +153,9 @@ enum row_record_kind_t : uint8_t {
   REC_ROW_REDUNDANT   = 1,
   REC_ROW_SINGLETON   = 2,
   REC_ROW_FORCING_MIN = 6,
-  REC_ROW_FORCING_MAX = 7
+  REC_ROW_FORCING_MAX = 7,
+  REC_ROW_RAY_UP      = 8,
+  REC_ROW_RAY_DOWN    = 9
 };
 
 // The postsolve log. A layer is the group of records written by one commit. Layers are undone
@@ -247,8 +271,8 @@ struct postsolve_t {
   std::vector<f_t> row_from_u;
   std::vector<f_t> row_bound_l;
   std::vector<f_t> row_bound_u;
-  // For a forcing row: its entries in the columns alive then, a range of the arena (column
-  // indices).
+  // For a forcing row and for a row that left because of a ray column: its entries in the
+  // columns alive then, a range of the arena (column indices).
   std::vector<i_t> row_arena_begin;
   std::vector<i_t> row_arena_end;
   std::vector<i_t> arena_row;
@@ -267,6 +291,11 @@ struct postsolve_t {
     for (auto layer = layers.rbegin(); layer != layers.rend(); ++layer) {
       for (i_t i = layer->col_begin; i < layer->col_end; ++i) {
         full[col[i]] = col_value[i];
+      }
+      if (!row_arena_begin.empty()) {
+        for (i_t i = layer->row_begin; i < layer->row_end; ++i) {
+          move_ray_column(i, full);
+        }
       }
       for (i_t i = layer->slk_begin; i < layer->slk_end; ++i) {
         full[slk_col[i]] = slack_value(i, full, 0);
@@ -291,6 +320,23 @@ struct postsolve_t {
     }
     full.resize(n_cols_orig);
     return full;
+  }
+
+  // A row that left because of a ray column: the column moves as far as the row asks.
+  void move_ray_column(i_t i, std::vector<f_t>& x) const
+  {
+    if (row_kind[i] != REC_ROW_RAY_UP && row_kind[i] != REC_ROW_RAY_DOWN) { return; }
+    const bool up  = row_kind[i] == REC_ROW_RAY_UP;
+    const i_t j    = row_col[i];
+    const f_t a    = row_coef[i];
+    const f_t side = up == (a > 0) ? row_lo[i] : row_hi[i];
+    if (!std::isfinite(side)) { return; }
+    f_t rest = 0;
+    for (i_t p = row_arena_begin[i]; p < row_arena_end[i]; ++p) {
+      if (arena_row[p] != j) { rest += arena_val[p] * x[arena_row[p]]; }
+    }
+    const f_t need = (side - rest) / a;
+    if (up ? need > x[j] : need < x[j]) { x[j] = need; }
   }
 
   struct restored_t {
@@ -324,7 +370,8 @@ struct postsolve_t {
   //    equation's dual clears d of y and x keeps a reduced cost;
   //  - the two columns of a merge share the reduced cost of the merged column;
   //  - a forcing row takes the smallest dual of the sign of its active side that leaves no
-  //    column of the row with a reduced cost pointing away from the bound the row put it at.
+  //    column of the row with a reduced cost pointing away from the bound the row put it at;
+  //  - a row that left because of a ray column keeps a zero dual and moves that column.
   // "The bound this record set" is an exact comparison of stored numbers, not a test of
   // where the solution sits: a solver's point that is not exactly at a bound keeps the same
   // complementarity miss before and after.
@@ -417,6 +464,11 @@ struct postsolve_t {
         d[col[i]] = d_j;
       }
       for (i_t i = layer->row_begin; i < layer->row_end; ++i) {
+        if (row_kind[i] == REC_ROW_RAY_UP || row_kind[i] == REC_ROW_RAY_DOWN) {
+          // The row is not needed to hold the column, so its dual stays zero.
+          move_ray_column(i, x);
+          continue;
+        }
         if (row_kind[i] == REC_ROW_FORCING_MIN || row_kind[i] == REC_ROW_FORCING_MAX) {
           // At the smallest activity the upper side holds and the dual is negative: a column
           // with a positive entry sits at its lower bound and needs d >= 0, one with a negative

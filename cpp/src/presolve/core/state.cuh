@@ -23,7 +23,9 @@ enum row_tag_t : uint8_t {
   ROW_DOUBLETON   = 4,
   ROW_SLACK       = 5,
   ROW_FORCING_MIN = REC_ROW_FORCING_MIN,
-  ROW_FORCING_MAX = REC_ROW_FORCING_MAX
+  ROW_FORCING_MAX = REC_ROW_FORCING_MAX,
+  ROW_RAY_UP      = REC_ROW_RAY_UP,
+  ROW_RAY_DOWN    = REC_ROW_RAY_DOWN
 };
 enum col_tag_t : uint8_t {
   COL_NONE       = 0,
@@ -31,7 +33,9 @@ enum col_tag_t : uint8_t {
   COL_FIXED      = 2,
   COL_INFEASIBLE = 3,
   COL_MOVED      = 4,
-  COL_SLACK      = 5
+  COL_SLACK      = 5,
+  COL_RAY_UP     = 6,
+  COL_RAY_DOWN   = 7
 };
 // A pending substitution claims its columns until the rebuild: the column that leaves, and the
 // column it is written in. A column can be the target of several substitutions.

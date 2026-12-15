@@ -39,6 +39,8 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   const int max_rounds  = can_reduce ? options.max_rounds : 0;
 
   bool duplicates_checked = false;
+  bool substitute         = options.doubleton_equations;
+  bool merge_duplicates   = options.duplicate_columns;
   for (int round = 0; round < max_rounds; ++round) {
     auto v = s.view();
     detect_rows(s, options);
@@ -71,12 +73,12 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
       break;
     }
     const int64_t fixed_changes = commit_fixed_columns(s, stats);
+    const int64_t ray_changes   = commit_ray_columns(s, stats);
     const int64_t slack_changes = commit_slack_columns(s, stats);
-    const int64_t col_changes   = fixed_changes + slack_changes;
+    const int64_t col_changes   = fixed_changes + ray_changes + slack_changes;
     stats.t_commit += phase.lap(x);
 
-    const int64_t accepted =
-      options.doubleton_equations ? accept_doubletons(s, options, round, stats) : 0;
+    const int64_t accepted = substitute ? accept_doubletons(s, options, round, stats) : 0;
     stats.t_accept += phase.lap(x);
     ++stats.rounds;
 
@@ -87,16 +89,27 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
     bool rebuilt          = false;
     if (pending &&
         (changes == 0 || (double)rebuild_load(s) >= options.rebuild_threshold * (double)s.nnz)) {
-      rebuilt = true;
+      rebuilt              = true;
+      const i_t nnz_before = s.nnz;
       if (!rebuild(s, options, stats)) { result.status = status_t::INFEASIBLE; }
+      // A rebuild writes the whole matrix again. One that took little out of it does not pay
+      // for the next.
+      if ((double)(nnz_before - s.nnz) < options.min_rebuild_gain * (double)nnz_before) {
+        substitute       = false;
+        merge_duplicates = false;
+      }
     }
     stats.t_rebuild += phase.lap(x);
     if (result.status != status_t::OK) { break; }
+    if (stats.rows_forcing > 0 && changes > 0 && stats.rounds >= options.forcing_cascade_rounds) {
+      stats.forcing_cascade = true;
+      break;
+    }
 
     // Duplicate columns need a pass over all columns, so they are looked for only when the
     // other rules have come to rest, and again after something has changed since.
     if (changes == 0 && !rebuilt) {
-      if (!options.duplicate_columns || duplicates_checked) { break; }
+      if (!merge_duplicates || duplicates_checked) { break; }
       const int64_t merged = accept_duplicate_columns(s, options, stats);
       stats.t_accept += phase.lap(x);
       duplicates_checked = true;

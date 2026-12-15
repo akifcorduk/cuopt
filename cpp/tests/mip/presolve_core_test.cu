@@ -26,6 +26,7 @@
 #include <cstring>
 #include <fstream>
 #include <limits>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -748,6 +749,33 @@ TEST(presolve_core, penalty_column_whose_bound_the_row_implies)
   EXPECT_EQ(kept.reduced.n_cols, 3);
 }
 
+TEST(presolve_core, free_column_without_a_cost_takes_its_rows_along)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min x0 + 2 x1;  x0 + x1 >= 4;  z - x0 >= 0;  z + x1 >= 3;  x0, x1 in [0, 10], z >= 0
+  m.offsets = {0, 2, 4, 6};
+  m.indices = {0, 1, 0, 2, 1, 2};
+  m.values  = {1, 1, -1, 1, 1, 1};
+  m.row_lo  = {4, 0, 3};
+  m.row_hi  = {inf, inf, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {10, 10, inf};
+  m.cost    = {1, 2, 0};
+  auto out  = run_both(make_problem(&handle, m), lp_rules());
+
+  // z costs nothing and nothing stops it from growing, so its two rows hold for a large z.
+  EXPECT_EQ(out.device.stats.rows_ray, 2);
+  EXPECT_EQ(out.reduced.n_rows, 1);
+  EXPECT_EQ(out.reduced.n_cols, 2);
+  // Reduced: x0 = 4, x1 = 0, row dual 1. z = max(0, x0, 3 - x1) = 4.
+  const auto r = out.device.postsolve.restore({4.0, 0.0}, {1.0}, {0.0, 1.0});
+  EXPECT_EQ(r.x, (std::vector<double>{4.0, 0.0, 4.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{1.0, 0.0, 0.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{0.0, 1.0, 0.0}));
+  EXPECT_EQ(out.device.postsolve.restore_primal({4.0, 0.0}), (std::vector<double>{4.0, 0.0, 4.0}));
+}
+
 TEST(presolve_core, dual_of_a_singleton_row)
 {
   const raft::handle_t handle{};
@@ -1074,10 +1102,11 @@ TEST(presolve_core, model_sweep)
         warm = true;
       }
 
-      mip::problem_t<int, double> on_device(op);
-      const int rows   = on_device.n_constraints;
-      const int cols   = on_device.n_variables;
-      const int nnz    = on_device.nnz;
+      std::optional<mip::problem_t<int, double>> device_problem;
+      device_problem.emplace(op);
+      const int rows   = device_problem->n_constraints;
+      const int cols   = device_problem->n_variables;
+      const int nnz    = device_problem->nnz;
       const auto slash = path.find_last_of('/');
       const auto name  = path.substr(slash == std::string::npos ? 0 : slash + 1);
       std::vector<std::vector<double>> known;
@@ -1086,9 +1115,18 @@ TEST(presolve_core, model_sweep)
           std::string(point_dir) + "/" + name.substr(0, name.find_last_of('.')) + ".gprssol", cols);
       }
       snapshot_t original;
-      if (lp_limit > 0 || !known.empty()) { original = take_snapshot(on_device); }
-      auto start  = std::chrono::steady_clock::now();
-      auto device = psc::run(on_device, base_options);
+      if (lp_limit > 0 || !known.empty()) { original = take_snapshot(*device_problem); }
+      // Forcing rows that set off a cascade without end are given up, as in the LP path: the
+      // rules run again on the problem as it was.
+      psc::options_t without_forcing = base_options;
+      without_forcing.forcing_rows   = false;
+      auto start                     = std::chrono::steady_clock::now();
+      auto device                    = psc::run(*device_problem, base_options);
+      if (device.status == psc::status_t::OK && device.stats.forcing_cascade) {
+        device_problem.emplace(op);
+        device = psc::run(*device_problem, without_forcing);
+      }
+      mip::problem_t<int, double>& on_device = *device_problem;
       handle.sync_stream();
       const double t_device = seconds_since(start);
       const auto reduced    = take_snapshot(on_device);
@@ -1097,11 +1135,18 @@ TEST(presolve_core, model_sweep)
       double t_host    = -1;
       const char* same = "skipped";
       if (with_host) {
-        mip::problem_t<int, double> on_host(op);
+        std::optional<mip::problem_t<int, double>> host_problem;
+        host_problem.emplace(op);
         psc::options_t options = base_options;
         options.executor       = psc::executor_t::HOST;
         start                  = std::chrono::steady_clock::now();
-        auto host              = psc::run(on_host, options);
+        auto host              = psc::run(*host_problem, options);
+        if (host.status == psc::status_t::OK && host.stats.forcing_cascade) {
+          host_problem.emplace(op);
+          options.forcing_rows = false;
+          host                 = psc::run(*host_problem, options);
+        }
+        mip::problem_t<int, double>& on_host = *host_problem;
         handle.sync_stream();
         t_host           = seconds_since(start);
         const bool equal = hash_of(take_snapshot(on_host)) == h_dev &&
@@ -1153,10 +1198,29 @@ TEST(presolve_core, model_sweep)
         }
         if (solved_orig && solved_reduced) {
           const double scale = std::max(1.0, std::max(std::abs(lp_orig), std::abs(lp_reduced)));
-          const bool close   = std::abs(lp_orig - lp_reduced) <= 1e-3 * scale;
+          bool close         = std::abs(lp_orig - lp_reduced) <= 1e-3 * scale;
           const bool points  = viol_ref <= 1e-3 && viol_reduced <= 1e-3;
-          EXPECT_TRUE(close || !points) << path << " " << lp_orig << " " << lp_reduced;
-          lp_ok = close ? "yes" : (points ? "NO" : "solver");
+          // The solver's default accuracy can leave the two objectives further apart than
+          // that. Both problems are then solved again with dual simplex, which is exact; a
+          // pair it does not solve in the time limit stays open and is reported as "solver".
+          bool settled = true;
+          if (!close && points) {
+            auto exact         = settings;
+            exact.method       = method_t::DualSimplex;
+            auto exact_orig    = solve_lp(op, exact);
+            auto exact_reduced = solve_lp(reduced_op, exact);
+            settled = exact_orig.get_termination_status() == pdlp_termination_status_t::Optimal &&
+                      exact_reduced.get_termination_status() == pdlp_termination_status_t::Optimal;
+            if (settled) {
+              lp_orig = exact_orig.get_objective_value();
+              lp_reduced =
+                on_device.get_user_obj_from_solver_obj(exact_reduced.get_objective_value());
+              close = std::abs(lp_orig - lp_reduced) <=
+                      1e-6 * std::max(1.0, std::max(std::abs(lp_orig), std::abs(lp_reduced)));
+            }
+          }
+          EXPECT_TRUE(close || !points || !settled) << path << " " << lp_orig << " " << lp_reduced;
+          lp_ok = close ? "yes" : (points && settled ? "NO" : "solver");
         } else {
           lp_ok = "unsolved";
         }

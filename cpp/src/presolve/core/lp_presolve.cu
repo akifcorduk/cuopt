@@ -95,16 +95,32 @@ lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& op,
       current = &*merged;
     }
   }
-  mip::problem_t<i_t, f_t>& problem = *current;
 
   options_t core_options      = options;
   core_options.dual_postsolve = true;
   core_options.finish_problem = false;
-  auto result                 = run(problem, core_options);
-  out.status                  = result.status;
-  out.stats                   = result.stats;
-  out.postsolve               = std::move(result.postsolve);
-  out.seconds                 = since(start);
+  auto result                 = run(*current, core_options);
+  // Forcing rows that set off a cascade without end are given up: the rules run again, on the
+  // problem as it was before them.
+  std::optional<mip::problem_t<i_t, f_t>> retry;
+  if (result.status == status_t::OK && result.stats.forcing_cascade) {
+    const auto again = std::chrono::steady_clock::now();
+    const auto& stage_op =
+      merged_op.has_value() ? *merged_op : (folded_op.has_value() ? *folded_op : op);
+    merged.reset();
+    folded.reset();
+    first.reset();
+    retry.emplace(stage_op, tolerances, false, false);
+    out.seconds_setup += since(again);
+    current                   = &*retry;
+    core_options.forcing_rows = false;
+    result                    = run(*current, core_options);
+  }
+  mip::problem_t<i_t, f_t>& problem = *current;
+  out.status                        = result.status;
+  out.stats                         = result.stats;
+  out.postsolve                     = std::move(result.postsolve);
+  out.seconds                       = since(start);
   if (out.status != status_t::OK) { return out; }
 
   const auto output  = std::chrono::steady_clock::now();

@@ -26,6 +26,10 @@ namespace cuopt::mathematical_optimization::presolve_core {
 //    onto the other columns of the row and into the objective offset. An x_j with a cost in an
 //    inequality is the same case when the bound it moves towards is infinite or implied by
 //    the row: the row holds at the side its dual c / a points at.
+//  - Ray columns. A column without a cost that no row and no bound stops from going up (or
+//    down) satisfies each of its rows by going far enough. Its rows leave; the column is left
+//    without entries and is fixed in the next round. The postsolve moves it as far as the
+//    rows ask.
 //
 // Returns false when a column shows that the problem is unbounded or infeasible.
 template <typename X, typename i_t, typename f_t>
@@ -39,7 +43,9 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
   const bool do_slack      = options.slack_columns;
   const bool do_costed     = options.costed_slack_columns;
   const bool do_implied    = options.implied_free_columns;
+  const bool do_ray        = options.ray_columns && s.dual;
   const f_t implied_tol    = (f_t)options.implied_tolerance;
+  const f_t side_limit     = (f_t)options.slack_side_limit;
   const uint8_t* row_claim = s.row_claim.data();
   const uint8_t* col_claim = s.col_claim.data();
   uint8_t* col_dirty       = s.col_dirty.data();
@@ -54,9 +60,11 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
     i_t down     = 0;
     i_t row      = -1;
     f_t coef     = 0;
+    bool claimed = false;
     for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
       const i_t r = v.row_idx[k];
       if (!v.row_alive[r]) { continue; }
+      claimed          = claimed || row_claim[r];
       const f_t a      = v.cval[k];
       const bool lower = v.row_lo[r] > -inf;
       const bool upper = v.row_hi[r] < inf;
@@ -71,9 +79,13 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
         down += upper;
       }
     }
-    const f_t c  = v.cost[j];
-    const f_t lb = v.lb[j];
-    const f_t ub = v.ub[j];
+    const f_t c    = v.cost[j];
+    const f_t lb   = v.lb[j];
+    const f_t ub   = v.ub[j];
+    const bool ray = do_ray && live > 0 && c == 0 && !v.is_int[j] &&
+                     ((up == 0 && ub == inf) || (down == 0 && lb == -inf));
+    // A row that waits for a rebuild cannot leave now: the column is looked at again.
+    if (ray && claimed) { col_dirty[j] = 1; }
     if (do_dual_fix && down == 0 && c >= 0 && lb > -inf) {
       v.col_value[j] = lb;
       v.col_tag[j]   = COL_FIXED;
@@ -85,6 +97,8 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
       v.col_tag[j]   = COL_FIXED;
     } else if (do_dual_fix && ((down == 0 && c > 0) || (up == 0 && c < 0))) {
       v.col_tag[j] = COL_INFEASIBLE;
+    } else if (ray && !claimed) {
+      v.col_tag[j] = up == 0 && ub == inf ? COL_RAY_UP : COL_RAY_DOWN;
     } else if (do_slack && live == 1 && !v.is_int[j] && !row_claim[row] &&
                (coef < 0 ? -coef : coef) >= min_coef) {
       const bool equation = v.row_lo[row] == v.row_hi[row];
@@ -122,6 +136,35 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
         }
       }
       if (take) {
+        // The sides the row would get. With a cost in an inequality the row is first the
+        // equation at one side and the bound the column moves away from does not count.
+        f_t lo      = v.row_lo[row];
+        f_t hi      = v.row_hi[row];
+        f_t into_lo = coef > 0 ? ub : lb;
+        f_t into_hi = coef > 0 ? lb : ub;
+        if (c != 0 && !equation) {
+          if ((c > 0) == (coef > 0)) {
+            hi = lo;
+          } else {
+            lo = hi;
+          }
+          if ((c > 0) == (coef > 0)) {
+            into_hi = c > 0 ? -inf : inf;
+          } else {
+            into_lo = c > 0 ? -inf : inf;
+          }
+        }
+        const f_t mag_coef = coef < 0 ? -coef : coef;
+        if (lo > -inf && lo < inf && into_lo > -inf && into_lo < inf) {
+          const f_t part = mag_coef * (into_lo < 0 ? -into_lo : into_lo);
+          take           = take && part <= side_limit * scale_of(lo);
+        }
+        if (hi > -inf && hi < inf && into_hi > -inf && into_hi < inf) {
+          const f_t part = mag_coef * (into_hi < 0 ? -into_hi : into_hi);
+          take           = take && part <= side_limit * scale_of(hi);
+        }
+      }
+      if (take) {
         col_row[j]     = row;
         col_coef[j]    = coef;
         v.col_tag[j]   = COL_SLACK;
@@ -137,6 +180,114 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
     return false;
   }
   return true;
+}
+
+// The rows of the ray columns leave, each with a record of its entries and of one ray column
+// of the row, the one the postsolve moves. Returns the number of rows removed.
+template <typename X, typename i_t, typename f_t>
+int64_t commit_ray_columns(state_t<X, i_t, f_t>& s, stats_t& stats)
+{
+  const X& x       = s.exec;
+  auto v           = s.view();
+  const i_t n_rows = s.n_rows;
+  const i_t n_ray  = count_index_if(x, s.n_cols, [=] PSC_HD(i_t j) {
+    return v.col_tag[j] == COL_RAY_UP || v.col_tag[j] == COL_RAY_DOWN;
+  });
+  if (n_ray == 0) { return 0; }
+  uint8_t* col_dirty = s.col_dirty.data();
+
+  // Several columns can mark one row; they all write the same mark.
+  for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
+    if (v.col_tag[j] != COL_RAY_UP && v.col_tag[j] != COL_RAY_DOWN) { return; }
+    for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
+      const i_t r = v.row_idx[k];
+      if (v.row_alive[r]) { v.row_tag[r] = ROW_RAY_UP; }
+    }
+  });
+  // Each marked row takes its first ray column and the part of its fixed columns.
+  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
+    if (!v.row_alive[r] || v.row_tag[r] != ROW_RAY_UP) { return; }
+    f_t fixed = 0;
+    i_t j     = -1;
+    f_t a     = 0;
+    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+      const i_t q = v.col_idx[k];
+      if (!v.col_alive[q]) {
+        fixed += v.val[k] * v.col_value[q];
+      } else if (j < 0 && (v.col_tag[q] == COL_RAY_UP || v.col_tag[q] == COL_RAY_DOWN)) {
+        j = q;
+        a = v.val[k];
+      }
+    }
+    v.row_fixed[r] = fixed;
+    v.sing_col[r]  = j;
+    v.sing_coef[r] = a;
+    v.row_tag[r]   = v.col_tag[j] == COL_RAY_UP ? ROW_RAY_UP : ROW_RAY_DOWN;
+  });
+
+  const i_t base  = s.n_row_rec;
+  const i_t count = copy_index_if(x, n_rows, s.rec_row.data() + base, [=] PSC_HD(i_t r) {
+    return v.row_alive[r] && (v.row_tag[r] == ROW_RAY_UP || v.row_tag[r] == ROW_RAY_DOWN);
+  });
+  auto lengths    = x.template make<i_t>((size_t)count + 1);
+  i_t* ln         = lengths.data();
+  for_each_index(x, count + 1, [=] PSC_HD(i_t i) {
+    i_t n = 0;
+    if (i < count) {
+      const i_t r = v.rec_row[base + i];
+      for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+        n += v.col_alive[v.col_idx[k]];
+      }
+    }
+    ln[i] = n;
+  });
+  const i_t total = lengths_to_starts<X, i_t>(x, lengths);
+  reserve_arena(s, total);
+  const i_t at   = s.arena_size;
+  i_t* arena_idx = s.arena_row.data();
+  f_t* arena_val = s.arena_val.data();
+  i_t* rec_begin = s.rec_row_begin.data();
+  i_t* rec_end   = s.rec_row_end.data();
+  f_t* from_l    = s.rec_row_from_l.data();
+  f_t* from_u    = s.rec_row_from_u.data();
+  f_t* bound_l   = s.rec_row_bound_l.data();
+  f_t* bound_u   = s.rec_row_bound_u.data();
+  for_each_index(x, count, [=] PSC_HD(i_t i) {
+    const i_t r              = v.rec_row[base + i];
+    v.rec_row_kind[base + i] = v.row_tag[r];
+    v.rec_row_col[base + i]  = v.sing_col[r];
+    v.rec_row_coef[base + i] = v.sing_coef[r];
+    v.rec_row_lo[base + i]   = v.row_lo[r] - v.row_fixed[r];
+    v.rec_row_hi[base + i]   = v.row_hi[r] - v.row_fixed[r];
+    from_l[base + i]         = 0;
+    from_u[base + i]         = 0;
+    bound_l[base + i]        = 0;
+    bound_u[base + i]        = 0;
+    i_t pos                  = at + ln[i];
+    rec_begin[base + i]      = pos;
+    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+      const i_t q  = v.col_idx[k];
+      col_dirty[q] = 1;
+      if (!v.col_alive[q]) { continue; }
+      arena_idx[pos] = q;
+      arena_val[pos] = v.val[k];
+      ++pos;
+    }
+    rec_end[base + i] = pos;
+    v.row_alive[r]    = 0;
+    v.row_tag[r]      = ROW_NONE;
+  });
+  s.arena_size += total;
+  s.n_row_rec += count;
+  s.layers.push_back({base, base + count, s.n_col_rec, s.n_col_rec});
+  for_each_index(x, s.n_cols, [=] PSC_HD(i_t j) {
+    if (v.col_tag[j] != COL_RAY_UP && v.col_tag[j] != COL_RAY_DOWN) { return; }
+    v.col_tag[j] = COL_NONE;
+    col_dirty[j] = 1;
+  });
+
+  stats.rows_ray += count;
+  return count;
 }
 
 // Removes one slack column per tagged row. Rows are independent: each writes its own sides. A
@@ -161,14 +312,14 @@ int64_t commit_slack_columns(state_t<X, i_t, f_t>& s, stats_t& stats)
   f_t* row_hi              = s.row_hi.data();
   f_t* cost                = s.cost.data();
 
-  const i_t count =
-    count_index_if(x, n_rows, [=] PSC_HD(i_t r) { return v.row_tag[r] == ROW_SLACK; });
+  const i_t count = count_index_if(
+    x, n_rows, [=] PSC_HD(i_t r) { return v.row_alive[r] && v.row_tag[r] == ROW_SLACK; });
   if (count == 0) { return 0; }
 
   // Each row takes its first slack column, moves the column's range into its sides and marks
   // the columns whose cost or locks change.
   for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
-    if (v.row_tag[r] != ROW_SLACK) { return; }
+    if (!v.row_alive[r] || v.row_tag[r] != ROW_SLACK) { return; }
     f_t fixed = 0;
     i_t j     = -1;
     f_t a     = 0;
