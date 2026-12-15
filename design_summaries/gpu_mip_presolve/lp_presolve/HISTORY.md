@@ -1090,3 +1090,18 @@ Checks at the time of writing: 25 unit tests pass with 1 and 2; the 49-model che
   presolvers on the 49 models on this node.
 - Lesson: when two presolvers reach the same size and one solves faster, write both reduced
   problems to files and compare them; the answer here was not in the reductions at all.
+
+### Entry 5, continued — check of the combined build and commit
+
+- Check `f49` (tolerant fold, dominated columns, pair merges, lower bounds to zero; 150 s per
+  solve; ipp2-0039): path_ok 49 of 49, dual_ok 49, postsolve_ok 49, lp_equal 40 yes and 7
+  "solver"; objective against the solve without presolve within 1e-3 on 42, no pair on 2,
+  apart on the same five as in `e49` (square41, fome13, stat96v2, neos-5251015, ns1688926).
+- Committed and pushed: `gpu-lp-presolve` =
+  `95fc40ba58664e72baef00e4ba43518d5beade98` ("LP presolve: tolerant fold, dominated
+  columns, pair merges, lower bounds to zero"), on top of `b285974ff`. The tree is the one
+  that was built and checked, plus the formatter's whitespace.
+- A watcher of mine ended early when one `cuopt nodes status` call failed; watchers now wait
+  for the result file only.
+- Running: `three.sh j49 300 lpfeas49.txt` (PSLP, this presolve, GPU-Preprocessor with its
+  own settings, per model, same node).
