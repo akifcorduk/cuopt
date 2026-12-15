@@ -320,7 +320,9 @@ The two arms' objectives agree to 1e-3 (relative) on 46 of the 49 models in both
 three others: irish-electricity (2.54630e+06 by barrier in the PSLP arm, 2.45367e+06 by
 PDLP in the GPU arm; the optimum is 2.54625e+06, and PDLP gives 2.4544e+06 without any
 presolve too), ns1688926 (barrier, wrong in both arms, see Findings) and shs1023
-(12124.16 against 12110.69, PDLP in both arms, 1.1e-3 apart).
+(12124.16 against 12110.69, PDLP in both arms, 1.1e-3 apart). For shs1023 no reference was
+obtained: dual simplex did not finish in 900 s with the GPU presolve, and was at 12121.36
+with infeasibilities left after 468 s with PSLP when I stopped it.
 
 Per model, solve time in seconds (PSLP -> GPU presolve), in the order of the run:
 
