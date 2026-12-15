@@ -912,3 +912,39 @@ its own (`gpp_time.sh`) was queued and may be lost with the node.
   `unpack_addendum.sh`, `addendum12_mps.txt`; `hpr.sh` now runs GPU-Preprocessor without
   the benchmark's eager module loading.
 - The two fetches are approved for the next node; nothing was fetched yet.
+
+## Entry 4 — 2026-12-15, evening — The rule merged (off by default); addendum runs started
+
+### User message (verbatim)
+
+- Answer to "Reserve a node again now?": "Reserve now"
+
+### What happened
+
+- Node: job 7596111 on ipp2-0039, one H200 (143 GB), 48 CPU threads, 251 GB host memory
+  (the nodes before had 2 TB), load about 1 to 10. `bench/setup_node.sh` brought it up in
+  one go: build (rc 0), the 30 models (30 of 30), GPU-Preprocessor at `664d356` and
+  `red2mps` (rc 0).
+- `bench/chain.sh` then ran, in this order: unit tests, the 49-model check of the default
+  build, the one-sweep check on the 30 models, the addendum problems with three presolvers
+  (`three.sh add2 1000 addendum12_mps.txt`); the addendum files unpack to `/tmp/lpp/addendum`
+  meanwhile.
+
+### Checks of the off-by-default build (`08f4863a6`, the tree that was merged)
+
+- 24 unit tests pass.
+- 49 public LPfeas models, end to end with duals, 150 s per solve (`d49`): path_ok 49 of 49,
+  dual_ok 49 of 49, postsolve_ok 49 of 49; lp_equal 40 yes, 7 "solver", 2 unsolved without
+  presolve (dlr1, dlr2). Reduced nonzeros 279,220,526, `presolve_lp` 11.05 s for the 49.
+- New field, objective of the path against the solve without presolve: within 1e-3 on 43;
+  no pair on 2 (dlr1, dlr2); apart on 4: square41 1.2e-3, fome13 1.2e-3, stat96v2 4.4e-3,
+  neos-5251015 0.106. All four are among the seven "solver" models of Entry 2 (the
+  unpresolved solve stops at a point that misses rows); on neos-5251015 the three presolvers'
+  arms agree with each other in run `h49a`.
+
+### Merge
+
+- `gpu-lp-presolve` = `b285974ffb3ae7a688ae31d718170c10d9791137`, one commit on top of
+  `2447f1f6e` with exactly the tree of `08f4863a6` (made with `git commit-tree`, so the
+  worktree was not touched while the node was running; the worktree is on this branch
+  again). Pushed. `gpu-lp-presolve-bounds-wip` stays as the record of the steps.
