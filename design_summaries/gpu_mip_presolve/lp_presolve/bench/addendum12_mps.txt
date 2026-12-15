@@ -1,0 +1,12 @@
+production-inventory /tmp/lpp/addendum/production-inventory.mps
+heat-source-easy /tmp/lpp/addendum/heat-source-easy.mps
+heat-source-hard /tmp/lpp/addendum/heat-source-hard.mps
+qap-wil-100 /tmp/lpp/addendum/qap-wil-100.mps
+supply-chain /tmp/lpp/addendum/supply-chain.mps
+mcf_5000_100_400 /tmp/lpp/addendum/mcf_5000_100_400.mps
+tsp-gaia-10m /tmp/lpp/addendum/tsp-gaia-10m.mps
+mediterranean-shipping /tmp/lpp/addendum/mediterranean-shipping.mps
+world-shipping /tmp/lpp/addendum/world-shipping.mps
+synthetic-design-match /tmp/lpp/addendum/synthetic-design-match.mps
+qap-tho-150 /tmp/lpp/addendum/qap-tho-150.mps
+mcf_5000_100_1000 /tmp/lpp/addendum/mcf_5000_100_1000.mps

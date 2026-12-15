@@ -899,3 +899,16 @@ its own (`gpp_time.sh`) was queued and may be lost with the node.
 - Next, in order: the 30 models again and the 49-model check of this build, then the merge;
   the addendum problems (three arms once GPU-Preprocessor is fetched again); the rules
   GPU-Preprocessor has and this presolve lacks.
+
+### After "Yes, fetch both" (user, 2026-12-15, answer to "Fetch the 30 LPfeas models and GPU-Preprocessor again on the next node?")
+
+- Third reservation of the afternoon: the launcher got a node and was loading the container
+  image when its link to the frontend timed out again ("Timeout, server ... not
+  responding", rc=255). No node. Three losses of the same kind in two hours: stopped
+  reserving, asked the user to look at the connection.
+- Ready for the next node (in `bench/`): `setup_node.sh` (build from the scratch's
+  dependency sources, the 30 models, GPU-Preprocessor at `664d3561` with the cuFFT header,
+  `red2mps`), `three.sh` (PSLP, this presolve, GPU-Preprocessor per model),
+  `unpack_addendum.sh`, `addendum12_mps.txt`; `hpr.sh` now runs GPU-Preprocessor without
+  the benchmark's eager module loading.
+- The two fetches are approved for the next node; nothing was fetched yet.

@@ -3,6 +3,7 @@
 # The GPU-Preprocessor arm: its command-line tool reduces the model (its own timer,
 # preprocessing_seconds, without reading the file), the reduced LP is exported, turned into an
 # MPS file and solved by cuopt_cli without any presolve, in the mode of the other arms.
+# GPU-Preprocessor runs with its own settings (no eager module loading).
 # The short log ends in a "Status:" line whose Time is preprocessing_seconds plus cuOpt's solve
 # time on the reduced LP (no postsolve), and whose objective includes the reduced LP's constant,
 # so that arms.sh table can read it next to the other arms.
@@ -16,7 +17,9 @@ out=$here/results/$tag/$arm
 full=/tmp/lpp/results/$tag/$arm
 work=/tmp/lpp/hpr/red_$tag
 mkdir -p "$out" "$full" "$work"
-export CUDA_MODULE_LOADING=EAGER
+# Eager module loading is the cuOpt benchmark's setting. It is given to cuopt_cli only: inside
+# GPU-Preprocessor it would put library start-up into its timer.
+unset CUDA_MODULE_LOADING
 export LD_LIBRARY_PATH=/opt/conda/envs/cuopt_dev/lib:$LD_LIBRARY_PATH
 while read -r name path; do
   log=$out/$name.log
@@ -37,7 +40,7 @@ while read -r name path; do
     "$gp/gpu_preprocessor_export_reduced" "$path" "$work/$name" $GPP_ARGS > "$full/$name.exp.log" 2>&1
     "$conv" "$work/$name" "$work/$name.mps" > "$full/$name.conv.log" 2>&1
     cat "$full/$name.conv.log" | cut -c1-200 >> "$log.tmp"
-    "$cli" --relaxation --presolve 0 --time-limit "$tl" "$work/$name.mps" > "$full/$name.solve.log" 2>&1
+    CUDA_MODULE_LOADING=EAGER "$cli" --relaxation --presolve 0 --time-limit "$tl" "$work/$name.mps" > "$full/$name.solve.log" 2>&1
     echo "cuopt exit $?" >> "$log.tmp"
     grep -E "^Status|Solved with|rror|xception|nfeasible|nbounded|Solving a problem" "$full/$name.solve.log" | cut -c1-200 | sed "s/^Status/ReducedStatus/" >> "$log.tmp"
     line=$(grep -E "^Status:" "$full/$name.solve.log" | tail -1)
