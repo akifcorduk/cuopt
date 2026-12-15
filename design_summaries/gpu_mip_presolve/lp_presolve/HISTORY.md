@@ -865,3 +865,37 @@ its own (`gpp_time.sh`) was queued and may be lost with the node.
 - To merge: build, 24 unit tests, the 49-model check for the default and with
   `PRESOLVE_CORE_SWEEPS=1`. The 30 models and GPU-Preprocessor have to be fetched again on a
   new node (ask first).
+
+## Entry 3, last part — 2026-12-15 — A second node: the default change built and checked on 19 models; addendum run lost with the node
+
+- Second reservation try got job 7587339 on smc-522ga-0030 (one H200 NVL, 143 GB, 36 CPU
+  threads, load about 3). The sync of this worktree still pointed at the old node; running
+  `cuopt nodes up b` once more, which repeats its `set-gpu` step for an allocated slot,
+  re-pointed it.
+- Built `08f4863a6` there (dependency sources from the scratch as before): 24 unit tests
+  pass; rail02 through `cuopt_cli --presolve 3` gives the reduced problem of `2447f1f6e`
+  (56,075 x 194,005 x 603,559; 75,400 PDLP iterations) and no line about bounds.
+- End-to-end check with duals on the 19 LPfeas models of the scratch, 100 s per solve:
+  - default (rule off), `d19`: path_ok 19 of 19, dual_ok 19, postsolve_ok 19, lp_equal 17
+    yes and 2 "solver"; objective of the path against the solve without presolve within
+    1e-3 on 18, square41 apart by 1.2e-3 (PDLP's accuracy there, as in Entry 2).
+  - one sweep (`PRESOLVE_CORE_SWEEPS=1`), `d19s1`: the same verdicts; 89,292 bounds on 13
+    models.
+- Not done on this build: the other 30 LPfeas models (they need the download again).
+  Because of that the change is not merged into `gpu-lp-presolve`.
+- Addendum run `add1` (PSLP and this presolve, 1000 s limit, `.mps.gz` read directly,
+  smallest first) was started at 14:22 UTC and lost with the node about ten minutes later
+  (launcher: "Timeout, server ... not responding"), before the first problem's first arm had
+  finished. Nothing of it reached the Mac.
+- Decision (mine): no third reservation. The launcher lives in a tmux session on the Mac
+  and both nodes were lost through the Mac's link to the frontend within the hour; a long
+  run needs the user's connection to be stable.
+
+### State
+
+- `gpu-lp-presolve`: `2447f1f6efb21d14f7628f07cb604e5324cd4e90`.
+- `gpu-lp-presolve-bounds-wip`: `08f4863a65c7db2a61e291e78d76f04c3734c9c2`. Its message
+  says "NOT BUILT"; since then it was built and checked as above.
+- Next, in order: the 30 models again and the 49-model check of this build, then the merge;
+  the addendum problems (three arms once GPU-Preprocessor is fetched again); the rules
+  GPU-Preprocessor has and this presolve lacks.
