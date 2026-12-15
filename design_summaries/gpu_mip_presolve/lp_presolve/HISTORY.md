@@ -968,3 +968,94 @@ its own (`gpp_time.sh`) was queued and may be lost with the node.
   12 unpacked, 25 to 81 GB each for the larger ones). First result: production-inventory
   with PSLP: 1,609,948 x 4,584,699 x 66.7 M left, PSLP presolve 5.67 s, PDLP 684,200
   iterations, 516.8 s.
+
+## Entry 5 — 2026-12-15, night — "can you try to beat hrp lp preprocessor ?": where its lead comes from, and the first three answers
+
+### User messages (verbatim)
+
+- "summarize all results, including presolve time, total solve time, nnz reductions. not per
+  instance but overall means and geomeans." (answered with two tables: the 49 public LPfeas
+  models and the four addendum problems done then)
+- "can you try to beat hrp lp preprocessor ?"
+
+### Addendum run `add2` (ipp2-0039, one H200, 1000 s limit), stopped by me after five problems
+
+| Problem | Nonzeros | PSLP: presolve / solve | This presolve (`b285974ff`): presolve / solve | GPU-Preprocessor: presolve / solve with cuOpt |
+|---|---|---|---|---|
+| production-inventory | 66.8 M | 5.67 s / 516.8 s | 0.87 s / 322.9 s | 0.18 s / 160.8 s (18.2 M nonzeros left of 66.6 M) |
+| heat-source-easy | 125 M | 21.45 s / 445.4 s | 1.73 s / 425.7 s | 0.49 s / 0.51 s (700 x 300 left) |
+| heat-source-hard | 125 M | 21.82 s / limit | 1.78 s / limit | 0.05 s / 0.18 s (100 x 500 left) |
+| qap-wil-100 | 198 M | 19.98 s / 22.67 s | 1.82 s / 4.64 s | 0.25 s / 3.74 s (same reduced problem in all three) |
+| supply-chain | 403 M | 119.27 s / limit | 5.73 s / limit | 1.02 s / limit (same reduced problem in all three) |
+
+- Of this presolve's time on the large ones most is problem set-up before any rule
+  (qap-wil-100 1.63 of 1.82 s, supply-chain 4.93 of 5.73 s).
+- The chain was stopped (its two loop scripts, by process id) because the seven remaining
+  problems needed about nine more hours of the GPU, and this presolve's arm changes with the
+  work below. To be rerun at the end.
+
+### Where GPU-Preprocessor's lead on the 49 models comes from (run `h49a`)
+
+Geomean ratio this presolve / GPU-Preprocessor + cuOpt = 1.20. Share of the log-gap per
+model: L1_sixm1000obs 29%, scpm1 25%, cont1 15%, L1_sixm250obs 15%, ns1687037 13%,
+ns1688926 10% (barrier's wrong objective, not real), irish-electricity 10% (unverified),
+s100 7%, neos 6%, fhnw-binschedule1 5%, cont11 5%, Linf_520c 4%; it loses on the small
+models, physiciansched3-3, shs1023, fome13, savsched1.
+
+What it does on those, found from its verbose output, from runs with folding only and
+presolve only, and from the models' files (the paper names only the piecewise-linear rule):
+
+- cont1, cont11: **folding alone** gives the 8x (160,792 x 40,398 -> 20,500 x 5,151), but
+  only with its tolerance (1e-8; with 1e-10 it folds nothing). The model is symmetric under
+  the eight symmetries of the square, and its file prints the same number with different
+  digits (0.0070710678 and -0.007071068; right-hand sides likewise), which breaks an exact
+  fold everywhere.
+- scpm1: **column domination**, 500,000 -> 62,631 columns.
+- L1_sixm250obs / 1000obs: its piecewise-linear rule, logged as "shifted_antipodal
+  pairs=214016 merge_edges=869740 components=10026". The model is all pairs of columns that
+  are each other's negatives (x+ and x-, both with a cost), 869,740 equations with four
+  entries that say two pairs have the same difference, and longer equations over pairs.
+- ns1687037 (same nonzeros, 24,000 rows against 36,000): per residual a free column f and a
+  column t with the two rows t - f >= 0 and t + f >= 0; it replaces (f, t) by two
+  nonnegative columns p, q (f = p - q, t = p + q), which turns the two rows into bounds.
+  PDLP then needs 6,900 iterations instead of 45,200.
+- Linf_520c: the same rule in its "epigraph" case (pairs=34501, 18,611 rows removed).
+- square41 and, in the addendum, production-inventory: "ROW_SPARSIFY" (13.57 M -> 1.66 M
+  nonzeros on square41). Not in the paper.
+- heat-source: a rule for 3-D Poisson structure. Not in the paper.
+- The paper's fold condition is equal sums of entries per class, not equal multisets as in
+  this presolve; I tried sums first and it changed nothing on cont1, the tolerance did.
+
+### Built so far (uncommitted, on `gpu-lp-presolve` in the worktree)
+
+1. **Fold with a tolerance** (`lp_fold.cuh`, option `fold_tolerance` 1e-8): sides, bounds
+   and costs are grouped with the tolerance (sort, cut where neighbours are apart), and the
+   coefficients are compared through one value per group of nearly equal distinct values
+   (one sort of the nonzero values, then a lookup); the hash rounds are as before. cont1 and
+   cont11 now fold as GPU-Preprocessor does; cont1 0.63 s (1.64 before), cont11 0.33 s
+   (1.02). A first version that compared weighted sums with a tolerance in every round was
+   correct but 40 s on fhnw-binschedule1's 530 rounds, with the GPU shared; dropped.
+2. **Dominated columns by row prices** (`detect_dominated_columns` in `columns.cuh`, options
+   `dominated_columns`, `domination_margin`): a covering column (no row stops it from going
+   up, no upper bound in its way) bounds each of its rows' duals by cost / entry; the
+   smallest is the row's price; a column whose cost is more than its rows can pay is fixed
+   at its lower bound, where a column is never judged by its own price. One pass over the
+   nonzeros; the existing fixed-column record restores it. scpm1: 437,369 columns, reduced
+   problem 5,000 x 62,631 x 840,354 as GPU-Preprocessor's, 0.23 s (2.0 before). A first
+   version that compared pairs of columns found 51 columns there: wrong test.
+3. **Pairs of columns set equal by an equation** (`pairs.cuh`, option `pair_merges`): finds
+   each column's negative, then equations a (p_i - q_i) - a (p_j - q_j) = 0 with equal lower
+   bounds, and substitutes both columns of one pair (x = y, through the doubleton
+   machinery; the rebuild and the record got a second column per equation). Dual postsolve:
+   the merged columns' reduced costs are shared with the pair that left, whose two reduced
+   costs add up to their costs; the equation gets the dual that fits. Written, with a unit
+   test worked out by hand; not built yet at the time of writing.
+
+Checks at the time of writing: 25 unit tests pass with 1 and 2; the 49-model check `e49`
+(1 and 2) was at 23 of 49 without a failure; cont1, cont11 and scpm1 pass with duals.
+
+### Still to do for this goal
+
+- Build and check 3; the change of variables for t >= |f| (ns1687037, Linf_520c); row
+  sparsification; the Poisson rule; the set-up time on large models.
+- Then all 49 on one node for the three presolvers, and the addendum again.
