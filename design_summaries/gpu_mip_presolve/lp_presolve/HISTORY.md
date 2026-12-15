@@ -948,3 +948,23 @@ its own (`gpp_time.sh`) was queued and may be lost with the node.
   `2447f1f6e` with exactly the tree of `08f4863a6` (made with `git commit-tree`, so the
   worktree was not touched while the node was running; the worktree is on this branch
   again). Pushed. `gpu-lp-presolve-bounds-wip` stays as the record of the steps.
+
+### Entry 4, continued
+
+- User, while the runs went on: "while you run the addendum problems, can you give me the
+  results of original set?" Answered with the summary and the 49-row table of run `h49a`
+  for the three presolvers. All 49 now have GPU-Preprocessor's own-settings timer (its run
+  had finished before the old node went): GPU-Preprocessor + cuOpt geomean 1.23 s (irish-
+  electricity counted at its 0.21 s, unverified), shifted 2.95 s, sum 192 s, presolve
+  geomean 0.090 s and sum 6.1 s; fastest of the three on 25 models, this presolve on 18,
+  PSLP on 6.
+- One-sweep check on the 30 models (`d30s1`, 150 s per solve): path_ok 30 of 30, dual_ok 30,
+  postsolve_ok 30; 4,267,511 bounds on 22 models. Objective against the solve without
+  presolve: within 1e-3 on 25, no pair on 2, apart on stat96v2 (4.4e-3), neos-5251015
+  (0.106) and ns1688926 (1.22: with the sweep, barrier wins the race there and returns its
+  wrong objective, as in the timing runs). With the 19 before: the rule switched on passes
+  the path, primal and dual checks on all 49.
+- Addendum run `add2` started 17:24 UTC (`three.sh`, 1000 s limit, unpacked MPS files; all
+  12 unpacked, 25 to 81 GB each for the larger ones). First result: production-inventory
+  with PSLP: 1,609,948 x 4,584,699 x 66.7 M left, PSLP presolve 5.67 s, PDLP 684,200
+  iterations, 516.8 s.
