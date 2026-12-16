@@ -5,6 +5,7 @@
 #   pslp     --presolve 2
 #   gpu      --presolve 3 as built
 #   s<N>     --presolve 3 with N bound sweeps (needs the experiment block in solve.cu)
+#   x_<sw>   --presolve 3 with CUOPT_LPP_EXP=<sw> (needs the experiment block in solve.cu)
 # Full logs stay on the node's local disk (/tmp/lpp/results/<tag>); the lines a table needs go
 # to scratch_bench/results/<tag>/<arm>/<name>.log. A finished model/arm is skipped at a restart.
 # arms.sh table <tag> <list> <arm>...   prints the table from those short logs.
@@ -52,10 +53,11 @@ while read -r name path; do
     log=$out/$arm/$name.log
     if grep -q "^wall " "$log" 2> /dev/null; then continue; fi
     pre=3
-    unset CUOPT_GPU_PRESOLVE_SWEEPS
+    unset CUOPT_GPU_PRESOLVE_SWEEPS CUOPT_LPP_EXP
     case "$arm" in
       pslp) pre=2 ;;
       s[0-9]*) export CUOPT_GPU_PRESOLVE_SWEEPS=${arm#s} ;;
+      x_*) export CUOPT_LPP_EXP=${arm#x_} ;;
     esac
     s=$(date +%s.%N)
     "$cli" --relaxation --presolve $pre --time-limit "$tl" "$path" > "$full/$arm/$name.log" 2>&1

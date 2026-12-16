@@ -1,0 +1,14 @@
+irish-electricity /home/scratch.acoerduek_sw/cuopt_dev/datasets/mip/miplib2017/irish-electricity.mps
+physiciansched3-3 /home/scratch.acoerduek_sw/cuopt_dev/datasets/mip/miplib2017/physiciansched3-3.mps
+fome13 /tmp/lpp/data/fome13/fome13.mps
+ns1688926 /tmp/lpp/data/ns1688926/ns1688926.mps
+Linf_520c /tmp/lpp/data/Linf_520c/Linf_520c.mps
+bdry2 /tmp/lpp/data/bdry2/bdry2.mps
+neos /tmp/lpp/data/neos/neos.mps
+neos-5251015 /tmp/lpp/data/neos-5251015/neos-5251015.mps
+shs1023 /tmp/lpp/data/shs1023/shs1023.mps
+stormG2_1000 /tmp/lpp/data/stormG2_1000/stormG2_1000.mps
+L1_sixm250obs /tmp/lpp/data/L1_sixm250obs/L1_sixm250obs.mps
+fhnw-binschedule1 /tmp/lpp/data/fhnw-binschedule1/fhnw-binschedule1.mps
+L1_sixm1000obs /tmp/lpp/data/L1_sixm1000obs/L1_sixm1000obs.mps
+L2CTA3D /tmp/lpp/data/L2CTA3D/L2CTA3D.mps

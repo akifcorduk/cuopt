@@ -1105,3 +1105,326 @@ Checks at the time of writing: 25 unit tests pass with 1 and 2; the 49-model che
   for the result file only.
 - Running: `three.sh j49 300 lpfeas49.txt` (PSLP, this presolve, GPU-Preprocessor with its
   own settings, per model, same node).
+
+### Entry 5, continued — same-node run `j49`, what is left of the gap, and a fifth rule
+
+No new user message; still on "can you try to beat hrp lp preprocessor ?".
+
+- Run `j49` (ipp2-0039, one H200, 48 threads, state `95fc40ba5`, default concurrent method,
+  tolerance 1e-4, limit 300 s, one run per arm, the 49 public LPfeas models; solve time is
+  cuOpt's own "Time", for GPU-Preprocessor its `preprocessing_seconds` plus cuOpt's time on
+  its reduced problem, without a postsolve):
+
+  | | PSLP | this presolve | GPU-Preprocessor + cuOpt |
+  |---|---|---|---|
+  | solve time, geometric mean | 1.878 s | 1.243 s | 1.184 s |
+  | solve time, shifted geometric mean (10 s) | 3.849 s | 3.236 s | 2.885 s |
+  | solve time, sum | 251.4 s | 219.6 s | 188.4 s |
+  | presolve time, geometric mean | 0.376 s | 0.097 s | 0.088 s |
+  | presolve time, sum | 75.6 s | 13.45 s | 5.88 s |
+  | nonzeros left, mean share | — | 0.568 | 0.564 |
+  | fastest on | 6 | 18 | 25 |
+
+  The gap to GPU-Preprocessor is 1.050 on the geometric mean (1.20 in run `h49a`).
+- Where the rest sits (share of the log gap): ns1688926 71%, ns1687037 52%, fhnw-binschedule1
+  40%, irish-electricity 35%, s100 26%, neos 24%; wins on shs1023, graph40-40, cont11 and
+  others take the sum back to 100%.
+- fhnw-binschedule1 (mine 40.1 s, theirs 15.5 s, PSLP 22.7 s): both reduced problems have the
+  same size (359,736 x 496,512, 3,815,733 nonzeros). Solved from files without presolve:
+  PDLP alone needs 19.2 s for 215,000 iterations on mine; in concurrent mode PDLP runs at
+  11,000 iterations per second until about 14.5 s, then the barrier's factorisations take
+  the GPU and PDLP drops to about 2,100 per second. Theirs needs 176,000 iterations and
+  finishes at 15.1 s, just before that point; mine needs 215,000 and pays 25 s for the last
+  56,000. Barrier alone needs 33.7 s on either. So this one is the iteration count meeting a
+  cliff of the concurrent mode, not a reduction that is missing. Not pursued.
+- ns1688926 (mine 12.7 s, theirs 2.3 s, PSLP 1.25 s; all three solved by the barrier, with
+  the objectives 65.4, 303.0 and 124.1): min sum c_i t_i with t_i >= |f_i|, f_i given by a
+  dense equation. PSLP and mine left 24,576 rows; GPU-Preprocessor leaves 8,192.
+- ns1687037: GPU-Preprocessor's reduced problem has the same nonzeros as mine but 24,000 rows
+  instead of 36,000: the 12,000 rows "t - f >= 0, t + f >= 0" are gone and f, t are replaced
+  by two columns that are not below zero. PDLP then solves it in 0.5 s (barrier 1.7 s on
+  mine).
+- **Fifth rule, built: a two-entry inequality row becomes a column**
+  (`row_slack_substitution`, `row_slack_fill` 1, `row_slack_max_column` 8). Row
+  c x + a y in [lo, hi] whose column x is free or has only bounds that the row and the bounds
+  of y imply: the row's value s = c x + a y takes the place of x as a column with the bounds
+  [lo, hi], x = (s - a y) / c, the row leaves. Every entry of x elsewhere becomes an entry on
+  s and one on y, so the step is taken only when it adds at most one nonzero net of the two
+  that leave. An equation is the special case lo = hi (the existing doubleton rule), so the
+  finding, the conflict scheme and the rebuild are shared (`doubleton.cuh`, `rebuild.cuh`;
+  claim `CLAIM_SLACK`, record kind `SUB_ROW_SLACK`). Applied twice it turns t >= |f| into
+  p = t + f >= 0, q = t - f >= 0. Postsolve: x from s and y; the row's dual is the reduced
+  cost of s, the reduced cost of x is zero, y keeps its reduced cost.
+- First numbers (ipp2-0039, single runs): ns1687037 reduces to 24,000 x 30,875 with
+  1,377,495 nonzeros, the size GPU-Preprocessor reaches, and solves in 0.54 s by PDLP (1.79 s
+  in `j49`; theirs 0.51 s). ns1688926 reduces to 8,192 x 8,296 with 860,160 nonzeros and
+  solves in 2.95 s (12.69 s; theirs 2.34 s). Linf_520c: the rule finds nothing there (one
+  long column over all rows).
+- 27 unit tests pass, with a new one for the rule and its duals on host and device.
+- Lesson: a watcher that greps the output of `cuopt exec` for a marker also sees the echoed
+  command line; the marker must not appear in the command text.
+
+### Entry 5, continued — the rule checked; presolve overheads cut; a solver finding
+
+No new user message.
+
+- The first check of the new rule (`k49`, stopped twice) found two things of mine:
+  1. `crush_primal` (original point into the reduced problem, used by the check's round trip)
+     did not know the new record kind: three models reported postsolve_ok=NO. Fixed; the
+     unit test now crushes as well.
+  2. ns1688926: after the rule, the existing "slack column with a cost" rule took one of the
+     two new columns out of each equation and moved its cost onto the row's other columns:
+     costs of 1e8 and an objective constant of 4.5e10 for an optimum of 262 (GPU-Preprocessor
+     does the same there). The solvers then returned 330. New guard
+     `slack_cost_side_limit` (1e4): such a column stays when the side of its row over its
+     entry is larger than that.
+- ns1688926 remains a model no solver gets right at the default accuracy on this machine:
+  dual simplex on the original 262.135832 (8.5 s); PDLP alone on the original "Optimal" at
+  -58.99; barrier 65 / 124 / 303 / 321 on the four formulations seen so far. The check's
+  exact comparison (dual simplex on both problems) reported 262.14 against 298.03 for the
+  reduced problem. To settle such a case without a solver the sweep now carries the exact
+  optimum of the original into the reduced problem (`PSC_CARRY`, verdict lp_equal=carried):
+  it is feasible there (violation 8.3e-07, as in the original) with objective 262.135832.
+  So the reduced problem has not lost the optimum and the dual simplex stops short on it.
+  Side finding for the solver team: dual simplex returns Optimal at 298.03 on a problem
+  that has a feasible point at 262.14.
+- Where the presolve time went (`j49`, per model, mine against GPU-Preprocessor): 0.1 to 2 s
+  more on about 17 large models. Causes found and removed:
+  1. One GPU thread per row walking the whole row: a row of several hundred thousand
+     entries takes 0.1 to 0.2 s per pass (degme, s82, rail4284, fhnw, s100). Rows longer
+     than 2,048 entries are now cut into pieces (`pieces_t`, `reduce_ranges`,
+     `for_each_piece`, `piece_offsets` in `executor.cuh`); the row detection, the rebuild,
+     the output and the column-view build use them. Short rows are walked as before, in the
+     same order; a long row's sums are joined piece by piece, on host and device alike. New
+     unit test with 6,000-entry rows.
+  2. `problem_t` copies the name of every variable and row (strings on the host): 63 million
+     on Dual2_5000, more time than the presolve. The presolve now builds it from a name-less
+     device copy of the user's problem when there are more than 100,000 names.
+  3. The lower-bound shift copied two full column vectors to the host on every model; the
+     sum is now taken on the device and the shift is copied only when a bound moved.
+- Presolve call after these (ipp2-0039, single runs): Dual2_5000 2.01 -> 0.59 s, s82 1.15 ->
+  0.32 s, degme 0.44 -> 0.11 s, rail4284 0.47 -> 0.22 s, L2CTA3D 0.46 -> 0.24 s. 28 unit
+  tests pass.
+- Also seen, not mine to change here: PDLP's start-up estimates the largest singular value
+  by a power iteration of up to 5,000 steps with a device-scalar read in each
+  (`compute_initial_step_size`). It takes 1 to 3 s on the largest models (L2CTA3D: 1.0 of
+  1.8 s) and its length depends on the reduced problem in ways no presolve controls: on
+  s250r10 0.05 s on the original, 0.14 s on PSLP's reduced problem, 0.33 s on mine, at the
+  same size. fhnw-binschedule1 is lost to a second such effect (the barrier takes the GPU
+  from PDLP after about 14.5 s).
+- Running: check `m49` (all of the above), then the three-presolver timing.
+- Lesson: `pgrep -f PATTERN` inside `cuopt exec` matches the exec's own shell when the same
+  text appears anywhere in the command, a build target name included; split the literal.
+
+### Entry 5, continued — check `m49`, the fhnw finding, a partial timing, and the node's end
+
+- Check `m49` (all 49 models, tree = WIP commit `997ac9075` with the carried-optimum test,
+  ipp2-0039, 2,132 s): path_ok 49 of 49, dual_ok 49 of 49, postsolve_ok 49 of 49. lp_equal:
+  39 yes, 0 no, 7 "solver", 1 "carried" (ns1688926), 2 unsolved. Objective against no
+  presolve: 42 within 1e-3, 2 without a pair; apart: square41 0.0012, fome13 0.0021,
+  stat96v2 0.0042, neos-5251015 0.106, ns1688926 0.232.
+- Dominated columns: the row-price loop also walks long rows in pieces now. Check `long3`
+  (scpm1, rail4284, degme): 3 of 3 on path, dual, postsolve, lp_equal. degme's presolve
+  call 0.105 -> 0.028 s.
+- fhnw-binschedule1 (40 s for me against 15.5 s after GPU-Preprocessor in `j49`): with a
+  temporary environment switch per rule, default 215,000 PDLP iterations / 40.6 s; without
+  the lower-bound shift 178,000 / 23.3 s; with an exact fold 215,000 / 39.6 s. The shift
+  moved one single column there. New rule: the shift is applied only when at least 1% of
+  the columns would move (`shift_min_share`); the log names the number moved. The
+  temporary switch block is removed again.
+- Timing `n49` of my arm (final tree; ipp2-0039; 300 s limit; one run per model) was cut at
+  36 of 49 models when the node's reservation ended by its time limit (01:08 CET,
+  2026-12-16). On those 36 models, with the PSLP and GPU-Preprocessor columns of `j49`
+  (same node, three hours earlier, one run each):
+
+  | Arm (36 models) | Geomean s | Shifted geomean (10 s) | Sum s | Presolve sum s |
+  |---|---|---|---|---|
+  | PSLP (`j49`) | 1.039 | 1.743 | 70.5 | 10.26 |
+  | mine at `95fc40ba5` (`j49`) | 0.700 | 1.603 | 68.3 | 2.86 |
+  | mine, final tree (`n49`) | 0.629 | 1.346 | 55.1 | 2.10 |
+  | GPU-Preprocessor + cuOpt (`j49`) | 0.674 | 1.362 | 57.2 | 2.81 |
+
+  The 13 models not run are the largest (Dual2_5000, dlr2, thk_48, thk_63, s82,
+  fhnw-binschedule1, set-cover-model, dlr1, L1_sixm1000obs, L2CTA3D, degme, Primal2_1000,
+  tpl-tub-ws1617); in `j49` GPU-Preprocessor led there by 5.64 against 6.11 s geomean.
+  Largest remaining losses among the 36: irish-electricity (GPU-Preprocessor's 0.21 s is
+  the unverified "solved in presolve" with objective NaN), s100 2.14 against 1.20 s, neos
+  4.70 against 3.04 s, L1_sixm250obs 0.57 against 0.37 s.
+- Correction to the line above: the run had reached 43 models on the scratch (seven short
+  logs arrived only when the sync reconnected); missing were set-cover-model, thk_63,
+  thk_48, L2CTA3D, dlr2, Dual2_5000.
+- Both slots lost their node (slot a by a network drop, slot b by the time limit). Slot b
+  reserved again by me under the standing permission; the build tree, the 30 downloaded
+  models and GPU-Preprocessor were on the old node's local disk.
+
+## Entry 6 — 2026-12-16 — "can you check if it is still conituing ? if not please continue"
+
+### User messages (verbatim)
+
+- "can you check if it is still conituing ? if not please continue"
+- To "May I fetch them again to /tmp/lpp on the new node (30 model files, 1.28 GB packed /
+  26 GB as MPS, ...; and a git clone of ... GPU-Preprocessor at commit 664d356 ...)?":
+  "Yes, fetch both (Recommended)"
+- To "If H200 stays unavailable, which GPU type may slot b take?": "H200, then H100
+  (Recommended)"
+
+### Node
+
+- First `cuopt nodes up b --gpu h200` found no free H200 (launcher gives up after 60 s); a
+  retry loop (every four minutes) got job 7656314 on its second try: **viking-prod-297**, one
+  H200 of a shared eight-GPU machine, 28 CPU threads for the slot, other users' load 8 to 50.
+  Timings of this entry are from this node and do not compare with ipp2-0039 (48 threads).
+- `bench/setup_node.sh`: build 634 s, the 30 models (26 GB) and GPU-Preprocessor in the same
+  time. Large scratch still not mounted in the container; `/tmp/lpp` on the node's disk.
+
+### Two things the cut run `n49` showed
+
+1. **The 1% share rule for the lower-bound move was wrong.** It switched the move off on
+   L1_sixm250obs (159 of 19,892 columns: 4,900 -> 11,600 iterations) and L1_sixm1000obs (868
+   of 129,925: 9,300 -> 44,800, 1.48 -> 3.16 s).
+2. **The new rule "an inequality row becomes a column" took columns from doubleton
+   equations.** Primal2_1000: reduced problem 681,327 x 665,763 instead of 680,586 x
+   651,206, 2.07 s instead of 0.95 s. An equation x - y = b and a row over x and z are
+   findings on the same column; when the row won the hashed priority, the equation got a
+   third entry and its substitution was lost (13,839 times). Fix: an equation wins every
+   conflict with such a row (top bit of the priority). Primal2_1000 is back at 680,586 x
+   651,206 with 5,700 iterations, 0.88 s. New unit test (16 blocks in which the three rows
+   conflict; all 16 equations must be taken).
+
+### Run `q49` (viking-prod-297, my arm only, 300 s limit, one run per variant)
+
+Lower-bound move on the 14 models that have a finite lower bound other than zero (count,
+of which negative), solve time in s and iterations:
+
+| Model | Away (negative) | Always | Never | Only positive |
+|---|---|---|---|---|
+| irish-electricity | 2 (0) | 0.510 | 0.519 | = always |
+| physiciansched3-3 | 4 (0) | 0.952 / 28,800 | 1.070 / 32,800 | = always |
+| fome13 | 3 (0) | 0.226 / 4,200 | 0.261 / 5,200 | = always |
+| ns1688926 | 105 (105) | 2.618 barrier | 2.909 barrier | 3.413 simplex (same model as "never": the race) |
+| Linf_520c | 1,714 (0) | 1.213 / 37,200 | 1.672 / 53,000 | = always |
+| bdry2 | 499 (0) | 11.815 barrier | 12.562 barrier | = always |
+| neos | 1,423 (0) | 7.552 / 184,600 | 6.054 / 146,200 | = always |
+| neos-5251015 | 3,773 (3,773) | 0.260 / 2,700 | 0.242 / 2,300 | 0.240 / 2,300 |
+| shs1023 | 747 (109) | 14.627 barrier, 388 it | 8.228, 214 it | 4.214, 109 it |
+| stormG2_1000 | 4 (0) | 0.995 | 0.974 | = always |
+| L1_sixm250obs | 159 (0) | 0.430 / 4,900 | 0.600 / 11,600 | = always |
+| fhnw-binschedule1 | 1 (1) | 40.652 / 215,000 | 21.477 / 178,000 | 24.289 / 178,000 |
+| L1_sixm1000obs | 868 (0) | 1.418 / 9,300 | 3.232 / 44,800 | = always |
+| L2CTA3D | 8,002,135 (0) | 1.787 / 500 | 1.757 / 330 | = always |
+
+- Moving positive lower bounds helps on 7 of the 10 models that have only such (sum of log
+  ratios never/always +1.56). Moving negative ones hurts on the three of four where it
+  matters (shs1023, fhnw-binschedule1, neos-5251015; about -1.7 in log ratios).
+- **Rule now: only a positive finite lower bound is moved** (no share rule). The reason
+  that goes with it: a first-order solver starts at the point of the box nearest to zero;
+  for a positive lower bound that is the bound, so the move keeps the start and only takes
+  the constant out; for a negative lower bound zero is inside the box and the move would
+  put the start on the bound. fhnw's one column is of that kind. New unit test on the LP
+  path (positive bound moves, negative stays, `undo_lp` adds it back).
+- Same-model repeats in this table give the noise of this node: fhnw 21.5 and 24.3 s at
+  the same 178,000 iterations; ns1688926 returns from barrier or simplex by the race.
+
+Fold off on the 29 models where it is applied (fold on / off, s): a clear gain where it
+removes much (a2864 0.06 / 0.34, cont1 0.40 / 2.11, cont11 0.32 / 1.00, square41 1.64 /
+4.81, fome13 0.23 / 0.50, graph40-40 0.03 / 0.10, fhnw 40.7 / 54.7, thk_63 9.1 / 11.3,
+rail02 3.5 / 4.5); about equal on small folds (s100 2.21 / 2.02, s250r10 1.24 / 1.28,
+Linf_520c, cygnet); worse on neos (7.55 / 4.42, 184,600 / 100,600 iterations) and shs1023
+(14.6 / 5.8, with the move of negative bounds still on). No gate on the fold: neos swings
+between 100,000 and 185,000 iterations with any small change (114,800 with 11 more columns
+the night before), so one sample decides nothing.
+
+### Final tree
+
+- `shift_min_share` and the temporary switches removed; 30 unit tests pass (release tree on
+  viking-prod-297).
+- Reduced sizes of the final tree against `95fc40ba5` (`j49`), all 49: none larger beyond
+  +0.2% nonzeros; smaller on cont11 (-23% nonzeros), neos-5251015 (-13%), dlr1 (-7%), dlr2
+  (-6%), ns1688926 (-3%); 260.5 M nonzeros in total against 261.5 M.
+
+### Run `r49`: the three presolvers on one node (viking-prod-297, one H200, 28 threads, 300 s limit, one run per arm and model, 49 public LPfeas models)
+
+| Arm | Solved | Geomean s | Shifted geomean (10 s) | Sum s | Presolve geomean s | Presolve sum s | Nonzeros left (mean share) | Fastest on |
+|---|---|---|---|---|---|---|---|---|
+| cuOpt with PSLP | 49 | 1.919 | 3.891 | 252.7 | 0.377 | 73.6 | 0.632 | 5 |
+| cuOpt with this presolve (final tree) | 49 | 1.134 | 2.857 | 184.2 | 0.070 | 6.67 | 0.564 | 26 |
+| GPU-Preprocessor, then cuOpt without presolve | 49 | 1.248 | 2.967 | 192.5 | 0.089 | 6.02 | 0.564 | 18 |
+
+- Timers: PSLP and mine are cuOpt's "Time" (presolve, solve, postsolve); GPU-Preprocessor's
+  arm is its own preprocessing_seconds plus cuOpt's "Time" on its reduced LP, without a
+  postsolve.
+- Mine against GPU-Preprocessor: 1.10x on the geomean, 1.04x shifted, 4% less in sum;
+  faster by more than 5% on 23 models, slower on 17, within 5% on 9. Against PSLP: 1.69x
+  geomean, 1.36x shifted; faster by more than 5% on 39, slower on 8.
+- GPU-Preprocessor's irish-electricity (0.21 s, "solved in presolve", objective NaN) is not
+  a verified solve. Without that model (48): mine 1.153 / 2.911 / 183.7 s, its 1.295 /
+  3.031 / 192.3 s.
+- Largest remaining losses to its arm: neos 7.55 against 3.07 s (184,600 against 66,400
+  iterations at nearly the same size; mine has been at 100,600 to 184,600 over five
+  variants, PSLP 96,400), irish-electricity (see above), s100 2.20 against 1.31 s (34,200
+  against 21,200 iterations; PSLP 32,400), fhnw-binschedule1 25.2 against 15.7 s,
+  ns1688926 3.32 against 2.36 s (race between the methods), stp3d 0.53 against 0.41 s.
+- fhnw-binschedule1: all three arms have the same reduced problem (359,736 x 496,512 x
+  3,815,733) and PDLP needs 176,000 to 178,000 iterations in each at 11,200 to 11,800 per
+  second. In my arm and PSLP's the pace drops fivefold from about 14.5 s into the run
+  (iteration 150,000 at 14.2 s, 178,000 at 24.9 s): the concurrent barrier takes the GPU.
+  In GPU-Preprocessor's arm PDLP ends at 15.1 s just before that. A solver scheduling
+  effect, not a presolve one.
+- stp3d: 0.14 s more between the end of the presolve and PDLP's first iteration than in
+  the arm without presolve (0.265 against 0.086 s), same pace after: PDLP's start-up
+  (step-size power iteration) on the reduced problem, as on s250r10 before.
+- One outlier in its arm: Primal2_1000 2.89 s (1.17 s in `j49` on the other node).
+  Single runs on a shared machine: a second repetition `t49` follows.
+
+### Run `t49`: the same three-way run a second time (same node, same binaries, after the check)
+
+| Arm | Geomean s (`r49` / `t49`) | Shifted geomean (10 s) | Sum s | Presolve sum s | Fastest on |
+|---|---|---|---|---|---|
+| cuOpt with PSLP | 1.919 / 1.929 | 3.891 / 3.912 | 252.7 / 254.0 | 73.6 / 75.4 | 5 / 5 |
+| cuOpt with this presolve | 1.134 / 1.134 | 2.857 / 2.858 | 184.2 / 183.2 | 6.67 / 6.81 | 26 / 23 |
+| GPU-Preprocessor, then cuOpt | 1.248 / 1.241 | 2.967 / 2.978 | 192.5 / 193.1 | 6.02 / 6.03 | 18 / 21 |
+
+- Mine against GPU-Preprocessor: 1.10x and 1.09x on the geomean, 1.04x shifted in both
+  runs, 4% and 5% less in sum; faster by more than 5% on 23 / 23 models, slower on 17 / 16.
+  With each model's better run per arm: 1.108 against 1.204 s. Without irish-electricity
+  (its unverified result): 1.153 / 1.152 against 1.295 / 1.283 s.
+- What moved between the two runs: ns1688926 (mine 3.32 / 2.10 s, its 2.36 / 6.09 s: the
+  race between the methods), shs1023 (mine 4.19 / 6.00 s), Primal2_1000 in its arm (2.89 /
+  1.20 s, the first was an outlier), fhnw-binschedule1 (mine 25.2 / 22.4 s). The other 45
+  models repeat within a few percent.
+- Per-model tables: `bench/r49_table.md`, `bench/t49_table.md`.
+
+### Check `s49` (final tree, viking-prod-297, 150 s per solve, 2,229 s)
+
+- path_ok 49 of 49, dual_ok 49 of 49, postsolve_ok 49 of 49. lp_equal: 38 yes, 0 no, 8
+  "solver" (savsched1, square41, fome13, neos-5251015, shs1023, stat96v2, stormG2_1000,
+  tpl-tub-ws1617), 1 "carried" (ns1688926), 2 unsolved (dlr1, dlr2). Objective of the path
+  against no presolve: 42 within 1e-3, 2 without a pair, apart on the same five as before
+  (square41 0.0012, fome13 0.0021, stat96v2 0.0042, neos-5251015 0.106, ns1688926 0.227).
+
+### Commit
+
+- `gpu-lp-presolve` = `d4edcc1da0422da00679264ce930df3c79a2f5cf` ("LP presolve: inequality
+  rows as columns, long rows in pieces, name-less set-up"), pushed to the fork, on top of
+  `95fc40ba5`. One commit in place of the work-in-progress commit `997ac9075`, which stays
+  on `gpu-lp-presolve-abs-wip`. The tree is the one built, timed (`r49`) and checked
+  (`s49`), plus the formatter's whitespace in three files. The cuDSS dev patch is not in it.
+
+### What GPU-Preprocessor's lead on the addendum problems rests on (read in its source)
+
+- Row sparsification (`rule_row_sparsification.cu`): before everything else, a row is
+  replaced by itself minus an integer multiple of a parent row when that leaves fewer
+  entries; duals come back as y = S^T y'. A general rule (production-inventory 66.6 M ->
+  18.2 M nonzeros, square41).
+- "Poisson" (`rule_poisson.cu`): accepts exactly one layout, a cubic grid with zero
+  boundary, the seven stencil entries and one source column per interior node, and removes
+  the temperatures with FFTs. It is written for the heat-source models of the addendum
+  (700 x 300 and 100 x 500 left of 125 M nonzeros).
+
+### Lessons
+
+- Lesson: after adding a rule that shares its findings with an older one, compare the
+  reduced sizes of every model with the run before; a larger one is a lost reduction.
+- Lesson: a rule justified by one model's iteration count (the 1% share) cost more on two
+  others. Measure a solver-path rule on every model it touches, in all its variants, before
+  it goes in.
