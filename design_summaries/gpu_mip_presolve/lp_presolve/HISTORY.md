@@ -1476,8 +1476,12 @@ Per model, GPU presolve against GPU-Preprocessor: fewer nonzeros (by more than 1
 within 1% on 27, more on 7. Fewer: stp3d, physiciansched3-3, neos-5251015 (each 11 to 12% of
 the original), s82, shs1023, stormG2_1000 (8 to 9%). More: irish-electricity (its 0 nonzeros
 is not a verified solve), Linf_520c and square41 (9% of the original each; square41 is its
-row sparsification), ns1688926 (2.4%), pds-100 (1.1%). Against PSLP: fewer on 14, equal on 27,
-more on 8.
+row sparsification), ns1688926 (2.4%), pds-100 (1.1%). Against PSLP: fewer on 8
+(scpm1, cont11, cont1 by 79 to 87% of the original, the two L1 models by 62 and 68%,
+neos-5251015 11%), equal within 1% on 27, more on 14 (thk_63 18% of the original, thk_48 13%,
+stp3d 12%, irish-electricity 3.5%, the other ten below 2%). On the seven models from 20 M
+nonzeros PSLP leaves the fewest (mean share 0.610 against 0.654 and 0.665), from thk_48 and
+thk_63.
 
 - Lesson: the presolve-time gap to GPU-Preprocessor is in the seven largest models (2.75 s
   against 1.64 s), not in the small ones; that is where set-up, rebuilds and the postsolve-log
