@@ -98,12 +98,16 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
     bool rebuilt          = false;
     if (pending &&
         (changes == 0 || (double)rebuild_load(s) >= options.rebuild_threshold * (double)s.nnz)) {
-      rebuilt              = true;
-      const i_t nnz_before = s.nnz;
+      rebuilt                  = true;
+      const i_t nnz_before     = s.nnz;
+      const int64_t row_slacks = stats.row_slacks;
       if (!rebuild(s, options, stats)) { result.status = status_t::INFEASIBLE; }
       // A rebuild writes the whole matrix again. One that took little out of it does not pay
-      // for the next.
-      if ((double)(nnz_before - s.nnz) < options.min_rebuild_gain * (double)nnz_before) {
+      // for the next. Rows that became columns count as rows taken out.
+      const bool rows_out =
+        (double)(stats.row_slacks - row_slacks) >= options.min_rebuild_gain * (double)s.n_rows;
+      if (!rows_out &&
+          (double)(nnz_before - s.nnz) < options.min_rebuild_gain * (double)nnz_before) {
         substitute       = false;
         merge_duplicates = false;
       }

@@ -40,8 +40,9 @@ void transpose(const X& x,
   i_t* ri        = row_idx.data();
   f_t* cv        = cval.data();
 
-  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
-    for (i_t k = row_start[r]; k < row_start[r + 1]; ++k) {
+  const auto pieces = cut_ranges<X, i_t>(x, n_rows, row_start);
+  for_each_piece(x, pieces, n_rows, row_start, [=] PSC_HD(i_t r, i_t begin, i_t end, i_t) {
+    for (i_t k = begin; k < end; ++k) {
       er[k] = r;
       ky[k] = col_idx[k];
       pm[k] = k;
@@ -66,6 +67,13 @@ void transpose(const X& x,
     cs[j] = lo;
   });
 }
+
+// What a row keeps at the output: its live entries, and the part of its removed columns.
+template <typename i_t, typename f_t>
+struct row_part_t {
+  f_t fixed;
+  i_t live;
+};
 
 // Output: dead rows, columns and entries are dropped, the part of removed columns is taken off
 // the row sides and added to the objective offset, rows and columns are renumbered once, and
@@ -98,43 +106,54 @@ void store(state_t<X, i_t, f_t>& s,
   i_t* ns        = new_start.data();
   f_t* nlo       = new_lo.data();
   f_t* nhi       = new_hi.data();
-  for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) {
-    if (r == n_rows) {
-      ns[m] = 0;
-      return;
-    }
-    if (!v.row_alive[r]) { return; }
-    i_t live  = 0;
-    f_t fixed = 0;
-    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+  using part_t   = row_part_t<i_t, f_t>;
+  for_each_index(x, (i_t)1, [=] PSC_HD(i_t) { ns[m] = 0; });
+  reduce_ranges(
+    x,
+    s.row_pieces,
+    n_rows,
+    v.row_start,
+    part_t{0, 0},
+    [=] PSC_HD(i_t r) { return !v.row_alive[r]; },
+    [=] PSC_HD(part_t & w, i_t k) {
       const i_t j = v.col_idx[k];
       if (v.col_alive[j]) {
-        ++live;
+        ++w.live;
       } else {
-        fixed += v.val[k] * v.col_value[j];
+        w.fixed += v.val[k] * v.col_value[j];
       }
-    }
-    ns[rn[r]]  = live;
-    nlo[rn[r]] = v.row_lo[r] - fixed;
-    nhi[rn[r]] = v.row_hi[r] - fixed;
-  });
+    },
+    [=] PSC_HD(part_t & w, const part_t& later) {
+      w.live += later.live;
+      w.fixed += later.fixed;
+    },
+    [=] PSC_HD(i_t r, const part_t& w) {
+      ns[rn[r]]  = w.live;
+      nlo[rn[r]] = v.row_lo[r] - w.fixed;
+      nhi[rn[r]] = v.row_hi[r] - w.fixed;
+    });
   const i_t new_nnz = lengths_to_starts<X, i_t>(x, new_start);
+  auto piece_start  = piece_offsets(x, s.row_pieces, v.row_start, [=] PSC_HD(i_t k) -> i_t {
+    return v.col_alive[v.col_idx[k]] != 0;
+  });
+  const i_t* ps     = piece_start.data();
 
   auto new_col_idx = x.template make<i_t>(new_nnz);
   auto new_val     = x.template make<f_t>(new_nnz);
   i_t* nci         = new_col_idx.data();
   f_t* nv          = new_val.data();
-  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
-    if (!v.row_alive[r]) { return; }
-    i_t pos = ns[rn[r]];
-    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
-      const i_t j = v.col_idx[k];
-      if (!v.col_alive[j]) { continue; }
-      nci[pos] = cn[j];
-      nv[pos]  = v.val[k];
-      ++pos;
-    }
-  });
+  for_each_piece(
+    x, s.row_pieces, n_rows, v.row_start, [=] PSC_HD(i_t r, i_t begin, i_t end, i_t piece) {
+      if (!v.row_alive[r]) { return; }
+      i_t pos = ns[rn[r]] + (piece < 0 ? 0 : ps[piece]);
+      for (i_t k = begin; k < end; ++k) {
+        const i_t j = v.col_idx[k];
+        if (!v.col_alive[j]) { continue; }
+        nci[pos] = cn[j];
+        nv[pos]  = v.val[k];
+        ++pos;
+      }
+    });
 
   auto new_bounds        = x.template make<f_t2>(n);
   auto new_cost          = x.template make<f_t>(n);

@@ -80,6 +80,7 @@ struct lp_presolve_t {
   // What was taken off each column of the reduced problem so that its lower bound is zero;
   // empty when no column was moved.
   std::vector<f_t> shift;
+  i_t n_shifted{0};
 };
 
 template <typename i_t, typename f_t>

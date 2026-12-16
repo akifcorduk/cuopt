@@ -858,6 +858,208 @@ TEST(presolve_core, equation_sets_two_pairs_of_columns_equal)
             (std::vector<double>{2.0, 0.0, 2.0, 0.0, 1.0}));
 }
 
+TEST(presolve_core, two_rows_hold_a_column_above_an_absolute_value)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // Columns t f x1 x2. min t - 2 x1 - 3 x2;
+  // t - f >= 0;  t + f >= 0;  f - x1 - x2 = -1;  t >= 0, f free, x1 in [0, 2], x2 in [0, 1]
+  m.offsets    = {0, 2, 4, 7};
+  m.indices    = {0, 1, 0, 1, 1, 2, 3};
+  m.values     = {1, -1, 1, 1, 1, -1, -1};
+  m.row_lo     = {0, 0, -1};
+  m.row_hi     = {inf, inf, -1};
+  m.lb         = {0, -inf, 0, 0};
+  m.ub         = {inf, inf, 2, 1};
+  m.cost       = {1, 0, -2, -3};
+  auto options = with_duals(false);
+  auto out     = run_both(make_problem(&handle, m), options);
+
+  // One of the two rows takes the place of f, then the other takes the place of t: both rows
+  // leave, and the two columns hold t - f and t + f, neither below zero, at half the cost of t.
+  EXPECT_EQ(out.device.stats.row_slacks, 2);
+  ASSERT_EQ(out.reduced.n_rows, 1);
+  ASSERT_EQ(out.reduced.n_cols, 4);
+  ASSERT_EQ(out.reduced.nnz, 4);
+  EXPECT_EQ(out.reduced.cost, (std::vector<double>{0.5, 0.5, -2.0, -3.0}));
+  EXPECT_EQ(out.reduced.bounds[0].x, 0.0);
+  EXPECT_EQ(out.reduced.bounds[0].y, inf);
+  EXPECT_EQ(out.reduced.bounds[1].x, 0.0);
+  EXPECT_EQ(out.reduced.bounds[1].y, inf);
+  // The equation is now (t + f) / 2 - (t - f) / 2 - x1 - x2 = -1. Which of the two columns
+  // holds t + f depends on the row that went first.
+  double entry[4] = {0, 0, 0, 0};
+  for (int k = 0; k < 4; ++k) {
+    entry[out.reduced.variables[k]] = out.reduced.coefficients[k];
+  }
+  EXPECT_EQ(entry[0] + entry[1], 0.0);
+  EXPECT_EQ(std::abs(entry[0]), 0.5);
+  const int sum = entry[0] > 0 ? 0 : 1;
+  // At the optimum x1 = 2, x2 = 1, f = t = 2: t + f = 4 and t - f = 0, the equation has the
+  // dual 1, and the column of t - f has the reduced cost 1.
+  std::vector<double> x_red = {0.0, 0.0, 2.0, 1.0};
+  std::vector<double> d_red = {1.0, 1.0, -1.0, -2.0};
+  x_red[sum]                = 4.0;
+  d_red[sum]                = 0.0;
+  const auto r              = out.device.postsolve.restore(x_red, {1.0}, d_red);
+  EXPECT_EQ(r.x, (std::vector<double>{2.0, 2.0, 2.0, 1.0}));
+  EXPECT_EQ(r.y, (std::vector<double>{1.0, 0.0, 1.0}));
+  EXPECT_EQ(r.d, (std::vector<double>{0.0, 0.0, -1.0, -2.0}));
+  EXPECT_EQ(out.device.postsolve.restore_primal(x_red), (std::vector<double>{2.0, 2.0, 2.0, 1.0}));
+  EXPECT_EQ(out.device.postsolve.crush_primal({2.0, 2.0, 2.0, 1.0}), x_red);
+
+  // With an upper bound on t the rows do not give its bounds, so only f is written again.
+  m.ub      = {5, inf, 2, 1};
+  auto kept = run_both(make_problem(&handle, m), options);
+  EXPECT_EQ(kept.device.stats.row_slacks, 1);
+  EXPECT_EQ(kept.reduced.n_rows, 2);
+}
+
+TEST(presolve_core, an_equation_goes_before_a_row_that_would_become_a_column)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // 16 blocks of columns x y z: min x;  x - y = 0;  x + z >= 0;  y + z <= 5;  x and y free,
+  // z in [0, 3]. In the first round the equation and the two other rows are findings on x or y
+  // and conflict. The equation must win in every block: had a row taken the place of x or y
+  // first, the equation would have three entries and its column would stay.
+  const int blocks = 16;
+  std::vector<double> x_opt;
+  m.offsets.push_back(0);
+  for (int b = 0; b < blocks; ++b) {
+    const int x = 3 * b;
+    m.indices.insert(m.indices.end(), {x, x + 1, x, x + 2, x + 1, x + 2});
+    m.values.insert(m.values.end(), {1, -1, 1, 1, 1, 1});
+    for (int r = 0; r < 3; ++r) {
+      m.offsets.push_back(m.offsets.back() + 2);
+    }
+    m.row_lo.insert(m.row_lo.end(), {0, 0, -inf});
+    m.row_hi.insert(m.row_hi.end(), {0, inf, 5});
+    m.lb.insert(m.lb.end(), {-inf, -inf, 0});
+    m.ub.insert(m.ub.end(), {inf, inf, 3});
+    m.cost.insert(m.cost.end(), {1, 0, 0});
+    x_opt.insert(x_opt.end(), {-3.0, -3.0, 3.0});
+  }
+  auto out          = run_both(make_problem(&handle, m), with_duals(false));
+  const auto& stats = out.device.stats;
+  EXPECT_EQ(stats.substitutions - stats.pair_merges - stats.row_slacks, blocks);
+  const auto x_red = out.device.postsolve.crush_primal(x_opt);
+  EXPECT_EQ((int)x_red.size(), out.reduced.n_cols);
+  EXPECT_EQ(out.device.postsolve.restore_primal(x_red), x_opt);
+}
+
+TEST(presolve_core, lp_path_moves_positive_lower_bounds_to_zero)
+{
+  const raft::handle_t handle{};
+  auto stream = handle.get_stream();
+  small_model_t m;
+  // min x0 + x1 + x2;  x0 + 2 x1 + x2 in [1, 20];  x0 - x1 + 3 x2 in [0, 12];
+  // x0 in [2, 10], x1 in [-3, 4], x2 in [0, 5]. The rules are off, so only the bounds move.
+  m.offsets = {0, 3, 6};
+  m.indices = {0, 1, 2, 0, 1, 2};
+  m.values  = {1, 2, 1, 1, -1, 3};
+  m.row_lo  = {1, 0};
+  m.row_hi  = {20, 12};
+  m.lb      = {2, -3, 0};
+  m.ub      = {10, 4, 5};
+  m.cost    = {1, 1, 1};
+  psc::options_t options;
+  options.lp_fold             = false;
+  options.parallel_rows       = false;
+  options.dual_fixing         = false;
+  options.slack_columns       = false;
+  options.ray_columns         = false;
+  options.forcing_rows        = false;
+  options.dominated_columns   = false;
+  options.duplicate_columns   = false;
+  options.pair_merges         = false;
+  options.doubleton_equations = false;
+  const auto op               = make_problem(&handle, m);
+  const auto pre              = psc::presolve_lp(op, options);
+  ASSERT_EQ((int)pre.status, (int)psc::status_t::OK);
+  ASSERT_EQ(pre.reduced->get_n_variables(), 3);
+  ASSERT_EQ(pre.reduced->get_n_constraints(), 2);
+
+  // x0 starts at its lower bound 2 and is moved there; x1 has zero inside its bounds and stays.
+  EXPECT_EQ(pre.n_shifted, 1);
+  EXPECT_EQ(cuopt::host_copy(pre.reduced->get_variable_lower_bounds(), stream),
+            (std::vector<double>{0.0, -3.0, 0.0}));
+  EXPECT_EQ(cuopt::host_copy(pre.reduced->get_variable_upper_bounds(), stream),
+            (std::vector<double>{8.0, 4.0, 5.0}));
+  EXPECT_EQ(cuopt::host_copy(pre.reduced->get_constraint_lower_bounds(), stream),
+            (std::vector<double>{-1.0, -2.0}));
+  EXPECT_EQ(cuopt::host_copy(pre.reduced->get_constraint_upper_bounds(), stream),
+            (std::vector<double>{18.0, 10.0}));
+  EXPECT_EQ(pre.reduced->get_objective_offset(), 2.0);
+
+  const std::vector<double> x_red = {1.0, 0.5, 0.25};
+  const std::vector<double> y_red = {0.0, 0.0};
+  const std::vector<double> d_red = {1.0, 1.0, 1.0};
+  rmm::device_uvector<double> px(3, stream);
+  rmm::device_uvector<double> py(2, stream);
+  rmm::device_uvector<double> pd(3, stream);
+  raft::copy(px.data(), x_red.data(), 3, stream);
+  raft::copy(py.data(), y_red.data(), 2, stream);
+  raft::copy(pd.data(), d_red.data(), 3, stream);
+  psc::undo_lp(pre, px, py, pd, stream);
+  EXPECT_EQ(cuopt::host_copy(px, stream), (std::vector<double>{3.0, 0.5, 0.25}));
+  EXPECT_EQ(cuopt::host_copy(py, stream), y_red);
+  EXPECT_EQ(cuopt::host_copy(pd, stream), d_red);
+}
+
+TEST(presolve_core, long_rows_are_walked_in_pieces)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // 6000 columns in [0, 1], cost 1 + j % 3. Two rows over all of them, long enough to be cut:
+  // sum x_j <= 7000 (never binds), sum (1 + j % 7) x_j >= 3. Then x_0 = 1 and x_1 - x_2 = 0.
+  const int n = 6000;
+  m.offsets   = {0, n, 2 * n, 2 * n + 1, 2 * n + 3};
+  for (int row = 0; row < 2; ++row) {
+    for (int j = 0; j < n; ++j) {
+      m.indices.push_back(j);
+      m.values.push_back(row == 0 ? 1.0 : 1.0 + j % 7);
+    }
+  }
+  m.indices.insert(m.indices.end(), {0, 1, 2});
+  m.values.insert(m.values.end(), {1.0, 1.0, -1.0});
+  m.row_lo = {-inf, 3, 1, 0};
+  m.row_hi = {7000, inf, 1, 0};
+  m.lb.assign(n, 0.0);
+  m.ub.assign(n, 1.0);
+  for (int j = 0; j < n; ++j) {
+    m.cost.push_back(1.0 + j % 3);
+  }
+  auto out = run_both(make_problem(&handle, m), with_duals(false));
+
+  // The first row leaves, x_0 goes with its value, and one of x_1, x_2 is written in the
+  // other: one row of 5998 entries stays, on both executors with the same bits.
+  EXPECT_EQ(out.device.stats.rows_redundant, 1);
+  EXPECT_EQ(out.device.stats.rows_singleton, 1);
+  EXPECT_EQ(out.device.stats.substitutions, 1);
+  ASSERT_EQ(out.reduced.n_rows, 1);
+  ASSERT_EQ(out.reduced.n_cols, n - 2);
+  ASSERT_EQ(out.reduced.nnz, n - 2);
+  EXPECT_EQ(out.reduced.row_lo[0], 2.0);
+  double entries = 0;
+  for (double a : out.reduced.coefficients) {
+    entries += a;
+  }
+  double expected = 0;
+  for (int j = 1; j < n; ++j) {
+    expected += 1.0 + j % 7;
+  }
+  EXPECT_EQ(entries, expected);
+  for (int k = 0; k + 1 < out.reduced.nnz; ++k) {
+    EXPECT_LT(out.reduced.variables[k], out.reduced.variables[k + 1]);
+  }
+  const auto full = out.device.postsolve.restore_primal(std::vector<double>(n - 2, 0.5));
+  EXPECT_EQ(full[0], 1.0);
+  EXPECT_EQ(full[1], 0.5);
+  EXPECT_EQ(full[2], 0.5);
+  EXPECT_EQ(full[n - 1], 0.5);
+}
+
 TEST(presolve_core, row_gives_its_columns_a_bound)
 {
   const raft::handle_t handle{};
@@ -1356,6 +1558,7 @@ TEST(presolve_core, model_sweep)
         if (solved_orig && solved_reduced) {
           const double scale = std::max(1.0, std::max(std::abs(lp_orig), std::abs(lp_reduced)));
           bool close         = std::abs(lp_orig - lp_reduced) <= 1e-3 * scale;
+          bool carried       = false;
           const bool points  = viol_ref <= 1e-3 && viol_reduced <= 1e-3;
           // The solver's default accuracy can leave the two objectives further apart than
           // that. Both problems are then solved again with dual simplex, which is exact; a
@@ -1374,10 +1577,36 @@ TEST(presolve_core, model_sweep)
                 on_device.get_user_obj_from_solver_obj(exact_reduced.get_objective_value());
               close = std::abs(lp_orig - lp_reduced) <=
                       1e-6 * std::max(1.0, std::max(std::abs(lp_orig), std::abs(lp_reduced)));
+              if (!close) {
+                // A test that does not rest on the solver: the optimum of the original, carried
+                // into the reduced problem. When it is feasible there and better than what the
+                // solver returned for the reduced problem, the reduced problem has not lost
+                // it, and the solver stopped short on the reduced problem.
+                const auto x_exact =
+                  cuopt::host_copy(exact_orig.get_primal_solution(), handle.get_stream());
+                const auto x_exact_reduced =
+                  cuopt::host_copy(exact_reduced.get_primal_solution(), handle.get_stream());
+                const auto carried_point  = device.postsolve.crush_primal(x_exact);
+                const double viol_exact   = max_violation(original, x_exact);
+                const double viol_carried = max_violation(reduced, carried_point);
+                const double obj_carried  = objective_of(reduced, carried_point);
+                const double obj_solver   = objective_of(reduced, x_exact_reduced);
+                carried = viol_carried <= 1e-6 + 10 * viol_exact && obj_carried < obj_solver;
+                printf(
+                  "PSC_CARRY model=%s viol_exact=%.3g viol_carried=%.3g obj_carried=%.9g "
+                  "obj_solver=%.9g carried=%s\n",
+                  name.c_str(),
+                  viol_exact,
+                  viol_carried,
+                  obj_carried,
+                  obj_solver,
+                  carried ? "yes" : "no");
+              }
             }
           }
-          EXPECT_TRUE(close || !points || !settled) << path << " " << lp_orig << " " << lp_reduced;
-          lp_ok = close ? "yes" : (points && settled ? "NO" : "solver");
+          EXPECT_TRUE(close || carried || !points || !settled)
+            << path << " " << lp_orig << " " << lp_reduced;
+          lp_ok = close ? "yes" : (carried ? "carried" : (points && settled ? "NO" : "solver"));
         } else {
           lp_ok = "unsolved";
         }

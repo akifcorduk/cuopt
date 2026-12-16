@@ -42,12 +42,15 @@ enum col_tag_t : uint8_t {
 // column it is written in. A column can be the target of several substitutions.
 // A pending merge claims its two columns: the entries of the first move to the new column, the
 // entries of the second are dropped.
+// CLAIM_SLACK: the column stays, but from the rebuild on it holds the value of an inequality
+// row; its old entries are written on itself and on the target.
 enum col_claim_t : uint8_t {
   CLAIM_NONE       = 0,
   CLAIM_LEAVES     = 1,
   CLAIM_TARGET     = 2,
   CLAIM_MERGE_KEEP = 3,
-  CLAIM_MERGE_DROP = 4
+  CLAIM_MERGE_DROP = 4,
+  CLAIM_SLACK      = 5
 };
 
 // What a functor sees. Rows and columns keep their index for the whole call; a removed one stays
@@ -153,6 +156,7 @@ struct state_t {
       cand_c(x.template make<f_t>(0)),
       cand_a(x.template make<f_t>(0)),
       cand_b(x.template make<f_t>(0)),
+      cand_hi(x.template make<f_t>(0)),
       cand_x2(x.template make<i_t>(0)),
       cand_y2(x.template make<i_t>(0)),
       col_claim(x.template make<uint8_t>(0)),
@@ -219,6 +223,7 @@ struct state_t {
       rec_slk_end(x.template make<i_t>(0)),
       row_amax(x.template make<f_t>(0)),
       row_mag(x.template make<f_t>(0)),
+      row_pieces(x),
       row_src(x.template make<i_t>(0)),
       prop_lb(x.template make<f_t>(0)),
       prop_ub(x.template make<f_t>(0)),
@@ -345,6 +350,7 @@ struct state_t {
   vec<f_t> cand_c;
   vec<f_t> cand_a;
   vec<f_t> cand_b;
+  vec<f_t> cand_hi;
   // A row that ties two pairs of columns together gives up two columns: the second one that
   // leaves and its target, -1 for a doubleton equation.
   vec<i_t> cand_x2;
@@ -449,6 +455,8 @@ struct state_t {
   bool propagate{false};
   vec<f_t> row_amax;
   vec<f_t> row_mag;
+  // The long rows of the current matrix cut into pieces; set again after every rebuild.
+  pieces_t<X, i_t> row_pieces;
   vec<i_t> row_src;
   vec<f_t> prop_lb;
   vec<f_t> prop_ub;
@@ -602,6 +610,7 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
   x.resize(s.cand_c, n_rows);
   x.resize(s.cand_a, n_rows);
   x.resize(s.cand_b, n_rows);
+  x.resize(s.cand_hi, n_rows);
   x.resize(s.cand_x2, n_rows);
   x.resize(s.cand_y2, n_rows);
 
@@ -631,6 +640,7 @@ void load(state_t<X, i_t, f_t>& s, mip::problem_t<i_t, f_t>& pb)
     v.row_tag[r]     = ROW_NONE;
     row_claim[r]     = 0;
   });
+  s.row_pieces = cut_ranges<X, i_t>(x, n_rows, s.row_start.data());
 }
 
 // Makes room for columns added at the end. The new slots are filled by the caller.

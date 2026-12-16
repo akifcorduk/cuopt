@@ -25,6 +25,18 @@ namespace cuopt::mathematical_optimization::presolve_core {
 //   4. The column view is built from the rows.
 //   5. The substitutions are written to the log as one layer and the claims are cleared.
 //
+// A column that takes the place of an inequality row (CLAIM_SLACK) stays: it gets the row's
+// sides as bounds, its cost and entries are divided by its entry in the row, and each of its
+// entries is written a second time on the target.
+//
+// What a row gives up at a rebuild: the constant part that comes off its sides, and whether any
+// of its entries moved.
+template <typename f_t>
+struct row_shift_t {
+  f_t shift;
+  int touched;
+};
+
 // Returns false when the bounds of a target column cross.
 template <typename X, typename i_t, typename f_t>
 bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
@@ -46,6 +58,7 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   const f_t* cand_c    = s.cand_c.data();
   const f_t* cand_a    = s.cand_a.data();
   const f_t* cand_b    = s.cand_b.data();
+  const f_t* cand_hi   = s.cand_hi.data();
   const i_t* sub_y     = s.sub_y.data();
   const f_t* sub_mul   = s.sub_mul.data();
   const f_t* sub_const = s.sub_const.data();
@@ -85,7 +98,7 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     i_t* ln      = lengths.data();
     for_each_index(x, count + 1, [=] PSC_HD(i_t i) {
       i_t n = 0;
-      if (i < count) {
+      if (i < count && cand_x2[rec_row[base + i]] != SUB_ROW_SLACK) {
         const i_t r = rec_row[base + i];
         const i_t j = cand_x[r];
         for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
@@ -110,6 +123,13 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
       const i_t j     = cand_x[r];
       i_t pos         = at + ln[i];
       begin[base + i] = pos;
+      if (cand_x2[r] == SUB_ROW_SLACK) {
+        end[base + i]    = pos;
+        saved[base + i]  = cost[j];
+        from_l[base + i] = 0;
+        from_u[base + i] = 0;
+        return;
+      }
       for (i_t k = v.col_start[j]; k < v.col_start[j + 1]; ++k) {
         const i_t q = v.row_idx[k];
         if (!v.row_alive[q] || q == r) { continue; }
@@ -138,12 +158,14 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
       if (!v.row_alive[r] || !row_claim[r]) { continue; }
       if (cand_y[r] == j) {
         const i_t cx = cand_x[r];
-        const f_t e0 = (cand_b[r] - cand_c[r] * v.lb[cx]) / cand_a[r];
-        const f_t e1 = (cand_b[r] - cand_c[r] * v.ub[cx]) / cand_a[r];
-        const f_t pl = e0 < e1 ? e0 : e1;
-        const f_t pu = e0 < e1 ? e1 : e0;
-        if (pl > new_lb) { new_lb = pl; }
-        if (pu < new_ub) { new_ub = pu; }
+        if (cand_x2[r] != SUB_ROW_SLACK) {
+          const f_t e0 = (cand_b[r] - cand_c[r] * v.lb[cx]) / cand_a[r];
+          const f_t e1 = (cand_b[r] - cand_c[r] * v.ub[cx]) / cand_a[r];
+          const f_t pl = e0 < e1 ? e0 : e1;
+          const f_t pu = e0 < e1 ? e1 : e0;
+          if (pl > new_lb) { new_lb = pl; }
+          if (pu < new_ub) { new_ub = pu; }
+        }
         new_cost += cost[cx] * sub_mul[cx];
       } else if (cand_y2[r] == j) {
         // The second column of a pair that leaves is set equal to this one.
@@ -208,6 +230,21 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
     return v.col_alive[j] ? (f_t)0 : cost[j] * v.col_value[j];
   });
 
+  // A column that takes the place of its row: the row's sides are its bounds.
+  const i_t n_slack = count_index_if(
+    x, count, [=] PSC_HD(i_t i) { return cand_x2[rec_row[base + i]] == SUB_ROW_SLACK; });
+  if (n_slack > 0) {
+    for_each_index(x, count, [=] PSC_HD(i_t i) {
+      const i_t r = rec_row[base + i];
+      if (cand_x2[r] != SUB_ROW_SLACK) { return; }
+      const i_t j = cand_x[r];
+      v.lb[j]     = cand_b[r];
+      v.ub[j]     = cand_hi[r];
+      cost[j] *= sub_const[j];
+      v.col_changed[j] = 1;
+    });
+  }
+
   // Every pending merge gets a new column at the end. Its bounds are the sum of the two
   // ranges and its cost the cost of the column whose entries it takes.
   const i_t n_merge  = s.n_merge_pending;
@@ -270,58 +307,89 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   // 2. The rows are written again.
   auto start = x.template make<i_t>((size_t)n_rows + 1);
   i_t* st    = start.data();
-  for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) {
-    i_t live = 0;
-    if (r < n_rows && v.row_alive[r] && !row_claim[r]) {
-      for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
-        const i_t j = v.col_idx[k];
-        live += v.col_alive[j] && col_claim[j] != CLAIM_MERGE_DROP;
-      }
-    }
-    st[r] = live;
-  });
+  // The entries one old entry is written as.
+  const auto written = [=] PSC_HD(i_t k) -> i_t {
+    const i_t j = v.col_idx[k];
+    if (!v.col_alive[j] || col_claim[j] == CLAIM_MERGE_DROP) { return 0; }
+    return col_claim[j] == CLAIM_SLACK ? 2 : 1;
+  };
+  const auto leaves = [=] PSC_HD(i_t r) { return !v.row_alive[r] || row_claim[r]; };
+  for_each_index(x, n_rows + 1, [=] PSC_HD(i_t r) { st[r] = 0; });
+  reduce_ranges(
+    x,
+    s.row_pieces,
+    n_rows,
+    v.row_start,
+    (i_t)0,
+    leaves,
+    [=] PSC_HD(i_t & n, i_t k) { n += written(k); },
+    [=] PSC_HD(i_t & n, const i_t& later) { n += later; },
+    [=] PSC_HD(i_t r, const i_t& n) { st[r] = n; });
   const i_t n_written = lengths_to_starts<X, i_t>(x, start);
+  auto piece_start    = piece_offsets(x, s.row_pieces, v.row_start, written);
+  const i_t* ps       = piece_start.data();
 
   auto keys    = x.template make<uint64_t>(n_written);
   auto values  = x.template make<f_t>(n_written);
   uint64_t* ky = keys.data();
   f_t* vl      = values.data();
-  for_each_index(x, n_rows, [=] PSC_HD(i_t r) {
-    if (!v.row_alive[r] || row_claim[r]) { return; }
-    i_t pos      = st[r];
-    f_t shift    = 0;
-    bool touched = false;
-    for (i_t k = v.row_start[r]; k < v.row_start[r + 1]; ++k) {
+  for_each_piece(
+    x, s.row_pieces, n_rows, v.row_start, [=] PSC_HD(i_t r, i_t begin, i_t end, i_t piece) {
+      if (!v.row_alive[r] || row_claim[r]) { return; }
+      i_t pos = st[r] + (piece < 0 ? 0 : ps[piece]);
+      for (i_t k = begin; k < end; ++k) {
+        const i_t j = v.col_idx[k];
+        const f_t a = v.val[k];
+        if (!v.col_alive[j] || col_claim[j] == CLAIM_MERGE_DROP) { continue; }
+        i_t target = j;
+        f_t value  = a;
+        if (col_claim[j] == CLAIM_LEAVES) {
+          target = sub_y[j];
+          value  = a * sub_mul[j];
+        } else if (col_claim[j] == CLAIM_SLACK) {
+          ky[pos] = ((uint64_t)(uint32_t)r << 32) | (uint32_t)sub_y[j];
+          vl[pos] = a * sub_mul[j];
+          ++pos;
+          value = a * sub_const[j];
+        } else if (col_claim[j] == CLAIM_MERGE_KEEP) {
+          target = sub_y[j];
+        }
+        ky[pos] = ((uint64_t)(uint32_t)r << 32) | (uint32_t)target;
+        vl[pos] = value;
+        ++pos;
+      }
+    });
+  using shift_t = row_shift_t<f_t>;
+  reduce_ranges(
+    x,
+    s.row_pieces,
+    n_rows,
+    v.row_start,
+    shift_t{0, 0},
+    leaves,
+    [=] PSC_HD(shift_t & w, i_t k) {
       const i_t j = v.col_idx[k];
       const f_t a = v.val[k];
       if (!v.col_alive[j]) {
-        shift += a * v.col_value[j];
-        continue;
+        w.shift += a * v.col_value[j];
+      } else if (col_claim[j] == CLAIM_LEAVES) {
+        w.shift += a * sub_const[j];
+        w.touched = 1;
+      } else if (col_claim[j] == CLAIM_MERGE_DROP || col_claim[j] == CLAIM_SLACK ||
+                 col_claim[j] == CLAIM_MERGE_KEEP) {
+        w.touched = 1;
       }
-      if (col_claim[j] == CLAIM_MERGE_DROP) {
-        touched = true;
-        continue;
-      }
-      i_t target = j;
-      f_t value  = a;
-      if (col_claim[j] == CLAIM_LEAVES) {
-        target = sub_y[j];
-        value  = a * sub_mul[j];
-        shift += a * sub_const[j];
-        touched = true;
-      } else if (col_claim[j] == CLAIM_MERGE_KEEP) {
-        target  = sub_y[j];
-        touched = true;
-      }
-      ky[pos] = ((uint64_t)(uint32_t)r << 32) | (uint32_t)target;
-      vl[pos] = value;
-      ++pos;
-    }
-    row_lo[r] -= shift;
-    row_hi[r] -= shift;
-    v.row_fixed[r] = 0;
-    if (touched) { v.row_changed[r] = 1; }
-  });
+    },
+    [=] PSC_HD(shift_t & w, const shift_t& later) {
+      w.shift += later.shift;
+      w.touched |= later.touched;
+    },
+    [=] PSC_HD(i_t r, const shift_t& w) {
+      row_lo[r] -= w.shift;
+      row_hi[r] -= w.shift;
+      v.row_fixed[r] = 0;
+      if (w.touched) { v.row_changed[r] = 1; }
+    });
 
   // 3. Sort by row and column; add what meets in one position.
   stable_sort_by_key(x, ky, (size_t)n_written, vl);
@@ -436,10 +504,11 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
   }
 
   // 4. The new rows replace the old ones and the column view follows.
-  s.row_start = std::move(new_start);
-  s.col_idx   = std::move(new_col_idx);
-  s.val       = std::move(new_val);
-  s.nnz       = new_nnz;
+  s.row_start  = std::move(new_start);
+  s.col_idx    = std::move(new_col_idx);
+  s.val        = std::move(new_val);
+  s.nnz        = new_nnz;
+  s.row_pieces = cut_ranges<X, i_t>(x, n_rows, s.row_start.data());
   transpose<X, i_t, f_t>(x,
                          n_rows,
                          n_cols_new,
@@ -452,6 +521,7 @@ bool rebuild(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& stats)
                          s.cval);
 
   stats.substitutions += count;
+  stats.row_slacks += n_slack;
   ++stats.rebuilds;
   return true;
 }
