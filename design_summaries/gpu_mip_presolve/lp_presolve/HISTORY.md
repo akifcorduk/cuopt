@@ -1428,3 +1428,57 @@ the night before), so one sample decides nothing.
 - Lesson: a rule justified by one model's iteration count (the 1% share) cost more on two
   others. Measure a solver-path rule on every model it touches, in all its variants, before
   it goes in.
+
+## Entry 7 — 2026-12-16 — "can you also give me presolve times and nnz reduction comparisons?"
+
+User message, verbatim: "can you also give me presolve times and nnz reduction comparisons?"
+
+No new run. The figures come from the stored tables of runs `r49` and `t49` (49 public LPfeas
+models, viking-prod-297, one H200, 28 threads), computed with `bench/prestats.py
+bench/r49_table.md bench/t49_table.md`.
+
+Timers. PSLP: cuOpt's "PSLP presolve time" (host, printed to 0.01 s). GPU presolve: the
+`presolve_lp` call on a problem that is on the device (set-up, rules, reduced problem, copy of
+the postsolve log to the host). GPU-Preprocessor: its `preprocessing_seconds`, read in
+`lp/src/folding/folding.cu`: `run_gpu_presolve_with_folding` on a problem that is on the device,
+up to a device synchronize; the copy to the device and the export are outside.
+
+Presolve time (r49 / t49):
+
+| | PSLP | GPU presolve | GPU-Preprocessor |
+|---|---|---|---|
+| sum | 73.6 / 75.4 s | 6.67 / 6.81 s | 6.01 / 6.03 s |
+| mean | 1.50 / 1.54 s | 0.136 / 0.139 s | 0.123 / 0.123 s |
+| geomean | 0.377 / 0.388 s | 0.070 / 0.070 s | 0.089 / 0.090 s |
+| median | 0.25 / 0.24 s | 0.059 / 0.059 s | 0.069 / 0.070 s |
+| largest | 18.3 s (Dual2_5000) | 1.13 s (dlr2) | 0.53 s |
+| share of the summed solve time | 29% | 3.6% | 3.1% |
+
+By size (r49; presolve sum, geomean): below 2 M nonzeros (26 models) PSLP 3.5 s, 0.113; GPU
+presolve 1.21 s, 0.036; GPU-Preprocessor 2.10 s, 0.071. 2 M to 20 M (16): 15.9 s, 0.83; 2.71 s,
+0.117; 2.28 s, 0.101. From 20 M (7): 54.2 s, 5.57; 2.75 s, 0.248; 1.64 s, 0.155.
+GPU presolve against GPU-Preprocessor: faster by more than 5% on 29 / 28 models, slower on
+18 / 20. Largest losses: dlr2 +0.68 s, L1_sixm1000obs +0.32, Dual2_5000 +0.20, dlr1 +0.16,
+thk_48, L2CTA3D +0.14. Largest gains: Primal2_1000 -0.33 s, ns1688926 -0.19.
+
+Nonzeros (identical in both runs; original total 442,504,149):
+
+| | PSLP | GPU presolve | GPU-Preprocessor |
+|---|---|---|---|
+| removed, mean per model | 36.8% | 43.6% | 43.6% |
+| removed, without irish-electricity (48) | 36.7% | 43.8% | 42.5% |
+| removed, of the total | 38.9% | 41.1% | 40.5% |
+| left, in total | 270.5 M | 260.5 M | 263.3 M |
+| left, median share | 0.750 | 0.651 | 0.546 |
+| left, geomean share (48, without irish-electricity) | 0.406 | 0.330 | 0.331 |
+
+Per model, GPU presolve against GPU-Preprocessor: fewer nonzeros (by more than 1%) on 15, equal
+within 1% on 27, more on 7. Fewer: stp3d, physiciansched3-3, neos-5251015 (each 11 to 12% of
+the original), s82, shs1023, stormG2_1000 (8 to 9%). More: irish-electricity (its 0 nonzeros
+is not a verified solve), Linf_520c and square41 (9% of the original each; square41 is its
+row sparsification), ns1688926 (2.4%), pds-100 (1.1%). Against PSLP: fewer on 14, equal on 27,
+more on 8.
+
+- Lesson: the presolve-time gap to GPU-Preprocessor is in the seven largest models (2.75 s
+  against 1.64 s), not in the small ones; that is where set-up, rebuilds and the postsolve-log
+  copy count.
