@@ -384,6 +384,8 @@ i_t undo_lp(const lp_presolve_t<i_t, f_t>& presolve,
 }
 
 #if MIP_INSTANTIATE_FLOAT
+template optimization_problem_t<int, float> without_names(
+  const optimization_problem_t<int, float>& problem);
 template lp_presolve_t<int, float> presolve_lp(const optimization_problem_t<int, float>& problem,
                                                const options_t& options);
 template int undo_lp(const lp_presolve_t<int, float>& presolve,
@@ -394,6 +396,8 @@ template int undo_lp(const lp_presolve_t<int, float>& presolve,
 #endif
 
 #if MIP_INSTANTIATE_DOUBLE
+template optimization_problem_t<int, double> without_names(
+  const optimization_problem_t<int, double>& problem);
 template lp_presolve_t<int, double> presolve_lp(const optimization_problem_t<int, double>& problem,
                                                 const options_t& options);
 template int undo_lp(const lp_presolve_t<int, double>& presolve,

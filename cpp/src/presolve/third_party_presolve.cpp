@@ -35,6 +35,7 @@
 #include <mip_heuristics/mip_constants.hpp>
 #include <mip_heuristics/utils.hpp>
 #include <presolve/bhw_coeff_reduce.hpp>
+#include <presolve/core/mip_presolve.hpp>
 #include <presolve/gf2_presolve.hpp>
 #include <presolve/indicator_strengthening.hpp>
 #include <presolve/single_lock_dual_aggregation.hpp>
@@ -49,6 +50,7 @@
 #include <algorithm>
 #include <chrono>
 #include <limits>
+#include <numeric>
 #include <span>
 #include <tuple>
 #include <unordered_map>
@@ -1005,6 +1007,119 @@ third_party_presolve_status_t third_party_presolve_t<i_t, f_t>::apply_papilo(
   return status;
 }
 
+template <typename i_t, typename f_t>
+third_party_presolve_device_result_t<i_t, f_t> third_party_presolve_t<i_t, f_t>::apply_gpu(
+  optimization_problem_t<i_t, f_t> const& op_problem, problem_category_t category)
+{
+  auto* handle = op_problem.get_handle_ptr();
+  // The core is built for double precision only.
+  if constexpr (!std::is_same_v<f_t, double>) {
+    cuopt_expects(
+      false, error_type_t::ValidationError, "GPU presolve only supports double precision");
+    return third_party_presolve_device_result_t<i_t, f_t>{third_party_presolve_status_t::UNCHANGED,
+                                                          optimization_problem_t<i_t, f_t>(handle),
+                                                          {},
+                                                          {},
+                                                          {}};
+  } else {
+    raft::common::nvtx::range fun_scope("GPU presolve");
+    presolver_                         = cuopt::mathematical_optimization::presolver_t::GPU;
+    maximize_                          = op_problem.get_sense();
+    original_objective_coefficients_   = op_problem.get_objective_coefficients_host();
+    original_objective_offset_         = op_problem.get_objective_offset();
+    original_objective_scaling_factor_ = op_problem.get_objective_scaling_factor();
+
+    CUOPT_LOG_INFO("Running GPU presolve");
+    // A caller that hands in points of its own gets them checked against the user's problem.
+    const bool keep_user_problem = !dual_reductions_;
+    const auto options           = presolve_core::mip_options(dual_reductions_);
+    gpu_                         = std::make_shared<presolve_core::mip_presolve_t<i_t, f_t>>(
+      presolve_core::presolve_mip(op_problem, options, keep_user_problem));
+    auto& gpu = *gpu_;
+
+    if (gpu.status == presolve_core::status_t::INFEASIBLE) {
+      CUOPT_LOG_INFO("Presolve status: infeasible");
+      return third_party_presolve_device_result_t<i_t, f_t>{
+        third_party_presolve_status_t::INFEASIBLE,
+        optimization_problem_t<i_t, f_t>(handle),
+        {},
+        {},
+        {}};
+    }
+    if (gpu.status == presolve_core::status_t::UNBOUNDED_OR_INFEASIBLE) {
+      CUOPT_LOG_INFO("Presolve status: unbounded or infeasible");
+      return third_party_presolve_device_result_t<i_t, f_t>{
+        third_party_presolve_status_t::UNBNDORINFEAS,
+        optimization_problem_t<i_t, f_t>(handle),
+        {},
+        {},
+        {}};
+    }
+
+    const auto& stats = gpu.stats;
+    if (!gpu.applied) {
+      // The solve path keeps the user's problem; the maps between points are the identity.
+      CUOPT_LOG_INFO("Presolve status: did not reduce the problem");
+      reduced_to_original_map_.resize((size_t)gpu.n_cols_user);
+      std::iota(reduced_to_original_map_.begin(), reduced_to_original_map_.end(), (i_t)0);
+      original_to_reduced_map_ = reduced_to_original_map_;
+      auto same                = presolve_core::without_names(op_problem);
+      same.set_problem_category(category);
+      return third_party_presolve_device_result_t<i_t, f_t>{
+        third_party_presolve_status_t::UNCHANGED,
+        std::move(same),
+        {},
+        reduced_to_original_map_,
+        original_to_reduced_map_};
+    }
+
+    reduced_to_original_map_ = gpu.reduced_to_original;
+    original_to_reduced_map_ = gpu.original_to_reduced;
+    CUOPT_LOG_INFO("Presolve status: reduced the problem");
+    CUOPT_LOG_INFO("Presolve removed: %d constraints, %d variables, %d nonzeros",
+                   gpu.n_rows_user - gpu.n_rows_reduced,
+                   gpu.n_cols_user - gpu.n_cols_reduced,
+                   gpu.nnz_user - gpu.nnz_reduced);
+    CUOPT_LOG_INFO("Presolved problem: %d constraints, %d variables (%d integer), %d nonzeros",
+                   gpu.n_rows_reduced,
+                   gpu.n_cols_reduced,
+                   gpu.n_integers_reduced,
+                   gpu.nnz_reduced);
+    CUOPT_LOG_INFO(
+      "GPU presolve rules: rounds %d, rows redundant %lld singleton %lld forcing %lld parallel "
+      "%d+%d, "
+      "columns fixed %lld (dual %lld, dominated %lld) slack %lld, substitutions %lld, merges %lld, "
+      "bounds from rows %lld in %d sweeps, rebuilds %d",
+      stats.rounds,
+      (long long)stats.rows_redundant,
+      (long long)stats.rows_singleton,
+      (long long)stats.rows_forcing,
+      (int)(gpu.rows.applied ? gpu.rows.found : 0),
+      (int)(gpu.rows_after.applied ? gpu.rows_after.found : 0),
+      (long long)stats.cols_fixed,
+      (long long)stats.cols_dual_fixed,
+      (long long)stats.cols_dominated,
+      (long long)stats.slack_columns,
+      (long long)stats.substitutions,
+      (long long)stats.merges,
+      (long long)stats.bounds_tightened,
+      stats.propagation_sweeps,
+      stats.rebuilds);
+    CUOPT_LOG_INFO("GPU presolve seconds: total %.4f, set-up %.4f, rules %.4f, output %.4f",
+                   gpu.seconds,
+                   gpu.seconds_setup,
+                   stats.t_total,
+                   gpu.seconds_output);
+
+    auto reduced = std::move(*gpu.reduced);
+    gpu.reduced.reset();
+    const auto status = gpu.n_cols_reduced == 0 ? third_party_presolve_status_t::OPTIMAL
+                                                : third_party_presolve_status_t::REDUCED;
+    return third_party_presolve_device_result_t<i_t, f_t>{
+      status, std::move(reduced), {}, reduced_to_original_map_, original_to_reduced_map_};
+  }
+}
+
 // Wrapper around apply_presolve_from_mps_data
 // Generates an mps_data, presolve it and turn it back into a reduced op_problem
 template <typename i_t, typename f_t>
@@ -1029,6 +1144,10 @@ third_party_presolve_t<i_t, f_t>::apply_presolve_from_op_problem(
   cuopt_expects(!op_problem.has_quadratic_constraints(),
                 error_type_t::ValidationError,
                 "Presolve does not support optimization_problem with quadratic constraints");
+
+  if (presolver == cuopt::mathematical_optimization::presolver_t::GPU) {
+    return apply_gpu(op_problem, category);
+  }
 
   auto mps = ::cuopt::mathematical_optimization::op_problem_to_mps_data_model<i_t, f_t>(op_problem);
 
@@ -1388,6 +1507,13 @@ void third_party_presolve_t<i_t, f_t>::undo(std::vector<f_t>& primal_solution,
                                             bool status_to_skip,
                                             bool dual_postsolve)
 {
+  if (presolver_ == cuopt::mathematical_optimization::presolver_t::GPU) {
+    // A MIP has no duals to restore: the two other vectors stay as they are.
+    if (status_to_skip) { return; }
+    cuopt_assert(gpu_ != nullptr, "No GPU presolve data available");
+    primal_solution = gpu_->restore_primal(primal_solution);
+    return;
+  }
   if (presolver_ == cuopt::mathematical_optimization::presolver_t::PSLP) {
     undo_pslp(primal_solution, dual_solution, reduced_costs);
     return;
@@ -1406,6 +1532,12 @@ void third_party_presolve_t<i_t, f_t>::uncrush_primal_solution(
                   error_type_t::RuntimeError,
                   "This code path should be never called, as this is meant for callbacks and they "
                   "are not supported for LPs");
+    return;
+  }
+
+  if (presolver_ == cuopt::mathematical_optimization::presolver_t::GPU) {
+    cuopt_assert(gpu_ != nullptr, "No GPU presolve data available");
+    full_primal = gpu_->restore_primal(reduced_primal);
     return;
   }
 
@@ -1428,6 +1560,38 @@ bool third_party_presolve_t<i_t, f_t>::is_original_primal_solution_feasible(
   f_t relative_tolerance,
   f_t integrality_tolerance) const
 {
+  if (presolver_ == cuopt::mathematical_optimization::presolver_t::GPU) {
+    cuopt_assert(gpu_ != nullptr, "No GPU presolve data available");
+    const auto& user = gpu_->user;
+    cuopt_assert(user.lower.size() == (size_t)gpu_->n_cols_user,
+                 "The user's problem was not kept for the GPU presolve");
+    const size_t n_cols = user.lower.size();
+    if (original_primal.size() != n_cols) { return false; }
+    for (size_t col = 0; col < n_cols; ++col) {
+      const f_t value = original_primal[col];
+      if (!std::isfinite(value) || value < user.lower[col] - integrality_tolerance ||
+          value > user.upper[col] + integrality_tolerance ||
+          (gpu_->is_integer[col] && std::abs(value - std::round(value)) > integrality_tolerance)) {
+        return false;
+      }
+    }
+    const size_t n_rows = user.row_lo.size();
+    for (size_t row = 0; row < n_rows; ++row) {
+      const i_t begin     = user.offsets[row];
+      const f_t activity  = compensated_dot2_csr(user.values.data() + begin,
+                                                user.indices.data() + begin,
+                                                original_primal.data(),
+                                                (size_t)(user.offsets[row + 1] - begin));
+      const f_t tolerance = get_cstr_tolerance<i_t, f_t>(
+        user.row_lo[row], user.row_hi[row], absolute_tolerance, relative_tolerance);
+      if (!std::isfinite(activity) || activity < user.row_lo[row] - tolerance ||
+          activity > user.row_hi[row] + tolerance) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   cuopt_assert(papilo_post_solve_storage_ != nullptr, "No postsolve storage available");
   const auto& problem = papilo_post_solve_storage_->getOriginalProblem();
   if (original_primal.size() != static_cast<size_t>(problem.getNCols())) { return false; }
@@ -1476,22 +1640,27 @@ void third_party_presolve_t<i_t, f_t>::crush_primal_solution(
   const std::vector<f_t>& original_primal,
   std::vector<f_t>& reduced_primal) const
 {
-  cuopt_expects(presolver_ == cuopt::mathematical_optimization::presolver_t::Papilo,
-                error_type_t::RuntimeError,
-                "Primal crushing is only supported for PaPILO presolve");
-  cuopt_assert(papilo_post_solve_storage_ != nullptr, "No postsolve storage available");
-  std::vector<f_t> unused_y, unused_z;
-  std::vector<f_t> empty_vals;
-  std::vector<i_t> empty_indices, empty_offsets;
-  crush_primal_dual_solution(original_primal,
-                             {},
-                             reduced_primal,
-                             unused_y,
-                             {},
-                             unused_z,
-                             empty_vals,
-                             empty_indices,
-                             empty_offsets);
+  if (presolver_ == cuopt::mathematical_optimization::presolver_t::GPU) {
+    cuopt_assert(gpu_ != nullptr, "No GPU presolve data available");
+    reduced_primal = gpu_->crush_primal(original_primal);
+  } else {
+    cuopt_expects(presolver_ == cuopt::mathematical_optimization::presolver_t::Papilo,
+                  error_type_t::RuntimeError,
+                  "Primal crushing is only supported for PaPILO presolve");
+    cuopt_assert(papilo_post_solve_storage_ != nullptr, "No postsolve storage available");
+    std::vector<f_t> unused_y, unused_z;
+    std::vector<f_t> empty_vals;
+    std::vector<i_t> empty_indices, empty_offsets;
+    crush_primal_dual_solution(original_primal,
+                               {},
+                               reduced_primal,
+                               unused_y,
+                               {},
+                               unused_z,
+                               empty_vals,
+                               empty_indices,
+                               empty_offsets);
+  }
 
   // Dual bound strengthening (e.g. DualFix kVarBoundChange which aren't emitted in primal mode)
   // can tighten a bound past a value
@@ -1515,22 +1684,27 @@ void third_party_presolve_t<i_t, f_t>::crush_primal_solution(
   const std::vector<f_t>& original_primal,
   std::vector<f_t>& reduced_primal) const
 {
-  cuopt_expects(presolver_ == cuopt::mathematical_optimization::presolver_t::Papilo,
-                error_type_t::RuntimeError,
-                "Primal crushing is only supported for PaPILO presolve");
-  cuopt_assert(papilo_post_solve_storage_ != nullptr, "No postsolve storage available");
-  std::vector<f_t> unused_y, unused_z;
-  std::vector<f_t> empty_vals;
-  std::vector<i_t> empty_indices, empty_offsets;
-  crush_primal_dual_solution(original_primal,
-                             {},
-                             reduced_primal,
-                             unused_y,
-                             {},
-                             unused_z,
-                             empty_vals,
-                             empty_indices,
-                             empty_offsets);
+  if (presolver_ == cuopt::mathematical_optimization::presolver_t::GPU) {
+    cuopt_assert(gpu_ != nullptr, "No GPU presolve data available");
+    reduced_primal = gpu_->crush_primal(original_primal);
+  } else {
+    cuopt_expects(presolver_ == cuopt::mathematical_optimization::presolver_t::Papilo,
+                  error_type_t::RuntimeError,
+                  "Primal crushing is only supported for PaPILO presolve");
+    cuopt_assert(papilo_post_solve_storage_ != nullptr, "No postsolve storage available");
+    std::vector<f_t> unused_y, unused_z;
+    std::vector<f_t> empty_vals;
+    std::vector<i_t> empty_indices, empty_offsets;
+    crush_primal_dual_solution(original_primal,
+                               {},
+                               reduced_primal,
+                               unused_y,
+                               {},
+                               unused_z,
+                               empty_vals,
+                               empty_indices,
+                               empty_offsets);
+  }
 
   // Dual bound strengthening (e.g. DualFix kVarBoundChange which aren't emitted in primal mode)
   // can tighten a bound past a value

@@ -76,6 +76,10 @@ struct options_t {
   // the side it is pushed against also when the bound in its way is finite but implied by
   // the row and the bounds of the row's other columns.
   bool implied_free_columns = true;
+  // A column with a cost and one entry, in an inequality, leaves at all: the row is then the
+  // equation at the side the cost pushes the column against. This cuts off feasible points that
+  // are not optimal, so it is off for a caller that must keep every feasible point.
+  bool costed_inequality_slacks = true;
 
   // LP only, before the other rules: rows and columns that colour refinement cannot tell
   // apart are folded into one row and one column per class. Taken when rows plus columns

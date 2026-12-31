@@ -30,6 +30,11 @@ template <typename T>
 class Problem;
 }  // namespace papilo
 
+namespace cuopt::mathematical_optimization::presolve_core {
+template <typename i_t, typename f_t>
+struct mip_presolve_t;
+}  // namespace cuopt::mathematical_optimization::presolve_core
+
 namespace cuopt::mathematical_optimization::mip {
 
 template <typename f_t>
@@ -208,6 +213,10 @@ class third_party_presolve_t {
                                              i_t max_rounds,
                                              i_t max_badgesize);
 
+  // The GPU presolve core on a MIP: the problem stays on the device.
+  third_party_presolve_device_result_t<i_t, f_t> apply_gpu(
+    optimization_problem_t<i_t, f_t> const& op_problem, problem_category_t category);
+
   // Host-only per-backend postsolve helpers. Both resize their vector args
   // to original-problem dimensions.
   void undo_pslp(std::vector<f_t>& primal_solution,
@@ -236,6 +245,9 @@ class third_party_presolve_t {
   // into any .cu context
   std::unique_ptr<papilo::PostsolveStorage<f_t>, papilo_postsolve_deleter<f_t>>
     papilo_post_solve_storage_;
+
+  // The GPU presolve core: its postsolve log and the maps between points.
+  std::shared_ptr<presolve_core::mip_presolve_t<i_t, f_t>> gpu_;
 
   std::vector<i_t> reduced_to_original_map_{};
   std::vector<i_t> original_to_reduced_map_{};

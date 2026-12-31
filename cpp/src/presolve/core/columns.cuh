@@ -43,6 +43,7 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
   const bool do_slack       = options.slack_columns;
   const bool do_costed      = options.costed_slack_columns;
   const bool do_implied     = options.implied_free_columns;
+  const bool do_inequality  = options.costed_inequality_slacks;
   const bool do_ray         = options.ray_columns && s.dual;
   const f_t implied_tol     = (f_t)options.implied_tolerance;
   const f_t side_limit      = (f_t)options.slack_side_limit;
@@ -87,16 +88,19 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
                      ((up == 0 && ub == inf) || (down == 0 && lb == -inf));
     // A row that waits for a rebuild cannot leave now: the column is looked at again.
     if (ray && claimed) { col_dirty[j] = 1; }
-    if (do_dual_fix && down == 0 && c >= 0 && lb > -inf) {
+    // A column without entries is in no row: where it sits is its own matter, also for a
+    // caller that keeps every feasible point of the rows.
+    const bool fix = do_dual_fix || live == 0;
+    if (fix && down == 0 && c >= 0 && lb > -inf) {
       v.col_value[j] = lb;
       v.col_tag[j]   = COL_FIXED;
-    } else if (do_dual_fix && up == 0 && c <= 0 && ub < inf) {
+    } else if (fix && up == 0 && c <= 0 && ub < inf) {
       v.col_value[j] = ub;
       v.col_tag[j]   = COL_FIXED;
-    } else if (do_dual_fix && live == 0 && c == 0) {
+    } else if (fix && live == 0 && c == 0) {
       v.col_value[j] = 0;
       v.col_tag[j]   = COL_FIXED;
-    } else if (do_dual_fix && ((down == 0 && c > 0) || (up == 0 && c < 0))) {
+    } else if (fix && ((down == 0 && c > 0) || (up == 0 && c < 0))) {
       v.col_tag[j] = COL_INFEASIBLE;
     } else if (ray && !claimed) {
       v.col_tag[j] = up == 0 && ub == inf ? COL_RAY_UP : COL_RAY_DOWN;
@@ -104,7 +108,7 @@ bool detect_columns(state_t<X, i_t, f_t>& s, const options_t& options, stats_t& 
                (coef < 0 ? -coef : coef) >= min_coef) {
       const bool equation = v.row_lo[row] == v.row_hi[row];
       bool take           = c == 0 || (equation && (do_costed || (lb == -inf && ub == inf)));
-      if (!take && !equation) {
+      if (!take && !equation && do_inequality) {
         // The column pays to move away from one side of the row, so that side holds unless
         // a bound of the column stops it first. It cannot when that bound is infinite or
         // the row already implies it: lower <= (side - rest) / a for every value of the rest.

@@ -184,7 +184,7 @@ struct parameter_info_t<std::string> {
  * None: No presolver.
  * Papilo: Use the Papilo presolver.
  * PSLP: Use the PSLP presolver.
- * GPU: Use the GPU presolve core (LP only).
+ * GPU: Use the GPU presolve core.
  *
  * @note Default presolver is None.
  */

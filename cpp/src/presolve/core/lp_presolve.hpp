@@ -83,6 +83,10 @@ struct lp_presolve_t {
   i_t n_shifted{0};
 };
 
+// The user's problem without the names of its variables and rows, copied on the device.
+template <typename i_t, typename f_t>
+optimization_problem_t<i_t, f_t> without_names(const optimization_problem_t<i_t, f_t>& problem);
+
 template <typename i_t, typename f_t>
 lp_presolve_t<i_t, f_t> presolve_lp(const optimization_problem_t<i_t, f_t>& problem,
                                     const options_t& options = {});

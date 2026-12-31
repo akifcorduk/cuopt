@@ -437,9 +437,8 @@ mip_solution_t<i_t, f_t> solve_mip_helper(
                   "mip_absolute_tolerance must be finite and strictly positive, and "
                   "mip_semi_continuous_big_m must be finite and greater than "
                   "mip_absolute_tolerance");
-    if (settings.presolver == presolver_t::Default || settings.presolver == presolver_t::PSLP ||
-        settings.presolver == presolver_t::GPU) {
-      if (settings.presolver != presolver_t::Default) {
+    if (settings.presolver == presolver_t::Default || settings.presolver == presolver_t::PSLP) {
+      if (settings.presolver == presolver_t::PSLP) {
         CUOPT_LOG_INFO(
           "PSLP presolver is not supported for MIP problems, using Papilo presolver instead");
       }
@@ -774,7 +773,9 @@ mip_solution_t<i_t, f_t> solve_mip_helper(
       if (presolve_result_opt->implied_integer_indices.size() > 0) {
         CUOPT_LOG_INFO("%d implied integers", presolve_result_opt->implied_integer_indices.size());
       }
-      CUOPT_LOG_INFO("Papilo presolve time: %.2f", presolve_time);
+      CUOPT_LOG_INFO("%s presolve time: %.2f",
+                     settings.presolver == presolver_t::GPU ? "GPU" : "Papilo",
+                     presolve_time);
       // What the round cap actually bought, logged here rather than inferred from the probing stage
       // so it is still recorded when the run never gets that far.
       CUOPT_LOG_DEBUG(
