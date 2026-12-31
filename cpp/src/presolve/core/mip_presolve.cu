@@ -36,8 +36,9 @@ options_t mip_options(bool dual_reductions)
   // A bound that is off by the tolerance of a continuous column is not worth a fixed column.
   options.near_fix_tolerance = 0;
 
-  options.bound_propagation  = true;
-  options.propagation_sweeps = 8;
+  options.bound_propagation      = true;
+  options.propagation_sweeps     = 8;
+  options.coefficient_tightening = true;
   // The cascade limits protect the duals of an LP. A MIP has none to restore.
   options.forcing_cascade_rounds     = std::numeric_limits<int>::max();
   options.propagation_cascade_rounds = std::numeric_limits<int>::max();

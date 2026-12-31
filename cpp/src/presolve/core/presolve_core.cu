@@ -6,6 +6,7 @@
 /* clang-format on */
 
 #include <presolve/core/bounds.cuh>
+#include <presolve/core/coefficients.cuh>
 #include <presolve/core/pairs.cuh>
 #include <presolve/core/presolve_core.hpp>
 #include <presolve/core/rebuild.cuh>
@@ -47,6 +48,7 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
   int sweeps_left         = s.propagate ? options.propagation_sweeps : 0;
   bool domination_left    = options.dominated_columns && options.dual_fixing;
   bool pairs_left         = options.pair_merges && options.dual_fixing;
+  int tighten_left        = options.coefficient_tightening ? options.coefficient_passes : 0;
   // Rounds since the last sweep that moved a bound; before the first, since the start.
   int since_sweep = 0;
   for (int round = 0; round < max_rounds; ++round) {
@@ -146,6 +148,15 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
         if (tightened > 0) {
           duplicates_checked = false;
           since_sweep        = 0;
+          continue;
+        }
+      }
+      if (tighten_left > 0) {
+        --tighten_left;
+        const int64_t entries = tighten_coefficients(s, options, stats);
+        stats.t_commit += phase.lap(x);
+        if (entries > 0) {
+          duplicates_checked = false;
           continue;
         }
       }

@@ -374,6 +374,62 @@ void reduce_ranges(const X& x,
   });
 }
 
+// reduce_ranges with a step that is told its range: step(acc, r, k).
+template <typename X,
+          typename i_t,
+          typename Acc,
+          typename Skip,
+          typename Step,
+          typename Join,
+          typename Done>
+void reduce_ranges_by_range(const X& x,
+                            const pieces_t<X, i_t>& p,
+                            i_t n,
+                            const i_t* start,
+                            Acc zero,
+                            Skip skip,
+                            Step step,
+                            Join join,
+                            Done done)
+{
+  const i_t limit = p.limit;
+  for_each_index(x, n, [=] PSC_HD(i_t r) {
+    if (start[r + 1] - start[r] > limit || skip(r)) { return; }
+    Acc acc = zero;
+    for (i_t k = start[r]; k < start[r + 1]; ++k) {
+      step(acc, r, k);
+    }
+    done(r, acc);
+  });
+  if (p.n_pieces == 0) { return; }
+  auto partial     = x.template make<Acc>(p.n_pieces);
+  Acc* part        = partial.data();
+  const i_t* lr    = p.long_range.data();
+  const i_t* fp    = p.first.data();
+  const i_t n_long = p.n_long;
+  for_each_index(x, p.n_pieces, [=] PSC_HD(i_t c) {
+    const i_t i = range_of_piece(fp, n_long, c);
+    const i_t r = lr[i];
+    if (skip(r)) { return; }
+    const i_t begin = start[r] + (c - fp[i]) * limit;
+    const i_t end   = begin + limit < start[r + 1] ? begin + limit : start[r + 1];
+    Acc acc         = zero;
+    for (i_t k = begin; k < end; ++k) {
+      step(acc, r, k);
+    }
+    part[c] = acc;
+  });
+  for_each_index(x, n_long, [=] PSC_HD(i_t i) {
+    const i_t r = lr[i];
+    if (skip(r)) { return; }
+    Acc acc = part[fp[i]];
+    for (i_t c = fp[i] + 1; c < fp[i + 1]; ++c) {
+      join(acc, part[c]);
+    }
+    done(r, acc);
+  });
+}
+
 // For the pieces of the long ranges: how many entries that count(k) holds for lie in the
 // earlier pieces of the same range. With it a piece knows where its output starts.
 template <typename X, typename i_t, typename C>

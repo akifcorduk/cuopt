@@ -1089,7 +1089,7 @@ third_party_presolve_device_result_t<i_t, f_t> third_party_presolve_t<i_t, f_t>:
       "GPU presolve rules: rounds %d, rows redundant %lld singleton %lld forcing %lld parallel "
       "%d+%d, "
       "columns fixed %lld (dual %lld, dominated %lld) slack %lld, substitutions %lld, merges %lld, "
-      "bounds from rows %lld in %d sweeps, rebuilds %d",
+      "bounds from rows %lld in %d sweeps, entries tightened %lld in %lld rows, rebuilds %d",
       stats.rounds,
       (long long)stats.rows_redundant,
       (long long)stats.rows_singleton,
@@ -1104,6 +1104,8 @@ third_party_presolve_device_result_t<i_t, f_t> third_party_presolve_t<i_t, f_t>:
       (long long)stats.merges,
       (long long)stats.bounds_tightened,
       stats.propagation_sweeps,
+      (long long)stats.coefficients_tightened,
+      (long long)stats.rows_tightened,
       stats.rebuilds);
     CUOPT_LOG_INFO("GPU presolve seconds: total %.4f, set-up %.4f, rules %.4f, output %.4f",
                    gpu.seconds,

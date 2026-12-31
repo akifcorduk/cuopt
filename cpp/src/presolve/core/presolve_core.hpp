@@ -117,6 +117,16 @@ struct options_t {
   // chain like that of forcing rows, and the restored duals grow along it in the same way.
   int propagation_cascade_rounds = 30;
 
+  // MIP only. A row with one finite side can be missed by at most d, the distance of its
+  // activity bound from that side. An integer column whose entry is larger than d decides alone
+  // whether the row matters, so the entry becomes d and the side moves with it: the integer
+  // points stay, the relaxation shrinks. Looked for when the other rules have come to rest, at
+  // most coefficient_passes times. An entry moves only by more than coefficient_min_change of
+  // its size.
+  bool coefficient_tightening   = false;
+  int coefficient_passes        = 4;
+  double coefficient_min_change = 1e-3;
+
   // LP only, last: a column with a finite lower bound above zero is moved so that the bound is
   // zero, x = x' + l. The right-hand sides and the objective offset take the part of the lower
   // bounds. A first-order solver starts at the point of the box nearest to zero, which for such
@@ -181,18 +191,20 @@ struct stats_t {
   int64_t substitutions  = 0;
   // Doubleton findings summed over the rounds. A finding that loses a conflict or waits behind
   // a claim is found again later, so this counts it once per round.
-  int64_t substitution_findings = 0;
-  int rebuilds                  = 0;
-  int64_t merges                = 0;
-  int64_t pair_merges           = 0;
-  int64_t row_slacks            = 0;
-  int64_t cols_dual_fixed       = 0;
-  int64_t cols_dominated        = 0;
-  int64_t slack_columns         = 0;
-  int64_t rows_forcing          = 0;
-  int64_t rows_ray              = 0;
-  int64_t bounds_tightened      = 0;
-  int propagation_sweeps        = 0;
+  int64_t substitution_findings  = 0;
+  int rebuilds                   = 0;
+  int64_t merges                 = 0;
+  int64_t pair_merges            = 0;
+  int64_t row_slacks             = 0;
+  int64_t cols_dual_fixed        = 0;
+  int64_t cols_dominated         = 0;
+  int64_t slack_columns          = 0;
+  int64_t rows_forcing           = 0;
+  int64_t rows_ray               = 0;
+  int64_t bounds_tightened       = 0;
+  int propagation_sweeps         = 0;
+  int64_t coefficients_tightened = 0;
+  int64_t rows_tightened         = 0;
   // The rounds were stopped because forcing rows set off a cascade that did not end.
   bool forcing_cascade = false;
   // The same for the bounds taken from rows.
