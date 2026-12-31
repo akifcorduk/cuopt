@@ -8997,6 +8997,19 @@ Time: 16:10 CET (work from 15:50 CET).
   presolve, the core. The no-presolve run says how much PaPILO is worth in optimal counts.
 - A repetition spread of 2 optimal means a gain has to be above that and hold in a second run.
 
+### Added at 16:35 CET
+
+- Second commit on `gpu-mip-presolve`, pushed: `4d2a483ceb4820d7e962ddab28f04515268d3660`,
+  coefficient tightening (`core/coefficients.cuh`), also unbuilt. A row with one finite side can
+  be missed by at most d; an integer column with an entry larger than d gets the entry d and
+  the side moves with it. Runs when the other rules are at rest, at most four times; both
+  views of the matrix take the new entries by the same test; no postsolve record. On in
+  `mip_options()`, off by default. It is the first rule PaPILO has and the core lacked that
+  works row by row.
+- I stop writing rules here: about 900 lines are waiting for a first compile, and more
+  unbuilt code would only make that first build harder to get through.
+- A background check waits for the internal names to resolve again and wakes this session.
+
 ### Open
 
 - Build, unit tests and a solve check on the node; then the three runs. All of it waits for
