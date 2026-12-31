@@ -8931,3 +8931,74 @@ of the plan are done; the report is simple_arch/REPORT.md. Build trees `/tmp/gpc
 (assert) and `/tmp/gpc/build_rel` (release) on the local disk of 6u1g-0013; the reservation
 of slot a was asked for 8 hours at 14:20 CET. Nothing of mine runs. `hybrid/main`
 `0ec83e611`, paused. Tokens: this session, by me, no subagent.
+
+## Entry 129 — 2026-12-31 — New goal: more optimal solutions than PaPILO in 5-minute runs; the core is wired into the MIP path, unbuilt, because the Mac is off the internal network
+
+Time: 16:10 CET (work from 15:50 CET).
+
+### Owner message (verbatim)
+
+> continue porting more rules, do more complex rules according to benchmark evidence. i want you to achieve more optimal solutions in 5 minute-run compared to papilo presolve on cuopt. you can run benchmarks to test the current state on EOS. in total you have 50 benchmark run budget. a full benchmark should run all 240 instances. you can reserve node as it expires. i am out. do not dive into small numerical issues or minor issues. try to get the complete framework that is better in terms of optimality than the current papilo version.
+
+### What I did
+
+- Tried to reserve slot a and to reach EOS. Both fail before any login: the Mac's only name
+  server is the home router, and neither the compute-lab frontend nor the EOS login host
+  resolves. Checked twice, 20 minutes apart. Nothing in the connection set-up was touched.
+- Read the LP presolve line (`gpu-lp-presolve` `d4edcc1da`, built by the forked session): its
+  rules, its entry `presolve_lp`, how it selects the core with `presolve = 3`.
+- Read the MIP solve path: every use of the PaPILO object (apply, crush, uncrush, undo, the
+  check of a user's point, the two index maps).
+- Compared PaPILO with the five-rule core on stored data: the PaPILO lines of the logs of run
+  `1f80ca1d9_3` and the core's sweep of step 5 (222 of the 240 models are in both).
+- New branch `gpu-mip-presolve` from `gpu-lp-presolve`, in the worktree `cuopt-wt/gpu-presolve-core`
+  (slot a; it has a sync session). Commit `167f407e1ecac2e60bf5a29fa74806a058b1a36a`, pushed to
+  the fork. It is not built: no node.
+
+### What the commit holds
+
+- `presolve_mip()` (`core/mip_presolve.hpp/.cu`): the user's problem in on the device, the
+  reduced problem out on the device, with variable types, the maps between columns and the
+  primal postsolve log. Integer bounds are rounded first. Parallel rows are merged before and
+  after the rules.
+- `mip_options()`: no fold, no move of lower bounds, no pair merges, nothing that needs duals;
+  bounds from rows on (8 sweeps). Without dual reductions (a caller with a set-solution
+  callback) dual fixing, dominated columns and costed slacks in inequalities are off.
+- The core sits behind `third_party_presolve_t` (`apply_gpu`), so the solve path, the early
+  heuristics and the callbacks reach it through the calls they already make for PaPILO.
+- A column without entries is fixed whatever the dual-fixing switch says; new switch
+  `costed_inequality_slacks`.
+
+### Findings
+
+- The LP line kept the integer conditions of the core in every rule it added: slack and ray
+  columns, row values as columns and dominated columns skip integer columns; bounds from rows
+  round for integer columns. So the rules can run on a MIP as they are, apart from the fold,
+  the move of lower bounds and pair merges.
+- Stored data, 222 models: PaPILO removes 32.5% of the nonzeros, the five-rule core 22.1%;
+  geometric mean of the share that stays 0.587 against 0.902. PaPILO removes over 10% more
+  on 75 models, the core on 13.
+- PaPILO's own time in those logs: 1,006 s in sum, over 5 s on 31 models, over 30 s on 3,
+  358 s at most. In a 300 s run that time is lost to the search.
+- Where PaPILO is far ahead: models it solves by probing (enlight_hard, ex9, ex10), rows that
+  leave after bounds and coefficients are tightened (neos-3402294-bobin 591,076 to 32,932
+  rows), dominated integer columns (nw04, proteindesign), aggregations (radiationm).
+- Stored baseline of upstream main `162f5633e`: 85 optimal of 240, but at 600 s on the
+  4-per-node runner; repetitions of one commit differ by 2 (84 to 86). There is no stored
+  300 s baseline of the branch base.
+
+### Decisions (mine)
+
+- The MIP line starts from the LP line, not from the proof of concept: it has the rules and
+  the solve-path switch. The block scheme of the proof of concept is not in it yet.
+- The core goes behind the PaPILO object instead of a second code path in solve.cu: one place,
+  and nothing downstream changes.
+- First cluster batch, three runs of the budget of 50: PaPILO (the feature commit), no
+  presolve, the core. The no-presolve run says how much PaPILO is worth in optimal counts.
+- A repetition spread of 2 optimal means a gain has to be above that and hold in a second run.
+
+### Open
+
+- Build, unit tests and a solve check on the node; then the three runs. All of it waits for
+  the Mac to be back on the internal network.
+- Budget used: 0 of 50.
