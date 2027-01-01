@@ -1,6 +1,6 @@
 /* clang-format off */
 /*
- * SPDX-FileCopyrightText: Copyright (c) 2025-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright (c) 2025-2027, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  */
 /* clang-format on */
@@ -1088,7 +1088,8 @@ third_party_presolve_device_result_t<i_t, f_t> third_party_presolve_t<i_t, f_t>:
     CUOPT_LOG_INFO(
       "GPU presolve rules: rounds %d, rows redundant %lld singleton %lld forcing %lld parallel "
       "%d+%d, "
-      "columns fixed %lld (dual %lld, dominated %lld) slack %lld, substitutions %lld, merges %lld, "
+      "columns fixed %lld (dual %lld, dominated %lld, duplicates %lld) slack %lld, "
+      "substitutions %lld, merges %lld, "
       "bounds from rows %lld in %d sweeps, entries tightened %lld in %lld rows, rebuilds %d",
       stats.rounds,
       (long long)stats.rows_redundant,
@@ -1099,6 +1100,7 @@ third_party_presolve_device_result_t<i_t, f_t> third_party_presolve_t<i_t, f_t>:
       (long long)stats.cols_fixed,
       (long long)stats.cols_dual_fixed,
       (long long)stats.cols_dominated,
+      (long long)stats.cols_dominated_duplicates,
       (long long)stats.slack_columns,
       (long long)stats.substitutions,
       (long long)stats.merges,

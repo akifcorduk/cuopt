@@ -1,6 +1,6 @@
 /* clang-format off */
 /*
- * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright (c) 2026-2027, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  */
 /* clang-format on */
@@ -42,13 +42,15 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
                                         }) == 0;
   const int max_rounds  = can_reduce ? options.max_rounds : 0;
 
-  bool duplicates_checked = false;
-  bool substitute         = options.doubleton_equations;
-  bool merge_duplicates   = options.duplicate_columns;
-  int sweeps_left         = s.propagate ? options.propagation_sweeps : 0;
-  bool domination_left    = options.dominated_columns && options.dual_fixing;
-  bool pairs_left         = options.pair_merges && options.dual_fixing;
-  int tighten_left        = options.coefficient_tightening ? options.coefficient_passes : 0;
+  bool duplicates_checked        = false;
+  bool substitute                = options.doubleton_equations;
+  bool merge_duplicates          = options.duplicate_columns;
+  int sweeps_left                = s.propagate ? options.propagation_sweeps : 0;
+  bool domination_left           = options.dominated_columns && options.dual_fixing;
+  bool pairs_left                = options.pair_merges && options.dual_fixing;
+  int tighten_left               = options.coefficient_tightening ? options.coefficient_passes : 0;
+  const bool dominate_duplicates = options.dominated_duplicates;
+  bool dominated_checked         = false;
   // Rounds since the last sweep that moved a bound; before the first, since the start.
   int since_sweep = 0;
   for (int round = 0; round < max_rounds; ++round) {
@@ -147,6 +149,7 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
         }
         if (tightened > 0) {
           duplicates_checked = false;
+          dominated_checked  = false;
           since_sweep        = 0;
           continue;
         }
@@ -156,6 +159,15 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
         const int64_t entries = tighten_coefficients(s, options, stats);
         stats.t_commit += phase.lap(x);
         if (entries > 0) {
+          duplicates_checked = false;
+          continue;
+        }
+      }
+      if (dominate_duplicates && !dominated_checked) {
+        dominated_checked       = true;
+        const int64_t dominated = detect_dominated_duplicates(s, options, stats);
+        stats.t_detect += phase.lap(x);
+        if (dominated > 0) {
           duplicates_checked = false;
           continue;
         }
@@ -186,6 +198,7 @@ result_t<i_t, f_t> run_with(const X& x, mip::problem_t<i_t, f_t>& pb, const opti
       if (merged == 0) { break; }
     } else {
       duplicates_checked = false;
+      dominated_checked  = false;
     }
   }
   if (result.status == status_t::OK && (s.n_pending > 0 || s.n_merge_pending > 0)) {

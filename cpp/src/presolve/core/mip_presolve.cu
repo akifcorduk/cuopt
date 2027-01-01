@@ -1,6 +1,6 @@
 /* clang-format off */
 /*
- * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright (c) 2026-2027, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  */
 /* clang-format on */
@@ -45,6 +45,7 @@ options_t mip_options(bool dual_reductions)
 
   options.dual_fixing              = dual_reductions;
   options.dominated_columns        = dual_reductions;
+  options.dominated_duplicates     = dual_reductions;
   options.costed_inequality_slacks = dual_reductions;
   return options;
 }

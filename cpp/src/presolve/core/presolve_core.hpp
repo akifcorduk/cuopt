@@ -1,6 +1,6 @@
 /* clang-format off */
 /*
- * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright (c) 2026-2027, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  */
 /* clang-format on */
@@ -68,6 +68,10 @@ struct options_t {
   // rest. The cost must exceed the payment by this margin, relative to their sizes.
   bool dominated_columns   = true;
   double domination_margin = 1e-9;
+  // Of columns with the same entries, all but the cheapest are fixed at their lower bound when
+  // the cheapest has room to take over: no upper bound, or one that a row implies. A reduction
+  // by the objective, like dual fixing. Runs before duplicate columns are merged.
+  bool dominated_duplicates = false;
   // A slack column with bounds and a cost in an equation: removing it moves its cost onto
   // every other column of the row. Off: only slack columns without a cost and free columns
   // leave.
@@ -191,20 +195,21 @@ struct stats_t {
   int64_t substitutions  = 0;
   // Doubleton findings summed over the rounds. A finding that loses a conflict or waits behind
   // a claim is found again later, so this counts it once per round.
-  int64_t substitution_findings  = 0;
-  int rebuilds                   = 0;
-  int64_t merges                 = 0;
-  int64_t pair_merges            = 0;
-  int64_t row_slacks             = 0;
-  int64_t cols_dual_fixed        = 0;
-  int64_t cols_dominated         = 0;
-  int64_t slack_columns          = 0;
-  int64_t rows_forcing           = 0;
-  int64_t rows_ray               = 0;
-  int64_t bounds_tightened       = 0;
-  int propagation_sweeps         = 0;
-  int64_t coefficients_tightened = 0;
-  int64_t rows_tightened         = 0;
+  int64_t substitution_findings     = 0;
+  int rebuilds                      = 0;
+  int64_t merges                    = 0;
+  int64_t pair_merges               = 0;
+  int64_t row_slacks                = 0;
+  int64_t cols_dual_fixed           = 0;
+  int64_t cols_dominated            = 0;
+  int64_t cols_dominated_duplicates = 0;
+  int64_t slack_columns             = 0;
+  int64_t rows_forcing              = 0;
+  int64_t rows_ray                  = 0;
+  int64_t bounds_tightened          = 0;
+  int propagation_sweeps            = 0;
+  int64_t coefficients_tightened    = 0;
+  int64_t rows_tightened            = 0;
   // The rounds were stopped because forcing rows set off a cascade that did not end.
   bool forcing_cascade = false;
   // The same for the bounds taken from rows.

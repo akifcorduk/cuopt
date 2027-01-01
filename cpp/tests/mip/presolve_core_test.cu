@@ -1973,6 +1973,51 @@ TEST(presolve_core, entry_of_an_integer_column_is_tightened)
   EXPECT_EQ(none.reduced.coefficients, (std::vector<double>{5, 1, 1, -5, -5, -1}));
 }
 
+// Only the rule for dominated duplicates.
+static psc::options_t dominated_duplicates_only()
+{
+  psc::options_t options       = without_merges();
+  options.doubleton_equations  = false;
+  options.pair_merges          = false;
+  options.bound_propagation    = false;
+  options.dominated_duplicates = true;
+  return options;
+}
+
+TEST(presolve_core, cheapest_of_equal_columns_takes_over)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0 + x1 + x2 + x3 = 1;  x0 + x1 + x2 + x4 = 1, all binary. x0, x1 and x2 are the same
+  // column, x1 is the cheapest and the rows keep it at or below 1: x0 and x2 stay at 0.
+  m.offsets = {0, 4, 8};
+  m.indices = {0, 1, 2, 3, 0, 1, 2, 4};
+  m.values  = {1, 1, 1, 1, 1, 1, 1, 1};
+  m.row_lo  = {1, 1};
+  m.row_hi  = {1, 1};
+  m.lb      = {0, 0, 0, 0, 0};
+  m.ub      = {1, 1, 1, 1, 1};
+  m.cost    = {3, 2, 5, 1, 1};
+  m.types   = {var_t::INTEGER, var_t::INTEGER, var_t::INTEGER, var_t::INTEGER, var_t::INTEGER};
+  auto out  = run_both(make_problem(&handle, m), dominated_duplicates_only());
+
+  EXPECT_EQ((int)out.device.status, (int)psc::status_t::OK);
+  EXPECT_EQ(out.device.stats.cols_dominated_duplicates, 2);
+  EXPECT_EQ(out.reduced.n_rows, 2);
+  ASSERT_EQ(out.reduced.n_cols, 3);
+  EXPECT_EQ(out.reduced.nnz, 4);
+  EXPECT_EQ(out.device.postsolve.col_new_to_old, (std::vector<int>{1, 3, 4}));
+  EXPECT_EQ(out.device.postsolve.restore_primal({1.0, 0.0, 0.0}),
+            (std::vector<double>{0.0, 1.0, 0.0, 0.0, 0.0}));
+
+  // Rows that leave the cheapest column room above its bound: nothing is fixed.
+  m.row_lo  = {-inf, -inf};
+  m.row_hi  = {3, 3};
+  auto none = run_both(make_problem(&handle, m), dominated_duplicates_only());
+  EXPECT_EQ(none.device.stats.cols_dominated_duplicates, 0);
+  EXPECT_EQ(none.reduced.n_cols, 5);
+}
+
 TEST(presolve_core, mip_path_gives_a_reduced_mip_and_maps_points)
 {
   const raft::handle_t handle{};
@@ -2045,6 +2090,7 @@ TEST(presolve_core, mip_path_sweep)
   const char* tight_env = std::getenv("PRESOLVE_CORE_MIP_TIGHTEN");
   const char* sweep_env = std::getenv("PRESOLVE_CORE_SWEEPS");
   const char* rows_env  = std::getenv("PRESOLVE_CORE_MIP_PARALLEL_ROWS");
+  const char* dups_env  = std::getenv("PRESOLVE_CORE_MIP_DOMINATED_DUPLICATES");
 
   std::ifstream list(list_path);
   ASSERT_TRUE(list.good()) << list_path;
@@ -2060,6 +2106,7 @@ TEST(presolve_core, mip_path_sweep)
       auto options = psc::mip_options(dual);
       if (tight_env != nullptr) { options.coefficient_tightening = std::string(tight_env) == "1"; }
       if (rows_env != nullptr) { options.parallel_rows = std::string(rows_env) == "1"; }
+      if (dups_env != nullptr) { options.dominated_duplicates = std::string(dups_env) == "1"; }
       if (sweep_env != nullptr) {
         options.propagation_sweeps = std::atoi(sweep_env);
         options.bound_propagation  = options.propagation_sweeps > 0;
@@ -2135,7 +2182,8 @@ TEST(presolve_core, mip_path_sweep)
       printf(
         "PSC_MIP model=%s status=%d applied=%d dual=%d rows=%d cols=%d nnz=%d red_rows=%d "
         "red_cols=%d red_nnz=%d red_int=%d rounds=%d redundant=%lld singleton=%lld forcing=%lld "
-        "par_rows=%d par_rows_after=%d fixed=%lld dual_fixed=%lld dominated=%lld slack=%lld "
+        "par_rows=%d par_rows_after=%d fixed=%lld dual_fixed=%lld dominated=%lld dom_dup=%lld "
+        "slack=%lld "
         "subst=%lld merges=%lld row_slacks=%lld bounds=%lld sweeps=%d coef=%lld coef_rows=%lld "
         "rebuilds=%d t_call=%.6f t_total=%.6f t_setup=%.6f t_rules=%.6f t_output=%.6f points=%d "
         "fit=%d kept=%d restored=%d worst_row=%.3g worst_int=%.3g worst_obj=%.3g worst_back=%.3g\n",
@@ -2159,6 +2207,7 @@ TEST(presolve_core, mip_path_sweep)
         (long long)st.cols_fixed,
         (long long)st.cols_dual_fixed,
         (long long)st.cols_dominated,
+        (long long)st.cols_dominated_duplicates,
         (long long)st.slack_columns,
         (long long)st.substitutions,
         (long long)st.merges,
