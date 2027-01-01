@@ -8997,7 +8997,7 @@ Time: 16:10 CET (work from 15:50 CET).
   presolve, the core. The no-presolve run says how much PaPILO is worth in optimal counts.
 - A repetition spread of 2 optimal means a gain has to be above that and hold in a second run.
 
-### Added at 16:35 CET
+### Added at 16:16 CET
 
 - Second commit on `gpu-mip-presolve`, pushed: `4d2a483ceb4820d7e962ddab28f04515268d3660`,
   coefficient tightening (`core/coefficients.cuh`), also unbuilt. A row with one finite side can
@@ -9015,3 +9015,50 @@ Time: 16:10 CET (work from 15:50 CET).
 - Build, unit tests and a solve check on the node; then the three runs. All of it waits for
   the Mac to be back on the internal network.
 - Budget used: 0 of 50.
+
+## Entry 130 — 2027-01-01 — The internal network stayed unreachable for 12 hours; tests, node scripts and an estimate of the 300 s target prepared
+
+Time: 04:30 CET (work from 04:17 CET). No owner message; this continues Entry 129.
+
+### What I did
+
+- The background check ended after 12 hours (04:16 CET) without the frontend or the EOS login
+  host resolving. Checked once more by hand: both still fail, GitHub resolves.
+- Verified every name the unbuilt code uses against the headers (setters and getters of the
+  problem classes, the fields of the state and its view, the helpers of the executor).
+- Tests in `cpp/tests/mip/presolve_core_test.cu`, commit
+  `5b2f849710b385492afc6fa9e8696cd2fdc4040f` on `gpu-mip-presolve`, pushed, unbuilt: a unit test
+  for coefficient tightening (three rows, both executors), a unit test for `presolve_mip()` with
+  and without dual reductions, and `mip_path_sweep`, which maps every known point of a model
+  into the reduced problem and back (`PRESOLVE_CORE_MIP_PATH=1`).
+- Node scripts in the worktree folder `mip_bench/` (synced, not tracked; copies in
+  `mip_integration/node/`): `setup_node.sh` (build tree on the node's local disk `/tmp/gmp`),
+  `check.sh` (unit tests, known-point sweep, reductions with the default rules),
+  `solve_check.sh` (cuopt_cli on a list, final objective next to the known one).
+- From the stored 600 s run `1f80ca1d9_3` (4 instances per node): how long each optimal
+  instance took (`mip_integration/opt_times.py`), and the list of 36 instances that are optimal
+  within 25 s (`easy_optimal.txt`) for the solve check.
+
+### Findings
+
+- In that run 86 of 240 are optimal; 74 of them within 300 s of presolve plus search, 66
+  within 120 s, 51 within 60 s. The 300 s target for PaPILO is therefore near 74 on that
+  runner; the default runner (8 per node) may be lower.
+- 13 instances become optimal between 150 s and 400 s (pg5_34, trento1, bnatt400, binkar10_1,
+  graphdraw-domain, unitcal_7, app1-2, map10, hypothyroid-k1, mik-250-20-75-4, ...): these
+  decide the comparison, the other 66 only have to stay solved.
+- PaPILO's own time on instances that end optimal: over 20 s on ex10 (45 s), mzzv11 (31 s),
+  mzzv42z (32 s), triptim1 (24 s). mzzv11 ends at 470 s, so the time PaPILO takes matters
+  there.
+
+### Decisions (mine)
+
+- No further rules before the first build and the first three runs: which rule is missing is
+  to be read from the per-instance losses, as the owner asked.
+- The correctness gate before any cluster run: unit tests, 749 known points kept and restored
+  with the rules that keep every feasible point, and the 36 quick instances solved to the
+  known objective with the default rules.
+
+### Open
+
+- Everything that needs the node or EOS. Budget used: 0 of 50.
