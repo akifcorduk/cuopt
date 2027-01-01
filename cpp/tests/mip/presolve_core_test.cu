@@ -1,6 +1,6 @@
 /* clang-format off */
 /*
- * SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-FileCopyrightText: Copyright (c) 2026-2027, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  * SPDX-License-Identifier: Apache-2.0
  */
 /* clang-format on */
@@ -10,6 +10,7 @@
 #include <cuopt/mathematical_optimization/solve.hpp>
 #include <mip_heuristics/problem/problem.cuh>
 #include <presolve/core/lp_presolve.hpp>
+#include <presolve/core/mip_presolve.hpp>
 #include <presolve/core/presolve_core.hpp>
 #include <utilities/common_utils.hpp>
 #include <utilities/copy_helpers.hpp>
@@ -1914,6 +1915,276 @@ TEST(presolve_core, model_sweep)
     } catch (const std::exception& e) {
       ADD_FAILURE() << path << ": " << e.what();
       printf("PSC_SWEEP_ERROR model=%s what=%s\n", path.c_str(), e.what());
+      fflush(stdout);
+    }
+  }
+}
+
+// Only coefficient tightening, so that the entries it leaves can be read off.
+static psc::options_t tightening_only()
+{
+  psc::options_t options         = without_merges();
+  options.singleton_rows         = false;
+  options.redundant_rows         = false;
+  options.fixed_columns          = false;
+  options.doubleton_equations    = false;
+  options.pair_merges            = false;
+  options.bound_propagation      = false;
+  options.coefficient_tightening = true;
+  return options;
+}
+
+TEST(presolve_core, entry_of_an_integer_column_is_tightened)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // x0, x2 in {0, 1}, x1 in [0, 2] continuous.
+  //  5 x0 + x1 <= 6    can be missed by 1:  x0 + x1 <= 2
+  //  x1 - 5 x2 <= 1    can be missed by 1:  x1 - x2 <= 1
+  // -5 x0 - x1 >= -6   the first row times -1:  -x0 - x1 >= -2
+  m.offsets = {0, 2, 4, 6};
+  m.indices = {0, 1, 1, 2, 0, 1};
+  m.values  = {5, 1, 1, -5, -5, -1};
+  m.row_lo  = {-inf, -inf, -6};
+  m.row_hi  = {6, 1, inf};
+  m.lb      = {0, 0, 0};
+  m.ub      = {1, 2, 1};
+  m.cost    = {-1, -1, -1};
+  m.types   = {var_t::INTEGER, var_t::CONTINUOUS, var_t::INTEGER};
+  auto out  = run_both(make_problem(&handle, m), tightening_only());
+
+  EXPECT_EQ((int)out.device.status, (int)psc::status_t::OK);
+  EXPECT_EQ(out.device.stats.coefficients_tightened, 3);
+  EXPECT_EQ(out.device.stats.rows_tightened, 3);
+  ASSERT_EQ(out.reduced.n_rows, 3);
+  ASSERT_EQ(out.reduced.n_cols, 3);
+  ASSERT_EQ(out.reduced.nnz, 6);
+  EXPECT_EQ(out.reduced.coefficients, (std::vector<double>{1, 1, 1, -1, -1, -1}));
+  EXPECT_EQ(out.reduced.row_hi[0], 2.0);
+  EXPECT_EQ(out.reduced.row_hi[1], 1.0);
+  EXPECT_EQ(out.reduced.row_lo[2], -2.0);
+  // The column view holds the same entries: x0 in rows 0 and 2, x1 in all three, x2 in row 1.
+  EXPECT_EQ(out.reduced.reverse_coefficients, (std::vector<double>{1, -1, 1, 1, -1, -1}));
+
+  // A continuous column keeps its entry.
+  m.types   = {var_t::CONTINUOUS, var_t::CONTINUOUS, var_t::CONTINUOUS};
+  auto none = run_both(make_problem(&handle, m), tightening_only());
+  EXPECT_EQ(none.device.stats.coefficients_tightened, 0);
+  EXPECT_EQ(none.reduced.coefficients, (std::vector<double>{5, 1, 1, -5, -5, -1}));
+}
+
+TEST(presolve_core, mip_path_gives_a_reduced_mip_and_maps_points)
+{
+  const raft::handle_t handle{};
+  small_model_t m;
+  // min x0 + 2 x1 + 3 x2, integers in [0, 10];  x0 + x1 >= 2;  2 x2 <= 6;  x1 + x2 <= 8
+  m.offsets = {0, 2, 3, 5};
+  m.indices = {0, 1, 2, 1, 2};
+  m.values  = {1, 1, 2, 1, 1};
+  m.row_lo  = {2, -inf, -inf};
+  m.row_hi  = {inf, 6, 8};
+  m.lb      = {0, 0, 0};
+  m.ub      = {10, 10, 10};
+  m.cost    = {1, 2, 3};
+  m.types   = {var_t::INTEGER, var_t::INTEGER, var_t::INTEGER};
+  auto op   = make_problem(&handle, m);
+  op.set_problem_category(problem_category_t::MIP);
+
+  // Every feasible point is kept: the singleton row leaves, the three columns stay.
+  auto kept = psc::presolve_mip(op, psc::mip_options(false), true);
+  ASSERT_EQ((int)kept.status, (int)psc::status_t::OK);
+  ASSERT_TRUE(kept.applied);
+  ASSERT_TRUE(kept.reduced.has_value());
+  EXPECT_EQ(kept.n_cols_reduced, 3);
+  EXPECT_EQ(kept.n_rows_reduced, 2);
+  EXPECT_EQ(kept.n_integers_reduced, 3);
+  EXPECT_EQ(kept.reduced->get_n_integers(), 3);
+  EXPECT_EQ(kept.reduced_to_original, (std::vector<int>{0, 1, 2}));
+  EXPECT_EQ(kept.original_to_reduced, (std::vector<int>{0, 1, 2}));
+  EXPECT_EQ(kept.user.lower.size(), 3u);
+  EXPECT_EQ(kept.user.row_lo.size(), 3u);
+  const std::vector<double> point{1, 1, 3};
+  EXPECT_EQ(kept.crush_primal(point), point);
+  EXPECT_EQ(kept.restore_primal(point), point);
+  const auto upper = kept.reduced->get_variable_upper_bounds_host();
+  ASSERT_EQ(upper.size(), 3u);
+  EXPECT_EQ(upper[2], 3.0);
+
+  // With dual reductions x2 costs and nothing asks for it: it stays at 0 and leaves.
+  auto dual = psc::presolve_mip(op, psc::mip_options(true));
+  ASSERT_EQ((int)dual.status, (int)psc::status_t::OK);
+  ASSERT_TRUE(dual.applied);
+  EXPECT_LT(dual.n_cols_reduced, 3);
+  EXPECT_EQ(dual.original_to_reduced[2], -1);
+  std::vector<double> reduced_point((size_t)dual.n_cols_reduced, 0.0);
+  for (int j = 0; j < 2; ++j) {
+    if (dual.original_to_reduced[j] >= 0) { reduced_point[dual.original_to_reduced[j]] = 1.0; }
+  }
+  const auto back = dual.restore_primal(reduced_point);
+  ASSERT_EQ(back.size(), 3u);
+  EXPECT_EQ(back[2], 0.0);
+}
+
+// The MIP presolve as the solve path calls it, on the models of PRESOLVE_CORE_MODEL_LIST; off
+// unless PRESOLVE_CORE_MIP_PATH=1. With PRESOLVE_CORE_SOLUTION_DIR every known point of a model
+// is mapped into the reduced problem and back: it must miss no side, bound or integer of the
+// reduced problem by more than it misses in the user's problem, and come back with the same
+// objective. That holds for the rules that keep every feasible point, so the check runs without
+// dual reductions; PRESOLVE_CORE_MIP_DUAL=1 runs the rules of the default solve path instead and
+// only reports.
+TEST(presolve_core, mip_path_sweep)
+{
+  const char* list_path = std::getenv("PRESOLVE_CORE_MODEL_LIST");
+  const char* mip_env   = std::getenv("PRESOLVE_CORE_MIP_PATH");
+  if (list_path == nullptr || mip_env == nullptr || std::string(mip_env) != "1") {
+    GTEST_SKIP() << "PRESOLVE_CORE_MIP_PATH is not set";
+  }
+  const char* dual_env  = std::getenv("PRESOLVE_CORE_MIP_DUAL");
+  const bool dual       = dual_env != nullptr && std::string(dual_env) == "1";
+  const char* point_dir = std::getenv("PRESOLVE_CORE_SOLUTION_DIR");
+  const char* tight_env = std::getenv("PRESOLVE_CORE_MIP_TIGHTEN");
+  const char* sweep_env = std::getenv("PRESOLVE_CORE_SWEEPS");
+  const char* rows_env  = std::getenv("PRESOLVE_CORE_MIP_PARALLEL_ROWS");
+
+  std::ifstream list(list_path);
+  ASSERT_TRUE(list.good()) << list_path;
+  std::string path;
+  bool warm = false;
+  while (std::getline(list, path)) {
+    if (path.empty()) { continue; }
+    try {
+      const raft::handle_t handle{};
+      auto stream  = handle.get_stream();
+      auto model   = io::read_mps<int, double>(path, false);
+      auto op      = mps_data_model_to_optimization_problem(&handle, model);
+      auto options = psc::mip_options(dual);
+      if (tight_env != nullptr) { options.coefficient_tightening = std::string(tight_env) == "1"; }
+      if (rows_env != nullptr) { options.parallel_rows = std::string(rows_env) == "1"; }
+      if (sweep_env != nullptr) {
+        options.propagation_sweeps = std::atoi(sweep_env);
+        options.bound_propagation  = options.propagation_sweeps > 0;
+      }
+      if (!warm) {
+        psc::presolve_mip(op, options);
+        warm = true;
+      }
+      const auto slash = path.find_last_of('/');
+      const auto name  = path.substr(slash == std::string::npos ? 0 : slash + 1);
+
+      const auto start = std::chrono::steady_clock::now();
+      auto out         = psc::presolve_mip(op, options);
+      handle.sync_stream();
+      const double seconds = seconds_since(start);
+
+      int points        = 0;
+      int fit           = 0;
+      int kept          = 0;
+      int restored      = 0;
+      double worst_row  = 0;
+      double worst_int  = 0;
+      double worst_obj  = 0;
+      double worst_back = 0;
+      if (out.status == psc::status_t::OK && out.applied && point_dir != nullptr) {
+        mip::problem_t<int, double> user_problem(op);
+        const auto original = take_snapshot(user_problem);
+        const auto known    = read_points(
+          std::string(point_dir) + "/" + name.substr(0, name.find_last_of('.')) + ".gprssol",
+          original.n_cols);
+        points = (int)known.size();
+        if (points > 0 && out.n_cols_reduced > 0) {
+          mip::problem_t<int, double> reduced_problem(*out.reduced);
+          const auto reduced = take_snapshot(reduced_problem);
+          const auto types   = cuopt::host_copy(reduced_problem.variable_types, stream);
+          for (const auto& x : known) {
+            const auto miss = abs_violation(original, x);
+            // A stored point that misses its own problem says nothing about the presolve.
+            if (miss.row > 1e-6 || miss.bound > 1e-6) { continue; }
+            ++fit;
+            const double objective = objective_of(original, x);
+            const auto crushed     = out.crush_primal(x);
+            const auto in_reduced  = abs_violation(reduced, crushed);
+            double off_integer     = 0;
+            for (size_t j = 0; j < crushed.size() && j < types.size(); ++j) {
+              if (types[j] != var_t::INTEGER) { continue; }
+              off_integer = std::max(off_integer, std::abs(crushed[j] - std::round(crushed[j])));
+            }
+            const double scale    = std::max(1.0, std::abs(objective));
+            const double obj_miss = std::abs(objective_of(reduced, crushed) - objective) / scale;
+            worst_row             = std::max(worst_row, std::max(in_reduced.row, in_reduced.bound));
+            worst_int             = std::max(worst_int, off_integer);
+            worst_obj             = std::max(worst_obj, obj_miss);
+            const bool holds      = in_reduced.row <= 1e-5 && in_reduced.bound <= 1e-6 &&
+                               off_integer <= 1e-5 && obj_miss <= 1e-6;
+            if (holds) { ++kept; }
+            const auto back       = out.restore_primal(crushed);
+            const auto back_miss  = abs_violation(original, back);
+            const double back_obj = std::abs(objective_of(original, back) - objective) / scale;
+            worst_back            = std::max(worst_back, std::max(back_miss.row, back_miss.bound));
+            if (back_miss.row <= 1e-5 && back_miss.bound <= 1e-6 && back_obj <= 1e-6) {
+              ++restored;
+            }
+          }
+          if (!dual) {
+            EXPECT_EQ(kept, fit) << path;
+            EXPECT_EQ(restored, fit) << path;
+          }
+        }
+      }
+
+      const auto& st = out.stats;
+      printf(
+        "PSC_MIP model=%s status=%d applied=%d dual=%d rows=%d cols=%d nnz=%d red_rows=%d "
+        "red_cols=%d red_nnz=%d red_int=%d rounds=%d redundant=%lld singleton=%lld forcing=%lld "
+        "par_rows=%d par_rows_after=%d fixed=%lld dual_fixed=%lld dominated=%lld slack=%lld "
+        "subst=%lld merges=%lld row_slacks=%lld bounds=%lld sweeps=%d coef=%lld coef_rows=%lld "
+        "rebuilds=%d t_call=%.6f t_total=%.6f t_setup=%.6f t_rules=%.6f t_output=%.6f points=%d "
+        "fit=%d kept=%d restored=%d worst_row=%.3g worst_int=%.3g worst_obj=%.3g worst_back=%.3g\n",
+        name.c_str(),
+        (int)out.status,
+        (int)out.applied,
+        (int)dual,
+        out.n_rows_user,
+        out.n_cols_user,
+        out.nnz_user,
+        out.n_rows_reduced,
+        out.n_cols_reduced,
+        out.nnz_reduced,
+        out.n_integers_reduced,
+        st.rounds,
+        (long long)st.rows_redundant,
+        (long long)st.rows_singleton,
+        (long long)st.rows_forcing,
+        (int)(out.rows.applied ? out.rows.found : 0),
+        (int)(out.rows_after.applied ? out.rows_after.found : 0),
+        (long long)st.cols_fixed,
+        (long long)st.cols_dual_fixed,
+        (long long)st.cols_dominated,
+        (long long)st.slack_columns,
+        (long long)st.substitutions,
+        (long long)st.merges,
+        (long long)st.row_slacks,
+        (long long)st.bounds_tightened,
+        st.propagation_sweeps,
+        (long long)st.coefficients_tightened,
+        (long long)st.rows_tightened,
+        st.rebuilds,
+        seconds,
+        out.seconds,
+        out.seconds_setup,
+        st.t_total,
+        out.seconds_output,
+        points,
+        fit,
+        kept,
+        restored,
+        worst_row,
+        worst_int,
+        worst_obj,
+        worst_back);
+      fflush(stdout);
+    } catch (const std::exception& e) {
+      ADD_FAILURE() << path << ": " << e.what();
+      printf("PSC_MIP_ERROR model=%s what=%s\n", path.c_str(), e.what());
       fflush(stdout);
     }
   }
