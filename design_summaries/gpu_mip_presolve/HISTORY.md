@@ -9018,7 +9018,7 @@ Time: 16:10 CET (work from 15:50 CET).
 
 ## Entry 130 — 2027-01-01 — The internal network stayed unreachable for 12 hours; tests, node scripts and an estimate of the 300 s target prepared
 
-Time: 04:30 CET (work from 04:17 CET). No owner message; this continues Entry 129.
+Time: 04:23 CET (work from 04:17 CET). No owner message; this continues Entry 129.
 
 ### What I did
 
@@ -9062,3 +9062,53 @@ Time: 04:30 CET (work from 04:17 CET). No owner message; this continues Entry 12
 ### Open
 
 - Everything that needs the node or EOS. Budget used: 0 of 50.
+
+## Entry 131 — 2027-01-01 — The internal network is still unreachable after 24 hours; one rule written from the stored evidence (dominated duplicate columns), unbuilt
+
+**When:** 2027-01-01 16:23 to 16:40 CET. No message from the owner; the turn was started by the end of the second 12-hour wait.
+
+### State of the blocker
+
+- The second wait ended at 16:23 with "STILL DOWN after 12 h". A check by hand at 16:24: the
+  compute-lab frontend and the EOS login host do not resolve, github.com does; the Mac's only
+  name servers are the home router's. Nothing in the connection set-up was touched.
+- So still: nothing compiled, no test, no solve, no benchmark. Budget used: 0 of 50.
+
+### What I did
+
+- Looked for PaPILO's per-rule counts in the stored logs of run `1f80ca1d9_3`: they are not
+  printed (only the totals of rows, columns and nonzeros removed and the time).
+- Read the list of optimal instances on which PaPILO removes over 10% more nonzeros than the
+  five-rule POC core: 27 instances (of 75 with such a difference). By shape: columns removed
+  with the rows left in place (nw04 87,482 to 46,141, air05, neos-787933, neos-1445765,
+  supportcase7), rows removed after tightening (neos-3402294-bobin, neos8, physiciansched6-2,
+  neos-1582420), rows and columns together (radiationm40-10-02, decomp2, piperout, supportcase40,
+  gfd-schedule), solved in presolve (enlight_hard, ex9, ex10).
+- Wrote one rule for the first group, commit `fdfa9a7c346bb8641d90292588434110b595699b` on
+  `gpu-mip-presolve`, pushed: dominated duplicate columns. Columns are grouped by a key of
+  their rows and entries (two sorts: by cost, then by key, so the cheapest is the first of its
+  group). The cheapest has room when it has no upper bound or a row implies its bound; then
+  every other column of the group that is the same entry by entry is fixed at its lower bound.
+  It runs at rest, before the merge of duplicates, and is on in the MIP path when reductions
+  by the objective are allowed. One unit test (three equal binary columns in two partitioning
+  rows; a variant where the rows leave room and nothing is fixed), a switch and a count
+  (`dom_dup`) in the sweep.
+- ASSUMPTIONS.md: AS-606 (the rule set of the MIP path) and AS-607 (this rule).
+- Started a third wait for the network, 72 hours, a check every 3 minutes.
+
+### Decisions (mine)
+
+- Entry 130 said no further rules before the first build. Reversed for this one rule: the wait
+  has no end in sight, the evidence for it is the clearest in the stored data, it is small
+  (one kernel file, no postsolve record of its own: a fixed column), and it has a switch.
+  General domination, probing and implied-free substitution stay unwritten until the first
+  runs show which instances are lost.
+
+### Lessons
+
+- The stored benchmark logs cannot say which PaPILO rule made a reduction. When the cluster is
+  reachable, one PaPILO run with its rule table printed would give that for all 240.
+
+### Open
+
+- Everything that needs the node or EOS. Four commits on `gpu-mip-presolve` are unbuilt.
